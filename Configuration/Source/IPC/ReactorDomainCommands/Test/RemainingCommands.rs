@@ -24,7 +24,7 @@ fn Fn() {
 		};
 
 		// --- typed decode for every new wire ---
-		let Cases:[(&str, Vec<Value>, Command::Enum); 18] = [
+		let Cases:[(&str, Vec<Value>, Command::Enum); 31] = [
 			(
 				Wire::Commands_Execute,
 				vec![
@@ -182,11 +182,136 @@ fn Fn() {
 					decoration:json!({ "badge":"x" }),
 				},
 			),
+			(
+				Wire::Git_Cancel,
+				vec![json!("op-1")],
+				Command::Enum::GitCancel { arguments:vec![json!("op-1")] },
+			),
+			(
+				Wire::Git_Checkout,
+				vec![json!("op-1"), json!("/repo"), json!("main"), json!(true)],
+				Command::Enum::GitCheckout {
+					arguments:vec![
+						json!("op-1"),
+						json!("/repo"),
+						json!("main"),
+						json!(true),
+					],
+				},
+			),
+			(
+				Wire::Git_Clone,
+				vec![
+					json!("op-1"),
+					json!("https://example.invalid/repo.git"),
+					json!("/tmp/repo"),
+					json!("main"),
+				],
+				Command::Enum::GitClone {
+					arguments:vec![
+						json!("op-1"),
+						json!("https://example.invalid/repo.git"),
+						json!("/tmp/repo"),
+						json!("main"),
+					],
+				},
+			),
+			(
+				Wire::Git_Exec,
+				vec![json!({
+					"Arguments":["status"],
+					"cwd":"/repo",
+					"operationId":"op-1",
+				})],
+				Command::Enum::GitExec {
+					arguments:vec![json!({
+						"Arguments":["status"],
+						"cwd":"/repo",
+						"operationId":"op-1",
+					})],
+				},
+			),
+			(
+				Wire::Git_Fetch,
+				vec![json!("op-1"), json!("/repo")],
+				Command::Enum::GitFetch {
+					arguments:vec![json!("op-1"), json!("/repo")],
+				},
+			),
+			(
+				Wire::Git_Is_Available,
+				Vec::new(),
+				Command::Enum::GitIsAvailable { arguments:Vec::new() },
+			),
+			(
+				Wire::Git_Pull,
+				vec![json!("op-1"), json!("/repo")],
+				Command::Enum::GitPull {
+					arguments:vec![json!("op-1"), json!("/repo")],
+				},
+			),
+			(
+				Wire::Git_Push,
+				vec![
+					json!("op-1"),
+					json!("/repo"),
+					json!(["--force-with-lease"]),
+				],
+				Command::Enum::GitPush {
+					arguments:vec![
+						json!("op-1"),
+						json!("/repo"),
+						json!(["--force-with-lease"]),
+					],
+				},
+			),
+			(
+				Wire::Git_Rev_List_Count,
+				vec![json!("/repo"), json!("main"), json!("HEAD")],
+				Command::Enum::GitRevListCount {
+					arguments:vec![
+						json!("/repo"),
+						json!("main"),
+						json!("HEAD"),
+					],
+				},
+			),
+			(
+				Wire::Git_Rev_Parse,
+				vec![json!("/repo"), json!("HEAD")],
+				Command::Enum::GitRevParse {
+					arguments:vec![json!("/repo"), json!("HEAD")],
+				},
+			),
+			(
+				Wire::Tasks_Execute_Task,
+				vec![
+					json!({ "task":{ "label":"build" } }),
+					json!("ignored trailing argument"),
+				],
+				Command::Enum::TasksExecuteTask {
+					task:json!({ "task":{ "label":"build" } }),
+				},
+			),
+			(
+				Wire::Tasks_Get_Task_Execution,
+				vec![json!({ "taskId":7 })],
+				Command::Enum::TasksGetTaskExecution {
+					request:json!({ "taskId":7 }),
+				},
+			),
+			(
+				Wire::Tasks_Get_Tasks,
+				vec![json!({ "filter":{ "type":"npm" } })],
+				Command::Enum::TasksGetTasks {
+					filter:json!({ "filter":{ "type":"npm" } }),
+				},
+			),
 		];
 
 		let Current = CommandPlan::Current::Fn();
 
-		assert_eq!(All::Fn().len(), 120);
+		assert_eq!(All::Fn().len(), 133);
 
 		for (WireName, Arguments, Expected) in Cases {
 			let Decoded = DecodeOk(WireName, &Arguments);
@@ -376,6 +501,45 @@ fn Fn() {
 			Command::Enum::DecorationsGetMany { uris:Vec::new() }
 		);
 
+		// The Git rows carry every positional argument verbatim; the handler
+		// owns shape validation and its own error strings.
+		assert_eq!(
+			DecodeOk(Wire::Git_Exec, &[json!(7), json!("two")]),
+			Command::Enum::GitExec { arguments:vec![json!(7), json!("two")] }
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Git_Is_Available, &[]),
+			Command::Enum::GitIsAvailable { arguments:Vec::new() }
+		);
+
+		// The Task rows carry the raw first positional argument and default it
+		// to `null` when absent, exactly like the Task router.
+		assert_eq!(
+			DecodeOk(Wire::Tasks_Execute_Task, &[]),
+			Command::Enum::TasksExecuteTask { task:Value::Null }
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Tasks_Execute_Task,
+				&[json!({ "task":{ "label":"build" } }), json!("ignored")]
+			),
+			Command::Enum::TasksExecuteTask {
+				task:json!({ "task":{ "label":"build" } }),
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Tasks_Get_Task_Execution, &[]),
+			Command::Enum::TasksGetTaskExecution { request:Value::Null }
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Tasks_Get_Tasks, &[]),
+			Command::Enum::TasksGetTasks { filter:Value::Null }
+		);
+
 		// Wires outside this slice are left to the original decoder.
 		assert_eq!(Remaining::Decode(Wire::Commands_Get_All, &[]), Ok(None));
 
@@ -388,6 +552,16 @@ fn Fn() {
 			("decorations.clear", Wire::Decorations_Clear),
 			("decorations.getMany", Wire::Decorations_Get_Many),
 			("decorations.set", Wire::Decorations_Set),
+			("git.cancel", Wire::Git_Cancel),
+			("git.checkout", Wire::Git_Checkout),
+			("git.clone", Wire::Git_Clone),
+			("git.exec", Wire::Git_Exec),
+			("git.fetch", Wire::Git_Fetch),
+			("git.isAvailable", Wire::Git_Is_Available),
+			("git.pull", Wire::Git_Pull),
+			("git.push", Wire::Git_Push),
+			("git.revListCount", Wire::Git_Rev_List_Count),
+			("git.revParse", Wire::Git_Rev_Parse),
 			("keybinding.add", Wire::Keybinding_Add),
 			("keybinding.evaluateWhen", Wire::Keybinding_Evaluate_When),
 			("keybinding.getAll", Wire::Keybinding_Get_All),
@@ -406,6 +580,9 @@ fn Fn() {
 				"localPty.uninstallAllAutoReplies",
 				Wire::Local_PTY_Uninstall_All_Auto_Replies,
 			),
+			("tasks.executeTask", Wire::Tasks_Execute_Task),
+			("tasks.getTaskExecution", Wire::Tasks_Get_Task_Execution),
+			("tasks.getTasks", Wire::Tasks_Get_Tasks),
 			("themes.set", Wire::Themes_Set),
 		] {
 			let Descriptor = Find::Fn(WireName).expect("descriptor");
@@ -466,6 +643,38 @@ fn Fn() {
 				Wire::Decorations_Set,
 				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
 			),
+			(Wire::Git_Cancel, vec![json!("op-1")]),
+			(
+				Wire::Git_Checkout,
+				vec![json!("op-1"), json!("/repo"), json!("main"), json!(true)],
+			),
+			(
+				Wire::Git_Clone,
+				vec![
+					json!("op-1"),
+					json!("https://example.invalid/repo.git"),
+					json!("/tmp/repo"),
+				],
+			),
+			(
+				Wire::Git_Exec,
+				vec![json!({ "Arguments":["status"], "cwd":"/repo" })],
+			),
+			(Wire::Git_Fetch, vec![json!("op-1"), json!("/repo")]),
+			(Wire::Git_Is_Available, Vec::new()),
+			(Wire::Git_Pull, vec![json!("op-1"), json!("/repo")]),
+			(Wire::Git_Push, vec![json!("op-1"), json!("/repo")]),
+			(
+				Wire::Git_Rev_List_Count,
+				vec![json!("/repo"), json!("main"), json!("HEAD")],
+			),
+			(Wire::Git_Rev_Parse, vec![json!("/repo"), json!("HEAD")]),
+			(
+				Wire::Tasks_Execute_Task,
+				vec![json!({ "task":{ "label":"build" } })],
+			),
+			(Wire::Tasks_Get_Task_Execution, vec![json!({ "taskId":7 })]),
+			(Wire::Tasks_Get_Tasks, vec![json!({ "filter":{} })]),
 		] {
 			assert_eq!(
 				Dispatch::TryWithContext::Fn(

@@ -1715,11 +1715,18 @@ pub fn Fn<R:Runtime>(
 						)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://aiSettingsSearch/providerRegistered",
-						json!({ "handle": Handle }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://aiSettingsSearch/providerRegistered",
+							json!({ "handle": Handle }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -1748,11 +1755,18 @@ pub fn Fn<R:Runtime>(
 				);
 
 				if !Handle.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://aiSettingsSearch/providerUnregistered",
-						json!({ "handle": Handle }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://aiSettingsSearch/providerUnregistered",
+							json!({ "handle": Handle }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -1776,14 +1790,21 @@ pub fn Fn<R:Runtime>(
 						Append(Handle.clone(), ValueAt(&Parameters, 1))
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://aiSettingsSearch/result",
-						json!({
-							"handle": Handle,
-							"result": ValueAt(&Parameters, 1),
-						}),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://aiSettingsSearch/result",
+							json!({
+								"handle": Handle,
+								"result": ValueAt(&Parameters, 1),
+							}),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -1887,15 +1908,22 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				let _ = run_time.Environment.ApplicationHandle.emit_to(
-					"main",
-					"sky://aiSettingsSearch/started",
-					json!({
-						"providers": Started.clone(),
-						"query": Query.clone(),
-						"searchId": SearchID.clone(),
-					}),
-				);
+				if let Err(Error) =
+					run_time.Environment.ApplicationHandle.emit_to(
+						"main",
+						"sky://aiSettingsSearch/started",
+						json!({
+							"providers": Started.clone(),
+							"query": Query.clone(),
+							"searchId": SearchID.clone(),
+						}),
+					) {
+					crate::dev_log!(
+						"ipc",
+						"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+						Error
+					);
+				}
 
 				Ok(json!({
 					"providers": Started,

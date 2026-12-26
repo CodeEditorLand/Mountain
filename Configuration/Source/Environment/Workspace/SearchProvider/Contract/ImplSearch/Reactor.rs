@@ -568,7 +568,8 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	{
-		let _ = Handle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			Handle,
 			"sky://search/progress",
 			json!({ "clientId": ClientID, "files": Files }),
 		);

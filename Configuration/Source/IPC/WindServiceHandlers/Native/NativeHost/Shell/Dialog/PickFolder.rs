@@ -8,6 +8,12 @@
 //!   broadcasts the chosen folder to Cocoon through
 //!   `UpdateWorkSpaceFoldersAndBroadcast`, navigates the `main` window to
 //!   `<origin>/?folder=<encoded path>` and returns `null`.
+//! - The broadcast clears any stale `.code-workspace` configuration path
+//!   (`ClearConfigurationPath = true`) before replacing folders, so opening a
+//!   plain folder from a workspace file derives the folder-only identifier from
+//!   the chosen folder URI. `UpdateWorkSpaceFoldersAndBroadcast` reconciles the
+//!   workspace memento before emitting: it publishes/hydrates the chosen
+//!   folder's workspace storage, replacing the previous snapshot.
 //! - `MUST` prefer the folder picker when `canSelectFolders` is true even if
 //!   `canSelectFiles` is also true (mechanism: the `if CanSelectFolders` branch
 //!   order).
@@ -105,8 +111,9 @@ pub async fn Fn(
 										))]
 										UpdateWorkSpaceFoldersAndBroadcast(
 											&Handle,
-											&State.Workspace,
+											&State,
 											vec![DTO],
+											true,
 										);
 
 										#[cfg(
@@ -119,15 +126,16 @@ pub async fn Fn(
 											let BroadcastHandle =
 												Handle.clone();
 
-											let Workspace =
-												State.Workspace.clone();
+											let ApplicationState =
+												State.inner().clone();
 
 											tauri::async_runtime::spawn(
 												async move {
 													UpdateWorkSpaceFoldersAndBroadcast(
 														&BroadcastHandle,
-														&Workspace,
+														&ApplicationState,
 														vec![DTO],
+														true,
 													)
 													.await;
 

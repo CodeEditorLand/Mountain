@@ -19,12 +19,37 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	Entries:Vec<Value>,
 ) {
-	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-		"cocoon-main".to_string(),
-		"$acceptDiagnosticsChanged".to_string(),
-		json!({ "entries": Entries, "owner": Owner, "uris": URIs }),
-	)
-	.await;
+	#[cfg(feature = "ReactorBestEffort")]
+	{
+		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+			"cocoon-main",
+
+			&("$acceptDiagnosticsChanged".to_string()),
+
+			json!({ "entries": Entries, "owner": Owner, "uris": URIs }),
+		);
+	}
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
+	{
+		match crate::Vine::Client::Dispatch::SendNotification::Fn(
+			"cocoon-main".to_string(),
+			"$acceptDiagnosticsChanged".to_string(),
+			json!({ "entries": Entries, "owner": Owner, "uris": URIs }),
+		)
+		.await
+		{
+			Ok(()) => {},
+
+			Err(Error) => {
+				crate::dev_log!(
+					"ipc",
+					"warn: [SkyEmit] Cocoon notification failed: {:?}",
+					Error
+				);
+			},
+		}
+	}
 }
 
 use serde_json::{Value, json};

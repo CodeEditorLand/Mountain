@@ -615,13 +615,39 @@ pub fn Fn<R:Runtime>(
 					// accurate.
 					let Definitions = MCPDefinitionSnapshot(State);
 
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					#[cfg(feature = "ReactorBestEffort")]
+					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+						"cocoon-main",
+
+						&("$onDidChangeMcpServerDefinitions".to_string()),
+
+						json!({ "servers": Definitions }),
+					);
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$onDidChangeMcpServerDefinitions".to_string(),
+
 							json!({ "servers": Definitions }),
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
 				Ok(json!(null))
@@ -679,12 +705,35 @@ pub fn Fn<R:Runtime>(
 
 				let Definitions = MCPDefinitionSnapshot(State);
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$onDidChangeMcpServerDefinitions".to_string(),
+				#[cfg(feature = "ReactorBestEffort")]
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+					"cocoon-main",
+
+					&("$onDidChangeMcpServerDefinitions".to_string()),
+
 					json!({ "servers": Definitions }),
-				)
-				.await;
+				);
+
+				#[cfg(not(feature = "ReactorBestEffort"))]
+				{
+					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$onDidChangeMcpServerDefinitions".to_string(),
+						json!({ "servers": Definitions }),
+					)
+					.await
+					{
+						Ok(()) => {},
+
+						Err(Error) => {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						},
+					}
+				}
 
 				Ok(json!(null))
 			})

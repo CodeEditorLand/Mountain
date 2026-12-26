@@ -26,8 +26,9 @@ pub(super) fn Fn(
 ) -> Result<(), String> {
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		AppHandle,
-		&AppState.Workspace,
+		AppState,
 		vec![FolderFor(Path)?],
+		true,
 	);
 
 	Ok(())
@@ -45,8 +46,9 @@ pub(super) async fn Fn(
 ) -> Result<(), String> {
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		AppHandle,
-		&AppState.Workspace,
+		AppState,
 		vec![FolderFor(Path)?],
+		true,
 	)
 	.await;
 

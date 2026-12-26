@@ -298,7 +298,8 @@ impl Keybinding::Trait for MountainEnvironment {
 								Message
 							);
 
-							let _ = self.ApplicationHandle.emit(
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(
+								&self.ApplicationHandle,
 								Common::IPC::SkyEvent::Enum::NotificationShow
 									.AsStr(),
 								json!({
@@ -349,7 +350,8 @@ impl Keybinding::Trait for MountainEnvironment {
 							Message
 						);
 
-						let _ = self.ApplicationHandle.emit(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
+							&self.ApplicationHandle,
 							Common::IPC::SkyEvent::Enum::NotificationShow
 								.AsStr(),
 							json!({

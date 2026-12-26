@@ -33,7 +33,8 @@ impl MountainEnvironment {
 		#[cfg(feature = "ReactorDocuments")]
 		Documents.AddOrUpdate(Key.clone(), Document).await;
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::LanguagesSetDocumentLanguage.AsStr(),
 			json!({
 				"languageId": LanguageID,

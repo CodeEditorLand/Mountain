@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Suites()` builds eighteen behavioural suites in fixed order:
+//! - `Suites()` builds twenty-three behavioural suites in fixed order:
 //!   `VSCode::FileSystem`, `VSCode::Configuration`, `VSCode::Workspace`,
 //!   `VSCode::Storage`, `VSCode::Diagnostics`, `VSCode::WorkingCopy`,
 //!   `VSCode::NavigationHistory`, `VSCode::Keybindings`,
@@ -10,10 +10,12 @@
 //!   `VSCode::ExtensionState`, followed by `VSCode::Tasks`,
 //!   `VSCode::Documents`, `VSCode::ScannedExtensions` and
 //!   `VSCode::ProviderRegistration`, followed by `VSCode::TreeViews` and
-//!   `VSCode::Webviews`. Every expected value is taken from vendored VS Code
-//!   tests or source under `Dependency/Microsoft/Dependency/Editor/src/vs/**`
-//!   and cited at the check; no expected value is copied from Mountain's
-//!   implementation.
+//!   `VSCode::Webviews`, followed by `VSCode::Decorations`,
+//!   `VSCode::LifecyclePhases`, `VSCode::WhenClauses`,
+//!   `VSCode::WorkspaceFolders` and `VSCode::WorkspaceTrust`. Every expected
+//!   value is taken from vendored VS Code tests or source under
+//!   `Dependency/Microsoft/Dependency/Editor/src/vs/**` and cited at the check;
+//!   no expected value is copied from Mountain's implementation.
 //! - `VSCode::FileSystem` exercises Mountain's public
 //!   `VSCode::base::common::uri::URI::{percentDecode, parse, file,
 //!   file::ToPath}` helpers against `base/test/common/uri.test.ts`, plus
@@ -142,6 +144,42 @@
 //!   check. Panel creation/lookup, HTML, focus/visibility/ready/title updates,
 //!   disposal, clearing and the view-provider/serializer registries are
 //!   covered.
+//! - `VSCode::Decorations` exercises the real `DecorationsState` per-URI
+//!   decoration cache and known type-key registry against
+//!   `workbench/services/decorations/test/browser/decorationsService.test.ts`,
+//!   `workbench/api/common/extHostDecorations.ts`,
+//!   `workbench/api/browser/mainThreadDecorations.ts`,
+//!   `workbench/api/browser/mainThreadEditors.ts` and
+//!   `workbench/api/common/extHostTextEditor.ts` when `ReactorDecorations` is
+//!   compiled; otherwise it reports one `Unsupported` check. Empty state,
+//!   per-URI set/read, the `FileDecoration` badge/tooltip/color/propagate
+//!   fields, cache replacement, targeted clear, full snapshot, type-key
+//!   registration and type-key survival across decoration clears are covered.
+//! - `VSCode::LifecyclePhases` exercises the real `LifecyclePhase` handle
+//!   against `workbench/services/lifecycle/common/lifecycle.ts` (phase numeric
+//!   values and labels) and `lifecycleService.ts` (initial `Starting` phase,
+//!   forward transitions and equal-phase idempotence) when `ReactorLifecycle`
+//!   is compiled; otherwise it reports one `Unsupported` check.
+//! - `VSCode::WhenClauses` exercises
+//!   `VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::
+//!   deserialize::Evaluate::EvaluateClause::Fn` against
+//!   `platform/contextkey/test/common/contextkey.test.ts` (bare-key truthiness,
+//!   equality/negation, regex matching, boolean precedence, `in`/`not in`
+//!   membership, numeric comparisons and true/false normalization). No reactor
+//!   feature is required.
+//! - `VSCode::WorkspaceFolders` exercises the real `WorkSpaceFolderStateDTO`
+//!   raw helpers (`ExtractFolderName`, `GetDisplayName`, `IsRoot`, `New`)
+//!   against `platform/workspace/common/workspace.ts` and
+//!   `platform/workspace/test/common/workspace.test.ts` (`toWorkspaceFolder`
+//!   and `toWorkspaceFolders` names and indexes). No reactor feature is
+//!   required.
+//! - `VSCode::WorkspaceTrust` exercises the real `WorkspaceState` trust flag
+//!   against `workbench/services/workspaces/common/workspaceTrust.ts` and
+//!   `workbench/services/workspaces/test/common/workspaceTrust.test.ts` when
+//!   `ReactorWorkspaceState` is compiled; otherwise it reports one
+//!   `Unsupported` check. Initial untrusted state, grant/revoke transitions,
+//!   repeated-write idempotence, cloned-handle sharing and independence from
+//!   folder/configuration/active-document/window writes are covered.
 //! - `GapSuites()` builds separate gap-inventory suites for VS Code behaviours
 //!   that Mountain currently does not implement or that diverge from the
 //!   vendored oracle. They use `Verdict::Failed` for an implemented path that
@@ -166,7 +204,9 @@
 //!   command/proposed-API, task-provider/execution, open-document/text-model,
 //!   scanned-extension-registry, language-provider/selector, tree-view
 //!   registration/visibility/presentation and webview panel/content/
-//!   registration surfaces are encoded.
+//!   registration surfaces are encoded, together with the decoration cache and
+//!   type-key registry, lifecycle phases, when-clause evaluation, workspace
+//!   folder naming/index helpers and the workspace trust flag.
 //! - `VSCode::TreeViews` covers the view-level registry row only. VS Code's
 //!   per-item tree nodes (handles, children, expansion, selection, checkboxes
 //!   and refresh events) are not modelled by Mountain's view registry and are
@@ -179,6 +219,45 @@
 //!   bookkeeping (`WebviewRuntime`, clusters), its legacy-URI rewriting
 //!   absence, its verbatim option storage and its DTO byte caps are Mountain
 //!   behaviour, not VS Code expectations, and are not asserted.
+//! - `VSCode::Decorations` stores arbitrary JSON per URI; VS Code's
+//!   `FileDecoration.validate`, provider weighting/merging, bubbling,
+//!   cancellation and change events are not modelled. The type-key registry has
+//!   no remove operation, so `$removeTextEditorDecorationType` is not asserted.
+//!   Mountain's byte caps on keys are Mountain validation and are not asserted.
+//! - `VSCode::LifecyclePhases` does not assert the lower-phase case: VS Code's
+//!   `phase` setter throws `'Lifecycle cannot go backwards'` while Mountain
+//!   ignores lower and equal requests. `when(phase)` barriers, `PhaseNotify`,
+//!   startup kind and shutdown events are outside the suite.
+//! - `VSCode::WhenClauses` asserts evaluation only: serialization, `negate`,
+//!   `implies`, boolean distribution and key-expression
+//!   normalization/specificity are separate helpers. Key names containing `<`
+//!   or `>` (`contextkey.test.ts:425-434`, issue #111899), regex flags other
+//!   than `i`, non-literal or array/object operands, regex on a missing key
+//!   (Mountain returns `false`; VS Code's `RegExp.test(undefined)` coerces to
+//!   `"undefined"`) and the Windows case-insensitive file-URI membership
+//!   branches (`contextkey.test.ts:188-199`, `:216-221`) are not asserted.
+//! - `VSCode::WorkspaceFolders` asserts naming and identity only. Mountain's
+//!   folder-name byte cap, folder-index cap, `FromPath` directory probe and
+//!   `UpdateName` are Mountain validation or mutation helpers, not VS Code
+//!   expectations, and are not asserted.
+//! - `VSCode::WorkspaceTrust` asserts only the in-memory trust flag. The
+//!   persistence helpers `WorkspaceTrustStorageKey`,
+//!   `LoadPersistedWorkspaceTrust` and `PersistWorkspaceTrust` require a full
+//!   `MountainEnvironment` with a Tauri `AppHandle` and are not exercised.
+//!   Mountain's `workspace.trust.<identifier>` storage key is Mountain-specific
+//!   and differs from VS Code's `content.trust.model.key`
+//!   (`workspaceTrust.ts:43`); neither format is asserted. The fresh state is
+//!   fixed untrusted rather than derived from
+//!   `security.workspace.trust.emptyWindow`. Trust change events, transition
+//!   participants, trusted-folder lists, remote authority trust and
+//!   `acceptsOutOfWorkspaceFiles` are not modelled by `WorkspaceState` and are
+//!   not asserted.
+//! - Search helpers are not added as passing suites: `FileSearchURLs` dedupes
+//!   file URIs while `workbench/api/test/browser/mainThreadSearch.test.ts:
+//!   65-90` expects duplicates and ordering preserved across batches, and
+//!   `TextSearchMatches` flattens batches without the per-resource merge
+//!   asserted at `:132-157`. Those divergences belong in gap diagnostics, not
+//!   `Suites()`.
 //! - `VSCode::FileSystem` URI checks assert the decoded URI payload fields; VS
 //!   Code's canonical `toString()` percent-encoding (for example `%3A` for a
 //!   Windows drive colon) is not encoded by Mountain's `URI::file::URL`, so
@@ -195,6 +274,8 @@ mod Configuration;
 
 mod Debug;
 
+mod Decorations;
+
 mod Diagnostics;
 
 mod Documents;
@@ -206,6 +287,8 @@ mod FileSystem;
 mod Gaps;
 
 mod Keybindings;
+
+mod LifecyclePhases;
 
 mod NavigationHistory;
 
@@ -225,13 +308,19 @@ mod TreeViews;
 
 mod Webviews;
 
+mod WhenClauses;
+
 mod WorkingCopy;
 
 mod Workspace;
 
+mod WorkspaceFolders;
+
+mod WorkspaceTrust;
+
 use Reactor::Conformance::Suite;
 
-/// Builds the eighteen VS Code-derived parity suites in fixed report order.
+/// Builds the twenty-three VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {
 	vec![
 		FileSystem::Fn(),
@@ -252,6 +341,11 @@ pub fn Suites() -> Vec<Suite> {
 		ProviderRegistration::Fn(),
 		TreeViews::Fn(),
 		Webviews::Fn(),
+		Decorations::Fn(),
+		LifecyclePhases::Fn(),
+		WhenClauses::Fn(),
+		WorkspaceFolders::Fn(),
+		WorkspaceTrust::Fn(),
 	]
 }
 

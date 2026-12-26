@@ -48,21 +48,71 @@ pub(crate) async fn Fn(
 		let Resume = OSResume || Inferred;
 
 		if Suspend {
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"ExtHostPower$onDidSuspend".to_string(),
-				json!([]),
-			)
-			.await;
+			#[cfg(feature = "ReactorBestEffort")]
+			{
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+					"cocoon-main",
+
+					&("ExtHostPower$onDidSuspend".to_string()),
+
+					json!([]),
+				);
+			}
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
+			{
+				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostPower$onDidSuspend".to_string(),
+					json!([]),
+				)
+				.await
+				{
+					Ok(()) => {},
+
+					Err(Error) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						);
+					},
+				}
+			}
 		}
 
 		if Resume {
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"ExtHostPower$onDidResume".to_string(),
-				json!([]),
-			)
-			.await;
+			#[cfg(feature = "ReactorBestEffort")]
+			{
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+					"cocoon-main",
+
+					&("ExtHostPower$onDidResume".to_string()),
+
+					json!([]),
+				);
+			}
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
+			{
+				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostPower$onDidResume".to_string(),
+					json!([]),
+				)
+				.await
+				{
+					Ok(()) => {},
+
+					Err(Error) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						);
+					},
+				}
+			}
 		}
 
 		PublishPowerSnapshot(&State.Feature.MainThread.Services).await;

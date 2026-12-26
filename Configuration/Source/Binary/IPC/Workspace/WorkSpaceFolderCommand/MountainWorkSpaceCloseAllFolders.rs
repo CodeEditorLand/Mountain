@@ -24,15 +24,17 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-		&state.Workspace,
+		state.inner(),
 		Vec::new(),
+		true,
 	);
 
 	#[cfg(feature = "ReactorWorkspaceState")]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-		&state.Workspace,
+		state.inner(),
 		Vec::new(),
+		true,
 	)
 	.await;
 

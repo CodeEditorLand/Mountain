@@ -7,22 +7,26 @@
 //!   raw wire arguments with `Validate_Args_For_Decode` (descriptor `ArgSource`
 //!   aware, optional-bool coercion compatible). An unsupported wire (no codec)
 //!   returns `Ok(())`.
-//! - Codec resolution order (`Codec_For`):
-//!   1. `ReactorCodecs::DescriptorCodec::For(wire)` when it returns a codec.
-//!      That table is derived from `ReactorCommands::Descriptor::All::Fn()`
-//!      (the twelve `file:*` rows), so today it returns `None` for all 120
-//!      `ReactorDomainCommands` wires.
-//!   2. Otherwise the codec is derived from
-//!      `ReactorDomainCommands::Descriptor::Find::Fn(wire)`: every declared
-//!      `ArgSpec` keeps its name, required flag and `ArgSource` and gets the
-//!      structural shape of its `ArgKind` (`String` -> string, `Json` -> any,
-//!      `Bool` -> boolean, `Number` -> number, `Path` -> string or a
-//!      `fsPath`/`path`/`external` string object, `Content` -> string, array or
-//!      `{ buffer?: string | any[] }`), the result shape is `Any` and
-//!      `result_layout` is kept as metadata. `Shape_Of` mirrors
-//!      `ReactorCodecs::Shape_For_ArgKind`.
-//! - All 120 domain wires are validated; none is skipped. The 102 rows mapped
-//!   by `Decode::Fn`'s descriptor-driven match and the 18 rows mapped by
+//! - Codec resolution (`Codec_For`) delegates directly to
+//!   `ReactorCodecs::DescriptorCodec::For(wire)`. That central table is derived
+//!   from every compiled command descriptor table: with `ReactorDomainCommands`
+//!   enabled it includes all 133 domain rows through
+//!   `DescriptorCodec::From_Domain_Descriptor`, which keeps each declared
+//!   `ArgSpec` name, required flag and `ArgSource` (`From_Domain_ArgSource`)
+//!   and maps its `ArgKind` through the shared `Shape_For_Domain_ArgKind`
+//!   (`String` -> string, `Json` -> any, `Bool` -> boolean, `Number` -> number,
+//!   `Path` -> string or a `fsPath`/`path`/`external` string object, `Content`
+//!   -> string, array or `{ buffer?: string | any[] }`), with result shape
+//!   `Any` and `result_layout` kept as metadata. When `ReactorCommands` is also
+//!   enabled the table additionally holds the twelve `file:*` wires, which are
+//!   disjoint from the domain wires. `For` returns `None` only for a wire in
+//!   neither compiled table.
+//! - No local fallback is retained: this module exists only under
+//!   `ReactorCodecs` inside the `ReactorDomainCommands` module, so the central
+//!   table always covers every compiled domain row. The derivation is dynamic,
+//!   so adding a domain descriptor row needs no edit here.
+//! - All 133 domain wires are validated; none is skipped. The 102 rows mapped
+//!   by `Decode::Fn`'s descriptor-driven match and the 31 rows mapped by
 //!   `Remaining::Decode` are both validated after their manual decode succeeds.
 //!   Every declared domain argument is a positional `Json`, `String`, `Number`
 //!   or `Bool` slot (no row declares `Path` or `Content`) and each shape is
@@ -40,8 +44,9 @@
 //!     and `localPty:createProcess` / `localPty:resize` are checked only on
 //!     their declared leading slots; the handlers keep their own acceptance
 //!     rules for the rest;
-//!   - the 18 `Remaining::Decode` rows declare only required leading `String`
-//!     slots and optional `Json` slots: handler-lenient parameters (`when`,
+//!   - the 31 `Remaining::Decode` rows declare only `String` and optional
+//!     `Json` positional slots (the wave-8 `git:*` and `tasks:*` rows add
+//!     optional `Json` leading slots): handler-lenient parameters (`when`,
 //!     keybinding context, URI arrays, decoration payloads and `localPty` ids)
 //!     are relaxed to `Json`, so the derived codec accepts every argument
 //!     vector `Remaining::Decode` accepts.
@@ -57,25 +62,20 @@
 //! - Validation is a consistency gate between the descriptor table, the manual
 //!   decoder and the derived codec; it is not a second decoder and never
 //!   rewrites an existing decode error.
-//! - `ReactorCodecs::DescriptorCodec::For` does not cover domain wires yet;
-//!   until it does, `Codec_For` derives the domain codec here from the same
-//!   descriptor table through the public `ReactorCodecs` codec types. When
-//!   `For` starts returning a codec for a domain wire it takes precedence.
+//! - `Codec_For` exposes only the central table's compiled rows: a row gated
+//!   out by `ReactorDomainCommands` or `ReactorCommands` is absent from both
+//!   the decoder and the codec table. There is no per-wire list or local
+//!   fallback in this module.
 //! - Result values are not validated (`Shape::Any`), matching descriptor
 //!   codecs.
 //! - Without `ReactorCodecs` this module does not exist and `Decode::Fn::Fn`
 //!   compiles to the original manual path.
 
-/// Resolves the descriptor codec for `Wire`: the `ReactorCodecs` table codec
-/// when present, otherwise the equivalent codec derived from the
-/// `ReactorDomainCommands` descriptor row; `None` when neither table knows the
-/// wire.
+/// Resolves the descriptor codec for `Wire` from the central
+/// `ReactorCodecs::DescriptorCodec` table; `None` when the compiled tables do
+/// not know the wire.
 pub fn Codec_For(Wire:&str) -> Option<DescriptorCodec> {
-	if let Some(Codec) = DescriptorCodec::For(Wire) {
-		return Some(Codec);
-	}
-
-	Domain_Codec(Wire)
+	DescriptorCodec::For(Wire)
 }
 
 /// Validates `Arguments` for `Wire` with the decode-compatible descriptor
@@ -93,107 +93,10 @@ pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
 	Codec.Validate_Args_For_Decode(Arguments)
 }
 
-/// Derives the descriptor codec for one `ReactorDomainCommands` row.
-fn Domain_Codec(Wire:&str) -> Option<DescriptorCodec> {
-	let Descriptor = super::super::Descriptor::Find::Fn(Wire)?;
-
-	let Args = Descriptor
-		.args
-		.iter()
-		.map(|Spec| {
-			DescriptorArg {
-				name:Spec.name.to_string(),
-
-				shape:Shape_Of(Spec.kind),
-
-				required:Spec.required,
-
-				source:Source_Of(Spec.source),
-			}
-		})
-		.collect();
-
-	Some(DescriptorCodec {
-		wire:Descriptor.wire.to_string(),
-
-		args:Args,
-
-		result:Shape::Any,
-
-		result_layout:Descriptor.result_layout.to_string(),
-	})
-}
-
-/// Maps a domain argument source onto the codec's source metadata.
-fn Source_Of(Source:ArgSource::Enum) -> DescriptorArgSource {
-	match Source {
-		ArgSource::Enum::Positional(Index) => {
-			DescriptorArgSource::Positional(Index)
-		},
-
-		ArgSource::Enum::Named(Key) => DescriptorArgSource::Named(Key),
-
-		ArgSource::Enum::Field { index, key } => {
-			DescriptorArgSource::Field { index, key }
-		},
-	}
-}
-
-/// Structural shape for one domain argument kind; mirrors
-/// `ReactorCodecs::Shape_For_ArgKind`.
-fn Shape_Of(Kind:ArgKind::Enum) -> Shape {
-	match Kind {
-		ArgKind::Enum::Path => {
-			Shape::Union(vec![
-				Shape::String,
-				Shape::Object(vec![(
-					"fsPath".to_string(),
-					Shape::String,
-					false,
-				)]),
-				Shape::Object(vec![("path".to_string(), Shape::String, false)]),
-				Shape::Object(vec![(
-					"external".to_string(),
-					Shape::String,
-					false,
-				)]),
-			])
-		},
-
-		ArgKind::Enum::String => Shape::String,
-
-		ArgKind::Enum::Json => Shape::Any,
-
-		ArgKind::Enum::Bool => Shape::Boolean,
-
-		ArgKind::Enum::Number => Shape::Number,
-
-		ArgKind::Enum::Content => {
-			Shape::Union(vec![
-				Shape::String,
-				Shape::Array(Box::new(Shape::Any)),
-				Shape::Object(vec![(
-					"buffer".to_string(),
-					Shape::Union(vec![
-						Shape::String,
-						Shape::Array(Box::new(Shape::Any)),
-					]),
-					true,
-				)]),
-			])
-		},
-	}
-}
-
 #[cfg(test)]
 mod Test;
 
 use serde_json::Value;
-use Reactor::Codec::{CodecError, Shape};
+use Reactor::Codec::CodecError;
 
-use crate::IPC::ReactorCodecs::{
-	DescriptorArg,
-	DescriptorArgSource,
-	DescriptorCodec,
-};
-use super::super::Descriptor::{ArgKind, ArgSource};
+use crate::IPC::ReactorCodecs::DescriptorCodec;

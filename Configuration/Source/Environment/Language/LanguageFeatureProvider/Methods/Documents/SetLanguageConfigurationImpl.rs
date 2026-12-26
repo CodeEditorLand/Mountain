@@ -19,7 +19,8 @@ impl MountainEnvironment {
 			Insert(LanguageID.clone(), Configuration.clone())
 		);
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::LanguageConfigure.AsStr(),
 			json!({
 				"configuration": Configuration,

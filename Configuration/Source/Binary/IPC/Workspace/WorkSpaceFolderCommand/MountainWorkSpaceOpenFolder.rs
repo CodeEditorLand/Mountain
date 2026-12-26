@@ -77,15 +77,17 @@ pub async fn MountainWorkSpaceOpenFolder(
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-		&state.Workspace,
+		state.inner(),
 		Folders.clone(),
+		true,
 	);
 
 	#[cfg(feature = "ReactorWorkspaceState")]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-		&state.Workspace,
+		state.inner(),
 		Folders.clone(),
+		true,
 	)
 	.await;
 

@@ -76,6 +76,46 @@ impl super::Enum {
 				Store::Foundation::Vocabulary::IPC::Environment_Get
 			},
 
+			Self::GitCancel { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Cancel
+			},
+
+			Self::GitCheckout { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Checkout
+			},
+
+			Self::GitClone { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Clone
+			},
+
+			Self::GitExec { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Exec
+			},
+
+			Self::GitFetch { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Fetch
+			},
+
+			Self::GitIsAvailable { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Is_Available
+			},
+
+			Self::GitPull { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Pull
+			},
+
+			Self::GitPush { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Push
+			},
+
+			Self::GitRevListCount { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Rev_List_Count
+			},
+
+			Self::GitRevParse { .. } => {
+				Store::Foundation::Vocabulary::IPC::Git_Rev_Parse
+			},
+
 			Self::KeybindingAdd { .. } => {
 				Store::Foundation::Vocabulary::IPC::Keybinding_Add
 			},
@@ -350,6 +390,18 @@ impl super::Enum {
 
 			Self::StorageUpdateItems { .. } => {
 				Store::Foundation::Vocabulary::IPC::Storage_Update_Items
+			},
+
+			Self::TasksExecuteTask { .. } => {
+				Store::Foundation::Vocabulary::IPC::Tasks_Execute_Task
+			},
+
+			Self::TasksGetTaskExecution { .. } => {
+				Store::Foundation::Vocabulary::IPC::Tasks_Get_Task_Execution
+			},
+
+			Self::TasksGetTasks { .. } => {
+				Store::Foundation::Vocabulary::IPC::Tasks_Get_Tasks
 			},
 
 			Self::ProcessGetArch => {

@@ -526,22 +526,33 @@ pub async fn Fn(
 	// Tier routing is mirrored per family from the Echo dispatcher below:
 	// `storage:*` is never intercepted when `TierStorage` routes to Node,
 	// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
-	// `TierTerminal` does, `output:*` when `TierOutputChannel` does and
-	// `debug:*` when `TierDebug` does, so the existing forward-to-Cocoon arms
-	// keep ownership. `configuration:*`, `environment:*`, `workbench:*`,
-	// `workspaces:*`, `commands:*`, `process:*`, `workingCopy:*`, `themes:*`,
-	// `window:*`, `keybinding:*`, `decorations:*`, `notification:*`,
-	// `progress:*` and the native `scm:*` reads/mutations have no `Tier*`
-	// gate on the Echo path, so they stay native here exactly as they do
-	// there; `keybinding:*` and `notification:*` reach native routers and
-	// `decorations:*`/`progress:*` reach native handler atoms without any
-	// forward-to-Cocoon guard. `scm:createSourceControl` is the one `scm:*`
-	// wire Echo forwards to Cocoon unconditionally and is excluded from the
-	// fast path. `decorations:get` has no descriptor row because its handler
-	// queries a Cocoon decoration provider on a cache miss; it is excluded
-	// from the classifier as well so it keeps its Echo provider roundtrip.
-	// Note that the high-frequency acknowledgement short-circuit above already
-	// returns for `configuration:onDidChange`, `output:append`,
+	// `TierTerminal` does, `output:*` when `TierOutputChannel` does,
+	// `debug:*` when `TierDebug` does, `tasks:*` when `TierTasks` does and
+	// `git:*` when `TierSCM` does, so the existing forward-to-Cocoon arms keep
+	// ownership. `TierTasks` defaults to Node, so the `tasks:*` rows are only
+	// intercepted when the tasks tier is switched to Mountain; `TierSCM`
+	// defaults to Mountain, so the `git:*` rows are intercepted natively by
+	// default and follow the SCM tier when it routes to Node.
+	// `configuration:*`, `environment:*`, `workbench:*`, `workspaces:*`,
+	// `commands:*`, `process:*`, `workingCopy:*`, `themes:*`, `window:*`,
+	// `keybinding:*`, `decorations:*`, `notification:*`, `progress:*` and the
+	// native `scm:*` reads/mutations have no `Tier*` gate on the Echo path, so
+	// they stay native here exactly as they do there; `keybinding:*` and
+	// `notification:*` reach native routers and `decorations:*`/`progress:*`
+	// reach native handler atoms without any forward-to-Cocoon guard.
+	// The provider-relay wires whose Echo arms always or sometimes forward to
+	// Cocoon are never admitted: `auth:*` (all four wires forward
+	// unconditionally even when `TierAuth` is native),
+	// `scm:createSourceControl` (forwards unconditionally),
+	// `debug:startDebugging` / `debug:stopDebugging` (run their native effect
+	// and then always relay to Cocoon), `debug:getSessions` (relays to Cocoon
+	// whenever the native provider tracks no sessions) and `decorations:get`
+	// (queries a Cocoon decoration provider on a cache miss, and has no
+	// descriptor row). The Task router's `tasks:fetchTasks` and
+	// `tasks:taskExecutions` are native when `TierTasks` is native but have no
+	// Vocabulary/Channel constant or descriptor row yet, so they stay on Echo
+	// as well. Note that the high-frequency acknowledgement short-circuit above
+	// already returns for `configuration:onDidChange`, `output:append`,
 	// `themes:getColorTheme`, `progress:report`, the command registry stubs
 	// and the native-tier `storage:*` event wires; this hook serves the
 	// remaining reachable domain wires and any future descriptor-backed row
@@ -563,6 +574,10 @@ pub async fn Fn(
 			),
 
 			DebugToNode:TierRoutesToNode(TierDebug, "TierDebug"),
+
+			TasksToNode:TierRoutesToNode(TierTasks, "TierTasks"),
+
+			GitToNode:TierRoutesToNode(TierSCM, "TierSCM"),
 		},
 	) {
 		let Plan = crate::IPC::ReactorDomainCommands::Plan::Current::Fn();
@@ -5305,6 +5320,12 @@ enum DomainFamilyTier {
 
 	/// Gated by `TierDebug` (`debug:*`).
 	Debug,
+
+	/// Gated by `TierTasks` (`tasks:*`).
+	Tasks,
+
+	/// Gated by `TierSCM` (`git:*`).
+	Git,
 }
 
 /// Resolved `TierRoutesToNode` flags the domain fast path mirrors from the
@@ -5327,13 +5348,24 @@ struct DomainFastPathTier {
 
 	/// `TierDebug` routes to Node.
 	DebugToNode:bool,
+
+	/// `TierTasks` routes to Node.
+	TasksToNode:bool,
+
+	/// `TierSCM` routes to Node.
+	GitToNode:bool,
 }
 
 /// Classify `Wire` into the domain family tier gate it follows, or `None`
 /// when the domain fast path does not own the wire at all.
 ///
 /// The prefix list matches the domain families of the Echo dispatcher below.
-/// Two wires are excluded even though the rest of their family is native:
+/// Provider-relay wires whose Echo arms always or sometimes forward to Cocoon
+/// are excluded even though the rest of their family is native:
+/// `auth:*` (all four wires forward to Cocoon unconditionally, even when
+/// `TierAuth` is native), `debug:startDebugging` / `debug:stopDebugging` (run
+/// their native effect and then always relay to Cocoon), `debug:getSessions`
+/// (relays to Cocoon whenever the native provider tracks no sessions),
 /// `scm:createSourceControl`, whose Echo arm forwards to Cocoon
 /// unconditionally (a provider roundtrip), and `decorations:get`, whose
 /// handler queries a Cocoon decoration provider on a cache miss and which
@@ -5349,6 +5381,25 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 	// `decorations:get` falls back to a Cocoon decoration provider on a cache
 	// miss (and has no descriptor row), so it stays on the Echo path.
 	if Wire == Store::Foundation::Vocabulary::IPC::Decorations_Get {
+		return None;
+	}
+
+	// `auth:*` forwards to Cocoon unconditionally on the Echo path: the tier
+	// gate sends the whole family to Cocoon when `TierAuth` routes to Node
+	// (the baseline), and the four explicit Echo arms forward to Cocoon even
+	// when `TierAuth` is native. No auth wire is ever served purely natively.
+	if Wire.starts_with("auth:") {
+		return None;
+	}
+
+	// `debug:startDebugging` and `debug:stopDebugging` run their native effect
+	// and then always relay to Cocoon; `debug:getSessions` relays to Cocoon
+	// whenever the native provider tracks no sessions. They have no descriptor
+	// row and stay on the Echo path at every tier.
+	if Wire == Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging
+		|| Wire == Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging
+		|| Wire == Store::Foundation::Vocabulary::IPC::Debug_Get_Sessions
+	{
 		return None;
 	}
 
@@ -5378,6 +5429,10 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 		DomainFamilyTier::Output
 	} else if Wire.starts_with("debug:") {
 		DomainFamilyTier::Debug
+	} else if Wire.starts_with("tasks:") {
+		DomainFamilyTier::Tasks
+	} else if Wire.starts_with("git:") {
+		DomainFamilyTier::Git
 	} else {
 		return None;
 	};
@@ -5405,6 +5460,10 @@ fn DomainFamilyStaysNative(
 		DomainFamilyTier::Output => !Tier.OutputToNode,
 
 		DomainFamilyTier::Debug => !Tier.DebugToNode,
+
+		DomainFamilyTier::Tasks => !Tier.TasksToNode,
+
+		DomainFamilyTier::Git => !Tier.GitToNode,
 	}
 }
 
@@ -5415,26 +5474,35 @@ fn DomainFamilyStaysNative(
 /// (`configuration:`, `environment:`, `workbench:`, `search:`, `storage:`,
 /// `workspaces:`, `terminal:`, `localPty:`, `output:`, `debug:`, `scm:`,
 /// `commands:`, `process:`, `workingCopy:`, `themes:`, `window:`,
-/// `keybinding:`, `decorations:`, `notification:` and `progress:`) are
-/// eligible; every other wire returns `false` and keeps the existing Echo
-/// dispatcher. A wire in one of those families is still only eligible when
-/// `Descriptor::Find::Fn` has a row for it, so a prefix without descriptor
-/// rows is never intercepted.
+/// `keybinding:`, `decorations:`, `notification:`, `progress:`, `tasks:` and
+/// `git:`) are eligible; every other wire returns `false` and keeps the
+/// existing Echo dispatcher. A wire in one of those families is still only
+/// eligible when `Descriptor::Find::Fn` has a row for it, so a prefix without
+/// descriptor rows is never intercepted (`tasks:fetchTasks`,
+/// `tasks:taskExecutions`, `git:status` and `progress:report` have no row).
 ///
 /// Within those families the helper mirrors the per-family tier gates of the
 /// Echo dispatcher: `storage:*` is skipped when `TierStorage` routes to Node,
 /// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
-/// `TierTerminal` does, `output:*` when `TierOutputChannel` does and
-/// `debug:*` when `TierDebug` does. No `TierConfiguration`,
-/// `TierEnvironment`, `TierWorkbench`, `TierWorkspace`, `TierCommands`,
-/// `TierProcess`, `TierWorkingCopy`, `TierThemes`, `TierWindow`,
-/// `TierKeybinding`, `TierDecorations`, `TierNotification` or
+/// `TierTerminal` does, `output:*` when `TierOutputChannel` does,
+/// `debug:*` when `TierDebug` does, `tasks:*` when `TierTasks` does and
+/// `git:*` when `TierSCM` does. `TierTasks` defaults to Node, so the three
+/// `tasks:*` rows are only admitted when the tasks tier resolves to Mountain;
+/// `TierSCM` defaults to Mountain, so the ten `git:*` rows are admitted by
+/// default and follow the SCM tier when it routes to Node. No
+/// `TierConfiguration`, `TierEnvironment`, `TierWorkbench`, `TierWorkspace`,
+/// `TierCommands`, `TierProcess`, `TierWorkingCopy`, `TierThemes`,
+/// `TierWindow`, `TierKeybinding`, `TierDecorations`, `TierNotification` or
 /// `TierProgress` gate exists in this dispatcher, so those families are not
 /// tier-gated here either. `scm:*` has no tier gate for its native
 /// reads/mutations (`TierSCM` gates `git:*`), and the unconditionally
 /// forwarded `scm:createSourceControl` is never admitted. `decorations:get`
 /// is likewise never admitted because its handler falls back to a Cocoon
-/// provider on a cache miss and it has no descriptor row.
+/// provider on a cache miss and it has no descriptor row. `auth:*` is never
+/// admitted because its Echo arms forward to Cocoon unconditionally, and
+/// `debug:startDebugging`, `debug:stopDebugging` and `debug:getSessions` are
+/// never admitted because they relay to Cocoon on the Echo path (always for
+/// the first two, on an empty native provider state for the third).
 #[cfg(feature = "ReactorDomainCommands")]
 fn DomainFastPathApplies(Wire:&str, Tier:DomainFastPathTier) -> bool {
 	let Some(Family) = DomainFamilyTierOf(Wire) else {
@@ -5467,11 +5535,13 @@ mod DomainFastPathTest {
 		TerminalToNode:false,
 		OutputToNode:false,
 		DebugToNode:false,
+		TasksToNode:false,
+		GitToNode:false,
 	};
 
 	/// Tier routing with exactly the gated families selected by `Mask`
 	/// routed to Node (bit 0 storage, bit 1 search, bit 2 terminal,
-	/// bit 3 output, bit 4 debug).
+	/// bit 3 output, bit 4 debug, bit 5 tasks, bit 6 git).
 	fn TierForMask(Mask:u8) -> DomainFastPathTier {
 		DomainFastPathTier {
 			StorageToNode:Mask & 1 != 0,
@@ -5479,6 +5549,8 @@ mod DomainFastPathTest {
 			TerminalToNode:Mask & 4 != 0,
 			OutputToNode:Mask & 8 != 0,
 			DebugToNode:Mask & 16 != 0,
+			TasksToNode:Mask & 32 != 0,
+			GitToNode:Mask & 64 != 0,
 		}
 	}
 
@@ -5490,6 +5562,8 @@ mod DomainFastPathTest {
 			TerminalToNode:Family == DomainFamilyTier::Terminal,
 			OutputToNode:Family == DomainFamilyTier::Output,
 			DebugToNode:Family == DomainFamilyTier::Debug,
+			TasksToNode:Family == DomainFamilyTier::Tasks,
+			GitToNode:Family == DomainFamilyTier::Git,
 		}
 	}
 
@@ -5501,6 +5575,8 @@ mod DomainFastPathTest {
 			TerminalToNode:Family != DomainFamilyTier::Terminal,
 			OutputToNode:Family != DomainFamilyTier::Output,
 			DebugToNode:Family != DomainFamilyTier::Debug,
+			TasksToNode:Family != DomainFamilyTier::Tasks,
+			GitToNode:Family != DomainFamilyTier::Git,
 		}
 	}
 
@@ -5524,6 +5600,8 @@ mod DomainFastPathTest {
 						TerminalToNode:true,
 						OutputToNode:true,
 						DebugToNode:true,
+						TasksToNode:true,
+						GitToNode:true,
 						..Native
 					}
 				),
@@ -5554,6 +5632,8 @@ mod DomainFastPathTest {
 					TerminalToNode:true,
 					OutputToNode:true,
 					DebugToNode:true,
+					TasksToNode:true,
+					GitToNode:true,
 					..Native
 				}
 			));
@@ -5590,6 +5670,8 @@ mod DomainFastPathTest {
 						SearchToNode:true,
 						OutputToNode:true,
 						DebugToNode:true,
+						TasksToNode:true,
+						GitToNode:true,
 						..Native
 					}
 				),
@@ -5612,6 +5694,8 @@ mod DomainFastPathTest {
 					TerminalToNode:true,
 					OutputToNode:true,
 					DebugToNode:true,
+					TasksToNode:false,
+					GitToNode:false,
 				}
 			));
 		}
@@ -5670,6 +5754,133 @@ mod DomainFastPathTest {
 	}
 
 	#[test]
+	fn tasks_wires_follow_the_tasks_tier_gate() {
+		for TasksWire in [
+			Wire::Tasks_Execute_Task,
+			Wire::Tasks_Get_Task_Execution,
+			Wire::Tasks_Get_Tasks,
+		] {
+			assert!(
+				DomainFastPathApplies(TasksWire, Native),
+				"{TasksWire} is interceptable when TierTasks is native"
+			);
+
+			assert!(
+				DomainFastPathApplies(
+					TasksWire,
+					DomainFastPathTier {
+						StorageToNode:true,
+						SearchToNode:true,
+						TerminalToNode:true,
+						OutputToNode:true,
+						DebugToNode:true,
+						GitToNode:true,
+						..Native
+					}
+				),
+				"{TasksWire} ignores every tier but TierTasks"
+			);
+
+			assert!(
+				!DomainFastPathApplies(
+					TasksWire,
+					DomainFastPathTier { TasksToNode:true, ..Native }
+				),
+				"{TasksWire} must reach Cocoon when TierTasks routes to Node"
+			);
+		}
+
+		// `tasks:fetchTasks` and `tasks:taskExecutions` are claimed natively by
+		// the Task router but have no Vocabulary/Channel constant or descriptor
+		// row, so the family prefix never admits them.
+		for Uncovered in ["tasks:fetchTasks", "tasks:taskExecutions"] {
+			assert_eq!(
+				DomainFamilyTierOf(Uncovered),
+				Some(DomainFamilyTier::Tasks)
+			);
+
+			assert!(!DomainFastPathApplies(Uncovered, Native));
+		}
+	}
+
+	#[test]
+	fn git_wires_follow_the_scm_tier_gate() {
+		for GitWire in [
+			Wire::Git_Cancel,
+			Wire::Git_Checkout,
+			Wire::Git_Clone,
+			Wire::Git_Exec,
+			Wire::Git_Fetch,
+			Wire::Git_Is_Available,
+			Wire::Git_Pull,
+			Wire::Git_Push,
+			Wire::Git_Rev_List_Count,
+			Wire::Git_Rev_Parse,
+		] {
+			assert!(
+				DomainFastPathApplies(GitWire, Native),
+				"{GitWire} is interceptable when TierSCM is native"
+			);
+
+			assert!(
+				DomainFastPathApplies(
+					GitWire,
+					DomainFastPathTier {
+						StorageToNode:true,
+						SearchToNode:true,
+						TerminalToNode:true,
+						OutputToNode:true,
+						DebugToNode:true,
+						TasksToNode:true,
+						..Native
+					}
+				),
+				"{GitWire} ignores every tier but TierSCM"
+			);
+
+			assert!(
+				!DomainFastPathApplies(
+					GitWire,
+					DomainFastPathTier { GitToNode:true, ..Native }
+				),
+				"{GitWire} must reach Cocoon when TierSCM routes to Node"
+			);
+		}
+
+		// `git:status` is not a Vocabulary/Channel wire and has no descriptor
+		// row, so the family prefix never admits it.
+		assert_eq!(
+			DomainFamilyTierOf("git:status"),
+			Some(DomainFamilyTier::Git)
+		);
+
+		assert!(!DomainFastPathApplies("git:status", Native));
+	}
+
+	#[test]
+	fn provider_relay_wires_that_forward_to_cocoon_are_excluded() {
+		for Excluded in [
+			Wire::Auth_Get_Sessions,
+			Wire::Auth_Create_Session,
+			Wire::Auth_Remove_Session,
+			Wire::Auth_Validate_Token,
+			Wire::Debug_Start_Debugging,
+			Wire::Debug_Stop_Debugging,
+			Wire::Debug_Get_Sessions,
+		] {
+			assert_eq!(
+				DomainFamilyTierOf(Excluded),
+				None,
+				"{Excluded} relays to Cocoon on the Echo path"
+			);
+
+			for Mask in 0..128u8 {
+				assert!(!DomainFastPathApplies(Excluded, TierForMask(Mask)));
+			}
+		}
+	}
+
+	#[test]
 	fn ungated_domain_families_stay_native() {
 		for UngatedWire in [
 			Wire::Configuration_On_Did_Change,
@@ -5682,7 +5893,7 @@ mod DomainFastPathTest {
 			Wire::Notification_Show,
 			Wire::Progress_Begin,
 		] {
-			for Mask in 0..32u8 {
+			for Mask in 0..128u8 {
 				let Tier = TierForMask(Mask);
 
 				assert!(
@@ -5712,7 +5923,7 @@ mod DomainFastPathTest {
 				"{UngatedWire} reaches a native Echo arm without a Tier* gate"
 			);
 
-			for Mask in 0..32u8 {
+			for Mask in 0..128u8 {
 				assert!(
 					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
 					"{UngatedWire} is descriptor-backed and ignores tier routing mask {Mask}"
@@ -5737,7 +5948,7 @@ mod DomainFastPathTest {
 				"{UngatedWire} reaches a native Echo arm without a Tier* gate"
 			);
 
-			for Mask in 0..32u8 {
+			for Mask in 0..128u8 {
 				assert!(
 					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
 					"{UngatedWire} is descriptor-backed and ignores tier routing mask {Mask}"
@@ -5763,7 +5974,7 @@ mod DomainFastPathTest {
 			"decorations:get queries a Cocoon provider on a cache miss"
 		);
 
-		for Mask in 0..32u8 {
+		for Mask in 0..128u8 {
 			assert!(!DomainFastPathApplies(
 				Wire::Decorations_Get,
 				TierForMask(Mask)
@@ -5884,15 +6095,23 @@ mod DomainFastPathTest {
 		// `progress:report` is high-frequency and has no descriptor row.
 		assert!(!DomainFastPathApplies(Wire::Progress_Report, Native));
 
-		// Families this hook does not own stay on the Echo dispatcher even
-		// when their tiers are native.
+		// Uncovered wires in the newly admitted families stay on the Echo
+		// dispatcher even when their tiers are native.
 		assert!(!DomainFastPathApplies("git:status", Native));
 
-		assert!(!DomainFastPathApplies("tasks:getTasks", Native));
+		assert!(!DomainFastPathApplies("tasks:fetchTasks", Native));
 
+		assert!(!DomainFastPathApplies("tasks:taskExecutions", Native));
+
+		// Provider-relay wires whose Echo arms forward to Cocoon are excluded
+		// from the classifier as well as from the descriptor table.
 		assert!(!DomainFastPathApplies("auth:getSessions", Native));
 
 		assert!(!DomainFastPathApplies("debug:startDebugging", Native));
+
+		assert!(!DomainFastPathApplies("debug:stopDebugging", Native));
+
+		assert!(!DomainFastPathApplies("debug:getSessions", Native));
 	}
 }
 

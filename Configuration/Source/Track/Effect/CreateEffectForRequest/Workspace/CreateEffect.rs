@@ -326,12 +326,16 @@ pub fn Fn<R:Runtime>(
 
 				#[cfg(not(feature = "ReactorWorkspaceState"))]
 				crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
-					Workspace, Folders,
+					&run_time.Environment.ApplicationState,
+
+					Folders,
 				);
 
 				#[cfg(feature = "ReactorWorkspaceState")]
 				crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
-					Workspace, Folders,
+					&run_time.Environment.ApplicationState,
+
+					Folders,
 				)
 				.await;
 
@@ -399,7 +403,7 @@ pub fn Fn<R:Runtime>(
 					"reason": 1, // TextDocumentSaveReason.Manual
 				});
 
-				let _ = tokio::time::timeout(
+				match tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
@@ -407,7 +411,28 @@ pub fn Fn<R:Runtime>(
 						WillSavePayload,
 					),
 				)
-				.await;
+				.await
+				{
+					Ok(Ok(())) => {},
+
+					Ok(Err(Error)) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [Workspace.Save] document.willSave \
+							 notification failed: {:?}",
+							Error
+						);
+					},
+
+					Err(Elapsed) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [Workspace.Save] document.willSave \
+							 notification timed out: {}",
+							Elapsed
+						);
+					},
+				}
 
 				let SaveResult = match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 					&run_time.Environment,
@@ -457,12 +482,37 @@ pub fn Fn<R:Runtime>(
 				// `onDidSaveTextDocument`
 				// fires for extension-triggered saves (format-on-save, etc.).
 				// A saveAs reports the target URI returned by Sky.
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$acceptModelSaved".to_string(),
-					serde_json::json!({ "uri": SavedURI }),
-				)
-				.await;
+				#[cfg(feature = "ReactorBestEffort")]
+				{
+					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+						"cocoon-main",
+
+						&("$acceptModelSaved".to_string()),
+
+						serde_json::json!({ "uri": SavedURI }),
+					);
+				}
+
+				#[cfg(not(feature = "ReactorBestEffort"))]
+				{
+					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$acceptModelSaved".to_string(),
+						serde_json::json!({ "uri": SavedURI }),
+					)
+					.await
+					{
+						Ok(()) => {},
+
+						Err(Error) => {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						},
+					}
+				}
 
 				Ok(SaveResult)
 			})

@@ -180,7 +180,8 @@ impl Search::Trait for MountainEnvironment {
 						};
 
 						if !Batch.is_empty() {
-							let _ = Handle.emit(
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(
+								&Handle,
 								"sky://search/progress",
 								json!({ "clientId": ClientID, "files": Batch }),
 							);
@@ -205,7 +206,8 @@ impl Search::Trait for MountainEnvironment {
 					};
 
 					if !Batch.is_empty() {
-						let _ = Handle.emit(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
+							&Handle,
 							"sky://search/progress",
 							json!({ "clientId": ClientID, "files": Batch }),
 						);

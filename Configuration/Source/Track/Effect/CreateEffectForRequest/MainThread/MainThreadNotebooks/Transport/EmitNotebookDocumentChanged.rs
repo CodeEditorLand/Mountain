@@ -13,7 +13,8 @@ pub(in super::super) fn Fn(
 
 	RawEvents:Vec<Value>,
 ) {
-	let _ = run_time.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&run_time.Environment.ApplicationHandle,
 		"sky://notebook/document-changed",
 		json!({
 			"dirty": Document

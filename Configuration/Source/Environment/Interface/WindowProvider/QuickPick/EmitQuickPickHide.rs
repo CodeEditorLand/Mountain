@@ -24,9 +24,11 @@ pub(crate) fn Fn(
 		Object.insert("dispose".to_string(), json!(Dispose));
 	}
 
-	let _ = Environment
-		.ApplicationHandle
-		.emit(SkyEvent::Enum::QuickPickHide.AsStr(), Payload);
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
+		SkyEvent::Enum::QuickPickHide.AsStr(),
+		Payload,
+	);
 }
 
 use std::collections::BTreeMap;

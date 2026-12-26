@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Shape_For_ArgKind` maps every `ReactorCommands::Descriptor::ArgKind`
-//!   variant to the structural shape its decoded value has:
+//!   variant and `Shape_For_Domain_ArgKind` maps every
+//!   `ReactorDomainCommands::Descriptor::ArgKind` variant to the structural
+//!   shape its decoded value has. Both functions share one shape table:
 //!   - `Path` -> `string | { fsPath: string } | { path: string } |
 //!     { external: string }`: a plain path string or a URI-like object carrying
 //!     one of the string fields `PathExtraction` reads (extra fields are
@@ -22,9 +24,11 @@
 //!     object without `buffer` (serialized to JSON bytes). Non-string/non-array
 //!     `buffer` values and non-string/array/object payloads are rejected, just
 //!     as `BufferBytes` rejects them.
-//! - This mapping is the single source of argument shapes for both
-//!   `DescriptorCodec` and the synthesized command descriptor parameters of
-//!   `MethodCodec`.
+//! - `Shape_For_ArgKind` is compiled only with `ReactorCommands`;
+//!   `Shape_For_Domain_ArgKind` only with `ReactorDomainCommands`.
+//! - This mapping is the single source of argument shapes for `DescriptorCodec`
+//!   (both the `ReactorCommands` and `ReactorDomainCommands` rows) and the
+//!   synthesized command descriptor parameters of `MethodCodec`.
 //!
 //! ## Limits
 //!
@@ -40,27 +44,42 @@
 
 use Reactor::Codec::Shape;
 
+#[cfg(feature = "ReactorCommands")]
 use crate::IPC::ReactorCommands::Descriptor::ArgKind;
+#[cfg(feature = "ReactorDomainCommands")]
+use crate::IPC::ReactorDomainCommands::Descriptor::ArgKind as Domain_ArgKind;
 
-/// Structural shape for one declared argument kind.
-pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
-	match Kind {
-		ArgKind::Enum::Path => {
+/// Structural shape for one `Path` argument.
+fn Path_Shape() -> Shape {
+	Shape::Union(vec![
+		Shape::String,
+		Shape::Object(vec![("fsPath".to_string(), Shape::String, false)]),
+		Shape::Object(vec![("path".to_string(), Shape::String, false)]),
+		Shape::Object(vec![("external".to_string(), Shape::String, false)]),
+	])
+}
+
+/// Structural shape for one `Content` argument.
+fn Content_Shape() -> Shape {
+	Shape::Union(vec![
+		Shape::String,
+		Shape::Array(Box::new(Shape::Any)),
+		Shape::Object(vec![(
+			"buffer".to_string(),
 			Shape::Union(vec![
 				Shape::String,
-				Shape::Object(vec![(
-					"fsPath".to_string(),
-					Shape::String,
-					false,
-				)]),
-				Shape::Object(vec![("path".to_string(), Shape::String, false)]),
-				Shape::Object(vec![(
-					"external".to_string(),
-					Shape::String,
-					false,
-				)]),
-			])
-		},
+				Shape::Array(Box::new(Shape::Any)),
+			]),
+			true,
+		)]),
+	])
+}
+
+/// Structural shape for one declared `ReactorCommands` argument kind.
+#[cfg(feature = "ReactorCommands")]
+pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
+	match Kind {
+		ArgKind::Enum::Path => Path_Shape(),
 
 		ArgKind::Enum::String => Shape::String,
 
@@ -70,19 +89,24 @@ pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
 
 		ArgKind::Enum::Number => Shape::Number,
 
-		ArgKind::Enum::Content => {
-			Shape::Union(vec![
-				Shape::String,
-				Shape::Array(Box::new(Shape::Any)),
-				Shape::Object(vec![(
-					"buffer".to_string(),
-					Shape::Union(vec![
-						Shape::String,
-						Shape::Array(Box::new(Shape::Any)),
-					]),
-					true,
-				)]),
-			])
-		},
+		ArgKind::Enum::Content => Content_Shape(),
+	}
+}
+
+/// Structural shape for one declared `ReactorDomainCommands` argument kind.
+#[cfg(feature = "ReactorDomainCommands")]
+pub fn Shape_For_Domain_ArgKind(Kind:Domain_ArgKind::Enum) -> Shape {
+	match Kind {
+		Domain_ArgKind::Enum::Path => Path_Shape(),
+
+		Domain_ArgKind::Enum::String => Shape::String,
+
+		Domain_ArgKind::Enum::Json => Shape::Any,
+
+		Domain_ArgKind::Enum::Bool => Shape::Boolean,
+
+		Domain_ArgKind::Enum::Number => Shape::Number,
+
+		Domain_ArgKind::Enum::Content => Content_Shape(),
 	}
 }

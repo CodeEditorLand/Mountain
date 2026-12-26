@@ -26,29 +26,34 @@
 //!   element values).
 //! - `MethodCodec::Validate_Result` validates a result value against the return
 //!   shape at the root path.
-//! - `DescriptorCodec::For(wire)` / `All()` derive argument codecs from
-//!   `ReactorCommands::Descriptor::All::Fn()`: `path`/`string` -> `String`,
-//!   `path` accepts a path string or URI-like object, `json` -> `Any`, `bool`
-//!   -> `Boolean`, `number` -> `Number`, `content` -> every `BufferBytes`
-//!   payload (`string | any[] | { buffer?: string | any[] }`). Descriptor
-//!   arguments are located by their declared `ArgSource` (`Positional`, `Named`
-//!   or `Field`) and validated with the same `Shape` rules. Descriptor results
-//!   are `Any`: `result_layout` is human-readable metadata, not a machine
-//!   schema.
+//! - `DescriptorCodec::For(wire)` / `All()` derive argument codecs from every
+//!   compiled command descriptor table: the twelve `ReactorCommands` file wires
+//!   when `ReactorCommands` is enabled and all 133 `ReactorDomainCommands`
+//!   wires when `ReactorDomainCommands` is enabled (`All()` merges both tables
+//!   in ascending wire order, so 145 rows with both features). `path`/`string`
+//!   -> `String`, `path` accepts a path string or URI-like object, `json` ->
+//!   `Any`, `bool` -> `Boolean`, `number` -> `Number`, `content` -> every
+//!   `BufferBytes` payload (`string | any[] | { buffer?: string | any[] }`).
+//!   Descriptor arguments are located by their declared `ArgSource`
+//!   (`Positional`, `Named` or `Field`) and validated with the same `Shape`
+//!   rules. Descriptor results are `Any`: `result_layout` is human-readable
+//!   metadata, not a machine schema.
 //! - `DescriptorCodec::Validate_Args_For_Decode` (and `Validate_Args_With(...,
 //!   Validation::Decode)`) is the decode-compatible validation mode: optional
 //!   boolean arguments accept any value because the runtime decoder coerces
-//!   non-booleans to `false`. `ReactorCommands::Decode::Fn::Fn` calls it
-//!   through `ReactorCommands::Decode::Validate` under the `ReactorCodecs`
-//!   feature after manual decode succeeds; decode error strings stay
-//!   authoritative and no accepted input is rejected.
+//!   non-booleans to `false`. `ReactorCommands::Decode::Fn::Fn` and
+//!   `ReactorDomainCommands::Decode::Fn::Fn` call it through their
+//!   `Decode::Validate` adapters under the `ReactorCodecs` feature after manual
+//!   decode succeeds; decode error strings stay authoritative and no accepted
+//!   input is rejected.
 //!
 //! ## Limits
 //!
-//! - Opt-in behind `ReactorCodecs`; without that feature `ReactorCommands`
-//!   decodes exactly as before and no validation runs. Under both features
-//!   validation is a post-decode structural consistency gate: the manual
-//!   decoder remains authoritative for acceptance, coercion and error text.
+//! - Opt-in behind `ReactorCodecs`; without that feature `ReactorCommands` and
+//!   `ReactorDomainCommands` decode exactly as before and no validation runs.
+//!   Under both features validation is a post-decode structural consistency
+//!   gate: the manual decoder remains authoritative for acceptance, coercion
+//!   and error text.
 //! - Strict `Shape` validation is structural and only approximates the runtime
 //!   decoders: `Path` objects need a string `fsPath`/`path`/`external` field
 //!   but non-empty and `file://` rules are runtime-only, content arrays are not
@@ -68,9 +73,14 @@
 //!   one-element tuple whose element is a pair, not as an array of pairs.
 //!   `DescriptorCodec` therefore keeps results as `Any`; canonical command
 //!   method return validation is advisory for such layouts.
-//! - Without `ReactorSchema` the canonical method set is empty; without
-//!   `ReactorCommands` the descriptor codec set is empty. Both features are
-//!   enabled by `ReactorBackend`.
+//! - Without `ReactorSchema` the canonical method set is empty; without both
+//!   `ReactorCommands` and `ReactorDomainCommands` the descriptor codec set is
+//!   empty (`For` returns `None`, `All` returns an empty vector). Only rows
+//!   compiled under the matching feature are visible: `ReactorCommands` alone
+//!   yields the twelve file wires, `ReactorDomainCommands` alone yields the 133
+//!   domain wires, and both together yield 145. `ReactorCodecs`,
+//!   `ReactorCommands` and `ReactorDomainCommands` are all enabled by
+//!   `ReactorBackend`.
 //! - Named/opaque shapes (`Uri`, `TextDocument`, `Partial<T>`, `Thenable<T>`,
 //!   functions, ...) accept any JSON value; the codecs validate structure, not
 //!   TypeScript assignability, and never execute anything.
@@ -107,12 +117,14 @@ mod DescriptorArg_Impl;
 
 pub use DescriptorArg_Impl::{DescriptorArg, DescriptorArgSource};
 
-#[cfg(feature = "ReactorCommands")]
+#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
 #[path = "ReactorCodecs/ArgShape.rs"]
 mod ArgShape_Impl;
 
 #[cfg(feature = "ReactorCommands")]
 pub use ArgShape_Impl::Shape_For_ArgKind;
+#[cfg(feature = "ReactorDomainCommands")]
+pub use ArgShape_Impl::Shape_For_Domain_ArgKind;
 
 #[path = "ReactorCodecs/DescriptorCodec.rs"]
 mod DescriptorCodec_Impl;

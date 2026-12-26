@@ -222,7 +222,8 @@ pub fn Fn<R:Runtime>(
 						.await;
 				};
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://tests/controller-created",
 					json!({
 						"capabilities": Capabilities,
@@ -292,14 +293,14 @@ pub fn Fn<R:Runtime>(
 						if let Some(ProfileID) =
 							Key.strip_prefix(&ProfilePrefix)
 						{
-							let _ =
-								run_time.Environment.ApplicationHandle.emit(
-									"sky://tests/profile-removed",
-									json!({
-										"controllerId": ControllerID,
-										"profileId": ProfileID,
-									}),
-								);
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(
+								&run_time.Environment.ApplicationHandle,
+								"sky://tests/profile-removed",
+								json!({
+									"controllerId": ControllerID,
+									"profileId": ProfileID,
+								}),
+							);
 						}
 					}
 				}
@@ -462,7 +463,8 @@ pub fn Fn<R:Runtime>(
 						)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile",
 						json!({ "profile": Profile }),
 					);
@@ -496,7 +498,8 @@ pub fn Fn<R:Runtime>(
 				crate::MainThreadWrite!(State.RunConfigs, Remove(&Key));
 
 				if !ControllerID.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile-removed",
 						json!({
 							"controllerId": ControllerID,
@@ -550,7 +553,8 @@ pub fn Fn<R:Runtime>(
 				}
 
 				if !ControllerID.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile-updated",
 						json!({
 							"controllerId": ControllerID,
@@ -655,7 +659,8 @@ pub fn Fn<R:Runtime>(
 						)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-started",
 						json!({
 							"continuous": false,
@@ -813,7 +818,8 @@ pub fn Fn<R:Runtime>(
 					}
 
 					if !ErrorUpdates.is_empty() {
-						let _ = run_time.Environment.ApplicationHandle.emit(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
+							&run_time.Environment.ApplicationHandle,
 							"sky://tests/run-updated",
 							json!({
 								"controllerId": ControllerID,
@@ -852,7 +858,8 @@ pub fn Fn<R:Runtime>(
 						})
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-ended",
 						json!({
 							"controllerId": ControllerID,
@@ -956,7 +963,8 @@ pub fn Fn<R:Runtime>(
 					)
 				);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://tests/run-started",
 					json!({
 						"continuous": Continuous,
@@ -1020,7 +1028,8 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://tests/run-ended",
 					json!({
 						"controllerId": ControllerID,
@@ -1079,7 +1088,8 @@ pub fn Fn<R:Runtime>(
 						})
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/task-started",
 						json!({
 							"runId": RunID,
@@ -1120,7 +1130,8 @@ pub fn Fn<R:Runtime>(
 						})
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/task-finished",
 						json!({
 							"runId": RunID,
@@ -1205,22 +1216,20 @@ pub fn Fn<R:Runtime>(
 									},)
 								);
 
-								let _ = run_time
-									.Environment
-									.ApplicationHandle
-									.emit(
-										"sky://tests/result",
-										json!({
-											"controllerId": ControllerID,
-											"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
-											"message": Update.get("message").cloned().unwrap_or(Value::Null),
-											"runId": RunID,
-											"state": TestState,
-											"stateName": StateName(TestState),
-											"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
-											"testId": TestID,
-										}),
-									);
+								let _ = crate::IPC::SkyEmit::LogSkyEmit(
+									&run_time.Environment.ApplicationHandle,
+									"sky://tests/result",
+									json!({
+										"controllerId": ControllerID,
+										"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
+										"message": Update.get("message").cloned().unwrap_or(Value::Null),
+										"runId": RunID,
+										"state": TestState,
+										"stateName": StateName(TestState),
+										"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
+										"testId": TestID,
+									}),
+								);
 							}
 						},
 
@@ -1293,7 +1302,8 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://tests/run-updated",
 					json!({
 						"controllerId": ControllerID,
@@ -1345,7 +1355,8 @@ pub fn Fn<R:Runtime>(
 						.and_then(|Run| Run.get("controllerId").cloned())
 						.unwrap_or(Value::Null);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
 							"controllerId": ControllerID,
@@ -1392,7 +1403,8 @@ pub fn Fn<R:Runtime>(
 						.and_then(|Run| Run.get("controllerId").cloned())
 						.unwrap_or(Value::Null);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/coverage",
 						json!({
 							"controllerId": ControllerID,
@@ -1443,7 +1455,8 @@ pub fn Fn<R:Runtime>(
 						.and_then(|Run| Run.get("controllerId").cloned())
 						.unwrap_or(Value::Null);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
 							"controllerId": ControllerID,
@@ -1512,7 +1525,8 @@ pub fn Fn<R:Runtime>(
 						.and_then(|Run| Run.get("controllerId").cloned())
 						.unwrap_or(Value::Null);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/result",
 						json!({
 							"controllerId": ControllerID,
@@ -1525,7 +1539,8 @@ pub fn Fn<R:Runtime>(
 						}),
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
 							"controllerId": ControllerID,
@@ -1610,7 +1625,8 @@ pub fn Fn<R:Runtime>(
 				}
 
 				if !RunID.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
 							"controllerId": ControllerID,
@@ -1692,7 +1708,8 @@ pub fn Fn<R:Runtime>(
 						Insert(ControllerID.clone(), Value::Array(Accumulated),)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/diff",
 						json!({
 							"controllerId": ControllerID,
@@ -2078,7 +2095,8 @@ pub fn Fn<R:Runtime>(
 						})
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-ended",
 						json!({
 							"controllerId": ControllerID,

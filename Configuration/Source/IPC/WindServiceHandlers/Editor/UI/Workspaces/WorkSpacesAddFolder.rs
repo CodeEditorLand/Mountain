@@ -7,6 +7,12 @@
 //!   argument 1 (default `""`), builds a folder at index `len(folders)`,
 //!   appends it and notifies through `UpdateWorkSpaceFoldersAndNotify`; returns
 //!   `null`.
+//! - When the add creates or changes the folder-only workspace identity (for
+//!   example the first folder of an empty window),
+//!   `UpdateWorkSpaceFoldersAndNotify` reconciles the workspace memento: it
+//!   derives the identifier from the folder URI, publishes
+//!   `WorkSpaceMementoPath` and hydrates the snapshot before the delta is
+//!   dispatched. Adding a non-identity folder preserves the live snapshot.
 //! - `MUST` ignore a folder DTO construction failure and return `null` without
 //!   adding (mechanism: `match` on `Result`).
 //! - Refuses a missing or non-string URI by returning `"workspaces:addFolder
@@ -45,7 +51,9 @@ pub async fn Fn(
 
 	let Name = ArgString(&Arguments, 1);
 
-	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
+	let ApplicationState = &RunTime.Environment.ApplicationState;
+
+	let Workspace = &ApplicationState.Workspace;
 
 	let mut Folders = Workspace.GetWorkSpaceFolders();
 
@@ -60,10 +68,10 @@ pub async fn Fn(
 			Folders.push(Folder);
 
 			#[cfg(not(feature = "ReactorWorkspaceState"))]
-			UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
+			UpdateWorkSpaceFoldersAndNotify(ApplicationState, Folders);
 
 			#[cfg(feature = "ReactorWorkspaceState")]
-			UpdateWorkSpaceFoldersAndNotify(Workspace, Folders).await;
+			UpdateWorkSpaceFoldersAndNotify(ApplicationState, Folders).await;
 		},
 
 		Err(_) => {},

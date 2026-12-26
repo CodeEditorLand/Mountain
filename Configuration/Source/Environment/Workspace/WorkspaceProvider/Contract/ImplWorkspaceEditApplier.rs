@@ -58,7 +58,8 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 			}
 
 			// Tier 1: workbench-open document → emit Sky event.
-			let _ = self.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&self.ApplicationHandle,
 				"sky://editor/applyEdits",
 				serde_json::json!({
 					"edits": TextEdits,

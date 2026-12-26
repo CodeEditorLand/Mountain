@@ -63,7 +63,8 @@ pub(crate) async fn Fn(
 			// content without waiting for the extension to set it again.
 			match env.ApplicationState.Feature.Webviews.GetHTML(&handle) {
 				Some(StoredHTML) if !StoredHTML.is_empty() => {
-					let _ = env.ApplicationHandle.emit::<Value>(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&env.ApplicationHandle,
 						SkyEvent::Enum::WebviewSetHTML.AsStr(),
 						json!({ "handle": handle, "html": StoredHTML }),
 					);

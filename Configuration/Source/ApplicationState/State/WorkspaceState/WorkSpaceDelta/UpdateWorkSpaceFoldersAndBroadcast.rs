@@ -10,32 +10,68 @@
 /// Under `ReactorWorkspaceState` this is an `async fn`: it awaits the folder
 /// replacement through the workspace reactor (which returns the delta) before
 /// broadcasting. The default mode signature is synchronous.
+///
+/// # Workspace memento lifecycle
+///
+/// Captures the workspace identifier before replacing the folders and
+/// reconciles the workspace memento path and snapshot after the replacement,
+/// before emitting `sky://workspaces/changed`: a changed identity repoints and
+/// hydrates the new workspace, an empty window (`NO_WORKSPACE`) clears the path
+/// and resets the snapshot, and an unchanged identity preserves the live
+/// snapshot. When `ClearConfigurationPath` is true the configuration path is
+/// cleared before replacing folders, so folder-only open and close-to-empty
+/// flows derive the identifier from the folder URI (or `NO_WORKSPACE`) instead
+/// of a stale `.code-workspace` path; `EnterWorkSpace` passes false because it
+/// records and hydrates its configuration path itself before broadcasting.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::Struct,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
-) {
-	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
-	BroadcastAndNotify(ApplicationHandle, State, Added, Removed);
+	ClearConfigurationPath:bool,
+) {
+	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
+
+	if ClearConfigurationPath {
+		State.Workspace.SetConfigurationPath(None);
+	}
+
+	let (Added, Removed) =
+		State.Workspace.SetWorkSpaceFoldersReturnDelta(Folders);
+
+	super::WorkspaceMemento::SyncReconcile(State, &PreviousIdentifier);
+
+	BroadcastAndNotify(ApplicationHandle, &State.Workspace, Added, Removed);
 }
 
 /// `ReactorWorkspaceState` mode: awaits the folder replacement through the
-/// workspace reactor, then broadcasts the returned delta.
+/// workspace reactor, reconciles the workspace memento, then broadcasts the
+/// returned delta.
 #[cfg(feature = "ReactorWorkspaceState")]
 pub async fn Fn<R:tauri::Runtime>(
 	ApplicationHandle:&tauri::AppHandle<R>,
 
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::Struct,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
-) {
-	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders).await;
 
-	BroadcastAndNotify(ApplicationHandle, State, Added, Removed);
+	ClearConfigurationPath:bool,
+) {
+	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
+
+	if ClearConfigurationPath {
+		State.Workspace.SetConfigurationPath(None).await;
+	}
+
+	let (Added, Removed) =
+		State.Workspace.SetWorkSpaceFoldersReturnDelta(Folders).await;
+
+	super::WorkspaceMemento::Reconcile(State, &PreviousIdentifier).await;
+
+	BroadcastAndNotify(ApplicationHandle, &State.Workspace, Added, Removed);
 }
 
 /// Emits the broadcast, persists the additions and spawns the delta dispatch

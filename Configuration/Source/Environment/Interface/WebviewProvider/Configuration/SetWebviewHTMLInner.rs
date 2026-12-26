@@ -62,13 +62,20 @@ pub(crate) async fn Fn(
 		{
 			let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
 
-			let _ = IPCProvider
+			if let Err(Error) = IPCProvider
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
 					"ExtHostWebviews$onMissingCsp".to_string(),
 					json!([handle.clone(), Webview.ExtensionIdentifier]),
 				)
-				.await;
+				.await
+			{
+				crate::dev_log!(
+					"ipc",
+					"warn: [SkyEmit] Cocoon notification failed: {:?}",
+					Error
+				);
+			}
 		}
 	}
 

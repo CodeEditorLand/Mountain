@@ -92,7 +92,7 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		let Environment = Environment.clone();
 
 		tauri::async_runtime::spawn(async move {
-			let _ = Environment
+			if let Err(Error) = Environment
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
 					"$onDidChangeBreakpoints".to_string(),
@@ -102,7 +102,14 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 						"removed": Removed,
 					}),
 				)
-				.await;
+				.await
+			{
+				crate::dev_log!(
+					"ipc",
+					"warn: [SkyEmit] Cocoon notification failed: {:?}",
+					Error
+				);
+			}
 		});
 	}
 }

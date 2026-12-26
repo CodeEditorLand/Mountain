@@ -52,38 +52,138 @@ pub(crate) async fn Fn(
 	);
 
 	if BatteryChanged {
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-			"ExtHostPower$onDidChangeOnBatteryPower".to_string(),
-			json!([Current.Battery]),
-		)
-		.await;
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+				"cocoon-main",
+
+				&("ExtHostPower$onDidChangeOnBatteryPower".to_string()),
+
+				json!([Current.Battery]),
+			);
+		}
+
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		{
+			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"ExtHostPower$onDidChangeOnBatteryPower".to_string(),
+				json!([Current.Battery]),
+			)
+			.await
+			{
+				Ok(()) => {},
+
+				Err(Error) => {
+					crate::dev_log!(
+						"ipc",
+						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+						Error
+					);
+				},
+			}
+		}
 	}
 
 	if ThermalChanged {
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-			"ExtHostPower$onDidChangeThermalState".to_string(),
-			json!([Current.Thermal]),
-		)
-		.await;
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+				"cocoon-main",
+
+				&("ExtHostPower$onDidChangeThermalState".to_string()),
+
+				json!([Current.Thermal]),
+			);
+		}
+
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		{
+			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"ExtHostPower$onDidChangeThermalState".to_string(),
+				json!([Current.Thermal]),
+			)
+			.await
+			{
+				Ok(()) => {},
+
+				Err(Error) => {
+					crate::dev_log!(
+						"ipc",
+						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+						Error
+					);
+				},
+			}
+		}
 	}
 
 	if LockChanged {
 		if Current.Locked {
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"ExtHostPower$onDidLockScreen".to_string(),
-				json!([]),
-			)
-			.await;
+			#[cfg(feature = "ReactorBestEffort")]
+			{
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+					"cocoon-main",
+
+					&("ExtHostPower$onDidLockScreen".to_string()),
+
+					json!([]),
+				);
+			}
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
+			{
+				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostPower$onDidLockScreen".to_string(),
+					json!([]),
+				)
+				.await
+				{
+					Ok(()) => {},
+
+					Err(Error) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						);
+					},
+				}
+			}
 		} else {
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"ExtHostPower$onDidUnlockScreen".to_string(),
-				json!([]),
-			)
-			.await;
+			#[cfg(feature = "ReactorBestEffort")]
+			{
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+					"cocoon-main",
+
+					&("ExtHostPower$onDidUnlockScreen".to_string()),
+
+					json!([]),
+				);
+			}
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
+			{
+				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"ExtHostPower$onDidUnlockScreen".to_string(),
+					json!([]),
+				)
+				.await
+				{
+					Ok(()) => {},
+
+					Err(Error) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						);
+					},
+				}
+			}
 		}
 	}
 }

@@ -98,23 +98,79 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						.await;
 
 					if Persisted {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-							"cocoon-main".to_string(),
+						#[cfg(feature = "ReactorBestEffort")]
+						{
+							crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+								"cocoon-main",
 
-							"$onDidGrantWorkspaceTrust".to_string(),
+								&("$onDidGrantWorkspaceTrust".to_string()),
 
-							serde_json::json!({}),
-						)
-						.await;
+								serde_json::json!({}),
+							);
+						}
+
+						#[cfg(not(feature = "ReactorBestEffort"))]
+						{
+							match crate::Vine::Client::Dispatch::SendNotification::Fn(
+								"cocoon-main".to_string(),
+
+								"$onDidGrantWorkspaceTrust".to_string(),
+
+								serde_json::json!({}),
+							)
+							.await
+							{
+								Ok(()) => {},
+
+								Err(Error) => {
+									crate::dev_log!(
+										"ipc",
+
+										"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+										Error
+									);
+								},
+							}
+						}
 					}
 
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$onDidChangeWorkspaceTrustedFolders".to_string()),
+
+							serde_json::json!({ "trusted": Persisted }),
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
-							"$onDidChangeWorkspaceTrustedFolders".to_string(),
+
+							"$onDidChangeWorkspaceTrustedFolders"
+							.to_string(),
+
 							serde_json::json!({ "trusted": Persisted }),
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
 				Ok(Persisted)
@@ -157,21 +213,74 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				self.ApplicationState.Workspace.SetTrustStatus(Persisted).await;
 
 				if Persisted {
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$onDidGrantWorkspaceTrust".to_string()),
+
+							serde_json::json!({}),
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$onDidGrantWorkspaceTrust".to_string(),
+
 							serde_json::json!({}),
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$onDidChangeWorkspaceTrustedFolders".to_string(),
-					serde_json::json!({ "trusted": Persisted }),
-				)
-				.await;
+				#[cfg(feature = "ReactorBestEffort")]
+				{
+					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+						"cocoon-main",
+
+						&("$onDidChangeWorkspaceTrustedFolders".to_string()),
+
+						serde_json::json!({ "trusted": Persisted }),
+					);
+				}
+
+				#[cfg(not(feature = "ReactorBestEffort"))]
+				{
+					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$onDidChangeWorkspaceTrustedFolders".to_string(),
+						serde_json::json!({ "trusted": Persisted }),
+					)
+					.await
+					{
+						Ok(()) => {},
+
+						Err(Error) => {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						},
+					}
+				}
 			}
 		}
 
@@ -283,7 +392,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		PersistWorkspaceTrust(self, Trusted).await;
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			"sky://workspace/trustChanged",
 			serde_json::json!({ "trusted": Trusted }),
 		);
@@ -294,20 +404,70 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			// (false -> true); `$onDidChangeWorkspaceTrustedFolders` fires on
 			// every trust change.
 			if Trusted {
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$onDidGrantWorkspaceTrust".to_string(),
-					serde_json::json!({}),
-				)
-				.await;
+				#[cfg(feature = "ReactorBestEffort")]
+				{
+					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+						"cocoon-main",
+
+						&("$onDidGrantWorkspaceTrust".to_string()),
+
+						serde_json::json!({}),
+					);
+				}
+
+				#[cfg(not(feature = "ReactorBestEffort"))]
+				{
+					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"$onDidGrantWorkspaceTrust".to_string(),
+						serde_json::json!({}),
+					)
+					.await
+					{
+						Ok(()) => {},
+
+						Err(Error) => {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						},
+					}
+				}
 			}
 
-			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-				"cocoon-main".to_string(),
-				"$onDidChangeWorkspaceTrustedFolders".to_string(),
-				serde_json::json!({ "trusted": Trusted }),
-			)
-			.await;
+			#[cfg(feature = "ReactorBestEffort")]
+			{
+				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+					"cocoon-main",
+
+					&("$onDidChangeWorkspaceTrustedFolders".to_string()),
+
+					serde_json::json!({ "trusted": Trusted }),
+				);
+			}
+
+			#[cfg(not(feature = "ReactorBestEffort"))]
+			{
+				match crate::Vine::Client::Dispatch::SendNotification::Fn(
+					"cocoon-main".to_string(),
+					"$onDidChangeWorkspaceTrustedFolders".to_string(),
+					serde_json::json!({ "trusted": Trusted }),
+				)
+				.await
+				{
+					Ok(()) => {},
+
+					Err(Error) => {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						);
+					},
+				}
+			}
 		}
 
 		dev_log!(
@@ -1117,12 +1277,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Changed {
 			#[cfg(not(feature = "ReactorWorkspaceState"))]
 			crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
-				Workspace, Folders,
+				&self.ApplicationState,
+
+				Folders,
 			);
 
 			#[cfg(feature = "ReactorWorkspaceState")]
 			crate::ApplicationState::State::WorkspaceState::WorkSpaceDelta::UpdateWorkSpaceFoldersAndNotify::Fn(
-				Workspace, Folders,
+				&self.ApplicationState,
+
+				Folders,
 			)
 			.await;
 		}

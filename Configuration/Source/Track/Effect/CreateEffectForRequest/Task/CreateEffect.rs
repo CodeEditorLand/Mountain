@@ -192,7 +192,8 @@ pub fn Fn<R:Runtime>(
 						.map(super::Commands::TaskEventID::Fn)
 						.unwrap_or_else(|| ID.clone());
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://task/completed",
 						json!({
 							"exitCode": ExitCode,
@@ -210,7 +211,7 @@ pub fn Fn<R:Runtime>(
 						let Prefix =
 							Target::Enum::ExtHostTaskService.GetTargetPrefix();
 
-						let _ = IPCProvider
+						if let Err(Error) = IPCProvider
 							.SendNotificationToSideCar(
 								"cocoon-main".to_string(),
 								format!("{}$onDidEndTaskProcess", Prefix),
@@ -219,15 +220,29 @@ pub fn Fn<R:Runtime>(
 									"id": super::Commands::TaskEventID::Fn(TaskID),
 								}]),
 							)
-							.await;
+							.await
+						{
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						}
 
-						let _ = IPCProvider
+						if let Err(Error) = IPCProvider
 							.SendNotificationToSideCar(
 								"cocoon-main".to_string(),
 								format!("{}$onDidEndTask", Prefix),
 								json!([{ "id": super::Commands::TaskEventID::Fn(TaskID) }]),
 							)
-							.await;
+							.await
+						{
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						}
 					}
 				}
 

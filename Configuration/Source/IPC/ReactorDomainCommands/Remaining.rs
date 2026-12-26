@@ -1,9 +1,9 @@
-//! # LibraryMountain::IPC::ReactorDomainCommands::Remaining: typed decode for the remaining native command, keybinding, decoration and localPty wires
+//! # LibraryMountain::IPC::ReactorDomainCommands::Remaining: typed decode for the remaining native command, keybinding, decoration, localPty, git and task wires
 //!
 //! ## Contract
 //!
 //! - `Decode(Wire, Arguments) -> Result<Option<Command::Enum>, String>` decodes
-//!   the 18 descriptor rows that are not mapped by the original `Decode::Fn`
+//!   the 31 descriptor rows that are not mapped by the original `Decode::Fn`
 //!   match; every other wire returns `Ok(None)` unchanged.
 //! - `commands:execute` and `commands:executeCommand` read the required string
 //!   `command_id` at position 0 (a missing or non-string value reproduces the
@@ -49,10 +49,23 @@
 //!   optional decoration at position 1 (`Value::Null` when absent);
 //!   `decorations:clear` reads the required string URI at position 0 (missing
 //!   or non-string -> `"decorations:clear requires uri"`).
+//! - `git:cancel`, `git:checkout`, `git:clone`, `git:exec`, `git:fetch`,
+//!   `git:isAvailable`, `git:pull`, `git:push`, `git:revListCount` and
+//!   `git:revParse` carry the full positional argument vector verbatim because
+//!   each `SourceControl::Git::Handle::*` handler owns its positional/object
+//!   shape and its own error strings (`git:fetch requires repoPath`, `git:exec
+//!   requires non-empty Arguments`, ...); the descriptors declare the leading
+//!   optional JSON slots and decoding never rejects an argument vector the
+//!   router would accept.
+//! - `tasks:executeTask`, `tasks:getTasks` and `tasks:getTaskExecution` carry
+//!   the raw first positional argument (`Value::Null` when absent) exactly as
+//!   `Track::Effect::CreateEffectForRequest::Task::RouteCommand` reads
+//!   `Arguments.first().cloned().unwrap_or(Value::Null)`; trailing arguments
+//!   are ignored by the router and are not carried.
 //!
 //! ## Limits
 //!
-//! - Only the 18 wires in this slice are mapped; any other wire returns
+//! - Only the 31 wires in this slice are mapped; any other wire returns
 //!   `Ok(None)`.
 //! - The decode rules above deliberately follow the existing handlers' coercers
 //!   (`Texted`, `Numbered`, `ArgVal`, `Flagged`) rather than the stricter
@@ -115,6 +128,48 @@ pub fn Decode(
 
 				decoration:Arguments.get(1).cloned().unwrap_or(Value::Null),
 			})
+		},
+
+		Ipc::Git_Cancel => {
+			Some(Command::Enum::GitCancel { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Checkout => {
+			Some(Command::Enum::GitCheckout { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Clone => {
+			Some(Command::Enum::GitClone { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Exec => {
+			Some(Command::Enum::GitExec { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Fetch => {
+			Some(Command::Enum::GitFetch { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Is_Available => {
+			Some(Command::Enum::GitIsAvailable { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Pull => {
+			Some(Command::Enum::GitPull { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Push => {
+			Some(Command::Enum::GitPush { arguments:Arguments.to_vec() })
+		},
+
+		Ipc::Git_Rev_List_Count => {
+			Some(Command::Enum::GitRevListCount {
+				arguments:Arguments.to_vec(),
+			})
+		},
+
+		Ipc::Git_Rev_Parse => {
+			Some(Command::Enum::GitRevParse { arguments:Arguments.to_vec() })
 		},
 
 		Ipc::Keybinding_Add => {
@@ -224,6 +279,24 @@ pub fn Decode(
 
 		Ipc::Local_PTY_Uninstall_All_Auto_Replies => {
 			Some(Command::Enum::LocalPtyUninstallAllAutoReplies)
+		},
+
+		Ipc::Tasks_Execute_Task => {
+			Some(Command::Enum::TasksExecuteTask {
+				task:Arguments.first().cloned().unwrap_or(Value::Null),
+			})
+		},
+
+		Ipc::Tasks_Get_Task_Execution => {
+			Some(Command::Enum::TasksGetTaskExecution {
+				request:Arguments.first().cloned().unwrap_or(Value::Null),
+			})
+		},
+
+		Ipc::Tasks_Get_Tasks => {
+			Some(Command::Enum::TasksGetTasks {
+				filter:Arguments.first().cloned().unwrap_or(Value::Null),
+			})
 		},
 
 		Ipc::Themes_Set => {

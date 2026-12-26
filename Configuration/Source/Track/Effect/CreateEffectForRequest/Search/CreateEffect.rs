@@ -158,7 +158,8 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://search/progress",
 					json!({
 						"data": Parameters.get(2).cloned().unwrap_or(Value::Null),

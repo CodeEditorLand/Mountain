@@ -16,7 +16,8 @@ pub(in super::super) fn Fn(
 
 	Editor:&Value,
 ) {
-	let _ = run_time.Environment.ApplicationHandle.emit(
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&run_time.Environment.ApplicationHandle,
 		"sky://notebook/editor-properties-changed",
 		json!({
 			"editorId": EditorID,

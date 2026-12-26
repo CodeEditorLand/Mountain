@@ -317,8 +317,15 @@ impl Executor::Trait for MountainEnvironment {
 						match self.ApplicationHandle.get_webview_window("main")
 						{
 							Some(Window) => {
-								let _ = Window
-									.emit("sky://command/execute", Payload);
+								if let Err(Error) = Window
+									.emit("sky://command/execute", Payload)
+								{
+									crate::dev_log!(
+										"ipc",
+										"warn: [SkyEmit] window emit failed: {:?}",
+										Error
+									);
+								}
 							},
 
 							None => {},

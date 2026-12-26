@@ -190,7 +190,8 @@ pub fn Fn<R:Runtime>(
 
 				let Data = StringAt(&Parameters, 1);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://terminal/data",
 					json!({ "data": Data, "id": ID }),
 				);
@@ -213,27 +214,84 @@ pub fn Fn<R:Runtime>(
 				// registry entry and tell the ext host the terminal closed.
 				let WasExtension = crate::Environment::TerminalProvider::Extensions::RemoveExtensionTerminal::Fn(ID);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://terminal/exit",
 					json!({ "exitCode": ExitCode, "id": ID }),
 				);
 
 				if WasExtension {
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$acceptTerminalClosed".to_string()),
+
+							json!({ "id": ID }),
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTerminalClosed".to_string(),
+
 							json!({ "id": ID }),
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
 
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
+
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$closeTerminal".to_string()),
+
+							json!([ID]),
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$closeTerminal".to_string(),
+
 							json!([ID]),
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
 				Ok(json!(null))
@@ -249,7 +307,8 @@ pub fn Fn<R:Runtime>(
 				let Property =
 					Parameters.get(1).cloned().unwrap_or(Value::Null);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://terminal/property-changed",
 					json!({ "id": ID, "property": Property }),
 				);
@@ -269,7 +328,8 @@ pub fn Fn<R:Runtime>(
 
 				let Cwd = StringAt(&Parameters, 2);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://terminal/processId",
 					json!({ "cwd": Cwd, "id": ID, "pid": PID }),
 				);

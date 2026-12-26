@@ -11,28 +11,47 @@
 /// Under `ReactorWorkspaceState` this is an `async fn`: it awaits the folder
 /// replacement through the workspace reactor (which returns the delta) before
 /// dispatching the delta. The default mode signature is synchronous.
+///
+/// # Workspace memento lifecycle
+///
+/// Captures the workspace identifier before replacing the folders and
+/// reconciles the workspace memento path and snapshot after the replacement,
+/// before dispatching the delta: a changed identity repoints and hydrates the
+/// new workspace, an empty window (`NO_WORKSPACE`) clears the path and resets
+/// the snapshot, and an unchanged identity preserves the live snapshot.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn(
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::Struct,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
-	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
+	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
-	Notify(State, Added, Removed);
+	let (Added, Removed) =
+		State.Workspace.SetWorkSpaceFoldersReturnDelta(Folders);
+
+	super::WorkspaceMemento::SyncReconcile(State, &PreviousIdentifier);
+
+	Notify(&State.Workspace, Added, Removed);
 }
 
 /// `ReactorWorkspaceState` mode: awaits the folder replacement through the
-/// workspace reactor, then dispatches the returned delta.
+/// workspace reactor, reconciles the workspace memento, then dispatches the
+/// returned delta.
 #[cfg(feature = "ReactorWorkspaceState")]
 pub async fn Fn(
-	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
+	State:&crate::ApplicationState::State::ApplicationState::Struct,
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
-	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders).await;
+	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
-	Notify(State, Added, Removed);
+	let (Added, Removed) =
+		State.Workspace.SetWorkSpaceFoldersReturnDelta(Folders).await;
+
+	super::WorkspaceMemento::Reconcile(State, &PreviousIdentifier).await;
+
+	Notify(&State.Workspace, Added, Removed);
 }
 
 /// Dispatches a non-empty delta on the current tokio runtime. An empty delta

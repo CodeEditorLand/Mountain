@@ -92,7 +92,8 @@ impl Testing::Trait for MountainEnvironment {
 				}
 			})?;
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::TestsControllerCreated.AsStr(),
 			json!({
 				"capabilities": 0,
@@ -432,7 +433,8 @@ impl Testing::Trait for MountainEnvironment {
 					})
 				);
 
-				let _ = self.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&self.ApplicationHandle,
 					SkyEvent::Enum::TestsRunEnded.AsStr(),
 					json!({
 						"controllerId": ControllerIdentifier,
@@ -797,7 +799,8 @@ impl Testing::Trait for MountainEnvironment {
 		}
 
 		if !Updates.is_empty() {
-			let _ = self.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&self.ApplicationHandle,
 				"sky://tests/run-updated",
 				json!({
 					"controllerId": ControllerID,
@@ -1136,7 +1139,8 @@ impl Testing::Trait for MountainEnvironment {
 				ControllerID, Error
 			);
 
-			let _ = self.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&self.ApplicationHandle,
 				SkyEvent::Enum::TestPayload.AsStr(),
 				json!({
 					"controllerId": ControllerID,

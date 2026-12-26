@@ -210,10 +210,16 @@ pub(crate) async fn Fn(
 				.SetHTML(&handle, CachedHTML.clone())
 				.await;
 
-			let _ = WebviewWindow.emit::<Value>(
+			if let Err(Error) = WebviewWindow.emit::<Value>(
 				SkyEvent::Enum::WebviewSetHTML.AsStr(),
 				json!({ "handle": handle, "html": CachedHTML }),
-			);
+			) {
+				crate::dev_log!(
+					"ipc",
+					"warn: [SkyEmit] window emit failed: {:?}",
+					Error
+				);
+			}
 		}
 	}
 

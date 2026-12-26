@@ -87,17 +87,47 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 			continue;
 		}
 
-		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-			"$onFileEvent".to_string(),
-			json!({
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+				"cocoon-main",
+
+				&("$onFileEvent".to_string()),
+
+				json!({
 				"changed": Changed,
 				"created": Created,
 				"deleted": Deleted,
 				"session": Watch.Session,
-			}),
-		)
-		.await;
+				}),
+			);
+		}
+
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		{
+			match crate::Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$onFileEvent".to_string(),
+				json!({
+				"changed": Changed,
+				"created": Created,
+				"deleted": Deleted,
+				"session": Watch.Session,
+				}),
+			)
+			.await
+			{
+				Ok(()) => {},
+
+				Err(Error) => {
+					crate::dev_log!(
+						"ipc",
+						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+						Error
+					);
+				},
+			}
+		}
 	}
 }
 

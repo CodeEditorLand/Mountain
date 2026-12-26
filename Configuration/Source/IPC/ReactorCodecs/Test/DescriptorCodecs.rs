@@ -1,10 +1,13 @@
-//! # LibraryMountain::IPC::ReactorCodecs::Test::DescriptorCodecs: the twelve command wires
+//! # LibraryMountain::IPC::ReactorCodecs::Test::DescriptorCodecs: the twelve file command wires
 //!
 //! ## Contract
 //!
-//! - `DescriptorCodec::All()` derives one codec per row of
-//!   `ReactorCommands::Descriptor::All::Fn()` in wire order; `For(wire)`
-//!   returns the same codec and `None` for unknown wires.
+//! - `DescriptorCodec::All()` includes one codec per row of
+//!   `ReactorCommands::Descriptor::All::Fn()` in ascending wire order, merged
+//!   with the `ReactorDomainCommands` rows when that feature is also enabled;
+//!   `For(wire)` returns the same codec for every file wire and `None` for
+//!   unknown wires. The domain rows and the merged table are covered by
+//!   `DomainDescriptorCodecs`.
 //! - Argument names, required flags, sources and shapes match the declared
 //!   `ArgSpec` rows: `path` -> string or URI-like object union, `string` ->
 //!   `String`, `json` -> `Any`, `bool` -> `Boolean`, `number` -> `Number`,
@@ -146,13 +149,22 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 	let Codecs = DescriptorCodec::All();
 
-	assert_eq!(Codecs.len(), Commands.len());
-
 	let Wires:Vec<&str> =
 		Codecs.iter().map(|Codec| Codec.wire.as_str()).collect();
 
-	let Expected:Vec<&str> =
+	let mut Expected:Vec<&str> =
 		Commands.iter().map(|Command| Command.wire).collect();
+
+	#[cfg(feature = "ReactorDomainCommands")]
+	Expected.extend(
+		crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+			.iter()
+			.map(|Command| Command.wire),
+	);
+
+	Expected.sort_unstable();
+
+	assert_eq!(Codecs.len(), Expected.len());
 
 	assert_eq!(Wires, Expected);
 
@@ -160,7 +172,12 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 
 	assert_eq!(Unique.len(), Wires.len());
 
-	for (Command, Codec) in Commands.iter().zip(Codecs.iter()) {
+	for Command in Commands {
+		let Codec = Codecs
+			.iter()
+			.find(|Codec| Codec.wire == Command.wire)
+			.expect("file codec in the central table");
+
 		let Found = DescriptorCodec::For(Command.wire).expect("codec for wire");
 
 		assert_eq!(&Found, Codec);

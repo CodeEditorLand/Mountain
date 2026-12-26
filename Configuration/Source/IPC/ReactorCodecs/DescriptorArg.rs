@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `name`, `required` and `source` mirror the `ArgSpec` row verbatim; `shape`
-//!   is derived from the declared `ArgKind`.
-//! - `DescriptorArgSource` is the codec-local, feature-independent copy of
-//!   `ReactorCommands::Descriptor::ArgSource`: `Positional(index)` reads
+//! - `name`, `required` and `source` mirror the `ArgSpec` row verbatim for both
+//!   the `ReactorCommands` file rows and the `ReactorDomainCommands` domain
+//!   rows; `shape` is derived from the declared `ArgKind`.
+//! - `DescriptorArgSource` is the codec-local, feature-independent copy of both
+//!   `ReactorCommands::Descriptor::ArgSource` and
+//!   `ReactorDomainCommands::Descriptor::ArgSource`: `Positional(index)` reads
 //!   `args[index]`, `Named(key)` reads `args[0][key]` and `Field { index, key
 //!   }` reads `args[index][key]`.
 //!
@@ -42,6 +44,23 @@ impl DescriptorArgSource {
 		Source:crate::IPC::ReactorCommands::Descriptor::ArgSource::Enum,
 	) -> Self {
 		use crate::IPC::ReactorCommands::Descriptor::ArgSource::Enum;
+
+		match Source {
+			Enum::Positional(Index) => Self::Positional(Index),
+
+			Enum::Named(Key) => Self::Named(Key),
+
+			Enum::Field { index, key } => Self::Field { index, key },
+		}
+	}
+
+	/// Convert a `ReactorDomainCommands` argument source into the codec
+	/// source.
+	#[cfg(feature = "ReactorDomainCommands")]
+	pub fn From_Domain_ArgSource(
+		Source:crate::IPC::ReactorDomainCommands::Descriptor::ArgSource::Enum,
+	) -> Self {
+		use crate::IPC::ReactorDomainCommands::Descriptor::ArgSource::Enum;
 
 		match Source {
 			Enum::Positional(Index) => Self::Positional(Index),

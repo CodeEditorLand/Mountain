@@ -85,7 +85,8 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					SkyEvent::Enum::NotebookOpened.AsStr(),
 					json!({
 						"cells": Cells,
@@ -184,9 +185,9 @@ pub fn Fn<R:Runtime>(
 					)
 					.await;
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						SkyEvent::Enum::NotebookOpened.AsStr(),
-
 						json!({
 							"cells": Document.get("cells").cloned().unwrap_or_else(|| json!([])),
 							"metadata": Document.get("metadata").cloned().unwrap_or_else(|| json!({})),
@@ -369,9 +370,9 @@ pub fn Fn<R:Runtime>(
 					let Document =
 						State.Documents.Get(&Key).unwrap_or(Value::Null);
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						SkyEvent::Enum::NotebookOpened.AsStr(),
-
 						json!({
 							"cells": Document.get("cells").cloned().unwrap_or_else(|| json!([])),
 							"metadata": Document.get("metadata").cloned().unwrap_or_else(|| json!({})),
@@ -386,7 +387,8 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://editor/openDocument",
 					json!({
 						"preserveFocus": Options
@@ -442,7 +444,8 @@ pub fn Fn<R:Runtime>(
 
 					// KernelRegistered: let Sky register the workbench
 					// `INotebookKernelService` kernel with this metadata.
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						SkyEvent::Enum::NotebookKernelRegistered.AsStr(),
 						Payload,
 					);
@@ -490,7 +493,8 @@ pub fn Fn<R:Runtime>(
 						// KernelRegistered -> metadata update: Sky merges
 						// the partial kernel DTO into the workbench kernel
 						// and fires its `onDidChange` event.
-						let _ = run_time.Environment.ApplicationHandle.emit(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
+							&run_time.Environment.ApplicationHandle,
 							SkyEvent::Enum::NotebookKernelUpdated.AsStr(),
 							Payload,
 						);
@@ -586,7 +590,8 @@ pub fn Fn<R:Runtime>(
 
 					// KernelRemoved: Sky disposes the workbench kernel
 					// registration (and clears any selection bound to it).
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						SkyEvent::Enum::NotebookKernelRemoved.AsStr(),
 						json!({ "handle": Handle }),
 					);
@@ -827,7 +832,8 @@ pub fn Fn<R:Runtime>(
 						// Kernel affinity: Sky applies the preference through
 						// `INotebookKernelService.
 						// updateKernelNotebookAffinity`.
-						let _ = run_time.Environment.ApplicationHandle.emit(
+						let _ = crate::IPC::SkyEmit::LogSkyEmit(
+							&run_time.Environment.ApplicationHandle,
 							SkyEvent::Enum::NotebookKernelAffinity.AsStr(),
 							json!({
 								"handle": Handle,

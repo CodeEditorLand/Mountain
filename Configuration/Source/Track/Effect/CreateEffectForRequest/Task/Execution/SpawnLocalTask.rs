@@ -268,13 +268,20 @@ pub(super) async fn Fn(
 	}
 
 	if HasProblemMatchers {
-		let _ = IPCProvider
+		if let Err(Error) = IPCProvider
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
 				format!("{}$onDidStartTaskProblemMatchers", TaskPrefix),
 				json!([{ "execution": ExecutionDTO.clone() }]),
 			)
-			.await;
+			.await
+		{
+			crate::dev_log!(
+				"ipc",
+				"warn: [SkyEmit] Cocoon notification failed: {:?}",
+				Error
+			);
+		}
 	}
 
 	let MonitorEnvironment = RunTime.Environment.clone();
@@ -322,7 +329,8 @@ pub(super) async fn Fn(
 			.Finish(TaskID, Some(i64::from(ExitCode)))
 			.await;
 
-		let _ = MonitorHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&MonitorHandle,
 			"sky://task/completed",
 			json!({
 				"exitCode": ExitCode,
@@ -335,7 +343,7 @@ pub(super) async fn Fn(
 
 		let EndPrefix = Target::Enum::ExtHostTaskService.GetTargetPrefix();
 
-		let _ = MonitorIPC
+		if let Err(Error) = MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
 				format!("{}$onDidEndTaskProcess", EndPrefix),
@@ -344,18 +352,32 @@ pub(super) async fn Fn(
 					"id": super::super::Commands::TaskEventID::Fn(TaskID),
 				}]),
 			)
-			.await;
+			.await
+		{
+			crate::dev_log!(
+				"ipc",
+				"warn: [SkyEmit] Cocoon notification failed: {:?}",
+				Error
+			);
+		}
 
-		let _ = MonitorIPC
+		if let Err(Error) = MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
 				format!("{}$onDidEndTask", EndPrefix),
 				json!([{ "id": super::super::Commands::TaskEventID::Fn(TaskID) }]),
 			)
-			.await;
+			.await
+		{
+			crate::dev_log!(
+				"ipc",
+				"warn: [SkyEmit] Cocoon notification failed: {:?}",
+				Error
+			);
+		}
 
 		if HasProblemMatchers {
-			let _ = MonitorIPC
+			if let Err(Error) = MonitorIPC
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
 					format!("{}$onDidEndTaskProblemMatchers", EndPrefix),
@@ -364,7 +386,14 @@ pub(super) async fn Fn(
 						"hasErrors": ExitCode != 0,
 					}]),
 				)
-				.await;
+				.await
+			{
+				crate::dev_log!(
+					"ipc",
+					"warn: [SkyEmit] Cocoon notification failed: {:?}",
+					Error
+				);
+			}
 		}
 	});
 

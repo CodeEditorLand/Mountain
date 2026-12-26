@@ -47,7 +47,8 @@ pub fn Fn<R:Runtime>(
 
 				let message = M!(Parameters |> Key("message") |> Clone |> Null);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://debug/dap-message",
 					json!({
 						"sessionId": session_id,
@@ -71,7 +72,8 @@ pub fn Fn<R:Runtime>(
 						.and_then(Value::as_str)
 						.unwrap_or("");
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://debug/consoleAppend",
 						json!({
 							"sessionId": session_id,
@@ -435,7 +437,8 @@ pub fn Fn<R:Runtime>(
 					.AppendDebugConsole(&SessionID, "console", &value)
 					.await;
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
 					json!({
 						"sessionId": "",
@@ -476,7 +479,8 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://debug/dap-message",
 					json!({
 						"sessionId": SessionID,
@@ -687,7 +691,8 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				if !SkyBreakpoints.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://debug/addBreakpoints",
 						Value::Array(SkyBreakpoints),
 					);
@@ -851,7 +856,8 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				if !Removed.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://debug/removeBreakpoints",
 						Value::Array(Removed),
 					);
@@ -898,7 +904,8 @@ pub fn Fn<R:Runtime>(
 					.AppendDebugConsole(&SessionID, "stderr", &Output)
 					.await;
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
 					json!({
 						"category": "stderr",
@@ -972,7 +979,8 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
 					json!({
 						"category": "console",
@@ -1058,7 +1066,7 @@ pub fn Fn<R:Runtime>(
 					let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
 						run_time.Environment.Require();
 
-					let _ = IPCProvider
+					if let Err(Error) = IPCProvider
 						.SendNotificationToSideCar(
 							Sidecar,
 							format!(
@@ -1069,7 +1077,14 @@ pub fn Fn<R:Runtime>(
 							),
 							json!([DTO, Name]),
 						)
-						.await;
+						.await
+					{
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))

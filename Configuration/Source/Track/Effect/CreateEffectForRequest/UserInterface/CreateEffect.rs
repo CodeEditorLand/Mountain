@@ -268,7 +268,8 @@ pub fn Fn<R:Runtime>(
 					"progress",
 				);
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://progress/begin",
 					json!({
 						"cancellable": Cancellable,

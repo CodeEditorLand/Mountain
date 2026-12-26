@@ -22,9 +22,11 @@ pub(crate) fn Fn(
 		Object.insert("visible".to_string(), json!(Visible));
 	}
 
-	let _ = Environment
-		.ApplicationHandle
-		.emit(SkyEvent::Enum::InputBoxShow.AsStr(), Payload);
+	let _ = crate::IPC::SkyEmit::LogSkyEmit(
+		&Environment.ApplicationHandle,
+		SkyEvent::Enum::InputBoxShow.AsStr(),
+		Payload,
+	);
 }
 
 use std::collections::BTreeMap;

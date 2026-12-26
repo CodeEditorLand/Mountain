@@ -95,7 +95,7 @@
 //!     the optional JSON `dirty` flag, decoded as `true` unless it is a JSON
 //!     boolean, matching the handler's `ArgBoolTrue`.
 //! - Under `ReactorCodecs`, after the manual typed decode succeeds and a
-//!   command has been built — by `Remaining::Decode` for the 18 rows it maps or
+//!   command has been built — by `Remaining::Decode` for the 31 rows it maps or
 //!   by the descriptor-driven match below for the other 102 rows — the raw
 //!   arguments are validated by `Decode::Validate::Fn` with the schema-derived
 //!   `ReactorCodecs::DescriptorCodec` for the wire in decode-compatible mode
@@ -125,21 +125,23 @@
 //!   `0.0`).
 //! - Codec validation is a post-decode structural consistency gate over the
 //!   declared arguments only. It never rewrites a manual decode error, never
-//!   inspects extra trailing arguments, and adds no new rejections for the 120
-//!   descriptor-backed domain wires (the 102 match rows plus the 18
+//!   inspects extra trailing arguments, and adds no new rejections for the 133
+//!   descriptor-backed domain wires (the 102 match rows plus the 31
 //!   `Remaining::Decode` rows): every declared slot is `Json`, `String`,
 //!   `Number` or `Bool`, and the codec shapes equal the manual acceptance rules
 //!   (optional booleans accept any value in decode-compatible mode, absent
 //!   optional slots are skipped, `Json` accepts every value including `null`).
-//!   The 18 remaining rows declare only required leading `String` slots and
-//!   optional `Json` slots — handler-lenient parameters such as `when`, context
-//!   objects, URI arrays and `localPty` ids are relaxed to `Json` — so their
-//!   codec accepts every argument vector `Remaining::Decode` accepts.
-//!   `ReactorCodecs::DescriptorCodec::For` currently derives codecs only from
-//!   the twelve `ReactorCommands` file wires, so `Decode::Validate` derives the
-//!   domain codec from the `ReactorDomainCommands` descriptor table through the
-//!   same `ReactorCodecs::DescriptorCodec` type; see `Decode::Validate` for the
-//!   per-kind compatibility argument.
+//!   The 31 remaining rows declare only `String` and optional `Json` positional
+//!   slots — handler-lenient parameters such as `when`, context objects, URI
+//!   arrays, `localPty` ids and the wave-8 `git:*`/`tasks:*` payloads are
+//!   relaxed to `Json` — so their codec accepts every argument vector
+//!   `Remaining::Decode` accepts. `ReactorCodecs::DescriptorCodec::For` now
+//!   derives codecs from every compiled descriptor table: all 133
+//!   `ReactorDomainCommands` rows when `ReactorDomainCommands` is enabled (plus
+//!   the twelve `ReactorCommands` file wires when `ReactorCommands` is also
+//!   enabled). `Decode::Validate` delegates directly to that central table with
+//!   no local fallback; see `Decode::Validate` for the per-kind compatibility
+//!   argument.
 
 /// Decodes a wire method string and its positional arguments into a typed
 /// `Command`, driven by the descriptor table.

@@ -130,6 +130,22 @@
 //!     reconstructed positional arguments (the cache-only decoration rows;
 //!     `decorations:get` stays on the default dispatcher because a cache miss
 //!     queries a Cocoon provider);
+//!   - `GitCancel`, `GitCheckout`, `GitClone`, `GitExec`, `GitFetch`,
+//!     `GitIsAvailable`, `GitPull`, `GitPush`, `GitRevListCount` and
+//!     `GitRevParse` call `SourceControl::Git::Router::route(handle, RunTime,
+//!     wire, arguments)` verbatim with the carried runtime and application
+//!     handle and the verbatim positional argument vector; the router's own
+//!     error strings and defaults are preserved, and a `None` outcome (not
+//!     reachable for the ten wires the router claims) maps to
+//!     `Store::Foundation::Discard::Unhandled::Fn(wire)` through
+//!     `Discard::Routed::Fn`;
+//!   - `TasksExecuteTask { task }`, `TasksGetTasks { filter }` and
+//!     `TasksGetTaskExecution { request }` call
+//!     `Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn(&RunTime,
+//!     wire, &[value])` verbatim with the carried runtime; the carried value is
+//!     the raw first positional argument (`Value::Null` when absent), exactly
+//!     what the router reads, and the router's own results and errors are
+//!     preserved;
 //!   - `DebugGetBreakpoints`, `DebugAddBreakpoints` and
 //!     `DebugRemoveBreakpoints` replicate the `SourceControl::Debug::route`
 //!     inline arms with the carried runtime: `GetBreakpoints` maps to
@@ -192,11 +208,16 @@
 //!   Vocabulary/Channel constant), the workspace lifecycle wires and the
 //!   recently-opened mutations are not descriptor-backed in this slice; they
 //!   stay on the default dispatcher.
-//! - Provider-relay wires (`tasks:*`, `auth:*`, `git:*`,
-//!   `scm:createSourceControl`, `debug:startDebugging`, `debug:stopDebugging`,
-//!   `debug:getSessions`, `decorations:get`) and the high-frequency
-//!   short-circuited wires (`output:append`, `progress:report`,
-//!   `themes:getColorTheme`,
+//! - Provider-relay wires that cannot be served purely natively stay on the
+//!   default dispatcher: `auth:*` forwards to Cocoon unconditionally;
+//!   `scm:createSourceControl` forwards unconditionally; `debug:startDebugging`
+//!   and `debug:stopDebugging` run their native effect and then always relay to
+//!   Cocoon; `debug:getSessions` relays to Cocoon whenever the native provider
+//!   tracks no sessions; `decorations:get` queries a Cocoon provider on a cache
+//!   miss. `tasks:fetchTasks` and `tasks:taskExecutions` are claimed by the
+//!   Task router but have no Vocabulary/Channel constant, so they have no
+//!   descriptor row. The high-frequency short-circuited wires (`output:append`,
+//!   `progress:report`, `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDid*`, `logger:*`,
 //!   `log:*`) are not descriptor-backed; they stay on the default dispatcher.
 
@@ -415,6 +436,46 @@ pub async fn Fn(
 					Ok(json!(value))
 				},
 			}
+		},
+
+		Command::Enum::GitCancel { arguments } => {
+			GitCommand(&Context, Wire::Git_Cancel, arguments).await
+		},
+
+		Command::Enum::GitCheckout { arguments } => {
+			GitCommand(&Context, Wire::Git_Checkout, arguments).await
+		},
+
+		Command::Enum::GitClone { arguments } => {
+			GitCommand(&Context, Wire::Git_Clone, arguments).await
+		},
+
+		Command::Enum::GitExec { arguments } => {
+			GitCommand(&Context, Wire::Git_Exec, arguments).await
+		},
+
+		Command::Enum::GitFetch { arguments } => {
+			GitCommand(&Context, Wire::Git_Fetch, arguments).await
+		},
+
+		Command::Enum::GitIsAvailable { arguments } => {
+			GitCommand(&Context, Wire::Git_Is_Available, arguments).await
+		},
+
+		Command::Enum::GitPull { arguments } => {
+			GitCommand(&Context, Wire::Git_Pull, arguments).await
+		},
+
+		Command::Enum::GitPush { arguments } => {
+			GitCommand(&Context, Wire::Git_Push, arguments).await
+		},
+
+		Command::Enum::GitRevListCount { arguments } => {
+			GitCommand(&Context, Wire::Git_Rev_List_Count, arguments).await
+		},
+
+		Command::Enum::GitRevParse { arguments } => {
+			GitCommand(&Context, Wire::Git_Rev_Parse, arguments).await
 		},
 
 		Command::Enum::KeybindingAdd { command_id, keybinding, when } => {
@@ -1110,6 +1171,18 @@ pub async fn Fn(
 			StorageUpdateItems(RunTime, vec![request]).await
 		},
 
+		Command::Enum::TasksExecuteTask { task } => {
+			TaskCommand(&Context, Wire::Tasks_Execute_Task, task).await
+		},
+
+		Command::Enum::TasksGetTaskExecution { request } => {
+			TaskCommand(&Context, Wire::Tasks_Get_Task_Execution, request).await
+		},
+
+		Command::Enum::TasksGetTasks { filter } => {
+			TaskCommand(&Context, Wire::Tasks_Get_Tasks, filter).await
+		},
+
 		Command::Enum::ProcessGetArch => {
 			Ok(json!(match std::env::consts::ARCH {
 				"x86_64" => "x64",
@@ -1411,6 +1484,44 @@ fn Ack(Reason:&'static str) -> Result<Value, String> {
 	)
 }
 
+/// Routes one `git:*` command through the existing Git router verbatim.
+async fn GitCommand(
+	Context:&ExecutionContext::Struct,
+
+	Wire:&str,
+
+	arguments:Vec<Value>,
+) -> Result<Value, String> {
+	let RunTime = RequireRuntime(Context, Wire)?;
+
+	let Handle = RequireHandle(Context, Wire)?;
+
+	Store::Foundation::Discard::Routed::Fn(
+		GitRoute(Handle, RunTime, Wire, arguments).await,
+		Wire,
+	)
+}
+
+/// Routes one `tasks:*` command through the existing Task router verbatim.
+///
+/// Every `tasks:*` descriptor row is a colon wire the Task router claims
+/// natively, so the router's `None` outcome is unreachable here; it still maps
+/// to `Discard::Unhandled::Fn(Wire)` through `Discard::Routed::Fn`.
+async fn TaskCommand(
+	Context:&ExecutionContext::Struct,
+
+	Wire:&str,
+
+	Payload:Value,
+) -> Result<Value, String> {
+	let RunTime = RequireRuntime(Context, Wire)?;
+
+	Store::Foundation::Discard::Routed::Fn(
+		TaskRouteCommand(&RunTime, Wire, &[Payload]).await,
+		Wire,
+	)
+}
+
 /// The carried runtime, or a documented missing-context error naming `Wire`.
 fn RequireRuntime(
 	Context:&ExecutionContext::Struct,
@@ -1546,8 +1657,10 @@ use crate::{
 			},
 			TerminalRouter::route as TerminalRoute,
 		},
+		SourceControl::Git::Router::route as GitRoute,
 		Workspace::Navigation::Label::LabelGetWorkSpace::Fn as LabelGetWorkSpace,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn as TaskRouteCommand,
 };
 use super::super::{Command, ExecutionContext};

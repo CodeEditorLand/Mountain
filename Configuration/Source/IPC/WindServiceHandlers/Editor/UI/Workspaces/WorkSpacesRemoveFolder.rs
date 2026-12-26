@@ -6,6 +6,12 @@
 //!   `workspaces:removeFolder`; removes every folder whose stringified URI
 //!   equals argument 0, re-indexes the remaining folders from 0 and notifies
 //!   through `UpdateWorkSpaceFoldersAndNotify`; returns `null`.
+//! - When the removal changes the folder-only workspace identity (for example
+//!   removing the first folder, or the last folder returning to an empty
+//!   window), `UpdateWorkSpaceFoldersAndNotify` reconciles the workspace
+//!   memento before the delta is dispatched: a new first-folder identifier
+//!   repoints and hydrates that workspace's snapshot, and an empty window
+//!   clears `WorkSpaceMementoPath` and resets the snapshot.
 //! - Refuses a missing or non-string URI by returning `"workspaces:removeFolder
 //!   requires uri as first argument"` (mechanism: `Option`/`ok_or`).
 //!
@@ -39,7 +45,9 @@ pub async fn Fn(
 		)?
 		.to_string();
 
-	let Workspace = &RunTime.Environment.ApplicationState.Workspace;
+	let ApplicationState = &RunTime.Environment.ApplicationState;
+
+	let Workspace = &ApplicationState.Workspace;
 
 	let mut Folders = Workspace.GetWorkSpaceFolders();
 
@@ -50,10 +58,10 @@ pub async fn Fn(
 	}
 
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
-	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders);
+	UpdateWorkSpaceFoldersAndNotify(ApplicationState, Folders);
 
 	#[cfg(feature = "ReactorWorkspaceState")]
-	UpdateWorkSpaceFoldersAndNotify(Workspace, Folders).await;
+	UpdateWorkSpaceFoldersAndNotify(ApplicationState, Folders).await;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

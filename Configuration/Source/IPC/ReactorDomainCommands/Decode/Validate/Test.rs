@@ -4,12 +4,18 @@
 //!
 //! - Compiled only with `ReactorCodecs` and `ReactorDomainCommands` (the
 //!   adapter module exists only under `ReactorCodecs`).
-//! - `Validate::Fn` validates all 120 domain wires (102 descriptor-match rows
-//!   plus the 18 `Remaining::Decode` rows) through the derived
-//!   `ReactorCodecs::DescriptorCodec`: valid arguments pass, and a wrong-typed
-//!   or missing declared argument returns a structured `CodecError` whose path
-//!   is the declared `ArgSource` path and whose `expected` is the codec arg's
-//!   `Shape::Describe()`.
+//! - `Validate::Fn` validates every compiled domain wire (the 102
+//!   descriptor-match rows plus the 31 `Remaining::Decode` rows) through the
+//!   central `ReactorCodecs::DescriptorCodec` table: `Codec_For(wire)` is
+//!   exactly `DescriptorCodec::For(wire)`, which derives every domain row from
+//!   `ReactorDomainCommands::Descriptor::All::Fn()` with no local fallback.
+//!   Valid arguments pass, and a wrong-typed or missing declared argument
+//!   returns a structured `CodecError` whose path is the declared `ArgSource`
+//!   path and whose `expected` is the codec arg's `Shape::Describe()`.
+//! - `DescriptorCodec::All()` contains every compiled domain row plus the
+//!   twelve `ReactorCommands` file rows when that feature is also enabled, in
+//!   strictly ascending wire order. Counts are derived from the live tables,
+//!   not hand-listed, so new descriptor rows are covered automatically.
 //! - `Decode::Fn::Fn` stays authoritative for acceptance and error strings:
 //!   manual errors keep their exact strings, optional booleans coerce to
 //!   `false`, extra trailing arguments are ignored, optional absent slots use
@@ -42,8 +48,6 @@ use crate::IPC::{
 	},
 };
 use super::{super::Fn::Fn as Decode_Fn, Codec_For, Fn as Validate_Fn};
-#[cfg(feature = "ReactorCommands")]
-use super::Shape_Of;
 
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind:ArgKind::Enum) -> Value {
@@ -287,10 +291,14 @@ fn Candidate_Args(
 }
 
 #[test]
-fn Adapter_Validates_All_120_Domain_Wires_With_Structured_Errors() {
+fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 	let Commands = All::Fn();
 
-	assert_eq!(Commands.len(), 120);
+	assert!(
+		Commands.len() >= 133,
+		"domain descriptor table unexpectedly shrank: {}",
+		Commands.len()
+	);
 
 	for Command in Commands {
 		let Codec = Codec_For(Command.wire)
@@ -300,9 +308,14 @@ fn Adapter_Validates_All_120_Domain_Wires_With_Structured_Errors() {
 
 		assert_eq!(Codec.args.len(), Command.args.len());
 
-		if let Some(Table) = DescriptorCodec::For(Command.wire) {
-			assert_eq!(Codec, Table, "wire {}", Command.wire);
-		}
+		let Table = DescriptorCodec::For(Command.wire).unwrap_or_else(|| {
+			panic!(
+				"central DescriptorCodec::For has no codec for {}",
+				Command.wire
+			)
+		});
+
+		assert_eq!(Codec, Table, "wire {}", Command.wire);
 
 		let Args = Args_For(Command);
 
@@ -485,6 +498,53 @@ fn Adapter_Validates_All_120_Domain_Wires_With_Structured_Errors() {
 			);
 		}
 	}
+}
+
+#[test]
+fn Central_Descriptor_Table_Covers_Every_Domain_Wire() {
+	let Commands = All::Fn();
+
+	assert!(
+		Commands.len() >= 133,
+		"domain descriptor table unexpectedly shrank: {}",
+		Commands.len()
+	);
+
+	let Central = DescriptorCodec::All();
+
+	#[cfg(feature = "ReactorCommands")]
+	let Expected = Commands.len()
+		+ crate::IPC::ReactorCommands::Descriptor::All::Fn().len();
+
+	#[cfg(not(feature = "ReactorCommands"))]
+	let Expected = Commands.len();
+
+	assert_eq!(Central.len(), Expected);
+
+	for Command in Commands {
+		let Codec = Codec_For(Command.wire)
+			.unwrap_or_else(|| panic!("no central codec for {}", Command.wire));
+
+		let Listed = Central
+			.iter()
+			.find(|Candidate| Candidate.wire == Command.wire)
+			.unwrap_or_else(|| {
+				panic!("{} missing from DescriptorCodec::All()", Command.wire)
+			});
+
+		assert_eq!(&Codec, Listed, "wire {}", Command.wire);
+
+		assert_eq!(
+			DescriptorCodec::For(Command.wire),
+			Some(Codec),
+			"wire {}",
+			Command.wire
+		);
+	}
+
+	assert_eq!(Codec_For("no:such:wire"), None);
+
+	assert_eq!(DescriptorCodec::For("no:such:wire"), None);
 }
 
 #[test]
@@ -1099,7 +1159,7 @@ fn All_Domain_Arguments_Are_Shape_Compatible_Positional_Slots() {
 		}
 	}
 
-	assert_eq!(Total, 106);
+	assert!(Total >= 106, "domain argument count shrank: {Total}");
 }
 
 #[test]
@@ -1130,6 +1190,11 @@ fn Adapter_Is_A_Noop_For_Wires_Without_Codecs() {
 	#[cfg(feature = "ReactorCommands")]
 	assert!(DescriptorCodec::For("file:readFile").is_some());
 
+	// Every domain wire is now covered by the central table itself.
+	assert!(DescriptorCodec::For("environment:get").is_some());
+
+	assert!(DescriptorCodec::For("terminal:show").is_some());
+
 	assert_eq!(
 		Decode_Fn("file:readFile", &[json!(42)]),
 		Ok::<Option<Command::Enum>, String>(None)
@@ -1137,10 +1202,14 @@ fn Adapter_Is_A_Noop_For_Wires_Without_Codecs() {
 }
 
 #[test]
-fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_All_120_Wires() {
+fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_Every_Domain_Wire() {
 	let Commands = All::Fn();
 
-	assert_eq!(Commands.len(), 120);
+	assert!(
+		Commands.len() >= 133,
+		"domain descriptor table unexpectedly shrank: {}",
+		Commands.len()
+	);
 
 	let mut Checked:usize = 0;
 
@@ -1187,7 +1256,7 @@ fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_All_120_Wires() {
 #[test]
 fn Shape_Mapping_Matches_ReactorCodecs_ArgShape() {
 	use crate::IPC::{
-		ReactorCodecs::Shape_For_ArgKind,
+		ReactorCodecs::{Shape_For_ArgKind, Shape_For_Domain_ArgKind},
 		ReactorCommands::Descriptor::ArgKind as File_ArgKind,
 	};
 
@@ -1200,9 +1269,50 @@ fn Shape_Mapping_Matches_ReactorCodecs_ArgShape() {
 		(ArgKind::Enum::Content, File_ArgKind::Enum::Content),
 	] {
 		assert_eq!(
-			Shape_Of(Domain),
+			Shape_For_Domain_ArgKind(Domain),
 			Shape_For_ArgKind(File),
 			"kind {Domain:?}"
 		);
 	}
+}
+
+#[test]
+fn Domain_Shape_Mapping_Is_Exposed_By_The_Central_Table() {
+	use Reactor::Codec::Shape;
+
+	use crate::IPC::ReactorCodecs::Shape_For_Domain_ArgKind;
+
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::String), Shape::String);
+
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Json), Shape::Any);
+
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Bool), Shape::Boolean);
+
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Number), Shape::Number);
+
+	// No live domain row declares `Path` or `Content`; the central mapping
+	// still covers both kinds for future rows.
+	assert!(
+		Shape_For_Domain_ArgKind(ArgKind::Enum::Path)
+			.Validate(&json!({"fsPath":"/tmp/a"}))
+			.is_ok()
+	);
+
+	assert!(
+		Shape_For_Domain_ArgKind(ArgKind::Enum::Path)
+			.Validate(&json!(42))
+			.is_err()
+	);
+
+	assert!(
+		Shape_For_Domain_ArgKind(ArgKind::Enum::Content)
+			.Validate(&json!({"buffer":[104, 105]}))
+			.is_ok()
+	);
+
+	assert!(
+		Shape_For_Domain_ArgKind(ArgKind::Enum::Content)
+			.Validate(&json!(true))
+			.is_err()
+	);
 }

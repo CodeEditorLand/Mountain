@@ -170,7 +170,8 @@ impl MountainEnvironment {
 								}));
 							}
 
-							let _ = self.ApplicationHandle.emit(
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(
+								&self.ApplicationHandle,
 								"sky://tests/run-updated",
 								json!({
 									"controllerId": ControllerIdentifier,
@@ -259,7 +260,8 @@ impl MountainEnvironment {
 			})
 		);
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
 			json!({
 				"controllerId": Controller,

@@ -126,7 +126,8 @@ pub async fn Fn(
 		)
 		.await;
 
-		let _ = run_time.Environment.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&run_time.Environment.ApplicationHandle,
 			SkyEvent::Enum::NotebookClosed.AsStr(),
 			json!({ "uri": URI }),
 		);

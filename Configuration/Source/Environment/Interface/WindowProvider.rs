@@ -284,7 +284,8 @@ impl Window::Trait for MountainEnvironment {
 			.SetActiveDocumentURI(Some(URI.clone()))
 			.await;
 
-		let _ = self.ApplicationHandle.emit(
+		let _ = crate::IPC::SkyEmit::LogSkyEmit(
+			&self.ApplicationHandle,
 			SkyEvent::Enum::WindowShowTextDocument.AsStr(),
 			json!({ "uri": URI, "viewColumn": ViewColumn }),
 		);

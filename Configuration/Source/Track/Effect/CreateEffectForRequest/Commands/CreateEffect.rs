@@ -86,16 +86,47 @@ pub fn Fn<R:Runtime>(
 				});
 
 				if BroadcastEnabled == "On" {
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
-							"cocoon-main".to_string(),
-							"$acceptCommandExecuted".to_string(),
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$acceptCommandExecuted".to_string()),
+
 							json!({
-								"command": BroadcastID,
-								"arguments": [BroadcastArgs],
+							"command": BroadcastID,
+							"arguments": [BroadcastArgs],
+							}),
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+
+							"$acceptCommandExecuted".to_string(),
+
+							json!({
+							"command": BroadcastID,
+							"arguments": [BroadcastArgs],
 							}),
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
 				ExecResult
@@ -138,7 +169,8 @@ pub fn Fn<R:Runtime>(
 						.map(|_| json!(null))
 						|> Text)?;
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://command/register",
 						json!({
 							"commands": [{
@@ -192,7 +224,8 @@ pub fn Fn<R:Runtime>(
 						.map(|_| json!(null))
 						|> Text)?;
 
-					let _ = run_time.Environment.ApplicationHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&run_time.Environment.ApplicationHandle,
 						"sky://command/unregister",
 						json!({
 							"commandId": CommandID,

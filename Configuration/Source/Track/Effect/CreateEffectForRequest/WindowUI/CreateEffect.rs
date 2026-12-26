@@ -216,10 +216,11 @@ pub fn Fn<R:Runtime>(
 		// Canonical Window spelling for the editor reveal request.
 		"Window.RevealRange" => {
 			effect!(run_time, {
-				let _ = run_time
-					.Environment
-					.ApplicationHandle
-					.emit("sky://editor/revealRange", Parameters.clone());
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
+					"sky://editor/revealRange",
+					Parameters.clone(),
+				);
 
 				Ok(json!(null))
 			})
@@ -415,7 +416,8 @@ pub fn Fn<R:Runtime>(
 
 				if Items.is_empty() {
 					// Fire-and-forget: no action buttons needed.
-					let _ = AppHandle.emit(
+					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+						&AppHandle,
 						"sky://notification/show",
 						json!({
 							"message": Message,
@@ -746,7 +748,7 @@ pub fn Fn<R:Runtime>(
 					if let Ok(Content) = tokio::fs::read_to_string(&Path).await
 					{
 						if Mode != 3 {
-							let _ =
+							if let Err(Error) =
 								run_time.Environment.ApplicationHandle.emit_to(
 									"main",
 									"sky://output/replace",
@@ -754,7 +756,13 @@ pub fn Fn<R:Runtime>(
 										"channel": Channel,
 										"value": Content,
 									}),
+								) {
+								crate::dev_log!(
+									"ipc",
+									"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+									Error
 								);
+							}
 
 							Replaced = true;
 						}
@@ -762,11 +770,18 @@ pub fn Fn<R:Runtime>(
 				}
 
 				if Mode == 3 || !Replaced {
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://output/clear",
-						json!({ "channel": Channel }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://output/clear",
+							json!({ "channel": Channel }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -796,14 +811,21 @@ pub fn Fn<R:Runtime>(
 					_ => false,
 				};
 
-				let _ = run_time.Environment.ApplicationHandle.emit_to(
-					"main",
-					"sky://output/show",
-					json!({
-						"channel": Channel,
-						"preserveFocus": PreserveFocus,
-					}),
-				);
+				if let Err(Error) =
+					run_time.Environment.ApplicationHandle.emit_to(
+						"main",
+						"sky://output/show",
+						json!({
+							"channel": Channel,
+							"preserveFocus": PreserveFocus,
+						}),
+					) {
+					crate::dev_log!(
+						"ipc",
+						"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+						Error
+					);
+				}
 
 				Ok(json!(null))
 			})

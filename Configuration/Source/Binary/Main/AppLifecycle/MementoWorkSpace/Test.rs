@@ -273,6 +273,344 @@ fn enter_replaces_snapshot_when_workspace_actor_already_started() {
 	});
 }
 
+#[test]
+fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+		.expect("tokio runtime");
+
+	Runtime.block_on(async {
+		let Directory = TempDirectory("memento-workspace-reconcile");
+
+		let State = ApplicationState::default();
+
+		assert!(State.WorkSpaceMementoPath.lock().is_none());
+
+		assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
+
+		let FolderA = Folder("file:///tmp/land-folder-a", 0);
+
+		let FolderB = Folder("file:///tmp/land-folder-b", 0);
+
+		// Opening the first folder in an empty window: the identity moves from
+		// NO_WORKSPACE to the digest of the first folder URI.
+		let Previous = State.GetWorkSpaceIdentifier().expect("identifier");
+
+		assert_eq!(Previous, "NO_WORKSPACE");
+
+		SetFolders(&State, vec![FolderA.clone()]).await;
+
+		let IdentifierA =
+			State.GetWorkSpaceIdentifier().expect("folder-only identifier A");
+
+		assert_ne!(IdentifierA, "NO_WORKSPACE");
+
+		let PathA =
+			WorkSpaceMementoPath(&Directory, &IdentifierA).expect("path A");
+
+		WriteMap(
+			&PathA,
+			&HashMap::from([("folder.a".to_string(), json!("from-a"))]),
+		);
+
+		assert_eq!(
+			super::Reconcile(&State, &Directory, &Previous).await,
+			Some(PathA.clone())
+		);
+
+		assert_eq!(*State.WorkSpaceMementoPath.lock(), Some(PathA.clone()));
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("folder.a"),
+			Some(json!("from-a"))
+		);
+
+		// Adding a second folder keeps the first folder's identity. The live
+		// snapshot must be preserved, not re-read over from disk.
+		#[cfg(not(feature = "ReactorMementos"))]
+		State
+			.Configuration
+			.SetWorkSpaceMementoValue("live.key".to_string(), json!("live"));
+
+		#[cfg(feature = "ReactorMementos")]
+		State
+			.Configuration
+			.SetWorkSpaceMementoValue("live.key".to_string(), json!("live"))
+			.await;
+
+		WriteMap(
+			&PathA,
+			&HashMap::from([("disk.stale".to_string(), json!(true))]),
+		);
+
+		let Previous = State.GetWorkSpaceIdentifier().expect("identifier A");
+
+		SetFolders(
+			&State,
+			vec![FolderA, Folder("file:///tmp/land-folder-b", 1)],
+		)
+		.await;
+
+		assert_eq!(
+			super::Reconcile(&State, &Directory, &Previous).await,
+			Some(PathA)
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("live.key"),
+			Some(json!("live"))
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("folder.a"),
+			Some(json!("from-a"))
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("disk.stale"),
+			None
+		);
+
+		// Switching to a different folder-only workspace repoints the path
+		// and replaces the snapshot with that workspace's persisted map.
+		let Previous = State.GetWorkSpaceIdentifier().expect("identifier A");
+
+		SetFolders(&State, vec![FolderB.clone()]).await;
+
+		let IdentifierB =
+			State.GetWorkSpaceIdentifier().expect("folder-only identifier B");
+
+		assert_ne!(IdentifierB, IdentifierA);
+
+		let PathB =
+			WorkSpaceMementoPath(&Directory, &IdentifierB).expect("path B");
+
+		WriteMap(
+			&PathB,
+			&HashMap::from([("folder.b".to_string(), json!("from-b"))]),
+		);
+
+		assert_eq!(
+			super::Reconcile(&State, &Directory, &Previous).await,
+			Some(PathB.clone())
+		);
+
+		assert_eq!(*State.WorkSpaceMementoPath.lock(), Some(PathB));
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("folder.b"),
+			Some(json!("from-b"))
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("folder.a"),
+			None
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("live.key"),
+			None
+		);
+
+		// Closing the last folder returns to an empty window: clear the path
+		// and reset the snapshot so no workspace keys leak out.
+		let Previous = State.GetWorkSpaceIdentifier().expect("identifier B");
+
+		SetFolders(&State, Vec::new()).await;
+
+		assert_eq!(
+			State.GetWorkSpaceIdentifier().expect("identifier"),
+			"NO_WORKSPACE"
+		);
+
+		assert!(
+			super::Reconcile(&State, &Directory, &Previous).await.is_none()
+		);
+
+		assert!(State.WorkSpaceMementoPath.lock().is_none());
+
+		assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
+
+		let _ = std::fs::remove_dir_all(&Directory);
+	});
+}
+
+#[cfg(not(feature = "ReactorWorkspaceState"))]
+#[test]
+fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
+	let Directory = TempDirectory("memento-workspace-sync-reconcile");
+
+	let State = ApplicationState::default();
+
+	let Previous = State.GetWorkSpaceIdentifier().expect("identifier");
+
+	assert_eq!(Previous, "NO_WORKSPACE");
+
+	State
+		.Workspace
+		.SetWorkSpaceFolders(vec![Folder("file:///tmp/land-sync-folder", 0)]);
+
+	let Identifier = State.GetWorkSpaceIdentifier().expect("identifier");
+
+	let Path =
+		WorkSpaceMementoPath(&Directory, &Identifier).expect("folder path");
+
+	WriteMap(
+		&Path,
+		&HashMap::from([("sync.key".to_string(), json!("from-disk"))]),
+	);
+
+	assert_eq!(
+		super::SyncReconcile(&State, &Directory, &Previous),
+		Some(Path.clone())
+	);
+
+	assert_eq!(*State.WorkSpaceMementoPath.lock(), Some(Path));
+
+	assert_eq!(
+		State.Configuration.GetWorkSpaceMementoValue("sync.key"),
+		Some(json!("from-disk"))
+	);
+
+	let Previous = State.GetWorkSpaceIdentifier().expect("identifier");
+
+	State.Workspace.SetWorkSpaceFolders(Vec::new());
+
+	assert_eq!(
+		State.GetWorkSpaceIdentifier().expect("identifier"),
+		"NO_WORKSPACE"
+	);
+
+	assert!(super::SyncReconcile(&State, &Directory, &Previous).is_none());
+
+	assert!(State.WorkSpaceMementoPath.lock().is_none());
+
+	assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
+
+	let _ = std::fs::remove_dir_all(&Directory);
+}
+
+#[test]
+fn reconcile_switches_from_configuration_workspace_to_folder_only() {
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+		.expect("tokio runtime");
+
+	Runtime.block_on(async {
+		let Directory = TempDirectory("memento-workspace-config-to-folder");
+
+		let State = ApplicationState::default();
+
+		let ConfigPath = Directory.join("Land.code-workspace");
+
+		#[cfg(not(feature = "ReactorWorkspaceState"))]
+		State.Workspace.SetConfigurationPath(Some(ConfigPath.clone()));
+
+		#[cfg(feature = "ReactorWorkspaceState")]
+		State.Workspace.SetConfigurationPath(Some(ConfigPath.clone())).await;
+
+		SetFolders(&State, vec![Folder("file:///tmp/land-config-folder-a", 0)])
+			.await;
+
+		let ConfigIdentifier =
+			State.GetWorkSpaceIdentifier().expect("configuration identifier");
+
+		let ConfigStorage = WorkSpaceMementoPath(&Directory, &ConfigIdentifier)
+			.expect("configuration workspace path");
+
+		WriteMap(
+			&ConfigStorage,
+			&HashMap::from([("config.key".to_string(), json!("config"))]),
+		);
+
+		// Hydrate the configuration-backed workspace first.
+		assert_eq!(
+			super::Reconcile(&State, &Directory, "NO_WORKSPACE").await,
+			Some(ConfigStorage)
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("config.key"),
+			Some(json!("config"))
+		);
+
+		// Opening a plain folder clears the configuration path before the
+		// folders are replaced, so the identity moves to the folder URI.
+		let Previous =
+			State.GetWorkSpaceIdentifier().expect("configuration identifier");
+
+		#[cfg(not(feature = "ReactorWorkspaceState"))]
+		State.Workspace.SetConfigurationPath(None);
+
+		#[cfg(feature = "ReactorWorkspaceState")]
+		State.Workspace.SetConfigurationPath(None).await;
+
+		SetFolders(&State, vec![Folder("file:///tmp/land-plain-folder", 0)])
+			.await;
+
+		let FolderIdentifier =
+			State.GetWorkSpaceIdentifier().expect("folder-only identifier");
+
+		assert_ne!(FolderIdentifier, Previous);
+
+		let FolderStorage = WorkSpaceMementoPath(&Directory, &FolderIdentifier)
+			.expect("folder workspace path");
+
+		WriteMap(
+			&FolderStorage,
+			&HashMap::from([("folder.key".to_string(), json!("folder"))]),
+		);
+
+		assert_eq!(
+			super::Reconcile(&State, &Directory, &Previous).await,
+			Some(FolderStorage.clone())
+		);
+
+		assert_eq!(*State.WorkSpaceMementoPath.lock(), Some(FolderStorage));
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("folder.key"),
+			Some(json!("folder"))
+		);
+
+		assert_eq!(
+			State.Configuration.GetWorkSpaceMementoValue("config.key"),
+			None
+		);
+
+		let _ = std::fs::remove_dir_all(&Directory);
+	});
+}
+
+/// Builds a workspace folder DTO for `URI` at `Index`.
+fn Folder(URI:&str, Index:usize) -> WorkSpaceFolderStateDTO {
+	WorkSpaceFolderStateDTO::New(
+		url::Url::parse(URI).expect("valid folder URI"),
+		"land".to_string(),
+		Index,
+	)
+	.expect("valid workspace folder")
+}
+
+/// Replaces the workspace folders through the active storage mode.
+async fn SetFolders(
+	State:&ApplicationState,
+
+	Folders:Vec<WorkSpaceFolderStateDTO>,
+) {
+	#[cfg(not(feature = "ReactorWorkspaceState"))]
+	{
+		State.Workspace.SetWorkSpaceFolders(Folders);
+	}
+
+	#[cfg(feature = "ReactorWorkspaceState")]
+	{
+		State.Workspace.SetWorkSpaceFolders(Folders).await;
+	}
+}
+
 /// Creates a unique temporary directory for one test.
 fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 	static Next:AtomicU64 = AtomicU64::new(0);
@@ -308,4 +646,7 @@ use std::{
 use serde_json::{Value, json};
 
 use super::{Boot, Fn as Enter, Path as WorkSpaceMementoPath};
-use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::{
+	DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
+	State::ApplicationState::Struct as ApplicationState,
+};

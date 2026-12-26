@@ -45,11 +45,18 @@ pub fn Fn<R:Runtime>(
 						)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://decoration/createTextEditorDecorationType",
-						json!({ "batch": [{ "key": Key, "options": Options }] }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://decoration/createTextEditorDecorationType",
+							json!({ "batch": [{ "key": Key, "options": Options }] }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -73,11 +80,18 @@ pub fn Fn<R:Runtime>(
 						Remove(&Key)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://decoration/disposeTextEditorDecorationType",
-						json!({ "batch": [{ "key": Key }] }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://decoration/disposeTextEditorDecorationType",
+							json!({ "batch": [{ "key": Key }] }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -125,17 +139,24 @@ pub fn Fn<R:Runtime>(
 				}
 
 				if !Key.is_empty() && !URI.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://decoration/set-ranges",
-						json!({
-							"batch": [{
-								"decorationTypeKey": Key,
-								"uri": URI,
-								"rangesOrOptions": Ranges,
-							}],
-						}),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://decoration/set-ranges",
+							json!({
+								"batch": [{
+									"decorationTypeKey": Key,
+									"uri": URI,
+									"rangesOrOptions": Ranges,
+								}],
+							}),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -204,16 +225,23 @@ pub fn Fn<R:Runtime>(
 				}
 
 				if !URI.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://editor/revealRange",
-						json!({
-							"id": ID,
-							"range": Range,
-							"revealType": RevealType,
-							"uri": URI,
-						}),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://editor/revealRange",
+							json!({
+								"id": ID,
+								"range": Range,
+								"revealType": RevealType,
+								"uri": URI,
+							}),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -690,13 +718,41 @@ pub fn Fn<R:Runtime>(
 				}
 
 				for Notification in Notifications {
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$acceptTabOperation".to_string()),
+
+							Notification,
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTabOperation".to_string(),
+
 							Notification,
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
 				// Ask Sky to actually close the workbench tabs, after the
@@ -706,15 +762,22 @@ pub fn Fn<R:Runtime>(
 				// `$acceptTabOperation` close is emitted. A vetoed close
 				// (dirty editor) makes the next snapshot re-open the tab.
 				if !Requested.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://editor/tab-close",
-						json!({
-							"preserveFocus": PreserveFocus,
-							"tabIds": Requested,
-							"tabs": CloseEntries,
-						}),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://editor/tab-close",
+							json!({
+								"preserveFocus": PreserveFocus,
+								"tabIds": Requested,
+								"tabs": CloseEntries,
+							}),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(Removed))
@@ -862,13 +925,41 @@ pub fn Fn<R:Runtime>(
 				}
 
 				for Notification in Notifications {
-					let _ =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+							"cocoon-main",
+
+							&("$acceptTabOperation".to_string()),
+
+							Notification,
+						);
+					}
+
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptTabOperation".to_string(),
+
 							Notification,
 						)
-						.await;
+						.await
+						{
+							Ok(()) => {},
+
+							Err(Error) => {
+								crate::dev_log!(
+									"ipc",
+
+									"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
+									Error
+								);
+							},
+						}
+					}
 				}
 
 				// Ask Sky to close every tab in the requested groups and drop
@@ -878,15 +969,22 @@ pub fn Fn<R:Runtime>(
 				// notification comes from Sky's next snapshot, so the ext host
 				// sees the tab closes before the structural resync.
 				if !Requested.is_empty() {
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://editor/tab-group-close",
-						json!({
-							"groupIds": Requested,
-							"groups": CloseGroups,
-							"preserveFocus": PreserveFocus,
-						}),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://editor/tab-group-close",
+							json!({
+								"groupIds": Requested,
+								"groups": CloseGroups,
+								"preserveFocus": PreserveFocus,
+							}),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(Handled))
@@ -954,21 +1052,28 @@ pub fn Fn<R:Runtime>(
 						)
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://editor/inset-created",
-						json!({
-							"editorId": super::Arguments::KeyAt::Fn(&Parameters, 1),
-							"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 6),
-							"extensionLocation": super::Arguments::ValueAt::Fn(&Parameters, 7),
-							"handle": Handle,
-							"height": super::Arguments::ValueAt::Fn(&Parameters, 4),
-							"html": "",
-							"line": super::Arguments::ValueAt::Fn(&Parameters, 3),
-							"options": super::Arguments::ValueAt::Fn(&Parameters, 5),
-							"uri": super::Arguments::ValueAt::Fn(&Parameters, 2),
-						}),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://editor/inset-created",
+							json!({
+								"editorId": super::Arguments::KeyAt::Fn(&Parameters, 1),
+								"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 6),
+								"extensionLocation": super::Arguments::ValueAt::Fn(&Parameters, 7),
+								"handle": Handle,
+								"height": super::Arguments::ValueAt::Fn(&Parameters, 4),
+								"html": "",
+								"line": super::Arguments::ValueAt::Fn(&Parameters, 3),
+								"options": super::Arguments::ValueAt::Fn(&Parameters, 5),
+								"uri": super::Arguments::ValueAt::Fn(&Parameters, 2),
+							}),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -989,11 +1094,18 @@ pub fn Fn<R:Runtime>(
 				if crate::MainThreadWrite!(State.Insets, Remove(&Handle))
 					.is_some()
 				{
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://editor/inset-disposed",
-						json!({ "handle": Handle }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://editor/inset-disposed",
+							json!({ "handle": Handle }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -1029,11 +1141,18 @@ pub fn Fn<R:Runtime>(
 						})
 					);
 
-					let _ = run_time.Environment.ApplicationHandle.emit_to(
-						"main",
-						"sky://editor/inset-message",
-						json!({ "handle": Handle, "message": Message }),
-					);
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit_to(
+							"main",
+							"sky://editor/inset-message",
+							json!({ "handle": Handle, "message": Message }),
+						) {
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+							Error
+						);
+					}
 
 					Ok(json!(true))
 				} else {
@@ -1067,11 +1186,18 @@ pub fn Fn<R:Runtime>(
 							);
 						})
 					) {
-						let _ = run_time.Environment.ApplicationHandle.emit_to(
-							"main",
-							"sky://editor/inset-set-html",
-							json!({ "handle": Handle, "html": HTML }),
-						);
+						if let Err(Error) =
+							run_time.Environment.ApplicationHandle.emit_to(
+								"main",
+								"sky://editor/inset-set-html",
+								json!({ "handle": Handle, "html": HTML }),
+							) {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+								Error
+							);
+						}
 					}
 				}
 
@@ -1104,11 +1230,18 @@ pub fn Fn<R:Runtime>(
 							);
 						})
 					) {
-						let _ = run_time.Environment.ApplicationHandle.emit_to(
-							"main",
-							"sky://editor/inset-set-options",
-							json!({ "handle": Handle, "options": Options }),
-						);
+						if let Err(Error) =
+							run_time.Environment.ApplicationHandle.emit_to(
+								"main",
+								"sky://editor/inset-set-options",
+								json!({ "handle": Handle, "options": Options }),
+							) {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] targeted renderer emit failed: {:?}",
+								Error
+							);
+						}
 					}
 				}
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum` has one variant per descriptor row (120): the runtime-free
+//! - `Enum` has one variant per descriptor row (133): the runtime-free
 //!   acknowledgements/reads (`ConfigurationOnDidChange`, `EnvironmentGet`,
 //!   `StorageClose`, `StorageLogStorage`, `StorageOnDidChangeItems`,
 //!   `SearchClearCache`, `SearchOnDidChangeResult`,
@@ -18,7 +18,11 @@
 //!   `LocalPtyAttachToProcess`, `LocalPtyDetachFromProcess`,
 //!   `LocalPtyGetRevivedPtyNewId`, `LocalPtyInstallAutoReply`,
 //!   `LocalPtyRefreshProperty`, `LocalPtyUninstallAllAutoReplies`,
-//!   `DecorationsClear`, `DecorationsGetMany` and `DecorationsSet`).
+//!   `DecorationsClear`, `DecorationsGetMany` and `DecorationsSet`, plus the
+//!   runtime-dependent native provider-relay rows (`GitCancel`, `GitCheckout`,
+//!   `GitClone`, `GitExec`, `GitFetch`, `GitIsAvailable`, `GitPull`, `GitPush`,
+//!   `GitRevListCount`, `GitRevParse`, `TasksExecuteTask`,
+//!   `TasksGetTaskExecution` and `TasksGetTasks`)).
 //! - `wire()` returns the matching `Store::Foundation::Vocabulary::IPC`
 //!   constant and `descriptor()` returns the static descriptor for that wire.
 //!
@@ -129,6 +133,17 @@
 //!   decoration }` carries the decoded URI and the optional decoration
 //!   (`Value::Null` when absent); `DecorationsClear { uri }` carries the
 //!   decoded URI.
+//! - `GitCancel`, `GitCheckout`, `GitClone`, `GitExec`, `GitFetch`,
+//!   `GitIsAvailable`, `GitPull`, `GitPush`, `GitRevListCount` and
+//!   `GitRevParse` carry the full positional argument vector verbatim
+//!   (`arguments`) because each Git handler owns its positional/object shape
+//!   and error strings; the descriptors declare the leading optional JSON
+//!   slots.
+//! - `TasksExecuteTask { task }`, `TasksGetTasks { filter }` and
+//!   `TasksGetTaskExecution { request }` carry the raw first positional
+//!   argument (`Value::Null` when absent), matching the Task router's
+//!   `Arguments.first().cloned().unwrap_or(Value::Null)`; trailing arguments
+//!   are ignored by the router.
 //! - Every no-argument row ignores extra positional arguments just like its
 //!   native handler.
 
@@ -202,6 +217,45 @@ pub enum Enum {
 	/// `environment:get` - read one process environment variable as a JSON
 	/// string.
 	EnvironmentGet { key:String },
+
+	/// `git:cancel` - cancel the in-flight git operation for the verbatim
+	/// positional argument vector and acknowledge with `null`.
+	GitCancel { arguments:Vec<serde_json::Value> },
+
+	/// `git:checkout` - check out a treeish (optionally detached) from the
+	/// verbatim positional argument vector and acknowledge with `null`.
+	GitCheckout { arguments:Vec<serde_json::Value> },
+
+	/// `git:clone` - clone a repository from the verbatim positional argument
+	/// vector and acknowledge with `null`.
+	GitClone { arguments:Vec<serde_json::Value> },
+
+	/// `git:exec` - run one git subcommand from the verbatim object or
+	/// positional argument vector and return `{ exitCode, stdout, stderr }`.
+	GitExec { arguments:Vec<serde_json::Value> },
+
+	/// `git:fetch` - fetch a repository from the verbatim positional argument
+	/// vector and acknowledge with `null`.
+	GitFetch { arguments:Vec<serde_json::Value> },
+
+	/// `git:isAvailable` - report whether a `git` executable is available.
+	GitIsAvailable { arguments:Vec<serde_json::Value> },
+
+	/// `git:pull` - fast-forward pull a repository from the verbatim
+	/// positional argument vector and return whether `HEAD` changed.
+	GitPull { arguments:Vec<serde_json::Value> },
+
+	/// `git:push` - push a repository (with optional extra arguments) from the
+	/// verbatim positional argument vector and return `true`.
+	GitPush { arguments:Vec<serde_json::Value> },
+
+	/// `git:revListCount` - count commits in a revision range from the
+	/// verbatim positional argument vector.
+	GitRevListCount { arguments:Vec<serde_json::Value> },
+
+	/// `git:revParse` - resolve a reference from the verbatim positional
+	/// argument vector and return the trimmed output.
+	GitRevParse { arguments:Vec<serde_json::Value> },
 
 	/// `keybinding:add` - register one dynamic keybinding (replacing any
 	/// existing dynamic entry for the same command) and return `null`.
@@ -466,6 +520,19 @@ pub enum Enum {
 	/// `storage:updateItems` - apply bulk inserts/deletes to the selected
 	/// storage scope and acknowledge with `null`.
 	StorageUpdateItems { request:serde_json::Value },
+
+	/// `tasks:executeTask` - resolve and execute one task (local shell/process
+	/// spawn or provider relay) from the raw first positional argument (`null`
+	/// when absent).
+	TasksExecuteTask { task:serde_json::Value },
+
+	/// `tasks:getTaskExecution` - read the stored task execution identified by
+	/// the raw first positional argument (`null` when absent), or `null`.
+	TasksGetTaskExecution { request:serde_json::Value },
+
+	/// `tasks:getTasks` - fetch tasks from the registered providers using the
+	/// raw first positional argument as the filter (`null` when absent).
+	TasksGetTasks { filter:serde_json::Value },
 
 	/// `process:getArch` - process architecture (`x64`, `arm64` or `ia32`).
 	ProcessGetArch,

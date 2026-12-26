@@ -31,6 +31,22 @@
 //!   `ReactorMementos` `SeedInitial` (the actor has not started at boot); an
 //!   empty window resolves `NO_WORKSPACE` and leaves `WorkSpaceMementoPath` as
 //!   `None` and the snapshot empty.
+//! - `Sync(&ApplicationState, ApplicationDataDirectory, WorkSpaceIdentifier) ->
+//!   Option<PathBuf>`: synchronous counterpart of `Fn` for the default
+//!   (`not(ReactorWorkspaceState)`) folder-update paths. It publishes the path,
+//!   loads the persisted snapshot and installs it (or clears both for an empty
+//!   or `NO_WORKSPACE` identifier). Under `ReactorMementos` it seeds the handle
+//!   with `SeedInitial` while the actor has not started; if the actor is
+//!   already running, it schedules the typed replacement on the current Tokio
+//!   runtime as a best effort.
+//! - `Reconcile` / `SyncReconcile(&ApplicationState, ApplicationDataDirectory,
+//!   PreviousIdentifier) -> Option<PathBuf>`: compare the current
+//!   `GetWorkSpaceIdentifier` with the identifier captured before the folder
+//!   change. A changed identity repoints the path and replaces the snapshot
+//!   through `Fn` / `Sync`; the `NO_WORKSPACE` sentinel always clears the path
+//!   and resets the snapshot; an unchanged real workspace identity is a no-op
+//!   that preserves the live in-memory snapshot (so adding or removing a
+//!   non-identity folder does not re-read stale disk state over live edits).
 //! - `MUST` publish the path before loading and installing so a flush or
 //!   debounced write triggered while hydrating targets the new workspace file,
 //!   and MUST NOT hold the `WorkSpaceMementoPath` lock across an `.await`.
@@ -40,8 +56,14 @@
 //! - `CreateUntitledWorkSpace` only writes the `.code-workspace` file; an
 //!   untitled workspace gets a path here when it is entered through
 //!   `Workspaces::EnterWorkSpace` like any other workspace file.
-//! - No production caller clears the workspace on an empty window yet; callers
-//!   that drop the workspace should call `Fn` with `NO_WORKSPACE`.
+//! - Folder-only open/add and close-to-empty flows reconcile through
+//!   `WorkSpaceState::WorkSpaceDelta::{UpdateWorkSpaceFoldersAndNotify,
+//!   UpdateWorkSpaceFoldersAndBroadcast}`; callers that mutate folders through
+//!   some other path must call `Reconcile` / `SyncReconcile` themselves.
+//! - `Sync` cannot await a `ReactorMementos` actor that has already started; in
+//!   that combination (without `ReactorWorkspaceState`) the replacement is
+//!   scheduled on the current Tokio runtime, so ordering with an immediate
+//!   following live write is best effort.
 //! - Concurrent `EnterWorkSpace` calls are last-writer-wins; no lock serializes
 //!   the read-load-install sequence.
 //! - The `DefaultHasher` digest is not cryptographic and is not guaranteed
@@ -125,6 +147,122 @@ pub async fn Fn(
 	Some(WorkSpacePath)
 }
 
+/// Synchronous counterpart of `Fn`: publishes the workspace memento path and
+/// hydrates (or resets) the workspace memento snapshot without awaiting.
+///
+/// Used by default-mode (`not(ReactorWorkspaceState)`) folder updates so the
+/// path and snapshot are settled before the workspace change is broadcast.
+pub fn Sync(
+	app_state:&ApplicationState,
+
+	ApplicationDataDirectory:&std::path::Path,
+
+	WorkSpaceIdentifier:&str,
+) -> Option<std::path::PathBuf> {
+	let Some(WorkSpacePath) =
+		Path(ApplicationDataDirectory, WorkSpaceIdentifier)
+	else {
+		{
+			*app_state.WorkSpaceMementoPath.lock() = None;
+		}
+
+		InstallSync(app_state, HashMap::new());
+
+		dev_log!(
+			"lifecycle",
+			"[Lifecycle] [Memento] Workspace memento path cleared \
+			 (identifier '{}')",
+			WorkSpaceIdentifier
+		);
+
+		return None;
+	};
+
+	{
+		*app_state.WorkSpaceMementoPath.lock() = Some(WorkSpacePath.clone());
+	}
+
+	let Loaded = LoadInitialMementoFromDisk::Fn(&WorkSpacePath);
+
+	if !Loaded.is_empty() {
+		dev_log!(
+			"lifecycle",
+			"[Lifecycle] [Memento] Hydrated WorkSpaceMemento ({} keys) from {}",
+			Loaded.len(),
+			WorkSpacePath.display()
+		);
+	}
+
+	InstallSync(app_state, Loaded);
+
+	dev_log!(
+		"lifecycle",
+		"[Lifecycle] [Memento] WorkSpaceMementoPath: {}",
+		WorkSpacePath.display()
+	);
+
+	Some(WorkSpacePath)
+}
+
+/// Reconciles the workspace memento with the identity derived from the current
+/// workspace state after a folder change.
+///
+/// `PreviousIdentifier` must be captured with `GetWorkSpaceIdentifier` before
+/// the folder list (or configuration path) changes. A changed identity
+/// repoints the path and hydrates the new workspace's snapshot; the
+/// `NO_WORKSPACE` sentinel always clears the path and resets the snapshot; an
+/// unchanged real identity is a no-op that preserves the live snapshot.
+pub async fn Reconcile(
+	app_state:&ApplicationState,
+
+	ApplicationDataDirectory:&std::path::Path,
+
+	PreviousIdentifier:&str,
+) -> Option<std::path::PathBuf> {
+	let CurrentIdentifier = CurrentIdentifier(app_state);
+
+	if CurrentIdentifier == PreviousIdentifier
+		&& CurrentIdentifier != NoWorkSpaceIdentifier
+	{
+		return app_state.WorkSpaceMementoPath.lock().clone();
+	}
+
+	Fn(app_state, ApplicationDataDirectory, &CurrentIdentifier).await
+}
+
+/// Synchronous counterpart of `Reconcile` for default-mode folder updates.
+pub fn SyncReconcile(
+	app_state:&ApplicationState,
+
+	ApplicationDataDirectory:&std::path::Path,
+
+	PreviousIdentifier:&str,
+) -> Option<std::path::PathBuf> {
+	let CurrentIdentifier = CurrentIdentifier(app_state);
+
+	if CurrentIdentifier == PreviousIdentifier
+		&& CurrentIdentifier != NoWorkSpaceIdentifier
+	{
+		return app_state.WorkSpaceMementoPath.lock().clone();
+	}
+
+	Sync(app_state, ApplicationDataDirectory, &CurrentIdentifier)
+}
+
+/// Resolves the current workspace identifier, falling back to the
+/// `NO_WORKSPACE` sentinel when it cannot be derived.
+fn CurrentIdentifier(app_state:&ApplicationState) -> String {
+	app_state.GetWorkSpaceIdentifier().unwrap_or_else(|Error| {
+		dev_log!(
+			"lifecycle",
+			"warn: [Lifecycle] [Memento] Workspace identifier unavailable: {}",
+			Error
+		);
+
+		NoWorkSpaceIdentifier.to_string()
+	})
+}
+
 /// Publishes the workspace memento path for an already-seeded workspace at boot
 /// and hydrates its snapshot synchronously.
 ///
@@ -202,6 +340,42 @@ async fn Install(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 
 		if !Handle.SeedInitial(Loaded.clone()) {
 			app_state.Configuration.SetWorkSpaceMemento(Loaded).await;
+		}
+	}
+}
+
+/// Synchronous install used by `Sync`: default mode replaces the map in place,
+/// `ReactorMementos` seeds the not-yet-started actor or schedules `ReplaceAll`
+/// on the current runtime when the actor is already running.
+fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
+	#[cfg(not(feature = "ReactorMementos"))]
+	{
+		app_state.Configuration.SetWorkSpaceMemento(Loaded);
+	}
+
+	#[cfg(feature = "ReactorMementos")]
+	{
+		let Handle = &app_state.Configuration.MementoWorkSpaceStorage;
+
+		if !Handle.SeedInitial(Loaded.clone()) {
+			let Configuration = app_state.Configuration.clone();
+
+			match tokio::runtime::Handle::try_current() {
+				Ok(Runtime) => {
+					let _ = Runtime.spawn(async move {
+						Configuration.SetWorkSpaceMemento(Loaded).await;
+					});
+				},
+
+				Err(_) => {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Memento] Workspace memento reactor \
+						 already started and no Tokio runtime is current; \
+						 synchronous workspace hydration skipped"
+					);
+				},
+			}
 		}
 	}
 }

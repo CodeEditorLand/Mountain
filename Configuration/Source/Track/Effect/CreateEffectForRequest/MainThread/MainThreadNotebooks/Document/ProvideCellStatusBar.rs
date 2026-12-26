@@ -61,7 +61,8 @@ pub(in super::super) async fn Fn(
 				continue;
 			}
 
-			let _ = run_time.Environment.ApplicationHandle.emit(
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&run_time.Environment.ApplicationHandle,
 				SkyEvent::Enum::NotebookCellStatusBar.AsStr(),
 				json!({
 					"cacheId": Answer.get("cacheId").cloned().unwrap_or(Value::Null),
@@ -77,13 +78,39 @@ pub(in super::super) async fn Fn(
 				.cloned()
 				.filter(|CacheID| !CacheID.is_null())
 			{
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"ExtHostNotebook$releaseNotebookCellStatusBarItems"
-						.to_string(),
-					json!([CacheID]),
-				)
-				.await;
+				#[cfg(feature = "ReactorBestEffort")]
+				{
+					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
+						"cocoon-main",
+
+						&("ExtHostNotebook$releaseNotebookCellStatusBarItems"
+						.to_string()),
+
+						json!([CacheID]),
+					);
+				}
+
+				#[cfg(not(feature = "ReactorBestEffort"))]
+				{
+					match crate::Vine::Client::Dispatch::SendNotification::Fn(
+						"cocoon-main".to_string(),
+						"ExtHostNotebook$releaseNotebookCellStatusBarItems"
+							.to_string(),
+						json!([CacheID]),
+					)
+					.await
+					{
+						Ok(()) => {},
+
+						Err(Error) => {
+							crate::dev_log!(
+								"ipc",
+								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+								Error
+							);
+						},
+					}
+				}
 			}
 		}
 	}

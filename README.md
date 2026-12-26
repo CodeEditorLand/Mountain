@@ -741,9 +741,12 @@ crosshair lines. `Maintain Build` generates the resolved variant under
 `Target/Icon/<key>/` and passes those paths to Tauri through the effective
 `--config` override. A Reactor feature in `CargoFeatures` (or the `Reactor`
 flavor) selects the `reactor` icon for every base variant, including Default,
-RustOnly, NodeFirst, Full, Bundled, Embedded and Minimal. The checked-in
-`icons/` set remains the baseline for `Maintain Run`, `tauri dev` and plain
-Cargo builds.
+RustOnly, NodeFirst, Full, Bundled, Embedded and Minimal. Every authored route
+profile generates both a base build and a separate `-reactor` variation; the
+variation's config publishes `CargoFeatures=ReactorBackend,...` and
+`IconVariant=reactor`, and its aliases prepend `ReactorBackend`. The base build
+remains unchanged. The checked-in `icons/` set remains the baseline for
+`Maintain Run`, `tauri dev` and plain Cargo builds.
 
 ---
 

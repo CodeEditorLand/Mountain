@@ -2,14 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `For(wire)` derives a codec for one `ReactorCommands` descriptor and
-//!   returns `None` for an unsupported wire; `All()` derives one per row of
-//!   `ReactorCommands::Descriptor::All::Fn()` in table (ascending wire) order.
-//!   Without the `ReactorCommands` feature `For` always returns `None` and
-//!   `All` is empty.
-//! - Each argument keeps the declared name, required flag and `ArgSource`, and
-//!   gets its shape from `Shape_For_ArgKind`; the result shape is `Any` and
-//!   `result_layout` is kept as metadata text.
+//! - `For(wire)` derives a codec for one compiled command descriptor and
+//!   returns `None` for an unsupported wire. It searches the
+//!   `ReactorCommands::Descriptor::All::Fn()` table when `ReactorCommands` is
+//!   enabled and the `ReactorDomainCommands::Descriptor::All::Fn()` table when
+//!   `ReactorDomainCommands` is enabled. `All()` derives one codec per row of
+//!   every enabled table and returns them in ascending wire order: 12 file rows
+//!   with `ReactorCommands` alone, 133 domain rows with `ReactorDomainCommands`
+//!   alone, 145 rows with both, and an empty vector when neither feature is
+//!   enabled.
+//! - Each argument keeps the declared name, required flag and `ArgSource`
+//!   (`From_ArgSource` for file rows, `From_Domain_ArgSource` for domain rows),
+//!   and gets its shape from the shared `ArgKind` mapping (`Shape_For_ArgKind`
+//!   for file rows, `Shape_For_Domain_ArgKind` for domain rows); the result
+//!   shape is `Any` and `result_layout` is kept as metadata text.
 //! - `Validate_Args` locates every declared argument by its source and
 //!   validates it against its shape at the source path (`args[i]`,
 //!   `args[0].key` or `args[i].key`). A required missing argument is an error;
@@ -21,7 +27,8 @@
 //!   `ReactorCommands::Decode::DecodeArg` coerces a present non-boolean
 //!   optional flag to `false`. `Validate_Args_For_Decode` is the
 //!   `Validation::Decode` convenience used by
-//!   `ReactorCommands::Decode::Validate`.
+//!   `ReactorCommands::Decode::Validate` and
+//!   `ReactorDomainCommands::Decode::Validate`.
 //! - `Validate_Result` accepts every JSON value because descriptor result
 //!   layouts are human-readable metadata, not machine schemas.
 //!
@@ -35,10 +42,11 @@
 //! - Strict validation rejects an optional `bool` field with a non-boolean
 //!   value, while `DecodeArg` coerces it to `false`; use `Validation::Decode` /
 //!   `Validate_Args_For_Decode` for wire arguments.
-//! - `ReactorCommands::Decode::Fn::Fn` runs `Validation::Decode` only after the
-//!   manual decode succeeds, so existing error strings are never rewritten and
-//!   validation can only reject input the manual decoder accepted (a drift
-//!   guard, not a second decoder).
+//! - `ReactorCommands::Decode::Fn::Fn` and
+//!   `ReactorDomainCommands::Decode::Fn::Fn` run `Validation::Decode` only
+//!   after the manual decode succeeds, so existing error strings are never
+//!   rewritten and validation can only reject input the manual decoder accepted
+//!   (a drift guard, not a second decoder).
 
 use serde_json::Value;
 use Reactor::Codec::{CodecError, Shape};
@@ -74,29 +82,69 @@ pub struct DescriptorCodec {
 }
 
 impl DescriptorCodec {
-	/// Derive the codec for one wire, or `None` when the wire is unsupported.
-	#[cfg(feature = "ReactorCommands")]
+	/// Derive the codec for one wire, or `None` when the wire is unsupported
+	/// by every compiled descriptor table.
 	pub fn For(Wire:&str) -> Option<Self> {
-		crate::IPC::ReactorCommands::Descriptor::Find::Fn(Wire)
-			.map(Self::From_Descriptor)
+		#[cfg(feature = "ReactorCommands")]
+		if let Some(Command) =
+			crate::IPC::ReactorCommands::Descriptor::Find::Fn(Wire)
+		{
+			return Some(Self::From_Descriptor(Command));
+		}
+
+		#[cfg(feature = "ReactorDomainCommands")]
+		if let Some(Command) =
+			crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(Wire)
+		{
+			return Some(Self::From_Domain_Descriptor(Command));
+		}
+
+		#[cfg(not(any(
+			feature = "ReactorCommands",
+			feature = "ReactorDomainCommands"
+		)))]
+		let _ = Wire;
+
+		None
 	}
 
-	/// Without `ReactorCommands` no descriptor codecs exist.
-	#[cfg(not(feature = "ReactorCommands"))]
-	pub fn For(_Wire:&str) -> Option<Self> { None }
-
-	/// Derive codecs for every compiled command descriptor, in table order.
-	#[cfg(feature = "ReactorCommands")]
+	/// Derive codecs for every compiled command descriptor, in ascending wire
+	/// order.
 	pub fn All() -> Vec<Self> {
-		crate::IPC::ReactorCommands::Descriptor::All::Fn()
-			.iter()
-			.map(Self::From_Descriptor)
-			.collect()
-	}
+		#[cfg(any(
+			feature = "ReactorCommands",
+			feature = "ReactorDomainCommands"
+		))]
+		{
+			let mut Codecs:Vec<Self> = Vec::new();
 
-	/// Without `ReactorCommands` no descriptor codecs exist.
-	#[cfg(not(feature = "ReactorCommands"))]
-	pub fn All() -> Vec<Self> { Vec::new() }
+			#[cfg(feature = "ReactorCommands")]
+			Codecs.extend(
+				crate::IPC::ReactorCommands::Descriptor::All::Fn()
+					.iter()
+					.map(Self::From_Descriptor),
+			);
+
+			#[cfg(feature = "ReactorDomainCommands")]
+			Codecs.extend(
+				crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+					.iter()
+					.map(Self::From_Domain_Descriptor),
+			);
+
+			Codecs.sort_by(|Left, Right| Left.wire.cmp(&Right.wire));
+
+			Codecs
+		}
+
+		#[cfg(not(any(
+			feature = "ReactorCommands",
+			feature = "ReactorDomainCommands"
+		)))]
+		{
+			Vec::new()
+		}
+	}
 
 	/// Derive a codec from one static command descriptor row.
 	#[cfg(feature = "ReactorCommands")]
@@ -119,14 +167,50 @@ impl DescriptorCodec {
 			})
 			.collect();
 
+		Self::From_Args(Command.wire, Args, Command.result_layout)
+	}
+
+	/// Derive a codec from one static domain command descriptor row.
+	#[cfg(feature = "ReactorDomainCommands")]
+	pub fn From_Domain_Descriptor(
+		Command:&'static crate::IPC::ReactorDomainCommands::Descriptor::CommandDescriptor::Struct,
+	) -> Self {
+		let Args:Vec<DescriptorArg> = Command
+			.args
+			.iter()
+			.map(|Spec| {
+				DescriptorArg {
+					name:Spec.name.to_string(),
+
+					shape:super::Shape_For_Domain_ArgKind(Spec.kind),
+
+					required:Spec.required,
+
+					source:DescriptorArgSource::From_Domain_ArgSource(
+						Spec.source,
+					),
+				}
+			})
+			.collect();
+
+		Self::From_Args(Command.wire, Args, Command.result_layout)
+	}
+
+	/// Assemble a descriptor codec from already mapped arguments.
+	#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
+	fn From_Args(
+		Wire:&str,
+		Args:Vec<DescriptorArg>,
+		Result_Layout:&str,
+	) -> Self {
 		Self {
-			wire:Command.wire.to_string(),
+			wire:Wire.to_string(),
 
 			args:Args,
 
 			result:Shape::Any,
 
-			result_layout:Command.result_layout.to_string(),
+			result_layout:Result_Layout.to_string(),
 		}
 	}
 

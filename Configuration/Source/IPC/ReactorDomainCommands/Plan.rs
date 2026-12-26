@@ -17,16 +17,16 @@
 //!
 //! Cargo features decide what code is compiled: with `ReactorDomainCommands`
 //! off this module is absent and the fast path does not exist. With
-//! `ReactorDomainCommands` on all 120 descriptor-backed native implementations
+//! `ReactorDomainCommands` on all 133 descriptor-backed native implementations
 //! are compiled and registered, so the default plan selects `Route::Native` for
-//! all 120. A runtime plan decides which compiled implementation is used and
+//! all 133. A runtime plan decides which compiled implementation is used and
 //! automatically selects the declared fallback when a capability is absent; it
 //! never synthesizes missing code.
 //!
 //! Whether a native row can actually run also depends on the dispatch context:
-//! the 26 `Detached` rows run without any handle, the 73 `Runtime` rows need
+//! the 26 `Detached` rows run without any handle, the 76 `Runtime` rows need
 //! `ExecutionContext::Struct::RunTime`, the 13 `ApplicationHandle` rows need
-//! only `ApplicationHandle`, and the eight `RuntimeAndHandle` rows need both
+//! only `ApplicationHandle`, and the 18 `RuntimeAndHandle` rows need both
 //! `RunTime` and `ApplicationHandle`. `Dispatch::TryWithContext`
 //! returns `None` for a native row whose context need is not satisfied, leaving
 //! the wire on the existing dispatcher.

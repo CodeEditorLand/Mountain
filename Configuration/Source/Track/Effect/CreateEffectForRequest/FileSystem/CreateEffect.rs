@@ -266,7 +266,7 @@ pub fn Fn<R:Runtime>(
 				if !Scheme.is_empty() {
 					let ActivationEvent = format!("onFileSystem:{}", Scheme);
 
-					let _ = run_time
+					if let Err(Error) = run_time
 						.Environment
 						.SendRequestToSideCar(
 							"cocoon-main".to_string(),
@@ -274,7 +274,14 @@ pub fn Fn<R:Runtime>(
 							json!({ "activationEvent": ActivationEvent }),
 							15000,
 						)
-						.await;
+						.await
+					{
+						crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon request failed: {:?}",
+							Error
+						);
+					}
 				}
 
 				dev_log!(
@@ -314,7 +321,8 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://vfs/fileChange",
 					json!({ "changes": Changes, "handle": Handle }),
 				);
@@ -336,7 +344,8 @@ pub fn Fn<R:Runtime>(
 					_ => Parameters.get(0).cloned().unwrap_or(Value::Null),
 				};
 
-				let _ = run_time.Environment.ApplicationHandle.emit(
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&run_time.Environment.ApplicationHandle,
 					"sky://editor/openDocument",
 					json!({
 						"preserveFocus": false,

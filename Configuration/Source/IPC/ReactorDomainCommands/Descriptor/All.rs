@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the 120 descriptors
+//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the 133 descriptors
 //!   in strict ascending wire order so `Find::Fn` can binary-search the table.
 //!   The rows cover:
 //!   - commands: `commands:execute`, `commands:executeCommand`,
@@ -16,6 +16,9 @@
 //!   - decorations: `decorations:clear`, `decorations:getMany`,
 //!     `decorations:set`;
 //!   - environment: `environment:get`;
+//!   - git: `git:cancel`, `git:checkout`, `git:clone`, `git:exec`, `git:fetch`,
+//!     `git:isAvailable`, `git:pull`, `git:push`, `git:revListCount`,
+//!     `git:revParse`;
 //!   - keybinding: `keybinding:add`, `keybinding:evaluateWhen`,
 //!     `keybinding:getAll`, `keybinding:lookup`, `keybinding:remove`,
 //!     `keybinding:resolve`;
@@ -44,6 +47,7 @@
 //!     `storage:getItems`, `storage:isUsed`, `storage:keys`,
 //!     `storage:logStorage`, `storage:onDidChangeItems`, `storage:optimize`,
 //!     `storage:set`, `storage:updateItems`;
+//!   - tasks: `tasks:executeTask`, `tasks:getTaskExecution`, `tasks:getTasks`;
 //!   - terminal: `terminal:create`, `terminal:dispose`, `terminal:hide`,
 //!     `terminal:sendText`, `terminal:show`;
 //!   - themes: `themes:getActive`, `themes:list`, `themes:set`;
@@ -65,35 +69,40 @@
 //!   capability returns `None` to the existing dispatcher.
 //! - Each row's `context` declares the handles the native implementation needs:
 //!   `Detached` for the 26 runtime-free rows (the original eight plus 18
-//!   process, window and localPty reads/acks), `Runtime` for the 73 rows whose
+//!   process, window and localPty reads/acks), `Runtime` for the 76 rows whose
 //!   handler or inline arm takes `Arc<ApplicationRunTime>` (the original 29
 //!   runtime-only rows, 17 runtime-dependent localPty and terminal rows, 13
 //!   native commands/debug/SCM/theme/working-copy rows, the two execute rows,
 //!   `themes:set`, the six keybinding rows, two localPty handlers and the three
-//!   cache-only decoration rows), `ApplicationHandle` for the 13 handle-only
-//!   rows (six output, four notification, two progress and `window:setTitle`)
-//!   whose handler or inline arm takes only a Tauri `AppHandle`, and
-//!   `RuntimeAndHandle` for the eight router rows whose signature takes both a
-//!   runtime and an `AppHandle` (the original four plus
-//!   `localPty:getRevivedPtyNewId`, `localPty:installAutoReply`,
-//!   `localPty:refreshProperty` and `localPty:uninstallAllAutoReplies`, which
-//!   call `TerminalRouter::route` verbatim).
+//!   cache-only decoration rows, plus the three `tasks:*` rows that call the
+//!   Task router), `ApplicationHandle` for the 13 handle-only rows (six output,
+//!   four notification, two progress and `window:setTitle`) whose handler or
+//!   inline arm takes only a Tauri `AppHandle`, and `RuntimeAndHandle` for the
+//!   eighteen router rows whose signature takes both a runtime and an
+//!   `AppHandle` (the original four plus `localPty:getRevivedPtyNewId`,
+//!   `localPty:installAutoReply`, `localPty:refreshProperty` and
+//!   `localPty:uninstallAllAutoReplies`, which call `TerminalRouter::route`
+//!   verbatim, and the ten `git:*` rows that call `Git::Router::route`
+//!   verbatim).
 //! - Each row's `contract` is the routing contract of the wire:
 //!   `ReadOnlyRequest` for configuration reads, storage reads, workspace reads,
 //!   search queries, command/theme/working-copy reads, `debug:getBreakpoints`,
-//!   `scm:getSourceControls` and the process, window and read-only localPty
-//!   rows; `Request` for configuration writes, storage writes and flushes,
-//!   workspace folder mutations, `search:cancel`, the `terminal:*` lifecycle
-//!   rows and the localPty input/dispose/spawn/createProcess/resize/layout
-//!   writes, the `commands:execute*` and `themes:set` rows, `keybinding:add` /
-//!   `:remove`, `localPty:getRevivedPtyNewId` / `:installAutoReply` /
+//!   `scm:getSourceControls`, `tasks:getTasks`, `tasks:getTaskExecution`,
+//!   `git:isAvailable`, `git:revListCount`, `git:revParse` and the process,
+//!   window and read-only localPty rows; `Request` for configuration writes,
+//!   storage writes and flushes, workspace folder mutations, `search:cancel`,
+//!   the `terminal:*` lifecycle rows and the localPty
+//!   input/dispose/spawn/createProcess/resize/layout writes, the
+//!   `commands:execute*` and `themes:set` rows, `keybinding:add` / `:remove`,
+//!   `localPty:getRevivedPtyNewId` / `:installAutoReply` /
 //!   `:uninstallAllAutoReplies`, `decorations:set` / `:clear`, `output:create`,
 //!   `notification:show`, `notification:showProgress`, `progress:begin`,
 //!   `window:setTitle`, `debug:addBreakpoints`, `debug:removeBreakpoints`,
-//!   `scm:setActiveProvider` and `workingCopy:setDirty`; `Event` for the
-//!   `onDidChange*` notification/event wires; and `Notification` for
-//!   `storage:logStorage`, the localPty acknowledge/update rows,
-//!   `localPty:detachFromProcess`,
+//!   `scm:setActiveProvider`, `workingCopy:setDirty`, `tasks:executeTask` and
+//!   the mutating `git:*` rows (`git:cancel`, `:checkout`, `:clone`, `:exec`,
+//!   `:fetch`, `:pull`, `:push`); `Event` for the `onDidChange*`
+//!   notification/event wires; and `Notification` for `storage:logStorage`, the
+//!   localPty acknowledge/update rows, `localPty:detachFromProcess`,
 //!   `output:appendLine`/`:clear`/`:dispose`/`:replace`/ `:show`,
 //!   `notification:updateProgress`/`:endProgress` and `progress:end`.
 //!
@@ -120,11 +129,17 @@
 //!   (`workspaces:addRecentlyOpened`, `:removeRecentlyOpened`,
 //!   `:clearRecentlyOpened`) are not listed; see the module contract for the
 //!   uncovered list and reasons.
-//! - Provider-relay wires (`tasks:*`, `auth:*`, `git:*`,
-//!   `scm:createSourceControl`, `debug:startDebugging`, `debug:stopDebugging`,
-//!   `debug:getSessions`, `decorations:get`) and the high-frequency
-//!   short-circuited wires (`output:append`, `progress:report`,
-//!   `themes:getColorTheme`,
+//! - Provider-relay wires that cannot be served purely natively stay on the
+//!   default dispatcher: `auth:*` (`auth:getSessions`, `:createSession`,
+//!   `:removeSession`, `:validateToken`) forwards to Cocoon unconditionally;
+//!   `scm:createSourceControl` forwards unconditionally; `debug:startDebugging`
+//!   and `debug:stopDebugging` run their native effect and then always relay to
+//!   Cocoon; `debug:getSessions` relays to Cocoon whenever the native provider
+//!   tracks no sessions; `decorations:get` queries a Cocoon provider on a cache
+//!   miss. `tasks:fetchTasks` and `tasks:taskExecutions` are claimed natively
+//!   by the Task router but have no Vocabulary/Channel constant yet, so they
+//!   have no row here. The high-frequency short-circuited wires
+//!   (`output:append`, `progress:report`, `themes:getColorTheme`,
 //!   `commands:registerCommand`/`unregisterCommand`/`onDidRegisterCommand`/
 //!   `onDidExecuteCommand`, `logger:*`, `log:*`) have no row; they stay on the
 //!   default dispatcher.
@@ -813,6 +828,500 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					fallback:Fallback::Legacy,
 
 					context:Context::Enum::Detached,
+
+					contract:Contract::ReadOnlyRequest(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Cancel,
+
+					channel:Common::IPC::Channel::Enum::GitCancel,
+
+					args:&[ArgSpec::Struct {
+						name:"operationId",
+
+						source:ArgSource::Enum::Positional(0),
+
+						kind:ArgKind::Enum::Json,
+
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::GitCancel
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.cancel"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Checkout,
+
+					channel:Common::IPC::Channel::Enum::GitCheckout,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"operationId",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"repoPath",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"treeish",
+
+							source:ArgSource::Enum::Positional(2),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"detached",
+
+							source:ArgSource::Enum::Positional(3),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::GitCheckout
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.checkout"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Clone,
+
+					channel:Common::IPC::Channel::Enum::GitClone,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"operationId",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"cloneUrl",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"targetPath",
+
+							source:ArgSource::Enum::Positional(2),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"branch",
+
+							source:ArgSource::Enum::Positional(3),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::GitClone.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.clone"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Exec,
+
+					channel:Common::IPC::Channel::Enum::GitExec,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"request or argv",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"cwd",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"{ exitCode, stdout, stderr }",
+
+					lane:Common::IPC::Channel::Enum::GitExec.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.exec"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Fetch,
+
+					channel:Common::IPC::Channel::Enum::GitFetch,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"operationId",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"repoPath",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::GitFetch.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.fetch"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Is_Available,
+
+					channel:Common::IPC::Channel::Enum::GitIsAvailable,
+
+					args:&[],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"boolean",
+
+					lane:Common::IPC::Channel::Enum::GitIsAvailable
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.isAvailable"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::ReadOnlyRequest(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Pull,
+
+					channel:Common::IPC::Channel::Enum::GitPull,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"operationId",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"repoPath",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"boolean (whether HEAD changed)",
+
+					lane:Common::IPC::Channel::Enum::GitPull.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.pull"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Push,
+
+					channel:Common::IPC::Channel::Enum::GitPush,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"operationId",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"repoPath",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"arguments",
+
+							source:ArgSource::Enum::Positional(2),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"true",
+
+					lane:Common::IPC::Channel::Enum::GitPush.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.push"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Rev_List_Count,
+
+					channel:Common::IPC::Channel::Enum::GitRevListCount,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"repoPath",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"fromRef",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"toRef",
+
+							source:ArgSource::Enum::Positional(2),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"number (commit count)",
+
+					lane:Common::IPC::Channel::Enum::GitRevListCount
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.revListCount"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::ReadOnlyRequest(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Git_Rev_Parse,
+
+					channel:Common::IPC::Channel::Enum::GitRevParse,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"repoPath",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"reference",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Json,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"string (resolved commit hash)",
+
+					lane:Common::IPC::Channel::Enum::GitRevParse
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("git.revParse"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
 
 					contract:Contract::ReadOnlyRequest(),
 				},
@@ -3562,6 +4071,117 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					context:Context::Enum::Runtime,
 
 					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Tasks_Execute_Task,
+
+					channel:Common::IPC::Channel::Enum::TasksExecuteTask,
+
+					args:&[ArgSpec::Struct {
+						name:"task",
+
+						source:ArgSource::Enum::Positional(0),
+
+						kind:ArgKind::Enum::Json,
+
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"task execution JSON (local spawn result or provider response)",
+
+					lane:Common::IPC::Channel::Enum::TasksExecuteTask
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("tasks.executeTask"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::Runtime,
+
+					contract:Contract::Request(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Tasks_Get_Task_Execution,
+
+					channel:Common::IPC::Channel::Enum::TasksGetTaskExecution,
+
+					args:&[ArgSpec::Struct {
+						name:"request",
+
+						source:ArgSource::Enum::Positional(0),
+
+						kind:ArgKind::Enum::Json,
+
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"stored task execution JSON, or null",
+
+					lane:Common::IPC::Channel::Enum::TasksGetTaskExecution
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("tasks.getTaskExecution"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::Runtime,
+
+					contract:Contract::ReadOnlyRequest(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Tasks_Get_Tasks,
+
+					channel:Common::IPC::Channel::Enum::TasksGetTasks,
+
+					args:&[ArgSpec::Struct {
+						name:"filter",
+
+						source:ArgSource::Enum::Positional(0),
+
+						kind:ArgKind::Enum::Json,
+
+						required:false,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"task[] from the registered task providers (stable `_id` per task)",
+
+					lane:Common::IPC::Channel::Enum::TasksGetTasks
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("tasks.getTasks"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::Runtime,
+
+					contract:Contract::ReadOnlyRequest(),
 				},
 				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Terminal_Create,

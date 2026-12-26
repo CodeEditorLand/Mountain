@@ -20,7 +20,7 @@ fn Fn() {
 
 	let Descriptors = All::Fn();
 
-	assert_eq!(Descriptors.len(), 120);
+	assert_eq!(Descriptors.len(), 133);
 
 	// The table MUST be strictly sorted by wire so `Find::Fn` can
 	// binary-search.
@@ -356,6 +356,186 @@ fn Fn() {
 			Contract::ReadOnlyRequest(),
 
 			Context::Enum::Detached,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Cancel,
+
+			Channel::GitCancel,
+
+			"git:cancel",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Normal,
+
+			"git.cancel",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Checkout,
+
+			Channel::GitCheckout,
+
+			"git:checkout",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Normal,
+
+			"git.checkout",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Clone,
+
+			Channel::GitClone,
+
+			"git:clone",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Low,
+
+			"git.clone",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Exec,
+
+			Channel::GitExec,
+
+			"git:exec",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Normal,
+
+			"git.exec",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Fetch,
+
+			Channel::GitFetch,
+
+			"git:fetch",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Low,
+
+			"git.fetch",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Is_Available,
+
+			Channel::GitIsAvailable,
+
+			"git:isAvailable",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Normal,
+
+			"git.isAvailable",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Pull,
+
+			Channel::GitPull,
+
+			"git:pull",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Low,
+
+			"git.pull",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Push,
+
+			Channel::GitPush,
+
+			"git:push",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Normal,
+
+			"git.push",
+
+			Contract::Request(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Rev_List_Count,
+
+			Channel::GitRevListCount,
+
+			"git:revListCount",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Low,
+
+			"git.revListCount",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::RuntimeAndHandle,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Git_Rev_Parse,
+
+			Channel::GitRevParse,
+
+			"git:revParse",
+
+			"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+
+			Lane::Enum::Normal,
+
+			"git.revParse",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::RuntimeAndHandle,
 		),
 
 		(
@@ -1704,6 +1884,60 @@ fn Fn() {
 			"storage.updateItems",
 
 			Contract::Request(),
+
+			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Tasks_Execute_Task,
+
+			Channel::TasksExecuteTask,
+
+			"tasks:executeTask",
+
+			"Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn",
+
+			Lane::Enum::Normal,
+
+			"tasks.executeTask",
+
+			Contract::Request(),
+
+			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Tasks_Get_Task_Execution,
+
+			Channel::TasksGetTaskExecution,
+
+			"tasks:getTaskExecution",
+
+			"Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn",
+
+			Lane::Enum::Normal,
+
+			"tasks.getTaskExecution",
+
+			Contract::ReadOnlyRequest(),
+
+			Context::Enum::Runtime,
+		),
+
+		(
+			Store::Foundation::Vocabulary::IPC::Tasks_Get_Tasks,
+
+			Channel::TasksGetTasks,
+
+			"tasks:getTasks",
+
+			"Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn",
+
+			Lane::Enum::Normal,
+
+			"tasks.getTasks",
+
+			Contract::ReadOnlyRequest(),
 
 			Context::Enum::Runtime,
 		),

@@ -236,17 +236,17 @@ pub async fn Fn(
 							#[cfg(not(feature = "ReactorWorkspaceState"))]
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
-								&(&RunTime.Environment.ApplicationState)
-									.Workspace,
+								&RunTime.Environment.ApplicationState,
 								Folders,
+								false,
 							);
 
 							#[cfg(feature = "ReactorWorkspaceState")]
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
-								&(&RunTime.Environment.ApplicationState)
-									.Workspace,
+								&RunTime.Environment.ApplicationState,
 								Folders,
+								false,
 							)
 							.await;
 

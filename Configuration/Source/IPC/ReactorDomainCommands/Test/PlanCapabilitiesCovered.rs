@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Available.len(), All::Fn().len());
 
-	assert_eq!(Available.len(), 120);
+	assert_eq!(Available.len(), 133);
 
 	let Current = CommandPlan::Current::Fn();
 
@@ -18,9 +18,9 @@ fn Fn() {
 
 	let Coverage = Current.coverage();
 
-	assert_eq!(Coverage.total, 120);
+	assert_eq!(Coverage.total, 133);
 
-	assert_eq!(Coverage.available, 120);
+	assert_eq!(Coverage.available, 133);
 
 	assert_eq!(Coverage.missing, 0);
 
@@ -94,6 +94,16 @@ fn Fn() {
 		"decorations.clear",
 		"decorations.getMany",
 		"decorations.set",
+		"git.cancel",
+		"git.checkout",
+		"git.clone",
+		"git.exec",
+		"git.fetch",
+		"git.isAvailable",
+		"git.pull",
+		"git.push",
+		"git.revListCount",
+		"git.revParse",
 		"keybinding.add",
 		"keybinding.evaluateWhen",
 		"keybinding.getAll",
@@ -123,6 +133,9 @@ fn Fn() {
 		"progress.end",
 		"scm.getSourceControls",
 		"scm.setActiveProvider",
+		"tasks.executeTask",
+		"tasks.getTaskExecution",
+		"tasks.getTasks",
 		"themes.getActive",
 		"themes.list",
 		"window.setTitle",
@@ -138,8 +151,11 @@ fn Fn() {
 		);
 	}
 
-	// Provider-relay, side-effectful execute and high-frequency shadowed wires
-	// stay outside this descriptor table.
+	// Provider-relay wires whose Echo arms forward to Cocoon (auth:*,
+	// scm:createSourceControl, the debug relay wires, decorations:get), the
+	// Task router wires without a Vocabulary/Channel constant
+	// (tasks:fetchTasks, tasks:taskExecutions) and the high-frequency
+	// shadowed wires stay outside this descriptor table.
 	for Uncovered in [
 		"commands.registerCommand",
 		"output.append",
@@ -149,8 +165,12 @@ fn Fn() {
 		"debug.startDebugging",
 		"debug.stopDebugging",
 		"debug.getSessions",
-		"tasks.executeTask",
+		"decorations.get",
+		"tasks.fetchTasks",
+		"tasks.taskExecutions",
+		"git.status",
 		"auth.getSessions",
+		"auth.createSession",
 	] {
 		assert_eq!(
 			Current.resolve(Capability::new(Uncovered)),
@@ -169,7 +189,7 @@ fn Fn() {
 	// Every compiled capability id is listed once, sorted by the set.
 	let Ids:Vec<Capability> = Available.iter().collect();
 
-	assert_eq!(Ids.len(), 120);
+	assert_eq!(Ids.len(), 133);
 
 	for Pair in Ids.windows(2) {
 		assert!(

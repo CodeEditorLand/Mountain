@@ -8,7 +8,7 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 
 	let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
 
-	let _ = IPCProvider
+	if let Err(Error) = IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			format!(
@@ -17,7 +17,14 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 			),
 			json!([Items]),
 		)
-		.await;
+		.await
+	{
+		crate::dev_log!(
+			"ipc",
+			"warn: [SkyEmit] Cocoon notification failed: {:?}",
+			Error
+		);
+	}
 }
 
 use std::sync::Arc;
