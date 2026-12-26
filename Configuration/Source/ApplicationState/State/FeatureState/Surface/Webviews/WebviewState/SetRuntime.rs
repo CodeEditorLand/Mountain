@@ -2,8 +2,18 @@
 
 impl Struct {
 	/// Stores the runtime entry for `ID`.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn SetRuntime(&self, ID:String, Runtime:WebviewRuntime) {
 		let _ = self.Runtime.insert(ID, Runtime);
+	}
+
+	/// Stores the runtime entry for `ID` through the owning reactor.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
+	/// signature is the synchronous map insert.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn SetRuntime(&self, ID:String, Runtime:WebviewRuntime) {
+		self.Webviews.SetRuntime(ID, Runtime).await;
 	}
 }
 

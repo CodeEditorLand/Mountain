@@ -266,29 +266,79 @@ impl Executor::Trait for MountainEnvironment {
 						json!([Argument])
 					}), "id": CommandIdentifier });
 
-					match self.ApplicationHandle.get_webview_window("main") {
-						Some(Window) => {
-							let _ =
-								Window.emit("sky://command/execute", Payload);
-						},
+					#[cfg(feature = "ReactorBestEffort")]
+					{
+						let EmitResult = self
+							.ApplicationHandle
+							.get_webview_window("main")
+							.map(|Window| {
+								Window
+									.emit("sky://command/execute", Payload)
+									.map_err(|Error| Error.to_string())
+							});
 
-						None => {},
+						match ForwardRendererCommand(
+							&CommandIdentifier,
+							EmitResult,
+						) {
+							Ok(()) => {
+								dev_log!(
+									"commands",
+									"[CommandProvider] Renderer command '{}' \
+									 forwarded to Sky.",
+									CommandIdentifier
+								);
+
+								return Store::Foundation::Discard::Ack_With::Fn::<
+									Error_Common::Enum,
+
+								>(
+									Store::Foundation::Discard::Reason::Struct::New(
+										"Environment:CommandProvider",
+									),
+								);
+							},
+
+							Err(Error) => {
+								dev_log!(
+									"commands",
+									"warn: [CommandProvider] Renderer command \
+									 '{}' could not be forwarded to Sky.",
+									CommandIdentifier
+								);
+
+								return Err(Error);
+							},
+						}
 					}
 
-					dev_log!(
-						"commands",
-						"[CommandProvider] Renderer command '{}' forwarded to \
-						 Sky.",
-						CommandIdentifier
-					);
+					#[cfg(not(feature = "ReactorBestEffort"))]
+					{
+						match self.ApplicationHandle.get_webview_window("main")
+						{
+							Some(Window) => {
+								let _ = Window
+									.emit("sky://command/execute", Payload);
+							},
 
-					return Store::Foundation::Discard::Ack_With::Fn::<
-						Error_Common::Enum,
-					>(
-						Store::Foundation::Discard::Reason::Struct::New(
-							"Environment:CommandProvider",
-						),
-					);
+							None => {},
+						}
+
+						dev_log!(
+							"commands",
+							"[CommandProvider] Renderer command '{}' forwarded \
+							 to Sky.",
+							CommandIdentifier
+						);
+
+						return Store::Foundation::Discard::Ack_With::Fn::<
+							Error_Common::Enum,
+						>(
+							Store::Foundation::Discard::Reason::Struct::New(
+								"Environment:CommandProvider",
+							),
+						);
+					}
 
 					use tauri::Emitter;
 				}
@@ -627,3 +677,426 @@ use crate::{
 };
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+
+/// Record the renderer-command forwarding outcome and turn a missing window or
+/// failed emit into a structured `CommandExecution` error instead of
+/// acknowledging success.
+#[cfg(feature = "ReactorBestEffort")]
+fn ForwardRendererCommand(
+	CommandIdentifier:&str,
+
+	EmitResult:Option<Result<(), String>>,
+) -> Result<(), Error_Common::Enum> {
+	const CHANNEL:&str = "sky://command/execute";
+
+	match EmitResult {
+		Some(Ok(())) => {
+			Diagnostics::Shared().RecordDelivered();
+
+			Ok(())
+		},
+
+		Some(Err(Error)) => {
+			Diagnostics::Shared().RecordEmitFailed(
+				CommandIdentifier,
+				CHANNEL,
+				&Error,
+			);
+
+			Err(Error_Common::Enum::CommandExecution {
+				CommandIdentifier:CommandIdentifier.to_string(),
+
+				Reason:format!(
+					"Renderer command '{}' could not be forwarded on {}: {}",
+					CommandIdentifier, CHANNEL, Error
+				),
+			})
+		},
+
+		None => {
+			Diagnostics::Shared()
+				.RecordWindowMissing(CommandIdentifier, CHANNEL);
+
+			Err(Error_Common::Enum::CommandExecution {
+				CommandIdentifier:CommandIdentifier.to_string(),
+
+				Reason:format!(
+					"Main window not found for renderer command '{}' \
+					 forwarding on {}",
+					CommandIdentifier, CHANNEL
+				),
+			})
+		},
+	}
+}
+
+/// Bounded accounting for renderer command forwarding under
+/// `ReactorBestEffort`.
+///
+/// A forwarded command is a `Delivered` outcome; an emit error is `Failed`
+/// with an `EmitFailed` gap; a missing main window is `Failed` with a
+/// `WindowMissing` gap. The caller receives a structured error in both failure
+/// cases. The gap ring is bounded and text fields are clipped.
+#[cfg(feature = "ReactorBestEffort")]
+pub mod Diagnostics {
+	use std::sync::{Mutex, MutexGuard, OnceLock};
+
+	use ::Reactor::{
+		BestEffort::{Metrics, Outcome},
+		Ring,
+	};
+
+	/// Maximum gap entries retained by the bounded ring.
+	pub const GAP_CAPACITY:usize = 64;
+
+	/// Maximum bytes retained for one clipped text field.
+	pub const TEXT_LIMIT:usize = 160;
+
+	/// Why a renderer-command forwarding gap was recorded.
+	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+	pub enum GapKind {
+		/// `Window.emit("sky://command/execute", ..)` returned an error.
+		EmitFailed,
+
+		/// The `main` webview window was not found.
+		WindowMissing,
+	}
+
+	impl GapKind {
+		/// The lowercase label of this gap kind.
+		pub const fn as_str(self) -> &'static str {
+			match self {
+				Self::EmitFailed => "emit-failed",
+
+				Self::WindowMissing => "window-missing",
+			}
+		}
+	}
+
+	impl std::fmt::Display for GapKind {
+		fn fmt(
+			&self,
+
+			Formatter:&mut std::fmt::Formatter<'_>,
+		) -> std::fmt::Result {
+			Formatter.write_str(self.as_str())
+		}
+	}
+
+	/// One bounded renderer-command forwarding gap.
+	#[derive(Debug, Clone, PartialEq, Eq)]
+	pub struct Gap {
+		/// Why forwarding failed.
+		pub kind:GapKind,
+
+		/// Command identifier that was not forwarded.
+		pub command:String,
+
+		/// Renderer channel the command targeted.
+		pub channel:String,
+
+		/// Human-readable detail (clipped).
+		pub detail:String,
+
+		/// Monotonic per-process gap sequence.
+		pub sequence:u64,
+	}
+
+	/// Owned diagnostic snapshot of renderer command forwarding.
+	#[derive(Debug, Clone, Default, PartialEq, Eq)]
+	pub struct Snapshot {
+		/// Typed outcome counters: `delivered` forwarded commands, `failed`
+		/// commands that returned a structured error.
+		pub metrics:Metrics,
+
+		/// Gap entries evicted from the bounded ring.
+		pub gaps_evicted:u64,
+
+		/// Retained gaps, oldest-first.
+		pub last_gaps:Vec<Gap>,
+	}
+
+	/// Locked counters and the bounded gap ring.
+	struct State {
+		metrics:Metrics,
+
+		gaps:Ring<Gap>,
+
+		gap_sequence:u64,
+	}
+
+	/// Process-wide or locally owned forwarding diagnostics.
+	pub struct Recorder {
+		state:Mutex<State>,
+	}
+
+	impl Recorder {
+		/// Build empty diagnostics with the default bounded gap ring.
+		pub fn New() -> Self {
+			Self {
+				state:Mutex::new(State {
+					metrics:Metrics::new(),
+
+					gaps:Ring::new(GAP_CAPACITY),
+
+					gap_sequence:0,
+				}),
+			}
+		}
+
+		/// The process-wide diagnostics shared by every forwarded command.
+		pub fn Shared() -> &'static Self {
+			static SHARED:OnceLock<Recorder> = OnceLock::new();
+
+			SHARED.get_or_init(Self::New)
+		}
+
+		/// Lock the state, recovering from a poisoned mutex without panicking.
+		fn Lock(&self) -> MutexGuard<'_, State> {
+			match self.state.lock() {
+				Ok(Guard) => Guard,
+
+				Err(Poisoned) => Poisoned.into_inner(),
+			}
+		}
+
+		/// Count one command accepted by the renderer emit.
+		pub fn RecordDelivered(&self) {
+			let mut State = self.Lock();
+
+			State.metrics.record(&Outcome::Delivered { value:() });
+		}
+
+		/// Count one emit error and record an `EmitFailed` gap.
+		pub fn RecordEmitFailed(&self, Command:&str, Channel:&str, Error:&str) {
+			let mut State = self.Lock();
+
+			let ErrorText = Clip(Error, TEXT_LIMIT);
+
+			State.metrics.record(&Outcome::<()>::Failed {
+				error:ErrorText.clone(),
+
+				attempts:1,
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			let _ = State.gaps.push(Gap {
+				kind:GapKind::EmitFailed,
+
+				command:Clip(Command, TEXT_LIMIT),
+
+				channel:Clip(Channel, TEXT_LIMIT),
+
+				detail:format!("renderer emit failed: {}", ErrorText),
+
+				sequence:Sequence,
+			});
+		}
+
+		/// Count one missing main window and record a `WindowMissing` gap.
+		pub fn RecordWindowMissing(&self, Command:&str, Channel:&str) {
+			let mut State = self.Lock();
+
+			State.metrics.record(&Outcome::<()>::Failed {
+				error:"main window not found".to_string(),
+
+				attempts:1,
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			let _ = State.gaps.push(Gap {
+				kind:GapKind::WindowMissing,
+
+				command:Clip(Command, TEXT_LIMIT),
+
+				channel:Clip(Channel, TEXT_LIMIT),
+
+				detail:"main window not found; renderer command not forwarded"
+					.to_string(),
+
+				sequence:Sequence,
+			});
+		}
+
+		/// Take an owned snapshot of counters and retained gaps.
+		pub fn Snapshot(&self) -> Snapshot {
+			let State = self.Lock();
+
+			Snapshot {
+				metrics:State.metrics,
+
+				gaps_evicted:State.gaps.dropped(),
+
+				last_gaps:State.gaps.iter().cloned().collect(),
+			}
+		}
+	}
+
+	impl Default for Recorder {
+		fn default() -> Self { Self::New() }
+	}
+
+	/// Build empty forwarding diagnostics with the default bounded ring.
+	pub fn New() -> Recorder { Recorder::New() }
+
+	/// The process-wide forwarding diagnostics shared by every forwarded
+	/// command.
+	pub fn Shared() -> &'static Recorder { Recorder::Shared() }
+
+	/// Take an owned snapshot of the process-wide forwarding diagnostics.
+	pub fn Snapshot() -> Snapshot { Shared().Snapshot() }
+
+	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
+	/// an ellipsis when truncated.
+	fn Clip(Value:&str, Limit:usize) -> String {
+		if Value.len() <= Limit {
+			return Value.to_string();
+		}
+
+		let mut End = Limit;
+
+		while End > 0 && !Value.is_char_boundary(End) {
+			End -= 1;
+		}
+
+		format!("{}…", &Value[..End])
+	}
+}
+
+#[cfg(all(test, feature = "ReactorBestEffort"))]
+mod Test {
+	use Common::Error::Common as Error_Common;
+
+	use super::{Diagnostics, ForwardRendererCommand};
+
+	/// An emit failure must not be acknowledged as success: the caller gets a
+	/// structured `CommandExecution` error, the failure is counted, and a gap
+	/// with the command, channel and error text is retained.
+	#[test]
+	fn emit_failure_returns_structured_error_and_records_gap() {
+		let Before = Diagnostics::Snapshot();
+
+		let Command = "workbench.action.testEmitFailure";
+
+		let Outcome = ForwardRendererCommand(
+			Command,
+			Some(Err("renderer disconnected".to_string())),
+		);
+
+		match Outcome {
+			Err(Error_Common::Enum::CommandExecution {
+				CommandIdentifier,
+				Reason,
+			}) => {
+				assert_eq!(CommandIdentifier, Command);
+
+				assert!(Reason.contains("renderer disconnected"));
+
+				assert!(Reason.contains("sky://command/execute"));
+			},
+
+			_ => panic!("emit failure must return CommandExecution"),
+		}
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.failed >= Before.metrics.failed + 1);
+
+		let Gap = After
+			.last_gaps
+			.iter()
+			.find(|Gap| Gap.command == Command)
+			.expect("emit failure gap recorded");
+
+		assert_eq!(Gap.kind, Diagnostics::GapKind::EmitFailed);
+
+		assert_eq!(Gap.channel, "sky://command/execute");
+
+		assert!(Gap.detail.contains("renderer disconnected"));
+	}
+
+	/// A missing main window is also a structured error with a recorded
+	/// `WindowMissing` gap, never a silent no-op acknowledged as success.
+	#[test]
+	fn missing_window_returns_structured_error_and_records_gap() {
+		let Before = Diagnostics::Snapshot();
+
+		let Command = "workbench.action.testWindowMissing";
+
+		let Outcome = ForwardRendererCommand(Command, None);
+
+		match Outcome {
+			Err(Error_Common::Enum::CommandExecution {
+				CommandIdentifier,
+				Reason,
+			}) => {
+				assert_eq!(CommandIdentifier, Command);
+
+				assert!(Reason.contains("Main window not found"));
+			},
+
+			_ => panic!("missing window must return CommandExecution"),
+		}
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.failed >= Before.metrics.failed + 1);
+
+		let Gap = After
+			.last_gaps
+			.iter()
+			.find(|Gap| Gap.command == Command)
+			.expect("window missing gap recorded");
+
+		assert_eq!(Gap.kind, Diagnostics::GapKind::WindowMissing);
+	}
+
+	/// A successful emit is a `Delivered` outcome and records no gap.
+	#[test]
+	fn successful_emit_records_delivered_without_gap() {
+		let Before = Diagnostics::Snapshot();
+
+		let Command = "workbench.action.testEmitSuccess";
+
+		assert!(ForwardRendererCommand(Command, Some(Ok(()))).is_ok());
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.delivered >= Before.metrics.delivered + 1);
+
+		assert!(!After.last_gaps.iter().any(|Gap| Gap.command == Command));
+	}
+
+	/// The gap ring is bounded and evictions of gaps are counted.
+	#[test]
+	fn forwarding_gap_ring_is_bounded() {
+		let Recorder = Diagnostics::New();
+
+		let Extra = 9u64;
+
+		for Index in 0..(Diagnostics::GAP_CAPACITY as u64 + Extra) {
+			Recorder.RecordEmitFailed(
+				&format!("workbench.action.test{Index}"),
+				"sky://command/execute",
+				"boom",
+			);
+		}
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(
+			Snapshot.metrics.failed,
+			Diagnostics::GAP_CAPACITY as u64 + Extra
+		);
+
+		assert_eq!(Snapshot.last_gaps.len(), Diagnostics::GAP_CAPACITY);
+
+		assert_eq!(Snapshot.gaps_evicted, Extra);
+	}
+}

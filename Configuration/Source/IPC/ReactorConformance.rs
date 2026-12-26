@@ -4,16 +4,32 @@
 //!
 //! - `Filesystem::Fn()` procedurally iterates
 //!   `ReactorCommands::Descriptor::All::Fn()` and, for every descriptor wire
-//!   with a registered differential oracle, runs each case through both the
-//!   existing native handler (`FileReadNative`, `FileStatNative`,
-//!   `FileReaddirNative`, `FileExistsNative`, `FileRealpath`,
-//!   `FileWriteNative`) and the ReactorCommands fast path
-//!   (`ReactorCommands::Dispatch::Try::Fn`). A check passes only when the two
-//!   outcomes agree exactly, or for writes when metadata shape/type/size and
-//!   the written bytes agree. A descriptor wire without a registered oracle
-//!   produces a `Gap` check, never a silent pass.
+//!   with a registered oracle, runs each case through the ReactorCommands fast
+//!   path (`ReactorCommands::Dispatch::Try::Fn`). For the six context-free
+//!   wires (`file:exists`, `file:readFile`, `file:readdir`, `file:realpath`,
+//!   `file:stat`, `file:writeFile`) the oracle is the existing native handler
+//!   (`FileReadNative`, `FileStatNative`, `FileReaddirNative`,
+//!   `FileExistsNative`, `FileRealpath`, `FileWriteNative`); a check passes
+//!   only when the two outcomes agree exactly, or for writes when metadata
+//!   shape/type/size and the written bytes agree. For the six detached write
+//!   wires (`file:cloneFile`, `file:copy`, `file:delete`, `file:mkdir`,
+//!   `file:move`, `file:rename`) the native handlers need an
+//!   `ApplicationRunTime`, so the oracle is the documented native contract
+//!   encoded in each case: `Some(Ok(null))` plus resulting filesystem state,
+//!   exact argument-validation errors and OS-failure prefixes. A descriptor
+//!   wire without a registered oracle produces a `Gap` check, never a silent
+//!   pass.
 //! - The filesystem suite is behavioural (`OracleKind::Behavioural`) and covers
 //!   family `"FileSystem"` with one surface per descriptor wire.
+//! - `State::Suites()` builds one behavioural suite per migrated state-reactor
+//!   family (configuration, workspace, documents, working copy, output
+//!   channels, diagnostics, markers, keybindings, navigation history, UI state,
+//!   tasks, debug, terminals, decorations, extension registry and extension
+//!   lock). Each suite exercises the real public reactor handle in process and
+//!   records `Passed` only when the documented observable semantics hold; a
+//!   panic inside a check becomes `Failed` with the panic message. A family
+//!   whose reactor feature is not compiled emits one `Unsupported` check. State
+//!   surfaces are named `"<Family>::<Operation>"`.
 //! - `Routing::Fn()` is a structural suite (`OracleKind::Structural`) over
 //!   family `"Routing"`: strict `Policy::Parity()` resolves every descriptor
 //!   wire to `Native`/`reactor-commands:native`/`Exact`; removing a
@@ -25,11 +41,12 @@
 //! - Structural checks prove routing and coverage invariants, not behavioural
 //!   equivalence: they can block `Exact` for a surface but never grant it.
 //!   `Report::fidelity_for` therefore returns `Exact` only for surfaces that
-//!   also pass at least one behavioural suite (the six descriptor wires when
-//!   `ReactorCommands` is compiled), and `Unverified` for generated surfaces
-//!   covered only by the routing suite.
-//! - `Report::Fn()` builds a fresh report from the filesystem and routing
-//!   suites; `Report::Current()` caches that report once per process;
+//!   also pass at least one behavioural suite: every oracle-backed descriptor
+//!   wire and every state-reactor surface whose suite passed, and `Unverified`
+//!   for generated surfaces covered only by the routing suite or for state
+//!   families whose feature is not compiled.
+//! - `Report::Fn()` builds a fresh report from the filesystem, routing and
+//!   state suites; `Report::Current()` caches that report once per process;
 //!   `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()` expose the
 //!   aggregated certificates and the surfaces that earned `Exact`.
 //! - Every filesystem case uses a fresh unique temporary directory created
@@ -40,20 +57,26 @@
 //!
 //! ## Limits
 //!
-//! - The filesystem oracle compares the fast path against the current native
-//!   handlers; it does not encode an independent specification, so a shared bug
-//!   in both implementations would pass. Only the six descriptor-backed file
-//!   wires are covered; overloaded `file:read`/`file:write` and runtime-context
-//!   wires stay outside this slice.
+//! - The six context-free filesystem cases compare the fast path against the
+//!   current native handlers; they do not encode an independent specification,
+//!   so a shared bug in both implementations would pass. The six detached
+//!   write-wire cases encode the documented native contract because the native
+//!   handlers require an `ApplicationRunTime` that cannot be constructed in
+//!   this suite; runtime notifications and will-participants are out of scope.
 //! - `file:writeFile` uses two separate files for the native and fast paths
 //!   because both create and write the target; `ctime`/`mtime` are checked for
 //!   presence and numeric type, while key shape, `type`, `size` and written
 //!   bytes are compared exactly.
+//! - State suites encode expected semantics because, under a reactor feature,
+//!   the default non-reactor implementation is compiled out. Each check uses a
+//!   fresh handle and unique keys/extension ids; no process-global state is
+//!   shared between checks or suites.
 //! - Without feature `ReactorCommands` the filesystem suite reports a single
 //!   `Unsupported` check for family `"FileSystem"` (no descriptor wires are
 //!   compiled). Without feature `ReactorParity` the routing suite reports a
-//!   single `Unsupported` structural check for family `"Routing"`. Neither case
-//!   can certify `Exact`.
+//!   single `Unsupported` structural check for family `"Routing"`. Each state
+//!   family without its reactor feature reports one `Unsupported` check.
+//!   Unsupported checks can never certify `Exact`.
 //! - Routing checks assert declared routing and coverage invariants; they are
 //!   not evidence that any generated RPC or effect-claim surface behaves like
 //!   its VS Code counterpart.
@@ -67,6 +90,8 @@ pub mod Report;
 pub mod Routing;
 
 pub mod Runtime;
+
+pub mod State;
 
 #[cfg(test)]
 mod Test;

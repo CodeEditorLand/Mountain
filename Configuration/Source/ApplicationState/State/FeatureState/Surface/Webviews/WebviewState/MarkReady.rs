@@ -2,12 +2,23 @@
 
 impl Struct {
 	/// Marks the webview `id` ready; answers whether the id was present.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn MarkReady(&self, id:&str) -> bool {
 		self.ActiveWebviews
 			.update(id, |_, Webview| {
 				Webview.MarkReady();
 			})
 			.is_some()
+	}
+
+	/// Marks the webview `id` ready through the owning reactor; answers
+	/// whether the id was present.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
+	/// signature is the synchronous map update.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn MarkReady(&self, id:&str) -> bool {
+		self.Webviews.MarkReady(id).await
 	}
 }
 

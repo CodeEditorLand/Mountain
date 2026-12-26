@@ -2,10 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Catalog::Build()` merges every compiled generated fact table into one
-//!   immutable `Reactor::Routing::Plan` plus provenance: Rest effect claims
-//!   (`EffectClaim`), Water RPC methods, dispatch rows, handler rows and gap
-//!   rows (`RpcMethod`, `RpcDispatch`, `RpcHandler`, `RpcGap`), and
+//! - The canonical schema plane is the single source of surface descriptors:
+//!   `Catalog::Build()` projects every catalog entry from
+//!   `ReactorSchema::Canonical::Current()` plus the provenance compiled with it
+//!   by `ReactorSchema::Canonical::Provenance()`. It does not iterate the
+//!   generated fact tables again.
+//! - Provenance records which routing tables named a surface: Rest effect
+//!   claims (`EffectClaim`), Water RPC methods, dispatch rows, handler rows and
+//!   gap rows (`RpcMethod`, `RpcDispatch`, `RpcHandler`, `RpcGap`), and
 //!   `ReactorCommands` descriptors (`Descriptor`, gated behind
 //!   `ReactorCommands`). RPC facts are compiled only with `Water_Generated`.
 //! - `Catalog::Current()` builds the catalog once per process behind
@@ -18,13 +22,14 @@
 //! - `Catalog::summary()` returns the runtime parity report: totals, counts by
 //!   source, strict and compatible `PlanReport`s, and the sorted structural gap
 //!   names.
-//! - `Cases::Fn()` procedurally enumerates every generated fact row as a `Case
-//!   { surface, sources }`; the `Test` children loop over those cases and the
-//!   live tables rather than hand-authoring one assertion per method.
+//! - `Cases::Fn()` still procedurally enumerates every live generated fact row
+//!   as a raw `Case { surface, sources }` for generative coverage; the `Test`
+//!   children loop over those cases and the live tables rather than
+//!   hand-authoring one assertion per method.
 //! - `Runtime` owns the process-wide health-aware `Router` and bounded
 //!   observation ledger built from `Catalog::Current().plan()`.
-//! - `MUST NOT` hand-maintain a list of methods: the generated tables are the
-//!   only source of catalog surfaces.
+//! - `MUST NOT` hand-maintain a list of methods: the canonical schema compiled
+//!   from the generated tables is the only source of catalog surfaces.
 //!
 //! ## Limits
 //!
@@ -34,6 +39,9 @@
 //!   by several domains keeps the first non-empty owner.
 //! - `Descriptor` contracts are inferred from the wire verb because the
 //!   descriptor carries no mutation flag.
+//! - A standalone `ReactorParity` build without the `ReactorSchema` feature
+//!   falls back to the gated table-direct merge in `Catalog::Legacy`; every
+//!   `ReactorBackend` and product build uses the canonical projection.
 //!
 //! Schema index: this file declares its children and holds no definition of
 //! its own.

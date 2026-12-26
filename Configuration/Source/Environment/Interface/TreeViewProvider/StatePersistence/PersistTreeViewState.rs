@@ -31,22 +31,22 @@ pub(crate) async fn Fn(
 		view_identifier
 	);
 
-	let state = env.ApplicationState.Feature.TreeViews.ActiveTreeViews.read(
-		&view_identifier,
-		|_, view| {
-			json!({
-				"Badge": view.Badge,
-				"CanSelectMany": view.CanSelectMany,
-				"Description": view.Description,
-				"HasHandleDrag": view.HasHandleDrag,
-				"HasHandleDrop": view.HasHandleDrop,
-				"IsVisible": view.IsVisible,
-				"Message": view.Message,
-				"Title": view.Title,
-				"ViewIdentifier": view_identifier,
-			})
-		},
-	);
+	let state =
+		env.ApplicationState.Feature.TreeViews.Get(&view_identifier).map(
+			|view| {
+				json!({
+					"Badge": view.Badge,
+					"CanSelectMany": view.CanSelectMany,
+					"Description": view.Description,
+					"HasHandleDrag": view.HasHandleDrag,
+					"HasHandleDrop": view.HasHandleDrop,
+					"IsVisible": view.IsVisible,
+					"Message": view.Message,
+					"Title": view.Title,
+					"ViewIdentifier": view_identifier.clone(),
+				})
+			},
+		);
 
 	state.ok_or(Error_Common::Enum::TreeViewProviderNotFound {
 		ViewIdentifier:view_identifier,

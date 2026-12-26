@@ -159,7 +159,8 @@ pub fn Fn<R:Runtime>(
 				// provider-initiated `Testing::Trait::RunTests` can find a
 				// controller created through the ext-host `MainThreadTesting`
 				// path.
-				{
+				#[cfg(not(feature = "ReactorTestProvider"))]
+				let _ = {
 					let mut ProviderState = run_time
 						.Environment
 						.ApplicationState
@@ -183,7 +184,40 @@ pub fn Fn<R:Runtime>(
 							],
 						},
 					);
-				}
+				};
+
+				#[cfg(feature = "ReactorTestProvider")]
+				let _ = {
+					let ProviderState = run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.read()
+						.Handle
+						.clone();
+
+					ProviderState
+						.InsertController(
+							ControllerID.clone(),
+							TestControllerState::Struct {
+								ControllerIdentifier:ControllerID.clone(),
+
+								IsActive:true,
+
+								Label:Label.clone(),
+
+								SideCarIdentifier:Some(
+									"cocoon-main".to_string(),
+								),
+
+								SupportedTestTypes:vec![
+									"unit".to_string(),
+									"integration".to_string(),
+								],
+							},
+						)
+						.await;
+				};
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://tests/controller-created",
@@ -215,7 +249,8 @@ pub fn Fn<R:Runtime>(
 
 				State.Controllers.Remove(&ControllerID);
 
-				{
+				#[cfg(not(feature = "ReactorTestProvider"))]
+				let _ = {
 					let mut ProviderState = run_time
 						.Environment
 						.ApplicationState
@@ -227,7 +262,20 @@ pub fn Fn<R:Runtime>(
 					ProviderState.ActiveRuns.retain(|_, Run| {
 						Run.ControllerIdentifier != ControllerID
 					});
-				}
+				};
+
+				#[cfg(feature = "ReactorTestProvider")]
+				let _ = {
+					let ProviderState = run_time
+						.Environment
+						.ApplicationState
+						.TestProviderState
+						.read()
+						.Handle
+						.clone();
+
+					ProviderState.UnregisterController(&ControllerID).await;
+				};
 
 				let ProfilePrefix = format!("{}/", ControllerID);
 
@@ -1916,13 +1964,29 @@ pub fn Fn<R:Runtime>(
 						}),
 					);
 
-					run_time
-						.Environment
-						.ApplicationState
-						.TestProviderState
-						.write()
-						.ActiveRuns
-						.remove(&RunKey);
+					#[cfg(not(feature = "ReactorTestProvider"))]
+					let _ = {
+						run_time
+							.Environment
+							.ApplicationState
+							.TestProviderState
+							.write()
+							.ActiveRuns
+							.remove(&RunKey);
+					};
+
+					#[cfg(feature = "ReactorTestProvider")]
+					let _ = {
+						let ProviderState = run_time
+							.Environment
+							.ApplicationState
+							.TestProviderState
+							.read()
+							.Handle
+							.clone();
+
+						ProviderState.RemoveRun(&RunKey).await;
+					};
 
 					let _ = run_time
 						.Environment

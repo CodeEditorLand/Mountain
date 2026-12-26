@@ -13,25 +13,45 @@ impl MountainEnvironment {
 
 		Results:Vec<TestResult::Struct>,
 	) -> Result<(), Error_Common::Enum> {
-		let mut StateGuard = self.ApplicationState.TestProviderState.write();
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let Outcome = {
+			let mut StateGuard =
+				self.ApplicationState.TestProviderState.write();
 
-		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
-			Some(TestRunRecord) => {
-				for Result in Results {
-					TestRunRecord
-						.Results
-						.insert(Result.TestIdentifier.clone(), Result);
-				}
+			match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
+				Some(TestRunRecord) => {
+					for Result in Results {
+						TestRunRecord
+							.Results
+							.insert(Result.TestIdentifier.clone(), Result);
+					}
 
+					Ok(())
+				},
+
+				None => {
+					Err(Error_Common::Enum::TestRunNotFound {
+						RunIdentifier:RunIdentifier.to_string(),
+					})
+				},
+			}
+		};
+
+		#[cfg(feature = "ReactorTestProvider")]
+		let Outcome = {
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			if ProviderState.StoreTestResults(RunIdentifier, Results).await {
 				Ok(())
-			},
-
-			None => {
+			} else {
 				Err(Error_Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
 				})
-			},
-		}
+			}
+		};
+
+		Outcome
 	}
 }
 

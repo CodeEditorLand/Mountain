@@ -1,0 +1,59 @@
+//! # LibraryMountain::Environment::Language::ReactorProviders: provider operation proactors
+//!
+//! ## Contract
+//!
+//! - `Providers::Catalog` derives one `Descriptor` per provider kind from the
+//!   existing Track registration tables (`MainRegistration::Const` and
+//!   `Registration::Const`), the generated Water provider maps
+//!   (`ILanguageFeaturesService`, `Provide_Method`, `RPC::METHODS`) and the
+//!   Rest registration facts (`vscode-api.json` / `vscode-dts.json` rows whose
+//!   member is `register*Provider`). `Providers::Summary` reports the counts
+//!   and every derivable structural gap; no provider list is hand-maintained.
+//! - `Proactor::Runtime` runs provider invocations through
+//!   `Reactor::Operation::Operations` on a bounded completion mailbox with
+//!   bounded in-flight admission, one total timeout, cooperative cancellation,
+//!   structured outcomes (`Delivered`/`Failed`/`Degraded`/`Gap`/`TimedOut`/
+//!   `Cancelled`), metrics, a bounded routing ledger and a declared fallback
+//!   policy (`Reactor::Capability::Fallback`) for missing providers or a
+//!   missing extension host.
+//! - `Proactor::Runtime::Runtime::Shared()` owns the process-wide proactor on
+//!   one shared Tokio runtime (`Proactor::Shared::Get()`); tests reuse that
+//!   same runtime instead of building per-test runtimes.
+//! - The opt-in hooks in `LanguageFeatureProvider` route real provider
+//!   invocations (`InvokeProvider::Dispatch::Fn`) through the proactor and
+//!   report missing-provider lookups in the `Forward` request paths. With the
+//!   feature off those paths keep their original implementation unchanged.
+//! - A missing provider or extension host is either delegated to the existing
+//!   provider path (`Fallback::Legacy`/`Degraded`) or returned as a structured
+//!   `ProviderGap` error (`Fallback::Unavailable`); no path turns it into a
+//!   silent empty-`Ok` reply.
+//!
+//! ## Limits
+//!
+//! - Opt-in behind `ReactorProviders`; existing provider paths remain the
+//!   default when the feature is off.
+//! - Registration API rows need `ReactorSchema` (embedded Rest facts) and
+//!   invocation/feature surfaces need `Water_Generated`; without those features
+//!   the catalog still builds with zero rows from that source and reports the
+//!   corresponding gaps.
+//! - Descriptors are declared metadata derived from facts, not proof that a
+//!   provider kind behaves equivalently to VS Code; generated routes stay
+//!   `Fidelity::Unverified`.
+//! - Only `InvokeProvider::Dispatch::Fn` (single-method provider invocations)
+//!   and the `Forward` missing-provider branches are hooked. Explicit-method
+//!   hierarchy invocations (`InvokeProviderMethod`), resolve/release callbacks
+//!   and the `ProvideRawValue` direct arm still use their existing paths.
+//! - Cancellation is cooperative at await points: dropping the `Invoke` future
+//!   or the `Pending` handle cancels the operation and drops the provider
+//!   future, which triggers the existing `CancelOnDrop` forward cancellation; a
+//!   future that never yields cannot be preempted.
+
+/// Provider descriptor catalog derived from Rest/Water facts and existing
+/// provider registration tables.
+pub mod Providers;
+
+/// Completion-driven bounded provider operation proactor.
+pub mod Proactor;
+
+#[cfg(test)]
+mod Test;

@@ -1,9 +1,12 @@
 //! # LibraryMountain::IPC::ReactorCommands::Test: ReactorCommands unit tests
 //!
 //! Leaves: `DecodeAcceptsStringAndUriPaths`, `DecodeMissingPathErrors`,
-//! `DecodeUnsupportedWireIsNone`, `DecodeWriteFileContent`,
-//! `DescriptorsMatchChannels`, `DispatchConcurrentCompletions`,
-//! `DispatchExistsMatchesHandler`, `DispatchReaddirMatchesHandler`,
+//! `DecodeMutatingArgs`, `DecodeUnsupportedWireIsNone`,
+//! `DecodeWriteFileContent`, `DescriptorsMatchChannels`,
+//! `DispatchConcurrentCompletions`, `DispatchContextThreading`,
+//! `DispatchCopyMatchesHandler`, `DispatchDeleteMatchesHandler`,
+//! `DispatchExistsMatchesHandler`, `DispatchMkdirMatchesHandler`,
+//! `DispatchRenameMatchesHandler`, `DispatchReaddirMatchesHandler`,
 //! `DispatchReadFileMatchesHandler`, `DispatchRealpathMatchesHandler`,
 //! `DispatchStatMatchesHandler`, `DispatchWriteFileMatchesHandler`,
 //! `PlanCapabilitiesCovered`, `PlanCoverageNamesMissingCapabilities`,
@@ -15,6 +18,8 @@ mod DecodeAcceptsStringAndUriPaths;
 
 mod DecodeMissingPathErrors;
 
+mod DecodeMutatingArgs;
+
 mod DecodeUnsupportedWireIsNone;
 
 mod DecodeWriteFileContent;
@@ -23,9 +28,19 @@ mod DescriptorsMatchChannels;
 
 mod DispatchConcurrentCompletions;
 
+mod DispatchContextThreading;
+
+mod DispatchCopyMatchesHandler;
+
+mod DispatchDeleteMatchesHandler;
+
 mod DispatchExistsMatchesHandler;
 
+mod DispatchMkdirMatchesHandler;
+
 mod DispatchReaddirMatchesHandler;
+
+mod DispatchRenameMatchesHandler;
 
 mod DispatchReadFileMatchesHandler;
 

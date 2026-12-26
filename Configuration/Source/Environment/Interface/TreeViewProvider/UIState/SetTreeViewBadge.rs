@@ -39,6 +39,7 @@ pub(crate) async fn Fn(
 	);
 
 	// Update the stored badge; a failure is logged, not returned.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
 		|_, view_state| {
@@ -63,6 +64,39 @@ pub(crate) async fn Fn(
 			}
 		},
 	);
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		let ViewIDForUpdate = view_identifier.clone();
+
+		let BadgeForUpdate = badge.clone();
+
+		env.ApplicationState
+			.Feature
+			.TreeViews
+			.Update(&view_identifier, move |_, view_state| {
+				// Store the badge as its JSON string form.
+				match &BadgeForUpdate {
+					Some(badge_value) => {
+						match view_state.SetBadge(badge_value.to_string()) {
+							Err(e) => {
+								dev_log!(
+									"extensions",
+									"warn: Failed to set badge for view '{}': {}",
+									ViewIDForUpdate,
+									e
+								);
+							},
+
+							Ok(_) => {},
+						}
+					},
+
+					None => {},
+				}
+			})
+			.await;
+	}
 
 	// Emit to frontend
 	env.ApplicationHandle

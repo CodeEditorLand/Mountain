@@ -7,10 +7,16 @@ fn Fn() {
 	use super::super::{Descriptor::All, Plan as CommandPlan};
 
 	let Expected = [
+		("file:cloneFile", "file.clone"),
+		("file:copy", "file.copy"),
+		("file:delete", "file.delete"),
 		("file:exists", "file.exists"),
+		("file:mkdir", "file.mkdir"),
+		("file:move", "file.move"),
 		("file:readFile", "file.read"),
 		("file:readdir", "file.readdir"),
 		("file:realpath", "file.realpath"),
+		("file:rename", "file.rename"),
 		("file:stat", "file.stat"),
 		("file:writeFile", "file.write"),
 	];

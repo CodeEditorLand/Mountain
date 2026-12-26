@@ -45,17 +45,27 @@ impl MountainEnvironment {
 		};
 
 		if let Some(ControllerID) = ControllerID {
-			if let Some(Controller) = self
+			#[cfg(not(feature = "ReactorTestProvider"))]
+			let SideCar = self
 				.ApplicationState
 				.TestProviderState
 				.read()
 				.Controllers
 				.get(&ControllerID)
-			{
-				if let Some(SideCar) = Controller.SideCarIdentifier.as_deref() {
-					if !SideCar.is_empty() {
-						return SideCar.to_string();
-					}
+				.and_then(|Controller| Controller.SideCarIdentifier.clone());
+
+			#[cfg(feature = "ReactorTestProvider")]
+			let SideCar = self
+				.ApplicationState
+				.TestProviderState
+				.read()
+				.Handle
+				.Controller(&ControllerID)
+				.and_then(|Controller| Controller.SideCarIdentifier);
+
+			if let Some(SideCar) = SideCar {
+				if !SideCar.is_empty() {
+					return SideCar;
 				}
 			}
 		}

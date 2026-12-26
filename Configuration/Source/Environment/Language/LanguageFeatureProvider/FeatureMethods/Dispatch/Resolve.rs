@@ -50,6 +50,13 @@
 //!   JSON value is returned as-is (annotated with `_providerHandle`).
 //! - Release and inline-lifecycle notifications are fire-and-forget: a dropped
 //!   notification is logged, not retried.
+//! - Under `ReactorProviders`, `$release*`, `$handleInlineCompletion*` and
+//!   `$freeInlineCompletionsList` are classified as non-invocation lifecycle
+//!   notifications (no reply, no registration lookup, no derived catalog
+//!   invocation surface). They stay on `SendNotification` and are not forced
+//!   through the request/reply provider proactor; the resolve callbacks that do
+//!   expect a reply go through `InvokeProviderMethod` and are admitted by the
+//!   proactor.
 //! - Sessions are tracked only for the provider kinds in `Lifecycle::Kind`;
 //!   signature-help releases forward without a recorded session; hierarchy
 //!   sessions are recorded from the prepare replies' `_sessionId` (hover has no

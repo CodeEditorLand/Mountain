@@ -7,6 +7,8 @@
 //!   reads the new phase from `Arguments[0]` (a `u64`, default `1`, truncated
 //!   to `u8`), calls `AdvanceAndBroadcast` (which emits
 //!   `sky://lifecycle/phaseChanged`), and returns the current phase as JSON.
+//!   Under `ReactorLifecycle` the handler awaits `AdvanceAndBroadcast`; the
+//!   returned phase is then read from the published snapshot.
 //! - `MUST` reveal the hidden-until-ready `main` window at phase `>= 3` when it
 //!   is not visible, log the reveal and call `set_focus`; on the dev path
 //!   (`LandDevURL` set) any phase `>= 1` reveals it so the live page does not
@@ -39,12 +41,22 @@ pub async fn Fn(
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(1)
 			as u8;
 
+	#[cfg(not(feature = "ReactorLifecycle"))]
 	RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Lifecycle
 		.AdvanceAndBroadcast(NewPhase, &ApplicationHandle);
+
+	#[cfg(feature = "ReactorLifecycle")]
+	RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.Lifecycle
+		.AdvanceAndBroadcast(NewPhase, &ApplicationHandle)
+		.await;
 
 	if NewPhase >= 3
 		|| (!crate::Route::URL::Dev_URL::Fn().is_empty() && NewPhase >= 1)

@@ -18,7 +18,11 @@ pub(crate) async fn Fn(
 	// Stop the visibility monitor and drop the panel runtime state.
 	super::super::Runtime::AbortVisibilityMonitor::Fn(env, &handle);
 
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	let _ = env.ApplicationState.Feature.Webviews.RemoveRuntime(&handle);
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	let _ = env.ApplicationState.Feature.Webviews.RemoveRuntime(&handle).await;
 
 	// Close the window
 	match env.ApplicationHandle.get_webview_window(&handle) {
@@ -41,7 +45,11 @@ pub(crate) async fn Fn(
 	}
 
 	// Remove state
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.Webviews.ActiveWebviews.remove(&handle);
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	env.ApplicationState.Feature.Webviews.Remove(&handle).await;
 
 	// Notify frontend about Webview disposal
 	env.ApplicationHandle

@@ -29,6 +29,7 @@ pub(crate) async fn Fn(
 
 				let Now = super::super::super::Runtime::NowMilliseconds::Fn();
 
+				#[cfg(not(feature = "ReactorSurfaceState"))]
 				let _ = Webviews.UpdateRuntime(&H2, |State| {
 					State.Performance.MessagesReceived =
 						State.Performance.MessagesReceived.saturating_add(1);
@@ -39,6 +40,30 @@ pub(crate) async fn Fn(
 
 					State.Performance.LastActivityAtMs = Now;
 				});
+
+				#[cfg(feature = "ReactorSurfaceState")]
+				{
+					let WebviewsForUpdate = Webviews.clone();
+
+					let HandleForUpdate = H2.clone();
+
+					tokio::spawn(async move {
+						let _ = WebviewsForUpdate
+							.UpdateRuntime(&HandleForUpdate, move |State| {
+								State.Performance.MessagesReceived = State
+									.Performance
+									.MessagesReceived
+									.saturating_add(1);
+
+								if State.Performance.FirstMessageAtMs == 0 {
+									State.Performance.FirstMessageAtMs = Now;
+								}
+
+								State.Performance.LastActivityAtMs = Now;
+							})
+							.await;
+					});
+				}
 
 				let RawPayload = Event.payload();
 

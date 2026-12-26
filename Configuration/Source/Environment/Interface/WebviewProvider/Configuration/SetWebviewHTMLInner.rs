@@ -16,18 +16,35 @@ pub(crate) async fn Fn(
 	);
 
 	// Capture the HTML on the webview state so reveal can re-serve it.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone());
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	env.ApplicationState.Feature.Webviews.SetHTML(&handle, html.clone()).await;
 
 	let HTMLBytes = html.len() as u64;
 
 	let Now = super::super::Runtime::NowMilliseconds::Fn();
 
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	let _ =
 		env.ApplicationState.Feature.Webviews.UpdateRuntime(&handle, |State| {
 			State.Performance.HTMLBytes = HTMLBytes;
 
 			State.Performance.LastActivityAtMs = Now;
 		});
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	let _ = env
+		.ApplicationState
+		.Feature
+		.Webviews
+		.UpdateRuntime(&handle, move |State| {
+			State.Performance.HTMLBytes = HTMLBytes;
+
+			State.Performance.LastActivityAtMs = Now;
+		})
+		.await;
 
 	// Refresh the cross-panel content cache keyed by (extension, view type)
 	// so a reopened panel of the same kind paints its last content.

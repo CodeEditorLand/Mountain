@@ -15,6 +15,9 @@
 //!   kind is `ReturnKind::Classify(result_layout)`. `raw` is the synthesized
 //!   text `wire(params): result_layout`.
 //! - Capability and fallback are the descriptor's declared values.
+//! - Every row records `Sources::Descriptor` provenance under its `wire`, with
+//!   owner `ReactorCommands`, the descriptor's capability and its inferred
+//!   contract, even when an earlier source owns the canonical descriptor.
 //!
 //! ## Limits
 //!
@@ -31,12 +34,31 @@ use Reactor::{
 	Schema::{Descriptor, Mechanism, Param, Plane, ReturnKind, Signature},
 };
 
-use super::Merge::Merge;
+use super::{
+	Merge::Merge,
+	Provenance::{Provenance as ProvenanceMap, Sources},
+};
 
-/// Register every compiled command descriptor into `Into` (first id wins).
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+/// Register every compiled command descriptor into `Into` (first id wins) and
+/// record its routing provenance.
+pub fn Collect(
+	Into:&mut BTreeMap<String, Descriptor>,
+
+	Provenance:&mut ProvenanceMap,
+) {
 	for Command in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
+
+		let Contract = Contract_Of(Command.wire);
+
+		Provenance.record(
+			Command.wire,
+			Sources::Descriptor,
+			"ReactorCommands",
+			None,
+			Some(Command.capability),
+			Some(Contract),
+		);
 
 		Merge(
 			Into,
@@ -47,7 +69,7 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 				namespace:Namespace,
 				name:Name,
 				signature:Some(Signature_Of(Command)),
-				contract:Contract_Of(Command.wire),
+				contract:Contract,
 				capability:Some(Command.capability),
 				fallback:Some(Command.fallback),
 				provider:Command.target.to_string(),

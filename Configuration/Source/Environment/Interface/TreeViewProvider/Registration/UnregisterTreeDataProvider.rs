@@ -29,11 +29,15 @@ pub(crate) async fn Fn(
 		view_identifier
 	);
 
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState
 		.Feature
 		.TreeViews
 		.ActiveTreeViews
 		.remove(&view_identifier);
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	env.ApplicationState.Feature.TreeViews.Remove(&view_identifier).await;
 
 	env.ApplicationHandle
 		.emit(

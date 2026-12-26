@@ -12,6 +12,9 @@ pub mod ROUTE_FEATURES;
 #[path = "Support/Read_Tree.rs"]
 pub mod Read_Tree;
 
+#[path = "Support/Reactor_Table.rs"]
+pub mod Reactor_Table;
+
 #[path = "Support/Rust_Files.rs"]
 pub mod Rust_Files;
 

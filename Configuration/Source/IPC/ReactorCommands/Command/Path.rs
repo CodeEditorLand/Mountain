@@ -9,7 +9,14 @@ impl super::Enum {
 			| Self::ReadDir { path }
 			| Self::Exists { path }
 			| Self::Realpath { path }
-			| Self::WriteFile { path, .. } => path,
+			| Self::WriteFile { path, .. }
+			| Self::Delete { path, .. }
+			| Self::Mkdir { path } => path,
+
+			Self::Rename { source, .. }
+			| Self::Move { source, .. }
+			| Self::Copy { source, .. }
+			| Self::CloneFile { source, .. } => source,
 		}
 	}
 }

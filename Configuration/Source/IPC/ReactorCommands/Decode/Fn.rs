@@ -1,4 +1,17 @@
 //! # LibraryMountain::IPC::ReactorCommands::Decode::Fn: decode a wire and arguments into a typed command
+//!
+//! ## Contract
+//!
+//! - `Fn(wire, arguments)` looks up the descriptor and validates every declared
+//!   argument in descriptor order; `Ok(None)` means the wire is unsupported.
+//! - Path and String arguments are collected in declaration order (`source`
+//!   then `target` for the two-path commands); Content decodes to bytes and an
+//!   optional Bool flag decodes to `false` when absent or non-boolean.
+//!
+//! ## Limits
+//!
+//! - Only the channel variants in the descriptor table are mapped to typed
+//!   commands; any other channel returns `Ok(None)`.
 
 /// Decodes a wire method string and its positional arguments into a typed
 /// `Command`, driven by the descriptor table.
@@ -17,9 +30,11 @@ pub fn Fn(
 		return Ok(None);
 	};
 
-	let mut Path:Option<String> = None;
+	let mut Texts:Vec<String> = Vec::new();
 
 	let mut Content:Option<Vec<u8>> = None;
+
+	let mut Flag:Option<bool> = None;
 
 	for Spec in Descriptor.args {
 		let Raw = Argument::Fn(Spec, Arguments);
@@ -34,18 +49,28 @@ pub fn Fn(
 
 		match DecodeArg::Fn(Spec, Raw)? {
 			DecodedValue::Enum::Text(Decoded) => {
-				if Spec.kind == ArgKind::Enum::Path {
-					Path = Some(Decoded);
+				if Spec.kind == ArgKind::Enum::Path
+					|| Spec.kind == ArgKind::Enum::String
+				{
+					Texts.push(Decoded);
 				}
 			},
 
 			DecodedValue::Enum::Bytes(Decoded) => {
 				Content = Some(Decoded);
 			},
+
+			DecodedValue::Enum::Bool(Decoded) => {
+				Flag = Some(Decoded);
+			},
 		}
 	}
 
-	let Path = Path.unwrap_or_default();
+	let mut Texts = Texts.into_iter();
+
+	let Path = Texts.next().unwrap_or_default();
+
+	let Target = Texts.next().unwrap_or_default();
 
 	match Descriptor.channel {
 		Channel::Enum::FileReadFile => {
@@ -80,6 +105,34 @@ pub fn Fn(
 
 				external:External,
 			}))
+		},
+
+		Channel::Enum::FileDelete => {
+			Ok(Some(Command::Enum::Delete {
+				path:Path,
+
+				recursive:Flag.unwrap_or(false),
+			}))
+		},
+
+		Channel::Enum::FileRename => {
+			Ok(Some(Command::Enum::Rename { source:Path, target:Target }))
+		},
+
+		Channel::Enum::FileMove => {
+			Ok(Some(Command::Enum::Move { source:Path, target:Target }))
+		},
+
+		Channel::Enum::FileMkdir => {
+			Ok(Some(Command::Enum::Mkdir { path:Path }))
+		},
+
+		Channel::Enum::FileCopy => {
+			Ok(Some(Command::Enum::Copy { source:Path, target:Target }))
+		},
+
+		Channel::Enum::FileCloneFile => {
+			Ok(Some(Command::Enum::CloneFile { source:Path, target:Target }))
 		},
 
 		_ => Ok(None),

@@ -34,6 +34,15 @@
 //!   authoritative.
 //! - A timeout that expires while a search is queued does not skip the queue;
 //!   the walk starts once admitted and quits at the first walker callback.
+//! - Under `ReactorBestEffort`, a walk that stops at its `timeout_ms` deadline
+//!   still returns the same JSON array shape, but sets `timed_out`/`partial`
+//!   counters and records a bounded `Timeout` gap (with the retained file count
+//!   and elapsed time); a cancelled walk records a `Cancelled` gap, a failed
+//!   walk task a `WalkFailed` gap, a per-file search error a `FileError` gap,
+//!   and a failed `sky://search/progress` emit a `ProgressEmitFailed` gap.
+//!   `Degradation::Diagnostics::Snapshot()` exposes them. With
+//!   `ReactorBestEffort` off this accounting is not compiled and the path is
+//!   unchanged.
 //! - Only compiled with `ReactorSearch`.
 
 #[async_trait]
@@ -104,6 +113,9 @@ impl Search::Trait for MountainEnvironment {
 
 		let Offset = Options.offset.unwrap_or(0);
 
+		#[cfg(feature = "ReactorBestEffort")]
+		let SearchStarted = Instant::now();
+
 		// Bounded top-K: retain only the files that can land on the
 		// requested page after the ascending `resource` sort.
 		let AllMatches =
@@ -155,6 +167,9 @@ impl Search::Trait for MountainEnvironment {
 					.read(&ID, |_, F| F.clone())
 			});
 
+		#[cfg(feature = "ReactorBestEffort")]
+		let CancelFlagOutcome = CancelFlag.clone();
+
 		// Bounded admission: wait for a lane permit before spawning the
 		// blocking walk. A cancellation while queued returns the same empty
 		// page a walk would have produced by quitting before any match.
@@ -162,6 +177,10 @@ impl Search::Trait for MountainEnvironment {
 			SearchLane::Global().Acquire(CancelFlag.clone()).await;
 
 		if SearchPermit.is_none() {
+			#[cfg(feature = "ReactorBestEffort")]
+			Degradation::Diagnostics::Shared()
+				.RecordCancelled(&Query.pattern, 0);
+
 			return Ok(json!([]));
 		}
 
@@ -233,7 +252,16 @@ impl Search::Trait for MountainEnvironment {
 		// whole search AND make the task abort in `search:cancel`
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
 
-		match tokio::task::spawn_blocking(move || {
+		#[cfg(feature = "ReactorBestEffort")]
+		let TimedOut = Arc::new(AtomicBool::new(false));
+
+		#[cfg(feature = "ReactorBestEffort")]
+		let TimedOutWalker = TimedOut.clone();
+
+		#[cfg(feature = "ReactorBestEffort")]
+		let PatternForWalker = Query.pattern.clone();
+
+		let WalkResult = tokio::task::spawn_blocking(move || {
 			for FolderPath in Folders {
 				if CancelFlag
 					.as_ref()
@@ -264,6 +292,12 @@ impl Search::Trait for MountainEnvironment {
 
 						let CancelFlag = CancelFlag.clone();
 
+						#[cfg(feature = "ReactorBestEffort")]
+						let TimedOutThread = TimedOutWalker.clone();
+
+						#[cfg(feature = "ReactorBestEffort")]
+						let PatternForThread = PatternForWalker.clone();
+
 						WalkBuilderInst.build_parallel().run(move || {
 							let mut Searcher = SearcherBuilder::new()
 								.line_number(true)
@@ -283,6 +317,12 @@ impl Search::Trait for MountainEnvironment {
 
 							let CancelFlag = CancelFlag.clone();
 
+							#[cfg(feature = "ReactorBestEffort")]
+							let TimedOut = TimedOutThread.clone();
+
+							#[cfg(feature = "ReactorBestEffort")]
+							let PatternForCallback = PatternForThread.clone();
+
 							let Deadline = TimeoutMs.map(|Ms| {
 								Instant::now() + Duration::from_millis(Ms)
 							});
@@ -298,6 +338,16 @@ impl Search::Trait for MountainEnvironment {
 								}
 
 								// Timed out - stop the walk the same way.
+								#[cfg(feature = "ReactorBestEffort")]
+								if Degradation::NoteDeadline(
+									Deadline,
+									Instant::now(),
+									&TimedOut,
+								) {
+									return ignore::WalkState::Quit;
+								}
+
+								#[cfg(not(feature = "ReactorBestEffort"))]
 								if Deadline.is_some_and(|Limit| {
 									Instant::now() >= Limit
 								}) {
@@ -374,6 +424,18 @@ impl Search::Trait for MountainEnvironment {
 														EntryPath.display(),
 														Error
 													);
+
+													#[cfg(feature = "ReactorBestEffort")]
+													Degradation::Diagnostics::Shared()
+														.RecordFileError(
+															&PatternForCallback,
+
+															&EntryPath
+																.display()
+																.to_string(),
+
+															&Error.to_string(),
+														);
 												},
 
 												Ok(_) => {},
@@ -391,14 +453,19 @@ impl Search::Trait for MountainEnvironment {
 				}
 			}
 		})
-		.await
-		{
+		.await;
+
+		match WalkResult {
 			Err(Error) => {
 				dev_log!(
 					"search",
 					"warn: [SearchProvider] search walk task failed: {}",
 					Error
 				);
+
+				#[cfg(feature = "ReactorBestEffort")]
+				Degradation::Diagnostics::Shared()
+					.RecordWalkFailed(&Query.pattern, &Error.to_string());
 			},
 
 			Ok(_) => {},
@@ -432,6 +499,39 @@ impl Search::Trait for MountainEnvironment {
 			Query.pattern
 		);
 
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			let ElapsedMillis =
+				u64::try_from(SearchStarted.elapsed().as_millis())
+					.unwrap_or(u64::MAX);
+
+			if TimedOut.load(Ordering::Relaxed) {
+				let Detail = format!(
+					"search walk hit timeout_ms={:?} after {} ms; returning \
+					 {} retained file(s) as a partial page",
+					TimeoutMs,
+					ElapsedMillis,
+					FinalMatches.len()
+				);
+
+				Degradation::Diagnostics::Shared().RecordTimeout(
+					&Query.pattern,
+					Options.client_id.as_deref(),
+					FinalMatches.len(),
+					ElapsedMillis,
+					&Detail,
+				);
+
+				dev_log!("search", "warn: [SearchProvider] {}", Detail);
+			} else if CancelFlagOutcome
+				.as_ref()
+				.is_some_and(|F| F.load(Ordering::Relaxed))
+			{
+				Degradation::Diagnostics::Shared()
+					.RecordCancelled(&Query.pattern, FinalMatches.len());
+			}
+		}
+
 		Ok(json!(FinalMatches))
 	}
 }
@@ -445,10 +545,34 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 
 	let Files:Vec<Value> = Batch.iter().map(|Each| json!(Each)).collect();
 
-	let _ = Handle.emit(
-		"sky://search/progress",
-		json!({ "clientId": ClientID, "files": Files }),
-	);
+	#[cfg(feature = "ReactorBestEffort")]
+	{
+		if let Err(Error) = Handle.emit(
+			"sky://search/progress",
+			json!({ "clientId": ClientID, "files": Files }),
+		) {
+			Degradation::Diagnostics::Shared().RecordProgressEmitFailed(
+				ClientID,
+				Batch.len(),
+				&Error.to_string(),
+			);
+
+			dev_log!(
+				"search",
+				"warn: [SearchProvider] progress emit failed for client {}: {}",
+				ClientID,
+				Error
+			);
+		}
+	}
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
+	{
+		let _ = Handle.emit(
+			"sky://search/progress",
+			json!({ "clientId": ClientID, "files": Files }),
+		);
+	}
 }
 
 use std::{
@@ -486,3 +610,678 @@ use crate::{
 	},
 	dev_log,
 };
+
+/// Degradation accounting for bounded text search under `ReactorBestEffort`.
+///
+/// The result shape stays the JSON array of `FileMatch` objects, so existing
+/// callers keep working; a timeout that returns a partial page is marked by
+/// the `timed_out`/`partial` counters and a `Timeout` gap carrying
+/// `partial: true`, the retained file count and elapsed time.
+#[cfg(feature = "ReactorBestEffort")]
+pub mod Degradation {
+	use std::{
+		sync::{
+			Mutex,
+			MutexGuard,
+			OnceLock,
+			atomic::{AtomicBool, Ordering},
+		},
+		time::Instant,
+	};
+
+	use ::Reactor::{
+		BestEffort::{Metrics, Outcome},
+		Ring,
+	};
+
+	/// Maximum gap entries retained by the bounded ring.
+	pub const GAP_CAPACITY:usize = 64;
+
+	/// Maximum bytes retained for one clipped text field.
+	pub const TEXT_LIMIT:usize = 160;
+
+	/// Why a search degradation gap was recorded.
+	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+	pub enum GapKind {
+		/// The walk hit `timeout_ms` and returned a partial page.
+		Timeout,
+
+		/// The walk stopped at a cooperative cancellation flag.
+		Cancelled,
+
+		/// The blocking walk task failed (`JoinError`).
+		WalkFailed,
+
+		/// One file could not be searched; the rest of the walk continued.
+		FileError,
+
+		/// A `sky://search/progress` event could not be emitted.
+		ProgressEmitFailed,
+	}
+
+	impl GapKind {
+		/// The lowercase label of this gap kind.
+		pub const fn as_str(self) -> &'static str {
+			match self {
+				Self::Timeout => "timeout",
+
+				Self::Cancelled => "cancelled",
+
+				Self::WalkFailed => "walk-failed",
+
+				Self::FileError => "file-error",
+
+				Self::ProgressEmitFailed => "progress-emit-failed",
+			}
+		}
+	}
+
+	impl std::fmt::Display for GapKind {
+		fn fmt(
+			&self,
+
+			Formatter:&mut std::fmt::Formatter<'_>,
+		) -> std::fmt::Result {
+			Formatter.write_str(self.as_str())
+		}
+	}
+
+	/// One bounded search degradation record.
+	#[derive(Debug, Clone, PartialEq, Eq)]
+	pub struct Gap {
+		/// Why the gap was recorded.
+		pub kind:GapKind,
+
+		/// Search pattern (clipped).
+		pub pattern:String,
+
+		/// Caller-supplied progress correlation id, when present.
+		pub client_id:Option<String>,
+
+		/// Whether the returned result is an incomplete page.
+		pub partial:bool,
+
+		/// Retained/emitted file count at the failure boundary.
+		pub files:usize,
+
+		/// Elapsed search time in milliseconds (zero when not measured).
+		pub elapsed_ms:u64,
+
+		/// Human-readable detail (clipped).
+		pub detail:String,
+
+		/// Monotonic per-process gap sequence.
+		pub sequence:u64,
+	}
+
+	/// Owned diagnostic snapshot of bounded text search degradation.
+	#[derive(Debug, Clone, Default, PartialEq, Eq)]
+	pub struct Snapshot {
+		/// Typed outcome counters (`degraded` partial/file fallbacks,
+		/// `skipped` cancellations, `failed` walk/progress failures).
+		pub metrics:Metrics,
+
+		/// Searches that hit `timeout_ms` and returned a partial page.
+		pub timed_out:u64,
+
+		/// Searches marked partial because of a timeout.
+		pub partial:u64,
+
+		/// Searches stopped by cooperative cancellation.
+		pub cancelled:u64,
+
+		/// Walk tasks that failed with a `JoinError`.
+		pub walk_failed:u64,
+
+		/// Per-file search errors that were skipped.
+		pub file_errors:u64,
+
+		/// Progress events that could not be emitted.
+		pub progress_emit_failed:u64,
+
+		/// Gap entries evicted from the bounded ring.
+		pub gaps_evicted:u64,
+
+		/// Retained gap entries, oldest-first.
+		pub last_gaps:Vec<Gap>,
+	}
+
+	/// Locked counters and the bounded gap ring.
+	struct State {
+		metrics:Metrics,
+
+		timed_out:u64,
+
+		partial:u64,
+
+		cancelled:u64,
+
+		walk_failed:u64,
+
+		file_errors:u64,
+
+		progress_emit_failed:u64,
+
+		gaps:Ring<Gap>,
+
+		gap_sequence:u64,
+	}
+
+	/// Process-wide or locally owned search degradation diagnostics.
+	pub struct Recorder {
+		state:Mutex<State>,
+	}
+
+	impl Recorder {
+		/// Build empty diagnostics with the default bounded gap ring.
+		pub fn New() -> Self {
+			Self {
+				state:Mutex::new(State {
+					metrics:Metrics::new(),
+
+					timed_out:0,
+
+					partial:0,
+
+					cancelled:0,
+
+					walk_failed:0,
+
+					file_errors:0,
+
+					progress_emit_failed:0,
+
+					gaps:Ring::new(GAP_CAPACITY),
+
+					gap_sequence:0,
+				}),
+			}
+		}
+
+		/// The process-wide diagnostics shared by every text search.
+		pub fn Shared() -> &'static Self {
+			static SHARED:OnceLock<Recorder> = OnceLock::new();
+
+			SHARED.get_or_init(Self::New)
+		}
+
+		/// Lock the state, recovering from a poisoned mutex without panicking.
+		fn Lock(&self) -> MutexGuard<'_, State> {
+			match self.state.lock() {
+				Ok(Guard) => Guard,
+
+				Err(Poisoned) => Poisoned.into_inner(),
+			}
+		}
+
+		/// Append one bounded gap with clipped text fields.
+		fn PushGap(State:&mut State, Gap:Gap) { let _ = State.gaps.push(Gap); }
+
+		/// Record a walk that hit its deadline and returned a partial page.
+		pub fn RecordTimeout(
+			&self,
+
+			Pattern:&str,
+
+			ClientID:Option<&str>,
+
+			Files:usize,
+
+			ElapsedMillis:u64,
+
+			Detail:&str,
+		) {
+			let mut State = self.Lock();
+
+			State.timed_out = State.timed_out.saturating_add(1);
+
+			State.partial = State.partial.saturating_add(1);
+
+			State.metrics.record(&Outcome::Degraded {
+				value:(),
+
+				fallback:"partial results returned after timeout".to_string(),
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			Self::PushGap(
+				&mut State,
+				Gap {
+					kind:GapKind::Timeout,
+
+					pattern:Clip(Pattern, TEXT_LIMIT),
+
+					client_id:ClientID.map(|Each| Clip(Each, TEXT_LIMIT)),
+
+					partial:true,
+
+					files:Files,
+
+					elapsed_ms:ElapsedMillis,
+
+					detail:Clip(Detail, TEXT_LIMIT),
+
+					sequence:Sequence,
+				},
+			);
+		}
+
+		/// Record a walk stopped by cooperative cancellation.
+		pub fn RecordCancelled(&self, Pattern:&str, Files:usize) {
+			let mut State = self.Lock();
+
+			State.cancelled = State.cancelled.saturating_add(1);
+
+			State.metrics.record(&Outcome::<()>::Skipped {
+				reason:"search cancelled".to_string(),
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			Self::PushGap(
+				&mut State,
+				Gap {
+					kind:GapKind::Cancelled,
+
+					pattern:Clip(Pattern, TEXT_LIMIT),
+
+					client_id:None,
+
+					partial:Files > 0,
+
+					files:Files,
+
+					elapsed_ms:0,
+
+					detail:"search stopped at a cooperative cancellation flag"
+						.to_string(),
+
+					sequence:Sequence,
+				},
+			);
+		}
+
+		/// Record a blocking walk task that failed to join.
+		pub fn RecordWalkFailed(&self, Pattern:&str, Detail:&str) {
+			let mut State = self.Lock();
+
+			State.walk_failed = State.walk_failed.saturating_add(1);
+
+			State.metrics.record(&Outcome::<()>::Failed {
+				error:Clip(Detail, TEXT_LIMIT),
+
+				attempts:1,
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			Self::PushGap(
+				&mut State,
+				Gap {
+					kind:GapKind::WalkFailed,
+
+					pattern:Clip(Pattern, TEXT_LIMIT),
+
+					client_id:None,
+
+					partial:true,
+
+					files:0,
+
+					elapsed_ms:0,
+
+					detail:Clip(Detail, TEXT_LIMIT),
+
+					sequence:Sequence,
+				},
+			);
+		}
+
+		/// Record one file that could not be searched; the walk continued.
+		pub fn RecordFileError(&self, Pattern:&str, Path:&str, Error:&str) {
+			let mut State = self.Lock();
+
+			State.file_errors = State.file_errors.saturating_add(1);
+
+			State.metrics.record(&Outcome::Degraded {
+				value:(),
+
+				fallback:"file skipped after search error".to_string(),
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			Self::PushGap(
+				&mut State,
+				Gap {
+					kind:GapKind::FileError,
+
+					pattern:Clip(Pattern, TEXT_LIMIT),
+
+					client_id:None,
+
+					partial:false,
+
+					files:0,
+
+					elapsed_ms:0,
+
+					detail:Clip(&format!("{}: {}", Path, Error), TEXT_LIMIT),
+
+					sequence:Sequence,
+				},
+			);
+		}
+
+		/// Record a `sky://search/progress` emit that returned an error.
+		pub fn RecordProgressEmitFailed(
+			&self,
+
+			ClientID:&str,
+
+			BatchFiles:usize,
+
+			Error:&str,
+		) {
+			let mut State = self.Lock();
+
+			State.progress_emit_failed =
+				State.progress_emit_failed.saturating_add(1);
+
+			State.metrics.record(&Outcome::<()>::Failed {
+				error:Clip(Error, TEXT_LIMIT),
+
+				attempts:1,
+			});
+
+			State.gap_sequence = State.gap_sequence.saturating_add(1);
+
+			let Sequence = State.gap_sequence;
+
+			Self::PushGap(
+				&mut State,
+				Gap {
+					kind:GapKind::ProgressEmitFailed,
+
+					pattern:String::new(),
+
+					client_id:Some(Clip(ClientID, TEXT_LIMIT)),
+
+					partial:false,
+
+					files:BatchFiles,
+
+					elapsed_ms:0,
+
+					detail:Clip(
+						&format!(
+							"progress batch of {} file(s) not emitted: {}",
+							BatchFiles, Error
+						),
+						TEXT_LIMIT,
+					),
+
+					sequence:Sequence,
+				},
+			);
+		}
+
+		/// Take an owned snapshot of counters and retained gaps.
+		pub fn Snapshot(&self) -> Snapshot {
+			let State = self.Lock();
+
+			Snapshot {
+				metrics:State.metrics,
+
+				timed_out:State.timed_out,
+
+				partial:State.partial,
+
+				cancelled:State.cancelled,
+
+				walk_failed:State.walk_failed,
+
+				file_errors:State.file_errors,
+
+				progress_emit_failed:State.progress_emit_failed,
+
+				gaps_evicted:State.gaps.dropped(),
+
+				last_gaps:State.gaps.iter().cloned().collect(),
+			}
+		}
+	}
+
+	impl Default for Recorder {
+		fn default() -> Self { Self::New() }
+	}
+
+	/// Build empty search diagnostics with the default bounded ring.
+	pub fn New() -> Recorder { Recorder::New() }
+
+	/// The process-wide search diagnostics shared by every text search.
+	pub fn Shared() -> &'static Recorder { Recorder::Shared() }
+
+	/// Take an owned snapshot of the process-wide search diagnostics.
+	pub fn Snapshot() -> Snapshot { Shared().Snapshot() }
+
+	/// Check the walker's deadline and mark the search timed out when it has
+	/// passed. Returns whether the walk must quit.
+	pub(super) fn NoteDeadline(
+		Deadline:Option<Instant>,
+
+		Now:Instant,
+
+		TimedOut:&AtomicBool,
+	) -> bool {
+		if Deadline.is_some_and(|Limit| Now >= Limit) {
+			TimedOut.store(true, Ordering::Relaxed);
+
+			true
+		} else {
+			false
+		}
+	}
+
+	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
+	/// an ellipsis when truncated.
+	fn Clip(Value:&str, Limit:usize) -> String {
+		if Value.len() <= Limit {
+			return Value.to_string();
+		}
+
+		let mut End = Limit;
+
+		while End > 0 && !Value.is_char_boundary(End) {
+			End -= 1;
+		}
+
+		format!("{}…", &Value[..End])
+	}
+
+	/// Diagnostic entry points for the bounded search degradation recorder.
+	pub mod Diagnostics {
+		pub use super::{New, Recorder, Shared, Snapshot};
+	}
+}
+
+#[cfg(all(test, feature = "ReactorBestEffort"))]
+mod Test {
+	use std::{
+		sync::atomic::{AtomicBool, Ordering},
+		time::{Duration, Instant},
+	};
+
+	use super::Degradation;
+
+	/// The walker's deadline check marks the shared flag only when the deadline
+	/// has actually passed; the recorded timeout is an explicit partial gap.
+	#[test]
+	fn deadline_marks_timeout_and_timeout_is_recorded_as_partial() {
+		let Now = Instant::now();
+
+		let Flag = AtomicBool::new(false);
+
+		assert!(!Degradation::NoteDeadline(
+			Some(Now + Duration::from_secs(5)),
+			Now,
+			&Flag
+		));
+
+		assert!(!Flag.load(Ordering::Relaxed));
+
+		assert!(!Degradation::NoteDeadline(None, Now, &Flag));
+
+		assert!(!Flag.load(Ordering::Relaxed));
+
+		assert!(Degradation::NoteDeadline(Some(Now), Now, &Flag));
+
+		assert!(Flag.load(Ordering::Relaxed));
+
+		let Recorder = Degradation::Diagnostics::New();
+
+		Recorder.RecordTimeout(
+			"needle",
+			Some("client-1"),
+			3,
+			42,
+			"search walk hit timeout_ms=5; partial page",
+		);
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(Snapshot.timed_out, 1);
+
+		assert_eq!(Snapshot.partial, 1);
+
+		assert_eq!(Snapshot.metrics.degraded, 1);
+
+		assert_eq!(Snapshot.last_gaps.len(), 1);
+
+		let Gap = &Snapshot.last_gaps[0];
+
+		assert_eq!(Gap.kind, Degradation::GapKind::Timeout);
+
+		assert!(Gap.partial);
+
+		assert_eq!(Gap.files, 3);
+
+		assert_eq!(Gap.elapsed_ms, 42);
+
+		assert_eq!(Gap.client_id.as_deref(), Some("client-1"));
+
+		assert_eq!(Gap.pattern, "needle");
+
+		assert_eq!(Degradation::GapKind::Timeout.as_str(), "timeout");
+	}
+
+	/// A cancelled search is tracked separately and never claims to be a
+	/// timeout; a walk failure and a progress emit failure are failed outcomes.
+	#[test]
+	fn cancelled_and_failed_searches_are_tracked_separately() {
+		let Recorder = Degradation::Diagnostics::New();
+
+		Recorder.RecordCancelled("needle", 2);
+
+		Recorder.RecordWalkFailed("needle", "blocking task panicked");
+
+		Recorder.RecordProgressEmitFailed("client-9", 4, "renderer gone");
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(Snapshot.timed_out, 0);
+
+		assert_eq!(Snapshot.partial, 0);
+
+		assert_eq!(Snapshot.cancelled, 1);
+
+		assert_eq!(Snapshot.walk_failed, 1);
+
+		assert_eq!(Snapshot.progress_emit_failed, 1);
+
+		assert_eq!(Snapshot.metrics.skipped, 1);
+
+		assert_eq!(Snapshot.metrics.failed, 2);
+
+		assert_eq!(Snapshot.last_gaps.len(), 3);
+
+		assert_eq!(Snapshot.last_gaps[0].kind, Degradation::GapKind::Cancelled);
+
+		assert!(Snapshot.last_gaps[0].partial);
+
+		assert_eq!(
+			Snapshot.last_gaps[1].kind,
+			Degradation::GapKind::WalkFailed
+		);
+
+		assert_eq!(
+			Snapshot.last_gaps[2].kind,
+			Degradation::GapKind::ProgressEmitFailed
+		);
+
+		assert_eq!(Snapshot.last_gaps[2].files, 4);
+	}
+
+	/// The gap ring stays bounded, evicted gaps are counted, and per-file
+	/// errors keep incrementing the counter without growing memory.
+	#[test]
+	fn gap_ring_is_bounded_and_file_errors_are_counted() {
+		let Recorder = Degradation::Diagnostics::New();
+
+		let Extra = 12u64;
+
+		for Index in 0..(Degradation::GAP_CAPACITY as u64 + Extra) {
+			Recorder.RecordFileError(
+				"needle",
+				&format!("C:/workspace/file-{Index}.ts"),
+				"permission denied",
+			);
+		}
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(
+			Snapshot.file_errors,
+			Degradation::GAP_CAPACITY as u64 + Extra
+		);
+
+		assert_eq!(Snapshot.metrics.degraded, Snapshot.file_errors);
+
+		assert_eq!(Snapshot.last_gaps.len(), Degradation::GAP_CAPACITY);
+
+		assert_eq!(Snapshot.gaps_evicted, Extra);
+
+		assert_eq!(Snapshot.last_gaps[0].kind, Degradation::GapKind::FileError);
+	}
+
+	/// Local diagnostics are independent, and the process-wide snapshot is
+	/// reachable through the module-level convenience.
+	#[test]
+	fn local_diagnostics_are_independent_of_the_process_snapshot() {
+		let First = Degradation::Diagnostics::New();
+
+		let Second = Degradation::Diagnostics::New();
+
+		First.RecordTimeout("needle", None, 1, 7, "timed out");
+
+		assert_eq!(First.Snapshot().timed_out, 1);
+
+		assert_eq!(Second.Snapshot().timed_out, 0);
+
+		assert!(Second.Snapshot().last_gaps.is_empty());
+
+		assert_eq!(
+			Degradation::Snapshot(),
+			Degradation::Diagnostics::Shared().Snapshot()
+		);
+	}
+}

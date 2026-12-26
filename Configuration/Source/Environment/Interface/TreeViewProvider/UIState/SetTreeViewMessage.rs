@@ -32,12 +32,26 @@ pub(crate) async fn Fn(
 		message
 	);
 
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
 		|_, view_state| {
 			view_state.Message = message.clone();
 		},
 	);
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		let MessageForUpdate = message.clone();
+
+		env.ApplicationState
+			.Feature
+			.TreeViews
+			.Update(&view_identifier, move |_, view_state| {
+				view_state.Message = MessageForUpdate;
+			})
+			.await;
+	}
 
 	env.ApplicationHandle
 		.emit(

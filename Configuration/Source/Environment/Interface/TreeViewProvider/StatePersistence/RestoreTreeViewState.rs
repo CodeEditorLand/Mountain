@@ -35,16 +35,34 @@ pub(crate) async fn Fn(
 		view_identifier
 	);
 
-	super::RestoreTreeViewStateWith::Fn(
-		&env.ApplicationState.Feature.TreeViews.ActiveTreeViews,
-		&view_identifier,
-		&state_value,
-		|Event, Payload| {
-			env.ApplicationHandle.emit(Event, Payload).map_err(|Error| {
-				format!("Failed to emit restore state event: {}", Error)
-			})
-		},
-	)
+	#[cfg(not(feature = "ReactorSurfaceState"))]
+	{
+		super::RestoreTreeViewStateWith::Fn(
+			&env.ApplicationState.Feature.TreeViews.ActiveTreeViews,
+			&view_identifier,
+			&state_value,
+			|Event, Payload| {
+				env.ApplicationHandle.emit(Event, Payload).map_err(|Error| {
+					format!("Failed to emit restore state event: {}", Error)
+				})
+			},
+		)
+	}
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		super::RestoreTreeViewStateWith::Fn(
+			&env.ApplicationState.Feature.TreeViews,
+			&view_identifier,
+			&state_value,
+			|Event, Payload| {
+				env.ApplicationHandle.emit(Event, Payload).map_err(|Error| {
+					format!("Failed to emit restore state event: {}", Error)
+				})
+			},
+		)
+		.await
+	}
 }
 
 use Common::Error::Common as Error_Common;

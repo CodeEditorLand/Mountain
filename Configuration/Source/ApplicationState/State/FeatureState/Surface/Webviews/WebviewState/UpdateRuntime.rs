@@ -3,6 +3,7 @@
 impl Struct {
 	/// Applies `Update` to the runtime entry for `ID`; answers whether the
 	/// entry existed.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UpdateRuntime(
 		&self,
 
@@ -11,6 +12,23 @@ impl Struct {
 		Update:impl FnOnce(&mut WebviewRuntime),
 	) -> bool {
 		self.Runtime.update(ID, |_, Runtime| Update(Runtime)).is_some()
+	}
+
+	/// Applies `Update` to the runtime entry for `ID` through the owning
+	/// reactor; answers whether the entry existed.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn` and the closure runs
+	/// inside the actor, so it must be `Send + 'static` and must not block or
+	/// await. The default mode signature is the synchronous map update.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn UpdateRuntime(
+		&self,
+
+		ID:&str,
+
+		Update:impl FnOnce(&mut WebviewRuntime) + Send + 'static,
+	) -> bool {
+		self.Webviews.UpdateRuntime(ID, Update).await
 	}
 }
 

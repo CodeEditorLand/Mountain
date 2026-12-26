@@ -75,6 +75,7 @@ pub(crate) async fn Fn(
 	};
 
 	// Store the initial webview state.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	{
 		let _ = env
 			.ApplicationState
@@ -82,6 +83,15 @@ pub(crate) async fn Fn(
 			.Webviews
 			.ActiveWebviews
 			.insert(handle.clone(), state);
+	}
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		env.ApplicationState
+			.Feature
+			.Webviews
+			.AddOrUpdate(handle.clone(), state)
+			.await;
 	}
 
 	// Create a new Tauri window for this webview with security settings.
@@ -155,13 +165,28 @@ pub(crate) async fn Fn(
 
 	// Runtime state and the visibility monitor that pauses the content script
 	// when the panel is hidden.
-	super::super::Runtime::EnsureRuntime::Fn(env, &handle);
+	#[cfg(not(feature = "ReactorSurfaceState"))]
+	{
+		super::super::Runtime::EnsureRuntime::Fn(env, &handle);
 
-	super::super::Runtime::StartVisibilityMonitor::Fn(
-		env,
-		handle.clone(),
-		WebviewWindow.clone(),
-	);
+		super::super::Runtime::StartVisibilityMonitor::Fn(
+			env,
+			handle.clone(),
+			WebviewWindow.clone(),
+		);
+	}
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		super::super::Runtime::EnsureRuntime::Fn(env, &handle).await;
+
+		super::super::Runtime::StartVisibilityMonitor::Fn(
+			env,
+			handle.clone(),
+			WebviewWindow.clone(),
+		)
+		.await;
+	}
 
 	// Setup message listener for this Webview
 	crate::Environment::Interface::WebviewProvider::Support::Messaging::Listener::SetupWebviewMessageListenerImpl::Fn(env, handle.clone()).await?;
@@ -170,11 +195,20 @@ pub(crate) async fn Fn(
 	// reopened panel paints immediately while the extension re-renders.
 	if let Some(CachedHTML) = CachedHTML {
 		if !CachedHTML.is_empty() {
+			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ = env
 				.ApplicationState
 				.Feature
 				.Webviews
 				.SetHTML(&handle, CachedHTML.clone());
+
+			#[cfg(feature = "ReactorSurfaceState")]
+			let _ = env
+				.ApplicationState
+				.Feature
+				.Webviews
+				.SetHTML(&handle, CachedHTML.clone())
+				.await;
 
 			let _ = WebviewWindow.emit::<Value>(
 				SkyEvent::Enum::WebviewSetHTML.AsStr(),

@@ -1,0 +1,30 @@
+//! # LibraryMountain::IPC::ReactorObservation::Test: ReactorObservation unit tests
+//!
+//! Leaves: `CountersAndNotifications`, `NotificationClassification`,
+//! `UnlistedCommand`, `BoundedState`, `SnapshotAndReset` and
+//! `DiagnosticsReport`.
+//!
+//! All tests are pure observation checks: no Tauri application, Cocoon sidecar
+//! or network connection is required.
+
+use std::sync::{Mutex, MutexGuard};
+
+mod BoundedState;
+
+mod CountersAndNotifications;
+
+mod DiagnosticsReport;
+
+mod NotificationClassification;
+
+mod SnapshotAndReset;
+
+mod UnlistedCommand;
+
+/// Serializes tests that touch process-wide observation state.
+static SERIAL:Mutex<()> = Mutex::new(());
+
+/// Acquire the module test lock, recovering poisoning.
+fn Serial() -> MutexGuard<'static, ()> {
+	SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}

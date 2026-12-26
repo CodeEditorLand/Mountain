@@ -14,7 +14,9 @@
 //!
 //! ## Limits
 //!
-//! - The entry is a plain value; `Catalog` owns ordering and lookup.
+//! - The entry is a plain value projected from `ReactorSchema::Canonical`
+//!   descriptors and their compiled provenance; `Catalog` owns ordering and
+//!   lookup.
 
 use Reactor::Routing::Candidate;
 

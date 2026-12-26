@@ -5,6 +5,8 @@
 //! - `Text(String)` carries a path or scalar argument in its string form.
 //! - `Bytes(Vec<u8>)` carries a `Content` payload already decoded through
 //!   `BufferBytes::Fn`.
+//! - `Bool(bool)` carries a validated `Bool` flag; an optional non-bool value
+//!   decodes as `false` to match the handlers' `Flagged` + `Default` reads.
 //!
 //! ## Limits
 //!
@@ -17,4 +19,7 @@ pub enum Enum {
 
 	/// Decoded file content bytes.
 	Bytes(Vec<u8>),
+
+	/// Decoded boolean flag.
+	Bool(bool),
 }

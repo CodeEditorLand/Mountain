@@ -2,6 +2,10 @@
 
 /// Validates the registration, releases the session and sends one `$release*`
 /// notification to the extension host.
+///
+/// The `$release*` call is a fire-and-forget notification with no reply, so it
+/// is not a provider invocation and stays on `SendLifecycleNotification` under
+/// `ReactorProviders`.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 

@@ -1,34 +1,38 @@
-//! # LibraryMountain::IPC::ReactorParity::Catalog: merged generative routing catalog
+//! # LibraryMountain::IPC::ReactorParity::Catalog: canonical-schema routing catalog
 //!
 //! ## Contract
 //!
-//! - `Build()` reads every compiled generated fact table and merges its rows by
-//!   surface name into one `Entry` per surface:
-//!   - `EffectClaims::Rows`: owner = domain, conservative `Kind::Unknown`
-//!     contract, candidate `Legacy` / `"effect-claims:track"` / `Unverified`.
-//!   - `Generated::RPC::METHODS`: owner = shape, conservative contract;
-//!     candidate `Native` / `"water:dispatch"` / `Unverified` when a matching
-//!     `Dispatch_Method(Shape, Method)` exists, then the side candidate
-//!     (`ExtHost` -> `Delegate` / `"water:ext-host"`, `MainThread` -> `Native`
-//!     / `"water:main-thread"`, anything else -> `Generic` / `"water:other"`,
-//!     all `Unverified`).
-//!   - `Generated::RPC::DISPATCH` rows not already added by `METHODS`: owner =
-//!     shape, candidate `Native` / `"water:dispatch"` / `Unverified`.
-//!   - `Generated::RPC::HANDLERS`: owner = shape, the same side candidate as
+//! - `Build()` projects every routing entry from
+//!   `ReactorSchema::Canonical::Current()` and its compiled `Provenance()`: it
+//!   iterates canonical descriptors, keeps those with a routing provenance
+//!   record and derives `owner`, `sources`, `contract` and `candidates` from
+//!   the descriptor metadata plus that record. It never iterates the generated
+//!   fact tables itself.
+//!   - `EffectClaim` provenance: owner = first claim domain, conservative
+//!     `Kind::Unknown` contract, candidate `Legacy` / `"effect-claims:track"` /
+//!     `Unverified`.
+//!   - `RpcMethod` provenance: owner = shape, conservative contract; candidate
+//!     `Native` / `"water:dispatch"` / `Unverified` when
+//!     `Generated::RPC::Find_Dispatch(surface)` exists, then the side candidate
+//!     from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
+//!     `"water:ext-host"`, `MainThread` -> `Native` / `"water:main-thread"`,
+//!     anything else -> `Generic` / `"water:other"`, all `Unverified`).
+//!   - `RpcDispatch` provenance: owner = shape, candidate `Native` /
+//!     `"water:dispatch"` / `Unverified`.
+//!   - `RpcHandler` provenance: owner = shape, the same side candidate as
 //!     methods.
-//!   - `Generated::RPC::GAPS`: owner = shape, no candidates. A gap row always
-//!     wins: any candidate merged from other tables is removed so the surface
+//!   - `RpcGap` provenance: owner = shape, no candidates. A gap row always
+//!     wins: any candidate derived from other tables is removed so the surface
 //!     stays a structured gap.
-//!   - `ReactorCommands::Descriptor::All::Fn()` (only with `ReactorCommands`):
-//!     owner = `"ReactorCommands"`, contract = `ReadOnlyRequest` for a
-//!     read/stat/exists/realpath wire verb and `Request` otherwise, candidates
-//!     `Native` / `"reactor-commands:native"` / `Exact` requiring the
-//!     descriptor capability, then `Legacy` / `"legacy:ipc"` / `Unverified`.
-//! - Merge order is `EffectClaims`, `METHODS`, `DISPATCH`, `HANDLERS`, `GAPS`,
-//!   `Descriptors`. Merging unions `sources`, keeps the first non-empty
-//!   `owner`, prefers the descriptor `contract` when a descriptor contributed,
-//!   places descriptor candidates first, and deduplicates candidates by
-//!   `(route, implementation, capability)`.
+//!   - `Descriptor` provenance (only with `ReactorCommands`): owner =
+//!     `"ReactorCommands"`, contract = the canonical descriptor contract
+//!     (`ReadOnlyRequest` for a read/stat/exists/realpath wire verb and
+//!     `Request` otherwise), candidates `Native` / `"reactor-commands:native"`
+//!     / `Exact` requiring the descriptor capability, then `Legacy` /
+//!     `"legacy:ipc"` / `Unverified`.
+//! - Descriptor candidates lead; remaining candidates follow source order
+//!   `EffectClaim`, `RpcMethod`, `RpcDispatch`, `RpcHandler` and are
+//!   deduplicated by `(route, implementation, capability)`.
 //! - `Plan::new` sorts surfaces by name; entries are kept in the same order so
 //!   `find` can binary-search. Every `Surface` is built with
 //!   `.requiring(Fidelity::Unverified)`: generated routes declare only
@@ -39,15 +43,19 @@
 //!   empty set.
 //! - `summary()` computes and caches the runtime parity `Summary`;
 //!   `resolve(name, policy)` resolves against the catalog's availability.
+//! - Without the `ReactorSchema` feature (a standalone `ReactorParity` build)
+//!   the gated `Legacy` child reproduces the pre-unification table-direct
+//!   merge; every `ReactorBackend` and product build uses the canonical path.
 //!
 //! ## Limits
 //!
-//! - RPC facts are compiled only with `Water_Generated`; descriptors only with
-//!   `ReactorCommands`. Without them the catalog still builds from the
-//!   remaining tables and the affected source counts are zero.
+//! - RPC facts are compiled into the schema only with `Water_Generated`;
+//!   descriptors only with `ReactorCommands`. Without them the catalog still
+//!   builds from the remaining schema descriptors and the affected source
+//!   counts are zero.
 //! - Declared fidelity is not behavioural proof; see the module limits.
 
-use std::{collections::BTreeMap, sync::OnceLock};
+use std::sync::OnceLock;
 
 use Reactor::{
 	Capability::CapabilitySet,
@@ -66,7 +74,10 @@ use Reactor::{
 
 use super::{Entry::Entry, Source::Source, Summary::Summary};
 
-/// Runtime parity catalog merged from every compiled generated fact table.
+#[cfg(not(feature = "ReactorSchema"))]
+mod Legacy;
+
+/// Runtime parity catalog projected from the canonical schema plane.
 pub struct Catalog {
 	/// Merged entries sorted by surface name.
 	entries:Vec<Entry>,
@@ -100,43 +111,14 @@ impl Catalog {
 		Available
 	}
 
-	/// Build a fresh catalog from the compiled generated fact tables.
+	/// Build a fresh catalog from the canonical schema descriptors and their
+	/// routing provenance.
 	pub fn Build() -> Self {
-		let mut Entries:BTreeMap<&'static str, Entry> = BTreeMap::new();
+		#[cfg(feature = "ReactorSchema")]
+		let Entries = From_Canonical();
 
-		for &(Domain, Method, _) in crate::EffectClaims::Rows {
-			Merge(
-				&mut Entries,
-				Entry {
-					surface:Method,
-					owner:Domain,
-					sources:Source::EffectClaim,
-					contract:Unknown_Contract(),
-					candidates:vec![Candidate::new(
-						Route::Legacy,
-						"effect-claims:track",
-						Fidelity::Unverified,
-					)],
-				},
-			);
-		}
-
-		#[cfg(feature = "Water_Generated")]
-		Collect_Rpc(&mut Entries);
-
-		#[cfg(feature = "ReactorCommands")]
-		Collect_Descriptors(&mut Entries);
-
-		// An explicit generated gap row always wins over candidates merged
-		// from handler, method or dispatch rows for the same surface.
-		#[cfg(feature = "Water_Generated")]
-		for Gap in crate::Generated::RPC::GAPS {
-			if let Some(Entry) = Entries.get_mut(Gap.Surface) {
-				Entry.candidates.clear();
-			}
-		}
-
-		let Entries:Vec<Entry> = Entries.into_values().collect();
+		#[cfg(not(feature = "ReactorSchema"))]
+		let Entries = Legacy::Entries();
 
 		let Plan = Plan::new(
 			Entries
@@ -196,6 +178,172 @@ impl Catalog {
 	}
 }
 
+/// Project every routed entry from the canonical schema and its provenance.
+#[cfg(feature = "ReactorSchema")]
+fn From_Canonical() -> Vec<Entry> {
+	use crate::IPC::ReactorSchema::Canonical::Canonical;
+
+	let Schema = Canonical::Current();
+
+	let Provenance = Canonical::Provenance();
+
+	let mut Entries:Vec<Entry> = Vec::with_capacity(Provenance.len());
+
+	for Descriptor in Schema.iter() {
+		let Some(Record) = Provenance.get(&Descriptor.id) else {
+			continue;
+		};
+
+		let Sources = Map_Sources(Record.sources);
+
+		let Contract = if Sources.contains(Source::Descriptor) {
+			Record
+				.contract
+				.unwrap_or_else(|| Descriptor_Contract(&Descriptor.id))
+		} else {
+			Unknown_Contract()
+		};
+
+		let mut Candidates =
+			Candidates_Of(Descriptor.id.as_str(), Sources, Record);
+
+		if Sources.contains(Source::RpcGap) {
+			Candidates.clear();
+		}
+
+		Entries.push(Entry {
+			surface:Descriptor.id.as_str(),
+
+			owner:Record.owner.as_str(),
+
+			sources:Sources,
+
+			contract:Contract,
+
+			candidates:Candidates,
+		});
+	}
+
+	Entries.sort_by(|Left, Right| Left.surface.cmp(Right.surface));
+
+	Entries
+}
+
+/// Translate schema provenance flags into parity provenance flags.
+#[cfg(feature = "ReactorSchema")]
+fn Map_Sources(
+	Sources:crate::IPC::ReactorSchema::Provenance::Sources,
+) -> Source {
+	use crate::IPC::ReactorSchema::Provenance::Sources as SchemaSources;
+
+	let mut Out = Source::None();
+
+	for (Schema, Parity) in [
+		(SchemaSources::EffectClaim, Source::EffectClaim),
+		(SchemaSources::RpcMethod, Source::RpcMethod),
+		(SchemaSources::RpcDispatch, Source::RpcDispatch),
+		(SchemaSources::RpcHandler, Source::RpcHandler),
+		(SchemaSources::RpcGap, Source::RpcGap),
+		(SchemaSources::Descriptor, Source::Descriptor),
+	] {
+		if Sources.contains(Schema) {
+			Out = Out.union(Parity);
+		}
+	}
+
+	Out
+}
+
+/// Candidate list in priority order for one canonical descriptor.
+#[cfg(feature = "ReactorSchema")]
+fn Candidates_Of(
+	Surface:&'static str,
+
+	Sources:Source,
+
+	Record:&crate::IPC::ReactorSchema::Provenance::Record,
+) -> Vec<Candidate> {
+	let mut Candidates = Vec::new();
+
+	if Sources.contains(Source::Descriptor) {
+		if let Some(Capability) = Record.capability {
+			Push_Candidate(
+				&mut Candidates,
+				Candidate::new(
+					Route::Native,
+					"reactor-commands:native",
+					Fidelity::Exact,
+				)
+				.requiring(Capability),
+			);
+		}
+
+		Push_Candidate(
+			&mut Candidates,
+			Candidate::new(Route::Legacy, "legacy:ipc", Fidelity::Unverified),
+		);
+	}
+
+	if Sources.contains(Source::EffectClaim) {
+		Push_Candidate(
+			&mut Candidates,
+			Candidate::new(
+				Route::Legacy,
+				"effect-claims:track",
+				Fidelity::Unverified,
+			),
+		);
+	}
+
+	if Sources.contains(Source::RpcMethod) {
+		if Has_Dispatch(Surface) {
+			Push_Candidate(
+				&mut Candidates,
+				Candidate::new(
+					Route::Native,
+					"water:dispatch",
+					Fidelity::Unverified,
+				),
+			);
+		}
+
+		Push_Candidate(
+			&mut Candidates,
+			Side_Candidate(Record.side.unwrap_or("")),
+		);
+	}
+
+	if Sources.contains(Source::RpcDispatch) {
+		Push_Candidate(
+			&mut Candidates,
+			Candidate::new(
+				Route::Native,
+				"water:dispatch",
+				Fidelity::Unverified,
+			),
+		);
+	}
+
+	if Sources.contains(Source::RpcHandler) {
+		Push_Candidate(
+			&mut Candidates,
+			Side_Candidate(Record.side.unwrap_or("")),
+		);
+	}
+
+	Candidates
+}
+
+/// Whether a generated dispatch row names `Surface`.
+#[cfg(all(feature = "ReactorSchema", feature = "Water_Generated"))]
+fn Has_Dispatch(Surface:&str) -> bool {
+	crate::Generated::RPC::Find_Dispatch(Surface).is_some()
+}
+
+/// Without compiled RPC tables no dispatch row can exist.
+#[cfg(all(feature = "ReactorSchema", not(feature = "Water_Generated")))]
+fn Has_Dispatch(_Surface:&str) -> bool { false }
+
 /// Conservative contract for generated surfaces whose shape is unclassified.
 const fn Unknown_Contract() -> Contract {
 	Contract {
@@ -213,8 +361,8 @@ const fn Unknown_Contract() -> Contract {
 
 /// Descriptor contract inferred from the wire verb; unknown verbs stay
 /// conservative (`Request`, mutating).
-#[cfg(feature = "ReactorCommands")]
-fn Descriptor_Contract(Wire:&'static str) -> Contract {
+#[cfg(any(feature = "ReactorSchema", feature = "ReactorCommands"))]
+fn Descriptor_Contract(Wire:&str) -> Contract {
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
 	let ReadOnly = ["read", "stat", "exists", "realpath"]
@@ -225,8 +373,8 @@ fn Descriptor_Contract(Wire:&'static str) -> Contract {
 }
 
 /// Side-derived default candidate for generated RPC method and handler rows.
-#[cfg(feature = "Water_Generated")]
-fn Side_Candidate(Side:&'static str) -> Candidate {
+#[cfg(any(feature = "ReactorSchema", feature = "Water_Generated"))]
+fn Side_Candidate(Side:&str) -> Candidate {
 	match Side {
 		"ExtHost" => {
 			Candidate::new(
@@ -246,150 +394,6 @@ fn Side_Candidate(Side:&'static str) -> Candidate {
 
 		_ => {
 			Candidate::new(Route::Generic, "water:other", Fidelity::Unverified)
-		},
-	}
-}
-
-/// Merge every `Generated::RPC` table into `Entries`.
-#[cfg(feature = "Water_Generated")]
-fn Collect_Rpc(Entries:&mut BTreeMap<&'static str, Entry>) {
-	use crate::Generated::RPC;
-
-	for Method in RPC::METHODS {
-		let mut Candidates = Vec::new();
-
-		if RPC::Dispatch_Method(Method.Shape, Method.Method).is_some() {
-			Candidates.push(Candidate::new(
-				Route::Native,
-				"water:dispatch",
-				Fidelity::Unverified,
-			));
-		}
-
-		Candidates.push(Side_Candidate(Method.Side));
-
-		Merge(
-			Entries,
-			Entry {
-				surface:Method.Surface,
-				owner:Method.Shape,
-				sources:Source::RpcMethod,
-				contract:Unknown_Contract(),
-				candidates:Candidates,
-			},
-		);
-	}
-
-	for Dispatch in RPC::DISPATCH {
-		Merge(
-			Entries,
-			Entry {
-				surface:Dispatch.Surface,
-				owner:Dispatch.Shape,
-				sources:Source::RpcDispatch,
-				contract:Unknown_Contract(),
-				candidates:vec![Candidate::new(
-					Route::Native,
-					"water:dispatch",
-					Fidelity::Unverified,
-				)],
-			},
-		);
-	}
-
-	for Handler in RPC::HANDLERS {
-		Merge(
-			Entries,
-			Entry {
-				surface:Handler.Surface,
-				owner:Handler.Shape,
-				sources:Source::RpcHandler,
-				contract:Unknown_Contract(),
-				candidates:vec![Side_Candidate(Handler.Side)],
-			},
-		);
-	}
-
-	for Gap in RPC::GAPS {
-		Merge(
-			Entries,
-			Entry {
-				surface:Gap.Surface,
-				owner:Gap.Shape,
-				sources:Source::RpcGap,
-				contract:Unknown_Contract(),
-				candidates:Vec::new(),
-			},
-		);
-	}
-}
-
-/// Merge every compiled command descriptor into `Entries`.
-#[cfg(feature = "ReactorCommands")]
-fn Collect_Descriptors(Entries:&mut BTreeMap<&'static str, Entry>) {
-	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
-		Merge(
-			Entries,
-			Entry {
-				surface:Descriptor.wire,
-				owner:"ReactorCommands",
-				sources:Source::Descriptor,
-				contract:Descriptor_Contract(Descriptor.wire),
-				candidates:vec![
-					Candidate::new(
-						Route::Native,
-						"reactor-commands:native",
-						Fidelity::Exact,
-					)
-					.requiring(Descriptor.capability),
-					Candidate::new(
-						Route::Legacy,
-						"legacy:ipc",
-						Fidelity::Unverified,
-					),
-				],
-			},
-		);
-	}
-}
-
-/// Merge one contribution into `Entries` by surface name.
-fn Merge(Entries:&mut BTreeMap<&'static str, Entry>, Contribution:Entry) {
-	use std::collections::btree_map::Entry as MapEntry;
-
-	match Entries.entry(Contribution.surface) {
-		MapEntry::Vacant(Position) => {
-			Position.insert(Contribution);
-		},
-
-		MapEntry::Occupied(mut Position) => {
-			let Existing = Position.get_mut();
-
-			let Incoming_Descriptor =
-				Contribution.sources.contains(Source::Descriptor);
-
-			Existing.sources = Existing.sources.union(Contribution.sources);
-
-			if Existing.owner.is_empty() && !Contribution.owner.is_empty() {
-				Existing.owner = Contribution.owner;
-			}
-
-			if Incoming_Descriptor {
-				// Descriptor candidates lead, then previously merged ones.
-				Existing.contract = Contribution.contract;
-
-				let mut Candidates = Contribution.candidates;
-
-				for Candidate in Existing.candidates.drain(..) {
-					Push_Candidate(&mut Candidates, Candidate);
-				}
-
-				Existing.candidates = Candidates;
-			} else {
-				for Candidate in Contribution.candidates {
-					Push_Candidate(&mut Existing.candidates, Candidate);
-				}
-			}
 		},
 	}
 }

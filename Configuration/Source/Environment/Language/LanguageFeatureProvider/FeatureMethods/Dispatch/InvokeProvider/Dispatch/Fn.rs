@@ -29,18 +29,78 @@ pub(crate) async fn Fn(
 				.map(String::from)
 		});
 
-	ForwardCancellable(
-		registration.SideCarIdentifier.clone(),
-		rpc_method,
-		json!(arguments),
-		Environment
-			.ApplicationState
-			.Feature
-			.LanguageProviderCancellations
-			.clone(),
-		RequestIdentifier,
-	)
-	.await
+	#[cfg(feature = "ReactorProviders")]
+	{
+		use crate::Environment::Language::ReactorProviders::Proactor::{
+			Invocation::{Invocation, Invoker},
+			Outcome::ProviderError,
+			Runtime::Runtime,
+		};
+
+		let Invocation = Invocation {
+			kind:registration.ProviderType,
+
+			method:rpc_method.clone(),
+
+			sidecar:registration.SideCarIdentifier.clone(),
+
+			handle:registration.Handle,
+
+			arguments:arguments.clone(),
+
+			request_id:RequestIdentifier,
+		};
+
+		let OwnedEnvironment = Environment.clone();
+
+		let Invoker:Invoker = Arc::new(move |Invocation:Invocation| {
+			let Environment = OwnedEnvironment.clone();
+
+			let SideCar = Invocation.sidecar.clone();
+
+			let Method = Invocation.method.clone();
+
+			let Arguments = json!(Invocation.arguments);
+
+			let RequestID = Invocation.request_id.clone();
+
+			let Cancellations = Environment
+				.ApplicationState
+				.Feature
+				.LanguageProviderCancellations
+				.clone();
+
+			Box::pin(async move {
+				ForwardCancellable(
+					SideCar,
+					Method,
+					Arguments,
+					Cancellations,
+					RequestID,
+				)
+				.await
+				.map_err(ProviderError::FromCommon)
+			})
+		});
+
+		Runtime::Shared().Invoke(Invocation, Invoker).await.Into_Result()
+	}
+
+	#[cfg(not(feature = "ReactorProviders"))]
+	{
+		ForwardCancellable(
+			registration.SideCarIdentifier.clone(),
+			rpc_method,
+			json!(arguments),
+			Environment
+				.ApplicationState
+				.Feature
+				.LanguageProviderCancellations
+				.clone(),
+			RequestIdentifier,
+		)
+		.await
+	}
 }
 
 use std::sync::Arc;

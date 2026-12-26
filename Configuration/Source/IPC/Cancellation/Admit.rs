@@ -12,7 +12,13 @@
 //!
 //! - A poisoned cancel registry or an unmanaged `TauriIPCServer` degrades to
 //!   admitting without the cancel-before-start check.
-//! - Overflow at `InflightLimit::Const` clears the table with a warning.
+//! - Overflow at `InflightLimit::Const`: with `ReactorBestEffort` off the table
+//!   is cleared with a warning (original behavior). With `ReactorBestEffort`
+//!   on, `State::Eviction::Evict` reclaims stale entries first and only then
+//!   the oldest live entries needed for one slot, never clearing live tokens
+//!   wholesale; every eviction is counted and recorded as a bounded gap, and an
+//!   insert failure admits the request without a cancel binding with a
+//!   `degraded` outcome and gap.
 
 /// Pre-dispatch gate.
 ///
@@ -106,44 +112,145 @@ pub fn Fn(
 
 	let Registry = Server.inflight_registry.clone();
 
+	let AdmittedAt = Instant::now();
+
+	let Sequence = NEXT_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+
 	// The in-flight count is tracked on the server: counting a tree by
 	// scanning it was O(in-flight) on every correlated request, and the
 	// sync `bbtree::BBTreeMap` has no `len()`.
 
 	if Server.inflight_count.load(Ordering::Acquire) >= InflightLimit::Const {
-		dev_log!(
-			"ipc",
-			"warn: [Cancellation] in-flight registry reached {} entries - \
-			 clearing to stay bounded",
-			InflightLimit::Const
-		);
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			let Report = super::State::Eviction::Evict(
+				&Registry,
+				&Server.inflight_count,
+				InflightLimit::Const,
+				AdmittedAt,
+			);
 
-		let mut Keys:Vec<String> = Vec::new();
+			if Report.Removed() > 0 {
+				super::State::Eviction::Diagnostics::Shared()
+					.RecordEviction(&Report);
 
-		let _ = Registry.scan::<String, ()>(.., |Key, _| {
-			Keys.push(Key.clone());
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		for Key in Keys {
-			Registry.remove(&Key);
+				dev_log!(
+					"ipc",
+					"warn: [Cancellation] in-flight registry reached {} entries \
+					 - evicted {} stale and {} oldest live entries (new request \
+					 keeps its token)",
+					InflightLimit::Const,
+					Report.StaleEvicted.len(),
+					Report.LiveEvicted.len()
+				);
+			}
 		}
 
-		Server.inflight_count.store(0, Ordering::Release);
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		{
+			dev_log!(
+				"ipc",
+				"warn: [Cancellation] in-flight registry reached {} entries - \
+			 clearing to stay bounded",
+				InflightLimit::Const
+			);
+
+			let mut Keys:Vec<String> = Vec::new();
+
+			let _ = Registry.scan::<String, ()>(.., |Key, _| {
+				Keys.push(Key.clone());
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+			for Key in Keys {
+				Registry.remove(&Key);
+			}
+
+			Server.inflight_count.store(0, Ordering::Release);
+		}
 	}
 
-	let _ = Registry.insert(
-		ID.to_string(),
-		InFlight::Struct {
-			Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
-			Cancelled:Token.clone(),
-			Channel,
-			Command:Command.to_string(),
-		},
-	);
+	#[cfg(feature = "ReactorBestEffort")]
+	let DiagnosticChannel = Channel.clone();
 
-	Server.inflight_count.fetch_add(1, Ordering::AcqRel);
+	let Entry = InFlight::Struct {
+		Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
+
+		Cancelled:Token.clone(),
+
+		Channel,
+
+		Command:Command.to_string(),
+
+		Sequence,
+
+		AdmittedAt,
+	};
+
+	#[cfg(feature = "ReactorBestEffort")]
+	let Registered = {
+		let Diagnostics = super::State::Eviction::Diagnostics::Shared();
+
+		match Registry.insert(ID.to_string(), Entry) {
+			Ok(None) => {
+				Server.inflight_count.fetch_add(1, Ordering::AcqRel);
+
+				Diagnostics.RecordAdmitted();
+
+				true
+			},
+
+			Ok(Some(Replaced)) => {
+				// The duplicate id replaced an existing entry; the new
+				// request keeps its token and the count is unchanged, while
+				// the replaced request's lost cancel binding is recorded.
+				Diagnostics.RecordReplaced(
+					ID,
+					Command,
+					&DiagnosticChannel,
+					&Replaced.Command,
+				);
+
+				true
+			},
+
+			Err(_) => {
+				Diagnostics.RecordDegraded(
+					ID,
+					Command,
+					&DiagnosticChannel,
+					"in-flight table insert failed; request admitted without \
+					 cancel binding",
+				);
+
+				false
+			},
+		}
+	};
+
+	#[cfg(not(feature = "ReactorBestEffort"))]
+	let Registered = {
+		let _ = Registry.insert(ID.to_string(), Entry);
+
+		Server.inflight_count.fetch_add(1, Ordering::AcqRel);
+
+		true
+	};
+
+	if !Registered {
+		return Admission::Struct {
+			CorrelationID:Some(ID.to_string()),
+
+			Token:None,
+
+			Scope:None,
+
+			Count:None,
+
+			Refused:false,
+		};
+	}
 
 	Admission::Struct {
 		CorrelationID:Some(ID.to_string()),
@@ -158,10 +265,13 @@ pub fn Fn(
 	}
 }
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::{AtomicBool, Ordering},
+use std::{
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicBool, AtomicU64, Ordering},
+	},
+	time::Instant,
 };
 
 use tauri::{AppHandle, Manager};
@@ -171,3 +281,7 @@ use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCServer::Struct as TauriIPCServer,
 	dev_log,
 };
+
+/// Monotonic admission order used to pick the oldest live entries at the
+/// ceiling under `ReactorBestEffort`.
+static NEXT_SEQUENCE:AtomicU64 = AtomicU64::new(0);

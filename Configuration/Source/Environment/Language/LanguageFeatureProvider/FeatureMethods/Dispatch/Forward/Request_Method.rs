@@ -33,7 +33,13 @@ pub(crate) async fn Fn(
 			.await
 		},
 
-		None => Ok(None),
+		None => {
+			#[cfg(feature = "ReactorProviders")]
+			crate::Environment::Language::ReactorProviders::Proactor::Runtime::Runtime::Shared()
+				.MissingProvider(Provider)?;
+
+			Ok(None)
+		},
 	}
 }
 

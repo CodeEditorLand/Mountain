@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Stores the view provider registered for `ViewID`.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RegisterViewProvider(
 		&self,
 
@@ -10,6 +11,24 @@ impl Struct {
 		Registration:WebviewProviderRegistration,
 	) {
 		let _ = self.ViewProviders.insert(ViewID, Registration);
+
+		dev_log!("extensions", "[WebviewState] View provider registered");
+	}
+
+	/// Stores the view provider registered for `ViewID` through the owning
+	/// reactor.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
+	/// signature is the synchronous map insert.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn RegisterViewProvider(
+		&self,
+
+		ViewID:String,
+
+		Registration:WebviewProviderRegistration,
+	) {
+		self.Webviews.RegisterViewProvider(ViewID, Registration).await;
 
 		dev_log!("extensions", "[WebviewState] View provider registered");
 	}

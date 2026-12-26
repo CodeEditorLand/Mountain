@@ -225,10 +225,18 @@ pub fn Fn(
 		// server + Cocoon sidecar + extension scan have all finished. Wind's
 		// `TauriChannel("lifecycle").listen("onDidChangePhase")` subscribers
 		// fire so long-running services can start pulling.
+		#[cfg(not(feature = "ReactorLifecycle"))]
 		AppStateForSetup
 			.Feature
 			.Lifecycle
 			.AdvanceAndBroadcast(2, &PostSetupAppHandle);
+
+		#[cfg(feature = "ReactorLifecycle")]
+		AppStateForSetup
+			.Feature
+			.Lifecycle
+			.AdvanceAndBroadcast(2, &PostSetupAppHandle)
+			.await;
 
 		crate::otel_event!(
 			"mountain:lifecycle:phase",
@@ -271,7 +279,13 @@ pub fn Fn(
 					LifecycleStateClone.GetPhase()
 				);
 
+				#[cfg(not(feature = "ReactorLifecycle"))]
 				LifecycleStateClone.AdvanceAndBroadcast(3, &AppHandleForPhase);
+
+				#[cfg(feature = "ReactorLifecycle")]
+				LifecycleStateClone
+					.AdvanceAndBroadcast(3, &AppHandleForPhase)
+					.await;
 
 				crate::otel_event!(
 					"mountain:lifecycle:phase",
@@ -294,7 +308,13 @@ pub fn Fn(
 					LifecycleStateClone.GetPhase()
 				);
 
+				#[cfg(not(feature = "ReactorLifecycle"))]
 				LifecycleStateClone.AdvanceAndBroadcast(4, &AppHandleForPhase);
+
+				#[cfg(feature = "ReactorLifecycle")]
+				LifecycleStateClone
+					.AdvanceAndBroadcast(4, &AppHandleForPhase)
+					.await;
 
 				crate::otel_event!(
 					"mountain:lifecycle:phase",

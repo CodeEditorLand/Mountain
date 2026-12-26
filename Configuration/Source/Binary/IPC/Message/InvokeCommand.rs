@@ -12,6 +12,9 @@
 //!   (mechanism: passed as a separate argument).
 //! - Refuses an invalid params array or handler failure with error strings
 //!   (mechanism: `Result`, `M!`).
+//! - With `ReactorObservation`, records the outcome through
+//!   `IPC::ReactorObservation::Record::Invoke` after the dispatch returns; the
+//!   returned `Result` and its error are unchanged.
 //!
 //! ## Limits
 //!
@@ -41,7 +44,21 @@ pub async fn MountainIPCInvoke(
 	// array.
 	let Transport = TauriRendererTransport::Struct::New(app_handle);
 
-	DispatchRendererMethod::Fn(&Transport, method, params, correlation_id).await
+	#[cfg(feature = "ReactorObservation")]
+	let ObservedMethod = method.clone();
+
+	let Outcome =
+		DispatchRendererMethod::Fn(&Transport, method, params, correlation_id)
+			.await;
+
+	#[cfg(feature = "ReactorObservation")]
+	crate::IPC::ReactorObservation::Record::Invoke(
+		&ObservedMethod,
+		Outcome.is_ok(),
+		Outcome.as_ref().err().map(String::as_str),
+	);
+
+	Outcome
 }
 
 use serde_json::Value;

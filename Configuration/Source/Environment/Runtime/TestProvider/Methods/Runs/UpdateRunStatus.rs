@@ -14,37 +14,71 @@ impl MountainEnvironment {
 
 		Status:TestRunStatus::Enum,
 	) -> Result<(), Error_Common::Enum> {
-		let mut StateGuard = self.ApplicationState.TestProviderState.write();
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let Outcome = {
+			let mut StateGuard =
+				self.ApplicationState.TestProviderState.write();
 
-		match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
-			Some(TestRunRecord) => {
-				TestRunRecord.Status = Status;
+			match StateGuard.ActiveRuns.get_mut(RunIdentifier) {
+				Some(TestRunRecord) => {
+					TestRunRecord.Status = Status;
 
-				drop(StateGuard);
+					drop(StateGuard);
 
-				self.ApplicationHandle
-					.emit(
-						SkyEvent::Enum::TestRunStatusChanged.AsStr(),
-						json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
-					)
-					.map_err(|Error| {
-						Error_Common::Enum::IPCError {
-							Description:format!(
-								"Failed to emit test status change event: {}",
-								Error
-							),
-						}
-					})?;
+					self.ApplicationHandle
+						.emit(
+							SkyEvent::Enum::TestRunStatusChanged.AsStr(),
+							json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
+						)
+						.map_err(|Error| {
+							Error_Common::Enum::IPCError {
+								Description:format!(
+									"Failed to emit test status change event: {}",
+									Error
+								),
+							}
+						})?;
 
-				Ok(())
-			},
+					Ok(())
+				},
 
-			None => {
-				Err(Error_Common::Enum::TestRunNotFound {
+				None => {
+					Err(Error_Common::Enum::TestRunNotFound {
+						RunIdentifier:RunIdentifier.to_string(),
+					})
+				},
+			}
+		};
+
+		#[cfg(feature = "ReactorTestProvider")]
+		let Outcome = {
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			if !ProviderState.UpdateRunStatus(RunIdentifier, Status).await {
+				return Err(Error_Common::Enum::TestRunNotFound {
 					RunIdentifier:RunIdentifier.to_string(),
-				})
-			},
-		}
+				});
+			}
+
+			self.ApplicationHandle
+				.emit(
+					SkyEvent::Enum::TestRunStatusChanged.AsStr(),
+					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
+				)
+				.map_err(|Error| {
+					Error_Common::Enum::IPCError {
+						Description:format!(
+							"Failed to emit test status change event: {}",
+							Error
+						),
+					}
+				})?;
+
+			Ok(())
+		};
+
+		Outcome
 	}
 }
 

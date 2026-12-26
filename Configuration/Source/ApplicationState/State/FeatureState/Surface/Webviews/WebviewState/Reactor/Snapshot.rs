@@ -1,0 +1,49 @@
+//! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Reactor::Snapshot: immutable webviews snapshot
+//!
+//! ## Contract
+//!
+//! - `Struct`: immutable view of the four webview tables published by
+//!   `WebviewsReactor` through `Reactor::Latest`.
+//! - `ActiveWebviews`: ordered map from panel id to an `Arc`-shared
+//!   `WebviewStateDTO`.
+//! - `ViewProviders`: ordered map from view id to an `Arc`-shared
+//!   `WebviewProviderRegistration`.
+//! - `Serializers`: ordered map from view type to an `Arc`-shared
+//!   `WebviewProviderRegistration`.
+//! - `Runtime`: ordered map from panel handle to an `Arc`-shared
+//!   `WebviewRuntime`.
+//! - Keys stay in ascending id order, matching the default `BBTreeMap`
+//!   iteration order used by `GetClusters` and snapshot scans.
+//! - Values are `Arc`-shared so a new snapshot shares every unchanged entry
+//!   with previous snapshots.
+
+use std::{collections::BTreeMap, sync::Arc};
+
+use crate::ApplicationState::{
+	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
+	State::FeatureState::Surface::Webviews::{
+		WebviewProviderRegistration::Struct as WebviewProviderRegistration,
+		WebviewRuntime::Struct as WebviewRuntime,
+	},
+};
+
+/// Immutable webviews snapshot holding all four tables.
+#[derive(Clone, Default)]
+pub struct Struct {
+	/// Active webviews organized by id.
+	pub ActiveWebviews:BTreeMap<String, Arc<WebviewStateDTO>>,
+
+	/// Webview view providers keyed by view id.
+	pub ViewProviders:BTreeMap<String, Arc<WebviewProviderRegistration>>,
+
+	/// Webview panel serializers keyed by view type.
+	pub Serializers:BTreeMap<String, Arc<WebviewProviderRegistration>>,
+
+	/// Per-panel runtime state keyed by handle.
+	pub Runtime:BTreeMap<String, Arc<WebviewRuntime>>,
+}
+
+impl Struct {
+	/// Creates an empty snapshot with all four tables empty.
+	pub fn new() -> Self { Self::default() }
+}

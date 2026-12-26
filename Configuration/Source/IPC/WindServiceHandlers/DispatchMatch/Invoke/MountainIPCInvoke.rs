@@ -413,8 +413,12 @@ pub async fn Fn(
 	}
 
 	// Opt-in `ReactorCommands` fast path. Descriptor-backed file commands
-	// (readFile, stat, readdir, exists, realpath and writeFile) decode through
-	// typed descriptors and complete through the bounded file proactor. This
+	// (readFile, stat, readdir, exists, realpath, writeFile, delete, rename,
+	// move, mkdir, copy and cloneFile) decode through typed descriptors and
+	// complete through the bounded file proactor. The application runtime and
+	// Tauri handle are threaded through the typed execution context so the
+	// mutating commands still execute their existing native handlers with
+	// Cocoon notifications and will-file-operation participants. This
 	// intentionally bypasses Echo submission,
 	// cooperative cancellation registration and the OTel span for these
 	// commands (the high-frequency classification above already skips
@@ -430,11 +434,18 @@ pub async fn Fn(
 	if !TierRoutesToNode(TierFileSystem, "TierFileSystem") {
 		let Plan = crate::IPC::ReactorCommands::Plan::Current::Fn();
 
+		let Context =
+			crate::IPC::ReactorCommands::ExecutionContext::Struct::Create(
+				RunTime.clone(),
+				ApplicationHandle.clone(),
+			);
+
 		if let Some(Outcome) =
-			crate::IPC::ReactorCommands::Dispatch::TryWithPlan::Fn(
+			crate::IPC::ReactorCommands::Dispatch::TryWithContext::Fn(
 				command.as_str(),
 				&Arguments,
 				Plan,
+				&Context,
 			)
 			.await
 		{
@@ -2869,12 +2880,22 @@ pub async fn Fn(
 							M!(Payload |> Key("visible") |> Flagged),
 						) {
 							(Some(ViewID), Some(Visible)) => {
+								#[cfg(not(feature = "ReactorSurfaceState"))]
 								RunTime
 									.Environment
 									.ApplicationState
 									.Feature
 									.TreeViews
 									.SetVisible(ViewID, Visible);
+
+								#[cfg(feature = "ReactorSurfaceState")]
+								RunTime
+									.Environment
+									.ApplicationState
+									.Feature
+									.TreeViews
+									.SetVisible(ViewID, Visible)
+									.await;
 							},
 
 							_ => {},
@@ -4448,17 +4469,33 @@ pub async fn Fn(
 						Ok(Response) => Ok(Response),
 
 						Err(CocoonError) => {
-							dev_log!(
-								"ipc",
+							#[cfg(feature = "ReactorCoverage")]
+							{
+								crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::ForwardToCocoon::Deferred::Rejected(
+									&command,
 
-								"warn: [NodeDeferred] {} deferred but Cocoon \
-								 rejected: {:?}",
-								command,
+									TierIPC,
 
-								CocoonError
-							);
+									&CocoonError,
+								)
+							}
 
-							Discard::Ack::Fn(Reason::New("CocoonDeferredRejected"))
+							#[cfg(not(feature = "ReactorCoverage"))]
+							{
+								dev_log!(
+									"ipc",
+
+									"warn: [NodeDeferred] {} deferred but Cocoon \
+									 rejected: {:?}",
+									command,
+
+									CocoonError
+								);
+
+								Discard::Ack::Fn(Reason::New(
+									"CocoonDeferredRejected",
+								))
+							}
 						},
 					}
 				} else {

@@ -416,6 +416,7 @@ impl MountainService for Struct {
 						);
 
 						// Mark the webview ready in WebviewProvider state.
+						#[cfg(not(feature = "ReactorSurfaceState"))]
 						let _ = self
 							.RunTime
 							.Environment
@@ -423,6 +424,16 @@ impl MountainService for Struct {
 							.Feature
 							.Webviews
 							.MarkReady(&Handle);
+
+						#[cfg(feature = "ReactorSurfaceState")]
+						let _ = self
+							.RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Webviews
+							.MarkReady(&Handle)
+							.await;
 
 						// Emit sky://webview/ready so the workbench can react.
 						let Payload = serde_json::json!({ "handle": Handle, "viewType": ViewType });

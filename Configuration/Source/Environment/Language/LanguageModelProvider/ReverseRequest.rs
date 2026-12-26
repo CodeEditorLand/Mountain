@@ -2,6 +2,14 @@
 
 /// Sends one reverse request to the extension host with a raw ext-host method
 /// name and maps transport failures to `IPCError`.
+///
+/// `ReactorProviders` classification: callers pass raw non-language-feature
+/// protocols (`ExtHostChatProvider$*`, `ExtHostEmbeddings$*`,
+/// `ExtHostLanguageModelTools$*`, `ExtHostAiEmbeddingVector$*`,
+/// `ExtHostAiSettingsSearch$*`). None maps to a `ProviderType::Enum` kind or
+/// a derived catalog invocation surface, so this stays on the direct
+/// `SendRequest` path instead of the provider proactor; no provider gap is
+/// reported because no provider kind maps.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

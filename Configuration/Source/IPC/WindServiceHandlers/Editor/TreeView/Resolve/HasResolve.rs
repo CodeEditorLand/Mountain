@@ -53,6 +53,7 @@ pub async fn Fn(
 	})
 	.unwrap_or(false);
 
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	let _ = RunTime
 		.Environment
 		.ApplicationState
@@ -62,6 +63,17 @@ pub async fn Fn(
 		.update(&ViewID, |_, View| {
 			View.HasResolve = Answer;
 		});
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	let _ = RunTime
+		.Environment
+		.ApplicationState
+		.Feature
+		.TreeViews
+		.Update(&ViewID, move |_, View| {
+			View.HasResolve = Answer;
+		})
+		.await;
 
 	Ok(json!(Answer))
 }

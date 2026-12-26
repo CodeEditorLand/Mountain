@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Stores the panel serializer registered for `ViewType`.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RegisterSerializer(
 		&self,
 
@@ -10,6 +11,24 @@ impl Struct {
 		Registration:WebviewProviderRegistration,
 	) {
 		let _ = self.Serializers.insert(ViewType, Registration);
+
+		dev_log!("extensions", "[WebviewState] Panel serializer registered");
+	}
+
+	/// Stores the panel serializer registered for `ViewType` through the owning
+	/// reactor.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
+	/// signature is the synchronous map insert.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn RegisterSerializer(
+		&self,
+
+		ViewType:String,
+
+		Registration:WebviewProviderRegistration,
+	) {
+		self.Webviews.RegisterSerializer(ViewType, Registration).await;
 
 		dev_log!("extensions", "[WebviewState] Panel serializer registered");
 	}

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(command)` MUST spawn the existing-handler execution on Tokio, send
-//!   `FileProactor::Completion::Struct { wire, outcome, reply }` into the
+//! - `Fn(command, context)` MUST spawn the existing-handler execution on Tokio,
+//!   send `FileProactor::Completion::Struct { wire, outcome, reply }` into the
 //!   bounded proactor mailbox and await the oneshot reply fulfilled by the
 //!   proactor's `completed` hook.
 //! - If the mailbox is closed, the completion's reply is fulfilled directly
@@ -21,7 +21,11 @@
 ///
 /// Returns the handler error unchanged, or an error when the reply channel is
 /// dropped without a completion.
-pub async fn Fn(command:Command::Enum) -> Result<Value, String> {
+pub async fn Fn(
+	command:Command::Enum,
+
+	context:ExecutionContext::Struct,
+) -> Result<Value, String> {
 	let wire = command.wire();
 
 	let handle = Handle::Fn();
@@ -29,7 +33,7 @@ pub async fn Fn(command:Command::Enum) -> Result<Value, String> {
 	let (Reply, Response) = oneshot::channel::<Result<Value, String>>();
 
 	tokio::spawn(async move {
-		let outcome = Execute::Fn(command).await;
+		let outcome = Execute::Fn(command, context).await;
 
 		let Message = Completion::Struct { wire, outcome, reply:Reply };
 
@@ -49,7 +53,7 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 
 use super::{
-	super::{Command, FileProactor::Completion},
+	super::{Command, ExecutionContext, FileProactor::Completion},
 	Execute,
 	Handle,
 };

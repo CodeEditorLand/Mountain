@@ -1,0 +1,198 @@
+//! # LibraryMountain::IPC::ReactorParity::Test::UnifiesWithCanonicalSchema: catalog is a projection of the canonical schema
+//!
+//! ## Contract
+//!
+//! - Every catalog entry resolves to a canonical schema descriptor and to one
+//!   provenance record; `sources` equals the independently mapped provenance
+//!   flags and `owner` equals the record owner.
+//! - The catalog surface set equals the provenance id set equals the set of
+//!   surfaces named by the live fact tables (Rest effect claims, Water RPC
+//!   methods, dispatch, handlers and gaps, and compiled command descriptors).
+//! - No fact table contributes a surface missing from the canonical schema, and
+//!   no provenance record names an id missing from the schema or catalog.
+//! - Descriptor-backed entries carry the canonical descriptor contract,
+//!   capability and owner; gap entries carry no candidates.
+//!
+//! ## Limits
+//!
+//! - Compiled only when `ReactorSchema` is enabled (all `ReactorBackend`
+//!   builds); a standalone `ReactorParity` build uses the gated table-direct
+//!   fallback and does not compile this test.
+
+use std::collections::{BTreeSet, HashSet};
+
+use Reactor::Schema::Mechanism;
+
+use crate::IPC::ReactorSchema::{
+	Canonical::Canonical,
+	Provenance::Sources as SchemaSources,
+};
+use super::super::{Catalog::Catalog, Source::Source};
+
+/// Independently map schema provenance flags to parity provenance flags.
+fn Expected_Sources(Sources:SchemaSources) -> Source {
+	let mut Out = Source::None();
+
+	for (Schema, Parity) in [
+		(SchemaSources::EffectClaim, Source::EffectClaim),
+		(SchemaSources::RpcMethod, Source::RpcMethod),
+		(SchemaSources::RpcDispatch, Source::RpcDispatch),
+		(SchemaSources::RpcHandler, Source::RpcHandler),
+		(SchemaSources::RpcGap, Source::RpcGap),
+		(SchemaSources::Descriptor, Source::Descriptor),
+	] {
+		if Sources.contains(Schema) {
+			Out = Out.union(Parity);
+		}
+	}
+
+	Out
+}
+
+#[test]
+fn Fn() {
+	let Catalog = Catalog::Current();
+
+	let Schema = Canonical::Current();
+
+	let Provenance = Canonical::Provenance();
+
+	// One provenance record per catalog surface: the catalog is exactly the
+	// canonical descriptors that carry routing provenance.
+	assert_eq!(Catalog.entries().len(), Provenance.len());
+
+	assert_eq!(Catalog.plan().len(), Provenance.len());
+
+	let Entry_Surfaces:BTreeSet<&str> =
+		Catalog.entries().iter().map(|Entry| Entry.surface).collect();
+
+	let Provenance_Ids:BTreeSet<&str> =
+		Provenance.iter().map(|(Id, _)| Id).collect();
+
+	assert_eq!(Entry_Surfaces, Provenance_Ids);
+
+	// Every catalog entry matches one canonical descriptor and provenance.
+	for Entry in Catalog.entries() {
+		let Descriptor = Schema.find(Entry.surface).unwrap_or_else(|| {
+			panic!(
+				"canonical schema is missing catalog surface {}",
+				Entry.surface
+			)
+		});
+
+		assert_eq!(Descriptor.id, Entry.surface);
+
+		let Record = Provenance.get(Entry.surface).unwrap_or_else(|| {
+			panic!(
+				"canonical provenance is missing catalog surface {}",
+				Entry.surface
+			)
+		});
+
+		assert_eq!(Entry.owner, Record.owner.as_str());
+
+		assert_eq!(Entry.sources, Expected_Sources(Record.sources));
+
+		assert!(!Entry.sources.is_empty());
+
+		if Entry.sources.contains(Source::Descriptor) {
+			assert_eq!(Descriptor.mechanism, Mechanism::Descriptor);
+
+			assert_eq!(Entry.owner, "ReactorCommands");
+
+			assert_eq!(Entry.contract, Descriptor.contract);
+
+			assert_eq!(Entry.candidates.len(), 2);
+
+			assert_eq!(Entry.candidates[0].capability, Descriptor.capability);
+		} else {
+			assert_eq!(Entry.contract.kind, Reactor::Routing::Kind::Unknown);
+		}
+
+		if Entry.sources.contains(Source::RpcGap) {
+			assert!(Entry.candidates.is_empty());
+		}
+
+		assert_eq!(Catalog.sources_of(Entry.surface), Some(Entry.sources));
+	}
+
+	// Every provenance id resolves in the canonical schema.
+	for (Id, Record) in Provenance.iter() {
+		assert!(
+			Schema.find(Id).is_some(),
+			"provenance id {Id} is missing from the canonical schema"
+		);
+
+		assert!(!Record.owner.is_empty());
+
+		assert!(!Record.sources.is_empty());
+
+		let Entry = Catalog.find(Id).unwrap_or_else(|| {
+			panic!("provenance id {Id} is missing from the catalog")
+		});
+
+		assert_eq!(Entry.owner, Record.owner.as_str());
+
+		assert_eq!(Entry.sources, Expected_Sources(Record.sources));
+	}
+
+	// No fact table contributes a surface outside the schema or catalog.
+	let mut Fact_Rows:HashSet<(&'static str, Source)> = HashSet::new();
+
+	for &(_, Method, _) in crate::EffectClaims::Rows {
+		Fact_Rows.insert((Method, Source::EffectClaim));
+	}
+
+	#[cfg(feature = "Water_Generated")]
+	{
+		use crate::Generated::RPC;
+
+		for Method in RPC::METHODS {
+			Fact_Rows.insert((Method.Surface, Source::RpcMethod));
+		}
+
+		for Dispatch in RPC::DISPATCH {
+			Fact_Rows.insert((Dispatch.Surface, Source::RpcDispatch));
+		}
+
+		for Handler in RPC::HANDLERS {
+			Fact_Rows.insert((Handler.Surface, Source::RpcHandler));
+		}
+
+		for Gap in RPC::GAPS {
+			Fact_Rows.insert((Gap.Surface, Source::RpcGap));
+		}
+	}
+
+	#[cfg(feature = "ReactorCommands")]
+	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+		Fact_Rows.insert((Descriptor.wire, Source::Descriptor));
+	}
+
+	let Fact_Surfaces:BTreeSet<&str> =
+		Fact_Rows.iter().map(|(Surface, _)| *Surface).collect();
+
+	assert_eq!(Fact_Surfaces, Entry_Surfaces);
+
+	for (Surface, Source_Flag) in &Fact_Rows {
+		let Surface = *Surface;
+
+		let Descriptor = Schema.find(Surface).unwrap_or_else(|| {
+			panic!("fact table surface {Surface} is missing from the schema")
+		});
+
+		assert_eq!(Descriptor.id.as_str(), Surface);
+
+		let Entry = Catalog.find(Surface).unwrap_or_else(|| {
+			panic!("fact table surface {Surface} is missing from the catalog")
+		});
+
+		assert!(
+			Entry.sources.contains(*Source_Flag),
+			"surface {Surface} missing provenance {Source_Flag:?}"
+		);
+	}
+
+	// A fresh build projects the same entries as the process singleton.
+	assert_eq!(Catalog::Build().entries(), Catalog.entries());
+}

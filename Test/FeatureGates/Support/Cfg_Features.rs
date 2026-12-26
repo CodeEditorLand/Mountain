@@ -25,9 +25,16 @@ pub fn Fn() -> BTreeMap<String, usize> {
 			if let Some(End) = Text[Start..].find('"') {
 				let Name = &Text[Start..Start + End];
 
-				if !Name.is_empty()
-					&& Name.bytes().all(|Byte| Byte.is_ascii_graphic())
-				{
+				let mut Bytes = Name.bytes();
+
+				let Valid = Bytes.next().is_some_and(|First| {
+					First.is_ascii_alphabetic() || First == b'_'
+				}) && Bytes.all(|Byte| {
+					Byte.is_ascii_alphanumeric()
+						|| matches!(Byte, b'_' | b'-' | b'+')
+				});
+
+				if Valid {
 					*Counts.entry(Name.to_string()).or_insert(0) += 1;
 				}
 

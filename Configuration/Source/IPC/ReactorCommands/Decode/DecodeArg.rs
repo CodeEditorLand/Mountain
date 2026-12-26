@@ -7,8 +7,9 @@
 //!   do.
 //! - `Content` delegates to `BufferBytes::Fn` so strings, byte arrays and `{
 //!   buffer }` objects decode exactly as `FileWriteNative` does.
-//! - `String`, `Json`, `Bool` and `Number` validate the JSON shape and return
-//!   the scalar's string form; a mismatch names the argument.
+//! - `String`, `Json`, `Bool` and `Number` validate the JSON shape; a mismatch
+//!   names the argument. An optional `Bool` that is absent or not a boolean
+//!   decodes as `false`, matching the handlers' `Flagged` + `Default` reads.
 //!
 //! ## Limits
 //!
@@ -43,12 +44,15 @@ pub fn Fn(
 		ArgKind::Enum::Json => Ok(DecodedValue::Enum::Text(Value.to_string())),
 
 		ArgKind::Enum::Bool => {
-			Value
-				.as_bool()
-				.map(|Flag| DecodedValue::Enum::Text(Flag.to_string()))
-				.ok_or_else(|| {
-					format!("Argument {} must be a boolean", Spec.name)
-				})
+			match Value.as_bool() {
+				Some(Flag) => Ok(DecodedValue::Enum::Bool(Flag)),
+
+				None if Spec.required => {
+					Err(format!("Argument {} must be a boolean", Spec.name))
+				},
+
+				None => Ok(DecodedValue::Enum::Bool(false)),
+			}
 		},
 
 		ArgKind::Enum::Number => {

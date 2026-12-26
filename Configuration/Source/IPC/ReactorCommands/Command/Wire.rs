@@ -25,6 +25,26 @@ impl super::Enum {
 			Self::WriteFile { .. } => {
 				Store::Foundation::Vocabulary::IPC::File_Write_File
 			},
+
+			Self::Delete { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Delete
+			},
+
+			Self::Rename { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Rename
+			},
+
+			Self::Move { .. } => Store::Foundation::Vocabulary::IPC::File_Move,
+
+			Self::Mkdir { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Mkdir
+			},
+
+			Self::Copy { .. } => Store::Foundation::Vocabulary::IPC::File_Copy,
+
+			Self::CloneFile { .. } => {
+				Store::Foundation::Vocabulary::IPC::File_Clone_File
+			},
 		}
 	}
 }

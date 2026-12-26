@@ -45,3 +45,7 @@ pub mod AuthenticationProvider;
 
 /// `SecretProvider`: implements `Secret::Provider::Trait`.
 pub mod SecretProvider;
+
+/// Opt-in provider/language-feature operation proactors and coverage.
+#[cfg(feature = "ReactorProviders")]
+pub mod ReactorProviders;

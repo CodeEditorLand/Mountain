@@ -9,11 +9,15 @@ use Reactor::{
 
 #[test]
 fn Fn() {
+	let Families = crate::IPC::ReactorConformance::State::Families();
+
+	let State_Suites = crate::IPC::ReactorConformance::State::Suites();
+
 	let First:Report = crate::IPC::ReactorConformance::Report::Fn();
 
 	let Second:Report = crate::IPC::ReactorConformance::Report::Fn();
 
-	assert_eq!(First.suites().len(), 2);
+	assert_eq!(First.suites().len(), 2 + Families.len());
 
 	assert_eq!(
 		First.suite("FileSystem::Differential").map(|Suite| Suite.len()),
@@ -25,6 +29,12 @@ fn Fn() {
 		Some(First.suites()[1].len())
 	);
 
+	for (Index, Family) in Families.iter().enumerate() {
+		assert_eq!(First.suites()[2 + Index].name, format!("State::{Family}"));
+
+		assert_eq!(First.suites()[2 + Index], State_Suites[Index]);
+	}
+
 	let Failures:Vec<String> = First
 		.suites()
 		.iter()
@@ -33,14 +43,11 @@ fn Fn() {
 		.map(|Check| format!("{} => {:?}", Check.name, Check.verdict))
 		.collect();
 
-	#[cfg(all(feature = "ReactorCommands", feature = "ReactorParity"))]
-	assert!(Failures.is_empty(), "conformance failures: {Failures:#?}");
+	// Every compiled check must pass; only missing features produce
+	// `Unsupported` checks, never failures or gaps.
+	assert_eq!(First.failed(), 0, "conformance failures: {Failures:#?}");
 
-	#[cfg(not(all(feature = "ReactorCommands", feature = "ReactorParity")))]
-	assert!(
-		!Failures.is_empty(),
-		"partial feature builds must report Unsupported checks: {Failures:#?}"
-	);
+	assert_eq!(First.gaps(), 0, "conformance gaps: {Failures:#?}");
 
 	assert_eq!(
 		First.total_checks(),
@@ -49,28 +56,14 @@ fn Fn() {
 
 	assert!(First.total_checks() > 0);
 
-	#[cfg(all(feature = "ReactorCommands", feature = "ReactorParity"))]
-	{
-		assert_eq!(First.failed(), 0);
-
-		assert_eq!(First.unsupported(), 0);
-
-		assert_eq!(First.gaps(), 0);
-
+	if First.unsupported() == 0 {
 		assert_eq!(First.total_checks(), First.passed());
 
 		assert!(First.is_exact());
 
 		assert_eq!(First.fidelity(), Fidelity::Exact);
-	}
-
-	#[cfg(not(all(feature = "ReactorCommands", feature = "ReactorParity")))]
-	{
-		assert_eq!(First.failed(), 0);
-
-		assert!(First.unsupported() >= 1);
-
-		assert_eq!(First.gaps(), 0);
+	} else {
+		assert!(!Failures.is_empty(), "missing features must be reported");
 
 		assert_eq!(First.total_checks(), First.passed() + First.unsupported());
 
@@ -110,8 +103,16 @@ fn Fn() {
 
 	let Routing_Certificates = First.certificates_for_family("Routing");
 
+	let State_Certificates:Vec<_> = Certificates
+		.iter()
+		.filter(|Certificate| Families.contains(&Certificate.family.as_str()))
+		.cloned()
+		.collect();
+
 	assert_eq!(
-		FileSystem_Certificates.len() + Routing_Certificates.len(),
+		FileSystem_Certificates.len()
+			+ Routing_Certificates.len()
+			+ State_Certificates.len(),
 		Certificates.len()
 	);
 
@@ -129,6 +130,33 @@ fn Fn() {
 
 	assert!(First.certificates_for_family("Missing").is_empty());
 
+	// Expected exact surfaces: every surface of every certifying behavioural
+	// suite (descriptor wires with a passing oracle and passing state suites).
+	let mut Expected:Vec<String> = First
+		.suites()
+		.iter()
+		.filter(|Suite| Suite.is_behavioural() && Suite.certifies())
+		.flat_map(|Suite| {
+			Suite
+				.checks()
+				.iter()
+				.map(|Check| Check.surface.clone())
+				.collect::<Vec<_>>()
+		})
+		.collect::<BTreeSet<_>>()
+		.into_iter()
+		.collect();
+
+	Expected.sort();
+
+	// Structural routing certificates never become Exact at family level and
+	// never grant Exact on their own.
+	assert!(Routing_Certificates.iter().all(|Certificate| {
+		Certificate.oracle == OracleKind::Structural
+			&& !Certificate.is_exact()
+			&& Certificate.fidelity() == Fidelity::Unverified
+	}));
+
 	#[cfg(feature = "ReactorCommands")]
 	{
 		let Descriptors = crate::IPC::ReactorCommands::Descriptor::All::Fn();
@@ -136,9 +164,11 @@ fn Fn() {
 		let Wires:BTreeSet<&'static str> =
 			Descriptors.iter().map(|Descriptor| Descriptor.wire).collect();
 
-		assert_eq!(Wires.len(), 6);
+		assert_eq!(Wires.len(), Descriptors.len());
 
-		assert_eq!(FileSystem_Certificates.len(), 6);
+		assert!(Wires.len() >= 6);
+
+		assert_eq!(FileSystem_Certificates.len(), Wires.len());
 
 		for Certificate in &FileSystem_Certificates {
 			assert_eq!(Certificate.family, "FileSystem");
@@ -216,25 +246,57 @@ fn Fn() {
 
 			assert_eq!(First.fidelity_for(Wire), Fidelity::Exact);
 		}
-
-		// Exact surfaces are exactly the six descriptor wires.
-		let Exact = crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
-
-		let Expected:Vec<String> =
-			Wires.iter().map(|Wire| Wire.to_string()).collect();
-
-		assert_eq!(Exact, Expected);
 	}
 
 	#[cfg(not(feature = "ReactorCommands"))]
 	{
 		assert!(FileSystem_Certificates.is_empty());
-
-		assert!(
-			crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn()
-				.is_empty()
-		);
 	}
+
+	// State certificates are behavioural and either fully exact or explicitly
+	// unsupported when the reactor feature is not compiled.
+	for Certificate in &State_Certificates {
+		assert_eq!(Certificate.oracle, OracleKind::Behavioural);
+
+		assert_eq!(Certificate.failed, 0);
+
+		assert_eq!(Certificate.gaps, 0);
+
+		let Suite = First
+			.suite(&Certificate.suite)
+			.expect("state suite named on certificate");
+
+		assert!(Suite.is_behavioural());
+
+		if Suite.certifies() {
+			assert!(Certificate.is_exact());
+
+			assert_eq!(Certificate.fidelity(), Fidelity::Exact);
+
+			assert_eq!(Certificate.passed, Certificate.checks);
+
+			assert_eq!(
+				First.fidelity_for(&Certificate.surface),
+				Fidelity::Exact
+			);
+		} else {
+			assert_eq!(Certificate.unsupported, Certificate.checks);
+
+			assert!(!Certificate.is_exact());
+
+			assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
+
+			assert_eq!(
+				First.fidelity_for(&Certificate.surface),
+				Fidelity::Unverified
+			);
+		}
+	}
+
+	// Exact surfaces are exactly the surfaces of certifying behavioural suites.
+	let Exact = crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
+
+	assert_eq!(Exact, Expected);
 
 	// Generated non-behavioural surfaces never become Exact from routing
 	// structural checks.
@@ -244,10 +306,8 @@ fn Fn() {
 
 		let Catalog = Catalog::Current();
 
-		let Behavioural_Surfaces:BTreeSet<String> = FileSystem_Certificates
-			.iter()
-			.map(|Certificate| Certificate.surface.clone())
-			.collect();
+		let Behavioural_Surfaces:BTreeSet<String> =
+			Expected.iter().cloned().collect();
 
 		let mut Checked = 0usize;
 
@@ -358,12 +418,6 @@ fn Fn() {
 		Cached,
 		crate::IPC::ReactorConformance::Report::Current().certificates()
 	);
-
-	assert!(Routing_Certificates.iter().all(|Certificate| {
-		Certificate.oracle == OracleKind::Structural
-			&& !Certificate.is_exact()
-			&& Certificate.fidelity() == Fidelity::Unverified
-	}));
 
 	// An empty report certifies nothing.
 	let Empty = Report::default();

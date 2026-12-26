@@ -37,11 +37,27 @@ impl Testing::Trait for MountainEnvironment {
 			],
 		};
 
-		let mut StateGuard = self.ApplicationState.TestProviderState.write();
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let _ = {
+			let mut StateGuard =
+				self.ApplicationState.TestProviderState.write();
 
-		StateGuard.Controllers.insert(ControllerID.clone(), ControllerState);
+			StateGuard
+				.Controllers
+				.insert(ControllerID.clone(), ControllerState);
 
-		drop(StateGuard);
+			drop(StateGuard);
+		};
+
+		#[cfg(feature = "ReactorTestProvider")]
+		let _ = {
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			ProviderState
+				.InsertController(ControllerID.clone(), ControllerState)
+				.await;
+		};
 
 		// Mirror into the shared MainThread testing registry so profile and
 		// run-update operations keyed by the controller id see it.
@@ -115,11 +131,22 @@ impl Testing::Trait for MountainEnvironment {
 		);
 
 		let ControllerState = {
-			let Found = {
-				let StateGuard = self.ApplicationState.TestProviderState.read();
+			#[cfg(not(feature = "ReactorTestProvider"))]
+			let Found = self
+				.ApplicationState
+				.TestProviderState
+				.read()
+				.Controllers
+				.get(&ControllerIdentifier)
+				.cloned();
 
-				StateGuard.Controllers.get(&ControllerIdentifier).cloned()
-			};
+			#[cfg(feature = "ReactorTestProvider")]
+			let Found = self
+				.ApplicationState
+				.TestProviderState
+				.read()
+				.Handle
+				.Controller(&ControllerIdentifier);
 
 			match Found {
 				Some(State) => State,
@@ -221,12 +248,21 @@ impl Testing::Trait for MountainEnvironment {
 			Status:TestRunStatus::Enum::Queued,
 		};
 
-		{
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let _ = {
 			let mut StateGuard =
 				self.ApplicationState.TestProviderState.write();
 
 			StateGuard.ActiveRuns.insert(RunIdentifier.clone(), TestRunRecord);
-		}
+		};
+
+		#[cfg(feature = "ReactorTestProvider")]
+		let _ = {
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			ProviderState.InsertRun(RunIdentifier.clone(), TestRunRecord).await;
+		};
 
 		// Mirror the run in the shared MainThread testing registry so the
 		// ext host's `$applyTestRunUpdates` notifications (which key on the
@@ -264,11 +300,26 @@ impl Testing::Trait for MountainEnvironment {
 				"source": "providerRunTests",
 			}),
 		) {
-			self.ApplicationState
-				.TestProviderState
-				.write()
-				.ActiveRuns
-				.remove(&RunIdentifier);
+			#[cfg(not(feature = "ReactorTestProvider"))]
+			let _ = {
+				self.ApplicationState
+					.TestProviderState
+					.write()
+					.ActiveRuns
+					.remove(&RunIdentifier);
+			};
+
+			#[cfg(feature = "ReactorTestProvider")]
+			let _ = {
+				let ProviderState = self
+					.ApplicationState
+					.TestProviderState
+					.read()
+					.Handle
+					.clone();
+
+				ProviderState.RemoveRun(&RunIdentifier).await;
+			};
 
 			self.ApplicationState
 				.Feature
@@ -290,11 +341,26 @@ impl Testing::Trait for MountainEnvironment {
 
 			json!({ "ControllerIdentifier": ControllerIdentifier, "RunIdentifier": RunIdentifier }),
 		) {
-			self.ApplicationState
-				.TestProviderState
-				.write()
-				.ActiveRuns
-				.remove(&RunIdentifier);
+			#[cfg(not(feature = "ReactorTestProvider"))]
+			let _ = {
+				self.ApplicationState
+					.TestProviderState
+					.write()
+					.ActiveRuns
+					.remove(&RunIdentifier);
+			};
+
+			#[cfg(feature = "ReactorTestProvider")]
+			let _ = {
+				let ProviderState = self
+					.ApplicationState
+					.TestProviderState
+					.read()
+					.Handle
+					.clone();
+
+				ProviderState.RemoveRun(&RunIdentifier).await;
+			};
 
 			self.ApplicationState
 				.Feature
@@ -376,11 +442,26 @@ impl Testing::Trait for MountainEnvironment {
 					}),
 				);
 
-				self.ApplicationState
-					.TestProviderState
-					.write()
-					.ActiveRuns
-					.remove(&RunIdentifier);
+				#[cfg(not(feature = "ReactorTestProvider"))]
+				let _ = {
+					self.ApplicationState
+						.TestProviderState
+						.write()
+						.ActiveRuns
+						.remove(&RunIdentifier);
+				};
+
+				#[cfg(feature = "ReactorTestProvider")]
+				let _ = {
+					let ProviderState = self
+						.ApplicationState
+						.TestProviderState
+						.read()
+						.Handle
+						.clone();
+
+					ProviderState.RemoveRun(&RunIdentifier).await;
+				};
 
 				let _ = self.PublishTestRunResults(&RunIdentifier).await;
 
@@ -559,11 +640,22 @@ impl Testing::Trait for MountainEnvironment {
 			}),
 		);
 
-		self.ApplicationState
-			.TestProviderState
-			.write()
-			.ActiveRuns
-			.remove(&RunKey);
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let _ = {
+			self.ApplicationState
+				.TestProviderState
+				.write()
+				.ActiveRuns
+				.remove(&RunKey);
+		};
+
+		#[cfg(feature = "ReactorTestProvider")]
+		let _ = {
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			ProviderState.RemoveRun(&RunKey).await;
+		};
 
 		let _ = self.PublishTestRunResults(&RunKey).await;
 
@@ -803,26 +895,44 @@ impl Testing::Trait for MountainEnvironment {
 		}
 
 		let ProviderRuns:Vec<Value> = {
-			self.ApplicationState
-				.TestProviderState
-				.read()
-				.ActiveRuns
-				.iter()
-				.map(|(RunID, Run)| {
-					let Results:Vec<Value> = Run
-						.Results
-						.values()
-						.filter_map(|Each| serde_json::to_value(Each).ok())
-						.collect();
+			let MapRuns = |ActiveRuns:&std::collections::HashMap<
+				String,
+				TestRun::Struct,
+			>| {
+				ActiveRuns
+					.iter()
+					.map(|(RunID, Run)| {
+						let Results:Vec<Value> = Run
+							.Results
+							.values()
+							.filter_map(|Each| serde_json::to_value(Each).ok())
+							.collect();
 
-					json!({
-						"controllerId": Run.ControllerIdentifier,
-						"results": Results,
-						"runId": RunID,
-						"status": Run.Status,
+						json!({
+							"controllerId": Run.ControllerIdentifier,
+							"results": Results,
+							"runId": RunID,
+							"status": Run.Status,
+						})
 					})
-				})
-				.collect()
+					.collect::<Vec<Value>>()
+			};
+
+			#[cfg(not(feature = "ReactorTestProvider"))]
+			{
+				MapRuns(
+					&self.ApplicationState.TestProviderState.read().ActiveRuns,
+				)
+			}
+
+			#[cfg(feature = "ReactorTestProvider")]
+			{
+				self.ApplicationState
+					.TestProviderState
+					.read()
+					.Handle
+					.Read(|Snapshot| MapRuns(&Snapshot.ActiveRuns))
+			}
 		};
 
 		Ok(json!({
@@ -883,13 +993,29 @@ impl Testing::Trait for MountainEnvironment {
 		// Resolve the owning sidecar from the provider registry; a controller
 		// known only through the MainThread registry is ext-host backed.
 		let SideCar = {
-			let StateGuard = self.ApplicationState.TestProviderState.read();
+			#[cfg(not(feature = "ReactorTestProvider"))]
+			let SideCar = {
+				let StateGuard = self.ApplicationState.TestProviderState.read();
 
-			match StateGuard.Controllers.get(&ControllerID) {
-				Some(Controller) => Controller.SideCarIdentifier.clone(),
+				match StateGuard.Controllers.get(&ControllerID) {
+					Some(Controller) => Controller.SideCarIdentifier.clone(),
 
-				None => Some("cocoon-main".to_string()),
-			}
+					None => Some("cocoon-main".to_string()),
+				}
+			};
+
+			#[cfg(feature = "ReactorTestProvider")]
+			let SideCar = {
+				let StateGuard = self.ApplicationState.TestProviderState.read();
+
+				match StateGuard.Handle.Controller(&ControllerID) {
+					Some(Controller) => Controller.SideCarIdentifier,
+
+					None => Some("cocoon-main".to_string()),
+				}
+			};
+
+			SideCar
 		};
 
 		// Record the refresh request in the shared MainThread testing

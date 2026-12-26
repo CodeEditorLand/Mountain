@@ -139,6 +139,95 @@ mod Test {
 		assert_eq!(Serialisations.load(Ordering::SeqCst), 0);
 	}
 
+	/// A failed logged emit is a `Failed` outcome with a bounded gap carrying
+	/// the channel and error text, and a per-channel failure count.
+	#[cfg(feature = "ReactorBestEffort")]
+	#[test]
+	fn failed_emit_records_gap_and_counter() {
+		use crate::IPC::SkyEmit::EmitMeasured::Diagnostics;
+
+		let Before = Diagnostics::Snapshot();
+
+		let Channel = "sky://test/emit-failure-diagnostics";
+
+		let Result = EmitMeasured(Channel, json!({ "a": 1 }), |_, _| {
+			Err("renderer gone".to_string())
+		});
+
+		assert_eq!(Result, Err("renderer gone".to_string()));
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.failed >= Before.metrics.failed + 1);
+
+		assert!(After.last_gaps.iter().any(|Gap| {
+			Gap.channel == Channel && Gap.error.contains("renderer gone")
+		}));
+
+		assert_eq!(After.per_channel_failed.get(Channel).copied(), Some(1));
+	}
+
+	/// A successful logged emit counts `delivered` and records no gap.
+	#[cfg(feature = "ReactorBestEffort")]
+	#[test]
+	fn successful_emit_counts_delivered_without_gap() {
+		use crate::IPC::SkyEmit::EmitMeasured::Diagnostics;
+
+		let Before = Diagnostics::Snapshot();
+
+		let Channel = "sky://test/emit-success-diagnostics";
+
+		EmitMeasured(Channel, json!({ "ok": true }), |_, _| Ok(())).unwrap();
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.delivered >= Before.metrics.delivered + 1);
+
+		assert!(!After.last_gaps.iter().any(|Gap| Gap.channel == Channel));
+	}
+
+	/// The failed-emit gap ring and the per-channel failure map are both
+	/// bounded; overflow is counted rather than growing memory.
+	#[cfg(feature = "ReactorBestEffort")]
+	#[test]
+	fn failed_emit_gap_ring_and_channel_map_are_bounded() {
+		use crate::IPC::SkyEmit::EmitMeasured::Diagnostics;
+
+		let Recorder = Diagnostics::New();
+
+		let Total = (Diagnostics::GAP_CAPACITY + 8) as u64;
+
+		for _ in 0..Total {
+			Recorder.RecordFailed("sky://test/bounded", "boom");
+		}
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(Snapshot.metrics.failed, Total);
+
+		assert_eq!(Snapshot.last_gaps.len(), Diagnostics::GAP_CAPACITY);
+
+		assert_eq!(Snapshot.gaps_evicted, 8);
+
+		assert_eq!(
+			Snapshot.per_channel_failed.get("sky://test/bounded").copied(),
+			Some(Total)
+		);
+
+		for Index in 0..(Diagnostics::CHANNEL_CAPACITY + 5) {
+			Recorder.RecordFailed(&format!("sky://test/channel-{Index}"), "x");
+		}
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(
+			Snapshot.per_channel_failed.len(),
+			Diagnostics::CHANNEL_CAPACITY
+		);
+
+		assert!(Snapshot.channels_omitted > 0);
+	}
+
 	use std::sync::{
 		Arc,
 		atomic::{AtomicUsize, Ordering},

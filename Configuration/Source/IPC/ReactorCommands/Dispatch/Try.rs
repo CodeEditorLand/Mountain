@@ -18,11 +18,12 @@
 //!
 //! - A malformed request for a `Route::Native` wire is answered with
 //!   `Some(Err(..))` and never falls through to a second handler.
-//! - Only the descriptor-backed context-free file wires are intercepted;
-//!   overloaded wires (`file:read`, `file:write`) and runtime-context wires
-//!   (`file:delete`, `file:rename`, `file:mkdir`, `file:copy`,
-//!   `file:cloneFile`, `file:readBinary`, `file:writeBinary`) return `None` and
-//!   stay on the default dispatcher.
+//! - The descriptor-backed file wires are intercepted in detached mode;
+//!   overloaded wires (`file:read`, `file:write`) and the managed binary wires
+//!   (`file:readBinary`, `file:writeBinary`) return `None` and stay on the
+//!   default dispatcher. `Dispatch::TryWithContext::Fn` accepts the typed
+//!   `ExecutionContext` that production `MountainIPCInvoke` threads through so
+//!   the mutating commands call their existing native handlers.
 //! - When a capability is missing and its fallback is `Legacy`, `None` is
 //!   returned before decoding, so a missing implementation can never run the
 //!   native handler.

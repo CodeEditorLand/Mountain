@@ -2,19 +2,26 @@
 
 /// Whether `ControllerID` is registered through either controller registry.
 pub(crate) fn Fn(Environment:&MountainEnvironment, ControllerID:&str) -> bool {
-	Environment
+	if Environment
 		.ApplicationState
 		.Feature
 		.MainThread
 		.Testing
 		.Controllers
 		.Contains(ControllerID)
-		|| ({
-			let StateGuard =
-				Environment.ApplicationState.TestProviderState.read();
+	{
+		return true;
+	}
 
-			StateGuard.Controllers.contains_key(ControllerID)
-		})
+	let StateGuard = Environment.ApplicationState.TestProviderState.read();
+
+	#[cfg(not(feature = "ReactorTestProvider"))]
+	let Known = StateGuard.Controllers.contains_key(ControllerID);
+
+	#[cfg(feature = "ReactorTestProvider")]
+	let Known = StateGuard.Handle.ContainsController(ControllerID);
+
+	Known
 }
 
 use std::sync::Arc;

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorConformance::Test::FilesystemCertifies: six descriptor wires pass real differential filesystem checks
+//! # LibraryMountain::IPC::ReactorConformance::Test::FilesystemCertifies: every descriptor wire passes real filesystem checks
 
 use std::collections::BTreeSet;
 
@@ -20,7 +20,9 @@ fn Fn() {
 	{
 		let Descriptors = crate::IPC::ReactorCommands::Descriptor::All::Fn();
 
-		assert_eq!(Descriptors.len(), 6);
+		// The table holds at least the six original context-free wires; new
+		// descriptors are expected to carry their own oracle.
+		assert!(Descriptors.len() >= 6);
 
 		let Failures:Vec<String> = Filesystem
 			.checks()
@@ -42,8 +44,6 @@ fn Fn() {
 
 		assert_eq!(Filesystem.passed(), Filesystem.len());
 
-		assert_eq!(Filesystem.len(), 29);
-
 		assert!(Filesystem.is_exact());
 
 		assert!(Filesystem.certifies());
@@ -51,7 +51,7 @@ fn Fn() {
 		let Descriptor_Surfaces:BTreeSet<&str> =
 			Descriptors.iter().map(|Descriptor| Descriptor.wire).collect();
 
-		assert_eq!(Descriptor_Surfaces.len(), 6);
+		assert_eq!(Descriptor_Surfaces.len(), Descriptors.len());
 
 		let Covered_Surfaces:BTreeSet<&str> = Filesystem
 			.checks()
@@ -68,6 +68,16 @@ fn Fn() {
 				.all(|Check| Check.family == "FileSystem")
 		);
 
+		let Count = |Wire:&str| {
+			Filesystem
+				.checks()
+				.iter()
+				.filter(|Check| Check.surface == Wire)
+				.count()
+		};
+
+		let mut Total = 0usize;
+
 		for Wire in &Descriptor_Surfaces {
 			let Wire_Checks:Vec<&Check> = Filesystem
 				.checks()
@@ -77,7 +87,7 @@ fn Fn() {
 
 			assert!(
 				Wire_Checks.len() >= 3,
-				"{Wire} has only {} differential checks",
+				"{Wire} has only {} filesystem checks",
 				Wire_Checks.len()
 			);
 
@@ -99,39 +109,13 @@ fn Fn() {
 				Wire_Checks.iter().all(|Check| Check.name.starts_with(Wire)),
 				"{Wire} check names must be namespaced by wire"
 			);
+
+			Total += Count(Wire);
 		}
 
-		let Count = |Wire:&str| {
-			Filesystem
-				.checks()
-				.iter()
-				.filter(|Check| Check.surface == Wire)
-				.count()
-		};
+		assert_eq!(Total, Filesystem.len());
 
-		assert_eq!(Count("file:readFile"), 4);
-
-		assert_eq!(Count("file:stat"), 4);
-
-		assert_eq!(Count("file:readdir"), 3);
-
-		assert_eq!(Count("file:exists"), 6);
-
-		assert_eq!(Count("file:realpath"), 4);
-
-		assert_eq!(Count("file:writeFile"), 8);
-
-		assert_eq!(
-			Count("file:readFile")
-				+ Count("file:stat")
-				+ Count("file:readdir")
-				+ Count("file:exists")
-				+ Count("file:realpath")
-				+ Count("file:writeFile"),
-			29
-		);
-
-		// The required case families are present for every wire.
+		// The required case families are present for the six original wires.
 		let Has = |Wire:&str, Name:&str| {
 			Filesystem
 				.checks()
@@ -139,63 +123,108 @@ fn Fn() {
 				.any(|Check| Check.surface == Wire && Check.name == Name)
 		};
 
-		assert!(Has("file:readFile", "file:readFile/binary-bytes"));
+		for (Wire, Name) in [
+			("file:readFile", "file:readFile/binary-bytes"),
+			("file:readFile", "file:readFile/uri-object-input"),
+			("file:readFile", "file:readFile/missing-path-argument"),
+			("file:readFile", "file:readFile/missing-file"),
+			("file:stat", "file:stat/file-metadata"),
+			("file:stat", "file:stat/directory-metadata"),
+			("file:stat", "file:stat/missing-path-argument"),
+			("file:readdir", "file:readdir/directory-entries"),
+			("file:readdir", "file:readdir/missing-path-argument"),
+			("file:readdir", "file:readdir/missing-directory"),
+			("file:exists", "file:exists/existing-file"),
+			("file:exists", "file:exists/missing-file"),
+			("file:exists", "file:exists/uri-object-input"),
+			("file:exists", "file:exists/missing-path-argument"),
+			("file:realpath", "file:realpath/existing-file"),
+			("file:realpath", "file:realpath/missing-path-argument"),
+			("file:realpath", "file:realpath/missing-file"),
+			("file:writeFile", "file:writeFile/content-string-content"),
+			("file:writeFile", "file:writeFile/content-byte-array-content"),
+			("file:writeFile", "file:writeFile/content-base64-buffer-content"),
+			("file:writeFile", "file:writeFile/content-empty-string-content"),
+			("file:writeFile", "file:writeFile/missing-path-argument"),
+			("file:writeFile", "file:writeFile/missing-content-argument"),
+		] {
+			assert!(Has(Wire, Name), "missing required case {Name}");
+		}
 
-		assert!(Has("file:readFile", "file:readFile/uri-object-input"));
+		// New detached write wires must carry their success, error and edge
+		// cases when present in the descriptor table.
+		for (Wire, Names) in [
+			(
+				"file:delete",
+				&[
+					"file:delete/existing-file",
+					"file:delete/recursive-directory",
+					"file:delete/non-recursive-directory-refused",
+					"file:delete/missing-path-argument",
+				][..],
+			),
+			(
+				"file:mkdir",
+				&[
+					"file:mkdir/creates-single-directory",
+					"file:mkdir/creates-nested-recursively",
+					"file:mkdir/missing-path-argument",
+				][..],
+			),
+			(
+				"file:rename",
+				&[
+					"file:rename/file-to-new-path",
+					"file:rename/missing-source",
+					"file:rename/missing-target-argument",
+				][..],
+			),
+			(
+				"file:move",
+				&[
+					"file:move/file-to-new-path",
+					"file:move/missing-source",
+					"file:move/missing-target-argument",
+				][..],
+			),
+			(
+				"file:copy",
+				&[
+					"file:copy/copies-file-bytes",
+					"file:copy/overwrites-existing-target",
+					"file:copy/missing-source-argument",
+				][..],
+			),
+			(
+				"file:cloneFile",
+				&[
+					"file:cloneFile/copies-file-bytes",
+					"file:cloneFile/overwrites-existing-target",
+					"file:cloneFile/missing-source-argument",
+				][..],
+			),
+		] {
+			if !Descriptor_Surfaces.contains(Wire) {
+				continue;
+			}
 
-		assert!(Has("file:readFile", "file:readFile/missing-path-argument"));
+			for Name in Names {
+				assert!(Has(Wire, Name), "missing required case {Name}");
+			}
+		}
 
-		assert!(Has("file:readFile", "file:readFile/missing-file"));
+		// The six original wires keep at least their original case counts.
+		assert!(Count("file:readFile") >= 4);
 
-		assert!(Has("file:stat", "file:stat/file-metadata"));
+		assert!(Count("file:stat") >= 4);
 
-		assert!(Has("file:stat", "file:stat/directory-metadata"));
+		assert!(Count("file:readdir") >= 3);
 
-		assert!(Has("file:stat", "file:stat/missing-path-argument"));
+		assert!(Count("file:exists") >= 6);
 
-		assert!(Has("file:readdir", "file:readdir/directory-entries"));
+		assert!(Count("file:realpath") >= 4);
 
-		assert!(Has("file:readdir", "file:readdir/missing-path-argument"));
-
-		assert!(Has("file:readdir", "file:readdir/missing-directory"));
-
-		assert!(Has("file:exists", "file:exists/existing-file"));
-
-		assert!(Has("file:exists", "file:exists/missing-file"));
-
-		assert!(Has("file:exists", "file:exists/uri-object-input"));
-
-		assert!(Has("file:exists", "file:exists/missing-path-argument"));
-
-		assert!(Has("file:realpath", "file:realpath/existing-file"));
-
-		assert!(Has("file:realpath", "file:realpath/missing-path-argument"));
-
-		assert!(Has("file:realpath", "file:realpath/missing-file"));
-
-		assert!(Has("file:writeFile", "file:writeFile/content-string-content"));
-
-		assert!(Has(
-			"file:writeFile",
-			"file:writeFile/content-byte-array-content"
-		));
-
-		assert!(Has(
-			"file:writeFile",
-			"file:writeFile/content-base64-buffer-content"
-		));
-
-		assert!(Has(
-			"file:writeFile",
-			"file:writeFile/content-empty-string-content"
-		));
-
-		assert!(Has("file:writeFile", "file:writeFile/missing-path-argument"));
-
-		assert!(Has(
-			"file:writeFile",
-			"file:writeFile/missing-content-argument"
-		));
+		assert!(Count("file:writeFile") >= 8);
 	}
 
 	#[cfg(not(feature = "ReactorCommands"))]

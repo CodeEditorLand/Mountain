@@ -37,12 +37,8 @@ pub(crate) async fn Fn(
 		element_handle
 	);
 
-	let provider_info = env
-		.ApplicationState
-		.Feature
-		.TreeViews
-		.ActiveTreeViews
-		.read(&view_identifier, |_, View| View.clone());
+	let provider_info =
+		env.ApplicationState.Feature.TreeViews.Get(&view_identifier);
 
 	match provider_info {
 		Some(info) => {

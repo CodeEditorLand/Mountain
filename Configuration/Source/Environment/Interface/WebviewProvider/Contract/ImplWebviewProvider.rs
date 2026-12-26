@@ -126,6 +126,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.GetSerializer(&ViewType)
 			.map(|Registration| Registration.Handle);
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		self.ApplicationState.Feature.Webviews.RegisterSerializer(
 			ViewType.clone(),
 			WebviewProviderRegistration {
@@ -134,6 +135,20 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				Sidecar:SideCarIdentifier.clone(),
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		self.ApplicationState
+			.Feature
+			.Webviews
+			.RegisterSerializer(
+				ViewType.clone(),
+				WebviewProviderRegistration {
+					Handle:EffectiveHandle,
+					Options:Options.clone(),
+					Sidecar:SideCarIdentifier.clone(),
+				},
+			)
+			.await;
 
 		self.ApplicationHandle
 			.emit::<Value>(
@@ -195,6 +210,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			.GetViewProvider(&ViewID)
 			.map(|Registration| Registration.Handle);
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		self.ApplicationState.Feature.Webviews.RegisterViewProvider(
 			ViewID.clone(),
 			WebviewProviderRegistration {
@@ -203,6 +219,20 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				Sidecar:SideCarIdentifier.clone(),
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		self.ApplicationState
+			.Feature
+			.Webviews
+			.RegisterViewProvider(
+				ViewID.clone(),
+				WebviewProviderRegistration {
+					Handle:EffectiveHandle,
+					Options:Options.clone(),
+					Sidecar:SideCarIdentifier.clone(),
+				},
+			)
+			.await;
 
 		self.ApplicationHandle
 			.emit::<Value>(
@@ -244,11 +274,20 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			});
 		}
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let Removed = self
 			.ApplicationState
 			.Feature
 			.Webviews
 			.UnregisterViewProvider(&ViewID);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let Removed = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UnregisterViewProvider(&ViewID)
+			.await;
 
 		let Known = Removed.is_some();
 
@@ -291,11 +330,20 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			});
 		}
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let Removed = self
 			.ApplicationState
 			.Feature
 			.Webviews
 			.UnregisterSerializer(&ViewType);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let Removed = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UnregisterSerializer(&ViewType)
+			.await;
 
 		let Known = Removed.is_some();
 
@@ -334,6 +382,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		let Now = Runtime::NowMilliseconds::Fn();
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -355,6 +404,31 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				}
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let _ = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UpdateRuntime(&Handle, move |State| {
+				State.Paused = Paused;
+
+				State.Performance.LastActivityAtMs = Now;
+
+				if Paused {
+					State.Performance.PauseStartedAtMs = Now;
+				} else if State.Performance.PauseStartedAtMs > 0 {
+					State.Performance.PausedDurationMs = State
+						.Performance
+						.PausedDurationMs
+						.saturating_add(Now.saturating_sub(
+							State.Performance.PauseStartedAtMs,
+						));
+
+					State.Performance.PauseStartedAtMs = 0;
+				}
+			})
+			.await;
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
 		{
@@ -391,6 +465,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		let Now = Runtime::NowMilliseconds::Fn();
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -399,6 +474,18 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				State.Performance.LastActivityAtMs = Now;
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let _ = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UpdateRuntime(&Handle, move |State| {
+				State.Offline = Offline;
+
+				State.Performance.LastActivityAtMs = Now;
+			})
+			.await;
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
 		{
@@ -439,12 +526,23 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			}
 		}
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
 				State.Cluster = Cluster;
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let _ = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UpdateRuntime(&Handle, move |State| {
+				State.Cluster = Cluster;
+			})
+			.await;
 
 		Ok(())
 	}
@@ -476,6 +574,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 
 		let _ = Options;
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
@@ -484,6 +583,18 @@ impl Webview::Provider::Trait for MountainEnvironment {
 				}
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let _ = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UpdateRuntime(&Handle, move |State| {
+				if !State.CustomProtocols.iter().any(|Each| Each == &Scheme) {
+					State.CustomProtocols.push(Scheme);
+				}
+			})
+			.await;
 
 		Ok(())
 	}
@@ -500,12 +611,23 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
+		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
 			|State| {
 				State.CustomProtocols.retain(|Each| Each != &Scheme);
 			},
 		);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let _ = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.UpdateRuntime(&Handle, move |State| {
+				State.CustomProtocols.retain(|Each| Each != &Scheme);
+			})
+			.await;
 
 		Ok(())
 	}
@@ -562,16 +684,35 @@ impl Webview::Provider::Trait for MountainEnvironment {
 		if let Some(HTML) =
 			self.ApplicationState.Feature.Webviews.GetHTML(&FromHandle)
 		{
+			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ =
 				self.ApplicationState.Feature.Webviews.SetHTML(&ToHandle, HTML);
+
+			#[cfg(feature = "ReactorSurfaceState")]
+			let _ = self
+				.ApplicationState
+				.Feature
+				.Webviews
+				.SetHTML(&ToHandle, HTML)
+				.await;
 		}
 
-		if self
+		#[cfg(not(feature = "ReactorSurfaceState"))]
+		let Migrated = self
+			.ApplicationState
+			.Feature
+			.Webviews
+			.MigrateRuntime(&FromHandle, &ToHandle);
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		let Migrated = self
 			.ApplicationState
 			.Feature
 			.Webviews
 			.MigrateRuntime(&FromHandle, &ToHandle)
-		{
+			.await;
+
+		if Migrated {
 			if let Some(Window) =
 				self.ApplicationHandle.get_webview_window(&ToHandle)
 			{

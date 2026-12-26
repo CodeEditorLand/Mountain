@@ -262,11 +262,22 @@ impl MountainEnvironment {
 
 		// The run is terminal now; keep `ActiveRuns` limited to in-flight runs
 		// and prune the oldest finished records in the shared run registry.
-		self.ApplicationState
-			.TestProviderState
-			.write()
-			.ActiveRuns
-			.remove(RunIdentifier);
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let _ = {
+			self.ApplicationState
+				.TestProviderState
+				.write()
+				.ActiveRuns
+				.remove(RunIdentifier);
+		};
+
+		#[cfg(feature = "ReactorTestProvider")]
+		let _ = {
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			ProviderState.RemoveRun(RunIdentifier).await;
+		};
 
 		let _ = self.PublishTestRunResults(RunIdentifier).await;
 

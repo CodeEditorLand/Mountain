@@ -17,6 +17,10 @@
 //!   `Water::RPC::GAPS`; their plane comes from the shape prefix.
 //! - Ids already registered by an earlier table or source keep that descriptor
 //!   unchanged.
+//! - Every row records its table provenance (`Sources::RpcMethod`,
+//!   `RpcDispatch`, `RpcHandler` or `RpcGap`) under its surface, with owner =
+//!   `Shape` and side = the row side, even when an earlier source owns the
+//!   descriptor; repeated rows union flags and keep the first side.
 //!
 //! ## Limits
 //!
@@ -29,13 +33,30 @@ use std::collections::BTreeMap;
 
 use Reactor::Schema::{Descriptor, Mechanism, Plane};
 
-use super::Merge::{Merge, Unknown_Contract};
+use super::{
+	Merge::{Merge, Unknown_Contract},
+	Provenance::{Provenance as ProvenanceMap, Sources},
+};
 
-/// Register every generated RPC row into `Into` (first id wins).
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+/// Register every generated RPC row into `Into` (first id wins) and record
+/// its routing provenance.
+pub fn Collect(
+	Into:&mut BTreeMap<String, Descriptor>,
+
+	Provenance:&mut ProvenanceMap,
+) {
 	use crate::Generated::RPC;
 
 	for Method in RPC::METHODS {
+		Provenance.record(
+			Method.Surface,
+			Sources::RpcMethod,
+			Method.Shape,
+			Some(Method.Side),
+			None,
+			None,
+		);
+
 		Merge(
 			Into,
 			Descriptor {
@@ -55,6 +76,15 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 	}
 
 	for Dispatch in RPC::DISPATCH {
+		Provenance.record(
+			Dispatch.Surface,
+			Sources::RpcDispatch,
+			Dispatch.Shape,
+			Some(Shape_Side(Dispatch.Shape)),
+			None,
+			None,
+		);
+
 		Merge(
 			Into,
 			Descriptor {
@@ -74,6 +104,15 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 	}
 
 	for Handler in RPC::HANDLERS {
+		Provenance.record(
+			Handler.Surface,
+			Sources::RpcHandler,
+			Handler.Shape,
+			Some(Handler.Side),
+			None,
+			None,
+		);
+
 		Merge(
 			Into,
 			Descriptor {
@@ -93,6 +132,15 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 	}
 
 	for Gap in RPC::GAPS {
+		Provenance.record(
+			Gap.Surface,
+			Sources::RpcGap,
+			Gap.Shape,
+			Some(Shape_Side(Gap.Shape)),
+			None,
+			None,
+		);
+
 		Merge(
 			Into,
 			Descriptor {

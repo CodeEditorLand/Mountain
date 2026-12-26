@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(wire, arguments, plan) -> Option<Result<Value, String>>` looks up the
-//!   descriptor for `wire` and consults `plan.resolve(descriptor.capability)`
-//!   before decoding or executing anything:
+//! - `Fn(wire, arguments, plan) -> Option<Result<Value, String>>` is
+//!   `TryWithContext::Fn(wire, arguments, plan,
+//!   &ExecutionContext::Struct::Detached())`: it looks up the descriptor for
+//!   `wire` and consults `plan.resolve(descriptor.capability)` before decoding
+//!   or executing anything:
 //!   - `Route::Native` -> decode and dispatch through `Runtime::Dispatch::Fn`
-//!     exactly like `Dispatch::Try::Fn`;
+//!     in detached mode exactly like `Dispatch::Try::Fn`;
 //!   - `Route::Legacy` -> `None`, so the caller's existing legacy dispatcher
 //!     handles the wire unchanged;
 //!   - `Route::Unavailable` -> `Some(Err(..))` with a structured message naming
@@ -23,10 +25,12 @@
 //!   `Fallback::Degraded` is resolved by the plan but has no registered
 //!   alternate handler yet, and `Fallback::Unavailable` is a structured error
 //!   rather than a fallback implementation.
-//! - The plan only gates descriptor-backed wires; runtime-context and
-//!   overloaded wires are not in the table and stay on the default dispatcher.
+//! - The plan only gates descriptor-backed wires; overloaded wires and
+//!   runtime-only managed wires are not in the table and stay on the default
+//!   dispatcher.
 
-/// Attempts descriptor-backed dispatch for `Wire` under `Plan`.
+/// Attempts descriptor-backed dispatch for `Wire` under `Plan` in detached
+/// mode.
 pub async fn Fn(
 	Wire:&str,
 
@@ -34,40 +38,13 @@ pub async fn Fn(
 
 	Plan:&Reactor::Capability::Plan,
 ) -> Option<Result<Value, String>> {
-	let Descriptor = super::super::Descriptor::Find::Fn(Wire)?;
-
-	match Plan.resolve(Descriptor.capability) {
-		Some(Route::Native) => {
-			match super::super::Decode::Fn::Fn(Wire, Arguments) {
-				Ok(Some(Command)) => {
-					Some(super::super::Runtime::Dispatch::Fn(Command).await)
-				},
-
-				Ok(None) => None,
-
-				Err(Error) => Some(Err(Error)),
-			}
-		},
-
-		Some(Route::Unavailable) => {
-			Some(Err(format!(
-				"{}: capability {} unavailable in the current reactor plan",
-				Descriptor.wire,
-				Descriptor.capability.as_str()
-			)))
-		},
-
-		Some(Route::Degraded) => {
-			Some(Err(format!(
-				"{}: degraded fallback for capability {} is not registered",
-				Descriptor.wire,
-				Descriptor.capability.as_str()
-			)))
-		},
-
-		Some(Route::Legacy) | None => None,
-	}
+	super::TryWithContext::Fn(
+		Wire,
+		Arguments,
+		Plan,
+		&super::super::ExecutionContext::Struct::Detached(),
+	)
+	.await
 }
 
 use serde_json::Value;
-use Reactor::Capability::Route;

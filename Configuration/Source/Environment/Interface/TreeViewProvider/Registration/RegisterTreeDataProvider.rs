@@ -75,12 +75,24 @@ pub(crate) async fn Fn(
 		ViewIdentifier:view_identifier.clone(),
 	};
 
-	let _ = env
-		.ApplicationState
-		.Feature
-		.TreeViews
-		.ActiveTreeViews
-		.insert(view_identifier.clone(), new_state);
+	#[cfg(not(feature = "ReactorSurfaceState"))]
+	{
+		let _ = env
+			.ApplicationState
+			.Feature
+			.TreeViews
+			.ActiveTreeViews
+			.insert(view_identifier.clone(), new_state);
+	}
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		env.ApplicationState
+			.Feature
+			.TreeViews
+			.AddOrUpdate(view_identifier.clone(), new_state)
+			.await;
+	}
 
 	env.ApplicationHandle
 		.emit(

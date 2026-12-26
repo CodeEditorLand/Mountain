@@ -64,6 +64,7 @@ pub(crate) async fn Fn(
 
 			let Now = super::super::super::Runtime::NowMilliseconds::Fn();
 
+			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
 				&handle,
 				|State| {
@@ -73,6 +74,19 @@ pub(crate) async fn Fn(
 					State.Performance.LastActivityAtMs = Now;
 				},
 			);
+
+			#[cfg(feature = "ReactorSurfaceState")]
+			let _ = env
+				.ApplicationState
+				.Feature
+				.Webviews
+				.UpdateRuntime(&handle, move |State| {
+					State.Performance.MessagesPosted =
+						State.Performance.MessagesPosted.saturating_add(1);
+
+					State.Performance.LastActivityAtMs = Now;
+				})
+				.await;
 
 			Ok(true)
 		},

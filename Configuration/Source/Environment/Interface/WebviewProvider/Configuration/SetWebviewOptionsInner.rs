@@ -41,6 +41,7 @@ pub(crate) async fn Fn(
 					})?;
 
 					// Update state
+					#[cfg(not(feature = "ReactorSurfaceState"))]
 					env.ApplicationState
 						.Feature
 						.Webviews
@@ -48,6 +49,13 @@ pub(crate) async fn Fn(
 						.update(&handle, |_, state| {
 							state.Title = title.to_string();
 						});
+
+					#[cfg(feature = "ReactorSurfaceState")]
+					env.ApplicationState
+						.Feature
+						.Webviews
+						.SetTitle(&handle, title.to_string())
+						.await;
 				},
 
 				None => {},

@@ -17,7 +17,10 @@ fn Fn() {
 
 	let New_Unwired:Vec<&String> = Unwired.difference(&Allowed).collect();
 
-	let Wired_Now:Vec<&String> = Allowed.difference(&Unwired).collect();
+	let Wired_Now:Vec<&String> = Allowed
+		.difference(&Unwired)
+		.filter(|Name| !UMBRELLA_ALLOWLIST.contains(&Name.as_str()))
+		.collect();
 
 	assert!(
 		New_Unwired.is_empty(),
@@ -47,5 +50,5 @@ use crate::Support::{
 	ROUTE_FEATURES::Const as ROUTE_FEATURES,
 	Read_Tree::Fn as Read_Tree,
 	Rust_Files::Fn as Rust_Files,
-	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
+	UNWIRED_ALLOWLIST::{Const as UNWIRED_ALLOWLIST, UMBRELLA_ALLOWLIST},
 };

@@ -314,12 +314,22 @@ fn Fn() {
 
 			assert_eq!(Entry.owner, "ReactorCommands");
 
+			// Read-only verbs keep `ReadOnlyRequest`; every other verb
+			// (including the mutating delete/rename/move/mkdir/copy/clone
+			// wires) is a mutating `Request`.
+			let Verb =
+				Descriptor.wire.rsplit(':').next().unwrap_or(Descriptor.wire);
+
+			let Read_Only = ["read", "stat", "exists", "realpath"]
+				.iter()
+				.any(|Prefix| Verb.starts_with(Prefix));
+
 			assert_eq!(
 				Entry.contract,
-				if Descriptor.wire.contains("write") {
-					Contract::Request()
-				} else {
+				if Read_Only {
 					Contract::ReadOnlyRequest()
+				} else {
+					Contract::Request()
 				},
 				"descriptor contract for {}",
 				Descriptor.wire

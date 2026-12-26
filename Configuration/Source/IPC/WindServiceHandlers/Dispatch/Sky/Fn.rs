@@ -32,24 +32,49 @@ pub async fn Fn(
 	let TreeViewPayloads:Vec<Value> = {
 		let mut Payloads:Vec<Value> = Vec::new();
 
-		let _ = RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.TreeViews
-			.ActiveTreeViews
-			.scan::<String, ()>(.., |ViewID, DTO| {
-				Payloads.push(serde_json::json!({
-					"options": {
-						"canSelectMany": DTO.CanSelectMany,
-						"showCollapseAll": DTO.HasHandleDrag,
-						"title": M!(DTO.Title.clone() |> Default),
-					},
-					"viewId": ViewID,
-				}));
+		#[cfg(not(feature = "ReactorSurfaceState"))]
+		{
+			let _ = RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.TreeViews
+				.ActiveTreeViews
+				.scan::<String, ()>(.., |ViewID, DTO| {
+					Payloads.push(serde_json::json!({
+						"options": {
+							"canSelectMany": DTO.CanSelectMany,
+							"showCollapseAll": DTO.HasHandleDrag,
+							"title": M!(DTO.Title.clone() |> Default),
+						},
+						"viewId": ViewID,
+					}));
 
-				std::ops::ControlFlow::Continue(())
-			});
+					std::ops::ControlFlow::Continue(())
+				});
+		}
+
+		#[cfg(feature = "ReactorSurfaceState")]
+		{
+			RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.TreeViews
+				.ActiveTreeViews
+				.Read(|Views| {
+					for (ViewID, DTO) in Views {
+						Payloads.push(serde_json::json!({
+							"options": {
+								"canSelectMany": DTO.CanSelectMany,
+								"showCollapseAll": DTO.HasHandleDrag,
+								"title": M!(DTO.Title.clone() |> Default),
+							},
+							"viewId": ViewID,
+						}));
+					}
+				});
+		}
 
 		Payloads
 	};

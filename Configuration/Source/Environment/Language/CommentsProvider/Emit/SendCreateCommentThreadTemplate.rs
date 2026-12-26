@@ -2,6 +2,10 @@
 
 /// Sends `ExtHostComments$createCommentThreadTemplate`.
 ///
+/// `ReactorProviders` classification: a different ext-host protocol with no
+/// `ProviderType::Enum` kind or derived catalog invocation surface, so it
+/// stays on the direct `SendRequest` path and reports no provider gap.
+///
 /// # Errors
 ///
 /// Returns the transport error text when the extension host is unavailable.

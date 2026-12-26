@@ -1,0 +1,21 @@
+//! # LibraryMountain::IPC::ReactorConformance::Filesystem::Move: `file:move` detached-path cases
+//!
+//! ## Contract
+//!
+//! - Delegates to `Relocate::Rename_Cases` in the `move` fixture subdirectory:
+//!   file and directory moves, URI object input, missing source, missing target
+//!   parent, missing arguments and malformed path.
+//!
+//! ## Limits
+//!
+//! - Native `FileRenameNative::Fn` needs an `ApplicationRunTime`; cases encode
+//!   the documented native contract.
+
+use Reactor::Conformance::Check;
+
+use super::{super::Runtime::TempDir, Relocate};
+
+/// Builds every `file:move` detached-path check.
+pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+	Relocate::Rename_Cases(Dir, Wire, "move").await
+}

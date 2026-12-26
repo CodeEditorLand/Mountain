@@ -1,8 +1,20 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::GetPhase: GetPhase
 
+#[cfg(not(feature = "ReactorLifecycle"))]
 impl Struct {
 	/// Return the current lifecycle phase.
 	pub fn GetPhase(&self) -> Phase { *self.CurrentPhase.lock() }
+}
+
+#[cfg(feature = "ReactorLifecycle")]
+impl Struct {
+	/// Return the current lifecycle phase.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorLifecycle` this stays synchronous: it borrows the latest
+	/// published immutable `Arc<Snapshot>` with no mutex.
+	pub fn GetPhase(&self) -> Phase { self.Handle.Phase() }
 }
 
 use std::sync::Arc;

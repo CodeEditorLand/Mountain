@@ -115,7 +115,8 @@ fn Fn() {
 
 		// Unknown wires still fall through under an unavailable-declaring plan.
 		assert_eq!(
-			Dispatch::TryWithPlan::Fn("file:delete", &Arguments, &Plan).await,
+			Dispatch::TryWithPlan::Fn("file:readBinary", &Arguments, &Plan)
+				.await,
 			None
 		);
 

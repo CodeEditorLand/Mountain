@@ -8,6 +8,9 @@
 //!   `DispatchMatch::Invoke::MountainIPCInvoke::Fn` with `CorrelationID`.
 //! - `MUST NOT` implement dispatch logic here; the wrapper makes one call to
 //!   `DispatchMatch` (mechanism: body).
+//! - With `ReactorObservation`, records the outcome through
+//!   `IPC::ReactorObservation::Record::Invoke` after the forwarding call
+//!   returns; the returned `Result` and its error are unchanged.
 //!
 //! ## Limits
 //!
@@ -33,7 +36,11 @@ pub async fn Fn(
 
 	CorrelationID:Option<String>,
 ) -> Result<serde_json::Value, String> {
-	crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn(
+	#[cfg(feature = "ReactorObservation")]
+	let ObservedCommand = command.clone();
+
+	let Outcome =
+		crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn(
 		ApplicationHandle,
 
 		command,
@@ -42,5 +49,14 @@ pub async fn Fn(
 
 		CorrelationID,
 	)
-	.await
+	.await;
+
+	#[cfg(feature = "ReactorObservation")]
+	crate::IPC::ReactorObservation::Record::Invoke(
+		&ObservedCommand,
+		Outcome.is_ok(),
+		Outcome.as_ref().err().map(String::as_str),
+	);
+
+	Outcome
 }

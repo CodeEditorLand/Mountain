@@ -14,6 +14,17 @@
 //!   `cancel_operation`; `Response` frames are logged and ignored. Stream end
 //!   cancels tracked operations, aborts and joins every task, removes the
 //!   `CHANNEL_REGISTRY` entry and logs the close.
+//! - Under `ReactorRpc`, request and notification results are never discarded:
+//!   a notification error is recorded as `Failed` in the bounded
+//!   `ReactorRpc::Observe` registry, counted at the transport boundary and
+//!   logged with method/status while the session keeps running; a request
+//!   answered with an in-band `RPCError` frame or a gRPC `Status` error is
+//!   recorded in the registry (`Failed`, or `Unknown`/`Gap` for `-32601`),
+//!   counted and logged with method/request id/error before the error frame is
+//!   sent to the peer; a notification dropped by the pending cap or a request
+//!   rejected by the admission cap is recorded as `Failed`; an outbound send
+//!   failure or abnormal task exit is counted. Boundary counters are fixed-size
+//!   atomics in `SpawnCocoonChannelReadPump::Boundary`.
 //!
 //! ## Limits
 //!
@@ -26,6 +37,10 @@
 //!   response instead of replacing the tracked operation.
 //! - Notifications beyond `MaxPendingNotifications` are dropped with a warning;
 //!   notifications are bounded but have no response or cancel token.
+//! - Without `ReactorRpc` dispatcher results are discarded exactly as before
+//!   and no boundary accounting is compiled.
+//! - Boundary counters are cumulative in-process atomics only; they retain no
+//!   per-method history and never reset.
 
 /// Maximum concurrently executing request/notification tasks per stream.
 const MaxConcurrent:usize = 16;
@@ -109,6 +124,11 @@ impl Struct {
 	fn Reap(&mut self) {
 		while let Some(Result_) = self.Tasks.try_join_next() {
 			if let Err(Error) = Result_ {
+				#[cfg(feature = "ReactorRpc")]
+				super::SpawnCocoonChannelReadPump::Boundary::Task_Abnormal(
+					super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+				);
+
 				dev_log!(
 					"grpc",
 					"warn: [MountainVinegRPCService] channel_id={} session \
@@ -129,6 +149,20 @@ impl Struct {
 		};
 
 		if self.OutTx.send(Frame).await.is_err() {
+			#[cfg(feature = "ReactorRpc")]
+			{
+				super::SpawnCocoonChannelReadPump::Boundary::Outbound_Failed(
+					super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+				);
+
+				dev_log!(
+					"grpc",
+					"warn: [MountainVinegRPCService] channel_id={} outbound \
+					 response dropped: channel closed",
+					self.ChannelID
+				);
+			}
+
 			self.Closed.cancel();
 		}
 	}
@@ -142,6 +176,9 @@ impl Struct {
 		RequestData:GenericRequest,
 	) {
 		let RequestIdentifier = RequestData.request_identifier;
+
+		#[cfg(feature = "ReactorRpc")]
+		let Method = RequestData.method.clone();
 
 		let Inserted = {
 			let mut InFlight = self.InFlight.lock();
@@ -164,6 +201,12 @@ impl Struct {
 				} else {
 					"session full"
 				}
+			);
+
+			#[cfg(feature = "ReactorRpc")]
+			super::SpawnCocoonChannelReadPump::Boundary::Request_Rejected(
+				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+				&Method,
 			);
 
 			let Response = GenericResponse {
@@ -219,10 +262,40 @@ impl Struct {
 				return;
 			};
 
-			let Response = match Service
-				.process_cocoon_request(Request::new(RequestData))
-				.await
-			{
+			let DispatchResult =
+				Service.process_cocoon_request(Request::new(RequestData)).await;
+
+			#[cfg(feature = "ReactorRpc")]
+			match &DispatchResult {
+				Ok(gRPCResponse) => {
+					if let Some(Error) = &gRPCResponse.get_ref().error {
+						super::SpawnCocoonChannelReadPump::Boundary::Request_Error_Frame(
+							super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+
+							ChannelID,
+
+							&Method,
+
+							RequestIdentifier,
+
+							Error.code,
+
+							&Error.message,
+						);
+					}
+				},
+				Err(Status) => {
+					super::SpawnCocoonChannelReadPump::Boundary::Request_Failed(
+						super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+						ChannelID,
+						&Method,
+						RequestIdentifier,
+						Status,
+					);
+				},
+			}
+
+			let Response = match DispatchResult {
 				Ok(gRPCResponse) => gRPCResponse.into_inner(),
 
 				Err(Status) => {
@@ -249,6 +322,22 @@ impl Struct {
 			};
 
 			if OutTx.send(Frame).await.is_err() {
+				#[cfg(feature = "ReactorRpc")]
+				{
+					super::SpawnCocoonChannelReadPump::Boundary::Outbound_Failed(
+						super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+					);
+
+					dev_log!(
+						"grpc",
+						"warn: [MountainVinegRPCService] channel_id={} \
+						 request id={} '{}': outbound response channel closed",
+						ChannelID,
+						RequestIdentifier,
+						Method
+					);
+				}
+
 				Closed.cancel();
 			}
 		});
@@ -279,6 +368,12 @@ impl Struct {
 				Notification.method
 			);
 
+			#[cfg(feature = "ReactorRpc")]
+			super::SpawnCocoonChannelReadPump::Boundary::Notification_Dropped(
+				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+				&Notification.method,
+			);
+
 			return;
 		}
 
@@ -287,6 +382,12 @@ impl Struct {
 		let Closed = self.Closed.clone();
 
 		let Pending = self.PendingNotifications.clone();
+
+		#[cfg(feature = "ReactorRpc")]
+		let ChannelID = self.ChannelID;
+
+		#[cfg(feature = "ReactorRpc")]
+		let Method = Notification.method.clone();
 
 		self.Tasks.spawn(async move {
 			let _NotificationGuard = NotificationGuard { Pending };
@@ -303,9 +404,29 @@ impl Struct {
 				return;
 			};
 
-			let _ = Service
-				.send_cocoon_notification(Request::new(Notification))
-				.await;
+			#[cfg(feature = "ReactorRpc")]
+			{
+				let Result_ = Service
+					.send_cocoon_notification(Request::new(Notification))
+					.await;
+
+				super::SpawnCocoonChannelReadPump::Boundary::Handle_Notification_Result(
+					super::SpawnCocoonChannelReadPump::Boundary::Shared(),
+
+					ChannelID,
+
+					&Method,
+
+					Result_,
+				);
+			}
+
+			#[cfg(not(feature = "ReactorRpc"))]
+			{
+				let _ = Service
+					.send_cocoon_notification(Request::new(Notification))
+					.await;
+			}
 		});
 	}
 

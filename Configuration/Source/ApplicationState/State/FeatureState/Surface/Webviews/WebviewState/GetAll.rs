@@ -2,8 +2,23 @@
 
 impl Struct {
 	/// Gets all active webviews.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
 		self.ActiveWebviews.range_cloned::<String, _>(..).collect()
+	}
+
+	/// Gets all active webviews from the latest immutable snapshot.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub fn GetAll(&self) -> HashMap<String, WebviewStateDTO> {
+		self.Webviews.Read(|Tables| {
+			Tables
+				.ActiveWebviews
+				.iter()
+				.map(|(Identifier, Webview)| {
+					(Identifier.clone(), (**Webview).clone())
+				})
+				.collect()
+		})
 	}
 }
 

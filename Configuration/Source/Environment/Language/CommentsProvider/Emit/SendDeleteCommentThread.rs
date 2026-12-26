@@ -2,6 +2,10 @@
 
 /// Sends `ExtHostComments$deleteCommentThread`.
 ///
+/// `ReactorProviders` classification: a fire-and-forget notification on a
+/// different ext-host protocol, not a request/reply provider invocation; it
+/// stays on `SendNotification`.
+///
 /// # Errors
 ///
 /// Returns the transport error text when the extension host is unavailable.

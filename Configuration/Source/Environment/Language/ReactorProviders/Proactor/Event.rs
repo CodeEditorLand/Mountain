@@ -1,0 +1,27 @@
+//! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Event: one routed completion
+
+use Common::LanguageFeature::DTO::ProviderType;
+use Reactor::RequestKey;
+
+use super::Outcome::Outcome;
+
+/// One provider operation completion observed at the proactor sink or the
+/// completion broadcast channel.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CompletionEvent {
+	/// Generational operation key for a settled operation, `None` for a
+	/// pre-admission gap.
+	pub key:Option<RequestKey>,
+
+	/// Provider kind when known (always known for a pre-admission gap and for
+	/// `Delivered`/`Failed`/`Degraded` settlements; looked up for
+	/// `Cancelled`/`TimedOut`).
+	pub kind:Option<ProviderType::Enum>,
+
+	/// Invocation method or `"unknown"` when the surface could not be
+	/// resolved.
+	pub method:String,
+
+	/// Structured outcome of the operation or gap.
+	pub outcome:Outcome,
+}

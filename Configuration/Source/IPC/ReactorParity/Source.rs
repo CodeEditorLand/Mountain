@@ -9,6 +9,9 @@
 //! - `union` combines provenance when several tables name the same surface;
 //!   `contains` tests whether one table contributed.
 //! - `Flags` lists every individual flag with its stable report label.
+//! - With `ReactorSchema` compiled, catalog flags are translated from
+//!   `ReactorSchema::Canonical::Provenance()`; the bit positions match
+//!   `ReactorSchema::Provenance::Sources` one-for-one.
 //!
 //! ## Limits
 //!

@@ -4,7 +4,10 @@
 //!
 //! - `restore_tree_view_survives_a_listener_that_reenters_the_guard`: asserts
 //!   `RestoreTreeViewStateWith::Fn` completes when its emit callback re-reads
-//!   the tree-view map and that the restored fields are stored.
+//!   the tree-view map and that the restored fields are stored (default mode).
+//! - `restore_tree_view_survives_a_listener_that_reenters_the_snapshot`:
+//!   asserts the same re-entrancy contract under `ReactorSurfaceState`, where
+//!   the emit runs after the reactor has replied and no guard is held.
 //!
 //! ## Limits
 //!
@@ -12,6 +15,7 @@
 
 /// Asserts `RestoreTreeViewState_With` completes when its emit callback
 /// re-reads the tree-view map and that the restored fields are stored.
+#[cfg(not(feature = "ReactorSurfaceState"))]
 #[tokio::test]
 async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 	// Upper bound on the restore call; a guard held across `emit` would hang
@@ -77,13 +81,64 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 	);
 }
 
+/// Asserts the feature-on restore completes when its emit callback re-reads
+/// the tree views through the reactor handle and that the restored fields are
+/// stored in the published snapshot.
+#[cfg(feature = "ReactorSurfaceState")]
+#[tokio::test]
+async fn restore_tree_view_survives_a_listener_that_reenters_the_snapshot() {
+	let View = TreeViewStateDTO::New(
+		"explorer".to_string(),
+		None,
+		None,
+		false,
+		false,
+		false,
+	)
+	.expect("tree view DTO");
+
+	let State = TreeViews::default();
+
+	State.AddOrUpdate("explorer".to_string(), View).await;
+
+	let Result = RestoreTreeViewState_With(
+		&State,
+		"explorer",
+		&json!({ "Description": "Files", "Title": "Explorer" }),
+		|_Event, _Payload:Value| {
+			// A listener may re-read the state after the restore emit.
+			let _ = State.Contains("explorer");
+
+			let _ = State.Get("explorer");
+
+			Ok(())
+		},
+	)
+	.await;
+
+	assert!(Result.is_ok(), "restore failed: {:?}", Result.err());
+
+	let Restored = State.Get("explorer").expect("restored tree view");
+
+	assert_eq!(Restored.Title.as_deref(), Some("Explorer"));
+
+	assert_eq!(Restored.Description.as_deref(), Some("Files"));
+}
+
+#[cfg(not(feature = "ReactorSurfaceState"))]
 use std::{sync::Arc, time::Duration};
 
+#[cfg(not(feature = "ReactorSurfaceState"))]
 use bbtree::BBTreeMap;
 use serde_json::{Value, json};
 
+#[cfg(not(feature = "ReactorSurfaceState"))]
 use super::{
 	RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With,
 	TreeViewsState::Type as TreeViewsState,
 };
+#[cfg(feature = "ReactorSurfaceState")]
+use super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
+#[cfg(feature = "ReactorSurfaceState")]
+use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct as TreeViews;
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;

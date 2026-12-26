@@ -21,6 +21,10 @@ pub fn Fn<'a>(
 		ArgSource::Enum::Named(Key) => {
 			Arguments.first().and_then(|Argument| Argument.get(Key))
 		},
+
+		ArgSource::Enum::Field { index, key } => {
+			Arguments.get(index).and_then(|Argument| Argument.get(key))
+		},
 	}
 }
 

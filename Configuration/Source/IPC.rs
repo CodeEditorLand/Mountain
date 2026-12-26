@@ -67,3 +67,11 @@ pub mod ReactorSchema;
 /// Opt-in behavioural conformance suites and parity certificates.
 #[cfg(feature = "ReactorConformance")]
 pub mod ReactorConformance;
+
+/// Opt-in typed value codecs derived from canonical schema signatures.
+#[cfg(feature = "ReactorCodecs")]
+pub mod ReactorCodecs;
+
+/// Opt-in native-arm parity observations and outcome accounting.
+#[cfg(feature = "ReactorObservation")]
+pub mod ReactorObservation;

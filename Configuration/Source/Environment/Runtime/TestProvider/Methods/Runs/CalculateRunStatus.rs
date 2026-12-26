@@ -10,9 +10,24 @@ impl MountainEnvironment {
 
 		RunIdentifier:&str,
 	) -> TestRunStatus::Enum {
-		let StateGuard = self.ApplicationState.TestProviderState.read();
+		#[cfg(not(feature = "ReactorTestProvider"))]
+		let TestRunRecord = self
+			.ApplicationState
+			.TestProviderState
+			.read()
+			.ActiveRuns
+			.get(RunIdentifier)
+			.cloned();
 
-		match StateGuard.ActiveRuns.get(RunIdentifier) {
+		#[cfg(feature = "ReactorTestProvider")]
+		let TestRunRecord = self
+			.ApplicationState
+			.TestProviderState
+			.read()
+			.Handle
+			.Run(RunIdentifier);
+
+		match TestRunRecord {
 			Some(TestRunRecord) => {
 				if TestRunRecord.Results.is_empty() {
 					TestRunStatus::Enum::Passed

@@ -4,6 +4,25 @@
 /// from the generated `Lifecycle` consts.
 pub type Type = u8;
 
+/// Human-readable label for a lifecycle phase number.
+///
+/// The generated `Lifecycle` consts are `Starting`, `Ready`, `Restored` and
+/// `Eventually`; any other value (including an unknown phase above 4) is
+/// labelled `"Unknown"`.
+pub fn Label(Phase:Type) -> &'static str {
+	match Phase {
+		Starting => "Starting",
+
+		Ready => "Ready",
+
+		Restored => "Restored",
+
+		Eventually => "Eventually",
+
+		_ => "Unknown",
+	}
+}
+
 use std::sync::Arc;
 
 use parking_lot::Mutex;

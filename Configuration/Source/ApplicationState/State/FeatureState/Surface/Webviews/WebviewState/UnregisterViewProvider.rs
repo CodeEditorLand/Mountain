@@ -2,12 +2,37 @@
 
 impl Struct {
 	/// Removes and returns the view provider registered for `ViewID`.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UnregisterViewProvider(
 		&self,
 
 		ViewID:&str,
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.ViewProviders.remove(ViewID);
+
+		if Removed.is_some() {
+			dev_log!(
+				"extensions",
+				"[WebviewState] View provider removed: {}",
+				ViewID
+			);
+		}
+
+		Removed
+	}
+
+	/// Removes and returns the view provider registered for `ViewID` through
+	/// the owning reactor.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
+	/// signature is the synchronous map removal.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn UnregisterViewProvider(
+		&self,
+
+		ViewID:&str,
+	) -> Option<WebviewProviderRegistration> {
+		let Removed = self.Webviews.UnregisterViewProvider(ViewID).await;
 
 		if Removed.is_some() {
 			dev_log!(

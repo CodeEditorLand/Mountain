@@ -138,7 +138,7 @@ trace = []
 ReactorIPC = ["dep:Reactor"]
 ReactorTerminal = ["dep:Reactor"]
 ReactorConfiguration = ["dep:Reactor"]
-ReactorCommands = ["dep:Reactor"]
+ReactorCommands = ["dep:Reactor", "ReactorCapabilities"]
 ReactorRegistry = ["dep:Reactor"]
 ReactorWorkspaceState = ["dep:Reactor"]
 ReactorOutput = ["dep:Reactor"]
@@ -167,6 +167,13 @@ ReactorBestEffort = ["dep:Reactor"]
 ReactorParity = ["dep:Reactor"]
 ReactorSchema = ["dep:Reactor"]
 ReactorConformance = ["dep:Reactor"]
+ReactorRpc = ["dep:Reactor"]
+ReactorProviders = ["dep:Reactor"]
+ReactorLifecycle = ["dep:Reactor"]
+ReactorTestProvider = ["dep:Reactor"]
+ReactorSurfaceState = ["dep:Reactor"]
+ReactorCodecs = ["dep:Reactor"]
+ReactorObservation = ["dep:Reactor"]
 ReactorBuild = []
 ReactorBackend = [
 	"ReactorIPC",
@@ -199,6 +206,13 @@ ReactorBackend = [
 	"ReactorParity",
 	"ReactorSchema",
 	"ReactorConformance",
+	"ReactorRpc",
+	"ReactorProviders",
+	"ReactorLifecycle",
+	"ReactorTestProvider",
+	"ReactorSurfaceState",
+	"ReactorCodecs",
+	"ReactorObservation",
 	"ReactorBuild",
 ]
 

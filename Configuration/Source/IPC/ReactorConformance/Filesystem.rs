@@ -6,20 +6,30 @@
 //!   for family `"FileSystem"`.
 //! - With `ReactorCommands` compiled, the suite iterates
 //!   `ReactorCommands::Descriptor::All::Fn()` in table order (strict ascending
-//!   wire order) and appends the differential cases registered for each wire. A
-//!   descriptor wire with no registered cases appends a `Gap` check so it can
-//!   never be certified `Exact`.
-//! - Each case compares the native handler with
-//!   `ReactorCommands::Dispatch::Try::Fn(wire, arguments)` and records `Passed`
-//!   only on exact outcome parity; mismatches record `Failed` with both
-//!   observed outcomes.
+//!   wire order) and appends the cases registered for each wire. A descriptor
+//!   wire with no registered cases appends a `Gap` check so it can never be
+//!   certified `Exact`.
+//! - For the six context-free wires (`file:exists`, `file:readFile`,
+//!   `file:readdir`, `file:realpath`, `file:stat`, `file:writeFile`) each case
+//!   compares the native handler with `ReactorCommands::Dispatch::Try::Fn` and
+//!   records `Passed` only on exact outcome parity (metadata shape, size, type
+//!   and bytes for writes).
+//! - For the six detached write wires (`file:cloneFile`, `file:copy`,
+//!   `file:delete`, `file:mkdir`, `file:move`, `file:rename`) the native
+//!   handlers require an `ApplicationRunTime`, which this in-process suite
+//!   cannot construct. Each case calls the detached fast path and checks its
+//!   outcome and filesystem side effects against the documented native contract
+//!   (success value, resulting bytes/existence, exact argument errors and
+//!   OS-failure prefixes).
 //! - Without `ReactorCommands` compiled, the suite holds one `Unsupported`
 //!   check naming the missing feature.
 //!
 //! ## Limits
 //!
-//! - The native handlers are the oracle; this suite detects drift between the
-//!   two paths but does not independently specify expected results.
+//! - For the six context-free wires the native handlers are the oracle; the
+//!   suite detects drift between the two paths but does not independently
+//!   specify expected results. For the six detached write wires the documented
+//!   native contract is the oracle; the native handler itself is not invoked.
 //! - Fixtures live under a unique `Runtime::TempDir` removed when the suite
 //!   finishes; cases never depend on the current working directory.
 
@@ -29,7 +39,25 @@ use Reactor::Conformance::{Check, Suite};
 mod Compare;
 
 #[cfg(feature = "ReactorCommands")]
+mod CloneFile;
+
+#[cfg(feature = "ReactorCommands")]
+mod Copy;
+
+#[cfg(feature = "ReactorCommands")]
+mod Delete;
+
+#[cfg(feature = "ReactorCommands")]
+mod Detached;
+
+#[cfg(feature = "ReactorCommands")]
 mod Exists;
+
+#[cfg(feature = "ReactorCommands")]
+mod Mkdir;
+
+#[cfg(feature = "ReactorCommands")]
+mod Move;
 
 #[cfg(feature = "ReactorCommands")]
 mod ReadFile;
@@ -39,6 +67,12 @@ mod Readdir;
 
 #[cfg(feature = "ReactorCommands")]
 mod Realpath;
+
+#[cfg(feature = "ReactorCommands")]
+mod Relocate;
+
+#[cfg(feature = "ReactorCommands")]
+mod Rename;
 
 #[cfg(feature = "ReactorCommands")]
 mod Stat;
@@ -60,8 +94,28 @@ pub fn Fn() -> Suite {
 				let Wire = Descriptor.wire;
 
 				match Wire {
+					Store::Foundation::Vocabulary::IPC::File_Clone_File => {
+						Checks.extend(CloneFile::Cases(&Dir, Wire).await);
+					},
+
+					Store::Foundation::Vocabulary::IPC::File_Copy => {
+						Checks.extend(Copy::Cases(&Dir, Wire).await);
+					},
+
+					Store::Foundation::Vocabulary::IPC::File_Delete => {
+						Checks.extend(Delete::Cases(&Dir, Wire).await);
+					},
+
 					Store::Foundation::Vocabulary::IPC::File_Exists => {
 						Checks.extend(Exists::Cases(&Dir, Wire).await);
+					},
+
+					Store::Foundation::Vocabulary::IPC::File_Mkdir => {
+						Checks.extend(Mkdir::Cases(&Dir, Wire).await);
+					},
+
+					Store::Foundation::Vocabulary::IPC::File_Move => {
+						Checks.extend(Move::Cases(&Dir, Wire).await);
 					},
 
 					Store::Foundation::Vocabulary::IPC::File_Read_File => {
@@ -74,6 +128,10 @@ pub fn Fn() -> Suite {
 
 					Store::Foundation::Vocabulary::IPC::File_Realpath => {
 						Checks.extend(Realpath::Cases(&Dir, Wire).await);
+					},
+
+					Store::Foundation::Vocabulary::IPC::File_Rename => {
+						Checks.extend(Rename::Cases(&Dir, Wire).await);
 					},
 
 					Store::Foundation::Vocabulary::IPC::File_Stat => {

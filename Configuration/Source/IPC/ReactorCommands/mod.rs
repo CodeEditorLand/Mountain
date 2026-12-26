@@ -4,8 +4,9 @@
 //!
 //! - Opt-in slice behind the `ReactorCommands` feature: runtime descriptors for
 //!   `file:exists`, `file:readFile`, `file:readdir`, `file:realpath`,
-//!   `file:stat` and `file:writeFile`, a typed `Command`, descriptor-driven
-//!   `Decode`, and a completion-driven `FileProactor`.
+//!   `file:stat`, `file:writeFile`, `file:delete`, `file:rename`, `file:move`,
+//!   `file:mkdir`, `file:copy` and `file:cloneFile`, a typed `Command`,
+//!   descriptor-driven `Decode`, and a completion-driven `FileProactor`.
 //! - Every descriptor row declares the stable capability id its native
 //!   implementation requires and its fallback policy; `Plan::Current::Fn()`
 //!   assembles the process-wide runtime plan from the descriptor rows and the
@@ -22,6 +23,13 @@
 //!   slice (it returns a structured `Some(Err(..))`); an unsupported wire
 //!   returns `None`; a decode/validation error returns `Some(Err(error))`
 //!   without dispatching.
+//! - `Dispatch::TryWithContext::Fn(wire, arguments, plan, context)` carries a
+//!   typed `ExecutionContext::Struct`. With a runtime context, the existing
+//!   `FileDeleteNative`, `FileRenameNative`, `FileMkdirNative` and
+//!   `FileCloneNative` handlers execute so result shapes, error strings and
+//!   Cocoon file-operation side effects stay identical to the default path; in
+//!   detached mode the filesystem work runs directly with the same result and
+//!   error strings.
 //! - `MUST` execute the existing `FileExistsNative`, `FileReadNative`,
 //!   `FileReaddirNative`, `FileRealpath`, `FileStatNative` and
 //!   `FileWriteNative` handlers so result shapes and error strings stay
@@ -39,15 +47,17 @@
 //!
 //! ## Limits
 //!
-//! - Only these six file commands are covered: `file:writeFile` is the single
-//!   mutating command, and every other wire is `Ok(None)` from `Decode` and
-//!   stays on the existing dispatcher.
+//! - Only these twelve file commands are covered; every other wire is
+//!   `Ok(None)` from `Decode` and stays on the existing dispatcher.
 //! - Overloaded `file:read` / `file:write` (numeric-fd versus whole-file) are
 //!   not intercepted, so the fd path is untouched.
-//! - Commands that need `Arc<ApplicationRunTime>` (`file:delete`,
-//!   `file:rename`, `file:mkdir`, `file:copy`, `file:cloneFile`,
-//!   `file:readBinary`, `file:writeBinary`) are not covered; no execution
-//!   context is threaded through this slice yet.
+//! - The managed binary wires `file:readBinary` and `file:writeBinary` are not
+//!   covered: their native handlers depend on `RunTime.Environment`'s
+//!   `Reader`/`Writer` (workspace path security and provider-scheme bridging),
+//!   so they stay on the default dispatcher.
+//! - `file:renameFileAtomic` is not covered: it has no
+//!   `Store::Foundation::Vocabulary::IPC` constant and carries overwrite
+//!   semantics beyond the simple rename wire.
 //! - `CancelPolicy::None`: none of these commands is registered with
 //!   `IPC::Cancellation` on the opt-in fast path.
 //! - `FileProactor::Event::Enum` has no observers yet; the runner's sink is a
@@ -69,8 +79,11 @@ pub mod Descriptor;
 
 pub mod Dispatch;
 
+pub mod ExecutionContext;
+
 pub mod FileProactor;
 
+#[cfg(feature = "ReactorCapabilities")]
 pub mod Plan;
 
 pub mod Runtime;

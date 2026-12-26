@@ -8,3 +8,12 @@ pub mod Route_Features_Gate_Code;
 
 #[path = "Features/Unwired_Features_Are_Documented.rs"]
 pub mod Unwired_Features_Are_Documented;
+
+#[path = "Features/Reactor_Features_Are_Umbrella_Members.rs"]
+pub mod Reactor_Features_Are_Umbrella_Members;
+
+#[path = "Features/Reactor_Features_Gate_Code_Or_Are_Build_Only.rs"]
+pub mod Reactor_Features_Gate_Code_Or_Are_Build_Only;
+
+#[path = "Features/Reactor_Modules_Are_Declared_Behind_Their_Features.rs"]
+pub mod Reactor_Modules_Are_Declared_Behind_Their_Features;

@@ -2,10 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` holds `Controllers` keyed by `ControllerIdentifier` and
-//!   `ActiveRuns` keyed by `RunIdentifier`; it lives in `ApplicationState`
+//! - Default mode: `Struct` holds `Controllers` keyed by `ControllerIdentifier`
+//!   and `ActiveRuns` keyed by `RunIdentifier`; it lives in `ApplicationState`
 //!   behind a `tokio::sync::RwLock`.
-//! - `new() -> Self` (and `Default`) returns a state with both maps empty.
+//! - `ReactorTestProvider` mode: `Struct` holds a cheaply cloneable
+//!   `Reactor::Handle::Handle`. The handle publishes immutable snapshots
+//!   through `Reactor::Latest` and sends typed commands to a lazily started
+//!   per-aggregate actor that solely owns the controllers and active runs.
+//! - `new() -> Self` (and `Default`) returns a state with both maps empty and
+//!   spawns nothing, so it is safe to construct outside a Tokio runtime.
 //!
 //! ## Limits
 //!
@@ -19,16 +24,29 @@
 #[derive(Debug)]
 pub struct Struct {
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
+	#[cfg(not(feature = "ReactorTestProvider"))]
 	pub Controllers:HashMap<String, TestControllerState::Struct>,
 
 	/// Active test runs, keyed by `RunIdentifier`.
+	#[cfg(not(feature = "ReactorTestProvider"))]
 	pub ActiveRuns:HashMap<String, TestRun::Struct>,
+
+	/// `ReactorTestProvider` mode: handle to the typed test-provider reactor,
+	/// which solely owns the controllers and active runs after start.
+	#[cfg(feature = "ReactorTestProvider")]
+	pub Handle:Reactor::Handle::Handle,
 }
 
 pub mod New;
 
 pub mod ImplDefault;
 
+/// Typed test-provider reactor (only compiled under `ReactorTestProvider`).
+#[cfg(feature = "ReactorTestProvider")]
+pub mod Reactor;
+
+#[cfg(not(feature = "ReactorTestProvider"))]
 use std::collections::HashMap;
 
+#[cfg(not(feature = "ReactorTestProvider"))]
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

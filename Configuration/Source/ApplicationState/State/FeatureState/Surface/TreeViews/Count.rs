@@ -2,6 +2,7 @@
 
 impl Struct {
 	/// Gets the count of active tree views.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Count(&self) -> usize {
 		let mut Count = 0usize;
 
@@ -12,6 +13,12 @@ impl Struct {
 		});
 
 		Count
+	}
+
+	/// Gets the count of active tree views in the latest immutable snapshot.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub fn Count(&self) -> usize {
+		self.ActiveTreeViews.Read(|Views| Views.len())
 	}
 }
 

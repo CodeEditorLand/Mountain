@@ -1,0 +1,339 @@
+//! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::State: shared proactor state and sink
+//!
+//! ## Contract
+//!
+//! - `ProviderProactor::completed` maps each `Reactor::Operation::Completion`
+//!   into one `CompletionEvent` and pushes it to the outbox; `Delivered`,
+//!   `Failed` and `Degraded` carry their own kind/method metadata, while
+//!   `Cancelled`/`TimedOut` look the surface up in the shared surface map.
+//! - `State::Record_Event` increments the matching atomic counter, records one
+//!   `Reactor::Routing::Observation` in the bounded ledger and broadcasts the
+//!   event in settlement order.
+//! - `State::Record_Gap` records a pre-admission gap with no request key and
+//!   broadcasts it through the same path.
+//!
+//! ## Limits
+//!
+//! - A cancelled/timed-out operation whose surface map entry was not yet
+//!   visible is recorded as method `"unknown"` with no kind.
+//! - Broadcast receivers that fall behind observe `Lagged`; the counters and
+//!   ledger remain cumulative.
+
+use std::{
+	collections::HashMap,
+	sync::{
+		Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
+};
+
+use Common::LanguageFeature::DTO::ProviderType;
+use Reactor::{
+	Actor::{Outbox, Proactor},
+	Operation::{Completion, Outcome as OperationOutcome},
+	RequestKey,
+	Routing::{Fidelity, Ledger, Observation, ResultKind, Route},
+};
+use serde_json::Value;
+use tokio::sync::broadcast;
+
+use super::{
+	Config::Config,
+	Event::CompletionEvent,
+	Outcome::{Outcome, ProviderError},
+};
+
+/// Successful operation payload carrying the surface metadata needed by the
+/// completion proactor.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ProviderReply {
+	/// Delivered provider value.
+	pub value:Value,
+
+	/// Provider kind invoked.
+	pub kind:ProviderType::Enum,
+
+	/// Invocation method.
+	pub method:String,
+}
+
+/// Failed/degraded operation payload carrying the surface metadata.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ProviderFailure {
+	/// Final provider error.
+	pub error:ProviderError,
+
+	/// Provider kind invoked.
+	pub kind:ProviderType::Enum,
+
+	/// Invocation method.
+	pub method:String,
+}
+
+/// Shared counters, ledger, completion channel and surface map.
+pub(crate) struct State {
+	/// Settlements with `Outcome::Delivered`.
+	pub delivered:AtomicU64,
+
+	/// Settlements with `Outcome::Failed`.
+	pub failed:AtomicU64,
+
+	/// Settlements with `Outcome::Degraded`.
+	pub degraded:AtomicU64,
+
+	/// Gaps recorded (pre-admission and settled).
+	pub gaps:AtomicU64,
+
+	/// Settlements with `Outcome::TimedOut`.
+	pub timed_out:AtomicU64,
+
+	/// Settlements with `Outcome::Cancelled`.
+	pub cancelled:AtomicU64,
+
+	/// Admissions refused as overloaded.
+	pub overloaded:AtomicU64,
+
+	/// Admissions refused because the mailbox was closed.
+	pub closed:AtomicU64,
+
+	/// Structural gaps delegated to the existing provider path.
+	pub fallbacks:AtomicU64,
+
+	/// Bounded routing observation ledger.
+	pub ledger:Ledger,
+
+	/// Completion event broadcast channel.
+	pub completions:broadcast::Sender<CompletionEvent>,
+
+	/// Live operation surface map keyed by generational request key.
+	pub surfaces:Mutex<HashMap<RequestKey, (ProviderType::Enum, String)>>,
+}
+
+impl State {
+	/// Build zeroed state with bounded ledger and completion channel.
+	pub(crate) fn New(config:&Config) -> Self {
+		let (completions, _) =
+			broadcast::channel(config.completion_capacity.max(1));
+
+		Self {
+			delivered:AtomicU64::new(0),
+
+			failed:AtomicU64::new(0),
+
+			degraded:AtomicU64::new(0),
+
+			gaps:AtomicU64::new(0),
+
+			timed_out:AtomicU64::new(0),
+
+			cancelled:AtomicU64::new(0),
+
+			overloaded:AtomicU64::new(0),
+
+			closed:AtomicU64::new(0),
+
+			fallbacks:AtomicU64::new(0),
+
+			ledger:Ledger::new(config.ledger_capacity.max(1)),
+
+			completions,
+
+			surfaces:Mutex::new(HashMap::new()),
+		}
+	}
+
+	/// Surface `(kind, method)` registered for `key`, when present.
+	pub(crate) fn Surface_Of(
+		&self,
+
+		key:RequestKey,
+	) -> Option<(ProviderType::Enum, String)> {
+		self.surfaces
+			.lock()
+			.unwrap_or_else(|poisoned| poisoned.into_inner())
+			.get(&key)
+			.cloned()
+	}
+
+	/// Record one completion event: counters, ledger and broadcast.
+	pub(crate) fn Record_Event(&self, event:&CompletionEvent) {
+		let result = match &event.outcome {
+			Outcome::Delivered(_) => {
+				self.delivered.fetch_add(1, Ordering::Relaxed);
+
+				ResultKind::Delivered
+			},
+
+			Outcome::Failed(_) => {
+				self.failed.fetch_add(1, Ordering::Relaxed);
+
+				ResultKind::Failed
+			},
+
+			Outcome::Degraded(_) => {
+				self.degraded.fetch_add(1, Ordering::Relaxed);
+
+				ResultKind::Degraded
+			},
+
+			Outcome::Gap(_) => {
+				self.gaps.fetch_add(1, Ordering::Relaxed);
+
+				ResultKind::Gap
+			},
+
+			Outcome::TimedOut => {
+				self.timed_out.fetch_add(1, Ordering::Relaxed);
+
+				ResultKind::Failed
+			},
+
+			Outcome::Cancelled => {
+				self.cancelled.fetch_add(1, Ordering::Relaxed);
+
+				ResultKind::Failed
+			},
+		};
+
+		let surface = match event.method.is_empty() {
+			true => "unknown".to_string(),
+
+			false => event.method.clone(),
+		};
+
+		self.ledger.record(&Observation::new(
+			surface,
+			Route::Native,
+			"reactor-providers:proactor",
+			Fidelity::Unverified,
+			result,
+		));
+
+		let _ = self.completions.send(event.clone());
+	}
+
+	/// Record a pre-admission structural gap.
+	pub(crate) fn Record_Gap(
+		&self,
+
+		kind:ProviderType::Enum,
+
+		method:&str,
+
+		gap:&super::Outcome::ProviderGap,
+	) {
+		let event = CompletionEvent {
+			key:None,
+
+			kind:Some(kind),
+
+			method:method.to_string(),
+
+			outcome:Outcome::Gap(gap.clone()),
+		};
+
+		self.Record_Event(&event);
+	}
+}
+
+/// Completion-driven provider proactor state machine.
+pub(crate) struct ProviderProactor {
+	/// Shared state used to resolve cancelled/timed-out surfaces.
+	pub state:std::sync::Arc<State>,
+}
+
+impl Proactor for ProviderProactor {
+	type Completion = Completion<ProviderReply, ProviderFailure>;
+
+	type Event = CompletionEvent;
+
+	fn completed(
+		&mut self,
+
+		completion:Completion<ProviderReply, ProviderFailure>,
+
+		out:&mut Outbox<CompletionEvent>,
+	) {
+		let key = completion.key;
+
+		let event = match completion.outcome {
+			OperationOutcome::Completed(reply) => {
+				CompletionEvent {
+					key:Some(key),
+
+					kind:Some(reply.kind),
+
+					method:reply.method,
+
+					outcome:Outcome::Delivered(reply.value),
+				}
+			},
+
+			OperationOutcome::Failed(failure) => {
+				CompletionEvent {
+					key:Some(key),
+
+					kind:Some(failure.kind),
+
+					method:failure.method,
+
+					outcome:Outcome::Failed(failure.error),
+				}
+			},
+
+			OperationOutcome::Degraded(failure) => {
+				CompletionEvent {
+					key:Some(key),
+
+					kind:Some(failure.kind),
+
+					method:failure.method,
+
+					outcome:Outcome::Degraded(failure.error),
+				}
+			},
+
+			OperationOutcome::Cancelled => {
+				let surface = self.state.Surface_Of(key);
+
+				CompletionEvent {
+					key:Some(key),
+
+					kind:surface.as_ref().map(|(kind, _)| *kind),
+
+					method:surface
+						.map(|(_, method)| method)
+						.unwrap_or_else(|| "unknown".to_string()),
+
+					outcome:Outcome::Cancelled,
+				}
+			},
+
+			OperationOutcome::TimedOut => {
+				let surface = self.state.Surface_Of(key);
+
+				CompletionEvent {
+					key:Some(key),
+
+					kind:surface.as_ref().map(|(kind, _)| *kind),
+
+					method:surface
+						.map(|(_, method)| method)
+						.unwrap_or_else(|| "unknown".to_string()),
+
+					outcome:Outcome::TimedOut,
+				}
+			},
+		};
+
+		// The proactor owns cleanup so a cancellation/timeout lookup cannot
+		// race with the caller waking from the reply.
+		self.state
+			.surfaces
+			.lock()
+			.unwrap_or_else(|poisoned| poisoned.into_inner())
+			.remove(&key);
+
+		out.push(event);
+	}
+}

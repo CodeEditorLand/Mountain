@@ -7,50 +7,84 @@
 //!   `Water_Generated` and `Descriptors` under `ReactorCommands`) into one
 //!   id-keyed map and return `Schema::new` over its values, which sorts by id
 //!   and keeps one descriptor per id.
-//! - `Current()` MUST build once per process and return the shared reference.
+//! - The same compilation pass records routing fact provenance for every
+//!   `EffectClaim`, `Rpc` and `Descriptors` row, including rows whose id is
+//!   already owned by an earlier schema source.
+//! - `Current()` MUST build once per process and return the shared reference;
+//!   `Provenance()` MUST return the provenance map of that same compilation.
 //! - `summary()` MUST return `Current().summary()`; `find(id)` MUST look up
 //!   `id` in `Current()`.
 //!
 //! ## Limits
 //!
-//! - `Build()` allocates a fresh schema on every call; callers that want the
-//!   process-wide instance use `Current()`.
+//! - `Build()` allocates a fresh schema (and drops its provenance) on every
+//!   call; callers that want the process-wide instance use `Current()` and
+//!   `Provenance()`.
 //! - Without the optional features the corresponding sources contribute zero
-//!   descriptors; `Build` still succeeds.
+//!   descriptors and zero provenance records; `Build` still succeeds.
 
 use std::{collections::BTreeMap, sync::OnceLock};
 
 use Reactor::Schema::{Descriptor, Schema, SchemaSummary};
+
+use super::Provenance::Provenance as ProvenanceMap;
+
+/// Schema and routing provenance compiled together once per process.
+struct Compiled {
+	/// Canonical descriptors sorted by id.
+	schema:Schema,
+
+	/// Routing fact provenance of the same rows.
+	provenance:ProvenanceMap,
+}
 
 /// Process-wide canonical schema compiled from embedded facts and generated
 /// tables.
 pub struct Canonical;
 
 impl Canonical {
-	/// Build a fresh canonical schema from every compiled fact source.
-	pub fn Build() -> Schema {
+	/// Compile the canonical schema and routing provenance in one pass over
+	/// every compiled fact source.
+	fn Compile() -> (Schema, ProvenanceMap) {
 		let mut Entries:BTreeMap<String, Descriptor> = BTreeMap::new();
+
+		let mut Provenance = ProvenanceMap::new();
 
 		super::VscodeApi::Collect(&mut Entries);
 
 		super::VscodeDts::Collect(&mut Entries);
 
-		super::EffectClaim::Collect(&mut Entries);
+		super::EffectClaim::Collect(&mut Entries, &mut Provenance);
 
 		#[cfg(feature = "Water_Generated")]
-		super::Rpc::Collect(&mut Entries);
+		super::Rpc::Collect(&mut Entries, &mut Provenance);
 
 		#[cfg(feature = "ReactorCommands")]
-		super::Descriptors::Collect(&mut Entries);
+		super::Descriptors::Collect(&mut Entries, &mut Provenance);
 
-		Schema::new(Entries.into_values().collect())
+		(Schema::new(Entries.into_values().collect()), Provenance)
 	}
 
-	/// The process-wide schema, built once on first access.
-	pub fn Current() -> &'static Schema {
-		static CURRENT:OnceLock<Schema> = OnceLock::new();
+	/// The shared compilation behind `Current()` and `Provenance()`.
+	fn Compiled() -> &'static Compiled {
+		static COMPILED:OnceLock<Compiled> = OnceLock::new();
 
-		CURRENT.get_or_init(Self::Build)
+		COMPILED.get_or_init(|| {
+			let (schema, provenance) = Self::Compile();
+
+			Compiled { schema, provenance }
+		})
+	}
+
+	/// Build a fresh canonical schema from every compiled fact source.
+	pub fn Build() -> Schema { Self::Compile().0 }
+
+	/// The process-wide schema, built once on first access.
+	pub fn Current() -> &'static Schema { &Self::Compiled().schema }
+
+	/// Routing fact provenance of `Current()`, compiled in the same pass.
+	pub fn Provenance() -> &'static ProvenanceMap {
+		&Self::Compiled().provenance
 	}
 
 	/// Deterministic summary counts over `Current()`.

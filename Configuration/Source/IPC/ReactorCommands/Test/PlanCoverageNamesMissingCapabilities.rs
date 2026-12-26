@@ -20,9 +20,9 @@ fn Fn() {
 
 	let Coverage = LegacyPlan.coverage();
 
-	assert_eq!(Coverage.total, 6);
+	assert_eq!(Coverage.total, 12);
 
-	assert_eq!(Coverage.available, 3);
+	assert_eq!(Coverage.available, 9);
 
 	assert_eq!(Coverage.missing, 3);
 
@@ -87,9 +87,9 @@ fn Fn() {
 
 	let Coverage = MixedPlan.coverage();
 
-	assert_eq!(Coverage.total, 6);
+	assert_eq!(Coverage.total, 12);
 
-	assert_eq!(Coverage.available, 3);
+	assert_eq!(Coverage.available, 9);
 
 	assert_eq!(Coverage.missing, 3);
 

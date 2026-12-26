@@ -40,14 +40,22 @@
 //!      `target`, source `ReactorCommands::Descriptor`.
 //! - `Canonical::Current()` builds once per process behind `OnceLock`;
 //!   `Canonical::summary()` and `Canonical::find(id)` delegate to it.
+//! - `Canonical::Provenance()` returns the routing fact provenance compiled in
+//!   the same pass: every `EffectClaim`, Water `RPC` and `Descriptors` row
+//!   records its table flag, first owner, RPC side and descriptor
+//!   capability/contract under its id, even when an earlier source owns the
+//!   descriptor. `ReactorParity::Catalog` projects its entries from `Current()`
+//!   plus `Provenance()`, so this plane is the single source of surface
+//!   descriptors.
 //! - `MUST NOT` hand-maintain a method list: every descriptor comes from an
 //!   embedded Rest fact, a generated table or a compiled descriptor.
 //!
 //! ## Limits
 //!
-//! - Duplicate ids keep the first descriptor only; provenance is not unioned.
-//!   For example an effect claim whose method equals a `vscode.d.ts` id keeps
-//!   the `VscodeApi` descriptor.
+//! - Duplicate ids keep the first descriptor only; the canonical descriptor's
+//!   own provenance text is not unioned. For example an effect claim whose
+//!   method equals a `vscode.d.ts` id keeps the `VscodeApi` descriptor; the
+//!   routing tables that named it are still recorded in `Provenance`.
 //! - RPC facts compile only with `Water_Generated`; descriptors only with
 //!   `ReactorCommands`. Without them those sources contribute zero rows.
 //! - Malformed embedded JSON or table rows yield zero rows from that source
@@ -64,6 +72,8 @@ pub mod Canonical;
 pub mod Facts;
 
 pub mod Merge;
+
+pub mod Provenance;
 
 pub mod VscodeApi;
 

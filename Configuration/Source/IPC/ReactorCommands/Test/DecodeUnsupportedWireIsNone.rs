@@ -7,19 +7,16 @@ fn Fn() {
 
 		use super::super::{Decode, Dispatch};
 
-		// Runtime-context and overloaded wires stay on the default dispatcher.
+		// Overloaded, managed-binary and overwrite-aware wires stay on the
+		// default dispatcher.
 		for Wire in [
 			"file:write",
 			"file:read",
-			"file:delete",
-			"file:rename",
-			"file:move",
-			"file:mkdir",
-			"file:copy",
-			"file:cloneFile",
 			"file:readBinary",
 			"file:writeBinary",
 			"file:renameFileAtomic",
+			"file:open",
+			"file:close",
 		] {
 			assert!(
 				Decode::Fn::Fn(Wire, &[json!("/tmp/x"), json!("body")])

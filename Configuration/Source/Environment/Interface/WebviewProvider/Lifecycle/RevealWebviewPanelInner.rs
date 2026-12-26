@@ -29,12 +29,20 @@ pub(crate) async fn Fn(
 			})?;
 
 			// Update visibility state
+			#[cfg(not(feature = "ReactorSurfaceState"))]
 			env.ApplicationState.Feature.Webviews.ActiveWebviews.update(
 				&handle,
 				|_, state| {
 					state.IsVisible = true;
 				},
 			);
+
+			#[cfg(feature = "ReactorSurfaceState")]
+			env.ApplicationState
+				.Feature
+				.Webviews
+				.SetVisible(&handle, true)
+				.await;
 
 			// Emit visibility event
 			env.ApplicationHandle

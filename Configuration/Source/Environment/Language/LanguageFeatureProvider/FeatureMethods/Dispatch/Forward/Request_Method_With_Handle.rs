@@ -35,7 +35,13 @@ pub(crate) async fn Fn(
 			Ok((Some(registration.Handle), response))
 		},
 
-		None => Ok((None, None)),
+		None => {
+			#[cfg(feature = "ReactorProviders")]
+			crate::Environment::Language::ReactorProviders::Proactor::Runtime::Runtime::Shared()
+				.MissingProvider(Provider)?;
+
+			Ok((None, None))
+		},
 	}
 }
 

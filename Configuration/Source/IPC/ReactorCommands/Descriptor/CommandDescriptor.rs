@@ -6,7 +6,7 @@
 //!   implementation requires and the `fallback` policy to apply when the
 //!   runtime plan does not list that capability as available.
 //! - `fallback` is `Fallback::Legacy` for every row in this slice because the
-//!   existing Echo dispatcher handles all six wires unchanged.
+//!   existing Echo dispatcher handles all twelve wires unchanged.
 
 /// Static metadata describing one runtime-dispatchable IPC command.
 #[derive(Clone, Copy, Debug)]

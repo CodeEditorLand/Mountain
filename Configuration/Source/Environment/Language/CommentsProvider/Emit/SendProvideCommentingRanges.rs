@@ -3,6 +3,12 @@
 /// Sends `ExtHostComments$provideCommentingRanges` and returns the ranges
 /// reply.
 ///
+/// `ReactorProviders` classification: `ExtHostComments$*` is a separate
+/// ext-host protocol from `ExtHostLanguageFeaturesShape`. No
+/// `ProviderType::Enum` kind or derived catalog invocation surface maps to it,
+/// so this stays on the direct `SendRequest` path instead of the provider
+/// proactor; no provider gap is reported because no provider kind maps.
+///
 /// # Errors
 ///
 /// Returns the transport error text when the extension host is unavailable.

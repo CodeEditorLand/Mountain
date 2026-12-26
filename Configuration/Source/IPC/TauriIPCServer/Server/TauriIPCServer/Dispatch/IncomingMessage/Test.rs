@@ -260,6 +260,136 @@ mod SharedPayload {
 
 		assert!(errors.lock().expect("error log").is_empty());
 	}
+
+	/// A failing listener is recorded as a `Failed` outcome with a bounded gap
+	/// naming the channel and error, while the next listener still runs.
+	#[test]
+	fn failing_listener_is_recorded_as_gap() {
+		use super::super::super::Fanout::Diagnostics;
+
+		let Before = Diagnostics::Snapshot();
+
+		let listeners = Listeners::new();
+
+		let failing:ListenerCallback =
+			Arc::new(|_:Arc<Value>| Err("boom-diag".to_string()));
+
+		register(&listeners, "diag-listener-failure", failing);
+
+		let errors = Arc::new(Mutex::new(Vec::new()));
+
+		let error_sink = Arc::clone(&errors);
+
+		Fanout::Fn(
+			&listeners,
+			"diag-listener-failure",
+			json!({ "message": "hello" }),
+			move |error| {
+				error_sink.lock().expect("error log").push(error);
+			},
+		);
+
+		assert_eq!(&*errors.lock().expect("error log"), &["boom-diag"]);
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.failed >= Before.metrics.failed + 1);
+
+		let Gap = After
+			.last_gaps
+			.iter()
+			.find(|Gap| Gap.channel == "diag-listener-failure")
+			.expect("listener failure gap recorded");
+
+		assert_eq!(Gap.kind, Diagnostics::GapKind::ListenerFailed);
+
+		assert!(Gap.detail.contains("boom-diag"));
+	}
+
+	/// A channel with no listeners is a dropped message with a `NoListeners`
+	/// gap rather than only a dev-log line.
+	#[test]
+	fn missing_channel_is_recorded_as_dropped_gap() {
+		use super::super::super::Fanout::Diagnostics;
+
+		let Before = Diagnostics::Snapshot();
+
+		let listeners = Listeners::new();
+
+		Fanout::Fn(
+			&listeners,
+			"diag-missing-channel",
+			json!({ "message": "hello" }),
+			|_| {},
+		);
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.dropped >= Before.metrics.dropped + 1);
+
+		let Gap = After
+			.last_gaps
+			.iter()
+			.find(|Gap| Gap.channel == "diag-missing-channel")
+			.expect("no listeners gap recorded");
+
+		assert_eq!(Gap.kind, Diagnostics::GapKind::NoListeners);
+	}
+
+	/// A successful fanout counts delivered without a gap, and a local
+	/// recorder proves the gap ring stays bounded with evictions counted.
+	#[test]
+	fn successful_fanout_counts_delivered_and_gap_ring_is_bounded() {
+		use super::super::super::Fanout::Diagnostics;
+
+		let listeners = Listeners::new();
+
+		let healthy:ListenerCallback = Arc::new(|_:Arc<Value>| Ok(()));
+
+		register(&listeners, "diag-delivered-channel", healthy);
+
+		let Before = Diagnostics::Snapshot();
+
+		Fanout::Fn(
+			&listeners,
+			"diag-delivered-channel",
+			json!({ "message": "hello" }),
+			|_| {},
+		);
+
+		let After = Diagnostics::Snapshot();
+
+		assert!(After.metrics.delivered >= Before.metrics.delivered + 1);
+
+		assert!(
+			!After
+				.last_gaps
+				.iter()
+				.any(|Gap| Gap.channel == "diag-delivered-channel")
+		);
+
+		let Recorder = Diagnostics::New();
+
+		let Extra = 6u64;
+
+		for Index in 0..(Diagnostics::GAP_CAPACITY as u64 + Extra) {
+			Recorder.RecordListenerFailure(
+				&format!("diag-channel-{Index}"),
+				"boom",
+			);
+		}
+
+		let Snapshot = Recorder.Snapshot();
+
+		assert_eq!(
+			Snapshot.metrics.failed,
+			Diagnostics::GAP_CAPACITY as u64 + Extra
+		);
+
+		assert_eq!(Snapshot.last_gaps.len(), Diagnostics::GAP_CAPACITY);
+
+		assert_eq!(Snapshot.gaps_evicted, Extra);
+	}
 }
 
 #[cfg(not(feature = "ReactorTauriFanout"))]

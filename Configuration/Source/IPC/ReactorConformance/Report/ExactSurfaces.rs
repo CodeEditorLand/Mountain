@@ -11,8 +11,10 @@
 //! ## Limits
 //!
 //! - Shares `Report::Current()`'s once-per-process snapshot.
-//! - With `ReactorCommands` compiled and all checks passing, the exact surfaces
-//!   are the six descriptor wires; without it the list is empty.
+//! - With every reactor feature compiled and all checks passing, the exact
+//!   surfaces are the descriptor wires with a passing filesystem oracle plus
+//!   the state-reactor surfaces of every passing state suite. Structural
+//!   routing-only surfaces and unsupported state suites never appear.
 
 use std::collections::BTreeSet;
 

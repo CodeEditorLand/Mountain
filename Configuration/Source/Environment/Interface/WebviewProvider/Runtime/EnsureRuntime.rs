@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::EnsureRuntime: fn
 
 /// Creates the default runtime entry for a newly created panel.
+#[cfg(not(feature = "ReactorSurfaceState"))]
 pub(crate) fn Fn(env:&MountainEnvironment, Handle:&str) {
 	if env.ApplicationState.Feature.Webviews.GetRuntime(Handle).is_some() {
 		return;
@@ -15,6 +16,26 @@ pub(crate) fn Fn(env:&MountainEnvironment, Handle:&str) {
 		.Feature
 		.Webviews
 		.SetRuntime(Handle.to_string(), Runtime);
+}
+
+/// Creates the default runtime entry for a newly created panel through the
+/// owning reactor.
+#[cfg(feature = "ReactorSurfaceState")]
+pub(crate) async fn Fn(env:&MountainEnvironment, Handle:&str) {
+	if env.ApplicationState.Feature.Webviews.GetRuntime(Handle).is_some() {
+		return;
+	}
+
+	let mut Runtime =
+		WebviewRuntime { Handle:Handle.to_string(), ..Default::default() };
+
+	Runtime.Performance.CreatedAtMs = NowMilliseconds::Fn();
+
+	env.ApplicationState
+		.Feature
+		.Webviews
+		.SetRuntime(Handle.to_string(), Runtime)
+		.await;
 }
 
 use serde_json::{Value, json};

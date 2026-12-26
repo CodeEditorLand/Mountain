@@ -33,6 +33,7 @@ pub async fn Fn(
 		.cloned()
 		.unwrap_or_default();
 
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	let _ = RunTime
 		.Environment
 		.ApplicationState
@@ -58,6 +59,37 @@ pub async fn Fn(
 				}
 			}
 		});
+
+	#[cfg(feature = "ReactorSurfaceState")]
+	{
+		let UpdatesForState = Updates.clone();
+
+		let _ = RunTime
+			.Environment
+			.ApplicationState
+			.Feature
+			.TreeViews
+			.Update(&ViewID, move |_, View| {
+				for Update in &UpdatesForState {
+					let Handle = Update
+						.get("treeItemHandle")
+						.or_else(|| Update.get("handle"))
+						.and_then(Value::as_str)
+						.unwrap_or("");
+
+					if !Handle.is_empty() {
+						let _ = View.CheckboxStates.insert(
+							Handle.to_string(),
+							Update
+								.get("newState")
+								.and_then(Value::as_bool)
+								.unwrap_or(false),
+						);
+					}
+				}
+			})
+			.await;
+	}
 
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),

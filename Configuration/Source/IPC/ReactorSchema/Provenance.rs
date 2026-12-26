@@ -1,0 +1,178 @@
+//! # LibraryMountain::IPC::ReactorSchema::Provenance: routing fact provenance of canonical ids
+//!
+//! ## Contract
+//!
+//! - Every row registered by a routing fact source (`EffectClaim`, Water `RPC`
+//!   tables and `ReactorCommands` descriptors) records one `Sources` flag for
+//!   its id, even when an earlier schema source already owns the canonical
+//!   descriptor for that id.
+//! - `owner` is the first non-empty owner in registration order, which is the
+//!   routing precedence order `EffectClaim`, `METHODS`, `DISPATCH`, `HANDLERS`,
+//!   `GAPS`, `Descriptor`.
+//! - `side` is the first RPC row side registered for the id; `capability` and
+//!   `contract` are the descriptor contribution's declared values when a
+//!   command descriptor contributed.
+//! - `Canonical::Provenance()` returns the map compiled in the same pass as
+//!   `Canonical::Current()`; every key resolves in `Current()`.
+//!
+//! ## Limits
+//!
+//! - Provenance records table membership, not row counts: duplicate rows share
+//!   one flag.
+//! - `VscodeApi` rows (`vscode-api.json`, `vscode.d.ts`) are canonical
+//!   descriptors but not routing-catalog sources, so they record no entry here.
+//! - The map is declared metadata compiled from the generated tables, not
+//!   behavioural proof.
+
+use std::collections::BTreeMap;
+
+use Reactor::{Capability::Capability, Routing::Contract};
+
+/// Bit flags recording which routing fact tables named one canonical id.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Sources(u8);
+
+impl Sources {
+	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
+	pub const EffectClaim:Self = Self(1 << 0);
+
+	/// Water generated RPC method row (`Generated::RPC::METHODS`).
+	pub const RpcMethod:Self = Self(1 << 1);
+
+	/// Water generated dispatch row (`Generated::RPC::DISPATCH`).
+	pub const RpcDispatch:Self = Self(1 << 2);
+
+	/// Water generated handler row (`Generated::RPC::HANDLERS`).
+	pub const RpcHandler:Self = Self(1 << 3);
+
+	/// Water generated gap row (`Generated::RPC::GAPS`).
+	pub const RpcGap:Self = Self(1 << 4);
+
+	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).
+	pub const Descriptor:Self = Self(1 << 5);
+
+	/// Empty provenance.
+	pub const fn None() -> Self { Self(0) }
+
+	/// Every source flag combined.
+	pub const fn All() -> Self {
+		Self(
+			Self::EffectClaim.0
+				| Self::RpcMethod.0
+				| Self::RpcDispatch.0
+				| Self::RpcHandler.0
+				| Self::RpcGap.0
+				| Self::Descriptor.0,
+		)
+	}
+
+	/// Whether every bit of `Other` is present in `self`.
+	pub const fn contains(self, Other:Self) -> bool {
+		self.0 & Other.0 == Other.0
+	}
+
+	/// Combine two provenances.
+	pub const fn union(self, Other:Self) -> Self { Self(self.0 | Other.0) }
+
+	/// Whether no source contributed.
+	pub const fn is_empty(self) -> bool { self.0 == 0 }
+
+	/// Raw bit representation.
+	pub const fn bits(self) -> u8 { self.0 }
+}
+
+/// Accumulated provenance of one canonical id.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Record {
+	/// First non-empty owner in registration (routing precedence) order.
+	pub owner:String,
+
+	/// Routing fact tables that named this id.
+	pub sources:Sources,
+
+	/// First RPC row side registered for the id, when an RPC table named it.
+	pub side:Option<&'static str>,
+
+	/// Capability declared by a contributing command descriptor, when any.
+	pub capability:Option<Capability>,
+
+	/// Contract declared by a contributing command descriptor, when any.
+	pub contract:Option<Contract>,
+}
+
+/// Routing fact provenance keyed by canonical descriptor id.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Provenance {
+	/// Records sorted by id.
+	entries:BTreeMap<String, Record>,
+}
+
+impl Provenance {
+	/// Create an empty provenance map.
+	pub fn new() -> Self { Self::default() }
+
+	/// Record one fact-table contribution for `Id`; repeated contributions
+	/// union flags and keep the first non-empty owner, side, capability and
+	/// contract.
+	pub fn record(
+		&mut self,
+
+		Id:&str,
+
+		Source:Sources,
+
+		Owner:&str,
+
+		Side:Option<&'static str>,
+
+		Capability:Option<Capability>,
+
+		Contract:Option<Contract>,
+	) {
+		let Record = self.entries.entry(Id.to_string()).or_insert_with(|| {
+			Record {
+				owner:String::new(),
+
+				sources:Sources::None(),
+
+				side:None,
+
+				capability:None,
+
+				contract:None,
+			}
+		});
+
+		Record.sources = Record.sources.union(Source);
+
+		if Record.owner.is_empty() && !Owner.is_empty() {
+			Record.owner = Owner.to_string();
+		}
+
+		if Record.side.is_none() {
+			Record.side = Side;
+		}
+
+		if Record.capability.is_none() {
+			Record.capability = Capability;
+		}
+
+		if Record.contract.is_none() {
+			Record.contract = Contract;
+		}
+	}
+
+	/// Look up the provenance record of one canonical id.
+	pub fn get(&self, Id:&str) -> Option<&Record> { self.entries.get(Id) }
+
+	/// Every `(id, record)` pair sorted by id.
+	pub fn iter(&self) -> impl Iterator<Item = (&str, &Record)> + '_ {
+		self.entries.iter().map(|(Id, Record)| (Id.as_str(), Record))
+	}
+
+	/// Number of canonical ids with routing provenance.
+	pub fn len(&self) -> usize { self.entries.len() }
+
+	/// Whether no routing fact table contributed.
+	pub fn is_empty(&self) -> bool { self.entries.is_empty() }
+}

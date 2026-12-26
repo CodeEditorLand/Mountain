@@ -2,6 +2,12 @@
 
 /// Sends one lifecycle notification with a literal extHost method name so the
 /// static reverse audit can map every sender.
+///
+/// Every arm here is a fire-and-forget `SendNotification` (release callbacks
+/// and inline-completion handle notifications), not a request/reply provider
+/// invocation: there is no reply to await, no registration lookup and no
+/// derived catalog invocation surface. Under `ReactorProviders` these stay on
+/// the notification path instead of the provider proactor.
 pub(crate) async fn Fn(Method:&str, Args:Value) {
 	if let Err(Error) = match Method {
 		"$releaseCompletionItems" => {

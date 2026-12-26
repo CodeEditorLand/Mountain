@@ -37,7 +37,15 @@ fn Fn() {
 			}
 		}
 
+		// Behavioural state-reactor suites legitimately earn Exact for
+		// surfaces outside the routing catalog, so ExactSurfaces may be a
+		// superset of the descriptor-backed catalog surfaces. Every
+		// descriptor surface must still be certified, and the per-entry loop
+		// above keeps every non-descriptor catalog surface Unverified.
 		let Exact = crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
+
+		let Exact_Set:std::collections::BTreeSet<&str> =
+			Exact.iter().map(String::as_str).collect();
 
 		let mut Expected:Vec<String> = Catalog
 			.entries()
@@ -48,7 +56,12 @@ fn Fn() {
 
 		Expected.sort();
 
-		assert_eq!(Exact, Expected);
+		for Surface in &Expected {
+			assert!(
+				Exact_Set.contains(Surface.as_str()),
+				"descriptor surface {Surface} must be behaviourally certified"
+			);
+		}
 	}
 
 	// Every routed catalog surface is described by the canonical schema plane,

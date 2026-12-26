@@ -79,6 +79,10 @@ pub(crate) async fn Fn(
 	};
 
 	let Some(Registration) = Registration else {
+		#[cfg(feature = "ReactorProviders")]
+		crate::Environment::Language::ReactorProviders::Proactor::Runtime::Runtime::Shared()
+			.MissingProvider(Provider)?;
+
 		return Ok(None);
 	};
 

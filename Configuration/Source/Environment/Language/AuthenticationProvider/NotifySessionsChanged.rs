@@ -2,6 +2,12 @@
 
 /// Sends `$onDidChangeAuthenticationSessions` to `cocoon-main`, logging and
 /// swallowing failures.
+///
+/// `ReactorProviders` classification: a fire-and-forget notification, not a
+/// provider invocation. The authentication reverse *requests*
+/// (`ExtHostAuthentication$*` through `ProxyCocoon`) are issued from the
+/// parent `AuthenticationProvider.rs`, outside this helper directory, and are
+/// not touched here.
 pub(crate) async fn Fn(ProviderID:&str, Added:Vec<Value>, Removed:Vec<Value>) {
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),

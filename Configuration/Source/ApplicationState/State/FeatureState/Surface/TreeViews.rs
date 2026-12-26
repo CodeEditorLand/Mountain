@@ -22,12 +22,37 @@
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
 //! - `GetAll` collects into a `HashMap`, so its iteration order is unspecified.
+//!
+//! ## Reactor-mode signature changes
+//!
+//! - Under `ReactorSurfaceState` the writers `AddOrUpdate`, `Remove`, `Clear`
+//!   and `SetVisible` are `async fn`: each awaits the owning actor's reply
+//!   after the new snapshot has been published. Their default-mode signatures
+//!   and bodies are unchanged. Direct callers that mutated the map through
+//!   `BBTreeMap::update` use the feature-on `Update` closure command instead.
+//! - All readers (`GetAll`, `Get`, `Count`, `Contains`) keep their synchronous
+//!   signatures in both modes.
+//! - `Default` never spawns a task: a reactor-mode handle starts with an empty
+//!   snapshot and lazily starts its actor on the first async write through a
+//!   shared `tokio::sync::OnceCell`, so `TreeViews::default()` is valid outside
+//!   a Tokio runtime.
 
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
 pub struct Struct {
 	/// Active tree views organized by ID.
+	///
+	/// Default mode: shared map mutated in place. `ReactorSurfaceState`:
+	/// handle to the tree views reactor, which owns the map after start.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub ActiveTreeViews:Arc<BBTreeMap<String, TreeViewStateDTO>>,
+
+	/// Active tree views organized by ID.
+	///
+	/// `ReactorSurfaceState` mode: handle reading the reactor's latest
+	/// immutable snapshot and sending it typed commands.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub ActiveTreeViews:Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;
@@ -47,6 +72,13 @@ pub mod Count;
 pub mod Contains;
 
 pub mod SetVisible;
+
+#[cfg(feature = "ReactorSurfaceState")]
+pub mod Update;
+
+/// Typed tree views reactor (only compiled under `ReactorSurfaceState`).
+#[cfg(feature = "ReactorSurfaceState")]
+pub mod Reactor;
 
 use std::{collections::HashMap, sync::Arc};
 

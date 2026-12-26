@@ -4,6 +4,9 @@
 ///
 /// Only the extension identifier and key cross the wire; the secret value is
 /// never included or logged. A missing extension host is logged and swallowed.
+///
+/// `ReactorProviders` classification: a fire-and-forget notification, not a
+/// provider invocation, so it stays on `SendNotification`.
 pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),

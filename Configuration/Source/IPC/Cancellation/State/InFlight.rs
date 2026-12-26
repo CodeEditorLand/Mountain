@@ -8,6 +8,9 @@
 //! ## Limits
 //!
 //! - Plain data: the registry guards lifetime; `Bound` starts as `Unbound`.
+//! - `Sequence` and `AdmittedAt` are recorded on every admission; under
+//!   `ReactorBestEffort` they order bounded stale/oldest eviction at the
+//!   ceiling (`State::Eviction`).
 
 /// One admitted request, keyed by correlation id.
 pub struct Struct {
@@ -27,8 +30,19 @@ pub struct Struct {
 	/// Filled by [`super::BindCurrent::Fn`] once the handler mints its
 	/// internal id.
 	pub Bound:Arc<Mutex<Target::Enum>>,
+
+	/// Monotonic admission order assigned by `Admit::Fn`; under
+	/// `ReactorBestEffort` the oldest live entries are evicted first.
+	pub Sequence:u64,
+
+	/// When the request was admitted; under `ReactorBestEffort` an entry older
+	/// than `InflightLimit::StaleAfter` is reclaimed as a lost settle.
+	pub AdmittedAt:Instant,
 }
 
-use std::sync::{Arc, Mutex, atomic::AtomicBool};
+use std::{
+	sync::{Arc, Mutex, atomic::AtomicBool},
+	time::Instant,
+};
 
 use super::Target;

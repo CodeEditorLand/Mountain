@@ -31,6 +31,10 @@ pub(crate) async fn Fn(
 			Handle
 		);
 
+		#[cfg(feature = "ReactorProviders")]
+		crate::Environment::Language::ReactorProviders::Proactor::Runtime::Runtime::Shared()
+			.MissingProvider(ProviderKind)?;
+
 		return Ok(None);
 	};
 
@@ -43,6 +47,10 @@ pub(crate) async fn Fn(
 			Handle,
 			Registration.ProviderType
 		);
+
+		#[cfg(feature = "ReactorProviders")]
+		crate::Environment::Language::ReactorProviders::Proactor::Runtime::Runtime::Shared()
+			.MissingProvider(ProviderKind)?;
 
 		return Ok(None);
 	}

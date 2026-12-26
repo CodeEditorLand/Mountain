@@ -2,8 +2,15 @@
 
 impl Struct {
 	/// Checks if a webview exists.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Contains(&self, id:&str) -> bool {
 		self.ActiveWebviews.contains_key(id)
+	}
+
+	/// Checks if a webview exists in the latest immutable snapshot.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub fn Contains(&self, id:&str) -> bool {
+		self.Webviews.Read(|Tables| Tables.ActiveWebviews.contains_key(id))
 	}
 }
 

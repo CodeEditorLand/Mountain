@@ -4,6 +4,9 @@ pub mod ChannelOf;
 
 pub mod CurrentRequest;
 
+#[cfg(feature = "ReactorBestEffort")]
+pub mod Eviction;
+
 pub mod InFlight;
 
 pub mod InflightLimit;

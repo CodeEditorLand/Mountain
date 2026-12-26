@@ -2,8 +2,23 @@
 
 impl Struct {
 	/// Adds or updates a webview.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn AddOrUpdate(&self, id:String, webview:WebviewStateDTO) {
 		let _ = self.ActiveWebviews.insert(id, webview);
+
+		dev_log!("extensions", "[WebviewState] Webview added/updated");
+	}
+
+	/// Adds or updates a webview through the owning reactor.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn` that awaits the typed
+	/// `AddOrUpdate` command's reply after the new snapshot is published. The
+	/// default mode signature is the synchronous map insert.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn AddOrUpdate(&self, id:String, webview:WebviewStateDTO) {
+		self.Webviews.AddOrUpdate(id, webview).await;
 
 		dev_log!("extensions", "[WebviewState] Webview added/updated");
 	}

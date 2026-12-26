@@ -1,0 +1,458 @@
+//! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Runtime: bounded provider operation runtime
+//!
+//! ## Contract
+//!
+//! - `Runtime::New(Config)` spawns `ProviderProactor` through
+//!   `Reactor::Operation::spawn_operations` and returns the handle; `Submit`
+//!   validates the invocation against `Providers::Catalog::Current()`, then
+//!   admits it with `Operations::try_submit_with` (never waiting for a permit).
+//! - `Submit` returns `Ok(Pending)` with the generational key and an armed
+//!   `OperationHandle`; `Pending::Wait` maps the settled
+//!   `Reactor::Operation::Outcome` to the structured `Outcome`, and dropping an
+//!   unawaited `Pending` (or the `Invoke` future) cancels the operation.
+//! - `Invoke` is `Submit` followed by `Pending::Wait`, with the configured
+//!   missing-provider/ext-host fallback applied to structural gaps.
+//! - `Runtime::Shared()` is built once behind `OnceLock` on `Shared::Get()`;
+//!   the shared runtime is entered while building so the proactor task is
+//!   spawned on it.
+//! - `Metrics`, `Ledger_Report`, `Completions`, `In_Flight` and `Max_In_Flight`
+//!   expose the bounded accounting and event routing.
+//!
+//! ## Limits
+//!
+//! - `Submit`, `Invoke`, `Cancel` and `Cancel_All` require a Tokio runtime
+//!   context on their admission paths; `Shared()` can be called from anywhere.
+//! - A `Pending` dropped before `Wait` cancels the operation; the proactor
+//!   still observes the `Cancelled` completion.
+
+use std::sync::{Arc, OnceLock, atomic::Ordering};
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use Reactor::{
+	Capability::Fallback,
+	Operation::{OperationError, OperationHandle, Operations, SubmitError},
+	RequestKey,
+	Routing::ObservationReport,
+	spawn_operations,
+};
+
+use super::{
+	Config::Config,
+	Event::CompletionEvent,
+	Invocation::{Invocation, Invoker},
+	Metrics::Metrics,
+	Outcome::{Kind_Label, Outcome, ProviderError, ProviderGap},
+	Policy::Policy,
+	Shared,
+	State::{ProviderFailure, ProviderProactor, ProviderReply, State},
+};
+use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
+
+/// One provider operation runtime bound to its completion proactor.
+pub struct Runtime {
+	/// Underlying `Reactor::Operation::Operations` handle.
+	operations:Operations<ProviderReply, ProviderFailure>,
+
+	/// Shared counters, ledger, broadcast channel and surface map.
+	state:Arc<State>,
+
+	/// Bounds, attempt policy and fallback policy.
+	config:Config,
+}
+
+/// One admitted provider operation that has not settled yet.
+pub struct Pending {
+	/// Generational key in the operation runtime.
+	key:RequestKey,
+
+	/// Armed operation handle; `None` only while `Wait` owns it.
+	handle:Option<OperationHandle<ProviderReply, ProviderFailure>>,
+
+	/// Shared state used to clean the surface map for non-control outcomes.
+	state:Arc<State>,
+}
+
+impl Pending {
+	/// The generational key for `Runtime::Cancel`.
+	pub fn Key(&self) -> RequestKey { self.key }
+
+	/// Await the operation's single settlement and map it to `Outcome`.
+	pub async fn Wait(mut self) -> Outcome {
+		let Some(handle) = self.handle.take() else {
+			return Outcome::Failed(ProviderError::Lost);
+		};
+
+		let result = handle.wait().await;
+
+		// Completed/failed/degraded completions carry their own surface
+		// metadata, so the caller can clean the map immediately; cancelled and
+		// timed-out completions need the map entry until the proactor reads it.
+		if !matches!(
+			&result,
+			Err(OperationError::Cancelled) | Err(OperationError::TimedOut)
+		) {
+			self.state
+				.surfaces
+				.lock()
+				.unwrap_or_else(|poisoned| poisoned.into_inner())
+				.remove(&self.key);
+		}
+
+		match result {
+			Ok(reply) => Outcome::Delivered(reply.value),
+
+			Err(OperationError::Failed(failure)) => {
+				Outcome::Failed(failure.error)
+			},
+
+			Err(OperationError::Degraded(failure)) => {
+				Outcome::Degraded(failure.error)
+			},
+
+			Err(OperationError::Cancelled) => Outcome::Cancelled,
+
+			Err(OperationError::TimedOut) => Outcome::TimedOut,
+
+			Err(OperationError::Lost) => Outcome::Failed(ProviderError::Lost),
+		}
+	}
+}
+
+impl Runtime {
+	/// Build a runtime on the current Tokio runtime context.
+	pub fn New(config:Config) -> Self {
+		let state = Arc::new(State::New(&config));
+
+		let state_for_sink = state.clone();
+
+		let proactor = ProviderProactor { state:state.clone() };
+
+		let (operations, _task) = spawn_operations(
+			proactor,
+			config.capacity.max(1),
+			config.max_in_flight.max(1),
+			move |event:CompletionEvent| state_for_sink.Record_Event(&event),
+		);
+
+		Self { operations, state, config }
+	}
+
+	/// The process-wide runtime on the shared Tokio runtime.
+	pub fn Shared() -> &'static Self {
+		static SHARED:OnceLock<Runtime> = OnceLock::new();
+
+		SHARED.get_or_init(|| {
+			let _guard = Shared::Get().enter();
+
+			Self::New(Config::default())
+		})
+	}
+
+	/// Admit one provider invocation without waiting for a permit.
+	///
+	/// Returns `Err(Outcome::Gap(..))` for a structural gap; the invoker never
+	/// runs for a rejected request.
+	pub fn Submit(
+		&self,
+
+		invocation:Invocation,
+
+		invoker:Invoker,
+	) -> Result<Pending, Outcome> {
+		let kind = invocation.kind;
+
+		let method = invocation.method.clone();
+
+		if method.is_empty() {
+			return Err(self.Gap(
+				kind,
+				&method,
+				ProviderGap::InvalidRequest {
+					reason:"empty invocation method".to_string(),
+				},
+			));
+		}
+
+		if invocation.sidecar.is_empty() {
+			return Err(self.Gap(
+				kind,
+				&method,
+				ProviderGap::MissingExtHost {
+					kind:Kind_Label(kind),
+
+					method:method.clone(),
+
+					sidecar:invocation.sidecar.clone(),
+				},
+			));
+		}
+
+		let Some(descriptor) = Catalog::Current().descriptor(kind) else {
+			return Err(self.Gap(
+				kind,
+				&method,
+				ProviderGap::Unsupported {
+					kind:Kind_Label(kind),
+
+					reason:"provider kind is not in the derived catalog"
+						.to_string(),
+				},
+			));
+		};
+
+		if !descriptor.has_invocation() {
+			return Err(self.Gap(
+				kind,
+				&method,
+				ProviderGap::Unsupported {
+					kind:Kind_Label(kind),
+
+					reason:
+						"no invocation surface was derived for the provider \
+					 kind"
+							.to_string(),
+				},
+			));
+		}
+
+		if !descriptor
+			.invocation_methods
+			.iter()
+			.any(|candidate| *candidate == method.as_str())
+		{
+			return Err(self.Gap(
+				kind,
+				&method,
+				ProviderGap::UnknownInvocation {
+					kind:Kind_Label(kind),
+
+					method:method.clone(),
+				},
+			));
+		}
+
+		let policy = Policy::From_Config(&self.config);
+
+		let timeout = self.config.timeout;
+
+		let factory_invocation = invocation;
+
+		let factory_invoker = invoker;
+
+		let factory = move |_attempt:u32| {
+			let invocation = factory_invocation.clone();
+
+			let invoker = factory_invoker.clone();
+
+			async move {
+				let kind = invocation.kind;
+
+				let method = invocation.method.clone();
+
+				match invoker(invocation).await {
+					Ok(value) => Ok(ProviderReply { value, kind, method }),
+
+					Err(error) => Err(ProviderFailure { error, kind, method }),
+				}
+			}
+		};
+
+		match self.operations.try_submit_with(factory, policy, Some(timeout)) {
+			Ok(handle) => {
+				let key = handle.key();
+
+				self.state
+					.surfaces
+					.lock()
+					.unwrap_or_else(|poisoned| poisoned.into_inner())
+					.insert(key, (kind, method));
+
+				Ok(Pending {
+					key,
+
+					handle:Some(handle),
+
+					state:self.state.clone(),
+				})
+			},
+
+			Err(SubmitError::Overloaded(_)) => {
+				self.state.overloaded.fetch_add(1, Ordering::Relaxed);
+
+				Err(self.Gap(
+					kind,
+					&method,
+					ProviderGap::Overloaded {
+						max_in_flight:self.config.max_in_flight.max(1),
+					},
+				))
+			},
+
+			Err(SubmitError::Closed(_)) => {
+				self.state.closed.fetch_add(1, Ordering::Relaxed);
+
+				Err(self.Gap(kind, &method, ProviderGap::Closed))
+			},
+		}
+	}
+
+	/// Submit and await one provider invocation, applying the configured
+	/// structural-gap fallback policy.
+	pub async fn Invoke(
+		&self,
+
+		invocation:Invocation,
+
+		invoker:Invoker,
+	) -> Outcome {
+		let fallback_invocation = invocation.clone();
+
+		let fallback_invoker = invoker.clone();
+
+		match self.Submit(invocation, invoker) {
+			Ok(pending) => pending.Wait().await,
+
+			Err(outcome) => {
+				self.Fallback(fallback_invocation, fallback_invoker, outcome)
+					.await
+			},
+		}
+	}
+
+	/// Apply the configured fallback to a structural gap.
+	async fn Fallback(
+		&self,
+
+		invocation:Invocation,
+
+		invoker:Invoker,
+
+		gap_outcome:Outcome,
+	) -> Outcome {
+		let eligible = matches!(
+			&gap_outcome,
+
+			Outcome::Gap(gap)
+				if matches!(
+					gap,
+
+					ProviderGap::MissingProvider { .. }
+						| ProviderGap::MissingExtHost { .. }
+						| ProviderGap::Unsupported { .. }
+						| ProviderGap::UnknownInvocation { .. }
+				)
+		);
+
+		if !eligible || self.config.fallback == Fallback::Unavailable {
+			return gap_outcome;
+		}
+
+		self.state.fallbacks.fetch_add(1, Ordering::Relaxed);
+
+		match invoker(invocation).await {
+			Ok(value) => Outcome::Delivered(value),
+
+			Err(error) => Outcome::Failed(error),
+		}
+	}
+
+	/// Record a missing-provider lookup and return `Err` when the configured
+	/// fallback is `Unavailable`; otherwise `Ok(())` delegates to the
+	/// caller's existing lookup path.
+	pub fn MissingProvider(
+		&self,
+
+		kind:ProviderType::Enum,
+	) -> Result<(), Error_Common::Enum> {
+		let outcome = self.ReportMissingProvider(kind);
+
+		match self.config.fallback {
+			Fallback::Unavailable => outcome.Into_Result().map(|_| ()),
+
+			Fallback::Legacy | Fallback::Degraded => Ok(()),
+		}
+	}
+
+	/// Record and return a missing-provider gap without applying fallback.
+	pub fn ReportMissingProvider(&self, kind:ProviderType::Enum) -> Outcome {
+		self.Gap(
+			kind,
+			"",
+			ProviderGap::MissingProvider { kind:Kind_Label(kind) },
+		)
+	}
+
+	/// Cancel one live operation by key.
+	pub async fn Cancel(&self, key:RequestKey) -> bool {
+		self.operations.cancel(key).await
+	}
+
+	/// Cancel every live operation and return how many were cancelled.
+	pub async fn Cancel_All(&self) -> usize {
+		self.operations.cancel_all().await
+	}
+
+	/// Current number of live operations.
+	pub fn In_Flight(&self) -> usize { self.operations.in_flight() }
+
+	/// Configured maximum number of live operations.
+	pub fn Max_In_Flight(&self) -> usize { self.operations.max_in_flight() }
+
+	/// Configuration this runtime was built with.
+	pub fn Config(&self) -> &Config { &self.config }
+
+	/// Point-in-time counters of this runtime.
+	pub fn Metrics(&self) -> Metrics {
+		Metrics {
+			operations:self.operations.metrics(),
+
+			delivered:self.state.delivered.load(Ordering::Relaxed),
+
+			failed:self.state.failed.load(Ordering::Relaxed),
+
+			degraded:self.state.degraded.load(Ordering::Relaxed),
+
+			gaps:self.state.gaps.load(Ordering::Relaxed),
+
+			timed_out:self.state.timed_out.load(Ordering::Relaxed),
+
+			cancelled:self.state.cancelled.load(Ordering::Relaxed),
+
+			overloaded:self.state.overloaded.load(Ordering::Relaxed),
+
+			closed:self.state.closed.load(Ordering::Relaxed),
+
+			fallbacks:self.state.fallbacks.load(Ordering::Relaxed),
+		}
+	}
+
+	/// Bounded routing observation report of this runtime.
+	pub fn Ledger_Report(&self) -> ObservationReport {
+		self.state.ledger.report()
+	}
+
+	/// Subscribe to completion events routed by the proactor.
+	pub fn Completions(
+		&self,
+	) -> tokio::sync::broadcast::Receiver<CompletionEvent> {
+		self.state.completions.subscribe()
+	}
+
+	/// Record a structural gap and return its structured outcome.
+	fn Gap(
+		&self,
+
+		kind:ProviderType::Enum,
+
+		method:&str,
+
+		gap:ProviderGap,
+	) -> Outcome {
+		self.state.Record_Gap(kind, method, &gap);
+
+		Outcome::Gap(gap)
+	}
+}

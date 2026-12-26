@@ -3,6 +3,7 @@
 impl Struct {
 	/// Moves the runtime entry for `FromID` to `ToID`; answers whether a
 	/// source entry existed.
+	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn MigrateRuntime(&self, FromID:&str, ToID:&str) -> bool {
 		match self.RemoveRuntime(FromID) {
 			Some(mut Runtime) => {
@@ -15,6 +16,17 @@ impl Struct {
 
 			None => false,
 		}
+	}
+
+	/// Moves the runtime entry for `FromID` to `ToID` through the owning
+	/// reactor; answers whether a source entry existed.
+	///
+	/// Under `ReactorSurfaceState` this is an `async fn` that performs the
+	/// remove, handle rewrite and re-insert as one command and publishes one
+	/// snapshot. The default mode signature is synchronous.
+	#[cfg(feature = "ReactorSurfaceState")]
+	pub async fn MigrateRuntime(&self, FromID:&str, ToID:&str) -> bool {
+		self.Webviews.MigrateRuntime(FromID, ToID).await
 	}
 }
 

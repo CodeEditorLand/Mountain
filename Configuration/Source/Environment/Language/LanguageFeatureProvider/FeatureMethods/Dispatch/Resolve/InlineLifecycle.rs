@@ -1,6 +1,11 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::InlineLifecycle: fn
 
 /// Sends one inline-completion lifecycle notification to the extension host.
+///
+/// `$freeInlineCompletionsList` and the `$handleInlineCompletion*` handle
+/// callbacks are notifications: the inline list is validated/released locally
+/// and the sidecar call is fire-and-forget. They are not provider invocations
+/// and stay on `SendLifecycleNotification` under `ReactorProviders`.
 pub(crate) async fn Fn(Method:&str, Arguments:Vec<Value>) -> Value {
 	let Handle =
 		Arguments.first().and_then(Value::as_u64).map(|Value_| Value_ as u32);

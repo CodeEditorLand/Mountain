@@ -17,8 +17,8 @@
 //!
 //! Cargo features decide what code is compiled: with `ReactorCommands` off this
 //! module is absent and the fast path does not exist. With `ReactorCommands` on
-//! the six descriptor-backed native implementations are compiled and
-//! registered, so the default plan selects `Route::Native` for all six. A
+//! the twelve descriptor-backed native implementations are compiled and
+//! registered, so the default plan selects `Route::Native` for all twelve. A
 //! runtime plan decides which compiled implementation is used and
 //! automatically selects the declared fallback when a capability is absent; it
 //! never synthesizes missing code.

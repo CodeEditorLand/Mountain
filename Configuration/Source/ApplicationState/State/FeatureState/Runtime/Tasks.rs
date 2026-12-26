@@ -120,11 +120,11 @@ pub struct Struct {
 	pub Reactor:Reactor::TasksHandle::TasksHandle,
 }
 
-mod MaxRetainedExecutions;
+pub mod MaxRetainedExecutions;
 
-mod MaxRetainedDefinitions;
+pub mod MaxRetainedDefinitions;
 
-mod MaxRetainedSignatures;
+pub mod MaxRetainedSignatures;
 
 pub mod ImplDefault;
 

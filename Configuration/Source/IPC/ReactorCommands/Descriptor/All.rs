@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the six descriptors
-//!   for `file:exists`, `file:readFile`, `file:readdir`, `file:realpath`,
-//!   `file:stat` and `file:writeFile`, in strict ascending wire order so
-//!   `Find::Fn` can binary-search the table.
+//! - `Fn() -> &'static [CommandDescriptor::Struct]` returns the twelve
+//!   descriptors for `file:cloneFile`, `file:copy`, `file:delete`,
+//!   `file:exists`, `file:mkdir`, `file:move`, `file:readFile`, `file:readdir`,
+//!   `file:realpath`, `file:rename`, `file:stat` and `file:writeFile`, in
+//!   strict ascending wire order so `Find::Fn` can binary-search the table.
 //! - Each descriptor's `lane` is derived from `channel.Priority()` so the
 //!   metadata cannot drift from `Common::IPC::Channel::Priority`.
 //!
@@ -14,12 +15,149 @@
 //! - Built once on first access and immutable afterwards.
 //! - Rows MUST stay sorted by `wire`; `DescriptorsMatchChannels` asserts strict
 //!   ascending order and a duplicate wire would break lookup.
+//! - The managed binary wires `file:readBinary` and `file:writeBinary` are not
+//!   listed because their handlers need `RunTime.Environment`'s `Reader` /
+//!   `Writer`; `file:renameFileAtomic` has no vocabulary constant here.
 
-/// The six descriptor-backed file command rows, sorted by wire.
+/// The twelve descriptor-backed file command rows, sorted by wire.
 pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 	static DESCRIPTORS:LazyLock<Vec<CommandDescriptor::Struct>> = LazyLock::new(
 		|| {
 			vec![
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::File_Clone_File,
+
+					channel:Common::IPC::Channel::Enum::FileCloneFile,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"source path",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+						ArgSpec::Struct {
+							name:"target path",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::FileCloneFile
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
+
+					feature_gate:Some("ReactorCommands"),
+
+					capability:Capability::new("file.clone"),
+
+					fallback:Fallback::Legacy,
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::File_Copy,
+
+					channel:Common::IPC::Channel::Enum::FileCopy,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"source path",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+						ArgSpec::Struct {
+							name:"target path",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::FileCopy.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
+
+					feature_gate:Some("ReactorCommands"),
+
+					capability:Capability::new("file.copy"),
+
+					fallback:Fallback::Legacy,
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::File_Delete,
+
+					channel:Common::IPC::Channel::Enum::FileDelete,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"file path",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+						ArgSpec::Struct {
+							name:"recursive",
+
+							source:ArgSource::Enum::Field {
+								index:1,
+
+								key:"recursive",
+							},
+
+							kind:ArgKind::Enum::Bool,
+
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::FileDelete
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative::Fn",
+
+					feature_gate:Some("ReactorCommands"),
+
+					capability:Capability::new("file.delete"),
+
+					fallback:Fallback::Legacy,
+				},
 				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::File_Exists,
 
@@ -50,6 +188,81 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					feature_gate:Some("ReactorCommands"),
 
 					capability:Capability::new("file.exists"),
+
+					fallback:Fallback::Legacy,
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::File_Mkdir,
+
+					channel:Common::IPC::Channel::Enum::FileMkdir,
+
+					args:&[ArgSpec::Struct {
+						name:"directory path",
+
+						source:ArgSource::Enum::Positional(0),
+
+						kind:ArgKind::Enum::Path,
+
+						required:true,
+					}],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::FileMkdir
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative::Fn",
+
+					feature_gate:Some("ReactorCommands"),
+
+					capability:Capability::new("file.mkdir"),
+
+					fallback:Fallback::Legacy,
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::File_Move,
+
+					channel:Common::IPC::Channel::Enum::FileMove,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"source path",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+						ArgSpec::Struct {
+							name:"target path",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::FileMove.Priority().into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
+
+					feature_gate:Some("ReactorCommands"),
+
+					capability:Capability::new("file.move"),
 
 					fallback:Fallback::Legacy,
 				},
@@ -149,6 +362,50 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					feature_gate:Some("ReactorCommands"),
 
 					capability:Capability::new("file.realpath"),
+
+					fallback:Fallback::Legacy,
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::File_Rename,
+
+					channel:Common::IPC::Channel::Enum::FileRename,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"source path",
+
+							source:ArgSource::Enum::Positional(0),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+						ArgSpec::Struct {
+							name:"target path",
+
+							source:ArgSource::Enum::Positional(1),
+
+							kind:ArgKind::Enum::Path,
+
+							required:true,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"null",
+
+					lane:Common::IPC::Channel::Enum::FileRename
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
+
+					feature_gate:Some("ReactorCommands"),
+
+					capability:Capability::new("file.rename"),
 
 					fallback:Fallback::Legacy,
 				},

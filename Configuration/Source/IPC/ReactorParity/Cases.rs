@@ -9,6 +9,8 @@
 //!   behind `ReactorCommands`).
 //! - `Iter()` is the owned iterator form of the same stream.
 //! - No surface name is written by hand here: the tables are the case source.
+//!   These raw cases feed generative coverage tests only; the routing catalog
+//!   itself is projected from `ReactorSchema::Canonical` and its provenance.
 //!
 //! ## Limits
 //!

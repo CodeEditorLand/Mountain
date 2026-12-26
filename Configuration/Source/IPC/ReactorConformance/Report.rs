@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn()` builds a fresh `Reactor::Conformance::Report` from
-//!   `Filesystem::Fn()` followed by `Routing::Fn()`. Each call reruns the
-//!   suites, so filesystem checks always observe a new temporary directory.
+//!   `Filesystem::Fn()`, `Routing::Fn()` and every state-reactor suite from
+//!   `State::Suites()`, in that order. Each call reruns the suites, so
+//!   filesystem checks always observe a new temporary directory and state
+//!   checks always observe fresh reactor handles.
 //! - `Current()` builds that report once per process behind `OnceLock` and
 //!   returns the shared reference.
 //! - `Certificates::Fn()` returns `Current().certificates()`;
@@ -26,9 +28,14 @@ pub mod Certificates;
 
 pub mod ExactSurfaces;
 
-/// Builds a fresh conformance report from the filesystem and routing suites.
+/// Builds a fresh conformance report from the filesystem, routing and
+/// state-reactor suites.
 pub fn Fn() -> Conformance_Report {
-	Conformance_Report::new(vec![super::Filesystem::Fn(), super::Routing::Fn()])
+	let mut Suites = vec![super::Filesystem::Fn(), super::Routing::Fn()];
+
+	Suites.extend(super::State::Suites());
+
+	Conformance_Report::new(Suites)
 }
 
 /// Builds the conformance report once per process and returns the shared

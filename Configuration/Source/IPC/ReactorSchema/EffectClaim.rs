@@ -9,6 +9,9 @@
 //!   `effectClaims.json`, with no capability or fallback.
 //! - Ids already registered by an earlier source keep that descriptor
 //!   unchanged; duplicate effect-claim methods keep the first row.
+//! - Every row records `Sources::EffectClaim` provenance under its method, with
+//!   owner = the row `Domain`, even when an earlier source owns the descriptor;
+//!   the first row wins the owner.
 //!
 //! ## Limits
 //!
@@ -19,11 +22,28 @@ use std::collections::BTreeMap;
 
 use Reactor::Schema::{Descriptor, Mechanism, Plane};
 
-use super::Merge::{Merge, Unknown_Contract};
+use super::{
+	Merge::{Merge, Unknown_Contract},
+	Provenance::{Provenance as ProvenanceMap, Sources},
+};
 
-/// Register every generated effect claim row into `Into` (first id wins).
-pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+/// Register every generated effect claim row into `Into` (first id wins) and
+/// record its routing provenance.
+pub fn Collect(
+	Into:&mut BTreeMap<String, Descriptor>,
+
+	Provenance:&mut ProvenanceMap,
+) {
 	for &(Domain, Method, _Kind) in crate::EffectClaims::Rows {
+		Provenance.record(
+			Method,
+			Sources::EffectClaim,
+			Domain,
+			None,
+			None,
+			None,
+		);
+
 		Merge(
 			Into,
 			Descriptor {
