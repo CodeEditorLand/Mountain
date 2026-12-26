@@ -23,9 +23,12 @@ pub(crate) async fn Fn(
 
 	view_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Unregistering data provider for view: {}",
+
 		view_identifier
 	);
 
@@ -42,6 +45,7 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewDispose.AsStr(),
+
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -52,7 +56,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::dev_log;

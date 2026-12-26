@@ -2,28 +2,38 @@
 
 #[test]
 fn Fn() {
+
 	let State = KeybindingState::default();
 
 	State.AddKeybinding("cmd.user".to_string(), "ctrl+u".to_string(), None);
 
 	State.AddKeybindingFromSource(
 		"cmd.ext".to_string(),
+
 		"ctrl+e".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 
 	State.AddKeybindingFromSource(
 		"cmd.ext".to_string(),
+
 		"ctrl+alt+e".to_string(),
+
 		Some("editorFocus".to_string()),
+
 		"ext.two".to_string(),
 	);
 
 	State.AddKeybindingFromSource(
 		"cmd.only".to_string(),
+
 		"ctrl+o".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 
@@ -64,8 +74,11 @@ fn Fn() {
 	// Source removal drops only that source's entries and reports the count.
 	State.AddKeybindingFromSource(
 		"cmd.ext.extra".to_string(),
+
 		"ctrl+x".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 

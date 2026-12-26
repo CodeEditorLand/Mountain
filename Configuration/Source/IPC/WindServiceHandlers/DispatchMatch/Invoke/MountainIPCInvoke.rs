@@ -2666,9 +2666,9 @@ pub async fn Fn(
 						.ApplicationState
 						.Feature
 						.MainThread
-						.Services;
+						.Services;crate::MainThreadWrite!(
 
-					State.URIOpeners.Insert(
+					State.URIOpeners, Insert(
 						OpenerID.clone(),
 
 						json!({
@@ -2683,7 +2683,7 @@ pub async fn Fn(
 							"source": "url:registerExternalUriOpener",
 							"state": "Registered",
 						}),
-					);
+					));
 
 	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
 

@@ -4,6 +4,7 @@
 #[derive(Deserialize)]
 #[serde(tag = "Kind")]
 pub(crate) enum Enum {
+
 	/// `target.name`
 	Member {
 		/// The value the field is read from.

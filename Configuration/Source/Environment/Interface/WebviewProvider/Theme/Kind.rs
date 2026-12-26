@@ -2,9 +2,11 @@
 
 /// Returns the theme kind for a newly created webview panel.
 pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
+
 	match env
 		.GetConfigurationValue(
 			Some("workbench.colorTheme".to_string()),
+
 			Overrides::Struct::default(),
 		)
 		.await
@@ -16,7 +18,9 @@ pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: [WebviewProvider] theme lookup failed: {}",
+
 				Error
 			);
 
@@ -26,10 +30,12 @@ pub(crate) async fn Fn(env:&MountainEnvironment) -> String {
 }
 
 use Common::Configuration::{DTO::Overrides, Provider::Trait as _};
+
 use serde_json::Value;
 
 use super::{
 	super::super::super::super::MountainEnvironment::MountainEnvironment,
 	Classify,
 };
+
 use crate::dev_log;

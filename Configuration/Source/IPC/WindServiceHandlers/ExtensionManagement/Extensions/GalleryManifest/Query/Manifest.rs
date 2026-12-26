@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	// A local VSIX path (bare string or path object) delegates to the
 	// extension manifest reader before identifier parsing, because every
 	// bare string also parses as an identifier.

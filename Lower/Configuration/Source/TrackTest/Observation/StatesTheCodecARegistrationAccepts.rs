@@ -4,10 +4,14 @@
 /// process lifetime.
 #[test]
 fn Fn() {
+
 	let Keys = M!(Take_Ok(
 		crate::Protocol::Wire::Codec::Fn::Fn(&Root()),
+
 		Each,
+
 		Each,
+
 		panic!("the codec must be readable:\n{}", Each.join("\n"))
 	));
 
@@ -32,10 +36,14 @@ fn Fn() {
 
 	assert_eq!(
 		Row["Codec"],
+
 		serde_json::json!([
 			"handle",
+
 			"language_selector",
+
 			"extension_id",
+
 			"options"
 		])
 	);

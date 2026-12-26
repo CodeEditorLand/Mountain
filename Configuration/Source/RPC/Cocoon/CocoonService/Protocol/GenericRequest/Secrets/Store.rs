@@ -24,10 +24,13 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	match Environment
 		.StoreSecret(
 			super::super::Parameters::Text::Fn(&Params, "extensionId", 0),
+
 			super::super::Parameters::Text::Fn(&Params, "key", 1),
+
 			super::super::Parameters::Text::Fn(&Params, "value", 2),
 		)
 		.await
@@ -35,6 +38,7 @@ pub async fn Fn(
 		Ok(()) => {
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -42,7 +46,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				Error.to_string(),
 			)
 		},
@@ -50,8 +56,11 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Common::{Secret, Secret::Provider::Trait as _};
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

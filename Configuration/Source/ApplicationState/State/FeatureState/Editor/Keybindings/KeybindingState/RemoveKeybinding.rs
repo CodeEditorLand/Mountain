@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
+
 	/// Remove all dynamic keybindings for a command.
 	pub fn RemoveKeybinding(&self, CommandID:&str) {
 		let mut Guard = self.Inner.lock();
@@ -16,7 +17,9 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding removed for: {}",
+
 			CommandID
 		);
 	}
@@ -24,6 +27,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
+
 	/// Remove all dynamic keybindings for a command.
 	///
 	/// # Reactor mode
@@ -37,7 +41,9 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding removed for: {}",
+
 			CommandID
 		);
 	}

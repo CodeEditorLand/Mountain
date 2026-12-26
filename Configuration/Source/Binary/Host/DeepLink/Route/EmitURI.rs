@@ -22,6 +22,7 @@ pub(super) fn Fn(
 
 	URI:&str,
 ) -> Result<(), String> {
+
 	let Parsed = Url::parse(URI)
 		.map_err(|Error| format!("invalid URI '{}': {}", URI, Error))?;
 
@@ -32,7 +33,9 @@ pub(super) fn Fn(
 
 		return EmitEvent::Fn(
 			AppHandle,
+
 			"sky://editor/openDocument",
+
 			json!({ "uri": URI, "viewColumn": Value::Null }),
 		);
 	}
@@ -50,6 +53,7 @@ pub(super) async fn Fn(
 
 	URI:&str,
 ) -> Result<(), String> {
+
 	let Parsed = Url::parse(URI)
 		.map_err(|Error| format!("invalid URI '{}': {}", URI, Error))?;
 
@@ -60,7 +64,9 @@ pub(super) async fn Fn(
 
 		return EmitEvent::Fn(
 			AppHandle,
+
 			"sky://editor/openDocument",
+
 			json!({ "uri": URI, "viewColumn": Value::Null }),
 		);
 	}
@@ -69,8 +75,11 @@ pub(super) async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tauri::AppHandle;
+
 use url::Url;
 
 use super::{EmitCommand, EmitEvent, EmitPath};
+
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

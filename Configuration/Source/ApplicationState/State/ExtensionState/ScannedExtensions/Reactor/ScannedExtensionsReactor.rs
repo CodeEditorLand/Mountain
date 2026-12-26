@@ -16,6 +16,7 @@ use super::{Command::Command, Snapshot::Type as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a writer
 /// that awaits the reply can immediately observe it.
 pub struct ScannedExtensionsReactor {
+
 	/// The scanned-extension table owned by this actor, keyed by identifier.
 	Extensions:SnapshotMap,
 
@@ -24,6 +25,7 @@ pub struct ScannedExtensionsReactor {
 }
 
 impl ScannedExtensionsReactor {
+
 	/// Creates a reactor owning the extensions of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
@@ -41,6 +43,7 @@ impl ScannedExtensionsReactor {
 }
 
 impl Reactor for ScannedExtensionsReactor {
+
 	type Command = Command;
 
 	type Event = ();

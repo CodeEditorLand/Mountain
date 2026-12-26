@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::AddEdit: AddEdit
 
 impl Struct {
+
 	/// Adds an edit entry to the edits map with bounds checking.
 	///
 	/// # Errors
@@ -16,6 +17,7 @@ impl Struct {
 		if self.Edits.len() >= MaxEditsPerDocument {
 			return Err(format!(
 				"Maximum edit limit of {} reached for document",
+
 				MaxEditsPerDocument
 			));
 		}
@@ -29,7 +31,9 @@ impl Struct {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+
 use url::Url;
+
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{

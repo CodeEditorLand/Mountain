@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build a success response for `CorrelationID` with `Data`.
 	pub fn Success(
 		CorrelationID:impl Into<String>,

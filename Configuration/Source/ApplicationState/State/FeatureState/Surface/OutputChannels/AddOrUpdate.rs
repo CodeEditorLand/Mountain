@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::AddOrUpdate: AddOrUpdate
 
 impl Struct {
+
 	/// Adds or updates an output channel.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn AddOrUpdate(&self, id:String, channel:OutputChannelStateDTO) {

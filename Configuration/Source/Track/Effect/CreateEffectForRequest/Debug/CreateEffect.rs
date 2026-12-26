@@ -1034,14 +1034,16 @@ pub fn Fn<R:Runtime>(
 							SessionID
 						));
 					};
-
-					State.DebugSessions.Merge(
-						SessionID.clone(),
-						json!({
-							"name": Name,
-							"renamedAt": NowMillis::Fn(),
-							"sessionId": SessionID,
-						}),
+					crate::MainThreadWrite!(
+						State.DebugSessions,
+						Merge(
+							SessionID.clone(),
+							json!({
+								"name": Name,
+								"renamedAt": NowMillis::Fn(),
+								"sessionId": SessionID,
+							}),
+						)
 					);
 
 					let Sidecar = Session.SideCarIdentifier.clone();
@@ -1086,13 +1088,16 @@ pub fn Fn<R:Runtime>(
 				let SessionID = StringAt(&Parameters, 0);
 
 				if !SessionID.is_empty() {
-					State.DebugSessions.Merge(
-						SessionID.clone(),
-						json!({
-							"cached": true,
-							"cachedAt": NowMillis::Fn(),
-							"sessionId": SessionID,
-						}),
+					crate::MainThreadWrite!(
+						State.DebugSessions,
+						Merge(
+							SessionID.clone(),
+							json!({
+								"cached": true,
+								"cachedAt": NowMillis::Fn(),
+								"sessionId": SessionID,
+							}),
+						)
 					);
 				}
 
@@ -1112,8 +1117,10 @@ pub fn Fn<R:Runtime>(
 
 				let Types =
 					Parameters.get(0).cloned().unwrap_or_else(|| json!([]));
-
-				State.DebugTypes.Insert("types".to_string(), Types);
+				crate::MainThreadWrite!(
+					State.DebugTypes,
+					Insert("types".to_string(), Types)
+				);
 
 				Ok(json!(null))
 			})
@@ -1135,13 +1142,16 @@ pub fn Fn<R:Runtime>(
 				let ID = StringAt(&Parameters, 1);
 
 				if !ExtensionID.is_empty() && !ID.is_empty() {
-					State.DebugVisualizers.Insert(
-						format!("{}/{}", ExtensionID, ID),
-						json!({
-							"extensionId": ExtensionID,
-							"id": ID,
-							"registeredAt": NowMillis::Fn(),
-						}),
+					crate::MainThreadWrite!(
+						State.DebugVisualizers,
+						Insert(
+							format!("{}/{}", ExtensionID, ID),
+							json!({
+								"extensionId": ExtensionID,
+								"id": ID,
+								"registeredAt": NowMillis::Fn(),
+							}),
+						)
 					);
 				}
 
@@ -1161,10 +1171,10 @@ pub fn Fn<R:Runtime>(
 				let ExtensionID = StringAt(&Parameters, 0);
 
 				let ID = StringAt(&Parameters, 1);
-
-				State
-					.DebugVisualizers
-					.Remove(&format!("{}/{}", ExtensionID, ID));
+				crate::MainThreadWrite!(
+					State.DebugVisualizers,
+					Remove(&format!("{}/{}", ExtensionID, ID))
+				);
 
 				Ok(json!(null))
 			})
@@ -1184,16 +1194,19 @@ pub fn Fn<R:Runtime>(
 				let Key = StringAt(&Parameters, 0);
 
 				if !Key.is_empty() {
-					State.DebugVisualizerTrees.Insert(
-						Key.clone(),
-						json!({
-							"editItem": Parameters
-								.get(1)
-								.and_then(Value::as_bool)
-								.unwrap_or(false),
-							"key": Key,
-							"registeredAt": NowMillis::Fn(),
-						}),
+					crate::MainThreadWrite!(
+						State.DebugVisualizerTrees,
+						Insert(
+							Key.clone(),
+							json!({
+								"editItem": Parameters
+									.get(1)
+									.and_then(Value::as_bool)
+									.unwrap_or(false),
+								"key": Key,
+								"registeredAt": NowMillis::Fn(),
+							}),
+						)
 					);
 				}
 
@@ -1209,8 +1222,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.DebugVisualizerTrees.Remove(&StringAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.DebugVisualizerTrees,
+					Remove(&StringAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})

@@ -4,6 +4,7 @@
 /// `All(Prefix, Suffix)`, extracts it and cannot enumerate it.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let LanguageFeatures = Model
@@ -14,8 +15,10 @@ fn Fn() {
 
 	assert_eq!(
 		LanguageFeatures.Predicate,
+
 		Predicate::All(vec![
 			Predicate::Prefix("register_".to_string()),
+
 			Predicate::Suffix("_provider".to_string()),
 		])
 	);
@@ -26,11 +29,13 @@ fn Fn() {
 
 	assert_eq!(
 		Evaluate::Fn(&LanguageFeatures.Predicate, "register_hover_provider"),
+
 		Evaluation::True
 	);
 
 	assert_eq!(
 		Evaluate::Fn(&LanguageFeatures.Predicate, "unregister_hover_provider"),
+
 		Evaluation::False
 	);
 }

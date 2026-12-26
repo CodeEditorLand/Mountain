@@ -41,6 +41,7 @@ pub mod ImplDefault;
 /// Aggregate IPC performance snapshot.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
+
 	/// Messages per second; not updated by this module.
 	pub MessagesPerSecond:f64,
 

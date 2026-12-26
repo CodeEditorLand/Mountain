@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Applied = Parsed(
 		&ApplyEdit_Tile::Effect::Relay::Fn(
 			r#"[{"uri":"file:///a.ts","edits":[{"newText":"x"}]}]"#,
@@ -19,6 +20,7 @@ fn Fn() {
 		Parsed(
 			&ApplyEdit_Tile::Effect::Relay::Fn("[]").expect("empty apply edit")
 		)["payload"],
+
 		json!({ "edits":[], "uri":"" })
 	);
 
@@ -29,6 +31,7 @@ fn Fn() {
 			)
 			.expect("nested uri")
 		)["payload"]["uri"],
+
 		json!("file:///b.ts")
 	);
 
@@ -45,6 +48,7 @@ fn Fn() {
 		Parsed(
 			&SaveAll_Tile::Effect::Relay::Fn("[]").expect("save all default")
 		)["payload"],
+
 		json!({ "includeUntitled":false })
 	);
 
@@ -53,6 +57,7 @@ fn Fn() {
 			&SaveAll_Tile::Effect::Relay::Fn(r#"[true]"#)
 				.expect("save all positional")
 		)["payload"],
+
 		json!({ "includeUntitled":true })
 	);
 
@@ -70,6 +75,7 @@ fn Fn() {
 
 	assert_eq!(
 		ApplyEdit_Tile::Struct::SURFACE,
+
 		"VSCodeAPI/workspace/applyEdit"
 	);
 
@@ -77,6 +83,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

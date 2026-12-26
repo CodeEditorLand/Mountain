@@ -6,6 +6,7 @@
 /// needle that itself contains a slash (`".git/objects"`) is
 /// matched as a literal substring with leading-slash gating.
 pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
+
 	if Needle.contains('/') || Needle.contains('\\') {
 		// Composite needle - look for it as a substring with at
 		// least one path-separator immediately before it (or at
@@ -20,6 +21,7 @@ pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
 			let Index = Start + Hit;
 
 			if (Index == 0 || matches!(Bytes[Index - 1], b'/' | b'\\'))
+
 				&& (match Bytes.get(Index + NeedleBytes.len()) {
 					None => true,
 

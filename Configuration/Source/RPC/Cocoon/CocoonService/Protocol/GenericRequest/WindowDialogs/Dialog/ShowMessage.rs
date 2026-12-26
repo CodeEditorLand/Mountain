@@ -61,6 +61,7 @@ pub async fn Fn(
 
 	Severity:Severity::Enum,
 ) -> Response<GenericResponse> {
+
 	// The `VSCodeAPI/window/showInformationMessage` tile owns message/items
 	// extraction; this arm keeps the caller's severity and the dialog result.
 	let Params_JSON =
@@ -87,12 +88,15 @@ pub async fn Fn(
 	match Environment
 		.ShowMessage(
 			Severity,
+
 			Message,
+
 			MessageOptions::Fn(
 				Item.as_ref()
 					.and_then(Value::as_array)
 					.map(Vec::as_slice)
 					.unwrap_or(&[]),
+
 				OptionsSource_Of::Fn(&Params),
 			),
 		)
@@ -115,7 +119,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				Error.to_string(),
 			)
 		},
@@ -123,8 +129,11 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

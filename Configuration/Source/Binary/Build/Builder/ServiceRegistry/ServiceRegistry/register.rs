@@ -10,6 +10,7 @@
 //! - Overwrites an existing registration; no error channel.
 
 impl Struct {
+
 	/// Registers a plain-HTTP service with an optional health-check path.
 	///
 	/// # Examples

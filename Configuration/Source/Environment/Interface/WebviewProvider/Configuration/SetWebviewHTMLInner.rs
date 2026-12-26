@@ -8,10 +8,14 @@ pub(crate) async fn Fn(
 
 	html:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
+
 		handle,
+
 		html.len()
 	);
 
@@ -51,7 +55,9 @@ pub(crate) async fn Fn(
 	if let Some(Webview) = env.ApplicationState.Feature.Webviews.Get(&handle) {
 		super::super::Cache::Put(
 			&Webview.ExtensionIdentifier,
+
 			&Webview.ViewType,
+
 			&html,
 		);
 	}
@@ -59,13 +65,16 @@ pub(crate) async fn Fn(
 	if !HasContentSecurityPolicy::Fn(&html) {
 		if let Some(Webview) =
 			env.ApplicationState.Feature.Webviews.Get(&handle)
+
 		{
 			let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
 
 			let _ = IPCProvider
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
+
 					"ExtHostWebviews$onMissingCsp".to_string(),
+
 					json!([handle.clone(), Webview.ExtensionIdentifier]),
 				)
 				.await;
@@ -77,12 +86,14 @@ pub(crate) async fn Fn(
 			webview_window
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewSetHTML.AsStr(),
+
 					json!({ "handle": handle, "html": html }),
 				)
 				.map_err(|error| {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to set Webview HTML: {}",
+
 							error
 						),
 					}
@@ -103,7 +114,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -113,4 +126,5 @@ use super::{
 	},
 	HasContentSecurityPolicy,
 };
+
 use crate::dev_log;

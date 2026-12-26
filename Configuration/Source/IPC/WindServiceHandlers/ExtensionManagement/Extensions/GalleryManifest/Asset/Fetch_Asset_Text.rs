@@ -6,6 +6,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Method:&str,
 ) -> Result<String, String> {
+
 	let Client = reqwest::Client::builder()
 		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
 		.build()
@@ -20,7 +21,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	if !Response.status().is_success() {
 		return Err(format!(
 			"extensionGallery:{Method}: asset answered {} for {}",
+
 			Response.status(),
+
 			URL
 		));
 	}

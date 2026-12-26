@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
+
 	/// Gets all diagnostics for a specific owner and resource.
 	pub fn GetByOwnerAndResource(
 		&self,
@@ -16,6 +17,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
+
 	/// Gets all diagnostics for a specific owner and resource.
 	pub fn GetByOwnerAndResource(
 		&self,

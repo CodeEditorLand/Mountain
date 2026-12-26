@@ -16,6 +16,7 @@
 
 /// Returns the capability ids whose native implementations are registered.
 pub fn Fn() -> Reactor::Capability::CapabilitySet {
+
 	let mut Available = Reactor::Capability::CapabilitySet::new();
 
 	for Descriptor in super::super::Descriptor::All::Fn() {

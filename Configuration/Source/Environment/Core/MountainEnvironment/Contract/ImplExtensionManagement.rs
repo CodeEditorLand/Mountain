@@ -464,12 +464,15 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			&self.ApplicationState.Feature.MainThread.Services.Extensions;
 
 		if !Registry.Contains(&ExtensionID) {
-			Registry.Insert(
-				ExtensionID.clone(),
-				serde_json::json!({
-					"extensionId": ExtensionID.clone(),
-					"state": "registered",
-				}),
+			crate::MainThreadWrite!(
+				Registry,
+				Insert(
+					ExtensionID.clone(),
+					serde_json::json!({
+						"extensionId": ExtensionID.clone(),
+						"state": "registered",
+					}),
+				)
 			);
 		}
 
@@ -481,31 +484,42 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		// Registered -> Activating. Clear any previous failure before the
 		// extension-host attempt so a stale error cannot be mistaken for this
-		// attempt's outcome.
-		Registry.UpdateEntry(&ExtensionID, |Extension| {
-			Extension.insert("active".to_string(), serde_json::json!(false));
+		// attempt's outcome. The reactor command closure owns its captures, so
+		// clone the identifier and reason the following request still needs.
+		let ExtensionIDForUpdate = ExtensionID.clone();
 
-			Extension.insert(
-				"extensionId".to_string(),
-				serde_json::json!(ExtensionID.clone()),
-			);
+		let ReasonForUpdate = Reason.clone();
 
-			Extension
-				.insert("state".to_string(), serde_json::json!("activating"));
+		crate::MainThreadWrite!(
+			Registry,
+			UpdateEntry(&ExtensionID, move |Extension| {
+				Extension
+					.insert("active".to_string(), serde_json::json!(false));
 
-			Extension.insert(
-				"activateRequestedAt".to_string(),
-				serde_json::json!(ActivationNowMillis()),
-			);
+				Extension.insert(
+					"extensionId".to_string(),
+					serde_json::json!(ExtensionIDForUpdate.clone()),
+				);
 
-			Extension.insert("reason".to_string(), Reason.clone());
+				Extension.insert(
+					"state".to_string(),
+					serde_json::json!("activating"),
+				);
 
-			Extension.remove("error");
+				Extension.insert(
+					"activateRequestedAt".to_string(),
+					serde_json::json!(ActivationNowMillis()),
+				);
 
-			Extension.remove("failedAt");
+				Extension.insert("reason".to_string(), ReasonForUpdate.clone());
 
-			Extension.remove("missingExtensionDependency");
-		});
+				Extension.remove("error");
+
+				Extension.remove("failedAt");
+
+				Extension.remove("missingExtensionDependency");
+			})
+		);
 
 		// `$activate(extensionId, reason)` is the exact-id request on
 		// `ExtHostExtensionServiceShape`; it activates this extension (and its
@@ -552,28 +566,31 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				if let Some(Error) = RecordedFailure {
 					Some(Error)
 				} else {
-					Registry.UpdateEntry(&ExtensionID, |Extension| {
-						Extension.insert(
-							"active".to_string(),
-							serde_json::json!(true),
-						);
+					crate::MainThreadWrite!(
+						Registry,
+						UpdateEntry(&ExtensionID, |Extension| {
+							Extension.insert(
+								"active".to_string(),
+								serde_json::json!(true),
+							);
 
-						Extension.insert(
-							"state".to_string(),
-							serde_json::json!("activated"),
-						);
+							Extension.insert(
+								"state".to_string(),
+								serde_json::json!("activated"),
+							);
 
-						Extension.insert(
-							"activatedAt".to_string(),
-							serde_json::json!(ActivationNowMillis()),
-						);
+							Extension.insert(
+								"activatedAt".to_string(),
+								serde_json::json!(ActivationNowMillis()),
+							);
 
-						Extension.remove("error");
+							Extension.remove("error");
 
-						Extension.remove("failedAt");
+							Extension.remove("failedAt");
 
-						Extension.remove("missingExtensionDependency");
-					});
+							Extension.remove("missingExtensionDependency");
+						})
+					);
 
 					None
 				}
@@ -602,20 +619,28 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		};
 
 		if let Some(Error) = Failure {
-			Registry.UpdateEntry(&ExtensionID, |Extension| {
-				Extension
-					.insert("active".to_string(), serde_json::json!(false));
+			let ErrorForUpdate = Error.clone();
 
-				Extension
-					.insert("state".to_string(), serde_json::json!("failed"));
+			crate::MainThreadWrite!(
+				Registry,
+				UpdateEntry(&ExtensionID, move |Extension| {
+					Extension
+						.insert("active".to_string(), serde_json::json!(false));
 
-				Extension.insert("error".to_string(), Error.clone());
+					Extension.insert(
+						"state".to_string(),
+						serde_json::json!("failed"),
+					);
 
-				Extension.insert(
-					"failedAt".to_string(),
-					serde_json::json!(ActivationNowMillis()),
-				);
-			});
+					Extension
+						.insert("error".to_string(), ErrorForUpdate.clone());
+
+					Extension.insert(
+						"failedAt".to_string(),
+						serde_json::json!(ActivationNowMillis()),
+					);
+				})
+			);
 
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
@@ -664,12 +689,15 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			&self.ApplicationState.Feature.MainThread.Services.Extensions;
 
 		if !Registry.Contains(&ExtensionID) {
-			Registry.Insert(
-				ExtensionID.clone(),
-				serde_json::json!({
-					"extensionId": ExtensionID.clone(),
-					"state": "registered",
-				}),
+			crate::MainThreadWrite!(
+				Registry,
+				Insert(
+					ExtensionID.clone(),
+					serde_json::json!({
+						"extensionId": ExtensionID.clone(),
+						"state": "registered",
+					}),
+				)
 			);
 		}
 
@@ -680,17 +708,23 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		// this records the Mountain-side transition only; Cocoon disposes its
 		// listeners and the host-level ClearAll hooks drop the bookkeeping on
 		// the next spawn or kill.
-		Registry.UpdateEntry(&ExtensionID, |Extension| {
-			Extension.insert("active".to_string(), serde_json::json!(false));
+		crate::MainThreadWrite!(
+			Registry,
+			UpdateEntry(&ExtensionID, |Extension| {
+				Extension
+					.insert("active".to_string(), serde_json::json!(false));
 
-			Extension
-				.insert("state".to_string(), serde_json::json!("deactivated"));
+				Extension.insert(
+					"state".to_string(),
+					serde_json::json!("deactivated"),
+				);
 
-			Extension.insert(
-				"deactivatedAt".to_string(),
-				serde_json::json!(ActivationNowMillis()),
-			);
-		});
+				Extension.insert(
+					"deactivatedAt".to_string(),
+					serde_json::json!(ActivationNowMillis()),
+				);
+			})
+		);
 
 		Ok(())
 	}
@@ -873,7 +907,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		Metadata.insert("enabled".to_string(), Value::Bool(Enabled));
 
+		#[cfg(not(feature = "ReactorExtensionMetadata"))]
 		let _ = ExtensionMetadata::Merge(&ExtensionID, &Metadata);
+
+		#[cfg(feature = "ReactorExtensionMetadata")]
+		let _ = ExtensionMetadata::Merge(&ExtensionID, &Metadata).await;
 
 		Ok(())
 	}

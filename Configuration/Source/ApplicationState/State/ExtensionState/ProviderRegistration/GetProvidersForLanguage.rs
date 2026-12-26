@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvidersForLanguage: GetProvidersForLanguage
 
 impl Struct {
+
 	/// Gets all providers for a specific language.
 	pub fn GetProvidersForLanguage(
 		&self,

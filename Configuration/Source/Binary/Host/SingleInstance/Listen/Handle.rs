@@ -15,6 +15,7 @@
 
 /// Handles one forwarded connection.
 pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
+
 	let _ = Stream.set_read_timeout(Some(Duration::from_millis(2_000)));
 
 	let _ = Stream.set_write_timeout(Some(Duration::from_millis(1_000)));
@@ -82,7 +83,9 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 
 	dev_log!(
 		"lifecycle",
+
 		"[SingleInstance] Forwarded {} target(s) to the primary",
+
 		Count
 	);
 }

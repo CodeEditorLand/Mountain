@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build a service in `Starting` state with empty counters and no endpoint.
 	pub fn new(Name:impl Into<String>, Version:impl Into<String>) -> Self {
 		Self {

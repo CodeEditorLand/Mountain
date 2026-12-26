@@ -22,6 +22,7 @@ use Reactor::Routing::Fidelity;
 
 /// Sorted unique surfaces whose current report fidelity is `Exact`.
 pub fn Fn() -> Vec<String> {
+
 	let Report = super::Current();
 
 	let Surfaces:BTreeSet<String> = Report

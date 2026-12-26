@@ -20,6 +20,7 @@
 /// Evaluate a parsed expression against a context-key snapshot
 /// (a JSON object mapping key → value). Missing keys are `undefined`.
 pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
+
 	let Lookup = |Key:&str| -> Option<&Value> { Context.get(Key) };
 
 	match Expression {

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::GetEncodedLanguageIDImpl: leaf
 
 impl MountainEnvironment {
+
 	/// Returns the numeric language identifier encoded for `LanguageID`.
 	///
 	/// Known language ids are encoded as their 1-based index in the sorted
@@ -23,6 +24,7 @@ impl MountainEnvironment {
 		}
 		.iter()
 		.position(|Each| Each == &LanguageID)
+
 		{
 			return Ok((Position as u32).saturating_add(1));
 		}
@@ -56,9 +58,13 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -14,14 +14,18 @@
 
 /// Close a progress report by emitting `sky://progress/complete`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://progress/complete",
+
 		json!({ "id": M!(Params |> Key("id") |> Texted |> Or("") |> Genic) }),
 	);
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -32,6 +32,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing configuration key".to_string())?
@@ -51,9 +52,13 @@ pub async fn Fn(
 	}
 	.UpdateConfigurationValue(
 		key.to_string(),
+
 		value,
+
 		Target::Enum::User,
+
 		Overrides::Struct::default(),
+
 		None,
 	)
 	.await

@@ -2,25 +2,37 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read("../Common/Configuration/Source/Workbench/Notebook.rs"),
+
 		"Common Notebook.rs",
+
 		&[
 			"async fn SearchInNotebooks",
+
 			"async fn ExecuteCells",
+
 			"async fn CancelCells",
 		],
 	);
 
 	Contains_All(
 		&Read("Configuration/Source/Environment/Core/NotebookProvider.rs"),
+
 		"NotebookProvider.rs",
+
 		&[
 			"async fn SearchInNotebooks",
+
 			"async fn ExecuteCells",
+
 			"async fn CancelCells",
+
 			"ExtHostNotebook$searchInNotebooks",
+
 			"ExtHostNotebookKernels$executeCells",
+
 			"ExtHostNotebookKernels$cancelCells",
 		],
 	);
@@ -29,6 +41,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

@@ -672,7 +672,10 @@ pub async fn Fn(
 						.LanguageModels;
 
 					if State.Providers.Contains(&Vendor) {
-						State.Providers.Remove(&Vendor);
+						crate::MainThreadWrite!(
+							State.Providers,
+							Remove(&Vendor)
+						);
 
 						// Deduplicate by the model-id set: only notify the ext
 						// host when the remaining vendors' model identifiers

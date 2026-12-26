@@ -20,7 +20,11 @@
 //! - `Catalog::Build()` derives protocol descriptors from the generated Rest
 //!   `Proxies` table, the generated transport manifest reverse routes and the
 //!   Water `RPC::METHODS` rows. They are separate from `ProviderType` kinds and
-//!   never enter the provider kind plan.
+//!   never enter the provider kind plan. A descriptor is retained when it
+//!   exposes a provider-style callback, is referenced by a mapped registration
+//!   API row, or carries a manifest-declared request wire listed in
+//!   `Providers::Protocols::Provider_Reverse_Request_Wires` (the provider
+//!   reverse-request senders, including the AI settings-search fan-out).
 //! - A generated `ILanguageFeaturesService` tile surface
 //!   (`VSCodeAPI/<namespace>/<member>`) is normalized to the canonical dotted
 //!   API key (`<namespace>.<member>`) before checking the schema plane. Kinds

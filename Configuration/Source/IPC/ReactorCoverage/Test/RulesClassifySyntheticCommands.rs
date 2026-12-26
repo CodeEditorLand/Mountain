@@ -24,11 +24,13 @@ use Reactor::Coverage::{Classification, Decision};
 use crate::IPC::ReactorCoverage::{Plan, Shape};
 
 fn Classify(command:&str) -> Classification {
+
 	Plan::Current::Fn().classify(command, Shape::Flags::Fn(command))
 }
 
 #[test]
 fn Fn() {
+
 	// Common Route::Alias rows.
 	let alias = Classify("localFilesystem:stat");
 
@@ -42,30 +44,45 @@ fn Fn() {
 
 	assert_eq!(
 		Classify("extensionManagement:install").decision(),
+
 		Decision::Alias("extensions")
 	);
 
 	// Ext-host namespaces derived from Common Swallow/Tier tables.
 	for command in [
 		"language:provideHover",
+
 		"languages:getAll",
+
 		"scm:createSourceControl",
+
 		"$scm:onDidChange",
+
 		"debug:startDebugging",
+
 		"tasks:executeTask",
+
 		"auth:getSessions",
+
 		"git:exec",
+
 		"extensionHostStarter:start",
+
 		"extensionhostdebugservice:attachSession",
 	] {
 		let classification = Classify(command);
 
 		assert_eq!(
 			classification.decision(),
+
 			Decision::Delegate,
+
 			"{} classified as {:?} ({})",
+
 			command,
+
 			classification.decision(),
+
 			classification.reason()
 		);
 	}
@@ -107,26 +124,42 @@ fn Fn() {
 	// Explicit notification-only discard rows.
 	for command in [
 		"telemetryAppender:log",
+
 		"telemetryAppender:flush",
+
 		"customEndpointTelemetry:publicLog",
+
 		"customEndpointTelemetry:publicLogError",
+
 		"logger:log",
+
 		"logger:info",
+
 		"logger:debug",
+
 		"logger:trace",
+
 		"logger:warn",
+
 		"logger:error",
+
 		"logger:critical",
+
 		"logger:flush",
 	] {
 		let classification = Classify(command);
 
 		assert_eq!(
 			classification.decision(),
+
 			Decision::DiscardAck,
+
 			"{} classified as {:?} ({})",
+
 			command,
+
 			classification.decision(),
+
 			classification.reason()
 		);
 	}

@@ -3,6 +3,7 @@
 /// One type the consumer emits.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The type name.
 	pub(crate) Name:String,
 
@@ -31,4 +32,5 @@ use super::{
 	Service::Struct as Service,
 	Variant::Struct as Variant,
 };
+
 use crate::Model::Operation::Operation::Struct as Operation;

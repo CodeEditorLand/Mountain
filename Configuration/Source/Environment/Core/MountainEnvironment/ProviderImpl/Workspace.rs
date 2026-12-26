@@ -27,4 +27,5 @@ pub mod Configuration;
 pub mod Document;
 
 pub use Configuration::*;
+
 pub use Document::*;

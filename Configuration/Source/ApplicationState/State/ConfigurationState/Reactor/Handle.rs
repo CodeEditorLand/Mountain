@@ -6,7 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use serde_json::Value;
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, ConfigurationReactor::ConfigurationReactor};
@@ -22,6 +24,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable `Arc<Value>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of this scope's tree.
 	Snapshot:Latest<Arc<Value>>,
 
@@ -36,6 +39,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty JSON object.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -87,6 +91,7 @@ impl Handle {
 	/// through this handle and its clones, so concurrent updates do not lose
 	/// each other's keys. Readers remain lock-free and are never blocked.
 	pub async fn Update<Transform>(&self, Transform:Transform)
+
 	where
 		Transform: FnOnce(&Value) -> Value, {
 		let _Gate = self.WriteGate.lock().await;
@@ -114,7 +119,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						ConfigurationReactor::new(Initial, ActorSnapshot),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 
@@ -134,6 +141,7 @@ impl Handle {
 		if Actor.send(Command::Replace { value, reply:Reply }).await.is_err() {
 			dev_log!(
 				"config",
+
 				"warn: [ConfigurationState] Configuration reactor is not \
 				 accepting commands; replace skipped"
 			);

@@ -4,6 +4,7 @@
 /// type, addresses, TTL, success flag and `None` error.
 #[test]
 fn Fn() {
+
 	let result = DNSResolutionResult {
 		addresses:vec!["127.0.0.1".to_string()],
 

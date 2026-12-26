@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Generate a machine ID from the platform serial or UUID, falling back to
 	/// hostname plus millisecond timestamp.
 	pub(in crate::IPC::ConfigurationBridge) async fn GenerateMachineID(
@@ -23,6 +24,7 @@ impl Struct {
 					Ok(json) => {
 						match json["SPHardwareDataType"][0]["serial_number"]
 							.as_str()
+
 						{
 							Some(serial) => {
 								return Ok(format!("mac-{}", serial));
@@ -99,8 +101,10 @@ impl Struct {
 
 		Ok(format!(
 			"fallback-{}-{}",
+
 			M!(M!(hostname::get() |> Context("Failed to get hostname"))?
 				|> Lossy),
+
 			M!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis())

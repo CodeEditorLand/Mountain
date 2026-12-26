@@ -7,6 +7,7 @@
 /// Returns the error from `Track::Syntax::Read` when the file cannot be read or
 /// parsed, or a message when no dispatch table with literal arms is found.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let Parsed = crate::Track::Syntax::Read::Fn(&Root.join(SOURCE))?;
 
 	let Vocabulary = VocabularyAt(&Root.join(VOCABULARY));

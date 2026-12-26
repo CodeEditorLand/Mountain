@@ -28,6 +28,7 @@ pub async fn Fn(
 
 	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	// The workbench inserts the `LocalPty` into `_ptys` only after this RPC
 	// resolves, so PTY output emitted before `localPty:start` would be dropped
 	// by its `onProcessData` handler (`_ptys.get(id)?.handleData(...)`). Ask
@@ -50,6 +51,7 @@ pub async fn Fn(
 					// loudly.
 					dev_log!(
 						"terminal",
+
 						"error: [localPty:createProcess] CreateTerminal \
 						 returned no usable id; response={:?}",
 						Response
@@ -79,6 +81,7 @@ pub async fn Fn(
 /// arguments. This handler folds them into the options object so task
 /// terminals get their working directory and environment.
 fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
+
 	let CwdArgument = Arguments
 		.get(1)
 		.and_then(Value::as_str)

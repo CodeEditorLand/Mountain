@@ -13,12 +13,14 @@ impl MountainEnvironment {
 
 		Item:LanguageStatusItem::Struct,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.LanguageStatusItems
-			.Insert(Handle.to_string(), serde_json::to_value(&Item)?);
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.LanguageStatusItems,
+			Insert(Handle.to_string(), serde_json::to_value(&Item)?)
+		);
 
 		Ok(())
 	}

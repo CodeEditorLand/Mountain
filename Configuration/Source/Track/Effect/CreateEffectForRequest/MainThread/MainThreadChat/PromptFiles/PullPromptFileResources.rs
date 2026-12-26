@@ -72,7 +72,7 @@ pub(in super::super) async fn Fn(
 		{
 			for Key in Previous {
 				if let Some(Key) = Key.as_str() {
-					Registry.Remove(Key);
+					crate::MainThreadWrite!(Registry, Remove(Key));
 				}
 			}
 		}
@@ -81,23 +81,32 @@ pub(in super::super) async fn Fn(
 
 		for Resource in &Resources {
 			if let Some(Key) = ResourceKey(Resource) {
-				Registry.Insert(Key.clone(), Resource.clone());
+				crate::MainThreadWrite!(
+					Registry,
+					Insert(Key.clone(), Resource.clone())
+				);
 
 				Keys.push(json!(Key));
 			}
 		}
+		crate::MainThreadWrite!(
+			State.PromptFileProviders,
+			UpdateEntry(Handle, move |Entry| {
+				Entry.insert("pulledAt".to_string(), json!(NowMillis()));
 
-		State.PromptFileProviders.UpdateEntry(Handle, |Entry| {
-			Entry.insert("pulledAt".to_string(), json!(NowMillis()));
+				Entry.insert(
+					"resourceCount".to_string(),
+					json!(Resources.len()),
+				);
 
-			Entry.insert("resourceCount".to_string(), json!(Resources.len()));
-
-			Entry.insert("resourceKeys".to_string(), Value::Array(Keys));
-		});
+				Entry.insert("resourceKeys".to_string(), Value::Array(Keys));
+			})
+		);
 	} else if Type == "prompt" {
-		State
-			.PromptFiles
-			.Insert(format!("{}:resources", Handle), Value::Array(Resources));
+		crate::MainThreadWrite!(
+			State.PromptFiles,
+			Insert(format!("{}:resources", Handle), Value::Array(Resources))
+		);
 	} else {
 		return false;
 	}

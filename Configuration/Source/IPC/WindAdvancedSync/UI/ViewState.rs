@@ -1,6 +1,7 @@
 /// View state
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// Zoom factor; `New` starts at 1.0.
 	pub zoom_level:f32,
 
@@ -21,7 +22,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

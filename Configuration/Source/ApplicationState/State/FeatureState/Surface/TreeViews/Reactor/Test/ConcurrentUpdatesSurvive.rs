@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -22,6 +23,7 @@ fn Fn() {
 				State
 					.AddOrUpdate(
 						format!("view{Index}"),
+
 						View(&format!("view{Index}")),
 					)
 					.await;
@@ -75,7 +77,9 @@ fn Fn() {
 				Shared
 					.CheckboxStates
 					.read(&format!("item{Index}"), |_, Value| *Value),
+
 				Some(true),
+
 				"every concurrent update must survive"
 			);
 		}
@@ -89,12 +93,18 @@ fn Fn() {
 }
 
 fn View(Identifier:&str) -> TreeViewStateDTO {
+
 	TreeViewStateDTO::New(
 		Identifier.to_string(),
+
 		None,
+
 		Some("cocoon-main".to_string()),
+
 		false,
+
 		false,
+
 		false,
 	)
 	.expect("tree view DTO")

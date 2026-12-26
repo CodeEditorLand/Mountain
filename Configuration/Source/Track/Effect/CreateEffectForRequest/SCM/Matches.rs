@@ -13,6 +13,7 @@
 /// Returns `true` when `MethodName` is `vscode.diff`, `$scm:openDiff`,
 /// `git.openChange`, `git.openFile` or starts with `$scm:`.
 pub fn Fn(MethodName:&str) -> bool {
+
 	MethodName == "git.openChange"
 		|| MethodName == "git.openFile"
 		|| crate::EffectClaims::Matches("SCM", MethodName)

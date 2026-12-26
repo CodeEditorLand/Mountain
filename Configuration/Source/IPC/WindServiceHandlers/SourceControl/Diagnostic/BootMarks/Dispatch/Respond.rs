@@ -4,6 +4,7 @@
 ///
 /// Answers `Value::Null` when the request id is missing or unknown.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let RequestID = match Arguments.first().and_then(Value::as_str) {
 		Some(ID) => ID.to_string(),
 
@@ -32,7 +33,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		None => {
 			dev_log!(
 				"diagnostic",
+
 				"getBootMarks: response for unknown request {}",
+
 				RequestID
 			);
 		},

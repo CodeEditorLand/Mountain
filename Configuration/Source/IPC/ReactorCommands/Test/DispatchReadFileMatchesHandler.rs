@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 
@@ -29,6 +30,7 @@ fn Fn() {
 
 		let Fast = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			&Arguments,
 		)
 		.await;
@@ -49,6 +51,7 @@ fn Fn() {
 
 		let UriOutcome = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			&UriArguments,
 		)
 		.await;
@@ -59,9 +62,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&[]
 			)
 			.await,
+
 			Some(Err("Missing file path".to_string()))
 		);
 
@@ -75,6 +80,7 @@ fn Fn() {
 
 		let FastMissing = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			&MissingArgs,
 		)
 		.await;

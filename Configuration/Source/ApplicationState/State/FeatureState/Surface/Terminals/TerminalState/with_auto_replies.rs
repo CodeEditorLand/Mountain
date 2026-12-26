@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::with_auto_replies: with_auto_replies
 
 impl Struct {
+
 	/// Runs `f` with the auto-reply rules for mutation while `Inner` is
 	/// locked.
 	pub fn with_auto_replies<R>(
@@ -17,6 +18,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

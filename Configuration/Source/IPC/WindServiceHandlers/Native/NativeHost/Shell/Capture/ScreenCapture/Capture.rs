@@ -2,6 +2,7 @@
 
 /// Run `screencapture` with `Args` plus a temporary target and read the PNG.
 pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Target = std::env::temp_dir()

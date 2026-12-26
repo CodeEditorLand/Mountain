@@ -12,6 +12,7 @@
 
 /// The renderer link: one dispatch handle and one event sink.
 pub trait Trait: Send + Sync {
+
 	/// Tauri handle owning the managed `ApplicationRunTime`; `None` when the
 	/// transport has no Tauri host.
 	fn Application_Handle(&self) -> Option<AppHandle>;
@@ -25,4 +26,5 @@ pub trait Trait: Send + Sync {
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;

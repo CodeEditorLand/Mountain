@@ -2,6 +2,7 @@
 
 /// Maps the hottest readable sensor temperature to a VS Code thermal state.
 pub(crate) fn Fn() -> &'static str {
+
 	let Ok(Components) = sysinfo::Components::new_with_refreshed_list() else {
 		return "unknown";
 	};

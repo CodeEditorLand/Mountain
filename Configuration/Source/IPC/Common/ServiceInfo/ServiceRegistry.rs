@@ -46,6 +46,7 @@ pub mod ImplDefault;
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Services keyed by `ServiceInfo::Struct::Name`.
 	pub Services:HashMap<String, ServiceInfo::Struct>,
 

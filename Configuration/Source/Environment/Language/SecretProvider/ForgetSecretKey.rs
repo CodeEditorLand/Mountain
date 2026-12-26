@@ -8,11 +8,13 @@ pub(crate) fn Fn(
 
 	Key:&str,
 ) {
+
 	let _ =
 		(&Environment.ApplicationState.Feature.MainThread.Services.SecretKeys)
 			.UpdateEntry(ExtensionIdentifier, |Entry| {
 				if let Some(Array) =
 					Entry.get_mut("keys").and_then(|Keys| Keys.as_array_mut())
+
 				{
 					Array.retain(|Existing| Existing.as_str() != Some(Key));
 				}
@@ -26,12 +28,16 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use keyring_core::{Entry, Error as KeyringError};
+
 use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Persist_Key,
 };
+
 use crate::dev_log;

@@ -18,6 +18,7 @@ pub(super) async fn Fn(
 
 	_Environment:Arc<MountainEnvironment>,
 ) -> Result<(), String> {
+
 	dev_log!("grpc", "[AirStart] Resolving Air sidecar binary path...");
 
 	// Air builds into its own per-element Target dir
@@ -73,6 +74,7 @@ pub(super) async fn Fn(
 	let BinaryPath = M!(Take_Some_Or(BinaryPath, P, {
 		dev_log!(
 			"grpc",
+
 			"warn: [AirStart] Air binary not found in resources or \
 			 target/debug; running without Air"
 		);
@@ -82,7 +84,9 @@ pub(super) async fn Fn(
 
 	dev_log!(
 		"grpc",
+
 		"[AirStart] Spawning Air binary at: {}",
+
 		BinaryPath.display()
 	);
 
@@ -93,15 +97,18 @@ pub(super) async fn Fn(
 		crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath)
 			.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
 			.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
+
 			// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 			// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
 			// for the AirClient-side convention.
 			.env(
 				"AIR_GRPC_BIND_ADDRESS",
+
 				Vine::Policy::Endpoint::AirAddress::Const,
 			)
 			.env(
 				"AIR_LOG_DIR",
+
 				std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
 					format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
 				}),
@@ -114,7 +121,9 @@ pub(super) async fn Fn(
 	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
 		dev_log!(
 			"grpc",
+
 			"warn: [AirStart] Failed to spawn Air ({}); running without Air",
+
 			Error
 		);
 
@@ -123,7 +132,9 @@ pub(super) async fn Fn(
 
 	dev_log!(
 		"grpc",
+
 		"[AirStart] Air spawned successfully (pid={:?})",
+
 		Child.id()
 	);
 
@@ -182,6 +193,7 @@ pub(super) async fn Fn(
 
 	match Vine::Client::Connection::ConnectToSideCar::Fn(
 		"air-main".to_string().clone(),
+
 		Address.clone(),
 	)
 	.await
@@ -189,7 +201,9 @@ pub(super) async fn Fn(
 		Ok(()) => {
 			dev_log!(
 				"grpc",
+
 				"[AirStart] Air gRPC connection established at {}",
+
 				Address
 			);
 		},
@@ -197,6 +211,7 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"grpc",
+
 				"warn: [AirStart] Air spawned but gRPC connect failed ({}); \
 				 workbench continues in degraded mode",
 				Error

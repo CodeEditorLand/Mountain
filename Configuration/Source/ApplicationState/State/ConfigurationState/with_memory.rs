@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_memory: with_memory
 
 impl Struct {
+
 	/// Runs `Access` with the current in-memory configuration layer (no
 	/// clone).
 	///
@@ -29,6 +30,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

@@ -12,11 +12,20 @@ pub(crate) fn Fn(
 
 	Value:Value,
 ) {
-	let _ = Registry.UpdateEntry(Scheme, |Entry| {
-		Entry.insert("state".to_string(), json!(State));
+	// The detached reactor command closure must own its captures, so the
+	// borrowed `State`/`Field` labels become owned strings first.
+	let State = State.to_string();
 
-		Entry.insert(Field.to_string(), Value);
-	});
+	let Field = Field.to_string();
+
+	let _ = crate::MainThreadWriteSync!(
+		Registry,
+		UpdateEntry(Scheme, move |Entry| {
+			Entry.insert("state".to_string(), json!(State));
+
+			Entry.insert(Field, Value);
+		})
+	);
 }
 
 use std::{

@@ -9,8 +9,10 @@
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Re-initializing and merging all \
 		 configurations..."
 	);
@@ -65,10 +67,12 @@ pub async fn Fn(
 		if let Some(Folder) = Folders.first() {
 			if let Some(FolderMap) = ReadAndParseConfigurationFile(
 				Environment,
+
 				&FolderSettingsPath(Folder),
 			)
 			.await?
 			.as_object()
+
 			{
 				MergeSettingsTrees(&mut merged, FolderMap);
 			}
@@ -116,6 +120,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Configuration merged successfully with {} \
 		 top-level keys.",
 		configuration_size
@@ -132,12 +137,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -149,6 +157,7 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	super::{
 		Merge::{

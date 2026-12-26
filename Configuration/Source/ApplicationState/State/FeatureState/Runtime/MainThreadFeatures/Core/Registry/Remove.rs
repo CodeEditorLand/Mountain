@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Remove: Remove
 
-impl Struct {
+impl Legacy {
 	/// Removes and returns the value stored under `Key`.
 	pub fn Remove(&self, Key:&str) -> Option<Value> {
 		self.Entries.lock().remove(Key)
@@ -19,4 +19,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

@@ -15,6 +15,7 @@
 
 /// Open a progress report by emitting `sky://progress/start`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	let Title = M!(Params |> Key("title") |> Texted |> Map(|S| S.to_string()));
@@ -31,6 +32,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

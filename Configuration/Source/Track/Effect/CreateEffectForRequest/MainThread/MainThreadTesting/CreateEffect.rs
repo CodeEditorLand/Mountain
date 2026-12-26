@@ -126,6 +126,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"registerTestController" => {
 			effect!(run_time, {
@@ -146,13 +147,18 @@ pub fn Fn<R:Runtime>(
 
 				let Capabilities = ValueAt(&Parameters, 2);
 
-				State.Controllers.Insert(
-					ControllerID.clone(),
-					json!({
-						"capabilities": Capabilities,
-						"controllerId": ControllerID,
-						"label": Label,
-					}),
+				crate::MainThreadWrite!(
+					State.Controllers,
+
+					Insert(
+						ControllerID.clone(),
+
+						json!({
+							"capabilities": Capabilities,
+							"controllerId": ControllerID,
+							"label": Label,
+						}),
+					)
 				);
 
 				// Keep the Testing trait registry in sync so a
@@ -169,6 +175,7 @@ pub fn Fn<R:Runtime>(
 
 					ProviderState.Controllers.insert(
 						ControllerID.clone(),
+
 						TestControllerState::Struct {
 							ControllerIdentifier:ControllerID.clone(),
 
@@ -199,6 +206,7 @@ pub fn Fn<R:Runtime>(
 					ProviderState
 						.InsertController(
 							ControllerID.clone(),
+
 							TestControllerState::Struct {
 								ControllerIdentifier:ControllerID.clone(),
 
@@ -221,6 +229,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://tests/controller-created",
+
 					json!({
 						"capabilities": Capabilities,
 						"controllerId": ControllerID,
@@ -247,7 +256,11 @@ pub fn Fn<R:Runtime>(
 					return Ok(json!(null));
 				}
 
-				State.Controllers.Remove(&ControllerID);
+				crate::MainThreadWrite!(
+					State.Controllers,
+
+					Remove(&ControllerID)
+				);
 
 				#[cfg(not(feature = "ReactorTestProvider"))]
 				let _ = {
@@ -281,14 +294,16 @@ pub fn Fn<R:Runtime>(
 
 				for Key in State.Profiles.Keys() {
 					if Key.starts_with(&ProfilePrefix) {
-						State.Profiles.Remove(&Key);
+						crate::MainThreadWrite!(State.Profiles, Remove(&Key));
 
 						if let Some(ProfileID) =
 							Key.strip_prefix(&ProfilePrefix)
+
 						{
 							let _ =
 								run_time.Environment.ApplicationHandle.emit(
 									"sky://tests/profile-removed",
+
 									json!({
 										"controllerId": ControllerID,
 										"profileId": ProfileID,
@@ -300,7 +315,7 @@ pub fn Fn<R:Runtime>(
 
 				for Key in State.RunConfigs.Keys() {
 					if Key.starts_with(&ProfilePrefix) {
-						State.RunConfigs.Remove(&Key);
+						crate::MainThreadWrite!(State.RunConfigs, Remove(&Key));
 					}
 				}
 
@@ -316,7 +331,7 @@ pub fn Fn<R:Runtime>(
 						.unwrap_or(false);
 
 					if Belongs {
-						State.Items.Remove(&Key);
+						crate::MainThreadWrite!(State.Items, Remove(&Key));
 					}
 				}
 
@@ -350,6 +365,7 @@ pub fn Fn<R:Runtime>(
 
 							!matches!(
 								Status,
+
 								"passed"
 									| "failed"
 									| "skipped"
@@ -364,23 +380,24 @@ pub fn Fn<R:Runtime>(
 							.Environment
 							.SendTestingNotification(
 								"cancelExtensionTestRun",
+
 								json!([RunID.clone(), Value::Null]),
 							)
 							.await;
 					}
 
-					State.Runs.Remove(&RunID);
+					crate::MainThreadWrite!(State.Runs, Remove(&RunID));
 
-					State.Outputs.Remove(&RunID);
+					crate::MainThreadWrite!(State.Outputs, Remove(&RunID));
 
-					State.Coverage.Remove(&RunID);
+					crate::MainThreadWrite!(State.Coverage, Remove(&RunID));
 
-					State.Messages.Remove(&RunID);
+					crate::MainThreadWrite!(State.Messages, Remove(&RunID));
 
 					run_time.Environment.DisposeTestRun(&RunID).await;
 				}
 
-				State.Diffs.Remove(&ControllerID);
+				crate::MainThreadWrite!(State.Diffs, Remove(&ControllerID));
 
 				run_time.Environment.PublishDefaultRunProfiles().await;
 
@@ -406,13 +423,22 @@ pub fn Fn<R:Runtime>(
 				}
 
 				if !State.Controllers.Contains(&ControllerID) {
-					State.Controllers.Insert(
-						ControllerID.clone(),
-						json!({ "controllerId": ControllerID }),
+					crate::MainThreadWrite!(
+						State.Controllers,
+
+						Insert(
+							ControllerID.clone(),
+
+							json!({ "controllerId": ControllerID }),
+						)
 					);
 				}
 
-				State.Controllers.Merge(ControllerID, Update);
+				crate::MainThreadWrite!(
+					State.Controllers,
+
+					Merge(ControllerID, Update)
+				);
 
 				Ok(json!(null))
 			})
@@ -442,13 +468,19 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if !ControllerID.is_empty() && !ProfileID.is_empty() {
-					State.Profiles.Insert(
-						format!("{}/{}", ControllerID, ProfileID),
-						Profile.clone(),
+					crate::MainThreadWrite!(
+						State.Profiles,
+
+						Insert(
+							format!("{}/{}", ControllerID, ProfileID),
+
+							Profile.clone(),
+						)
 					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/profile",
+
 						json!({ "profile": Profile }),
 					);
 
@@ -476,13 +508,14 @@ pub fn Fn<R:Runtime>(
 
 				let Key = format!("{}/{}", ControllerID, ProfileID);
 
-				State.Profiles.Remove(&Key);
+				crate::MainThreadWrite!(State.Profiles, Remove(&Key));
 
-				State.RunConfigs.Remove(&Key);
+				crate::MainThreadWrite!(State.RunConfigs, Remove(&Key));
 
 				if !ControllerID.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/profile-removed",
+
 						json!({
 							"controllerId": ControllerID,
 							"profileId": ProfileIDValue,
@@ -516,18 +549,31 @@ pub fn Fn<R:Runtime>(
 				let Key = format!("{}/{}", ControllerID, ProfileID);
 
 				if State.Profiles.Contains(&Key) {
-					State.Profiles.Merge(Key.clone(), Update.clone());
+					crate::MainThreadWrite!(
+						State.Profiles,
+
+						Merge(Key.clone(), Update.clone())
+					);
 				}
 
 				if State.RunConfigs.Contains(&Key) {
-					State.RunConfigs.Merge(Key, Update.clone());
+					crate::MainThreadWrite!(
+						State.RunConfigs,
+
+						Merge(Key, Update.clone())
+					);
 				} else {
-					State.RunConfigs.Insert(Key, Update.clone());
+					crate::MainThreadWrite!(
+						State.RunConfigs,
+
+						Insert(Key, Update.clone())
+					);
 				}
 
 				if !ControllerID.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/profile-updated",
+
 						json!({
 							"controllerId": ControllerID,
 							"profileId": ProfileIDValue,
@@ -605,28 +651,38 @@ pub fn Fn<R:Runtime>(
 						.cloned()
 						.unwrap_or_else(|| json!([]));
 
-					let RunID = format!("test-run-{}", State.NextRunID.Next());
+					let RunID = format!(
+						"test-run-{}",
 
-					State.Runs.Insert(
-						RunID.clone(),
-						json!({
-							"controllerId": ControllerID,
-							"exclude": Exclude,
-							"group": Group,
-							"include": TestIDs,
-							"phase": "RunStarted",
-							"preserveFocus": PreserveFocus,
-							"profileId": ProfileID,
-							"results": {},
-							"runId": RunID,
-							"startedAt": NowMillis(),
-							"status": "running",
-							"tasks": {},
-						}),
+						crate::MainThreadNext!(State.NextRunID)
+					);
+
+					crate::MainThreadWrite!(
+						State.Runs,
+
+						Insert(
+							RunID.clone(),
+
+							json!({
+								"controllerId": ControllerID,
+								"exclude": Exclude,
+								"group": Group,
+								"include": TestIDs,
+								"phase": "RunStarted",
+								"preserveFocus": PreserveFocus,
+								"profileId": ProfileID,
+								"results": {},
+								"runId": RunID,
+								"startedAt": NowMillis(),
+								"status": "running",
+								"tasks": {},
+							}),
+						)
 					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-started",
+
 						json!({
 							"continuous": false,
 							"controllerId": ControllerID,
@@ -666,9 +722,13 @@ pub fn Fn<R:Runtime>(
 
 					let Response = ProxyCocoon(
 						&run_time,
+
 						IPCTarget::Enum::ExtHostTesting,
+
 						"runControllerTests",
+
 						RPCParams,
+
 						300000,
 					)
 					.await;
@@ -733,16 +793,30 @@ pub fn Fn<R:Runtime>(
 								"testId": TestID,
 							});
 
-							State.Runs.UpdateEntry(&RunID, |Run| {
-								let Results = Run
-									.entry("results".to_string())
-									.or_insert_with(|| json!({}));
+							let TestIDForUpdate = TestID.clone();
 
-								if let Some(Object) = Results.as_object_mut() {
-									Object
-										.insert(TestID.clone(), Record.clone());
-								}
-							});
+							let RecordForUpdate = Record.clone();
+
+							crate::MainThreadWrite!(
+								State.Runs,
+
+								UpdateEntry(&RunID, move |Run| {
+									let Results = Run
+										.entry("results".to_string())
+										.or_insert_with(|| json!({}));
+
+									if let Some(Object) =
+										Results.as_object_mut()
+
+									{
+										Object.insert(
+											TestIDForUpdate.clone(),
+
+											RecordForUpdate.clone(),
+										);
+									}
+								})
+							);
 
 							let Label = Envelope
 								.get("FullName")
@@ -774,6 +848,7 @@ pub fn Fn<R:Runtime>(
 					if !ErrorUpdates.is_empty() {
 						let _ = run_time.Environment.ApplicationHandle.emit(
 							"sky://tests/run-updated",
+
 							json!({
 								"controllerId": ControllerID,
 								"runId": RunID,
@@ -794,22 +869,29 @@ pub fn Fn<R:Runtime>(
 						RunStatusFromResults(&Results)
 					};
 
-					State.Runs.Update(&RunID, |Entry| {
-						if let Some(Object) = Entry.as_object_mut() {
-							Object.insert(
-								"status".to_string(),
-								Value::String(Status.to_string()),
-							);
+					crate::MainThreadWrite!(
+						State.Runs,
 
-							Object.insert(
-								"finishedAt".to_string(),
-								json!(NowMillis()),
-							);
-						}
-					});
+						Update(&RunID, move |Entry| {
+							if let Some(Object) = Entry.as_object_mut() {
+								Object.insert(
+									"status".to_string(),
+
+									Value::String(Status.to_string()),
+								);
+
+								Object.insert(
+									"finishedAt".to_string(),
+
+									json!(NowMillis()),
+								);
+							}
+						})
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-ended",
+
 						json!({
 							"controllerId": ControllerID,
 							"results": Results,
@@ -847,6 +929,7 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or("")
 					.to_string();
 
+				#[cfg(not(feature = "ReactorMainThread"))]
 				let RunID = DTO
 					.get("id")
 					.and_then(Value::as_str)
@@ -854,6 +937,15 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or_else(|| {
 						format!("test-run-{}", State.NextRunID.Next())
 					});
+
+				#[cfg(feature = "ReactorMainThread")]
+				let RunID = match DTO.get("id").and_then(Value::as_str) {
+					Some(ID) => ID.to_string(),
+
+					None => {
+						format!("test-run-{}", State.NextRunID.Next().await)
+					},
+				};
 
 				let ProfileID = DTO
 					.pointer("/profile/id")
@@ -880,27 +972,33 @@ pub fn Fn<R:Runtime>(
 				let Persist =
 					DTO.get("persist").cloned().unwrap_or_else(|| json!(true));
 
-				State.Runs.Insert(
-					RunID.clone(),
-					json!({
-						"continuous": Continuous,
-						"controllerId": ControllerID,
-						"exclude": Exclude,
-						"include": Include,
-						"phase": "RunStarted",
-						"persist": Persist,
-						"preserveFocus": PreserveFocus,
-						"profileId": ProfileID,
-						"results": {},
-						"runId": RunID,
-						"startedAt": NowMillis(),
-						"status": "running",
-						"tasks": {},
-					}),
+				crate::MainThreadWrite!(
+					State.Runs,
+
+					Insert(
+						RunID.clone(),
+
+						json!({
+							"continuous": Continuous,
+							"controllerId": ControllerID,
+							"exclude": Exclude,
+							"include": Include,
+							"phase": "RunStarted",
+							"persist": Persist,
+							"preserveFocus": PreserveFocus,
+							"profileId": ProfileID,
+							"results": {},
+							"runId": RunID,
+							"startedAt": NowMillis(),
+							"status": "running",
+							"tasks": {},
+						}),
+					)
 				);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://tests/run-started",
+
 					json!({
 						"continuous": Continuous,
 						"controllerId": ControllerID,
@@ -946,22 +1044,29 @@ pub fn Fn<R:Runtime>(
 
 				let Status = RunStatusFromResults(&Results);
 
-				State.Runs.Update(&RunID, |Entry| {
-					if let Some(Object) = Entry.as_object_mut() {
-						Object.insert(
-							"status".to_string(),
-							Value::String(Status.to_string()),
-						);
+				crate::MainThreadWrite!(
+					State.Runs,
 
-						Object.insert(
-							"finishedAt".to_string(),
-							json!(NowMillis()),
-						);
-					}
-				});
+					Update(&RunID, move |Entry| {
+						if let Some(Object) = Entry.as_object_mut() {
+							Object.insert(
+								"status".to_string(),
+
+								Value::String(Status.to_string()),
+							);
+
+							Object.insert(
+								"finishedAt".to_string(),
+
+								json!(NowMillis()),
+							);
+						}
+					})
+				);
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://tests/run-ended",
+
 					json!({
 						"controllerId": ControllerID,
 						"results": Results,
@@ -999,18 +1104,31 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if !TaskID.is_empty() {
-					State.Runs.UpdateEntry(&RunID, |Run| {
-						let Tasks = Run
-							.entry("tasks".to_string())
-							.or_insert_with(|| json!({}));
+					let TaskIDForUpdate = TaskID.clone();
 
-						if let Some(Object) = Tasks.as_object_mut() {
-							Object.insert(TaskID.clone(), Task.clone());
-						}
-					});
+					let TaskForUpdate = Task.clone();
+
+					crate::MainThreadWrite!(
+						State.Runs,
+
+						UpdateEntry(&RunID, move |Run| {
+							let Tasks = Run
+								.entry("tasks".to_string())
+								.or_insert_with(|| json!({}));
+
+							if let Some(Object) = Tasks.as_object_mut() {
+								Object.insert(
+									TaskIDForUpdate.clone(),
+
+									TaskForUpdate.clone(),
+								);
+							}
+						})
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/task-started",
+
 						json!({
 							"runId": RunID,
 							"task": Task,
@@ -1036,16 +1154,25 @@ pub fn Fn<R:Runtime>(
 				let TaskID = KeyAt(&Parameters, 1);
 
 				if !TaskID.is_empty() {
-					State.Runs.UpdateEntry(&RunID, |Run| {
-						if let Some(Tasks) =
-							Run.get_mut("tasks").and_then(Value::as_object_mut)
-						{
-							Tasks.remove(&TaskID);
-						}
-					});
+					let TaskIDForUpdate = TaskID.clone();
+
+					crate::MainThreadWrite!(
+						State.Runs,
+
+						UpdateEntry(&RunID, move |Run| {
+							if let Some(Tasks) = Run
+								.get_mut("tasks")
+								.and_then(Value::as_object_mut)
+
+							{
+								Tasks.remove(&TaskIDForUpdate);
+							}
+						})
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/task-finished",
+
 						json!({
 							"runId": RunID,
 							"taskId": TaskID,
@@ -1107,26 +1234,37 @@ pub fn Fn<R:Runtime>(
 									"testId": TestID,
 								});
 
-								State.Runs.UpdateEntry(&RunID, |Run| {
-									let Results = Run
-										.entry("results".to_string())
-										.or_insert_with(|| json!({}));
+								let TestIDForUpdate = TestID.clone();
 
-									if let Some(Object) =
-										Results.as_object_mut()
-									{
-										Object.insert(
-											TestID.clone(),
-											Record.clone(),
-										);
-									}
-								});
+								let RecordForUpdate = Record.clone();
+
+								crate::MainThreadWrite!(
+									State.Runs,
+
+									UpdateEntry(&RunID, move |Run| {
+										let Results = Run
+											.entry("results".to_string())
+											.or_insert_with(|| json!({}));
+
+										if let Some(Object) =
+											Results.as_object_mut()
+
+										{
+											Object.insert(
+												TestIDForUpdate.clone(),
+
+												RecordForUpdate.clone(),
+											);
+										}
+									},)
+								);
 
 								let _ = run_time
 									.Environment
 									.ApplicationHandle
 									.emit(
 										"sky://tests/result",
+
 										json!({
 											"controllerId": ControllerID,
 											"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
@@ -1142,18 +1280,25 @@ pub fn Fn<R:Runtime>(
 						},
 
 						"output" => {
-							State.Outputs.Append(RunID.clone(), Update.clone());
+							crate::MainThreadWrite!(
+								State.Outputs,
+
+								Append(RunID.clone(), Update.clone())
+							);
 						},
 
 						"messages" => {
-							State
-								.Messages
-								.Append(RunID.clone(), Update.clone());
+							crate::MainThreadWrite!(
+								State.Messages,
+
+								Append(RunID.clone(), Update.clone())
+							);
 						},
 
 						"tests" => {
 							if let Some(Tests) =
 								Update.get("tests").and_then(Value::as_array)
+
 							{
 								for Test in Tests {
 									let TestID = Test
@@ -1169,14 +1314,20 @@ pub fn Fn<R:Runtime>(
 
 										if let Some(Object) =
 											Stored.as_object_mut()
+
 										{
 											Object.insert(
 												"controllerId".to_string(),
+
 												json!(ControllerID),
 											);
 										}
 
-										State.Items.Insert(TestID, Stored);
+										crate::MainThreadWrite!(
+											State.Items,
+
+											Insert(TestID, Stored)
+										);
 									}
 								}
 							}
@@ -1185,12 +1336,17 @@ pub fn Fn<R:Runtime>(
 						"markRetired" => {
 							if let Some(TestIDs) =
 								Update.get("testIds").and_then(Value::as_array)
+
 							{
 								for TestID in TestIDs {
 									let Key = KeyText(TestID);
 
 									if !Key.is_empty() {
-										State.Retired.Insert(Key, json!(true));
+										crate::MainThreadWrite!(
+											State.Retired,
+
+											Insert(Key, json!(true))
+										);
 									}
 								}
 							}
@@ -1202,6 +1358,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = run_time.Environment.ApplicationHandle.emit(
 					"sky://tests/run-updated",
+
 					json!({
 						"controllerId": ControllerID,
 						"runId": RunID,
@@ -1241,7 +1398,11 @@ pub fn Fn<R:Runtime>(
 						"type": "output",
 					});
 
-					State.Outputs.Append(RunID.clone(), Update.clone());
+					crate::MainThreadWrite!(
+						State.Outputs,
+
+						Append(RunID.clone(), Update.clone())
+					);
 
 					let ControllerID = State
 						.Runs
@@ -1251,6 +1412,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-updated",
+
 						json!({
 							"controllerId": ControllerID,
 							"runId": RunID,
@@ -1279,12 +1441,17 @@ pub fn Fn<R:Runtime>(
 				let Coverage = ValueAt(&Parameters, 2);
 
 				if !RunID.is_empty() {
-					State.Coverage.Append(
-						RunID.clone(),
-						json!({
-							"coverage": Coverage,
-							"taskId": TaskID,
-						}),
+					crate::MainThreadWrite!(
+						State.Coverage,
+
+						Append(
+							RunID.clone(),
+
+							json!({
+								"coverage": Coverage,
+								"taskId": TaskID,
+							}),
+						)
 					);
 
 					let ControllerID = State
@@ -1295,6 +1462,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/coverage",
+
 						json!({
 							"controllerId": ControllerID,
 							"coverage": Coverage,
@@ -1333,7 +1501,11 @@ pub fn Fn<R:Runtime>(
 						"type": "messages",
 					});
 
-					State.Messages.Append(RunID.clone(), Update.clone());
+					crate::MainThreadWrite!(
+						State.Messages,
+
+						Append(RunID.clone(), Update.clone())
+					);
 
 					let ControllerID = State
 						.Runs
@@ -1343,6 +1515,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-updated",
+
 						json!({
 							"controllerId": ControllerID,
 							"runId": RunID,
@@ -1377,23 +1550,34 @@ pub fn Fn<R:Runtime>(
 				let TestStateValue = TestState.as_u64().unwrap_or(0);
 
 				if !RunID.is_empty() && !TestID.is_empty() {
-					State.Runs.UpdateEntry(&RunID, |Run| {
-						let Results = Run
-							.entry("results".to_string())
-							.or_insert_with(|| json!({}));
+					let TestIDForUpdate = TestID.clone();
 
-						if let Some(Object) = Results.as_object_mut() {
-							Object.insert(
-								TestID.clone(),
-								json!({
-									"duration": Duration,
-									"state": TestStateValue,
-									"taskId": TaskID,
-									"testId": TestID,
-								}),
-							);
-						}
-					});
+					let TaskIDForUpdate = TaskID.clone();
+
+					let DurationForUpdate = Duration.clone();
+
+					crate::MainThreadWrite!(
+						State.Runs,
+
+						UpdateEntry(&RunID, move |Run| {
+							let Results = Run
+								.entry("results".to_string())
+								.or_insert_with(|| json!({}));
+
+							if let Some(Object) = Results.as_object_mut() {
+								Object.insert(
+									TestIDForUpdate.clone(),
+
+									json!({
+										"duration": DurationForUpdate,
+										"state": TestStateValue,
+										"taskId": TaskIDForUpdate,
+										"testId": TestIDForUpdate,
+									}),
+								);
+							}
+						})
+					);
 
 					let ControllerID = State
 						.Runs
@@ -1403,6 +1587,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/result",
+
 						json!({
 							"controllerId": ControllerID,
 							"duration": Duration,
@@ -1416,6 +1601,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-updated",
+
 						json!({
 							"controllerId": ControllerID,
 							"runId": RunID,
@@ -1491,13 +1677,18 @@ pub fn Fn<R:Runtime>(
 							}
 						}
 
-						State.Items.Insert(TestID, Stored);
+						crate::MainThreadWrite!(
+							State.Items,
+
+							Insert(TestID, Stored)
+						);
 					}
 				}
 
 				if !RunID.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-updated",
+
 						json!({
 							"controllerId": ControllerID,
 							"runId": RunID,
@@ -1534,7 +1725,11 @@ pub fn Fn<R:Runtime>(
 
 				for Key in Keys {
 					if !Key.is_empty() {
-						State.Retired.Insert(Key, json!(true));
+						crate::MainThreadWrite!(
+							State.Retired,
+
+							Insert(Key, json!(true))
+						);
 					}
 				}
 
@@ -1570,13 +1765,15 @@ pub fn Fn<R:Runtime>(
 
 					Accumulated.extend(Incoming);
 
-					State.Diffs.Insert(
-						ControllerID.clone(),
-						Value::Array(Accumulated),
+					crate::MainThreadWrite!(
+						State.Diffs,
+
+						Insert(ControllerID.clone(), Value::Array(Accumulated),)
 					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/diff",
+
 						json!({
 							"controllerId": ControllerID,
 							"diff": Diff,
@@ -1597,7 +1794,11 @@ pub fn Fn<R:Runtime>(
 					.MainThread
 					.Testing;
 
-				State.DiffSubscribers.Insert("active".to_string(), json!(true));
+				crate::MainThreadWrite!(
+					State.DiffSubscribers,
+
+					Insert("active".to_string(), json!(true))
+				);
 
 				let mut Diff:Vec<Value> = Vec::new();
 
@@ -1696,9 +1897,11 @@ pub fn Fn<R:Runtime>(
 					.MainThread
 					.Testing;
 
-				State
-					.DiffSubscribers
-					.Insert("active".to_string(), json!(false));
+				crate::MainThreadWrite!(
+					State.DiffSubscribers,
+
+					Insert("active".to_string(), json!(false))
+				);
 
 				Ok(json!(null))
 			})
@@ -1741,6 +1944,7 @@ pub fn Fn<R:Runtime>(
 
 							None => {
 								TaskID.is_empty()
+
 									|| Entry
 										.get("taskId")
 										.map(KeyText)
@@ -1773,6 +1977,7 @@ pub fn Fn<R:Runtime>(
 								|| (StoredURI.get("path").is_some()
 									&& StoredURI.get("path")
 										== URIArg.get("path"))
+
 								|| (StoredURI.get("external").is_some()
 									&& StoredURI.get("external")
 										== URIArg.get("external"))
@@ -1794,9 +1999,13 @@ pub fn Fn<R:Runtime>(
 							if !CoverageID.is_empty() {
 								if let Ok(Value::Array(Items)) = ProxyCocoon(
 									&run_time,
+
 									IPCTarget::Enum::ExtHostTesting,
+
 									"getCoverageDetails",
+
 									json!([CoverageID, Value::Null,]),
+
 									15000,
 								)
 								.await
@@ -1811,6 +2020,7 @@ pub fn Fn<R:Runtime>(
 								if let Some(Detailed) = Coverage
 									.get("detailedCoverage")
 									.and_then(Value::as_array)
+
 								{
 									Details.extend(Detailed.iter().cloned());
 								}
@@ -1863,11 +2073,13 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.SendTestingNotification(
 						"cancelExtensionTestRun",
+
 						json!([
 							RunOption
 								.clone()
 								.map(Value::String)
 								.unwrap_or(Value::Null),
+
 							TaskOption
 								.clone()
 								.map(Value::String)
@@ -1895,8 +2107,10 @@ pub fn Fn<R:Runtime>(
 											.unwrap_or("");
 
 										Run.get("finishedAt").is_none()
+
 											&& !matches!(
 												Status,
+
 												"passed"
 													| "failed"
 													| "skipped"
@@ -1930,32 +2144,41 @@ pub fn Fn<R:Runtime>(
 
 					let CancelledAt = NowMillis();
 
-					State.Runs.Update(&RunKey, |Entry| {
-						if let Some(Object) = Entry.as_object_mut() {
-							Object.insert(
-								"cancelledAt".to_string(),
-								json!(CancelledAt),
-							);
+					crate::MainThreadWrite!(
+						State.Runs,
 
-							Object.insert(
-								"finishedAt".to_string(),
-								json!(CancelledAt),
-							);
+						Update(&RunKey, move |Entry| {
+							if let Some(Object) = Entry.as_object_mut() {
+								Object.insert(
+									"cancelledAt".to_string(),
 
-							Object.insert(
-								"phase".to_string(),
-								json!("Cancelled"),
-							);
+									json!(CancelledAt),
+								);
 
-							Object.insert(
-								"status".to_string(),
-								json!("cancelled"),
-							);
-						}
-					});
+								Object.insert(
+									"finishedAt".to_string(),
+
+									json!(CancelledAt),
+								);
+
+								Object.insert(
+									"phase".to_string(),
+
+									json!("Cancelled"),
+								);
+
+								Object.insert(
+									"status".to_string(),
+
+									json!("cancelled"),
+								);
+							}
+						})
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://tests/run-ended",
+
 						json!({
 							"controllerId": ControllerID,
 							"results": Results,
@@ -2014,7 +2237,9 @@ pub fn Fn<R:Runtime>(
 }
 
 use Common::IPC::DTO::Target as IPCTarget;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -2027,6 +2252,7 @@ use crate::{
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 };
+
 use super::{
 	super::super::Utilities::{
 		KeyAt::Fn as KeyAt,

@@ -12,6 +12,7 @@
 
 /// Injects `extHostTerminalId` into a launch-config object for the provider.
 pub(crate) fn Fn(Options:Value, ExtHostTerminalID:Option<String>) -> Value {
+
 	let mut Object:serde_json::Map<String, Value> = match Options {
 		Value::Object(Map) => Map,
 
@@ -30,6 +31,7 @@ pub(crate) fn Fn(Options:Value, ExtHostTerminalID:Option<String>) -> Value {
 		if !ExtHostTerminalID.is_empty() {
 			Object.insert(
 				"extHostTerminalId".to_string(),
+
 				json!(ExtHostTerminalID),
 			);
 		}

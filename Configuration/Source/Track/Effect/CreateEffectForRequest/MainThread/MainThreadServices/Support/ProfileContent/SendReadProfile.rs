@@ -28,14 +28,10 @@ pub async fn Fn(
 	)
 	.await
 	.map_err(|Error| format!("{:?}", Error))?;
-
-	Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.ProfileContent
-		.Insert(ID.to_string(), Result.clone());
+	crate::MainThreadWrite!(
+		Environment.ApplicationState.Feature.MainThread.Services.ProfileContent,
+		Insert(ID.to_string(), Result.clone())
+	);
 
 	Ok(Result)
 }

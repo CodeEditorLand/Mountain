@@ -35,6 +35,7 @@
 
 #[async_trait]
 impl Synchronization::Trait for MountainEnvironment {
+
 	/// Writes the user-data snapshot to the local sync file.
 	///
 	/// # Errors
@@ -69,6 +70,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync directory {} unavailable: {Error}",
+
 					Directory.display()
 				),
 			}
@@ -91,7 +93,9 @@ impl Synchronization::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} bytes exceeds the {} byte limit",
+
 					Body.len(),
+
 					MaxSnapshotBytes::Const
 				),
 			});
@@ -106,6 +110,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync staging file {} unwritable: {Error}",
+
 					Staging.display()
 				),
 			});
@@ -118,6 +123,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} not replaced: {Error}",
+
 					Target.display()
 				),
 			});
@@ -125,8 +131,11 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workingcopy",
+
 			"[SyncProvider] PushUserData wrote {} bytes to {}",
+
 			Body.len(),
+
 			Target.display()
 		);
 
@@ -149,12 +158,15 @@ impl Synchronization::Trait for MountainEnvironment {
 			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {
 				dev_log!(
 					"workingcopy",
+
 					"[SyncProvider] PullUserData: no snapshot at {}",
+
 					Target.display()
 				);
 
 				return Store::Foundation::Discard::Ack_With::Fn::<
 					Error_Common::Enum,
+
 				>(
 					Store::Foundation::Discard::Reason::Struct::New(
 						"Environment:SynchronizationProvider",
@@ -166,6 +178,7 @@ impl Synchronization::Trait for MountainEnvironment {
 				return Err(Error_Common::Enum::IPCError {
 					Description:format!(
 						"sync snapshot {} unreadable: {Error}",
+
 						Target.display()
 					),
 				});
@@ -177,6 +190,7 @@ impl Synchronization::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"sync snapshot {} is not JSON: {Error}",
+
 						Target.display()
 					),
 				}
@@ -186,6 +200,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} envelope is not a JSON object",
+
 					Target.display()
 				),
 			});
@@ -197,6 +212,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} has a missing or invalid updatedAt field",
+
 					Target.display()
 				),
 			});
@@ -209,6 +225,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"sync snapshot {} has no object data field",
+
 					Target.display()
 				),
 			});
@@ -216,9 +233,13 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workingcopy",
+
 			"[SyncProvider] PullUserData read {} bytes from {} (updatedAt={})",
+
 			Body.len(),
+
 			Target.display(),
+
 			UpdatedAt.unwrap_or(0.0)
 		);
 
@@ -239,8 +260,11 @@ use Common::{
 	Synchronization,
 	Synchronization::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;

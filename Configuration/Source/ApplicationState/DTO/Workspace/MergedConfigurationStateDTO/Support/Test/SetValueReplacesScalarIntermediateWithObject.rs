@@ -2,6 +2,7 @@
 
 #[test]
 fn Set_Value_Replaces_Scalar_Intermediate_With_Object() {
+
 	let mut DTO =
 		MergedConfigurationStateDTO::Create(json!({ "editor": "on" }));
 
@@ -13,6 +14,7 @@ fn Set_Value_Replaces_Scalar_Intermediate_With_Object() {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::{

@@ -33,6 +33,7 @@ use Reactor::{Capability::Capability, Routing::Contract};
 pub struct Sources(u8);
 
 impl Sources {
+
 	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
 	pub const EffectClaim:Self = Self(1 << 0);
 
@@ -84,6 +85,7 @@ impl Sources {
 /// Accumulated provenance of one canonical id.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+
 	/// First non-empty owner in registration (routing precedence) order.
 	pub owner:String,
 
@@ -103,11 +105,13 @@ pub struct Record {
 /// Routing fact provenance keyed by canonical descriptor id.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Provenance {
+
 	/// Records sorted by id.
 	entries:BTreeMap<String, Record>,
 }
 
 impl Provenance {
+
 	/// Create an empty provenance map.
 	pub fn new() -> Self { Self::default() }
 

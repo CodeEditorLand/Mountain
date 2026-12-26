@@ -11,11 +11,11 @@ impl MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Handle = State.NextLanguageStatusID.Next() as u32;
+		let Handle = crate::MainThreadNext!(State.NextLanguageStatusID) as u32;
+		crate::MainThreadWrite!(
 
 		State
-			.LanguageStatusItems
-			.Insert(Handle.to_string(), serde_json::to_value(&LanguageStatusItem::Struct {
+			.LanguageStatusItems, Insert(Handle.to_string(), serde_json::to_value(&LanguageStatusItem::Struct {
 			AccessibilityInformation:None,
 
 			Busy:false,
@@ -33,7 +33,7 @@ impl MountainEnvironment {
 			Severity:LanguageStatusItem::LanguageStatusSeverity::Enum::Information,
 
 			Text:String::new(),
-		})?);
+		})?));
 
 		Ok(Handle)
 	}

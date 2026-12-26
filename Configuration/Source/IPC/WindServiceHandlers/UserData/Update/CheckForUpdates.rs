@@ -24,6 +24,7 @@
 ///
 /// Never returns `Err`; a feed failure is reported in the `error` field.
 pub async fn Fn() -> Result<Value, String> {
+
 	let Current = Current_Version();
 
 	match Latest_Release().await {

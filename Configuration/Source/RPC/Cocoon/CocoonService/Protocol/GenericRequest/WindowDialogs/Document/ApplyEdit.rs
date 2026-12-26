@@ -22,10 +22,12 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let URI = M!(Text_Nested(Params, "uri")).to_string();
 
 	match Environment.ApplicationHandle.emit(
 		"sky://editor/applyEdits",
+
 		json!({ "edits": M!(
 		Params
 			|> Key("edits")
@@ -37,6 +39,7 @@ pub fn Fn(
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": true }),
 			)
 		},
@@ -44,7 +47,9 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("editor.applyEdits: {}", Error),
 			)
 		},
@@ -52,8 +57,11 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

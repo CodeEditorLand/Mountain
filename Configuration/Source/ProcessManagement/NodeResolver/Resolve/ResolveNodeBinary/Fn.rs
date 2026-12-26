@@ -15,6 +15,7 @@
 
 /// Returns the cached Node resolution, resolving and caching it on first call.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
+
 	match Resolved::Const.get() {
 		Some(Cached) => {
 			return Cached.clone();
@@ -29,9 +30,13 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		Some(Reported) => {
 			dev_log!(
 				"cocoon",
+
 				"[NodeResolver] Using: {} (source={}, version={})",
+
 				Found.Path.display(),
+
 				Found.Source.AsLabel(),
+
 				Reported
 			);
 
@@ -41,8 +46,11 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 		None => {
 			dev_log!(
 				"cocoon",
+
 				"[NodeResolver] Using: {} (source={}, version=unknown)",
+
 				Found.Path.display(),
+
 				Found.Source.AsLabel()
 			);
 		},
@@ -58,6 +66,7 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::Struct {
 use tauri::{AppHandle, Runtime};
 
 use super::Resolved;
+
 use crate::{
 	ProcessManagement::NodeResolver::{
 		Contract::ResolvedNode,

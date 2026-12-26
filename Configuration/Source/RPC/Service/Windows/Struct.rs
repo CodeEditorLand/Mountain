@@ -3,6 +3,7 @@
 /// Window-management service handle.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Registered windows keyed by label.
 	Windows:Arc<Mutex<BTreeMap<String, WindowRecord::Struct>>>,
 }

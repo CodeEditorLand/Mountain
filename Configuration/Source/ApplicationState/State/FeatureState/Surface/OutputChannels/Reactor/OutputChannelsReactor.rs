@@ -16,6 +16,7 @@ use super::{Command::Command, Snapshot::Type as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a
 /// writer that awaits the reply can immediately observe it.
 pub struct OutputChannelsReactor {
+
 	/// The channel table owned by this actor.
 	Channels:SnapshotMap,
 
@@ -24,6 +25,7 @@ pub struct OutputChannelsReactor {
 }
 
 impl OutputChannelsReactor {
+
 	/// Creates a reactor owning the rows of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
@@ -66,6 +68,7 @@ impl OutputChannelsReactor {
 }
 
 impl Reactor for OutputChannelsReactor {
+
 	type Command = Command;
 
 	type Event = ();

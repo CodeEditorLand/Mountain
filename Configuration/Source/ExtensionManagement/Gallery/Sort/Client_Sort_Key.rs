@@ -5,6 +5,7 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	SortBy:&str,
 ) -> Option<&'static str> {
+
 	match SortBy.trim() {
 		"Title" | "title" | "name" => Some("displayName"),
 

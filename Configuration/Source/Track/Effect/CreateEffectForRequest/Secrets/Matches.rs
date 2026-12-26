@@ -12,5 +12,6 @@
 
 /// Returns whether `MethodName` is one of the secret-storage methods.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Secrets").contains(&MethodName)
 }

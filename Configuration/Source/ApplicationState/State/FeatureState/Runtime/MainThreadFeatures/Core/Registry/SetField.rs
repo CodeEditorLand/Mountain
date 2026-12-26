@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::SetField: SetField
 
-impl Struct {
+impl Legacy {
 	/// Sets the field `Field` of the object stored under `Key`; `false` when
 	/// `Key` is absent.
 	pub fn SetField(&self, Key:&str, Field:&str, FieldValue:Value) -> bool {
@@ -22,4 +22,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

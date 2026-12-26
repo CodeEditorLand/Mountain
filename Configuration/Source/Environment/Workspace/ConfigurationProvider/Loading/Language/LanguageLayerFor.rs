@@ -5,6 +5,7 @@
 /// `[<Identifier>]` block last). Used by `GetConfigurationValue` to overlay
 /// language values on the effective base.
 pub(crate) fn Fn(Layer:&Value, Identifier:&str) -> Map<String, Value> {
+
 	let mut Merged = Map::new();
 
 	for (_, Block) in MatchingLanguageBlocks(Layer, Identifier) {
@@ -24,12 +25,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -41,6 +45,7 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees,
 	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> {
@@ -11,6 +12,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Snapshot of all active sessions. Used by diagnostic dev_log surfaces
 	/// and the reverse-RPC dispatch when no session-id is supplied.
 	pub fn GetAllDebugSessions(&self) -> HashMap<String, DebugSessionEntry> {
@@ -35,6 +37,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

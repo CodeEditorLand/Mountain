@@ -11,6 +11,7 @@ pub(in super::super) fn Fn(
 
 	Text:&str,
 ) {
+
 	match Channel.is_empty() || Text.is_empty() {
 		true => return,
 
@@ -24,7 +25,9 @@ pub(in super::super) fn Fn(
 		.OutputChannels
 		.update_or_insert(
 			Channel.to_string(),
+
 			OutputChannelStateDTO::default(),
+
 			|_, Entry, _| {
 				let _ = Entry.Append(Text);
 			},
@@ -42,6 +45,7 @@ pub(in super::super) async fn Fn(
 
 	Text:&str,
 ) {
+
 	match Channel.is_empty() || Text.is_empty() {
 		true => return,
 

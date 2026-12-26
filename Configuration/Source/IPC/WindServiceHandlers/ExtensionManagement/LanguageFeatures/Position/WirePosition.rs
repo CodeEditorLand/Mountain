@@ -7,6 +7,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
 	Position_:&Position::Struct,
 ) -> Value {
+
 	json!({
 		"column": Position_.Column.saturating_add(1),
 		"lineNumber": Position_.LineNumber.saturating_add(1),
@@ -22,8 +23,11 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use serde::Serialize;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{

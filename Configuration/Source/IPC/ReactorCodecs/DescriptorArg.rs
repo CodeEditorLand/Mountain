@@ -19,6 +19,7 @@ use Reactor::Codec::Shape;
 /// Where a descriptor argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DescriptorArgSource {
+
 	/// Read `args[index]`.
 	Positional(usize),
 
@@ -36,6 +37,7 @@ pub enum DescriptorArgSource {
 }
 
 impl DescriptorArgSource {
+
 	/// Convert a `ReactorCommands` argument source into the codec source.
 	#[cfg(feature = "ReactorCommands")]
 	pub fn From_ArgSource(
@@ -56,6 +58,7 @@ impl DescriptorArgSource {
 /// One declared argument of a command descriptor codec.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DescriptorArg {
+
 	/// Human-facing argument name verbatim from `ArgSpec`.
 	pub name:String,
 

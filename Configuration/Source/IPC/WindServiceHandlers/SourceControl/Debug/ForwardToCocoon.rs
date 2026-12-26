@@ -19,6 +19,7 @@ pub(super) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	dev_log!("ipc", "{}: {} (→ Cocoon)", tag, command);
 
 	let payload = CocoonPayload::Fn(arguments);
@@ -26,8 +27,11 @@ pub(super) async fn Fn(
 	if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		Ok(crate::Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
+
 			command.to_string(),
+
 			payload,
+
 			10_000,
 		)
 		.await

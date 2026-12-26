@@ -20,6 +20,7 @@ pub fn Fn(
 
 	app_state:&Arc<ApplicationState>,
 ) -> tauri::async_runtime::JoinHandle<()> {
+
 	// -------------------------------------------------------------------------
 	// [Backend] [Dirs] Ensure userdata directories exist
 	//
@@ -104,7 +105,9 @@ pub fn Fn(
 
 	dev_log!(
 		"lifecycle",
+
 		"[Lifecycle] [Dirs] Static application root: {}",
+
 		SkyTargetDir.display()
 	);
 

@@ -3,6 +3,7 @@
 /// Derives the profile -> preset table from the generated `Kind: "Profile"`
 /// rows (the same source `Route::Lookup::Profile_Route::Fn` consumes).
 pub fn Fn() -> Vec<(&'static str, &'static str)> {
+
 	ROUTES
 		.iter()
 		.filter(|Row| Row.Kind == "Profile")

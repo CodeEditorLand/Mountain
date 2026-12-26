@@ -10,6 +10,7 @@ pub(crate) async fn Fn(
 
 	path:&PathBuf,
 ) -> Result<Stat::Struct, Error_Common::Enum> {
+
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	let metadata = fs::metadata(path).await.map_err(|error| {
@@ -33,11 +34,14 @@ pub(crate) async fn Fn(
 		.map_err(|error| {
 			Error_Common::Enum::FromStandardIOError(
 				error,
+
 				path.clone(),
+
 				"StatFile.FileType",
 			)
 		})?
 		.is_symlink()
+
 	{
 		file_type |= Type::Enum::SymbolicLink as u8;
 	}
@@ -75,6 +79,7 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
+
 use tokio::fs;
 
 use super::super::super::super::{

@@ -21,8 +21,10 @@ pub(in super::super) async fn Fn(
 ) -> Vec<Value> {
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
-
-	State.Variables.Insert(RequestID.to_string(), json!([]));
+	crate::MainThreadWrite!(
+		State.Variables,
+		Insert(RequestID.to_string(), json!([]))
+	);
 
 	let _ = ReverseRequest(
 		run_time,

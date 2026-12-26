@@ -11,6 +11,7 @@
 
 /// Initialize the static asset cache
 pub(crate) fn Fn() {
+
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};

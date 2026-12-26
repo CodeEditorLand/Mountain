@@ -29,10 +29,13 @@
 //!   feature off those paths keep their original implementation unchanged.
 //! - The opt-in hooks in `Protocols` route `AuthenticationProvider`'s
 //!   `ExtHostAuthentication$*` requests, `LanguageModelProvider`'s
-//!   `ReverseRequest` protocol wires and `CommentsProvider`'s
-//!   `SendProvideCommentingRanges` request through `Invoke_Protocol`; with the
-//!   feature off those callers keep their original `ProxyCocoon` /
-//!   `SendRequest` paths.
+//!   `ReverseRequest` protocol wires, `CommentsProvider`'s request senders and
+//!   the `MainThreadLanguageModels` AI settings-search `$startSearch` fan-out
+//!   through `Invoke_Protocol` / `Invoke_Protocol_Within`; with the feature off
+//!   those callers keep their original `ProxyCocoon` / `SendRequest` paths.
+//!   Fire-and-forget provider notifications stay off the request proactor; with
+//!   `ReactorBestEffort` compiled they are submitted verbatim to the bounded
+//!   best-effort notification proactor and non-accepted outcomes are logged.
 //! - A missing provider or extension host is either delegated to the existing
 //!   provider path (`Fallback::Legacy`/`Degraded`) or returned as a structured
 //!   `ProviderGap` error (`Fallback::Unavailable`); no path turns it into a
@@ -54,8 +57,10 @@
 //!   kinds. Explicit-method hierarchy invocations (`InvokeProviderMethod`),
 //!   resolve/release callbacks and the `ProvideRawValue` direct arm still use
 //!   their existing paths. For non-`ProviderType` protocols only
-//!   request/response wires are hooked; fire-and-forget notifications stay on
-//!   their existing paths.
+//!   request/response wires are admitted by the proactor; fire-and-forget
+//!   notifications keep their notification semantics (direct `SendNotification`
+//!   with explicit error/log handling, or the bounded `ReactorBestEffort`
+//!   notification proactor when compiled).
 //! - Cancellation is cooperative at await points: dropping the `Invoke` future
 //!   or the `Pending` handle cancels the operation and drops the provider
 //!   future, which triggers the existing `CancelOnDrop` forward cancellation; a

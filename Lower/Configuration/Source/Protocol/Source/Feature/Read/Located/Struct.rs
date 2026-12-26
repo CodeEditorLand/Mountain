@@ -2,6 +2,7 @@
 
 /// The undeclared features a walk collects, with their locations.
 pub(crate) struct Struct<'a> {
+
 	pub(crate) Declared:&'a BBTreeSet<String>,
 
 	pub(crate) Source:&'a str,

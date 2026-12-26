@@ -10,6 +10,7 @@
 
 /// Forwards the server's stdout/stderr lines to the dev log.
 pub(crate) fn Fn(Process:&mut tokio::process::Child) {
+
 	if let Some(Stdout) = Process.stdout.take() {
 		tauri::async_runtime::spawn(async move {
 			let mut Lines = BufReader::new(Stdout).lines();

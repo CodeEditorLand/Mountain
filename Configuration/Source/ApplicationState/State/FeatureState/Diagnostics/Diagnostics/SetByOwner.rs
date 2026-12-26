@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
+
 	/// Sets all diagnostics for a specific owner.
 	pub fn SetByOwner(
 		&self,
@@ -14,6 +15,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}
@@ -21,6 +23,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
+
 	/// Sets all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -38,6 +41,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}

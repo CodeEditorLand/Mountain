@@ -3,8 +3,10 @@
 /// One external-URI-opener candidate for a scheme.
 #[derive(Clone, Debug)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal)
+
 struct Struct
 {
+
 	/// Opener id supplied by the extension.
 	pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) OpenerID:
 		String,

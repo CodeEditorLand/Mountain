@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Contains: Contains
 
-impl Struct {
+impl Legacy {
 	/// Returns `true` when `Key` is present.
 	pub fn Contains(&self, Key:&str) -> bool {
 		self.Entries.lock().contains_key(Key)
@@ -19,4 +19,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

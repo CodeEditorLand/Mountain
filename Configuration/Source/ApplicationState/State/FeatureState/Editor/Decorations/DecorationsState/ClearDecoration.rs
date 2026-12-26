@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::ClearDecoration: ClearDecoration
 
 impl Struct {
+
 	/// Remove the decoration for a URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn ClearDecoration(&self, URI:&str) {
@@ -8,7 +9,9 @@ impl Struct {
 
 		dev_log!(
 			"decorations",
+
 			"[DecorationsState] Decoration cleared for: {}",
+
 			URI
 		);
 	}
@@ -26,7 +29,9 @@ impl Struct {
 
 		dev_log!(
 			"decorations",
+
 			"[DecorationsState] Decoration cleared for: {}",
+
 			URI
 		);
 	}

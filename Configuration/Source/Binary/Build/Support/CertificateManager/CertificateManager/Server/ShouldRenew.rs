@@ -10,6 +10,7 @@
 //! - Unparseable validity forces renewal.
 
 impl Struct {
+
 	/// Check if a certificate should be renewed
 	///
 	/// Returns true if the certificate is expiring within
@@ -22,6 +23,7 @@ impl Struct {
 				// If we can't parse validity, err on the side of renewal
 				dev_log!(
 					"security",
+
 					"warn: could not parse certificate validity, forcing \
 					 renewal"
 				);
@@ -33,4 +35,5 @@ impl Struct {
 }
 
 use super::super::Struct;
+
 use crate::dev_log;

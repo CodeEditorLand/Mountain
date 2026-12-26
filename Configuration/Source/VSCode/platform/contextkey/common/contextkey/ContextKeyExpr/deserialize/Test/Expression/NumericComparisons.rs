@@ -4,6 +4,7 @@
 /// missing key.
 #[test]
 fn NumericComparisons() {
+
 	let Context = json!({ "groupCount": 3 });
 
 	assert!(EvaluateClause(Some("groupCount > 2"), &Context));

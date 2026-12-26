@@ -14,21 +14,24 @@ pub(crate) fn Fn(
 
 	Selector:Value,
 ) {
-	State.ContextProviders.Insert(
-		ProviderHandle.to_string(),
-		json!({
-			"handle": ProviderHandle,
+	crate::MainThreadWriteSync!(
+		State.ContextProviders,
+		Insert(
+			ProviderHandle.to_string(),
+			json!({
+				"handle": ProviderHandle,
 
-			"id": ProviderID,
+				"id": ProviderID,
 
-			"kind": Kind,
+				"kind": Kind,
 
-			"registeredAt": NowMillis::Fn(),
+				"registeredAt": NowMillis::Fn(),
 
-			"selector": Selector,
+				"selector": Selector,
 
-			"sidecar": SideCarIdentifier,
-		}),
+				"sidecar": SideCarIdentifier,
+			}),
+		)
 	);
 }
 

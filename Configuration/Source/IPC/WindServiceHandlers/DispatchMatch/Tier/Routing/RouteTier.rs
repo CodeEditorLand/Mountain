@@ -3,6 +3,7 @@
 /// "Tier resolution" table).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Enum {
+
 	/// Mountain-native Rust handlers (the default for most prefixes).
 	Mountain,
 

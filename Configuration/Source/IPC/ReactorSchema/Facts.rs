@@ -30,10 +30,12 @@ pub const EFFECT_CLAIMS:&str =
 
 /// Read one string field from a fact row, or the empty string when absent.
 pub fn Text(Row:&serde_json::Value, Field:&str) -> String {
+
 	Row.get(Field).and_then(serde_json::Value::as_str).unwrap_or("").to_string()
 }
 
 /// Parse an embedded JSON array of rows; malformed documents yield no rows.
 pub fn Rows(Source:&str) -> Vec<serde_json::Value> {
+
 	serde_json::from_str(Source).unwrap_or_default()
 }

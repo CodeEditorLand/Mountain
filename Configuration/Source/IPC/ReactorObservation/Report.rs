@@ -24,6 +24,7 @@ use super::Failure::Failure;
 /// Aggregated native IPC observation counters and retained details.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Report {
+
 	/// Cumulative observations recorded in the routing ledger.
 	pub total:u64,
 

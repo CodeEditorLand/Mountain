@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.DebugConsoles
@@ -13,6 +14,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.Sessions
@@ -29,6 +31,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

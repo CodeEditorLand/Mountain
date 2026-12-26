@@ -35,6 +35,10 @@ pub struct Struct {
 
 pub mod ImplDefault;
 
+/// Editor-state reactor tests (only compiled under `ReactorMainThread`).
+#[cfg(feature = "ReactorMainThread")]
+pub mod Reactor;
+
 use std::collections::BTreeMap;
 
 use std::sync::atomic::AtomicU64;

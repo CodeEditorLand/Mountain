@@ -16,6 +16,7 @@ pub mod ImplFrom;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Directory URL (`file://...`) for the folder.
 	pub URI:String,
 

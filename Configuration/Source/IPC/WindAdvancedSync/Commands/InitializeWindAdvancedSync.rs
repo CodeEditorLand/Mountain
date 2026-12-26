@@ -4,6 +4,7 @@ pub fn Fn(
 
 	runtime:Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Initializing Wind advanced synchronization");
 
 	let sync = Arc::new(WindAdvancedSync::new(runtime));
@@ -19,6 +20,7 @@ pub fn Fn(
 			Err(e) => {
 				dev_log!(
 					"ipc",
+
 					"error: [WindAdvancedSync] Failed to start \
 					 synchronization: {}",
 					e
@@ -39,7 +41,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

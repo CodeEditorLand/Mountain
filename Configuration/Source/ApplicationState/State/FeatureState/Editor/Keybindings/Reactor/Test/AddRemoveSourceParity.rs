@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = KeybindingState::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -17,8 +18,11 @@ fn Fn() {
 		State
 			.AddKeybindingFromSource(
 				"cmd.ext".to_string(),
+
 				"ctrl+e".to_string(),
+
 				None,
+
 				"ext.one".to_string(),
 			)
 			.await;
@@ -26,8 +30,11 @@ fn Fn() {
 		State
 			.AddKeybindingFromSource(
 				"cmd.ext".to_string(),
+
 				"ctrl+alt+e".to_string(),
+
 				Some("editorFocus".to_string()),
+
 				"ext.two".to_string(),
 			)
 			.await;
@@ -35,8 +42,11 @@ fn Fn() {
 		State
 			.AddKeybindingFromSource(
 				"cmd.only".to_string(),
+
 				"ctrl+o".to_string(),
+
 				None,
+
 				"ext.one".to_string(),
 			)
 			.await;
@@ -48,6 +58,7 @@ fn Fn() {
 		// Lookup precedence: first matching entry in insertion order.
 		assert_eq!(
 			State.LookupKeybinding("cmd.ext"),
+
 			Some("ctrl+e".to_string())
 		);
 
@@ -83,8 +94,11 @@ fn Fn() {
 		State
 			.AddKeybindingFromSource(
 				"cmd.ext.extra".to_string(),
+
 				"ctrl+x".to_string(),
+
 				None,
+
 				"ext.one".to_string(),
 			)
 			.await;
@@ -101,6 +115,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.LookupKeybinding("cmd.user"),
+
 			Some("ctrl+u".to_string())
 		);
 
@@ -138,6 +153,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.LookupKeybinding("cmd.clone"),
+
 			Some("ctrl+k".to_string())
 		);
 

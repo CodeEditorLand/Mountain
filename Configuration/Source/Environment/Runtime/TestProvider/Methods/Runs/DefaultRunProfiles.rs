@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DefaultRunProfiles: leaf
 
 impl MountainEnvironment {
+
 	/// Builds the vanilla default-profile map (`controllerId -> profileId[]`)
 	/// from the published profiles marked `isDefault`.
 	pub(crate) fn DefaultRunProfiles(&self) -> Value {
@@ -18,6 +19,7 @@ impl MountainEnvironment {
 				.get("isDefault")
 				.and_then(Value::as_bool)
 				.unwrap_or(false)
+
 			{
 				continue;
 			}
@@ -48,10 +50,12 @@ impl MountainEnvironment {
 			if let Value::Array(List) = Profiles
 				.entry(ControllerID)
 				.or_insert_with(|| Value::Array(Vec::new()))
+
 			{
 				if !List
 					.iter()
 					.any(|Each| Each.as_str() == Some(ProfileID.as_str()))
+
 				{
 					List.push(json!(ProfileID));
 				}
@@ -71,14 +75,18 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::super::super::MountainEnvironment::{
 	MountainEnvironment,
 	SubscriptionProvider,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

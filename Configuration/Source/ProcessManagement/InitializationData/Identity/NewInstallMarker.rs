@@ -14,6 +14,7 @@
 /// `environment.isNewAppInstall` new-install state:
 /// `User/globalStorage/storage.json`.
 pub fn Fn(AppDataDir:&Path) -> PathBuf {
+
 	AppDataDir.join(Storage::GlobalStorageDir::Const).join("storage.json")
 }
 

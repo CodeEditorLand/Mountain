@@ -23,8 +23,10 @@
 pub(in crate::Command::Bootstrap::Commands::VSCodeOpen) fn Fn(
 	Scheme:&str,
 ) -> bool {
+
 	matches!(
 		Scheme,
+
 		"http"
 			| "https"
 			| "mailto"

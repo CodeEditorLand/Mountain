@@ -2,6 +2,7 @@
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Reporter:&Struct,
 ) -> f64 {
+
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 

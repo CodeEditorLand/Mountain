@@ -1,6 +1,7 @@
 /// Log directory under the app-data prefix (or temp fallback) and the session
 /// stamp.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> PathBuf {
+
 	let Stamp = SessionTimestamp::Fn();
 
 	(match AppDataPrefix::Fn() {

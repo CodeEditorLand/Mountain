@@ -11,6 +11,7 @@
 
 /// Removes `LockPath` only when it is still malformed.
 pub fn Fn(LockPath:&FSPath) {
+
 	if matches!(Read::Fn(LockPath), Err(ReadFailure::Malformed)) {
 		let _ = std::fs::remove_file(LockPath);
 	}

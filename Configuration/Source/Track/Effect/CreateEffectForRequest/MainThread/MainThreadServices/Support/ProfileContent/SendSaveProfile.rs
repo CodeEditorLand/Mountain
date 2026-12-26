@@ -30,17 +30,13 @@ pub async fn Fn(
 	)
 	.await
 	.map_err(|Error| format!("{:?}", Error))?;
-
-	Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.ProfileContent
-		.Insert(
+	crate::MainThreadWrite!(
+		Environment.ApplicationState.Feature.MainThread.Services.ProfileContent,
+		Insert(
 			ID.to_string(),
 			json!({ "content": Content, "name": Name, "result": Result }),
-		);
+		)
+	);
 
 	Ok(Result)
 }

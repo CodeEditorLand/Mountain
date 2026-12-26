@@ -4,6 +4,7 @@
 /// navigation-history reactor.
 #[test]
 fn test_push_truncates_forward_tail_reactor() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()

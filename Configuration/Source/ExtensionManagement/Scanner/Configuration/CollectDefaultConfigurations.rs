@@ -8,6 +8,7 @@
 /// Returns `Error_Common::Enum::Unknown` when a circular configuration
 /// reference is detected.
 pub fn Fn(State:&ApplicationState) -> Result<Value, Error_Common::Enum> {
+
 	let mut MergedDefaults = Map::new();
 
 	let mut ScanError = None;
@@ -85,8 +86,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

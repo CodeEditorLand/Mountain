@@ -14,6 +14,7 @@
 
 /// Returns the parsed `RecentlyOpened.json`, or the empty envelope.
 pub fn Fn() -> Result<Value, String> {
+
 	let Path = super::Path::Fn();
 
 	match std::fs::read_to_string(&Path) {

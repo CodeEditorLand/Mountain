@@ -10,6 +10,7 @@
 //! - Clones the `Arc`; returns `None` for an unknown or closed channel.
 
 impl Struct {
+
 	/// Returns the connection registered under `ChannelID`.
 	pub(in super::super) fn Connection(
 		&self,

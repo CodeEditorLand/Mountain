@@ -12,6 +12,7 @@
 /// Returns the next numeric extHost request identifier for drop/paste edit
 /// provider calls.
 pub(crate) fn Fn() -> u64 {
+
 	RequestIdentifierCounter::Const.fetch_add(1, Ordering::Relaxed)
 }
 

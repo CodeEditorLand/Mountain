@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Storage::Provider::Trait for MountainEnvironment {
+
 	/// Retrieves a value from either global or workspace storage.
 	///
 	/// Returns `Ok(None)` for an empty key.
@@ -18,8 +19,11 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		dev_log!(
 			"storage",
+
 			"[StorageProvider] Getting value from {} scope for key: {}",
+
 			(if IsGlobalScope { "Global" } else { "Workspace" }),
+
 			Key
 		);
 
@@ -41,14 +45,28 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			return Ok(None);
 		}
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		if MigrateStorageMap(StorageMap) {
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
+		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
 		let Stored = StorageMap.read(Key, |_, Value| Value.clone());
@@ -61,17 +79,36 @@ impl Storage::Provider::Trait for MountainEnvironment {
 					OpenOutcome::Expired => {
 						StorageMap.remove(Key);
 
+						#[cfg(feature = "ReactorMementos")]
+						StorageHandle.ClearValue(Key).await;
+
+						#[cfg(not(feature = "ReactorMementos"))]
 						QueueStorageWrite(
 							self,
+
 							IsGlobalScope,
-							Arc::clone(StorageMap),
+
+							StorageMap.clone(),
+						);
+
+						#[cfg(feature = "ReactorMementos")]
+						QueueStorageWrite(
+							self,
+
+							IsGlobalScope,
+
+							StorageHandle.Snapshot(),
 						);
 
 						EmitStorageChanged(
 							self,
+
 							IsGlobalScope,
+
 							Some(Key),
+
 							true,
+
 							None,
 						);
 
@@ -124,9 +161,13 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		UpdateStorageValueInternal(
 			self,
+
 			IsGlobalScope,
+
 			Key,
+
 			ValueToSet,
+
 			ExpiresAtUnixMilliseconds,
 		)
 		.await
@@ -140,18 +181,34 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
+
 			"[StorageProvider] Getting all values from {} scope.",
+
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		if MigrateStorageMap(StorageMap) {
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
+		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
 		// Snapshot the entries first, then open any sealed/compressed/expiring
@@ -189,17 +246,28 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		if !ExpiredKeys.is_empty() {
 			for Key in &ExpiredKeys {
+				#[cfg(feature = "ReactorMementos")]
+				StorageHandle.ClearValue(Key.as_str()).await;
+
 				StorageMap.remove(Key.as_str());
 			}
 
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+			#[cfg(not(feature = "ReactorMementos"))]
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+
+			#[cfg(feature = "ReactorMementos")]
+			QueueStorageWrite(self, IsGlobalScope, StorageHandle.Snapshot());
 
 			for Key in &ExpiredKeys {
 				EmitStorageChanged(
 					self,
+
 					IsGlobalScope,
+
 					Some(Key.as_str()),
+
 					true,
+
 					None,
 				);
 			}
@@ -224,7 +292,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"storage-verbose",
+
 			"[StorageProvider] Setting all values for {} scope.",
+
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
@@ -243,6 +313,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			if EncodedSize(Value) > MaximumValueBytes {
 				return Err(QuotaError(
 					"FullState",
+
 					format!(
 						"Value for key '{}' exceeds the maximum allowed size \
 						 of 10MB",
@@ -268,13 +339,27 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		CheckMapQuota(&DeserializedState, "FullState")?;
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
 			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
 		} else {
 			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
 		};
 
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
 		ReplaceStorageMap(&StorageMap, &DeserializedState);
+
+		#[cfg(feature = "ReactorMementos")]
+		StorageHandle.ReplaceSnapshot(&StorageMap).await;
 
 		QueueStorageWrite(self, IsGlobalScope, StorageMap);
 
@@ -291,6 +376,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<Vec<String>, Error_Common::Enum> {
 		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
 			self,
+
 			IsGlobalScope,
 		)
 		.await?;
@@ -310,6 +396,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	{
 		let All = <Self as Storage::Provider::Trait>::GetAllStorage(
 			self,
+
 			IsGlobalScope,
 		)
 		.await?;
@@ -343,14 +430,28 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		ValidateStorageKey(&Key)?;
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		if MigrateStorageMap(StorageMap) {
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
+		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
 		let Stored =
@@ -371,6 +472,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 						ArgumentName:"Key".into(),
 						Reason:format!(
 							"Stored expiry envelope for '{}' has no value field",
+
 							Key
 						),
 					});
@@ -382,26 +484,40 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			WrapStoredValueWithExpiry(Inner, ExpiresAtUnixMilliseconds);
 
 		CheckSingleWriteQuota(
-			StorageMap,
+			&StorageMap,
+
 			&Key,
+
 			Some(&NewStored),
+
 			"ExpiresAtUnixMilliseconds",
 		)?;
 
 		let NewStoredForOpen = NewStored.clone();
 
+		#[cfg(feature = "ReactorMementos")]
+		StorageHandle.SetValue(Key.clone(), NewStored.clone()).await;
+
 		let _ = StorageMap.insert(Key.clone(), NewStored);
 
-		QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(not(feature = "ReactorMementos"))]
+		QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+
+		#[cfg(feature = "ReactorMementos")]
+		QueueStorageWrite(self, IsGlobalScope, StorageHandle.Snapshot());
 
 		match OpenStorageEntry(&Key, &NewStoredForOpen, NowMilliseconds()).await
 		{
 			OpenOutcome::Value(Value) => {
 				EmitStorageChanged(
 					self,
+
 					IsGlobalScope,
+
 					Some(Key.as_str()),
+
 					false,
+
 					Some(&Value),
 				);
 			},
@@ -409,13 +525,30 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			OpenOutcome::Expired | OpenOutcome::Omitted => {
 				StorageMap.remove(Key.as_str());
 
-				QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+				#[cfg(feature = "ReactorMementos")]
+				StorageHandle.ClearValue(Key.as_str()).await;
+
+				#[cfg(not(feature = "ReactorMementos"))]
+				QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+
+				#[cfg(feature = "ReactorMementos")]
+				QueueStorageWrite(
+					self,
+
+					IsGlobalScope,
+
+					StorageHandle.Snapshot(),
+				);
 
 				EmitStorageChanged(
 					self,
+
 					IsGlobalScope,
+
 					Some(Key.as_str()),
+
 					true,
+
 					None,
 				);
 			},
@@ -445,10 +578,21 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.Snapshot()
+		} else {
+			self.ApplicationState
+				.Configuration
+				.MementoWorkSpaceStorage
+				.Snapshot()
 		};
 
 		let Stored = StorageMap.read(Key, |_, Value| Value.clone());
@@ -482,29 +626,54 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let ValueToSet = Value::String(Encoded.clone());
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		if MigrateStorageMap(StorageMap) {
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
+		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
 		let Stored = PrepareStoredValue(&Key, &ValueToSet, None).await;
 
-		CheckSingleWriteQuota(StorageMap, &Key, Some(&Stored), "Bytes")?;
+		CheckSingleWriteQuota(&StorageMap, &Key, Some(&Stored), "Bytes")?;
+
+		#[cfg(feature = "ReactorMementos")]
+		StorageHandle.SetValue(Key.clone(), Stored.clone()).await;
 
 		let _ = StorageMap.insert(Key.clone(), Stored);
 
-		QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(not(feature = "ReactorMementos"))]
+		QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+
+		#[cfg(feature = "ReactorMementos")]
+		QueueStorageWrite(self, IsGlobalScope, StorageHandle.Snapshot());
 
 		EmitStorageChanged(
 			self,
+
 			IsGlobalScope,
+
 			Some(Key.as_str()),
+
 			false,
+
 			Some(&ValueToSet),
 		);
 
@@ -532,14 +701,28 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			});
 		}
 
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		if MigrateStorageMap(StorageMap) {
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
+		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
 		let Stored = match StorageMap.read(Key, |_, Value| Value.clone()) {
@@ -554,7 +737,20 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			OpenOutcome::Expired => {
 				StorageMap.remove(Key);
 
-				QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+				#[cfg(feature = "ReactorMementos")]
+				StorageHandle.ClearValue(Key).await;
+
+				#[cfg(not(feature = "ReactorMementos"))]
+				QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+
+				#[cfg(feature = "ReactorMementos")]
+				QueueStorageWrite(
+					self,
+
+					IsGlobalScope,
+
+					StorageHandle.Snapshot(),
+				);
 
 				EmitStorageChanged(self, IsGlobalScope, Some(Key), true, None);
 
@@ -573,13 +769,27 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		Operations:Vec<(String, Option<Value>)>,
 	) -> Result<(), Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
 			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
 		} else {
 			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
 		};
 
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
+			&self.ApplicationState.Configuration.MementoGlobalStorage
+		} else {
+			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
 		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
 			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
@@ -628,14 +838,21 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		ReplaceStorageMap(&StorageMap, &Staged);
 
+		#[cfg(feature = "ReactorMementos")]
+		StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
 		QueueStorageWrite(self, IsGlobalScope, StorageMap);
 
 		for (Key, Deleted, Value) in Emitted {
 			EmitStorageChanged(
 				self,
+
 				IsGlobalScope,
+
 				Some(Key.as_str()),
+
 				Deleted,
+
 				Value.as_ref(),
 			);
 		}
@@ -665,6 +882,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 				ArgumentName:"Keys".into(),
 				Reason:format!(
 					"At most {} keys may be registered for sync",
+
 					MaximumSyncKeys
 				),
 			});
@@ -702,14 +920,28 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		IsGlobalScope:bool,
 	) -> Result<Value, Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
+			self.ApplicationState.Configuration.MementoGlobalStorage.clone()
+		} else {
+			self.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
+		};
+
+		#[cfg(feature = "ReactorMementos")]
+		let StorageHandle = if IsGlobalScope {
 			&self.ApplicationState.Configuration.MementoGlobalStorage
 		} else {
 			&self.ApplicationState.Configuration.MementoWorkSpaceStorage
 		};
 
-		if MigrateStorageMap(StorageMap) {
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+		#[cfg(feature = "ReactorMementos")]
+		let StorageMap = StorageHandle.WorkingCopy();
+
+		if MigrateStorageMap(&StorageMap) {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
 		}
 
 		let Keys = RegisteredSyncKeys(IsGlobalScope);
@@ -741,17 +973,28 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		if !ExpiredKeys.is_empty() {
 			for Key in &ExpiredKeys {
+				#[cfg(feature = "ReactorMementos")]
+				StorageHandle.ClearValue(Key.as_str()).await;
+
 				StorageMap.remove(Key.as_str());
 			}
 
-			QueueStorageWrite(self, IsGlobalScope, Arc::clone(StorageMap));
+			#[cfg(not(feature = "ReactorMementos"))]
+			QueueStorageWrite(self, IsGlobalScope, StorageMap.clone());
+
+			#[cfg(feature = "ReactorMementos")]
+			QueueStorageWrite(self, IsGlobalScope, StorageHandle.Snapshot());
 
 			for Key in &ExpiredKeys {
 				EmitStorageChanged(
 					self,
+
 					IsGlobalScope,
+
 					Some(Key.as_str()),
+
 					true,
+
 					None,
 				);
 			}
@@ -775,6 +1018,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 	) -> Result<usize, Error_Common::Enum> {
 		if let Some(Version) =
 			Payload.get("schemaVersion").and_then(Value::as_u64)
+
 		{
 			if Version > CurrentSchemaVersion {
 				return Err(Error_Common::Enum::InvalidArgument {
@@ -807,7 +1051,9 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		<Self as Storage::Provider::Trait>::ApplyStorageTransaction(
 			self,
+
 			IsGlobalScope,
+
 			Operations,
 		)
 		.await?;
@@ -845,17 +1091,24 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::super::{
@@ -905,4 +1158,5 @@ use super::super::{
 		ValidateStorageKey::Fn as ValidateStorageKey,
 	},
 };
+
 use crate::dev_log;

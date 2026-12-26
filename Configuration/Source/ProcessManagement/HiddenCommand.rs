@@ -27,6 +27,7 @@ use std::ffi::OsStr;
 
 /// A `std::process::Command` whose console window is suppressed on Windows.
 pub fn Std(Program:impl AsRef<OsStr>) -> std::process::Command {
+
 	let mut Command = std::process::Command::new(Program);
 
 	#[cfg(windows)]
@@ -43,6 +44,7 @@ pub fn Std(Program:impl AsRef<OsStr>) -> std::process::Command {
 
 /// A `tokio::process::Command` whose console window is suppressed on Windows.
 pub fn Tokio(Program:impl AsRef<OsStr>) -> tokio::process::Command {
+
 	let mut Command = tokio::process::Command::new(Program);
 
 	#[cfg(windows)]

@@ -13,6 +13,7 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	// One visible output channel at a time: hide every other row before marking
 	// this one visible so Close/Dispose report the real owner. Done before the
 	// target update because `update` holds the map's write lock.
@@ -53,7 +54,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for reveal.",
+
 		ChannelIdentifier
 	);
 
@@ -75,6 +78,7 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.Reveal(ChannelIdentifier).await.map(|()| {
 			json!({
@@ -98,7 +102,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for reveal.",
+
 		ChannelIdentifier
 	);
 
@@ -108,13 +114,16 @@ where
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -122,4 +131,5 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::Types::ChannelsState::Type as ChannelsState;

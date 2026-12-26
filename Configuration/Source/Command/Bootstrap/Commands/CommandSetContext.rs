@@ -29,6 +29,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		// setContext fires on every UI state change (focus, view toggle,
 		// gitlens mode, SCM repo change). ~130 calls per session. Route
@@ -36,7 +37,9 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// flood the default log.
 		dev_log!(
 			"commands-verbose",
+
 			"[Native Command] setContext: {}",
+
 			Argument
 		);
 
@@ -51,6 +54,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::Value;
+
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use crate::{

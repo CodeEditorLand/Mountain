@@ -4,6 +4,7 @@ use tokio::sync::oneshot;
 
 /// Typed commands accepted by the navigation-history reactor.
 pub enum Command {
+
 	/// Truncates the forward tail at `Index + 1`, appends the URI and makes it
 	/// the active entry.
 	Push {

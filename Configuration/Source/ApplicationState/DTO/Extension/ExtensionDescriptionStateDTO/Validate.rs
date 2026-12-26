@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Validate: Validate
 
 impl Struct {
+
 	/// Validates the extension description data.
 	///
 	/// # Errors
@@ -12,6 +13,7 @@ impl Struct {
 		if self.Name.len() > MaxExtensionNameLength {
 			return Err(format!(
 				"Extension name exceeds maximum length of {} bytes",
+
 				MaxExtensionNameLength
 			));
 		}
@@ -20,6 +22,7 @@ impl Struct {
 		if self.Version.len() > MaxVersionLength {
 			return Err(format!(
 				"Version string exceeds maximum length of {} bytes",
+
 				MaxVersionLength
 			));
 		}
@@ -28,6 +31,7 @@ impl Struct {
 		if self.Publisher.len() > MaxPublisherLength {
 			return Err(format!(
 				"Publisher exceeds maximum length of {} bytes",
+
 				MaxPublisherLength
 			));
 		}
@@ -38,6 +42,7 @@ impl Struct {
 				if Events.len() > MaxActivationEvents {
 					return Err(format!(
 						"Activation events exceed maximum count of {}",
+
 						MaxActivationEvents
 					));
 				}
@@ -51,6 +56,7 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::{

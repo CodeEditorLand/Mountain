@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_workspace: with_workspace
 
 impl Struct {
+
 	/// Runs `Access` with the current workspace configuration tree (no clone).
 	///
 	/// Synchronous in both modes. Default mode holds the shared tree's lock
@@ -28,6 +29,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

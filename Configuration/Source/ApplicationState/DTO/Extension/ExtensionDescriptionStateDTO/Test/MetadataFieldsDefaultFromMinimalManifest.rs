@@ -4,6 +4,7 @@
 /// package.json and round-trips when present.
 #[test]
 fn metadata_fields_default_from_minimal_manifest() {
+
 	let DTO:ExtensionDescriptionStateDTO = serde_json::from_value(json!({
 		"name": "demo",
 		"publisher": "acme",
@@ -37,6 +38,7 @@ fn metadata_fields_default_from_minimal_manifest() {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO;

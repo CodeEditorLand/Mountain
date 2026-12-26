@@ -12,6 +12,7 @@
 //! - Logs lock poisoning; other failures return `None` silently.
 
 impl Struct {
+
 	/// Get TLS configuration for a service (if available)
 	///
 	/// # Parameters
@@ -40,7 +41,9 @@ impl Struct {
 			.map_err(|e| {
 				dev_log!(
 					"lifecycle",
+
 					"error: [ServiceRegistry] Failed to acquire lock: {}",
+
 					e
 				);
 			})
@@ -51,4 +54,5 @@ impl Struct {
 }
 
 use super::Struct;
+
 use crate::dev_log;

@@ -45,8 +45,11 @@ pub async fn Fn(
 	ScanPaths:&[PathBuf],
 ) -> Result<
 	Option<HashMap<String, ExtensionDescriptionStateDTO>>,
+
 	Error_Common::Enum,
+
 > {
+
 	// Probe 1: alongside the binary (dev / repo run).
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
 
@@ -63,7 +66,9 @@ pub async fn Fn(
 		} else {
 			dev_log!(
 				"extensions",
+
 				"[ExtensionCache] Cache not found at {}",
+
 				DevCachePath.display()
 			);
 
@@ -90,9 +95,11 @@ pub async fn Fn(
 	if !IsBundled && Age > MaxCacheAge {
 		dev_log!(
 			"extensions",
+
 			"[ExtensionCache] Cache is stale ({:.0}s > {:.0}s), falling back \
 			 to live scan",
 			Age.as_secs_f32(),
+
 			MaxCacheAge.as_secs_f32()
 		);
 
@@ -103,7 +110,9 @@ pub async fn Fn(
 	let Bytes = M!(Take_Ok(tokio::fs::read(&CachePath).await, B, E, {
 		dev_log!(
 			"extensions",
+
 			"warn: [ExtensionCache] Read failed: {}; falling back to live scan",
+
 			E
 		);
 
@@ -114,7 +123,9 @@ pub async fn Fn(
 		M!(Take_Ok(serde_json::from_slice(&Bytes), B, E, {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
+
 				E
 			);
 
@@ -124,6 +135,7 @@ pub async fn Fn(
 	if Blob.version != 1 {
 		dev_log!(
 			"extensions",
+
 			"[ExtensionCache] Unsupported cache version {}; falling back to \
 			 live scan",
 			Blob.version
@@ -138,6 +150,7 @@ pub async fn Fn(
 	if Blob.extensions.is_empty() {
 		dev_log!(
 			"extensions",
+
 			"[ExtensionCache] Empty cache (count=0), falling back to live scan"
 		);
 
@@ -316,10 +329,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionCache] Loaded {} extensions from {} cache ({} bytes{})",
+
 		Map.len(),
+
 		if IsBundled { "bundled" } else { "dev" },
+
 		Bytes.len(),
+
 		if IsBundled {
 			String::new()
 		} else {
@@ -339,7 +357,9 @@ mod MaxCacheAge;
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
 use Common::Error::Common as Error_Common;
+
 use serde::Deserialize;
+
 use serde_json::Value;
 
 use crate::{

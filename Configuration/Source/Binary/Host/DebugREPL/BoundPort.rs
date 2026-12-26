@@ -19,6 +19,7 @@ pub fn Get() -> Option<u16> { Slot().get().copied() }
 
 /// The bound-port slot.
 fn Slot() -> &'static OnceLock<u16> {
+
 	static Port:OnceLock<u16> = OnceLock::new();
 
 	&Port

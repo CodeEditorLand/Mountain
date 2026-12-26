@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Keybinding::Trait for MountainEnvironment {
+
 	/// Resolves all keybindings into a sorted JSON array.
 	///
 	/// # Errors
@@ -11,6 +12,7 @@ impl Keybinding::Trait for MountainEnvironment {
 	async fn GetResolvedKeybinding(&self) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingProvider] Resolving all keybindings..."
 		);
 
@@ -24,6 +26,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -38,6 +41,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -83,7 +87,9 @@ impl Keybinding::Trait for MountainEnvironment {
 						#[cfg(not(feature = "ReactorKeybindings"))]
 						Keybindings.AddKeybinding(
 							Entry.CommandID,
+
 							Entry.Keybinding,
+
 							Entry.When,
 						);
 
@@ -91,7 +97,9 @@ impl Keybinding::Trait for MountainEnvironment {
 						Keybindings
 							.AddKeybinding(
 								Entry.CommandID,
+
 								Entry.Keybinding,
+
 								Entry.When,
 							)
 							.await;
@@ -149,6 +157,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				.Contributes
 				.as_ref()
 				.and_then(|c| M!(c |> Key("keybindings")))
+
 			{
 				Some(Contributes) => {
 					match M!(Contributes |> Arrayed) {
@@ -160,12 +169,15 @@ impl Keybinding::Trait for MountainEnvironment {
 									Ok(mut KeybindingRule) => {
 										KeybindingRule.source = Some(format!(
 											"extension:{}",
+
 											Identifier
 										));
 
 										let UniqueKey = format!(
 											"{}{}",
+
 											KeybindingRule.key,
+
 											KeybindingRule
 												.when
 												.as_deref()
@@ -254,10 +266,12 @@ impl Keybinding::Trait for MountainEnvironment {
 
 										dev_log!(
 											"keybinding",
+
 											"warn: [KeybindingProvider] \
 										 skipping malformed entry in {}: \
 										 {}",
 											UserKeybindingsPath.display(),
+
 											Error
 										);
 
@@ -267,7 +281,9 @@ impl Keybinding::Trait for MountainEnvironment {
 
 							let UniqueKey = format!(
 								"{}{}",
+
 								UserKeybinding.key,
+
 								UserKeybinding.when.as_deref().unwrap_or("")
 							);
 
@@ -288,19 +304,24 @@ impl Keybinding::Trait for MountainEnvironment {
 								 keybindings.json ({}); the remaining \
 								 entries were applied.",
 								SkippedEntries,
+
 								if SkippedEntries == 1 { "y" } else { "ies" },
+
 								UserKeybindingsPath.display()
 							);
 
 							dev_log!(
 								"keybinding",
+
 								"warn: [KeybindingProvider] {}",
+
 								Message
 							);
 
 							let _ = self.ApplicationHandle.emit(
 								Common::IPC::SkyEvent::Enum::NotificationShow
 									.AsStr(),
+
 								json!({
 									"actions": [],
 									"id": "keybindings-malformed-entries",
@@ -323,6 +344,7 @@ impl Keybinding::Trait for MountainEnvironment {
 								Ok(()) => {
 									format!(
 										"A copy was saved to {}.",
+
 										BackupPath.display()
 									)
 								},
@@ -330,7 +352,9 @@ impl Keybinding::Trait for MountainEnvironment {
 								Err(BackupError) => {
 									format!(
 										"A backup could not be saved to {}: {}",
+
 										BackupPath.display(),
+
 										BackupError
 									)
 								},
@@ -338,20 +362,26 @@ impl Keybinding::Trait for MountainEnvironment {
 
 						let Message = format!(
 							"Failed to parse user keybindings.json ({}): {}. {}",
+
 							UserKeybindingsPath.display(),
+
 							Error,
+
 							BackupNote
 						);
 
 						dev_log!(
 							"keybinding",
+
 							"warn: [KeybindingProvider] {}",
+
 							Message
 						);
 
 						let _ = self.ApplicationHandle.emit(
 							Common::IPC::SkyEvent::Enum::NotificationShow
 								.AsStr(),
+
 							json!({
 								"actions": [],
 								"id": "keybindings-malformed",
@@ -394,15 +424,18 @@ impl Keybinding::Trait for MountainEnvironment {
 		// writes nothing. A malformed file is never overwritten.
 		if !DynamicMalformed
 			&& (!LiveUserCommands.is_empty() || DynamicKeybindingsPath.exists())
+
 		{
 			if let Err(Error) = SaveDynamicKeybindings(
 				&DynamicKeybindingsPath,
+
 				&InMemoryEntries,
 			)
 			.await
 			{
 				dev_log!(
 					"keybinding",
+
 					"warn: [KeybindingProvider] failed to persist dynamic \
 					 keybindings: {}",
 					Error
@@ -462,7 +495,9 @@ impl Keybinding::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorKeybindings"))]
 		self.ApplicationState.Feature.Keybindings.AddKeybinding(
 			Command,
+
 			Key,
+
 			Rule.get("when").and_then(Value::as_str).map(str::to_string),
 		);
 
@@ -472,7 +507,9 @@ impl Keybinding::Trait for MountainEnvironment {
 			.Keybindings
 			.AddKeybinding(
 				Command,
+
 				Key,
+
 				Rule.get("when").and_then(Value::as_str).map(str::to_string),
 			)
 			.await;
@@ -485,6 +522,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -493,12 +531,14 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		if let Err(Error) = SaveDynamicKeybindings(
 			&DynamicKeybindingsPath,
+
 			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
 		)
 		.await
 		{
 			dev_log!(
 				"keybinding",
+
 				"warn: [KeybindingProvider] failed to persist dynamic \
 				 keybindings: {}",
 				Error
@@ -551,6 +591,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -559,12 +600,14 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		if let Err(Error) = SaveDynamicKeybindings(
 			&DynamicKeybindingsPath,
+
 			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
 		)
 		.await
 		{
 			dev_log!(
 				"keybinding",
+
 				"warn: [KeybindingProvider] failed to persist dynamic \
 				 keybindings: {}",
 				Error
@@ -588,13 +631,16 @@ impl Keybinding::Trait for MountainEnvironment {
 		if let Some(Rules) = Resolved.as_array() {
 			for Rule in Rules {
 				if Rule.get("key").and_then(Value::as_str) != Some(Key.as_str())
+
 				{
 					continue;
 				}
 
 				if let Some(ExpectedWhen) = When.as_deref() {
 					if Rule.get("when").and_then(Value::as_str)
+
 						!= Some(ExpectedWhen)
+
 					{
 						continue;
 					}
@@ -640,6 +686,7 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		Ok(deserialize::Evaluate::EvaluateClause::Fn(
 			Some(When.as_str()),
+
 			&Context,
 		))
 	}
@@ -654,9 +701,13 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::{
@@ -671,6 +722,7 @@ use super::super::{
 		SaveDynamicKeybindings::Fn as SaveDynamicKeybindings,
 	},
 };
+
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::Struct as KeybindingEntry,

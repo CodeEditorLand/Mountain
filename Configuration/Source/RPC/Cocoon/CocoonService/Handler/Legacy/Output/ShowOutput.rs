@@ -31,6 +31,7 @@ pub async fn Fn(
 
 	Request:ShowOutputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let _ = Service
 		.Environment
 		.ApplicationHandle
@@ -40,8 +41,11 @@ pub async fn Fn(
 }
 
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, ShowOutputRequest};
 
 use crate::RPC::CocoonService::Struct;

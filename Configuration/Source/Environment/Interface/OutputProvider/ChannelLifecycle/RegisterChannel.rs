@@ -8,6 +8,7 @@ pub(crate) async fn Fn(
 
 	language_identifier:Option<String>,
 ) -> Result<String, Error_Common::Enum> {
+
 	dev_log!("output", "[OutputProvider] Registering channel: '{}'", name);
 
 	// Validate channel name
@@ -52,13 +53,16 @@ pub(crate) async fn Fn(
 		if !Channels.contains_key(&channel_identifier) {
 			let _ = Channels.insert(
 				channel_identifier.clone(),
+
 				OutputChannelStateDTO::Create(
 					&name,
+
 					language_identifier.clone(),
 				)
 				.unwrap_or_else(|e| {
 					dev_log!(
 						"output",
+
 						"error: [OutputProvider] Failed to create output \
 							 channel: {}",
 						e
@@ -77,6 +81,7 @@ pub(crate) async fn Fn(
 				.unwrap_or_else(|e| {
 					dev_log!(
 						"output",
+
 						"error: [OutputProvider] Failed to create output \
 						 channel: {}",
 						e
@@ -108,7 +113,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::{
@@ -116,6 +123,7 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::ChannelVisibility::{
 	Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel,
 	Operations::VisibleChannelOf::Fn as VisibleChannelOf,

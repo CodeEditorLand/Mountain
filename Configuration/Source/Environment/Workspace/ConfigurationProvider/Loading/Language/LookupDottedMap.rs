@@ -6,6 +6,7 @@ pub(crate) fn Fn<'a>(
 
 	Path:&str,
 ) -> Option<&'a Value> {
+
 	let mut Parts = Path.split('.');
 
 	let mut Current = Node.get(Parts.next()?)?;
@@ -25,12 +26,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

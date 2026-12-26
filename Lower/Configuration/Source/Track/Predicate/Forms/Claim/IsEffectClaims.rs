@@ -2,6 +2,7 @@
 
 /// Whether an expression is the `EffectClaims` module path.
 pub(crate) fn Fn(Expression:&syn::Expr) -> bool {
+
 	let syn::Expr::Path(Each) = Expression else {
 		return false;
 	};

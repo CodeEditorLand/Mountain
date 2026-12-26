@@ -7,7 +7,9 @@
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	Document:Option<
 		&crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct,
+
 	>,
 ) -> bool {
+
 	Document.map(|D| D.IsDirty).unwrap_or(false)
 }

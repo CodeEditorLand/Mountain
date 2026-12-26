@@ -6,6 +6,7 @@ use tokio::sync::oneshot;
 
 /// Typed commands accepted by the registry state reactor.
 pub enum StateCommand {
+
 	/// Replaces the whole extension scan-path vector.
 	SetExtensionScanPaths {
 		/// Complete replacement scan-path list.

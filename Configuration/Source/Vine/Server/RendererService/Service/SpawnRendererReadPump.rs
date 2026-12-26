@@ -30,6 +30,7 @@ pub(in super::super) fn Fn(
 
 	mut Inbound:tonic::Streaming<Envelope>,
 ) {
+
 	#[cfg(feature = "ReactorSessions")]
 	{
 		tauri::async_runtime::spawn(super::super::Session::Controller::Run(
@@ -51,8 +52,11 @@ pub(in super::super) fn Fn(
 					Err(Status) => {
 						dev_log!(
 							"grpc",
+
 							"[RendererService] channel_id={} inbound error: {}",
+
 							ChannelID,
+
 							Status
 						);
 
@@ -92,6 +96,7 @@ pub(in super::super) fn Fn(
 					EnvelopePayload::Response(_) => {
 						dev_log!(
 							"grpc",
+
 							"[RendererService] channel_id={} unexpected Response \
 							 frame; ignored",
 							ChannelID
@@ -102,6 +107,7 @@ pub(in super::super) fn Fn(
 						let RequestID = Cancel.request_identifier_to_cancel;
 
 						match Connection.ActiveOperations.get_cloned(&RequestID)
+
 						{
 							Some(Token) => {
 								Token.cancel();
@@ -110,9 +116,11 @@ pub(in super::super) fn Fn(
 
 								dev_log!(
 									"grpc",
+
 									"[RendererService] channel_id={} cancelled \
 									 operation {}",
 									ChannelID,
+
 									RequestID
 								);
 							},
@@ -120,9 +128,11 @@ pub(in super::super) fn Fn(
 							None => {
 								dev_log!(
 									"grpc",
+
 									"warn: [RendererService] channel_id={} cannot \
 									 cancel operation {}: not found",
 									ChannelID,
+
 									RequestID
 								);
 							},
@@ -146,4 +156,5 @@ use super::{
 	super::Contract::RendererConnection,
 	RendererService::Struct as RendererService,
 };
+
 use crate::dev_log;

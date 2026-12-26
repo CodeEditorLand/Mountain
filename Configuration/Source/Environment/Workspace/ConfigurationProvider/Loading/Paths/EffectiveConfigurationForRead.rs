@@ -9,10 +9,12 @@ pub(crate) async fn Fn(
 
 	Resource:Option<&Value>,
 ) -> Result<Value, Error_Common::Enum> {
+
 	let mut Effective = match Environment
 		.ApplicationState
 		.Configuration
 		.GetGlobalConfiguration()
+
 	{
 		Value::Object(Object) => Object,
 
@@ -21,6 +23,7 @@ pub(crate) async fn Fn(
 
 	if let Some(FolderObject) =
 		LoadFolderLayerForRead(Environment, Resource).await?.as_object()
+
 	{
 		MergeSettingsTrees(&mut Effective, FolderObject);
 	}
@@ -30,9 +33,11 @@ pub(crate) async fn Fn(
 		.Configuration
 		.GetMemoryConfiguration()
 		.as_object()
+
 	{
 		MergeSettingsTrees(
 			&mut Effective,
+
 			&NormalizeSettingsTree(MemoryObject),
 		);
 	}
@@ -48,12 +53,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -65,6 +73,7 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	super::Merge::{
 		MergeSettingsTrees::Fn as MergeSettingsTrees,

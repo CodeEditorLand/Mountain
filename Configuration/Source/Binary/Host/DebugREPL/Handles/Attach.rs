@@ -14,6 +14,7 @@ pub fn Fn(Handle:tauri::AppHandle) { let _ = Slot().set(Handle); }
 
 /// The process-wide handle slot shared with `Handles::Get`.
 pub(in super::super::super) fn Slot() -> &'static OnceLock<tauri::AppHandle> {
+
 	static Handle:OnceLock<tauri::AppHandle> = OnceLock::new();
 
 	&Handle

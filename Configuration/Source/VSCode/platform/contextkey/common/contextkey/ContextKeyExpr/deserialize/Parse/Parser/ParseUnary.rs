@@ -1,6 +1,7 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseUnary: negation or primary
 
 impl Struct {
+
 	/// `unary := '!' unary | primary`
 	pub(in super::super) fn ParseUnary(
 		&mut self,

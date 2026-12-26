@@ -25,6 +25,7 @@
 /// `FirstSessionDate::Const` seed), so the `VSCodeAPI/env/isNewAppInstall`
 /// tile is `false` regardless of this marker.
 pub fn Fn(AppDataDir:&Path) -> bool {
+
 	!super::NewInstallMarker::Fn(AppDataDir).exists()
 }
 

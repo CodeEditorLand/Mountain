@@ -10,9 +10,12 @@ pub(crate) async fn Fn(
 
 	entry:Struct,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"lifecycle",
+
 		"[StatusBarProvider] Setting entry: {}",
+
 		entry.EntryIdentifier
 	);
 
@@ -71,7 +74,9 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 	StatusBar::DTO::Struct,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::{
@@ -79,4 +84,5 @@ use super::{
 	SendStaticEntries,
 	StaticEntryDTOOf,
 };
+
 use crate::dev_log;

@@ -18,10 +18,12 @@
 
 /// Decodes an eval result envelope into `(value, undefined)` or an error text.
 pub fn Decode(Payload:&Value) -> Result<(Value, bool), String> {
+
 	match Payload.get("ok").and_then(Value::as_bool) {
 		Some(true) => {
 			Ok((
 				Payload.get("value").cloned().unwrap_or(Value::Null),
+
 				Payload
 					.get("undefined")
 					.and_then(Value::as_bool)

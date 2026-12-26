@@ -28,6 +28,7 @@ pub fn Fn(
 
 	Registration:Option<&syn::File>,
 ) -> Result<Vec<String>, String> {
+
 	// A domain that declares the registration table states its operations
 	// there. The absence of an outer match is then a different declaration,
 	// not a missing implementation.
@@ -43,7 +44,9 @@ pub fn Fn(
 
 	let Function = M!(Take_Some_Or(
 		crate::Track::Syntax::Function::Fn(Source, "Fn"),
+
 		Each,
+
 		{
 			return Err("no `CreateEffect::Fn` function".to_string());
 		}

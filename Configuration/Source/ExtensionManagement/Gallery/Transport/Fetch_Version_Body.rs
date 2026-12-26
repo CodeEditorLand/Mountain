@@ -11,10 +11,12 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Preferred:&str,
 ) -> Option<Value> {
+
 	let Client = Client::Fn().ok()?;
 
 	let Generic = format!(
 		"{}/{Publisher}/{Name}/{Version}",
+
 		Common::Probe::Gallery::Service
 	);
 
@@ -24,6 +26,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		if let Ok(Retry) = Client
 			.get(&format!(
 				"{}/{Publisher}/{Name}/{Preferred}/{Version}",
+
 				Common::Probe::Gallery::Service
 			))
 			.send()

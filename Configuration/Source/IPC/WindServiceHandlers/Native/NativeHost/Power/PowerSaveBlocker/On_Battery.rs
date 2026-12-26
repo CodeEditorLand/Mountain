@@ -3,6 +3,7 @@
 /// `nativeHost:isOnBatteryPower`: on macOS the answer is `pmset -g batt`
 /// naming `Battery Power`; elsewhere `false`.
 pub fn Fn() -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Output = crate::ProcessManagement::HiddenCommand::Std("pmset")

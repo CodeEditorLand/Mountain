@@ -33,6 +33,7 @@ pub mod ImplDefault;
 /// Per-direction message and byte counters with a fixed start time.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Messages counted as received.
 	pub MessagesReceived:u64,
 

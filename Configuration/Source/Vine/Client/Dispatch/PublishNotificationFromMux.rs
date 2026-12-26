@@ -17,6 +17,7 @@
 
 /// Publishes one multiplexer notification frame on Vine's broadcast channel.
 pub(crate) fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
+
 	super::PublishNotification::Fn(SideCarIdentifier, Method, Parameters);
 }
 

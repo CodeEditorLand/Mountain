@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a snapshot with zero counters, zero latencies and compression
 	/// ratio `1.0`.
 	pub fn new() -> Self {

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = KeybindingState::default();
 
 	assert_eq!(State.GetRevision(), 0);
@@ -24,7 +25,9 @@ fn Fn() {
 	// A second command appends in insertion order.
 	State.AddKeybinding(
 		"cmd.b".to_string(),
+
 		"ctrl+b".to_string(),
+
 		Some("editorFocus".to_string()),
 	);
 
@@ -46,8 +49,11 @@ fn Fn() {
 	// source, so the earlier user entry still wins lookup.
 	State.AddKeybindingFromSource(
 		"cmd.a".to_string(),
+
 		"ctrl+shift+a".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 
@@ -67,8 +73,11 @@ fn Fn() {
 	// entry and appends the replacement at the end.
 	State.AddKeybindingFromSource(
 		"cmd.a".to_string(),
+
 		"ctrl+shift+b".to_string(),
+
 		None,
+
 		"ext.one".to_string(),
 	);
 
@@ -137,6 +146,7 @@ fn Fn() {
 			Revision:Stamp.Revision + 1,
 			..Stamp
 		}),
+
 		None
 	);
 
@@ -145,6 +155,7 @@ fn Fn() {
 			Length:Stamp.Length + 1,
 			..Stamp
 		}),
+
 		None
 	);
 
@@ -153,6 +164,7 @@ fn Fn() {
 			Modified:Some(std::time::SystemTime::UNIX_EPOCH),
 			..Stamp
 		}),
+
 		None
 	);
 

@@ -5,6 +5,7 @@
 /// A leading `v` and a `-` pre-release suffix are ignored; a segment with no
 /// leading ASCII digits compares as `0`, and missing segments compare as `0`.
 pub fn Fn(Left:&str, Right:&str) -> Ordering {
+
 	let Parse = |Text:&str| -> Vec<u64> {
 		Text.trim()
 			.trim_start_matches('v')
@@ -51,4 +52,5 @@ use std::{
 };
 
 use serde_json::Value;
+
 use sha2::Digest;

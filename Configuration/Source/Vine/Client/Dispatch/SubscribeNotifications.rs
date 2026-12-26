@@ -18,6 +18,8 @@
 /// Only frames published after this call are delivered.
 pub fn Fn() -> tokio::sync::broadcast::Receiver<
 	Vine::Client::Contract::NotificationFrame::Struct,
+
 > {
+
 	Vine::Client::Dispatch::SubscribeNotifications::Fn()
 }

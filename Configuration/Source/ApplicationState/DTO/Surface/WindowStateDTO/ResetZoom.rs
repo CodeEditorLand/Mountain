@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ResetZoom: ResetZoom
 
 impl Struct {
+
 	/// Resets the zoom level to default.
 	pub fn ResetZoom(&mut self) { self.ZoomLevel = DefaultZoom; }
 }

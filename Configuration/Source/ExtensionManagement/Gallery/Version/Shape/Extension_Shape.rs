@@ -11,6 +11,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Versions:Vec<Value>,
 ) -> Value {
+
 	let Icon = Entry
 		.get("files")
 		.and_then(|Files| Files.get("icon"))

@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	Deadline:Option<std::time::Instant>,
 ) -> Option<Vec<(usize, usize)>> {
+
 	let Rows = Original.len();
 
 	let Columns = Modified.len();
@@ -32,6 +33,7 @@ pub(crate) fn Fn(
 		if Row % 64 == 0
 			&& Deadline
 				.is_some_and(|Deadline| std::time::Instant::now() >= Deadline)
+
 		{
 			return None;
 		}

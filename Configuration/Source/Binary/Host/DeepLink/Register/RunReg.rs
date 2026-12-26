@@ -11,6 +11,7 @@
 
 /// Runs one `reg.exe add` invocation and maps a non-zero exit to an error.
 pub(super) fn Fn(Args:&[&str]) -> Result<(), String> {
+
 	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
 		.args(Args)
 		.output()
@@ -21,7 +22,9 @@ pub(super) fn Fn(Args:&[&str]) -> Result<(), String> {
 	} else {
 		Err(format!(
 			"reg.exe exited {:?}: {}",
+
 			Output.status.code(),
+
 			String::from_utf8_lossy(&Output.stderr).trim()
 		))
 	}

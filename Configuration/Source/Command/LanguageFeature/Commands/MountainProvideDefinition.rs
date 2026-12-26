@@ -28,10 +28,14 @@ pub async fn MountainProvideDefinition(
 
 	position:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing definition for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 
@@ -39,6 +43,7 @@ pub async fn MountainProvideDefinition(
 }
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Providers::Definition, dev_log};

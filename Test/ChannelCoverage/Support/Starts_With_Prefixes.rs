@@ -3,6 +3,7 @@
 /// Every prefix with a `starts_with("prefix:")` guard in `Text`.
 #[allow(dead_code)]
 pub fn Fn(Text:&str) -> BTreeSet<String> {
+
 	let mut Out = BTreeSet::new();
 
 	let Marker = "starts_with(\"";
@@ -15,6 +16,7 @@ pub fn Fn(Text:&str) -> BTreeSet<String> {
 		if let Some(End) = Text[Start..].find('"') {
 			if let Some((Prefix, _)) =
 				(&Text[Start..Start + End]).split_once(':')
+
 			{
 				Out.insert(Prefix.to_string());
 			}

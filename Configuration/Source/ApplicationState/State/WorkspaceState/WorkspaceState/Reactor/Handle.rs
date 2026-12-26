@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -13,6 +14,7 @@ use super::{
 	Snapshot::Struct as Snapshot,
 	WorkspaceStateReactor::WorkspaceStateReactor,
 };
+
 use crate::{
 	ApplicationState::{
 		DTO::{
@@ -35,6 +37,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the workspace aggregate.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -44,6 +47,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is the empty workspace aggregate.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -171,6 +175,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"workspaces",
+
 				"warn: [WorkspaceState] Workspace reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -195,7 +200,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						WorkspaceStateReactor::new(Initial, ActorSnapshot),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

@@ -6,6 +6,7 @@ use super::super::{Catalog::Catalog, Source::Source};
 
 #[test]
 fn Fn() {
+
 	let Catalog = Catalog::Current();
 
 	// Structural checks never promote a generated surface to Exact parity.
@@ -17,8 +18,11 @@ fn Fn() {
 			if Entry.sources.contains(Source::Descriptor) {
 				assert_eq!(
 					Report.fidelity_for(Entry.surface),
+
 					Fidelity::Exact,
+
 					"descriptor surface {} must be behaviourally certified",
+
 					Entry.surface
 				);
 
@@ -30,8 +34,11 @@ fn Fn() {
 			} else {
 				assert_eq!(
 					Report.fidelity_for(Entry.surface),
+
 					Fidelity::Unverified,
+
 					"generated surface {} has no behavioural certificate",
+
 					Entry.surface
 				);
 			}
@@ -59,6 +66,7 @@ fn Fn() {
 		for Surface in &Expected {
 			assert!(
 				Exact_Set.contains(Surface.as_str()),
+
 				"descriptor surface {Surface} must be behaviourally certified"
 			);
 		}
@@ -76,6 +84,7 @@ fn Fn() {
 			let Descriptor = Schema.find(Entry.surface).unwrap_or_else(|| {
 				panic!(
 					"canonical schema is missing catalog surface {}",
+
 					Entry.surface
 				)
 			});
@@ -85,13 +94,17 @@ fn Fn() {
 
 				assert!(
 					Descriptor.capability.is_some(),
+
 					"{} needs capability metadata",
+
 					Entry.surface
 				);
 
 				assert!(
 					Descriptor.fallback.is_some(),
+
 					"{} needs fallback metadata",
+
 					Entry.surface
 				);
 			}

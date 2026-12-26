@@ -9,10 +9,12 @@
 /// Splits a filesystem path (or `file://` URL) into `(authority, path)` in
 /// decoded URI form.
 pub(super) fn Fn(Text:&str) -> (String, String) {
+
 	if Text.starts_with("file://") {
 		if let Ok(URL) = url::Url::parse(Text) {
 			return (
 				URL.host_str().unwrap_or("").to_string(),
+
 				crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					URL.path(),
 				),
@@ -23,6 +25,7 @@ pub(super) fn Fn(Text:&str) -> (String, String) {
 	if let Ok(URL) = url::Url::from_file_path(std::path::Path::new(Text)) {
 		return (
 			URL.host_str().unwrap_or("").to_string(),
+
 			crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 				URL.path(),
 			),
@@ -38,6 +41,7 @@ pub(super) fn Fn(Text:&str) -> (String, String) {
 				if let Some(Unc) = Rest
 					.strip_prefix("UNC/")
 					.or_else(|| Rest.strip_prefix("unc/"))
+
 				{
 					format!("//{Unc}")
 				} else {
@@ -60,6 +64,7 @@ pub(super) fn Fn(Text:&str) -> (String, String) {
 
 		if Bytes.len() >= 2
 			&& Bytes[0].is_ascii_alphabetic()
+
 			&& Bytes[1] == b':'
 		{
 			return (String::new(), format!("/{Slashed}"));

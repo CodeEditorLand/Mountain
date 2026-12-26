@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Option<&'static str> {
+
 	for (Each, Function) in Table {
 		match *Each == Name {
 			true => return Some(*Function),

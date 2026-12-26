@@ -98,6 +98,11 @@
 //! - Direct readers of `MementoGlobalStorage` / `MementoWorkSpaceStorage`
 //!   (outside this provider) see the sealed/compressed envelopes for
 //!   sensitive/large keys and the reserved `$land.*` metadata.
+//! - Under `ReactorMementos` the provider works on a fresh working copy of the
+//!   scope handle's latest immutable snapshot and commits every mutation
+//!   through the scope actor (`ReplaceSnapshot` / `ClearValue`), then queues
+//!   that committed snapshot for the debounced disk write. Direct field readers
+//!   therefore observe the same published snapshots as the provider.
 //! - `OnDidChangeStorage` records its listener handle in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; storage writes fan out through `sky://storage/changed`.

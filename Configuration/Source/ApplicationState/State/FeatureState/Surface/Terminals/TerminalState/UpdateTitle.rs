@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
+
 	/// Sets an existing terminal's dynamic title through the registry reactor.
 	///
 	/// Returns `true` when the terminal existed and the snapshot was published;
@@ -15,6 +16,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

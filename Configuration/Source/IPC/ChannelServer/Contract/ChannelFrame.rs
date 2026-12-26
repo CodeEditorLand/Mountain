@@ -2,6 +2,7 @@
 /// event.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Raw VQL frame bytes.
 	pub frame:Vec<u8>,
 }
@@ -9,7 +10,9 @@ pub struct Struct {
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Manager};
+
 use tokio::sync::Mutex;
 
 use crate::{

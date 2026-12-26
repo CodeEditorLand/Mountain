@@ -3,6 +3,7 @@
 /// Parks a notification for `SideCarIdentifier` and makes sure a flusher is
 /// waiting for the connection. Returns the queue depth after the push.
 pub fn Fn(SideCarIdentifier:&str, Method:String, Parameters:Value) -> usize {
+
 	let (Depth, ShouldFlush) = match State().lock() {
 		Ok(mut Guard) => {
 			let Entry = Guard.entry(SideCarIdentifier.to_string()).or_default();
@@ -12,9 +13,11 @@ pub fn Fn(SideCarIdentifier:&str, Method:String, Parameters:Value) -> usize {
 
 				dev_log!(
 					"ipc",
+
 					"warn: offline queue for '{}' is full ({}); dropped \
 					 oldest notification",
 					SideCarIdentifier,
+
 					Capacity
 				);
 			}
@@ -50,9 +53,11 @@ use std::{
 };
 
 use serde_json::Value;
+
 use Vine::Client;
 
 use crate::dev_log;
+
 use super::super::{
 	Drain::Flush::Fn as Flush,
 	State::{

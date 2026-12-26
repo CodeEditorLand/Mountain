@@ -42,9 +42,13 @@ impl MountainEnvironment {
 
 				let IdentityValue = json!(Identity.clone());
 
-				let _ = State.EditSessionIdentityProviders.UpdateEntry(
-					Scheme,
-					|Entry| {
+				// The reactor command closure owns its captures; `Folder` is a
+				// borrowed `&Url`, so clone the owned `Url` for the closure.
+				let FolderForUpdate = (*Folder).clone();
+
+				let _ = crate::MainThreadWrite!(
+					State.EditSessionIdentityProviders,
+					UpdateEntry(Scheme, move |Entry| {
 						Entry.insert("state".to_string(), json!("replied"));
 
 						Entry.insert(
@@ -58,7 +62,7 @@ impl MountainEnvironment {
 						{
 							Some(Identities) => {
 								Identities.insert(
-									Folder.as_str().to_string(),
+									FolderForUpdate.as_str().to_string(),
 									IdentityValue,
 								);
 							},
@@ -67,7 +71,7 @@ impl MountainEnvironment {
 								let mut Identities = serde_json::Map::new();
 
 								Identities.insert(
-									Folder.as_str().to_string(),
+									FolderForUpdate.as_str().to_string(),
 									IdentityValue,
 								);
 
@@ -77,7 +81,7 @@ impl MountainEnvironment {
 								);
 							},
 						}
-					},
+					},)
 				);
 
 				Identity

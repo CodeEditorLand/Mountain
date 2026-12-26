@@ -3,6 +3,7 @@
 /// Full Mountain-side state for one custom editor document.
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// Registered view type that owns the document.
 	pub ViewType:String,
 
@@ -57,6 +58,7 @@ pub mod ToValue;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -65,9 +67,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::{
@@ -75,6 +81,7 @@ use super::{
 	CustomEditorEdit::Struct as CustomEditorEdit,
 	CustomEditorPhase::Enum as CustomEditorPhase,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

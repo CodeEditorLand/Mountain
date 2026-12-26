@@ -29,6 +29,7 @@
 #[cfg(feature = "terminals")]
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Attached PTY provider, if any.
 	Provider:Option<Arc<dyn Common::Terminal::Provider::Trait>>,
 }

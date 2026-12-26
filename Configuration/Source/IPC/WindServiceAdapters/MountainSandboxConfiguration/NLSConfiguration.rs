@@ -1,6 +1,7 @@
 /// Natural-language support configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct Struct {
+
 	/// Localized message table.
 	pub messages:HashMap<String, String>,
 

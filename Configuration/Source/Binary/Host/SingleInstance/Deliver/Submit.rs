@@ -11,6 +11,7 @@
 
 /// Queues targets for delivery once the workbench is restored.
 pub fn Fn(Targets:Vec<Target>) {
+
 	if Targets.is_empty() {
 		return;
 	}
@@ -19,4 +20,5 @@ pub fn Fn(Targets:Vec<Target>) {
 }
 
 use super::Queue;
+
 use crate::Binary::Host::DeepLink::Parse::Target::Enum as Target;

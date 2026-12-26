@@ -14,6 +14,7 @@
 /// `{ type: 'string' | 'number' | 'boolean' }` declaration.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Enum {
+
 	/// A string-valued policy setting.
 	String,
 

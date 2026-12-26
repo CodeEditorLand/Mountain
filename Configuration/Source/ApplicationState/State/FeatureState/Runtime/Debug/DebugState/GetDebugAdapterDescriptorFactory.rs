@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Gets a debug adapter descriptor factory registration by debug type.
 	pub fn GetDebugAdapterDescriptorFactory(
 		&self,
@@ -15,6 +16,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Gets a debug adapter descriptor factory registration by debug type.
 	pub fn GetDebugAdapterDescriptorFactory(
 		&self,
@@ -36,6 +38,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

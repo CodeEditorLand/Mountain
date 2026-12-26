@@ -3,6 +3,7 @@
 /// Asserts an unreadable earlier claim yields `Unresolved`.
 #[test]
 fn Fn() {
+
 	let mut First = Fixture("First", 0, false, "shared", "shared");
 
 	First.Predicate = Predicate::Unsupported("Gate::Enabled::Fn()".to_string());

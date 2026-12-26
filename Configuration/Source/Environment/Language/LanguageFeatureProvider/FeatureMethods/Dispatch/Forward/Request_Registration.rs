@@ -11,6 +11,7 @@ pub(crate) async fn Fn(
 
 	Parameters:Vec<Value>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
 
 	Args.push(json!(Registration.Handle));
@@ -19,8 +20,11 @@ pub(crate) async fn Fn(
 
 	let response = super::super::InvokeProviderMethod::Fn(
 		Environment,
+
 		Registration,
+
 		Method,
+
 		Args,
 	)
 	.await?;
@@ -36,7 +40,9 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO;

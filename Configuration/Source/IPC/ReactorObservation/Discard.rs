@@ -43,6 +43,7 @@ static GAPS:OnceLock<Mutex<GapRing>> = OnceLock::new();
 
 /// Lock the discard gap ring, initializing it once and recovering poisoning.
 fn Ring() -> MutexGuard<'static, GapRing> {
+
 	GAPS.get_or_init(|| Mutex::new(GapRing::new(CAPACITY)))
 		.lock()
 		.unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -50,6 +51,7 @@ fn Ring() -> MutexGuard<'static, GapRing> {
 
 /// Clip a command name to `COMMAND_LIMIT` bytes on a character boundary.
 fn Clip(Command:&str) -> Cow<'_, str> {
+
 	if Command.len() <= COMMAND_LIMIT {
 		return Cow::Borrowed(Command);
 	}
@@ -65,12 +67,14 @@ fn Clip(Command:&str) -> Cow<'_, str> {
 
 /// Record one explicit discard keyed by command and static rule reason.
 pub fn Fn(command:&str, reason:&'static str) {
+
 	let _ = Ring().record(Clip(command).as_ref(), Decision::Native, reason);
 }
 
 /// Owned snapshot of explicit-discard accounting.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DiscardReport {
+
 	/// Cumulative explicit discards recorded.
 	pub total:u64,
 
@@ -83,6 +87,7 @@ pub struct DiscardReport {
 
 /// Snapshot cumulative discard totals and retained entries.
 pub fn Snapshot() -> DiscardReport {
+
 	let Ring = Ring();
 
 	DiscardReport {

@@ -26,9 +26,11 @@ mod SharedPayload {
 	};
 
 	use bbtree::BBTreeMap;
+
 	use serde_json::{Value, json};
 
 	use super::super::super::Fanout;
+
 	use crate::IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback;
 
 	type Listeners = BBTreeMap<String, Vec<ListenerCallback>>;
@@ -36,7 +38,9 @@ mod SharedPayload {
 	fn register(listeners:&Listeners, channel:&str, callback:ListenerCallback) {
 		let _ = listeners.update_or_insert(
 			channel.to_string(),
+
 			vec![callback],
+
 			|_, channel_listeners, new| {
 				channel_listeners.extend(new);
 			},
@@ -89,8 +93,11 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
+
 			"channel",
+
 			json!({ "items": [0, 1], "message": "hello" }),
+
 			|_| {},
 		);
 
@@ -104,6 +111,7 @@ mod SharedPayload {
 
 		assert_eq!(
 			pointers[0], pointers[1],
+
 			"both listeners must see the same Arc payload allocation"
 		);
 
@@ -111,7 +119,9 @@ mod SharedPayload {
 
 		assert_eq!(
 			&*strong_counts,
+
 			&[2, 2],
+
 			"one handle in Fanout plus one per-listener handle; no payload clones"
 		);
 	}
@@ -133,7 +143,9 @@ mod SharedPayload {
 			Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
 				let updated = reentrant_listeners.update_or_insert(
 					"channel".to_string(),
+
 					Vec::new(),
+
 					|_, channel_listeners, _| {
 						let late:ListenerCallback = Arc::new(|_| Ok(()));
 
@@ -148,7 +160,9 @@ mod SharedPayload {
 						.read("channel", |_, channel_listeners| {
 							channel_listeners.len()
 						}),
+
 					Some(2),
+
 					"callback must be able to re-lock and update listeners"
 				);
 
@@ -169,8 +183,11 @@ mod SharedPayload {
 		let worker = std::thread::spawn(move || {
 			Fanout::Fn(
 				&dispatch_listeners,
+
 				"channel",
+
 				json!({ "message": "hello" }),
+
 				|_| {},
 			);
 		});
@@ -185,6 +202,7 @@ mod SharedPayload {
 			listeners.read("channel", |_, channel_listeners| {
 				channel_listeners.len()
 			}),
+
 			Some(2)
 		);
 	}
@@ -227,8 +245,11 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
+
 			"channel",
+
 			json!({ "message": "hello" }),
+
 			move |error| {
 				error_sink.lock().expect("error log").push(error);
 			},
@@ -251,8 +272,11 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
+
 			"missing",
+
 			json!({ "message": "hello" }),
+
 			move |error| {
 				error_sink.lock().expect("error log").push(error);
 			},
@@ -282,8 +306,11 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
+
 			"diag-listener-failure",
+
 			json!({ "message": "hello" }),
+
 			move |error| {
 				error_sink.lock().expect("error log").push(error);
 			},
@@ -318,8 +345,11 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
+
 			"diag-missing-channel",
+
 			json!({ "message": "hello" }),
+
 			|_| {},
 		);
 
@@ -352,8 +382,11 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
+
 			"diag-delivered-channel",
+
 			json!({ "message": "hello" }),
+
 			|_| {},
 		);
 
@@ -375,6 +408,7 @@ mod SharedPayload {
 		for Index in 0..(Diagnostics::GAP_CAPACITY as u64 + Extra) {
 			Recorder.RecordListenerFailure(
 				&format!("diag-channel-{Index}"),
+
 				"boom",
 			);
 		}
@@ -383,6 +417,7 @@ mod SharedPayload {
 
 		assert_eq!(
 			Snapshot.metrics.failed,
+
 			Diagnostics::GAP_CAPACITY as u64 + Extra
 		);
 
@@ -397,9 +432,11 @@ mod DefaultPath {
 	use std::sync::{Arc, Mutex};
 
 	use bbtree::BBTreeMap;
+
 	use serde_json::{Value, json};
 
 	use super::super::super::Fanout;
+
 	use crate::IPC::TauriIPCServer::Server::ListenerCallback::Type as ListenerCallback;
 
 	type Listeners = BBTreeMap<String, Vec<ListenerCallback>>;
@@ -407,7 +444,9 @@ mod DefaultPath {
 	fn register(listeners:&Listeners, channel:&str, callback:ListenerCallback) {
 		let _ = listeners.update_or_insert(
 			channel.to_string(),
+
 			vec![callback],
+
 			|_, channel_listeners, new| {
 				channel_listeners.extend(new);
 			},
@@ -452,7 +491,9 @@ mod DefaultPath {
 
 				assert_eq!(
 					payload["message"],
+
 					json!("hello"),
+
 					"second listener must see the unmodified payload"
 				);
 

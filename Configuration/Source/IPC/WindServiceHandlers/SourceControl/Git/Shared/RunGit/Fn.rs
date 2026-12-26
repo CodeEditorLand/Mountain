@@ -14,11 +14,16 @@ pub async fn Fn(
 
 	Cwd:Option<&str>,
 ) -> Result<(i32, String, String), String> {
+
 	dev_log!(
 		"git",
+
 		"[Git] exec-begin op={} cwd={} Arguments=[{}]",
+
 		OperationID,
+
 		Cwd.unwrap_or("<inherit>"),
+
 		Args.join(" ")
 	);
 
@@ -33,9 +38,13 @@ pub async fn Fn(
 	let Child = Spawn.spawn().map_err(|Error| {
 		dev_log!(
 			"git",
+
 			"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
+
 			OperationID,
+
 			Args.join(" "),
+
 			Error
 		);
 
@@ -83,16 +92,21 @@ pub async fn Fn(
 
 				dev_log!(
 					"git",
+
 					"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s \
 					 - subprocess killed",
 					OperationID,
+
 					Args.join(" "),
+
 					GitExecTimeout.as_secs()
 				);
 
 				return Err(format!(
 					"git exec timed out after {}s: git {}",
+
 					GitExecTimeout.as_secs(),
+
 					Args.join(" ")
 				));
 			},
@@ -108,11 +122,17 @@ pub async fn Fn(
 
 	dev_log!(
 		"git",
+
 		"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
+
 		OperationID,
+
 		Args.join(" "),
+
 		ExitCode,
+
 		Stdout.len(),
+
 		Stderr.len()
 	);
 
@@ -130,4 +150,5 @@ use super::{
 	},
 	GitExecTimeout::Const as GitExecTimeout,
 };
+
 use crate::dev_log;

@@ -18,6 +18,7 @@ pub(in super::super) fn Fn(
 
 	Result:&Value,
 ) -> GenericResponse {
+
 	match serde_json::to_vec(Result) {
 		Ok(Result_Bytes) => {
 			GenericResponse {
@@ -32,14 +33,19 @@ pub(in super::super) fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"grpc",
+
 				"error: [RendererService] Failed to serialize result: {}",
+
 				Error
 			);
 
 			ErrorResponse::Fn(
 				RequestIdentifier,
+
 				-32603,
+
 				"Failed to serialize response".to_string(),
+
 				None,
 			)
 		},
@@ -47,7 +53,9 @@ pub(in super::super) fn Fn(
 }
 
 use serde_json::Value;
+
 use Vine::Generated::GenericResponse;
 
 use super::ErrorResponse;
+
 use crate::dev_log;

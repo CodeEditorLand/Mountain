@@ -19,6 +19,7 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	match arboard::Clipboard::new() {
 		Ok(mut Clipboard) => {
 			match Clipboard.get_text() {

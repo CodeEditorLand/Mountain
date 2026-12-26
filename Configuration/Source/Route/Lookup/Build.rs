@@ -14,6 +14,7 @@ pub(super) fn Fn(
 
 	Compile_Text:&str,
 ) -> Struct {
+
 	Struct {
 		Route:Name.to_string(),
 

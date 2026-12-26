@@ -18,6 +18,7 @@ pub(crate) async fn Fn(
 
 	content:Option<String>,
 ) -> Result<Url, Error_Common::Enum> {
+
 	let uri =
 		crate::VSCode::base::common::uri::URI::from::Fn(&uri_components_dto)?;
 
@@ -30,11 +31,14 @@ pub(crate) async fn Fn(
 		.Documents
 		.OpenDocuments
 		.read(uri.as_str(), |_, Document| Document.clone())
+
 	{
 		Some(existing_document) => {
 			dev_log!(
 				"model",
+
 				"[DocumentProvider] Document {} is already open.",
+
 				uri
 			);
 
@@ -46,6 +50,7 @@ pub(crate) async fn Fn(
 				Err(error) => {
 					dev_log!(
 						"model",
+
 						"error: [DocumentProvider] Failed to emit document \
 						 focus event: {}",
 						error
@@ -94,6 +99,7 @@ pub(crate) async fn Fn(
 				// fall back to a registered FileSystemProvider read path.
 				dev_log!(
 					"model",
+
 					"[DocumentProvider] Non-native scheme '{}'. Attempting to \
 					 resolve from sidecar.",
 					uri.scheme()
@@ -101,7 +107,9 @@ pub(crate) async fn Fn(
 
 				let Provider = ProviderLookup::Lookup::GetMatchingProvider::Fn(
 					Environment,
+
 					&uri,
+
 					ProviderType::Enum::TextDocumentContent,
 				)
 				.await?;
@@ -121,11 +129,15 @@ pub(crate) async fn Fn(
 										Registration.SideCarIdentifier.clone()
 									},
 								},
+
 								"$provideTextDocumentContent".to_string(),
+
 								json!([
 									Registration.Handle,
+
 									uri_components_dto
 								]),
+
 								10000,
 							)
 							.await?;
@@ -198,7 +210,9 @@ pub(crate) async fn Fn(
 	// The rest of the flow is the same for all schemes.
 	let new_document = DocumentStateDTO::Create(
 		uri.clone(),
+
 		language_identifier,
+
 		file_content,
 	)?;
 
@@ -223,12 +237,15 @@ pub(crate) async fn Fn(
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::DocumentsOpen.AsStr(),
+
 		dto_for_notification.clone(),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to emit document open \
 				 event: {}",
 				error
@@ -240,6 +257,7 @@ pub(crate) async fn Fn(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded::Fn(
 		Environment,
+
 		&dto_for_notification,
 	)
 	.await;
@@ -258,8 +276,11 @@ use Common::{
 	IPC::{Provider::Trait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use url::Url;
 
 use crate::{
@@ -269,4 +290,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::AlreadyOpenEvent;

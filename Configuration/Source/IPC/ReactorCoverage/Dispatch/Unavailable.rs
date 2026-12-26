@@ -19,6 +19,7 @@
 //!   counts every unavailable call.
 
 use Reactor::Coverage::{Classification, Flags};
+
 use serde_json::Value;
 
 use crate::IPC::ReactorCoverage::{Gap, Shape, Water};
@@ -31,6 +32,7 @@ pub fn Fn(
 
 	flags:Flags,
 ) -> Result<Value, String> {
+
 	let route = classification.decision();
 
 	let gaps = Gap::Ring::Fn();
@@ -62,16 +64,27 @@ pub fn Fn(
 		 reason='{}' confidence={} channel={} claim={} water_gap={} priority={} \
 		 flags=0x{:X} gap_total={}",
 		command,
+
 		route.as_str(),
+
 		classification.requested().as_str(),
+
 		classification.fell_back(),
+
 		classification.reason(),
+
 		classification.confidence().as_str(),
+
 		channel,
+
 		claim,
+
 		water_gap,
+
 		priority,
+
 		flags.bits(),
+
 		gaps.total()
 	))
 }

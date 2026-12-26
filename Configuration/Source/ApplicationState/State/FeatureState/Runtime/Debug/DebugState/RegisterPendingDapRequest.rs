@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub fn RegisterPendingDapRequest(
@@ -19,6 +20,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub async fn RegisterPendingDapRequest(
@@ -43,6 +45,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

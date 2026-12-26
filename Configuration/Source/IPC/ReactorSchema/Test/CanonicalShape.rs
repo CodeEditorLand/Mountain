@@ -26,6 +26,7 @@ use super::{super::Canonical::Canonical, Support};
 
 #[test]
 fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
+
 	let First = Canonical::Build();
 
 	let Second = Canonical::Build();
@@ -61,6 +62,7 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 
 #[test]
 fn Ids_Are_Sorted_Unique_And_Findable() {
+
 	let Current = Canonical::Current();
 
 	let Ids:Vec<&str> =
@@ -77,7 +79,9 @@ fn Ids_Are_Sorted_Unique_And_Findable() {
 	for Window in Ids.windows(2) {
 		assert!(
 			Window[0] < Window[1],
+
 			"ids not strictly ascending: {:?}",
+
 			Window
 		);
 	}
@@ -93,6 +97,7 @@ fn Ids_Are_Sorted_Unique_And_Findable() {
 
 #[test]
 fn Summary_Agrees_With_Descriptors_And_Facts() {
+
 	let Current = Canonical::Current();
 
 	let Summary = Current.summary();
@@ -123,11 +128,13 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.by_plane.iter().map(|(_, Count)| *Count).sum::<usize>(),
+
 		Summary.total
 	);
 
 	assert_eq!(
 		Summary.by_mechanism.iter().map(|(_, Count)| *Count).sum::<usize>(),
+
 		Summary.total
 	);
 
@@ -147,11 +154,13 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.with_signature + Summary.without_signature,
+
 		Summary.total
 	);
 
 	assert_eq!(
 		Summary.events,
+
 		Current
 			.iter()
 			.filter(|Descriptor| Descriptor.contract.kind == Kind::Event)
@@ -162,6 +171,7 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.thenables,
+
 		Current
 			.iter()
 			.filter(|Descriptor| {
@@ -174,6 +184,7 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.descriptors_with_capability,
+
 		Current
 			.iter()
 			.filter(|Descriptor| Descriptor.capability.is_some())
@@ -182,6 +193,7 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.descriptors_with_capability,
+
 		Support::Expected_Capability_Count()
 	);
 
@@ -224,6 +236,7 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 			Mechanism::ExtHostRpc => {
 				assert!(matches!(
 					Descriptor.plane,
+
 					Plane::ExtHostRpc | Plane::RendererMain | Plane::Unknown
 				))
 			},

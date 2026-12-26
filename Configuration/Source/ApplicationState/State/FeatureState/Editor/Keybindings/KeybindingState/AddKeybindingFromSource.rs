@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
+
 	/// Register a dynamic keybinding owned by a source (extension
 	/// identifier). Unlike `AddKeybinding` this does NOT displace entries
 	/// for the same command from other sources - an extension contributing
@@ -36,8 +37,11 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding added for: {} (source: {})",
+
 			CommandID,
+
 			Source
 		);
 	}
@@ -45,6 +49,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
+
 	/// Register a dynamic keybinding owned by a source (extension
 	/// identifier). Unlike `AddKeybinding` this does NOT displace entries for
 	/// the same command from other sources - an extension contributing a
@@ -71,16 +76,22 @@ impl Struct {
 		self.Handle
 			.AddKeybindingFromSource(
 				CommandID.clone(),
+
 				Keybinding,
+
 				When,
+
 				Source.clone(),
 			)
 			.await;
 
 		dev_log!(
 			"keybinding",
+
 			"[KeybindingState] Keybinding added for: {} (source: {})",
+
 			CommandID,
+
 			Source
 		);
 	}

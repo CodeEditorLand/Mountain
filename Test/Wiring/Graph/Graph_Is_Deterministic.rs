@@ -3,6 +3,7 @@
 /// Folding is deterministic, order-independent and parse-round-trippable.
 #[test]
 fn Fn() {
+
 	let First = Wiring::Topology::Graph::Fn()
 		.expect("the wiring graph folds and validates");
 
@@ -13,6 +14,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.Connections, Second.Connections,
+
 		"connections are deterministic"
 	);
 
@@ -30,7 +32,9 @@ fn Fn() {
 		Connective::Fold(Nodes, Connections)
 			.expect("reversed inputs fold and validate")
 			.Digest,
+
 		First.Digest,
+
 		"input order does not change the digest"
 	);
 
@@ -43,6 +47,7 @@ fn Fn() {
 
 	assert_eq!(
 		Parsed.Connections, First.Connections,
+
 		"parse round-trip connections"
 	);
 }
@@ -54,7 +59,9 @@ use Compositional::Graph::{
 	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
+
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,

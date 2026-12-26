@@ -2,6 +2,7 @@
 
 /// Builds the all-null scope object answered when inspection fails.
 pub(super) fn Fn() -> Value {
+
 	json!({
 		"defaultValue": Value::Null,
 		"memoryValue": Value::Null,
@@ -22,6 +23,7 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
+
 use serde_json::{Value, json};
 
 use crate::{

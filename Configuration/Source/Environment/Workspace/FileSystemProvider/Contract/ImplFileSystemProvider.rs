@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl FileSystem::Provider::Trait for MountainEnvironment {
+
 	/// Records the extension provider for `Scheme` in the registry.
 	async fn RegisterFileSystemProvider(
 		&self,
@@ -25,6 +26,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			.get("isReadonly")
 			.and_then(Value::as_bool)
 			.unwrap_or(false)
+
 		{
 			Capabilities |= Registry::Constants::CapabilityReadonly::Const;
 		}
@@ -33,6 +35,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			.get("isCaseSensitive")
 			.and_then(Value::as_bool)
 			.unwrap_or(false)
+
 		{
 			Capabilities |=
 				Registry::Constants::CapabilityPathCaseSensitive::Const;
@@ -50,10 +53,15 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Registry::Lookup::RegisterWithExtension::Fn(
 			&Scheme,
+
 			u64::from(ProviderHandle),
+
 			Capabilities,
+
 			ReadOnlyMessage,
+
 			&SideCarIdentifier,
+
 			ExtensionIdentifier,
 		)
 		.map(|_| ())
@@ -82,6 +90,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return ReadOperations::ReadFileImpl::Fn(
 				self,
+
 				&LocalPathOfURL(&URI)?,
 			)
 			.await;
@@ -89,6 +98,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::ReadFile::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
+
 			ResourceOfURL(&URI),
 		)
 		.await
@@ -108,9 +118,13 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::WriteFileImpl::Fn(
 				self,
+
 				&LocalPathOfURL(&URI)?,
+
 				Content,
+
 				true,
+
 				true,
 			)
 			.await;
@@ -124,8 +138,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::WriteFile::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
+
 			ResourceOfURL(&URI),
+
 			Content,
+
 			json!({ "create": Create, "overwrite": Overwrite }),
 		)
 		.await
@@ -137,6 +154,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return ReadOperations::StatFileImpl::Fn(
 				self,
+
 				&LocalPathOfURL(&URI)?,
 			)
 			.await;
@@ -160,6 +178,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return Ok(ReadOperations::ReadDirectoryImpl::Fn(
 				self,
+
 				&LocalPathOfURL(&URI)?,
 			)
 			.await?
@@ -170,6 +189,7 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::ReadDirectory::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
+
 			ResourceOfURL(&URI),
 		)
 		.await
@@ -181,7 +201,9 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::CreateDirectoryImpl::Fn(
 				self,
+
 				&LocalPathOfURL(&URI)?,
+
 				true,
 			)
 			.await;
@@ -189,7 +211,9 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::CreateDirectory::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
+
 			ResourceOfURL(&URI),
+
 			true,
 		)
 		.await
@@ -213,8 +237,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::DeleteImpl::Fn(
 				self,
+
 				&LocalPathOfURL(&URI)?,
+
 				Recursive,
+
 				UseTrash,
 			)
 			.await;
@@ -222,7 +249,9 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		Bridge::Delete::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
+
 			ResourceOfURL(&URI),
+
 			json!({ "recursive": Recursive, "useTrash": UseTrash }),
 		)
 		.await
@@ -244,7 +273,9 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 		let Scheme = ResolveSchemePair(
 			"rename",
+
 			URLScheme(&Source),
+
 			URLScheme(&Target),
 		)?;
 
@@ -256,8 +287,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 				WriteOperations::RenameImpl::Fn(
 					self,
+
 					&SourcePath,
+
 					&TargetPath,
+
 					Overwrite,
 				)
 				.await
@@ -266,8 +300,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Rename::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
+
 					ResourceOfURL(&Source),
+
 					ResourceOfURL(&Target),
+
 					json!({ "overwrite": Overwrite }),
 				)
 				.await
@@ -300,8 +337,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 
 				WriteOperations::CopyImpl::Fn(
 					self,
+
 					&SourcePath,
+
 					&TargetPath,
+
 					Overwrite,
 				)
 				.await
@@ -310,8 +350,11 @@ impl FileSystem::Provider::Trait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Copy::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
+
 					ResourceOfURL(&Source),
+
 					ResourceOfURL(&Target),
+
 					json!({ "overwrite": Overwrite }),
 				)
 				.await
@@ -332,8 +375,11 @@ use Common::{
 		Writer,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use super::super::{

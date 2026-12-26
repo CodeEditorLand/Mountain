@@ -6,6 +6,7 @@ pub(crate) async fn Fn(
 
 	uri:&Url,
 ) {
+
 	dev_log!("model", "[DocumentProvider] Notifying ModelSaved for: {}", uri);
 
 	let payload = json!([json!({ "$mid": 1, "external": uri.to_string() })]);
@@ -17,7 +18,9 @@ pub(crate) async fn Fn(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
+
 		"$acceptModelSaved".to_string(),
+
 		payload,
 	)
 	.await
@@ -25,9 +28,11 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"model",
+
 				"error: [DocumentProvider] Failed to send $acceptModelSaved \
 				 for {}: {}",
 				uri,
+
 				error
 			);
 		},
@@ -43,7 +48,9 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::dev_log;

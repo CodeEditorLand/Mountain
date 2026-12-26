@@ -1,0 +1,12 @@
+//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::Reactor: chat-state reactor tests
+//!
+//! ## Contract
+//!
+//! - `ReactorMainThread` mode: every `ChatState::Struct` registry field is an
+//!   independent `Core::Reactor::Handle::Handle` actor. Each starts empty
+//!   without spawning outside a Tokio runtime.
+//! - Tests here run only under `ReactorMainThread`; default-mode parity lives
+//!   in `Core::Reactor::Test::DefaultModeCrudParity`.
+
+#[cfg(test)]
+mod Test;

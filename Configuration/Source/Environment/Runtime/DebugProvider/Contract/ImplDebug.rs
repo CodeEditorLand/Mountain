@@ -143,17 +143,14 @@ impl Debug::Trait for MountainEnvironment {
 				State.SetActiveDebugSession(Some(Next.clone())).await;
 			}
 		}
-
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DebugSessions
-			.UpdateEntry(&SessionID, |Session| {
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
+			UpdateEntry(&SessionID, |Session| {
 				Session.insert("terminated".to_string(), json!(true));
 
 				Session.insert("terminatedAt".to_string(), json!(NowMillis()));
-			});
+			})
+		);
 
 		let ActiveAfter = State.GetActiveDebugSessionID();
 
@@ -314,12 +311,13 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DebugTrackerFactories
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.DebugTrackerFactories,
+			Insert(
 				format!("{}:{}", DebugType, FactoryHandle),
 				json!({
 					"debugType": DebugType,
@@ -327,7 +325,8 @@ impl Debug::Trait for MountainEnvironment {
 					"registeredAt": NowMillis(),
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -342,12 +341,9 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DebugVisualizers
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.DebugVisualizers,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"debugType": DebugType,
@@ -355,7 +351,8 @@ impl Debug::Trait for MountainEnvironment {
 					"registeredAt": NowMillis(),
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -370,12 +367,13 @@ impl Debug::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DebugVisualizerTrees
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.DebugVisualizerTrees,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"debugType": DebugType,
@@ -383,7 +381,8 @@ impl Debug::Trait for MountainEnvironment {
 					"registeredAt": NowMillis(),
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}

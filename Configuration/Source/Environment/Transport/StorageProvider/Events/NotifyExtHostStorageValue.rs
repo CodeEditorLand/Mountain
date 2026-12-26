@@ -11,6 +11,7 @@ pub(crate) async fn Fn(
 
 	ChangedValue:Option<&Value>,
 ) {
+
 	if Key.is_empty() {
 		return;
 	}
@@ -21,7 +22,9 @@ pub(crate) async fn Fn(
 
 	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"ExtHostStorage$acceptValue".to_string(),
+
 		json!({
 			"key": Key,
 			"shared": true,
@@ -36,7 +39,9 @@ pub(crate) async fn Fn(
 	{
 		dev_log!(
 			"storage",
+
 			"warn: [StorageProvider] ExtHostStorage$acceptValue failed: {:?}",
+
 			Error
 		);
 	}
@@ -56,21 +61,29 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::dev_log;

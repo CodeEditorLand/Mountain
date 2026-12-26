@@ -7,8 +7,10 @@
 pub async fn mountain_get_wind_desktop_configuration(
 	app_handle:tauri::AppHandle,
 ) -> Result<WindDesktopConfiguration, String> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationBridge] Tauri command: get_wind_desktop_configuration"
 	);
 
@@ -33,8 +35,11 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::Manager;
+
 use sha2::Digest;
 
 use crate::{

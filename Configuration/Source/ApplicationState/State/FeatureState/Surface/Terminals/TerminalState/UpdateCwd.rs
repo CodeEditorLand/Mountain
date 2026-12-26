@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
+
 	/// Sets an existing terminal's current working directory through the
 	/// registry reactor.
 	///
@@ -16,6 +17,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

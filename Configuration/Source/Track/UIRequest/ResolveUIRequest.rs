@@ -33,6 +33,7 @@ pub async fn ResolveUIRequest(
 
 	Result:Value,
 ) -> Result<(), String> {
+
 	dev_log!("ipc", "[Track/UIRequest] Resolving UI request ID: {}", RequestID);
 
 	#[cfg(not(feature = "ReactorUIState"))]
@@ -63,6 +64,7 @@ pub async fn ResolveUIRequest(
 		None => {
 			dev_log!(
 				"ipc",
+
 				"warn: [Track/UIRequest] Received a result for an unknown or \
 				 timed-out UI request ID: {}",
 				RequestID
@@ -76,6 +78,7 @@ pub async fn ResolveUIRequest(
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tauri::{State, command};
 
 use crate::{

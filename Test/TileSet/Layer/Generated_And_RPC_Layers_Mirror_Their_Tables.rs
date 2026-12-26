@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		TileSet::Generated::Struct::rows().len(),
+
 		Generated::Index::Surfaces::SURFACES.len()
 	);
 

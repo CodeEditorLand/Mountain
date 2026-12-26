@@ -4,13 +4,18 @@ pub(in crate::IPC::ChannelServer) fn Fn(
 
 	Frame:Vec<u8>,
 ) {
+
 	if let Err(Error) = Transport
 		.Emit(Frame_Event, serde_json::json!(ChannelFrame { frame:Frame }))
+
 	{
 		dev_log!(
 			"channel",
+
 			"warn: [ChannelServer] Failed to emit {}: {}",
+
 			Frame_Event,
+
 			Error
 		);
 	}
@@ -19,7 +24,9 @@ pub(in crate::IPC::ChannelServer) fn Fn(
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Manager};
+
 use tokio::sync::Mutex;
 
 use crate::{

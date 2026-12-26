@@ -676,16 +676,29 @@ pub fn Fn<R:Runtime>(
 					.Services
 					.TerminalCompletionProviders;
 
-				Registry.UpdateEntry(&Handle.to_string(), |Entry| {
-					Entry.insert("extensionId".to_string(), json!(ExtensionID));
+				// The reactor command closure owns its captures; the phase
+				// marker below still reads `ProviderID`.
+				let ProviderIDForUpdate = ProviderID.clone();
 
-					Entry.insert("providerId".to_string(), json!(ProviderID));
+				crate::MainThreadWrite!(
+					Registry,
+					UpdateEntry(&Handle.to_string(), move |Entry| {
+						Entry.insert(
+							"extensionId".to_string(),
+							json!(ExtensionID),
+						);
 
-					Entry.insert(
-						"triggerCharacters".to_string(),
-						json!(TriggerCharacters),
-					);
-				});
+						Entry.insert(
+							"providerId".to_string(),
+							json!(ProviderIDForUpdate),
+						);
+
+						Entry.insert(
+							"triggerCharacters".to_string(),
+							json!(TriggerCharacters),
+						);
+					})
+				);
 
 				crate::Environment::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase::Fn(
 					&crate::Environment::TerminalProvider::Providers::Phase::TerminalProviderPhaseKey::Fn(
@@ -722,15 +735,16 @@ pub fn Fn<R:Runtime>(
 						&ProviderID,
 					),
 				);
-
-				run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Services
-					.TerminalCompletionProviders
-					.Remove(&Handle.to_string());
+				crate::MainThreadWrite!(
+					run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Services
+						.TerminalCompletionProviders,
+					Remove(&Handle.to_string())
+				);
 
 				Ok(json!(null))
 			})
@@ -770,11 +784,24 @@ pub fn Fn<R:Runtime>(
 					.Services
 					.TerminalQuickFixProviders;
 
-				Registry.UpdateEntry(&Handle.to_string(), |Entry| {
-					Entry.insert("extensionId".to_string(), json!(ExtensionID));
+				// The reactor command closure owns its captures; the phase
+				// marker below still reads `ProviderID`.
+				let ProviderIDForUpdate = ProviderID.clone();
 
-					Entry.insert("providerId".to_string(), json!(ProviderID));
-				});
+				crate::MainThreadWrite!(
+					Registry,
+					UpdateEntry(&Handle.to_string(), move |Entry| {
+						Entry.insert(
+							"extensionId".to_string(),
+							json!(ExtensionID),
+						);
+
+						Entry.insert(
+							"providerId".to_string(),
+							json!(ProviderIDForUpdate),
+						);
+					})
+				);
 
 				crate::Environment::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase::Fn(
 					&crate::Environment::TerminalProvider::Providers::Phase::TerminalProviderPhaseKey::Fn(
@@ -811,15 +838,16 @@ pub fn Fn<R:Runtime>(
 						&ProviderID,
 					),
 				);
-
-				run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Services
-					.TerminalQuickFixProviders
-					.Remove(&Handle.to_string());
+				crate::MainThreadWrite!(
+					run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Services
+						.TerminalQuickFixProviders,
+					Remove(&Handle.to_string())
+				);
 
 				Ok(json!(null))
 			})

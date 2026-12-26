@@ -7,12 +7,14 @@ impl MountainEnvironment {
 
 		Handle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.LanguageStatusItems
-			.Remove(&Handle.to_string());
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.LanguageStatusItems,
+			Remove(&Handle.to_string())
+		);
 
 		Ok(())
 	}

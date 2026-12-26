@@ -14,8 +14,10 @@
 /// exit immediately instead of waiting for the health monitor tick. Returns
 /// `true` while a child is still running.
 pub async fn Fn() -> bool {
+
 	super::super::super::Health::MonitorCocoonHealthTask::CheckOnce::Fn(
 		&*super::super::super::State::CocoonState::Const,
+
 		true,
 	)
 	.await

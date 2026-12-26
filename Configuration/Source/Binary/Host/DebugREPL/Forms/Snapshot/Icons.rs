@@ -39,6 +39,7 @@ pub const DefaultTimeout:u64 = 5000;
 
 /// The WebView expression that collects codicon font, DOM and asset facts.
 pub fn Script() -> &'static str {
+
 	r#"(async () => {
   var out = { font: null, dom: null, assets: [] };
   try {
@@ -110,6 +111,7 @@ pub fn Script() -> &'static str {
 
 /// Lists scanned extensions that declare an icon path (real Rust-side data).
 fn ExtensionIcons() -> Value {
+
 	match super::StateOf() {
 		Ok(State) => {
 			let mut List:Vec<Value> = State
@@ -139,6 +141,7 @@ fn ExtensionIcons() -> Value {
 
 /// Answers the `icons` form from the live WebView plus extension icon paths.
 pub fn Fn() -> String {
+
 	match super::super::Eval::Run(Script(), DefaultTimeout) {
 		Ok((_, Payload, _)) => {
 			if let Some(Object) = Payload.as_object() {
@@ -146,6 +149,7 @@ pub fn Fn() -> String {
 
 				Out.insert(
 					String::from("source"),
+
 					Value::String(String::from("webview")),
 				);
 
@@ -155,6 +159,7 @@ pub fn Fn() -> String {
 			} else {
 				Reply::Err(Failure::New(
 					"dispatch",
+
 					format!("unexpected icons bridge result: {Payload}"),
 				))
 			}

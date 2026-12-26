@@ -13,8 +13,10 @@
 /// Returns whether `MethodName` is an IPC task command routed natively by
 /// `RouteCommand::Fn` (the remaining `tasks:*` wires stay on the Cocoon tier).
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(
 		MethodName,
+
 		"tasks:executeTask"
 			| "tasks.executeTask"
 			| "tasks:fetchTasks"

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::ImplDefault: ImplDefault
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			ProductDate:None,

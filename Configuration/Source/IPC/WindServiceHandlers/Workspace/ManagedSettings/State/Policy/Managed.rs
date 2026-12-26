@@ -12,6 +12,7 @@
 
 /// Read every watched definition's value from the OS-native policy store.
 pub fn Fn() -> Value {
+
 	let Snapshot:Vec<(String, Kind::Enum)> = Definitions::Fn()
 		.lock()
 		.iter()

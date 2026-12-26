@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: both reactor handles
 	// start with empty snapshots and spawn nothing.
 	let State = ExtensionRegistry::default();
@@ -24,6 +25,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetExtensionScanPaths(),
+
 			vec![PathBuf::from("/extensions/a")]
 		);
 
@@ -33,6 +35,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetEnabledProposedAPIs().get("ext.a").cloned(),
+
 			Some(vec!["api.one".to_string()])
 		);
 

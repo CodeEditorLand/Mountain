@@ -3,6 +3,7 @@
 /// Proves `ForwardAllowList` JSON round-trip preserves its domain list.
 #[test]
 fn Fn() {
+
 	let allowlist =
 		ForwardAllowList { domains:vec!["update.editor.land.".to_string()] };
 

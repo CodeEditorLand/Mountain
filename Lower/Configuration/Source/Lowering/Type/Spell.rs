@@ -13,6 +13,7 @@ pub(crate) fn Fn(
 
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
+
 	match Parameter.contains(Type) {
 		true => {
 			let Name = Ident::new(Type, Span::call_site());
@@ -27,6 +28,7 @@ pub(crate) fn Fn(
 			match Type
 				.strip_prefix("Vec<")
 				.and_then(|Each| Each.strip_suffix('>'))
+
 			{
 				Some(Inner) => {
 					let Inner = Fn(Inner, Parameter, Context)?;
@@ -61,6 +63,7 @@ pub(crate) fn Fn(
 
 					for Each in
 						Argument.split(',').filter(|Each| !Each.is_empty())
+
 					{
 						let Each = Fn(Each, Parameter, Context)?;
 
@@ -83,7 +86,9 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
+
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use super::{super::Contract::Context::Struct as Context, Named::Fn as Named};

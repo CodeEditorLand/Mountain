@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -13,6 +14,7 @@ use super::{
 	DiagnosticsReactor::DiagnosticsReactor,
 	Snapshot::Type as SnapshotMap,
 };
+
 use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
 
 /// Bounded capacity of the diagnostics actor's command mailbox.
@@ -26,6 +28,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable `Arc<Snapshot::Type>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the diagnostics map.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -39,6 +42,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty diagnostics map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -165,6 +169,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
+
 				"warn: [DiagnosticsState] Diagnostics reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -189,7 +194,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						DiagnosticsReactor::new(Initial, ActorSnapshot),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

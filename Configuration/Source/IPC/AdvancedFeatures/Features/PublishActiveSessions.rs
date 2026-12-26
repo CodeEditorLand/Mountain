@@ -20,11 +20,13 @@ pub(in crate::IPC::AdvancedFeatures::Model::Features) fn Fn<F>(
 ) -> Result<usize, String>
 where
 	F: Fn(&str, &[CollaborationSession]) -> Result<(), String>, {
+
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Sessions.scan::<String, ()>(.., |Key, Session| {
 		if !(CurrentTime - Session.last_activity
 			< SessionIdleTimeoutSeconds::Const)
+
 		{
 			Stale.push(Key.clone());
 		}
@@ -53,7 +55,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use tauri::Emitter;
+
 use tokio::time::interval;
 
 use crate::{

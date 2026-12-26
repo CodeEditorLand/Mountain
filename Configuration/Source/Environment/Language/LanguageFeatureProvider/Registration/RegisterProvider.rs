@@ -14,6 +14,7 @@ pub(crate) async fn Fn(
 
 	options_dto:Option<Value>,
 ) -> Result<u32, Error_Common::Enum> {
+
 	#[cfg(not(feature = "ReactorRegistry"))]
 	let handle = Environment.ApplicationState.GetNextProviderHandle();
 
@@ -52,6 +53,7 @@ pub(crate) async fn Fn(
 
 	if let Some(Kind) =
 		Lifecycle::Types::Kind::Enum::FromProvider(provider_type)
+
 	{
 		Lifecycle::ProviderRegistered(handle, Kind);
 	}
@@ -63,6 +65,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::Value;
 
 use crate::{

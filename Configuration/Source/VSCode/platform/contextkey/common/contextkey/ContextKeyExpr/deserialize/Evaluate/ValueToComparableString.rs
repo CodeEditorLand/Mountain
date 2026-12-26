@@ -3,6 +3,7 @@
 /// Coerce a context value to its string form for `==`/`!=` comparisons
 /// (VS Code compares loosely against the literal's source text).
 pub(super) fn Fn(ContextValue:&Value) -> String {
+
 	match ContextValue {
 		Value::String(Text) => Text.clone(),
 

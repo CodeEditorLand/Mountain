@@ -19,12 +19,14 @@
 
 /// Sends the native paste shortcut and reports whether `osascript` succeeded.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Output =
 			crate::ProcessManagement::HiddenCommand::Tokio("osascript")
 				.args([
 					"-e",
+
 					"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
 				])

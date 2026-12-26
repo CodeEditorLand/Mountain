@@ -20,6 +20,7 @@ use super::Support::{FakeTransport, config, job, proactor};
 
 #[test]
 fn Submit_Outside_Tokio_Runtime_Degrades_Without_Panicking() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	let proactor = proactor(&transport, config(4, 4, 2));
@@ -28,6 +29,7 @@ fn Submit_Outside_Tokio_Runtime_Degrades_Without_Panicking() {
 
 	assert_eq!(
 		outcome,
+
 		Outcome::degraded((), "no Tokio runtime; notification not scheduled")
 	);
 

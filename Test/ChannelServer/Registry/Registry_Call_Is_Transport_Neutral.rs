@@ -5,17 +5,20 @@
 /// `AppHandle`.
 #[test]
 fn Fn() {
+
 	let Source = include_str!(
 		"../../../Configuration/Source/IPC/ChannelServer/Registry/Call.rs"
 	);
 
 	assert!(
 		Source.contains("Transport:&dyn RendererTransport"),
+
 		"Registry::Call must take the renderer transport"
 	);
 
 	assert!(
 		!Source.contains("AppHandle"),
+
 		"Registry must not depend on a Tauri AppHandle"
 	);
 }
@@ -29,6 +32,7 @@ use std::{
 };
 
 use serde_json::json;
+
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

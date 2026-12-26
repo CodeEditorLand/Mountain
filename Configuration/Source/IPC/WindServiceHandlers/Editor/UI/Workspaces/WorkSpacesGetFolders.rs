@@ -20,6 +20,7 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let Folders =
 		(&RunTime.Environment.ApplicationState.Workspace).GetWorkSpaceFolders();
 

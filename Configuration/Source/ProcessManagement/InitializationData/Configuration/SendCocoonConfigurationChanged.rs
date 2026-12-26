@@ -27,6 +27,7 @@ pub(crate) async fn Fn(
 
 	Overrides:Value,
 ) {
+
 	let Parameters = json!({
 		"change": { "keys": Keys, "overrides": Overrides },
 		"configuration": super::ConstructConfigurationInitializationData::Fn(Environment),
@@ -46,6 +47,7 @@ pub(crate) async fn Fn(
 		if let Some(Detail) = DegradedDetail(&Submitted) {
 			dev_log!(
 				"config",
+
 				"warn: [InitializationData] configuration.changed Cocoon \
 				 notify degraded: {}",
 				Detail
@@ -57,7 +59,9 @@ pub(crate) async fn Fn(
 	{
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"configuration.changed".to_string(),
+
 			Parameters,
 		)
 		.await
@@ -67,6 +71,7 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"config",
+
 					"warn: [InitializationData] configuration.changed Cocoon \
 					 notify failed: {:?}",
 					Error
@@ -83,13 +88,16 @@ use ::Reactor::BestEffort::Outcome;
 /// the proactor accepted it (`Queued`/`Delivered`).
 #[cfg(feature = "ReactorBestEffort")]
 fn DegradedDetail(Submitted:&Outcome<()>) -> Option<String> {
+
 	match Submitted {
 		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
 
 		Other => {
 			Some(format!(
 				"{} (kind={})",
+
 				Other.detail().unwrap_or("notification not accepted"),
+
 				Other.kind()
 			))
 		},
@@ -114,6 +122,7 @@ mod Test {
 
 		let Detail = DegradedDetail(&Outcome::degraded(
 			(),
+
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");

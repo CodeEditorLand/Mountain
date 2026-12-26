@@ -7,6 +7,7 @@ use super::{Gap::Gap, RegistrationWire::RegistrationWire};
 /// Facts-derived descriptor of one language-feature provider kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Descriptor {
+
 	/// Provider kind from `Common::LanguageFeature::DTO::ProviderType`.
 	pub kind:ProviderType::Enum,
 
@@ -48,6 +49,7 @@ pub struct Descriptor {
 }
 
 impl Descriptor {
+
 	/// The stable capability id used by the catalog plan: the feature surface
 	/// when present, else the primary invocation method, else the first
 	/// registration wire. Every source is a `'static` fact string.

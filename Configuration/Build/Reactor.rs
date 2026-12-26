@@ -30,6 +30,7 @@ pub(super) fn Fn(
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Started = std::time::Instant::now();
 
 	let Manifest_At = Manifest::Path(Target);
@@ -92,6 +93,7 @@ pub(super) fn Fn(
 						.ok_or_else(|| {
 							format!(
 								"reactor lost the fresh output for {}",
+
 								Each.Rel
 							)
 						})?
@@ -100,6 +102,7 @@ pub(super) fn Fn(
 
 		Next.insert(
 			Each.Rel.clone(),
+
 			Manifest::Entry { Unit:Each.Digest.clone(), Output:Output_Digest },
 		);
 	}
@@ -139,14 +142,23 @@ pub(super) fn Fn(
 	if std::env::var("LAND_BUILD_TRACE").ok().as_deref() == Some("1") {
 		eprintln!(
 			"land-build-reactor: units={} fresh={} transpiled={} written={} removed={} workers={} transpile_ms={} write_ms={} total_ms={}",
+
 			Units.len(),
+
 			Units.len() - Stale.len(),
+
 			Stale.len(),
+
 			Written,
+
 			Removed,
+
 			Workers,
+
 			Transpile_Elapsed.as_millis(),
+
 			Write_Elapsed.as_millis(),
+
 			Started.elapsed().as_millis(),
 		);
 	}
@@ -157,6 +169,7 @@ pub(super) fn Fn(
 /// One discovered script unit with its relative path, source bytes and
 /// content digest.
 struct Unit {
+
 	Rel:String,
 
 	Path:PathBuf,
@@ -175,6 +188,7 @@ fn Discover(
 
 	Target:&Path,
 ) -> Result<Vec<Unit>, Box<dyn std::error::Error>> {
+
 	let mut Paths = Vec::new();
 
 	Collect(Root, &mut Paths)?;
@@ -222,8 +236,11 @@ fn Discover(
 		if Pair[0].Out == Pair[1].Out {
 			return Err(format!(
 				"script reactor: {} and {} both emit {}",
+
 				Pair[0].Rel,
+
 				Pair[1].Rel,
+
 				Pair[1].Out.display()
 			)
 			.into());
@@ -235,6 +252,7 @@ fn Discover(
 
 /// Collect `.ts`/`.cts` files under `Dir`, descending into subdirectories.
 fn Collect(Dir:&Path, Into:&mut Vec<PathBuf>) -> std::io::Result<()> {
+
 	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;
 

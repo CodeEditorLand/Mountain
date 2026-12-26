@@ -12,6 +12,7 @@
 
 /// Maps the numeric `TestResultState` enum to its camel-case name.
 pub fn Fn(State:u64) -> &'static str {
+
 	match State {
 		1 => "queued",
 

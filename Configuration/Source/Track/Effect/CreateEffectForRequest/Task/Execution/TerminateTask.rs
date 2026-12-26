@@ -19,6 +19,7 @@ pub async fn Fn(
 
 	Execution:Value,
 ) -> Result<Value, String> {
+
 	if let Some(TaskID) = super::super::Commands::ExecutionID::Fn(&Execution) {
 		let PID = super::RunningTaskMap::Fn()
 			.lock()
@@ -47,8 +48,11 @@ pub async fn Fn(
 
 			dev_log!(
 				"task",
+
 				"[Task.Terminate] killed local task id={} pid={}",
+
 				TaskID,
+
 				PID
 			);
 
@@ -85,9 +89,13 @@ pub async fn Fn(
 
 	match ProxyCocoon(
 		RunTime,
+
 		Target::Enum::ExtHostTaskService,
+
 		"terminateTask",
+
 		Payload,
+
 		5000,
 	)
 	.await
@@ -118,6 +126,7 @@ pub async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [Task.Terminate] extension did not answer ({:?}); \
 				 returning explicit error",
 				error
@@ -131,6 +140,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::IPC::DTO::Target;
+
 use serde_json::{Value, json};
 
 use crate::{

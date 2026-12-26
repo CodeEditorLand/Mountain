@@ -33,6 +33,7 @@ pub const THREAD_NAME:&str = "land-runtime";
 /// Resolved runtime tuning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Config {
+
 	/// Number of async worker threads.
 	pub WorkerThreads:usize,
 
@@ -48,6 +49,7 @@ pub struct Config {
 /// clamped to `[1, 512]`; an unset, empty or unparsable value falls back to
 /// the default.
 pub fn FromEnv() -> Config {
+
 	let Workers = std::env::var("LAND_RUNTIME_WORKERS").ok();
 
 	let MaxBlocking = std::env::var("LAND_RUNTIME_MAX_BLOCKING").ok();
@@ -69,6 +71,7 @@ pub fn Resolve(
 
 	AvailableParallelism:usize,
 ) -> Config {
+
 	let WorkerDefault = AvailableParallelism.clamp(1, MAX_WORKER_THREADS);
 
 	Config {
@@ -86,6 +89,7 @@ pub fn Resolve(
 /// its default. A numeric zero clamps to 1 instead of reaching Tokio's
 /// `assert!(val > 0)` panic.
 fn ParseOverride(Raw:Option<&str>, Max:usize) -> Option<usize> {
+
 	let Parsed = Raw?.trim().parse::<usize>().ok()?;
 
 	Some(Parsed.clamp(1, Max))
@@ -100,6 +104,7 @@ pub fn Apply(
 
 	Config:Config,
 ) -> tokio::runtime::Builder {
+
 	Builder
 		.worker_threads(Config.WorkerThreads)
 		.max_blocking_threads(Config.MaxBlockingThreads)
@@ -147,6 +152,7 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(Some("999999"), None, 8).WorkerThreads,
+
 			MAX_WORKER_THREADS
 		);
 
@@ -154,6 +160,7 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(None, None, 100_000).WorkerThreads,
+
 			MAX_WORKER_THREADS
 		);
 	}
@@ -164,6 +171,7 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(None, Some("999999"), 8).MaxBlockingThreads,
+
 			MAX_BLOCKING_THREADS
 		);
 	}
@@ -179,6 +187,7 @@ mod Tests {
 
 			assert_eq!(
 				Resolved.MaxBlockingThreads,
+
 				DEFAULT_MAX_BLOCKING_THREADS
 			);
 		}

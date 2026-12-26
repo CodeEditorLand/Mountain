@@ -33,10 +33,10 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 	if Previous == IDs {
 		return;
 	}
-
-	State
-		.SelectedModels
-		.Insert("embeddingModelIds".to_string(), json!(IDs.clone()));
+	crate::MainThreadWrite!(
+		State.SelectedModels,
+		Insert("embeddingModelIds".to_string(), json!(IDs.clone()))
+	);
 
 	super::NotifyEmbeddingModelsChanged::Fn(IDs).await;
 }

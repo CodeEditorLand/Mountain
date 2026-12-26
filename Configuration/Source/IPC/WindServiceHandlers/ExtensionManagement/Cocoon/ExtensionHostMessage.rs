@@ -26,9 +26,12 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"exthost",
+
 		"cocoon:extensionHostMessage bytes={}",
+
 		M!(Arguments
 		|> First
 		|> Child("data")
@@ -42,7 +45,9 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"extensionHostMessage".to_string(),
+
 			Payload,
 		)
 		.await
@@ -50,7 +55,9 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"exthost",
+
 					"cocoon:extensionHostMessage forward failed: {}",
+
 					Error
 				);
 			},
@@ -67,4 +74,5 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;

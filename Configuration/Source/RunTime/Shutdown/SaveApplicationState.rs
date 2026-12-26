@@ -7,6 +7,9 @@
 //!   `MementoSaver::Fn`; flushes both storage debouncers through
 //!   `Environment::StorageProvider::Debouncer::FlushAllPendingWrites::Fn` first
 //!   so a workspace debounce window is not lost on exit.
+//! - Under `ReactorMementos` `GetGlobalMemento` is a lock-free read of the
+//!   global memento reactor's latest immutable snapshot; the saved bytes are
+//!   identical to the default mode.
 //! - `MUST` write a sibling `json.tmp` file and rename it over the target so a
 //!   crash mid-write leaves the previous memento intact (mechanism:
 //!   `MementoSaver::Fn`).
@@ -22,6 +25,7 @@
 //!   checks.
 
 impl ApplicationRunTime {
+
 	/// Saves application state atomically through `MementoSaver`.
 	///
 	/// # Errors
@@ -32,6 +36,7 @@ impl ApplicationRunTime {
 	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationRunTime] Saving application state..."
 		);
 

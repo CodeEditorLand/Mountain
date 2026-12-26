@@ -16,6 +16,7 @@ pub mod New;
 
 /// Current transport: forwards through a Tauri `AppHandle`.
 pub struct Struct {
+
 	/// Handle used for dispatch and every emitted event.
 	Handle:AppHandle,
 }

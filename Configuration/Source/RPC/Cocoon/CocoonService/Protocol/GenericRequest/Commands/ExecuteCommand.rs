@@ -30,6 +30,7 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let MainThreadShape = Params.is_array();
 
 	let Params_JSON =
@@ -37,6 +38,7 @@ pub async fn Fn(
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::commands::executeCommand::Contract::SURFACE::Const,
+
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());
@@ -62,6 +64,7 @@ pub async fn Fn(
 				false => {
 					super::super::FileSystem::Ok::Fn(
 						RequestID,
+
 						&json!({ "result": V }),
 					)
 				},
@@ -71,7 +74,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				Error.to_string(),
 			)
 		},
@@ -79,8 +84,11 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Common::Command::{Executor, Executor::Trait as _};
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

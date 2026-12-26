@@ -26,6 +26,7 @@ pub async fn Fn(
 
 	args:&[Value],
 ) -> Result<Value, String> {
+
 	match method {
 		// ── File System - direct tokio::fs ──
 		// `file:readdir` is matched before `file:read` because the wire name
@@ -61,7 +62,9 @@ pub async fn Fn(
 		m if m.starts_with("terminal:") => {
 			Terminal::Fn(
 				_app_handle,
+
 				method,
+
 				args.first().ok_or("terminal: missing params")?,
 			)
 			.await
@@ -81,7 +84,9 @@ pub async fn Fn(
 		m if m.starts_with("statusbar:") => {
 			StatusBar::Fn(
 				_app_handle,
+
 				method,
+
 				args.first().ok_or("statusbar: missing params")?,
 			)
 		},
@@ -99,6 +104,7 @@ pub async fn Fn(
 		_ => {
 			Err(format!(
 				"NativeBus: no handler for swallowed method {}",
+
 				method
 			))
 		},
@@ -106,6 +112,7 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use super::{Dialog, File, Search, StatusBar, Terminal};

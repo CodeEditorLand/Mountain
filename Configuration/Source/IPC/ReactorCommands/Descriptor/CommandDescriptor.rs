@@ -11,6 +11,7 @@
 /// Static metadata describing one runtime-dispatchable IPC command.
 #[derive(Clone, Copy, Debug)]
 pub struct Struct {
+
 	/// Wire method string, e.g. `file:readFile`.
 	pub wire:&'static str,
 

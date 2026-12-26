@@ -13,6 +13,7 @@
 /// Returns a message when `<Text>` is not valid JSON, declares a schema other
 /// than `SCHEMA`, or fails to expand.
 pub fn Fn(Text:&str) -> Result<String, String> {
+
 	let Parsed:serde_json::Value = serde_json::from_str(Text)
 		.map_err(|Each| format!("the projection is not valid JSON: {Each}"))?;
 

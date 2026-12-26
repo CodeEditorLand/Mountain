@@ -65,13 +65,16 @@ impl Testing::Trait for MountainEnvironment {
 			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
 
 		if !MainThreadControllers.Contains(&ControllerID) {
-			MainThreadControllers.Insert(
-				ControllerID.clone(),
-				json!({
-					"capabilities": 0,
-					"controllerId": ControllerID,
-					"label": Label,
-				}),
+			crate::MainThreadWrite!(
+				MainThreadControllers,
+				Insert(
+					ControllerID.clone(),
+					json!({
+						"capabilities": 0,
+						"controllerId": ControllerID,
+						"label": Label,
+					}),
+				)
 			);
 		}
 
@@ -201,10 +204,9 @@ impl Testing::Trait for MountainEnvironment {
 
 		// Use the numeric `test-run-<N>` key so `GetTestRuns` can recover the
 		// numeric `TestRun.ID` and `EndTestRun`/`GetTestResults` find the run.
-		let RunIdentifier = TestRunKey(
-			self.ApplicationState.Feature.MainThread.Testing.NextRunID.Next()
-				as u32,
-		);
+		let RunIdentifier = TestRunKey(crate::MainThreadNext!(
+			self.ApplicationState.Feature.MainThread.Testing.NextRunID
+		) as u32);
 
 		let ProfileIdentifier = ResolveProfileIdentifier(
 			self,
@@ -267,23 +269,26 @@ impl Testing::Trait for MountainEnvironment {
 		// Mirror the run in the shared MainThread testing registry so the
 		// ext host's `$applyTestRunUpdates` notifications (which key on the
 		// run id) land on the same record and can flow back to Sky.
-		self.ApplicationState.Feature.MainThread.Testing.Runs.Insert(
-			RunIdentifier.clone(),
-			json!({
-				"continuous": Continuous,
-				"controllerId": ControllerIdentifier,
-				"exclude": Exclude,
-				"group": Group,
-				"include": Include,
-				"phase": "RunStarted",
-				"preserveFocus": PreserveFocus,
-				"profileId": ProfileIdentifier,
-				"results": {},
-				"runId": RunIdentifier,
-				"startedAt": NowMillis(),
-				"status": "running",
-				"tasks": {},
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Testing.Runs,
+			Insert(
+				RunIdentifier.clone(),
+				json!({
+					"continuous": Continuous,
+					"controllerId": ControllerIdentifier,
+					"exclude": Exclude,
+					"group": Group,
+					"include": Include,
+					"phase": "RunStarted",
+					"preserveFocus": PreserveFocus,
+					"profileId": ProfileIdentifier,
+					"results": {},
+					"runId": RunIdentifier,
+					"startedAt": NowMillis(),
+					"status": "running",
+					"tasks": {},
+				}),
+			)
 		);
 
 		if let Err(Error) = self.ApplicationHandle.emit(
@@ -321,12 +326,10 @@ impl Testing::Trait for MountainEnvironment {
 				ProviderState.RemoveRun(&RunIdentifier).await;
 			};
 
-			self.ApplicationState
-				.Feature
-				.MainThread
-				.Testing
-				.Runs
-				.Remove(&RunIdentifier);
+			crate::MainThreadWrite!(
+				self.ApplicationState.Feature.MainThread.Testing.Runs,
+				Remove(&RunIdentifier)
+			);
 
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
@@ -362,12 +365,11 @@ impl Testing::Trait for MountainEnvironment {
 				ProviderState.RemoveRun(&RunIdentifier).await;
 			};
 
-			self.ApplicationState
-				.Feature
-				.MainThread
-				.Testing
-				.Runs
-				.Remove(&RunIdentifier);
+			crate::MainThreadWrite!(
+				self.ApplicationState.Feature.MainThread.Testing.Runs,
+
+				Remove(&RunIdentifier)
+			);
 
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
@@ -410,9 +412,9 @@ impl Testing::Trait for MountainEnvironment {
 				              has no in-process test runner and the controller \
 				              has no ext-host sidecar";
 
-				self.ApplicationState.Feature.MainThread.Testing.Runs.Update(
-					&RunIdentifier,
-					|Entry| {
+				crate::MainThreadWrite!(
+					self.ApplicationState.Feature.MainThread.Testing.Runs,
+					Update(&RunIdentifier, move |Entry| {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object
 								.insert("status".to_string(), json!("skipped"));
@@ -427,7 +429,7 @@ impl Testing::Trait for MountainEnvironment {
 								json!(NowMillis()),
 							);
 						}
-					},
+					})
 				);
 
 				let _ = self.ApplicationHandle.emit(
@@ -480,18 +482,20 @@ impl Testing::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.TestFollowupProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.TestFollowupProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		self.ApplicationHandle
 			.emit(
@@ -530,7 +534,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let RunID = State.NextRunID.Next() as u32;
+		let RunID = crate::MainThreadNext!(State.NextRunID) as u32;
 
 		let RunKey = TestRunKey(RunID);
 
@@ -547,24 +551,27 @@ impl Testing::Trait for MountainEnvironment {
 		let IsDebug =
 			Request.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
-		State.Runs.Insert(
-			RunKey.clone(),
-			json!({
-				"controllerId": ControllerID,
-				"exclude": Request.get("exclude").cloned().unwrap_or_else(|| json!([])),
-				"include": Request.get("include").cloned().unwrap_or(Value::Null),
-				"isDebug": IsDebug,
-				"phase": "RunStarted",
-				"profileId": ProfileID,
-				"results": {},
-				"runId": RunKey,
-				"startedAt": std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Duration| Duration.as_millis() as u64)
-			.unwrap_or(0),
-				"status": "queued",
-				"tasks": {},
-			}),
+		crate::MainThreadWrite!(
+			State.Runs,
+			Insert(
+				RunKey.clone(),
+				json!({
+					"controllerId": ControllerID,
+					"exclude": Request.get("exclude").cloned().unwrap_or_else(|| json!([])),
+					"include": Request.get("include").cloned().unwrap_or(Value::Null),
+					"isDebug": IsDebug,
+					"phase": "RunStarted",
+					"profileId": ProfileID,
+					"results": {},
+					"runId": RunKey,
+					"startedAt": std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|Duration| Duration.as_millis() as u64)
+				.unwrap_or(0),
+					"status": "queued",
+					"tasks": {},
+				}),
+			)
 		);
 
 		if let Err(Error) = self.ApplicationHandle.emit(
@@ -576,7 +583,7 @@ impl Testing::Trait for MountainEnvironment {
 				"runId": RunKey,
 			}),
 		) {
-			State.Runs.Remove(&RunKey);
+			crate::MainThreadWrite!(State.Runs, Remove(&RunKey));
 
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
@@ -611,24 +618,27 @@ impl Testing::Trait for MountainEnvironment {
 
 		let Status = RunStatusFromResults(&Results);
 
-		State.Runs.Update(&RunKey, |Entry| {
-			if let Some(Object) = Entry.as_object_mut() {
-				Object.insert(
-					"status".to_string(),
-					Value::String(Status.to_string()),
-				);
+		crate::MainThreadWrite!(
+			State.Runs,
+			Update(&RunKey, move |Entry| {
+				if let Some(Object) = Entry.as_object_mut() {
+					Object.insert(
+						"status".to_string(),
+						Value::String(Status.to_string()),
+					);
 
-				Object.insert(
-					"finishedAt".to_string(),
-					json!(
-						std::time::SystemTime::now()
-							.duration_since(std::time::UNIX_EPOCH)
-							.map(|Duration| Duration.as_millis() as u64)
-							.unwrap_or(0)
-					),
-				);
-			}
-		});
+					Object.insert(
+						"finishedAt".to_string(),
+						json!(
+							std::time::SystemTime::now()
+								.duration_since(std::time::UNIX_EPOCH)
+								.map(|Duration| Duration.as_millis() as u64)
+								.unwrap_or(0)
+						),
+					);
+				}
+			})
+		);
 
 		let EmitResult = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
@@ -715,16 +725,22 @@ impl Testing::Trait for MountainEnvironment {
 			Records.push((TestID, Record));
 		}
 
-		State.Runs.UpdateEntry(&RunKey, |Run| {
-			let ResultsMap =
-				Run.entry("results".to_string()).or_insert_with(|| json!({}));
+		let RecordsForUpdate = Records.clone();
 
-			if let Some(Object) = ResultsMap.as_object_mut() {
-				for (TestID, Record) in &Records {
-					Object.insert(TestID.clone(), Record.clone());
+		crate::MainThreadWrite!(
+			State.Runs,
+			UpdateEntry(&RunKey, move |Run| {
+				let ResultsMap = Run
+					.entry("results".to_string())
+					.or_insert_with(|| json!({}));
+
+				if let Some(Object) = ResultsMap.as_object_mut() {
+					for (TestID, Record) in &RecordsForUpdate {
+						Object.insert(TestID.clone(), Record.clone());
+					}
 				}
-			}
-		});
+			})
+		);
 
 		for (TestID, Record) in &Records {
 			let StateValue =
@@ -821,7 +837,7 @@ impl Testing::Trait for MountainEnvironment {
 				Object.insert("controllerId".to_string(), json!(ControllerID));
 			}
 
-			State.Items.Insert(TestID, Stored);
+			crate::MainThreadWrite!(State.Items, Insert(TestID, Stored));
 
 			Count += 1;
 		}
@@ -1024,15 +1040,20 @@ impl Testing::Trait for MountainEnvironment {
 			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
 
 		if MainThreadControllers.Contains(&ControllerID) {
-			MainThreadControllers.UpdateEntry(&ControllerID, |Controller| {
-				Controller
-					.insert("refreshStatus".to_string(), json!("refreshing"));
+			crate::MainThreadWrite!(
+				MainThreadControllers,
+				UpdateEntry(&ControllerID, move |Controller| {
+					Controller.insert(
+						"refreshStatus".to_string(),
+						json!("refreshing"),
+					);
 
-				Controller.insert(
-					"refreshRequestedAt".to_string(),
-					json!(NowMillis()),
-				);
-			});
+					Controller.insert(
+						"refreshRequestedAt".to_string(),
+						json!(NowMillis()),
+					);
+				})
+			);
 		}
 
 		// A controller without a sidecar is native and has no runner/refresh
@@ -1040,9 +1061,9 @@ impl Testing::Trait for MountainEnvironment {
 		// of pretending a refresh ran.
 		if SideCar.is_none() {
 			if MainThreadControllers.Contains(&ControllerID) {
-				MainThreadControllers.UpdateEntry(
-					&ControllerID,
-					|Controller| {
+				crate::MainThreadWrite!(
+					MainThreadControllers,
+					UpdateEntry(&ControllerID, move |Controller| {
 						Controller.insert(
 							"refreshStatus".to_string(),
 							json!("unsupported"),
@@ -1052,7 +1073,7 @@ impl Testing::Trait for MountainEnvironment {
 							"refreshFinishedAt".to_string(),
 							json!(NowMillis()),
 						);
-					},
+					})
 				);
 			}
 
@@ -1087,9 +1108,11 @@ impl Testing::Trait for MountainEnvironment {
 		.await
 		{
 			if MainThreadControllers.Contains(&ControllerID) {
-				MainThreadControllers.UpdateEntry(
-					&ControllerID,
-					|Controller| {
+				let ErrorForUpdate = format!("{:?}", Error);
+
+				crate::MainThreadWrite!(
+					MainThreadControllers,
+					UpdateEntry(&ControllerID, move |Controller| {
 						Controller.insert(
 							"refreshStatus".to_string(),
 							json!("failed"),
@@ -1097,14 +1120,14 @@ impl Testing::Trait for MountainEnvironment {
 
 						Controller.insert(
 							"lastRefreshError".to_string(),
-							json!(format!("{:?}", Error)),
+							json!(ErrorForUpdate),
 						);
 
 						Controller.insert(
 							"refreshFinishedAt".to_string(),
 							json!(NowMillis()),
 						);
-					},
+					})
 				);
 			}
 
@@ -1127,26 +1150,33 @@ impl Testing::Trait for MountainEnvironment {
 		}
 
 		if MainThreadControllers.Contains(&ControllerID) {
-			MainThreadControllers.UpdateEntry(&ControllerID, |Controller| {
-				Controller
-					.insert("refreshStatus".to_string(), json!("completed"));
+			crate::MainThreadWrite!(
+				MainThreadControllers,
+				UpdateEntry(&ControllerID, move |Controller| {
+					Controller.insert(
+						"refreshStatus".to_string(),
+						json!("completed"),
+					);
 
-				Controller
-					.insert("lastRefreshedAt".to_string(), json!(NowMillis()));
+					Controller.insert(
+						"lastRefreshedAt".to_string(),
+						json!(NowMillis()),
+					);
 
-				Controller.insert(
-					"refreshFinishedAt".to_string(),
-					json!(NowMillis()),
-				);
+					Controller.insert(
+						"refreshFinishedAt".to_string(),
+						json!(NowMillis()),
+					);
 
-				let Count = Controller
-					.get("refreshCount")
-					.and_then(Value::as_u64)
-					.unwrap_or(0)
-					+ 1;
+					let Count = Controller
+						.get("refreshCount")
+						.and_then(Value::as_u64)
+						.unwrap_or(0)
+						+ 1;
 
-				Controller.insert("refreshCount".to_string(), json!(Count));
-			});
+					Controller.insert("refreshCount".to_string(), json!(Count));
+				})
+			);
 		}
 
 		self.ApplicationHandle

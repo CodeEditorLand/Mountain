@@ -15,8 +15,10 @@ pub fn Fn(
 
 	TargetPlatform:Option<&str>,
 ) -> Result<InstallOutcome::Struct, InstallError::Enum> {
+
 	M!(Guard(
 		VSIXPath.exists(),
+
 		InstallError::Enum::SourceMissing(VSIXPath.to_path_buf())
 	));
 
@@ -30,6 +32,7 @@ pub fn Fn(
 		Some(Platform) => {
 			format!(
 				"{}.{}-{}-{}",
+
 				Facts.Publisher, Facts.Name, Facts.Version, Platform
 			)
 		},
@@ -68,10 +71,13 @@ pub fn Fn(
 
 				dev_log!(
 					"extensions",
+
 					"[VSIXInstaller] Reinstall no-op - '{}' v{} already \
 					 present at {}",
 					Identifier,
+
 					Facts.Version,
+
 					InstalledAt.display()
 				);
 
@@ -90,6 +96,7 @@ pub fn Fn(
 		// payload below once extraction succeeds.
 		dev_log!(
 			"extensions",
+
 			"[VSIXInstaller] Existing install at {} is unreadable - \
 			 reinstalling through a staging directory",
 			InstalledAt.display()
@@ -165,8 +172,11 @@ pub fn Fn(
 		if let Err(Error) = fs::remove_dir_all(BackupPath) {
 			dev_log!(
 				"extensions",
+
 				"warn: [VSIXInstaller] could not remove backup {}: {}",
+
 				BackupPath.display(),
+
 				Error
 			);
 		}
@@ -174,9 +184,13 @@ pub fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[VSIXInstaller] Installed '{}' v{} at {}",
+
 		Identifier,
+
 		Facts.Version,
+
 		InstalledAt.display()
 	);
 
@@ -197,8 +211,11 @@ use std::{
 };
 
 use serde_json::Value;
+
 use sha2::{Digest as _, Sha256};
+
 use zip::ZipArchive;
+
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

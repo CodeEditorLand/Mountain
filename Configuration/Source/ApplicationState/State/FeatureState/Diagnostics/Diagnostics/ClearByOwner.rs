@@ -2,13 +2,16 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
+
 	/// Clears all diagnostics for a specific owner.
 	pub fn ClearByOwner(&self, owner:&str) {
 		self.DiagnosticsMap.remove(owner);
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
+
 			owner
 		);
 	}
@@ -16,6 +19,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
+
 	/// Clears all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -27,7 +31,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
+
 			owner
 		);
 	}

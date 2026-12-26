@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Update: Update
 
-impl Struct {
+impl Legacy {
 	/// Applies `Change` to the value stored under `Key`; `false` when absent.
 	pub fn Update<F>(&self, Key:&str, Change:F) -> bool
 	where
@@ -31,4 +31,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

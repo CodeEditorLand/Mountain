@@ -22,6 +22,7 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Level = Arguments
 		.first()
 		.and_then(Value::as_f64)
@@ -62,6 +63,7 @@ pub async fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Level = Arguments
 		.first()
 		.and_then(Value::as_f64)

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Reads the bytes of the file at `path`.
 	///
 	/// # Errors

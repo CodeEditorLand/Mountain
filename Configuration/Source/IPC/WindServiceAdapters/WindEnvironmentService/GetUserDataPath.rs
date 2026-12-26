@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Reads the `USER_DATA_PATH` environment variable.
 	///
 	/// # Errors

@@ -11,6 +11,7 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
+
 use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 
 /// Typed reactor that solely owns the performance-stats aggregate.
@@ -20,6 +21,7 @@ use crate::IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats;
 /// `Arc<PerformanceStats>` and publishes it to the shared `Latest` before
 /// replying.
 pub struct PerformanceStatsReactor {
+
 	/// The performance-stats aggregate owned by this actor.
 	State:Arc<PerformanceStats>,
 
@@ -28,6 +30,7 @@ pub struct PerformanceStatsReactor {
 }
 
 impl PerformanceStatsReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -50,6 +53,7 @@ impl PerformanceStatsReactor {
 }
 
 impl Reactor for PerformanceStatsReactor {
+
 	type Command = Command;
 
 	type Event = ();

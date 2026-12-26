@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Returns the focused debug session id, if one is recorded.
 	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
 		self.ActiveDebugSessionID.lock().clone()
@@ -10,6 +11,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Returns the focused debug session id, if one is recorded.
 	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
 		self.Sessions.Read(|Snapshot| Snapshot.ActiveDebugSessionID.clone())
@@ -25,6 +27,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

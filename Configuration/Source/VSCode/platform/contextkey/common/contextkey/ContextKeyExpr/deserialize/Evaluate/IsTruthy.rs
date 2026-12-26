@@ -2,6 +2,7 @@
 
 /// JavaScript-style truthiness for a bare context key.
 pub(super) fn Fn(ContextValue:Option<&Value>) -> bool {
+
 	match ContextValue {
 		None | Some(Value::Null) => false,
 

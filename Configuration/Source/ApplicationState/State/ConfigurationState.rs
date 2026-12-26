@@ -3,9 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: holds merged global and workspace configuration JSON, the
-//!   in-memory `Memory` target layer, and global and workspace memento maps
-//!   behind `Arc`. The memento maps are identical in both modes and are not
-//!   part of the reactor migration.
+//!   in-memory `Memory` target layer, and global and workspace memento maps.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorConfiguration")`): the three
 //!     configuration trees are `Arc<Mutex<serde_json::Value>>` cells mutated
@@ -52,6 +50,24 @@
 //!   through the closure instead of cloning the whole tree.
 //! - `GetGlobalValue` is synchronous in both modes and looks up a literal
 //!   top-level key on the current global snapshot.
+//! - `ReactorMementos` (opt-in): each memento scope (global and workspace) is
+//!   owned by its own independent typed reactor
+//!   (`ReactorMemento::MementoReactor`) and reached through a cheaply cloneable
+//!   per-scope handle (`ReactorMemento::Handle::Handle`). There is no
+//!   `Arc<BBTreeMap>` in this path. Reads (`GetGlobalMemento`,
+//!   `GetWorkSpaceMemento`, `GetGlobalMementoValue`,
+//!   `GetWorkSpaceMementoValue`) borrow the latest immutable `Arc<Snapshot>`
+//!   from `Reactor::Latest` with no lock and keep their synchronous signatures.
+//!   Writes (`SetGlobalMemento`, `SetWorkSpaceMemento`,
+//!   `SetGlobalMementoValue`, `SetWorkSpaceMementoValue`, `ClearGlobalMemento`,
+//!   `ClearWorkSpaceMemento`, `ClearWorkSpaceMementoValue`) are typed commands
+//!   sent to the owning scope's actor and are `async fn` under this feature.
+//!   The global and workspace scopes have two actors and never share a map.
+//! - Default `Handle::new`-equivalent construction never spawns a task: a
+//!   reactor-mode handle starts with an empty snapshot and lazily starts its
+//!   actor on the first async write, so `ConfigurationState::default()` is
+//!   valid outside a Tokio runtime. The actor is the sole mutator of its map
+//!   after start; its initial state is the handle's snapshot at start.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -63,7 +79,13 @@
 //!   (`ConfigurationProvider::Loading::Load::Fn` and
 //!   `ConfigurationProvider::UpdateValue::UpdateConfigurationValue::Fn`) are
 //!   updated in both modes.
-//! - All readers and every memento method keep their signatures in both modes.
+//! - Under `ReactorMementos` the memento writers `SetGlobalMemento`,
+//!   `SetWorkSpaceMemento`, `SetGlobalMementoValue`,
+//!   `SetWorkSpaceMementoValue`, `ClearGlobalMemento`, `ClearWorkSpaceMemento`
+//!   and `ClearWorkSpaceMementoValue` are `async fn`: each awaits its scope
+//!   actor's reply. Their default-mode signatures and bodies are unchanged.
+//!   Memento readers keep their synchronous signatures in both modes; direct
+//!   storage consumers use the handle's snapshot reads and async commands.
 //!
 //! ## Limits
 //!
@@ -75,11 +97,12 @@
 //!   a task.
 //!
 //! Implementation detail: `ReplaceMemento` is a private helper used only by the
-//! `Struct` memento methods in this module.
+//! default-mode `Struct` memento methods in this module.
 
 /// Configuration and storage state.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Merged global configuration from all sources.
 	///
 	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
@@ -125,12 +148,35 @@ pub struct Struct {
 	pub MemoryConfiguration:Reactor::Handle::Handle,
 
 	/// Global memento storage for crash recovery.
+	///
+	/// Default mode: shared concurrent map. `ReactorMementos`: handle to the
+	/// global memento scope's own reactor.
+	#[cfg(not(feature = "ReactorMementos"))]
 	pub MementoGlobalStorage:Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Workspace memento storage for crash recovery.
+	///
+	/// Default mode: shared concurrent map. `ReactorMementos`: handle to the
+	/// workspace memento scope's own reactor.
+	#[cfg(not(feature = "ReactorMementos"))]
 	pub MementoWorkSpaceStorage:Arc<BBTreeMap<String, serde_json::Value>>,
+
+	/// Global memento storage for crash recovery.
+	///
+	/// `ReactorMementos` mode: per-scope handle reading the global memento
+	/// reactor's latest immutable snapshot and sending it typed commands.
+	#[cfg(feature = "ReactorMementos")]
+	pub MementoGlobalStorage:ReactorMemento::Handle::Handle,
+
+	/// Workspace memento storage for crash recovery.
+	///
+	/// `ReactorMementos` mode: per-scope handle reading the workspace memento
+	/// reactor's latest immutable snapshot and sending it typed commands.
+	#[cfg(feature = "ReactorMementos")]
+	pub MementoWorkSpaceStorage:ReactorMemento::Handle::Handle,
 }
 
+#[cfg(not(feature = "ReactorMementos"))]
 mod ReplaceMemento;
 
 pub mod ImplDefault;
@@ -184,9 +230,15 @@ pub mod ClearWorkSpaceMemento;
 #[cfg(feature = "ReactorConfiguration")]
 pub mod Reactor;
 
+/// Per-scope typed memento reactors (only compiled under `ReactorMementos`).
+#[cfg(feature = "ReactorMementos")]
+pub mod ReactorMemento;
+
 use std::{collections::HashMap, sync::Arc};
 
+#[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

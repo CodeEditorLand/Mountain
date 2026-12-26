@@ -14,14 +14,18 @@
 
 /// Forward a language-server status update to the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://language/server-status",
+
 		&Params,
 	);
 }
 
 use serde_json::Value;
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

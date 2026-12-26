@@ -51,9 +51,12 @@ pub(crate) async fn Fn(
 
 	Message:TauriIPCMessage,
 ) -> Result<(), String> {
+
 	dev_log!(
 		"ipc",
+
 		"[TauriIPCServer] Received IPC Message from Wind on channel: {}",
+
 		Message.channel
 	);
 
@@ -70,6 +73,7 @@ pub(crate) async fn Fn(
 					_ => {
 						dev_log!(
 							"ipc",
+
 							"warn: [TauriIPCServer] cancel message without a \
 							 CorrelationID - ignoring"
 						);
@@ -87,12 +91,14 @@ pub(crate) async fn Fn(
 				match Key {
 					Some(ref Key) => {
 						let mut Guard = match ipc_server.settled_registry.lock()
+
 						{
 							Ok(Guard) => Guard,
 
 							Err(e) => {
 								dev_log!(
 									"ipc",
+
 									"warn: [TauriIPCServer] settled registry \
 									 poisoned ({}) - degrading",
 									e
@@ -110,6 +116,7 @@ pub(crate) async fn Fn(
 
 							dev_log!(
 								"ipc",
+
 								"warn: [TauriIPCServer] cancel for {} arrived \
 								 after settle - ignoring",
 								ID
@@ -126,12 +133,14 @@ pub(crate) async fn Fn(
 				match Key {
 					Some(ref Key) => {
 						let mut Guard = match ipc_server.cancel_registry.lock()
+
 						{
 							Ok(Guard) => Guard,
 
 							Err(e) => {
 								dev_log!(
 									"ipc",
+
 									"warn: [TauriIPCServer] cancel registry \
 									 poisoned ({}) - degrading",
 									e
@@ -144,6 +153,7 @@ pub(crate) async fn Fn(
 						if Guard.contains(Key) {
 							dev_log!(
 								"ipc",
+
 								"warn: [TauriIPCServer] duplicate cancel for \
 								 {} - ignoring",
 								ID
@@ -170,7 +180,9 @@ pub(crate) async fn Fn(
 
 				match crate::IPC::Cancellation::Consume::Fn(
 					&app_handle,
+
 					&Message.channel,
+
 					&ID,
 				)
 				.await
@@ -178,6 +190,7 @@ pub(crate) async fn Fn(
 					true => {
 						dev_log!(
 							"ipc",
+
 							"[TauriIPCServer] cancel for {} reached the \
 							 in-flight handler",
 							ID
@@ -187,6 +200,7 @@ pub(crate) async fn Fn(
 					false => {
 						dev_log!(
 							"ipc",
+
 							"warn: [TauriIPCServer] cancel for {} has no \
 							 in-flight handler - tombstoned for the next \
 							 request",
@@ -223,9 +237,11 @@ pub(crate) async fn Fn(
 					Err(e) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [TauriIPCServer] failed to emit cancelled \
 							 completion for {}: {}",
 							ID,
+
 							e
 						);
 					},
@@ -241,9 +257,11 @@ pub(crate) async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"ipc",
+
 						"error: [TauriIPCServer] Permission validation failed \
 						 for channel {}: {}",
 						Message.channel,
+
 						e
 					);
 
@@ -294,6 +312,7 @@ pub(crate) async fn Fn(
 								Err(e) => {
 									dev_log!(
 										"ipc",
+
 										"warn: [TauriIPCServer] cancel \
 										 registry poisoned ({}) - degrading \
 										 on settle",
@@ -309,6 +328,7 @@ pub(crate) async fn Fn(
 									if !Guard.insert(Key) {
 										dev_log!(
 											"ipc",
+
 											"warn: [TauriIPCServer] duplicate \
 											 settle for {} - degrading",
 											ID
@@ -319,6 +339,7 @@ pub(crate) async fn Fn(
 								Err(e) => {
 									dev_log!(
 										"ipc",
+
 										"warn: [TauriIPCServer] settled \
 										 registry poisoned ({}) - degrading \
 										 on settle",
@@ -338,7 +359,9 @@ pub(crate) async fn Fn(
 			ipc_server
 				.RecordPerformanceMetrics(
 					Channel,
+
 					start_time.elapsed(),
+
 					result.is_ok(),
 				)
 				.await;

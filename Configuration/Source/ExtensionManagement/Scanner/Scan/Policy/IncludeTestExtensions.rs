@@ -3,6 +3,7 @@
 /// Returns true when the `Test` environment variable enables test-only
 /// extensions (`1` or `true`).
 pub(in crate::ExtensionManagement::Scanner) fn Fn() -> bool {
+
 	ExtensionScan::Policy::IsEnabled::Fn(
 		ExtensionScan::Environment::TestEnvKey::Const,
 	)
@@ -20,8 +21,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

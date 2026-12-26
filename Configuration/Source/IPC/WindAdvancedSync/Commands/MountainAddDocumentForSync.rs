@@ -11,6 +11,7 @@ pub async fn mountain_add_document_for_sync(
 
 	file_path:String,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -29,7 +30,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

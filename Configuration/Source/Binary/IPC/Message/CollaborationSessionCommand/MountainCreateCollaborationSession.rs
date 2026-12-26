@@ -25,6 +25,7 @@ pub async fn MountainCreateCollaborationSession(
 
 	session_data:Value,
 ) -> Result<Value, String> {
+
 	// Extract session_id and permissions from the JSON object
 	let session_id = M!(session_data
 		|> Key("session_id")
@@ -55,4 +56,5 @@ pub async fn MountainCreateCollaborationSession(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;

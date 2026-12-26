@@ -8,9 +8,12 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Body:&str,
 ) -> bool {
+
 	let XML = format!(
 		"<toast><visual><binding template=\"ToastText02\"><text id=\"1\">{}</text><text id=\"2\">{}</text></binding></visual></toast>",
+
 		super::XML_Escape::Fn(Title),
+
 		super::XML_Escape::Fn(Body)
 	);
 

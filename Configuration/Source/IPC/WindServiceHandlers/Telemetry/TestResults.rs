@@ -43,6 +43,7 @@ mod Test {
 		assert!(
 			Route(
 				"test:addResult",
+
 				&[json!({ "id": "run-1", "passed": true })]
 			)
 			.expect("add arm")

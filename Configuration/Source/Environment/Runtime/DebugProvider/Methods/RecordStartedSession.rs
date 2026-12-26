@@ -54,27 +54,29 @@ impl MountainEnvironment {
 			.Feature
 			.Debug
 			.SetActiveDebugSession(Some(SessionID.to_string()));
-
-		self.ApplicationState.Feature.MainThread.Services.DebugSessions.Merge(
-			SessionID.to_string(),
-			json!({
-				"configuration": Existing
-			.as_ref()
-			.and_then(|Entry| Entry.get("configuration").cloned())
-			.unwrap_or_else(|| Configuration.clone()),
-				"folderUri": Existing
-			.as_ref()
-			.and_then(|Entry| Entry.get("folderUri").cloned())
-			.unwrap_or_else(|| {
-				FolderURI
-					.map(|Url| Value::String(Url.as_str().to_string()))
-					.unwrap_or(Value::Null)
-			}),
-				"name": Name,
-				"sessionId": SessionID,
-				"startedAt": NowMillis(),
-				"type": SessionType,
-			}),
+		crate::MainThreadWriteSync!(
+			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
+			Merge(
+				SessionID.to_string(),
+				json!({
+					"configuration": Existing
+				.as_ref()
+				.and_then(|Entry| Entry.get("configuration").cloned())
+				.unwrap_or_else(|| Configuration.clone()),
+					"folderUri": Existing
+				.as_ref()
+				.and_then(|Entry| Entry.get("folderUri").cloned())
+				.unwrap_or_else(|| {
+					FolderURI
+						.map(|Url| Value::String(Url.as_str().to_string()))
+						.unwrap_or(Value::Null)
+				}),
+					"name": Name,
+					"sessionId": SessionID,
+					"startedAt": NowMillis(),
+					"type": SessionType,
+				}),
+			)
 		);
 	}
 }
@@ -136,27 +138,29 @@ impl MountainEnvironment {
 			.Debug
 			.SetActiveDebugSession(Some(SessionID.to_string()))
 			.await;
-
-		self.ApplicationState.Feature.MainThread.Services.DebugSessions.Merge(
-			SessionID.to_string(),
-			json!({
-				"configuration": Existing
-			.as_ref()
-			.and_then(|Entry| Entry.get("configuration").cloned())
-			.unwrap_or_else(|| Configuration.clone()),
-				"folderUri": Existing
-			.as_ref()
-			.and_then(|Entry| Entry.get("folderUri").cloned())
-			.unwrap_or_else(|| {
-				FolderURI
-					.map(|Url| Value::String(Url.as_str().to_string()))
-					.unwrap_or(Value::Null)
-			}),
-				"name": Name,
-				"sessionId": SessionID,
-				"startedAt": NowMillis(),
-				"type": SessionType,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
+			Merge(
+				SessionID.to_string(),
+				json!({
+					"configuration": Existing
+				.as_ref()
+				.and_then(|Entry| Entry.get("configuration").cloned())
+				.unwrap_or_else(|| Configuration.clone()),
+					"folderUri": Existing
+				.as_ref()
+				.and_then(|Entry| Entry.get("folderUri").cloned())
+				.unwrap_or_else(|| {
+					FolderURI
+						.map(|Url| Value::String(Url.as_str().to_string()))
+						.unwrap_or(Value::Null)
+				}),
+					"name": Name,
+					"sessionId": SessionID,
+					"startedAt": NowMillis(),
+					"type": SessionType,
+				}),
+			)
 		);
 	}
 }

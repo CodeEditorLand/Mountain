@@ -3,6 +3,7 @@
 /// `nativeHost:syncSystemWideKeybindings(keybindings)`: this host registers no
 /// global shortcuts, so every requested binding is reported as failed.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let mut Failed:Vec<Value> = Vec::new();
 
 	for Each in {

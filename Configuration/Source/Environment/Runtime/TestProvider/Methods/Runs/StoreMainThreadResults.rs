@@ -1,9 +1,11 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreMainThreadResults: leaf
 
 impl MountainEnvironment {
+
 	/// Merges parsed provider results into the shared MainThread testing run so
 	/// the stored results and the run status reflect error envelopes as well as
 	/// the ext-host's streamed `applyTestRunUpdates` records.
+	#[cfg(not(feature = "ReactorMainThread"))]
 	pub(crate) fn StoreMainThreadResults(
 		&self,
 
@@ -29,13 +31,55 @@ impl MountainEnvironment {
 						.entry("results".to_string())
 						.or_insert_with(|| json!({}))
 						.as_object_mut()
+
 					{
 						Object.insert(
 							Result.TestIdentifier.clone(),
+
 							Record.clone(),
 						);
 					}
 				});
+		}
+	}
+
+	/// `ReactorMainThread` mode: the same merge, awaiting each typed
+	/// `UpdateEntry` command so a following read of the run observes the
+	/// merged results.
+	#[cfg(feature = "ReactorMainThread")]
+	pub(crate) async fn StoreMainThreadResults(
+		&self,
+
+		RunIdentifier:&str,
+
+		Results:&[TestResult::Struct],
+	) {
+		for Result in Results {
+			let StateValue = TestRunStatusNumber(&Result.Status);
+
+			let Record = json!({
+				"duration": Result.DurationMs,
+				"message": Result.ErrorMessage,
+				"state": StateValue,
+				"taskId": "run",
+				"testId": Result.TestIdentifier,
+			});
+
+			let TestIdentifier = Result.TestIdentifier.clone();
+
+			(&self.ApplicationState.Feature.MainThread.Testing)
+				.Runs
+				.UpdateEntry(RunIdentifier, move |Run| {
+					if let Some(Object) = Run
+						.entry("results".to_string())
+						.or_insert_with(|| json!({}))
+						.as_object_mut()
+
+					{
+						Object.insert(TestIdentifier.clone(), Record.clone());
+					}
+				})
+				.await;
 		}
 	}
 }
@@ -49,8 +93,11 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -61,6 +108,7 @@ use super::super::super::super::{
 	Helpers::TestRunStatusNumber::Fn as TestRunStatusNumber,
 	TestResult,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

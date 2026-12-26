@@ -25,12 +25,32 @@
 //!   family (configuration, workspace, documents, working copy, output
 //!   channels, diagnostics, markers, keybindings, navigation history, UI state,
 //!   tasks, debug, terminals, decorations, extension registry, extension lock,
-//!   lifecycle phase, test-provider state, tree views and webviews). Each suite
-//!   exercises the real public reactor handle in process and records `Passed`
-//!   only when the documented observable semantics hold; a panic inside a check
-//!   becomes `Failed` with the panic message. A family whose reactor feature is
-//!   not compiled emits one `Unsupported` check. State surfaces are named
+//!   lifecycle phase, test-provider state, tree views, webviews, scanned
+//!   extensions and provider registration). Each suite exercises the real
+//!   public reactor handle in process and records `Passed` only when the
+//!   documented observable semantics hold; a panic inside a check becomes
+//!   `Failed` with the panic message. A family whose reactor feature is not
+//!   compiled emits one `Unsupported` check. State surfaces are named
 //!   `"<Family>::<Operation>"`.
+//! - `Providers::Fn()` builds one behavioural suite named
+//!   `"Providers::CatalogAndProactor"` for family `"Providers"` when
+//!   `ReactorProviders` is compiled. It checks the fact-derived provider
+//!   catalog (37 kinds, 72 registration wires, 35 non-`ProviderType` protocols,
+//!   49/49 mapped registration APIs and 7 structural gaps when
+//!   `Water_Generated` and `ReactorSchema` are compiled), the kind/protocol API
+//!   mappings and routing plan coverage, and exercises fresh kind/protocol
+//!   proactor runtimes with fake invokers on the shared conformance runtime:
+//!   admission, structured gaps, overload, timeout, cancellation, retry and
+//!   degradation, fallback policy, metrics, ledger and completion routing. The
+//!   process-wide `Runtime::Shared()` is checked with monotonic counters.
+//! - `Rpc::Fn()` builds one behavioural suite named `"Rpc::InboundSafety"` for
+//!   family `"Rpc"` when `ReactorRpc` is compiled. It checks pure inbound
+//!   classification precedence, `Request::Finish`/`FinishResult`/`Failure`,
+//!   notification outcome accounting and `Notification::StateChanging`, local
+//!   `Observe::Registry` ledger and gap-ring semantics, and the shared
+//!   process-wide registry with unique method names and monotonic bounds.
+//!   Without their features, `Providers` and `Rpc` each emit one `Unsupported`
+//!   check.
 //! - `Routing::Fn()` is a structural suite (`OracleKind::Structural`) over
 //!   family `"Routing"`: strict `Policy::Parity()` resolves every descriptor
 //!   wire to `Native`/`reactor-commands:native`/`Exact`; removing a
@@ -46,10 +66,10 @@
 //!   wire and every state-reactor surface whose suite passed, and `Unverified`
 //!   for generated surfaces covered only by the routing suite or for state
 //!   families whose feature is not compiled.
-//! - `Report::Fn()` builds a fresh report from the filesystem, routing and
-//!   state suites; `Report::Current()` caches that report once per process;
-//!   `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()` expose the
-//!   aggregated certificates and the surfaces that earned `Exact`.
+//! - `Report::Fn()` builds a fresh report from the filesystem, routing, state,
+//!   providers and rpc suites; `Report::Current()` caches that report once per
+//!   process; `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()`
+//!   expose the aggregated certificates and the surfaces that earned `Exact`.
 //! - `Report::Export::Json()` renders a deterministic, sorted JSON manifest of
 //!   `Report::Current().certificates()` and the exact surfaces. `Write(Path)`
 //!   persists that manifest to a chosen path; `Write_Committed()` writes the
@@ -90,6 +110,14 @@
 //! - Routing checks assert declared routing and coverage invariants; they are
 //!   not evidence that any generated RPC or effect-claim surface behaves like
 //!   its VS Code counterpart.
+//! - `Providers` checks are behavioural checks of this crate's provider catalog
+//!   and proactor with fake invokers only; they do not claim VS Code provider
+//!   semantics beyond the asserted catalog mappings and proactor contracts and
+//!   never open a sidecar or extension-host connection.
+//! - `Rpc` checks are pure classification/observation checks without a live
+//!   Cocoon sidecar or gRPC connection; process-wide ledger/gap-ring totals are
+//!   asserted only with monotonic bounds and per-call unique method names
+//!   isolate per-method statistics from concurrent report runs.
 //! - `Report::Current()` is a per-process snapshot of the first run. The
 //!   exported manifest persists that snapshot's evidence for the compiled
 //!   feature set; it is not an independent oracle and does not upgrade any
@@ -98,9 +126,13 @@
 
 pub mod Filesystem;
 
+pub mod Providers;
+
 pub mod Report;
 
 pub mod Routing;
+
+pub mod Rpc;
 
 pub mod Runtime;
 

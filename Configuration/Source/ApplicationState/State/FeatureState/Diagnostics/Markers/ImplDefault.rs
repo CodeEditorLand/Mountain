@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Default for MarkerState {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[MarkerState] Initializing default marker state..."
 		);
 
@@ -34,9 +36,11 @@ impl Default for MarkerState {
 /// on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
 impl Default for MarkerState {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[MarkerState] Initializing default marker state..."
 		);
 

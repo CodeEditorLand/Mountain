@@ -29,11 +29,14 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Reactor::{
 	Capability::Fallback,
 	Routing::{Policy, Route as RoutingRoute},
 };
+
 use serde_json::{Value, json};
+
 use tokio::sync::{Semaphore, broadcast};
 
 use super::{
@@ -56,6 +59,7 @@ use super::{
 
 /// Build one invocation for a derived provider method.
 fn Kind_Invocation(kind:ProviderType::Enum, method:&str) -> Invocation {
+
 	Invocation {
 		kind,
 
@@ -73,6 +77,7 @@ fn Kind_Invocation(kind:ProviderType::Enum, method:&str) -> Invocation {
 
 /// Invoker returning `value` immediately.
 fn Immediate_Invoker(value:Value) -> Invoker {
+
 	Arc::new(move |_invocation:Invocation| -> InvokerFuture {
 		let value = value.clone();
 
@@ -82,6 +87,7 @@ fn Immediate_Invoker(value:Value) -> Invoker {
 
 /// Poll `condition` with short sleeps for a bounded number of iterations.
 async fn Eventually(mut condition:impl FnMut() -> bool) {
+
 	for _ in 0..2000 {
 		if condition() {
 			return;
@@ -97,6 +103,7 @@ async fn Eventually(mut condition:impl FnMut() -> bool) {
 async fn Next_Event(
 	receiver:&mut broadcast::Receiver<CompletionEvent>,
 ) -> CompletionEvent {
+
 	tokio::time::timeout(Duration::from_secs(5), receiver.recv())
 		.await
 		.expect("completion event within deadline")
@@ -107,12 +114,14 @@ async fn Next_Event(
 struct DropFlag(Arc<AtomicBool>);
 
 impl Drop for DropFlag {
+
 	fn drop(&mut self) { self.0.store(true, Ordering::SeqCst); }
 }
 
 /// Provider descriptors, API rows, plan coverage and gaps derive from facts.
 #[test]
 fn catalog_derives_provider_descriptors_and_gaps() {
+
 	let catalog = Catalog::Current();
 
 	assert!(std::ptr::eq(catalog, Catalog::Current()));
@@ -125,7 +134,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.registration_wires, 72);
 
-	assert_eq!(summary.protocols, 34);
+	assert_eq!(summary.protocols, 35);
 
 	assert_eq!(summary.protocols_with_provider_callback, 32);
 
@@ -192,11 +201,13 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		hover.feature_surface,
+
 		Some("VSCodeAPI/languages/registerHoverProvider")
 	);
 
 	assert_eq!(
 		hover.api_key.as_deref(),
+
 		Some("languages.registerHoverProvider")
 	);
 
@@ -208,6 +219,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		wire.wire == "registerHoverProvider"
 			&& wire.table == "MainThreadLanguageFeaturesShape"
 			&& wire.water_surface.as_deref()
+
 				== Some(
 					"ExtHostRPC/MainThreadLanguageFeaturesShape/\
 					 $registerHoverProvider",
@@ -222,6 +234,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		hover.water_invocations,
+
 		vec![
 			"ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover".to_string()
 		]
@@ -235,6 +248,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		completion.api_key.as_deref(),
+
 		Some("languages.registerCompletionItemProvider")
 	);
 
@@ -244,6 +258,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		semantic.primary_invocation,
+
 		Some("$provideDocumentSemanticTokens")
 	);
 
@@ -253,6 +268,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		range.primary_invocation,
+
 		Some("$provideDocumentRangeSemanticTokens")
 	);
 
@@ -270,6 +286,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		call.feature_surface,
+
 		Some("VSCodeAPI/languages/registerCallHierarchyProvider")
 	);
 
@@ -296,6 +313,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		hover_api.feature_surface,
+
 		Some("VSCodeAPI/languages/registerHoverProvider")
 	);
 
@@ -309,11 +327,13 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(
 		workspace_symbol.provider_kind,
+
 		Some(ProviderType::Enum::WorkspaceSymbol)
 	);
 
 	assert_eq!(
 		workspace_symbol.feature_surface,
+
 		Some("VSCodeAPI/languages/registerWorkspaceSymbolProvider")
 	);
 
@@ -368,6 +388,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 /// rows.
 #[test]
 fn catalog_maps_range_formatting_and_water_feature_fallback() {
+
 	let catalog = Catalog::Current();
 
 	let range = catalog
@@ -376,6 +397,7 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 
 	assert_eq!(
 		range.provider_kind,
+
 		Some(ProviderType::Enum::DocumentRangeFormatting)
 	);
 
@@ -383,16 +405,19 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 
 	assert_eq!(
 		range.invocation_method,
+
 		Some("$provideDocumentRangeFormattingEdits")
 	);
 
 	assert_eq!(
 		range.feature_surface,
+
 		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
 	);
 
 	assert_eq!(
 		range.water_surface,
+
 		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
 	);
 
@@ -404,6 +429,7 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 
 	assert_eq!(
 		type_hierarchy.feature_surface,
+
 		Some("VSCodeAPI/languages/registerTypeHierarchyProvider")
 	);
 
@@ -423,11 +449,13 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 
 	assert_eq!(
 		mapped.water_surface,
+
 		Some("VSCodeAPI/workspace/registerTextDocumentContentProvider")
 	);
 
 	assert_eq!(
 		mapped.protocol.as_deref(),
+
 		Some("ExtHostDocumentContentProviders")
 	);
 }
@@ -436,34 +464,54 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 /// descriptor rather than staying unmapped.
 #[test]
 fn catalog_maps_non_provider_apis_to_protocols() {
+
 	let catalog = Catalog::Current();
 
 	let expected = [
 		(
 			"authentication.registerAuthenticationProvider",
+
 			"ExtHostAuthentication",
 		),
+
 		("debug.registerDebugConfigurationProvider", "ExtHostDebugService"),
+
 		("lm.registerLanguageModelChatProvider", "ExtHostChatProvider"),
+
 		("lm.registerMcpServerDefinitionProvider", "ExtHostMcp"),
+
 		(
 			"notebooks.registerNotebookCellStatusBarItemProvider",
+
 			"ExtHostNotebook",
 		),
+
 		("tasks.registerTaskProvider", "ExtHostTask"),
+
 		("window.registerCustomEditorProvider", "ExtHostCustomEditors"),
+
 		("window.registerFileDecorationProvider", "ExtHostDecorations"),
+
 		("window.registerTerminalLinkProvider", "ExtHostTerminalService"),
+
 		("window.registerTerminalProfileProvider", "ExtHostTerminalService"),
+
 		("window.registerTreeDataProvider", "ExtHostTreeViews"),
+
 		("window.registerWebviewViewProvider", "ExtHostWebviewViews"),
+
 		("workspace.registerFileSystemProvider", "ExtHostFileSystem"),
+
 		("workspace.registerTaskProvider", "ExtHostTask"),
+
 		(
 			"workspace.registerTextDocumentContentProvider",
+
 			"ExtHostDocumentContentProviders",
 		),
+
 		("workspace.registerTimelineProvider", "ExtHostTimeline"),
+
 		("workspace.registerWorkspaceTimelineProvider", "ExtHostTimeline"),
 	];
 
@@ -478,11 +526,19 @@ fn catalog_maps_non_provider_apis_to_protocols() {
 
 		assert!(
 			catalog.protocol(protocol).is_some(),
+
 			"{key} protocol {protocol} must be in the catalog"
 		);
 	}
 
 	assert!(catalog.protocol("ExtHostLanguageFeatures").is_none());
+
+	assert!(
+		catalog.protocol("ExtHostAiSettingsSearch").is_some(),
+
+		"AI settings-search protocol must be retained through the provider \
+		 reverse-request allow-list"
+	);
 
 	assert_eq!(catalog.protocols().len(), catalog.summary().protocols);
 }
@@ -491,6 +547,7 @@ fn catalog_maps_non_provider_apis_to_protocols() {
 /// validate against.
 #[test]
 fn catalog_derives_protocol_methods_from_manifest_and_water() {
+
 	let catalog = Catalog::Current();
 
 	let authentication = catalog
@@ -501,13 +558,21 @@ fn catalog_derives_protocol_methods_from_manifest_and_water() {
 
 	for method in [
 		"$getSession",
+
 		"$getAccounts",
+
 		"$getSessions",
+
 		"$createSession",
+
 		"$removeSession",
+
 		"$getSessionsFromChallenges",
+
 		"$createSessionFromChallenges",
+
 		"$registerDynamicAuthProvider",
+
 		"$registerXaaAuthProvider",
 	] {
 		assert!(authentication.has_method(method), "missing {method}");
@@ -531,6 +596,7 @@ fn catalog_derives_protocol_methods_from_manifest_and_water() {
 
 	assert_eq!(
 		comments.wire("$provideCommentingRanges"),
+
 		Some("ExtHostComments$provideCommentingRanges")
 	);
 
@@ -560,11 +626,35 @@ fn catalog_derives_protocol_methods_from_manifest_and_water() {
 		.expect("AI embedding vector protocol");
 
 	assert!(ai.has_method("$provideAiEmbeddingVector"));
+
+	let settings = catalog
+		.protocol("ExtHostAiSettingsSearch")
+		.expect("AI settings-search protocol");
+
+	assert_eq!(settings.shape, "ExtHostAiSettingsSearchShape");
+
+	assert!(!settings.has_provider_callback());
+
+	let start_search =
+		settings.method("$startSearch").expect("$startSearch manifest request");
+
+	assert_eq!(start_search.wire, "ExtHostAiSettingsSearch$startSearch");
+
+	assert!(start_search.request);
+
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostAiSettingsSearch$startSearch"
+	));
+
+	assert!(!super::Protocols::Is_Protocol_Notification(
+		"ExtHostAiSettingsSearch$startSearch"
+	));
 }
 
 /// Protocol wire detection accepts only catalogued protocol/method pairs.
 #[test]
 fn protocol_wire_detection_matches_catalog() {
+
 	assert!(super::Protocols::Is_Protocol_Wire(
 		"ExtHostAuthentication$getSession"
 	));
@@ -589,7 +679,7 @@ fn protocol_wire_detection_matches_catalog() {
 		"ExtHostEmbeddings$provideEmbeddings"
 	));
 
-	assert!(!super::Protocols::Is_Protocol_Wire(
+	assert!(super::Protocols::Is_Protocol_Wire(
 		"ExtHostAiSettingsSearch$startSearch"
 	));
 
@@ -609,6 +699,7 @@ fn protocol_wire_detection_matches_catalog() {
 /// invoker for a structural gap under `Unavailable`.
 #[test]
 fn protocol_proactor_validates_admits_and_preserves_invocation() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(Config::default());
 
@@ -694,6 +785,7 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Gap(ProviderGap::UnknownInvocation {
 				kind:"ExtHostAuthentication".to_string(),
 
@@ -719,6 +811,7 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Gap(ProviderGap::Unsupported {
 				kind:"ExtHostNotAProtocol".to_string(),
 
@@ -744,6 +837,7 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Gap(ProviderGap::MissingExtHost {
 				kind:"ExtHostAuthentication".to_string(),
 
@@ -761,6 +855,7 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 /// invoker future and routes a completion carrying the protocol key.
 #[test]
 fn protocol_proactor_cancellation_routes_protocol_completion() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Config::default().With_Timeout(Duration::from_secs(5)),
@@ -838,6 +933,7 @@ fn protocol_proactor_cancellation_routes_protocol_completion() {
 /// the runtime recovers after settlement.
 #[test]
 fn bounded_in_flight_rejects_overload_and_recovers() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Config::default()
@@ -892,6 +988,7 @@ fn bounded_in_flight_rejects_overload_and_recovers() {
 
 		assert_eq!(
 			rejected,
+
 			Outcome::Gap(ProviderGap::Overloaded { max_in_flight:1 })
 		);
 
@@ -941,6 +1038,7 @@ fn bounded_in_flight_rejects_overload_and_recovers() {
 /// cancellation guard fires.
 #[test]
 fn timeout_is_bounded_and_cancels_cooperatively() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Config::default().With_Timeout(Duration::from_millis(80)),
@@ -1003,6 +1101,7 @@ fn timeout_is_bounded_and_cancels_cooperatively() {
 /// `Cancelled`, drop the provider future and route one completion.
 #[test]
 fn cancellation_by_key_and_future_drop_is_structured() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Config::default().With_Timeout(Duration::from_secs(5)),
@@ -1110,6 +1209,7 @@ fn cancellation_by_key_and_future_drop_is_structured() {
 /// Completion events follow settlement order and carry the generational key.
 #[test]
 fn completion_routing_follows_settlement_order() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(Config::default().With_Max_In_Flight(4));
 
@@ -1185,6 +1285,7 @@ fn completion_routing_follows_settlement_order() {
 
 		assert_eq!(
 			events.iter().map(|event| event.key).collect::<Vec<_>>(),
+
 			vec![Some(keys[2]), Some(keys[0]), Some(keys[1])]
 		);
 
@@ -1193,11 +1294,13 @@ fn completion_routing_follows_settlement_order() {
 				.iter()
 				.map(|event| event.outcome.Value().cloned())
 				.collect::<Vec<_>>(),
+
 			vec![Some(json!(2)), Some(json!(0)), Some(json!(1))]
 		);
 
 		assert!(events.iter().all(|event| {
 			event.kind == Some(ProviderType::Enum::Hover)
+
 				&& event.method == "$provideHover"
 		}));
 
@@ -1223,6 +1326,7 @@ fn completion_routing_follows_settlement_order() {
 /// the existing path under `Legacy`, and a failure is never an empty `Ok`.
 #[test]
 fn missing_provider_and_ext_host_are_structured_or_delegated() {
+
 	Shared::Get().block_on(async {
 		let unavailable = Runtime::New(
 			Config::default().With_Fallback(Fallback::Unavailable),
@@ -1255,6 +1359,7 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Gap(ProviderGap::MissingExtHost {
 				kind:"Hover".to_string(),
 
@@ -1278,6 +1383,7 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 
 		assert_eq!(
 			unavailable.ReportMissingProvider(ProviderType::Enum::Hover),
+
 			Outcome::Gap(ProviderGap::MissingProvider {
 				kind:"Hover".to_string()
 			})
@@ -1285,6 +1391,7 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 
 		let unsupported = Kind_Invocation(
 			ProviderType::Enum::InlineEdit,
+
 			"$provideInlineEdit",
 		);
 
@@ -1308,6 +1415,7 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Gap(ProviderGap::UnknownInvocation {
 				kind:"Hover".to_string(),
 
@@ -1329,12 +1437,14 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 		let outcome = unavailable
 			.Invoke(
 				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+
 				failing,
 			)
 			.await;
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Failed(ProviderError::Forward {
 				description:"ext host unreachable".to_string(),
 			})
@@ -1372,6 +1482,7 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 
 		assert_eq!(
 			legacy.ReportMissingProvider(ProviderType::Enum::Hover),
+
 			Outcome::Gap(ProviderGap::MissingProvider {
 				kind:"Hover".to_string()
 			})
@@ -1383,10 +1494,13 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 /// for a best-effort policy, with retry/degrade counters and ledger entries.
 #[test]
 fn retries_degrade_and_metrics_are_accounted() {
+
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(Config::default().With_Attempts(
 			2,
+
 			Duration::from_millis(1),
+
 			true,
 		));
 
@@ -1411,12 +1525,14 @@ fn retries_degrade_and_metrics_are_accounted() {
 		let outcome = runtime
 			.Invoke(
 				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+
 				transient,
 			)
 			.await;
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Degraded(ProviderError::Transient {
 				description:"try again".to_string(),
 			})
@@ -1444,7 +1560,9 @@ fn retries_degrade_and_metrics_are_accounted() {
 
 		let strict = Runtime::New(Config::default().With_Attempts(
 			2,
+
 			Duration::ZERO,
+
 			false,
 		));
 
@@ -1460,12 +1578,14 @@ fn retries_degrade_and_metrics_are_accounted() {
 		let outcome = strict
 			.Invoke(
 				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+
 				failing,
 			)
 			.await;
 
 		assert_eq!(
 			outcome,
+
 			Outcome::Failed(ProviderError::Transient {
 				description:"still failing".to_string(),
 			})
@@ -1481,6 +1601,7 @@ fn retries_degrade_and_metrics_are_accounted() {
 /// runtime and delivers through its proactor.
 #[test]
 fn shared_runtime_is_process_wide() {
+
 	let first = Runtime::Shared();
 
 	let second = Runtime::Shared();
@@ -1491,6 +1612,7 @@ fn shared_runtime_is_process_wide() {
 		let outcome = first
 			.Invoke(
 				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+
 				Immediate_Invoker(json!({ "shared":true })),
 			)
 			.await;

@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"product:getProductConfiguration" => {
 			Some(Ok(super::Product_Configuration::Fn()))

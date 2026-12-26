@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub fn RegisterDebugSession(
@@ -23,6 +24,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub async fn RegisterDebugSession(
@@ -45,6 +47,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

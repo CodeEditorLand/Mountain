@@ -5,6 +5,7 @@
 /// `IPC::DevLog::EmitOTLPSpan` applies; the pipe itself is neutral).
 #[cfg(feature = "Telemetry")]
 pub(super) fn Fn() -> bool {
+
 	if !cfg!(debug_assertions) {
 		return false;
 	}

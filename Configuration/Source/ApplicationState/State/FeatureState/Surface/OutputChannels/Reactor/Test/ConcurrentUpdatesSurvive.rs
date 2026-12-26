@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -22,6 +23,7 @@ fn Fn() {
 				State
 					.AddOrUpdate(
 						format!("channel{Index}"),
+
 						OutputChannelStateDTO {
 							Name:format!("Channel {Index}"),
 							Buffer:format!("line{Index}"),
@@ -65,7 +67,9 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("shared").map(|Channel| Channel.Buffer.len()),
+
 			Some(32),
+
 			"every concurrent append must survive"
 		);
 

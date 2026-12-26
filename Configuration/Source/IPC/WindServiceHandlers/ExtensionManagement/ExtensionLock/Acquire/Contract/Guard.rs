@@ -5,8 +5,10 @@ pub mod Drop;
 /// Removes a queued waiter on drop and releases a lock that was granted but
 /// never observed.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire)
+
 struct Struct
 {
+
 	/// Extension id whose table entry the guard cleans up.
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) ExtensionID:
 		String,

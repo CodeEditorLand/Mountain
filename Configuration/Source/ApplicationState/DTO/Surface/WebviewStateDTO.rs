@@ -22,6 +22,7 @@
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// A unique UUID handle for this Webview instance.
 	pub Handle:String,
 

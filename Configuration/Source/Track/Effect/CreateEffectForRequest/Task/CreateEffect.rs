@@ -154,16 +154,19 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if !ID.is_empty() {
-					State.CustomExecutions.Insert(
-						ID.clone(),
-						json!({
-							"completedAt": std::time::SystemTime::now()
-								.duration_since(std::time::UNIX_EPOCH)
-								.map(|Duration| Duration.as_millis() as u64)
-								.unwrap_or(0),
-							"id": ID,
-							"result": Result,
-						}),
+					crate::MainThreadWrite!(
+						State.CustomExecutions,
+						Insert(
+							ID.clone(),
+							json!({
+								"completedAt": std::time::SystemTime::now()
+									.duration_since(std::time::UNIX_EPOCH)
+									.map(|Duration| Duration.as_millis() as u64)
+									.unwrap_or(0),
+								"id": ID,
+								"result": Result,
+							}),
+						)
 					);
 
 					if let Some(TaskID) = TaskID {
@@ -264,14 +267,16 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.TaskSupportedExecutions.Insert(
-					"flags".to_string(),
-					json!({
-						"custom": ValAt(&Parameters, 0),
-						"process": ValAt(&Parameters, 2),
-						"shell": ValAt(&Parameters, 1),
-					}),
+				crate::MainThreadWrite!(
+					State.TaskSupportedExecutions,
+					Insert(
+						"flags".to_string(),
+						json!({
+							"custom": ValAt(&Parameters, 0),
+							"process": ValAt(&Parameters, 2),
+							"shell": ValAt(&Parameters, 1),
+						}),
+					)
 				);
 
 				Ok(json!(null))
@@ -292,7 +297,10 @@ pub fn Fn<R:Runtime>(
 				let Key = StringAt(&Parameters, 0);
 
 				if !Key.is_empty() {
-					State.TaskSystems.Insert(Key, ValAt(&Parameters, 1));
+					crate::MainThreadWrite!(
+						State.TaskSystems,
+						Insert(Key, ValAt(&Parameters, 1))
+					);
 				}
 
 				Ok(json!(null))

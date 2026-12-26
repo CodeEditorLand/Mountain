@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Logs one performance record; no metrics are stored.
 	pub async fn RecordPerformanceMetrics(
 		&self,
@@ -12,10 +13,13 @@ impl Struct {
 		// This would integrate with the PerformanceDashboard
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Performance recorded - Channel: {}, Duration: \
 			 {:?}, Success: {}",
 			channel,
+
 			duration,
+
 			success
 		);
 	}

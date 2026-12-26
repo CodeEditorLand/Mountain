@@ -12,6 +12,7 @@ pub(crate) async fn Fn(
 
 	SessionID:&str,
 ) {
+
 	#[cfg(not(feature = "ReactorDebug"))]
 	let Removed = State.Feature.Debug.UnregisterDebugSession(SessionID);
 
@@ -34,10 +35,13 @@ pub(crate) async fn Fn(
 	if let Err(Error) = IPCProvider
 		.SendNotificationToSideCar(
 			Entry.SideCarIdentifier.clone(),
+
 			format!(
 				"{}$acceptDebugSessionTerminated",
+
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
+
 			json!([{
 				"id": SessionID,
 				"type": Entry.DebugType,
@@ -47,8 +51,11 @@ pub(crate) async fn Fn(
 	{
 		dev_log!(
 			"exthost",
+
 			"warn: [DebugProvider] adapter exit notification failed for '{}': {:?}",
+
 			SessionID,
+
 			Error
 		);
 	}
@@ -64,9 +71,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{

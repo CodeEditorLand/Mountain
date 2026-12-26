@@ -2,6 +2,7 @@
 
 /// The domain of a `Claims("Domain")` method call, when `Expression` is one.
 pub(crate) fn Fn(Expression:&syn::Expr, Name:&str) -> Option<String> {
+
 	let syn::Expr::MethodCall(Each) = Expression else {
 		return None;
 	};

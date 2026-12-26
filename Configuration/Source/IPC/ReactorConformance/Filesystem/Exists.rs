@@ -13,12 +13,14 @@
 //!   because it is platform- and privilege-dependent.
 
 use Reactor::Conformance::Check;
+
 use serde_json::json;
 
 use super::{super::Runtime::TempDir, Compare};
 
 /// Builds every `file:exists` differential check.
 pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative::Fn as FileExistsNative;
 
 	let mut Checks = Vec::new();
@@ -36,8 +38,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"existing-file",
+
 			&[json!(FileText.clone())],
+
 			FileExistsNative,
 		)
 		.await,
@@ -46,8 +51,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"missing-file",
+
 			&[json!(Sub.join("absent.txt").to_string_lossy().into_owned())],
+
 			FileExistsNative,
 		)
 		.await,
@@ -56,8 +64,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"existing-directory",
+
 			&[json!(Sub.to_string_lossy().into_owned())],
+
 			FileExistsNative,
 		)
 		.await,
@@ -66,8 +77,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"uri-object-input",
+
 			&[json!({ "fsPath":FileText, "scheme":"file" })],
+
 			FileExistsNative,
 		)
 		.await,
@@ -80,8 +94,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 	Checks.push(
 		Compare::Fn(
 			Wire,
+
 			"malformed-path-argument",
+
 			&[json!(42)],
+
 			FileExistsNative,
 		)
 		.await,

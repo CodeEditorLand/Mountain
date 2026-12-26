@@ -76,6 +76,7 @@ mod HandleFor;
 /// Maps a `register_*_provider` method name to its `ProviderType` and
 /// registers it, returning whether the method was recognised.
 pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
+
 	if HandleProviderBoundary::Fn(Method, &Params, &Service.Environment) {
 		return true;
 	}
@@ -89,9 +90,11 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 			Ok(Registration) => {
 				dev_log!(
 					"provider-register",
+
 					"[FileSystemProvider] registered scheme='{}' handle={} \
 					 from legacy notification",
 					Registration.Scheme,
+
 					Registration.Handle
 				);
 			},
@@ -99,6 +102,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 			Err(Reason) => {
 				dev_log!(
 					"provider-register",
+
 					"warn: [FileSystemProvider] legacy notification \
 					 registration failed: {}",
 					Reason
@@ -118,6 +122,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 
 		if let Some(Handle) =
 			Handle.and_then(|Handle| u32::try_from(Handle).ok())
+
 		{
 			#[cfg(not(feature = "ReactorExtensionState"))]
 			Service
@@ -138,7 +143,9 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 
 		dev_log!(
 			"provider-register",
+
 			"[FileSystemProvider] legacy notification unregister removed={}",
+
 			Removed.is_some()
 		);
 
@@ -230,9 +237,11 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 			} else if ExistingHandle.is_none() {
 				dev_log!(
 					"provider-register",
+
 					"warn: [TaskProvider] '{}' has no extHost handle; using \
 					 derived handle={} for ProviderRegistration only",
 					TaskType,
+
 					Handle
 				);
 			}
@@ -281,7 +290,9 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 
 	super::Register::Fn(
 		Params,
+
 		Service,
+
 		Compositional::Lookup! {
 			Match: Method,
 
@@ -400,6 +411,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 /// before the derived `ProviderRegistration` fallback is recorded.
 #[cfg(feature = "ReactorTasks")]
 pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
+
 	let TaskType = M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
 
 	let ProvidedHandle = HandleOf::Fn(&Params);
@@ -426,9 +438,11 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
 	} else if ExistingHandle.is_none() {
 		dev_log!(
 			"provider-register",
+
 			"warn: [TaskProvider] '{}' has no extHost handle; using \
 			 derived handle={} for ProviderRegistration only",
 			TaskType,
+
 			Handle
 		);
 	}
@@ -471,6 +485,7 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::{Value, json};
 
 use crate::{

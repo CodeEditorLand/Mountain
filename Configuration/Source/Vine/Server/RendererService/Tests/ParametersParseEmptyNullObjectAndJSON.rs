@@ -1,5 +1,6 @@
 #[test]
 fn Parameters_Parse_Empty_Null_Object_And_JSON() {
+
 	assert_eq!(ParseParameters::Fn(b"").expect("empty"), Value::Null);
 
 	assert_eq!(ParseParameters::Fn(b"null").expect("null"), Value::Null);

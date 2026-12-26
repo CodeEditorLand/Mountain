@@ -11,6 +11,7 @@
 
 /// The last recorded exit, when the child has exited at least once.
 pub fn Fn() -> Option<(Option<i32>, Option<String>)> {
+
 	(match super::LastExit::Const.lock() {
 		Ok(Guard) => Guard,
 

@@ -20,6 +20,7 @@
 
 /// Register an SCM resource group from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let SCMHandle = OptionalNumberField(&Params, &["scmHandle", "scm_handle"])
 		.unwrap_or(0) as u32;
 
@@ -38,6 +39,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if GroupID.is_empty() {
 		dev_log!(
 			"provider-register",
+
 			"[ProviderRegister] scm-group skip: missing group_id"
 		);
 
@@ -56,13 +58,16 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	{
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonService] register_scm_resource_group failed: {}",
+
 			Error
 		);
 	}
 
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://scm/registerGroup",
+
 		json!({
 			"groupHandle": &GroupHandle,
 			"groupId": &GroupID,
@@ -73,19 +78,26 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	dev_log!(
 		"grpc",
+
 		"[SCM] register group scm_handle={} group_id={} label={}",
+
 		SCMHandle,
+
 		GroupID,
+
 		Label
 	);
 }
 
 use Common::SourceControlManagement::Provider::Trait as _;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::Helper::{
 	OptionalNumberField::Fn as OptionalNumberField,
 	TextField::Fn as TextField,
 };
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

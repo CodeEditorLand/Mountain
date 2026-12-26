@@ -2,6 +2,7 @@
 
 /// Returns the registration for `Scheme`, if any.
 pub fn Fn(Scheme:&str) -> Option<Registration> {
+
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
 	Registry.read().ByScheme.get(&Normalized).cloned()
@@ -10,7 +11,9 @@ pub fn Fn(Scheme:&str) -> Option<Registration> {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::{

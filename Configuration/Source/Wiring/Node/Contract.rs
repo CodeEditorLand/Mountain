@@ -2,6 +2,7 @@
 
 /// The generated surface contract node.
 pub fn Fn() -> Node {
+
 	Node::Capability(
 		crate::Wiring::Constants::Graph::Contract::Const.to_string(),
 	)

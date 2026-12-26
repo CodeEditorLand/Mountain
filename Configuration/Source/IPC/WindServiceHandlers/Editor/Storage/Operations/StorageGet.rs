@@ -28,6 +28,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let key = Arguments
 		.first()
 		.ok_or("Missing storage key".to_string())?
@@ -40,13 +41,23 @@ pub async fn Fn(
 	// even though the key cannot exist yet. Check the in-memory cache directly;
 	// if no entries are present for the workspace scope, return Null
 	// immediately.
-	if RunTime
+	#[cfg(not(feature = "ReactorMementos"))]
+	let WorkSpaceStorageEmpty = RunTime
 		.Environment
 		.ApplicationState
 		.Configuration
 		.MementoWorkSpaceStorage
-		.is_empty()
-	{
+		.is_empty();
+
+	#[cfg(feature = "ReactorMementos")]
+	let WorkSpaceStorageEmpty = RunTime
+		.Environment
+		.ApplicationState
+		.Configuration
+		.MementoWorkSpaceStorage
+		.IsEmpty();
+
+	if WorkSpaceStorageEmpty {
 		dev_log!("storage", "get: {} (empty-store short-circuit)", key);
 
 		return Store::Foundation::Discard::Ack::Fn(
@@ -79,6 +90,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::Value;
 
 use crate::{

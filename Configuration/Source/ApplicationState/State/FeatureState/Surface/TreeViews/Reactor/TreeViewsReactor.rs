@@ -16,6 +16,7 @@ use super::{Command::Command, Snapshot::Type as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a
 /// writer that awaits the reply can immediately observe it.
 pub struct TreeViewsReactor {
+
 	/// The active tree views table owned by this actor.
 	ActiveTreeViews:SnapshotMap,
 
@@ -24,6 +25,7 @@ pub struct TreeViewsReactor {
 }
 
 impl TreeViewsReactor {
+
 	/// Creates a reactor owning the rows of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
@@ -41,6 +43,7 @@ impl TreeViewsReactor {
 }
 
 impl Reactor for TreeViewsReactor {
+
 	type Command = Command;
 
 	type Event = ();

@@ -17,16 +17,18 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorRegistry")]
 		let Handle = self.ApplicationState.GetNextProviderHandle().await;
-
-		self.ApplicationState.Feature.MainThread.Services.URIOpeners.Insert(
-			format!("uriHandler:{}", Handle),
-			json!({
-				"handle": Handle,
-				"kind": "uriHandler",
-				"providerHandle": ProviderHandle,
-				"scheme": Scheme,
-				"sideCarIdentifier": SideCarIdentifier,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+			Insert(
+				format!("uriHandler:{}", Handle),
+				json!({
+					"handle": Handle,
+					"kind": "uriHandler",
+					"providerHandle": ProviderHandle,
+					"scheme": Scheme,
+					"sideCarIdentifier": SideCarIdentifier,
+				}),
+			)
 		);
 
 		Ok(Handle)
@@ -38,12 +40,10 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		Handle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.URIOpeners
-			.Remove(&format!("uriHandler:{}", Handle));
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+			Remove(&format!("uriHandler:{}", Handle))
+		);
 
 		Ok(())
 	}
@@ -62,16 +62,19 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState.Feature.MainThread.Services.URIOpeners.Insert(
-			OpenerID.clone(),
-			json!({
-				"extensionId": SideCarIdentifier,
-				"id": OpenerID,
-				"kind": "externalUriOpener",
-				"options": Options,
-				"providerHandle": ProviderHandle,
-				"schemes": Schemes,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+			Insert(
+				OpenerID.clone(),
+				json!({
+					"extensionId": SideCarIdentifier,
+					"id": OpenerID,
+					"kind": "externalUriOpener",
+					"options": Options,
+					"providerHandle": ProviderHandle,
+					"schemes": Schemes,
+				}),
+			)
 		);
 
 		Ok(())
@@ -83,12 +86,10 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		OpenerID:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.URIOpeners
-			.Remove(&OpenerID);
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+			Remove(&OpenerID)
+		);
 
 		Ok(())
 	}

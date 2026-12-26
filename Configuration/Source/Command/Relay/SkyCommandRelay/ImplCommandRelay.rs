@@ -22,6 +22,7 @@
 
 #[async_trait]
 impl CommandRelay for Struct {
+
 	/// Emits `sky://command/execute` on the `main` webview.
 	///
 	/// # Errors
@@ -85,10 +86,13 @@ impl CommandRelay for Struct {
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::Struct;
+
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Command::Relay::CommandRelay::Trait as CommandRelay,

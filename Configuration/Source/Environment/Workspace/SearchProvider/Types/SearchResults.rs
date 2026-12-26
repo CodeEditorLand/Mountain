@@ -25,6 +25,7 @@
 #[cfg(not(feature = "ReactorSearch"))]
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	/// Matched files in merge-completion order.
 	pub(crate) Files:Vec<FileMatch>,
 
@@ -35,17 +36,20 @@ pub(crate) struct Struct {
 /// Bounded top-K result set and progress cursor (`ReactorSearch`).
 #[cfg(feature = "ReactorSearch")]
 pub(crate) struct Struct {
+
 	/// Retained files ordered by `resource`, with their progress claim state.
 	TopK:SearchTopK::Struct<FileMatch>,
 }
 
 #[cfg(feature = "ReactorSearch")]
 impl Default for Struct {
+
 	fn default() -> Self { Self::WithCapacity(10_000) }
 }
 
 #[cfg(feature = "ReactorSearch")]
 impl Struct {
+
 	/// Create an empty result set retaining at most `Capacity` files.
 	pub(crate) fn WithCapacity(Capacity:usize) -> Self {
 		Self { TopK:SearchTopK::Struct::WithCapacity(Capacity) }
@@ -100,11 +104,17 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+
 use async_trait::async_trait;
+
 use bbtree::unsync::BBTreeMap;
+
 use globset::{Glob, GlobMatcher};
+
 use grep_matcher::{Captures as _, Matcher};
+
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
+
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -113,15 +123,21 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
+
 use ignore::WalkBuilder;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	FileMatch::Struct as FileMatch,
 };
+
 #[cfg(feature = "ReactorSearch")]
 use super::{super::Helpers::SearchTopK, TextMatch::Struct as TextMatch};
+
 use crate::dev_log;

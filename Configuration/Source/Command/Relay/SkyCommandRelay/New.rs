@@ -12,6 +12,7 @@
 //! - Does not resolve or cache the main webview at construction time.
 
 impl Struct {
+
 	/// Builds a relay over the composition's application handle.
 	///
 	/// `ExecuteAwait` additionally reads the managed `Arc<ApplicationState>`

@@ -6,6 +6,7 @@
 /// files are ordered by modification time (newest first). Returns `None` when
 /// the cache directory is unreadable or empty.
 pub fn Fn() -> Option<PathBuf> {
+
 	let mut Best:Option<(Option<String>, std::time::SystemTime, PathBuf)> =
 		None;
 
@@ -25,11 +26,13 @@ pub fn Fn() -> Option<PathBuf> {
 			.and_then(|Extension| Extension.to_str())
 			.map(|Extension| Extension.eq_ignore_ascii_case("sha256"))
 			.unwrap_or(false)
+
 		{
 			continue;
 		}
 
 		let Ok(Modified) = Entry.metadata().and_then(|Meta| Meta.modified())
+
 		else {
 			continue;
 		};
@@ -81,4 +84,5 @@ use std::{
 };
 
 use serde_json::Value;
+
 use sha2::Digest;

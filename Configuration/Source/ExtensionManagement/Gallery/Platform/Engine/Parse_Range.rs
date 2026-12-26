@@ -4,6 +4,7 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Text:&str,
 ) -> Option<Version_Range::Struct> {
+
 	let Trimmed = Text.trim();
 
 	if Trimmed == "*" {

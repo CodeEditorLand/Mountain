@@ -10,6 +10,7 @@
 //! - Stores the inputs only; no polling happens here.
 
 impl Struct {
+
 	pub(in super::super) fn New(
 		Inner:TonicBody,
 

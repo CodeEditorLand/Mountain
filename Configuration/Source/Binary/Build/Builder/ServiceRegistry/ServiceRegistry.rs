@@ -57,6 +57,7 @@ mod Test;
 /// TLS configuration on demand.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Inner storage using a concurrent `BBTreeMap`
 	services:Arc<BBTreeMap<String, LocalService>>,
 
@@ -69,4 +70,5 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use super::LocalService::Struct as LocalService;
+
 use crate::Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager;

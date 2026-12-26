@@ -10,6 +10,7 @@
 //! - Logs hit and miss; clones the record.
 
 impl Struct {
+
 	/// Looks up a service by domain name and returns a clone.
 	///
 	/// # Examples
@@ -32,7 +33,9 @@ impl Struct {
 		} else {
 			dev_log!(
 				"lifecycle",
+
 				"[ServiceRegistry] Service {} not found",
+
 				name
 			);
 		}
@@ -42,6 +45,7 @@ impl Struct {
 }
 
 use super::Struct;
+
 use crate::{
 	Binary::Build::Builder::ServiceRegistry::LocalService::Struct as LocalService,
 	dev_log,

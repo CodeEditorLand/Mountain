@@ -22,13 +22,16 @@ pub fn Fn(
 
 	GlobalMementoFile:&std::path::PathBuf,
 ) {
+
 	{
 		let mut Path = app_state.GlobalMementoPath.lock();
 
 		*Path = GlobalMementoFile.clone();
 		dev_log!(
 			"lifecycle",
+
 			"[Lifecycle] [Dirs] GlobalMementoPath: {}",
+
 			Path.display()
 		);
 	}
@@ -50,14 +53,36 @@ pub fn Fn(
 		if !LoadedGlobal.is_empty() {
 			dev_log!(
 				"lifecycle",
+
 				"[Lifecycle] [Memento] Hydrated GlobalMemento ({} keys) \
 				 from {}",
 				LoadedGlobal.len(),
+
 				GlobalMementoFile.display()
 			);
 		}
 
+		// Default mode replaces the shared map in place. `ReactorMementos`
+		// seeds the initial snapshot of the global memento handle without
+		// starting its actor, so hydration stays synchronous (the boot path
+		// runs inside Tauri's runtime and must not block on it).
+		#[cfg(not(feature = "ReactorMementos"))]
 		app_state.Configuration.SetGlobalMemento(LoadedGlobal);
+
+		#[cfg(feature = "ReactorMementos")]
+		if !app_state
+			.Configuration
+			.MementoGlobalStorage
+			.SeedInitial(LoadedGlobal)
+
+		{
+			dev_log!(
+				"lifecycle",
+
+				"warn: [Lifecycle] [Memento] Global memento reactor already \
+				 started; initial hydration skipped"
+			);
+		}
 	}
 }
 

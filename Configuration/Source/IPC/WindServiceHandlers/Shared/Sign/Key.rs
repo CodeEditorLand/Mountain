@@ -2,6 +2,7 @@
 
 /// Reads or creates the profile signing key.
 pub fn Fn() -> &'static Vec<u8> {
+
 	static SigningKey:OnceLock<Vec<u8>> = OnceLock::new();
 
 	SigningKey.get_or_init(|| {
@@ -19,13 +20,16 @@ pub fn Fn() -> &'static Vec<u8> {
 			let Generated:[u8; 32] = rand::random();
 
 			if std::fs::create_dir_all(&Directory).is_ok()
+
 				&& std::fs::write(&Path, Generated).is_ok()
+
 			{
 				return Generated.to_vec();
 			}
 
 			dev_log!(
 				"ipc",
+
 				"warn: [Sign] could not persist signing key at {}; using an \
 				 ephemeral key",
 				Path.display()

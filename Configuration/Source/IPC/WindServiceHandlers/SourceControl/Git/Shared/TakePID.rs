@@ -15,6 +15,7 @@
 
 /// Removes and returns the PID registered for `<OperationID>`.
 pub fn Fn(OperationID:&str) -> Option<u32> {
+
 	if OperationID.is_empty() {
 		return None;
 	}

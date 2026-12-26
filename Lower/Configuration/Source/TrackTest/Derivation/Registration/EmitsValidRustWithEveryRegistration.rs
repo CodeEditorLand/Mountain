@@ -4,6 +4,7 @@
 /// the model still has 37 rows.
 #[test]
 fn Fn() {
+
 	let Text = match Emit::Fn::Fn(&Root()) {
 		Ok(Each) => Each.Text,
 
@@ -12,7 +13,9 @@ fn Fn() {
 
 	for Wire in [
 		"register_hover_provider",
+
 		"register_document_drop_edit_provider",
+
 		"register_inline_edit_provider",
 	] {
 		assert!(Text.contains(Wire), "the emitted model omits `{Wire}`");

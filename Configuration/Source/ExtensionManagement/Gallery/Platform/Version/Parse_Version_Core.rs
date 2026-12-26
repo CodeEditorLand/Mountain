@@ -4,6 +4,7 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Version:&str,
 ) -> Option<(u64, u64, u64)> {
+
 	let Core = Version.trim().split(['-', '+']).next()?;
 
 	let mut Parts = Core.split('.');

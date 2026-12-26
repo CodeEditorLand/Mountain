@@ -12,6 +12,7 @@
 
 /// Decide what to do with a given method name.
 pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
+
 	for rule in Rules::Const {
 		if method.starts_with(rule.pattern) {
 			return (rule.action, rule.Target);

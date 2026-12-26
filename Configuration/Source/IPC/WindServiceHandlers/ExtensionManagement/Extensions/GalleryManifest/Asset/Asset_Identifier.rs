@@ -6,6 +6,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Method:&str,
 ) -> Result<String, String> {
+
 	Arguments
 		.first()
 		.and_then(super::super::Parse::Identifier_From_Value::Fn)

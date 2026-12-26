@@ -39,6 +39,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	dev_log!("scm", "[SCM] CreateEffect method={}", MethodName);
 
 	match MethodName {
@@ -74,7 +75,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"updateSourceControl",
+
 					json!({
 						"features": Update,
 						"handle": Handle,
@@ -91,6 +94,7 @@ pub fn Fn<R:Runtime>(
 				// Main-thread spelling:
 				// `$updateGroup(sourceControlHandle, handle, features)`.
 				if Parameters.as_array().map(|Array| Array.len()).unwrap_or(0)
+
 					>= 3
 				{
 					let SCMHandle = I64At(&Parameters, 0) as u32;
@@ -101,7 +105,9 @@ pub fn Fn<R:Runtime>(
 
 					let Result = super::Transport::Command::Fn(
 						&run_time.Environment,
+
 						"updateGroup",
+
 						json!({
 							"features": Features,
 							"groupHandle": GroupHandle,
@@ -178,7 +184,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::SkyRequest::Fn(
 					&run_time.Environment,
+
 					"sky://scm/register",
+
 					json!({
 						"extensionId": "",
 						"handle": Handle,
@@ -207,7 +215,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::SkyRequest::Fn(
 					&run_time.Environment,
+
 					"sky://scm/unregister",
+
 					json!({ "handle": Handle }),
 				)
 				.await;
@@ -226,7 +236,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"registerGroups",
+
 					json!({
 						"groups": Groups,
 						"scmHandle": SCMHandle,
@@ -249,7 +261,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"updateGroupLabel",
+
 					json!({
 						"groupHandle": GroupHandle,
 						"label": Label,
@@ -270,7 +284,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"unregisterGroup",
+
 					json!({
 						"groupHandle": GroupHandle,
 						"scmHandle": SCMHandle,
@@ -290,7 +306,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"spliceResourceStates",
+
 					json!({
 						"scmHandle": SCMHandle,
 						"splices": Splices,
@@ -337,7 +355,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"setInputBoxValue",
+
 					json!({ "handle": Handle, "value": Value_ }),
 				)
 				.await;
@@ -375,7 +395,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"setInputBoxPlaceholder",
+
 					json!({ "handle": Handle, "placeholder": Placeholder }),
 				)
 				.await;
@@ -413,7 +435,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"setInputBoxEnablement",
+
 					json!({ "enabled": Enabled, "handle": Handle }),
 				)
 				.await;
@@ -451,7 +475,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"setInputBoxVisibility",
+
 					json!({ "handle": Handle, "visible": Visible }),
 				)
 				.await;
@@ -468,7 +494,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"setValidationProviderIsEnabled",
+
 					json!({ "enabled": Enabled, "handle": Handle }),
 				)
 				.await;
@@ -487,7 +515,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"showValidationMessage",
+
 					json!({
 						"handle": Handle,
 						"message": Message,
@@ -533,7 +563,9 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Handle = super::Params::OptionalHandleParamOf::Fn(
 					&Parameters,
+
 					"handle",
+
 					0,
 				);
 
@@ -557,19 +589,25 @@ pub fn Fn<R:Runtime>(
 
 				let GroupHandle = super::Params::HandleParamOf::Fn(
 					&Parameters,
+
 					"groupHandle",
+
 					1,
 				);
 
 				let ResourceHandle = super::Params::HandleParamOf::Fn(
 					&Parameters,
+
 					"resourceHandle",
+
 					2,
 				);
 
 				let PreserveFocus = super::Params::BoolParamOf::Fn(
 					&Parameters,
+
 					"preserveFocus",
+
 					3,
 				);
 
@@ -605,7 +643,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"onDidChangeHistoryProviderCurrentHistoryItemRefs",
+
 					json!({
 						"handle": Handle,
 						"historyItemBaseRef": HistoryItemBaseRef,
@@ -627,7 +667,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"onDidChangeHistoryProviderHistoryItemRefs",
+
 					json!({
 						"handle": Handle,
 						"historyItemRefs": HistoryItemRefs,
@@ -647,7 +689,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"onDidChangeArtifacts",
+
 					json!({ "groups": Groups, "handle": Handle }),
 				)
 				.await;
@@ -671,7 +715,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"registerQuickDiffProvider",
+
 					json!({
 						"handle": Handle,
 						"id": ID,
@@ -692,7 +738,9 @@ pub fn Fn<R:Runtime>(
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"unregisterQuickDiffProvider",
+
 					json!({ "handle": Handle }),
 				)
 				.await;
@@ -713,25 +761,31 @@ pub fn Fn<R:Runtime>(
 				// editor feed (`sky:editor:diffInformationChanged`) can emit
 				// `ExtHostQuickDiff$acceptSourceControlDiffInformation` for
 				// the matching modified resource.
-				let _ = run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Editors
-					.DiffInformation
-					.Insert(
+				let _ = crate::MainThreadWrite!(
+					run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Editors
+						.DiffInformation,
+
+					Insert(
 						format!("quickDiff:{}", Handle),
+
 						json!({
 							"handle": Handle,
 							"includeChatEdits": IncludeChatEdits.clone(),
 							"uri": URI.clone(),
 						}),
-					);
+					)
+				);
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"createSourceControlDiffInformation",
+
 					json!({
 						"handle": Handle,
 						"includeChatEdits": IncludeChatEdits,
@@ -748,18 +802,23 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Handle = I64At(&Parameters, 0) as u32;
 
-				let _ = run_time
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Editors
-					.DiffInformation
-					.Remove(&format!("quickDiff:{}", Handle));
+				let _ = crate::MainThreadWrite!(
+					run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Editors
+						.DiffInformation,
+
+					Remove(&format!("quickDiff:{}", Handle))
+				);
 
 				let Result = super::Transport::Command::Fn(
 					&run_time.Environment,
+
 					"disposeSourceControlDiffInformation",
+
 					json!({ "handle": Handle }),
 				)
 				.await;
@@ -800,7 +859,9 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				dev_log!(
 					"scm",
+
 					"[SCM] diff forwarding to sky://editor/diff params={:?}",
+
 					Parameters
 				);
 
@@ -836,7 +897,9 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, SourceControlManagement};
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

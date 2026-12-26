@@ -24,6 +24,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ChannelName =
 		M!(Arguments |> Key(0) |> Texted |> Or("Output") |> Genic);
 
@@ -34,6 +35,7 @@ pub async fn Fn(
 		Some(Window) => {
 			let _ = Window.emit(
 				"sky://output/create",
+
 				json!({ "id": ChannelName, "name": ChannelName }),
 			);
 		},
@@ -45,6 +47,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::dev_log;

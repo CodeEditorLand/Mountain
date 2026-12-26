@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Arguments:&[Value],
 ) -> String {
+
 	for Each in Arguments {
 		if let Some(Text) = Each
 			.get("properties")
@@ -12,6 +13,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 			.or_else(|| Each.get("targetPlatform"))
 			.and_then(Value::as_str)
 			.filter(|Text| !Text.is_empty())
+
 		{
 			return Text.to_string();
 		}

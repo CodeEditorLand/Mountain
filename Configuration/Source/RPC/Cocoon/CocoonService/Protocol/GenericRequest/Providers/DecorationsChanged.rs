@@ -43,6 +43,7 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let Handle = super::super::Parameters::At::Fn(&Params, "handle", 0)
 		.cloned()
 		.unwrap_or(Value::Null);
@@ -53,13 +54,18 @@ pub fn Fn(
 
 	if let Err(Error) = LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::DecorationsChanged.AsStr(),
+
 		Payload,
 	) {
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] decorations changed emit failed handle={} error={}",
+
 			Handle,
+
 			Error
 		);
 	}
@@ -68,8 +74,11 @@ pub fn Fn(
 }
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::{

@@ -2,6 +2,7 @@
 
 /// Returns every tracked provider phase as `[{ key, phase }]` in key order.
 pub(crate) fn Fn() -> Vec<Value> {
+
 	TerminalProviderPhaseMap()
 		.range_cloned::<String, _>(..)
 		.map(|(Key, Phase)| json!({ "key": Key, "phase": Phase }))
@@ -14,6 +15,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -23,8 +25,11 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -32,8 +37,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -43,6 +51,7 @@ use super::{
 	},
 	TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

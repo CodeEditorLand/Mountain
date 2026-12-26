@@ -9,8 +9,11 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+
 use serde_json::Value;
+
 use tokio::sync::oneshot;
+
 use Common::Error::Common as Error_Common;
 
 use super::Command::Command;
@@ -21,6 +24,7 @@ use super::Command::Command;
 /// ever see an immutable snapshot of the pending ids published through
 /// `Latest`.
 pub struct UIStateReactor {
+
 	/// Pending request senders owned by this actor.
 	Pending:HashMap<String, oneshot::Sender<Result<Value, Error_Common::Enum>>>,
 
@@ -29,6 +33,7 @@ pub struct UIStateReactor {
 }
 
 impl UIStateReactor {
+
 	/// Creates a reactor with an empty pending map publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Snapshot:Latest<Arc<HashSet<String>>>) -> Self {
@@ -44,6 +49,7 @@ impl UIStateReactor {
 }
 
 impl Reactor for UIStateReactor {
+
 	type Command = Command;
 
 	type Event = ();

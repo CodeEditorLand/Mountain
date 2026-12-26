@@ -2,6 +2,7 @@
 
 /// `Engine_Range_Allows` with a product date for the `notBefore` suffix check.
 pub fn Fn(Range:&str, ProductVersion:&str, ProductDate:Option<&str>) -> bool {
+
 	let Range = Range.trim();
 
 	if Range == "*" {
@@ -76,6 +77,7 @@ pub fn Fn(Range:&str, ProductVersion:&str, ProductDate:Option<&str>) -> bool {
 		}
 
 		if let (Some(Parts), Some(NotBefore)) = (ProductParts, Parsed.NotBefore)
+
 		{
 			if Parts < NotBefore {
 				return false;
@@ -89,6 +91,7 @@ pub fn Fn(Range:&str, ProductVersion:&str, ProductDate:Option<&str>) -> bool {
 	if Current_Major == 1
 		&& MajorBase == 0
 		&& (!MajorEqual || !MinorEqual || !PatchEqual)
+
 	{
 		MajorBase = 1;
 

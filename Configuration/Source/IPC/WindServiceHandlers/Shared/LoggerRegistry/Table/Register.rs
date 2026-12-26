@@ -11,6 +11,7 @@
 
 /// Stores `Resource` under `Name`, replacing an existing entry.
 pub fn Fn(Name:String, Resource:Value) {
+
 	if let Ok(mut Loggers) = Registry::Fn().lock() {
 		let _ = Loggers.insert(Name, Resource);
 	}

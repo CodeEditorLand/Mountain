@@ -14,5 +14,6 @@
 /// Returns `true` when `MethodName` is `Diagnostic.Set` or
 /// `Diagnostic.Clear`.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Diagnostics").contains(&MethodName)
 }

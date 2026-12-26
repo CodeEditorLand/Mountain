@@ -17,6 +17,7 @@ pub fn Fn(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders);
 
 	Notify(State, Added, Removed);
@@ -30,6 +31,7 @@ pub async fn Fn(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	let (Added, Removed) = State.SetWorkSpaceFoldersReturnDelta(Folders).await;
 
 	Notify(State, Added, Removed);
@@ -44,6 +46,7 @@ fn Notify(
 
 	Removed:Vec<WorkSpaceFolderStateDTO>,
 ) {
+
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
@@ -62,9 +65,11 @@ fn Notify(
 		Err(_) => {
 			dev_log!(
 				"workspaces",
+
 				"warn: [LandFix:WsDelta] No tokio runtime available - delta \
 				 dropped ({} added, {} removed)",
 				Added.len(),
+
 				Removed.len()
 			)
 		},
@@ -72,7 +77,9 @@ fn Notify(
 }
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use Vine::Client;
 
 use crate::{

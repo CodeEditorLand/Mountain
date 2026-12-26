@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Nodes =
 		Atlas::Parse_Nodes(AtlasNodes::NODES, None).expect("Atlas nodes");
 
@@ -11,7 +12,9 @@ fn Fn() {
 		.map(|Each| {
 			format!(
 				"{}:{}",
+
 				Attribute(Each, "GraphKind"),
+
 				Attribute(Each, "Name")
 			)
 		})
@@ -22,12 +25,15 @@ fn Fn() {
 
 	assert_eq!(
 		Manifest_Nodes, Wiring_Nodes,
+
 		"Atlas nodes match Wiring::Topology::Nodes::Fn"
 	);
 
 	assert_eq!(
 		Nodes.iter().filter(|Each| Each.Kind == "GraphEdge").count(),
+
 		Wiring::Topology::Connections::Fn().len(),
+
 		"Atlas edges match Wiring::Topology::Connections::Fn"
 	);
 
@@ -38,6 +44,7 @@ fn Fn() {
 			.expect("Atlas root")
 			.Parent
 			.as_deref(),
+
 		Some("Land/Element/Mountain/Configuration/Source/Wiring.rs")
 	);
 }
@@ -49,7 +56,9 @@ use Compositional::Graph::{
 	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
+
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,

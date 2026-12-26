@@ -25,6 +25,7 @@ pub fn Fn(
 
 	ResourceStates:&Value,
 ) {
+
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	match ResourceStates.as_array() {
@@ -64,7 +65,9 @@ pub fn Fn(
 		.SourceControlManagementResources
 		.update_or_insert(
 			u64::from(SCMHandle),
+
 			HashMap::new(),
+
 			|_, GroupsForProvider, _| {
 				GroupsForProvider.insert(GroupID.to_string(), DTOList);
 			},
@@ -87,6 +90,7 @@ pub async fn Fn(
 
 	ResourceStates:&Value,
 ) {
+
 	let mut DTOList:Vec<Resource::Struct> = Vec::new();
 
 	match ResourceStates.as_array() {
@@ -131,6 +135,7 @@ pub async fn Fn(
 use std::{collections::HashMap, sync::Arc};
 
 use Common::SourceControlManagement::DTO::Resource;
+
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

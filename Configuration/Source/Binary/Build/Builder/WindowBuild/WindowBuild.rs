@@ -98,6 +98,7 @@ pub fn Fn(
 
 	Route:&crate::Route::Record::Struct,
 ) -> Result<tauri::WebviewWindow<Wry>, Box<dyn std::error::Error>> {
+
 	// Restore the most-recently-opened folder so the webview boots
 	// directly into the workspace. Without this, every launch lands
 	// on the Welcome tab, the user clicks "Open Folder", and the
@@ -126,6 +127,7 @@ pub fn Fn(
 			Some(URL) => {
 				log::info!(
 					"[WindowBuild] build.devUrl {} is not accepting connections; using the embedded frontend",
+
 					URL
 				);
 
@@ -139,7 +141,9 @@ pub fn Fn(
 	};
 
 	if crate::Route::URL::Dev_URL::Fn().is_empty()
+
 		&& !ConfiguredDevURL.trim().is_empty()
+
 	{
 		crate::Route::URL::Set_Dev_URL::Fn(ConfiguredDevURL.trim());
 	}
@@ -182,7 +186,9 @@ pub fn Fn(
 
 	let mut WindowBuilder = WebviewWindowBuilder::new(
 		Application,
+
 		"main",
+
 		if crate::Route::Branch::Predicate::Embedded_Branch::Fn(Route) {
 			#[cfg(feature = "RouteEmbedded")]
 			{
@@ -212,8 +218,11 @@ pub fn Fn(
 		} else {
 			let InitialURL = crate::Route::URL::Initial_URL::Fn(
 				Route,
+
 				&LocalhostURL,
+
 				&ServerURL,
+
 				&Query,
 			);
 
@@ -239,12 +248,14 @@ pub fn Fn(
 	))
 	.initialization_script(Script!("Binary/Build/Builder/WindowBuild/UndoRedo"))
 	.browser_extensions_enabled(false)
+
 	// Dev path: a non-persistent WKWebsiteDataStore keeps the
 	// WebView HTTP cache and website data out of the process
 	// entirely, so a restarted dev app never serves stale modules
 	// or product.json from an earlier launch (the live dev server
 	// already sends Cache-Control: no-store).
 	.incognito(Dev)
+
 	// macOS first-responder: by default WKWebView swallows the
 	// first click on an unfocused window as a "make me key"
 	// no-op and the click never reaches the inner content. With
@@ -301,6 +312,7 @@ pub fn Fn(
 		if let Some(Port) = super::CdpPort::Fn() {
 			Args.push_str(&format!(
 				" --remote-debugging-port={} --remote-allow-origins=*",
+
 				Port
 			));
 
@@ -309,6 +321,7 @@ pub fn Fn(
 
 		if let Ok(Extra) =
 			std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
+
 		{
 			let Extra = Extra.trim();
 
@@ -360,6 +373,7 @@ pub fn Fn(
 		if std::env::var(Common::Probe::DebugServer::Constants::Variable::Const)
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
+
 		{
 			// Installed at document start (`initialization_script`), not after
 			// load: early script errors, CSP/TrustedTypes violations and
@@ -391,6 +405,7 @@ pub fn Fn(
 	// runs; Sky's `LoadgRPCRendererClient` reads these globals.
 	if matches!(
 		Route.Transport,
+
 		crate::Route::Dimension::Transport::Enum::Enum::VineGRPC
 			| crate::Route::Dimension::Transport::Enum::Enum::VineGRPCWeb
 	) {

@@ -8,6 +8,7 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 
 	Path:&PathBuf,
 ) -> Option<Map<String, Value>> {
+
 	let Content = match RunTime.Run(ReadFile(Path.clone())).await {
 		Ok(Bytes) => Bytes,
 
@@ -22,8 +23,11 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"nls",
+
 				"warn: [LandFix:NLS] failed to parse {}: {}",
+
 				Path.display(),
+
 				Error
 			);
 
@@ -67,8 +71,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

@@ -2,14 +2,18 @@
 
 #[async_trait]
 impl CocoonService for Struct {
+
 	/// Outbound stream of `Envelope` frames for `open_channel_from_mountain`.
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
+
 				> + Send
 				+ 'static,
+
 		>,
+
 	>;
 
 	/// Opens the bidirectional channel and returns the outbound `Envelope`
@@ -20,7 +24,9 @@ impl CocoonService for Struct {
 		request:tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
 	) -> Result<
 		tonic::Response<Self::OpenChannelFromMountainStream>,
+
 		tonic::Status,
+
 	> {
 		let ChannelID = NextChannelID::Const.fetch_add(1, Ordering::Relaxed);
 
@@ -44,9 +50,11 @@ impl CocoonService for Struct {
 			if CHANNEL_REGISTRY::Const.remove(&StaleChannelID).is_some() {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonService] open_channel_from_mountain channel_id={} \
 					 drains stale channel_id={}",
 					ChannelID,
+
 					StaleChannelID
 				);
 			}
@@ -67,7 +75,9 @@ impl CocoonService for Struct {
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonService] open_channel_from_mountain channel_id={}",
+
 			ChannelID
 		);
 
@@ -75,8 +85,11 @@ impl CocoonService for Struct {
 		// immediately and Cocoon can begin receiving frames.
 		SpawnChannelReadPump::Fn(
 			self.clone(),
+
 			ChannelID,
+
 			request.into_inner(),
+
 			OutTx,
 		);
 
@@ -120,9 +133,13 @@ impl CocoonService for Struct {
 use std::sync::atomic::Ordering;
 
 use async_trait::async_trait;
+
 use tokio::sync::mpsc;
+
 use tokio_stream::wrappers::ReceiverStream;
+
 use tonic::{Request, Response, Status};
+
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
@@ -133,6 +150,7 @@ use Vine::Generated::{
 };
 
 use crate::dev_log;
+
 use super::super::{
 	CHANNEL_REGISTRY,
 	GenericNotification,

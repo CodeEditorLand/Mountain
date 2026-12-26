@@ -15,10 +15,14 @@
 /// Sky's `Static/Application/extensions`, the VS Code submodule's
 /// `Dependency/.../extensions` - is treated as built-in.
 pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
+
 	let Normalised = M!(Take_Ok_Or(
 		DirectoryPath.canonicalize(),
+
 		Canonical,
+
 		_,
+
 		DirectoryPath.to_path_buf()
 	));
 
@@ -30,6 +34,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 
 				if Normalised
 					== OverridePath.canonicalize().unwrap_or(OverridePath)
+
 				{
 					return true;
 				}
@@ -91,8 +96,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -22,7 +23,9 @@ fn Fn() {
 				State
 					.SetByOwnerAndResource(
 						format!("owner{Index}"),
+
 						"file:///shared.rs".to_string(),
+
 						vec![MarkerDataDTO {
 							Severity:8,
 							Message:format!("message{Index}"),
@@ -39,13 +42,16 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetAll().len(),
+
 			32,
+
 			"every concurrent owner must survive"
 		);
 
 		for Index in 0..32 {
 			let Markers = State.GetByOwnerAndResource(
 				&format!("owner{Index}"),
+
 				"file:///shared.rs",
 			);
 
@@ -64,7 +70,9 @@ fn Fn() {
 				State
 					.SetByOwnerAndResource(
 						"shared-owner".to_string(),
+
 						format!("file:///{Index}.rs"),
+
 						vec![MarkerDataDTO {
 							Severity:4,
 							Message:format!("sibling{Index}"),
@@ -85,9 +93,11 @@ fn Fn() {
 			assert_eq!(
 				State.GetByOwnerAndResource(
 					"shared-owner",
+
 					&format!("file:///{Index}.rs"),
 				)[0]
 				.Message,
+
 				format!("sibling{Index}")
 			);
 		}

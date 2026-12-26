@@ -27,6 +27,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -45,6 +46,7 @@ pub async fn Fn(
 		.Environment
 		.RunWillFileOperation(
 			2,
+
 			vec![json!({ "newUri": NewURI.clone(), "oldUri": OldURI.clone() })],
 		)
 		.await;
@@ -59,7 +61,9 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptDidRenameFiles".to_string(),
+
 			json!({ "files": [{ "newUri": NewURI, "oldUri": OldURI }] }),
 		)
 		.await
@@ -67,6 +71,7 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"vfs",
+
 					"warn: [FileRenameNative] $acceptDidRenameFiles notify \
 					 failed: {:?}",
 					Error

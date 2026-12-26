@@ -23,6 +23,7 @@
 /// One recorded alert and its dialog outcome.
 #[derive(Clone)]
 pub struct Record {
+
 	/// Monotonic alert id (starts at 1).
 	pub Id:u64,
 
@@ -49,6 +50,7 @@ pub struct Record {
 }
 
 impl Record {
+
 	/// Renders the record as the JSON object used by every alert reply.
 	pub fn Json(&self) -> Value {
 		json!({
@@ -69,6 +71,7 @@ pub(in super::super) const Capacity:usize = 64;
 
 /// Appends a pending alert record and returns its id.
 pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
+
 	static Next:AtomicU64 = AtomicU64::new(1);
 
 	let Id = Next.fetch_add(1, Ordering::Relaxed);
@@ -90,6 +93,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 		Response:None,
 		Error:None,
 		OpenedAt:super::super::Config::Booted::Fn().elapsed().as_millis()
+
 			as u64,
 	});
 
@@ -98,6 +102,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 
 /// Records the dialog outcome for `Id` and wakes waiters.
 pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
+
 	let (Lock, Signal) = Store();
 
 	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
@@ -128,6 +133,7 @@ pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
 
 /// Waits until alert `Id` leaves `pending` or `Millis` elapses.
 pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
+
 	let (Lock, Signal) = Store();
 
 	let Deadline =
@@ -162,6 +168,7 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
 
 /// Returns a clone of alert `Id`, if it is still in the ledger.
 pub fn Find(Id:u64) -> Option<Record> {
+
 	let (Lock, _) = Store();
 
 	Lock.lock()
@@ -173,6 +180,7 @@ pub fn Find(Id:u64) -> Option<Record> {
 
 /// Returns every alert record, oldest first.
 pub fn List() -> Vec<Record> {
+
 	let (Lock, _) = Store();
 
 	Lock.lock()
@@ -184,6 +192,7 @@ pub fn List() -> Vec<Record> {
 
 /// Returns the most recent alert record, if any.
 pub fn Last() -> Option<Record> {
+
 	let (Lock, _) = Store();
 
 	Lock.lock().unwrap_or_else(|Each| Each.into_inner()).back().cloned()
@@ -191,6 +200,7 @@ pub fn Last() -> Option<Record> {
 
 /// The ledger storage and its completion signal.
 fn Store() -> &'static (Mutex<VecDeque<Record>>, Condvar) {
+
 	static Store:OnceLock<(Mutex<VecDeque<Record>>, Condvar)> = OnceLock::new();
 
 	Store.get_or_init(|| (Mutex::new(VecDeque::new()), Condvar::new()))

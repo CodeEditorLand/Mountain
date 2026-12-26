@@ -264,28 +264,31 @@ pub async fn Fn(
 
 	{
 
-		let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services).URIOpenAttempts.UpdateEntry(url_str, |Object| {
+		let ErrorForUpdate = Error.clone();
+
+		let _ =crate::MainThreadWrite!( (&RunTime.Environment.ApplicationState.Feature.MainThread.Services).URIOpenAttempts, UpdateEntry(url_str, move |Object| {
 			Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
-			Object.insert("error".to_string(), json!(Error.clone()));
+			Object.insert("error".to_string(), json!(ErrorForUpdate.clone()));
 
 			Object.insert("state".to_string(), json!("OpenFailed"));
-		});
+		}));
 
 		return Err(Error);
 	}
 
 	{
-		let _ =
+		let _ = crate::MainThreadWrite!(
 			(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
-				.URIOpenAttempts
-				.UpdateEntry(url_str, |Object| {
-					Object.insert("at".to_string(), json!(NowMillis::Fn()));
+				.URIOpenAttempts,
+			UpdateEntry(url_str, |Object| {
+				Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
-					Object.insert("chosen".to_string(), Value::Null);
+				Object.insert("chosen".to_string(), Value::Null);
 
-					Object.insert("state".to_string(), json!("Opened"));
-				});
+				Object.insert("state".to_string(), json!("Opened"));
+			})
+		);
 	}
 
 	dev_log!("lifecycle", "opened URL: {}", url_str);

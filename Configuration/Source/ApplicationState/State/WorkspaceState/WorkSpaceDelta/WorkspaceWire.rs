@@ -8,6 +8,7 @@
 pub(crate) fn Fn(
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct,
 ) -> Value {
+
 	let Folders = State.GetWorkSpaceFolders();
 
 	if Folders.is_empty() {
@@ -54,7 +55,9 @@ pub(crate) fn Fn(
 }
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use Vine::Client;
 
 use crate::{

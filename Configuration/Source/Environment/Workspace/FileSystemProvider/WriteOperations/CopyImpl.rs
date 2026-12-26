@@ -16,6 +16,7 @@ pub(crate) async fn Fn(
 
 	overwrite:bool,
 ) -> Result<(), Error_Common::Enum> {
+
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, source)?;
 
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, Target)?;
@@ -23,6 +24,7 @@ pub(crate) async fn Fn(
 	// Validate that source exists
 	M!(Guard(
 		fs::try_exists(source).await.unwrap_or(false),
+
 		Error_Common::Enum::FileSystemNotFound(source.clone())
 	));
 
@@ -36,7 +38,9 @@ pub(crate) async fn Fn(
 	// Prevent copying file/dir to itself (which would truncate or
 	// recursively explode).
 	if fs::canonicalize(source).await.ok().as_ref()
+
 		== fs::canonicalize(Target).await.ok().as_ref()
+
 	{
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Target".to_string(),
@@ -46,6 +50,7 @@ pub(crate) async fn Fn(
 
 	M!(Guard(
 		overwrite || !fs::try_exists(Target).await.unwrap_or(false),
+
 		Error_Common::Enum::FileSystemFileExists(Target.clone())
 	));
 
@@ -58,7 +63,9 @@ pub(crate) async fn Fn(
 				fs::create_dir_all(target_parent).await.map_err(|error| {
 					Error_Common::Enum::FromStandardIOError(
 						error,
+
 						target_parent.to_path_buf(),
+
 						"Copy.CreateTargetParent",
 					)
 				})?;
@@ -88,11 +95,14 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
+
 use serde_json::Value;
+
 use tokio::fs;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	CopyDirectoryRecursive,
 };
+
 use crate::dev_log;

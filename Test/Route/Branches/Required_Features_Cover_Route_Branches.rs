@@ -2,11 +2,16 @@
 
 #[test]
 fn Fn() {
+
 	let Route_Features = [
 		"RouteCocoon",
+
 		"RouteEmbedded",
+
 		"RouteIPC",
+
 		"RouteServer",
+
 		"RouteWindow",
 	];
 
@@ -18,29 +23,41 @@ fn Fn() {
 
 		assert_eq!(
 			Route::Branch::Predicate::Server_Branch::Fn(&Preset_Route),
+
 			Required.contains(&"RouteServer"),
+
 			"{}: RouteServer gate mismatch",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Opens_Window::Fn(&Preset_Route),
+
 			Required.contains(&"RouteWindow"),
+
 			"{}: RouteWindow gate mismatch",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Embedded_Branch::Fn(&Preset_Route),
+
 			Required.contains(&"RouteEmbedded"),
+
 			"{}: RouteEmbedded gate mismatch",
+
 			Row.0
 		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Uses_Channel_Server::Fn(&Preset_Route),
+
 			Required.contains(&"RouteIPC"),
+
 			"{}: RouteIPC gate mismatch",
+
 			Row.0
 		);
 
@@ -49,16 +66,22 @@ fn Fn() {
 				|| Route::Branch::Predicate::Uses_gRPC_Renderer::Fn(
 					&Preset_Route
 				),
+
 			Required.contains(&"RouteCocoon"),
+
 			"{}: RouteCocoon gate mismatch",
+
 			Row.0
 		);
 
 		for Feature in &Required {
 			assert!(
 				Route_Features.contains(Feature),
+
 				"{}: required feature {} is not a Route* feature",
+
 				Row.0,
+
 				Feature
 			);
 		}
@@ -69,6 +92,7 @@ fn Fn() {
 		Route::Branch::Feature::Required_Features::Fn(
 			&Lookup::Preset::Fn("Server").unwrap()
 		),
+
 		vec!["RouteServer", "RouteWindow"]
 	);
 
@@ -76,6 +100,7 @@ fn Fn() {
 		Route::Branch::Feature::Required_Features::Fn(
 			&Lookup::Preset::Fn("IPC").unwrap()
 		),
+
 		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
 	);
 
@@ -83,6 +108,7 @@ fn Fn() {
 		Route::Branch::Feature::Required_Features::Fn(
 			&Lookup::Preset::Fn("Minimal").unwrap()
 		),
+
 		vec!["RouteWindow", "RouteEmbedded", "RouteIPC"]
 	);
 
@@ -90,6 +116,7 @@ fn Fn() {
 		Route::Branch::Feature::Required_Features::Fn(
 			&Lookup::Preset::Fn("HeadlessWorker").unwrap()
 		),
+
 		Vec::<&str>::new()
 	);
 
@@ -97,6 +124,7 @@ fn Fn() {
 		Route::Branch::Feature::Required_Features::Fn(
 			&Lookup::Preset::Fn("Headless").unwrap()
 		),
+
 		vec!["RouteCocoon"]
 	);
 
@@ -104,6 +132,7 @@ fn Fn() {
 		Route::Branch::Feature::Required_Features::Fn(
 			&Lookup::Preset::Fn("WorkerVineGRPCWeb").unwrap()
 		),
+
 		vec!["RouteWindow", "RouteCocoon"]
 	);
 }

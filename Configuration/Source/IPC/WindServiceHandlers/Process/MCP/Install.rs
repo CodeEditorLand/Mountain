@@ -6,6 +6,7 @@ pub(super) fn Fn(
 
 	Server:Value,
 ) -> Result<Value, String> {
+
 	let Value::Object(mut Object) = Server else {
 		return Err("install: server must be an object".to_string());
 	};

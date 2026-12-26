@@ -3,6 +3,7 @@
 /// Registry state keyed in both directions so unregister-by-handle works.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	pub(crate) ByScheme:HashMap<String, Registration>,
 
 	pub(crate) ByHandle:HashMap<u64, String>,
@@ -11,10 +12,13 @@ pub(crate) struct Struct {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::dev_log;
+
 use super::{
 	super::State::Registry::Const as Registry,
 	Registration::Struct as Registration,

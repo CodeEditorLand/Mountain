@@ -4,6 +4,7 @@
 /// matching release, numeric segments numerically, non-numeric lexically).
 /// Shared with the scanner so duplicate-version selection uses one ordering.
 pub(crate) fn Fn(Left:&str, Right:&str) -> Ordering {
+
 	let (Left_Core, Left_Pre) = match Left.split_once('-') {
 		Some((Core, Pre)) => (Core, Some(Pre)),
 

@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Parameters:&Value,
 ) -> Result<Value, String> {
+
 	let State =
 		&RunTime.Environment.ApplicationState.Feature.MainThread.Editors;
 
@@ -51,6 +52,7 @@ pub fn Fn(
 			.TextEditors
 			.Get(&ID)
 			.and_then(|Editor| Editor.get("selections").cloned())
+
 		{
 			Ranges = Selections
 				.as_array()
@@ -85,9 +87,10 @@ pub fn Fn(
 		})
 		.collect();
 
-	State.TextEditors.UpdateEntry(&ID, |Record| {
+	let Change = move |Record:&mut serde_json::Map<String, Value>| {
 		Record.insert(
 			"lastSnippet".to_string(),
+
 			json!({
 				"expanded": Expanded,
 				"options": Options,
@@ -95,11 +98,15 @@ pub fn Fn(
 				"snippet": Snippet,
 			}),
 		);
-	});
+	};
+
+	crate::MainThreadWriteSync!(State.TextEditors, UpdateEntry(&ID, Change));
 
 	match RunTime.Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://editor/apply-text-edits",
+
 		json!({ "edits": Edits, "uri": URI }),
 	) {
 		Ok(()) => Ok(json!(true)),
@@ -113,6 +120,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{

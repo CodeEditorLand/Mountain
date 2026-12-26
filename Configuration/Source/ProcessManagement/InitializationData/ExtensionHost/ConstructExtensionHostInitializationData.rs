@@ -55,8 +55,10 @@
 pub async fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Result<Value, Error_Common::Enum> {
+
 	dev_log!(
 		"cocoon",
+
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
 	);
 
@@ -111,6 +113,7 @@ pub async fn Fn(
 
 			Map.insert(
 				Identifier.to_lowercase(),
+
 				Value::Array(
 					Each.get("activationEvents")
 						.and_then(Value::as_array)
@@ -188,8 +191,11 @@ pub async fn Fn(
 
 		dev_log!(
 			"cocoon",
+
 			"[InitializationData] FoldersWire count={} sample0={}",
+
 			FolderCount,
+
 			FoldersWire
 				.first()
 				.map(|F| F.to_string())
@@ -272,6 +278,7 @@ pub async fn Fn(
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Failed to build directory URL for {}",
+
 						Path.display()
 					),
 				}
@@ -419,6 +426,7 @@ pub async fn Fn(
 /// except Off and Info: a debug build's Rust `Debug` (4) would reach the ext
 /// host as `Warning`, suppressing extension Info/Debug/Trace logs.
 fn ExtHostLogLevel() -> i32 {
+
 	match log::max_level() {
 		log::LevelFilter::Off => 0,
 
@@ -445,7 +453,9 @@ use Common::{
 	Workspace,
 	Workspace::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

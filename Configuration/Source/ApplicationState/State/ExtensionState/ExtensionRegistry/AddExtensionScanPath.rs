@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
+
 	/// Adds an extension scan path.
 	///
 	/// Default mode only: synchronous locked append. Under `ReactorRegistry`
@@ -14,7 +15,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan path added: {:?}",
+
 			path
 		);
 	}
@@ -22,6 +25,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
+
 	/// Adds an extension scan path.
 	///
 	/// # Reactor mode
@@ -37,7 +41,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan path added: {:?}",
+
 			PathForLog
 		);
 	}
@@ -52,13 +58,16 @@ use std::{
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	},
 };
+
 #[cfg(feature = "ReactorRegistry")]
 use std::path::PathBuf;
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -66,5 +75,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

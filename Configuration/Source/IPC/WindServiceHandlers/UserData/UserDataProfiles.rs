@@ -53,6 +53,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	let Method = Command.trim_start_matches("userDataProfiles:");
 
 	let Ok(mut Guard) = State::Fn().lock() else {
@@ -110,6 +111,7 @@ pub fn Route(
 			if Guard.Profiles.contains_key(&ID) {
 				return Some(Err(format!(
 					"createProfile: profile '{}' already exists",
+
 					ID
 				)));
 			}
@@ -126,6 +128,7 @@ pub fn Route(
 				.get(3)
 				.and_then(Value::as_str)
 				.filter(|W| !W.is_empty())
+
 			{
 				Profile["workspaces"] = json!([Workspace]);
 
@@ -155,6 +158,7 @@ pub fn Route(
 				.first()
 				.and_then(Value::as_str)
 				.filter(|W| !W.is_empty())
+
 			{
 				Profile["workspaces"] = json!([Workspace]);
 
@@ -177,6 +181,7 @@ pub fn Route(
 				.first()
 				.and_then(Value::as_str)
 				.filter(|Workspace| !Workspace.is_empty())
+
 			else {
 				return Some(Err(
 					"setProfileForWorkspace: workspace must be a non-empty \
@@ -242,6 +247,7 @@ pub fn Route(
 			let Some(Stored) = Guard.Profiles.get(&ID).cloned() else {
 				return Some(Err(format!(
 					"updateProfile: profile '{}' not found",
+
 					ID
 				)));
 			};
@@ -258,6 +264,7 @@ pub fn Route(
 				.get(1)
 				.and_then(|Options| Options.get("workspaces"))
 				.and_then(Value::as_array)
+
 			{
 				Updated["workspaces"] = Value::Array(Workspaces.clone());
 			}
@@ -304,4 +311,5 @@ pub fn Route(
 mod Test;
 
 use serde_json::{Value, json};
+
 pub use Clear::Fn as Clear;

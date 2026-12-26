@@ -3,12 +3,14 @@
 /// Parses one URI-shaped search resource (bare string or `URIComponents`
 /// object) into a `URL`.
 pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
+
 	match Resource {
 		Value::String(Text) => Url::parse(Text).ok(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
+
 			{
 				return Url::parse(External).ok();
 			}
@@ -24,8 +26,11 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 
 			let mut Text = format!(
 				"{}://{}{}",
+
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"),
+
 				Authority,
+
 				Path
 			);
 
@@ -33,6 +38,7 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 				.get("query")
 				.and_then(Value::as_str)
 				.filter(|Text| !Text.is_empty())
+
 			{
 				Text.push('?');
 
@@ -43,6 +49,7 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 				.get("fragment")
 				.and_then(Value::as_str)
 				.filter(|Text| !Text.is_empty())
+
 			{
 				Text.push('#');
 

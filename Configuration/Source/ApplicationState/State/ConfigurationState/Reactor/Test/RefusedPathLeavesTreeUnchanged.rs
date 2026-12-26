@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = ConfigurationState::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -21,7 +22,9 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
+
 			json!({ "editor": { "fontSize": 16 } }),
+
 			"a refused path must leave the global tree unchanged"
 		);
 
@@ -29,7 +32,9 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
+
 			json!({ "editor": { "fontSize": 16 } }),
+
 			"an empty path must leave the global tree unchanged"
 		);
 	});

@@ -230,37 +230,50 @@ impl Window::Trait for MountainEnvironment {
 				continue;
 			}
 
-			Registry.UpdateEntry(&OtherKey, |Record| {
-				Record.insert("active".to_string(), json!(false));
-			});
-		}
-
-		if !Registry.Contains(&Key) {
-			Registry.Insert(
-				Key.clone(),
-				json!({
-					"id": Key,
-
-					"selections": [],
-
-					"uri": URI,
-
-					"visibleRanges": [],
-				}),
+			crate::MainThreadWrite!(
+				Registry,
+				UpdateEntry(&OtherKey, move |Record| {
+					Record.insert("active".to_string(), json!(false));
+				})
 			);
 		}
 
-		Registry.UpdateEntry(&Key, |Record| {
-			Record.insert("active".to_string(), json!(true));
+		if !Registry.Contains(&Key) {
+			crate::MainThreadWrite!(
+				Registry,
+				Insert(
+					Key.clone(),
+					json!({
+						"id": Key,
 
-			Record.insert("visible".to_string(), json!(true));
+						"selections": [],
 
-			Record.insert("viewColumn".to_string(), json!(ViewColumn));
+						"uri": URI,
 
-			Record.insert("options".to_string(), Options.clone());
+						"visibleRanges": [],
+					}),
+				)
+			);
+		}
 
-			Record.insert("uri".to_string(), json!(URI));
-		});
+		let OptionsForRecord = Options.clone();
+
+		let URIForRecord = URI.clone();
+
+		crate::MainThreadWrite!(
+			Registry,
+			UpdateEntry(&Key, move |Record| {
+				Record.insert("active".to_string(), json!(true));
+
+				Record.insert("visible".to_string(), json!(true));
+
+				Record.insert("viewColumn".to_string(), json!(ViewColumn));
+
+				Record.insert("options".to_string(), OptionsForRecord);
+
+				Record.insert("uri".to_string(), json!(URIForRecord));
+			})
+		);
 
 		#[cfg(not(feature = "ReactorWorkspaceState"))]
 		self.ApplicationState.Workspace.SetActiveDocumentURI(Some(URI.clone()));
@@ -439,7 +452,7 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let ID = State.NextQuickPickID.Next() as u32;
+		let ID = crate::MainThreadNext!(State.NextQuickPickID) as u32;
 
 		let Options = Options.unwrap_or_else(|| json!({}));
 
@@ -490,8 +503,10 @@ impl Window::Trait for MountainEnvironment {
 
 			MergeSessionOptions::Fn(Target, Source);
 		}
-
-		State.QuickPickSessions.Insert(ID.to_string(), Stored);
+		crate::MainThreadWrite!(
+			State.QuickPickSessions,
+			Insert(ID.to_string(), Stored)
+		);
 
 		Ok(ID)
 	}
@@ -504,7 +519,7 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let ID = State.NextInputBoxID.Next() as u32;
+		let ID = crate::MainThreadNext!(State.NextInputBoxID) as u32;
 
 		let Options = Options.unwrap_or_else(|| json!({}));
 
@@ -547,8 +562,10 @@ impl Window::Trait for MountainEnvironment {
 
 			MergeSessionOptions::Fn(Target, Source);
 		}
-
-		State.InputBoxSessions.Insert(ID.to_string(), Stored);
+		crate::MainThreadWrite!(
+			State.InputBoxSessions,
+			Insert(ID.to_string(), Stored)
+		);
 
 		Ok(ID)
 	}
@@ -576,8 +593,10 @@ impl Window::Trait for MountainEnvironment {
 		{
 			MergeSessionOptions::Fn(Target, Source);
 		}
-
-		State.QuickPickSessions.Insert(SessionID.to_string(), Updated.clone());
+		crate::MainThreadWrite!(
+			State.QuickPickSessions,
+			Insert(SessionID.to_string(), Updated.clone())
+		);
 
 		if Updated.get("visible").and_then(Value::as_bool).unwrap_or(false) {
 			EmitQuickPick::Fn(self, SessionID, &Updated, true);
@@ -609,8 +628,10 @@ impl Window::Trait for MountainEnvironment {
 		{
 			MergeSessionOptions::Fn(Target, Source);
 		}
-
-		State.InputBoxSessions.Insert(SessionID.to_string(), Updated.clone());
+		crate::MainThreadWrite!(
+			State.InputBoxSessions,
+			Insert(SessionID.to_string(), Updated.clone())
+		);
 
 		if Updated.get("visible").and_then(Value::as_bool).unwrap_or(false) {
 			EmitInputBox::Fn(self, SessionID, &Updated, true);
@@ -639,8 +660,10 @@ impl Window::Trait for MountainEnvironment {
 		if let Some(Object) = Updated.as_object_mut() {
 			Object.insert("items".to_string(), json!(Items));
 		}
-
-		State.QuickPickSessions.Insert(SessionID.to_string(), Updated.clone());
+		crate::MainThreadWrite!(
+			State.QuickPickSessions,
+			Insert(SessionID.to_string(), Updated.clone())
+		);
 
 		if Updated.get("visible").and_then(Value::as_bool).unwrap_or(false) {
 			EmitQuickPick::Fn(self, SessionID, &Updated, true);
@@ -670,8 +693,10 @@ impl Window::Trait for MountainEnvironment {
 		if let Some(Object) = Updated.as_object_mut() {
 			Object.insert("activeItems".to_string(), json!(ActiveItems));
 		}
-
-		State.QuickPickSessions.Insert(SessionID.to_string(), Updated.clone());
+		crate::MainThreadWrite!(
+			State.QuickPickSessions,
+			Insert(SessionID.to_string(), Updated.clone())
+		);
 
 		if Updated.get("visible").and_then(Value::as_bool).unwrap_or(false) {
 			EmitQuickPick::Fn(self, SessionID, &Updated, true);
@@ -710,8 +735,10 @@ impl Window::Trait for MountainEnvironment {
 				Severity.map(|Each| json!(Each)).unwrap_or(Value::Null),
 			);
 		}
-
-		State.QuickPickSessions.Insert(SessionID.to_string(), Updated.clone());
+		crate::MainThreadWrite!(
+			State.QuickPickSessions,
+			Insert(SessionID.to_string(), Updated.clone())
+		);
 
 		if Updated.get("visible").and_then(Value::as_bool).unwrap_or(false) {
 			EmitQuickPick::Fn(self, SessionID, &Updated, true);
@@ -763,8 +790,10 @@ impl Window::Trait for MountainEnvironment {
 				},
 			}
 		}
-
-		State.InputBoxSessions.Insert(SessionID.to_string(), Updated.clone());
+		crate::MainThreadWrite!(
+			State.InputBoxSessions,
+			Insert(SessionID.to_string(), Updated.clone())
+		);
 
 		if Updated.get("visible").and_then(Value::as_bool).unwrap_or(false) {
 			EmitInputBox::Fn(self, SessionID, &Updated, true);
@@ -791,10 +820,10 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(true));
 			}
-
-			State
-				.QuickPickSessions
-				.Insert(SessionID.to_string(), Updated.clone());
+			crate::MainThreadWrite!(
+				State.QuickPickSessions,
+				Insert(SessionID.to_string(), Updated.clone())
+			);
 
 			EmitQuickPick::Fn(self, SessionID, &Updated, true);
 
@@ -809,10 +838,10 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(true));
 			}
-
-			State
-				.InputBoxSessions
-				.Insert(SessionID.to_string(), Updated.clone());
+			crate::MainThreadWrite!(
+				State.InputBoxSessions,
+				Insert(SessionID.to_string(), Updated.clone())
+			);
 
 			EmitInputBox::Fn(self, SessionID, &Updated, true);
 
@@ -838,10 +867,10 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(false));
 			}
-
-			State
-				.QuickPickSessions
-				.Insert(SessionID.to_string(), Updated.clone());
+			crate::MainThreadWrite!(
+				State.QuickPickSessions,
+				Insert(SessionID.to_string(), Updated.clone())
+			);
 
 			EmitQuickPickHide::Fn(self, SessionID, &Updated, false);
 
@@ -856,10 +885,10 @@ impl Window::Trait for MountainEnvironment {
 			if let Some(Object) = Updated.as_object_mut() {
 				Object.insert("visible".to_string(), json!(false));
 			}
-
-			State
-				.InputBoxSessions
-				.Insert(SessionID.to_string(), Updated.clone());
+			crate::MainThreadWrite!(
+				State.InputBoxSessions,
+				Insert(SessionID.to_string(), Updated.clone())
+			);
 
 			EmitInputBoxHide::Fn(self, SessionID, &Updated, false);
 
@@ -878,17 +907,19 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		if let Some(Removed) =
-			State.QuickPickSessions.Remove(&SessionID.to_string())
-		{
+		if let Some(Removed) = crate::MainThreadWrite!(
+			State.QuickPickSessions,
+			Remove(&SessionID.to_string())
+		) {
 			EmitQuickPickHide::Fn(self, SessionID, &Removed, true);
 
 			return Ok(());
 		}
 
-		if let Some(Removed) =
-			State.InputBoxSessions.Remove(&SessionID.to_string())
-		{
+		if let Some(Removed) = crate::MainThreadWrite!(
+			State.InputBoxSessions,
+			Remove(&SessionID.to_string())
+		) {
 			EmitInputBoxHide::Fn(self, SessionID, &Removed, true);
 		}
 
@@ -987,14 +1018,20 @@ impl Window::Trait for MountainEnvironment {
 			});
 		}
 
-		let ID = format!("browser-tab-{}", State.NextBrowserTabID.Next());
+		let ID = format!(
+			"browser-tab-{}",
+			crate::MainThreadNext!(State.NextBrowserTabID)
+		);
 
 		let Options = Options.unwrap_or(Value::Null);
 
 		for Key in State.BrowserTabs.Keys() {
-			State.BrowserTabs.UpdateEntry(&Key, |Tab| {
-				Tab.insert("active".to_string(), json!(false));
-			});
+			crate::MainThreadWrite!(
+				State.BrowserTabs,
+				UpdateEntry(&Key, |Tab| {
+					Tab.insert("active".to_string(), json!(false));
+				})
+			);
 		}
 
 		let Stored = json!({
@@ -1016,8 +1053,7 @@ impl Window::Trait for MountainEnvironment {
 
 			"viewColumn": ViewColumn.map(|Column| json!(Column)).unwrap_or(Value::Null),
 		});
-
-		State.BrowserTabs.Insert(ID.clone(), Stored);
+		crate::MainThreadWrite!(State.BrowserTabs, Insert(ID.clone(), Stored));
 
 		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
@@ -1078,7 +1114,9 @@ impl Window::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Some(Removed) = State.BrowserTabs.Remove(&BrowserID) else {
+		let Some(Removed) =
+			crate::MainThreadWrite!(State.BrowserTabs, Remove(&BrowserID))
+		else {
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"BrowserID".to_string(),
 
@@ -1088,9 +1126,12 @@ impl Window::Trait for MountainEnvironment {
 
 		if Removed.get("active").and_then(Value::as_bool).unwrap_or(false) {
 			if let Some(Next) = State.BrowserTabs.Keys().into_iter().next() {
-				State.BrowserTabs.UpdateEntry(&Next, |Tab| {
-					Tab.insert("active".to_string(), json!(true));
-				});
+				crate::MainThreadWrite!(
+					State.BrowserTabs,
+					UpdateEntry(&Next, |Tab| {
+						Tab.insert("active".to_string(), json!(true));
+					})
+				);
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -1484,21 +1525,23 @@ impl Window::Trait for MountainEnvironment {
 			});
 		}
 
-		let WatcherID = State.NextWatcherID.Next() as u32;
+		let WatcherID = crate::MainThreadNext!(State.NextWatcherID) as u32;
+		crate::MainThreadWrite!(
+			State.LinkPresentationWatchers,
+			Insert(
+				WatcherID.to_string(),
+				json!({
+					"createdAt": NowMillis::Fn(),
 
-		State.LinkPresentationWatchers.Insert(
-			WatcherID.to_string(),
-			json!({
-				"createdAt": NowMillis::Fn(),
+					"id": WatcherID,
 
-				"id": WatcherID,
+					"presentation": Value::Null,
 
-				"presentation": Value::Null,
+					"providerId": ProviderID,
 
-				"providerId": ProviderID,
-
-				"resource": Resource.to_string(),
-			}),
+					"resource": Resource.to_string(),
+				}),
+			)
 		);
 
 		Ok(WatcherID)
@@ -1522,10 +1565,10 @@ impl Window::Trait for MountainEnvironment {
 					.to_string(),
 			});
 		}
-
-		(&self.ApplicationState.Feature.MainThread.Services)
-			.LinkPresentationProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.Services)
+				.LinkPresentationProviders,
+			Insert(
 				ProviderID.clone(),
 				json!({
 					"handle": ProviderHandle,
@@ -1540,7 +1583,8 @@ impl Window::Trait for MountainEnvironment {
 
 					"uriPattern": ".*",
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1591,10 +1635,10 @@ impl Window::Trait for MountainEnvironment {
 					.to_string(),
 			});
 		}
-
-		(&self.ApplicationState.Feature.MainThread.Services)
-			.ProfileContentHandlers
-			.Insert(
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.Services)
+				.ProfileContentHandlers,
+			Insert(
 				HandlerID.clone(),
 				json!({
 					"description": Value::Null,
@@ -1609,7 +1653,8 @@ impl Window::Trait for MountainEnvironment {
 
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1638,26 +1683,27 @@ impl Window::Trait for MountainEnvironment {
 			.and_then(Value::as_str)
 			.map(str::to_string)
 			.unwrap_or_else(|| ID.clone());
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.Services).ShareProviders,
+			Insert(
+				ProviderHandle.to_string(),
+				json!({
+					"handle": ProviderHandle,
 
-		(&self.ApplicationState.Feature.MainThread.Services).ShareProviders.Insert(
-			ProviderHandle.to_string(),
+					"id": ID,
 
-			json!({
-				"handle": ProviderHandle,
+					"label": Label,
 
-				"id": ID,
+					"priority": (SelectorDTO.get("priority").and_then(Value::as_i64).unwrap_or(0)
+					as i32),
 
-				"label": Label,
+					"registeredAt": NowMillis::Fn(),
 
-				"priority": (SelectorDTO.get("priority").and_then(Value::as_i64).unwrap_or(0)
-				as i32),
+					"selector": SelectorDTO,
 
-				"registeredAt": NowMillis::Fn(),
-
-				"selector": SelectorDTO,
-
-				"sidecar": SideCarIdentifier,
-			}),
+					"sidecar": SideCarIdentifier,
+				}),
+			)
 		);
 
 		Ok(())

@@ -27,6 +27,7 @@ use crate::IPC::WindAdvancedSync::{
 
 #[test]
 fn test_concurrent_updates() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -46,6 +47,7 @@ fn test_concurrent_updates() {
 				Documents
 					.AddDocument(
 						format!("doc-{Index}.rs"),
+
 						format!("/tmp/doc-{Index}.rs"),
 					)
 					.await;
@@ -85,7 +87,9 @@ fn test_concurrent_updates() {
 				Documents
 					.RecordAppliedChange(
 						format!("doc-{Index}.rs"),
+
 						"missing".to_string(),
+
 						Some(format!("hash-{Index}")),
 					)
 					.await;
@@ -149,6 +153,7 @@ fn test_concurrent_updates() {
 
 			pending_changes:HashMap::from([(
 				"shared.rs".to_string(),
+
 				(0..32)
 					.map(|Index| {
 						DocumentChange {
@@ -180,6 +185,7 @@ fn test_concurrent_updates() {
 
 			synchronized_documents:HashMap::from([(
 				"shared.rs".to_string(),
+
 				SynchronizedDocument {
 					content_hash:"old".to_string(),
 
@@ -205,7 +211,9 @@ fn test_concurrent_updates() {
 				Shared
 					.RecordAppliedChange(
 						"shared.rs".to_string(),
+
 						format!("c-{Index}"),
+
 						Some(format!("hash-{Index}")),
 					)
 					.await;
@@ -262,6 +270,7 @@ fn test_concurrent_updates() {
 				Updates
 					.SubscribeToUpdates(
 						format!("target-{}", Index % 4),
+
 						format!("sub-{Index}"),
 					)
 					.await;
@@ -278,6 +287,7 @@ fn test_concurrent_updates() {
 
 		assert_eq!(
 			Snapshot.Subscribers.values().map(Vec::len).sum::<usize>(),
+
 			16
 		);
 
@@ -354,6 +364,7 @@ fn test_concurrent_updates() {
 
 		assert_eq!(
 			FinalUi.cursor_positions.get(&format!("editor-{Index}")),
+
 			Some(&(Index as u32, 0))
 		);
 
@@ -383,6 +394,7 @@ fn test_concurrent_updates() {
 
 		assert_eq!(
 			Uptimes,
+
 			(1..=16).map(|Step| Step * 10).collect::<Vec<u64>>()
 		);
 

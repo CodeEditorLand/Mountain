@@ -13,6 +13,7 @@
 
 /// Evaluate one form against one method name.
 pub fn Fn(Form:&Predicate::Enum, Method:&str) -> Evaluation::Enum {
+
 	Hosted::Predicate::Evaluate::Fn(Form, Method)
 }
 

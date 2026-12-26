@@ -12,6 +12,7 @@
 /// Certificate validity check result
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
+
 	/// Whether the certificate is currently valid
 	pub(crate) is_valid:bool,
 

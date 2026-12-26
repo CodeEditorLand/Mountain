@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Merge: Merge
 
-impl Struct {
+impl Legacy {
 	/// Inserts `Patch` when `Key` is absent; otherwise shallow-merges object
 	/// fields into an object entry (or replaces a non-object entry).
 	pub fn Merge(&self, Key:impl Into<String>, Patch:Value) -> Option<Value> {
@@ -46,4 +46,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

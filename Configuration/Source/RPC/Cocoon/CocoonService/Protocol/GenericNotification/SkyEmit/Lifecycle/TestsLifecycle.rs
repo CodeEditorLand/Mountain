@@ -17,8 +17,10 @@
 
 /// Forward a `tests.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
+
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		match Method {
 			"tests.controller_created" => "sky://tests/controller-created",
 
@@ -31,18 +33,22 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			Other => {
 				dev_log!(
 					"grpc",
+
 					"warn: [SkyEmit::TestsLifecycle] unknown tests method '{}'",
+
 					Other
 				);
 
 				return;
 			},
 		},
+
 		&Params,
 	);
 }
 
 use serde_json::Value;
+
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

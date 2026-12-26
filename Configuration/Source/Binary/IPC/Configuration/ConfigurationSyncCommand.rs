@@ -22,6 +22,7 @@
 pub async fn MountainSynchronizeConfiguration(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
+
 	crate::IPC::ConfigurationBridge::Commands::MountainSynchronizeConfiguration::mountain_synchronize_configuration(
 		app_handle,
 	)
@@ -29,4 +30,5 @@ pub async fn MountainSynchronizeConfiguration(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;

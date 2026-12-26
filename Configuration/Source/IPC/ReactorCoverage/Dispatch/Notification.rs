@@ -23,7 +23,9 @@
 //!   unbounded buffer exists.
 
 use serde_json::Value;
+
 use Reactor::Coverage::Decision;
+
 use Store::Foundation::Discard::{self, Reason::Struct as Reason};
 
 use crate::IPC::ReactorCoverage::Gap;
@@ -31,6 +33,7 @@ use crate::IPC::ReactorCoverage::Gap;
 /// Send one notification to the `cocoon-main` ext-host without waiting for a
 /// reply.
 pub async fn Fn(command:&str, Payload:Value) -> Result<Value, String> {
+
 	if !crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		return Discard::Ack::Fn(Reason::New(
 			"Coverage:NotificationNotConnected",
@@ -39,7 +42,9 @@ pub async fn Fn(command:&str, Payload:Value) -> Result<Value, String> {
 
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		command.to_string(),
+
 		Payload,
 	)
 	.await
@@ -53,7 +58,9 @@ pub async fn Fn(command:&str, Payload:Value) -> Result<Value, String> {
 
 			gaps.record(
 				command,
+
 				Decision::Delegate,
+
 				"DelegateNotificationFailed",
 			);
 
@@ -61,7 +68,9 @@ pub async fn Fn(command:&str, Payload:Value) -> Result<Value, String> {
 				"IPC coverage delegate: notification '{}' delegated to ext-host \
 				 'cocoon-main' failed: {:?} (route=Delegate, gap_total={})",
 				command,
+
 				Error,
+
 				gaps.total()
 			))
 		},

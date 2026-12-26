@@ -24,6 +24,7 @@
 
 /// Moves argument 0 to the OS trash and reports whether the command succeeded.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Path.is_empty() {
@@ -42,6 +43,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					.env("MOVE_TARGET", &Path)
 					.args([
 						"-e",
+
 						"tell application \"Finder\" to delete POSIX file \
 						 (system attribute \"MOVE_TARGET\")",
 					])
@@ -80,7 +82,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					.env("MOVE_TARGET", &Path)
 					.args([
 						"-NoProfile",
+
 						"-Command",
+
 						"(new-object -comobject \
 						 Shell.Application).NameSpace(0xA).MoveHere($env:\
 						 MOVE_TARGET)",

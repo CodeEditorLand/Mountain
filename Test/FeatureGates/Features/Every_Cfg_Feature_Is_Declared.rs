@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let (Declared, _) = Features();
 
 	let Counts = Cfg_Features();
@@ -11,7 +12,9 @@ fn Fn() {
 
 	assert!(
 		Undeclared.is_empty(),
+
 		"cfg(feature) references undeclared features: {:?}",
+
 		Undeclared
 	);
 }

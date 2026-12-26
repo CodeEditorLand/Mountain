@@ -1,6 +1,7 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParsePrimary: primary expression
 
 impl Struct {
+
 	/// `primary := '(' orExpr ')' | 'true' | 'false' | key (operator operand)?`
 	pub(in super::super) fn ParsePrimary(
 		&mut self,
@@ -45,7 +46,9 @@ impl Struct {
 							Some(Token::Regex(Pattern, CaseInsensitive)) => {
 								Ok(WhenExpression::Matches(
 									Key,
+
 									Pattern,
+
 									CaseInsensitive,
 								))
 							},
@@ -66,7 +69,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::Less,
+
 							self.ParseNumber()?,
 						))
 					},
@@ -76,7 +81,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::LessOrEqual,
+
 							self.ParseNumber()?,
 						))
 					},
@@ -86,7 +93,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::Greater,
+
 							self.ParseNumber()?,
 						))
 					},
@@ -96,7 +105,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::GreaterOrEqual,
+
 							self.ParseNumber()?,
 						))
 					},

@@ -15,21 +15,32 @@ pub(crate) fn Fn(
 		&Environment.ApplicationState.Feature.MainThread.Services.SecretKeys;
 
 	if !Registry.Contains(ExtensionIdentifier) {
-		let _ = Registry
-			.Insert(ExtensionIdentifier.to_string(), json!({ "keys": [] }));
+		let _ = crate::MainThreadWriteSync!(
+			Registry,
+			Insert(ExtensionIdentifier.to_string(), json!({ "keys": [] }))
+		);
 	}
 
-	let _ = Registry.UpdateEntry(ExtensionIdentifier, |Entry| {
-		if let Some(Array) = Entry
-			.entry("keys".to_string())
-			.or_insert_with(|| json!([]))
-			.as_array_mut()
-		{
-			if !Array.iter().any(|Existing| Existing.as_str() == Some(Key)) {
-				Array.push(json!(Key));
+	// The detached reactor command closure must own its captures; keep the
+	// borrowed `Key` for `Persist_Key` below.
+	let KeyForUpdate = Key.to_string();
+
+	let _ = crate::MainThreadWriteSync!(
+		Registry,
+		UpdateEntry(ExtensionIdentifier, move |Entry| {
+			if let Some(Array) = Entry
+				.entry("keys".to_string())
+				.or_insert_with(|| json!([]))
+				.as_array_mut()
+			{
+				if !Array.iter().any(|Existing| {
+					Existing.as_str() == Some(KeyForUpdate.as_str())
+				}) {
+					Array.push(json!(KeyForUpdate));
+				}
 			}
-		}
-	});
+		})
+	);
 
 	Persist_Key::Fn(ExtensionIdentifier, Key, true);
 }

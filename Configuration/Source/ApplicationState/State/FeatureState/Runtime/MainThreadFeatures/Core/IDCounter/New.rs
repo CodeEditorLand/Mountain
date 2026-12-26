@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::New: new
 
-impl Struct {
+impl Legacy {
 	/// Creates a counter starting at `Start`.
 	pub fn new(Start:u64) -> Self { Self { Value:AtomicU64::new(Start) } }
 }
@@ -17,4 +17,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Legacy;

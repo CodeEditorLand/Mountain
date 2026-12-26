@@ -18,18 +18,23 @@
 
 /// TCP-probes `Port`, resolves any listener PID via `lsof`, and kills it.
 pub(crate) fn Fn(Port:u16) {
+
 	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
 	// immediately; a clean port is ECONNREFUSED and returns instantly.
 
 	if TcpStream::connect_timeout(
 		&SocketAddr::from(([127, 0, 0, 1], Port)),
+
 		Duration::from_millis(200),
 	)
 	.is_err()
+
 	{
 		dev_log!(
 			"cocoon",
+
 			"[CocoonSweep] Port {} is clean (no prior listener).",
+
 			Port
 		);
 
@@ -38,6 +43,7 @@ pub(crate) fn Fn(Port:u16) {
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonSweep] Port {} has a listener - attempting to resolve owner \
 		 via lsof.",
 		Port
@@ -51,6 +57,7 @@ pub(crate) fn Fn(Port:u16) {
 	let Output = M!(Take_Ok(LsofOutput, O, Error, {
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; \
 			 Cocoon spawn may fail with EADDRINUSE.",
 			Error
@@ -62,6 +69,7 @@ pub(crate) fn Fn(Port:u16) {
 	if !Output.status.success() {
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonSweep] lsof exited non-zero. Skipping sweep."
 		);
 
@@ -76,6 +84,7 @@ pub(crate) fn Fn(Port:u16) {
 	if Pids.is_empty() {
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonSweep] Port {} answered but lsof found no LISTEN \
 			 PID - giving up.",
 			Port
@@ -97,9 +106,11 @@ pub(crate) fn Fn(Port:u16) {
 		if PID == SelfPID {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonSweep] Port {} owned by Mountain itself (PID \
 				 {}); refusing to kill.",
 				Port,
+
 				PID
 			);
 
@@ -108,7 +119,9 @@ pub(crate) fn Fn(Port:u16) {
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonSweep] Killing stale PID {} (SIGTERM).",
+
 			PID
 		);
 
@@ -125,10 +138,13 @@ pub(crate) fn Fn(Port:u16) {
 			.status()
 			.map(|S| S.success())
 			.unwrap_or(false)
+
 		{
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",
+
 				PID
 			);
 

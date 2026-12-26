@@ -43,9 +43,10 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		})
 		.collect();
 
-	let _ = (&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
-		.URIOpenAttempts
-		.Insert(
+	let _ = crate::MainThreadWriteSync!(
+		(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
+			.URIOpenAttempts,
+		Insert(
 			URI.to_string(),
 			json!({
 				"at": NowMillis::Fn(),
@@ -58,7 +59,8 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 				"targetUri": TargetURI,
 				"uri": URI,
 			}),
-		);
+		)
+	);
 }
 
 use std::sync::Arc;

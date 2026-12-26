@@ -6,6 +6,7 @@
 /// logged and skipped. A file that is not a JSON array is logged and returns
 /// `None` so the caller leaves the file untouched.
 pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
+
 	let Content = match tokio::fs::read(Path).await {
 		Ok(Content) => Content,
 
@@ -27,9 +28,11 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 					Err(Error) => {
 						dev_log!(
 							"keybinding",
+
 							"warn: [KeybindingProvider] skipping malformed \
 							 entry in {}: {}",
 							Path.display(),
+
 							Error
 						);
 					},
@@ -42,8 +45,11 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 		Err(Error) => {
 			dev_log!(
 				"keybinding",
+
 				"warn: [KeybindingProvider] failed to parse {}: {}",
+
 				Path.display(),
+
 				Error
 			);
 
@@ -61,12 +67,17 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::Struct as KeybindingEntry,

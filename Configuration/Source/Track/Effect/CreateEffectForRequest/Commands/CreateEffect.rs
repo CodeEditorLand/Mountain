@@ -32,6 +32,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"executeCommand" => {
 			effect!(run_time, {
@@ -40,7 +41,9 @@ pub fn Fn<R:Runtime>(
 
 				super::Invocation::ExecuteCommandOrForward::Fn(
 					&run_time,
+
 					Invocation,
+
 					"executeCommand",
 				)
 				.await
@@ -61,7 +64,9 @@ pub fn Fn<R:Runtime>(
 				let ExecResult =
 					super::Invocation::ExecuteCommandOrForward::Fn(
 						&run_time,
+
 						Invocation,
+
 						"Command.Execute",
 					)
 					.await;
@@ -89,7 +94,9 @@ pub fn Fn<R:Runtime>(
 					let _ =
 						crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
+
 							"$acceptCommandExecuted".to_string(),
+
 							json!({
 								"command": BroadcastID,
 								"arguments": [BroadcastArgs],
@@ -140,6 +147,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://command/register",
+
 						json!({
 							"commands": [{
 								"commandId": CommandID,
@@ -194,6 +202,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = run_time.Environment.ApplicationHandle.emit(
 						"sky://command/unregister",
+
 						json!({
 							"commandId": CommandID,
 							"id": CommandID,
@@ -217,10 +226,13 @@ pub fn Fn<R:Runtime>(
 
 				match crate::Vine::Client::Dispatch::SendRequest::Fn(
 					"cocoon-main",
+
 					"$activateByEvent".to_string(),
+
 					json!({
 						"activationEvent": format!("onCommand:{}", CommandID),
 					}),
+
 					30_000,
 				)
 				.await
@@ -228,9 +240,11 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"commands",
+
 							"warn: [fireCommandActivationEvent] activation \
 							 failed for '{}': {}",
 							CommandID,
+
 							Error
 						);
 					},
@@ -254,6 +268,7 @@ mod Test {
 			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!({
 				"commands": [{ "id": "a" }, { "commandId": "b" }],
 			})),
+
 			vec!["a".to_string(), "b".to_string()]
 		);
 
@@ -261,6 +276,7 @@ mod Test {
 			super::super::Registration::RegisteredCommandIDsOf::Fn(
 				&json!([{ "id": "only" }])
 			),
+
 			vec!["only".to_string()]
 		);
 
@@ -268,6 +284,7 @@ mod Test {
 			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!([
 				"x", "y"
 			])),
+
 			vec!["x".to_string(), "y".to_string()]
 		);
 
@@ -288,7 +305,9 @@ use Common::{
 	Command::{Executor, Executor::Trait as _},
 	Environment::Requires::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::{

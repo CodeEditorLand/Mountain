@@ -10,6 +10,7 @@ pub async fn Fn(
 
 	RunTime:Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+
 	let mut TreeViewCount:usize = 0;
 
 	let mut SCMCount:usize = 0;
@@ -238,7 +239,9 @@ pub async fn Fn(
 				.Feature
 				.Markers
 				.SourceControlManagementGroups,
+
 			&ProviderIdentifierByHandle,
+
 			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 		);
 	}
@@ -261,7 +264,9 @@ pub async fn Fn(
 
 		SCMGroupCount = ReplaySCMGroups(
 			&GroupsSnapshot,
+
 			&ProviderIdentifierByHandle,
+
 			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 		);
 	}
@@ -378,9 +383,11 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://command/register",
+
 				serde_json::json!({ "commands": Batch }),
 			)
 			.is_ok()
+
 		{
 			CommandCount = Count;
 		}
@@ -396,6 +403,7 @@ pub async fn Fn(
 	// map cannot meet the replay's own guard.
 	TerminalCount = ReplayTerminals(
 		&RunTime.Environment.ApplicationState.Feature.Terminals,
+
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
@@ -441,9 +449,11 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://output/create",
+
 				serde_json::json!({ "id": ChannelID, "name": Name }),
 			)
 			.is_ok()
+
 		{
 			OutputChannelCount += 1;
 		}
@@ -466,12 +476,14 @@ pub async fn Fn(
 
 		let _ = ApplicationHandle.emit(
 			"sky://output/replace",
+
 			serde_json::json!({ "channel": ChannelID, "value": Tail }),
 		);
 
 		if DTO.IsVisible {
 			let _ = ApplicationHandle.emit(
 				"sky://output/show",
+
 				serde_json::json!({ "channel": ChannelID }),
 			);
 		}
@@ -507,6 +519,7 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://diagnostics/changed",
+
 				serde_json::json!({
 					"Owner": Owner,
 					"Uris": URIs,
@@ -515,6 +528,7 @@ pub async fn Fn(
 				}),
 			)
 			.is_ok()
+
 		{
 			DiagnosticsOwnerCount += 1;
 
@@ -540,6 +554,7 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://statusbar/set-entry",
+
 				serde_json::json!({
 					"accessibilityInformation": Entry.AccessibilityInformation,
 					"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
@@ -556,6 +571,7 @@ pub async fn Fn(
 				}),
 			)
 			.is_ok()
+
 		{
 			StatusBarCount += 1;
 		}
@@ -563,21 +579,33 @@ pub async fn Fn(
 
 	dev_log!(
 		"sky-emit",
+
 		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} \
 		 scm-resource-updates={} commands={} terminals={} terminal-bytes={} \
 		 output-channels={} output-bytes={} diagnostics-owners={} \
 		 diagnostics-uris={} statusbar={}",
 		TreeViewCount,
+
 		SCMCount,
+
 		SCMGroupCount,
+
 		SCMResourceUpdateCount,
+
 		CommandCount,
+
 		TerminalCount,
+
 		TerminalDataBytes,
+
 		OutputChannelCount,
+
 		OutputReplayBytes,
+
 		DiagnosticsOwnerCount,
+
 		DiagnosticsURICount,
+
 		StatusBarCount
 	);
 
@@ -600,6 +628,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Emitter};
 
 use super::{
@@ -607,6 +636,7 @@ use super::{
 	ReplaySCMGroups::Fn as ReplaySCMGroups,
 	ReplayTerminals::Fn as ReplayTerminals,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

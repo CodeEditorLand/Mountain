@@ -5,9 +5,12 @@
 /// clean again.
 #[test]
 fn document_state_tracks_dirty_state_from_change_flags() {
+
 	let mut Document = DocumentStateDTO::Create(
 		Url::parse("file:///test/dirty.txt").unwrap(),
+
 		None,
+
 		"alpha".to_string(),
 	)
 	.unwrap();
@@ -16,6 +19,7 @@ fn document_state_tracks_dirty_state_from_change_flags() {
 
 	assert_eq!(
 		Document.ApplyChanges(2, &json!("alpha"), false).unwrap(),
+
 		ApplyOutcome::Applied
 	);
 
@@ -23,6 +27,7 @@ fn document_state_tracks_dirty_state_from_change_flags() {
 
 	assert_eq!(
 		Document.ApplyChanges(3, &json!("alpha beta"), true).unwrap(),
+
 		ApplyOutcome::Applied
 	);
 
@@ -30,6 +35,7 @@ fn document_state_tracks_dirty_state_from_change_flags() {
 
 	assert_eq!(
 		Document.ApplyChanges(4, &json!("alpha"), false).unwrap(),
+
 		ApplyOutcome::Applied
 	);
 
@@ -37,9 +43,13 @@ fn document_state_tracks_dirty_state_from_change_flags() {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{

@@ -3,6 +3,7 @@
 /// One parsed `[features]` table: keys in declaration order (duplicates kept)
 /// and the quoted value tokens of each key's first occurrence.
 pub struct Table {
+
 	pub Keys:Vec<String>,
 
 	pub Values:BTreeMap<String, Vec<String>>,
@@ -11,6 +12,7 @@ pub struct Table {
 /// Reads `Cargo.toml` `[features]` line-wise, tolerating multi-line arrays and
 /// trailing comments.
 pub fn Fn() -> Table {
+
 	let Text = fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
 	)
@@ -80,6 +82,7 @@ pub fn Fn() -> Table {
 
 /// Strips a `#` comment that is outside a double-quoted string.
 fn Strip_Comment(Line:&str) -> String {
+
 	let mut Out = String::new();
 
 	let mut In_String = false;
@@ -103,6 +106,7 @@ fn Strip_Comment(Line:&str) -> String {
 
 /// Counts `[` minus `]` outside double-quoted strings.
 fn Bracket_Depth(Text:&str) -> i32 {
+
 	let mut Depth = 0;
 
 	let mut In_String = false;

@@ -41,6 +41,7 @@ pub mod ImplDefault;
 /// Comprehensive connection status tracking
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
+
 	/// Current connection state
 	pub state:ConnectionState::Enum,
 

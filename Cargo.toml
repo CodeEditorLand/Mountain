@@ -177,6 +177,7 @@ ReactorObservation = ["dep:Reactor"]
 ReactorExtensionState = ["dep:Reactor"]
 ReactorMainThread = ["dep:Reactor"]
 ReactorExtensionMetadata = ["dep:Reactor"]
+ReactorMementos = ["dep:Reactor"]
 ReactorBuild = []
 ReactorBackend = [
 	"ReactorIPC",
@@ -219,6 +220,7 @@ ReactorBackend = [
 	"ReactorExtensionState",
 	"ReactorMainThread",
 	"ReactorExtensionMetadata",
+	"ReactorMementos",
 	"ReactorBuild",
 ]
 

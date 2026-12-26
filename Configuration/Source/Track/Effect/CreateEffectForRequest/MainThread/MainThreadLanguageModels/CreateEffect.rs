@@ -20,12 +20,15 @@ pub fn Fn<R:Runtime>(
 				let Vendor = KeyAt(&Parameters, 0);
 
 				if !Vendor.is_empty() {
-					State.Providers.Insert(
-						Vendor.clone(),
-						json!({
-							"registeredAt": NowMillis(),
-							"vendor": Vendor,
-						}),
+					crate::MainThreadWrite!(
+						State.Providers,
+						Insert(
+							Vendor.clone(),
+							json!({
+								"registeredAt": NowMillis(),
+								"vendor": Vendor,
+							}),
+						)
 					);
 
 					super::Models::ChatModels::RefreshChatModelSet::Fn(
@@ -48,11 +51,15 @@ pub fn Fn<R:Runtime>(
 					.LanguageModels;
 
 				let Vendor = KeyAt(&Parameters, 0);
-
-				State.Providers.UpdateEntry(&Vendor, |Provider| {
-					Provider
-						.insert("changedAt".to_string(), json!(NowMillis()));
-				});
+				crate::MainThreadWrite!(
+					State.Providers,
+					UpdateEntry(&Vendor, |Provider| {
+						Provider.insert(
+							"changedAt".to_string(),
+							json!(NowMillis()),
+						);
+					})
+				);
 
 				super::Models::ChatModels::RefreshChatModelSet::Fn(&run_time)
 					.await;
@@ -89,17 +96,20 @@ pub fn Fn<R:Runtime>(
 				let Options = ValueAt(&Parameters, 4);
 
 				if !RequestID.is_empty() {
-					State.ChatRequests.Insert(
-						RequestID.clone(),
-						json!({
-							"from": From,
-							"messages": Messages.clone(),
-							"modelId": ModelID,
-							"options": Options,
-							"requestId": RequestID,
-							"startedAt": NowMillis(),
-							"status": "started",
-						}),
+					crate::MainThreadWrite!(
+						State.ChatRequests,
+						Insert(
+							RequestID.clone(),
+							json!({
+								"from": From,
+								"messages": Messages.clone(),
+								"modelId": ModelID,
+								"options": Options,
+								"requestId": RequestID,
+								"startedAt": NowMillis(),
+								"status": "started",
+							}),
+						)
 					);
 
 					// Hand the request to the extension host's model provider:
@@ -124,20 +134,29 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 					if let Err(Error) = Start {
-						State.ChatRequests.UpdateEntry(&RequestID, |Request| {
-							Request.insert(
-								"error".to_string(),
-								json!(Error.clone()),
-							);
+						// The reactor command closure owns its captures; keep
+						// the error for the returned failure text.
+						let ErrorForUpdate = Error.clone();
 
-							Request
-								.insert("status".to_string(), json!("errored"));
+						crate::MainThreadWrite!(
+							State.ChatRequests,
+							UpdateEntry(&RequestID, move |Request| {
+								Request.insert(
+									"error".to_string(),
+									json!(ErrorForUpdate.clone()),
+								);
 
-							Request.insert(
-								"finishedAt".to_string(),
-								json!(NowMillis()),
-							);
-						});
+								Request.insert(
+									"status".to_string(),
+									json!("errored"),
+								);
+
+								Request.insert(
+									"finishedAt".to_string(),
+									json!(NowMillis()),
+								);
+							})
+						);
 
 						return Err(format!(
 							"tryStartChatRequest failed: {}",
@@ -173,38 +192,46 @@ pub fn Fn<R:Runtime>(
 
 				if !RequestID.is_empty() {
 					for Part in &Parts {
-						State.Responses.Append(RequestID.clone(), Part.clone());
+						crate::MainThreadWrite!(
+							State.Responses,
+							Append(RequestID.clone(), Part.clone())
+						);
 					}
+					crate::MainThreadWrite!(
+						State.ChatRequests,
+						UpdateEntry(&RequestID, |Request| {
+							let Cancelled = Request
+								.get("cancelled")
+								.and_then(Value::as_bool)
+								.unwrap_or(false);
 
-					State.ChatRequests.UpdateEntry(&RequestID, |Request| {
-						let Cancelled = Request
-							.get("cancelled")
-							.and_then(Value::as_bool)
-							.unwrap_or(false);
+							let Status = Request
+								.get("status")
+								.and_then(Value::as_str)
+								.unwrap_or("");
 
-						let Status = Request
-							.get("status")
-							.and_then(Value::as_str)
-							.unwrap_or("");
-
-						let Terminal =
-							matches!(Status, "done" | "errored" | "cancelled");
-
-						if !Cancelled && !Terminal {
-							Request.insert(
-								"status".to_string(),
-								json!("streaming"),
+							let Terminal = matches!(
+								Status,
+								"done" | "errored" | "cancelled"
 							);
-						}
 
-						let Count = Request
-							.get("partCount")
-							.and_then(Value::as_u64)
-							.unwrap_or(0)
-							+ 1;
+							if !Cancelled && !Terminal {
+								Request.insert(
+									"status".to_string(),
+									json!("streaming"),
+								);
+							}
 
-						Request.insert("partCount".to_string(), json!(Count));
-					});
+							let Count = Request
+								.get("partCount")
+								.and_then(Value::as_u64)
+								.unwrap_or(0)
+								+ 1;
+
+							Request
+								.insert("partCount".to_string(), json!(Count));
+						})
+					);
 
 					// Deliver the chunk to the requesting extension:
 					// `ExtHostChatProvider.$acceptResponsePart(requestId,
@@ -247,25 +274,34 @@ pub fn Fn<R:Runtime>(
 						})
 						.unwrap_or(false);
 
-					State.ChatRequests.UpdateEntry(&RequestID, |Request| {
-						Request.insert(
-							"status".to_string(),
-							json!(if Cancelled {
-								"cancelled"
-							} else if Failed {
-								"errored"
-							} else {
-								"done"
-							}),
-						);
+					// The reactor command closure owns its captures; keep the
+					// error for the `$acceptResponseDone` reply below.
+					let ErrorForUpdate = Error.clone();
+					crate::MainThreadWrite!(
+						State.ChatRequests,
+						UpdateEntry(&RequestID, move |Request| {
+							Request.insert(
+								"status".to_string(),
+								json!(if Cancelled {
+									"cancelled"
+								} else if Failed {
+									"errored"
+								} else {
+									"done"
+								}),
+							);
 
-						Request.insert("error".to_string(), Error.clone());
+							Request.insert(
+								"error".to_string(),
+								ErrorForUpdate.clone(),
+							);
 
-						Request.insert(
-							"finishedAt".to_string(),
-							json!(NowMillis()),
-						);
-					});
+							Request.insert(
+								"finishedAt".to_string(),
+								json!(NowMillis()),
+							);
+						})
+					);
 
 					// Resolve/reject the requesting extension's stream:
 					// `ExtHostChatProvider.$acceptResponseDone(requestId,
@@ -295,38 +331,94 @@ pub fn Fn<R:Runtime>(
 				let RequestID = KeyAt(&Parameters, 0);
 
 				if !RequestID.is_empty() {
-					State.ChatRequests.UpdateEntry(&RequestID, |Request| {
-						Request.insert("cancelled".to_string(), json!(true));
+					crate::MainThreadWrite!(
+						State.ChatRequests,
+						UpdateEntry(&RequestID, |Request| {
+							Request
+								.insert("cancelled".to_string(), json!(true));
 
-						Request.insert(
-							"cancelledAt".to_string(),
-							json!(NowMillis()),
-						);
-
-						if Request
-							.get("status")
-							.and_then(Value::as_str)
-							.is_some_and(|Status| {
-								Status == "started" || Status == "streaming"
-							}) {
 							Request.insert(
-								"status".to_string(),
-								json!("cancelled"),
+								"cancelledAt".to_string(),
+								json!(NowMillis()),
 							);
-						}
-					});
+
+							if Request
+								.get("status")
+								.and_then(Value::as_str)
+								.is_some_and(|Status| {
+									Status == "started" || Status == "streaming"
+								}) {
+								Request.insert(
+									"status".to_string(),
+									json!("cancelled"),
+								);
+							}
+						})
+					);
 
 					// Cancel the extension-owned provider token:
 					// `ExtHostChatProvider.$cancelLanguageModelChatRequest`.
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
+					// A manifest notification, never a request: under
+					// `ReactorProviders` + `ReactorBestEffort` submit it
+					// verbatim to the bounded best-effort notification
+					// proactor and log a non-accepted outcome; otherwise keep
+					// the direct `SendNotification` and log a failure.
+					let CancelWire =
+						"ExtHostChatProvider$cancelLanguageModelChatRequest";
 
-						"ExtHostChatProvider$cancelLanguageModelChatRequest"
-							.to_string(),
+					let CancelPayload = json!([HandleValue(&RequestID)]);
 
-						json!([HandleValue(&RequestID)]),
-					)
-					.await;
+					#[cfg(all(
+						feature = "ReactorProviders",
+						feature = "ReactorBestEffort"
+					))]
+					{
+						let Submitted =
+							crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+								CancelWire,
+
+								CancelPayload,
+							);
+
+						if let Some(Detail) =
+							crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+								&Submitted,
+							)
+						{
+							crate::dev_log!(
+								"cocoon",
+
+								"warn: [MainThreadLanguageModels] {} \
+								 notification not accepted: {}",
+								CancelWire,
+
+								Detail
+							);
+						}
+					}
+
+					#[cfg(not(all(
+						feature = "ReactorProviders",
+						feature = "ReactorBestEffort"
+					)))]
+					{
+						if let Err(Error) =
+							crate::Vine::Client::Dispatch::SendNotification::Fn(
+								"cocoon-main".to_string(),
+								CancelWire.to_string(),
+								CancelPayload,
+							)
+							.await
+						{
+							crate::dev_log!(
+								"cocoon",
+								"warn: [MainThreadLanguageModels] {} \
+								 notification failed: {:?}",
+								CancelWire,
+								Error
+							);
+						}
+					}
 				}
 
 				Ok(json!(null))
@@ -389,20 +481,24 @@ pub fn Fn<R:Runtime>(
 
 					if !Requesters.contains(&Requester) {
 						Requesters.push(Requester.clone());
-
-						State.SelectedModels.Insert(
-							"accessRequesters".to_string(),
-							json!(Requesters),
+						crate::MainThreadWrite!(
+							State.SelectedModels,
+							Insert(
+								"accessRequesters".to_string(),
+								json!(Requesters),
+							)
 						);
 					}
 				}
-
-				State.SelectedModels.Insert(
-					"selector".to_string(),
-					json!({
-						"selector": Selector.clone(),
-						"selectedAt": NowMillis(),
-					}),
+				crate::MainThreadWrite!(
+					State.SelectedModels,
+					Insert(
+						"selector".to_string(),
+						json!({
+							"selector": Selector.clone(),
+							"selectedAt": NowMillis(),
+						}),
+					)
 				);
 
 				// Ask every registered vendor's ext-host model provider for its
@@ -497,9 +593,10 @@ pub fn Fn<R:Runtime>(
 						};
 
 						if let Some(Text) = Identifier.as_str() {
-							State
-								.SelectedModels
-								.Insert(Text.to_string(), Model.clone());
+							crate::MainThreadWrite!(
+								State.SelectedModels,
+								Insert(Text.to_string(), Model.clone())
+							);
 						}
 
 						// Mirror vanilla MainThreadLanguageModels'
@@ -613,11 +710,13 @@ pub fn Fn<R:Runtime>(
 							Count = Value_.max(0.0) as u64;
 						}
 					}
-
-					State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-						Invocation
-							.insert("tokenCount".to_string(), json!(Count));
-					});
+					crate::MainThreadWrite!(
+						State.ToolInvocations,
+						UpdateEntry(&CallID, move |Invocation| {
+							Invocation
+								.insert("tokenCount".to_string(), json!(Count));
+						})
+					);
 				}
 
 				Ok(json!(Count))
@@ -637,12 +736,16 @@ pub fn Fn<R:Runtime>(
 
 				let URIValue =
 					Parameters.get(0).cloned().unwrap_or(Value::Null);
-
-				State.FileIgnoreProviders.Increment("queries");
-
-				State.FileIgnoreProviders.Append(
-					"queriedUris",
-					json!({ "uri": URI, "at": NowMillis() }),
+				crate::MainThreadWrite!(
+					State.FileIgnoreProviders,
+					Increment("queries")
+				);
+				crate::MainThreadWrite!(
+					State.FileIgnoreProviders,
+					Append(
+						"queriedUris",
+						json!({ "uri": URI, "at": NowMillis() }),
+					)
 				);
 
 				// The trait impl asks every registered ext-host ignored-file
@@ -775,8 +878,10 @@ pub fn Fn<R:Runtime>(
 							}
 						}
 					}
-
-					State.FileIgnoreProviders.Insert(Handle, Entry);
+					crate::MainThreadWrite!(
+						State.FileIgnoreProviders,
+						Insert(Handle, Entry)
+					);
 				}
 
 				Ok(json!(null))
@@ -791,8 +896,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
-
-				State.FileIgnoreProviders.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.FileIgnoreProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -813,16 +920,19 @@ pub fn Fn<R:Runtime>(
 					ValueAt(&Parameters, 1).as_bool().unwrap_or(false);
 
 				if !ID.is_empty() {
-					State.Tools.Insert(
-						ID.clone(),
-						json!({
-							"displayName": ID,
-							"id": ID,
-							"inputSchema": {},
-							"registeredAt": NowMillis(),
-							"source": { "label": "", "type": "extension" },
-							"streaming": Streaming,
-						}),
+					crate::MainThreadWrite!(
+						State.Tools,
+						Insert(
+							ID.clone(),
+							json!({
+								"displayName": ID,
+								"id": ID,
+								"inputSchema": {},
+								"registeredAt": NowMillis(),
+								"source": { "label": "", "type": "extension" },
+								"streaming": Streaming,
+							}),
+						)
 					);
 
 					super::Models::Tools::NotifyToolsChanged::Fn(
@@ -871,8 +981,7 @@ pub fn Fn<R:Runtime>(
 							json!(NowMillis()),
 						);
 					}
-
-					State.Tools.Insert(ID, Entry);
+					crate::MainThreadWrite!(State.Tools, Insert(ID, Entry));
 
 					super::Models::Tools::NotifyToolsChanged::Fn(
 						super::Models::Tools::ToolDTOs::Fn(State),
@@ -892,8 +1001,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
-
-				State.Tools.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.Tools,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				super::Models::Tools::NotifyToolsChanged::Fn(
 					super::Models::Tools::ToolDTOs::Fn(State),
@@ -935,18 +1046,20 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if !CallID.is_empty() {
-					State.ToolInvocations.Insert(
-						CallID.clone(),
-
-						json!({
-							"callId": CallID,
-							"chatRequestId": Request.get("chatRequestId").cloned().unwrap_or(Value::Null),
-							"knownTool": State.Tools.Contains(&ToolID),
-							"parameters": Request.get("parameters").cloned().unwrap_or(Value::Null),
-							"startedAt": NowMillis(),
-							"status": "invoked",
-							"toolId": ToolID,
-						}),
+					crate::MainThreadWrite!(
+						State.ToolInvocations,
+						Insert(
+							CallID.clone(),
+							json!({
+								"callId": CallID,
+								"chatRequestId": Request.get("chatRequestId").cloned().unwrap_or(Value::Null),
+								"knownTool": State.Tools.Contains(&ToolID),
+								"parameters": Request.get("parameters").cloned().unwrap_or(Value::Null),
+								"startedAt": NowMillis(),
+								"status": "invoked",
+								"toolId": ToolID,
+							}),
+						)
 					);
 				}
 
@@ -966,12 +1079,16 @@ pub fn Fn<R:Runtime>(
 
 					Err(Error) => {
 						if !CallID.is_empty() {
-							State.ToolInvocations.UpdateEntry(
-								&CallID,
-								|Invocation| {
+							// The reactor command closure owns its captures;
+							// keep the error for the returned failure text.
+							let ErrorForUpdate = Error.clone();
+
+							crate::MainThreadWrite!(
+								State.ToolInvocations,
+								UpdateEntry(&CallID, move |Invocation| {
 									Invocation.insert(
 										"error".to_string(),
-										json!(Error.clone()),
+										json!(ErrorForUpdate.clone()),
 									);
 
 									Invocation.insert(
@@ -983,7 +1100,7 @@ pub fn Fn<R:Runtime>(
 										"finishedAt".to_string(),
 										json!(NowMillis()),
 									);
-								},
+								},)
 							);
 						}
 
@@ -992,15 +1109,20 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if !CallID.is_empty() {
-					State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-						Invocation
-							.insert("status".to_string(), json!("completed"));
+					crate::MainThreadWrite!(
+						State.ToolInvocations,
+						UpdateEntry(&CallID, |Invocation| {
+							Invocation.insert(
+								"status".to_string(),
+								json!("completed"),
+							);
 
-						Invocation.insert(
-							"finishedAt".to_string(),
-							json!(NowMillis()),
-						);
-					});
+							Invocation.insert(
+								"finishedAt".to_string(),
+								json!(NowMillis()),
+							);
+						})
+					);
 				}
 
 				Ok(Answer)
@@ -1021,15 +1143,20 @@ pub fn Fn<R:Runtime>(
 				let Progress = ValueAt(&Parameters, 1);
 
 				if !CallID.is_empty() {
-					State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-						Invocation
-							.insert("progress".to_string(), Progress.clone());
+					crate::MainThreadWrite!(
+						State.ToolInvocations,
+						UpdateEntry(&CallID, move |Invocation| {
+							Invocation.insert(
+								"progress".to_string(),
+								Progress.clone(),
+							);
 
-						Invocation.insert(
-							"progressUpdatedAt".to_string(),
-							json!(NowMillis()),
-						);
-					});
+							Invocation.insert(
+								"progressUpdatedAt".to_string(),
+								json!(NowMillis()),
+							);
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -1061,13 +1188,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.EmbeddingProviders.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"model": KeyAt(&Parameters, 1),
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.EmbeddingProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"model": KeyAt(&Parameters, 1),
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 
 					// ProviderRegistered -> ModelsChanged -> Notified:
@@ -1090,8 +1220,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
-
-				State.EmbeddingProviders.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.EmbeddingProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				super::Models::Embeddings::RefreshEmbeddingModelSet::Fn(
 					&run_time,
@@ -1173,14 +1305,16 @@ pub fn Fn<R:Runtime>(
 										.to_string(),
 								);
 							};
-
-							State.Embeddings.Insert(
-								Model,
-								json!({
-									"count": Vectors.len(),
-									"computedAt": NowMillis(),
-									"route": "aiEmbeddingVector",
-								}),
+							crate::MainThreadWrite!(
+								State.Embeddings,
+								Insert(
+									Model,
+									json!({
+										"count": Vectors.len(),
+										"computedAt": NowMillis(),
+										"route": "aiEmbeddingVector",
+									}),
+								)
 							);
 
 							return Ok(Value::Array(Vectors));
@@ -1216,13 +1350,15 @@ pub fn Fn<R:Runtime>(
 						 a non-array reply"
 						.to_string());
 				};
-
-				State.Embeddings.Insert(
-					Model,
-					json!({
-						"count": Vectors.len(),
-						"computedAt": NowMillis(),
-					}),
+				crate::MainThreadWrite!(
+					State.Embeddings,
+					Insert(
+						Model,
+						json!({
+							"count": Vectors.len(),
+							"computedAt": NowMillis(),
+						}),
+					)
 				);
 
 				Ok(Value::Array(Vectors))
@@ -1245,13 +1381,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 1);
 
 				if !Handle.is_empty() {
-					State.AiEmbeddingVectorProviders.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"model": Model,
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.AiEmbeddingVectorProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"model": Model,
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -1267,8 +1406,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
-
-				State.AiEmbeddingVectorProviders.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.AiEmbeddingVectorProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -1286,13 +1427,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.RelatedInformationProviders.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"registeredAt": NowMillis(),
-							"type": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.RelatedInformationProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"registeredAt": NowMillis(),
+								"type": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -1308,10 +1452,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.LanguageModels;
-
-				State
-					.RelatedInformationProviders
-					.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.RelatedInformationProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -1334,13 +1478,15 @@ pub fn Fn<R:Runtime>(
 					.as_array()
 					.map(|Items| Items.iter().map(KeyText).collect())
 					.unwrap_or_default();
-
-				State.RelatedInformation.Append(
-					"queries",
-					json!({
-						"query": Query,
-						"types": TypesRaw,
-					}),
+				crate::MainThreadWrite!(
+					State.RelatedInformation,
+					Append(
+						"queries",
+						json!({
+							"query": Query,
+							"types": TypesRaw,
+						}),
+					)
 				);
 
 				let Providers = State.RelatedInformationProviders.Keys();
@@ -1435,9 +1581,12 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.SettingsSearchProviders.Insert(
-						Handle.clone(),
-						json!({ "handle": Handle.clone(), "registeredAt": NowMillis() }),
+					crate::MainThreadWrite!(
+						State.SettingsSearchProviders,
+						Insert(
+							Handle.clone(),
+							json!({ "handle": Handle.clone(), "registeredAt": NowMillis() }),
+						)
 					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
@@ -1461,10 +1610,14 @@ pub fn Fn<R:Runtime>(
 					.LanguageModels;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.SettingsSearchProviders.Remove(&Handle);
-
-				State.SettingsSearchResults.Remove(&Handle);
+				crate::MainThreadWrite!(
+					State.SettingsSearchProviders,
+					Remove(&Handle)
+				);
+				crate::MainThreadWrite!(
+					State.SettingsSearchResults,
+					Remove(&Handle)
+				);
 
 				if !Handle.is_empty() {
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
@@ -1490,9 +1643,10 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State
-						.SettingsSearchResults
-						.Append(Handle.clone(), ValueAt(&Parameters, 1));
+					crate::MainThreadWrite!(
+						State.SettingsSearchResults,
+						Append(Handle.clone(), ValueAt(&Parameters, 1))
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
 						"main",

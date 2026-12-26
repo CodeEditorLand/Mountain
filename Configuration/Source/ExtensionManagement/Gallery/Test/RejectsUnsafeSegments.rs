@@ -4,6 +4,7 @@
 /// path or cache filename.
 #[test]
 fn rejects_unsafe_segments() {
+
 	assert!(Is_Safe_Segment::Fn("publisher"));
 
 	assert!(Is_Safe_Segment::Fn("my-ext.v2"));

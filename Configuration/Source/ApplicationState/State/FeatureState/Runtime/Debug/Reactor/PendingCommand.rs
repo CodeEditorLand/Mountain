@@ -1,10 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingCommand: PendingCommand
 
 use serde_json::Value;
+
 use tokio::sync::oneshot;
 
 /// Typed commands accepted by the pending DAP request reactor.
 pub enum PendingCommand {
+
 	/// Allocates the next DAP request sequence number and replies with it.
 	NextSequence {
 		/// Carries the allocated sequence back to the caller.

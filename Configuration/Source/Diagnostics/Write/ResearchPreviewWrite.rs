@@ -3,6 +3,7 @@
 /// Write one `ResearchPreview!` line to stderr and the session file sink.
 #[cfg(feature = "ResearchPreview")]
 pub fn Fn(Tag:&str, Message:&str) {
+
 	let Formatted = format!("[PREVIEW:{}] {}", Tag.to_uppercase(), Message);
 
 	eprintln!("{}", Formatted);

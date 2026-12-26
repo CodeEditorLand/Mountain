@@ -5,6 +5,7 @@
 /// `VSLANG`, `LC_ALL` and `LANG`; every candidate is normalized through
 /// `NormalizeLanguage`, and the fallback is `en`.
 pub fn Fn(Configured:Option<&str>) -> String {
+
 	if let Some(Locale) = Configured {
 		if !Locale.trim().is_empty() {
 			return NormalizeLanguage::Fn(Locale);
@@ -47,13 +48,18 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::Manager;
+
 use url::Url;
 
 use super::super::{
 	super::{MountainEnvironment, SubscriptionProvider},
 	NormalizeLanguage,
 };
+
 use crate::Environment::Terminal;

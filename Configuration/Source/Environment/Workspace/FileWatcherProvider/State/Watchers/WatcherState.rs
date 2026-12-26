@@ -4,6 +4,7 @@
 /// event-forwarder task are singletons keyed on the MountainEnvironment
 /// handle. Access through `WatcherState::Get`.
 pub struct Struct {
+
 	/// Registered watcher entries keyed by handle.
 	pub Entries:Arc<Mutex<BBTreeMap<String, WatcherEntry>>>,
 
@@ -47,6 +48,7 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -54,9 +56,13 @@ use Common::{
 	IPC,
 	IPC::{Provider::Trait as _, SkyEvent},
 };
+
 use async_trait::async_trait;
+
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+
 use serde_json::json;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -68,4 +74,5 @@ use super::{
 	DedupKey::Type as DedupKey,
 	WatcherEntry::Struct as WatcherEntry,
 };
+
 use crate::dev_log;

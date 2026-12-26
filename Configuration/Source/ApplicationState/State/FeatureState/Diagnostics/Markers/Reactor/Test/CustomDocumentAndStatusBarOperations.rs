@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -53,11 +54,13 @@ fn Fn() {
 
 		assert_eq!(
 			Documents.get("alpha").map(|Document| Document.ViewType.as_str()),
+
 			Some("one")
 		);
 
 		assert_eq!(
 			Documents.get("beta").map(|Document| Document.ViewType.as_str()),
+
 			Some("two")
 		);
 
@@ -71,6 +74,7 @@ fn Fn() {
 				.GetCustomDocuments()
 				.get("alpha")
 				.map(|Document| Document.ViewType.clone()),
+
 			Some("updated".to_string())
 		);
 
@@ -99,6 +103,7 @@ fn Fn() {
 
 		assert_eq!(
 			Items.get("left").map(|Item| Item.Text.as_str()),
+
 			Some("hello")
 		);
 
@@ -108,6 +113,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetStatusBarItems().get("left").map(|Item| Item.Text.clone()),
+
 			Some("updated".to_string())
 		);
 
@@ -126,6 +132,7 @@ fn Fn() {
 use std::collections::HashMap;
 
 use url::Url;
+
 use Common::StatusBar::DTO::Struct as StatusBarDTO;
 
 use crate::ApplicationState::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Starts the monitoring task for `connection_id`.
 	pub(in crate::IPC::TauriIPCServer) async fn StartHealthMonitoring(
 		&self,
@@ -7,6 +8,7 @@ impl Struct {
 	) {
 		crate::IPC::TauriIPCServer::StartHealthMonitoring::Fn(
 			self,
+
 			connection_id,
 		)
 		.await

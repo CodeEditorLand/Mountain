@@ -14,6 +14,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Raw:&Value,
 ) -> Result<Value, String> {
+
 	let Object = Raw
 		.as_object()
 		.ok_or_else(|| "registration must be an object".to_string())?;

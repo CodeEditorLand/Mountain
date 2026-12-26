@@ -17,12 +17,14 @@
 /// write/read fails; otherwise returns `200` with the parsed JSON body (or a
 /// `{"raw": ...}` wrapper when parsing fails).
 pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
+
 	let port = DebugServer::CocoonPort();
 
 	let addr = SocketAddr::from(([127, 0, 0, 1], port));
 
 	let mut stream = match TcpStream::connect_timeout(
 		&addr,
+
 		Duration::from_millis(300),
 	) {
 		Ok(s) => s,
@@ -30,6 +32,7 @@ pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
 		Err(e) => {
 			return (
 				502,
+
 				json!({"detail":e.to_string(),"error":"cocoon layer unreachable","port":port}),
 			);
 		},
@@ -44,13 +47,17 @@ pub(super) fn Fn(method:&str, path:&str, body:&str) -> (u16, Value) {
 				 application/json\r\nContent-Length: {}\r\nConnection: \
 				 close\r\n\r\n{}",
 				method,
+
 				path,
+
 				body.len(),
+
 				body
 			)
 			.as_bytes(),
 		)
 		.is_err()
+
 	{
 		return (502, json!({"error":"cocoon write failed"}));
 	}
@@ -82,4 +89,5 @@ use std::{
 };
 
 use serde_json::{Value, json};
+
 use Common::Probe::DebugServer;

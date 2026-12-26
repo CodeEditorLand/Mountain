@@ -3,6 +3,7 @@
 /// Normalizes an external-URI-opener schemes parameter (`"http"` or
 /// `["http", "https"]`) into lowercase, deduplicated, non-empty scheme names.
 pub(crate) fn Fn(Value_:&Value) -> Vec<String> {
+
 	let mut Schemes:Vec<String> = Vec::new();
 
 	let mut Push = |Raw:&str| {

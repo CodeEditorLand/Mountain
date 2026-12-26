@@ -3,6 +3,7 @@
 /// Records one or more `ItemProvided` sessions from a provide reply and returns
 /// the number of sessions recorded.
 pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
+
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -10,12 +11,15 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 	if !Registry.Providers.contains_key(&Handle) {
 		dev_log!(
 			"language",
+
 			"warn: [Lifecycle] recording item for unregistered provider handle {}",
+
 			Handle
 		);
 
 		Registry.Providers.insert(
 			Handle,
+
 			Provider { Kind, Phase:Phase::ProviderRegistered, SessionCount:0 },
 		);
 	}
@@ -38,6 +42,7 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 							_ => None,
 						}
 					})
+
 				else {
 					continue;
 				};
@@ -93,9 +98,11 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::super::{
 	super::Types::{
 		Kind::Enum as Kind,

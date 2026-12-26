@@ -660,16 +660,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 			SideCarIdentifier,
 		};
 
-		let _ = self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.QuickDiffProviders
-			.Insert(
+		let _ = crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.QuickDiffProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				serde_json::to_value(&QuickDiffProvider)?,
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -706,13 +707,14 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		let _ = self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.QuickDiffProviders
-			.Remove(&ProviderHandle.to_string());
+		let _ = crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.QuickDiffProviders,
+			Remove(&ProviderHandle.to_string())
+		);
 
 		Ok(())
 	}

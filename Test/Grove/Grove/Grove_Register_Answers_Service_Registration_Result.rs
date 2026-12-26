@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Registration = json!({
 		"capabilities": ["wasm-runtime", "native-rust", "cocoon-compatible"],
 		"endpoint": "127.0.0.1:50050",

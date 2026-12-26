@@ -1149,7 +1149,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let ID = format!("tunnel-{}", State.NextTunnelID.Next());
+		let ID =
+			format!("tunnel-{}", crate::MainThreadNext!(State.NextTunnelID));
 
 		let mut Descriptor = match Options.clone() {
 			Value::Object(Object) => Value::Object(Object),
@@ -1162,8 +1163,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 			Object.insert("options".to_string(), Options);
 		}
-
-		State.Tunnels.Insert(ID, Descriptor.clone());
+		crate::MainThreadWrite!(State.Tunnels, Insert(ID, Descriptor.clone()));
 
 		Ok(Descriptor)
 	}
@@ -1237,15 +1237,18 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState.Feature.MainThread.Notebooks.Serializers.Insert(
-			ProviderHandle.to_string(),
-			json!({
-				"handle": ProviderHandle,
-				"notebookType": NotebookType,
-				"options": Options,
-				"sidecar": SideCarIdentifier,
-				"viewType": NotebookType,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Notebooks.Serializers,
+			Insert(
+				ProviderHandle.to_string(),
+				json!({
+					"handle": ProviderHandle,
+					"notebookType": NotebookType,
+					"options": Options,
+					"sidecar": SideCarIdentifier,
+					"viewType": NotebookType,
+				}),
+			)
 		);
 
 		Ok(())
@@ -1283,18 +1286,20 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.ResourceLabelFormatters
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.ResourceLabelFormatters,
+			Insert(
 				FormatterID.clone(),
 				json!({
 					"formatterId": FormatterID,
 					"options": Options,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1309,19 +1314,21 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.FileSearchProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.FileSearchProviders,
+			Insert(
 				Scheme.clone(),
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1336,19 +1343,21 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.TextSearchProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.TextSearchProviders,
+			Insert(
 				Scheme.clone(),
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1361,18 +1370,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.TunnelProvider
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.TunnelProvider,
+			Insert(
 				"provider".to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1387,12 +1394,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.CanonicalURIProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.CanonicalURIProviders,
+			Insert(
 				Scheme.clone(),
 				json!({
 					"handle": ProviderHandle,
@@ -1400,7 +1408,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					"sidecar": SideCarIdentifier,
 					"state": "registered",
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1415,12 +1424,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.EditSessionIdentityProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.EditSessionIdentityProviders,
+			Insert(
 				Scheme.clone(),
 				json!({
 					"handle": ProviderHandle,
@@ -1428,7 +1438,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					"sidecar": SideCarIdentifier,
 					"state": "registered",
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1443,19 +1454,21 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.PortsAttributesProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.PortsAttributesProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"portSelector": PortSelector,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1470,19 +1483,17 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.TimelineProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.TimelineProviders,
+			Insert(
 				Scheme.clone(),
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1495,18 +1506,20 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.WorkspaceTimelineProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.WorkspaceTimelineProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1519,18 +1532,20 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.AITextSearchProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.AITextSearchProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}

@@ -14,6 +14,7 @@ pub fn Fn(
 
 	Query:&str,
 ) -> String {
+
 	let Dev = super::Dev_URL::Fn();
 
 	if !Dev.is_empty() {
@@ -28,9 +29,13 @@ pub fn Fn(
 
 	super::Initial_URL_With::Fn(
 		Route,
+
 		LocalhostURL,
+
 		ServerURL,
+
 		&super::Remote_URL::Fn(),
+
 		Query,
 	)
 }

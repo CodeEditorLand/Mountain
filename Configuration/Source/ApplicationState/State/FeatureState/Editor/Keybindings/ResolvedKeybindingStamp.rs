@@ -4,6 +4,7 @@
 /// the dynamic-entry revision plus the user `keybindings.json` file stamp.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Dynamic-entry revision when the list was resolved.
 	pub Revision:u64,
 
@@ -21,6 +22,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use serde::{Deserialize, Serialize};
 
 use crate::dev_log;

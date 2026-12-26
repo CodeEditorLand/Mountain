@@ -11,13 +11,10 @@ pub fn Fn(Environment:&MountainEnvironment, Tunnel:&Value) {
 		.map(|(Host, Port)| format!("{}:{}", Host, Port));
 
 	if let Some(Key) = Key {
-		Environment
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.Tunnels
-			.Insert(Key, Tunnel.clone());
+		crate::MainThreadWriteSync!(
+			Environment.ApplicationState.Feature.MainThread.Services.Tunnels,
+			Insert(Key, Tunnel.clone())
+		);
 	}
 }
 

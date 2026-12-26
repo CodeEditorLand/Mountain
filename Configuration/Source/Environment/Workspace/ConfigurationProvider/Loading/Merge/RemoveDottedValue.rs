@@ -4,6 +4,7 @@
 /// intermediate objects that become empty. Returns `true` when a value was
 /// removed.
 pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str) -> bool {
+
 	let Parts:Vec<&str> = Key.split('.').collect();
 
 	RemoveDottedRecursive(Tree, &Parts)
@@ -17,12 +18,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -34,4 +38,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::RemoveDottedRecursive::Fn as RemoveDottedRecursive;

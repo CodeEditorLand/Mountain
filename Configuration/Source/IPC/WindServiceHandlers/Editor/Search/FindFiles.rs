@@ -33,6 +33,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
 		"search:findFiles requires include pattern in slot 0".to_string()
 	})?;

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `new()`/`default()` must be valid outside a Tokio runtime: the handle
 	// starts with an empty snapshot and spawns nothing.
 	let State = TestProviderState::default();

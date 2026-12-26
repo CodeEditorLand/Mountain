@@ -11,9 +11,12 @@
 
 /// Sweeps a stale listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port:u16) {
+
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle)
+
 			if Handle.runtime_flavor()
+
 				== tokio::runtime::RuntimeFlavor::MultiThread =>
 		{
 			tokio::task::block_in_place(|| super::SweepBlocking::Fn(Port));

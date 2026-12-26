@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::Error: Error
 
 impl Struct {
+
 	/// Creates a simple error marker at a single 1-based position.
 	pub fn Error(Message:String, LineNumber:u32, Column:u32) -> Self {
 		Self {
@@ -21,6 +22,7 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::{

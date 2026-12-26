@@ -2,6 +2,7 @@
 
 /// Returns the process-global descriptor table, initialising it on first use.
 pub(crate) fn Fn() -> &'static FdTable {
+
 	super::super::State::FDTable::Static.get_or_init(|| {
 		super::super::Contract::FdTable::Struct {
 			Files:bbtree::BBTreeMap::new(),

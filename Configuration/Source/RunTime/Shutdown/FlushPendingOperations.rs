@@ -13,10 +13,12 @@
 //! - Does not wait for callers to process the reply.
 
 impl ApplicationRunTime {
+
 	/// Drains pending UI requests and replies to each with a shutdown error.
 	pub async fn FlushPendingOperations(&self) {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationRunTime] Flushing pending operations..."
 		);
 
@@ -38,6 +40,7 @@ impl ApplicationRunTime {
 		#[cfg(feature = "ReactorUIState")]
 		for RequestIdentifier in
 			self.Environment.ApplicationState.UI.GetPendingRequests()
+
 		{
 			if let Some(Sender) = self
 				.Environment
@@ -54,6 +57,7 @@ impl ApplicationRunTime {
 
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationRunTime] Pending operations flushed"
 		);
 	}

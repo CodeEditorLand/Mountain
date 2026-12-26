@@ -58,6 +58,7 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
+
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
 	// A fresh extension host starts with no providers registered: drop every
@@ -73,12 +74,14 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Cleared extension file-system provider registry \
 		 for fresh Cocoon"
 	);
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Cleared reserved subscription registry for fresh \
 		 Cocoon"
 	);
@@ -183,7 +186,9 @@ pub(crate) async fn Fn(
 				"Failed to spawn Cocoon with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
 				ResolvedNodeBinary.Path.display(),
+
 				ResolvedNodeBinary.Source.AsLabel(),
+
 				Error
 			),
 		}
@@ -196,7 +201,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Cocoon process spawned [PID: {}]",
+
 		ProcessID
 	);
 
@@ -209,6 +216,7 @@ pub(crate) async fn Fn(
 	// the Vine `cocoon-main` gRPC connect runs in a detached task below.
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
 		 self-handshaking over RPCProtocol",
 		crate::Relay::Target::Const.to_string()
@@ -244,6 +252,7 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"cocoon",
+
 			"[CocoonManagement] Health monitor reset to active state"
 		);
 	}
@@ -261,6 +270,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
+
 		"[CocoonManagement] Background health monitoring started"
 	);
 
@@ -272,6 +282,7 @@ pub(crate) async fn Fn(
 	// AirStart takes for Air.
 	let CocoonAddress = format!(
 		"http://127.0.0.1:{}",
+
 		super::super::Contract::CocoonGRPCPort::Const
 	);
 
@@ -289,6 +300,7 @@ pub(crate) async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::Connection::ConnectToSideCar::Fn(
 			"cocoon-main".to_string(),
+
 			CocoonAddress.clone(),
 		)
 		.await
@@ -296,21 +308,27 @@ pub(crate) async fn Fn(
 			Ok(()) => {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonManagement] Cocoon gRPC connection established at {}",
+
 					CocoonAddress
 				);
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
+
 						TelemetryInit.clone(),
 					)
 					.await
 				{
 					dev_log!(
 						"cocoon",
+
 						"warn: [CocoonManagement] telemetry level init failed: {:?}",
+
 						Error
 					);
 				}
@@ -419,6 +437,7 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonManagement] Cocoon spawned but gRPC connect failed ({}); \
 					 workbench continues in degraded mode",
 					Error
@@ -433,7 +452,9 @@ pub(crate) async fn Fn(
 use std::{process::Stdio, sync::Arc};
 
 use Common::Error::Common as Error_Common;
+
 use tauri::{AppHandle, Manager};
+
 use tokio::process::Command;
 
 use crate::{

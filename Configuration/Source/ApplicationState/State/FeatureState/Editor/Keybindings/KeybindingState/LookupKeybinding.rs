@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
+
 	/// Return the resolved keybinding string for a command, or `None`.
 	pub fn LookupKeybinding(&self, CommandID:&str) -> Option<String> {
 		self.Inner
@@ -15,6 +16,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
+
 	/// Return the resolved keybinding string for a command, or `None`.
 	///
 	/// Reactor mode: synchronous read of the latest immutable snapshot, with no

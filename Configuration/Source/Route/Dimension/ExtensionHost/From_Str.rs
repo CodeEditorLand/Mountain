@@ -2,6 +2,7 @@
 
 /// Parses the env spelling.
 pub fn Fn(Text:&str) -> Option<Enum> {
+
 	match Text {
 		"ServerNode" => Some(Enum::ServerNode),
 

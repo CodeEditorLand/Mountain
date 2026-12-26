@@ -2,6 +2,7 @@
 
 /// Reads the stored `Ignore_Menu_Shortcuts` flag.
 pub fn Fn() -> bool {
+
 	super::Ignore_Menu_Shortcuts_Flag::Const.load(Ordering::Relaxed)
 }
 
@@ -12,6 +13,7 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

@@ -27,12 +27,14 @@ use std::{
 
 /// One connected DebugREPL client: buffered reader plus cloned writer.
 pub struct Connection {
+
 	Reader:BufReader<TcpStream>,
 
 	Writer:TcpStream,
 }
 
 impl Connection {
+
 	/// Wraps a connected stream; `None` when the stream cannot be cloned.
 	pub fn New(Stream:TcpStream) -> Option<Self> {
 		let Writer = Stream.try_clone().ok()?;

@@ -10,6 +10,7 @@
 //! - Method-name limit comes from `ServiceConfig::MaxMethodNameLength::Const`.
 
 impl Struct {
+
 	/// Validates a generic request before processing.
 	///
 	/// # Errors
@@ -30,6 +31,7 @@ impl Struct {
 		if request.method.len() > ServiceConfig::MaxMethodNameLength::Const {
 			return Err(Status::invalid_argument(format!(
 				"Method name exceeds maximum length of {} characters",
+
 				ServiceConfig::MaxMethodNameLength::Const
 			)));
 		}
@@ -45,6 +47,7 @@ impl Struct {
 }
 
 use tonic::Status;
+
 use Vine::Generated::GenericRequest;
 
 use super::super::{super::ServiceConfig, Struct};

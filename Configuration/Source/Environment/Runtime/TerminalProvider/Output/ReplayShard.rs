@@ -13,10 +13,12 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor as ReactorActor},
 	ByteRing,
 };
+
 use tokio::sync::oneshot;
 
 /// Per-terminal replay state owned by a shard.
 pub(crate) struct TerminalReplay {
+
 	/// Newest `MaxBufferedBytes` bytes retained for replay.
 	pub(crate) ring:ByteRing,
 
@@ -26,6 +28,7 @@ pub(crate) struct TerminalReplay {
 
 /// Commands accepted by a replay shard.
 pub(crate) enum ReplayCommand {
+
 	/// Register a terminal with its initial started flag (from the terminal
 	/// state created before the PTY reader task is spawned).
 	Register { terminal:u64, started:bool },
@@ -60,12 +63,14 @@ pub(crate) enum ReplayEvent {}
 
 /// Owns the replay state for one shard of terminal ids.
 pub(crate) struct ReplayShard {
+
 	capacity:usize,
 
 	terminals:HashMap<u64, TerminalReplay>,
 }
 
 impl ReplayShard {
+
 	/// Creates an empty shard whose rings keep at most `capacity` bytes each.
 	pub(crate) fn new(capacity:usize) -> Self {
 		Self { capacity, terminals:HashMap::new() }
@@ -152,6 +157,7 @@ impl ReplayShard {
 }
 
 impl ReactorActor for ReplayShard {
+
 	type Command = ReplayCommand;
 
 	type Event = ReplayEvent;
@@ -363,6 +369,7 @@ mod Tests {
 
 		assert_eq!(
 			All.iter().map(|(terminal, _)| *terminal).collect::<Vec<_>>(),
+
 			vec![2, 5, 7]
 		);
 

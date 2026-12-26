@@ -6,6 +6,7 @@
 /// avoid relying on cross-extension ordering for the same variable
 /// (matches VS Code's documented behavior).
 pub fn Fn(Environment:&mut HashMap<String, String>) {
+
 	let Snapshot:Vec<(String, ExtensionCollection)> =
 		Get().range_cloned::<String, _>(..).collect();
 
@@ -30,6 +31,7 @@ pub fn Fn(Environment:&mut HashMap<String, String>) {
 use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
+
 use serde_json::{Value, json};
 
 use super::super::{

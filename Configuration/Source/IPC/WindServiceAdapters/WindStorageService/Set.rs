@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Writes `value` to `key` in workspace scope.
 	///
 	/// # Errors

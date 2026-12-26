@@ -4,10 +4,12 @@
 //!
 //! - `UpdatesOf::Fn(&Value) -> Vec<Value>`: extracts the update array from a
 //!   bare array or a `{ value: [...] }` serializable-buffer envelope.
-//! - `ProjectExecution::Fn(&NotebookState, &Value, bool, bool) -> Vec<Value>`:
-//!   projects execution outputs and execution state into the stored document
-//!   cells and returns the `NotebookCellsChangeType` raw events (`kind`
-//!   8/9/12); a missing document is created as a minimal synthetic document.
+//! - `ProjectExecution::Fn(&NotebookState, &Value, bool, bool) -> Vec<Value>`
+//!   (async): projects execution outputs and execution state into the stored
+//!   document cells and returns the `NotebookCellsChangeType` raw events
+//!   (`kind` 8/9/12); a missing document is created as a minimal synthetic
+//!   document. Under `ReactorMainThread` the writes await the notebook registry
+//!   actors so the projection reads observe them.
 //!
 //! ## Limits
 //!

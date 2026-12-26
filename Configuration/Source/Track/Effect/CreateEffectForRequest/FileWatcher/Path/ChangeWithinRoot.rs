@@ -6,6 +6,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 
 	Change:&str,
 ) -> bool {
+
 	let Root = Root.trim_end_matches('/');
 
 	let Change = Change.trim_end_matches('/');

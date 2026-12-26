@@ -1,8 +1,35 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter: IDCounter
+//!
+//! ## Reactor mode (`ReactorMainThread`)
+//!
+//! - `Struct` is the counter handle `Core::Reactor::IDCounterHandle::Handle`.
+//!   `Peek` reads the latest snapshot synchronously; `Next` is the typed async
+//!   command returning the value held before the increment. Construction stays
+//!   safe outside a Tokio runtime.
+//! - `Legacy` is the unchanged relaxed `AtomicU64` counter. All six MainThread
+//!   families use the counter handle under `ReactorMainThread`; `Legacy`
+//!   remains available through `Core::SharedIDCounter` as an explicit opt-in
+//!   alias for callers that deliberately stay synchronous.
+//!
+//! ## Default mode (`not(feature = "ReactorMainThread")`)
+//!
+//! - `Struct` is `Legacy`, the original relaxed atomic counter.
+
+#[cfg(not(feature = "ReactorMainThread"))]
+pub type Struct = Legacy;
+
+/// `ReactorMainThread` mode: `Core::IDCounter::Struct` is the counter handle.
+#[cfg(feature = "ReactorMainThread")]
+pub type Struct =
+	crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::IDCounterHandle::Handle;
 
 /// Relaxed monotonic counter for minting identifiers.
+///
+/// This is the default implementation (`AtomicU64`); under
+/// `ReactorMainThread` it remains available as `Core::SharedIDCounter` for
+/// callers that deliberately stay synchronous.
 #[derive(Default)]
-pub struct Struct {
+pub struct Legacy {
 	/// Current counter value.
 	Value:AtomicU64,
 }

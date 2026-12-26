@@ -12,6 +12,7 @@
 
 /// Parses argv forwarded by a second instance into targets.
 pub fn Fn(Args:&[String]) -> Vec<Target> {
+
 	let mut Targets:Vec<Target> = Vec::new();
 
 	let mut ExpectValue = false;
@@ -36,6 +37,7 @@ pub fn Fn(Args:&[String]) -> Vec<Target> {
 		if let Some(Rest) = Text
 			.strip_prefix("--Folder=")
 			.or_else(|| Text.strip_prefix("--Workspace="))
+
 		{
 			if let Some(Target) = Classify::Fn(Rest) {
 				Targets.push(Target);

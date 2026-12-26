@@ -36,20 +36,23 @@ pub(in super::super) async fn Fn(
 
 	let Metadata =
 		Normalized.get("metadata").cloned().unwrap_or_else(|| json!({}));
+	crate::MainThreadWrite!(
+		State.Documents,
+		UpdateEntry(Key, move |Document| {
+			Document.insert("cells".to_string(), Cells.clone());
 
-	State.Documents.UpdateEntry(Key, |Document| {
-		Document.insert("cells".to_string(), Cells.clone());
+			Document.insert("metadata".to_string(), Metadata.clone());
 
-		Document.insert("metadata".to_string(), Metadata.clone());
+			if !SerializerViewType.is_empty() {
+				Document
+					.insert("viewType".to_string(), json!(SerializerViewType));
+			}
 
-		if !SerializerViewType.is_empty() {
-			Document.insert("viewType".to_string(), json!(SerializerViewType));
-		}
+			Document.insert("hydratedAt".to_string(), json!(NowMillis()));
 
-		Document.insert("hydratedAt".to_string(), json!(NowMillis()));
-
-		Document.insert("state".to_string(), json!("hydrated"));
-	});
+			Document.insert("state".to_string(), json!("hydrated"));
+		})
+	);
 
 	let _ = URI;
 

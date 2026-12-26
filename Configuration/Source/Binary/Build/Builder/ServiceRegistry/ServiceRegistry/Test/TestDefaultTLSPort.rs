@@ -8,13 +8,18 @@
 /// Proves the default TLS port fallback is `port + 1000`.
 #[test]
 fn Fn() {
+
 	let registry = ServiceRegistry::new();
 
 	registry.RegisterWithOptions(
 		"secure.service.land".to_string(),
+
 		8080,
+
 		None, // Use default TLS port (8080 + 1000 = 9080)
+
 		true,
+
 		None,
 	);
 

@@ -21,6 +21,7 @@ use super::{Config, Proactor, VineTransport};
 
 /// The process-wide best-effort notification proactor.
 pub fn Shared() -> &'static Arc<Proactor<VineTransport>> {
+
 	static SHARED:OnceLock<Arc<Proactor<VineTransport>>> = OnceLock::new();
 
 	SHARED.get_or_init(|| {

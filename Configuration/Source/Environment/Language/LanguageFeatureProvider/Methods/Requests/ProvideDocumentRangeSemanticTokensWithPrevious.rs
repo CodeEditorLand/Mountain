@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideDocumentRangeSemanticTokensWithPrevious: leaf
 
 impl MountainEnvironment {
+
 	/// Provides range semantic tokens, carrying the renderer's previous result
 	/// id string for the per-document-range cache invariant.
 	///
@@ -22,8 +23,11 @@ impl MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentRangeSemanticTokens::Fn(
 			self,
+
 			DocumentURI,
+
 			RangeDTO,
+
 			PreviousResultID,
 		)
 		.await
@@ -49,10 +53,15 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
 use super::super::super::Support::FeatureMethods;

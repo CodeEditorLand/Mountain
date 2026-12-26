@@ -49,6 +49,7 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	let RequestIdentifier = context_dto
 		.get("requestId")
 		.and_then(Value::as_str)
@@ -57,7 +58,9 @@ pub(crate) async fn Fn(
 
 	let Parameters = vec![
 		json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 		super::super::super::super::Wire::Position::Fn(&position_dto),
+
 		super::super::super::super::Wire::Context::Fn(&context_dto),
 	];
 
@@ -85,9 +88,13 @@ pub(crate) async fn Fn(
 		// carries none (mechanism: `WithRequestIdentifier` is not nested).
 		super::super::super::super::Forward::Request_Method_With_Handle::Fn(
 			Environment,
+
 			ProviderType::Enum::InlineCompletion,
+
 			&document_uri,
+
 			"$provideInlineCompletions",
+
 			Parameters,
 		)
 		.await?
@@ -120,7 +127,9 @@ pub(crate) async fn Fn(
 			let Annotated =
 				super::super::super::super::Resolve::RecordAndAnnotate::Fn(
 					ProviderType::Enum::InlineCompletion,
+
 					Handle,
+
 					Reply,
 				);
 
@@ -160,5 +169,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

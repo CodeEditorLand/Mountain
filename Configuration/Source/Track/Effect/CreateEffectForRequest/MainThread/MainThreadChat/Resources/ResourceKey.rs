@@ -3,6 +3,7 @@
 /// Returns the registry key for one provided chat resource (URI first, then
 /// name, then id); `None` when the value is not a resource record.
 pub(in super::super) fn Fn(Item:&Value) -> Option<String> {
+
 	let Key = Item
 		.get("uri")
 		.or_else(|| Item.get("URI"))

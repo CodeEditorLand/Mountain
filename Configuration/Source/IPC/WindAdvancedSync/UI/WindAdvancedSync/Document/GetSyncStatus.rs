@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Get sync status
 	pub async fn GetSyncStatus(&self) -> SyncStatus {
 		#[cfg(not(feature = "ReactorWindSync"))]

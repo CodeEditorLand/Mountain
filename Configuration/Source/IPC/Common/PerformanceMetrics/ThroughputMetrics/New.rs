@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create zeroed counters with `StartTime` set to now.
 	pub fn new() -> Self {
 		Self {

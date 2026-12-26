@@ -12,15 +12,17 @@ impl Progress::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let Services = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Handle = Services.NextProgressID.Next() as u32;
-
-		Services.ProgressReports.Insert(
-			Handle.to_string(),
-			json!({
-				"handle": Handle,
-				"location": Location,
-				"options": Options.clone(),
-			}),
+		let Handle = crate::MainThreadNext!(Services.NextProgressID) as u32;
+		crate::MainThreadWrite!(
+			Services.ProgressReports,
+			Insert(
+				Handle.to_string(),
+				json!({
+					"handle": Handle,
+					"location": Location,
+					"options": Options.clone(),
+				}),
+			)
 		);
 
 		let _ = self.ApplicationHandle.emit_to(
@@ -52,17 +54,21 @@ impl Progress::Trait for MountainEnvironment {
 		let Message =
 			Report.get("message").and_then(Value::as_str).unwrap_or("");
 
-		let Known = self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.ProgressReports
-			.Update(&Handle.to_string(), |Entry| {
+		// The reactor command closure owns its captures; keep `Report` for the
+		// notification payload below.
+		let ReportForUpdate = Report.clone();
+
+		let Known = crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
+			Update(&Handle.to_string(), move |Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
-					Object.insert("lastReport".to_string(), Report.clone());
+					Object.insert(
+						"lastReport".to_string(),
+						ReportForUpdate.clone(),
+					);
 				}
-			});
+			})
+		);
 
 		if Known {
 			let _ = self.ApplicationHandle.emit_to(
@@ -83,14 +89,11 @@ impl Progress::Trait for MountainEnvironment {
 
 	/// Removes the stored progress report and closes it in Sky.
 	async fn EndProgress(&self, Handle:u32) -> Result<(), Error_Common::Enum> {
-		let Removed = self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.ProgressReports
-			.Remove(&Handle.to_string())
-			.is_some();
+		let Removed = crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
+			Remove(&Handle.to_string())
+		)
+		.is_some();
 
 		if Removed {
 			let _ = self.ApplicationHandle.emit_to(

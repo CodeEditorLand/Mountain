@@ -26,9 +26,12 @@ pub async fn UnregisterExtensionKeybindings(
 
 	ExtensionIdentifier:String,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"keybinding",
+
 		"unregistering keybindings for extension: {}",
+
 		ExtensionIdentifier
 	);
 
@@ -60,6 +63,7 @@ pub async fn UnregisterExtensionKeybindings(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};

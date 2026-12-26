@@ -14,6 +14,7 @@
 
 /// Converts `<Raw>` to a path, falling back to the current directory.
 pub fn Fn(Raw:&str) -> PathBuf {
+
 	if Raw.is_empty() {
 		M!(std::env::current_dir() |> Default)
 	} else {

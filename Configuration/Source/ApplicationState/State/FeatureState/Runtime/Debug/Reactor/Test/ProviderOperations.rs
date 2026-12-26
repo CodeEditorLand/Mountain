@@ -2,13 +2,16 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let State = DebugState::default();
 
 	// Configuration providers: latest per type plus ordered per-type list.
 	State
 		.RegisterDebugConfigurationProvider(
 			"node".to_string(),
+
 			10,
+
 			"sidecar-a".to_string(),
 		)
 		.await
@@ -36,7 +39,9 @@ async fn Fn() {
 	State
 		.RegisterDebugConfigurationProvider(
 			"node".to_string(),
+
 			20,
+
 			"sidecar-b".to_string(),
 		)
 		.await
@@ -62,7 +67,9 @@ async fn Fn() {
 	State
 		.RegisterDebugConfigurationProvider(
 			"node".to_string(),
+
 			10,
+
 			"sidecar-a2".to_string(),
 		)
 		.await
@@ -90,6 +97,7 @@ async fn Fn() {
 			.GetAllDebugConfigurationProviders()
 			.get("node")
 			.map(|Provider| Provider.ProviderHandle),
+
 		Some(10)
 	);
 
@@ -184,7 +192,9 @@ async fn Fn() {
 	State
 		.RegisterDebugConfigurationProvider(
 			"chrome".to_string(),
+
 			1,
+
 			"sidecar-a".to_string(),
 		)
 		.await
@@ -193,7 +203,9 @@ async fn Fn() {
 	State
 		.RegisterDebugConfigurationProvider(
 			"chrome".to_string(),
+
 			2,
+
 			"sidecar-b".to_string(),
 		)
 		.await
@@ -220,7 +232,9 @@ async fn Fn() {
 	State
 		.RegisterDebugAdapterDescriptorFactory(
 			"node".to_string(),
+
 			30,
+
 			"sidecar-a".to_string(),
 		)
 		.await
@@ -230,13 +244,16 @@ async fn Fn() {
 		State
 			.GetDebugAdapterDescriptorFactory("node")
 			.map(|Factory| (Factory.FactoryHandle, Factory.SideCarIdentifier)),
+
 		Some((30, "sidecar-a".to_string()))
 	);
 
 	State
 		.RegisterDebugAdapterDescriptorFactory(
 			"node".to_string(),
+
 			31,
+
 			"sidecar-b".to_string(),
 		)
 		.await
@@ -246,13 +263,16 @@ async fn Fn() {
 		State
 			.GetDebugAdapterDescriptorFactory("node")
 			.map(|Factory| (Factory.FactoryHandle, Factory.SideCarIdentifier)),
+
 		Some((31, "sidecar-b".to_string()))
 	);
 
 	State
 		.RegisterDebugAdapterDescriptorFactory(
 			"python".to_string(),
+
 			30,
+
 			"sidecar-c".to_string(),
 		)
 		.await
@@ -275,6 +295,7 @@ async fn Fn() {
 		State
 			.GetDebugAdapterDescriptorFactory("node")
 			.map(|Factory| Factory.FactoryHandle),
+
 		Some(31)
 	);
 
@@ -299,6 +320,7 @@ async fn Fn() {
 	// Provided/resolved configuration caches keep their exact shapes.
 	let Provided = vec![
 		json!({ "name": "Launch", "type": "node" }),
+
 		json!({ "name": "Attach", "type": "node" }),
 	];
 
@@ -312,6 +334,7 @@ async fn Fn() {
 		State.Registry.Read(|Snapshot| {
 			Snapshot.ProvidedConfigurations.get("node").cloned()
 		}),
+
 		Some(Value::Array(Provided.clone()))
 	);
 
@@ -335,6 +358,7 @@ async fn Fn() {
 		State.Registry.Read(|Snapshot| {
 			Snapshot.ResolvedConfigurations.get("node").cloned()
 		}),
+
 		Some(Resolved.clone())
 	);
 

@@ -37,14 +37,21 @@ pub(crate) async fn Fn(
 
 	other_documents_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	super::super::super::super::Forward::Request_Method::Fn(
 		Environment,
+
 		ProviderType::Enum::MultiDocumentHighlight,
+
 		&document_uri,
+
 		"$provideMultiDocumentHighlights",
+
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
+
 			super::super::super::super::Wire::Position::Fn(&position_dto),
+
 			other_documents_dto,
 		],
 	)
@@ -55,5 +62,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

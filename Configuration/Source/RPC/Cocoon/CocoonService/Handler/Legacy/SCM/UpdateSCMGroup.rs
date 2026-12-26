@@ -32,10 +32,14 @@ pub async fn Fn(
 
 	Request:UpdateScmGroupRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] update_scm_group: provider={} group={}",
+
 		Request.provider_id,
+
 		Request.group_id
 	);
 
@@ -55,6 +59,7 @@ pub async fn Fn(
 	// scmID + providerID both set so Sky's ResolveSCMShim finds the shim.
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://scm/updateGroup",
+
 		json!({
 			"groupId": Request.group_id,
 			"providerId": Request.provider_id,
@@ -67,8 +72,11 @@ pub async fn Fn(
 }
 
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, UpdateScmGroupRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

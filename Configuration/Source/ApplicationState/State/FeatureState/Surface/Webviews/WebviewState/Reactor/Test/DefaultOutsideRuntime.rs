@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with empty snapshots and spawns nothing.
 	let State = WebviewState::default();
@@ -29,8 +30,11 @@ fn Fn() {
 
 	assert!(Handle.Read(|Tables| {
 		Tables.ActiveWebviews.is_empty()
+
 			&& Tables.ViewProviders.is_empty()
+
 			&& Tables.Serializers.is_empty()
+
 			&& Tables.Runtime.is_empty()
 	}));
 

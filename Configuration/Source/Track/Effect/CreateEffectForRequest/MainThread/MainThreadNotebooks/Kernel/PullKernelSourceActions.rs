@@ -25,14 +25,16 @@ pub(in super::super) async fn Fn(
 		.cloned()
 		.or_else(|| Answer.get("value").and_then(Value::as_array).cloned())
 		.unwrap_or_default();
-
-	State.KernelSourceActions.Insert(
-		Handle.to_string(),
-		json!({
-			"actions": Actions,
-			"handle": HandleValue(Handle),
-			"updatedAt": NowMillis(),
-		}),
+	crate::MainThreadWrite!(
+		State.KernelSourceActions,
+		Insert(
+			Handle.to_string(),
+			json!({
+				"actions": Actions,
+				"handle": HandleValue(Handle),
+				"updatedAt": NowMillis(),
+			}),
+		)
 	);
 
 	Actions

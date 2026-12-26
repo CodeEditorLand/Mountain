@@ -29,8 +29,10 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 	if Previous == IDs {
 		return;
 	}
-
-	State.SelectedModels.Insert("chatModelIds".to_string(), json!(IDs));
+	crate::MainThreadWrite!(
+		State.SelectedModels,
+		Insert("chatModelIds".to_string(), json!(IDs))
+	);
 
 	super::NotifyChatModelsChanged::Fn().await;
 }

@@ -3,6 +3,7 @@
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.
 pub(crate) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
+
 	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
 		(Entry.StoredAt.elapsed() <= FindFilesCacheTTL)
 			.then(|| Entry.Result.clone())

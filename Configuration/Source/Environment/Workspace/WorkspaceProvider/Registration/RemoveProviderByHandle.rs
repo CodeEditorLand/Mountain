@@ -14,7 +14,7 @@ pub(crate) fn Fn(
 			== Some(u64::from(ProviderHandle));
 
 		if Matches {
-			Registry.Remove(&Scheme);
+			crate::MainThreadWriteSync!(Registry, Remove(&Scheme));
 
 			return Some(Scheme);
 		}

@@ -37,8 +37,10 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let NewPhase =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(1)
+
 			as u8;
 
 	#[cfg(not(feature = "ReactorLifecycle"))]
@@ -60,6 +62,7 @@ pub async fn Fn(
 
 	if NewPhase >= 3
 		|| (!crate::Route::URL::Dev_URL::Fn().is_empty() && NewPhase >= 1)
+
 	{
 		match ApplicationHandle.get_webview_window("main") {
 			Some(MainWindow) => {
@@ -69,9 +72,11 @@ pub async fn Fn(
 							Err(Error) => {
 								dev_log!(
 									"lifecycle",
+
 									"warn: [Lifecycle] main window show() \
 									 failed on phase {}: {}",
 									NewPhase,
+
 									Error
 								);
 							},
@@ -79,6 +84,7 @@ pub async fn Fn(
 							Ok(_) => {
 								dev_log!(
 									"lifecycle",
+
 									"[Lifecycle] main window revealed on \
 									 phase {} (hidden-until-ready)",
 									NewPhase
@@ -103,6 +109,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Manager;
 
 use crate::{

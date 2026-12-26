@@ -10,8 +10,7 @@
 /// stale opener cannot survive a reconnect after `URIOpeners` is emptied.
 pub async fn Fn(Environment:&MountainEnvironment) {
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
-
-	Services.URIOpeners.Clear();
+	crate::MainThreadWrite!(Services.URIOpeners, Clear());
 
 	{
 		let LegacyOpeners =
@@ -29,10 +28,8 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 			LegacyOpeners.remove(&Scheme);
 		}
 	}
-
-	Services.ProgressReports.Clear();
-
-	Services.ShellIntegrations.Clear();
+	crate::MainThreadWrite!(Services.ProgressReports, Clear());
+	crate::MainThreadWrite!(Services.ShellIntegrations, Clear());
 
 	// The restarted extension host re-registers its terminal providers from
 	// scratch; drop the previous host's callback phases so

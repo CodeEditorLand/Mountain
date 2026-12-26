@@ -39,6 +39,7 @@ pub const DefaultTimeout:u64 = 2000;
 
 /// The WebView expression that reads open documents and the active editor.
 pub fn Script() -> &'static str {
+
 	r#"(async () => {
   var out = { available: false, via: null, models: [], editors: [], active: null, groups: null, reason: null };
   try {
@@ -111,6 +112,7 @@ pub fn Script() -> &'static str {
 
 /// Live renderer document facts, or why they could not be read.
 pub struct Live {
+
 	/// True when the renderer exposed at least one document source.
 	pub Available:bool,
 
@@ -136,6 +138,7 @@ pub struct Live {
 }
 
 impl Live {
+
 	/// Sorted, de-duplicated open-document URIs: Monaco models first, then
 	/// editor-group resources.
 	pub fn Uris(&self) -> Vec<String> {
@@ -168,6 +171,7 @@ impl Live {
 
 /// Reads the live renderer's open documents and active editor via eval.
 pub fn Read() -> Live {
+
 	match super::super::Eval::Run(Script(), DefaultTimeout) {
 		Ok((_, Payload, _)) => {
 			Live {

@@ -15,6 +15,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Option<Value> {
+
 	let Namespace = Meta.get("namespace")?.as_str()?;
 
 	let Name = Meta.get("name")?.as_str()?;
@@ -25,10 +26,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	let Versions = Detail_Versions::Fn(
 		Meta,
+
 		Preferred,
+
 		Download,
+
 		Platform,
+
 		Include_All,
+
 		Options,
 	);
 

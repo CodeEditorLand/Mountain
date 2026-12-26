@@ -18,6 +18,7 @@
 
 /// Parse a when-clause string into its expression tree.
 pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
+
 	let Trimmed = Source.trim();
 
 	if Trimmed.is_empty() {
@@ -32,6 +33,7 @@ pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
 	if Machine.Position != Machine.Tokens.len() {
 		return Err(format!(
 			"Trailing tokens after expression in when clause '{}'",
+
 			Trimmed
 		));
 	}

@@ -75,7 +75,13 @@
 //! - `ExtHostAiSettingsSearch$startSearch` is sent by the
 //!   `startAiSettingsSearch` Track effect in
 //!   `MainThread::Families::MainThreadLanguageModels::CreateEffect::Fn` to
-//!   every registered settings-search provider; the ext-host progress callback
+//!   every registered settings-search provider. The protocol is derived from
+//!   the Rest proxy, the manifest `Reverse/ExtHostAiSettingsSearch$startSearch/
+//!   Request` route and the Water method, and is retained in the provider
+//!   catalog through `Provider_Reverse_Request_Wires`; under
+//!   `ReactorProviders` the fan-out routes both its cancellable and
+//!   non-cancellable branches through `Protocols::Settings_Search_Request`.
+//!   The ext-host progress callback
 //!   streams results back through `handleSearchResult`. Sky's `InstallSearch`
 //!   bridge registers one workbench settings-search provider and dispatches
 //!   `startAiSettingsSearch` through `DispatchFrontendCommand` when the
@@ -109,13 +115,15 @@ impl LanguageModel::Trait for MountainEnvironment {
 		let ModelID = SelectorText::Fn(&Selector, "id");
 
 		let Family = SelectorText::Fn(&Selector, "family");
-
-		State.SelectedModels.Insert(
-			"selector".to_string(),
-			json!({
-				"selectedAt": NowMillis::Fn(),
-				"selector": Selector,
-			}),
+		crate::MainThreadWrite!(
+			State.SelectedModels,
+			Insert(
+				"selector".to_string(),
+				json!({
+					"selectedAt": NowMillis::Fn(),
+					"selector": Selector,
+				}),
+			)
 		);
 
 		let mut Models = Vec::new();
@@ -177,9 +185,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 				if let Some(Identifier) =
 					Model.get("identifier").and_then(Value::as_str)
 				{
-					State
-						.SelectedModels
-						.Insert(Identifier.to_string(), Model.clone());
+					crate::MainThreadWrite!(
+						State.SelectedModels,
+						Insert(Identifier.to_string(), Model.clone())
+					);
 				}
 
 				Models.push(Model.clone());
@@ -221,8 +230,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.insert("vendor".to_string(), json!(Vendor));
 		}
-
-		State.Providers.Insert(Vendor, Entry);
+		crate::MainThreadWrite!(State.Providers, Insert(Vendor, Entry));
 
 		Ok(())
 	}
@@ -244,10 +252,9 @@ impl LanguageModel::Trait for MountainEnvironment {
 				Reason:"Language model tool name cannot be empty.".into(),
 			});
 		}
-
-		(&self.ApplicationState.Feature.MainThread.LanguageModels)
-			.Tools
-			.Insert(
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
+			Insert(
 				ToolName.clone(),
 				json!({
 					"displayName": ToolName,
@@ -259,7 +266,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 					"source": { "label": "", "type": "extension" },
 					"streaming": false,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -289,18 +297,20 @@ impl LanguageModel::Trait for MountainEnvironment {
 			"parameters": Input.clone(),
 			"toolId": ToolName,
 		});
-
-		State.ToolInvocations.Insert(
-			CallID.clone(),
-			json!({
-				"callId": CallID,
-				"chatRequestId": Value::Null,
-				"knownTool": true,
-				"parameters": Input,
-				"startedAt": NowMillis::Fn(),
-				"status": "invoked",
-				"toolId": ToolName,
-			}),
+		crate::MainThreadWrite!(
+			State.ToolInvocations,
+			Insert(
+				CallID.clone(),
+				json!({
+					"callId": CallID,
+					"chatRequestId": Value::Null,
+					"knownTool": true,
+					"parameters": Input,
+					"startedAt": NowMillis::Fn(),
+					"status": "invoked",
+					"toolId": ToolName,
+				}),
+			)
 		);
 
 		match ReverseRequest::Fn(
@@ -312,32 +322,42 @@ impl LanguageModel::Trait for MountainEnvironment {
 		.await
 		{
 			Ok(Result) => {
-				State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-					Invocation.insert("status".to_string(), json!("completed"));
+				crate::MainThreadWrite!(
+					State.ToolInvocations,
+					UpdateEntry(&CallID, |Invocation| {
+						Invocation
+							.insert("status".to_string(), json!("completed"));
 
-					Invocation.insert(
-						"finishedAt".to_string(),
-						json!(NowMillis::Fn()),
-					);
-				});
+						Invocation.insert(
+							"finishedAt".to_string(),
+							json!(NowMillis::Fn()),
+						);
+					})
+				);
 
 				Ok(Result)
 			},
 
 			Err(Error) => {
-				State.ToolInvocations.UpdateEntry(&CallID, |Invocation| {
-					Invocation.insert(
-						"error".to_string(),
-						json!(format!("{:?}", Error)),
-					);
+				// The reactor command closure owns its captures; format the
+				// error before the write so `Err(Error)` can still return it.
+				let ErrorForUpdate = format!("{:?}", Error);
 
-					Invocation.insert("status".to_string(), json!("failed"));
+				crate::MainThreadWrite!(
+					State.ToolInvocations,
+					UpdateEntry(&CallID, move |Invocation| {
+						Invocation
+							.insert("error".to_string(), json!(ErrorForUpdate));
 
-					Invocation.insert(
-						"finishedAt".to_string(),
-						json!(NowMillis::Fn()),
-					);
-				});
+						Invocation
+							.insert("status".to_string(), json!("failed"));
+
+						Invocation.insert(
+							"finishedAt".to_string(),
+							json!(NowMillis::Fn()),
+						);
+					})
+				);
 
 				Err(Error)
 			},
@@ -400,14 +420,16 @@ impl LanguageModel::Trait for MountainEnvironment {
 					.await?;
 
 					let Vectors = VectorsOf::Fn(&Answer, "computeEmbeddings")?;
-
-					State.Embeddings.Insert(
-						ModelID.clone(),
-						json!({
-							"computedAt": NowMillis::Fn(),
-							"count": Vectors.len(),
-							"route": "aiEmbeddingVector",
-						}),
+					crate::MainThreadWrite!(
+						State.Embeddings,
+						Insert(
+							ModelID.clone(),
+							json!({
+								"computedAt": NowMillis::Fn(),
+								"count": Vectors.len(),
+								"route": "aiEmbeddingVector",
+							}),
+						)
 					);
 
 					return Ok(Vectors);
@@ -434,10 +456,12 @@ impl LanguageModel::Trait for MountainEnvironment {
 		.await?;
 
 		let Vectors = VectorsOf::Fn(&Answer, "computeEmbeddings")?;
-
-		State.Embeddings.Insert(
-			ModelID,
-			json!({ "computedAt": NowMillis::Fn(), "count": Count }),
+		crate::MainThreadWrite!(
+			State.Embeddings,
+			Insert(
+				ModelID,
+				json!({ "computedAt": NowMillis::Fn(), "count": Count }),
+			)
 		);
 
 		Ok(Vectors)
@@ -477,8 +501,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.insert("sidecar".to_string(), json!(SideCarIdentifier));
 		}
-
-		State.EmbeddingProviders.Insert(Key, Entry);
+		crate::MainThreadWrite!(State.EmbeddingProviders, Insert(Key, Entry));
 
 		// ProviderRegistered -> ModelsChanged -> Notified: announce the new
 		// embedding-model set to the extension host.
@@ -508,10 +531,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 					.into(),
 			});
 		}
-
-		(&self.ApplicationState.Feature.MainThread.LanguageModels)
-			.MCPServerDefinitionProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.LanguageModels)
+				.MCPServerDefinitionProviders,
+			Insert(
 				ProviderID.clone(),
 				json!({
 					"handle": ProviderHandle,
@@ -519,7 +542,8 @@ impl LanguageModel::Trait for MountainEnvironment {
 					"registeredAt": NowMillis::Fn(),
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -532,16 +556,18 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
-		(&self.ApplicationState.Feature.MainThread.LanguageModels)
-			.ProxyProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.LanguageModels)
+				.ProxyProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"registeredAt": NowMillis::Fn(),
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -572,8 +598,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			Object.entry("uris".to_string()).or_insert_with(|| json!([]));
 		}
-
-		State.FileIgnoreProviders.Insert(Key, Entry);
+		crate::MainThreadWrite!(State.FileIgnoreProviders, Insert(Key, Entry));
 
 		Ok(())
 	}
@@ -609,10 +634,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.entry("streaming".to_string())
 				.or_insert_with(|| json!(false));
 		}
-
-		(&self.ApplicationState.Feature.MainThread.LanguageModels)
-			.Tools
-			.Insert(Definition.Name.clone(), Entry);
+		crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
+			Insert(Definition.Name.clone(), Entry)
+		);
 
 		Ok(())
 	}

@@ -4,10 +4,12 @@
 /// literals.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Forms::Fn::Fn(&Expression(
 			r#"match MethodName { "known" => true, _ => false }"#
 		)),
+
 		Predicate::Any(vec![Predicate::Exact("known".to_string())])
 	);
 }

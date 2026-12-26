@@ -2,6 +2,7 @@
 
 /// Reads a test id from an item or result record.
 pub(crate) fn Fn(Record:&Value, Fallback:&str) -> String {
+
 	Record
 		.get("id")
 		.or_else(|| Record.get("extId"))
@@ -22,8 +23,11 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use crate::{

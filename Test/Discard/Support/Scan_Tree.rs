@@ -2,6 +2,7 @@
 
 /// Scans Mountain's source tree for raw null returns and typed acks.
 pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
+
 	let Root = SourceRoot();
 
 	let mut Paths = Vec::new();
@@ -31,6 +32,7 @@ pub fn Fn() -> (usize, usize, Vec<(String, usize)>) {
 		if Scan.Silent > 0 {
 			SilentFiles.push((
 				Path.strip_prefix(&Root).unwrap_or(Path).display().to_string(),
+
 				Scan.Silent,
 			));
 		}

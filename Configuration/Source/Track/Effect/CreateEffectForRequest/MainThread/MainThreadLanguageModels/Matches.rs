@@ -2,8 +2,10 @@
 
 /// Returns whether `MethodName` belongs to the language-model family.
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(
 		MethodName,
+
 		"registerLanguageModelProvider"
 			| "onLMProviderChange"
 			| "tryStartChatRequest"

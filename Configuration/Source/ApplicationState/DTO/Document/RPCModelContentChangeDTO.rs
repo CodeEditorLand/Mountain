@@ -21,6 +21,7 @@
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// The range of text to replace
 	pub Range:RPCRangeDTO,
 

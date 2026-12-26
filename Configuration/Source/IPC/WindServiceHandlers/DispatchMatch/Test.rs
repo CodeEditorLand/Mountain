@@ -9,14 +9,18 @@
 /// opened - both reached Cocoon as dirty.
 #[test]
 fn content_changed_reports_the_document_dirty_state() {
+
 	assert!(
 		!ContentChangedIsDirty(None),
+
 		"an untracked document is not known to be dirty"
 	);
 
 	let mut Document = DocumentStateDTO::Create(
 		Url::parse("file:///tmp/content-changed.rs").expect("uri"),
+
 		None,
+
 		"let A = 1;\n".to_string(),
 	)
 	.expect("document");
@@ -32,6 +36,7 @@ fn content_changed_reports_the_document_dirty_state() {
 /// ranges to the 0-based shape DocumentStateDTO expects.
 #[test]
 fn model_change_batches_convert_one_based_ranges() {
+
 	let Change = json!({
 		"range": {
 			"endColumn": 3,
@@ -60,6 +65,7 @@ fn model_change_batches_convert_one_based_ranges() {
 
 	assert_eq!(
 		ZeroBased[0]["range"],
+
 		json!({
 			"startLineNumber": 1,
 			"startColumn": 2,
@@ -98,6 +104,7 @@ fn model_change_batches_convert_one_based_ranges() {
 /// snapshot without one keeps `uri` only.
 #[test]
 fn tab_snapshot_dto_preserves_input_descriptor() {
+
 	let Input = json!({
 		"kind": 2,
 		"modified": "file:///tmp/b.ts",
@@ -123,6 +130,7 @@ fn tab_snapshot_dto_preserves_input_descriptor() {
 
 	assert_eq!(
 		TabSnapshotDTO(&TabSnapshotOf(&Groups[0]["tabs"][0]))["input"],
+
 		Input
 	);
 
@@ -140,6 +148,7 @@ fn tab_snapshot_dto_preserves_input_descriptor() {
 }
 
 use url::Url;
+
 use serde_json::json;
 
 use super::{
@@ -154,4 +163,5 @@ use super::{
 		TabSnapshotOf::Fn as TabSnapshotOf,
 	},
 };
+
 use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;

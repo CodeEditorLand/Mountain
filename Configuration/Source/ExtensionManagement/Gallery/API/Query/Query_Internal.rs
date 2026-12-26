@@ -13,11 +13,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Result<Vec<Value>, String> {
+
 	let mut Out:Vec<Value> = Vec::new();
 
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version)
+
 	{
 		return Err(format!("gallery: invalid version `{Requested_Version}`"));
 	}
@@ -47,6 +49,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			true => {
 				format!(
 					"{}/{Publisher}/{Name}",
+
 					Common::Probe::Gallery::Service
 				)
 			},
@@ -54,6 +57,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			false => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Version}",
+
 					Common::Probe::Gallery::Service
 				)
 			},
@@ -69,6 +73,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				true => {
 					format!(
 						"{}/{Publisher}/{Name}/{Preferred}/latest",
+
 						Common::Probe::Gallery::Service
 					)
 				},
@@ -76,6 +81,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				false => {
 					format!(
 						"{}/{Publisher}/{Name}/{Preferred}/{Requested_Version}",
+
 						Common::Probe::Gallery::Service
 					)
 				},
@@ -112,6 +118,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		};
 
 		let (Download, Platform) = match Select_Download::Fn(&Body, &Preferred)
+
 		{
 			Ok(Pair) => Pair,
 
@@ -122,10 +129,15 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 		if let Some(Extension) = Detail_Extension::Fn(
 			&Body,
+
 			&Preferred,
+
 			&Download,
+
 			&Platform,
+
 			Include_All_Versions,
+
 			Options,
 		) {
 			Out.push(Extension);

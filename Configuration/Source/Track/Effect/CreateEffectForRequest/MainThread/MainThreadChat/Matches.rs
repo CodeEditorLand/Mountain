@@ -2,8 +2,10 @@
 
 /// Returns whether `MethodName` belongs to the chat family.
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(
 		MethodName,
+
 		"provideCustomAgents"
 			| "provideHooks"
 			| "provideInstructions"

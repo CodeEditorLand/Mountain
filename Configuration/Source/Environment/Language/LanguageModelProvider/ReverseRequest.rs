@@ -12,9 +12,15 @@
 /// `ReactorProviders::Proactor::Runtime::Invoke_Protocol` with the existing
 /// direct `SendRequest` as the invoker and the same timeout; a failed forward
 /// keeps the `IPCError` description `"<Method> failed: <error>"`. Wires no
-/// derived protocol lists (`ExtHostAiSettingsSearch$startSearch`) keep the
-/// direct `SendRequest` path. With the feature off every wire keeps the direct
-/// path unchanged.
+/// derived protocol lists keep the direct `SendRequest` path.
+/// `ExtHostAiSettingsSearch$startSearch` is a manifest request on a protocol
+/// with no provider-style callback and no registration API reference; it is
+/// retained in the catalog through `Provider_Reverse_Request_Wires`, so it is
+/// admissible here. Its actual sender, the `MainThreadLanguageModels`
+/// settings-search fan-out, calls `Protocols::Settings_Search_Request`
+/// directly so the cancellable branch keeps its watch signal. Notifications
+/// are never sent through this helper. With the feature off every wire keeps
+/// the direct path unchanged.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 

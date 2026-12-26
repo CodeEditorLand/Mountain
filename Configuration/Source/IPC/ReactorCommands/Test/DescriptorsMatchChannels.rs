@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
@@ -25,8 +26,11 @@ fn Fn() {
 	for Pair in Descriptors.windows(2) {
 		assert!(
 			Pair[0].wire < Pair[1].wire,
+
 			"descriptor table not sorted: {} then {}",
+
 			Pair[0].wire,
+
 			Pair[1].wire
 		);
 	}
@@ -34,92 +38,152 @@ fn Fn() {
 	let Expected = [
 		(
 			Store::Foundation::Vocabulary::IPC::File_Clone_File,
+
 			Channel::FileCloneFile,
+
 			"file:cloneFile",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
+
 			Lane::Enum::Normal,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Copy,
+
 			Channel::FileCopy,
+
 			"file:copy",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Delete,
+
 			Channel::FileDelete,
+
 			"file:delete",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Exists,
+
 			Channel::FileExists,
+
 			"file:exists",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Mkdir,
+
 			Channel::FileMkdir,
+
 			"file:mkdir",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Move,
+
 			Channel::FileMove,
+
 			"file:move",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			Channel::FileReadFile,
+
 			"file:readFile",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Readdir,
+
 			Channel::FileReaddir,
+
 			"file:readdir",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn",
+
 			Lane::Enum::Normal,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Realpath,
+
 			Channel::FileRealpath,
+
 			"file:realpath",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath::Fn",
+
 			Lane::Enum::Normal,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Rename,
+
 			Channel::FileRename,
+
 			"file:rename",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Stat,
+
 			Channel::FileStat,
+
 			"file:stat",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn",
+
 			Lane::Enum::High,
 		),
+
 		(
 			Store::Foundation::Vocabulary::IPC::File_Write_File,
+
 			Channel::FileWriteFile,
+
 			"file:writeFile",
+
 			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWriteNative::Fn",
+
 			Lane::Enum::High,
 		),
 	];
 
 	for (Descriptor, (Wire, ChannelVariant, WireText, Target, ExpectedLane)) in
 		Descriptors.iter().zip(Expected.iter())
+
 	{
 		assert_eq!(Descriptor.wire, *Wire);
 
@@ -129,6 +193,7 @@ fn Fn() {
 
 		assert_eq!(
 			Channel::from_str(Descriptor.wire).unwrap(),
+
 			Descriptor.channel
 		);
 
@@ -136,6 +201,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.lane,
+
 			Lane::Enum::from(Descriptor.channel.Priority())
 		);
 
@@ -153,6 +219,7 @@ fn Fn() {
 
 		let Two_Path = matches!(
 			Descriptor.channel,
+
 			Channel::FileCloneFile
 				| Channel::FileCopy
 				| Channel::FileMove
@@ -161,6 +228,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.args.len(),
+
 			if Two_Path
 				|| Descriptor.channel == Channel::FileWriteFile
 				|| Descriptor.channel == Channel::FileDelete
@@ -179,6 +247,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.args[0].name,
+
 			match Descriptor.channel {
 				Channel::FileReaddir | Channel::FileMkdir => "directory path",
 
@@ -200,6 +269,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.args[1].source,
+
 				ArgSource::Enum::Positional(1)
 			);
 
@@ -213,6 +283,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.args[1].source,
+
 				ArgSource::Enum::Positional(1)
 			);
 
@@ -226,6 +297,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.args[1].source,
+
 				ArgSource::Enum::Field { index:1, key:"recursive" }
 			);
 
@@ -267,15 +339,22 @@ fn Fn() {
 	// Wires still served by the default dispatcher are not registered here.
 	for Unsupported in [
 		"file:write",
+
 		"file:read",
+
 		"file:readBinary",
+
 		"file:writeBinary",
+
 		"file:renameFileAtomic",
+
 		"file:open",
+
 		"file:close",
 	] {
 		assert!(
 			Find::Fn(Unsupported).is_none(),
+
 			"{Unsupported} must stay on the default dispatcher"
 		);
 	}

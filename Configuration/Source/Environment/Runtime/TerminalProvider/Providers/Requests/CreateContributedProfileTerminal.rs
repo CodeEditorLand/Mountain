@@ -10,6 +10,7 @@ pub(crate) async fn Fn(
 
 	Options:Value,
 ) -> Result<Value, Error_Common::Enum> {
+
 	// Built-in default profile: the workbench registers `land.default` as its
 	// internal default profile provider, so resolve the shell here instead of
 	// forwarding to the extension host (which has no such provider).
@@ -54,6 +55,7 @@ pub(crate) async fn Fn(
 			ArgumentName:"TerminalProfileProvider".into(),
 			Reason:format!(
 				"no terminal profile provider is registered for id '{}'",
+
 				ProviderID
 			),
 		});
@@ -65,7 +67,9 @@ pub(crate) async fn Fn(
 
 	let Reply = SendTerminalProviderRequest(
 		Environment,
+
 		"$createContributedProfileTerminal",
+
 		json!([ProviderID, Options]),
 	)
 	.await?;
@@ -83,6 +87,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -92,8 +97,11 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -101,8 +109,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -121,6 +132,7 @@ use super::super::{
 		SendTerminalProviderRequest::Fn as SendTerminalProviderRequest,
 	},
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

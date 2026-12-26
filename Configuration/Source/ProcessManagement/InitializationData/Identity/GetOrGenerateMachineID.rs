@@ -18,6 +18,7 @@
 /// Read, directory-creation and write failures are logged; the generated ID is
 /// returned and cached even when it could not be persisted.
 pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
+
 	// Process-lifetime cache: the second caller per boot skips the disk
 	// read entirely.
 	match super::MachineCache::Const.get() {
@@ -39,6 +40,7 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 			if !trimmed.is_empty() {
 				dev_log!(
 					"cocoon",
+
 					"[InitializationData] Loaded existing machine ID from disk"
 				);
 
@@ -61,6 +63,7 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 				Err(e) => {
 					dev_log!(
 						"cocoon",
+
 						"warn: [InitializationData] Failed to create machine \
 						 ID directory: {}",
 						e
@@ -79,6 +82,7 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 		Err(e) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [InitializationData] Failed to persist machine ID to \
 				 disk: {}",
 				e
@@ -88,6 +92,7 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 		Ok(_) => {
 			dev_log!(
 				"cocoon",
+
 				"[InitializationData] Generated and persisted new machine ID"
 			);
 		},

@@ -19,6 +19,7 @@ use super::Unsupported;
 
 /// Builds the `ExtensionRegistry` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorRegistry")]
 	{
 		use std::{collections::HashMap, path::PathBuf};
@@ -30,6 +31,7 @@ pub fn Fn() -> Suite {
 			Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "ExtensionRegistry";
@@ -48,12 +50,17 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::ExtensionRegistry",
+
 			Family,
+
 			vec![
 				Verify(
 					"scan-paths-replace-and-read",
+
 					ScanPaths,
+
 					Family,
+
 					|| {
 						let State = ExtensionRegistry::default();
 
@@ -63,14 +70,17 @@ pub fn Fn() -> Suite {
 							State
 								.SetExtensionScanPaths(vec![
 									PathBuf::from("/first"),
+
 									PathBuf::from("/second"),
 								])
 								.await;
 
 							assert_eq!(
 								State.GetExtensionScanPaths(),
+
 								vec![
 									PathBuf::from("/first"),
+
 									PathBuf::from("/second")
 								]
 							);
@@ -83,15 +93,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetExtensionScanPaths(),
+
 								vec![PathBuf::from("/third")]
 							);
 						});
 					},
 				),
+
 				Verify(
 					"enable-proposed-api-appends-per-extension",
+
 					EnableProposed,
+
 					Family,
+
 					|| {
 						let State = ExtensionRegistry::default();
 
@@ -99,6 +114,7 @@ pub fn Fn() -> Suite {
 							State
 								.EnableProposedAPI(
 									"ext.a".to_string(),
+
 									"api.one".to_string(),
 								)
 								.await;
@@ -106,6 +122,7 @@ pub fn Fn() -> Suite {
 							State
 								.EnableProposedAPI(
 									"ext.a".to_string(),
+
 									"api.two".to_string(),
 								)
 								.await;
@@ -113,6 +130,7 @@ pub fn Fn() -> Suite {
 							State
 								.EnableProposedAPI(
 									"ext.b".to_string(),
+
 									"api.three".to_string(),
 								)
 								.await;
@@ -121,23 +139,30 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Apis.get("ext.a").cloned(),
+
 								Some(vec![
 									"api.one".to_string(),
+
 									"api.two".to_string()
 								])
 							);
 
 							assert_eq!(
 								Apis.get("ext.b").cloned(),
+
 								Some(vec!["api.three".to_string()])
 							);
 						});
 					},
 				),
+
 				Verify(
 					"set-proposed-api-replaces-whole-map",
+
 					SetProposed,
+
 					Family,
+
 					|| {
 						let State = ExtensionRegistry::default();
 
@@ -145,6 +170,7 @@ pub fn Fn() -> Suite {
 							State
 								.EnableProposedAPI(
 									"ext.a".to_string(),
+
 									"api.one".to_string(),
 								)
 								.await;
@@ -153,6 +179,7 @@ pub fn Fn() -> Suite {
 
 							Replacement.insert(
 								"ext.c".to_string(),
+
 								vec!["api.four".to_string()],
 							);
 
@@ -166,15 +193,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Apis.get("ext.c").cloned(),
+
 								Some(vec!["api.four".to_string()])
 							);
 						});
 					},
 				),
+
 				Verify(
 					"provider-handle-starts-at-one-and-increments",
+
 					NextProviderHandle,
+
 					Family,
+
 					|| {
 						let State = ExtensionRegistry::default();
 
@@ -187,10 +219,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"command-registration-overwrites-and-unregisters",
+
 					RegisterCommand,
+
 					Family,
+
 					|| {
 						let State = ExtensionRegistry::default();
 
@@ -204,6 +240,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterCommand(
 									"dup".to_string(),
+
 									CommandHandler::<Wry>::Proxied {
 										SideCarIdentifier:"one".to_string(),
 										CommandIdentifier:"dup".to_string(),
@@ -214,6 +251,7 @@ pub fn Fn() -> Suite {
 							State
 								.RegisterCommand(
 									"dup".to_string(),
+
 									CommandHandler::<Wry>::Proxied {
 										SideCarIdentifier:"two".to_string(),
 										CommandIdentifier:"dup".to_string(),
@@ -250,10 +288,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"separate-instances-are-independent",
+
 					Independence,
+
 					Family,
+
 					|| {
 						let First = ExtensionRegistry::default();
 
@@ -269,6 +311,7 @@ pub fn Fn() -> Suite {
 							First
 								.EnableProposedAPI(
 									"ext.a".to_string(),
+
 									"api.one".to_string(),
 								)
 								.await;
@@ -277,6 +320,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								First.GetExtensionScanPaths(),
+
 								vec![PathBuf::from("/first")]
 							);
 
@@ -308,7 +352,9 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::ExtensionRegistry",
+
 			"ExtensionRegistry",
+
 			"ReactorRegistry",
 		)
 	}

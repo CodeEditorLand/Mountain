@@ -7,10 +7,12 @@
 ///
 /// Returns `Err` when `scutil` fails or this host is not macOS.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		Ok(json!(super::Proxy_Entries::Fn(
 			&super::Scutil_Proxy_Fields::Fn(&super::Scutil_Proxy_Output::Fn()?),
+
 			&Arguments
 				.first()
 				.and_then(Value::as_str)

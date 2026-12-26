@@ -24,6 +24,7 @@
 pub struct Source(u16);
 
 impl Source {
+
 	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
 	pub const EffectClaim:Self = Self(1 << 0);
 
@@ -45,10 +46,15 @@ impl Source {
 	/// Every individual source flag with its stable report label.
 	pub const Flags:[(&'static str, Self); 6] = [
 		("EffectClaim", Self::EffectClaim),
+
 		("RpcMethod", Self::RpcMethod),
+
 		("RpcDispatch", Self::RpcDispatch),
+
 		("RpcHandler", Self::RpcHandler),
+
 		("RpcGap", Self::RpcGap),
+
 		("Descriptor", Self::Descriptor),
 	];
 

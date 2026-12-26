@@ -17,6 +17,7 @@
 
 /// Returns the user-scope extension install directory.
 pub fn Fn() -> PathBuf {
+
 	match std::env::var("Lodge") {
 		Ok(Override) => {
 			match Override.strip_prefix("~/") {

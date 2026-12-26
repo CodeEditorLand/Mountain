@@ -525,23 +525,24 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		Name:String,
 	) -> Result<u32, Error_Common::Enum> {
-		let Handle = self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.NextDiagnosticCollectionID
-			.Next() as u32;
-
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DiagnosticCollections
-			.Insert(
+		let Handle = crate::MainThreadNext!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.NextDiagnosticCollectionID
+		) as u32;
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.DiagnosticCollections,
+			Insert(
 				Handle.to_string(),
 				json!({ "handle": Handle, "name": Name }),
-			);
+			)
+		);
 
 		dev_log!(
 			"extensions",
@@ -562,13 +563,14 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let Key = Handle.to_string();
 
-		let Removed = self
-			.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.DiagnosticCollections
-			.Remove(&Key);
+		let Removed = crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.DiagnosticCollections,
+			Remove(&Key)
+		);
 
 		if let Some(Entry) = Removed {
 			if let Some(Name) = Entry.get("name").and_then(Value::as_str) {

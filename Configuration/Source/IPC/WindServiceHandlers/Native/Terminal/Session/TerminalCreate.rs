@@ -24,6 +24,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Options = ArgVal(&Arguments, 0);
 
 	M!(RunTime

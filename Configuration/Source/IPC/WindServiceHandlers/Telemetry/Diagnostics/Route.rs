@@ -2,6 +2,7 @@
 
 /// Dispatches one `diagnostics:*` command, or `None` when unknown.
 pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
+
 	match Command {
 		"diagnostics:getSystemInfo" => {
 			let (Total, Used, Free, _) =

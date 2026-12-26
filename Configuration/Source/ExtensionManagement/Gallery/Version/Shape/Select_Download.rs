@@ -8,6 +8,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Wanted:&str,
 ) -> Result<(String, String), String> {
+
 	let Preferred = Preferred_Platform::Fn(Wanted);
 
 	if Preferred != "universal" {
@@ -15,6 +16,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			.get("downloads")
 			.and_then(|Downloads| Downloads.get(Preferred.as_str()))
 			.and_then(Value::as_str)
+
 		{
 			if !URL.is_empty() {
 				return Ok((URL.to_string(), Preferred));

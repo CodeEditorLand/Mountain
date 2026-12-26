@@ -2,6 +2,7 @@
 
 /// Ensures a provider entry exists without clearing sessions.
 pub(crate) fn Fn(Handle:u32, Kind:Kind) {
+
 	let mut Registry = LifecycleRegistry
 		.lock()
 		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -36,9 +37,11 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::{
 	super::super::Types::{
 		Kind::Enum as Kind,

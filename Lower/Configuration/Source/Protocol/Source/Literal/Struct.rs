@@ -3,6 +3,7 @@
 /// One literal occurrence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The file, relative to Mountain's root.
 	pub Source:String,
 

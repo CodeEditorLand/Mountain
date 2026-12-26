@@ -17,6 +17,7 @@ use super::Command::Command;
 /// replying, so readers observe immutable snapshots and never block on a
 /// mutex.
 pub struct WorkingCopyReactor {
+
 	/// The dirty-URI set owned by this actor.
 	DirtyURIs:HashSet<String>,
 
@@ -25,6 +26,7 @@ pub struct WorkingCopyReactor {
 }
 
 impl WorkingCopyReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -42,6 +44,7 @@ impl WorkingCopyReactor {
 }
 
 impl Reactor for WorkingCopyReactor {
+
 	type Command = Command;
 
 	type Event = ();

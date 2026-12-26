@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -22,6 +23,7 @@ fn Fn() {
 				State
 					.AddOrUpdateCustomDocument(
 						format!("doc{Index}"),
+
 						CustomDocumentStateDTO {
 							URI:Url::parse(&format!("file:///doc{Index}.md"))
 								.expect("url"),
@@ -37,6 +39,7 @@ fn Fn() {
 				State
 					.AddOrUpdateStatusBarItem(
 						format!("bar{Index}"),
+
 						StatusBarDTO {
 							EntryIdentifier:format!("bar{Index}"),
 							ItemIdentifier:format!("item{Index}"),
@@ -63,13 +66,17 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetCustomDocuments().len(),
+
 			32,
+
 			"every concurrent custom document must survive"
 		);
 
 		assert_eq!(
 			State.GetStatusBarItems().len(),
+
 			32,
+
 			"every concurrent status bar item must survive"
 		);
 
@@ -79,6 +86,7 @@ fn Fn() {
 					.GetCustomDocuments()
 					.get(&format!("doc{Index}"))
 					.map(|Document| Document.ViewType.clone()),
+
 				Some(format!("view{Index}"))
 			);
 
@@ -87,6 +95,7 @@ fn Fn() {
 					.GetStatusBarItems()
 					.get(&format!("bar{Index}"))
 					.map(|Item| Item.Text.clone()),
+
 				Some(format!("text{Index}"))
 			);
 		}
@@ -123,6 +132,7 @@ fn Fn() {
 					.Handle
 					.InsertProvider(
 						u64::from(Index),
+
 						Provider::Struct {
 							Handle:Index,
 							Identifier:"git".to_string(),
@@ -149,13 +159,17 @@ fn Fn() {
 
 		assert_eq!(
 			State.Handle.Providers(|Providers| Providers.len()),
+
 			32,
+
 			"every concurrent provider must survive"
 		);
 
 		assert_eq!(
 			State.Handle.ReadResourceMap(100, |Resources| Resources.len()),
+
 			Some(32),
+
 			"every concurrent group resource row must survive"
 		);
 	});
@@ -164,6 +178,7 @@ fn Fn() {
 use std::collections::HashMap;
 
 use url::Url;
+
 use Common::{
 	SourceControlManagement::DTO::Provider,
 	StatusBar::DTO::Struct as StatusBarDTO,

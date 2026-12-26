@@ -29,11 +29,13 @@ use super::{MethodCodec, Summary};
 /// Sorted, id-unique collection of schema-derived method codecs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Codecs {
+
 	/// Method codecs sorted by id.
 	methods:Vec<MethodCodec>,
 }
 
 impl Codecs {
+
 	/// Derive codecs from every descriptor of `Schema` that has a signature.
 	pub fn From_Schema(Schema:&Schema) -> Self {
 		let mut Methods:Vec<MethodCodec> = Schema

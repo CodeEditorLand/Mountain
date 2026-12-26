@@ -14,29 +14,42 @@
 
 /// Installs the Show/Hide/Quit menu and handlers on an existing tray icon.
 pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
+
 	let ShowItem = MenuItem::with_id(
 		AppHandle,
+
 		MenuShowID::Const,
+
 		"Show Land",
+
 		true,
+
 		None::<&str>,
 	)
 	.map_err(|Error| format!("tray show item: {}", Error))?;
 
 	let HideItem = MenuItem::with_id(
 		AppHandle,
+
 		MenuHideID::Const,
+
 		"Hide Land",
+
 		true,
+
 		None::<&str>,
 	)
 	.map_err(|Error| format!("tray hide item: {}", Error))?;
 
 	let QuitItem = MenuItem::with_id(
 		AppHandle,
+
 		MenuQuitID::Const,
+
 		"Quit Land",
+
 		true,
+
 		None::<&str>,
 	)
 	.map_err(|Error| format!("tray quit item: {}", Error))?;
@@ -47,6 +60,7 @@ pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
 	Tray.set_menu(Some(
 		Menu::with_items(
 			AppHandle,
+
 			&[&ShowItem, &HideItem, &Separator, &QuitItem],
 		)
 		.map_err(|Error| format!("tray menu: {}", Error))?,
@@ -103,4 +117,5 @@ use super::{
 	MenuShowID,
 	RevealMainWindow,
 };
+
 use crate::dev_log;

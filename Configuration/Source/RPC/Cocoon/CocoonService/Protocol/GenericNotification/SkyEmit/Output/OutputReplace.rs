@@ -19,6 +19,7 @@
 /// Replace an output channel's contents with one text block.
 #[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -47,6 +48,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
 		&Channel,
+
 		|_, Entry| {
 			Entry.Clear();
 		},
@@ -56,13 +58,17 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/clear",
+
 		json!({ "channel": Channel }),
 	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/append",
+
 		json!({ "channel": Channel, "text": Text }),
 	);
 }
@@ -71,6 +77,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// commands before emitting the clear/append pair.
 #[cfg(feature = "ReactorOutput")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -109,18 +116,23 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/clear",
+
 		json!({ "channel": Channel }),
 	);
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/append",
+
 		json!({ "channel": Channel, "text": Text }),
 	);
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

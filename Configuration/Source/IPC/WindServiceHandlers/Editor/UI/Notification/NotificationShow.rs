@@ -30,6 +30,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Message = ArgString(&Arguments, 0);
 
 	let Severity = ArgStringOr(&Arguments, 1, "info");
@@ -44,6 +45,7 @@ pub async fn Fn(
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationShow.AsStr(),
+
 		json!({
 			"actions": Actions,
 			"id": ID,
@@ -56,7 +58,9 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter};
+
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::{

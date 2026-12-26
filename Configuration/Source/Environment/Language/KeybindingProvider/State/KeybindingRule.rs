@@ -4,6 +4,7 @@
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Struct {
+
 	/// Key combination string from the contribution or registration.
 	pub(crate) key:String,
 
@@ -33,12 +34,17 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::Struct as KeybindingEntry,

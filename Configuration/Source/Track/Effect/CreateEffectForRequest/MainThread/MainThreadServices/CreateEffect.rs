@@ -73,15 +73,17 @@ pub fn Fn<R:Runtime>(
 
 				let BlockerType = ValueAt(&Parameters, 0);
 
-				let ID = State.NextBlockerID.Next();
-
-				State.PowerSaveBlockers.Insert(
-					ID.to_string(),
-					json!({
-						"id": ID,
-						"startedAt": NowMillis(),
-						"type": BlockerType,
-					}),
+				let ID = crate::MainThreadNext!(State.NextBlockerID);
+				crate::MainThreadWrite!(
+					State.PowerSaveBlockers,
+					Insert(
+						ID.to_string(),
+						json!({
+							"id": ID,
+							"startedAt": NowMillis(),
+							"type": BlockerType,
+						}),
+					)
 				);
 
 				Ok(json!(ID))
@@ -99,7 +101,13 @@ pub fn Fn<R:Runtime>(
 
 				let ID = KeyAt(&Parameters, 0);
 
-				Ok(json!(State.PowerSaveBlockers.Remove(&ID).is_some()))
+				Ok(json!(
+					crate::MainThreadWrite!(
+						State.PowerSaveBlockers,
+						Remove(&ID)
+					)
+					.is_some()
+				))
 			})
 		},
 
@@ -161,15 +169,16 @@ pub fn Fn<R:Runtime>(
 				let Features = ValueAt(&Parameters, 0);
 
 				let Active = ValueAt(&Parameters, 1).as_bool().unwrap_or(false);
-
-				State
-					.TunnelProvider
-					.Insert("active".to_string(), json!(Active));
+				crate::MainThreadWrite!(
+					State.TunnelProvider,
+					Insert("active".to_string(), json!(Active))
+				);
 
 				if Active {
-					State
-						.TunnelProvider
-						.Insert("features".to_string(), Features);
+					crate::MainThreadWrite!(
+						State.TunnelProvider,
+						Insert("features".to_string(), Features)
+					);
 
 					if let Err(Error) =
 						crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -188,7 +197,10 @@ pub fn Fn<R:Runtime>(
 						);
 					}
 				} else {
-					State.TunnelProvider.Remove("features");
+					crate::MainThreadWrite!(
+						State.TunnelProvider,
+						Remove("features")
+					);
 				}
 
 				Ok(json!(null))
@@ -203,10 +215,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State
-					.TunnelProvider
-					.Insert("remote".to_string(), ValueAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.TunnelProvider,
+					Insert("remote".to_string(), ValueAt(&Parameters, 0))
+				);
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -271,8 +283,10 @@ pub fn Fn<R:Runtime>(
 					"public": Forward.get("public").cloned().unwrap_or(json!(false)),
 					"remoteAddress": Remote,
 				});
-
-				State.Tunnels.Insert(Key, Tunnel.clone());
+				crate::MainThreadWrite!(
+					State.Tunnels,
+					Insert(Key, Tunnel.clone())
+				);
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -316,22 +330,25 @@ pub fn Fn<R:Runtime>(
 
 				let Key = format!("{}:{}", Host, Port);
 
-				if State.Tunnels.Remove(&Key).is_none() {
-					let Text = KeyText(&Remote);
+				ifcrate::MainThreadWrite!( State.Tunnels, Remove(&Key)).is_none() {
+					let Text = KeyText(&Remote);crate::MainThreadWrite!(
 
-					State.Tunnels.Remove(&Text);
+					State.Tunnels, Remove(&Text));
 				}
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"ExtHostTunnelService$closeTunnel".to_string(),
+
 						json!({ "remote": Remote, "silent": false }),
 					)
 					.await
 				{
 					dev_log!(
 						"cocoon",
+
 						"warn: [MainThreadServices] closeTunnel callback \
 						 failed: {:?}",
 						Error
@@ -341,13 +358,16 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"ExtHostTunnelService$onDidTunnelsChange".to_string(),
+
 						json!({}),
 					)
 					.await
 				{
 					dev_log!(
 						"cocoon",
+
 						"warn: [MainThreadServices] onDidTunnelsChange \
 						 failed: {:?}",
 						Error
@@ -366,10 +386,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State
-					.CandidateFilter
-					.Insert("enabled".to_string(), json!(true));
+				crate::MainThreadWrite!(
+					State.CandidateFilter,
+					Insert("enabled".to_string(), json!(true))
+				);
 
 				Ok(json!(null))
 			})
@@ -383,10 +403,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State
-					.CandidatePortSource
-					.Insert("source".to_string(), ValueAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.CandidatePortSource,
+					Insert("source".to_string(), ValueAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -406,13 +426,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 1);
 
 				if !Handle.is_empty() {
-					State.PortsAttributesProviders.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"registeredAt": NowMillis(),
-							"selector": Selector,
-						}),
+					crate::MainThreadWrite!(
+						State.PortsAttributesProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"registeredAt": NowMillis(),
+								"selector": Selector,
+							}),
+						)
 					);
 				}
 
@@ -428,8 +451,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.PortsAttributesProviders.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.PortsAttributesProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -473,10 +498,10 @@ pub fn Fn<R:Runtime>(
 				} else {
 					Candidates
 				};
-
-				State
-					.CandidatePortSource
-					.Insert("candidates".to_string(), Filtered);
+				crate::MainThreadWrite!(
+					State.CandidatePortSource,
+					Insert("candidates".to_string(), Filtered)
+				);
 
 				Ok(json!(null))
 			})
@@ -517,10 +542,10 @@ pub fn Fn<R:Runtime>(
 
 							if !ServerID.is_empty() {
 								NewServerIDs.push(ServerID.clone());
-
-								State
-									.MCPServers
-									.Insert(ServerID, Server.clone());
+								crate::MainThreadWrite!(
+									State.MCPServers,
+									Insert(ServerID, Server.clone())
+								);
 							}
 						}
 					}
@@ -543,26 +568,37 @@ pub fn Fn<R:Runtime>(
 									.iter()
 									.any(|ID| ID.as_str() == OldID)
 								{
-									State.MCPServers.Remove(OldID);
-
-									State.MCPState.Remove(OldID);
-
-									State.MCPMessages.Remove(OldID);
-
-									State.MCPLogs.Remove(OldID);
+									crate::MainThreadWrite!(
+										State.MCPServers,
+										Remove(OldID)
+									);
+									crate::MainThreadWrite!(
+										State.MCPState,
+										Remove(OldID)
+									);
+									crate::MainThreadWrite!(
+										State.MCPMessages,
+										Remove(OldID)
+									);
+									crate::MainThreadWrite!(
+										State.MCPLogs,
+										Remove(OldID)
+									);
 								}
 							}
 						}
 					}
-
-					State.MCPCollections.Insert(
-						CollectionID.clone(),
-						json!({
-							"collection": Collection,
-							"id": CollectionID,
-							"servers": Servers,
-							"updatedAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.MCPCollections,
+						Insert(
+							CollectionID.clone(),
+							json!({
+								"collection": Collection,
+								"id": CollectionID,
+								"servers": Servers,
+								"updatedAt": NowMillis(),
+							}),
+						)
 					);
 
 					// Sync the changed definition set to the extension host so
@@ -594,9 +630,10 @@ pub fn Fn<R:Runtime>(
 
 				let CollectionID = KeyAt(&Parameters, 0);
 
-				if let Some(Collection) =
-					State.MCPCollections.Remove(&CollectionID)
-				{
+				if let Some(Collection) = crate::MainThreadWrite!(
+					State.MCPCollections,
+					Remove(&CollectionID)
+				) {
 					if let Some(Array) =
 						Collection.get("servers").and_then(Value::as_array)
 					{
@@ -607,13 +644,22 @@ pub fn Fn<R:Runtime>(
 								.unwrap_or("");
 
 							if !ServerID.is_empty() {
-								State.MCPServers.Remove(ServerID);
-
-								State.MCPState.Remove(ServerID);
-
-								State.MCPMessages.Remove(ServerID);
-
-								State.MCPLogs.Remove(ServerID);
+								crate::MainThreadWrite!(
+									State.MCPServers,
+									Remove(ServerID)
+								);
+								crate::MainThreadWrite!(
+									State.MCPState,
+									Remove(ServerID)
+								);
+								crate::MainThreadWrite!(
+									State.MCPMessages,
+									Remove(ServerID)
+								);
+								crate::MainThreadWrite!(
+									State.MCPLogs,
+									Remove(ServerID)
+								);
 							}
 						}
 					}
@@ -640,13 +686,15 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.MCPLogs.Append(
-					"auth".to_string(),
-					json!({
-						"at": NowMillis(),
-						"telemetry": ValueAt(&Parameters, 0),
-					}),
+				crate::MainThreadWrite!(
+					State.MCPLogs,
+					Append(
+						"auth".to_string(),
+						json!({
+							"at": NowMillis(),
+							"telemetry": ValueAt(&Parameters, 0),
+						}),
+					)
 				);
 
 				Ok(json!(null))
@@ -665,15 +713,17 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				let URL = KeyAt(&Parameters, 1);
-
-				State.MCPLogs.Append(
-					"checks".to_string(),
-					json!({
-						"allowed": true,
-						"at": NowMillis(),
-						"serverId": ServerID,
-						"url": URL,
-					}),
+				crate::MainThreadWrite!(
+					State.MCPLogs,
+					Append(
+						"checks".to_string(),
+						json!({
+							"allowed": true,
+							"at": NowMillis(),
+							"serverId": ServerID,
+							"url": URL,
+						}),
+					)
 				);
 
 				Ok(json!(null))
@@ -718,13 +768,16 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				if !ServerID.is_empty() {
-					State.MCPState.Insert(
-						ServerID.clone(),
-						json!({
-							"at": NowMillis(),
-							"serverId": ServerID,
-							"state": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.MCPState,
+						Insert(
+							ServerID.clone(),
+							json!({
+								"at": NowMillis(),
+								"serverId": ServerID,
+								"state": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -744,13 +797,16 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				if !ServerID.is_empty() {
-					State.MCPLogs.Append(
-						ServerID,
-						json!({
-							"at": NowMillis(),
-							"level": ValueAt(&Parameters, 1),
-							"message": ValueAt(&Parameters, 2),
-						}),
+					crate::MainThreadWrite!(
+						State.MCPLogs,
+						Append(
+							ServerID,
+							json!({
+								"at": NowMillis(),
+								"level": ValueAt(&Parameters, 1),
+								"message": ValueAt(&Parameters, 2),
+							}),
+						)
 					);
 				}
 
@@ -770,7 +826,10 @@ pub fn Fn<R:Runtime>(
 				let ServerID = KeyAt(&Parameters, 0);
 
 				if !ServerID.is_empty() {
-					State.MCPMessages.Append(ServerID, ValueAt(&Parameters, 1));
+					crate::MainThreadWrite!(
+						State.MCPMessages,
+						Append(ServerID, ValueAt(&Parameters, 1))
+					);
 				}
 
 				Ok(json!(null))
@@ -799,26 +858,31 @@ pub fn Fn<R:Runtime>(
 						|| Metadata.get("displayName").is_some();
 
 					if IsSpeech {
-						State.SpeechProviders.Insert(
-							Handle.clone(),
-
-							json!({
-								"displayName": Metadata.get("displayName").cloned().unwrap_or(Value::Null),
-								"extension": Metadata.get("extension").cloned().unwrap_or(Value::Null),
-								"handle": Handle,
-								"identifier": Identifier,
-								"registeredAt": NowMillis(),
-							}),
+						crate::MainThreadWrite!(
+							State.SpeechProviders,
+							Insert(
+								Handle.clone(),
+								json!({
+									"displayName": Metadata.get("displayName").cloned().unwrap_or(Value::Null),
+									"extension": Metadata.get("extension").cloned().unwrap_or(Value::Null),
+									"handle": Handle,
+									"identifier": Identifier,
+									"registeredAt": NowMillis(),
+								}),
+							)
 						);
 					} else {
-						State.AutomationProviders.Insert(
-							Handle.clone(),
-							json!({
-								"handle": Handle,
-								"key": Identifier,
-								"metadata": Metadata,
-								"registeredAt": NowMillis(),
-							}),
+						crate::MainThreadWrite!(
+							State.AutomationProviders,
+							Insert(
+								Handle.clone(),
+								json!({
+									"handle": Handle,
+									"key": Identifier,
+									"metadata": Metadata,
+									"registeredAt": NowMillis(),
+								}),
+							)
 						);
 					}
 				}
@@ -839,17 +903,20 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.VoiceLiveProviders.Insert(
-						Handle.clone(),
-						json!({
-							"displayName": ValueAt(&Parameters, 2)
-								.get("displayName")
-								.cloned()
-								.unwrap_or(Value::Null),
-							"handle": Handle,
-							"identifier": ValueAt(&Parameters, 1),
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.VoiceLiveProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"displayName": ValueAt(&Parameters, 2)
+									.get("displayName")
+									.cloned()
+									.unwrap_or(Value::Null),
+								"handle": Handle,
+								"identifier": ValueAt(&Parameters, 1),
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -881,13 +948,16 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if !Session.is_empty() {
-					State.SpeechEvents.Append(
-						Session,
-						json!({
-							"at": NowMillis(),
-							"event": ValueAt(&Parameters, 1),
-							"kind": Kind,
-						}),
+					crate::MainThreadWrite!(
+						State.SpeechEvents,
+						Append(
+							Session,
+							json!({
+								"at": NowMillis(),
+								"event": ValueAt(&Parameters, 1),
+								"kind": Kind,
+							}),
+						)
 					);
 				}
 
@@ -914,7 +984,10 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if !ID.is_empty() {
-					State.TimelineProviders.Insert(ID, Provider);
+					crate::MainThreadWrite!(
+						State.TimelineProviders,
+						Insert(ID, Provider)
+					);
 				}
 
 				Ok(json!(null))
@@ -939,7 +1012,10 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if !ID.is_empty() {
-					State.WorkspaceTimelineProviders.Insert(ID, Provider);
+					crate::MainThreadWrite!(
+						State.WorkspaceTimelineProviders,
+						Insert(ID, Provider)
+					);
 				}
 
 				Ok(json!(null))
@@ -956,10 +1032,8 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
-
-				State.TimelineProviders.Remove(&ID);
-
-				State.TimelineEvents.Remove(&ID);
+				crate::MainThreadWrite!(State.TimelineProviders, Remove(&ID));
+				crate::MainThreadWrite!(State.TimelineEvents, Remove(&ID));
 
 				Ok(json!(null))
 			})
@@ -975,10 +1049,11 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
-
-				State.WorkspaceTimelineProviders.Remove(&ID);
-
-				State.TimelineEvents.Remove(&ID);
+				crate::MainThreadWrite!(
+					State.WorkspaceTimelineProviders,
+					Remove(&ID)
+				);
+				crate::MainThreadWrite!(State.TimelineEvents, Remove(&ID));
 
 				Ok(json!(null))
 			})
@@ -996,12 +1071,15 @@ pub fn Fn<R:Runtime>(
 				let ID = KeyAt(&Parameters, 0);
 
 				if !ID.is_empty() {
-					State.TimelineEvents.Append(
-						ID,
-						json!({
-							"at": NowMillis(),
-							"uris": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.TimelineEvents,
+						Append(
+							ID,
+							json!({
+								"at": NowMillis(),
+								"uris": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -1021,9 +1099,12 @@ pub fn Fn<R:Runtime>(
 				let ID = KeyAt(&Parameters, 0);
 
 				if !ID.is_empty() {
-					State.TimelineEvents.Append(
-						ID,
-						json!({ "at": NowMillis(), "workspace": true }),
+					crate::MainThreadWrite!(
+						State.TimelineEvents,
+						Append(
+							ID,
+							json!({ "at": NowMillis(), "workspace": true }),
+						)
 					);
 				}
 
@@ -1125,13 +1206,16 @@ pub fn Fn<R:Runtime>(
 				let File = KeyAt(&Parameters, 0);
 
 				if !File.is_empty() {
-					State.Loggers.Insert(
-						File.clone(),
-						json!({
-							"createdAt": NowMillis(),
-							"file": File,
-							"options": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.Loggers,
+						Insert(
+							File.clone(),
+							json!({
+								"createdAt": NowMillis(),
+								"file": File,
+								"options": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -1151,13 +1235,16 @@ pub fn Fn<R:Runtime>(
 				let Resource = KeyAt(&Parameters, 0);
 
 				if !Resource.is_empty() {
-					State.Loggers.Insert(
-						Resource.clone(),
-						json!({
-							"payload": ValueAt(&Parameters, 1),
-							"registeredAt": NowMillis(),
-							"resource": Resource,
-						}),
+					crate::MainThreadWrite!(
+						State.Loggers,
+						Insert(
+							Resource.clone(),
+							json!({
+								"payload": ValueAt(&Parameters, 1),
+								"registeredAt": NowMillis(),
+								"resource": Resource,
+							}),
+						)
 					);
 				}
 
@@ -1175,10 +1262,8 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Resource = KeyAt(&Parameters, 0);
-
-				State.Loggers.Remove(&Resource);
-
-				State.LogEntries.Remove(&Resource);
+				crate::MainThreadWrite!(State.Loggers, Remove(&Resource));
+				crate::MainThreadWrite!(State.LogEntries, Remove(&Resource));
 
 				Ok(json!(null))
 			})
@@ -1200,18 +1285,24 @@ pub fn Fn<R:Runtime>(
 				if !File.is_empty() {
 					if let Some(Array) = Messages.as_array() {
 						for Message in Array {
-							State.LogEntries.Append(
-								File.clone(),
-								json!({
-									"at": NowMillis(),
-									"entry": Message,
-								}),
+							crate::MainThreadWrite!(
+								State.LogEntries,
+								Append(
+									File.clone(),
+									json!({
+										"at": NowMillis(),
+										"entry": Message,
+									}),
+								)
 							);
 						}
 					} else {
-						State.LogEntries.Append(
-							File.clone(),
-							json!({ "at": NowMillis(), "entry": Messages }),
+						crate::MainThreadWrite!(
+							State.LogEntries,
+							Append(
+								File.clone(),
+								json!({ "at": NowMillis(), "entry": Messages }),
+							)
 						);
 					}
 
@@ -1232,10 +1323,15 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let File = KeyAt(&Parameters, 0);
-
-				State.Loggers.UpdateEntry(&File, |Logger| {
-					Logger.insert("flushedAt".to_string(), json!(NowMillis()));
-				});
+				crate::MainThreadWrite!(
+					State.Loggers,
+					UpdateEntry(&File, |Logger| {
+						Logger.insert(
+							"flushedAt".to_string(),
+							json!(NowMillis()),
+						);
+					})
+				);
 
 				Ok(json!(null))
 			})
@@ -1255,16 +1351,22 @@ pub fn Fn<R:Runtime>(
 				let Visibility = ValueAt(&Parameters, 1);
 
 				if State.Loggers.Contains(&Resource) {
-					State.Loggers.UpdateEntry(&Resource, |Logger| {
-						Logger.insert("visibility".to_string(), Visibility);
-					});
+					crate::MainThreadWrite!(
+						State.Loggers,
+						UpdateEntry(&Resource, move |Logger| {
+							Logger.insert("visibility".to_string(), Visibility);
+						})
+					);
 				} else {
-					State.Loggers.Insert(
-						Resource.clone(),
-						json!({
-							"resource": Resource,
-							"visibility": Visibility,
-						}),
+					crate::MainThreadWrite!(
+						State.Loggers,
+						Insert(
+							Resource.clone(),
+							json!({
+								"resource": Resource,
+								"visibility": Visibility,
+							}),
+						)
 					);
 				}
 
@@ -1282,10 +1384,12 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Message = ValueAt(&Parameters, 0);
-
-				State.LogEntries.Append(
-					"extensionHost".to_string(),
-					json!({ "at": NowMillis(), "message": Message }),
+				crate::MainThreadWrite!(
+					State.LogEntries,
+					Append(
+						"extensionHost".to_string(),
+						json!({ "at": NowMillis(), "message": Message }),
+					)
 				);
 
 				dev_log!(
@@ -1310,14 +1414,16 @@ pub fn Fn<R:Runtime>(
 				let EventName = KeyAt(&Parameters, 0);
 
 				let Data = ValueAt(&Parameters, 1);
-
-				State.LogEntries.Append(
-					"telemetry".to_string(),
-					json!({
-						"at": NowMillis(),
-						"data": Data,
-						"event": EventName,
-					}),
+				crate::MainThreadWrite!(
+					State.LogEntries,
+					Append(
+						"telemetry".to_string(),
+						json!({
+							"at": NowMillis(),
+							"data": Data,
+							"event": EventName,
+						}),
+					)
 				);
 
 				crate::otel_event!(
@@ -1349,10 +1455,12 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Error = ValueAt(&Parameters, 0);
-
-				State.LogEntries.Append(
-					"unexpectedError".to_string(),
-					json!({ "at": NowMillis(), "error": Error }),
+				crate::MainThreadWrite!(
+					State.LogEntries,
+					Append(
+						"unexpectedError".to_string(),
+						json!({ "at": NowMillis(), "error": Error }),
+					)
 				);
 
 				dev_log!(
@@ -1378,9 +1486,12 @@ pub fn Fn<R:Runtime>(
 				let ID = KeyAt(&Parameters, 0);
 
 				if !ID.is_empty() {
-					State.ManagedSocketFactories.Insert(
-						ID.clone(),
-						json!({ "id": ID, "registeredAt": NowMillis() }),
+					crate::MainThreadWrite!(
+						State.ManagedSocketFactories,
+						Insert(
+							ID.clone(),
+							json!({ "id": ID, "registeredAt": NowMillis() }),
+						)
 					);
 				}
 
@@ -1396,8 +1507,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.ManagedSocketFactories.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.ManagedSocketFactories,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -1427,13 +1540,16 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if !ID.is_empty() {
-					State.ManagedSocketEvents.Append(
-						ID,
-						json!({
-							"at": NowMillis(),
-							"kind": Kind,
-							"payload": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.ManagedSocketEvents,
+						Append(
+							ID,
+							json!({
+								"at": NowMillis(),
+								"kind": Kind,
+								"payload": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -1454,15 +1570,18 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.CommentControllers.Insert(
-						Handle.clone(),
-						json!({
-							"extensionId": ValueAt(&Parameters, 3),
-							"handle": Handle,
-							"id": KeyAt(&Parameters, 1),
-							"label": KeyAt(&Parameters, 2),
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.CommentControllers,
+						Insert(
+							Handle.clone(),
+							json!({
+								"extensionId": ValueAt(&Parameters, 3),
+								"handle": Handle,
+								"id": KeyAt(&Parameters, 1),
+								"label": KeyAt(&Parameters, 2),
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 
 					EmitCommentsChanged(
@@ -1492,10 +1611,14 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.CommentControllers.Remove(&Handle);
-
-				State.CommentingRanges.Remove(&Handle);
+				crate::MainThreadWrite!(
+					State.CommentControllers,
+					Remove(&Handle)
+				);
+				crate::MainThreadWrite!(
+					State.CommentingRanges,
+					Remove(&Handle)
+				);
 
 				for Key in State.CommentThreads.Keys() {
 					let Belongs = State
@@ -1510,7 +1633,10 @@ pub fn Fn<R:Runtime>(
 						.unwrap_or(false);
 
 					if Belongs {
-						State.CommentThreads.Remove(&Key);
+						crate::MainThreadWrite!(
+							State.CommentThreads,
+							Remove(&Key)
+						);
 					}
 				}
 
@@ -1551,19 +1677,21 @@ pub fn Fn<R:Runtime>(
 
 				if !ControllerHandle.is_empty() && !ThreadHandle.is_empty() {
 					let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
-
-					State.CommentThreads.Insert(
-						Key,
-						json!({
-							"controllerHandle": ControllerHandle,
-							"editorId": ValueAt(&Parameters, 8),
-							"extensionId": ValueAt(&Parameters, 6),
-							"isTemplate": IsTemplate,
-							"range": ValueAt(&Parameters, 4),
-							"threadHandle": ThreadHandle,
-							"threadId": KeyAt(&Parameters, 2),
-							"uri": ValueAt(&Parameters, 3),
-						}),
+					crate::MainThreadWrite!(
+						State.CommentThreads,
+						Insert(
+							Key,
+							json!({
+								"controllerHandle": ControllerHandle,
+								"editorId": ValueAt(&Parameters, 8),
+								"extensionId": ValueAt(&Parameters, 6),
+								"isTemplate": IsTemplate,
+								"range": ValueAt(&Parameters, 4),
+								"threadHandle": ThreadHandle,
+								"threadId": KeyAt(&Parameters, 2),
+								"uri": ValueAt(&Parameters, 3),
+							}),
+						)
 					);
 				}
 
@@ -1636,15 +1764,25 @@ pub fn Fn<R:Runtime>(
 					})
 					.unwrap_or(false);
 
-				if State.CommentThreads.Contains(&Key) {
-					State.CommentThreads.UpdateEntry(&Key, |Thread| {
-						Thread.insert("changes".to_string(), Changes.clone());
+				// The reactor command closure owns its captures; the template
+				// range change below still reads `Changes`.
+				let ChangesForUpdate = Changes.clone();
 
-						Thread.insert(
-							"updatedAt".to_string(),
-							json!(NowMillis()),
-						);
-					});
+				if State.CommentThreads.Contains(&Key) {
+					crate::MainThreadWrite!(
+						State.CommentThreads,
+						UpdateEntry(&Key, move |Thread| {
+							Thread.insert(
+								"changes".to_string(),
+								ChangesForUpdate.clone(),
+							);
+
+							Thread.insert(
+								"updatedAt".to_string(),
+								json!(NowMillis()),
+							);
+						})
+					);
 				}
 
 				// A range change on a template thread is mirrored to the ext
@@ -1741,10 +1879,10 @@ pub fn Fn<R:Runtime>(
 				let ControllerHandle = KeyAt(&Parameters, 0);
 
 				let ThreadHandle = KeyAt(&Parameters, 1);
-
-				State
-					.CommentThreads
-					.Remove(&format!("{}:{}", ControllerHandle, ThreadHandle));
+				crate::MainThreadWrite!(
+					State.CommentThreads,
+					Remove(&format!("{}:{}", ControllerHandle, ThreadHandle))
+				);
 
 				if let (Ok(Controller), Ok(Thread)) = (
 					ControllerHandle.parse::<u32>(),
@@ -1800,10 +1938,12 @@ pub fn Fn<R:Runtime>(
 				let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
 
 				let Visible = MethodNameOwned == "revealCommentThread";
-
-				State.CommentThreads.UpdateEntry(&Key, |Thread| {
-					Thread.insert("visible".to_string(), json!(Visible));
-				});
+				crate::MainThreadWrite!(
+					State.CommentThreads,
+					UpdateEntry(&Key, move |Thread| {
+						Thread.insert("visible".to_string(), json!(Visible));
+					})
+				);
 
 				// Revealing a thread makes its comment active in the workbench;
 				// tell the ext host through `$setActiveComment`.
@@ -1868,13 +2008,15 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.CommentControllers.UpdateEntry(&Handle, |Controller| {
-					Controller.insert(
-						"features".to_string(),
-						ValueAt(&Parameters, 1),
-					);
-				});
+				crate::MainThreadWrite!(
+					State.CommentControllers,
+					UpdateEntry(&Handle, move |Controller| {
+						Controller.insert(
+							"features".to_string(),
+							ValueAt(&Parameters, 1),
+						);
+					})
+				);
 
 				EmitCommentsChanged(
 					&run_time.Environment,
@@ -1908,12 +2050,15 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if !Handle.is_empty() {
-					State.CommentingRanges.Insert(
-						Handle.clone(),
-						json!({
-							"resourceHints": ResourceHints,
-							"updatedAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.CommentingRanges,
+						Insert(
+							Handle.clone(),
+							json!({
+								"resourceHints": ResourceHints,
+								"updatedAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -1941,12 +2086,15 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.CommentThreadsViews.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"uri": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.CommentThreadsViews,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"uri": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -1970,8 +2118,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.CommentThreadsViews.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.CommentThreadsViews,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				EmitCommentsChanged(
 					&run_time.Environment,
@@ -1997,16 +2147,19 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.CommentThreadsViews.UpdateEntry(&Handle, |View| {
-						View.insert(
-							"lastAction".to_string(),
-							json!({
-								"actionId": ValueAt(&Parameters, 1),
-								"at": NowMillis(),
-								"text": ValueAt(&Parameters, 2),
-							}),
-						);
-					});
+					crate::MainThreadWrite!(
+						State.CommentThreadsViews,
+						UpdateEntry(&Handle, move |View| {
+							View.insert(
+								"lastAction".to_string(),
+								json!({
+									"actionId": ValueAt(&Parameters, 1),
+									"at": NowMillis(),
+									"text": ValueAt(&Parameters, 2),
+								}),
+							);
+						})
+					);
 				}
 
 				EmitCommentsChanged(
@@ -2034,14 +2187,17 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.LinkPresentationProviders.Insert(
-						Handle.clone(),
-						json!({
-							"extensionId": ValueAt(&Parameters, 1),
-							"handle": Handle,
-							"id": KeyAt(&Parameters, 2),
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.LinkPresentationProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"extensionId": ValueAt(&Parameters, 1),
+								"handle": Handle,
+								"id": KeyAt(&Parameters, 2),
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -2059,8 +2215,10 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.LinkPresentationProviders.Remove(&Handle);
+				crate::MainThreadWrite!(
+					State.LinkPresentationProviders,
+					Remove(&Handle)
+				);
 
 				let mut Disposed:Vec<String> = Vec::new();
 
@@ -2077,7 +2235,10 @@ pub fn Fn<R:Runtime>(
 						.unwrap_or(false);
 
 					if Belongs {
-						State.LinkPresentationWatchers.Remove(&Key);
+						crate::MainThreadWrite!(
+							State.LinkPresentationWatchers,
+							Remove(&Key)
+						);
 
 						Disposed.push(Key);
 					}
@@ -2122,17 +2283,20 @@ pub fn Fn<R:Runtime>(
 					LinkPresentationProviderHandleOf(State, &ProviderID);
 
 				if !Handle.is_empty() {
-					State.LinkPresentationWatchers.Insert(
-						Handle.clone(),
-						json!({
-							"createdAt": NowMillis(),
-							"handle": Handle.clone(),
-							"kind": ValueAt(&Parameters, 2),
-							"presentation": Value::Null,
-							"providerHandle": ProviderHandle.map(|Value_| Value_.to_string()),
-							"providerId": ProviderID.clone(),
-							"resource": ValueAt(&Parameters, 3),
-						}),
+					crate::MainThreadWrite!(
+						State.LinkPresentationWatchers,
+						Insert(
+							Handle.clone(),
+							json!({
+								"createdAt": NowMillis(),
+								"handle": Handle.clone(),
+								"kind": ValueAt(&Parameters, 2),
+								"presentation": Value::Null,
+								"providerHandle": ProviderHandle.map(|Value_| Value_.to_string()),
+								"providerId": ProviderID.clone(),
+								"resource": ValueAt(&Parameters, 3),
+							}),
+						)
 					);
 				}
 
@@ -2155,14 +2319,22 @@ pub fn Fn<R:Runtime>(
 					.await
 					{
 						Ok(Presentation) => {
-							State.LinkPresentationWatchers.UpdateEntry(
-								&Handle.to_string(),
-								|Watcher| {
-									Watcher.insert(
-										"presentation".to_string(),
-										Presentation.clone(),
-									);
-								},
+							// The reactor command closure owns its captures;
+							// `SendLinkPresentationAccept` still needs the
+							// value.
+							let PresentationForUpdate = Presentation.clone();
+
+							crate::MainThreadWrite!(
+								State.LinkPresentationWatchers,
+								UpdateEntry(
+									&Handle.to_string(),
+									move |Watcher| {
+										Watcher.insert(
+											"presentation".to_string(),
+											PresentationForUpdate.clone(),
+										);
+									},
+								)
 							);
 
 							if let Err(Error) = SendLinkPresentationAccept(
@@ -2241,8 +2413,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.LinkPresentationWatchers.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.LinkPresentationWatchers,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				if let Ok(Handle) = KeyAt(&Parameters, 0).parse::<u32>() {
 					if let Err(Error) = SendLinkPresentationDispose(
@@ -2274,16 +2448,23 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+				crate::MainThreadWrite!(
 
-				State.LinkPresentationWatchers.UpdateEntry(
+				// The reactor command closure owns its captures; keep
+				// `Parameters` for the acceptance reply below.
+				let PresentationForUpdate = ValueAt(&Parameters, 1);
+
+				State.LinkPresentationWatchers, UpdateEntry(
 					&Handle,
-					|Watcher| {
+
+					move |Watcher| {
 						Watcher.insert(
 							"presentation".to_string(),
-							ValueAt(&Parameters, 1),
+
+							PresentationForUpdate,
 						);
 					},
-				);
+				));
 
 				if let Ok(Handle) = Handle.parse::<u32>() {
 					if let Err(Error) = SendLinkPresentationAccept(
@@ -2320,14 +2501,17 @@ pub fn Fn<R:Runtime>(
 				let ID = KeyAt(&Parameters, 0);
 
 				if !ID.is_empty() {
-					State.ProfileContentHandlers.Insert(
-						ID.clone(),
-						json!({
-							"description": KeyAt(&Parameters, 2),
-							"extensionId": ValueAt(&Parameters, 3),
-							"id": ID,
-							"name": KeyAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.ProfileContentHandlers,
+						Insert(
+							ID.clone(),
+							json!({
+								"description": KeyAt(&Parameters, 2),
+								"extensionId": ValueAt(&Parameters, 3),
+								"id": ID,
+								"name": KeyAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -2345,10 +2529,11 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
-
-				State.ProfileContentHandlers.Remove(&ID);
-
-				State.ProfileContent.Remove(&ID);
+				crate::MainThreadWrite!(
+					State.ProfileContentHandlers,
+					Remove(&ID)
+				);
+				crate::MainThreadWrite!(State.ProfileContent, Remove(&ID));
 
 				Ok(json!(null))
 			})
@@ -2366,13 +2551,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.RemoteAgentHosts.Insert(
-						Handle.clone(),
-						json!({
-							"data": ValueAt(&Parameters, 1),
-							"handle": Handle,
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.RemoteAgentHosts,
+						Insert(
+							Handle.clone(),
+							json!({
+								"data": ValueAt(&Parameters, 1),
+								"handle": Handle,
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -2388,8 +2576,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.RemoteAgentHosts.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.RemoteAgentHosts,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -2407,16 +2597,19 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.ShareProviders.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"id": KeyAt(&Parameters, 2),
-							"label": KeyAt(&Parameters, 3),
-							"priority": ValueAt(&Parameters, 4),
-							"registeredAt": NowMillis(),
-							"selector": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.ShareProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"id": KeyAt(&Parameters, 2),
+								"label": KeyAt(&Parameters, 3),
+								"priority": ValueAt(&Parameters, 4),
+								"registeredAt": NowMillis(),
+								"selector": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -2432,8 +2625,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.ShareProviders.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.ShareProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -2462,19 +2657,22 @@ pub fn Fn<R:Runtime>(
 				let Priority = URIOpenerPriorityOf(&Options);
 
 				if !ID.is_empty() {
-					State.URIOpeners.Insert(
-						ID.clone(),
-						json!({
-							"extensionId": ExtensionID.clone(),
-							"id": ID.clone(),
-							"kind": "externalUriOpener",
-							"label": Label.clone(),
-							"options": Options.clone(),
-							"priority": Priority,
-							"registeredAt": NowMillis(),
-							"schemes": Schemes.clone(),
-							"state": "Registered",
-						}),
+					crate::MainThreadWrite!(
+						State.URIOpeners,
+						Insert(
+							ID.clone(),
+							json!({
+								"extensionId": ExtensionID.clone(),
+								"id": ID.clone(),
+								"kind": "externalUriOpener",
+								"label": Label.clone(),
+								"options": Options.clone(),
+								"priority": Priority,
+								"registeredAt": NowMillis(),
+								"schemes": Schemes.clone(),
+								"state": "Registered",
+							}),
+						)
 					);
 
 					MirrorExternalURIOpener(
@@ -2499,8 +2697,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let ID = KeyAt(&Parameters, 0);
-
-				State.URIOpeners.Remove(&ID);
+				crate::MainThreadWrite!(State.URIOpeners, Remove(&ID));
 
 				{
 					use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::Struct as ExternalURIOpenerRegistration;
@@ -2546,13 +2743,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.ResourceLabelFormatters.Insert(
-						Handle.clone(),
-						json!({
-							"formatter": ValueAt(&Parameters, 1),
-							"handle": Handle,
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.ResourceLabelFormatters,
+						Insert(
+							Handle.clone(),
+							json!({
+								"formatter": ValueAt(&Parameters, 1),
+								"handle": Handle,
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -2568,8 +2768,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.ResourceLabelFormatters.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.ResourceLabelFormatters,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -2587,13 +2789,16 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.CodeMapperProviders.Insert(
-						Handle.clone(),
-						json!({
-							"handle": Handle,
-							"label": KeyAt(&Parameters, 1),
-							"registeredAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.CodeMapperProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"handle": Handle,
+								"label": KeyAt(&Parameters, 1),
+								"registeredAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -2615,9 +2820,10 @@ pub fn Fn<R:Runtime>(
 				let RequestID = KeyAt(&Parameters, 0);
 
 				if !RequestID.is_empty() {
-					State
-						.CodeMapperProgress
-						.Append(RequestID, ValueAt(&Parameters, 1));
+					crate::MainThreadWrite!(
+						State.CodeMapperProgress,
+						Append(RequestID, ValueAt(&Parameters, 1))
+					);
 				}
 
 				Ok(json!(null))
@@ -2632,8 +2838,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.CodeMapperProviders.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.CodeMapperProviders,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -2651,8 +2859,10 @@ pub fn Fn<R:Runtime>(
 
 				let URL = KeyAt(&Parameters, 0);
 
-				let ID =
-					format!("browser-tab-{}", State.NextBrowserTabID.Next());
+				let ID = format!(
+					"browser-tab-{}",
+					crate::MainThreadNext!(State.NextBrowserTabID)
+				);
 
 				let Tab = json!({
 					"favicon": Value::Null,
@@ -2663,8 +2873,10 @@ pub fn Fn<R:Runtime>(
 					"url": URL,
 					"viewColumn": ValueAt(&Parameters, 1),
 				});
-
-				State.BrowserTabs.Insert(ID.clone(), Tab.clone());
+				crate::MainThreadWrite!(
+					State.BrowserTabs,
+					Insert(ID.clone(), Tab.clone())
+				);
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -2713,8 +2925,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let BrowserID = KeyAt(&Parameters, 0);
-
-				State.BrowserTabs.Remove(&BrowserID);
+				crate::MainThreadWrite!(State.BrowserTabs, Remove(&BrowserID));
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -2748,14 +2959,17 @@ pub fn Fn<R:Runtime>(
 				let SessionID = KeyAt(&Parameters, 0);
 
 				if !SessionID.is_empty() {
-					State.CDPSessions.Insert(
-						SessionID.clone(),
-						json!({
-							"browserId": KeyAt(&Parameters, 1),
-							"messages": [],
-							"sessionId": SessionID,
-							"startedAt": NowMillis(),
-						}),
+					crate::MainThreadWrite!(
+						State.CDPSessions,
+						Insert(
+							SessionID.clone(),
+							json!({
+								"browserId": KeyAt(&Parameters, 1),
+								"messages": [],
+								"sessionId": SessionID,
+								"startedAt": NowMillis(),
+							}),
+						)
 					);
 				}
 
@@ -2773,8 +2987,7 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let SessionID = KeyAt(&Parameters, 0);
-
-				State.CDPSessions.Remove(&SessionID);
+				crate::MainThreadWrite!(State.CDPSessions, Remove(&SessionID));
 
 				if let Err(Error) =
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -2808,15 +3021,18 @@ pub fn Fn<R:Runtime>(
 				let SessionID = KeyAt(&Parameters, 0);
 
 				if !SessionID.is_empty() {
-					State.CDPSessions.UpdateEntry(&SessionID, |Session| {
-						let Messages = Session
-							.entry("messages".to_string())
-							.or_insert_with(|| json!([]));
+					crate::MainThreadWrite!(
+						State.CDPSessions,
+						UpdateEntry(&SessionID, move |Session| {
+							let Messages = Session
+								.entry("messages".to_string())
+								.or_insert_with(|| json!([]));
 
-						if let Some(Array) = Messages.as_array_mut() {
-							Array.push(ValueAt(&Parameters, 1));
-						}
-					});
+							if let Some(Array) = Messages.as_array_mut() {
+								Array.push(ValueAt(&Parameters, 1));
+							}
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -2832,16 +3048,21 @@ pub fn Fn<R:Runtime>(
 					.MainThread
 					.Services;
 
-				let ID = format!("network-{}", State.NextConnectionID.Next());
-
-				State.NetworkConnections.Insert(
-					ID.clone(),
-					json!({
-						"chunks": [],
-						"id": ID,
-						"openedAt": NowMillis(),
-						"options": ValueAt(&Parameters, 0),
-					}),
+				let ID = format!(
+					"network-{}",
+					crate::MainThreadNext!(State.NextConnectionID)
+				);
+				crate::MainThreadWrite!(
+					State.NetworkConnections,
+					Insert(
+						ID.clone(),
+						json!({
+							"chunks": [],
+							"id": ID,
+							"openedAt": NowMillis(),
+							"options": ValueAt(&Parameters, 0),
+						}),
+					)
 				);
 
 				Ok(json!(ID))
@@ -2856,8 +3077,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.NetworkConnections.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.NetworkConnections,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -2875,15 +3098,18 @@ pub fn Fn<R:Runtime>(
 				let ID = KeyAt(&Parameters, 0);
 
 				if !ID.is_empty() {
-					State.NetworkConnections.UpdateEntry(&ID, |Connection| {
-						let Chunks = Connection
-							.entry("chunks".to_string())
-							.or_insert_with(|| json!([]));
+					crate::MainThreadWrite!(
+						State.NetworkConnections,
+						UpdateEntry(&ID, move |Connection| {
+							let Chunks = Connection
+								.entry("chunks".to_string())
+								.or_insert_with(|| json!([]));
 
-						if let Some(Array) = Chunks.as_array_mut() {
-							Array.push(ValueAt(&Parameters, 1));
-						}
-					});
+							if let Some(Array) = Chunks.as_array_mut() {
+								Array.push(ValueAt(&Parameters, 1));
+							}
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -2908,9 +3134,12 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or_else(|| json!([]));
 
 				if !ID.is_empty() {
-					State.NetworkConnections.UpdateEntry(&ID, |Connection| {
-						Connection.insert("chunks".to_string(), json!([]));
-					});
+					crate::MainThreadWrite!(
+						State.NetworkConnections,
+						UpdateEntry(&ID, |Connection| {
+							Connection.insert("chunks".to_string(), json!([]));
+						})
+					);
 				}
 
 				Ok(Chunks)
@@ -2932,13 +3161,16 @@ pub fn Fn<R:Runtime>(
 				let ExtensionID = KeyAt(&Parameters, 1);
 
 				if !CallID.is_empty() {
-					State.ExtensionLocks.Insert(
-						CallID.clone(),
-						json!({
-							"acquiredAt": NowMillis(),
-							"callId": CallID,
-							"extensionId": ExtensionID,
-						}),
+					crate::MainThreadWrite!(
+						State.ExtensionLocks,
+						Insert(
+							CallID.clone(),
+							json!({
+								"acquiredAt": NowMillis(),
+								"callId": CallID,
+								"extensionId": ExtensionID,
+							}),
+						)
 					);
 				}
 
@@ -2954,8 +3186,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.ExtensionLocks.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.ExtensionLocks,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -2974,34 +3208,42 @@ pub fn Fn<R:Runtime>(
 
 				if !ExtensionID.is_empty() {
 					if !State.Extensions.Contains(&ExtensionID) {
-						State.Extensions.Insert(
-							ExtensionID.clone(),
-							json!({ "extensionId": ExtensionID }),
+						crate::MainThreadWrite!(
+							State.Extensions,
+							Insert(
+								ExtensionID.clone(),
+								json!({ "extensionId": ExtensionID }),
+							)
 						);
 					}
+					crate::MainThreadWrite!(
+						State.Extensions,
+						UpdateEntry(&ExtensionID, move |Extension| {
+							Extension
+								.insert("active".to_string(), json!(false));
 
-					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
-						Extension.insert("active".to_string(), json!(false));
+							Extension.insert(
+								"activateRequestedAt".to_string(),
+								json!(NowMillis()),
+							);
 
-						Extension.insert(
-							"activateRequestedAt".to_string(),
-							json!(NowMillis()),
-						);
+							Extension.insert(
+								"reason".to_string(),
+								ValueAt(&Parameters, 1),
+							);
 
-						Extension.insert(
-							"reason".to_string(),
-							ValueAt(&Parameters, 1),
-						);
+							Extension.insert(
+								"state".to_string(),
+								json!("activating"),
+							);
 
-						Extension
-							.insert("state".to_string(), json!("activating"));
+							Extension.remove("error");
 
-						Extension.remove("error");
+							Extension.remove("failedAt");
 
-						Extension.remove("failedAt");
-
-						Extension.remove("missingExtensionDependency");
-					});
+							Extension.remove("missingExtensionDependency");
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -3021,29 +3263,37 @@ pub fn Fn<R:Runtime>(
 
 				if !ExtensionID.is_empty() {
 					if !State.Extensions.Contains(&ExtensionID) {
-						State.Extensions.Insert(
-							ExtensionID.clone(),
-							json!({ "extensionId": ExtensionID }),
+						crate::MainThreadWrite!(
+							State.Extensions,
+							Insert(
+								ExtensionID.clone(),
+								json!({ "extensionId": ExtensionID }),
+							)
 						);
 					}
+					crate::MainThreadWrite!(
+						State.Extensions,
+						UpdateEntry(&ExtensionID, |Extension| {
+							Extension
+								.insert("active".to_string(), json!(false));
 
-					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
-						Extension.insert("active".to_string(), json!(false));
+							Extension.insert(
+								"state".to_string(),
+								json!("activating"),
+							);
 
-						Extension
-							.insert("state".to_string(), json!("activating"));
+							Extension.insert(
+								"willActivateAt".to_string(),
+								json!(NowMillis()),
+							);
 
-						Extension.insert(
-							"willActivateAt".to_string(),
-							json!(NowMillis()),
-						);
+							Extension.remove("error");
 
-						Extension.remove("error");
+							Extension.remove("failedAt");
 
-						Extension.remove("failedAt");
-
-						Extension.remove("missingExtensionDependency");
-					});
+							Extension.remove("missingExtensionDependency");
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -3063,43 +3313,50 @@ pub fn Fn<R:Runtime>(
 
 				if !ExtensionID.is_empty() {
 					if !State.Extensions.Contains(&ExtensionID) {
-						State.Extensions.Insert(
-							ExtensionID.clone(),
-							json!({ "extensionId": ExtensionID }),
+						crate::MainThreadWrite!(
+							State.Extensions,
+							Insert(
+								ExtensionID.clone(),
+								json!({ "extensionId": ExtensionID }),
+							)
 						);
 					}
+					crate::MainThreadWrite!(
+						State.Extensions,
+						UpdateEntry(&ExtensionID, move |Extension| {
+							Extension.insert("active".to_string(), json!(true));
 
-					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
-						Extension.insert("active".to_string(), json!(true));
+							Extension.insert(
+								"state".to_string(),
+								json!("activated"),
+							);
 
-						Extension
-							.insert("state".to_string(), json!("activated"));
+							Extension.insert(
+								"activatedAt".to_string(),
+								json!(NowMillis()),
+							);
 
-						Extension.insert(
-							"activatedAt".to_string(),
-							json!(NowMillis()),
-						);
+							Extension.insert(
+								"activationTimes".to_string(),
+								json!({
+									"activateCallTime": ValueAt(&Parameters, 2),
+									"activateResolvedTime": ValueAt(&Parameters, 3),
+									"codeLoadingTime": ValueAt(&Parameters, 1),
+								}),
+							);
 
-						Extension.insert(
-							"activationTimes".to_string(),
-							json!({
-								"activateCallTime": ValueAt(&Parameters, 2),
-								"activateResolvedTime": ValueAt(&Parameters, 3),
-								"codeLoadingTime": ValueAt(&Parameters, 1),
-							}),
-						);
+							Extension.insert(
+								"reason".to_string(),
+								ValueAt(&Parameters, 4),
+							);
 
-						Extension.insert(
-							"reason".to_string(),
-							ValueAt(&Parameters, 4),
-						);
+							Extension.remove("error");
 
-						Extension.remove("error");
+							Extension.remove("failedAt");
 
-						Extension.remove("failedAt");
-
-						Extension.remove("missingExtensionDependency");
-					});
+							Extension.remove("missingExtensionDependency");
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -3119,30 +3376,39 @@ pub fn Fn<R:Runtime>(
 
 				if !ExtensionID.is_empty() {
 					if !State.Extensions.Contains(&ExtensionID) {
-						State.Extensions.Insert(
-							ExtensionID.clone(),
-							json!({ "extensionId": ExtensionID }),
+						crate::MainThreadWrite!(
+							State.Extensions,
+							Insert(
+								ExtensionID.clone(),
+								json!({ "extensionId": ExtensionID }),
+							)
 						);
 					}
+					crate::MainThreadWrite!(
+						State.Extensions,
+						UpdateEntry(&ExtensionID, move |Extension| {
+							Extension
+								.insert("active".to_string(), json!(false));
 
-					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
-						Extension.insert("active".to_string(), json!(false));
+							Extension
+								.insert("state".to_string(), json!("failed"));
 
-						Extension.insert("state".to_string(), json!("failed"));
+							Extension.insert(
+								"error".to_string(),
+								ValueAt(&Parameters, 1),
+							);
 
-						Extension.insert(
-							"error".to_string(),
-							ValueAt(&Parameters, 1),
-						);
+							Extension.insert(
+								"missingExtensionDependency".to_string(),
+								ValueAt(&Parameters, 2),
+							);
 
-						Extension.insert(
-							"missingExtensionDependency".to_string(),
-							ValueAt(&Parameters, 2),
-						);
-
-						Extension
-							.insert("failedAt".to_string(), json!(NowMillis()));
-					});
+							Extension.insert(
+								"failedAt".to_string(),
+								json!(NowMillis()),
+							);
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -3162,24 +3428,29 @@ pub fn Fn<R:Runtime>(
 
 				if !ExtensionID.is_empty() {
 					if !State.Extensions.Contains(&ExtensionID) {
-						State.Extensions.Insert(
-							ExtensionID.clone(),
-							json!({ "extensionId": ExtensionID }),
+						crate::MainThreadWrite!(
+							State.Extensions,
+							Insert(
+								ExtensionID.clone(),
+								json!({ "extensionId": ExtensionID }),
+							)
 						);
 					}
+					crate::MainThreadWrite!(
+						State.Extensions,
+						UpdateEntry(&ExtensionID, move |Extension| {
+							let Errors = Extension
+								.entry("runtimeErrors".to_string())
+								.or_insert_with(|| json!([]));
 
-					State.Extensions.UpdateEntry(&ExtensionID, |Extension| {
-						let Errors = Extension
-							.entry("runtimeErrors".to_string())
-							.or_insert_with(|| json!([]));
-
-						if let Some(Array) = Errors.as_array_mut() {
-							Array.push(json!({
-								"at": NowMillis(),
-								"error": ValueAt(&Parameters, 1),
-							}));
-						}
-					});
+							if let Some(Array) = Errors.as_array_mut() {
+								Array.push(json!({
+									"at": NowMillis(),
+									"error": ValueAt(&Parameters, 1),
+								}));
+							}
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -3194,10 +3465,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State
-					.PerformanceMarks
-					.Insert("marks".to_string(), ValueAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.PerformanceMarks,
+					Insert("marks".to_string(), ValueAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -3217,13 +3488,15 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.DocumentEvents.Append(
-					MethodNameOwned.clone(),
-					json!({
-						"at": NowMillis(),
-						"parameters": Parameters.clone(),
-					}),
+				crate::MainThreadWrite!(
+					State.DocumentEvents,
+					Append(
+						MethodNameOwned.clone(),
+						json!({
+							"at": NowMillis(),
+							"parameters": Parameters.clone(),
+						}),
+					)
 				);
 
 				// Full custom-editor document state lives in
@@ -3423,13 +3696,15 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Services;
-
-				State.DocumentEvents.Append(
-					"onVirtualDocumentChange".to_string(),
-					json!({
-						"at": NowMillis(),
-						"parameters": Parameters.clone(),
-					}),
+				crate::MainThreadWrite!(
+					State.DocumentEvents,
+					Append(
+						"onVirtualDocumentChange".to_string(),
+						json!({
+							"at": NowMillis(),
+							"parameters": Parameters.clone(),
+						}),
+					)
 				);
 
 				let (URIValue, ContentValue) = match &Parameters {
@@ -3685,12 +3960,15 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.AutomationStates.Insert(
-						format!("details:{}", Handle),
-						json!({
-							"at": NowMillis(),
-							"details": ValueAt(&Parameters, 1),
-						}),
+					crate::MainThreadWrite!(
+						State.AutomationStates,
+						Insert(
+							format!("details:{}", Handle),
+							json!({
+								"at": NowMillis(),
+								"details": ValueAt(&Parameters, 1),
+							}),
+						)
 					);
 				}
 
@@ -3708,16 +3986,20 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
+				crate::MainThreadWrite!(
+					State.AutomationProviders,
+					UpdateEntry(&Handle, move |Provider| {
+						Provider.insert(
+							"integration".to_string(),
+							ValueAt(&Parameters, 1),
+						);
 
-				State.AutomationProviders.UpdateEntry(&Handle, |Provider| {
-					Provider.insert(
-						"integration".to_string(),
-						ValueAt(&Parameters, 1),
-					);
-
-					Provider
-						.insert("changedAt".to_string(), json!(NowMillis()));
-				});
+						Provider.insert(
+							"changedAt".to_string(),
+							json!(NowMillis()),
+						);
+					})
+				);
 
 				Ok(json!(null))
 			})
@@ -3733,11 +4015,15 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.AutomationProviders.UpdateEntry(&Handle, |Provider| {
-					Provider
-						.insert("changedAt".to_string(), json!(NowMillis()));
-				});
+				crate::MainThreadWrite!(
+					State.AutomationProviders,
+					UpdateEntry(&Handle, |Provider| {
+						Provider.insert(
+							"changedAt".to_string(),
+							json!(NowMillis()),
+						);
+					})
+				);
 
 				Ok(json!(null))
 			})
@@ -3756,8 +4042,10 @@ pub fn Fn<R:Runtime>(
 
 				let Request = ValueAt(&Parameters, 1);
 
-				let RunID =
-					format!("automation-run-{}", State.NextAutomationID.Next());
+				let RunID = format!(
+					"automation-run-{}",
+					crate::MainThreadNext!(State.NextAutomationID)
+				);
 
 				let mut Run = Request;
 
@@ -3770,8 +4058,10 @@ pub fn Fn<R:Runtime>(
 
 					Object.insert("state".to_string(), json!("running"));
 				}
-
-				State.AutomationRuns.Insert(RunID, Run.clone());
+				crate::MainThreadWrite!(
+					State.AutomationRuns,
+					Insert(RunID, Run.clone())
+				);
 
 				Ok(Run)
 			})
@@ -3789,12 +4079,17 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				let RunID = KeyAt(&Parameters, 1);
+				crate::MainThreadWrite!(
+					State.AutomationRuns,
+					UpdateEntry(&RunID, move |Run| {
+						Run.insert(
+							"reconciledAt".to_string(),
+							json!(NowMillis()),
+						);
 
-				State.AutomationRuns.UpdateEntry(&RunID, |Run| {
-					Run.insert("reconciledAt".to_string(), json!(NowMillis()));
-
-					Run.insert("reconciledBy".to_string(), json!(Handle));
-				});
+						Run.insert("reconciledBy".to_string(), json!(Handle));
+					})
+				);
 
 				Ok(json!(null))
 			})
@@ -3829,15 +4124,17 @@ pub fn Fn<R:Runtime>(
 				} else {
 					Current
 				};
-
-				State.AutomationStates.Insert(
-					Handle.clone(),
-					json!({
-						"handle": Handle,
-						"revision": Revision,
-						"updatedAt": NowMillis(),
-						"value": ValueText,
-					}),
+				crate::MainThreadWrite!(
+					State.AutomationStates,
+					Insert(
+						Handle.clone(),
+						json!({
+							"handle": Handle,
+							"revision": Revision,
+							"updatedAt": NowMillis(),
+							"value": ValueText,
+						}),
+					)
 				);
 
 				Ok(json!({
@@ -3862,18 +4159,20 @@ pub fn Fn<R:Runtime>(
 					.Services;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.AutomationStates.UpdateEntry(&Handle, |Entry| {
-					Entry.insert(
-						"disabled".to_string(),
-						json!({
-							"at": NowMillis(),
-							"expectedRevision": ValueAt(&Parameters, 2),
-							"optionId": KeyAt(&Parameters, 1),
-							"reason": ValueAt(&Parameters, 3),
-						}),
-					);
-				});
+				crate::MainThreadWrite!(
+					State.AutomationStates,
+					UpdateEntry(&Handle, move |Entry| {
+						Entry.insert(
+							"disabled".to_string(),
+							json!({
+								"at": NowMillis(),
+								"expectedRevision": ValueAt(&Parameters, 2),
+								"optionId": KeyAt(&Parameters, 1),
+								"reason": ValueAt(&Parameters, 3),
+							}),
+						);
+					})
+				);
 
 				Ok(json!(null))
 			})

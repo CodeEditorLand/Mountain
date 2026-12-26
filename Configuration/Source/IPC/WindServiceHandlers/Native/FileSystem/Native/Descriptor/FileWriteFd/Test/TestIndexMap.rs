@@ -3,8 +3,10 @@
 /// A stringified index map yields bytes in index order.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		ExtractBytes(&json!({ "0": 104, "1": 105 })),
+
 		Some(vec![104, 105])
 	);
 }

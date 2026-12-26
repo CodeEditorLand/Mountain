@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Peek: Peek
 
-impl Struct {
+impl Legacy {
 	/// Returns the current value without incrementing.
 	pub fn Peek(&self) -> u64 { self.Value.load(AtomicOrdering::Relaxed) }
 }
@@ -17,4 +17,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::Legacy;

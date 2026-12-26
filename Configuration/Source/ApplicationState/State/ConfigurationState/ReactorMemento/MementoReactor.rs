@@ -1,0 +1,127 @@
+//! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::MementoReactor: MementoReactor
+
+use std::{collections::HashMap, ops::ControlFlow, sync::Arc};
+
+use ::Reactor::{
+	Actor::{Outbox, Reactor},
+	Latest,
+};
+
+use bbtree::BBTreeMap;
+
+use serde_json::Value;
+
+use super::{Command::Command, Snapshot::Type as SnapshotMap};
+
+/// Typed reactor that solely owns one memento scope's map.
+///
+/// The map starts as a copy of the snapshot handed over at spawn time.
+/// Afterwards this actor is the only writer: every mutation updates the owned
+/// map, publishes a fresh immutable `Arc<SnapshotMap>` to the shared `Latest`,
+/// and then replies, so readers observe immutable snapshots and never block on
+/// a mutex.
+pub struct MementoReactor {
+
+	/// The scope map owned by this actor.
+	Map:SnapshotMap,
+
+	/// Latest-value cell shared with the scope handle's snapshot readers.
+	Snapshot:Latest<Arc<SnapshotMap>>,
+}
+
+impl MementoReactor {
+
+	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
+	/// to `Snapshot`.
+	pub fn new(
+		Initial:Arc<SnapshotMap>,
+
+		Snapshot:Latest<Arc<SnapshotMap>>,
+	) -> Self {
+		let mut Map:SnapshotMap = BBTreeMap::new();
+
+		let _ = Initial.scan::<String, ()>(.., |Key, Stored| {
+			let _ = Map.insert(Key.clone(), Stored.clone());
+
+			ControlFlow::Continue(())
+		});
+
+		Self { Map, Snapshot }
+	}
+
+	/// Publishes a fresh immutable snapshot of the owned map.
+	fn Publish(&self) {
+		let Next:SnapshotMap = BBTreeMap::new();
+
+		let _ = self.Map.scan::<String, ()>(.., |Key, Stored| {
+			let _ = Next.insert(Key.clone(), Stored.clone());
+
+			ControlFlow::Continue(())
+		});
+
+		self.Snapshot.publish(Arc::new(Next));
+	}
+}
+
+impl Reactor for MementoReactor {
+
+	type Command = Command;
+
+	type Event = ();
+
+	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+		match command {
+			Command::GetValue { key, reply } => {
+				let Stored =
+					self.Map.read(key.as_str(), |_, Value| Value.clone());
+
+				let _ = reply.send(Stored);
+			},
+
+			Command::GetAll { reply } => {
+				let All:HashMap<String, Value> =
+					self.Map.range_cloned::<String, _>(..).collect();
+
+				let _ = reply.send(All);
+			},
+
+			Command::SetValue { key, value, reply } => {
+				let _ = self.Map.insert(key, value);
+
+				self.Publish();
+
+				let _ = reply.send(());
+			},
+
+			Command::ClearValue { key, reply } => {
+				let _ = self.Map.remove(key.as_str());
+
+				self.Publish();
+
+				let _ = reply.send(());
+			},
+
+			Command::ReplaceAll { storage, reply } => {
+				let mut Next:SnapshotMap = BBTreeMap::new();
+
+				for (Key, Value) in storage {
+					let _ = Next.insert(Key, Value);
+				}
+
+				self.Map = Next;
+
+				self.Publish();
+
+				let _ = reply.send(());
+			},
+
+			Command::ClearAll { reply } => {
+				self.Map = BBTreeMap::new();
+
+				self.Publish();
+
+				let _ = reply.send(());
+			},
+		}
+	}
+}

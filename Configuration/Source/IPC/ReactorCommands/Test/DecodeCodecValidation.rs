@@ -44,6 +44,7 @@ use crate::IPC::{
 
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind:ArgKind::Enum) -> Value {
+
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => {
 			json!("/tmp/land codec validation/plain.txt")
@@ -61,6 +62,7 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
 fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
+
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
@@ -76,6 +78,7 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 
 /// Place one argument value at the position named by `Spec.source`.
 fn Place(Args:&mut Vec<Value>, Spec:&ArgSpec::Struct, Value:Value) {
+
 	match Spec.source {
 		ArgSource::Enum::Positional(Index) => {
 			while Args.len() <= Index {
@@ -119,6 +122,7 @@ fn Place(Args:&mut Vec<Value>, Spec:&ArgSpec::Struct, Value:Value) {
 
 /// Build valid arguments for every declared argument of `Command`.
 fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
+
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Spec in Command.args {
@@ -130,6 +134,7 @@ fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
 
 /// The structured error path expected for a value read from `Source`.
 fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
+
 	match Source {
 		ArgSource::Enum::Positional(Index) => {
 			vec!["args".to_string(), format!("[{Index}]")]
@@ -148,6 +153,7 @@ fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
 /// The exact error string the manual decoder returns for `Bad` at `Spec`, or
 /// `None` when the manual decoder accepts (coerces) the value.
 fn Expected_Invalid_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
+
 	match Spec.kind {
 		ArgKind::Enum::Path => Some(
 			"File path must be a string or URI object with path/fsPath field"
@@ -176,6 +182,7 @@ fn Expected_Invalid_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
 
 #[test]
 fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
+
 	let Commands = All::Fn();
 
 	assert_eq!(Commands.len(), 12);
@@ -188,19 +195,25 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 		assert!(
 			Decode::Validate::Fn(Command.wire, &Args).is_ok(),
+
 			"adapter rejected valid args for {}: {Args:?}",
+
 			Command.wire
 		);
 
 		assert!(
 			Codec.Validate_Args(&Args).is_ok(),
+
 			"strict codec rejected valid args for {}",
+
 			Command.wire
 		);
 
 		assert!(
 			Codec.Validate_Args_For_Decode(&Args).is_ok(),
+
 			"decode codec rejected valid args for {}",
+
 			Command.wire
 		);
 
@@ -210,6 +223,7 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 			};
 
 			let Some(Expected_Manual) = Expected_Invalid_Error(Spec, &Bad)
+
 			else {
 				// Optional bool coercion: decode-compatible validation
 				// accepts it even though strict validation rejects it.
@@ -219,15 +233,21 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 				assert!(
 					Decode::Validate::Fn(Command.wire, &Coerced).is_ok(),
+
 					"adapter rejected coerced arg {} for {}",
+
 					Spec.name,
+
 					Command.wire
 				);
 
 				assert!(
 					Codec.Validate_Args(&Coerced).is_err(),
+
 					"strict codec accepted non-boolean {} for {}",
+
 					Spec.name,
+
 					Command.wire
 				);
 
@@ -243,38 +263,57 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 			assert_eq!(
 				Error.path,
+
 				Expected_Path(Spec.source),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
 			assert_eq!(
 				Error.expected,
+
 				Codec.args[Index].shape.Describe(),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
 			assert!(
 				!Error.actual.is_empty() && !Error.message.is_empty(),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
 			assert_eq!(
 				Error.to_string(),
+
 				format!(
 					"at {}: expected {}, got {}: {}",
+
 					Error.Location(),
+
 					Error.expected,
+
 					Error.actual,
+
 					Error.message
 				),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
@@ -284,14 +323,19 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 			assert_eq!(
 				Manual, Expected_Manual,
+
 				"wire {} arg {}",
+
 				Command.wire, Spec.name
 			);
 
 			assert_ne!(
 				Manual,
+
 				Error.to_string(),
+
 				"decode error must not be rewritten by validation for {}",
+
 				Command.wire
 			);
 		}
@@ -314,9 +358,13 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 			assert_eq!(
 				Error.path,
+
 				Expected_Path(Spec.source),
+
 				"wire {} missing {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
@@ -325,10 +373,14 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 			assert!(
 				Error.message.contains(&format!(
 					"missing required argument \"{}\"",
+
 					Spec.name
 				)),
+
 				"wire {}: {}",
+
 				Command.wire,
+
 				Error.message
 			);
 
@@ -337,9 +389,13 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 			assert_eq!(
 				Manual,
+
 				format!("Missing {}", Spec.name),
+
 				"wire {} missing {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 		}
@@ -348,6 +404,7 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 
 #[test]
 fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
+
 	let Delete =
 		DescriptorCodec::For("file:delete").expect("file:delete codec");
 
@@ -357,6 +414,7 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 	// `arguments[1].recursive`, not by declaration-order position.
 	assert_eq!(
 		Delete.args[1].source,
+
 		crate::IPC::ReactorCodecs::DescriptorArgSource::Field {
 			index:1,
 			key:"recursive",
@@ -365,11 +423,17 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 
 	for Value in [
 		json!(true),
+
 		json!(false),
+
 		json!("yes"),
+
 		json!(42),
+
 		json!(null),
+
 		json!([]),
+
 		json!({"nested": true}),
 	] {
 		let Args = vec![json!(Dir), json!({"recursive": Value.clone()})];
@@ -377,20 +441,25 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 		assert!(
 			Decode::Validate::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Delete,
+
 				&Args
 			)
 			.is_ok(),
+
 			"adapter rejected coerced recursive {Value}"
 		);
 
 		assert_eq!(
 			Delete.Validate_Args(&Args).is_ok(),
+
 			Value.is_boolean(),
+
 			"strict codec disagreed for recursive {Value}"
 		);
 
 		let Decoded = Decode::Fn::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Delete,
+
 			&Args,
 		)
 		.unwrap_or_else(|Error| {
@@ -402,7 +471,9 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 			Command::Enum::Delete { recursive, .. } => {
 				assert_eq!(
 					recursive,
+
 					Value.as_bool().unwrap_or(false),
+
 					"recursive {Value}"
 				);
 			},
@@ -417,14 +488,17 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 		assert!(
 			Decode::Validate::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Delete,
+
 				&Args
 			)
 			.is_ok(),
+
 			"adapter rejected non-object second arg {Second}"
 		);
 
 		let Decoded = Decode::Fn::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Delete,
+
 			&Args,
 		)
 		.unwrap()
@@ -443,22 +517,31 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 	// `PathExtraction`.
 	for Replacement in [
 		json!({"fsPath":"C:\\land codec validation\\file.txt","scheme":"file"}),
+
 		json!({"path":"/tmp/land codec validation/file.txt","scheme":"file"}),
+
 		json!({"external":"file:///tmp/land%20codec%20validation/file.txt"}),
 	] {
 		for Wire in [
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			Store::Foundation::Vocabulary::IPC::File_Stat,
+
 			Store::Foundation::Vocabulary::IPC::File_Exists,
+
 			Store::Foundation::Vocabulary::IPC::File_Realpath,
+
 			Store::Foundation::Vocabulary::IPC::File_Readdir,
+
 			Store::Foundation::Vocabulary::IPC::File_Mkdir,
+
 			Store::Foundation::Vocabulary::IPC::File_Delete,
 		] {
 			let Args = vec![Replacement.clone()];
 
 			assert!(
 				Decode::Validate::Fn(Wire, &Args).is_ok(),
+
 				"adapter rejected URI path {Replacement} for {Wire}"
 			);
 
@@ -475,6 +558,7 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 
 #[test]
 fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
+
 	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
 
 	let Codec = DescriptorCodec::For(Wire).expect("writeFile codec");
@@ -483,14 +567,23 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 
 	let Good = [
 		json!("hello UTF-8 \u{00e9}"),
+
 		json!([0, 1, 255]),
+
 		json!([0, 1, 255, 256, -1, "dropped"]),
+
 		json!([]),
+
 		json!({ "buffer": [9, 8, 7] }),
+
 		json!({ "buffer": [true, "dropped", 256] }),
+
 		json!({ "buffer": "aGk=" }),
+
 		json!({ "buffer": "%%% not base64 %%%" }),
+
 		json!({ "key": "value" }),
+
 		json!(""),
 	];
 
@@ -499,11 +592,13 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 
 		assert!(
 			Decode::Validate::Fn(Wire, &Args).is_ok(),
+
 			"adapter rejected content {Content}"
 		);
 
 		assert!(
 			Codec.Validate_Args(&Args).is_ok(),
+
 			"strict codec rejected content {Content}"
 		);
 
@@ -528,10 +623,15 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 
 	for Bad in [
 		json!(42),
+
 		json!(true),
+
 		json!(null),
+
 		json!({ "buffer": 42 }),
+
 		json!({ "buffer": true }),
+
 		json!({ "buffer": null }),
 	] {
 		let Args = vec![json!(Plain), Bad.clone()];
@@ -545,7 +645,9 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 
 		assert!(
 			Error.expected.contains("buffer"),
+
 			"expected: {}",
+
 			Error.expected
 		);
 
@@ -558,19 +660,27 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 
 #[test]
 fn Adapter_Is_A_Noop_For_Unsupported_Wires() {
+
 	for Wire in [
 		"",
+
 		"file:read",
+
 		"file:write",
+
 		"file:readBinary",
+
 		"file:writeBinary",
+
 		"file:renameFileAtomic",
+
 		"file:notACommand",
 	] {
 		assert!(DescriptorCodec::For(Wire).is_none(), "wire {Wire}");
 
 		assert!(
 			Decode::Validate::Fn(Wire, &[json!(42)]).is_ok(),
+
 			"adapter must not validate unknown wire {Wire}"
 		);
 	}
@@ -578,6 +688,7 @@ fn Adapter_Is_A_Noop_For_Unsupported_Wires() {
 
 #[test]
 fn Dispatch_With_Codecs_Returns_Legacy_Errors_Without_Dispatching() {
+
 	super::Support::Run(async {
 		let Read = Store::Foundation::Vocabulary::IPC::File_Read_File;
 
@@ -586,11 +697,13 @@ fn Dispatch_With_Codecs_Returns_Legacy_Errors_Without_Dispatching() {
 		// The adapter rejects the same inputs structurally...
 		assert!(
 			Decode::Validate::Fn(Read, &[json!(42)]).is_err(),
+
 			"adapter must reject numeric path"
 		);
 
 		assert!(
 			Decode::Validate::Fn(Write, &[json!("/tmp/a"), json!(42)]).is_err(),
+
 			"adapter must reject numeric content"
 		);
 
@@ -598,6 +711,7 @@ fn Dispatch_With_Codecs_Returns_Legacy_Errors_Without_Dispatching() {
 		// and never reaches a handler.
 		assert_eq!(
 			crate::IPC::ReactorCommands::Dispatch::Try::Fn(Read, &[]).await,
+
 			Some(Err("Missing file path".to_string()))
 		);
 
@@ -614,12 +728,15 @@ fn Dispatch_With_Codecs_Returns_Legacy_Errors_Without_Dispatching() {
 		assert_eq!(
 			crate::IPC::ReactorCommands::Dispatch::Try::Fn(
 				Write,
+
 				&[
 					json!("/tmp/land codec validation/never-written.txt"),
+
 					json!(42)
 				]
 			)
 			.await,
+
 			Some(Err("File content must be a string or VSBuffer".to_string()))
 		);
 	});

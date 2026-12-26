@@ -2,6 +2,7 @@
 
 /// Returns `<folder>/.vscode/settings.json` for a local folder URI.
 pub(crate) fn Fn(Folder:&WorkSpaceFolderStateDTO) -> Option<PathBuf> {
+
 	Folder
 		.URI
 		.to_file_path()
@@ -17,12 +18,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

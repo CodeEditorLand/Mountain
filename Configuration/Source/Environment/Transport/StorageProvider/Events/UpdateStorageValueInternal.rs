@@ -15,6 +15,7 @@ pub(crate) async fn Fn(
 
 	ExpiresAt:Option<u64>,
 ) -> Result<(), Error_Common::Enum> {
+
 	let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 	// Per-key updates fire at every workbench state change (sidebar view
@@ -26,8 +27,11 @@ pub(crate) async fn Fn(
 	} else {
 		dev_log!(
 			"storage-verbose",
+
 			"[StorageProvider] Updating value in {} scope for key: {}",
+
 			ScopeName,
+
 			Key
 		);
 	}
@@ -46,13 +50,27 @@ pub(crate) async fn Fn(
 		}
 	}
 
+	#[cfg(not(feature = "ReactorMementos"))]
 	let StorageMap = if IsGlobalScope {
 		env.ApplicationState.Configuration.MementoGlobalStorage.clone()
 	} else {
 		env.ApplicationState.Configuration.MementoWorkSpaceStorage.clone()
 	};
 
+	#[cfg(feature = "ReactorMementos")]
+	let StorageHandle = if IsGlobalScope {
+		&env.ApplicationState.Configuration.MementoGlobalStorage
+	} else {
+		&env.ApplicationState.Configuration.MementoWorkSpaceStorage
+	};
+
+	#[cfg(feature = "ReactorMementos")]
+	let StorageMap = StorageHandle.WorkingCopy();
+
 	if MigrateStorageMap(&StorageMap) {
+		#[cfg(feature = "ReactorMementos")]
+		StorageHandle.ReplaceSnapshot(&StorageMap).await;
+
 		QueueStorageWrite(env, IsGlobalScope, StorageMap.clone());
 	}
 
@@ -69,8 +87,11 @@ pub(crate) async fn Fn(
 
 	CheckSingleWriteQuota(
 		&StorageMap,
+
 		&Key,
+
 		StoredValue.as_ref(),
+
 		"ValueToSet",
 	)?;
 
@@ -78,21 +99,35 @@ pub(crate) async fn Fn(
 	// snapshots it when the timer fires.
 	match StoredValue {
 		Some(Value) => {
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.SetValue(Key.clone(), Value.clone()).await;
+
 			let _ = StorageMap.insert(Key.clone(), Value);
 		},
 
 		None => {
 			StorageMap.remove(&Key);
+
+			#[cfg(feature = "ReactorMementos")]
+			StorageHandle.ClearValue(&Key).await;
 		},
 	}
 
+	#[cfg(not(feature = "ReactorMementos"))]
 	QueueStorageWrite(env, IsGlobalScope, StorageMap);
+
+	#[cfg(feature = "ReactorMementos")]
+	QueueStorageWrite(env, IsGlobalScope, StorageHandle.Snapshot());
 
 	EmitStorageChanged(
 		env,
+
 		IsGlobalScope,
+
 		Some(Key.as_str()),
+
 		Deleted,
+
 		if Deleted { None } else { ValueToSet.as_ref() },
 	);
 
@@ -117,17 +152,24 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::{
@@ -144,4 +186,5 @@ use super::{
 	EmitStorageChanged::Fn as EmitStorageChanged,
 	NotifyExtHostStorageValue::Fn as NotifyExtHostStorageValue,
 };
+
 use crate::dev_log;

@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
@@ -17,9 +19,11 @@ impl Default for Struct {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 

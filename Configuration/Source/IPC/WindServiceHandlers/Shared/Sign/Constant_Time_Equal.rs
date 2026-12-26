@@ -2,6 +2,7 @@
 
 /// Constant-time byte comparison.
 pub(super) fn Fn(Left:&[u8], Right:&[u8]) -> bool {
+
 	if Left.len() != Right.len() {
 		return false;
 	}

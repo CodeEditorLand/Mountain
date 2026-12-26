@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Values: Values
 
-impl Struct {
+impl Legacy {
 	/// Returns clones of every stored value in key order.
 	pub fn Values(&self) -> Vec<Value> {
 		self.Entries.lock().values().cloned().collect()
@@ -19,4 +19,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

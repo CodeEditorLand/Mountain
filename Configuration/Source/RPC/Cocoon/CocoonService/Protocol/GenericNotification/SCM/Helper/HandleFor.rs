@@ -3,6 +3,7 @@
 /// Derives a stable `u32` provider handle from an identifier using the same
 /// wrapping x31 byte fold as the active SCM handlers.
 pub(in super::super) fn Fn(Identifier:&str) -> u32 {
+
 	Identifier
 		.as_bytes()
 		.iter()

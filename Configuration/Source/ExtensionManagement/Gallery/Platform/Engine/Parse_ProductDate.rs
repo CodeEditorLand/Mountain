@@ -6,6 +6,7 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Text:&str,
 ) -> Option<(u16, u8, u8, u8, u8)> {
+
 	let Digits:String =
 		Text.chars().filter(|Character| Character.is_ascii_digit()).collect();
 
@@ -24,9 +25,13 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Some((
 		Year,
+
 		Month,
+
 		Day,
+
 		Hour,
+
 		Digits
 			.get(10..12)
 			.and_then(|Part| Part.parse::<u8>().ok())

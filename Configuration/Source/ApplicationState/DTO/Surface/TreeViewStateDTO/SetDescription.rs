@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetDescription: SetDescription
 
 impl Struct {
+
 	/// Sets the description with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl Struct {
 		if Description.len() > MaxDescriptionLength {
 			return Err(format!(
 				"Description exceeds maximum length of {} bytes",
+
 				MaxDescriptionLength
 			));
 		}
@@ -23,6 +25,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{

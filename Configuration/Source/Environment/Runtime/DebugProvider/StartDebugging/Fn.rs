@@ -548,13 +548,9 @@ pub(crate) async fn Fn(
 		.SetResolvedConfiguration(&ResolvedType, ResolvedConfig.clone())
 		.await;
 
-	let _ = Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.DebugSessions
-		.Merge(
+	let _ = crate::MainThreadWrite!(
+		Environment.ApplicationState.Feature.MainThread.Services.DebugSessions,
+		Merge(
 			SessionID.clone(),
 			json!({
 				"configuration": ResolvedConfig.clone(),
@@ -563,7 +559,8 @@ pub(crate) async fn Fn(
 				"sessionId": SessionID.clone(),
 				"type": ResolvedType.clone(),
 			}),
-		);
+		)
+	);
 
 	// Notify Cocoon that the session has started so any
 	// `vscode.debug.onDidStartDebugSession` listeners (registered

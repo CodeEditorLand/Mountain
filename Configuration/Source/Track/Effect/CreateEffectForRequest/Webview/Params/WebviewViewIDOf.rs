@@ -7,10 +7,12 @@
 /// falls through to the first; registration keeps an explicit empty second so
 /// the provider's empty-id validation reports it.
 pub fn Fn(Parameters:&Value, RequireNonEmptySecond:bool) -> String {
+
 	if let Some(ViewID) = Parameters
 		.get("viewId")
 		.or_else(|| Parameters.get("viewType"))
 		.and_then(Value::as_str)
+
 	{
 		if !ViewID.is_empty() {
 			return ViewID.to_string();

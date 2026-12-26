@@ -5,6 +5,7 @@
 /// and `LANG`. English is skipped because `package.nls.json` is the English
 /// default.
 pub(in crate::ExtensionManagement::Scanner) fn Fn() -> Vec<String> {
+
 	let mut Out:Vec<String> = Vec::new();
 
 	let mut Push = |Raw:&str| {
@@ -18,10 +19,12 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn() -> Vec<String> {
 		let Locale = Normalized.split('.').next().unwrap_or("").to_string();
 
 		if Locale.is_empty()
+
 			|| Locale == "c"
 			|| Locale == "posix"
 			|| Locale == "en"
 			|| Locale.starts_with("en-")
+
 		{
 			return;
 		}
@@ -70,8 +73,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

@@ -24,6 +24,7 @@ use crate::IPC::ReactorCoverage::{Dispatch, Gap, Plan, Shape};
 
 #[test]
 fn Fn() {
+
 	assert_eq!(Gap::Capacity::Const, 128);
 
 	let ring = Gap::Ring::Fn();

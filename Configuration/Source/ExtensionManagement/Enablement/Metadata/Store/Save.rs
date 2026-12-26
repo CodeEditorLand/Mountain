@@ -4,6 +4,7 @@
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 	Entries:&Map<String, Value>,
 ) {
+
 	let Target = Path::Fn();
 
 	if let Some(Parent) = Target.parent() {
@@ -32,8 +33,11 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 			if let Err(Error) = fs::write(&Target, &Text) {
 				dev_log!(
 					"extensions",
+
 					"warn: [ExtensionMetadata] failed to write {}: {}",
+
 					Target.display(),
+
 					Error
 				);
 			}
@@ -44,6 +48,7 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
+
 use serde_json::{Map, Value, json};
 
 use crate::{

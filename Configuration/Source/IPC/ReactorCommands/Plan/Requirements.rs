@@ -13,11 +13,13 @@
 
 /// Returns one capability requirement per compiled descriptor row.
 pub fn Fn() -> Vec<Reactor::Capability::Requirement> {
+
 	super::super::Descriptor::All::Fn()
 		.iter()
 		.map(|Descriptor| {
 			Reactor::Capability::Requirement::new(
 				Descriptor.capability,
+
 				Descriptor.fallback,
 			)
 		})

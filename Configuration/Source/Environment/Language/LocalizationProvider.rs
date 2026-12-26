@@ -199,12 +199,13 @@ impl Localization::Trait for MountainEnvironment {
 
 		Bundle:Localization::DTO::Bundle::Struct,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.LocalizationBundles
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.LocalizationBundles,
+			Insert(
 				Bundle
 					.URI
 					.clone()
@@ -218,7 +219,8 @@ impl Localization::Trait for MountainEnvironment {
 
 					"uri": Bundle.URI,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}

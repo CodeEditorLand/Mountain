@@ -29,6 +29,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$gitExec" => {
 			effect!(_run_time, {
@@ -85,9 +86,11 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"grpc",
+
 					"[$gitExec] Received gRPC Request: Method='$gitExec' \
 					 args={:?} cwd={}",
 					Args,
+
 					Cwd.display()
 				);
 
@@ -95,6 +98,7 @@ pub fn Fn<R:Runtime>(
 
 				let OutputResult = tokio::time::timeout(
 					Duration::from_secs(30),
+
 					crate::ProcessManagement::HiddenCommand::Tokio("git")
 						.args(&Args)
 						.current_dir(&Cwd)
@@ -104,7 +108,9 @@ pub fn Fn<R:Runtime>(
 				.map_err(|_| {
 					format!(
 						"$gitExec timed out after 30s: args={:?} cwd={}",
+
 						Args,
+
 						Cwd.display()
 					)
 				})?
@@ -122,10 +128,15 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"grpc",
+
 					"[$gitExec] exit={} elapsed={}ms stdout={}B stderr={}B",
+
 					ExitCode,
+
 					StartAt.elapsed().as_millis(),
+
 					Stdout.len(),
+
 					Stderr.len()
 				);
 
@@ -144,6 +155,7 @@ pub fn Fn<R:Runtime>(
 use std::time::Duration;
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

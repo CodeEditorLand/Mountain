@@ -7,6 +7,7 @@
 /// Returns `Err` when the payload lacks a valid `handle`/`scheme` or the
 /// registry rejects the scheme.
 pub fn Fn(Params:&Value) -> Result<Registration, String> {
+
 	let Scheme = TextField(Params, "scheme")
 		.or_else(|| TextField(Params, "Scheme"))
 		.unwrap_or_default();
@@ -37,10 +38,15 @@ pub fn Fn(Params:&Value) -> Result<Registration, String> {
 
 	RegisterWithExtension(
 		&Scheme,
+
 		Handle,
+
 		Capabilities,
+
 		ReadOnlyMessage,
+
 		&SideCar,
+
 		Params
 			.get("extensionId")
 			.or_else(|| Params.get("extension_id"))
@@ -51,10 +57,13 @@ pub fn Fn(Params:&Value) -> Result<Registration, String> {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::dev_log;
+
 use super::{
 	super::{
 		Constants::{

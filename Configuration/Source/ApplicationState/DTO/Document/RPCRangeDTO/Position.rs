@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::Position: Position
 
 impl Struct {
+
 	/// Creates an empty range at a specific position.
 	///
 	/// # Errors

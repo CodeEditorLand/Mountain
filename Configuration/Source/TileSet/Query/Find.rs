@@ -4,5 +4,6 @@
 pub fn Fn<Set:crate::TileSet::Trait::Trait>(
 	Surface:&str,
 ) -> Option<&'static Set::Row> {
+
 	Set::find(Surface)
 }

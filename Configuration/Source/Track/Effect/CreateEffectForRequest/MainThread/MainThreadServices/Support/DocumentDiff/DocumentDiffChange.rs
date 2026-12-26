@@ -17,6 +17,7 @@ pub(crate) fn Fn(
 
 	ModifiedEnd:usize,
 ) -> Value {
+
 	let mut InnerChanges:Vec<Value> = Vec::new();
 
 	let Paired = (OriginalEnd - OriginalStart).min(ModifiedEnd - ModifiedStart);
@@ -33,7 +34,9 @@ pub(crate) fn Fn(
 		let mut Prefix = 0usize;
 
 		while Prefix < OriginalChars.len()
+
 			&& Prefix < ModifiedChars.len()
+
 			&& OriginalChars[Prefix] == ModifiedChars[Prefix]
 		{
 			Prefix += 1;
@@ -42,7 +45,9 @@ pub(crate) fn Fn(
 		let mut Suffix = 0usize;
 
 		while Suffix < OriginalChars.len().saturating_sub(Prefix)
+
 			&& Suffix < ModifiedChars.len().saturating_sub(Prefix)
+
 			&& OriginalChars[OriginalChars.len() - 1 - Suffix]
 				== ModifiedChars[ModifiedChars.len() - 1 - Suffix]
 		{
@@ -53,12 +58,14 @@ pub(crate) fn Fn(
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
+
 			+ 1;
 
 		let ModifiedStartColumn:usize = ModifiedChars[..Prefix]
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
+
 			+ 1;
 
 		let OriginalEndColumn:usize = OriginalChars
@@ -66,6 +73,7 @@ pub(crate) fn Fn(
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
+
 			+ 1;
 
 		let ModifiedEndColumn:usize = ModifiedChars
@@ -73,6 +81,7 @@ pub(crate) fn Fn(
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
+
 			+ 1;
 
 		InnerChanges.push(json!({

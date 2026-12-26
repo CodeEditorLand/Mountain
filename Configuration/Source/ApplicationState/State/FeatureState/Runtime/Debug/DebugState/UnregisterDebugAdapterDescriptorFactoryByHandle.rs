@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub fn UnregisterDebugAdapterDescriptorFactoryByHandle(
 		&self,
@@ -12,6 +13,7 @@ impl Struct {
 
 		let _ = self.DebugAdapterDescriptorFactories.scan::<String, ()>(
 			..,
+
 			|DebugType, Factory| {
 				if Factory.FactoryHandle == handle {
 					Keys.push(DebugType.clone());
@@ -33,6 +35,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub async fn UnregisterDebugAdapterDescriptorFactoryByHandle(
 		&self,
@@ -52,6 +55,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

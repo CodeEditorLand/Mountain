@@ -3,6 +3,7 @@
 /// The process-local lifecycle registry.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	/// Registered providers by handle.
 	pub(crate) Providers:BTreeMap<u32, Provider>,
 
@@ -19,9 +20,11 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::{
 	InlineList::Struct as InlineList,
 	Kind::Enum as Kind,

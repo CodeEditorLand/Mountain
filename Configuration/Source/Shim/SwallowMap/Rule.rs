@@ -12,6 +12,7 @@
 /// One prefix rule: the pattern to match, the action to take and the redirect
 /// target.
 pub(super) struct Struct {
+
 	/// Method-name prefix this rule matches.
 	pub(super) pattern:&'static str,
 

@@ -11,5 +11,6 @@
 
 /// Returns whether `MethodName` is a status-bar method.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Matches("StatusBar", MethodName)
 }

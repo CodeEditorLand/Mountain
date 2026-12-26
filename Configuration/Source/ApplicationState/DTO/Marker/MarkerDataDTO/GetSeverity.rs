@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Marker::MarkerDataDTO::GetSeverity: GetSeverity
 
 impl Struct {
+
 	/// Gets the severity as a `MarkerSeverity` enum if valid; returns `None`
 	/// for any other value.
 	pub fn GetSeverity(&self) -> Option<MarkerSeverity> {
@@ -19,6 +20,7 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Marker::{

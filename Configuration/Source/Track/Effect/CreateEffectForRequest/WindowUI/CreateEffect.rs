@@ -46,6 +46,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		// MainThreadWindowShape.$getInitialState: read the real main-window
 		// focus/active state recorded from Tauri window events.
@@ -417,6 +418,7 @@ pub fn Fn<R:Runtime>(
 					// Fire-and-forget: no action buttons needed.
 					let _ = AppHandle.emit(
 						"sky://notification/show",
+
 						json!({
 							"message": Message,
 							"severity": Level,
@@ -439,6 +441,7 @@ pub fn Fn<R:Runtime>(
 
 				let Nonce = format!(
 					"msg-{}",
+
 					UIMessageSequence.fetch_add(1, AO::Relaxed)
 				);
 
@@ -472,6 +475,7 @@ pub fn Fn<R:Runtime>(
 
 				match AppHandle.emit(
 					"sky://ui/show-message-request",
+
 					json!({
 						"RequestIdentifier": Nonce,
 						"Payload": {
@@ -500,7 +504,9 @@ pub fn Fn<R:Runtime>(
 
 						dev_log!(
 							"notification",
+
 							"warn: [Window.ShowMessage] emit failed: {}",
+
 							Error
 						);
 
@@ -589,6 +595,7 @@ pub fn Fn<R:Runtime>(
 
 				match AppHandle
 					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
+
 				{
 					Err(Error) => {
 						// Emit failed -- remove the dangling sender so the map
@@ -610,14 +617,19 @@ pub fn Fn<R:Runtime>(
 
 						dev_log!(
 							"ipc",
+
 							"warn: [{}] {} emit failed: {}",
+
 							MethodNameOwned,
+
 							Channel,
+
 							Error
 						);
 
 						return Err(format!(
 							"[{}] emit failed: {}",
+
 							MethodNameOwned, Error
 						));
 					},
@@ -638,7 +650,9 @@ pub fn Fn<R:Runtime>(
 						// quick-pick / input-box).
 						dev_log!(
 							"ipc",
+
 							"[{}] dialog dismissed (nonce dropped)",
+
 							MethodNameOwned
 						);
 
@@ -687,6 +701,7 @@ pub fn Fn<R:Runtime>(
 				if let Some(FileText) = super::Output::FileURIText::Fn(&File) {
 					if let Ok(mut Map) =
 						super::Output::OutputChannelFiles::Static.lock()
+
 					{
 						Map.insert(ID.clone(), FileText);
 					}
@@ -749,7 +764,9 @@ pub fn Fn<R:Runtime>(
 							let _ =
 								run_time.Environment.ApplicationHandle.emit_to(
 									"main",
+
 									"sky://output/replace",
+
 									json!({
 										"channel": Channel,
 										"value": Content,
@@ -764,7 +781,9 @@ pub fn Fn<R:Runtime>(
 				if Mode == 3 || !Replaced {
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
 						"main",
+
 						"sky://output/clear",
+
 						json!({ "channel": Channel }),
 					);
 				}
@@ -798,7 +817,9 @@ pub fn Fn<R:Runtime>(
 
 				let _ = run_time.Environment.ApplicationHandle.emit_to(
 					"main",
+
 					"sky://output/show",
+
 					json!({
 						"channel": Channel,
 						"preserveFocus": PreserveFocus,
@@ -816,6 +837,7 @@ pub fn Fn<R:Runtime>(
 
 				if let Ok(mut Map) =
 					super::Output::OutputChannelFiles::Static.lock()
+
 				{
 					Map.remove(&Channel);
 				}
@@ -859,6 +881,7 @@ pub fn Fn<R:Runtime>(
 				if let Some(ID) = Params.get("id").and_then(Value::as_u64) {
 					if let (Ok(mut Guard), Some(Source)) = (
 						super::QuickOpen::QuickOpenInstances::Static.lock(),
+
 						Params.as_object(),
 					) {
 						let Entry =
@@ -892,6 +915,7 @@ pub fn Fn<R:Runtime>(
 
 				if let (Some(ID), Ok(mut Guard)) =
 					(ID, super::QuickOpen::QuickOpenInstances::Static.lock())
+
 				{
 					let Entry = Guard.entry(ID).or_insert_with(|| json!({}));
 
@@ -911,6 +935,7 @@ pub fn Fn<R:Runtime>(
 				if let Some(ID) = Parameters.get(0).and_then(Value::as_u64) {
 					if let Ok(mut Guard) =
 						super::QuickOpen::QuickOpenInstances::Static.lock()
+
 					{
 						Guard.remove(&ID);
 					}
@@ -1028,7 +1053,9 @@ use Common::{
 	Environment::Requires::Trait as _,
 	StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _},
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::{

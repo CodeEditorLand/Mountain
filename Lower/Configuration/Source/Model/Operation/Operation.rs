@@ -3,6 +3,7 @@
 /// One member of the selected type.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
+
 	/// The member name, in upstream spelling.
 	pub(crate) Name:String,
 
@@ -32,4 +33,5 @@ pub(crate) struct Struct {
 use serde::Deserialize;
 
 use super::{Instruction::Enum as Instruction, Kind::Enum as Kind};
+
 use crate::Model::Shape::Parameter::Struct as Parameter;

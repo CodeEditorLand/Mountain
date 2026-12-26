@@ -21,6 +21,7 @@
 /// Mountain's sandbox-configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct Struct {
+
 	/// Window identifier string parsed to `u32` by the adapter.
 	pub window_id:String,
 

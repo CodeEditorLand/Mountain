@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// The permissions an operation requires, or an empty slice when none.
 	/// A static table: the check runs on every envelope and most operations
 	/// need no permission at all.

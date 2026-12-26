@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Struct {
+
 	/// Clear the entire navigation stack.
 	pub fn Clear(&self) {
 		{
@@ -18,6 +19,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorNavigation")]
 impl Struct {
+
 	/// Clear the entire navigation stack.
 	///
 	/// # Reactor mode

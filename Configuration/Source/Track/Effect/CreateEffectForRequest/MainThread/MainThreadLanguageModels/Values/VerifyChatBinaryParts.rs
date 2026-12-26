@@ -10,6 +10,7 @@
 /// of the bad buffer instead of reaching the ext-host revival walk. Plain
 /// values without buffer markers pass unchanged.
 pub(in super::super) fn Fn(Raw:&Value, Path:&str) -> Result<(), String> {
+
 	match Raw {
 		Value::Array(Items) => {
 			for (Index, Item) in Items.iter().enumerate() {
@@ -30,6 +31,7 @@ pub(in super::super) fn Fn(Raw:&Value, Path:&str) -> Result<(), String> {
 						STANDARD.decode(Encoded).map_err(|Error| {
 							format!(
 								"{}[{}]: invalid base64 buffer: {}",
+
 								Path, Index, Error
 							)
 						})?;
@@ -49,4 +51,5 @@ pub(in super::super) fn Fn(Raw:&Value, Path:&str) -> Result<(), String> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::Value;

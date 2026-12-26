@@ -11,6 +11,7 @@
 
 /// The watched definition table, seeded with the upstream control definitions.
 pub fn Fn() -> &'static Mutex<HashMap<String, Kind::Enum>> {
+
 	Watched::Const.get_or_init(|| {
 		let mut Table = HashMap::new();
 

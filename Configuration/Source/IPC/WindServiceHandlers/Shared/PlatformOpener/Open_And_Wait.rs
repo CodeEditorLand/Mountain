@@ -2,6 +2,7 @@
 
 /// Opens `URI` with the platform opener and checks the exit status.
 pub fn Fn(URI:&str) -> Result<(), String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let result = crate::ProcessManagement::HiddenCommand::Std("open")
@@ -14,6 +15,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if !result.status.success() {
 			return Err(format!(
 				"Failed to open URL: {}",
+
 				String::from_utf8_lossy(&result.stderr)
 			));
 		}
@@ -31,6 +33,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if !result.status.success() {
 			return Err(format!(
 				"Failed to open URL: {}",
+
 				String::from_utf8_lossy(&result.stderr)
 			));
 		}
@@ -48,6 +51,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 			match crate::ProcessManagement::HiddenCommand::Std(handler)
 				.arg(URI)
 				.output()
+
 			{
 				Ok(output) if output.status.success() => {
 					dev_log!("lifecycle", "opened with {}", handler);
@@ -68,6 +72,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if !opened && !last_error.is_empty() {
 			return Err(format!(
 				"Failed to open URL with any handler: {}",
+
 				last_error
 			));
 		}

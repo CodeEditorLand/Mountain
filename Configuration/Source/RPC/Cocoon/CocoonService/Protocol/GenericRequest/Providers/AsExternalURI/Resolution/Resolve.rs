@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Result<Url, String> {
+
 	let Host = Parsed.host_str().unwrap_or("").to_string();
 
 	let Port = Parsed.port_or_known_default();
@@ -55,4 +56,5 @@ pub fn Fn(
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
 use super::super::Tunnel;

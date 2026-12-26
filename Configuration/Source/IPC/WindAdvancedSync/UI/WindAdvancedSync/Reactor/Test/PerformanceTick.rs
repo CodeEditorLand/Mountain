@@ -17,6 +17,7 @@ use crate::IPC::{
 
 #[test]
 fn test_performance_tick() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -64,6 +65,7 @@ fn test_performance_tick() {
 
 		assert_eq!(
 			First.last_update,
+
 			Payload["last_update"].as_u64().expect("last_update")
 		);
 

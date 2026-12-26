@@ -16,6 +16,7 @@
 /// error to the caller, so a restricted sandbox or a permissions issue does
 /// not prevent the application from starting. Always returns `Ok(())`.
 pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
+
 	// Verify the app data directory is accessible.
 
 	let DataPath = match Environment.ApplicationHandle.path().app_data_dir() {
@@ -28,6 +29,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [StateBuild] app_data_dir() unavailable ({}); skipping \
 				 write check",
 				Error
@@ -44,8 +46,11 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [StateBuild] Cannot create app data dir {}: {}",
+
 				DataPath.display(),
+
 				Error
 			);
 
@@ -63,6 +68,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 
 			dev_log!(
 				"lifecycle",
+
 				"[StateBuild] App data dir write check passed."
 			);
 		},
@@ -70,9 +76,11 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [StateBuild] App data dir write check failed ({}): {}; \
 				 continuing in read-only mode",
 				ProbeFile.display(),
+
 				Error
 			);
 		},

@@ -19,11 +19,13 @@
 
 /// Register an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let SCMID = TextField(&Params, &["id", "scmId", "scm_id"]);
 
 	if SCMID.is_empty() {
 		dev_log!(
 			"provider-register",
+
 			"[ProviderRegister] scm skip: missing scm_id"
 		);
 
@@ -99,6 +101,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	{
 		dev_log!(
 			"cocoon",
+
 			"warn: [CocoonService] register_scm_provider CreateSourceControl \
 			 failed: {}",
 			Error
@@ -107,6 +110,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit(
 		"sky://scm/register",
+
 		json!({
 			"extensionId": &ExtensionID,
 			"handle": Handle,
@@ -118,16 +122,23 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	dev_log!(
 		"grpc",
+
 		"[SCM] register provider scmId={} label={} ext={} handle={}",
+
 		SCMID,
+
 		Label,
+
 		ExtensionID,
+
 		Handle
 	);
 }
 
 use Common::SourceControlManagement::{DTO::Provider, Provider::Trait as _};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use super::Helper::{
@@ -136,4 +147,5 @@ use super::Helper::{
 	ResolveRootURI::Fn as ResolveRootURI,
 	TextField::Fn as TextField,
 };
+
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

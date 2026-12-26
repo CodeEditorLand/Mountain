@@ -3,6 +3,7 @@
 /// Rebuilds a URL string from a VS Code URI payload JSON object, a bare
 /// string, or an `{ external }` / `{ path }` object. Falls back to `file:///`.
 pub(in super::super) fn Fn(Raw:&Value) -> String {
+
 	match Raw {
 		Value::String(Text) if !Text.is_empty() => Text.clone(),
 
@@ -34,11 +35,14 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 
 				let mut URL = format!(
 					"{}://{}{}",
+
 					Scheme,
+
 					Object
 						.get("authority")
 						.and_then(Value::as_str)
 						.unwrap_or(""),
+
 					Path
 				);
 

@@ -2,8 +2,10 @@
 
 /// Returns whether `MethodName` belongs to the notebook family.
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(
 		MethodName,
+
 		"tryCreateNotebook"
 			| "tryOpenNotebook"
 			| "trySaveNotebook"

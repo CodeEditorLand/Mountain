@@ -1,6 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::SnippetContext::Directory: directory portion of the path
 
 impl Struct {
+
 	/// The directory portion of the path.
 	pub(crate) fn Directory(&self) -> String {
 		let Path = self.Path();

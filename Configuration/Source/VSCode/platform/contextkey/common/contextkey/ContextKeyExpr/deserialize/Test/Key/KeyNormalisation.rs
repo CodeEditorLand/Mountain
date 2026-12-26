@@ -3,6 +3,7 @@
 /// Asserts modifier aliases, canonical ordering and chord spacing.
 #[test]
 fn KeyNormalisation() {
+
 	assert_eq!(NormalizeKeyExpression("CMD+Shift+p"), "shift+cmd+p");
 
 	assert_eq!(NormalizeKeyExpression("meta+shift+P"), "shift+cmd+p");

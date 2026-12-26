@@ -9,10 +9,12 @@
 /// queries them at startup, and a random localhost port gives every run a new
 /// origin.
 pub(super) fn Fn() -> bool {
+
 	match std::env::var("LandTrustAllPermissions") {
 		Ok(Value) => {
 			!matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
+
 				"0" | "false" | "no" | "off"
 			)
 		},

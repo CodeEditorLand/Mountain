@@ -4,6 +4,7 @@
 /// (`ps -o %cpu=` on macOS, `/proc/self/stat` ticks over `/proc/uptime` on
 /// Linux; `0.0` elsewhere or on a failed probe).
 pub fn Fn() -> f64 {
+
 	#[cfg(target_os = "macos")]
 	{
 		return String::from_utf8_lossy(
@@ -78,6 +79,7 @@ pub fn Fn() -> f64 {
 				.get(19)
 				.and_then(|Value| Value.parse::<f64>().ok())
 				.unwrap_or(0.0)
+
 				/ TicksPerSecond;
 
 		if ElapsedSeconds <= 0.0 {

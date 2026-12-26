@@ -14,6 +14,7 @@
 
 /// Matches path segments against a `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&[&str], Entry:&[&str]) -> bool {
+
 	if Pattern.is_empty() {
 		return Entry.is_empty();
 	}

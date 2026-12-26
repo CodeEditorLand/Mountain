@@ -31,6 +31,7 @@
 
 /// Answers the `dto` form.
 pub fn Fn() -> String {
+
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 
@@ -51,6 +52,7 @@ pub fn Fn() -> String {
 		.map(|(Uri, Document)| {
 			(
 				Uri,
+
 				json!({
 					"dirty": Document.IsDirty,
 					"language": Document.LanguageIdentifier,
@@ -74,6 +76,7 @@ pub fn Fn() -> String {
 				if let Some(Uri) = Model.get("uri").and_then(Value::as_str) {
 					Map.insert(
 						Uri.to_string(),
+
 						json!({
 							"dirty": Model.get("dirty").cloned().unwrap_or(Value::Null),
 							"language": Model.get("language").cloned().unwrap_or(Value::Null),
@@ -90,6 +93,7 @@ pub fn Fn() -> String {
 				for Uri in Live.Uris() {
 					Map.insert(
 						Uri.clone(),
+
 						json!({ "source": "renderer-editor-group", "uri": Uri }),
 					);
 				}

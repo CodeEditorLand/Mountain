@@ -2,6 +2,7 @@
 
 /// What a lowering needs to know about the type being emitted.
 pub(crate) struct Struct<'a> {
+
 	/// The selected type's name.
 	pub(crate) Owner:&'a str,
 

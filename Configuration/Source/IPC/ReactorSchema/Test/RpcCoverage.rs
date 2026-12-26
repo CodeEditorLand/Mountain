@@ -21,6 +21,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use Reactor::Schema::{Mechanism, Plane};
 
 use crate::Generated::RPC;
+
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -32,6 +33,7 @@ use super::{
 
 #[test]
 fn Fn() {
+
 	let Current = Canonical::Current();
 
 	let Earlier = Support::Earlier_Than_Rpc();
@@ -58,6 +60,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.keys().cloned().collect::<BTreeSet<String>>(),
+
 		Support::Rpc_Surfaces()
 	);
 

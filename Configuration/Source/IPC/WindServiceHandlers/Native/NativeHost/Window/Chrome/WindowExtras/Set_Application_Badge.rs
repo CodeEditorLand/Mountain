@@ -11,6 +11,7 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
+
 	let Window = match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => Window,
 

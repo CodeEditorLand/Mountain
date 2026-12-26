@@ -20,20 +20,17 @@ impl Terminal::ShellIntegration::Trait for MountainEnvironment {
 				),
 			});
 		}
-
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.ShellIntegrations
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Services.ShellIntegrations,
+			Insert(
 				TerminalID.to_string(),
 				json!({
 					"providerHandle": ProviderHandle,
 					"sideCarIdentifier": SideCarIdentifier,
 					"terminalId": TerminalID,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}

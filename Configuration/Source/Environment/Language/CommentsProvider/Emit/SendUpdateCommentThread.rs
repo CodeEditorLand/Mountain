@@ -3,9 +3,14 @@
 /// Sends `ExtHostComments$updateCommentThread` with the workbench
 /// `CommentThreadChanges` object.
 ///
-/// `ReactorProviders` classification: a different ext-host protocol with no
-/// `ProviderType::Enum` kind or derived catalog invocation surface, so it
-/// stays on the direct `SendRequest` path and reports no provider gap.
+/// `ReactorProviders` classification: `ExtHostComments` is a derived protocol
+/// descriptor listing `$updateCommentThread` as a manifest request. Under
+/// `ReactorProviders` the request is admitted by
+/// `ReactorProviders::Proactor::Runtime::Invoke_Protocol` through
+/// `Protocols::Comments_Request` with the existing direct `SendRequest` as the
+/// invoker and the same 5 s timeout; a forward failure keeps the direct path's
+/// error text. With the feature off the original `SendRequest` path is
+/// unchanged.
 ///
 /// # Errors
 ///
@@ -26,15 +31,33 @@ pub async fn Fn(
 		);
 	};
 
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
-		"cocoon-main",
-		"ExtHostComments$updateCommentThread".to_string(),
-		json!([ControllerHandle, ThreadHandle, Changes]),
-		5000,
-	)
-	.await
-	.map(|_| ())
-	.map_err(|Error| format!("{:?}", Error))
+	#[cfg(feature = "ReactorProviders")]
+	{
+		crate::Environment::Language::ReactorProviders::Protocols::Comments_Request(
+			Environment,
+
+			"ExtHostComments$updateCommentThread",
+
+			json!([ControllerHandle, ThreadHandle, Changes]),
+
+			5000,
+		)
+		.await
+		.map(|_| ())
+	}
+
+	#[cfg(not(feature = "ReactorProviders"))]
+	{
+		crate::Vine::Client::Dispatch::SendRequest::Fn(
+			"cocoon-main",
+			"ExtHostComments$updateCommentThread".to_string(),
+			json!([ControllerHandle, ThreadHandle, Changes]),
+			5000,
+		)
+		.await
+		.map(|_| ())
+		.map_err(|Error| format!("{:?}", Error))
+	}
 }
 
 use std::sync::Arc;

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let mut Session = Table::New(2);
 
 	let First = Admit(&mut Session, 1);

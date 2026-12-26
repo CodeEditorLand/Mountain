@@ -4,6 +4,7 @@
 #[cfg(feature = "Water_Generated")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Matched VS Code surface.
 	pub Surface:&'static str,
 
@@ -26,6 +27,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use url::Url;
 
 use crate::{

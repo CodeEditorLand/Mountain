@@ -46,6 +46,7 @@ pub(crate) async fn InspectConfigurationValue(
 
 	overrides:Overrides::Struct,
 ) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
+
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = Environment
@@ -68,12 +69,14 @@ pub(crate) async fn InspectConfigurationValue(
 
 	let user_config = super::Loading::ReadAndParseConfigurationFile(
 		Environment,
+
 		&user_settings_path,
 	)
 	.await?;
 
 	let workspace_config = super::Loading::ReadAndParseConfigurationFile(
 		Environment,
+
 		&workspace_settings_path,
 	)
 	.await?;
@@ -83,6 +86,7 @@ pub(crate) async fn InspectConfigurationValue(
 	// given, and empty when the resource lies outside every open folder.
 	let folder_config = super::Loading::LoadFolderLayerForRead(
 		Environment,
+
 		overrides.Resource.as_ref(),
 	)
 	.await?;
@@ -93,6 +97,7 @@ pub(crate) async fn InspectConfigurationValue(
 		.ApplicationState
 		.Configuration
 		.GetMemoryConfiguration()
+
 	{
 		Value::Object(Object) => {
 			Value::Object(super::Loading::NormalizeSettingsTree(&Object))
@@ -123,6 +128,7 @@ pub(crate) async fn InspectConfigurationValue(
 		.OverrideIdentifier
 		.clone()
 		.filter(|Identifier| !Identifier.is_empty())
+
 	{
 		// `LanguageValueFor` handles both `[<lang>]` and multi-identifier
 		// `[a][b]` blocks naming the requested identifier.
@@ -134,7 +140,9 @@ pub(crate) async fn InspectConfigurationValue(
 
 		result_dto.WorkSpaceLanguageValue = super::Loading::LanguageValueFor(
 			&workspace_config,
+
 			identifier,
+
 			&key,
 		);
 
@@ -151,9 +159,13 @@ pub(crate) async fn InspectConfigurationValue(
 
 	for layer in [
 		&default_config,
+
 		&user_config,
+
 		&workspace_config,
+
 		&folder_config,
+
 		&memory_config,
 	] {
 		for identifier in super::Loading::LanguageIdentifiersFor(layer, &key) {
@@ -193,7 +205,9 @@ use Common::{
 	Configuration::DTO::{InspectResult, Overrides},
 	Error::Common as Error_Common,
 };
+
 use serde_json::Value;
+
 use tauri::Manager;
 
 use crate::{Environment::Utility, dev_log};

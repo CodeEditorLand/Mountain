@@ -13,6 +13,7 @@
 /// Cache entry for static asset caching
 #[derive(Clone)]
 pub(crate) struct Struct {
+
 	/// Cached response bytes
 	pub(crate) body:Vec<u8>,
 

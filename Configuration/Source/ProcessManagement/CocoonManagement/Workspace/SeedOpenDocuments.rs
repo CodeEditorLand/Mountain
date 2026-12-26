@@ -21,12 +21,15 @@
 /// Seeds Cocoon's open-document state with documents already open in the
 /// workbench.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
+
 	let OpenDocs = Environment.ApplicationState.Feature.Documents.GetAll();
 
 	if !OpenDocs.is_empty() {
 		dev_log!(
 			"exthost",
+
 			"[CocoonManagement] Seeding {} open document(s) to Cocoon",
+
 			OpenDocs.len()
 		);
 
@@ -52,6 +55,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 				if let Some(Detail) = DegradedDetail(&Submitted) {
 					dev_log!(
 						"exthost",
+
 						"warn: [CocoonManagement] $acceptModelAdded seed \
 						 degraded: {}",
 						Detail
@@ -63,7 +67,9 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			{
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 					SideCarID.to_string(),
+
 					"$acceptModelAdded".to_string(),
+
 					Parameters,
 				)
 				.await;
@@ -79,13 +85,16 @@ use ::Reactor::BestEffort::Outcome;
 /// the proactor accepted it (`Queued`/`Delivered`).
 #[cfg(feature = "ReactorBestEffort")]
 fn DegradedDetail(Submitted:&Outcome<()>) -> Option<String> {
+
 	match Submitted {
 		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
 
 		Other => {
 			Some(format!(
 				"{} (kind={})",
+
 				Other.detail().unwrap_or("notification not accepted"),
+
 				Other.kind()
 			))
 		},
@@ -110,6 +119,7 @@ mod Test {
 
 		let Detail = DegradedDetail(&Outcome::degraded(
 			(),
+
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");

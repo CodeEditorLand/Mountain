@@ -20,12 +20,14 @@ use Reactor::{
 	Routing::Contract,
 	Schema::{Descriptor, Mechanism, Plane, ReturnKind, Schema, Signature},
 };
+
 use serde_json::json;
 
 use super::{super::Codecs, Support};
 
 /// Build one synthetic descriptor.
 fn Descriptor(Id:&str, Signature_Text:Option<&str>) -> Descriptor {
+
 	Descriptor {
 		id:Id.to_string(),
 
@@ -53,32 +55,43 @@ fn Descriptor(Id:&str, Signature_Text:Option<&str>) -> Descriptor {
 
 /// A schema with typed, optional, rest, object, thenable and empty signatures.
 fn Sample_Schema() -> Schema {
+
 	Schema::new(vec![
 		Descriptor(
 			"test.echo",
+
 			Some("echo(text: string, times?: number): boolean"),
 		),
+
 		Descriptor(
 			"test.list",
+
 			Some("list(prefix?: string, ...tags: string[]): string[]"),
 		),
+
 		Descriptor(
 			"test.object",
+
 			Some(
 				"configure(options: { name: string; retries?: number; nested: { enabled: boolean } }): Thenable<{ ok: boolean }>",
 			),
 		),
+
 		Descriptor(
 			"test.read",
+
 			Some("read(): { ok: boolean; count?: number }"),
 		),
+
 		Descriptor("test.empty", Some("bare()")),
+
 		Descriptor("test.unsigned", None),
 	])
 }
 
 #[test]
 fn From_Schema_Derives_Methods_From_Signatures() {
+
 	let Schema = Sample_Schema();
 
 	let Codecs = Codecs::From_Schema(&Schema);
@@ -93,11 +106,16 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Codecs.iter().map(|Method| Method.id.as_str()).collect::<Vec<_>>(),
+
 		vec![
 			"test.echo",
+
 			"test.empty",
+
 			"test.list",
+
 			"test.object",
+
 			"test.read",
 		]
 	);
@@ -182,6 +200,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 	assert!(
 		Echo.Validate_Named_Args(&Support::Named_Args(&[(
 			"text",
+
 			json!("hi")
 		)]))
 		.is_ok()
@@ -190,6 +209,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 	assert!(
 		Echo.Validate_Named_Args(&Support::Named_Args(&[
 			("text", json!("hi")),
+
 			("times", json!(2))
 		]))
 		.is_ok()
@@ -207,6 +227,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 	let Error = Echo
 		.Validate_Named_Args(&Support::Named_Args(&[
 			("text", json!("hi")),
+
 			("times", json!("two")),
 		]))
 		.unwrap_err();
@@ -232,6 +253,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		List.params[1].shape,
+
 		Reactor::Codec::Shape::Array(Box::new(Reactor::Codec::Shape::String))
 	);
 
@@ -268,16 +290,23 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Configure.params[0].shape,
+
 		Reactor::Codec::Shape::Object(vec![
 			("name".to_string(), Reactor::Codec::Shape::String, false),
+
 			("retries".to_string(), Reactor::Codec::Shape::Number, true),
+
 			(
 				"nested".to_string(),
+
 				Reactor::Codec::Shape::Object(vec![(
 					"enabled".to_string(),
+
 					Reactor::Codec::Shape::Boolean,
+
 					false,
 				)]),
+
 				false,
 			),
 		])
@@ -285,10 +314,13 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Configure.returns,
+
 		Reactor::Codec::Shape::Thenable(Box::new(
 			Reactor::Codec::Shape::Object(vec![(
 				"ok".to_string(),
+
 				Reactor::Codec::Shape::Boolean,
+
 				false,
 			)])
 		))
@@ -323,6 +355,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Error.path,
+
 		vec!["args".to_string(), "[0]".to_string(), "nested".to_string(),]
 	);
 
@@ -338,10 +371,14 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Error.path,
+
 		vec![
 			"args".to_string(),
+
 			"[0]".to_string(),
+
 			"nested".to_string(),
+
 			"enabled".to_string(),
 		]
 	);
@@ -356,6 +393,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Error.path,
+
 		vec!["args".to_string(), "[0]".to_string(), "retries".to_string()]
 	);
 
@@ -447,6 +485,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 #[test]
 fn Summary_Counts_Derived_Codecs() {
+
 	let Codecs = Codecs::From_Schema(&Sample_Schema());
 
 	let Summary = Codecs.summary();
@@ -465,6 +504,7 @@ fn Summary_Counts_Derived_Codecs() {
 
 	assert_eq!(
 		Summary.descriptor_codecs,
+
 		super::super::DescriptorCodec::All().len()
 	);
 
@@ -476,15 +516,22 @@ fn Summary_Counts_Derived_Codecs() {
 
 	assert_eq!(
 		Lines,
+
 		vec![
 			"codecs=5".to_string(),
+
 			format!(
 				"descriptor_codecs={}",
+
 				super::super::DescriptorCodec::All().len()
 			),
+
 			"named_refs=0".to_string(),
+
 			"params=5".to_string(),
+
 			"returns=5".to_string(),
+
 			"unknown_shapes=1".to_string(),
 		]
 	);
@@ -498,6 +545,7 @@ fn Summary_Counts_Derived_Codecs() {
 
 #[test]
 fn Build_And_Current_Adapt_To_Features() {
+
 	// `Current` is always one shared lazy instance.
 	assert!(std::ptr::eq(Codecs::Current(), Codecs::Current()));
 
@@ -507,6 +555,7 @@ fn Build_And_Current_Adapt_To_Features() {
 
 		assert_eq!(
 			Built,
+
 			Codecs::From_Schema(
 				crate::IPC::ReactorSchema::Canonical::Canonical::Current()
 			)
@@ -516,6 +565,7 @@ fn Build_And_Current_Adapt_To_Features() {
 
 		assert_eq!(
 			Built.len(),
+
 			crate::IPC::ReactorSchema::Canonical::Canonical::Current()
 				.summary()
 				.with_signature

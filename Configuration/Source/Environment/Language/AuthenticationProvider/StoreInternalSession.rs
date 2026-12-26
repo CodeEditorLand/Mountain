@@ -10,14 +10,15 @@ pub(crate) async fn Fn(
 	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
 ) -> Result<Value, Error_Common::Enum> {
 	let Serialized = SerializeSession::Fn(Session)?;
-
-	Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.AuthenticationSessions
-		.Insert(SessionKey::Fn(ProviderID, &Session.ID), Serialized.clone());
+	crate::MainThreadWrite!(
+		Environment
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.AuthenticationSessions,
+		Insert(SessionKey::Fn(ProviderID, &Session.ID), Serialized.clone())
+	);
 
 	NotifySessionsChanged::Fn(ProviderID, vec![Serialized.clone()], Vec::new())
 		.await;

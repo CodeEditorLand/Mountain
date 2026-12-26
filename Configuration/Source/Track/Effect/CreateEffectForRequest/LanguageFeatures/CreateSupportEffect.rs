@@ -1247,15 +1247,14 @@ pub fn Fn<R:Runtime>(
 							Handle,
 						)
 						.await
-					{
+					{crate::MainThreadWrite!(
 						run_time
 							.Environment
 							.ApplicationState
 							.Feature
 							.MainThread
 							.Services
-							.NewSymbolNamesTriggerSupport
-							.Insert(Handle.to_string(), Supported);
+							.NewSymbolNamesTriggerSupport, Insert(Handle.to_string(), Supported));
 					}
 				}
 

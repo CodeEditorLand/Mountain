@@ -15,6 +15,7 @@
 /// One observed disagreement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The finding kind: `Unimplemented`, `Unclaimed`, `Shadowed`,
 	/// `Unresolved` or `NoLocalCheckObserved`.
 	pub Kind:String,

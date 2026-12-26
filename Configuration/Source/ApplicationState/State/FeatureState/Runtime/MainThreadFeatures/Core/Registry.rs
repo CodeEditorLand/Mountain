@@ -1,8 +1,39 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry: Registry
+//!
+//! ## Reactor mode (`ReactorMainThread`)
+//!
+//! - `Struct` is the reactor handle `Core::Reactor::Handle::Handle`: sync
+//!   readers (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`) borrow the
+//!   latest immutable snapshot; the original-named writers (`Insert`, `Remove`,
+//!   `Update`, `UpdateEntry`, `Merge`, `Append`, `AppendField`, `SetField`,
+//!   `Increment`, `Clear`) are `async fn` typed commands awaited through the
+//!   owning actor. `*Detached` variants are the synchronous fire-and-forget
+//!   bridge for sync boundaries.
+//! - `Legacy` is the unchanged mutex-backed registry. All six MainThread
+//!   families use the reactor handle under `ReactorMainThread`; `Legacy`
+//!   remains available through `Core::SharedRegistry` as an explicit opt-in
+//!   alias for callers that deliberately stay synchronous.
+//!
+//! ## Default mode (`not(feature = "ReactorMainThread")`)
+//!
+//! - `Struct` is `Legacy`, the original `parking_lot::Mutex<BTreeMap<String,
+//!   Value>>` registry, with every method below unchanged.
+
+#[cfg(not(feature = "ReactorMainThread"))]
+pub type Struct = Legacy;
+
+/// `ReactorMainThread` mode: `Core::Registry::Struct` is the reactor handle.
+#[cfg(feature = "ReactorMainThread")]
+pub type Struct =
+	crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::Handle::Handle;
 
 /// In-memory key/value registry for one MainThread feature family.
+///
+/// This is the default implementation (mutex + `BTreeMap`); under
+/// `ReactorMainThread` it remains available as `Core::SharedRegistry` for
+/// callers that deliberately stay synchronous.
 #[derive(Default)]
-pub struct Struct {
+pub struct Legacy {
 	/// Entries keyed by a string identifier; values are opaque JSON.
 	Entries:Mutex<BTreeMap<String, Value>>,
 }

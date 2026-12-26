@@ -2,6 +2,7 @@
 
 /// Converts the ext-host `defaultUri`/DTO `defaultPath` into a path string.
 pub(crate) fn Fn(Options:&Value) -> Option<String> {
+
 	if let Some(Path) = Options.get("defaultPath").and_then(Value::as_str) {
 		if !Path.is_empty() {
 			return Some(Path.to_string());

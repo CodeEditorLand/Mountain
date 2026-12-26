@@ -25,6 +25,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ID = ArgString(&Arguments, 0);
 
 	let Increment = ArgF64(&Arguments, 1);
@@ -33,6 +34,7 @@ pub async fn Fn(
 
 	let _ = ApplicationHandle.emit(
 		SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
+
 		json!({
 			"id": ID,
 			"increment": Increment,

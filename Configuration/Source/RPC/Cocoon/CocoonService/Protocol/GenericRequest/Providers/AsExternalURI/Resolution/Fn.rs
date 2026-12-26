@@ -17,16 +17,20 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
+
 	let URIStr = super::URITextOf::Fn(&Params);
 
 	let Parsed = match URIStr.parse::<Url>().or_else(|_| Url::parse("file:///"))
+
 	{
 		Ok(Parsed) => Parsed,
 
 		Err(Why) => {
 			return FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("asExternalUri: {}", Why),
 			);
 		},
@@ -40,7 +44,9 @@ pub async fn Fn(
 		Err(Reason) => {
 			FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("asExternalUri: {}", Reason),
 			)
 		},
@@ -48,8 +54,11 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use url::Url;
+
 use Vine::Generated::GenericResponse;
 
 use crate::{

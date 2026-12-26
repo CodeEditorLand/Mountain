@@ -3,6 +3,7 @@
 /// Returns whether `ListenerHandle` is recorded for `Channel` (diagnostic
 /// reader; not consulted for delivery).
 pub fn Fn(Channel:&str, ListenerHandle:u32) -> bool {
+
 	Registry::Fn()
 		.lock()
 		.get(Channel)

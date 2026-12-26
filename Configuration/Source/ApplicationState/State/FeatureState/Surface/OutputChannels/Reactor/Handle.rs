@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -25,6 +26,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the channel table.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -38,6 +40,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty channel table.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -207,6 +210,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"output",
+
 				"warn: [OutputChannels] Output channels reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -231,7 +235,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						OutputChannelsReactor::new(Initial, ActorSnapshot),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

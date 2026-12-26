@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
+
 	/// Unregisters a command.
 	///
 	/// Default mode only: synchronous in-place removal. Under `ReactorRegistry`
@@ -12,7 +13,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command unregistered: {}",
+
 			name
 		);
 	}
@@ -20,6 +23,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
+
 	/// Unregisters a command.
 	///
 	/// # Reactor mode
@@ -34,7 +38,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Command unregistered: {}",
+
 			name
 		);
 	}
@@ -52,8 +58,10 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -61,5 +69,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

@@ -5,6 +5,7 @@ use Reactor::Operation::MetricsSnapshot;
 /// Point-in-time counters of one provider proactor runtime.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Metrics {
+
 	/// Underlying `Reactor::Operation::Operations` counters (submitted,
 	/// active, completed, failed, degraded, timed_out, cancelled, rejected,
 	/// stale_completions, retries).

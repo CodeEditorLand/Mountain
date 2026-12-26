@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Struct {
+
 	/// Returns `true` if there is a previous location to navigate to.
 	pub fn CanGoBack(&self) -> bool {
 		let History = self.Inner.lock();
@@ -12,6 +13,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorNavigation")]
 impl Struct {
+
 	/// Returns `true` if there is a previous location to navigate to.
 	///
 	/// Reactor mode: synchronous read of the latest immutable snapshot, with no

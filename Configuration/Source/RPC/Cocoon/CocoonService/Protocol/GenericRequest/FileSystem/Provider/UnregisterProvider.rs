@@ -77,47 +77,74 @@ pub fn Fn(
 
 		let Services =
 			&Environment.ApplicationState.Feature.MainThread.Services;
-
-		Services.SpeechProviders.Remove(&HandleText);
-
-		Services.VoiceLiveProviders.Remove(&HandleText);
-
-		Services.AutomationProviders.Remove(&HandleText);
+		crate::MainThreadWriteSync!(
+			Services.SpeechProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Services.VoiceLiveProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Services.AutomationProviders,
+			Remove(&HandleText)
+		);
 
 		let Models =
 			&Environment.ApplicationState.Feature.MainThread.LanguageModels;
-
-		Models.ProxyProviders.Remove(&HandleText);
-
-		Models.FileIgnoreProviders.Remove(&HandleText);
-
-		Models.EmbeddingProviders.Remove(&HandleText);
-
-		Models.RelatedInformationProviders.Remove(&HandleText);
-
-		Models.SettingsSearchProviders.Remove(&HandleText);
-
-		Models.AiEmbeddingVectorProviders.Remove(&HandleText);
+		crate::MainThreadWriteSync!(Models.ProxyProviders, Remove(&HandleText));
+		crate::MainThreadWriteSync!(
+			Models.FileIgnoreProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Models.EmbeddingProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Models.RelatedInformationProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Models.SettingsSearchProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Models.AiEmbeddingVectorProviders,
+			Remove(&HandleText)
+		);
 
 		let Chat = &Environment.ApplicationState.Feature.MainThread.Chat;
-
-		Chat.PromptFileProviders.Remove(&HandleText);
-
-		Chat.ParticipantDetectionProviders.Remove(&HandleText);
-
-		Chat.SessionCustomizationProviders.Remove(&HandleText);
-
-		Chat.SessionItemControllers.Remove(&HandleText);
-
-		Chat.SessionContentProviders.Remove(&HandleText);
-
-		Chat.AgentCompletionsProviders.Remove(&HandleText);
-
-		Chat.ContextProviders.Remove(&HandleText);
-
-		Chat.ContextItems.Remove(&HandleText);
-
-		Chat.DebugLogProviders.Remove(&HandleText);
+		crate::MainThreadWriteSync!(
+			Chat.PromptFileProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Chat.ParticipantDetectionProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Chat.SessionCustomizationProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Chat.SessionItemControllers,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Chat.SessionContentProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(
+			Chat.AgentCompletionsProviders,
+			Remove(&HandleText)
+		);
+		crate::MainThreadWriteSync!(Chat.ContextProviders, Remove(&HandleText));
+		crate::MainThreadWriteSync!(Chat.ContextItems, Remove(&HandleText));
+		crate::MainThreadWriteSync!(
+			Chat.DebugLogProviders,
+			Remove(&HandleText)
+		);
 
 		// Search providers are keyed by scheme (file/text, handle in the
 		// entry) or by handle (AI text search); prune the matching rows so a

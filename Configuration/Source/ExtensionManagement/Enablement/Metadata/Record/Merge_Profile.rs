@@ -13,6 +13,7 @@ pub fn Fn(
 
 	ProfileLocation:Option<&str>,
 ) -> Value {
+
 	let _Guard = Guard::Fn().lock();
 
 	let mut Entries = Load::Fn();
@@ -35,6 +36,7 @@ pub fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
+
 use serde_json::{Map, Value, json};
 
 use crate::{

@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Arguments:&[Value],
 ) -> String {
+
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 

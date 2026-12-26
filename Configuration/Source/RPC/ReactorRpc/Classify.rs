@@ -40,6 +40,7 @@
 /// How an inbound method relates to compiled RPC facts and local dispatchers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
+
 	/// An explicit local route or notification handler ran for the method.
 	Dispatched,
 
@@ -57,6 +58,7 @@ pub enum Kind {
 }
 
 impl Kind {
+
 	/// Stable label for diagnostics and tests.
 	pub const fn as_str(self) -> &'static str {
 		match self {
@@ -76,6 +78,7 @@ impl Kind {
 /// One classification plus the static fact label that produced it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Classification {
+
 	/// The classification kind.
 	pub kind:Kind,
 
@@ -84,6 +87,7 @@ pub struct Classification {
 }
 
 impl Classification {
+
 	/// Build a classification from its kind and static evidence label.
 	pub const fn new(kind:Kind, evidence:&'static str) -> Self {
 		Self { kind, evidence }
@@ -97,6 +101,7 @@ impl Classification {
 
 /// Classify one inbound generic request.
 pub fn Request(method:&str, explicit_route:bool) -> Classification {
+
 	if explicit_route {
 		return Classification::new(Kind::Dispatched, "explicit-route");
 	}
@@ -106,6 +111,7 @@ pub fn Request(method:&str, explicit_route:bool) -> Classification {
 
 /// Classify one inbound generic notification.
 pub fn Notification(method:&str, handled:bool) -> Classification {
+
 	if handled {
 		return Classification::new(Kind::Dispatched, "explicit-handler");
 	}
@@ -115,6 +121,7 @@ pub fn Notification(method:&str, handled:bool) -> Classification {
 
 /// Classify a method from compiled facts alone.
 pub fn Fact(method:&str) -> Classification {
+
 	#[cfg(feature = "Water_Generated")]
 	if let Some(classification) = Water(method) {
 		return classification;
@@ -135,6 +142,7 @@ pub fn Fact(method:&str) -> Classification {
 /// The EffectClaims domain claiming `command`, including the existing bare
 /// `:`/`.` segment and `$`-stripped normalisations.
 fn ClaimDomain(command:&str) -> Option<&'static str> {
+
 	if let Some(domain) = crate::EffectClaims::Domain(command) {
 		return Some(domain);
 	}
@@ -163,6 +171,7 @@ fn ClaimDomain(command:&str) -> Option<&'static str> {
 /// Whether the canonical schema knows the method id, directly or `$`-stripped.
 #[cfg(feature = "ReactorSchema")]
 fn Schema(method:&str) -> bool {
+
 	if crate::IPC::ReactorSchema::Canonical::Canonical::find(method).is_some() {
 		return true;
 	}
@@ -170,6 +179,7 @@ fn Schema(method:&str) -> bool {
 	if let Some(stripped) = method.strip_prefix('$') {
 		if crate::IPC::ReactorSchema::Canonical::Canonical::find(stripped)
 			.is_some()
+
 		{
 			return true;
 		}
@@ -181,6 +191,7 @@ fn Schema(method:&str) -> bool {
 /// Classify a method against the generated Water RPC tables.
 #[cfg(feature = "Water_Generated")]
 fn Water(method:&str) -> Option<Classification> {
+
 	use crate::Generated::RPC;
 
 	// An explicit generated gap row always wins over handler/method rows for
@@ -225,6 +236,7 @@ fn Water(method:&str) -> Option<Classification> {
 		}
 
 		if let Some(row) = RPC::METHODS.iter().find(|row| row.Method == method)
+
 		{
 			return Some(MethodRow(row));
 		}
@@ -250,9 +262,11 @@ fn Water(method:&str) -> Option<Classification> {
 /// Classify a resolved generated Water method row.
 #[cfg(feature = "Water_Generated")]
 fn MethodRow(row:&'static crate::Generated::RPC::Method) -> Classification {
+
 	if row.Side == "MainThread"
 		&& crate::Generated::RPC::Dispatch_Method(row.Shape, row.Method)
 			.is_some()
+
 	{
 		Classification::new(Kind::Handler, "water:dispatch")
 	} else {
@@ -263,6 +277,7 @@ fn MethodRow(row:&'static crate::Generated::RPC::Method) -> Classification {
 /// Resolve the generated gap row for an exact or shape-qualified spelling.
 #[cfg(feature = "Water_Generated")]
 fn GapRow(command:&str) -> Option<&'static crate::Generated::RPC::Gap> {
+
 	use crate::Generated::RPC;
 
 	if let Some(gap) = RPC::Find_Gap(command) {
@@ -302,6 +317,7 @@ fn GapRow(command:&str) -> Option<&'static crate::Generated::RPC::Gap> {
 /// `<Shape>:<method>` spelling.
 #[cfg(feature = "Water_Generated")]
 fn Candidates(command:&str) -> Vec<String> {
+
 	let mut candidates = Vec::new();
 
 	if command.starts_with("ExtHostRPC/") {
@@ -337,5 +353,6 @@ fn Candidates(command:&str) -> Vec<String> {
 /// Whether a command is a bare method spelling with no separators.
 #[cfg(feature = "Water_Generated")]
 fn IsBare(command:&str) -> bool {
+
 	!command.contains(':') && !command.contains('.') && !command.contains('/')
 }

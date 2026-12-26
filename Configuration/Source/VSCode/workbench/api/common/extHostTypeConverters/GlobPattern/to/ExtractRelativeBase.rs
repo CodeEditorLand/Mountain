@@ -5,6 +5,7 @@
 /// `{ baseUri, pattern }`. When present, the file walk is restricted to
 /// `base`. Returns `None` for plain glob strings.
 pub(crate) fn Fn(Pattern:&Value) -> Option<String> {
+
 	let Obj = Pattern.as_object()?;
 
 	match M!(Obj |> Key("base") |> Texted) {

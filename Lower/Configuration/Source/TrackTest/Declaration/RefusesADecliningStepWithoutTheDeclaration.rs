@@ -4,9 +4,12 @@
 /// derivation.
 #[test]
 fn Fn() {
+
 	let Error = match Derive::Fn(&Tree(
 		"declining-without-declaration",
+
 		"TryDeclining!(Shim);",
+
 		false,
 	)) {
 		Ok(_) => panic!("the derivation must refuse the mismatch"),
@@ -16,6 +19,7 @@ fn Fn() {
 
 	assert!(
 		Error.contains("does not declare `DECLINING`"),
+
 		"unexpected error: {Error}"
 	);
 }

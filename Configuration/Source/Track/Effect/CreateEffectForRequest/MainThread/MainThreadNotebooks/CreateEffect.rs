@@ -42,23 +42,25 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.unwrap_or_else(|| json!({}));
 
-				let ID = State.NextDocumentID.Next();
+				let ID = crate::MainThreadNext!(State.NextDocumentID);
 
 				let Path = format!("/Untitled-{}.ipynb", ID);
 
 				let URI = json!({ "path": Path, "scheme": "untitled" });
-
-				State.Documents.Insert(
-					Path.clone(),
-					json!({
-						"cells": Cells,
-						"dirty": true,
-						"metadata": Metadata,
-						"state": "opened",
-						"uri": URI,
-						"version": 1,
-						"viewType": ViewType,
-					}),
+				crate::MainThreadWrite!(
+					State.Documents,
+					Insert(
+						Path.clone(),
+						json!({
+							"cells": Cells,
+							"dirty": true,
+							"metadata": Metadata,
+							"state": "opened",
+							"uri": URI,
+							"version": 1,
+							"viewType": ViewType,
+						}),
+					)
 				);
 
 				// Announce the new untitled document to the ext host so
@@ -117,17 +119,20 @@ pub fn Fn<R:Runtime>(
 				let mut Added = false;
 
 				if !Key.is_empty() && !State.Documents.Contains(&Key) {
-					State.Documents.Insert(
-						Key.clone(),
-						json!({
-							"cells": [],
-							"dirty": false,
-							"metadata": {},
-							"state": "opened",
-							"uri": URI,
-							"version": 1,
-							"viewType": "",
-						}),
+					crate::MainThreadWrite!(
+						State.Documents,
+						Insert(
+							Key.clone(),
+							json!({
+								"cells": [],
+								"dirty": false,
+								"metadata": {},
+								"state": "opened",
+								"uri": URI,
+								"version": 1,
+								"viewType": "",
+							}),
+						)
 					);
 
 					Added = true;
@@ -226,42 +231,49 @@ pub fn Fn<R:Runtime>(
 
 				let Options = ValueAt(&Parameters, 2);
 
-				let EditorID =
-					format!("notebook-editor-{}", State.NextEditorID.Next());
+				let EditorID = format!(
+					"notebook-editor-{}",
+					crate::MainThreadNext!(State.NextEditorID)
+				);
 
 				let Selections = Options
 					.get("selections")
 					.cloned()
 					.unwrap_or_else(|| json!([]));
-
-				State.Editors.Insert(
-					EditorID.clone(),
-					json!({
-						"id": EditorID,
-						"options": Options,
-						"selections": Selections,
-						"uri": URI,
-						"viewColumn": Options.get("position").cloned().unwrap_or(Value::Null),
-						"viewType": ViewType,
-						"visible": true,
-						"visibleRanges": [],
-					}),
+				crate::MainThreadWrite!(
+					State.Editors,
+					Insert(
+						EditorID.clone(),
+						json!({
+							"id": EditorID,
+							"options": Options,
+							"selections": Selections,
+							"uri": URI,
+							"viewColumn": Options.get("position").cloned().unwrap_or(Value::Null),
+							"viewType": ViewType,
+							"visible": true,
+							"visibleRanges": [],
+						}),
+					)
 				);
 
 				let mut AddedDocument = false;
 
 				if !Key.is_empty() && !State.Documents.Contains(&Key) {
-					State.Documents.Insert(
-						Key.clone(),
-						json!({
-							"cells": [],
-							"dirty": false,
-							"metadata": {},
-							"state": "opened",
-							"uri": URI,
-							"version": 1,
-							"viewType": ViewType,
-						}),
+					crate::MainThreadWrite!(
+						State.Documents,
+						Insert(
+							Key.clone(),
+							json!({
+								"cells": [],
+								"dirty": false,
+								"metadata": {},
+								"state": "opened",
+								"uri": URI,
+								"version": 1,
+								"viewType": ViewType,
+							}),
+						)
 					);
 
 					AddedDocument = true;
@@ -420,8 +432,10 @@ pub fn Fn<R:Runtime>(
 					} else {
 						Payload = json!({ "handle": Handle });
 					}
-
-					State.Kernels.Insert(Handle, Entry);
+					crate::MainThreadWrite!(
+						State.Kernels,
+						Insert(Handle, Entry)
+					);
 
 					// KernelRegistered: let Sky register the workbench
 					// `INotebookKernelService` kernel with this metadata.
@@ -450,9 +464,15 @@ pub fn Fn<R:Runtime>(
 
 				if !Handle.is_empty() {
 					if State.Kernels.Contains(&Handle) {
-						State.Kernels.Merge(Handle.clone(), Data);
+						crate::MainThreadWrite!(
+							State.Kernels,
+							Merge(Handle.clone(), Data)
+						);
 					} else {
-						State.Kernels.Insert(Handle.clone(), Data);
+						crate::MainThreadWrite!(
+							State.Kernels,
+							Insert(Handle.clone(), Data)
+						);
 					}
 
 					if let Some(Kernel) = State.Kernels.Get(&Handle) {
@@ -500,12 +520,15 @@ pub fn Fn<R:Runtime>(
 								.map(str::to_string)
 						})
 						.unwrap_or_default();
-
-					State.Kernels.Remove(&Handle);
-
-					State.KernelMessages.Remove(&Handle);
-
-					State.KernelSourceActions.Remove(&Handle);
+					crate::MainThreadWrite!(State.Kernels, Remove(&Handle));
+					crate::MainThreadWrite!(
+						State.KernelMessages,
+						Remove(&Handle)
+					);
+					crate::MainThreadWrite!(
+						State.KernelSourceActions,
+						Remove(&Handle)
+					);
 
 					// Drop the disposed kernel's executions so cell and
 					// notebook execution state does not outlive it.
@@ -525,7 +548,10 @@ pub fn Fn<R:Runtime>(
 								.unwrap_or(false);
 
 							if Belongs {
-								State.Executions.Remove(&Key);
+								crate::MainThreadWrite!(
+									State.Executions,
+									Remove(&Key)
+								);
 							}
 						}
 
@@ -544,7 +570,10 @@ pub fn Fn<R:Runtime>(
 								.unwrap_or(false);
 
 							if Belongs {
-								State.NotebookExecutions.Remove(&Key);
+								crate::MainThreadWrite!(
+									State.NotebookExecutions,
+									Remove(&Key)
+								);
 							}
 						}
 					}
@@ -575,9 +604,12 @@ pub fn Fn<R:Runtime>(
 				let ViewType = KeyAt(&Parameters, 1);
 
 				if !Handle.is_empty() {
-					State.KernelDetectionTasks.Insert(
-						Handle.clone(),
-						json!({ "handle": Handle, "viewType": ViewType }),
+					crate::MainThreadWrite!(
+						State.KernelDetectionTasks,
+						Insert(
+							Handle.clone(),
+							json!({ "handle": Handle, "viewType": ViewType }),
+						)
 					);
 				}
 
@@ -595,8 +627,10 @@ pub fn Fn<R:Runtime>(
 					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
-
-				State.KernelDetectionTasks.Remove(&Handle);
+				crate::MainThreadWrite!(
+					State.KernelDetectionTasks,
+					Remove(&Handle)
+				);
 
 				Ok(json!(null))
 			})
@@ -618,13 +652,16 @@ pub fn Fn<R:Runtime>(
 				let ViewType = KeyAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					State.KernelSourceActionProviders.Insert(
-						Handle.clone(),
-						json!({
-							"eventHandle": ProviderHandle,
-							"handle": Handle,
-							"viewType": ViewType,
-						}),
+					crate::MainThreadWrite!(
+						State.KernelSourceActionProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"eventHandle": ProviderHandle,
+								"handle": Handle,
+								"viewType": ViewType,
+							}),
+						)
 					);
 
 					// Pull the provider's initial source actions through the
@@ -652,18 +689,26 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				let ProviderHandle = KeyAt(&Parameters, 1);
-
-				State.KernelSourceActionProviders.Remove(&Handle);
-
-				State.KernelSourceActionProviders.Remove(&ProviderHandle);
-
-				State.KernelSourceActions.Remove(&ProviderHandle);
-
-				State.KernelSourceActions.Remove(&Handle);
-
-				State
-					.KernelSourceActions
-					.Remove(&format!("events:{}", ProviderHandle));
+				crate::MainThreadWrite!(
+					State.KernelSourceActionProviders,
+					Remove(&Handle)
+				);
+				crate::MainThreadWrite!(
+					State.KernelSourceActionProviders,
+					Remove(&ProviderHandle)
+				);
+				crate::MainThreadWrite!(
+					State.KernelSourceActions,
+					Remove(&ProviderHandle)
+				);
+				crate::MainThreadWrite!(
+					State.KernelSourceActions,
+					Remove(&Handle)
+				);
+				crate::MainThreadWrite!(
+					State.KernelSourceActions,
+					Remove(&format!("events:{}", ProviderHandle))
+				);
 
 				Ok(json!(null))
 			})
@@ -681,9 +726,10 @@ pub fn Fn<R:Runtime>(
 				let EventHandle = KeyAt(&Parameters, 0);
 
 				if !EventHandle.is_empty() {
-					State
-						.KernelSourceActions
-						.Increment(format!("events:{}", EventHandle));
+					crate::MainThreadWrite!(
+						State.KernelSourceActions,
+						Increment(format!("events:{}", EventHandle))
+					);
 
 					let Providers:Vec<String> = State
 						.KernelSourceActionProviders
@@ -743,19 +789,27 @@ pub fn Fn<R:Runtime>(
 				let Priority = ValueAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					let Updated =
-						State.Kernels.UpdateEntry(&Handle, |Kernel| {
+					// The reactor command closure owns its captures; the
+					// affinity event below still needs `Priority`.
+					let NotebookURIForUpdate = NotebookURI.clone();
+
+					let PriorityForUpdate = Priority.clone();
+
+					let Updated = crate::MainThreadWrite!(
+						State.Kernels,
+						UpdateEntry(&Handle, move |Kernel| {
 							let Affinities = Kernel
 								.entry("affinities".to_string())
 								.or_insert_with(|| json!({}));
 
 							if let Some(Object) = Affinities.as_object_mut() {
 								Object.insert(
-									NotebookURI.clone(),
-									Priority.clone(),
+									NotebookURIForUpdate.clone(),
+									PriorityForUpdate.clone(),
 								);
 							}
-						});
+						})
+					);
 
 					if Updated {
 						// Kernel affinity: Sky applies the preference through
@@ -794,18 +848,21 @@ pub fn Fn<R:Runtime>(
 				let CellHandle = KeyAt(&Parameters, 3);
 
 				if !Handle.is_empty() {
-					State.Executions.Insert(
-						Handle.clone(),
-						json!({
-							"cellHandle": CellHandle,
-							"controllerId": ControllerID,
-							"handle": Handle,
-							"outputItems": {},
-							"outputs": {},
-							"state": "init",
-							"updates": [],
-							"uri": URI,
-						}),
+					crate::MainThreadWrite!(
+						State.Executions,
+						Insert(
+							Handle.clone(),
+							json!({
+								"cellHandle": CellHandle,
+								"controllerId": ControllerID,
+								"handle": Handle,
+								"outputItems": {},
+								"outputs": {},
+								"state": "init",
+								"updates": [],
+								"uri": URI,
+							}),
+						)
 					);
 				}
 
@@ -820,18 +877,21 @@ pub fn Fn<R:Runtime>(
 					&& !NotebookKey.is_empty()
 					&& !State.Documents.Contains(&NotebookKey)
 				{
-					State.Documents.Insert(
-						NotebookKey,
-						json!({
-							"cells": [],
-							"dirty": false,
-							"metadata": {},
-							"state": "opened",
-							"synthetic": true,
-							"uri": URI,
-							"version": 1,
-							"viewType": "",
-						}),
+					crate::MainThreadWrite!(
+						State.Documents,
+						Insert(
+							NotebookKey,
+							json!({
+								"cells": [],
+								"dirty": false,
+								"metadata": {},
+								"state": "opened",
+								"synthetic": true,
+								"uri": URI,
+								"version": 1,
+								"viewType": "",
+							}),
+						)
 					);
 				}
 
@@ -854,155 +914,171 @@ pub fn Fn<R:Runtime>(
 					super::Execution::UpdatesOf::Fn(&ValueAt(&Parameters, 1));
 
 				if !Handle.is_empty() && !Updates.is_empty() {
-					State.Executions.UpdateEntry(&Handle, |Execution| {
-						for Update in &Updates {
-							let EditType = Update
-								.get("editType")
-								.and_then(Value::as_u64)
-								.unwrap_or(0);
+					// The reactor command closure owns its captures; the
+					// projection below still reads `Updates`.
+					let UpdatesForExecutions = Updates.clone();
+					crate::MainThreadWrite!(
+						State.Executions,
+						UpdateEntry(&Handle, move |Execution| {
+							for Update in &UpdatesForExecutions {
+								let EditType = Update
+									.get("editType")
+									.and_then(Value::as_u64)
+									.unwrap_or(0);
 
-							match EditType {
-								1 => {
-									let CellHandle = KeyText(
-										Update
-											.get("cellHandle")
-											.unwrap_or(&Value::Null),
-									);
+								match EditType {
+									1 => {
+										let CellHandle = KeyText(
+											Update
+												.get("cellHandle")
+												.unwrap_or(&Value::Null),
+										);
 
-									let Append = Update
-										.get("append")
-										.and_then(Value::as_bool)
-										.unwrap_or(false);
+										let Append = Update
+											.get("append")
+											.and_then(Value::as_bool)
+											.unwrap_or(false);
 
-									let Outputs = Update
-										.get("outputs")
-										.cloned()
-										.unwrap_or_else(|| json!([]));
+										let Outputs = Update
+											.get("outputs")
+											.cloned()
+											.unwrap_or_else(|| json!([]));
 
-									let Slots = Execution
-										.entry("outputs".to_string())
-										.or_insert_with(|| json!({}));
+										let Slots = Execution
+											.entry("outputs".to_string())
+											.or_insert_with(|| json!({}));
 
-									if let Some(Object) = Slots.as_object_mut()
-									{
-										if Append {
-											let Slot = Object
-												.entry(CellHandle.clone())
-												.or_insert_with(|| json!([]));
-
-											if !Slot.is_array() {
-												*Slot = json!([]);
-											}
-
-											if let (
-												Some(Target),
-												Some(Source),
-											) = (
-												Slot.as_array_mut(),
-												Outputs.as_array(),
-											) {
-												Target.extend(
-													Source.iter().cloned(),
-												);
-											}
-										} else {
-											Object.insert(CellHandle, Outputs);
-										}
-									}
-								},
-
-								2 => {
-									let OutputID = KeyText(
-										Update
-											.get("outputId")
-											.unwrap_or(&Value::Null),
-									);
-
-									let Append = Update
-										.get("append")
-										.and_then(Value::as_bool)
-										.unwrap_or(false);
-
-									let Items = Update
-										.get("items")
-										.cloned()
-										.unwrap_or_else(|| json!([]));
-
-									let Slots = Execution
-										.entry("outputItems".to_string())
-										.or_insert_with(|| json!({}));
-
-									if let Some(Object) = Slots.as_object_mut()
-									{
-										if Append {
-											let Slot = Object
-												.entry(OutputID.clone())
-												.or_insert_with(|| json!([]));
-
-											if !Slot.is_array() {
-												*Slot = json!([]);
-											}
-
-											if let (
-												Some(Target),
-												Some(Source),
-											) = (
-												Slot.as_array_mut(),
-												Items.as_array(),
-											) {
-												Target.extend(
-													Source.iter().cloned(),
-												);
-											}
-										} else {
-											Object.insert(OutputID, Items);
-										}
-									}
-								},
-
-								3 => {
-									let StateSlot = Execution
-										.entry("executionState".to_string())
-										.or_insert_with(|| json!({}));
-
-									if let Some(Object) =
-										StateSlot.as_object_mut()
-									{
-										if let Some(Source) = Update.as_object()
+										if let Some(Object) =
+											Slots.as_object_mut()
 										{
-											for (Name, Value_) in Source {
-												if Name == "editType" {
-													continue;
+											if Append {
+												let Slot = Object
+													.entry(CellHandle.clone())
+													.or_insert_with(|| {
+														json!([])
+													});
+
+												if !Slot.is_array() {
+													*Slot = json!([]);
 												}
 
+												if let (
+													Some(Target),
+													Some(Source),
+												) = (
+													Slot.as_array_mut(),
+													Outputs.as_array(),
+												) {
+													Target.extend(
+														Source.iter().cloned(),
+													);
+												}
+											} else {
 												Object.insert(
-													Name.clone(),
-													Value_.clone(),
+													CellHandle, Outputs,
 												);
 											}
 										}
-									}
+									},
 
-									if Update.get("runStartTime").is_some() {
-										Execution.insert(
-											"state".to_string(),
-											json!("started"),
+									2 => {
+										let OutputID = KeyText(
+											Update
+												.get("outputId")
+												.unwrap_or(&Value::Null),
 										);
-									}
-								},
 
-								_ => {},
+										let Append = Update
+											.get("append")
+											.and_then(Value::as_bool)
+											.unwrap_or(false);
+
+										let Items = Update
+											.get("items")
+											.cloned()
+											.unwrap_or_else(|| json!([]));
+
+										let Slots = Execution
+											.entry("outputItems".to_string())
+											.or_insert_with(|| json!({}));
+
+										if let Some(Object) =
+											Slots.as_object_mut()
+										{
+											if Append {
+												let Slot = Object
+													.entry(OutputID.clone())
+													.or_insert_with(|| {
+														json!([])
+													});
+
+												if !Slot.is_array() {
+													*Slot = json!([]);
+												}
+
+												if let (
+													Some(Target),
+													Some(Source),
+												) = (
+													Slot.as_array_mut(),
+													Items.as_array(),
+												) {
+													Target.extend(
+														Source.iter().cloned(),
+													);
+												}
+											} else {
+												Object.insert(OutputID, Items);
+											}
+										}
+									},
+
+									3 => {
+										let StateSlot = Execution
+											.entry("executionState".to_string())
+											.or_insert_with(|| json!({}));
+
+										if let Some(Object) =
+											StateSlot.as_object_mut()
+										{
+											if let Some(Source) =
+												Update.as_object()
+											{
+												for (Name, Value_) in Source {
+													if Name == "editType" {
+														continue;
+													}
+
+													Object.insert(
+														Name.clone(),
+														Value_.clone(),
+													);
+												}
+											}
+										}
+
+										if Update.get("runStartTime").is_some()
+										{
+											Execution.insert(
+												"state".to_string(),
+												json!("started"),
+											);
+										}
+									},
+
+									_ => {},
+								}
+
+								let Stored = Execution
+									.entry("updates".to_string())
+									.or_insert_with(|| json!([]));
+
+								if let Some(Array) = Stored.as_array_mut() {
+									Array.push(Update.clone());
+								}
 							}
-
-							let Stored = Execution
-								.entry("updates".to_string())
-								.or_insert_with(|| json!([]));
-
-							if let Some(Array) = Stored.as_array_mut() {
-								Array.push(Update.clone());
-							}
-						}
-					});
+						})
+					);
 				}
 
 				// Project the execution's output slots and execution state
@@ -1022,7 +1098,8 @@ pub fn Fn<R:Runtime>(
 						&Execution,
 						true,
 						IncludeExecutionState,
-					);
+					)
+					.await;
 
 					if !RawEvents.is_empty() && !NotebookKey.is_empty() {
 						if let Some(Document) =
@@ -1058,37 +1135,51 @@ pub fn Fn<R:Runtime>(
 				let Completion = Raw.get("value").cloned().unwrap_or(Raw);
 
 				if !Handle.is_empty() {
-					State.Executions.UpdateEntry(&Handle, |Execution| {
-						if let Some(Object) = Completion.as_object() {
-							for (Name, Value_) in Object {
-								Execution.insert(Name.clone(), Value_.clone());
-							}
-
-							// Mirror the completion fields into the
-							// execution summary so the projector can merge
-							// `runEndTime`/`lastRunSuccess`/`error` into the
-							// cell's `executionSummary`.
-							let StateSlot = Execution
-								.entry("executionState".to_string())
-								.or_insert_with(|| json!({}));
-
-							if let Some(StateObject) = StateSlot.as_object_mut()
+					// The reactor command closure owns its captures; the
+					// completion check below still reads `Completion`.
+					let CompletionForUpdate = Completion.clone();
+					crate::MainThreadWrite!(
+						State.Executions,
+						UpdateEntry(&Handle, move |Execution| {
+							if let Some(Object) =
+								CompletionForUpdate.as_object()
 							{
 								for (Name, Value_) in Object {
-									StateObject
+									Execution
 										.insert(Name.clone(), Value_.clone());
 								}
+
+								// Mirror the completion fields into the
+								// execution summary so the projector can merge
+								// `runEndTime`/`lastRunSuccess`/`error` into
+								// the cell's `executionSummary`.
+								let StateSlot = Execution
+									.entry("executionState".to_string())
+									.or_insert_with(|| json!({}));
+
+								if let Some(StateObject) =
+									StateSlot.as_object_mut()
+								{
+									for (Name, Value_) in Object {
+										StateObject.insert(
+											Name.clone(),
+											Value_.clone(),
+										);
+									}
+								}
 							}
-						}
 
-						Execution
-							.insert("state".to_string(), json!("completed"));
+							Execution.insert(
+								"state".to_string(),
+								json!("completed"),
+							);
 
-						Execution.insert(
-							"completedAt".to_string(),
-							json!(NowMillis()),
-						);
-					});
+							Execution.insert(
+								"completedAt".to_string(),
+								json!(NowMillis()),
+							);
+						})
+					);
 
 					if Completion
 						.as_object()
@@ -1102,7 +1193,8 @@ pub fn Fn<R:Runtime>(
 							let RawEvents =
 								super::Execution::ProjectExecution::Fn(
 									State, &Execution, false, true,
-								);
+								)
+								.await;
 
 							if !RawEvents.is_empty() && !NotebookKey.is_empty()
 							{
@@ -1144,14 +1236,17 @@ pub fn Fn<R:Runtime>(
 				let URI = ValueAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					State.NotebookExecutions.Insert(
-						Handle.clone(),
-						json!({
-							"controllerId": ControllerID,
-							"handle": Handle,
-							"state": "init",
-							"uri": URI,
-						}),
+					crate::MainThreadWrite!(
+						State.NotebookExecutions,
+						Insert(
+							Handle.clone(),
+							json!({
+								"controllerId": ControllerID,
+								"handle": Handle,
+								"state": "init",
+								"uri": URI,
+							}),
+						)
 					);
 				}
 
@@ -1169,13 +1264,17 @@ pub fn Fn<R:Runtime>(
 					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
+				crate::MainThreadWrite!(
+					State.NotebookExecutions,
+					UpdateEntry(&Handle, |Execution| {
+						Execution.insert("state".to_string(), json!("started"));
 
-				State.NotebookExecutions.UpdateEntry(&Handle, |Execution| {
-					Execution.insert("state".to_string(), json!("started"));
-
-					Execution
-						.insert("startedAt".to_string(), json!(NowMillis()));
-				});
+						Execution.insert(
+							"startedAt".to_string(),
+							json!(NowMillis()),
+						);
+					})
+				);
 
 				Ok(json!(null))
 			})
@@ -1191,13 +1290,18 @@ pub fn Fn<R:Runtime>(
 					.Notebooks;
 
 				let Handle = KeyAt(&Parameters, 0);
+				crate::MainThreadWrite!(
+					State.NotebookExecutions,
+					UpdateEntry(&Handle, |Execution| {
+						Execution
+							.insert("state".to_string(), json!("completed"));
 
-				State.NotebookExecutions.UpdateEntry(&Handle, |Execution| {
-					Execution.insert("state".to_string(), json!("completed"));
-
-					Execution
-						.insert("completedAt".to_string(), json!(NowMillis()));
-				});
+						Execution.insert(
+							"completedAt".to_string(),
+							json!(NowMillis()),
+						);
+					})
+				);
 
 				Ok(json!(null))
 			})
@@ -1217,7 +1321,10 @@ pub fn Fn<R:Runtime>(
 				let Variable = ValueAt(&Parameters, 1);
 
 				if !RequestID.is_empty() {
-					State.Variables.Append(RequestID, Variable);
+					crate::MainThreadWrite!(
+						State.Variables,
+						Append(RequestID, Variable)
+					);
 				}
 
 				Ok(json!(null))
@@ -1236,14 +1343,17 @@ pub fn Fn<R:Runtime>(
 				let Key = KeyText(&ValueAt(&Parameters, 0));
 
 				if !Key.is_empty() {
-					State.Documents.Update(&Key, |Document| {
-						if let Some(Object) = Document.as_object_mut() {
-							Object.insert(
-								"variablesUpdatedAt".to_string(),
-								json!(NowMillis()),
-							);
-						}
-					});
+					crate::MainThreadWrite!(
+						State.Documents,
+						Update(&Key, |Document| {
+							if let Some(Object) = Document.as_object_mut() {
+								Object.insert(
+									"variablesUpdatedAt".to_string(),
+									json!(NowMillis()),
+								);
+							}
+						})
+					);
 
 					// Pull root variables for every registered kernel so the
 					// ext host streams the current variable list back through
@@ -1298,9 +1408,12 @@ pub fn Fn<R:Runtime>(
 				let Message = ValueAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					State.KernelMessages.Append(
-						Handle,
-						json!({ "editorId": EditorID, "message": Message }),
+					crate::MainThreadWrite!(
+						State.KernelMessages,
+						Append(
+							Handle,
+							json!({ "editorId": EditorID, "message": Message }),
+						)
 					);
 				}
 
@@ -1345,14 +1458,16 @@ pub fn Fn<R:Runtime>(
 					} else {
 						RendererID.clone()
 					};
-
-					State.RendererMessages.Append(
-						Key,
-						json!({
-							"editorId": EditorID,
-							"message": Message,
-							"rendererId": RendererID,
-						}),
+					crate::MainThreadWrite!(
+						State.RendererMessages,
+						Append(
+							Key,
+							json!({
+								"editorId": EditorID,
+								"message": Message,
+								"rendererId": RendererID,
+							}),
+						)
 					);
 				}
 
@@ -1374,15 +1489,18 @@ pub fn Fn<R:Runtime>(
 				let ViewType = KeyAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					State.Serializers.Insert(
-						Handle.clone(),
-						json!({
-							"data": ValueAt(&Parameters, 1),
-							"handle": Handle,
-							"options": ValueAt(&Parameters, 3),
-							"registration": ValueAt(&Parameters, 4),
-							"viewType": ViewType,
-						}),
+					crate::MainThreadWrite!(
+						State.Serializers,
+						Insert(
+							Handle.clone(),
+							json!({
+								"data": ValueAt(&Parameters, 1),
+								"handle": Handle,
+								"options": ValueAt(&Parameters, 3),
+								"registration": ValueAt(&Parameters, 4),
+								"viewType": ViewType,
+							}),
+						)
 					);
 				}
 
@@ -1398,8 +1516,10 @@ pub fn Fn<R:Runtime>(
 					.Feature
 					.MainThread
 					.Notebooks;
-
-				State.Serializers.Remove(&KeyAt(&Parameters, 0));
+				crate::MainThreadWrite!(
+					State.Serializers,
+					Remove(&KeyAt(&Parameters, 0))
+				);
 
 				Ok(json!(null))
 			})
@@ -1421,13 +1541,16 @@ pub fn Fn<R:Runtime>(
 				let NotebookType = KeyAt(&Parameters, 2);
 
 				if !Handle.is_empty() {
-					State.CellStatusBarProviders.Insert(
-						Handle.clone(),
-						json!({
-							"eventHandle": EventHandle,
-							"handle": Handle,
-							"notebookType": NotebookType,
-						}),
+					crate::MainThreadWrite!(
+						State.CellStatusBarProviders,
+						Insert(
+							Handle.clone(),
+							json!({
+								"eventHandle": EventHandle,
+								"handle": Handle,
+								"notebookType": NotebookType,
+							}),
+						)
 					);
 				}
 
@@ -1447,12 +1570,18 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				let EventHandle = KeyAt(&Parameters, 1);
-
-				State.CellStatusBarProviders.Remove(&Handle);
-
-				State.CellStatusBarProviders.Remove(&EventHandle);
-
-				State.CellStatusBarEvents.Remove(&EventHandle);
+				crate::MainThreadWrite!(
+					State.CellStatusBarProviders,
+					Remove(&Handle)
+				);
+				crate::MainThreadWrite!(
+					State.CellStatusBarProviders,
+					Remove(&EventHandle)
+				);
+				crate::MainThreadWrite!(
+					State.CellStatusBarEvents,
+					Remove(&EventHandle)
+				);
 
 				Ok(json!(null))
 			})
@@ -1470,7 +1599,10 @@ pub fn Fn<R:Runtime>(
 				let EventHandle = KeyAt(&Parameters, 0);
 
 				if !EventHandle.is_empty() {
-					State.CellStatusBarEvents.Increment(EventHandle);
+					crate::MainThreadWrite!(
+						State.CellStatusBarEvents,
+						Increment(EventHandle)
+					);
 				}
 
 				Ok(json!(null))

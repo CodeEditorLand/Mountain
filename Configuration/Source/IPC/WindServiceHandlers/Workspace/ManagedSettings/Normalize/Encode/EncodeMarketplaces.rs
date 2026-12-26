@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(
 	Value:&Value,
 ) -> Option<Value> {
+
 	let Map = Value.as_object()?;
 
 	let mut Out = Map::new();
@@ -19,6 +20,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 		};
 
 		let Some(Source) = Entry.get("source").and_then(Value::as_object)
+
 		else {
 			continue;
 		};
@@ -43,6 +45,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 
 		Out.insert(
 			Name.clone(),
+
 			Value::String(
 				match Entry.get("autoUpdate").and_then(Value::as_bool) {
 					Some(Flag) => {

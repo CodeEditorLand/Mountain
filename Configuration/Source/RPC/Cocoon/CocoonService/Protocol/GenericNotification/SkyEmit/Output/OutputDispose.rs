@@ -18,6 +18,7 @@
 /// Remove an output channel and tell the renderer it was disposed.
 #[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -40,7 +41,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/dispose",
+
 		json!({ "channel": Channel }),
 	);
 }
@@ -49,6 +52,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// `sky://output/dispose`.
 #[cfg(feature = "ReactorOutput")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -71,12 +75,15 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/dispose",
+
 		json!({ "channel": Channel }),
 	);
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

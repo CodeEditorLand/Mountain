@@ -6,12 +6,15 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 
 	Guard:&mut HashSet<(String, String)>,
 ) {
+
 	if Guard.len() >= RegistryLimit {
 		dev_log!(
 			"ipc",
+
 			"warn: [TauriIPCServer] {} registry reached {} entries - clearing \
 			 to stay bounded",
 			Name,
+
 			RegistryLimit
 		);
 

@@ -54,7 +54,7 @@ pub async fn Fn(
 			.collect();
 
 		for EditorID in &RemovedEditors {
-			State.Editors.Remove(EditorID);
+			crate::MainThreadWrite!(State.Editors, Remove(EditorID));
 		}
 
 		let RemainingVisible:Vec<String> = State
@@ -71,10 +71,12 @@ pub async fn Fn(
 					.unwrap_or(false)
 			})
 			.collect();
-
-		// Evict the closed document and every execution bound to it; the ext
-		// host and Sky are told about the close.
-		State.Documents.Remove(&Key);
+		crate::MainThreadWrite!(
+			// Evict the closed document and every execution bound to it; the
+			// ext host and Sky are told about the close.
+			State.Documents,
+			Remove(&Key)
+		);
 
 		for ExecutionKey in State.Executions.Keys() {
 			let Belongs = State
@@ -86,7 +88,10 @@ pub async fn Fn(
 				.unwrap_or(false);
 
 			if Belongs {
-				State.Executions.Remove(&ExecutionKey);
+				crate::MainThreadWrite!(
+					State.Executions,
+					Remove(&ExecutionKey)
+				);
 			}
 		}
 
@@ -100,7 +105,10 @@ pub async fn Fn(
 				.unwrap_or(false);
 
 			if Belongs {
-				State.NotebookExecutions.Remove(&ExecutionKey);
+				crate::MainThreadWrite!(
+					State.NotebookExecutions,
+					Remove(&ExecutionKey)
+				);
 			}
 		}
 

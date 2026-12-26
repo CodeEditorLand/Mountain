@@ -36,6 +36,7 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match Args.first().and_then(|Each| {
@@ -71,6 +72,7 @@ pub async fn Fn(
 				.GetAll()
 				.into_iter()
 				.find(|(Key, _)| Key.eq_ignore_ascii_case(&Identifier))
+
 			{
 				Some((Key, Description)) => (Key, Some(Description)),
 
@@ -128,19 +130,34 @@ pub async fn Fn(
 	// Drop the process-local metadata overlay too; otherwise the next
 	// `extensions:getInstalled` keeps overlaying the uninstalled extension's
 	// pinned/preRelease fields from memory.
+	#[cfg(not(feature = "ReactorExtensionMetadata"))]
 	let _ =
 		crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove::Fn(
 			&Identifier,
 		);
+
+	#[cfg(feature = "ReactorExtensionMetadata")]
+	let _ =
+		crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove::Fn(
+			&Identifier,
+		)
+		.await;
 
 	if Registry_Key != Identifier {
 		crate::ExtensionManagement::Enablement::Metadata::Record::Remove::Fn(
 			&Registry_Key,
 		);
 
+		#[cfg(not(feature = "ReactorExtensionMetadata"))]
 		let _ = crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove::Fn(
 			&Registry_Key,
 		);
+
+		#[cfg(feature = "ReactorExtensionMetadata")]
+		let _ = crate::ApplicationState::State::FeatureState::ExtensionMetadata::Remove::Fn(
+			&Registry_Key,
+		)
+		.await;
 	}
 
 	// Invalidate the cached `extensions:getInstalled` responses so the next
@@ -150,7 +167,9 @@ pub async fn Fn(
 	if !RemovedDescriptor.is_null() {
 		NotifyCocoonDeltaExtensions(
 			Vec::new(),
+
 			vec![RemovedDescriptor],
+
 			Runtime.Environment.KnownLanguageIDs(),
 		);
 	}
@@ -179,7 +198,9 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: failed to emit sky://extensions/uninstalled: {}",
+
 				Error
 			);
 		},
@@ -191,7 +212,9 @@ pub async fn Fn(
 
 	otel_span!(
 		"extensions:uninstall:ok",
+
 		OTELStart,
+
 		&[("extension.identifier", Identifier.as_str())]
 	);
 

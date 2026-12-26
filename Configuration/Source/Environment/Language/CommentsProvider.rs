@@ -113,21 +113,23 @@ impl Comments::Trait for MountainEnvironment {
 
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
-		let Handle = State.NextThreadID.Next() as u32;
+		let Handle = crate::MainThreadNext!(State.NextThreadID) as u32;
+		crate::MainThreadWrite!(
+			State.CommentControllers,
+			Insert(
+				Handle.to_string(),
+				json!({
+					"extensionId": Value::Null,
 
-		State.CommentControllers.Insert(
-			Handle.to_string(),
-			json!({
-				"extensionId": Value::Null,
+					"handle": Handle,
 
-				"handle": Handle,
+					"id": ID,
 
-				"id": ID,
+					"label": Label,
 
-				"label": Label,
-
-				"registeredAt": NowMillis::Fn(),
-			}),
+					"registeredAt": NowMillis::Fn(),
+				}),
+			)
 		);
 
 		EmitCommentsChanged::Fn(
@@ -154,10 +156,8 @@ impl Comments::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let HandleText = Handle.to_string();
-
-		State.CommentControllers.Remove(&HandleText);
-
-		State.CommentingRanges.Remove(&HandleText);
+		crate::MainThreadWrite!(State.CommentControllers, Remove(&HandleText));
+		crate::MainThreadWrite!(State.CommentingRanges, Remove(&HandleText));
 
 		let Prefix = format!("{}:", Handle);
 
@@ -175,7 +175,7 @@ impl Comments::Trait for MountainEnvironment {
 					.unwrap_or(false);
 
 			if Belongs {
-				State.CommentThreads.Remove(&Key);
+				crate::MainThreadWrite!(State.CommentThreads, Remove(&Key));
 			}
 		}
 
@@ -213,39 +213,41 @@ impl Comments::Trait for MountainEnvironment {
 			));
 		}
 
-		let ThreadHandle = State.NextThreadID.Next() as u32;
+		let ThreadHandle = crate::MainThreadNext!(State.NextThreadID) as u32;
 
 		let Key = format!("{}:{}", ControllerHandle, ThreadHandle);
+		crate::MainThreadWrite!(
+			State.CommentThreads,
+			Insert(
+				Key.clone(),
+				json!({
+					"applicability": Value::Null,
 
-		State.CommentThreads.Insert(
-			Key.clone(),
-			json!({
-				"applicability": Value::Null,
+					"collapsibleState": Value::Null,
 
-				"collapsibleState": Value::Null,
+					"comments": Comments,
 
-				"comments": Comments,
+					"contextValue": Value::Null,
 
-				"contextValue": Value::Null,
+					"controllerHandle": ControllerText,
 
-				"controllerHandle": ControllerText,
+					"createdAt": NowMillis::Fn(),
 
-				"createdAt": NowMillis::Fn(),
+					"label": Value::Null,
 
-				"label": Value::Null,
+					"range": Range,
 
-				"range": Range,
+					"state": Value::Null,
 
-				"state": Value::Null,
+					"threadHandle": ThreadHandle,
 
-				"threadHandle": ThreadHandle,
+					"threadId": ThreadHandle,
 
-				"threadId": ThreadHandle,
+					"uri": URI.to_string(),
 
-				"uri": URI.to_string(),
-
-				"visible": false,
-			}),
+					"visible": false,
+				}),
+			)
 		);
 
 		EmitCommentsChanged::Fn(
@@ -354,14 +356,16 @@ impl Comments::Trait for MountainEnvironment {
 		if let Some(Label) = Parsed.Label {
 			Patch.push(("label", json!(Label)));
 		}
+		crate::MainThreadWrite!(
+			State.CommentThreads,
+			UpdateEntry(&Key, move |Thread| {
+				for (Name, Value_) in Patch {
+					Thread.insert(Name.to_string(), Value_);
+				}
 
-		State.CommentThreads.UpdateEntry(&Key, |Thread| {
-			for (Name, Value_) in Patch {
-				Thread.insert(Name.to_string(), Value_);
-			}
-
-			Thread.insert("updatedAt".to_string(), json!(NowMillis::Fn()));
-		});
+				Thread.insert("updatedAt".to_string(), json!(NowMillis::Fn()));
+			})
+		);
 
 		EmitCommentsChanged::Fn(
 			self,
@@ -384,8 +388,7 @@ impl Comments::Trait for MountainEnvironment {
 
 		if let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) {
 			let ControllerHandle = ControllerOfKey::Fn(&Key);
-
-			State.CommentThreads.Remove(&Key);
+			crate::MainThreadWrite!(State.CommentThreads, Remove(&Key));
 
 			EmitCommentsChanged::Fn(
 				self,
@@ -424,18 +427,20 @@ impl Comments::Trait for MountainEnvironment {
 				format!("Unknown comment controller {}", ControllerHandle),
 			));
 		}
+		crate::MainThreadWrite!(
+			State.CommentThreadsViews,
+			Insert(
+				ViewID.clone(),
+				json!({
+					"controllerHandle": ControllerText,
 
-		State.CommentThreadsViews.Insert(
-			ViewID.clone(),
-			json!({
-				"controllerHandle": ControllerText,
+					"handle": ViewID,
 
-				"handle": ViewID,
+					"registeredAt": NowMillis::Fn(),
 
-				"registeredAt": NowMillis::Fn(),
-
-				"viewId": ViewID,
-			}),
+					"viewId": ViewID,
+				}),
+			)
 		);
 
 		EmitCommentsChanged::Fn(
@@ -509,12 +514,15 @@ impl Comments::Trait for MountainEnvironment {
 				Description:format!("CommentThreadCollapsibleState: {}", Error),
 			}
 		})?;
+		crate::MainThreadWrite!(
+			State.CommentThreads,
+			UpdateEntry(&Key, move |Thread| {
+				Thread
+					.insert("collapsibleState".to_string(), Serialized.clone());
 
-		State.CommentThreads.UpdateEntry(&Key, |Thread| {
-			Thread.insert("collapsibleState".to_string(), Serialized.clone());
-
-			Thread.insert("updatedAt".to_string(), json!(NowMillis::Fn()));
-		});
+				Thread.insert("updatedAt".to_string(), json!(NowMillis::Fn()));
+			})
+		);
 
 		EmitCommentsChanged::Fn(
 			self,

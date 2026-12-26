@@ -37,15 +37,17 @@ pub(crate) async fn Fn(
 		.and_then(Value::as_bool)
 		.map(|Locked| Locked != Current.Locked)
 		.unwrap_or(false);
-
-	State.PowerState.Insert(
-		"current".to_string(),
-		json!({
-			"battery": Current.Battery,
-			"locked": Current.Locked,
-			"observedAt": NowMillis(),
-			"thermal": Current.Thermal,
-		}),
+	crate::MainThreadWrite!(
+		State.PowerState,
+		Insert(
+			"current".to_string(),
+			json!({
+				"battery": Current.Battery,
+				"locked": Current.Locked,
+				"observedAt": NowMillis(),
+				"thermal": Current.Thermal,
+			}),
+		)
 	);
 
 	if BatteryChanged {

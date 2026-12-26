@@ -25,11 +25,13 @@ use super::{Classify, State};
 
 /// Record the outcome of one native invocation.
 pub fn Invoke(command:&str, succeeded:bool, error:Option<&str>) {
+
 	State::Observe(command, Classify::Fn(command), succeeded, error);
 }
 
 /// Record the outcome of one native notification or event delivery.
 pub fn Notification(command:&str, succeeded:bool) {
+
 	State::Observe(command, true, succeeded, None);
 }
 
@@ -39,5 +41,6 @@ pub fn Notification(command:&str, succeeded:bool) {
 /// Only the clipped command name and the static reason are retained; arguments
 /// and payloads are never inspected or stored.
 pub fn Discard(command:&str, reason:&'static str) {
+
 	super::Discard::Fn(command, reason);
 }

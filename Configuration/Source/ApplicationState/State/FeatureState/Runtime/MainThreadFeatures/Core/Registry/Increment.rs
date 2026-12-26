@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Increment: Increment
 
-impl Struct {
+impl Legacy {
 	/// Increments the numeric value stored under `Key` by one (starting at
 	/// zero when missing or non-numeric) and returns the new value.
 	pub fn Increment(&self, Key:impl Into<String>) -> u64 {
@@ -28,4 +28,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

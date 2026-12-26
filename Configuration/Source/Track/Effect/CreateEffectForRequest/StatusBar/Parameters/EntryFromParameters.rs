@@ -19,6 +19,7 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusBar) fn Fn(
 	Parameters:&Value,
 ) -> Result<Struct, String> {
+
 	if let Some(Object) = Parameters.as_object() {
 		let EntryID = M!(Object |> Key("id") |> Texted |> Or(""));
 
@@ -115,6 +116,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Interface::StatusB
 }
 
 use Common::StatusBar::DTO::Struct;
+
 use serde_json::Value;
 
 use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::Object::{

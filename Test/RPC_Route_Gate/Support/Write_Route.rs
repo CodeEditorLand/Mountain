@@ -2,10 +2,12 @@
 
 /// Writes a minimal Water `Coverage.json` route partition.
 pub fn Fn(WaterDir:&Path, Classified:&[&str], Gap:&[&str]) {
+
 	std::fs::create_dir_all(WaterDir).expect("create water dir");
 
 	std::fs::write(
 		WaterDir.join("Coverage.json"),
+
 		serde_json::to_string(&json!({
 			"route": {
 				"control": [],
@@ -23,7 +25,9 @@ pub fn Fn(WaterDir:&Path, Classified:&[&str], Gap:&[&str]) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	Generated::{
 		Index::Surfaces::{Row as Surface_Row, SURFACES},

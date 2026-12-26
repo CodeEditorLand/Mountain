@@ -4,6 +4,7 @@
 ///
 /// Always returns `Ok`; failures and non-macOS hosts answer `null`.
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let mut Args:Vec<String> = vec!["-x".into(), "-t".into(), "png".into()];
 
 	if let Some(Rect) = Arguments.first().and_then(|Each| Each.as_object()) {
@@ -19,6 +20,7 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 			Args.push(format!(
 				"{},{},{},{}",
+
 				X as i64, Y as i64, Width as i64, Height as i64
 			));
 		}

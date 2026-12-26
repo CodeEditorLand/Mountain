@@ -14,6 +14,7 @@
 /// One registered logger entry.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Opaque logger resource payload.
 	pub resource:serde_json::Value,
 }

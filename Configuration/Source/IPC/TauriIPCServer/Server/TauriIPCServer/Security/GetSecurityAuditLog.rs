@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Returns up to `limit` audit events, newest first.
 	///
 	/// # Errors

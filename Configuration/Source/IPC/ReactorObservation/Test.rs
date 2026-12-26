@@ -28,5 +28,6 @@ static SERIAL:Mutex<()> = Mutex::new(());
 
 /// Acquire the module test lock, recovering poisoning.
 fn Serial() -> MutexGuard<'static, ()> {
+
 	SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::SaveCustomEditorDocument: leaf
 
 impl MountainEnvironment {
+
 	/// Saves a custom document through the vanilla `$onSave`.
 	pub async fn SaveCustomEditorDocument(
 		&self,
@@ -17,9 +18,13 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
+
 			&Sidecar,
+
 			"onSave",
+
 			json!([json!({ "external": Resource }), ViewType.clone(), 0]),
+
 			30_000,
 		)
 		.await
@@ -27,8 +32,11 @@ impl MountainEnvironment {
 
 		if let Some(State) = NoteCustomEditorSaved(
 			&self.ApplicationHandle,
+
 			&ViewType,
+
 			&Resource,
+
 			None,
 		) {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -45,6 +53,7 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -53,9 +62,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -67,6 +80,7 @@ use super::super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

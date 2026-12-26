@@ -41,6 +41,7 @@ pub const FallbackTitle:&str = "FIDDEE";
 
 /// The options object handed to `ShowMessageBox` plus ledger metadata.
 pub struct Options {
+
 	/// The positional options object: `{message?, title?, detail?, type,
 	/// buttons?, cancelId?}`.
 	pub Value:Value,
@@ -63,6 +64,7 @@ pub struct Options {
 
 /// Builds the `ShowMessageBox` options from a plain or JSON `alert` request.
 pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
+
 	let (Message, Title, Kind, Detail, Buttons, CancelId, Wait, Timeout) =
 		match &Request.Json {
 			Some(Json) => {
@@ -172,12 +174,19 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 
 				(
 					MessageWords.join(" "),
+
 					Title,
+
 					Kind,
+
 					Detail,
+
 					None,
+
 					None,
+
 					Wait,
+
 					Timeout,
 				)
 			},
@@ -248,6 +257,7 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 
 /// Opens a native message dialog and answers with the alert record.
 pub fn Fn(Request:&Request::Struct) -> String {
+
 	let Options = match Build(Request) {
 		Ok(Each) => Each,
 
@@ -260,6 +270,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		None => {
 			return Reply::Err(Failure::New(
 				"not_ready",
+
 				"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
 			));
@@ -268,7 +279,9 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 	let Id = super::super::Alerts::Begin(
 		Options.Message.clone(),
+
 		Options.Title.clone(),
+
 		Options.Kind.clone(),
 	);
 
@@ -290,11 +303,15 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			Some(Entry) if Entry.Status == "pending" => {
 				return Reply::Err(Failure::With(
 					"timeout",
+
 					format!(
 						"timeout after {}ms waiting for alert {Id} to be dismissed",
+
 						Options.Timeout
 					),
+
 					"id",
+
 					json!(Id),
 				));
 			},
@@ -304,10 +321,13 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			None => {
 				return Reply::Err(Failure::With(
 					"dispatch",
+
 					format!(
 						"alert {Id} vanished from the ledger before it was answered"
 					),
+
 					"id",
+
 					json!(Id),
 				));
 			},
@@ -320,8 +340,11 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		None => {
 			Reply::Err(Failure::With(
 				"dispatch",
+
 				format!("alert {Id} vanished from the ledger"),
+
 				"id",
+
 				json!(Id),
 			))
 		},

@@ -12,6 +12,7 @@
 
 /// Helper function to convert ASN1Time to Unix timestamp
 pub(super) fn Fn(not_after:&x509_parser::time::ASN1Time) -> Option<i64> {
+
 	// Try to use the to_unix() method if available
 	// This is a compatibility layer for different x509_parser versions
 	let time_str = not_after.to_string();
@@ -25,6 +26,7 @@ pub(super) fn Fn(not_after:&x509_parser::time::ASN1Time) -> Option<i64> {
 		.or_else(|_| {
 			chrono::NaiveDateTime::parse_from_str(
 				&format!("{}000000", time_str),
+
 				"%Y%m%d%H%M%S",
 			)
 		})

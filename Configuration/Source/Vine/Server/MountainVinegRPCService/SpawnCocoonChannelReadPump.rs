@@ -51,6 +51,7 @@ pub async fn Fn(
 
 	OutTx:tokio::sync::mpsc::Sender<Vine::Generated::Envelope>,
 ) {
+
 	#[cfg(feature = "ReactorSessions")]
 	{
 		tauri::async_runtime::spawn(super::CocoonSession::Run(
@@ -67,8 +68,11 @@ pub async fn Fn(
 				let Frame = M!(Take_Ok(FrameResult, F, Status, {
 					dev_log!(
 						"grpc",
+
 						"[MountainVinegRPCService] channel_id={} inbound error: {}",
+
 						ChannelID,
+
 						Status
 					);
 
@@ -87,8 +91,11 @@ pub async fn Fn(
 
 							Boundary::Handle_Notification_Result(
 								Boundary::Shared(),
+
 								ChannelID,
+
 								&Method,
+
 								Result_,
 							);
 						}
@@ -118,10 +125,15 @@ pub async fn Fn(
 								{
 									Boundary::Request_Error_Frame(
 										Boundary::Shared(),
+
 										ChannelID,
+
 										&Method,
+
 										RequestIdentifier,
+
 										Error.code,
+
 										&Error.message,
 									);
 								}
@@ -129,9 +141,13 @@ pub async fn Fn(
 							Err(Status) => {
 								Boundary::Request_Failed(
 									Boundary::Shared(),
+
 									ChannelID,
+
 									&Method,
+
 									RequestIdentifier,
+
 									Status,
 								);
 							},
@@ -169,6 +185,7 @@ pub async fn Fn(
 							})
 							.await
 							.is_err()
+
 						{
 							#[cfg(feature = "ReactorRpc")]
 							{
@@ -176,11 +193,14 @@ pub async fn Fn(
 
 								dev_log!(
 									"grpc",
+
 									"warn: [MountainVinegRPCService] \
 									 channel_id={} request id={} '{}': outbound \
 									 response channel closed",
 									ChannelID,
+
 									RequestIdentifier,
+
 									Method
 								);
 							}
@@ -191,6 +211,7 @@ pub async fn Fn(
 					Payload::Response(_) => {
 						dev_log!(
 							"grpc",
+
 							"[MountainVinegRPCService] channel_id={} unexpected \
 							 Response frame; ignored",
 							ChannelID
@@ -207,6 +228,7 @@ pub async fn Fn(
 
 			dev_log!(
 				"grpc",
+
 				"[MountainVinegRPCService] open_channel_from_cocoon \
 				 channel_id={} closed",
 				ChannelID
@@ -215,10 +237,12 @@ pub async fn Fn(
 	}
 
 	use futures_util::StreamExt;
+
 	use Vine::Generated::{Envelope, envelope::Payload};
 }
 
 use tonic::Request;
+
 use Vine::Generated::{
 	GenericResponse,
 	RpcError,
@@ -226,6 +250,7 @@ use Vine::Generated::{
 };
 
 use super::MountainVinegRPCService::Struct as MountainVinegRPCService;
+
 use crate::dev_log;
 
 /// Bounded transport-boundary accounting for the Cocoon→Mountain direction.
@@ -237,6 +262,7 @@ pub(crate) mod Boundary {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
 	use tonic::Status;
+
 	use Vine::Generated::Empty;
 
 	use crate::{
@@ -353,16 +379,21 @@ pub(crate) mod Boundary {
 
 		ObserveShared().RecordNotification(
 			method,
+
 			Classify::Notification(method, false),
+
 			Outcome::Failed,
 		);
 
 		dev_log!(
 			"grpc",
+
 			"warn: [MountainVinegRPCService] channel_id={} notification '{}' \
 			 failed at the transport boundary: {}",
 			channel_id,
+
 			method,
+
 			status
 		);
 	}
@@ -391,7 +422,9 @@ pub(crate) mod Boundary {
 
 		ObserveShared().RecordNotification(
 			method,
+
 			Classify::Notification(method, false),
+
 			Outcome::Failed,
 		);
 	}
@@ -403,7 +436,9 @@ pub(crate) mod Boundary {
 
 		ObserveShared().RecordRequest(
 			method,
+
 			Classify::Request(method, false),
+
 			Outcome::Failed,
 		);
 	}
@@ -445,12 +480,17 @@ pub(crate) mod Boundary {
 
 		dev_log!(
 			"grpc",
+
 			"warn: [MountainVinegRPCService] channel_id={} request id={} '{}' \
 			 answered with error frame code={}: {}",
 			channel_id,
+
 			request_id,
+
 			method,
+
 			code,
+
 			message
 		);
 	}
@@ -476,17 +516,23 @@ pub(crate) mod Boundary {
 
 		ObserveShared().RecordRequest(
 			method,
+
 			Classify::Request(method, false),
+
 			Outcome::Failed,
 		);
 
 		dev_log!(
 			"grpc",
+
 			"warn: [MountainVinegRPCService] channel_id={} request id={} '{}' \
 			 failed at the transport boundary: {}",
 			channel_id,
+
 			request_id,
+
 			method,
+
 			status
 		);
 	}
@@ -505,6 +551,7 @@ pub(crate) mod Boundary {
 #[cfg(all(test, feature = "ReactorRpc"))]
 mod Test {
 	use tonic::{Response, Status};
+
 	use Vine::Generated::Empty;
 
 	use super::Boundary::{
@@ -518,6 +565,7 @@ mod Test {
 		Request_Rejected,
 		Task_Abnormal,
 	};
+
 	use crate::RPC::ReactorRpc::Snapshot;
 
 	/// Per-method statistics from a ledger report, or zeroed defaults.
@@ -542,8 +590,11 @@ mod Test {
 
 		Handle_Notification_Result(
 			&LOCAL,
+
 			11,
+
 			method,
+
 			Err(Status::invalid_argument("Method name cannot be empty")),
 		);
 
@@ -560,8 +611,11 @@ mod Test {
 		// A following success must not fail or reset the cumulative counter.
 		Handle_Notification_Result(
 			&LOCAL,
+
 			11,
+
 			method,
+
 			Ok(Response::new(Empty {})),
 		);
 
@@ -584,9 +638,13 @@ mod Test {
 
 		Request_Failed(
 			&LOCAL,
+
 			11,
+
 			method,
+
 			5,
+
 			&Status::unavailable("transport down"),
 		);
 
@@ -609,10 +667,15 @@ mod Test {
 
 		Request_Error_Frame(
 			&LOCAL,
+
 			11,
+
 			method,
+
 			6,
+
 			-32000,
+
 			"downstream failure",
 		);
 

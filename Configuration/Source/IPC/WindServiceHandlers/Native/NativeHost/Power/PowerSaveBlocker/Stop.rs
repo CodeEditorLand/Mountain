@@ -3,6 +3,7 @@
 /// `nativeHost:stopPowerSaveBlocker`: kills the blocker child named by
 /// argument 0 and answers whether one was running.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let mut Guard = match super::Table::Fn().lock() {
 		Ok(Guard) => Guard,
 

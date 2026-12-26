@@ -3,6 +3,7 @@
 /// Releases every lock and waiter owned by one window. A held lock is handed
 /// to the next waiter in line; empty entries are removed.
 pub fn Fn(Entries:&mut HashMap<String, ExtensionState::Struct>, WindowID:&str) {
+
 	let Keys:Vec<String> = Entries.keys().cloned().collect();
 
 	for Key in Keys {

@@ -25,6 +25,7 @@
 /// Returns an error when slot 0 is missing or is not a string, or when the
 /// request fails or times out.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
 	match Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string()) {
@@ -41,17 +42,21 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let _ =
 				crate::Vine::Client::Connection::WaitForClientConnection::Fn(
 					"cocoon-main",
+
 					5000,
 				)
 				.await;
 
 			crate::Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
+
 				Method.clone(),
+
 				(Arguments)
 					.get(1)
 					.cloned()
 					.unwrap_or(::serde_json::Value::Null),
+
 				30_000,
 			)
 			.await

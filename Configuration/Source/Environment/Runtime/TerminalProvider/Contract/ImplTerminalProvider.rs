@@ -1514,19 +1514,20 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
 		RequireProviderHandle(ProviderHandle)?;
-
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.TerminalQuickFixProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.TerminalQuickFixProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -1540,19 +1541,20 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
 		RequireProviderHandle(ProviderHandle)?;
-
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.TerminalCompletionProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.TerminalCompletionProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}

@@ -19,9 +19,12 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	Entries:Vec<Value>,
 ) {
+
 	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"$acceptDiagnosticsChanged".to_string(),
+
 		json!({ "entries": Entries, "owner": Owner, "uris": URIs }),
 	)
 	.await;

@@ -17,6 +17,7 @@
 /// Diagnostic errors state containing markers by owner and resource.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
 	#[cfg(not(feature = "ReactorDiagnostics"))]

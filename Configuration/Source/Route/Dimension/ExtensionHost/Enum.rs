@@ -3,6 +3,7 @@
 /// Extension-host values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Vanilla `extensionHostProcess.js` forked by the vanilla server.
 	ServerNode,
 

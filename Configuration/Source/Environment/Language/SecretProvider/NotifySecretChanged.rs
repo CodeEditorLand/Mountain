@@ -6,27 +6,70 @@
 /// never included or logged. A missing extension host is logged and swallowed.
 ///
 /// `ReactorProviders` classification: a fire-and-forget notification, not a
-/// provider invocation, so it stays on `SendNotification`.
+/// provider request; no request/reply invocation is fabricated for it. With
+/// `ReactorProviders` and `ReactorBestEffort` compiled, the wire is submitted
+/// verbatim to the bounded `ReactorBestEffort::Submit` notification proactor
+/// (counted/retried delivery); a non-accepted outcome is logged with its
+/// bounded detail and kind. Otherwise the direct `SendNotification` route is
+/// kept and a transport failure is logged and swallowed as before.
 pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
-	if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
-		"cocoon-main".to_string(),
-		"$onDidChangePassword".to_string(),
-		json!({
-			"extensionId": ExtensionIdentifier,
 
-			"key": Key,
-		}),
-	)
-	.await
+	let Payload = json!({
+		"extensionId": ExtensionIdentifier,
+
+		"key": Key,
+	});
+
+	#[cfg(all(feature = "ReactorProviders", feature = "ReactorBestEffort"))]
 	{
-		dev_log!(
-			"storage-verbose",
-			"warn: [SecretProvider] $onDidChangePassword notify failed for \
-			 ext '{}' key '{}': {:?}",
-			ExtensionIdentifier,
-			Key,
-			Error
-		);
+		let Submitted =
+			crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+				"$onDidChangePassword",
+
+				Payload,
+			);
+
+		if let Some(Detail) =
+			crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+				&Submitted,
+			)
+
+		{
+			crate::dev_log!(
+				"storage-verbose",
+
+				"warn: [SecretProvider] $onDidChangePassword notify not accepted \
+				 for ext '{}' key '{}': {}",
+				ExtensionIdentifier,
+
+				Key,
+
+				Detail
+			);
+		}
+	}
+
+	#[cfg(not(all(
+		feature = "ReactorProviders",
+		feature = "ReactorBestEffort"
+	)))]
+	{
+		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+			"cocoon-main".to_string(),
+			"$onDidChangePassword".to_string(),
+			Payload,
+		)
+		.await
+		{
+			crate::dev_log!(
+				"storage-verbose",
+				"warn: [SecretProvider] $onDidChangePassword notify failed for \
+				 ext '{}' key '{}': {:?}",
+				ExtensionIdentifier,
+				Key,
+				Error
+			);
+		}
 	}
 }
 
@@ -40,4 +83,3 @@ use keyring_core::{Entry, Error as KeyringError};
 use serde_json::{Value, json};
 
 use super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::dev_log;

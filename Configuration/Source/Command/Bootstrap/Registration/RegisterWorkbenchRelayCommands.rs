@@ -31,6 +31,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::Trait>>,
 ) {
+
 	let Some(Relay) = Relay else {
 		return;
 	};
@@ -38,6 +39,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	for Command in RelayCommandIDs() {
 		let _ = ApplicationState.Extension.Registry.CommandRegistry.insert(
 			Command.to_string(),
+
 			CommandHandler::Enum::Relay(Arc::clone(Relay)),
 		);
 	}
@@ -59,6 +61,7 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 
 	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::Trait>>,
 ) {
+
 	let Some(Relay) = Relay else {
 		return;
 	};
@@ -69,6 +72,7 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 			.Registry
 			.RegisterCommand(
 				Command.to_string(),
+
 				CommandHandler::Enum::Relay(Arc::clone(Relay)),
 			)
 			.await;
@@ -78,6 +82,7 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 /// Workbench-internal command ids that Sky's own command service owns and that
 /// Mountain mirrors as relay routes.
 fn RelayCommandIDs() -> [&'static str; 26] {
+
 	[
 		crate::Command::Registry::ID::_workbench_action_chat_localModel_noticeAction,
 

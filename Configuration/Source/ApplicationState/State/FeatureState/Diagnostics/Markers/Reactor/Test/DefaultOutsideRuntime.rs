@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty snapshot and spawns nothing.
 	let State = MarkerState::default();
@@ -15,10 +16,15 @@ fn Fn() {
 
 	assert!(Handle.Read(|Snapshot| {
 		Snapshot.ActiveCustomDocuments.is_empty()
+
 			&& Snapshot.ActiveStatusBarItems.is_empty()
+
 			&& Snapshot.SourceControlManagementProviders.is_empty()
+
 			&& Snapshot.SourceControlManagementGroups.is_empty()
+
 			&& Snapshot.SourceControlManagementResources.is_empty()
+
 			&& Snapshot.NextSourceControlManagementProviderHandle == 1
 			&& Snapshot.ActiveSourceControlManagementProvider == 0
 	}));

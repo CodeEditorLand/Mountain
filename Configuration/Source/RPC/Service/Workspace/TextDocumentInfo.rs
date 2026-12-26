@@ -15,6 +15,7 @@
 /// document.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Document URI.
 	pub uri:String,
 

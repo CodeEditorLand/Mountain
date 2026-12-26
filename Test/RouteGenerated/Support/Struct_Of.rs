@@ -4,6 +4,7 @@
 ///
 /// Returns `Err` naming the field for an unknown dimension spelling.
 pub fn Fn(Row:&Row, Name:&str) -> Result<Record::Struct, String> {
+
 	let Shell_Value = Shell::From_Str::Fn(Row.Shell)
 		.ok_or_else(|| format!("{}: unknown Shell {}", Row.ID, Row.Shell))?;
 

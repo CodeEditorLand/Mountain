@@ -65,6 +65,22 @@
 //!   registration); the caller's `Authentication.<Method> failed: <text>`
 //!   `IPCError` mapping is unchanged. With the feature off the original
 //!   `ProxyCocoon` requests are kept unchanged.
+//! - The authentication notifications are not protocol invocations and never
+//!   enter the request proactor. `OnDidChangeDynamicAuthProviderTokens`
+//!   (`ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens`) is a
+//!   state-changing token push with a caller-visible `Result`; it stays on the
+//!   direct `SendNotification` route and maps a transport failure to an
+//!   explicit `IPCError` (it is not queued through `ReactorBestEffort`, which
+//!   would hide the refusal). The session-change notification
+//!   (`$onDidChangeAuthenticationSessions` via `NotifySessionsChanged`) is
+//!   fire-and-forget: with `ReactorProviders` and `ReactorBestEffort` compiled
+//!   it is submitted verbatim to the bounded best-effort notification proactor
+//!   and a non-accepted outcome is logged; otherwise the direct
+//!   `SendNotification` route logs and swallows failures. The transport
+//!   manifest marks the `ExtHostAuthentication$*` notification routes as
+//!   `Notification`; no request/reply invocation is fabricated for them.
+//!   `$onDidUnregisterAuthenticationProvider` is a manifest notification with
+//!   no Mountain sender, so none is invented here.
 //!
 //! ## Limits
 //!
@@ -173,9 +189,12 @@ impl Authentication::Trait for MountainEnvironment {
 		>(Answer.clone())
 		{
 			if let Ok(Serialized) = serde_json::to_value(&Session) {
-				State.AuthenticationSessions.Insert(
-					SessionKey::Fn(&ProviderID, &Session.ID),
-					Serialized,
+				crate::MainThreadWrite!(
+					State.AuthenticationSessions,
+					Insert(
+						SessionKey::Fn(&ProviderID, &Session.ID),
+						Serialized,
+					)
 				);
 			}
 		}
@@ -278,13 +297,13 @@ impl Authentication::Trait for MountainEnvironment {
 					.to_string(),
 			));
 		}
-
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.AuthenticationProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.AuthenticationProviders,
+			Insert(
 				ProviderID.clone(),
 				json!({
 					"handle": ProviderHandle,
@@ -301,7 +320,8 @@ impl Authentication::Trait for MountainEnvironment {
 
 					"sidecar": SideCarIdentifier,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -313,8 +333,10 @@ impl Authentication::Trait for MountainEnvironment {
 		ProviderID:String,
 	) -> Result<(), Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
-
-		State.AuthenticationProviders.Remove(&ProviderID);
+		crate::MainThreadWrite!(
+			State.AuthenticationProviders,
+			Remove(&ProviderID)
+		);
 
 		let Prefix = format!("{}/", ProviderID);
 
@@ -325,7 +347,10 @@ impl Authentication::Trait for MountainEnvironment {
 				continue;
 			}
 
-			if let Some(Stored) = State.AuthenticationSessions.Remove(&Key) {
+			if let Some(Stored) = crate::MainThreadWrite!(
+				State.AuthenticationSessions,
+				Remove(&Key)
+			) {
 				Removed.push(Stored);
 			}
 		}
@@ -424,10 +449,10 @@ impl Authentication::Trait for MountainEnvironment {
 				Description:format!("AuthenticationSession: {}", Error),
 			}
 		})?;
-
-		State
-			.AuthenticationSessions
-			.Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized);
+		crate::MainThreadWrite!(
+			State.AuthenticationSessions,
+			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
+		);
 
 		NotifySessionsChanged::Fn(
 			&ProviderID,
@@ -485,10 +510,10 @@ impl Authentication::Trait for MountainEnvironment {
 			})?;
 		}
 
-		if let Some(Removed) = State
-			.AuthenticationSessions
-			.Remove(&SessionKey::Fn(&ProviderID, &SessionID))
-		{
+		if let Some(Removed) = crate::MainThreadWrite!(
+			State.AuthenticationSessions,
+			Remove(&SessionKey::Fn(&ProviderID, &SessionID))
+		) {
 			NotifySessionsChanged::Fn(&ProviderID, Vec::new(), vec![Removed])
 				.await;
 		}
@@ -597,9 +622,12 @@ impl Authentication::Trait for MountainEnvironment {
 				>(Raw.clone())
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
-						State.AuthenticationSessions.Insert(
-							SessionKey::Fn(&ProviderID, &Session.ID),
-							Serialized,
+						crate::MainThreadWrite!(
+							State.AuthenticationSessions,
+							Insert(
+								SessionKey::Fn(&ProviderID, &Session.ID),
+								Serialized,
+							)
 						);
 					}
 
@@ -691,9 +719,12 @@ impl Authentication::Trait for MountainEnvironment {
 				>(Raw.clone())
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
-						State.AuthenticationSessions.Insert(
-							SessionKey::Fn(&ProviderID, &Session.ID),
-							Serialized,
+						crate::MainThreadWrite!(
+							State.AuthenticationSessions,
+							Insert(
+								SessionKey::Fn(&ProviderID, &Session.ID),
+								Serialized,
+							)
 						);
 					}
 
@@ -789,10 +820,10 @@ impl Authentication::Trait for MountainEnvironment {
 				Description:format!("AuthenticationSession: {}", Error),
 			}
 		})?;
-
-		State
-			.AuthenticationSessions
-			.Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized);
+		crate::MainThreadWrite!(
+			State.AuthenticationSessions,
+			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
+		);
 
 		NotifySessionsChanged::Fn(
 			&ProviderID,
@@ -872,12 +903,13 @@ impl Authentication::Trait for MountainEnvironment {
 		})?;
 
 		if !ProviderID.is_empty() {
-			self.ApplicationState
-				.Feature
-				.MainThread
-				.Services
-				.AuthenticationProviders
-				.Insert(
+			crate::MainThreadWrite!(
+				self.ApplicationState
+					.Feature
+					.MainThread
+					.Services
+					.AuthenticationProviders,
+				Insert(
 					ProviderID.clone(),
 					json!({
 						"dynamic": true,
@@ -889,7 +921,8 @@ impl Authentication::Trait for MountainEnvironment {
 						"registeredAt": NowMillis::Fn(),
 						"sidecar": "cocoon-main",
 					}),
-				);
+				)
+			);
 		}
 
 		Ok(())
@@ -926,6 +959,13 @@ impl Authentication::Trait for MountainEnvironment {
 
 	/// Sends updated dynamic-provider tokens to the ext host notification
 	/// route `$onDidChangeDynamicAuthProviderTokens`.
+	///
+	/// `ReactorProviders` classification: the manifest lists
+	/// `Reverse/ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens/
+	/// Notification`, so this is a fire-and-forget notification, not a
+	/// request/reply provider invocation. It stays on the direct
+	/// `SendNotification` path and reports an explicit `IPCError` when the
+	/// transport fails; no proactor request is fabricated for it.
 	async fn OnDidChangeDynamicAuthProviderTokens(
 		&self,
 

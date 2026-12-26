@@ -3,6 +3,7 @@
 /// `(private, shared, resident)` bytes for the current process, or `None` when
 /// the platform probe fails.
 pub fn Fn() -> Option<(u64, u64, u64)> {
+
 	#[cfg(target_os = "macos")]
 	{
 		let Output = crate::ProcessManagement::HiddenCommand::Std("ps")
@@ -26,9 +27,13 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 		let Output = crate::ProcessManagement::HiddenCommand::Std("tasklist")
 			.args([
 				"/FI",
+
 				&format!("PID eq {}", std::process::id()),
+
 				"/FO",
+
 				"CSV",
+
 				"/NH",
 			])
 			.output()
@@ -66,6 +71,7 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 			.get(2)
 			.and_then(|Value| Value.parse::<u64>().ok())
 			.unwrap_or(0)
+
 			* PageSize;
 
 		return Some((Resident.saturating_sub(Shared), Shared, Resident));

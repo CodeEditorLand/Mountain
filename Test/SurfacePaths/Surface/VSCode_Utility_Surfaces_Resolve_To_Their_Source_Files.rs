@@ -2,30 +2,39 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	for Surface in [
 		getOffset::Surface::Const,
+
 		deserialize::Surface::Const,
+
 		GlobPatternTo::Surface::Const,
+
 		getLanguageId::Surface::Const,
 	] {
 		let Relative = SourceFile::Fn(Surface);
 
 		assert_eq!(
 			Relative,
+
 			format!("Configuration/Source/{Surface}.rs"),
+
 			"source path for {Surface}"
 		);
 
 		assert!(
 			Root.join(&Relative).is_file(),
+
 			"missing source file for {Surface}"
 		);
 
 		assert_eq!(
 			Check(Surface),
+
 			Ok(Kind::VSCode),
+
 			"surface identity for {Surface}"
 		);
 	}

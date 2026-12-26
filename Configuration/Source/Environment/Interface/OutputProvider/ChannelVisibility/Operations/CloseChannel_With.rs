@@ -11,6 +11,7 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.update(ChannelIdentifier, |_, ChannelState| {
 			ChannelState.IsVisible = false;
@@ -42,7 +43,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for close.",
+
 		ChannelIdentifier
 	);
 
@@ -61,6 +64,7 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
+
 	let Payload:Option<Value> =
 		Channels.SetVisibility(ChannelIdentifier, false).await.map(|()| {
 			// Re-use OutputReveal with `preserveFocus: true` and
@@ -90,7 +94,9 @@ where
 
 	dev_log!(
 		"output",
+
 		"warn: [OutputProvider] Channel '{}' not found for close.",
+
 		ChannelIdentifier
 	);
 
@@ -100,13 +106,16 @@ where
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -114,4 +123,5 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::Types::ChannelsState::Type as ChannelsState;

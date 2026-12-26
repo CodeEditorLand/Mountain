@@ -26,6 +26,7 @@ pub mod Response;
 /// in the expected gRPC format.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Tauri application handle for VS Code integration
 	ApplicationHandle:AppHandle,
 
@@ -43,6 +44,7 @@ pub struct Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

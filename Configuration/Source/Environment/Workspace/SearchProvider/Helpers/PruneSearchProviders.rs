@@ -27,12 +27,14 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
 				.unwrap_or(false);
 
 			if MatchesHandle || (!Scheme.is_empty() && Key == Scheme) {
-				Registry.Remove(&Key);
+				crate::MainThreadWriteSync!(Registry, Remove(&Key));
 			}
 		}
 	}
-
-	Services.AITextSearchProviders.Remove(&Handle.to_string());
+	crate::MainThreadWriteSync!(
+		Services.AITextSearchProviders,
+		Remove(&Handle.to_string())
+	);
 }
 
 use std::{

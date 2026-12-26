@@ -20,6 +20,7 @@
 
 /// Post a method call into a webview panel via `sky://webview/message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
 
 	let Handle = match PanelID.is_empty() {
@@ -40,6 +41,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			// wrapper: forward the inner message so Sky does not post the
 			// wrapper object into the iframe.
 			let Wrapped = ParamsValue.get("message").is_some()
+
 				&& (ParamsValue.get("buffers").is_some()
 					|| ParamsValue.get("transfer").is_some()
 					|| ParamsValue.get("arrayBuffers").is_some());
@@ -66,7 +68,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://webview/message",
+
 		json!({
 			"buffers": Buffers.clone(),
 			"method": Method,
@@ -77,12 +81,15 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let _ = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://webview/post-message",
+
 		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
 	);
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

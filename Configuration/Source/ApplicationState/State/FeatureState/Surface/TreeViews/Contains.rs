@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Contains: Contains
 
 impl Struct {
+
 	/// Checks if a tree view exists.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Contains(&self, id:&str) -> bool {

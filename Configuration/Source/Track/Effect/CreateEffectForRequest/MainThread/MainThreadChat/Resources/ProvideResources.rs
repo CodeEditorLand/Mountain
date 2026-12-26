@@ -2,7 +2,14 @@
 
 /// Merges any resource array carried by a `provide*` payload into `Registry`
 /// and returns the registry's current values.
-pub(in super::super) fn Fn(Registry:&Registry, Parameters:&Value) -> Value {
+///
+/// Async so the write can await the registry actor under `ReactorMainThread`
+/// and the returned values observe every merged resource; the default build
+/// awaits nothing and calls the synchronous registry methods unchanged.
+pub(in super::super) async fn Fn(
+	Registry:&Registry,
+	Parameters:&Value,
+) -> Value {
 	let Nested = Parameters
 		.get(0)
 		.and_then(|First| {
@@ -23,7 +30,7 @@ pub(in super::super) fn Fn(Registry:&Registry, Parameters:&Value) -> Value {
 
 	for Item in &Items {
 		if let Some(Key) = ResourceKey(Item) {
-			Registry.Insert(Key, Item.clone());
+			crate::MainThreadWrite!(Registry, Insert(Key, Item.clone()));
 		}
 	}
 

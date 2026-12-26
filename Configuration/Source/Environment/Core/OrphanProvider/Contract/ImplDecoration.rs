@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Decoration::Trait for MountainEnvironment {
+
 	/// Registers the ext-host file-decoration provider under `ProviderHandle`.
 	async fn RegisterFileDecorationProvider(
 		&self,
@@ -78,9 +79,13 @@ impl Decoration::Trait for MountainEnvironment {
 }
 
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
+
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

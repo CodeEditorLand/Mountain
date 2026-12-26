@@ -1,21 +1,22 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMementoValue: GetGlobalMementoValue
 
 impl Struct {
+
 	/// Gets a value from global memento storage.
+	///
+	/// Default mode reads the shared concurrent map; `ReactorMementos` reads
+	/// the latest immutable snapshot without taking a lock.
 	pub fn GetGlobalMementoValue(&self, key:&str) -> Option<serde_json::Value> {
-		self.MementoGlobalStorage.read(key, |_, Value| Value.clone())
+		#[cfg(not(feature = "ReactorMementos"))]
+		{
+			self.MementoGlobalStorage.read(key, |_, Value| Value.clone())
+		}
+
+		#[cfg(feature = "ReactorMementos")]
+		{
+			self.MementoGlobalStorage.GetValue(key)
+		}
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-
-use crate::{
-	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
-	},
-	dev_log,
-};
+use crate::ApplicationState::State::ConfigurationState::Struct;

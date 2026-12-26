@@ -2,9 +2,11 @@
 
 #[test]
 fn Fn() {
+
 	let Body = Parsed(
 		&LibraryMountain::Tile::Layer::Handle::Fn(
 			"ExtHostRPC/MainThreadWorkspaceShape/$checkExists",
+
 			r#"["file:///a.ts"]"#,
 		)
 		.expect("family tile")
@@ -15,11 +17,13 @@ fn Fn() {
 
 	assert_eq!(
 		Body["surface"],
+
 		json!("ExtHostRPC/MainThreadWorkspaceShape/$checkExists")
 	);
 
 	assert_eq!(
 		Body["handlerSurface"],
+
 		json!("ExtHostRPC/MainThreadWorkspaceShape")
 	);
 
@@ -30,6 +34,7 @@ fn Fn() {
 	let Missing = Parsed(
 		&LibraryMountain::Tile::Layer::Handle::Fn(
 			"ExtHostRPC/MainThreadWorkspaceShape/$missing",
+
 			"[]",
 		)
 		.expect("family tile")
@@ -43,6 +48,7 @@ fn Fn() {
 	let Gap = Parsed(
 		&LibraryMountain::Tile::Layer::Handle::Fn(
 			"ExtHostRPC/MainThreadThemingShape/$anything",
+
 			"[]",
 		)
 		.expect("family tile")
@@ -70,6 +76,7 @@ fn Fn() {
 
 	let Error = LibraryMountain::Tile::Layer::Handle::Fn(
 		"ExtHostRPC/MainThreadWorkspaceShape/$checkExists",
+
 		"not json",
 	)
 	.expect("family tile")
@@ -79,6 +86,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

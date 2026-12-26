@@ -12,6 +12,7 @@
 
 /// Writes the per-user registry keys for one scheme.
 pub(super) fn Fn(Scheme:&str, Exe:&std::path::Path) -> Result<(), String> {
+
 	let Root = format!("HKCU\\Software\\Classes\\{}", Scheme);
 
 	let CommandKey = format!("{}\\shell\\open\\command", Root);
@@ -20,35 +21,57 @@ pub(super) fn Fn(Scheme:&str, Exe:&std::path::Path) -> Result<(), String> {
 
 	RunReg::Fn(&[
 		"add",
+
 		&Root,
+
 		"/ve",
+
 		"/t",
+
 		"REG_SZ",
+
 		"/d",
+
 		&format!("URL:{} Protocol", Scheme),
+
 		"/f",
 	])?;
 
 	RunReg::Fn(&[
 		"add",
+
 		&Root,
+
 		"/v",
+
 		"URL Protocol",
+
 		"/t",
+
 		"REG_SZ",
+
 		"/d",
+
 		"",
+
 		"/f",
 	])?;
 
 	RunReg::Fn(&[
 		"add",
+
 		&CommandKey,
+
 		"/ve",
+
 		"/t",
+
 		"REG_SZ",
+
 		"/d",
+
 		&Command,
+
 		"/f",
 	])?;
 

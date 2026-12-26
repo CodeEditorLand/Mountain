@@ -24,6 +24,7 @@
 
 /// Rename the `from` path to `to`.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let SourceRaw = super::super::super::Parameters::At::Fn(&Params, "from", 0)
 		.or_else(|| {
 			super::super::super::Parameters::At::Fn(&Params, "source", 0)
@@ -88,16 +89,20 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	match (SourceScheme, TargetScheme) {
 		(Some(SourceScheme), Some(TargetScheme))
+
 			if SourceScheme == TargetScheme =>
 		{
 			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme)
+
 			{
 				Ok(Registration) => Registration,
 
 				Err(Message) => {
 					return super::super::ProviderForward::ForwardError::Fn(
 						RequestID,
+
 						"fs.rename",
+
 						Message,
 					);
 				},
@@ -105,20 +110,27 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 			let Overwrite = super::super::ProviderForward::Flag::Fn(
 				&Params,
+
 				"overwrite",
+
 				true,
 			);
 
 			return match Bridge::Rename::Fn(
 				&Registration,
+
 				Registry::Components::ResourceFrom::Fn(
 					SourceRaw.as_ref(),
+
 					&SourceText,
 				),
+
 				Registry::Components::ResourceFrom::Fn(
 					TargetRaw.as_ref(),
+
 					&TargetText,
 				),
+
 				serde_json::json!({ "overwrite": Overwrite }),
 			)
 			.await
@@ -128,7 +140,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 				Err(Message) => {
 					super::super::ProviderForward::ForwardError::Fn(
 						RequestID,
+
 						"fs.rename",
+
 						Message,
 					)
 				},
@@ -138,7 +152,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(Some(SourceScheme), Some(TargetScheme)) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
+
 				"fs.rename",
+
 				format!(
 					"Cannot rename from scheme '{}' to scheme '{}': only \
 					 same-scheme provider operations are bridged",
@@ -150,7 +166,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(Some(SourceScheme), None) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
+
 				"fs.rename",
+
 				format!(
 					"Cannot rename from scheme '{}' to a local file path: \
 					 only same-scheme provider operations are bridged",
@@ -162,7 +180,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		(None, Some(TargetScheme)) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
+
 				"fs.rename",
+
 				format!(
 					"Cannot rename from a local file path to scheme '{}': \
 					 only same-scheme provider operations are bridged",
@@ -186,7 +206,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("fs.rename: {}", Error),
 			)
 		},
@@ -194,7 +216,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::{Bridge, Registry};

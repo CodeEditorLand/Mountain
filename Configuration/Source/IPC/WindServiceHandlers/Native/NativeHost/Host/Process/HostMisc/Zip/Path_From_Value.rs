@@ -6,6 +6,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Value:&Value,
 ) -> Option<PathBuf> {
+
 	let Raw = match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -29,7 +30,9 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 				if Text.len() >= 3
 					&& Text.starts_with('/')
+
 					&& Text.as_bytes()[1].is_ascii_alphabetic()
+
 					&& Text.as_bytes()[2] == b':'
 				{
 					return Some(PathBuf::from(&Text[1..]));

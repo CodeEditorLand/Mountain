@@ -12,5 +12,6 @@
 
 /// Returns the platform-specific Node executable filename.
 pub fn Fn() -> &'static str {
+
 	if cfg!(target_os = "windows") { "node.exe" } else { "node" }
 }

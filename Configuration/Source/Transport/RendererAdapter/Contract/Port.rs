@@ -11,6 +11,7 @@
 /// Process-wide active renderer transport.
 pub(in super::super) static Const:OnceLock<
 	RwLock<Option<Arc<dyn RendererTransport::Trait>>>,
+
 > = OnceLock::new();
 
 use std::sync::{Arc, OnceLock};

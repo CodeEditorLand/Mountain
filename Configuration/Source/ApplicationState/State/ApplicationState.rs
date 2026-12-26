@@ -21,6 +21,7 @@
 /// extension, feature, and UI state, plus memento storage paths and test
 /// provider state.
 pub struct Struct {
+
 	/// Workspace state containing workspace folders, trust, and active
 	/// document.
 	pub Workspace:WorkspaceState,
@@ -62,6 +63,7 @@ pub mod GetWorkSpaceIdentifier;
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
+
 use Common::Error::Common as Error_Common;
 
 use crate::{

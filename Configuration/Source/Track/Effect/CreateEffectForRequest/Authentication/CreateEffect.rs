@@ -116,9 +116,12 @@ pub fn Fn<R:Runtime>(
 								.and_then(Value::as_str)
 								.filter(|Text| !Text.is_empty())
 							{
-								State.AuthenticationSessions.Insert(
-									SessionKey(&provider_id, SessionID),
-									Session.clone(),
+								crate::MainThreadWrite!(
+									State.AuthenticationSessions,
+									Insert(
+										SessionKey(&provider_id, SessionID),
+										Session.clone(),
+									)
 								);
 							}
 						}
@@ -131,8 +134,12 @@ pub fn Fn<R:Runtime>(
 								.and_then(Value::as_str)
 								.filter(|Text| !Text.is_empty())
 							{
-								State.AuthenticationSessions.Remove(
-									&SessionKey(&provider_id, SessionID),
+								crate::MainThreadWrite!(
+									State.AuthenticationSessions,
+									Remove(&SessionKey(
+										&provider_id,
+										SessionID
+									),)
 								);
 							}
 						}
@@ -834,10 +841,9 @@ pub fn Fn<R:Runtime>(
 					&Serialized,
 				)
 				.await?;
-
-				State.AuthenticationProviders.UpdateEntry(
-					&ProviderID,
-					|Entry| {
+				crate::MainThreadWrite!(
+					State.AuthenticationProviders,
+					UpdateEntry(&ProviderID, move |Entry| {
 						Entry.insert("clientId".to_string(), json!(ClientID));
 
 						if let Some(Label) = &Label {
@@ -850,7 +856,7 @@ pub fn Fn<R:Runtime>(
 								AuthorizationServer.clone(),
 							);
 						}
-					},
+					},)
 				);
 
 				Ok(json!(null))
@@ -961,9 +967,12 @@ pub fn Fn<R:Runtime>(
 									.and_then(Value::as_str)
 									.filter(|Text| !Text.is_empty())
 								{
-									State.AuthenticationSessions.Insert(
-										SessionKey(&ProviderID, SessionID),
-										Session.clone(),
+									crate::MainThreadWrite!(
+										State.AuthenticationSessions,
+										Insert(
+											SessionKey(&ProviderID, SessionID),
+											Session.clone(),
+										)
 									);
 								}
 							}
@@ -979,8 +988,9 @@ pub fn Fn<R:Runtime>(
 								.and_then(Value::as_str)
 								.filter(|Text| !Text.is_empty())
 							{
-								State.AuthenticationSessions.Remove(
-									&SessionKey(&ProviderID, SessionID),
+								crate::MainThreadWrite!(
+									State.AuthenticationSessions,
+									Remove(&SessionKey(&ProviderID, SessionID),)
 								);
 							}
 						}

@@ -2,6 +2,7 @@
 pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(
 	Segment:&str,
 ) -> Vec<String> {
+
 	let mut Words:Vec<String> = Vec::new();
 
 	let mut Current = String::new();
@@ -16,8 +17,10 @@ pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(
 		let IsDigit = Ch.is_ascii_digit();
 
 		if !Current.is_empty()
+
 			&& ((IsUpper && !PrevWasUpper)
 				|| (IsDigit != PrevWasDigit && !Current.is_empty()))
+
 		{
 			Words.push(std::mem::take(&mut Current));
 		}

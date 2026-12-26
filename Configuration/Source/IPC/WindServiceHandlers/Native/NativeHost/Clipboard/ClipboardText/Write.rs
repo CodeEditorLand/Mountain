@@ -6,6 +6,7 @@ pub async fn Fn(
 
 	Reason:&'static str,
 ) -> Result<Value, String> {
+
 	let Text = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	match arboard::Clipboard::new() {

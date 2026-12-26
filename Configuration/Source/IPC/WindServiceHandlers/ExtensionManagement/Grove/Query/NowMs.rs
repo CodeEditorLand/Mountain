@@ -10,7 +10,9 @@
 
 /// Epoch milliseconds.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn()
+
 -> u64 {
+
 	SystemTime::now()
 		.duration_since(UNIX_EPOCH)
 		.map(|Delta| Delta.as_millis() as u64)

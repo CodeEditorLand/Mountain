@@ -4,8 +4,11 @@
 /// host-neutral Console pipe.
 #[cfg(feature = "Telemetry")]
 pub fn Fn(Name:&str, Attributes:&[(&str, &str)]) {
+
 	if !crate::Diagnostics::Gate::TelemetryEnabled::Fn(Name)
+
 		|| !super::EmissionAllowed::Fn()
+
 	{
 		return;
 	}

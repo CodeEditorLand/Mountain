@@ -2,6 +2,7 @@
 
 /// `localPty:shutdownAll`: dispose every active terminal.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	let IDs:Vec<u64> = RunTime
 		.Environment
 		.ApplicationState

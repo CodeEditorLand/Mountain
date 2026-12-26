@@ -23,6 +23,7 @@
 
 /// Claims the single-instance lock or forwards argv to the running primary.
 pub fn Fn() -> ClaimOutcome {
+
 	if IsDisabled::Fn() {
 		return ClaimOutcome::Bypass;
 	}
@@ -47,6 +48,7 @@ pub fn Fn() -> ClaimOutcome {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [SingleInstance] bind failed: {}; continuing without \
 				 guard",
 				Error
@@ -77,9 +79,11 @@ pub fn Fn() -> ClaimOutcome {
 				if !Lock::ProcessAlive::Fn(Existing.pid) {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [SingleInstance] Recorded primary pid={} is not \
 						 running; removing stale lockfile {}",
 						Existing.pid,
+
 						LockPath.display()
 					);
 
@@ -87,15 +91,19 @@ pub fn Fn() -> ClaimOutcome {
 				} else {
 					match Forward::Send::Fn(
 						Existing.port,
+
 						&Existing.token,
+
 						&ForwardArgs,
 					) {
 						Ok(()) => {
 							dev_log!(
 								"lifecycle",
+
 								"[SingleInstance] Forwarded argv to primary \
 								 pid={} port={}",
 								Existing.pid,
+
 								Existing.port
 							);
 
@@ -115,6 +123,7 @@ pub fn Fn() -> ClaimOutcome {
 								Recovery::Secondary => {
 									dev_log!(
 										"lifecycle",
+
 										"warn: [SingleInstance] Primary pid={} \
 										 did not acknowledge; exiting to avoid \
 										 a duplicate instance",
@@ -127,10 +136,12 @@ pub fn Fn() -> ClaimOutcome {
 								Recovery::RecoverStale => {
 									dev_log!(
 										"lifecycle",
+
 										"warn: [SingleInstance] Busy handshake \
 										 but recorded primary pid={} is gone; \
 										 removing stale lockfile {}",
 										Existing.pid,
+
 										LockPath.display()
 									);
 
@@ -144,9 +155,11 @@ pub fn Fn() -> ClaimOutcome {
 						Err(SendFailure::Stale) => {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [SingleInstance] Removing stale lockfile \
 								 for pid={} port={}",
 								Existing.pid,
+
 								Existing.port
 							);
 
@@ -159,6 +172,7 @@ pub fn Fn() -> ClaimOutcome {
 			Err(ReadFailure::Missing) => {
 				match Lock::Publish::Fn(
 					&LockPath,
+
 					&Record {
 						pid:std::process::id(),
 
@@ -180,6 +194,7 @@ pub fn Fn() -> ClaimOutcome {
 
 							dev_log!(
 								"lifecycle",
+
 								"warn: [SingleInstance] Accept loop did not \
 								 start; continuing without guard"
 							);
@@ -189,9 +204,11 @@ pub fn Fn() -> ClaimOutcome {
 
 						dev_log!(
 							"lifecycle",
+
 							"[SingleInstance] Primary claimed lockfile {} \
 							 port={}",
 							LockPath.display(),
+
 							Port
 						);
 
@@ -203,6 +220,7 @@ pub fn Fn() -> ClaimOutcome {
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [SingleInstance] publish failed: {}; \
 							 continuing without guard",
 							Error
@@ -225,6 +243,7 @@ pub fn Fn() -> ClaimOutcome {
 
 	dev_log!(
 		"lifecycle",
+
 		"warn: [SingleInstance] Could not claim or forward after retries; \
 		 continuing as primary without guard"
 	);
@@ -235,6 +254,7 @@ pub fn Fn() -> ClaimOutcome {
 /// What to do after a `Busy` loopback handshake.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Recovery {
+
 	/// Recorded primary is still alive: exit cleanly as a secondary.
 	Secondary,
 
@@ -249,6 +269,7 @@ enum Recovery {
 /// owned by an unrelated process, so the lockfile is stale and must be
 /// recovered instead of exiting during boot.
 fn BusyRecovery(PidAlive:bool) -> Recovery {
+
 	if PidAlive { Recovery::Secondary } else { Recovery::RecoverStale }
 }
 
@@ -270,6 +291,7 @@ mod Tests {
 use std::{ffi::OsString, net::TcpListener, time::Duration};
 
 use super::{ClaimOutcome::Enum as ClaimOutcome, IsDisabled, IsQueryFlag};
+
 use crate::{
 	Binary::Host::{
 		DeepLink::Parse,

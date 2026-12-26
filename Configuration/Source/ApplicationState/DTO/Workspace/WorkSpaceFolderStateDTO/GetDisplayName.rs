@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::GetDisplayName: GetDisplayName
 
 impl Struct {
+
 	/// Gets the folder name as a human-readable string.
 	/// Returns the name if present, otherwise extracts from URI.
 	pub fn GetDisplayName(&self) -> String {
@@ -18,7 +19,9 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use url::Url;
+
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct;

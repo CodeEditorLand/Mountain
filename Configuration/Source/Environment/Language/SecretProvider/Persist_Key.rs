@@ -2,6 +2,7 @@
 
 /// Records or forgets one key name in the persisted key index.
 pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
+
 	let mut Entries = Load_Key_Index::Fn();
 
 	if let Some(Array) = Entries
@@ -9,6 +10,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 		.or_insert_with(|| json!({ "keys": [] }))
 		.get_mut("keys")
 		.and_then(|Keys| Keys.as_array_mut())
+
 	{
 		if Present {
 			if !Array.iter().any(|Existing| Existing.as_str() == Some(Key)) {
@@ -27,8 +29,11 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use keyring_core::{Entry, Error as KeyringError};
+
 use serde_json::{Value, json};
 
 use super::{
@@ -36,4 +41,5 @@ use super::{
 	Load_Key_Index,
 	Save_Key_Index,
 };
+
 use crate::dev_log;

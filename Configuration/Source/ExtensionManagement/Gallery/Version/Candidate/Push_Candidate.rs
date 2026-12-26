@@ -8,6 +8,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Row:&Value,
 ) {
+
 	if Version.is_empty() || !Is_Safe_Segment::Fn(Version) {
 		return;
 	}

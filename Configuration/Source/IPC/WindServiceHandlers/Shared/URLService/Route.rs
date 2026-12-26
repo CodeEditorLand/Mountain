@@ -8,6 +8,7 @@ pub async fn Fn(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	if let Some(Handled) = super::Local_Route::Fn(Command, Arguments) {
 		return Some(Handled);
 	}
@@ -23,6 +24,7 @@ pub async fn Fn(
 			Some(
 				OpenExternal::Dispatch::Fn::Fn(
 					RunTime,
+
 					vec![Value::String(URI)],
 				)
 				.await,
@@ -38,6 +40,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::super::URLHandler::Create_URI::Fn as Create_URI;
+
 use crate::{
 	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

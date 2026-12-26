@@ -2,6 +2,7 @@
 
 /// Reads a numeric handle from an object field or a positional slot.
 pub(in super::super) fn Fn(Parameters:&Value, Key:&str, Index:usize) -> u32 {
+
 	Parameters
 		.get(Key)
 		.and_then(Value::as_u64)

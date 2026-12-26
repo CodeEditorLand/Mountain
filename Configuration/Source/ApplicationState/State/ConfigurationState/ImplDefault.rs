@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Initializing default configuration state..."
 		);
 
@@ -13,9 +15,18 @@ impl Default for Struct {
 				serde_json::Value::Object(serde_json::Map::new()),
 			)),
 
+			#[cfg(not(feature = "ReactorMementos"))]
 			MementoGlobalStorage:Arc::new(BBTreeMap::new()),
 
+			#[cfg(feature = "ReactorMementos")]
+			MementoGlobalStorage:super::ReactorMemento::Handle::Handle::new(),
+
+			#[cfg(not(feature = "ReactorMementos"))]
 			MementoWorkSpaceStorage:Arc::new(BBTreeMap::new()),
+
+			#[cfg(feature = "ReactorMementos")]
+			MementoWorkSpaceStorage:super::ReactorMemento::Handle::Handle::new(
+			),
 
 			MemoryConfiguration:Arc::new(Mutex::new(
 				serde_json::Value::Object(serde_json::Map::new()),
@@ -34,18 +45,29 @@ impl Default for Struct {
 /// scope's first async write.
 #[cfg(feature = "ReactorConfiguration")]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Initializing default configuration state..."
 		);
 
 		Self {
 			GlobalConfiguration:super::Reactor::Handle::Handle::new(),
 
+			#[cfg(not(feature = "ReactorMementos"))]
 			MementoGlobalStorage:Arc::new(BBTreeMap::new()),
 
+			#[cfg(feature = "ReactorMementos")]
+			MementoGlobalStorage:super::ReactorMemento::Handle::Handle::new(),
+
+			#[cfg(not(feature = "ReactorMementos"))]
 			MementoWorkSpaceStorage:Arc::new(BBTreeMap::new()),
+
+			#[cfg(feature = "ReactorMementos")]
+			MementoWorkSpaceStorage:super::ReactorMemento::Handle::Handle::new(
+			),
 
 			MemoryConfiguration:super::Reactor::Handle::Handle::new(),
 
@@ -56,7 +78,9 @@ impl Default for Struct {
 
 use std::{collections::HashMap, sync::Arc};
 
+#[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

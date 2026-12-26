@@ -15,6 +15,7 @@
 /// the child handle without recording an exit, so the monitor never observes
 /// it; this sends the backoff directly to the restart worker instead.
 pub async fn Fn() {
+
 	let mut state = super::super::super::State::CocoonState::Const.lock().await;
 
 	state.RestartSuppressed = false;

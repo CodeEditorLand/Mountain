@@ -6,9 +6,12 @@ pub(crate) async fn Fn(
 
 	channel_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Clearing channel: '{}'",
+
 		channel_identifier
 	);
 
@@ -21,14 +24,18 @@ pub(crate) async fn Fn(
 	#[cfg(not(feature = "ReactorOutput"))]
 	let Result = ClearChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		Emit,
 	);
 
 	#[cfg(feature = "ReactorOutput")]
 	let Result = ClearChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
+
 		&channel_identifier,
+
 		Emit,
 	)
 	.await;
@@ -39,8 +46,11 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -48,4 +58,5 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::Operations::ClearChannel_With::Fn as ClearChannel_With;

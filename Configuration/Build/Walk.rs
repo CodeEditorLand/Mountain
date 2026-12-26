@@ -9,6 +9,7 @@ pub(super) fn Fn(
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	for Each in std::fs::read_dir(Dir)? {
 		let Each = Each?;
 

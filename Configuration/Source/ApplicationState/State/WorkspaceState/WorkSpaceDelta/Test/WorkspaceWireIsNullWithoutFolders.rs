@@ -4,11 +4,14 @@
 /// workspace object.
 #[test]
 fn WorkspaceWireIsNullWithoutFolders() {
+
 	assert_eq!(WorkspaceWire(&crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default()), Value::Null);
 }
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use Vine::Client;
 
 use crate::{

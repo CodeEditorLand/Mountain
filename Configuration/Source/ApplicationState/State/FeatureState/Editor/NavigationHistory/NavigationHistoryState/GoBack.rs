@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Struct {
+
 	/// Decrement the history index (go back). Returns the URI now active, or
 	/// `None` if already at the beginning.
 	pub fn GoBack(&self) -> Option<String> {
@@ -19,8 +20,11 @@ impl Struct {
 
 		dev_log!(
 			"history",
+
 			"[NavigationHistoryState] GoBack → index={} uri={:?}",
+
 			Index,
+
 			URI
 		);
 
@@ -30,6 +34,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorNavigation")]
 impl Struct {
+
 	/// Decrement the history index (go back). Returns the URI now active, or
 	/// `None` if already at the beginning.
 	///

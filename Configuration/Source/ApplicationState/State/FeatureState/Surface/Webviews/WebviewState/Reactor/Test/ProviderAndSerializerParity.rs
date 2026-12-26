@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -24,8 +25,10 @@ fn Fn() {
 		State
 			.RegisterViewProvider(
 				"view.alpha".to_string(),
+
 				Registration(
 					7,
+
 					Some(serde_json::json!({ "retainContext": true })),
 				),
 			)
@@ -41,6 +44,7 @@ fn Fn() {
 
 		assert_eq!(
 			Stored.Options,
+
 			Some(serde_json::json!({ "retainContext": true }))
 		);
 
@@ -50,12 +54,14 @@ fn Fn() {
 				.ViewProviders
 				.get("view.alpha")
 				.map(|Registration| Registration.Handle),
+
 			Some(7)
 		);
 
 		State
 			.RegisterViewProvider(
 				"view.alpha".to_string(),
+
 				Registration(9, None),
 			)
 			.await;
@@ -64,6 +70,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetViewProvider("view.alpha").map(|Provider| Provider.Handle),
+
 			Some(9)
 		);
 
@@ -84,6 +91,7 @@ fn Fn() {
 		State
 			.RegisterSerializer(
 				"type.alpha".to_string(),
+
 				Registration(11, None),
 			)
 			.await;
@@ -94,12 +102,14 @@ fn Fn() {
 			State
 				.GetSerializer("type.alpha")
 				.map(|Serializer| Serializer.Handle),
+
 			Some(11)
 		);
 
 		State
 			.RegisterSerializer(
 				"type.alpha".to_string(),
+
 				Registration(13, Some(serde_json::json!({ "priority": 1 }))),
 			)
 			.await;
@@ -110,6 +120,7 @@ fn Fn() {
 			State
 				.GetSerializer("type.alpha")
 				.map(|Serializer| Serializer.Handle),
+
 			Some(13)
 		);
 
@@ -152,6 +163,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetSerializer("shared").map(|Serializer| Serializer.Handle),
+
 			Some(2)
 		);
 
@@ -162,6 +174,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetSerializer("shared").map(|Serializer| Serializer.Handle),
+
 			Some(2)
 		);
 	});
@@ -172,6 +185,7 @@ fn Registration(
 
 	Options:Option<serde_json::Value>,
 ) -> WebviewProviderRegistration {
+
 	WebviewProviderRegistration {
 		Handle,
 

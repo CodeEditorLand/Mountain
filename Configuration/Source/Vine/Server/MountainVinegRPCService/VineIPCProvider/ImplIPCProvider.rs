@@ -15,6 +15,7 @@
 //! - `SendRequest` maps errors to `Vine::Error::VineError::Enum::RPCError`.
 
 impl Vine::Host::IPCProvider::Trait for Struct {
+
 	fn SendRequest(
 		&self,
 
@@ -23,15 +24,20 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<
 		'_,
+
 		Vine::Error::Result::Type<serde_json::Value>,
+
 	> {
 		let Channel = Channel.to_string();
 
 		Box::pin(async move {
 			crate::Vine::Client::Dispatch::SendRequest::Fn(
 				&Channel,
+
 				Channel.clone(),
+
 				Payload,
+
 				10_000,
 			)
 			.await
@@ -64,10 +70,13 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 			if let Some(Detail) = DegradedDetail(&Submitted) {
 				crate::dev_log!(
 					"ipc",
+
 					"warn: [VineIPCProvider] notification '{}' to sidecar \
 					 '{}' degraded: {}",
 					Method,
+
 					Channel,
+
 					Detail
 				);
 			}
@@ -96,13 +105,16 @@ use ::Reactor::BestEffort::Outcome;
 /// the proactor accepted it (`Queued`/`Delivered`).
 #[cfg(feature = "ReactorBestEffort")]
 fn DegradedDetail(Submitted:&Outcome<()>) -> Option<String> {
+
 	match Submitted {
 		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
 
 		Other => {
 			Some(format!(
 				"{} (kind={})",
+
 				Other.detail().unwrap_or("notification not accepted"),
+
 				Other.kind()
 			))
 		},
@@ -125,6 +137,7 @@ mod Test {
 
 		let Detail = DegradedDetail(&Outcome::degraded(
 			(),
+
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");
@@ -141,8 +154,11 @@ mod Test {
 
 		Vine::Host::IPCProvider::Trait::SendNotification(
 			&Struct,
+
 			format!("cocoon-{}", "test").as_str(),
+
 			"test:notify",
+
 			serde_json::json!({ "probe": true }),
 		);
 

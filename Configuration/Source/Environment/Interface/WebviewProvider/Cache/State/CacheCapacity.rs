@@ -10,6 +10,7 @@ use std::{
 };
 
 use self::Const as CacheCapacity;
+
 use super::{
 	super::Operations::{
 		Clear::Fn as Clear,

@@ -26,9 +26,12 @@ pub async fn Fn(
 
 	Request:TerminateTaskRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] terminate_task: id={}",
+
 		Request.task_id
 	);
 
@@ -60,8 +63,11 @@ pub async fn Fn(
 }
 
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, TerminateTaskRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

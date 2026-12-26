@@ -3,10 +3,14 @@
 /// Asserts malformed and unknown surfaces are explicitly discarded.
 #[test]
 fn Fn() {
+
 	for (Surface, Reason) in [
 		("not-an-rpc", "Malformed_Surface"),
+
 		("ExtHostRPC/MainThreadWorkspaceShape/extra", "Malformed_Surface"),
+
 		("ExtHostRPC/NoSuchShape", "Unknown_Surface"),
+
 		("ExtHostRPC/MainThreadWorkspaceShape/$missing", "Unknown_Method"),
 	] {
 		match Resolve(Surface) {

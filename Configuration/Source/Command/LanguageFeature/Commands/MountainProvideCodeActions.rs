@@ -30,23 +30,31 @@ pub async fn MountainProvideCodeActions(
 
 	context:Value,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"[Language Feature] Providing code actions for: {} at {:?}",
+
 		uri,
+
 		position
 	);
 
 	CodeActions::ProvideCodeActionsImpl(
 		application_handle,
+
 		uri,
+
 		position,
+
 		context,
 	)
 	.await
 }
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Providers::CodeActions, dev_log};

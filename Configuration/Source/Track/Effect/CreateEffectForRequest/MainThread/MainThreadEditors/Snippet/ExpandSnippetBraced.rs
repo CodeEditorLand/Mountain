@@ -8,10 +8,13 @@ pub fn Fn(
 
 	Context:&SnippetContext::Struct,
 ) -> (String, usize) {
+
 	let mut Index = Start;
 
 	while Index < Chars.len()
+
 		&& (Chars[Index].is_ascii_alphanumeric() || Chars[Index] == '_')
+
 	{
 		Index += 1;
 	}
@@ -27,6 +30,7 @@ pub fn Fn(
 			(
 				super::ExpandSnippetVariable::Fn(&Name, Context)
 					.unwrap_or_default(),
+
 				Index + 1,
 			)
 		},

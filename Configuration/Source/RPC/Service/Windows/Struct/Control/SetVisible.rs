@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::SetVisible: set window visibility
 
 impl Struct {
+
 	/// Sets a window's visibility, reporting whether the label existed.
 	pub fn SetVisible(&self, Label:&str, Visible:bool) -> bool {
 		let mut Guard = self

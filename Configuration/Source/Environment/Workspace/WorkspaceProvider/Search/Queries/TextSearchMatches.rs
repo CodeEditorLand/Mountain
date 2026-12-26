@@ -3,6 +3,7 @@
 /// Flattens the streamed `$handleTextMatch` batches into the returned
 /// `IFileMatch`-shaped array, normalising each `resource` to a URI string.
 pub(crate) fn Fn(Batches:Vec<Value>) -> Value {
+
 	let mut Matches = Vec::new();
 
 	for Batch in Batches {
@@ -11,11 +12,14 @@ pub(crate) fn Fn(Batches:Vec<Value>) -> Value {
 				for mut Item in Items {
 					if let Some(Object) = Item.as_object_mut() {
 						if let Some(Resource) = Object.get("resource").cloned()
+
 						{
 							if let Some(URL) = URLFromSearchResource(&Resource)
+
 							{
 								Object.insert(
 									"resource".to_string(),
+
 									Value::String(URL.to_string()),
 								);
 							}

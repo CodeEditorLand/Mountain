@@ -33,14 +33,17 @@ use super::{
 
 /// Register every `vscode-dts.json` surface pair into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
+
 	let Ok(Document) =
 		serde_json::from_str::<serde_json::Value>(Facts::VSCODE_DTS)
+
 	else {
 		return;
 	};
 
 	let Some(Surface) =
 		Document.get("surface").and_then(serde_json::Value::as_array)
+
 	else {
 		return;
 	};
@@ -66,6 +69,7 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:format!("{Namespace}.{Name}"),
 				plane:Plane::RendererExtHost,

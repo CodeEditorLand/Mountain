@@ -12,6 +12,7 @@
 //!   `process_cocoon_request`; `Status` errors become `GenericResponse` errors.
 
 impl Struct {
+
 	/// Creates a new service and installs its reverse-RPC request handler on
 	/// the Vine multiplexer.
 	pub fn Create(
@@ -69,8 +70,11 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use tauri::AppHandle;
+
 use tonic::{Request, Status};
+
 use Vine::Generated::{
 	GenericRequest,
 	GenericResponse,
@@ -79,6 +83,7 @@ use Vine::Generated::{
 };
 
 use super::super::Struct;
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

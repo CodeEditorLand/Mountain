@@ -43,6 +43,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"applyEdit" => {
 			effect!(run_time, {
@@ -401,9 +402,12 @@ pub fn Fn<R:Runtime>(
 
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
+
 					crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"document.willSave".to_string(),
+
 						WillSavePayload,
 					),
 				)
@@ -437,6 +441,7 @@ pub fn Fn<R:Runtime>(
 				// with `URI.revive`, which needs a URI payload object, so
 				// normalize a string answer before returning it.
 				let NeedsNormalize = matches!(&SaveResult, Value::String(_))
+
 					|| matches!(&SaveResult, Value::Object(Map) if Map.contains_key("scheme"));
 
 				let SaveResult = if NeedsNormalize {
@@ -459,7 +464,9 @@ pub fn Fn<R:Runtime>(
 				// A saveAs reports the target URI returned by Sky.
 				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$acceptModelSaved".to_string(),
+
 					serde_json::json!({ "uri": SavedURI }),
 				)
 				.await;
@@ -755,7 +762,9 @@ use Common::{
 	FileSystem::Reader,
 	Workspace::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

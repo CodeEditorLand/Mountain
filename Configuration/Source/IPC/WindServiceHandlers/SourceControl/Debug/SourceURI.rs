@@ -3,13 +3,16 @@
 /// Converts a DAP `Source` into the URI string returned by
 /// `debug:asDebugSourceUri`.
 pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
+
 	let SourceReference =
 		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
 
 	if SourceReference > 0 {
 		return json!(format!(
 			"debug:sourceReference?sourceReference={}{}",
+
 			SourceReference,
+
 			(match SessionID.is_empty() {
 				true => String::new(),
 
@@ -22,6 +25,7 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 		.get("path")
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.is_empty())
+
 	else {
 		return Value::Null;
 	};

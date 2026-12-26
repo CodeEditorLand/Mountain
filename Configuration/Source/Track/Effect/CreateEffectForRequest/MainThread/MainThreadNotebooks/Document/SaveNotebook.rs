@@ -100,21 +100,25 @@ pub async fn Fn(
 
 		return Ok(false);
 	}
+	crate::MainThreadWrite!(
+		State.Documents,
+		UpdateEntry(&Key, move |Document| {
+			Document.insert("dirty".to_string(), json!(false));
 
-	State.Documents.UpdateEntry(&Key, |Document| {
-		Document.insert("dirty".to_string(), json!(false));
+			Document.insert("state".to_string(), json!("saved"));
 
-		Document.insert("state".to_string(), json!("saved"));
+			let Version =
+				Document.get("version").and_then(Value::as_u64).unwrap_or(0)
+					+ 1;
 
-		let Version =
-			Document.get("version").and_then(Value::as_u64).unwrap_or(0) + 1;
+			Document.insert("version".to_string(), json!(Version));
 
-		Document.insert("version".to_string(), json!(Version));
+			Document.insert("savedAt".to_string(), json!(NowMillis()));
 
-		Document.insert("savedAt".to_string(), json!(NowMillis()));
-
-		Document.insert("serialized".to_string(), json!(Serialized.is_some()));
-	});
+			Document
+				.insert("serialized".to_string(), json!(Serialized.is_some()));
+		})
+	);
 
 	super::super::Transport::NotifyExtHost::Fn(
 		"ExtHostNotebookDocuments$acceptDirtyStateChanged",

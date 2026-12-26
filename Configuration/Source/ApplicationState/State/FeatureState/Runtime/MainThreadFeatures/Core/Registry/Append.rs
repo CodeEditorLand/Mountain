@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Append: Append
 
-impl Struct {
+impl Legacy {
 	/// Appends `Item` to the array stored under `Key`, creating the array when
 	/// missing or non-array.
 	pub fn Append(&self, Key:impl Into<String>, Item:Value) {
@@ -31,4 +31,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

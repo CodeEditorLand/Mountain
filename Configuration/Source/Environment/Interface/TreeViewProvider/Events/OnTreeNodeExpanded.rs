@@ -29,11 +29,16 @@ pub(crate) async fn Fn(
 
 	is_expanded:bool,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Node '{}' in view '{}' expanded: {}",
+
 		element_handle,
+
 		view_identifier,
+
 		is_expanded
 	);
 
@@ -41,6 +46,7 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewNodeExpanded.AsStr(),
+
 			json!({
 				"elementHandle": element_handle,
 				"expanded": is_expanded,
@@ -55,7 +61,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::dev_log;

@@ -31,6 +31,7 @@ use super::{Catalog::Catalog, Gap::Gap};
 /// Counts and gaps derived from one provider catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
+
 	/// Provider kind descriptors derived from the Track registration tables.
 	pub provider_kinds:usize,
 
@@ -90,6 +91,7 @@ pub struct Summary {
 }
 
 impl Summary {
+
 	/// Build the summary of `Catalog`.
 	pub fn Build(catalog:&Catalog) -> Self {
 		let descriptors = catalog.descriptors();

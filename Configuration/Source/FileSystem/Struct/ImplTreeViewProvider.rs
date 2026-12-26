@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Common::TreeView::Provider::Trait for super::Struct {
+
 	// Push methods - no-ops for native providers.
 
 	/// No-op: native providers have no registration step.
@@ -96,6 +97,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"vfs",
+
 			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
 		);
 
@@ -113,6 +115,7 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"vfs",
+
 			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
 		);
 
@@ -187,7 +190,9 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 						.map(|Folder| {
 							self.CreateTreeItemDTO(
 								&Folder.Name,
+
 								&Folder.URI,
+
 								Type::Enum::Directory,
 							)
 						})
@@ -240,7 +245,9 @@ impl Common::TreeView::Provider::Trait for super::Struct {
 			.to_string();
 
 		let FileType = if URI.as_str().ends_with('/')
+
 			|| URI.to_file_path().map_or(false, |P| P.is_dir())
+
 		{
 			Type::Enum::Directory
 		} else {
@@ -259,9 +266,13 @@ use Common::{
 	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
 	TreeView::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use url::Url;
 
 use crate::{RunTime::ApplicationRunTime::Struct as Runtime, dev_log};

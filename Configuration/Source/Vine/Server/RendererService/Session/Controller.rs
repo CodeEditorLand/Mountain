@@ -31,6 +31,7 @@
 
 /// Per-connection concurrent renderer session controller.
 pub(in super::super) struct Struct {
+
 	/// Connection whose outbound sender and cancellation table this session
 	/// serves.
 	Connection:Arc<RendererConnection::Struct>,
@@ -58,6 +59,7 @@ pub(in super::super) struct Struct {
 /// Removes a request from the admission table and clears any connection token
 /// left behind when its task exits (completion, cancel, abort or panic).
 struct RequestGuard {
+
 	Connection:Arc<RendererConnection::Struct>,
 
 	Admission:Arc<parking_lot::Mutex<super::Admission::Struct>>,
@@ -66,9 +68,11 @@ struct RequestGuard {
 }
 
 impl Drop for RequestGuard {
+
 	fn drop(&mut self) {
 		if let Some(Token) =
 			self.Connection.ActiveOperations.get_cloned(&self.RequestID)
+
 		{
 			Token.cancel();
 
@@ -81,10 +85,12 @@ impl Drop for RequestGuard {
 
 /// Decrements the pending-notification count when a notification task exits.
 struct NotificationGuard {
+
 	Pending:Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Drop for NotificationGuard {
+
 	fn drop(&mut self) {
 		self.Pending.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
 	}
@@ -96,6 +102,7 @@ fn Cancelled_Response(
 
 	MethodName:&str,
 ) -> GenericResponse {
+
 	let ErrorData = serde_json::to_vec(
 		&serde_json::json!({ "detail": "cancelled via Cancel", "method": MethodName }),
 	)
@@ -103,14 +110,18 @@ fn Cancelled_Response(
 
 	ErrorResponse::Fn(
 		RequestIdentifier,
+
 		-32800,
+
 		format!("Request '{}' cancelled", MethodName),
+
 		ErrorData,
 	)
 }
 
 /// Builds a `Response` envelope for one connection.
 fn Response_Frame(ChannelID:u64, Response:GenericResponse) -> Envelope {
+
 	Envelope {
 		channel_id:ChannelID,
 
@@ -119,6 +130,7 @@ fn Response_Frame(ChannelID:u64, Response:GenericResponse) -> Envelope {
 }
 
 impl Struct {
+
 	/// Builds a session controller for one attached renderer connection.
 	fn New(
 		Connection:Arc<RendererConnection::Struct>,
@@ -155,9 +167,11 @@ impl Struct {
 			if let Err(Error) = Result_ {
 				dev_log!(
 					"grpc",
+
 					"warn: [RendererService] channel_id={} session task \
 					 ended abnormally: {}",
 					self.Connection.ChannelID,
+
 					Error
 				);
 			}
@@ -200,19 +214,25 @@ impl Struct {
 			super::Admission::Outcome::Duplicate => {
 				dev_log!(
 					"grpc",
+
 					"warn: [RendererService] channel_id={} duplicate \
 					 in-flight request id {}; rejected",
 					ChannelID,
+
 					RequestIdentifier
 				);
 
 				let Response = ErrorResponse::Fn(
 					RequestIdentifier,
+
 					-32000,
+
 					format!(
 						"Request identifier {} is already in flight",
+
 						RequestIdentifier
 					),
+
 					None,
 				);
 
@@ -222,18 +242,24 @@ impl Struct {
 			super::Admission::Outcome::Full => {
 				dev_log!(
 					"grpc",
+
 					"warn: [RendererService] channel_id={} session full ({} \
 					 admitted); rejecting request id {}",
 					ChannelID,
+
 					super::Limits::MaxAdmitted,
+
 					RequestIdentifier
 				);
 
 				let Response = ErrorResponse::Fn(
 					RequestIdentifier,
+
 					-32000,
+
 					"Renderer session is busy: too many in-flight requests"
 						.to_string(),
+
 					None,
 				);
 
@@ -362,9 +388,11 @@ impl Struct {
 
 			dev_log!(
 				"grpc",
+
 				"warn: [RendererService] channel_id={} dropping notification \
 				 '{}': too many pending notifications",
 				self.Connection.ChannelID,
+
 				Notification.method
 			);
 
@@ -405,6 +433,7 @@ impl Struct {
 
 		let _ = self.Connection.ActiveOperations.scan::<u64, ()>(
 			..,
+
 			|_Key, Token| {
 				Token.cancel();
 
@@ -420,7 +449,9 @@ impl Struct {
 
 		dev_log!(
 			"grpc",
+
 			"[RendererService] channel_id={} session closed",
+
 			self.Connection.ChannelID
 		);
 	}
@@ -434,6 +465,7 @@ pub(in super::super) async fn Run(
 
 	mut Inbound:tonic::Streaming<Envelope>,
 ) {
+
 	let ChannelID = Connection.ChannelID;
 
 	let Some(Outbound) = Connection.Outbound.clone() else {
@@ -463,8 +495,11 @@ pub(in super::super) async fn Run(
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"[RendererService] channel_id={} inbound error: {}",
+
 					ChannelID,
+
 					Status
 				);
 
@@ -488,6 +523,7 @@ pub(in super::super) async fn Run(
 			EnvelopePayload::Response(_) => {
 				dev_log!(
 					"grpc",
+
 					"[RendererService] channel_id={} unexpected Response \
 					 frame; ignored",
 					ChannelID
@@ -500,17 +536,21 @@ pub(in super::super) async fn Run(
 				if Session.Cancel(RequestID) {
 					dev_log!(
 						"grpc",
+
 						"[RendererService] channel_id={} cancelled operation \
 						 {}",
 						ChannelID,
+
 						RequestID
 					);
 				} else {
 					dev_log!(
 						"grpc",
+
 						"warn: [RendererService] channel_id={} cannot cancel \
 						 operation {}: not found",
 						ChannelID,
+
 						RequestID
 					);
 				}
@@ -526,6 +566,7 @@ pub(in super::super) async fn Run(
 use std::sync::Arc;
 
 use futures_util::StreamExt;
+
 use Vine::Generated::{
 	Envelope,
 	GenericNotification,
@@ -539,4 +580,5 @@ use super::super::{
 	Protocol::ErrorResponse,
 	Service::RendererService::Struct as RendererService,
 };
+
 use crate::dev_log;

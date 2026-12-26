@@ -6,6 +6,7 @@
 /// must not prevent the workspace change. The dotfile root is resolved
 /// through the `FiddeeRoot` atom so a future rename touches a single file.
 pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
+
 	match Added.is_empty() {
 		true => return,
 
@@ -38,6 +39,7 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 
 		Workspaces.insert(
 			0,
+
 			serde_json::json!({
 				"label": Folder.GetDisplayName(),
 				"uri": URI,
@@ -75,7 +77,9 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 }
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use Vine::Client;
 
 use crate::{

@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Option<ResolvedProfile> {
+
 	let Entry = Profiles?.as_object()?.get(Name)?;
 
 	if Entry.is_null() {
@@ -38,9 +39,11 @@ pub(crate) fn Fn(
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;
+
 use super::{
 	super::Types::ResolvedProfile::Struct as ResolvedProfile,
 	StringArrayOf::Fn as StringArrayOf,

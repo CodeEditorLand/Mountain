@@ -23,6 +23,7 @@
 /// OTEL telemetry service handle.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Whether the OTLP gate was open when this handle was constructed.
 	Enabled:bool,
 }

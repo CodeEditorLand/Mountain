@@ -10,9 +10,12 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	RunTime:&Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"extensions",
+
 		"extensions:installFromGallery downloading and installing {}",
+
 		super::super::Identity::ID_From_Value::Fn(Extension).ok_or_else(
 			|| {
 				String::from(
@@ -27,7 +30,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	// `IGalleryExtension` envelope rather than a pre-downloaded URI.
 	ExtensionInstall::Fn::Fn(
 		ApplicationHandle.clone(),
+
 		RunTime.clone(),
+
 		vec![Extension.clone()],
 	)
 	.await
@@ -36,6 +41,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
+
 use serde_json::{Value, json};
 
 use crate::{

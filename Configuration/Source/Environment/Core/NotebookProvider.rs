@@ -111,25 +111,27 @@ impl Notebook::Trait for MountainEnvironment {
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string();
-
-			State.Documents.Insert(
-				Key.clone(),
-				json!({
-					"cells": Options
-				.pointer("/content/cells")
-				.and_then(Value::as_array)
-				.cloned()
-				.unwrap_or_default(),
-					"dirty": false,
-					"metadata": Options
-				.pointer("/content/metadata")
-				.cloned()
-				.unwrap_or_else(|| json!({})),
-					"state": "opened",
-					"uri": Key.clone(),
-					"version": 1,
-					"viewType": ViewType,
-				}),
+			crate::MainThreadWrite!(
+				State.Documents,
+				Insert(
+					Key.clone(),
+					json!({
+						"cells": Options
+					.pointer("/content/cells")
+					.and_then(Value::as_array)
+					.cloned()
+					.unwrap_or_default(),
+						"dirty": false,
+						"metadata": Options
+					.pointer("/content/metadata")
+					.cloned()
+					.unwrap_or_else(|| json!({})),
+						"state": "opened",
+						"uri": Key.clone(),
+						"version": 1,
+						"viewType": ViewType,
+					}),
+				)
 			);
 		}
 
@@ -222,9 +224,9 @@ impl Notebook::Trait for MountainEnvironment {
 			});
 		}
 
-		Ok((&self.ApplicationState.Feature.MainThread.Notebooks)
-			.Documents
-			.Update(&Key, |Document| {
+		Ok(crate::MainThreadWrite!(
+			(&self.ApplicationState.Feature.MainThread.Notebooks).Documents,
+			Update(&Key, |Document| {
 				if let Some(Object) = Document.as_object_mut() {
 					Object.insert("dirty".to_string(), json!(false));
 
@@ -238,7 +240,8 @@ impl Notebook::Trait for MountainEnvironment {
 
 					Object.insert("version".to_string(), json!(Version));
 				}
-			}))
+			})
+		))
 	}
 
 	/// Records a batch of notebook document changes.
@@ -256,42 +259,47 @@ impl Notebook::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
 
 		if !State.Documents.Contains(&Key) {
-			State.Documents.Insert(
-				Key.clone(),
-				json!({
-					"cells": [],
-					"dirty": false,
-					"metadata": {},
-					"state": "opened",
-					"uri": Key.clone(),
-					"version": 1,
-					"viewType": "",
-				}),
+			crate::MainThreadWrite!(
+				State.Documents,
+				Insert(
+					Key.clone(),
+					json!({
+						"cells": [],
+						"dirty": false,
+						"metadata": {},
+						"state": "opened",
+						"uri": Key.clone(),
+						"version": 1,
+						"viewType": "",
+					}),
+				)
 			);
 		}
+		crate::MainThreadWrite!(
+			State.Documents,
+			Update(&Key, move |Document| {
+				if let Some(Object) = Document.as_object_mut() {
+					Object.insert("version".to_string(), json!(Version));
 
-		State.Documents.Update(&Key, |Document| {
-			if let Some(Object) = Document.as_object_mut() {
-				Object.insert("version".to_string(), json!(Version));
+					Object.insert("lastChanges".to_string(), Changes.clone());
 
-				Object.insert("lastChanges".to_string(), Changes.clone());
+					Object.insert("dirty".to_string(), json!(true));
 
-				Object.insert("dirty".to_string(), json!(true));
+					Object.insert("state".to_string(), json!("edited"));
 
-				Object.insert("state".to_string(), json!("edited"));
+					if let Some(Cells) =
+						Changes.get("cells").and_then(Value::as_array)
+					{
+						Object.insert("cells".to_string(), json!(Cells));
 
-				if let Some(Cells) =
-					Changes.get("cells").and_then(Value::as_array)
-				{
-					Object.insert("cells".to_string(), json!(Cells));
-
-					// Real cell data arrived for a document created on
-					// demand by `createExecution`; stop appending synthetic
-					// cells for unknown handles.
-					Object.remove("synthetic");
+						// Real cell data arrived for a document created on
+						// demand by `createExecution`; stop appending synthetic
+						// cells for unknown handles.
+						Object.remove("synthetic");
+					}
 				}
-			}
-		});
+			})
+		);
 
 		Ok(())
 	}
@@ -308,15 +316,18 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState.Feature.MainThread.Notebooks.Serializers.Insert(
-			ProviderHandle.to_string(),
-			json!({
-				"handle": ProviderHandle,
-				"notebookType": NotebookType,
-				"options": Options,
-				"sidecar": SideCarIdentifier,
-				"viewType": NotebookType,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Notebooks.Serializers,
+			Insert(
+				ProviderHandle.to_string(),
+				json!({
+					"handle": ProviderHandle,
+					"notebookType": NotebookType,
+					"options": Options,
+					"sidecar": SideCarIdentifier,
+					"viewType": NotebookType,
+				}),
+			)
 		);
 
 		Ok(())
@@ -332,13 +343,16 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Label:String,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState.Feature.MainThread.Notebooks.Controllers.Insert(
-			ControllerID.clone(),
-			json!({
-				"controllerId": ControllerID,
-				"label": Label,
-				"notebookType": NotebookType,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Notebooks.Controllers,
+			Insert(
+				ControllerID.clone(),
+				json!({
+					"controllerId": ControllerID,
+					"label": Label,
+					"notebookType": NotebookType,
+				}),
+			)
 		);
 
 		Ok(())
@@ -352,12 +366,15 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState.Feature.MainThread.Notebooks.Renderers.Insert(
-			RendererID.clone(),
-			json!({
-				"options": Options,
-				"rendererId": RendererID,
-			}),
+		crate::MainThreadWrite!(
+			self.ApplicationState.Feature.MainThread.Notebooks.Renderers,
+			Insert(
+				RendererID.clone(),
+				json!({
+					"options": Options,
+					"rendererId": RendererID,
+				}),
+			)
 		);
 
 		Ok(())
@@ -371,18 +388,20 @@ impl Notebook::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.CellStatusBarProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Notebooks
+				.CellStatusBarProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"notebookType": NotebookType,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -395,18 +414,20 @@ impl Notebook::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Notebooks
-			.KernelSourceActionProviders
-			.Insert(
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Notebooks
+				.KernelSourceActionProviders,
+			Insert(
 				ProviderHandle.to_string(),
 				json!({
 					"handle": ProviderHandle,
 					"notebookType": NotebookType,
 				}),
-			);
+			)
+		);
 
 		Ok(())
 	}
@@ -419,15 +440,17 @@ impl Notebook::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
 
-		let Handle = State.NextMessagingID.Next() as u32;
-
-		State.RendererMessages.Insert(
-			Handle.to_string(),
-			json!({
-				"handle": Handle,
-				"messages": [],
-				"rendererId": RendererID,
-			}),
+		let Handle = crate::MainThreadNext!(State.NextMessagingID) as u32;
+		crate::MainThreadWrite!(
+			State.RendererMessages,
+			Insert(
+				Handle.to_string(),
+				json!({
+					"handle": Handle,
+					"messages": [],
+					"rendererId": RendererID,
+				}),
+			)
 		);
 
 		Ok(Handle)

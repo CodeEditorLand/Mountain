@@ -38,6 +38,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
 			{
@@ -85,6 +86,7 @@ pub async fn Fn(
 
 	let _ = RunTime.Environment.ApplicationHandle.emit(
 		"sky://commands/executed",
+
 		json!({ "arguments": CommandArgs, "command": CommandID }),
 	);
 
@@ -99,7 +101,9 @@ pub async fn Fn(
 	// already reached the renderer-side observers).
 	let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"$acceptCommandExecuted".to_string(),
+
 		json!({ "arguments": CommandArgs, "command": CommandID }),
 	)
 	.await;
@@ -112,6 +116,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{

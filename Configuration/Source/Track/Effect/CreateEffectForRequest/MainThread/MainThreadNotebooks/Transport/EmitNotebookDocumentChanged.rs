@@ -13,8 +13,10 @@ pub(in super::super) fn Fn(
 
 	RawEvents:Vec<Value>,
 ) {
+
 	let _ = run_time.Environment.ApplicationHandle.emit(
 		"sky://notebook/document-changed",
+
 		json!({
 			"dirty": Document
 				.get("dirty")
@@ -40,6 +42,7 @@ pub(in super::super) fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

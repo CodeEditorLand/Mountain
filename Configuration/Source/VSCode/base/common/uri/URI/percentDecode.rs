@@ -26,6 +26,7 @@
 /// sequences correctly. Accumulates raw decoded bytes then validates as UTF-8,
 /// falling back to lossy conversion for malformed sequences.
 pub fn Fn(Input:&str) -> String {
+
 	let mut DecodedBytes:Vec<u8> = Vec::with_capacity(Input.len());
 
 	let Bytes = Input.as_bytes();

@@ -1,7 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMementoValue: SetWorkSpaceMementoValue
 
 impl Struct {
+
 	/// Sets a value in workspace memento storage.
+	///
+	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
+	/// sends a typed `SetValue` command to the workspace memento actor and
+	/// awaits the published snapshot; the signature is `async fn` under that
+	/// feature.
+	#[cfg(not(feature = "ReactorMementos"))]
 	pub fn SetWorkSpaceMementoValue(
 		&self,
 
@@ -13,21 +20,33 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace memento value updated for key: {}",
+
+			key
+		);
+	}
+
+	/// Sets a value in workspace memento storage through the workspace memento
+	/// reactor.
+	#[cfg(feature = "ReactorMementos")]
+	pub async fn SetWorkSpaceMementoValue(
+		&self,
+
+		key:String,
+
+		value:serde_json::Value,
+	) {
+		self.MementoWorkSpaceStorage.SetValue(key.clone(), value).await;
+
+		dev_log!(
+			"config",
+
+			"[ConfigurationState] Workspace memento value updated for key: {}",
+
 			key
 		);
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-
-use crate::{
-	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
-	},
-	dev_log,
-};
+use crate::{ApplicationState::State::ConfigurationState::Struct, dev_log};

@@ -22,6 +22,7 @@
 
 /// Read a file by path and return its bytes.
 pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);
 
 	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&Raw) {
@@ -31,7 +32,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			Err(Message) => {
 				return super::super::ProviderForward::ForwardError::Fn(
 					RequestID,
+
 					"fs.readFile",
+
 					Message,
 				);
 			},
@@ -39,6 +42,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::ReadFile::Fn(
 			&Registration,
+
 			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 		)
 		.await
@@ -48,7 +52,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			Err(Message) => {
 				super::super::ProviderForward::ForwardError::Fn(
 					RequestID,
+
 					"fs.readFile",
+
 					Message,
 				)
 			},
@@ -63,7 +69,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("fs.readFile: {}", Error),
 			)
 		},
@@ -71,7 +79,9 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::{Bridge, Registry};

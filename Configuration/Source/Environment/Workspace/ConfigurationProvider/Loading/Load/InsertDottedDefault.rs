@@ -5,6 +5,7 @@
 /// `InspectConfigurationValue`'s `try_fold` traversal so a lookup
 /// for `git.enabled` finds `target["git"]["enabled"]`.
 pub(crate) fn Fn(Target:&mut Map<String, Value>, dotted:&str, value:Value) {
+
 	let parts:Vec<&str> = dotted.split('.').collect();
 
 	if parts.is_empty() {
@@ -56,12 +57,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -73,4 +77,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use self::Fn as InsertDottedDefault;

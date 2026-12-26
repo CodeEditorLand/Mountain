@@ -6,6 +6,7 @@
 /// Handles callers that always wrap in an array versus those that send the
 /// value directly.
 pub fn Fn(p:&Value) -> Value {
+
 	if p.is_array() { M!(p |> Key(0) |> Clone |> Null) } else { p.clone() }
 }
 

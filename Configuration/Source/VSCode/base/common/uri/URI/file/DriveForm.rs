@@ -7,6 +7,7 @@
 
 /// Converts a Windows URI drive-form path to its native spelling.
 pub(crate) fn Fn(Text:&str) -> Option<String> {
+
 	#[cfg(windows)]
 	{
 		let Bytes = Text.as_bytes();
@@ -14,6 +15,7 @@ pub(crate) fn Fn(Text:&str) -> Option<String> {
 		if Bytes.len() >= 3
 			&& Bytes[0] == b'/'
 			&& Bytes[1].is_ascii_alphabetic()
+
 			&& Bytes[2] == b':'
 		{
 			return Some(Text[1..].replace('/', "\\"));

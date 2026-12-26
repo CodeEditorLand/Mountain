@@ -18,6 +18,7 @@ pub fn Fn(
 
 	MethodName:&str,
 ) -> Option<Result<MappedEffect, String>> {
+
 	super::MainThreadRegistration::Fn(MethodName).and_then(|ProviderKind| {
 		super::Support::CreateProviderEffect::Fn(Parameters, ProviderKind)
 	})

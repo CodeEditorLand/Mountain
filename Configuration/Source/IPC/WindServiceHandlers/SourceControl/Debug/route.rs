@@ -487,7 +487,10 @@ pub(crate) async fn Fn(
 					.and_then(|(_, Tail)| Tail.parse::<u32>().ok())
 					== Some(Handle)
 				{
-					let _ = State.DebugTrackerFactories.Remove(&Key);
+					let _ = crate::MainThreadWrite!(
+						State.DebugTrackerFactories,
+						Remove(&Key)
+					);
 				}
 			}
 

@@ -8,12 +8,15 @@ pub async fn Fn(
 
 	mut Options:Value,
 ) -> Result<(), String> {
+
 	RequireWritable::Fn(Registration)?;
 
 	// A provider without the Trash capability falls back to a normal delete,
 	// matching `IFileService.del`'s capability check.
 	if Options.get("useTrash").and_then(Value::as_bool).unwrap_or(false)
+
 		&& !Registration.HasCapability(Registry::CapabilityTrash)
+
 	{
 		if let Some(Object) = Options.as_object_mut() {
 			Object.insert("useTrash".to_string(), Value::Bool(false));
@@ -22,12 +25,15 @@ pub async fn Fn(
 
 	Send::Fn(
 		Registration,
+
 		"fs.delete",
+
 		json!({
 			"handle": Registration.Handle,
 			"options": Options,
 			"resource": Resource,
 		}),
+
 		WriteTimeoutMilliseconds::Const,
 	)
 	.await
@@ -35,7 +41,9 @@ pub async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::{Value, json};
+
 use Common::FileSystem::DTO::{Stat, Type};
 
 use super::super::{

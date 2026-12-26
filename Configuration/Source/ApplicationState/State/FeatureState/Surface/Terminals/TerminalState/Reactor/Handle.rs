@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -14,6 +15,7 @@ use super::{
 	StartOutcome::Struct as StartOutcome,
 	TerminalRegistryReactor::TerminalRegistryReactor,
 };
+
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::AutoReplyRule::Struct as AutoReplyRule,
@@ -30,6 +32,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the terminal registry.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -43,6 +46,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty registry with the
 	/// identifier counter at 1.
 	///
@@ -196,6 +200,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"terminal",
+
 				"warn: [TerminalState] Terminal registry reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -220,7 +225,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						TerminalRegistryReactor::new(Initial, ActorSnapshot),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

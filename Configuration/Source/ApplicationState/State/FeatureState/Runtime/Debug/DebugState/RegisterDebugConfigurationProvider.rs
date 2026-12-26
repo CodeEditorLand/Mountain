@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Registers a debug configuration provider.
 	pub fn RegisterDebugConfigurationProvider(
 		&self,
@@ -46,6 +47,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Registers a debug configuration provider.
 	pub async fn RegisterDebugConfigurationProvider(
 		&self,
@@ -59,7 +61,9 @@ impl Struct {
 		self.Registry
 			.RegisterConfigurationProvider(
 				debug_type,
+
 				provider_handle,
+
 				sidecar_identifier,
 			)
 			.await;
@@ -77,6 +81,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

@@ -2,6 +2,7 @@
 
 /// Whether the install argument object asks for VSIX signature verification.
 pub(super) fn Fn(Args:&[Value]) -> bool {
+
 	let Some(First) = Args.first() else {
 		return false;
 	};

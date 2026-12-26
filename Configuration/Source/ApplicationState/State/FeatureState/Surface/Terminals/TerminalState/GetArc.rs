@@ -11,6 +11,7 @@
 //! `AppendOutput`).
 
 impl Struct {
+
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetArc(&self, id:u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {
@@ -31,6 +32,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

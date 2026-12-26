@@ -9,6 +9,7 @@ use std::{collections::HashMap, path::PathBuf};
 /// from `Reactor::Latest` without taking a mutex.
 #[derive(Clone, Debug, Default)]
 pub struct RegistrySnapshot {
+
 	/// Paths to scan for extensions.
 	pub ExtensionScanPaths:Vec<PathBuf>,
 

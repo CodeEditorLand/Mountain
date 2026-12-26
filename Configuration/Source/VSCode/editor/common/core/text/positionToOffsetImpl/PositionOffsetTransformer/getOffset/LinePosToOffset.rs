@@ -13,6 +13,7 @@ pub(crate) fn Fn(
 
 	Character:usize,
 ) -> usize {
+
 	if Line >= LineOffsets.len() {
 		return Source.len();
 	}

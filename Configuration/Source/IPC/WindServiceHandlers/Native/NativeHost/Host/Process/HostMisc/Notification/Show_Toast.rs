@@ -3,6 +3,7 @@
 /// `nativeHost:showToast(options)`: on macOS, Windows and Linux dispatches a
 /// native notification and tracks the toast id; elsewhere reports unsupported.
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ID =

@@ -13,12 +13,14 @@ pub(super) fn Fn(
 
 	Name_Prefix:&str,
 ) -> Result<(), String> {
+
 	// `read_dir` yields filesystem order; sort by name so the archive's entry
 	// order is deterministic across filesystems and platforms.
 	let mut Entries:Vec<std::fs::DirEntry> = std::fs::read_dir(Directory)
 		.map_err(|Error| {
 			format!(
 				"extensions:zip: reading {} failed: {Error}",
+
 				Directory.display()
 			)
 		})?
@@ -32,6 +34,7 @@ pub(super) fn Fn(
 
 		let Name = format!(
 			"{Name_Prefix}{}",
+
 			Path.strip_prefix(Prefix)
 				.map_err(|Error| {
 					format!("extensions:zip: strip prefix failed: {Error}")
@@ -49,6 +52,7 @@ pub(super) fn Fn(
 				Writer
 					.start_file(
 						&Name,
+
 						zip::write::SimpleFileOptions::default()
 							.compression_method(
 								zip::CompressionMethod::Deflated,
@@ -62,12 +66,14 @@ pub(super) fn Fn(
 					.write_all(&std::fs::read(&Path).map_err(|Error| {
 						format!(
 							"extensions:zip: reading {} failed: {Error}",
+
 							Path.display()
 						)
 					})?)
 					.map_err(|Error| {
 						format!(
 							"extensions:zip: writing {} failed: {Error}",
+
 							Name
 						)
 					})?;

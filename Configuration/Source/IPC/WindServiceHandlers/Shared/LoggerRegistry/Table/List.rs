@@ -11,6 +11,7 @@
 
 /// Returns every registered resource, sorted by logger name.
 pub fn Fn() -> Vec<Value> {
+
 	Registry::Fn()
 		.lock()
 		.map(|Loggers| Loggers.values().cloned().collect())

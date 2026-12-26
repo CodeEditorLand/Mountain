@@ -13,10 +13,12 @@
 
 /// Get the redirect target for a method.
 pub fn Fn(method:&str) -> RedirectTarget::Enum {
+
 	let (action, Target) = Decide::Fn(method);
 
 	if matches!(
 		action,
+
 		SwallowAction::Enum::Swallow | SwallowAction::Enum::Mixed
 	) {
 		Target

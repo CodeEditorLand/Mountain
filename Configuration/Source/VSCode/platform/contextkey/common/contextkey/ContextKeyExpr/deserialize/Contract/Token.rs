@@ -3,6 +3,7 @@
 /// Lexical token produced by `Parse::Tokenize::Fn`.
 #[derive(Clone, Debug, PartialEq)]
 pub(in super::super) enum Enum {
+
 	/// Bare word or context key.
 	Identifier(String),
 

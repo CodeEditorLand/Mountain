@@ -9,23 +9,30 @@ use Reactor::{
 
 #[test]
 fn Fn() {
+
 	let Families = crate::IPC::ReactorConformance::State::Families();
 
 	let State_Suites = crate::IPC::ReactorConformance::State::Suites();
+
+	let Providers_Suite = crate::IPC::ReactorConformance::Providers::Fn();
+
+	let Rpc_Suite = crate::IPC::ReactorConformance::Rpc::Fn();
 
 	let First:Report = crate::IPC::ReactorConformance::Report::Fn();
 
 	let Second:Report = crate::IPC::ReactorConformance::Report::Fn();
 
-	assert_eq!(First.suites().len(), 2 + Families.len());
+	assert_eq!(First.suites().len(), 2 + Families.len() + 2);
 
 	assert_eq!(
 		First.suite("FileSystem::Differential").map(|Suite| Suite.len()),
+
 		Some(First.suites()[0].len())
 	);
 
 	assert_eq!(
 		First.suite("Routing::Policy").map(|Suite| Suite.len()),
+
 		Some(First.suites()[1].len())
 	);
 
@@ -34,6 +41,23 @@ fn Fn() {
 
 		assert_eq!(First.suites()[2 + Index], State_Suites[Index]);
 	}
+
+	// Providers and Rpc suites are appended after the state families.
+	assert_eq!(First.suites()[2 + Families.len()], Providers_Suite);
+
+	assert_eq!(First.suites()[2 + Families.len() + 1], Rpc_Suite);
+
+	assert_eq!(Providers_Suite.name, "Providers::CatalogAndProactor");
+
+	assert_eq!(Providers_Suite.family, "Providers");
+
+	assert_eq!(Rpc_Suite.name, "Rpc::InboundSafety");
+
+	assert_eq!(Rpc_Suite.family, "Rpc");
+
+	assert!(Providers_Suite.is_behavioural());
+
+	assert!(Rpc_Suite.is_behavioural());
 
 	let Failures:Vec<String> = First
 		.suites()
@@ -51,6 +75,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.total_checks(),
+
 		First.passed() + First.failed() + First.unsupported() + First.gaps()
 	);
 
@@ -92,7 +117,9 @@ fn Fn() {
 
 		assert!(
 			Ordered,
+
 			"certificates out of order: ({}, {}) then ({}, {})",
+
 			Pair[0].surface, Pair[0].family, Pair[1].surface, Pair[1].family
 		);
 	}
@@ -109,10 +136,17 @@ fn Fn() {
 		.cloned()
 		.collect();
 
+	let Providers_Certificates = First.certificates_for_family("Providers");
+
+	let Rpc_Certificates = First.certificates_for_family("Rpc");
+
 	assert_eq!(
 		FileSystem_Certificates.len()
 			+ Routing_Certificates.len()
-			+ State_Certificates.len(),
+			+ State_Certificates.len()
+			+ Providers_Certificates.len()
+			+ Rpc_Certificates.len(),
+
 		Certificates.len()
 	);
 
@@ -126,6 +160,16 @@ fn Fn() {
 		Routing_Certificates
 			.iter()
 			.all(|Certificate| Certificate.family == "Routing")
+	);
+
+	assert!(
+		Providers_Certificates
+			.iter()
+			.all(|Certificate| Certificate.family == "Providers")
+	);
+
+	assert!(
+		Rpc_Certificates.iter().all(|Certificate| Certificate.family == "Rpc")
 	);
 
 	assert!(First.certificates_for_family("Missing").is_empty());
@@ -153,15 +197,127 @@ fn Fn() {
 	// exact set automatically once their behavioural suites certify.
 	#[cfg(feature = "ReactorBackend")]
 	{
-		for Family in
-			["LifecyclePhase", "TestProviderState", "TreeViews", "Webviews"]
-		{
+		for Family in [
+			"LifecyclePhase",
+
+			"TestProviderState",
+
+			"TreeViews",
+
+			"Webviews",
+
+			"ScannedExtensions",
+
+			"ProviderRegistration",
+
+			"Providers",
+
+			"Rpc",
+		] {
 			assert!(
 				Expected
 					.iter()
 					.any(|Surface| Surface.starts_with(&format!("{Family}::"))),
+
 				"expected exact surfaces must include {Family}"
 			);
+		}
+	}
+
+	// Providers and Rpc certificates are behavioural and either fully exact or
+	// explicitly unsupported when their reactor feature is not compiled.
+	for (Family, Suite) in
+		[("Providers", &Providers_Suite), ("Rpc", &Rpc_Suite)]
+	{
+		let Family_Certificates = First.certificates_for_family(Family);
+
+		assert!(!Family_Certificates.is_empty());
+
+		for Certificate in &Family_Certificates {
+			assert_eq!(Certificate.oracle, OracleKind::Behavioural);
+
+			assert_eq!(Certificate.failed, 0);
+
+			assert_eq!(Certificate.gaps, 0);
+
+			assert_eq!(Certificate.suite, Suite.name);
+
+			let Named_Suite = First
+				.suite(&Certificate.suite)
+				.expect("providers/rpc suite named on certificate");
+
+			assert!(Named_Suite.is_behavioural());
+
+			if Named_Suite.certifies() {
+				assert!(Certificate.is_exact());
+
+				assert_eq!(Certificate.fidelity(), Fidelity::Exact);
+
+				assert_eq!(Certificate.passed, Certificate.checks);
+
+				assert_eq!(Certificate.unsupported, 0);
+
+				assert_eq!(
+					First.fidelity_for(&Certificate.surface),
+
+					Fidelity::Exact
+				);
+			} else {
+				assert_eq!(Certificate.unsupported, Certificate.checks);
+
+				assert!(!Certificate.is_exact());
+
+				assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
+
+				assert_eq!(
+					First.fidelity_for(&Certificate.surface),
+
+					Fidelity::Unverified
+				);
+			}
+		}
+	}
+
+	#[cfg(feature = "ReactorBackend")]
+	{
+		for (Family, Suite) in
+			[("Providers", &Providers_Suite), ("Rpc", &Rpc_Suite)]
+		{
+			assert!(
+				Suite.certifies(),
+
+				"{Family} must certify under ReactorBackend"
+			);
+
+			assert!(
+				Suite.len() >= 8,
+
+				"{Family} has only {} behavioural checks",
+
+				Suite.len()
+			);
+
+			let Surfaces:BTreeSet<&str> = Suite
+				.checks()
+				.iter()
+				.map(|Check| Check.surface.as_str())
+				.collect();
+
+			assert!(
+				Surfaces.len() >= 3,
+
+				"{Family} covers only {} surfaces",
+
+				Surfaces.len()
+			);
+
+			for Surface in &Surfaces {
+				assert!(
+					Surface.starts_with(&format!("{Family}::")),
+
+					"{Family} surface {Surface} is not namespaced by family"
+				);
+			}
 		}
 	}
 
@@ -170,6 +326,7 @@ fn Fn() {
 	assert!(Routing_Certificates.iter().all(|Certificate| {
 		Certificate.oracle == OracleKind::Structural
 			&& !Certificate.is_exact()
+
 			&& Certificate.fidelity() == Fidelity::Unverified
 	}));
 
@@ -193,7 +350,9 @@ fn Fn() {
 
 			assert!(
 				Wires.contains(Certificate.surface.as_str()),
+
 				"unexpected behavioural certificate surface {}",
+
 				Certificate.surface
 			);
 
@@ -215,11 +374,13 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.surface),
+
 				Fidelity::Exact
 			);
 
 			assert_eq!(
 				First.fidelity_for(Certificate.surface.as_str()),
+
 				Fidelity::Exact
 			);
 		}
@@ -293,6 +454,7 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.surface),
+
 				Fidelity::Exact
 			);
 		} else {
@@ -304,6 +466,7 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.surface),
+
 				Fidelity::Unverified
 			);
 		}
@@ -336,8 +499,11 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(Entry.surface),
+
 				Fidelity::Unverified,
+
 				"non-behavioural surface {} must stay Unverified",
+
 				Entry.surface
 			);
 
@@ -348,15 +514,20 @@ fn Fn() {
 
 			assert!(
 				!Surface_Certificates.is_empty(),
+
 				"catalog surface {} has no routing certificate",
+
 				Entry.surface
 			);
 
 			for Certificate in Surface_Certificates {
 				assert_eq!(
 					Certificate.oracle,
+
 					OracleKind::Structural,
+
 					"{} must only have structural coverage",
+
 					Entry.surface
 				);
 
@@ -368,6 +539,7 @@ fn Fn() {
 
 		assert!(
 			Checked > 0,
+
 			"catalog has no non-behavioural surfaces to check"
 		);
 
@@ -384,8 +556,11 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Method.Surface),
+
 					Fidelity::Unverified,
+
 					"generated RPC method surface {} must stay Unverified",
+
 					Method.Surface
 				);
 			}
@@ -399,8 +574,11 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Handler.Surface),
+
 					Fidelity::Unverified,
+
 					"generated RPC handler surface {} must stay Unverified",
+
 					Handler.Surface
 				);
 			}
@@ -414,8 +592,11 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Dispatch.Surface),
+
 					Fidelity::Unverified,
+
 					"generated RPC dispatch surface {} must stay Unverified",
+
 					Dispatch.Surface
 				);
 			}
@@ -432,6 +613,7 @@ fn Fn() {
 
 	assert_eq!(
 		Cached,
+
 		crate::IPC::ReactorConformance::Report::Current().certificates()
 	);
 

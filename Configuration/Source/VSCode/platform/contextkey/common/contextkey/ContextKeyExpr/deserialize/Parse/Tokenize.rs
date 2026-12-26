@@ -13,6 +13,7 @@
 /// valid immediately after `=~`, which the tokenizer tracks with a small
 /// mode flag (mirrors the scanner in VS Code's contextkey parser).
 pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
+
 	let mut Tokens = Vec::new();
 
 	let Bytes:Vec<char> = Source.chars().collect();
@@ -61,6 +62,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '&' at offset {} in when clause",
+
 						Index
 					));
 				}
@@ -74,6 +76,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '|' at offset {} in when clause",
+
 						Index
 					));
 				}
@@ -93,6 +96,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected '=' at offset {} in when clause",
+
 						Index
 					));
 				}
@@ -174,7 +178,9 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				let mut CaseInsensitive = false;
 
 				while FlagEnd < Bytes.len()
+
 					&& Bytes[FlagEnd].is_ascii_alphabetic()
+
 				{
 					if Bytes[FlagEnd] == 'i' {
 						CaseInsensitive = true;
@@ -192,17 +198,21 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 
 			_ => {
 				if Character.is_ascii_digit()
+
 					|| (Character == '-'
 						&& Bytes
 							.get(Index + 1)
 							.is_some_and(|C| C.is_ascii_digit()))
+
 				{
 					let Start = Index;
 
 					let mut End = Index + 1;
 
 					while End < Bytes.len()
+
 						&& (Bytes[End].is_ascii_digit() || Bytes[End] == '.')
+
 					{
 						End += 1;
 					}
@@ -215,6 +225,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 
 					Index = End;
 				} else if Character.is_alphanumeric()
+
 					|| Character == '_'
 					|| Character == '.'
 					|| Character == '-'
@@ -224,12 +235,14 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 					let mut End = Index;
 
 					while End < Bytes.len()
+
 						&& (Bytes[End].is_alphanumeric()
 							|| Bytes[End] == '_'
 							|| Bytes[End] == '.'
 							|| Bytes[End] == '-'
 							|| Bytes[End] == ':'
 							|| Bytes[End] == '/')
+
 					{
 						End += 1;
 					}
@@ -248,6 +261,7 @@ pub(super) fn Fn(Source:&str) -> Result<Vec<Token>, String> {
 				} else {
 					return Err(format!(
 						"Unexpected character '{}' at offset {} in when clause",
+
 						Character, Index
 					));
 				}

@@ -2,6 +2,7 @@
 
 /// Returns the cached HTML for the pair, if any.
 pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
+
 	Cache()
 		.lock()
 		.ok()?
@@ -25,4 +26,5 @@ use super::{
 	KeyOf::Fn as KeyOf,
 	Put::Fn as Put,
 };
+
 use self::Fn as Get;

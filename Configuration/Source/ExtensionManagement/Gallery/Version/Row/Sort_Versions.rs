@@ -7,6 +7,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Preferred:&str,
 ) {
+
 	Rows.sort_by(|Left, Right| {
 		let Left_Platform = Left
 			.get("targetPlatform")
@@ -20,6 +21,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 		Compare_Version::Fn(
 			Right.get("version").and_then(Value::as_str).unwrap_or(""),
+
 			Left.get("version").and_then(Value::as_str).unwrap_or(""),
 		)
 		.then_with(|| {
@@ -34,7 +36,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Rows.retain(|Row| {
 		Seen.insert(format!(
 			"{}@{}",
+
 			Row.get("version").and_then(Value::as_str).unwrap_or(""),
+
 			Row.get("targetPlatform").and_then(Value::as_str).unwrap_or("")
 		))
 	});

@@ -33,6 +33,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -57,7 +58,9 @@ pub async fn Fn(
 				tokio::fs::create_dir_all(Parent).await.map_err(|E| {
 					format!(
 						"Failed to create target dir {}: {}",
+
 						Parent.display(),
+
 						E
 					)
 				})?;
@@ -77,7 +80,9 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptDidCreateFiles".to_string(),
+
 			json!({ "files": [{ "uri": NewURI }] }),
 		)
 		.await
@@ -85,6 +90,7 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"vfs",
+
 					"warn: [FileCloneNative] $acceptDidCreateFiles notify \
 					 failed: {:?}",
 					Error

@@ -3,8 +3,10 @@
 /// A numeric argument is refused with the path error message.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		ExtractPath(&json!(42)).unwrap_err(),
+
 		"File path must be a string or URI object with path/fsPath field"
 	);
 }

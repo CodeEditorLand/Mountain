@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::RegisterTypeKey: RegisterTypeKey
 
 impl Struct {
+
 	/// Mark a decoration type key as registered (lazy-register).
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn RegisterTypeKey(&self, Key:&str) -> bool {

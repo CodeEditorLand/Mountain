@@ -21,6 +21,7 @@
 pub async fn MountainGetIPCStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
+
 	crate::IPC::StatusReporter::Command::Status::mountain_get_ipc_status(
 		app_handle,
 	)
@@ -28,4 +29,5 @@ pub async fn MountainGetIPCStatus(
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;

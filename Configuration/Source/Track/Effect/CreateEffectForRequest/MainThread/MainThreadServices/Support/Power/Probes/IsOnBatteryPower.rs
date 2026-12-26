@@ -3,6 +3,7 @@
 /// Whether the host is running on battery power.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() -> bool {
+
 	#[repr(C)]
 	struct SystemPowerStatus {
 		ACLineStatus:u8,

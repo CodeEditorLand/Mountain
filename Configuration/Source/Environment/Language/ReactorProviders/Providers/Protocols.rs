@@ -20,8 +20,10 @@
 //!   - a key word matching the head (last) API word scores 100;
 //!   - each matched API word adds ten times its length from protocol method
 //!     words and ten times its length from protocol key words.
-//! - Only protocols with a provider-style callback, plus protocols referenced
-//!   by a mapped registration API, are retained by `Catalog::Build()`.
+//! - Only protocols with a provider-style callback, protocols referenced by a
+//!   mapped registration API, and protocols carrying a manifest-declared
+//!   request wire listed in `Provider_Reverse_Request_Wires` are retained by
+//!   `Catalog::Build()`.
 //! - `Is_Provider_Callback(method)` is the callback vocabulary: `$provide*`,
 //!   `$invoke*`, `$compute*`, `$register*` or `$resolve*` (case-insensitive
 //!   prefix).
@@ -68,6 +70,7 @@ mod Proxies {
 
 /// Whether `method` is a provider-style callback name.
 pub(crate) fn Is_Provider_Callback(method:&str) -> bool {
+
 	let lower = method.to_ascii_lowercase();
 
 	["$provide", "$invoke", "$compute", "$register", "$resolve"]
@@ -75,9 +78,45 @@ pub(crate) fn Is_Provider_Callback(method:&str) -> bool {
 		.any(|prefix| lower.starts_with(prefix))
 }
 
+/// Reverse-request wires issued by provider-family senders that are not
+/// `ProviderType` kinds and expose no provider-style callback (`$provide*`,
+/// `$invoke*`, `$compute*`, `$register*`, `$resolve*`).
+///
+/// `ExtHostChatProvider`, `ExtHostLanguageModelTools`, `ExtHostEmbeddings`
+/// and `ExtHostAiEmbeddingVector` are also admitted through their callbacks;
+/// `ExtHostAiSettingsSearch$startSearch` is the manifest-declared request sent
+/// by the AI settings-search fan-out and is the only protocol admitted solely
+/// through this table. A wire listed here is retained only when the derived
+/// descriptor actually carries it as a manifest request, so the table can
+/// never invent a method or promote a notification to a request.
+pub(crate) const Provider_Reverse_Request_Wires:&[&str] = &[
+	"ExtHostChatProvider$provideLanguageModelChatInfo",
+
+	"ExtHostChatProvider$isFileIgnored",
+
+	"ExtHostLanguageModelTools$invokeTool",
+
+	"ExtHostEmbeddings$provideEmbeddings",
+
+	"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
+
+	"ExtHostAiSettingsSearch$startSearch",
+];
+
+/// Whether `protocol` carries a manifest-declared request method that a
+/// provider-family sender issues (see `Provider_Reverse_Request_Wires`).
+pub(crate) fn Serves_Provider_Request(protocol:&ProtocolDescriptor) -> bool {
+
+	protocol.methods.iter().any(|method| {
+		method.request
+			&& Provider_Reverse_Request_Wires.contains(&method.wire.as_str())
+	})
+}
+
 /// Normalize a Water shape interface name: keep it when it already ends with
 /// `Shape`, otherwise append `Shape` (manifest interfaces sometimes omit it).
 fn Shape_Name(target:&str, interface:&str) -> String {
+
 	let base = if interface.is_empty() { target } else { interface };
 
 	if base.ends_with("Shape") {
@@ -89,6 +128,7 @@ fn Shape_Name(target:&str, interface:&str) -> String {
 
 /// Split a camelCase/snake_case name into lowercase ASCII alphanumeric words.
 pub(crate) fn Words(text:&str) -> Vec<String> {
+
 	let characters:Vec<char> = text.chars().collect();
 
 	let mut words = Vec::new();
@@ -112,8 +152,11 @@ pub(crate) fn Words(text:&str) -> Vec<String> {
 				.is_some_and(|next| next.is_ascii_lowercase());
 
 			if previous.is_ascii_lowercase()
+
 				|| previous.is_ascii_digit()
+
 				|| (previous.is_ascii_uppercase() && next_is_lower)
+
 			{
 				words.push(std::mem::take(&mut current));
 			}
@@ -131,20 +174,25 @@ pub(crate) fn Words(text:&str) -> Vec<String> {
 
 /// Whether two lowercase words are equal up to a trailing plural `s`.
 fn Word_Matches(left:&str, right:&str) -> bool {
+
 	left == right
 		|| (left.len() >= 4 && right.strip_suffix('s') == Some(left))
+
 		|| (right.len() >= 4 && left.strip_suffix('s') == Some(right))
 }
 
 /// Build every `ExtHost*` protocol descriptor from the Rest `Proxies` table,
 /// the transport manifest reverse routes and the Water RPC method table.
 pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
+
 	let mut manifest_targets_by_shape:BTreeMap<String, BTreeSet<String>> =
 		BTreeMap::new();
 
 	let mut manifest_methods:BTreeMap<
 		String,
+
 		BTreeMap<String, ProtocolMethod>,
+
 	> = BTreeMap::new();
 
 	for entry in crate::Generated_Transport::Entries() {
@@ -250,6 +298,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 
 				methods.insert(
 					name.clone(),
+
 					ProtocolMethod {
 						name:name.clone(),
 
@@ -292,6 +341,7 @@ pub(crate) fn Match_Protocol(
 
 	protocols:&[ProtocolDescriptor],
 ) -> Option<String> {
+
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
 	let member = stripped.strip_suffix("Provider").unwrap_or(stripped);
@@ -362,6 +412,7 @@ pub(crate) fn Match_Protocol(
 
 		for word in &candidate_words {
 			if method_words.iter().any(|evidence| Word_Matches(word, evidence))
+
 			{
 				method_score += word.len();
 			}
@@ -380,7 +431,9 @@ pub(crate) fn Match_Protocol(
 		};
 
 		let score = if contains_candidate { 1000 } else { 0 }
+
 			+ if candidate == key_token { 500 } else { 0 }
+
 			+ head_bonus
 			+ method_score * 10
 			+ key_score * 10;

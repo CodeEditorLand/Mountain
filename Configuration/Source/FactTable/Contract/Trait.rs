@@ -2,6 +2,7 @@
 
 /// A Rest-derived fact table with a stable name and a row slice.
 pub trait Trait {
+
 	/// Stable table name.
 	const NAME:&'static str;
 

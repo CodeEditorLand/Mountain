@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorOutline: leaf
 
 impl MountainEnvironment {
+
 	/// Resolves a custom-editor outline through `$resolveCustomEditorOutline`.
 	pub async fn ResolveCustomEditorOutline(
 		&self,
@@ -17,14 +18,21 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
+
 			&Sidecar,
+
 			"resolveCustomEditorOutline",
+
 			json!([
 				Handle,
+
 				ViewType,
+
 				json!({ "external": ResourceURI.to_string() }),
+
 				0
 			]),
+
 			30_000,
 		)
 		.await
@@ -35,6 +43,7 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -43,9 +52,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -56,6 +69,7 @@ use super::super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

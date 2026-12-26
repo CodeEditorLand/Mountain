@@ -2,6 +2,7 @@
 
 /// Lowercase hexadecimal SHA-256 of a byte slice.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Bytes:&[u8]) -> String {
+
 	use sha2::{Digest as _, Sha256};
 
 	hex::encode(Sha256::digest(Bytes))

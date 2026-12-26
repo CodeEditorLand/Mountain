@@ -16,5 +16,6 @@
 /// leaked across reloads. Never returns `Err`.
 #[tauri::command]
 pub async fn vine_subscriber_count() -> Result<usize, String> {
+
 	Ok(Vine::Client::Lifecycle::SubscriberCount::Fn())
 }

@@ -22,6 +22,7 @@
 /// Normalises `Raw` into a tagged URI payload, falling back to
 /// `file:///extensions/unknown`.
 pub fn Fn(Raw:Option<&Value>) -> Value {
+
 	match Raw {
 		Some(Value::Object(Map)) if Map.contains_key("scheme") => {
 			toJSON::Fn(Value::Object(Map.clone()))

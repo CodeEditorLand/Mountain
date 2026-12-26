@@ -25,6 +25,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Format Document...");
 
@@ -56,6 +57,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				if Edits.is_empty() {
 					dev_log!(
 						"commands",
+
 						"[Native Command] No formatting changes to apply."
 					);
 
@@ -71,6 +73,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				// 3. Apply the workspace edit.
 				dev_log!(
 					"commands",
+
 					"[Native Command] Applying formatting edits..."
 				);
 
@@ -79,6 +82,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 						Edits:vec![(
 							serde_json::to_value(&URI)
 								.map_err(|Error| Error.to_string())?,
+
 							Edits
 								.into_iter()
 								.map(serde_json::to_value)
@@ -93,6 +97,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			None => {
 				dev_log!(
 					"commands",
+
 					"[Native Command] No formatting provider found for this \
 					 document."
 				);
@@ -116,8 +121,11 @@ use Common::{
 	LanguageFeature::Registry,
 	Workspace::ApplyEdit,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, WebviewWindow, Wry};
+
 use url::Url;
 
 use crate::{

@@ -21,16 +21,20 @@ pub fn Fn<R:Runtime>(
 
 	_params:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	if SwallowMap::ShouldSwallow::Fn(method) {
 		Some(Ok(Box::new(
 			move |_run_time:std::sync::Arc<
 				crate::RunTime::ApplicationRunTime::Struct,
+
 			>|
 			      -> std::pin::Pin<
 				Box<
 					dyn std::future::Future<Output = Result<Value, String>>
 						+ Send,
+
 				>,
+
 			> {
 				Box::pin(async move {
 					Store::Foundation::Discard::Ack::Fn(
@@ -47,6 +51,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::Value;
+
 use tauri::Runtime;
 
 use crate::{

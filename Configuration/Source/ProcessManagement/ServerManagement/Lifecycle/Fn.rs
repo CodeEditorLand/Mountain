@@ -21,6 +21,7 @@
 pub(crate) async fn Fn(
 	ApplicationHandle:&AppHandle,
 ) -> Result<String, Error_Common::Enum> {
+
 	let ScriptPath = ResolveServeScript::Fn(ApplicationHandle)?;
 
 	let ScriptDir = ScriptPath
@@ -39,7 +40,9 @@ pub(crate) async fn Fn(
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to create server data dir {}: {}",
+
 				DataDir.display(),
+
 				Error
 			),
 		}
@@ -65,7 +68,9 @@ pub(crate) async fn Fn(
 				"Failed to spawn vanilla server with node={} (source={}): {}. \
 				 Override with Pick=/absolute/path or install Node.js.",
 				ResolvedNodeBinary.Path.display(),
+
 				ResolvedNodeBinary.Source.AsLabel(),
+
 				Error
 			),
 		}
@@ -89,14 +94,19 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"lifecycle",
+
 		"[ServerManagement] Spawned vanilla server pid={:?} port={} url={}",
+
 		Pid,
+
 		Port,
+
 		ServerURL
 	);
 
 	if let Err(Cause) = WaitHealthy::Fn(
 		&ServerURL,
+
 		Duration::from_secs(HealthTimeoutSeconds::Const),
 	)
 	.await
@@ -106,6 +116,7 @@ pub(crate) async fn Fn(
 		return Err(Error_Common::Enum::IPCError {
 			Description:format!(
 				"Vanilla server failed health check: {}",
+
 				Cause
 			),
 		});
@@ -113,7 +124,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"lifecycle",
+
 		"[ServerManagement] Vanilla server healthy at {}",
+
 		ServerURL
 	);
 
@@ -127,7 +140,9 @@ use std::{
 };
 
 use Common::Error::Common as Error_Common;
+
 use tauri::AppHandle;
+
 use tokio::process::Command;
 
 use crate::{

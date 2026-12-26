@@ -17,6 +17,7 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	Ok(json!(false))
 }
 

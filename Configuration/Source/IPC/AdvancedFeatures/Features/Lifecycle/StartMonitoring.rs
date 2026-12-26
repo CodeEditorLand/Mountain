@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Spawn the performance, cache-cleanup and session monitors; returns
 	/// `Ok(())` after spawning.
 	pub async fn StartMonitoring(&self) -> Result<(), String> {

@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	LanguageOverride:&mut Option<String>,
 ) {
+
 	let mut Guard =
 		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
 
@@ -41,8 +42,11 @@ pub(crate) fn Fn(
 
 	super::super::Loading::ApplySettingsWrite(
 		&mut Root,
+
 		key,
+
 		value.clone(),
+
 		LanguageOverride.as_deref(),
 	);
 
@@ -71,6 +75,7 @@ pub(crate) async fn Fn(
 
 	LanguageOverride:&mut Option<String>,
 ) {
+
 	Environment
 		.ApplicationState
 		.Configuration
@@ -99,8 +104,11 @@ pub(crate) async fn Fn(
 
 			super::super::Loading::ApplySettingsWrite(
 				&mut Root,
+
 				key,
+
 				value.clone(),
+
 				LanguageOverride.as_deref(),
 			);
 
@@ -121,7 +129,9 @@ use Common::{
 	},
 	IPC::SkyEvent,
 };
+
 use serde_json::{Map, Value, json};
+
 use tauri::Manager;
 
 use crate::{

@@ -8,6 +8,7 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
+
 use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateSynchronization;
 
 /// Typed reactor that solely owns the UI-state aggregate.
@@ -17,6 +18,7 @@ use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateS
 /// immutable `Arc<UIStateSynchronization>` and publishes it to the shared
 /// `Latest` before replying.
 pub struct UiStateReactor {
+
 	/// The UI-state aggregate owned by this actor.
 	State:Arc<UIStateSynchronization>,
 
@@ -25,6 +27,7 @@ pub struct UiStateReactor {
 }
 
 impl UiStateReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -47,6 +50,7 @@ impl UiStateReactor {
 }
 
 impl Reactor for UiStateReactor {
+
 	type Command = Command;
 
 	type Event = ();

@@ -10,12 +10,14 @@ impl MountainEnvironment {
 
 		Configuration:Value,
 	) -> Result<(), Error_Common::Enum> {
-		self.ApplicationState
-			.Feature
-			.MainThread
-			.Services
-			.LanguageConfigurations
-			.Insert(LanguageID.clone(), Configuration.clone());
+		crate::MainThreadWrite!(
+			self.ApplicationState
+				.Feature
+				.MainThread
+				.Services
+				.LanguageConfigurations,
+			Insert(LanguageID.clone(), Configuration.clone())
+		);
 
 		let _ = self.ApplicationHandle.emit(
 			SkyEvent::Enum::LanguageConfigure.AsStr(),

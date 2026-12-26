@@ -26,6 +26,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Result = RunTime
 		.Environment
 		.ShowInputBox(Some(InputBox::Struct {

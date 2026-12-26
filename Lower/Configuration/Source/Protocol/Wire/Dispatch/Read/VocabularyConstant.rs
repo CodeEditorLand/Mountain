@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	Vocabulary:&BTreeMap<String, String>,
 ) -> Option<String> {
+
 	let Segments:Vec<String> =
 		Path.segments.iter().map(|Each| Each.ident.to_string()).collect();
 

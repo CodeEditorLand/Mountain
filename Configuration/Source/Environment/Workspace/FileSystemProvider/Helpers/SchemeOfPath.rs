@@ -2,6 +2,7 @@
 
 /// Returns the non-`file` URI scheme embedded in `Path`, if any.
 pub(crate) fn Fn(Path:&PathBuf) -> Option<String> {
+
 	Registry::Lookup::SchemeOf::Fn(&Path.to_string_lossy())
 }
 
@@ -16,8 +17,11 @@ use Common::{
 		Writer,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::Environment::{

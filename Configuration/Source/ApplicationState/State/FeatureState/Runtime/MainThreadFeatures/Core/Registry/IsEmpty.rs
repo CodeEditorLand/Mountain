@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::IsEmpty: IsEmpty
 
-impl Struct {
+impl Legacy {
 	/// Returns `true` when the registry has no entries.
 	pub fn IsEmpty(&self) -> bool { self.Entries.lock().is_empty() }
 }
@@ -17,4 +17,4 @@ use serde_json::Value;
 
 use serde_json::json;
 
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Struct;
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Legacy;

@@ -2,7 +2,9 @@
 
 /// Folder locations reported by `Set_Window_Folder_Location`, keyed by window.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
+
 -> &'static Mutex<BTreeMap<String, Value>> {
+
 	static Locations:OnceLock<Mutex<BTreeMap<String, Value>>> = OnceLock::new();
 
 	Locations.get_or_init(|| Mutex::new(BTreeMap::new()))

@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Handle:Option<&str>,
 ) -> Result<(), Error_Common::Enum> {
+
 	if ViewType.is_empty() {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"ViewType".to_string(),
@@ -43,6 +44,7 @@ pub(crate) fn Fn(
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -51,15 +53,20 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Registry::IsCustomEditorProviderRegistered::Fn as IsCustomEditorProviderRegistered,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

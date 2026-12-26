@@ -10,12 +10,14 @@
 pub async fn Fn(
 	Environment:&MountainEnvironment,
 ) -> (Terminal::ResolvedProfile, Terminal::ResolvedProfile) {
+
 	let Platform = Terminal::PlatformKey();
 
 	let Suffix = format!(".{}", Platform);
 
 	let LegacyShell = match ConfigurationText::Fn(
 		Environment,
+
 		&format!("terminal.integrated.shell{}", Suffix),
 	)
 	.await
@@ -30,6 +32,7 @@ pub async fn Fn(
 
 	let LegacyShellArgs = match ConfigurationTextArray::Fn(
 		Environment,
+
 		&format!("terminal.integrated.shellArgs{}", Suffix),
 	)
 	.await
@@ -39,6 +42,7 @@ pub async fn Fn(
 		None => {
 			ConfigurationTextArray::Fn(
 				Environment,
+
 				"terminal.integrated.shellArgs",
 			)
 			.await
@@ -47,6 +51,7 @@ pub async fn Fn(
 
 	let DefaultProfileName = match ConfigurationText::Fn(
 		Environment,
+
 		&format!("terminal.integrated.defaultProfile{}", Suffix),
 	)
 	.await
@@ -56,6 +61,7 @@ pub async fn Fn(
 		None => {
 			ConfigurationText::Fn(
 				Environment,
+
 				"terminal.integrated.defaultProfile",
 			)
 			.await
@@ -64,6 +70,7 @@ pub async fn Fn(
 
 	let Profiles = match ConfigurationLookup::Fn(
 		Environment,
+
 		&format!("terminal.integrated.profiles{}", Suffix),
 	)
 	.await
@@ -78,6 +85,7 @@ pub async fn Fn(
 
 	let Automation = match ConfigurationLookup::Fn(
 		Environment,
+
 		&format!("terminal.integrated.automationProfile{}", Suffix),
 	)
 	.await
@@ -87,6 +95,7 @@ pub async fn Fn(
 		None => {
 			ConfigurationLookup::Fn(
 				Environment,
+
 				"terminal.integrated.automationProfile",
 			)
 			.await
@@ -95,14 +104,19 @@ pub async fn Fn(
 
 	let DefaultProfile = Terminal::ResolveDefaultProfile(
 		Platform,
+
 		LegacyShell.as_deref(),
+
 		LegacyShellArgs.as_deref(),
+
 		DefaultProfileName.as_deref(),
+
 		Profiles.as_ref(),
 	);
 
 	let AutomationProfile = Terminal::ResolveAutomationProfile(
 		Automation.as_ref(),
+
 		&DefaultProfile,
 	);
 
@@ -122,9 +136,13 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::Manager;
+
 use url::Url;
 
 use super::super::{
@@ -133,4 +151,5 @@ use super::super::{
 	ConfigurationText,
 	ConfigurationTextArray,
 };
+
 use crate::Environment::Terminal;

@@ -14,6 +14,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Translations:&[(String, String)],
 ) -> Value {
+
 	let mut Files:Vec<Value> = Vec::new();
 
 	if !Download.is_empty() {

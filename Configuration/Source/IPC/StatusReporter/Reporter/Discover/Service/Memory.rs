@@ -3,6 +3,7 @@
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
 	_Service:&str,
 ) -> f64 {
+
 	crate::Environment::Utility::ProcessMetrics::ResidentMegabytes::Fn()
 }
 

@@ -7,6 +7,10 @@
 //!   `AttemptMementoRecovery` (`.json.backup` sibling) and
 //!   `CreateCorruptedBackup` (timestamped `.json.corrupted.YYYYMMDD_HHMMSS`
 //!   sibling).
+//! - Under `ReactorMementos` the loaders keep returning plain maps; boot
+//!   hydration seeds the global memento handle's initial snapshot with the
+//!   loaded map before its actor starts (or a caller installs it through the
+//!   typed `ReplaceAll` command when the actor is already running).
 //!
 //! ## Limits
 //!

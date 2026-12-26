@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::Focused: first focused window
 
 impl Struct {
+
 	/// Returns the first focused window, if any.
 	pub fn Focused(&self) -> Option<WindowRecord::Struct> {
 		let Guard = self

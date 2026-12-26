@@ -1,21 +1,24 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMemento: GetWorkSpaceMemento
 
 impl Struct {
+
 	/// Gets all workspace memento storage.
+	///
+	/// Default mode reads the shared concurrent map; `ReactorMementos` reads
+	/// the latest immutable snapshot without taking a lock.
 	pub fn GetWorkSpaceMemento(&self) -> HashMap<String, serde_json::Value> {
-		self.MementoWorkSpaceStorage.range_cloned::<String, _>(..).collect()
+		#[cfg(not(feature = "ReactorMementos"))]
+		{
+			self.MementoWorkSpaceStorage.range_cloned::<String, _>(..).collect()
+		}
+
+		#[cfg(feature = "ReactorMementos")]
+		{
+			self.MementoWorkSpaceStorage.GetAll()
+		}
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 
-use bbtree::BBTreeMap;
-use parking_lot::Mutex;
-
-use crate::{
-	ApplicationState::{
-		DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		State::ConfigurationState::Struct,
-	},
-	dev_log,
-};
+use crate::ApplicationState::State::ConfigurationState::Struct;

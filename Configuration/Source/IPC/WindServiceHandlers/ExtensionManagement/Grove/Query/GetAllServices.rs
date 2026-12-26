@@ -11,7 +11,9 @@
 
 /// `grove:getAllServices`: every stored registration.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn()
+
 -> Result<Value, String> {
+
 	let Ok(mut Services) = Registry::Fn().lock() else {
 		return Err("grove registry lock poisoned".to_string());
 	};

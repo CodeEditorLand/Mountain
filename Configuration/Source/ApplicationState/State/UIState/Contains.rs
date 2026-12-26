@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl Struct {
+
 	/// Checks if a pending user interface request exists.
 	pub fn Contains(&self, id:&str) -> bool {
 		self.PendingUserInterfaceRequest.lock().contains_key(id)
@@ -10,6 +11,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorUIState")]
 impl Struct {
+
 	/// Checks if a pending user interface request exists.
 	///
 	/// Reactor mode: synchronous lookup in the latest immutable id snapshot,
@@ -24,9 +26,11 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 
 use crate::ApplicationState::State::UIState::Struct;
+
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;

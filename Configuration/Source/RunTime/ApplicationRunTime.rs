@@ -28,6 +28,7 @@ pub mod ImplHas;
 /// Echo-backed runtime that drives `Action::Struct` pipelines through the
 /// work-stealing scheduler.
 pub struct Struct {
+
 	/// Shared handle to the application's central Echo scheduler.
 	pub Scheduler:Arc<Scheduler>,
 

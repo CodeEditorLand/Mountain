@@ -4,6 +4,7 @@
 /// language override for `Key` under any `[<a>][<b>]` block naming `LangID`.
 /// Used by the `scopeToLanguage: undefined` fallback.
 pub(crate) fn Fn(Root:&Map<String, Value>, LangID:&str, Key:&str) -> bool {
+
 	for (BlockKey, Block) in Root {
 		if !IsLanguageOverrideKey(BlockKey) {
 			continue;
@@ -12,6 +13,7 @@ pub(crate) fn Fn(Root:&Map<String, Value>, LangID:&str, Key:&str) -> bool {
 		if !LanguageIdentifiersOfKey(BlockKey)
 			.iter()
 			.any(|Each| *Each == LangID)
+
 		{
 			continue;
 		}
@@ -34,12 +36,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -51,6 +56,7 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
 	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,

@@ -60,8 +60,10 @@ pub mod ExpandUserPath;
 pub fn Fn(
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<Vec<PathBuf>, String> {
+
 	dev_log!(
 		"extensions",
+
 		"[Extensions] [ScanPaths] Locking ExtensionScanPaths..."
 	);
 
@@ -91,8 +93,10 @@ pub fn Fn(
 pub async fn Fn(
 	AppState:&std::sync::Arc<ApplicationState>,
 ) -> Result<Vec<PathBuf>, String> {
+
 	dev_log!(
 		"extensions",
+
 		"[Extensions] [ScanPaths] Reading ExtensionScanPaths..."
 	);
 
@@ -112,6 +116,7 @@ pub async fn Fn(
 /// obtained (a locked registry vector in default mode, a local snapshot under
 /// `ReactorRegistry`). Returns a snapshot of the resulting list.
 fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
+
 	// Skip all built-in extensions when `Skip` is `1` or `true`. User scan
 	// paths still run so VSIX-installed extensions remain visible.
 	let SkipBuiltins = ExtensionScan::Policy::IsEnabled::Fn(
@@ -121,12 +126,14 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	if SkipBuiltins {
 		dev_log!(
 			"extensions",
+
 			"[Extensions] [ScanPaths] Skip=true - skipping all built-in \
 			 paths, keeping user path"
 		);
 	} else {
 		dev_log!(
 			"extensions",
+
 			"[Extensions] [ScanPaths] Adding default scan paths..."
 		);
 	}
@@ -142,7 +149,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 				if OverridePath.exists() {
 					dev_log!(
 						"extensions",
+
 						"[Extensions] [ScanPaths] + {} (Ship)",
+
 						OverridePath.display()
 					);
 
@@ -150,6 +159,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 				} else {
 					dev_log!(
 						"extensions",
+
 						"warn: [Extensions] [ScanPaths] Ship={} does not \
 						 exist; ignoring",
 						Override
@@ -216,7 +226,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 								dev_log!(
 									"extensions",
+
 									"[Extensions] [ScanPaths] + {} (Rest tree)",
+
 									RestExtensions.display()
 								);
 
@@ -247,8 +259,11 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 								// has no `..` segments, so it is already clean.
 								dev_log!(
 									"extensions",
+
 									"[Extensions] [ScanPaths] + {} ({})",
+
 									BundledPath.display(),
+
 									Label
 								);
 
@@ -271,6 +286,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} \
 								 (Static/Application canonical)",
 								StaticAppExtPath.display()
@@ -292,7 +308,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (Static/extensions)",
+
 								StaticExtensionsPath.display()
 							);
 
@@ -311,6 +329,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 						if ResourcesPath.exists() {
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (legacy flat \
 								 resources)",
 								ResourcesPath.display()
@@ -327,7 +346,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 						dev_log!(
 							"extensions",
+
 							"[Extensions] [ScanPaths] + {}",
+
 							ResourcesAppPath.display()
 						);
 
@@ -341,7 +362,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 						dev_log!(
 							"extensions",
+
 							"[Extensions] [ScanPaths] + {}",
+
 							LocalPath.display()
 						);
 
@@ -367,6 +390,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (Sky Target, \
 								 repo-layout)",
 								SkyTargetPath.display()
@@ -384,6 +408,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 						if DependencyPath.exists() {
 							dev_log!(
 								"extensions",
+
 								"[Extensions] [ScanPaths] + {} (VS Code \
 								 Dependency, repo-layout)",
 								DependencyPath.display()
@@ -415,7 +440,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 			dev_log!(
 				"extensions",
+
 				"[Extensions] [ScanPaths] + {} (Lodge)",
+
 				OverridePath.display()
 			);
 
@@ -429,7 +456,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 			dev_log!(
 				"extensions",
+
 				"[Extensions] [ScanPaths] + {} (User)",
+
 				UserExtensionPath.display()
 			);
 
@@ -452,6 +481,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 					if LandLegacy.is_dir() {
 						dev_log!(
 							"extensions",
+
 							"[Extensions] [ScanPaths] + {} (User legacy \
 							 ~/.land)",
 							LandLegacy.display()
@@ -484,7 +514,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 				dev_log!(
 					"extensions",
+
 					"[Extensions] [ScanPaths] + {} (Extend)",
+
 					ExtraPath.display()
 				);
 
@@ -505,7 +537,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 			dev_log!(
 				"extensions",
+
 				"[Extensions] [ScanPaths] + {} (Probe)",
+
 				DevPath.display()
 			);
 
@@ -519,7 +553,9 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 
 	dev_log!(
 		"extensions",
+
 		"[Extensions] [ScanPaths] Configured: {:?}",
+
 		ScanPaths
 	);
 
@@ -530,13 +566,17 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 /// probe order: the dedicated `Static/extensions` destination first, then the
 /// canonical `Static/Application/extensions` copy.
 fn BundledStaticRoots() -> [(&'static str, &'static str); 2] {
+
 	[
 		(
 			"Static/extensions (bundled)",
+
 			ExtensionScan::Path::ExecutableStaticExtensionsPath::Const,
 		),
+
 		(
 			"Static/Application/extensions (bundled canonical)",
+
 			ExtensionScan::Path::ExecutableStaticApplicationPath::Const,
 		),
 	]

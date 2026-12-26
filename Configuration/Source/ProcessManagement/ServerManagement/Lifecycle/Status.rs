@@ -10,6 +10,7 @@
 
 /// Current server PID and URL, when running.
 pub fn Fn() -> Option<(u32, String)> {
+
 	let State = SharedState::Const.lock().ok()?;
 
 	match (State.Pid, State.URL.as_ref()) {

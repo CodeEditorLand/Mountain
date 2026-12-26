@@ -8,6 +8,7 @@ use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struc
 
 /// Typed commands accepted by the scanned extensions reactor.
 pub enum Command {
+
 	/// Inserts or replaces the extension stored under `identifier`.
 	AddOrUpdate {
 		/// Extension identifier the description is stored under.

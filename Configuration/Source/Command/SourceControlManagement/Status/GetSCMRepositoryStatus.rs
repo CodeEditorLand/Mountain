@@ -41,9 +41,12 @@ pub async fn GetSCMRepositoryStatus(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"reading repository status for provider: {}",
+
 		ProviderIdentifier
 	);
 
@@ -69,14 +72,19 @@ pub async fn GetSCMRepositoryStatus(
 
 	let CountArgs:Vec<String> = vec![
 		"rev-list".into(),
+
 		"--left-right".into(),
+
 		"--count".into(),
+
 		"@{upstream}...HEAD".into(),
 	];
 
 	let (Behind, Ahead) = match RunGit::Fn::Fn(
 		"scm:status:count",
+
 		&CountArgs,
+
 		Some(&Cwd),
 	)
 	.await
@@ -89,6 +97,7 @@ pub async fn GetSCMRepositoryStatus(
 					.next()
 					.and_then(|Each| Each.parse::<u64>().ok())
 					.unwrap_or(0),
+
 				Field
 					.next()
 					.and_then(|Each| Each.parse::<u64>().ok())
@@ -137,6 +146,7 @@ pub async fn GetSCMRepositoryStatus(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{

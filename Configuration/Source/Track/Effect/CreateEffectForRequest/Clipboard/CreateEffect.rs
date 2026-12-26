@@ -27,6 +27,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
@@ -76,7 +77,9 @@ pub fn Fn<R:Runtime>(
 				result.map(|()| {
 					dev_log!(
 						"ipc",
+
 						"[Clipboard.Write] wrote {} byte(s)",
+
 						text_len
 					);
 
@@ -90,6 +93,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

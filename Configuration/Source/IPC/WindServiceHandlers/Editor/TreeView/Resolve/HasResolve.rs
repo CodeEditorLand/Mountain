@@ -13,6 +13,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ViewID = Payload
@@ -28,14 +29,18 @@ pub async fn Fn(
 
 	let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
 		"cocoon-main",
+
 		5000,
 	)
 	.await;
 
 	let Answer = crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
+
 		"ExtHostTreeViews$hasResolve".to_string(),
+
 		json!([ViewID]),
+
 		5000,
 	)
 	.await
@@ -81,6 +86,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

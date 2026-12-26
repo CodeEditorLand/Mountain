@@ -13,6 +13,7 @@
 /// Binds `Handle` as the Tauri transport when no transport is installed yet.
 /// An explicitly installed transport is never replaced.
 pub fn Fn(Handle:&AppHandle) {
+
 	let mut Slot = PortSlot::Fn().write();
 
 	if Slot.is_none() {

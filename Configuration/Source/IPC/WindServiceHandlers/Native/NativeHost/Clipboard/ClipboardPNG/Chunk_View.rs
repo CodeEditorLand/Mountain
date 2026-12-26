@@ -2,6 +2,7 @@
 
 /// One PNG chunk: `(type, data)`.
 pub(super) struct Struct {
+
 	/// Chunk type code, four ASCII bytes.
 	pub(super) Kind:[u8; 4],
 

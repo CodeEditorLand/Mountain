@@ -2,6 +2,7 @@
 
 /// Maps a bare SCM method name to its `$scm:` wire name.
 pub(super) fn Fn(Method:&str) -> String {
+
 	match super::SCM_METHODS::Const.contains(&Method) {
 		true => format!("$scm:{}", Method),
 

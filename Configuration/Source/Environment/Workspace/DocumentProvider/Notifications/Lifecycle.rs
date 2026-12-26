@@ -53,6 +53,7 @@ mod Test {
 
 		assert_eq!(
 			ModelChangedEventData::Fn(4, json!([]), true, false, true)["isRedoing"],
+
 			json!(true)
 		);
 	}

@@ -2,6 +2,7 @@
 
 /// Finds a file under Rest's compiled tree (`Rest/Target/Microsoft/VSCode`).
 pub fn Fn(Relative:&str) -> Option<std::path::PathBuf> {
+
 	let mut Roots:Vec<std::path::PathBuf> = Vec::new();
 
 	if let Ok(Cwd) = std::env::current_dir() {

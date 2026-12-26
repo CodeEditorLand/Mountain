@@ -19,14 +19,19 @@ pub async fn Fn(
 
 	Filter:Value,
 ) -> Result<Vec<Value>, String> {
+
 	let Providers =
 		RunTime.Environment.ApplicationState.Feature.Tasks.Providers();
 
 	match ProxyCocoon(
 		RunTime,
+
 		Target::Enum::ExtHostTaskService,
+
 		"fetchTasks",
+
 		json!([Filter, Providers]),
+
 		5000,
 	)
 	.await
@@ -77,6 +82,7 @@ pub async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [Task.Fetch] extension did not answer ({:?}); \
 				 returning explicit error",
 				error
@@ -90,6 +96,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::IPC::DTO::Target;
+
 use serde_json::{Value, json};
 
 use crate::{

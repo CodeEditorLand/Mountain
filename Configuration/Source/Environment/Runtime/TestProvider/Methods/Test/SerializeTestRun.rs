@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SerializeTestRun: leaf
 
 impl MountainEnvironment {
+
 	/// Builds the vanilla `ISerializedTestResults` shape from the real stored
 	/// run record and test-item registry so the extension host's
 	/// `$publishTestResults` sees actual results, including the stored
@@ -63,6 +64,7 @@ impl MountainEnvironment {
 			.Coverage
 			.Get(RunID)
 			.and_then(|Coverage| Coverage.as_array().cloned())
+
 		{
 			for Entry in &Entries {
 				let TaskID =
@@ -84,6 +86,7 @@ impl MountainEnvironment {
 			.Outputs
 			.Get(RunID)
 			.and_then(|Outputs| Outputs.as_array().cloned())
+
 		{
 			for Entry in Entries {
 				let TaskID =
@@ -104,13 +107,16 @@ impl MountainEnvironment {
 		// `applyTestRunUpdates` message entries, keyed by `(taskId, testId)`.
 		let mut MessageIndex:std::collections::HashMap<
 			(String, String),
+
 			Vec<Value>,
+
 		> = std::collections::HashMap::new();
 
 		if let Some(Entries) = State
 			.Messages
 			.Get(RunID)
 			.and_then(|Messages| Messages.as_array().cloned())
+
 		{
 			for Entry in Entries {
 				let TaskID =
@@ -127,6 +133,7 @@ impl MountainEnvironment {
 
 				let Some(List) =
 					Entry.get("messages").and_then(Value::as_array)
+
 				else {
 					continue;
 				};
@@ -336,8 +343,11 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::{
@@ -347,6 +357,7 @@ use super::super::super::{
 	},
 	Helpers::TaskIDOf::Fn as TaskIDOf,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

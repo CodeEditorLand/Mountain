@@ -9,6 +9,7 @@
 /// the cache directory or archive cannot be created, or a file cannot be
 /// added.
 pub fn Fn(Extension:&Value) -> Result<Value, String> {
+
 	let Source:PathBuf = Extension
 		.get("location")
 		.and_then(|Location| {
@@ -25,6 +26,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 	if !Source.is_dir() {
 		return Err(format!(
 			"extensions:zip: {} is not a directory",
+
 			Source.display()
 		));
 	}
@@ -43,6 +45,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 	std::fs::create_dir_all(&Directory).map_err(|Error| {
 		format!(
 			"extensions:zip: cache directory {} unavailable: {Error}",
+
 			Directory.display()
 		)
 	})?;
@@ -53,6 +56,7 @@ pub fn Fn(Extension:&Value) -> Result<Value, String> {
 		std::fs::File::create(&Target).map_err(|Error| {
 			format!(
 				"extensions:zip: creating {} failed: {Error}",
+
 				Target.display()
 			)
 		})?,

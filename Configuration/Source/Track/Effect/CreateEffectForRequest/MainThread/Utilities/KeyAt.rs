@@ -2,6 +2,7 @@
 
 /// Reads the positional argument at `Index` as text.
 pub fn Fn(Parameters:&Value, Index:usize) -> String {
+
 	KeyText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
 }
 

@@ -20,13 +20,17 @@ pub(super) fn Fn(
 
 	Outcome:Result<MappedEffect, String>,
 ) -> Result<MappedEffect, String> {
+
 	let _ = (MethodName, Start);
 
 	crate::otel_span!(
 		"mountain:track:effect",
+
 		Start,
+
 		&[
 			("track.method", MethodName),
+
 			("track.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
 		]
 	);

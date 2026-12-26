@@ -21,6 +21,7 @@ pub fn Fn() -> bool { INSIDE_LANE.try_with(|_| ()).is_ok() }
 
 /// Runs `Operation` with the in-lane marker set.
 pub async fn Scope<F:Future>(Operation:F) -> F::Output {
+
 	INSIDE_LANE.scope((), Operation).await
 }
 

@@ -16,12 +16,14 @@
 /// it is not a rename/copy pair. A quoted path may itself contain ` -> `, so
 /// the arrow is only recognised outside a C-style quoted field.
 pub(in crate::Command::SourceControlManagement) fn Fn(RawPath:&str) -> &str {
+
 	let Trimmed = RawPath.trim();
 
 	if Trimmed.starts_with('"') {
 		if let Some(End) = super::ClosingQuote::Fn(Trimmed) {
 			if let Some(After) =
 				Trimmed[End + 1..].trim_start().strip_prefix("->")
+
 			{
 				return After.trim();
 			}

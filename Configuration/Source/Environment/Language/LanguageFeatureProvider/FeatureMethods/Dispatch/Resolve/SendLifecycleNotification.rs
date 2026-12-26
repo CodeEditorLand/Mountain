@@ -9,11 +9,14 @@
 /// derived catalog invocation surface. Under `ReactorProviders` these stay on
 /// the notification path instead of the provider proactor.
 pub(crate) async fn Fn(Method:&str, Args:Value) {
+
 	if let Err(Error) = match Method {
 		"$releaseCompletionItems" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseCompletionItems".to_string(),
+
 				Args,
 			)
 			.await
@@ -22,7 +25,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseCodeActions" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseCodeActions".to_string(),
+
 				Args,
 			)
 			.await
@@ -31,7 +36,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseInlayHints" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseInlayHints".to_string(),
+
 				Args,
 			)
 			.await
@@ -40,7 +47,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseDocumentLinks" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseDocumentLinks".to_string(),
+
 				Args,
 			)
 			.await
@@ -49,7 +58,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseWorkspaceSymbols" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseWorkspaceSymbols".to_string(),
+
 				Args,
 			)
 			.await
@@ -58,7 +69,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releasePasteEdits" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releasePasteEdits".to_string(),
+
 				Args,
 			)
 			.await
@@ -67,7 +80,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseDocumentOnDropEdits" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseDocumentOnDropEdits".to_string(),
+
 				Args,
 			)
 			.await
@@ -76,7 +91,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseCodeLenses" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseCodeLenses".to_string(),
+
 				Args,
 			)
 			.await
@@ -85,7 +102,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseHover" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseHover".to_string(),
+
 				Args,
 			)
 			.await
@@ -94,7 +113,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseSignatureHelp" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseSignatureHelp".to_string(),
+
 				Args,
 			)
 			.await
@@ -103,7 +124,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseDocumentSemanticTokens" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseDocumentSemanticTokens".to_string(),
+
 				Args,
 			)
 			.await
@@ -112,7 +135,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseCallHierarchy" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseCallHierarchy".to_string(),
+
 				Args,
 			)
 			.await
@@ -121,7 +146,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$releaseTypeHierarchy" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$releaseTypeHierarchy".to_string(),
+
 				Args,
 			)
 			.await
@@ -130,7 +157,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$handleInlineCompletionDidShow" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$handleInlineCompletionDidShow".to_string(),
+
 				Args,
 			)
 			.await
@@ -139,7 +168,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$handleInlineCompletionPartialAccept" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$handleInlineCompletionPartialAccept".to_string(),
+
 				Args,
 			)
 			.await
@@ -148,7 +179,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$handleInlineCompletionEndOfLifetime" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$handleInlineCompletionEndOfLifetime".to_string(),
+
 				Args,
 			)
 			.await
@@ -157,7 +190,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$handleInlineCompletionRejection" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$handleInlineCompletionRejection".to_string(),
+
 				Args,
 			)
 			.await
@@ -166,7 +201,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$freeInlineCompletionsList" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$freeInlineCompletionsList".to_string(),
+
 				Args,
 			)
 			.await
@@ -175,7 +212,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$handleInlineCompletionSetCurrentModelId" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$handleInlineCompletionSetCurrentModelId".to_string(),
+
 				Args,
 			)
 			.await
@@ -184,7 +223,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		"$handleInlineCompletionSetProviderOption" => {
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				CocoonSideCar::Const.to_string(),
+
 				"$handleInlineCompletionSetProviderOption".to_string(),
+
 				Args,
 			)
 			.await
@@ -193,7 +234,9 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 		_ => {
 			dev_log!(
 				"language",
+
 				"warn: [Resolve] unknown lifecycle notification '{}'",
+
 				Method
 			);
 
@@ -202,8 +245,11 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 	} {
 		dev_log!(
 			"language",
+
 			"warn: [Resolve] lifecycle notification '{}' failed: {}",
+
 			Method,
+
 			Error
 		);
 	}
@@ -213,8 +259,11 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+
 use super::{CocoonSideCar, Fn};

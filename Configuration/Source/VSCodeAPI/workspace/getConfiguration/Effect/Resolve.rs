@@ -7,6 +7,7 @@
 /// Returns `Invalid_Args:` for non-JSON `Args` and `Configuration key must be a
 /// string` when a key is supplied but is not a string.
 pub fn Fn(Args:&str) -> Result<String, String> {
+
 	let Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 

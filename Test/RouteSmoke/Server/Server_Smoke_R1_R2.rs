@@ -2,13 +2,16 @@
 
 #[test]
 fn Fn() {
+
 	for Name in ["Server", "ServerBrowser", "ServerNode"] {
 		let Route = Route::Lookup::Preset::Fn(Name)
 			.unwrap_or_else(|| panic!("preset {Name}"));
 
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
+
 			Ok(()),
+
 			"{Name} must validate"
 		);
 
@@ -25,6 +28,7 @@ fn Fn() {
 		!Route::Branch::Predicate::Opens_Window::Fn(
 			&Route::Lookup::Preset::Fn("ServerNode").expect("ServerNode")
 		),
+
 		"pure Node shell must not open a Tauri window"
 	);
 
@@ -61,8 +65,11 @@ fn Fn() {
 
 	for Pipe in [
 		Box::new(Child.stdout.take().expect("stdout"))
+
 			as Box<dyn std::io::Read + Send>,
+
 		Box::new(Child.stderr.take().expect("stderr"))
+
 			as Box<dyn std::io::Read + Send>,
 	] {
 		let Log = Log.clone();
@@ -84,6 +91,7 @@ fn Fn() {
 	Runtime
 		.block_on(ServerManagement::Health::WaitHealthy::Fn(
 			&URL,
+
 			Duration::from_secs(60),
 		))
 		.expect("vanilla server must become healthy");
@@ -99,11 +107,13 @@ fn Fn() {
 
 		assert!(
 			Body.contains("workbench.js"),
+
 			"GET / html must reference workbench.js"
 		);
 
 		assert!(
 			Body.contains("workbench.css"),
+
 			"GET / html must reference workbench.css"
 		);
 
@@ -119,7 +129,9 @@ fn Fn() {
 					.unwrap_or_else(|Error| panic!("GET {Path}: {Error}"))
 					.status()
 					.as_u16(),
+
 				200,
+
 				"GET {Path} status"
 			);
 		}
@@ -135,6 +147,7 @@ fn Fn() {
 			.expect("log lock")
 			.iter()
 			.any(|Line| Line.contains("Extension host agent started"))
+
 		{
 			Started = true;
 
@@ -148,6 +161,7 @@ fn Fn() {
 
 	assert!(
 		Started,
+
 		"server log must contain 'Extension host agent started'; log:\n{Log_Text}"
 	);
 

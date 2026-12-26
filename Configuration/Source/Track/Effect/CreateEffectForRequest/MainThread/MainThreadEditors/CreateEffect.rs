@@ -33,13 +33,16 @@ pub fn Fn<R:Runtime>(
 				let Options = super::Arguments::ValueAt::Fn(&Parameters, 2);
 
 				if !Key.is_empty() {
-					State.DecorationTypes.Insert(
-						Key.clone(),
-						json!({
-							"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 0),
-							"key": Key,
-							"options": Options,
-						}),
+					crate::MainThreadWrite!(
+						State.DecorationTypes,
+						Insert(
+							Key.clone(),
+							json!({
+								"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 0),
+								"key": Key,
+								"options": Options,
+							}),
+						)
 					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
@@ -65,7 +68,10 @@ pub fn Fn<R:Runtime>(
 				let Key = super::Arguments::KeyAt::Fn(&Parameters, 0);
 
 				if !Key.is_empty() {
-					State.DecorationTypes.Remove(&Key);
+					crate::MainThreadWrite!(
+						State.DecorationTypes,
+						Remove(&Key)
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
 						"main",
@@ -97,15 +103,25 @@ pub fn Fn<R:Runtime>(
 					super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
 
 				if !ID.is_empty() {
-					State.TextEditors.UpdateEntry(&ID, |Editor| {
-						let Decorations = Editor
-							.entry("decorations".to_string())
-							.or_insert_with(|| json!({}));
+					let KeyForUpdate = Key.clone();
 
-						if let Some(Object) = Decorations.as_object_mut() {
-							Object.insert(Key.clone(), Ranges.clone());
-						}
-					});
+					let RangesForUpdate = Ranges.clone();
+
+					crate::MainThreadWrite!(
+						State.TextEditors,
+						UpdateEntry(&ID, move |Editor| {
+							let Decorations = Editor
+								.entry("decorations".to_string())
+								.or_insert_with(|| json!({}));
+
+							if let Some(Object) = Decorations.as_object_mut() {
+								Object.insert(
+									KeyForUpdate.clone(),
+									RangesForUpdate.clone(),
+								);
+							}
+						})
+					);
 				}
 
 				if !Key.is_empty() && !URI.is_empty() {
@@ -155,21 +171,34 @@ pub fn Fn<R:Runtime>(
 						.Get(&ID)
 					{
 						if let Some(Selections) = Editor.get("selections") {
-							State.TextEditors.UpdateEntry(&ID, |Record| {
-								Record.insert(
-									"selections".to_string(),
-									Selections.clone(),
-								);
-							});
+							crate::MainThreadWrite!(
+								State.TextEditors,
+								UpdateEntry(&ID, move |Record| {
+									Record.insert(
+										"selections".to_string(),
+										Selections.clone(),
+									);
+								})
+							);
 						}
 					}
 
-					State.TextEditors.UpdateEntry(&ID, |Record| {
-						Record.insert(
-							"reveal".to_string(),
-							json!({ "range": Range, "revealType": RevealType }),
-						);
-					});
+					let RangeForUpdate = Range.clone();
+
+					let RevealTypeForUpdate = RevealType.clone();
+
+					crate::MainThreadWrite!(
+						State.TextEditors,
+						UpdateEntry(&ID, move |Record| {
+							Record.insert(
+								"reveal".to_string(),
+								json!({
+									"range": RangeForUpdate,
+									"revealType": RevealTypeForUpdate,
+								}),
+							);
+						})
+					);
 				}
 
 				if !URI.is_empty() {
@@ -210,12 +239,25 @@ pub fn Fn<R:Runtime>(
 					super::Arguments::ResolveEditorURI::Fn(&run_time, &ID);
 
 				if !ID.is_empty() {
-					State.TextEditors.UpdateEntry(&ID, |Record| {
-						Record.insert(
-							"lastEdit".to_string(),
-							json!({ "edits": Edits, "options": Options, "versionId": VersionID }),
-						);
-					});
+					let EditsForUpdate = Edits.clone();
+
+					let OptionsForUpdate = Options.clone();
+
+					let VersionIDForUpdate = VersionID.clone();
+
+					crate::MainThreadWrite!(
+						State.TextEditors,
+						UpdateEntry(&ID, move |Record| {
+							Record.insert(
+								"lastEdit".to_string(),
+								json!({
+									"edits": EditsForUpdate,
+									"options": OptionsForUpdate,
+									"versionId": VersionIDForUpdate,
+								}),
+							);
+						})
+					);
 				}
 
 				if !URI.is_empty() {
@@ -279,16 +321,20 @@ pub fn Fn<R:Runtime>(
 
 				if !ID.is_empty() {
 					if !State.TextEditors.Contains(&ID) {
-						State
-							.TextEditors
-							.Insert(ID.clone(), json!({ "id": ID }));
+						crate::MainThreadWrite!(
+							State.TextEditors,
+							Insert(ID.clone(), json!({ "id": ID }))
+						);
 					}
 
-					State.TextEditors.UpdateEntry(&ID, |Record| {
-						Record.insert("visible".to_string(), json!(true));
+					crate::MainThreadWrite!(
+						State.TextEditors,
+						UpdateEntry(&ID, move |Record| {
+							Record.insert("visible".to_string(), json!(true));
 
-						Record.insert("viewColumn".to_string(), Column);
-					});
+							Record.insert("viewColumn".to_string(), Column);
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -307,9 +353,12 @@ pub fn Fn<R:Runtime>(
 				let ID = super::Arguments::KeyAt::Fn(&Parameters, 0);
 
 				if !ID.is_empty() {
-					State.TextEditors.UpdateEntry(&ID, |Record| {
-						Record.insert("visible".to_string(), json!(false));
-					});
+					crate::MainThreadWrite!(
+						State.TextEditors,
+						UpdateEntry(&ID, move |Record| {
+							Record.insert("visible".to_string(), json!(false));
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -331,28 +380,36 @@ pub fn Fn<R:Runtime>(
 
 				if !ID.is_empty() {
 					if !State.TextEditors.Contains(&ID) {
-						State
-							.TextEditors
-							.Insert(ID.clone(), json!({ "id": ID }));
+						crate::MainThreadWrite!(
+							State.TextEditors,
+							Insert(ID.clone(), json!({ "id": ID }))
+						);
 					}
 
-					State.TextEditors.UpdateEntry(&ID, |Record| {
-						let Current = Record
-							.entry("options".to_string())
-							.or_insert_with(|| json!({}));
+					crate::MainThreadWrite!(
+						State.TextEditors,
+						UpdateEntry(&ID, move |Record| {
+							let Current = Record
+								.entry("options".to_string())
+								.or_insert_with(|| json!({}));
 
-						if Current.is_object() && Options.is_object() {
-							if let (Some(Target), Some(Source)) =
-								(Current.as_object_mut(), Options.as_object())
-							{
-								for (Name, Value_) in Source {
-									Target.insert(Name.clone(), Value_.clone());
+							if Current.is_object() && Options.is_object() {
+								if let (Some(Target), Some(Source)) = (
+									Current.as_object_mut(),
+									Options.as_object(),
+								) {
+									for (Name, Value_) in Source {
+										Target.insert(
+											Name.clone(),
+											Value_.clone(),
+										);
+									}
 								}
+							} else {
+								*Current = Options;
 							}
-						} else {
-							*Current = Options;
-						}
-					});
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -375,31 +432,43 @@ pub fn Fn<R:Runtime>(
 				if !ID.is_empty() {
 					let mut Updated = false;
 
-					Updated = run_time
-						.Environment
-						.ApplicationState
-						.Feature
-						.MainThread
-						.Notebooks
-						.Editors
-						.UpdateEntry(&ID, |Editor| {
+					// The notebook-editor reactor closure owns its captures;
+					// the TextEditors fallback below still needs `Selections`.
+					let SelectionsForNotebookEditor = Selections.clone();
+
+					Updated = crate::MainThreadWrite!(
+						run_time
+							.Environment
+							.ApplicationState
+							.Feature
+							.MainThread
+							.Notebooks
+							.Editors,
+						UpdateEntry(&ID, move |Editor| {
 							Editor.insert(
 								"selections".to_string(),
-								Selections.clone(),
+								SelectionsForNotebookEditor.clone(),
 							);
 						})
-						|| Updated;
+					) || Updated;
 
 					if !Updated {
 						if !State.TextEditors.Contains(&ID) {
-							State
-								.TextEditors
-								.Insert(ID.clone(), json!({ "id": ID }));
+							crate::MainThreadWrite!(
+								State.TextEditors,
+								Insert(ID.clone(), json!({ "id": ID }))
+							);
 						}
 
-						State.TextEditors.UpdateEntry(&ID, |Record| {
-							Record.insert("selections".to_string(), Selections);
-						});
+						crate::MainThreadWrite!(
+							State.TextEditors,
+							UpdateEntry(&ID, move |Record| {
+								Record.insert(
+									"selections".to_string(),
+									Selections,
+								);
+							})
+						);
 					}
 				}
 
@@ -503,21 +572,29 @@ pub fn Fn<R:Runtime>(
 						DTO
 					});
 
-					if State.Tabs.Remove(&ID).is_some() {
+					if crate::MainThreadWrite!(State.Tabs, Remove(&ID))
+						.is_some()
+					{
 						Removed = true;
 					}
 
 					for GroupKey in State.Groups.Keys() {
-						State.Groups.UpdateEntry(&GroupKey, |Group| {
-							if let Some(Tabs) = Group
-								.get_mut("tabs")
-								.and_then(Value::as_array_mut)
-							{
-								Tabs.retain(|Tab| {
-									super::Arguments::KeyText::Fn(Tab) != ID
-								});
-							}
-						});
+						let IDForGroup = ID.clone();
+
+						crate::MainThreadWrite!(
+							State.Groups,
+							UpdateEntry(&GroupKey, move |Group| {
+								if let Some(Tabs) = Group
+									.get_mut("tabs")
+									.and_then(Value::as_array_mut)
+								{
+									Tabs.retain(|Tab| {
+										super::Arguments::KeyText::Fn(Tab)
+											!= IDForGroup
+									});
+								}
+							})
+						);
 					}
 
 					if let Some(DTO) = DTO {
@@ -537,18 +614,23 @@ pub fn Fn<R:Runtime>(
 							// notify Cocoon so ext-host `onDidChangeTabs` sees
 							// the close (`Closed -> Notified`).
 							if RemovedWasActive {
-								State.Groups.UpdateEntry(&GroupID, |Group| {
-									let Active = Group
-										.get("tabs")
-										.and_then(Value::as_array)
-										.and_then(|Tabs| Tabs.first().cloned())
-										.unwrap_or(Value::Null);
+								crate::MainThreadWrite!(
+									State.Groups,
+									UpdateEntry(&GroupID, move |Group| {
+										let Active = Group
+											.get("tabs")
+											.and_then(Value::as_array)
+											.and_then(|Tabs| {
+												Tabs.first().cloned()
+											})
+											.unwrap_or(Value::Null);
 
-									Group.insert(
-										"activeTab".to_string(),
-										Active,
-									);
-								});
+										Group.insert(
+											"activeTab".to_string(),
+											Active,
+										);
+									},)
+								);
 							}
 
 							let mut Remaining:Vec<(i64, String)> = State
@@ -577,19 +659,22 @@ pub fn Fn<R:Runtime>(
 							for (Position, (_, TabID)) in
 								Remaining.iter().enumerate()
 							{
-								State.Tabs.UpdateEntry(TabID, |Tab| {
-									Tab.insert(
-										"index".to_string(),
-										json!(Position),
-									);
-
-									if RemovedWasActive {
+								crate::MainThreadWrite!(
+									State.Tabs,
+									UpdateEntry(TabID, move |Tab| {
 										Tab.insert(
-											"active".to_string(),
-											json!(false),
+											"index".to_string(),
+											json!(Position),
 										);
-									}
-								});
+
+										if RemovedWasActive {
+											Tab.insert(
+												"active".to_string(),
+												json!(false),
+											);
+										}
+									})
+								);
 							}
 
 							Notifications.push(json!({
@@ -731,7 +816,9 @@ pub fn Fn<R:Runtime>(
 							DTO
 						});
 
-						if State.Tabs.Remove(&TabID).is_some() {
+						if crate::MainThreadWrite!(State.Tabs, Remove(&TabID))
+							.is_some()
+						{
 							Handled = true;
 						}
 
@@ -758,11 +845,17 @@ pub fn Fn<R:Runtime>(
 						// `$acceptTabsChanged` resync) or the surviving last
 						// empty group; clearing its tabs keeps the mirror
 						// coherent in both cases.
-						State.Groups.UpdateEntry(&ID, |Group| {
-							Group.insert("activeTab".to_string(), Value::Null);
+						crate::MainThreadWrite!(
+							State.Groups,
+							UpdateEntry(&ID, move |Group| {
+								Group.insert(
+									"activeTab".to_string(),
+									Value::Null,
+								);
 
-							Group.insert("tabs".to_string(), json!([]));
-						});
+								Group.insert("tabs".to_string(), json!([]));
+							})
+						);
 					}
 				}
 
@@ -814,11 +907,14 @@ pub fn Fn<R:Runtime>(
 				let Index = super::Arguments::ValueAt::Fn(&Parameters, 2);
 
 				if !TabID.is_empty() {
-					State.Tabs.UpdateEntry(&TabID, |Tab| {
-						Tab.insert("groupId".to_string(), json!(GroupID));
+					crate::MainThreadWrite!(
+						State.Tabs,
+						UpdateEntry(&TabID, move |Tab| {
+							Tab.insert("groupId".to_string(), json!(GroupID));
 
-						Tab.insert("index".to_string(), Index);
-					});
+							Tab.insert("index".to_string(), Index);
+						})
+					);
 				}
 
 				Ok(json!(null))
@@ -837,20 +933,23 @@ pub fn Fn<R:Runtime>(
 				let Handle = super::Arguments::KeyAt::Fn(&Parameters, 0);
 
 				if !Handle.is_empty() {
-					State.Insets.Insert(
-						Handle.clone(),
-						json!({
-							"editorId": super::Arguments::KeyAt::Fn(&Parameters, 1),
-							"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 6),
-							"extensionLocation": super::Arguments::ValueAt::Fn(&Parameters, 7),
-							"handle": Handle.clone(),
-							"height": super::Arguments::ValueAt::Fn(&Parameters, 4),
-							"html": "",
-							"line": super::Arguments::ValueAt::Fn(&Parameters, 3),
-							"messages": [],
-							"options": super::Arguments::ValueAt::Fn(&Parameters, 5),
-							"uri": super::Arguments::ValueAt::Fn(&Parameters, 2),
-						}),
+					crate::MainThreadWrite!(
+						State.Insets,
+						Insert(
+							Handle.clone(),
+							json!({
+								"editorId": super::Arguments::KeyAt::Fn(&Parameters, 1),
+								"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 6),
+								"extensionLocation": super::Arguments::ValueAt::Fn(&Parameters, 7),
+								"handle": Handle.clone(),
+								"height": super::Arguments::ValueAt::Fn(&Parameters, 4),
+								"html": "",
+								"line": super::Arguments::ValueAt::Fn(&Parameters, 3),
+								"messages": [],
+								"options": super::Arguments::ValueAt::Fn(&Parameters, 5),
+								"uri": super::Arguments::ValueAt::Fn(&Parameters, 2),
+							}),
+						)
 					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
@@ -885,7 +984,9 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = super::Arguments::KeyAt::Fn(&Parameters, 0);
 
-				if State.Insets.Remove(&Handle).is_some() {
+				if crate::MainThreadWrite!(State.Insets, Remove(&Handle))
+					.is_some()
+				{
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
 						"main",
 						"sky://editor/inset-disposed",
@@ -911,15 +1012,20 @@ pub fn Fn<R:Runtime>(
 				let Message = super::Arguments::ValueAt::Fn(&Parameters, 1);
 
 				if !Handle.is_empty() && State.Insets.Contains(&Handle) {
-					State.Insets.UpdateEntry(&Handle, |Inset| {
-						let Messages = Inset
-							.entry("messages".to_string())
-							.or_insert_with(|| json!([]));
+					let MessageForUpdate = Message.clone();
 
-						if let Some(Array) = Messages.as_array_mut() {
-							Array.push(Message.clone());
-						}
-					});
+					crate::MainThreadWrite!(
+						State.Insets,
+						UpdateEntry(&Handle, move |Inset| {
+							let Messages = Inset
+								.entry("messages".to_string())
+								.or_insert_with(|| json!([]));
+
+							if let Some(Array) = Messages.as_array_mut() {
+								Array.push(MessageForUpdate.clone());
+							}
+						})
+					);
 
 					let _ = run_time.Environment.ApplicationHandle.emit_to(
 						"main",
@@ -948,9 +1054,17 @@ pub fn Fn<R:Runtime>(
 				let HTML = super::Arguments::ValueAt::Fn(&Parameters, 1);
 
 				if !Handle.is_empty() {
-					if State.Insets.UpdateEntry(&Handle, |Inset| {
-						Inset.insert("html".to_string(), HTML.clone());
-					}) {
+					let HTMLForUpdate = HTML.clone();
+
+					if crate::MainThreadWrite!(
+						State.Insets,
+						UpdateEntry(&Handle, move |Inset| {
+							Inset.insert(
+								"html".to_string(),
+								HTMLForUpdate.clone(),
+							);
+						})
+					) {
 						let _ = run_time.Environment.ApplicationHandle.emit_to(
 							"main",
 							"sky://editor/inset-set-html",
@@ -977,9 +1091,17 @@ pub fn Fn<R:Runtime>(
 				let Options = super::Arguments::ValueAt::Fn(&Parameters, 1);
 
 				if !Handle.is_empty() {
-					if State.Insets.UpdateEntry(&Handle, |Inset| {
-						Inset.insert("options".to_string(), Options.clone());
-					}) {
+					let OptionsForUpdate = Options.clone();
+
+					if crate::MainThreadWrite!(
+						State.Insets,
+						UpdateEntry(&Handle, move |Inset| {
+							Inset.insert(
+								"options".to_string(),
+								OptionsForUpdate.clone(),
+							);
+						})
+					) {
 						let _ = run_time.Environment.ApplicationHandle.emit_to(
 							"main",
 							"sky://editor/inset-set-options",

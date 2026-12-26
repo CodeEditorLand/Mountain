@@ -7,6 +7,7 @@
 /// cannot escape the cache; a lexical prefix check is the fallback when the
 /// cache or target does not exist yet.
 pub fn Fn(Path:&Path) -> bool {
+
 	let Directory = super::Cache_Directory::Fn();
 
 	match (std::fs::canonicalize(Path), std::fs::canonicalize(&Directory)) {
@@ -22,4 +23,5 @@ use std::{
 };
 
 use serde_json::Value;
+
 use sha2::Digest;

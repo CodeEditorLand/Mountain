@@ -11,13 +11,15 @@ pub async fn Fn(
 
 	Definitions:Value,
 ) -> Result<(), String> {
-	Environment
-		.ApplicationState
-		.Feature
-		.MainThread
-		.Services
-		.WordDefinitions
-		.Insert("current".to_string(), Definitions.clone());
+	crate::MainThreadWrite!(
+		Environment
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.WordDefinitions,
+		Insert("current".to_string(), Definitions.clone())
+	);
 
 	crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),

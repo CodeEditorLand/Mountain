@@ -168,17 +168,17 @@ pub(crate) async fn Fn(
 								.Extensions;
 
 							if !Registry.Contains(&ExtensionID) {
-								Registry.Insert(
+								crate::MainThreadWrite!(Registry, Insert(
 									ExtensionID.clone(),
 
 									json!({
 										"extensionId": ExtensionID.clone(),
 										"state": "registered",
 									}),
-								);
+								));
 							}
 
-							Registry.UpdateEntry(&ExtensionID, |Extension| {
+							crate::MainThreadWrite!(Registry, UpdateEntry(&ExtensionID, move |Extension| {
 								Extension.insert(
 									"active".to_string(),
 
@@ -214,7 +214,7 @@ pub(crate) async fn Fn(
 								Extension.remove("failedAt");
 
 								Extension.remove("missingExtensionDependency");
-							});
+							}));
 						}
 					} else {
 						dev_log!(
@@ -678,7 +678,11 @@ pub(crate) async fn Fn(
 						.map(str::to_string)
 						.unwrap_or(Key);
 
+					#[cfg(not(feature = "ReactorExtensionMetadata"))]
 					let _ = ExtensionMetadata::Merge::Fn(&ID.to_lowercase(), &Fields);
+
+					#[cfg(feature = "ReactorExtensionMetadata")]
+					let _ = ExtensionMetadata::Merge::Fn(&ID.to_lowercase(), &Fields).await;
 
 					let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge::Fn(
 						&ID.to_lowercase(),
@@ -847,11 +851,20 @@ pub(crate) async fn Fn(
 					}
 				}
 
+				#[cfg(not(feature = "ReactorExtensionMetadata"))]
 				let Merged = ExtensionMetadata::Merge::Fn(
 					&LocalID.to_lowercase(),
 
 					&Metadata,
 				);
+
+				#[cfg(feature = "ReactorExtensionMetadata")]
+				let Merged = ExtensionMetadata::Merge::Fn(
+					&LocalID.to_lowercase(),
+
+					&Metadata,
+				)
+				.await;
 
 				// Persist the same fields so pinned/preRelease/scopes survive a
 				// host restart and a rescan. A third argument (or an embedded
@@ -1072,11 +1085,20 @@ pub(crate) async fn Fn(
 								Value::Bool(Toggled),
 							);
 
+							#[cfg(not(feature = "ReactorExtensionMetadata"))]
 							let _ = ExtensionMetadata::Merge::Fn(
 								&ID.to_lowercase(),
 
 								&Metadata,
 							);
+
+							#[cfg(feature = "ReactorExtensionMetadata")]
+							let _ = ExtensionMetadata::Merge::Fn(
+								&ID.to_lowercase(),
+
+								&Metadata,
+							)
+							.await;
 
 							let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge::Fn(
 								&ID.to_lowercase(),

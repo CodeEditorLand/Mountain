@@ -9,8 +9,10 @@ pub async fn save_configuration_data(
 
 	config_data:serde_json::Value,
 ) -> Result<(), String> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationBridge] Tauri command: save_configuration_data"
 	);
 
@@ -23,6 +25,7 @@ pub async fn save_configuration_data(
 
 			dev_log!(
 				"config",
+
 				"[ConfigurationBridge] Configuration data saved successfully"
 			);
 
@@ -43,8 +46,11 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::Manager;
+
 use sha2::Digest;
 
 use crate::{

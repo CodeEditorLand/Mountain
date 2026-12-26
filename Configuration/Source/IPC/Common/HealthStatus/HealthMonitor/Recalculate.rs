@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Recompute `HealthScore` from the recorded issues and stamp `LastCheck`.
 	pub(in crate::IPC::Common::HealthStatus::HealthMonitor) fn Recalculate(
 		&mut self,

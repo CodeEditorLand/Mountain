@@ -31,9 +31,12 @@ pub async fn Fn(
 
 	Request:OnDidReceiveMessageRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] on_did_receive_message: handle={}",
+
 		Request.handle
 	);
 
@@ -51,6 +54,7 @@ pub async fn Fn(
 
 	let _ = Service.Environment.ApplicationHandle.emit(
 		"sky://webview/post-message",
+
 		json!({ "buffers": Buffers, "handle": Request.handle, "message": Payload }),
 	);
 
@@ -58,9 +62,13 @@ pub async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{
 	Empty,
 	OnDidReceiveMessageRequest,

@@ -2,15 +2,18 @@
 
 #[test]
 fn MCP_Registry_Installs_Lists_Updates_And_Uninstalls() {
+
 	Clear();
 
 	assert_eq!(
 		Route(
 			"mcpManagement:install",
+
 			&[json!({ "command": "npx", "name": "filesystem" })],
 		)
 		.expect("install arm")
 		.expect("install ok")["id"],
+
 		json!("filesystem")
 	);
 
@@ -21,6 +24,7 @@ fn MCP_Registry_Installs_Lists_Updates_And_Uninstalls() {
 			.as_array()
 			.expect("array")
 			.len(),
+
 		1
 	);
 
@@ -31,21 +35,25 @@ fn MCP_Registry_Installs_Lists_Updates_And_Uninstalls() {
 			.as_array()
 			.expect("array")
 			.len(),
+
 		1
 	);
 
 	assert_eq!(
 		Route(
 			"mcpManagement:updateMetadata",
+
 			&[json!("filesystem"), json!({ "version": "1.2.3" })],
 		)
 		.expect("update arm")
 		.expect("update ok")["version"],
+
 		json!("1.2.3")
 	);
 
 	Route(
 		"mcpGalleryManifest:setMcpGalleryManifest",
+
 		&[json!({ "servers": [{ "name": "filesystem", "version": "2.0.0" }] })],
 	)
 	.expect("manifest arm")
@@ -55,6 +63,7 @@ fn MCP_Registry_Installs_Lists_Updates_And_Uninstalls() {
 		Route("mcpManagement:getLatest", &[json!("filesystem")])
 			.expect("latest arm")
 			.expect("latest ok")["version"],
+
 		json!("2.0.0")
 	);
 
@@ -62,6 +71,7 @@ fn MCP_Registry_Installs_Lists_Updates_And_Uninstalls() {
 		Route("mcpManagement:getLatest", &[json!("missing")])
 			.expect("latest arm")
 			.expect("latest ok"),
+
 		Value::Null
 	);
 
@@ -69,6 +79,7 @@ fn MCP_Registry_Installs_Lists_Updates_And_Uninstalls() {
 		Route("mcpManagement:getGalleryServers", &[])
 			.expect("gallery arm")
 			.expect("gallery ok"),
+
 		json!([])
 	);
 

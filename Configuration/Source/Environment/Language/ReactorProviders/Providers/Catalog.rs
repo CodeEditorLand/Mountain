@@ -21,14 +21,20 @@
 //!   capability and a `Legacy` fallback (`legacy:language-feature- provider`,
 //!   `Unverified`); kinds without an invocation declare no candidate and
 //!   resolve as structured gaps.
-//! - No provider kind, API key or wire is listed by hand: every row comes from
-//!   a fact table or generated function.
+//! - No provider kind, API key or protocol method is listed by hand: every row
+//!   comes from a fact table or generated function. The only hand-declared wire
+//!   table is `Providers::Protocols::Provider_Reverse_Request_Wires`, which can
+//!   only retain a wire already derived as a manifest request.
 //! - A kind without an `ILanguageFeaturesService` surface falls back to an
 //!   exact normalized-token match against Water `VSCodeAPI/languages/
 //!   register*Provider` surface rows; InlineEdit and MappedEdits have no such
 //!   Water surface and stay gaps.
 //! - Protocol descriptors are retained when they expose a provider-style
-//!   callback or are referenced by a mapped registration API row.
+//!   callback, are referenced by a mapped registration API row, or carry a
+//!   manifest-declared request wire listed in
+//!   `Providers::Protocols::Provider_Reverse_Request_Wires` (the provider
+//!   reverse-request senders such as the AI settings-search fan-out, whose
+//!   protocol exposes no provider-style callback and no registration API).
 //!
 //! ## Limits
 //!
@@ -40,6 +46,7 @@
 use std::{collections::BTreeMap, sync::OnceLock};
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Reactor::{
 	Capability::{
 		Capability,
@@ -63,6 +70,7 @@ use super::{
 
 /// Facts-derived provider descriptor catalog.
 pub struct Catalog {
+
 	/// Provider kind descriptors sorted by discriminant.
 	descriptors:Vec<Descriptor>,
 
@@ -93,6 +101,7 @@ pub struct Catalog {
 
 /// Mutable accumulator for one provider kind while deriving its descriptor.
 struct KindBuilder {
+
 	/// Provider kind being accumulated.
 	kind:ProviderType::Enum,
 
@@ -101,6 +110,7 @@ struct KindBuilder {
 }
 
 impl Catalog {
+
 	/// The process-wide catalog, built once on first access.
 	pub fn Current() -> &'static Self {
 		static CURRENT:OnceLock<Catalog> = OnceLock::new();
@@ -169,7 +179,8 @@ impl Catalog {
 				// protocol descriptor.
 				protocol.key != "ExtHostLanguageFeatures"
 					&& (protocol.has_provider_callback()
-						|| referenced_protocols.contains(&protocol.key))
+						|| referenced_protocols.contains(&protocol.key)
+						|| Protocols::Serves_Provider_Request(protocol))
 			})
 			.collect();
 
@@ -202,7 +213,9 @@ impl Catalog {
 				candidates.push(
 					Candidate::new(
 						Route::Native,
+
 						"reactor-providers:proactor",
+
 						Fidelity::Unverified,
 					)
 					.requiring(capability),
@@ -210,7 +223,9 @@ impl Catalog {
 
 				candidates.push(Candidate::new(
 					Route::Legacy,
+
 					"legacy:language-feature-provider",
+
 					Fidelity::Unverified,
 				));
 			}
@@ -218,8 +233,11 @@ impl Catalog {
 			surfaces.push(
 				Surface::new(
 					surface_name,
+
 					"LanguageFeatureProvider",
+
 					Contract::Request(),
+
 					candidates,
 				)
 				.requiring(Fidelity::Unverified),
@@ -315,6 +333,7 @@ impl Catalog {
 
 /// Enrich one provider kind builder into a descriptor.
 fn Describe_Kind(builder:KindBuilder) -> Descriptor {
+
 	let kind = builder.kind;
 
 	let label = format!("{kind:?}");
@@ -339,7 +358,9 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 				}
 
 				if !row.Method.starts_with("$provide")
+
 					&& !row.Method.starts_with("$prepare")
+
 				{
 					continue;
 				}
@@ -384,6 +405,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 	for wire in &builder.wires {
 		if wire.table == "MainThreadLanguageFeaturesShape"
 			&& wire.water_surface.is_none()
+
 		{
 			gaps.push(Gap::RegistrationWireNotListedInWater {
 				kind:label.clone(),
@@ -445,6 +467,7 @@ fn Collect_Apis(
 
 	protocols:&[ProtocolDescriptor],
 ) -> Vec<ApiDescriptor> {
+
 	use crate::IPC::ReactorSchema::Facts;
 
 	let mut rows:BTreeMap<String, (String, String, String)> = BTreeMap::new();
@@ -458,7 +481,9 @@ fn Collect_Apis(
 
 		let entry = (
 			namespace.to_string(),
+
 			name.to_string(),
+
 			"vscode-api.json".to_string(),
 		);
 
@@ -467,9 +492,11 @@ fn Collect_Apis(
 
 	if let Ok(document) =
 		serde_json::from_str::<serde_json::Value>(Facts::VSCODE_DTS)
+
 	{
 		if let Some(surface) =
 			document.get("surface").and_then(serde_json::Value::as_array)
+
 		{
 			for pair in surface {
 				let Some(pair) = pair.as_array() else {
@@ -478,12 +505,14 @@ fn Collect_Apis(
 
 				let Some(namespace) =
 					pair.first().and_then(serde_json::Value::as_str)
+
 				else {
 					continue;
 				};
 
 				let Some(name) =
 					pair.get(1).and_then(serde_json::Value::as_str)
+
 				else {
 					continue;
 				};
@@ -496,7 +525,9 @@ fn Collect_Apis(
 
 				rows.entry(key).or_insert((
 					namespace.to_string(),
+
 					name.to_string(),
+
 					"vscode-dts.json".to_string(),
 				));
 			}
@@ -568,6 +599,7 @@ fn Collect_Apis(
 
 	_protocols:&[ProtocolDescriptor],
 ) -> Vec<ApiDescriptor> {
+
 	Vec::new()
 }
 
@@ -575,6 +607,7 @@ fn Collect_Apis(
 /// `register*Provider` name.
 #[cfg(feature = "ReactorSchema")]
 fn Registration_Api(key:&str) -> Option<(&str, &str)> {
+
 	let (namespace, name) = key.split_once('.')?;
 
 	if !Is_Registration_Name(name) {
@@ -587,8 +620,11 @@ fn Registration_Api(key:&str) -> Option<(&str, &str)> {
 /// Whether `name` is a `register*Provider` member.
 #[cfg(feature = "ReactorSchema")]
 fn Is_Registration_Name(name:&str) -> bool {
+
 	name.starts_with("register")
+
 		&& name.ends_with("Provider")
+
 		&& name.len() > "registerProvider".len()
 }
 
@@ -600,6 +636,7 @@ fn Match_Kind(
 
 	descriptors:&[Descriptor],
 ) -> Option<ProviderType::Enum> {
+
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
 	let member = stripped.strip_suffix("Provider").unwrap_or(stripped);
@@ -622,6 +659,7 @@ fn Match_Kind(
 
 			let matches = candidate == token
 				|| candidate.starts_with(&token)
+
 				|| token.starts_with(&candidate);
 
 			if !matches {
@@ -646,6 +684,7 @@ fn Match_Kind(
 /// wires).
 #[cfg(feature = "ReactorSchema")]
 fn Wire_Token(wire:&str) -> String {
+
 	let normalized = Normalize(wire);
 
 	let stripped = normalized.strip_prefix("register").unwrap_or(&normalized);
@@ -660,6 +699,7 @@ fn Wire_Token(wire:&str) -> String {
 
 /// Lowercase ASCII alphanumerics of `text`, dropping every other character.
 pub(crate) fn Normalize(text:&str) -> String {
+
 	text.chars()
 		.filter(|character| character.is_ascii_alphanumeric())
 		.map(|character| character.to_ascii_lowercase())
@@ -671,9 +711,11 @@ pub(crate) fn Normalize(text:&str) -> String {
 /// against Water `VSCodeAPI/languages/register*Provider` surface rows for
 /// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol).
 fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		if let Some(surface) = crate::Generated::ILanguageFeaturesService(kind)
+
 		{
 			return Some(surface);
 		}
@@ -683,6 +725,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 		for row in crate::Generated::Index::Surfaces::SURFACES {
 			let Some(member) =
 				row.Surface.strip_prefix("VSCodeAPI/languages/register")
+
 			else {
 				continue;
 			};
@@ -710,6 +753,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 /// Exact Water `VSCodeAPI/<namespace>/<member>` surface row for one API,
 /// when the generated `Surfaces` table lists it.
 fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let surface = format!("VSCodeAPI/{namespace}/{name}");
@@ -730,6 +774,7 @@ fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 
 /// Exact Water method surface for an invocation method, when listed.
 fn Water_Invocation_Surface(method:&str) -> Option<String> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let surface =
@@ -748,6 +793,7 @@ fn Water_Invocation_Surface(method:&str) -> Option<String> {
 
 /// Exact Water method surface for a camelCase registration wire, when listed.
 fn Water_Registration_Surface(wire:&str) -> Option<String> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let surface =
@@ -767,6 +813,7 @@ fn Water_Registration_Surface(wire:&str) -> Option<String> {
 /// Water invocation and registration method counts from the generated RPC
 /// method table.
 fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let mut invocations = Vec::new();
@@ -777,12 +824,14 @@ fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 			if row.Shape == "ExtHostLanguageFeaturesShape"
 				&& (row.Method.starts_with("$provide")
 					|| row.Method.starts_with("$prepare"))
+
 			{
 				invocations.push(row.Method);
 			}
 
 			if row.Shape == "MainThreadLanguageFeaturesShape"
 				&& row.Method.starts_with("$register")
+
 			{
 				registrations.push(row.Method);
 			}
@@ -807,6 +856,7 @@ fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 
 /// Whether the canonical schema plane holds a descriptor for `key`.
 fn Schema_Has(key:&str) -> bool {
+
 	#[cfg(feature = "ReactorSchema")]
 	{
 		crate::IPC::ReactorSchema::Canonical::Canonical::find(key).is_some()
