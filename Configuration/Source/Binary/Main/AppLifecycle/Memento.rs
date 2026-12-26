@@ -5,14 +5,21 @@
 //! - `Fn(ApplicationState, GlobalMementoFile)`: sets `GlobalMementoPath` to the
 //!   real Tauri app-data `global.json` and hydrates the global memento map with
 //!   the crash-safe best-effort loader (`LoadInitialMementoFromDisk`).
+//! - Registers the memento persistence flush hook (`MementoFlush::Fn`) after
+//!   the path is published and hydration completes, so `StoreImmediately*` /
+//!   `FlushMemento` persist global and workspace snapshots to disk.
 //! - `MUST` quarantine a corrupted `global.json` to a timestamped
 //!   `.json.corrupted.<ts>` sibling and start with an empty map rather than
 //!   panicking the boot path (mechanism: `LoadInitialMementoFromDisk`).
 //!
 //! ## Limits
 //!
-//! - Hydrates the global memento only; workspace memento is loaded on
-//!   `UpdateWorkSpaceMementoPathAndReload`.
+//! - Hydrates the global memento only; workspace memento path publication and
+//!   hydration are owned by `MementoWorkSpace` (`Boot` for a workspace seeded
+//!   before setup, `Fn` from `Workspaces::EnterWorkSpace` after the
+//!   configuration path is recorded).
+//! - The flush hook reads both path locks at flush time, so a workspace path
+//!   published after boot is honoured without re-registering the hook.
 //!
 //! Because: the webview's first `storage:getItems` must see the hydrated map.
 
@@ -38,7 +45,8 @@ pub fn Fn(
 	// corruption, manual edit gone wrong) gets quarantined to a timestamped
 	// `.json.corrupted.<ts>` sibling and the in-memory map starts empty
 	// rather than panicking the boot path. Workspace memento is loaded on
-	// `UpdateWorkSpaceMementoPathAndReload` so we only hydrate global here.
+	// `MementoWorkSpace::Boot` for a seeded workspace or `MementoWorkSpace::Fn`
+	// when a workspace is entered, so we only hydrate global here.
 	// Kept synchronous: the webview's first `storage:getItems` must see
 	// the hydrated map or the workbench loses its persisted state.
 	{
@@ -77,6 +85,10 @@ pub fn Fn(
 			);
 		}
 	}
+
+	// Wire real persistence: `StoreImmediately*` / `FlushMemento` now persist
+	// the current global and workspace snapshots through `MementoSaver`.
+	super::MementoFlush::Fn(app_state);
 }
 
 use std::sync::Arc;

@@ -1,20 +1,30 @@
 <!--
 	Land-local Reactor app icon source.
 	Derived from app-icon.svg: the same two rounded rectangles at their original
-	scale, overlaid by three equal thick arcs. The arcs share a compact circle
-	that crosses both rectangles; there are no straight crosshair lines.
-	Maintain::Icon fills the accent, mark and accent-stroke roles for the
-	Reactor variant; this file is not read from Asset at build time.
+	scale over a larger three-arc reticle. The arcs use flat caps, sit behind the
+	rectangles, and are masked out through a 56-unit outline clearance around
+	each rectangle. There are no straight crosshair lines. Maintain::Icon fills
+	the accent, mark and accent-stroke roles for the Reactor variant; this file
+	is not read from Asset at build time.
 -->
 <svg width="1880" height="1880" viewBox="0 0 1880 1880" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<mask id="reactor-outline" maskUnits="userSpaceOnUse" x="0" y="0" width="1880" height="1880">
+			<rect width="1880" height="1880" fill="#FFFFFF" />
+			<rect x="-56" y="-56" width="1117.28" height="732.771" rx="147.3889"
+				transform="matrix(-0.93358 0.358368 0 1 940 141)" fill="#000000" />
+			<rect x="-56" y="-56" width="1117.28" height="732.771" rx="147.3889"
+				transform="matrix(-0.93358 0.358368 0 1 1880 758.963)" fill="#000000" />
+		</mask>
+	</defs>
+	<g data-icon-role="accent-stroke" mask="url(#reactor-outline)" fill="none" stroke="#06B6D4"
+		stroke-width="112" stroke-linecap="butt" stroke-opacity="0.8">
+		<path d="M1581.52 1266.87A720 720 0 0 1 613.13 1581.52" />
+		<path d="M336.16 1332.14A720 720 0 0 1 547.86 336.16" />
+		<path d="M902.32 220.99A720 720 0 0 1 1659.01 902.32" />
+	</g>
 	<rect data-icon-role="accent" width="1005.28" height="620.771" rx="91.3889"
 		transform="matrix(-0.93358 0.358368 0 1 940 141)" fill="#151515" fill-opacity="0.21" />
 	<rect data-icon-role="mark" width="1005.28" height="620.771" rx="91.3889"
 		transform="matrix(-0.93358 0.358368 0 1 1880 758.963)" fill="#151515" fill-opacity="0.21" />
-	<g data-icon-role="accent-stroke" fill="none" stroke="#06B6D4" stroke-width="112"
-		stroke-linecap="round" stroke-opacity="0.8">
-		<path d="M1380 940A440 440 0 0 1 940 1380" />
-		<path d="M720 1321.05A440 440 0 0 1 558.95 720" />
-		<path d="M720 558.95A440 440 0 0 1 1321.05 720" />
-	</g>
 </svg>

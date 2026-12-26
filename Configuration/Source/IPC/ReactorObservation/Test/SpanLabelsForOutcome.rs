@@ -178,7 +178,7 @@ async fn FallbackLabelsMatchRecordedObservation() {
 	let OwnedCommand = Command.to_string();
 
 	let Dispatched = tokio::spawn(async move {
-		Invocation::Scope::Fn(DispatchToken, async move {
+		Invocation::Scope(DispatchToken, async move {
 			Record::Fallback(&OwnedCommand, Decision::DiscardAck, false, true);
 
 			Invocation::Mark(&OwnedCommand);

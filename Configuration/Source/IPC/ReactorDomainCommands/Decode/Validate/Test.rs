@@ -4,7 +4,8 @@
 //!
 //! - Compiled only with `ReactorCodecs` and `ReactorDomainCommands` (the
 //!   adapter module exists only under `ReactorCodecs`).
-//! - `Validate::Fn` validates all 102 domain wires through the derived
+//! - `Validate::Fn` validates all 120 domain wires (102 descriptor-match rows
+//!   plus the 18 `Remaining::Decode` rows) through the derived
 //!   `ReactorCodecs::DescriptorCodec`: valid arguments pass, and a wrong-typed
 //!   or missing declared argument returns a structured `CodecError` whose path
 //!   is the declared `ArgSource` path and whose `expected` is the codec arg's
@@ -40,7 +41,7 @@ use crate::IPC::{
 		Wire::BufferBytes::Fn as BufferBytes,
 	},
 };
-use super::{super::Fn as Decode_Fn, Codec_For, Fn as Validate_Fn};
+use super::{super::Fn::Fn as Decode_Fn, Codec_For, Fn as Validate_Fn};
 #[cfg(feature = "ReactorCommands")]
 use super::Shape_Of;
 
@@ -175,6 +176,42 @@ fn Expected_Manual_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
 	}
 }
 
+/// The handler error string `Remaining::Decode` returns for a required leading
+/// `String` slot, or `None` for a row decoded by the descriptor-driven match.
+fn Remaining_Manual_Error(Wire:&str, Spec:&ArgSpec::Struct) -> Option<String> {
+	let ArgSource::Enum::Positional(Position) = Spec.source else {
+		return None;
+	};
+
+	let Error = match (Wire, Position) {
+		("commands:execute", 0) | ("commands:executeCommand", 0) => {
+			"commands:execute requires string command_id as first argument"
+		},
+
+		("decorations:clear", 0) => "decorations:clear requires uri",
+
+		("decorations:set", 0) => "decorations:set requires uri",
+
+		("keybinding:add", 0) => "keybinding:add requires commandId",
+
+		("keybinding:add", 1) => "keybinding:add requires keybinding",
+
+		("keybinding:lookup", 0) => "keybinding:lookup requires commandId",
+
+		("keybinding:remove", 0) => "keybinding:remove requires commandId",
+
+		("keybinding:resolve", 0) => {
+			"keybinding:resolve requires a key expression"
+		},
+
+		("themes:set", 0) => "themes:set requires themeId as first argument",
+
+		_ => return None,
+	};
+
+	Some(Error.to_string())
+}
+
 /// Asserts that `Wire` accepts `Args` with validation active and returns the
 /// decoded command.
 fn Accepts(Wire:&str, Args:&[Value]) -> Command::Enum {
@@ -250,10 +287,10 @@ fn Candidate_Args(
 }
 
 #[test]
-fn Adapter_Validates_All_102_Domain_Wires_With_Structured_Errors() {
+fn Adapter_Validates_All_120_Domain_Wires_With_Structured_Errors() {
 	let Commands = All::Fn();
 
-	assert_eq!(Commands.len(), 102);
+	assert_eq!(Commands.len(), 120);
 
 	for Command in Commands {
 		let Codec = Codec_For(Command.wire)
@@ -347,7 +384,9 @@ fn Adapter_Validates_All_102_Domain_Wires_With_Structured_Errors() {
 				Spec.name
 			);
 
-			let Some(Expected_Manual) = Expected_Manual_Error(Spec, &Bad)
+			let Some(Expected_Manual) =
+				Remaining_Manual_Error(Command.wire, Spec)
+					.or_else(|| Expected_Manual_Error(Spec, &Bad))
 			else {
 				// Optional bool coercion: strict validation rejects the
 				// non-boolean, decode-compatible validation and the manual
@@ -436,12 +475,13 @@ fn Adapter_Validates_All_102_Domain_Wires_With_Structured_Errors() {
 			let Manual = Decode_Fn(Command.wire, &Missing)
 				.expect_err("manual decode must reject missing arg");
 
+			let Expected_Missing = Remaining_Manual_Error(Command.wire, Spec)
+				.unwrap_or_else(|| format!("Missing {}", Spec.name));
+
 			assert_eq!(
-				Manual,
-				format!("Missing {}", Spec.name),
+				Manual, Expected_Missing,
 				"wire {} missing {}",
-				Command.wire,
-				Spec.name
+				Command.wire, Spec.name
 			);
 		}
 	}
@@ -538,6 +578,47 @@ fn Structured_Codec_Error_For_Missing_Or_Invalid_Declared_Argument() {
 	assert_eq!(
 		Decode_Fn(Show, &[json!("not-a-number")]),
 		Err("Argument terminal_id must be a number".to_string())
+	);
+
+	// A `Remaining::Decode` row reports the same structured codec error at its
+	// declared slot while the handler's own error string stays authoritative.
+	let Add = "keybinding:add";
+
+	let Missing_Keybinding =
+		Validate_Fn(Add, &[json!("workbench.action.files.save")])
+			.expect_err("missing keybinding must fail codec");
+
+	assert_eq!(
+		Missing_Keybinding.path,
+		vec!["args".to_string(), "[1]".to_string()]
+	);
+
+	assert_eq!(Missing_Keybinding.expected, "string");
+
+	assert_eq!(Missing_Keybinding.actual, "missing");
+
+	assert_eq!(
+		Missing_Keybinding.message,
+		"missing required argument \"keybinding\""
+	);
+
+	assert_eq!(
+		Decode_Fn(Add, &[json!("workbench.action.files.save")]),
+		Err("keybinding:add requires keybinding".to_string())
+	);
+
+	let Wrong_Theme = Validate_Fn("themes:set", &[json!(7)])
+		.expect_err("non-string theme id must fail codec");
+
+	assert_eq!(Wrong_Theme.path, vec!["args".to_string(), "[0]".to_string()]);
+
+	assert_eq!(Wrong_Theme.expected, "string");
+
+	assert_eq!(Wrong_Theme.actual, "7");
+
+	assert_eq!(
+		Decode_Fn("themes:set", &[json!(7)]),
+		Err("themes:set requires themeId as first argument".to_string())
 	);
 }
 
@@ -925,6 +1006,67 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 			message:"msg".to_string(),
 		}
 	);
+
+	// Remaining::Decode rows: handler-lenient optional slots are Json in the
+	// descriptor, required leading slots are String, and extra arguments pass.
+	assert_eq!(
+		Accepts(
+			Wire::Commands_Execute,
+			&[json!("workbench.action.files.save"), json!("arg"), json!(7)]
+		),
+		Command::Enum::CommandsExecute {
+			command_id:"workbench.action.files.save".to_string(),
+			arguments:vec![json!("arg"), json!(7)],
+		}
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Keybinding_Add,
+			&[json!("workbench.action.files.save"), json!("ctrl+k"), json!(42)]
+		),
+		Command::Enum::KeybindingAdd {
+			command_id:"workbench.action.files.save".to_string(),
+			keybinding:"ctrl+k".to_string(),
+			when:None,
+		}
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Keybinding_Resolve,
+			&[json!("ctrl+k"), json!("not-an-object")]
+		),
+		Command::Enum::KeybindingResolve {
+			key_expression:"ctrl+k".to_string(),
+			context:json!({}),
+		}
+	);
+
+	assert_eq!(
+		Accepts(Wire::Keybinding_Evaluate_When, &[]),
+		Command::Enum::KeybindingEvaluateWhen { clause:None, context:None }
+	);
+
+	assert_eq!(
+		Accepts(
+			Wire::Decorations_Get_Many,
+			&[json!(["file:///a", 42, null, "file:///b"])]
+		),
+		Command::Enum::DecorationsGetMany {
+			uris:vec!["file:///a".to_string(), "file:///b".to_string()],
+		}
+	);
+
+	assert_eq!(
+		Accepts(Wire::Local_PTY_Refresh_Property, &[json!(-1), json!(1.5)]),
+		Command::Enum::LocalPtyRefreshProperty { terminal_id:0, property_id:0 }
+	);
+
+	assert_eq!(
+		Accepts(Wire::Themes_Set, &[json!("Default Dark+")]),
+		Command::Enum::ThemesSet { theme_id:"Default Dark+".to_string() }
+	);
 }
 
 #[test]
@@ -957,7 +1099,7 @@ fn All_Domain_Arguments_Are_Shape_Compatible_Positional_Slots() {
 		}
 	}
 
-	assert_eq!(Total, 81);
+	assert_eq!(Total, 106);
 }
 
 #[test]
@@ -967,6 +1109,7 @@ fn Adapter_Is_A_Noop_For_Wires_Without_Codecs() {
 		"no:such:wire",
 		"configuration:notACommand",
 		"terminal:notACommand",
+		"keybinding:notACommand",
 		"file:notACommand",
 	] {
 		assert!(Codec_For(WireName).is_none(), "wire {WireName}");
@@ -994,10 +1137,10 @@ fn Adapter_Is_A_Noop_For_Wires_Without_Codecs() {
 }
 
 #[test]
-fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_All_102_Wires() {
+fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_All_120_Wires() {
 	let Commands = All::Fn();
 
-	assert_eq!(Commands.len(), 102);
+	assert_eq!(Commands.len(), 120);
 
 	let mut Checked:usize = 0;
 
@@ -1035,7 +1178,7 @@ fn Codec_Accepted_Is_A_Superset_Of_Manual_Decode_For_All_102_Wires() {
 		}
 	}
 
-	assert!(Checked > 102);
+	assert!(Checked > 120);
 
 	assert!(Manual_Accepted > 0);
 }

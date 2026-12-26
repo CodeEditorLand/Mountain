@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Available.len(), All::Fn().len());
 
-	assert_eq!(Available.len(), 102);
+	assert_eq!(Available.len(), 120);
 
 	let Current = CommandPlan::Current::Fn();
 
@@ -18,9 +18,9 @@ fn Fn() {
 
 	let Coverage = Current.coverage();
 
-	assert_eq!(Coverage.total, 102);
+	assert_eq!(Coverage.total, 120);
 
-	assert_eq!(Coverage.available, 102);
+	assert_eq!(Coverage.available, 120);
 
 	assert_eq!(Coverage.missing, 0);
 
@@ -75,6 +75,12 @@ fn Fn() {
 
 	assert_eq!(Current.resolve(Capability::new("localPty.start")), None);
 
+	assert_eq!(Current.resolve(Capability::new("localPty.getCwd")), None);
+
+	assert_eq!(Current.resolve(Capability::new("localPty.setCwd")), None);
+
+	assert_eq!(Current.resolve(Capability::new("decorations.get")), None);
+
 	assert_eq!(
 		Current.resolve(Capability::new("output.create")),
 		Some(Route::Native)
@@ -83,6 +89,24 @@ fn Fn() {
 	for Covered in [
 		"commands.getAll",
 		"commands.getCommands",
+		"commands.execute",
+		"commands.executeCommand",
+		"decorations.clear",
+		"decorations.getMany",
+		"decorations.set",
+		"keybinding.add",
+		"keybinding.evaluateWhen",
+		"keybinding.getAll",
+		"keybinding.lookup",
+		"keybinding.remove",
+		"keybinding.resolve",
+		"localPty.attachToProcess",
+		"localPty.detachFromProcess",
+		"localPty.getRevivedPtyNewId",
+		"localPty.installAutoReply",
+		"localPty.refreshProperty",
+		"localPty.uninstallAllAutoReplies",
+		"themes.set",
 		"debug.addBreakpoints",
 		"debug.getBreakpoints",
 		"debug.removeBreakpoints",
@@ -117,8 +141,6 @@ fn Fn() {
 	// Provider-relay, side-effectful execute and high-frequency shadowed wires
 	// stay outside this descriptor table.
 	for Uncovered in [
-		"commands.execute",
-		"commands.executeCommand",
 		"commands.registerCommand",
 		"output.append",
 		"progress.report",
@@ -147,7 +169,7 @@ fn Fn() {
 	// Every compiled capability id is listed once, sorted by the set.
 	let Ids:Vec<Capability> = Available.iter().collect();
 
-	assert_eq!(Ids.len(), 102);
+	assert_eq!(Ids.len(), 120);
 
 	for Pair in Ids.windows(2) {
 		assert!(

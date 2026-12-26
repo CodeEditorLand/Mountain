@@ -845,7 +845,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 							source:ArgSource::Enum::Positional(2),
 
-							kind:ArgKind::Enum::String,
+							kind:ArgKind::Enum::Json,
 
 							required:false,
 						},
@@ -1430,7 +1430,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 						ArgSpec::Struct {
 							name:"old terminal id",
 							source:ArgSource::Enum::Positional(1),
-							kind:ArgKind::Enum::Number,
+							kind:ArgKind::Enum::Json,
 							required:false,
 						},
 					],
@@ -1677,48 +1677,6 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					contract:Contract::Request(),
 				},
 				CommandDescriptor::Struct {
-					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property,
-
-					channel:Common::IPC::Channel::Enum::LocalPTYRefreshProperty,
-
-					args:&[
-						ArgSpec::Struct {
-							name:"terminal_id",
-							source:ArgSource::Enum::Positional(0),
-							kind:ArgKind::Enum::Number,
-							required:false,
-						},
-						ArgSpec::Struct {
-							name:"property_id",
-							source:ArgSource::Enum::Positional(1),
-							kind:ArgKind::Enum::Number,
-							required:false,
-						},
-					],
-
-					result:ResultKind::Enum::Json,
-
-					result_layout:"string cwd (property 0), number pid (property 1) or null",
-
-					lane:Common::IPC::Channel::Enum::LocalPTYRefreshProperty
-						.Priority()
-						.into(),
-
-					cancel:CancelPolicy::Enum::None,
-
-					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
-
-					feature_gate:Some("ReactorDomainCommands"),
-
-					capability:Capability::new("localPty.refreshProperty"),
-
-					fallback:Fallback::Legacy,
-
-					context:Context::Enum::RuntimeAndHandle,
-
-					contract:Contract::ReadOnlyRequest(),
-				},
-				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time,
 
 					channel:Common::IPC::Channel::Enum::LocalPTYReduceConnectionGraceTime,
@@ -1746,6 +1704,48 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 					context:Context::Enum::Detached,
 
 					contract:Contract::Notification(),
+				},
+				CommandDescriptor::Struct {
+					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property,
+
+					channel:Common::IPC::Channel::Enum::LocalPTYRefreshProperty,
+
+					args:&[
+						ArgSpec::Struct {
+							name:"terminal_id",
+							source:ArgSource::Enum::Positional(0),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+						ArgSpec::Struct {
+							name:"property_id",
+							source:ArgSource::Enum::Positional(1),
+							kind:ArgKind::Enum::Json,
+							required:false,
+						},
+					],
+
+					result:ResultKind::Enum::Json,
+
+					result_layout:"string cwd (property 0), number pid (property 1) or null",
+
+					lane:Common::IPC::Channel::Enum::LocalPTYRefreshProperty
+						.Priority()
+						.into(),
+
+					cancel:CancelPolicy::Enum::None,
+
+					target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+
+					feature_gate:Some("ReactorDomainCommands"),
+
+					capability:Capability::new("localPty.refreshProperty"),
+
+					fallback:Fallback::Legacy,
+
+					context:Context::Enum::RuntimeAndHandle,
+
+					contract:Contract::ReadOnlyRequest(),
 				},
 				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Local_PTY_Resize,

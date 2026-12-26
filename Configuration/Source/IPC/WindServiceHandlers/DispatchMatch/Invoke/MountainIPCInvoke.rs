@@ -499,10 +499,11 @@ pub async fn Fn(
 	}
 
 	// Opt-in `ReactorDomainCommands` fast path. Descriptor-backed non-file
-	// domain commands (configuration:*, environment:*, search:*, storage:*,
-	// workspaces:*, process:*, window:*, terminal:*, localPty:* and the
-	// output:*, debug:*, scm:*, commands:*, workingCopy:* and themes:*
-	// families as their descriptor rows land) decode through typed descriptors
+	// domain commands (configuration:*, environment:*, workbench:*, search:*,
+	// storage:*, workspaces:*, process:*, window:*, terminal:*, localPty:*,
+	// output:*, debug:*, scm:*, commands:*, workingCopy:*, themes:*,
+	// keybinding:*, decorations:*, notification:* and progress:* families)
+	// decode through typed descriptors
 	// and complete through the bounded domain proactor, mirroring the
 	// `ReactorCommands` file fast path above. The application runtime and
 	// Tauri handle are threaded through the typed execution context so
@@ -527,18 +528,25 @@ pub async fn Fn(
 	// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
 	// `TierTerminal` does, `output:*` when `TierOutputChannel` does and
 	// `debug:*` when `TierDebug` does, so the existing forward-to-Cocoon arms
-	// keep ownership. `configuration:*`, `environment:*`, `workspaces:*`,
-	// `commands:*`, `process:*`, `workingCopy:*`, `themes:*`, `window:*` and
-	// the native `scm:*` reads/mutations have no `Tier*` gate on the Echo
-	// path, so they stay native here exactly as they do there;
-	// `scm:createSourceControl` is the one `scm:*` wire Echo forwards to
-	// Cocoon unconditionally and is excluded from the fast path. Note that the
-	// high-frequency acknowledgement short-circuit above already returns for
-	// `configuration:onDidChange`, `output:append`, `themes:getColorTheme`,
-	// the command registry stubs and the native-tier `storage:*` event wires;
-	// this hook serves the remaining reachable domain wires and any future
-	// descriptor-backed row in the same families. With the feature off this
-	// block is absent and the existing Echo path below is unchanged.
+	// keep ownership. `configuration:*`, `environment:*`, `workbench:*`,
+	// `workspaces:*`, `commands:*`, `process:*`, `workingCopy:*`, `themes:*`,
+	// `window:*`, `keybinding:*`, `decorations:*`, `notification:*`,
+	// `progress:*` and the native `scm:*` reads/mutations have no `Tier*`
+	// gate on the Echo path, so they stay native here exactly as they do
+	// there; `keybinding:*` and `notification:*` reach native routers and
+	// `decorations:*`/`progress:*` reach native handler atoms without any
+	// forward-to-Cocoon guard. `scm:createSourceControl` is the one `scm:*`
+	// wire Echo forwards to Cocoon unconditionally and is excluded from the
+	// fast path. `decorations:get` has no descriptor row because its handler
+	// queries a Cocoon decoration provider on a cache miss; it is excluded
+	// from the classifier as well so it keeps its Echo provider roundtrip.
+	// Note that the high-frequency acknowledgement short-circuit above already
+	// returns for `configuration:onDidChange`, `output:append`,
+	// `themes:getColorTheme`, `progress:report`, the command registry stubs
+	// and the native-tier `storage:*` event wires; this hook serves the
+	// remaining reachable domain wires and any future descriptor-backed row
+	// in the same families. With the feature off this block is absent and the
+	// existing Echo path below is unchanged.
 	#[cfg(feature = "ReactorDomainCommands")]
 	if DomainFastPathApplies(
 		command.as_str(),
@@ -4545,7 +4553,7 @@ pub async fn Fn(
 					let CoverageOutcome = {
 						#[cfg(feature = "ReactorObservation")]
 						{
-							crate::IPC::ReactorObservation::Invocation::Scope::Fn(
+							crate::IPC::ReactorObservation::Invocation::Scope(
 								DispatchObservationToken.clone(),
 
 								crate::IPC::ReactorCoverage::Dispatch::Fallback::Fn(
@@ -5278,8 +5286,9 @@ mod Test {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum DomainFamilyTier {
 	/// No `Tier*` gate on the Echo path: `configuration:`, `environment:`,
-	/// `workspaces:`, `commands:`, `process:`, `workingCopy:`, `themes:`,
-	/// `window:` and the native `scm:*` reads/mutations.
+	/// `workbench:`, `workspaces:`, `commands:`, `process:`, `workingCopy:`,
+	/// `themes:`, `window:`, `keybinding:`, `decorations:`, `notification:`,
+	/// `progress:` and the native `scm:*` reads/mutations.
 	Ungated,
 
 	/// Gated by `TierStorage` (`storage:*`).
@@ -5324,12 +5333,22 @@ struct DomainFastPathTier {
 /// when the domain fast path does not own the wire at all.
 ///
 /// The prefix list matches the domain families of the Echo dispatcher below.
-/// The one exception is `scm:createSourceControl`: its Echo arm forwards to
-/// Cocoon unconditionally (a provider roundtrip), so it stays there even
-/// though the rest of `scm:*` has no tier gate.
+/// Two wires are excluded even though the rest of their family is native:
+/// `scm:createSourceControl`, whose Echo arm forwards to Cocoon
+/// unconditionally (a provider roundtrip), and `decorations:get`, whose
+/// handler queries a Cocoon decoration provider on a cache miss and which
+/// has no descriptor row. The high-frequency `progress:report` is not
+/// excluded here, but it has no descriptor row, so the membership check in
+/// `DomainFastPathApplies` keeps it on Echo.
 #[cfg(feature = "ReactorDomainCommands")]
 fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 	if Wire == Store::Foundation::Vocabulary::IPC::Scm_Create_Source_Control {
+		return None;
+	}
+
+	// `decorations:get` falls back to a Cocoon decoration provider on a cache
+	// miss (and has no descriptor row), so it stays on the Echo path.
+	if Wire == Store::Foundation::Vocabulary::IPC::Decorations_Get {
 		return None;
 	}
 
@@ -5342,6 +5361,10 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 		|| Wire.starts_with("workingCopy:")
 		|| Wire.starts_with("themes:")
 		|| Wire.starts_with("window:")
+		|| Wire.starts_with("keybinding:")
+		|| Wire.starts_with("decorations:")
+		|| Wire.starts_with("notification:")
+		|| Wire.starts_with("progress:")
 		|| Wire.starts_with("scm:")
 	{
 		DomainFamilyTier::Ungated
@@ -5391,7 +5414,8 @@ fn DomainFamilyStaysNative(
 /// Only descriptor-backed wires in the domain families this hook owns
 /// (`configuration:`, `environment:`, `workbench:`, `search:`, `storage:`,
 /// `workspaces:`, `terminal:`, `localPty:`, `output:`, `debug:`, `scm:`,
-/// `commands:`, `process:`, `workingCopy:`, `themes:` and `window:`) are
+/// `commands:`, `process:`, `workingCopy:`, `themes:`, `window:`,
+/// `keybinding:`, `decorations:`, `notification:` and `progress:`) are
 /// eligible; every other wire returns `false` and keeps the existing Echo
 /// dispatcher. A wire in one of those families is still only eligible when
 /// `Descriptor::Find::Fn` has a row for it, so a prefix without descriptor
@@ -5402,12 +5426,15 @@ fn DomainFamilyStaysNative(
 /// `search:*` when `TierSearch` does, `terminal:*`/`localPty:*` when
 /// `TierTerminal` does, `output:*` when `TierOutputChannel` does and
 /// `debug:*` when `TierDebug` does. No `TierConfiguration`,
-/// `TierEnvironment`, `TierWorkspace`, `TierCommands`, `TierProcess`,
-/// `TierWorkingCopy`, `TierThemes` or `TierWindow` gate exists in this
-/// dispatcher, so those families are not tier-gated here either. `scm:*` has
-/// no tier gate for its native reads/mutations (`TierSCM` gates `git:*`),
-/// and the unconditionally forwarded `scm:createSourceControl` is never
-/// admitted.
+/// `TierEnvironment`, `TierWorkbench`, `TierWorkspace`, `TierCommands`,
+/// `TierProcess`, `TierWorkingCopy`, `TierThemes`, `TierWindow`,
+/// `TierKeybinding`, `TierDecorations`, `TierNotification` or
+/// `TierProgress` gate exists in this dispatcher, so those families are not
+/// tier-gated here either. `scm:*` has no tier gate for its native
+/// reads/mutations (`TierSCM` gates `git:*`), and the unconditionally
+/// forwarded `scm:createSourceControl` is never admitted. `decorations:get`
+/// is likewise never admitted because its handler falls back to a Cocoon
+/// provider on a cache miss and it has no descriptor row.
 #[cfg(feature = "ReactorDomainCommands")]
 fn DomainFastPathApplies(Wire:&str, Tier:DomainFastPathTier) -> bool {
 	let Some(Family) = DomainFamilyTierOf(Wire) else {
@@ -5441,6 +5468,41 @@ mod DomainFastPathTest {
 		OutputToNode:false,
 		DebugToNode:false,
 	};
+
+	/// Tier routing with exactly the gated families selected by `Mask`
+	/// routed to Node (bit 0 storage, bit 1 search, bit 2 terminal,
+	/// bit 3 output, bit 4 debug).
+	fn TierForMask(Mask:u8) -> DomainFastPathTier {
+		DomainFastPathTier {
+			StorageToNode:Mask & 1 != 0,
+			SearchToNode:Mask & 2 != 0,
+			TerminalToNode:Mask & 4 != 0,
+			OutputToNode:Mask & 8 != 0,
+			DebugToNode:Mask & 16 != 0,
+		}
+	}
+
+	/// Tier routing with only `Family`'s own gate routed to Node.
+	fn OnlyFamilyToNode(Family:DomainFamilyTier) -> DomainFastPathTier {
+		DomainFastPathTier {
+			StorageToNode:Family == DomainFamilyTier::Storage,
+			SearchToNode:Family == DomainFamilyTier::Search,
+			TerminalToNode:Family == DomainFamilyTier::Terminal,
+			OutputToNode:Family == DomainFamilyTier::Output,
+			DebugToNode:Family == DomainFamilyTier::Debug,
+		}
+	}
+
+	/// Tier routing with every gate except `Family`'s own routed to Node.
+	fn EveryOtherFamilyToNode(Family:DomainFamilyTier) -> DomainFastPathTier {
+		DomainFastPathTier {
+			StorageToNode:Family != DomainFamilyTier::Storage,
+			SearchToNode:Family != DomainFamilyTier::Search,
+			TerminalToNode:Family != DomainFamilyTier::Terminal,
+			OutputToNode:Family != DomainFamilyTier::Output,
+			DebugToNode:Family != DomainFamilyTier::Debug,
+		}
+	}
 
 	#[test]
 	fn storage_wires_follow_the_storage_tier_gate() {
@@ -5615,25 +5677,137 @@ mod DomainFastPathTest {
 			Wire::Workspaces_Get_Recently_Opened,
 			Wire::Process_Get_Platform,
 			Wire::Window_Get_Active_Window_Count,
+			Wire::Keybinding_Add,
+			Wire::Decorations_Set,
+			Wire::Notification_Show,
+			Wire::Progress_Begin,
 		] {
 			for Mask in 0..32u8 {
-				let Tier = DomainFastPathTier {
-					StorageToNode:Mask & 1 != 0,
-
-					SearchToNode:Mask & 2 != 0,
-
-					TerminalToNode:Mask & 4 != 0,
-
-					OutputToNode:Mask & 8 != 0,
-
-					DebugToNode:Mask & 16 != 0,
-				};
+				let Tier = TierForMask(Mask);
 
 				assert!(
 					DomainFastPathApplies(UngatedWire, Tier),
 					"{UngatedWire} has no Node tier gate in this dispatcher"
 				);
 			}
+		}
+	}
+
+	#[test]
+	fn keybinding_and_decorations_families_are_ungated_descriptor_rows() {
+		for UngatedWire in [
+			Wire::Keybinding_Add,
+			Wire::Keybinding_Evaluate_When,
+			Wire::Keybinding_Get_All,
+			Wire::Keybinding_Lookup,
+			Wire::Keybinding_Remove,
+			Wire::Keybinding_Resolve,
+			Wire::Decorations_Clear,
+			Wire::Decorations_Get_Many,
+			Wire::Decorations_Set,
+		] {
+			assert_eq!(
+				DomainFamilyTierOf(UngatedWire),
+				Some(DomainFamilyTier::Ungated),
+				"{UngatedWire} reaches a native Echo arm without a Tier* gate"
+			);
+
+			for Mask in 0..32u8 {
+				assert!(
+					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
+					"{UngatedWire} is descriptor-backed and ignores tier routing mask {Mask}"
+				);
+			}
+		}
+	}
+
+	#[test]
+	fn notification_and_progress_families_are_ungated_descriptor_rows() {
+		for UngatedWire in [
+			Wire::Notification_Show,
+			Wire::Notification_Show_Progress,
+			Wire::Notification_Update_Progress,
+			Wire::Notification_End_Progress,
+			Wire::Progress_Begin,
+			Wire::Progress_End,
+		] {
+			assert_eq!(
+				DomainFamilyTierOf(UngatedWire),
+				Some(DomainFamilyTier::Ungated),
+				"{UngatedWire} reaches a native Echo arm without a Tier* gate"
+			);
+
+			for Mask in 0..32u8 {
+				assert!(
+					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
+					"{UngatedWire} is descriptor-backed and ignores tier routing mask {Mask}"
+				);
+			}
+		}
+
+		// `progress:report` is high-frequency (short-circuited above this hook)
+		// and has no descriptor row, so the family prefix never admits it.
+		assert_eq!(
+			DomainFamilyTierOf(Wire::Progress_Report),
+			Some(DomainFamilyTier::Ungated)
+		);
+
+		assert!(!DomainFastPathApplies(Wire::Progress_Report, Native));
+	}
+
+	#[test]
+	fn provider_backed_decoration_read_is_excluded_from_the_fast_path() {
+		assert_eq!(
+			DomainFamilyTierOf(Wire::Decorations_Get),
+			None,
+			"decorations:get queries a Cocoon provider on a cache miss"
+		);
+
+		for Mask in 0..32u8 {
+			assert!(!DomainFastPathApplies(
+				Wire::Decorations_Get,
+				TierForMask(Mask)
+			));
+		}
+	}
+
+	#[test]
+	fn every_descriptor_row_is_classified_and_follows_only_its_own_tier_gate() {
+		let Descriptors =
+			crate::IPC::ReactorDomainCommands::Descriptor::All::Fn();
+
+		assert!(
+			!Descriptors.is_empty(),
+			"the descriptor table must not be empty"
+		);
+
+		for Descriptor in Descriptors {
+			let DescriptorWire = Descriptor.wire;
+
+			let Family = DomainFamilyTierOf(DescriptorWire).unwrap_or_else(|| {
+				panic!(
+					"{DescriptorWire} has a descriptor row but no domain family classification"
+				)
+			});
+
+			assert!(
+				DomainFastPathApplies(DescriptorWire, Native),
+				"{DescriptorWire} ({Family:?}) is descriptor-backed and native on the Mountain baseline"
+			);
+
+			assert!(
+				DomainFastPathApplies(
+					DescriptorWire,
+					EveryOtherFamilyToNode(Family)
+				),
+				"{DescriptorWire} ({Family:?}) ignores every tier except its own"
+			);
+
+			assert_eq!(
+				DomainFastPathApplies(DescriptorWire, OnlyFamilyToNode(Family)),
+				Family == DomainFamilyTier::Ungated,
+				"{DescriptorWire} ({Family:?}) only stays interceptable when its own tier is native"
+			);
 		}
 	}
 
@@ -5650,6 +5824,13 @@ mod DomainFastPathTest {
 			"workingCopy:isDirty",
 			"themes:getActive",
 			"window:getActiveWindowCount",
+			"keybinding:add",
+			"keybinding:resolve",
+			"decorations:set",
+			"decorations:clear",
+			"decorations:getMany",
+			"notification:show",
+			"progress:begin",
 			"scm:getSourceControls",
 			"scm:setActiveProvider",
 		] {
@@ -5691,6 +5872,17 @@ mod DomainFastPathTest {
 		// `localPty:start` is an uncovered provider-dependent wire with no
 		// descriptor row, so the family prefix alone does not admit it.
 		assert!(!DomainFastPathApplies("localPty:start", Native));
+
+		// Admitted prefixes still only intercept descriptor-backed wires:
+		// `keybinding:set` is not a descriptor row.
+		assert!(!DomainFastPathApplies("keybinding:set", Native));
+
+		// `decorations:get` queries a Cocoon provider on a cache miss and is
+		// excluded from the classifier as well as from the descriptor table.
+		assert!(!DomainFastPathApplies(Wire::Decorations_Get, Native));
+
+		// `progress:report` is high-frequency and has no descriptor row.
+		assert!(!DomainFastPathApplies(Wire::Progress_Report, Native));
 
 		// Families this hook does not own stay on the Echo dispatcher even
 		// when their tiers are native.

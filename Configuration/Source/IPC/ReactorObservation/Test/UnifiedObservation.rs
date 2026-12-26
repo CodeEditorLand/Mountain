@@ -34,7 +34,7 @@ async fn SimulateNative(Command:&str) {
 	let DispatchToken = Token.clone();
 
 	let Dispatched = tokio::spawn(async move {
-		Invocation::Scope::Fn(DispatchToken, async {}).await;
+		Invocation::Scope(DispatchToken, async {}).await;
 	})
 	.await;
 
@@ -63,7 +63,7 @@ async fn SimulateFallback(
 	let OwnedCommand = Command.to_string();
 
 	let Dispatched = tokio::spawn(async move {
-		Invocation::Scope::Fn(DispatchToken, async move {
+		Invocation::Scope(DispatchToken, async move {
 			Record::Fallback(&OwnedCommand, Decision, false, Succeeded);
 
 			Invocation::Mark(&OwnedCommand);
@@ -339,7 +339,7 @@ async fn ConcurrentCallsAreRecordedOnce() {
 			let Fallback = Index % 2 == 0;
 
 			let Dispatched = tokio::spawn(async move {
-				Invocation::Scope::Fn(DispatchToken, async move {
+				Invocation::Scope(DispatchToken, async move {
 					#[cfg(feature = "ReactorCoverage")]
 					{
 						if Fallback {

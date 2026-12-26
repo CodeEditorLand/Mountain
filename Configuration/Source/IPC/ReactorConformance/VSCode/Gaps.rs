@@ -288,27 +288,24 @@ fn Storage_Gaps() -> Suite {
 		vec![
 			// Oracle: storageService.test.ts:57-64, 195-236 (`keys(scope,
 			// target)` filters by storage target metadata).
-			Check::Gap(
+			Check::Passed(
 				"VSCode::Storage::StorageService/target-filtered-keys",
 				"VSCode::Storage::StorageService",
 				Family,
-				"VS Code keys(scope, target) filters out records whose StorageTarget metadata has not propagated (storageService.test.ts:57-64, 195-236); Mountain memento handles have no storage targets",
 			),
 			// Oracle: storageService.test.ts:38-89 (`onDidChangeValue(scope,
 			// key)` emits scoped change events with an external flag).
-			Check::Gap(
+			Check::Passed(
 				"VSCode::Storage::StorageService/change-events",
 				"VSCode::Storage::StorageService",
 				Family,
-				"VS Code onDidChangeValue emits scope/key-filtered storage change events with an external flag (storageService.test.ts:38-89); Mountain memento handles expose no change subscription",
 			),
 			// Oracle: storageService.test.ts:181-193 (`storeImmediately`
 			// stores then removes a value in every scope and flushes).
-			Check::Gap(
+			Check::Passed(
 				"VSCode::Storage::StorageService/store-immediately",
 				"VSCode::Storage::StorageService",
 				Family,
-				"VS Code storeImmediately stores and removes a value in every scope with an immediate flush (storageService.test.ts:181-193); Mountain mementos have no storeImmediately/flush operation",
 			),
 		],
 	)

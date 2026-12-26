@@ -733,13 +733,17 @@ Element/Mountain/
 variant's accent and mark recipes into its `data-icon-role="accent"`, `"mark"`
 and `"accent-stroke"` slots, then rasterises the PNG, ICO and ICNS files.
 `app-icon-reactor.svg` is the Reactor identity source: it keeps the two rounded
-rectangles from the template at their original scale and overlays them with
-three equal thick arcs of a smaller circle. The arcs cross the rectangles and
-carry no straight crosshair lines. `Maintain Build` generates the resolved
-variant under `Target/Icon/<key>/` and passes those paths to Tauri through the effective
+rectangles from the template at their original scale over three equal thick
+arcs of a larger radius-720 circle. The arcs sit behind the rectangles, use
+flat butt caps, and are masked out through a 56-unit outline clearance around
+each rectangle, so the rectangles cut cleanly through them. There are no
+straight crosshair lines. `Maintain Build` generates the resolved variant under
+`Target/Icon/<key>/` and passes those paths to Tauri through the effective
 `--config` override. A Reactor feature in `CargoFeatures` (or the `Reactor`
-flavor) selects the `reactor` icon automatically. The checked-in `icons/` set
-remains the baseline for `Maintain Run`, `tauri dev` and plain Cargo builds.
+flavor) selects the `reactor` icon for every base variant, including Default,
+RustOnly, NodeFirst, Full, Bundled, Embedded and Minimal. The checked-in
+`icons/` set remains the baseline for `Maintain Run`, `tauri dev` and plain
+Cargo builds.
 
 ---
 

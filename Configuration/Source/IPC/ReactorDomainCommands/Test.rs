@@ -8,8 +8,8 @@
 //! `DispatchTerminalStaticMatchesHandlers`, `DispatchUnknownWireIsNone`,
 //! `DispatchWorkspacesRecentlyOpenedMatchesHelper`, `PlanCapabilitiesCovered`,
 //! `PlanLegacyFallbackFallsThrough`, `PlanUnavailableReturnsStructuredError`,
-//! `ProactorCompletionFulfilsReply`, `ProactorOrdersCompletions` and the
-//! `Support` shared-runtime helper.
+//! `ProactorCompletionFulfilsReply`, `ProactorOrdersCompletions`,
+//! `RemainingCommands` and the `Support` shared-runtime helper.
 
 mod DecodeRuntimeContextCommands;
 
@@ -44,5 +44,7 @@ mod PlanUnavailableReturnsStructuredError;
 mod ProactorCompletionFulfilsReply;
 
 mod ProactorOrdersCompletions;
+
+mod RemainingCommands;
 
 mod Support;

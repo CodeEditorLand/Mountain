@@ -30,7 +30,8 @@
 //!   overrides, storage request objects, workspace folder names and the search
 //!   id.
 //! - Under the separate `ReactorCodecs` feature, `Decode::Fn::Fn` also runs
-//!   `Decode::Validate::Fn` after a successful manual decode: a
+//!   `Decode::Validate::Fn` after a successful manual decode (whether by
+//!   `Remaining::Decode` or the descriptor-driven match below): a
 //!   `ReactorCodecs::DescriptorCodec` for the wire (the `DescriptorCodec::For`
 //!   table codec when present, otherwise the equivalent codec derived from the
 //!   `ReactorDomainCommands` descriptor row) validates the raw arguments in

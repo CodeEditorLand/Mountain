@@ -5,8 +5,9 @@
 //! - `Fn(App, ApplicationState) -> JoinHandle<()>`: resolves the Tauri
 //!   app-data/home dirs and the static application root, publishes the Wind
 //!   userdata and application-root paths, hands the global memento path to
-//!   Memento, and returns the blocking task that creates the userdata
-//!   directories, writes default files and seeds
+//!   Memento, boots the workspace memento path/hydration for a seeded workspace
+//!   (`MementoWorkSpace::Boot`), and returns the blocking task that creates the
+//!   userdata directories, writes default files and seeds
 //!   `Common::Domain::Profile::Layout::File::TrustSettingKey::Const`.
 //!
 //! ## Limits
@@ -113,6 +114,16 @@ pub fn Fn(
 		.join(Common::Domain::Profile::Layout::File::GlobalStateFile::Const);
 
 	super::super::super::Support::Memento::Fn(app_state, &GlobalMementoFile);
+
+	// Boot-time workspace memento wiring for a workspace seeded before setup
+	// (initial folders from the command line): publish its path and hydrate
+	// synchronously, analogous to the global memento above. An empty window
+	// resolves `NO_WORKSPACE` and keeps `WorkSpaceMementoPath` as `None`
+	// until `Workspaces::EnterWorkSpace` publishes it.
+	let _ = super::super::super::Support::MementoWorkSpace::Boot(
+		app_state,
+		&AppDataDir,
+	);
 
 	tauri::async_runtime::spawn_blocking(move || {
 		// Every directory VS Code may stat or readdir during startup.

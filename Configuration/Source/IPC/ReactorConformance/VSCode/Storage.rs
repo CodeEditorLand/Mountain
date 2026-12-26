@@ -17,9 +17,11 @@
 //!   service coerces values to strings and offers typed getters with defaults.
 //!   The checks assert JSON type preservation and explicit `None` absence; the
 //!   caller supplies defaults with `unwrap_or`.
-//! - Storage targets (`StorageTarget.MACHINE`/`USER`), target-filtered keys and
-//!   change events are not implemented by the memento handles and live in
-//!   `VSCode::StorageGaps`.
+//! - Storage targets (`StorageTarget.MACHINE`/`USER`), target-filtered keys,
+//!   scoped change events with the external flag, and storeImmediately/flush
+//!   are exercised through the `ConfigurationState` memento change registry.
+//!   Target metadata is an in-memory sidecar and flush hooks are supplied by
+//!   the boot/shutdown owner; direct map mutations bypass the registry.
 //! - Each check uses a fresh `ConfigurationState::default()` and unique keys,
 //!   so no state leaks between checks.
 
@@ -327,6 +329,209 @@ pub fn Fn() -> Suite {
 					assert!(State.GetGlobalMemento().is_empty());
 
 					assert_eq!(State.GetGlobalMementoValue("test.key0"), None);
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:57-64, 195-236 (keys(scope, target)
+		// filters out records whose storage target metadata is not the
+		// requested target).
+		Checks.push(Verify(
+			"target-filtered-keys",
+			"VSCode::Storage::StorageService.TargetKeys",
+			Family,
+			|| {
+				use crate::ApplicationState::State::ConfigurationState::MementoChange::Target::Enum as Target;
+
+				let State = ConfigurationState::default();
+
+				Run(async {
+					State
+						.SetGlobalMementoValueWithTarget(
+							"test.machine".to_string(),
+							json!(1),
+							Target::Machine,
+						)
+						.await;
+
+					State
+						.SetGlobalMementoValueWithTarget(
+							"test.user".to_string(),
+							json!(2),
+							Target::User,
+						)
+						.await;
+
+					assert_eq!(
+						State.GetGlobalMementoKeysForTarget(Target::Machine),
+						vec!["test.machine".to_string()]
+					);
+
+					assert_eq!(
+						State.GetGlobalMementoKeysForTarget(Target::User),
+						vec!["test.user".to_string()]
+					);
+
+					assert_eq!(
+						State.GetGlobalMementoKeys(),
+						vec!["test.machine".to_string(), "test.user".to_string()]
+					);
+
+					State
+						.ClearGlobalMementoValue("test.machine")
+						.await;
+
+					assert!(
+						State.GetGlobalMementoKeysForTarget(Target::Machine).is_empty()
+					);
+
+					assert_eq!(
+						State.GetGlobalMementoKeysForTarget(Target::User),
+						vec!["test.user".to_string()]
+					);
+				});
+			},
+		));
+
+		// Oracle: storageService.test.ts:38-89 (onDidChangeValue emits
+		// scope/key-filtered change events carrying the external flag).
+		Checks.push(Verify(
+			"change-events",
+			"VSCode::Storage::StorageService.ChangeEvents",
+			Family,
+			|| {
+				use std::sync::{Arc, Mutex};
+
+				use crate::ApplicationState::State::ConfigurationState::MementoChange::{
+					Event::Struct as MementoEvent,
+					Kind::Enum as Kind,
+					Scope::Enum as Scope,
+					Target::Enum as Target,
+				};
+
+				let State = ConfigurationState::default();
+
+				let Events = Arc::new(Mutex::new(Vec::<MementoEvent>::new()));
+
+				let Captured = Arc::clone(&Events);
+
+				let _Subscription = State.OnDidChangeMementoValue(
+					Scope::Global,
+					Some("test.change"),
+					move |Event| {
+						Captured.lock().expect("events").push(Event.clone());
+					},
+				);
+
+				Run(async {
+					State
+						.SetMementoValue(
+							Scope::Global,
+							"test.change".to_string(),
+							json!(1),
+							Some(Target::Machine),
+							true,
+						)
+						.await;
+
+					State
+						.ClearMementoValue(Scope::Global, "test.change", false)
+						.await;
+				});
+
+				let Captured = Events.lock().expect("events");
+
+				assert_eq!(Captured.len(), 2);
+
+				assert_eq!(Captured[0].Scope, Scope::Global);
+
+				assert_eq!(Captured[0].Key.as_deref(), Some("test.change"));
+
+				assert_eq!(Captured[0].Target, Some(Target::Machine));
+
+				assert!(Captured[0].External);
+
+				assert_eq!(Captured[0].Kind, Kind::Set);
+
+				assert_eq!(Captured[0].NewValue, Some(json!(1)));
+
+				assert_eq!(Captured[1].Kind, Kind::Clear);
+
+				assert_eq!(Captured[1].NewValue, None);
+
+				assert!(!Captured[1].External);
+			},
+		));
+
+		// Oracle: storageService.test.ts:181-193 (storeImmediately stores then
+		// removes a value in every scope and flushes).
+		Checks.push(Verify(
+			"store-immediately",
+			"VSCode::Storage::StorageService.StoreImmediately",
+			Family,
+			|| {
+				use std::{
+					future::Future,
+					pin::Pin,
+					sync::{
+						Arc,
+						atomic::{AtomicUsize, Ordering},
+					},
+				};
+
+				use crate::ApplicationState::State::ConfigurationState::MementoChange::Target::Enum as Target;
+
+				let State = ConfigurationState::default();
+
+				let Flushes = Arc::new(AtomicUsize::new(0));
+
+				let Counter = Arc::clone(&Flushes);
+
+				let _Hook = State.RegisterMementoFlushHook(
+					move || -> Pin<Box<dyn Future<Output = ()> + Send>> {
+						let Counter = Arc::clone(&Counter);
+
+						Box::pin(async move {
+							let _ = Counter.fetch_add(1, Ordering::SeqCst);
+						})
+					},
+				);
+
+				Run(async {
+					State
+						.StoreImmediatelyGlobalMementoValue(
+							"test.immediate".to_string(),
+							Some(json!(42)),
+							Target::Machine,
+						)
+						.await;
+
+					assert_eq!(
+						State.GetGlobalMementoValue("test.immediate"),
+						Some(json!(42))
+					);
+
+					assert_eq!(
+						State.GetGlobalMementoKeysForTarget(Target::Machine),
+						vec!["test.immediate".to_string()]
+					);
+
+					assert_eq!(Flushes.load(Ordering::SeqCst), 1);
+
+					State
+						.StoreImmediatelyGlobalMementoValue(
+							"test.immediate".to_string(),
+							None,
+							Target::Machine,
+						)
+						.await;
+
+					assert_eq!(
+						State.GetGlobalMementoValue("test.immediate"),
+						None
+					);
+
+					assert_eq!(Flushes.load(Ordering::SeqCst), 2);
 				});
 			},
 		));

@@ -188,10 +188,10 @@
 //!   original match (`commands:execute*`, `themes:set`, `keybinding:*`,
 //!   `localPty:attachToProcess` / `:detachFromProcess` / `:getRevivedPtyNewId`
 //!   / `:installAutoReply` / `:refreshProperty` / `:uninstallAllAutoReplies`
-//!   and `decorations:clear` / `:getMany` / `:set`). `Decode::Fn::Fn` must call
-//!   `Remaining::Decode` before its descriptor lookup so those wires decode
-//!   through the fast path; until that one-line hook is added, they are
-//!   reachable through `Remaining::Decode` and the descriptor/plan tables only.
+//!   and `decorations:clear` / `:getMany` / `:set`). `Decode::Fn::Fn` calls
+//!   `Remaining::Decode` as its first statement, before its descriptor lookup
+//!   and generic argument validation, so those wires decode through the fast
+//!   path with the handlers' own defaults and errors.
 //! - No degraded alternate handler is registered for `Fallback::Degraded`;
 //!   every row in this slice declares `Fallback::Legacy`.
 //!

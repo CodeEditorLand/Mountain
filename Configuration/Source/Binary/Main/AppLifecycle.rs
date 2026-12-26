@@ -25,8 +25,8 @@
 //!
 //! - `Lifecycle` groups the setup steps: `Setup`, `Close`, `Dirs`, `Prelude`,
 //!   `Registrations`, `Services`, `PostSetup` and `Window`.
-//! - `Support` groups the disable gate and memento hydration: `Gate` and
-//!   `Memento`.
+//! - `Support` groups the disable gate and memento support leaves: `Gate`,
+//!   `Memento` and `MementoFlush`.
 //! - `TraceStep` stays declared at this root with its original `#[macro_use]`
 //!   so the lifecycle checkpoint macro keeps its textual scope.
 //!

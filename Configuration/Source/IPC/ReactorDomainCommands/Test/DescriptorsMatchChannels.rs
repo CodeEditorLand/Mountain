@@ -671,16 +671,6 @@ fn Fn() {
 		),
 
 		(
-			Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property,
-			Channel::LocalPTYRefreshProperty,
-			"localPty:refreshProperty",
-			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
-			Lane::Enum::Normal,
-			"localPty.refreshProperty",
-			Contract::ReadOnlyRequest(),
-			Context::Enum::RuntimeAndHandle,
-		),
-		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time,
 
 			Channel::LocalPTYReduceConnectionGraceTime,
@@ -698,6 +688,16 @@ fn Fn() {
 			Context::Enum::Detached,
 		),
 
+		(
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property,
+			Channel::LocalPTYRefreshProperty,
+			"localPty:refreshProperty",
+			"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+			Lane::Enum::Normal,
+			"localPty.refreshProperty",
+			Contract::ReadOnlyRequest(),
+			Context::Enum::RuntimeAndHandle,
+		),
 		(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Resize,
 

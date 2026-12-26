@@ -13,6 +13,14 @@
 //!   `WorkspaceState::SetConfigurationPath(Some(<path>))` before replacing the
 //!   folders and broadcasting, so the workspace identifier and
 //!   `GetConfigurationPath`/`GetWorkSpaceFile` reflect the file.
+//! - After the configuration path is recorded and before the folder broadcast,
+//!   `AppLifecycle::MementoWorkSpace::Fn` publishes `WorkSpaceMementoPath` for
+//!   the workspace identifier (`GetWorkSpaceIdentifier`, derived from the
+//!   configuration path) and hydrates `Configuration.MementoWorkSpaceStorage`
+//!   from `<app_data_dir>/User/workspaceStorage/<identifier>/storage.json`.
+//!   Switching workspaces therefore repoints the path and replaces the
+//!   in-memory workspace snapshot with the new workspace's persisted map before
+//!   `sky://workspace/enter` lets the workbench read storage.
 //! - Folder resolution (relative/drive paths against the workspace file's
 //!   directory, `{uri}` entries, duplicate removal, basename name fallback and
 //!   sequential indexes) is owned by `ToWorkspaceFolders`; each resolved folder
@@ -32,6 +40,10 @@
 //!   whose name exceeds the DTO limit or whose index reaches the DTO cap is
 //!   dropped silently.
 //! - An emit failure is logged and not returned.
+//! - When the Tauri app-data directory cannot be resolved the workspace memento
+//!   path is left unchanged and hydration is skipped (logged).
+//! - An untitled workspace created by `CreateUntitledWorkSpace` is hydrated
+//!   here only once its generated `.code-workspace` file is entered.
 
 /// Loads a `.code-workspace` file, replaces the workspace folders and emits
 /// `sky://workspace/enter`; returns `null`.
@@ -175,6 +187,50 @@ pub async fn Fn(
 								.SetConfigurationPath(Some(FilePathBuf.clone()))
 								.await;
 
+							// Publish this workspace's memento file and hydrate
+							// its persisted snapshot before the folder
+							// broadcast and `sky://workspace/enter`, so the
+							// workbench's first `storage:getItems` sees the
+							// restored keys. The identifier hashes the
+							// configuration path just recorded above; a missing
+							// app-data directory skips hydration and leaves any
+							// previous path untouched.
+							match ApplicationHandle.path().app_data_dir() {
+								Ok(AppDataDir) => {
+									let Identifier =
+										(&RunTime.Environment.ApplicationState)
+											.GetWorkSpaceIdentifier()
+											.unwrap_or_else(|Error| {
+												dev_log!(
+													"workspaces",
+													"warn: [enterWorkspace] \
+												 workspace identifier \
+												 unavailable: {}",
+													Error
+												);
+
+												"NO_WORKSPACE".to_string()
+											});
+
+									let _ = crate::Binary::Main::AppLifecycle::MementoWorkSpace::Fn(
+										&RunTime.Environment.ApplicationState,
+										&AppDataDir,
+										&Identifier,
+									)
+									.await;
+								},
+
+								Err(Error) => {
+									dev_log!(
+										"workspaces",
+										"warn: [enterWorkspace] app data \
+										 directory unavailable; workspace \
+										 memento not hydrated: {}",
+										Error
+									);
+								},
+							}
+
 							#[cfg(not(feature = "ReactorWorkspaceState"))]
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
@@ -261,7 +317,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
 use crate::{
 	ApplicationState::{

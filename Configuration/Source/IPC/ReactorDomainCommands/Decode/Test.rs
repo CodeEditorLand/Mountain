@@ -64,6 +64,30 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 		Err("workingCopy:setDirty requires uri".to_string())
 	);
 
+	// `Remaining::Decode` rows keep their handler error strings and verbatim
+	// argument vectors in both feature configurations.
+	assert_eq!(
+		Decode::Fn::Fn(
+			Wire::Commands_Execute,
+			&[json!("workbench.action.files.save"), json!("arg"), json!(7)]
+		),
+		Ok(Some(Command::Enum::CommandsExecute {
+			command_id:"workbench.action.files.save".to_string(),
+			arguments:vec![json!("arg"), json!(7)],
+		}))
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Commands_Execute, &[]),
+		Err("commands:execute requires string command_id as first argument"
+			.to_string())
+	);
+
+	assert_eq!(
+		Decode::Fn::Fn(Wire::Keybinding_Add, &[json!("cmd")]),
+		Err("keybinding:add requires keybinding".to_string())
+	);
+
 	assert_eq!(
 		Decode::Fn::Fn("configuration:notACommand", &[json!(42)]),
 		Ok::<Option<Command::Enum>, String>(None)

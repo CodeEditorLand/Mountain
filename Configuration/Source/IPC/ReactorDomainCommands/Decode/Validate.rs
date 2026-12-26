@@ -10,7 +10,7 @@
 //! - Codec resolution order (`Codec_For`):
 //!   1. `ReactorCodecs::DescriptorCodec::For(wire)` when it returns a codec.
 //!      That table is derived from `ReactorCommands::Descriptor::All::Fn()`
-//!      (the twelve `file:*` rows), so today it returns `None` for all 102
+//!      (the twelve `file:*` rows), so today it returns `None` for all 120
 //!      `ReactorDomainCommands` wires.
 //!   2. Otherwise the codec is derived from
 //!      `ReactorDomainCommands::Descriptor::Find::Fn(wire)`: every declared
@@ -21,10 +21,12 @@
 //!      `{ buffer?: string | any[] }`), the result shape is `Any` and
 //!      `result_layout` is kept as metadata. `Shape_Of` mirrors
 //!      `ReactorCodecs::Shape_For_ArgKind`.
-//! - All 102 domain wires are validated; none is skipped. Every declared domain
-//!   argument is a positional `Json`, `String`, `Number` or `Bool` slot (no row
-//!   declares `Path` or `Content`) and each shape is exactly the acceptance
-//!   rule of `Decode::DecodeArg`:
+//! - All 120 domain wires are validated; none is skipped. The 102 rows mapped
+//!   by `Decode::Fn`'s descriptor-driven match and the 18 rows mapped by
+//!   `Remaining::Decode` are both validated after their manual decode succeeds.
+//!   Every declared domain argument is a positional `Json`, `String`, `Number`
+//!   or `Bool` slot (no row declares `Path` or `Content`) and each shape is
+//!   exactly the acceptance rule of the manual decoder:
 //!   - `Json` -> `Any` accepts every JSON value including `null`;
 //!   - `String`, `Number` and `Bool` accept only their JSON kind; an optional
 //!     boolean accepts any value in decode-compatible mode because `DecodeArg`
@@ -37,12 +39,18 @@
 //!   - the verbatim `arguments` vectors carried by the six search query rows
 //!     and `localPty:createProcess` / `localPty:resize` are checked only on
 //!     their declared leading slots; the handlers keep their own acceptance
-//!     rules for the rest.
-//! - `Decode::Fn::Fn` calls this adapter only after the manual typed decode has
-//!   returned `Ok(Some(command))`, so inputs the manual decoder rejects keep
-//!   their exact existing error strings; a codec failure is returned as the
-//!   structured `CodecError` rendered with `Display`, and no command is
-//!   produced.
+//!     rules for the rest;
+//!   - the 18 `Remaining::Decode` rows declare only required leading `String`
+//!     slots and optional `Json` slots: handler-lenient parameters (`when`,
+//!     keybinding context, URI arrays, decoration payloads and `localPty` ids)
+//!     are relaxed to `Json`, so the derived codec accepts every argument
+//!     vector `Remaining::Decode` accepts.
+//! - `Decode::Fn::Fn` calls this adapter only after the manual typed decode
+//!   (either the descriptor-driven match or `Remaining::Decode`) has returned
+//!   `Ok(Some(command))`, so inputs the manual decoder rejects keep their exact
+//!   existing error strings (including `Remaining::Decode`'s handler strings);
+//!   a codec failure is returned as the structured `CodecError` rendered with
+//!   `Display`, and no command is produced.
 //!
 //! ## Limits
 //!

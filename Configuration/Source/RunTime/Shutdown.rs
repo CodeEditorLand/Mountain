@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Schema index: declares `DisposeTerminalsSafely`, `FlushPendingOperations`,
-//!   `SaveApplicationState`, `Shutdown`, `ShutdownCocoonWithRetry` and
-//!   `ShutdownWithRecovery`; holds no definition of its own.
+//!   `PersistMementos`, `SaveApplicationState`, `Shutdown`,
+//!   `ShutdownCocoonWithRetry` and `ShutdownWithRecovery`; holds no definition
+//!   of its own.
 //!
 //! ## Limits
 //!
@@ -19,6 +20,10 @@ pub mod DisposeTerminalsSafely;
 
 /// Replies to pending UI requests with a shutdown error.
 pub mod FlushPendingOperations;
+
+/// Serialized global/workspace memento persistence shared with the boot flush
+/// hook.
+pub mod PersistMementos;
 
 /// Persists the global memento before teardown.
 pub mod SaveApplicationState;

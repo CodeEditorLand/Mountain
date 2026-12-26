@@ -2,8 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(wire, arguments)` looks up the descriptor and validates every declared
-//!   argument in descriptor order; `Ok(None)` means the wire is unsupported.
+//! - `Fn(wire, arguments)` first offers the wire to `Remaining::Decode`: a
+//!   `Some(command)` result is validated under `ReactorCodecs` and returned, a
+//!   `None` result continues to the descriptor-driven match below, and an
+//!   `Err(handler string)` is returned unchanged. The remaining 102 rows look
+//!   up the descriptor and validate every declared argument in descriptor
+//!   order; `Ok(None)` means the wire is unsupported.
 //! - The declared arguments are collected in descriptor order; each channel
 //!   variant is built from those decoded values:
 //!   - the no-argument rows (`ConfigurationOnDidChange`, `SearchClearCache`,
@@ -91,8 +95,9 @@
 //!     the optional JSON `dirty` flag, decoded as `true` unless it is a JSON
 //!     boolean, matching the handler's `ArgBoolTrue`.
 //! - Under `ReactorCodecs`, after the manual typed decode succeeds and a
-//!   command has been built, the raw arguments are validated by
-//!   `Decode::Validate::Fn` with the schema-derived
+//!   command has been built — by `Remaining::Decode` for the 18 rows it maps or
+//!   by the descriptor-driven match below for the other 102 rows — the raw
+//!   arguments are validated by `Decode::Validate::Fn` with the schema-derived
 //!   `ReactorCodecs::DescriptorCodec` for the wire in decode-compatible mode
 //!   (`Validate_Args_For_Decode`). A codec failure is returned as
 //!   `Err(CodecError::to_string())` and no command is produced. Manual decode
@@ -120,16 +125,21 @@
 //!   `0.0`).
 //! - Codec validation is a post-decode structural consistency gate over the
 //!   declared arguments only. It never rewrites a manual decode error, never
-//!   inspects extra trailing arguments, and adds no new rejections for the 102
-//!   descriptor-backed domain wires: every declared slot is `Json`, `String`,
-//!   `Number` or `Bool`, and the codec shapes equal `DecodeArg`'s acceptance
-//!   rules (optional booleans accept any value in decode-compatible mode,
-//!   absent optional slots are skipped, `Json` accepts every value including
-//!   `null`). `ReactorCodecs::DescriptorCodec::For` currently derives codecs
-//!   only from the twelve `ReactorCommands` file wires, so `Decode::Validate`
-//!   derives the domain codec from the `ReactorDomainCommands` descriptor table
-//!   through the same `ReactorCodecs::DescriptorCodec` type; see
-//!   `Decode::Validate` for the per-kind compatibility argument.
+//!   inspects extra trailing arguments, and adds no new rejections for the 120
+//!   descriptor-backed domain wires (the 102 match rows plus the 18
+//!   `Remaining::Decode` rows): every declared slot is `Json`, `String`,
+//!   `Number` or `Bool`, and the codec shapes equal the manual acceptance rules
+//!   (optional booleans accept any value in decode-compatible mode, absent
+//!   optional slots are skipped, `Json` accepts every value including `null`).
+//!   The 18 remaining rows declare only required leading `String` slots and
+//!   optional `Json` slots — handler-lenient parameters such as `when`, context
+//!   objects, URI arrays and `localPty` ids are relaxed to `Json` — so their
+//!   codec accepts every argument vector `Remaining::Decode` accepts.
+//!   `ReactorCodecs::DescriptorCodec::For` currently derives codecs only from
+//!   the twelve `ReactorCommands` file wires, so `Decode::Validate` derives the
+//!   domain codec from the `ReactorDomainCommands` descriptor table through the
+//!   same `ReactorCodecs::DescriptorCodec` type; see `Decode::Validate` for the
+//!   per-kind compatibility argument.
 
 /// Decodes a wire method string and its positional arguments into a typed
 /// `Command`, driven by the descriptor table.
@@ -145,6 +155,10 @@ pub fn Fn(
 	Arguments:&[Value],
 ) -> Result<Option<Command::Enum>, String> {
 	if let Some(Decoded) = super::super::Remaining::Decode(Wire, Arguments)? {
+		#[cfg(feature = "ReactorCodecs")]
+		super::Validate::Fn(Wire, Arguments)
+			.map_err(|Error| Error.to_string())?;
+
 		return Ok(Some(Decoded));
 	}
 

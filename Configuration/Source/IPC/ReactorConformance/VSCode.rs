@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Suites()` builds twelve behavioural suites in fixed order:
+//! - `Suites()` builds eighteen behavioural suites in fixed order:
 //!   `VSCode::FileSystem`, `VSCode::Configuration`, `VSCode::Workspace`,
 //!   `VSCode::Storage`, `VSCode::Diagnostics`, `VSCode::WorkingCopy`,
 //!   `VSCode::NavigationHistory`, `VSCode::Keybindings`,
 //!   `VSCode::OutputChannels`, `VSCode::TerminalState`, `VSCode::Debug` and
-//!   `VSCode::ExtensionState`. Every expected value is taken from vendored VS
-//!   Code tests or source under
-//!   `Dependency/Microsoft/Dependency/Editor/src/vs/**` and cited at the check;
-//!   no expected value is copied from Mountain's implementation.
+//!   `VSCode::ExtensionState`, followed by `VSCode::Tasks`,
+//!   `VSCode::Documents`, `VSCode::ScannedExtensions` and
+//!   `VSCode::ProviderRegistration`, followed by `VSCode::TreeViews` and
+//!   `VSCode::Webviews`. Every expected value is taken from vendored VS Code
+//!   tests or source under `Dependency/Microsoft/Dependency/Editor/src/vs/**`
+//!   and cited at the check; no expected value is copied from Mountain's
+//!   implementation.
 //! - `VSCode::FileSystem` exercises Mountain's public
 //!   `VSCode::base::common::uri::URI::{percentDecode, parse, file,
 //!   file::ToPath}` helpers against `base/test/common/uri.test.ts`, plus
@@ -85,6 +88,60 @@
 //!   `workbench/services/extensions/test/common/extensionsProposedApi.test.ts`
 //!   when `ReactorRegistry` is compiled; otherwise it reports one `Unsupported`
 //!   check.
+//! - `VSCode::Tasks` exercises the real `Tasks` provider registry, execution
+//!   records, resolved-task definitions and remembered task signatures against
+//!   `workbench/api/browser/mainThreadTask.ts`,
+//!   `workbench/api/common/extHostTask.ts`,
+//!   `workbench/api/common/shared/tasks.ts` and
+//!   `workbench/contrib/tasks/common/tasks.ts` when `ReactorTasks` is compiled;
+//!   otherwise it reports one `Unsupported` check.
+//! - `VSCode::Documents` exercises the real `Documents` open-document registry
+//!   and `DocumentStateDTO` text-model methods against
+//!   `workbench/api/common/extHostDocumentsAndEditors.ts`,
+//!   `workbench/api/common/extHostDocumentData.ts`,
+//!   `workbench/api/test/browser/extHostDocumentsAndEditors.test.ts`,
+//!   `workbench/api/test/browser/extHostDocumentData.test.ts`,
+//!   `editor/test/common/model/textModel.test.ts`,
+//!   `editor/test/common/model/editableTextModel.test.ts` and
+//!   `editor/common/model/textModel.ts` when `ReactorDocuments` is compiled;
+//!   otherwise it reports one `Unsupported` check.
+//! - `VSCode::ScannedExtensions` exercises the real `ScannedExtensions`
+//!   extension-description registry against
+//!   `workbench/services/extensions/common/extensionDescriptionRegistry.ts` and
+//!   `workbench/services/extensions/test/common/extensionDescriptionRegistry.
+//!   test.ts` when `ReactorExtensionState` is compiled; otherwise it reports
+//!   one `Unsupported` check.
+//! - `VSCode::ProviderRegistration` exercises the real `ProviderRegistration`
+//!   language-provider table and `ProviderRegistrationDTO::MatchesSelector`
+//!   against `workbench/api/browser/mainThreadLanguageFeatures.ts`,
+//!   `editor/common/languageFeatureRegistry.ts`,
+//!   `workbench/api/test/browser/extHostLanguageFeatures.test.ts` and
+//!   `editor/test/common/modes/languageSelector.test.ts` when
+//!   `ReactorExtensionState` is compiled; otherwise it reports one
+//!   `Unsupported` check.
+//! - `VSCode::TreeViews` exercises the real `TreeViews` reactor-backed registry
+//!   and `TreeViewStateDTO` view row against
+//!   `workbench/api/common/extHostTreeViews.ts`,
+//!   `workbench/api/browser/mainThreadTreeViews.ts` and
+//!   `workbench/api/test/browser/extHostTreeViews.test.ts` when
+//!   `ReactorSurfaceState` is compiled; otherwise it reports one `Unsupported`
+//!   check. Registration, keyed replacement, removal, clearing, visibility and
+//!   the title/description/message/badge presentation fields are covered.
+//! - `VSCode::Webviews` exercises the real `WebviewState` reactor tables and
+//!   `WebviewStateDTO` panel row against
+//!   `workbench/api/common/extHostWebviewPanels.ts`,
+//!   `workbench/api/common/extHostWebview.ts`,
+//!   `workbench/api/browser/mainThreadWebviewPanels.ts`,
+//!   `workbench/api/common/extHostWebviewView.ts`,
+//!   `workbench/api/browser/mainThreadWebviewViews.ts`,
+//!   `workbench/api/browser/mainThreadWebviews.ts`,
+//!   `workbench/contrib/webview/browser/webviewElement.ts`,
+//!   `workbench/api/test/browser/extHostWebview.test.ts` and
+//!   `workbench/api/test/browser/mainThreadWebviewPanels.test.ts` when
+//!   `ReactorSurfaceState` is compiled; otherwise it reports one `Unsupported`
+//!   check. Panel creation/lookup, HTML, focus/visibility/ready/title updates,
+//!   disposal, clearing and the view-provider/serializer registries are
+//!   covered.
 //! - `GapSuites()` builds separate gap-inventory suites for VS Code behaviours
 //!   that Mountain currently does not implement or that diverge from the
 //!   vendored oracle. They use `Verdict::Failed` for an implemented path that
@@ -105,8 +162,23 @@
 //!   only the behaviours that map to Mountain's current public URI,
 //!   configuration-helper, workspace-folder, memento, diagnostics, dirty-set,
 //!   navigation-history, keybinding-registry, output-channel,
-//!   terminal-registry/replay, debug-breakpoint/session and extension-registry
-//!   command/proposed-API surfaces are encoded.
+//!   terminal-registry/replay, debug-breakpoint/session, extension-registry
+//!   command/proposed-API, task-provider/execution, open-document/text-model,
+//!   scanned-extension-registry, language-provider/selector, tree-view
+//!   registration/visibility/presentation and webview panel/content/
+//!   registration surfaces are encoded.
+//! - `VSCode::TreeViews` covers the view-level registry row only. VS Code's
+//!   per-item tree nodes (handles, children, expansion, selection, checkboxes
+//!   and refresh events) are not modelled by Mountain's view registry and are
+//!   not asserted. Mountain's byte caps on view identifiers and text fields are
+//!   Mountain validation, not VS Code expectations, and are not asserted.
+//! - `VSCode::Webviews` covers the panel row and the view-provider/serializer
+//!   tables only. VS Code throws when a second serializer or view provider is
+//!   registered for the same key, while Mountain replaces the existing row, so
+//!   duplicate-key registration is not asserted. Mountain's per-panel runtime
+//!   bookkeeping (`WebviewRuntime`, clusters), its legacy-URI rewriting
+//!   absence, its verbatim option storage and its DTO byte caps are Mountain
+//!   behaviour, not VS Code expectations, and are not asserted.
 //! - `VSCode::FileSystem` URI checks assert the decoded URI payload fields; VS
 //!   Code's canonical `toString()` percent-encoding (for example `%3A` for a
 //!   Windows drive colon) is not encoded by Mountain's `URI::file::URL`, so
@@ -125,6 +197,8 @@ mod Debug;
 
 mod Diagnostics;
 
+mod Documents;
+
 mod ExtensionState;
 
 mod FileSystem;
@@ -137,9 +211,19 @@ mod NavigationHistory;
 
 mod OutputChannels;
 
+mod ProviderRegistration;
+
+mod ScannedExtensions;
+
 mod Storage;
 
+mod Tasks;
+
 mod TerminalState;
+
+mod TreeViews;
+
+mod Webviews;
 
 mod WorkingCopy;
 
@@ -147,7 +231,7 @@ mod Workspace;
 
 use Reactor::Conformance::Suite;
 
-/// Builds the twelve VS Code-derived parity suites in fixed report order.
+/// Builds the eighteen VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {
 	vec![
 		FileSystem::Fn(),
@@ -162,6 +246,12 @@ pub fn Suites() -> Vec<Suite> {
 		TerminalState::Fn(),
 		Debug::Fn(),
 		ExtensionState::Fn(),
+		Tasks::Fn(),
+		Documents::Fn(),
+		ScannedExtensions::Fn(),
+		ProviderRegistration::Fn(),
+		TreeViews::Fn(),
+		Webviews::Fn(),
 	]
 }
 

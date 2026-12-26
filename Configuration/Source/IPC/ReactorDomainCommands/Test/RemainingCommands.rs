@@ -1,0 +1,490 @@
+//! # LibraryMountain::IPC::ReactorDomainCommands::Test::RemainingCommands: typed decode, descriptor and plan coverage for the remaining native wires
+
+#[test]
+fn Fn() {
+	super::Support::Run(async {
+		use Reactor::Capability::{Capability, Route};
+		use serde_json::{Value, json};
+		use Store::Foundation::Vocabulary::IPC as Wire;
+
+		use super::super::{
+			Command,
+			Descriptor::{All, Find},
+			Dispatch,
+			ExecutionContext,
+			Plan as CommandPlan,
+			Remaining,
+			Runtime,
+		};
+
+		let DecodeOk = |WireName:&str, Arguments:&[Value]| {
+			Remaining::Decode(WireName, Arguments)
+				.expect("remaining decode ok")
+				.expect("remaining wire decodes")
+		};
+
+		// --- typed decode for every new wire ---
+		let Cases:[(&str, Vec<Value>, Command::Enum); 18] = [
+			(
+				Wire::Commands_Execute,
+				vec![
+					json!("workbench.action.openSettings"),
+					json!("editor.fontSize"),
+					json!({ "nested":true }),
+				],
+				Command::Enum::CommandsExecute {
+					command_id:"workbench.action.openSettings".to_string(),
+					arguments:vec![
+						json!("editor.fontSize"),
+						json!({ "nested":true }),
+					],
+				},
+			),
+			(
+				Wire::Commands_Execute_Command,
+				vec![json!("workbench.action.reloadWindow")],
+				Command::Enum::CommandsExecuteCommand {
+					command_id:"workbench.action.reloadWindow".to_string(),
+					arguments:Vec::new(),
+				},
+			),
+			(
+				Wire::Themes_Set,
+				vec![json!("Default Dark Modern")],
+				Command::Enum::ThemesSet {
+					theme_id:"Default Dark Modern".to_string(),
+				},
+			),
+			(
+				Wire::Keybinding_Add,
+				vec![
+					json!("land.test"),
+					json!("ctrl+k"),
+					json!("editorTextFocus"),
+				],
+				Command::Enum::KeybindingAdd {
+					command_id:"land.test".to_string(),
+					keybinding:"ctrl+k".to_string(),
+					when:Some("editorTextFocus".to_string()),
+				},
+			),
+			(
+				Wire::Keybinding_Remove,
+				vec![json!("land.test")],
+				Command::Enum::KeybindingRemove {
+					command_id:"land.test".to_string(),
+				},
+			),
+			(
+				Wire::Keybinding_Lookup,
+				vec![json!("land.test")],
+				Command::Enum::KeybindingLookup {
+					command_id:"land.test".to_string(),
+				},
+			),
+			(
+				Wire::Keybinding_Get_All,
+				Vec::new(),
+				Command::Enum::KeybindingGetAll,
+			),
+			(
+				Wire::Keybinding_Resolve,
+				vec![json!("ctrl+k"), json!({ "editorTextFocus":true })],
+				Command::Enum::KeybindingResolve {
+					key_expression:"ctrl+k".to_string(),
+					context:json!({ "editorTextFocus":true }),
+				},
+			),
+			(
+				Wire::Keybinding_Evaluate_When,
+				vec![
+					json!("editorTextFocus"),
+					json!({ "editorTextFocus":true }),
+				],
+				Command::Enum::KeybindingEvaluateWhen {
+					clause:Some("editorTextFocus".to_string()),
+					context:Some(json!({ "editorTextFocus":true })),
+				},
+			),
+			(
+				Wire::Local_PTY_Attach_To_Process,
+				vec![json!({ "id":7 })],
+				Command::Enum::LocalPtyAttachToProcess {
+					arguments:vec![json!({ "id":7 })],
+				},
+			),
+			(
+				Wire::Local_PTY_Detach_From_Process,
+				vec![json!(7)],
+				Command::Enum::LocalPtyDetachFromProcess {
+					arguments:vec![json!(7)],
+				},
+			),
+			(
+				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+				vec![json!("workspace"), json!(7)],
+				Command::Enum::LocalPtyGetRevivedPtyNewId { old_id:7 },
+			),
+			(
+				Wire::Local_PTY_Install_Auto_Reply,
+				vec![json!({
+					"match":"Password:",
+					"answer":"secret",
+					"useCustomAnswer":true,
+				})],
+				Command::Enum::LocalPtyInstallAutoReply {
+					arguments:vec![json!({
+						"match":"Password:",
+						"answer":"secret",
+						"useCustomAnswer":true,
+					})],
+				},
+			),
+			(
+				Wire::Local_PTY_Refresh_Property,
+				vec![json!(7), json!(1)],
+				Command::Enum::LocalPtyRefreshProperty {
+					terminal_id:7,
+					property_id:1,
+				},
+			),
+			(
+				Wire::Local_PTY_Uninstall_All_Auto_Replies,
+				Vec::new(),
+				Command::Enum::LocalPtyUninstallAllAutoReplies,
+			),
+			(
+				Wire::Decorations_Clear,
+				vec![json!("file:///tmp/land/a.rs")],
+				Command::Enum::DecorationsClear {
+					uri:"file:///tmp/land/a.rs".to_string(),
+				},
+			),
+			(
+				Wire::Decorations_Get_Many,
+				vec![json!([
+					"file:///tmp/land/a.rs",
+					7,
+					"file:///tmp/land/b.rs"
+				])],
+				Command::Enum::DecorationsGetMany {
+					uris:vec![
+						"file:///tmp/land/a.rs".to_string(),
+						"file:///tmp/land/b.rs".to_string(),
+					],
+				},
+			),
+			(
+				Wire::Decorations_Set,
+				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
+				Command::Enum::DecorationsSet {
+					uri:"file:///tmp/land/a.rs".to_string(),
+					decoration:json!({ "badge":"x" }),
+				},
+			),
+		];
+
+		let Current = CommandPlan::Current::Fn();
+
+		assert_eq!(All::Fn().len(), 120);
+
+		for (WireName, Arguments, Expected) in Cases {
+			let Decoded = DecodeOk(WireName, &Arguments);
+
+			assert_eq!(
+				Decoded, Expected,
+				"{WireName} decodes to its typed command"
+			);
+
+			assert_eq!(Decoded.wire(), WireName);
+
+			let Descriptor =
+				Find::Fn(WireName).expect("remaining wire has a descriptor");
+
+			assert_eq!(Descriptor.wire, WireName);
+
+			assert_eq!(Decoded.descriptor().wire, WireName);
+
+			assert_eq!(
+				Current.resolve(Descriptor.capability),
+				Some(Route::Native),
+				"{WireName} capability is native"
+			);
+		}
+
+		// --- handler-exact errors and defaults ---
+		for WireName in [Wire::Commands_Execute, Wire::Commands_Execute_Command]
+		{
+			for Arguments in [
+				Vec::new(),
+				vec![json!(7)],
+				vec![json!(null)],
+				vec![json!({ "command":"x" })],
+			] {
+				assert_eq!(
+					Remaining::Decode(WireName, &Arguments),
+					Err(
+						"commands:execute requires string command_id as first argument"
+							.to_string()
+					)
+				);
+			}
+
+			// Extra post-id arguments survive verbatim in order.
+			assert_eq!(
+				DecodeOk(WireName, &[json!("cmd"), json!(1), json!("two")]),
+				if WireName == Wire::Commands_Execute {
+					Command::Enum::CommandsExecute {
+						command_id:"cmd".to_string(),
+						arguments:vec![json!(1), json!("two")],
+					}
+				} else {
+					Command::Enum::CommandsExecuteCommand {
+						command_id:"cmd".to_string(),
+						arguments:vec![json!(1), json!("two")],
+					}
+				}
+			);
+		}
+
+		for Arguments in [Vec::new(), vec![json!(7)], vec![json!(null)]] {
+			assert_eq!(
+				Remaining::Decode(Wire::Themes_Set, &Arguments),
+				Err("themes:set requires themeId as first argument".to_string())
+			);
+		}
+
+		assert_eq!(
+			Remaining::Decode(Wire::Keybinding_Add, &[]),
+			Err("keybinding:add requires commandId".to_string())
+		);
+
+		assert_eq!(
+			Remaining::Decode(Wire::Keybinding_Add, &[json!("cmd")]),
+			Err("keybinding:add requires keybinding".to_string())
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Keybinding_Add,
+				&[json!("cmd"), json!("ctrl+k"), json!(7)]
+			),
+			Command::Enum::KeybindingAdd {
+				command_id:"cmd".to_string(),
+				keybinding:"ctrl+k".to_string(),
+				when:None,
+			}
+		);
+
+		assert_eq!(
+			Remaining::Decode(Wire::Keybinding_Remove, &[]),
+			Err("keybinding:remove requires commandId".to_string())
+		);
+
+		assert_eq!(
+			Remaining::Decode(Wire::Keybinding_Lookup, &[json!(7)]),
+			Err("keybinding:lookup requires commandId".to_string())
+		);
+
+		assert_eq!(
+			Remaining::Decode(Wire::Keybinding_Resolve, &[]),
+			Err("keybinding:resolve requires a key expression".to_string())
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Keybinding_Resolve,
+				&[json!("ctrl+k"), json!("not-an-object")]
+			),
+			Command::Enum::KeybindingResolve {
+				key_expression:"ctrl+k".to_string(),
+				context:json!({}),
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Keybinding_Evaluate_When, &[]),
+			Command::Enum::KeybindingEvaluateWhen { clause:None, context:None }
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Keybinding_Evaluate_When,
+				&[json!(7), json!("not-an-object")]
+			),
+			Command::Enum::KeybindingEvaluateWhen { clause:None, context:None }
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Local_PTY_Refresh_Property, &[]),
+			Command::Enum::LocalPtyRefreshProperty {
+				terminal_id:0,
+				property_id:0,
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Local_PTY_Refresh_Property,
+				&[json!("7"), json!(-1)]
+			),
+			Command::Enum::LocalPtyRefreshProperty {
+				terminal_id:0,
+				property_id:0,
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Local_PTY_Get_Revived_PTY_New_ID, &[]),
+			Command::Enum::LocalPtyGetRevivedPtyNewId { old_id:0 }
+		);
+
+		assert_eq!(
+			DecodeOk(
+				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+				&[json!("workspace"), json!("7")]
+			),
+			Command::Enum::LocalPtyGetRevivedPtyNewId { old_id:0 }
+		);
+
+		assert_eq!(
+			Remaining::Decode(Wire::Decorations_Clear, &[]),
+			Err("decorations:clear requires uri".to_string())
+		);
+
+		assert_eq!(
+			Remaining::Decode(Wire::Decorations_Set, &[]),
+			Err("decorations:set requires uri".to_string())
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Decorations_Set, &[json!("file:///tmp/a")]),
+			Command::Enum::DecorationsSet {
+				uri:"file:///tmp/a".to_string(),
+				decoration:Value::Null,
+			}
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Decorations_Get_Many, &[]),
+			Command::Enum::DecorationsGetMany { uris:Vec::new() }
+		);
+
+		assert_eq!(
+			DecodeOk(Wire::Decorations_Get_Many, &[json!("not-an-array")]),
+			Command::Enum::DecorationsGetMany { uris:Vec::new() }
+		);
+
+		// Wires outside this slice are left to the original decoder.
+		assert_eq!(Remaining::Decode(Wire::Commands_Get_All, &[]), Ok(None));
+
+		assert_eq!(Remaining::Decode("bogus:wire", &[]), Ok(None));
+
+		// --- capability plan covers every new row ---
+		for (CapabilityId, WireName) in [
+			("commands.execute", Wire::Commands_Execute),
+			("commands.executeCommand", Wire::Commands_Execute_Command),
+			("decorations.clear", Wire::Decorations_Clear),
+			("decorations.getMany", Wire::Decorations_Get_Many),
+			("decorations.set", Wire::Decorations_Set),
+			("keybinding.add", Wire::Keybinding_Add),
+			("keybinding.evaluateWhen", Wire::Keybinding_Evaluate_When),
+			("keybinding.getAll", Wire::Keybinding_Get_All),
+			("keybinding.lookup", Wire::Keybinding_Lookup),
+			("keybinding.remove", Wire::Keybinding_Remove),
+			("keybinding.resolve", Wire::Keybinding_Resolve),
+			("localPty.attachToProcess", Wire::Local_PTY_Attach_To_Process),
+			("localPty.detachFromProcess", Wire::Local_PTY_Detach_From_Process),
+			(
+				"localPty.getRevivedPtyNewId",
+				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+			),
+			("localPty.installAutoReply", Wire::Local_PTY_Install_Auto_Reply),
+			("localPty.refreshProperty", Wire::Local_PTY_Refresh_Property),
+			(
+				"localPty.uninstallAllAutoReplies",
+				Wire::Local_PTY_Uninstall_All_Auto_Replies,
+			),
+			("themes.set", Wire::Themes_Set),
+		] {
+			let Descriptor = Find::Fn(WireName).expect("descriptor");
+
+			assert_eq!(Descriptor.capability, Capability::new(CapabilityId));
+
+			assert_eq!(
+				Current.resolve(Descriptor.capability),
+				Some(Route::Native)
+			);
+
+			assert_eq!(
+				Descriptor.fallback,
+				Reactor::Capability::Fallback::Legacy
+			);
+		}
+
+		// --- detached dispatch falls through and direct execute names the wire
+		// ---
+		let Detached = ExecutionContext::Struct::Detached();
+
+		let FullPlan = CommandPlan::Current::Fn();
+
+		for (WireName, Arguments) in [
+			(
+				Wire::Commands_Execute,
+				vec![json!("workbench.action.reloadWindow")],
+			),
+			(
+				Wire::Commands_Execute_Command,
+				vec![json!("workbench.action.reloadWindow")],
+			),
+			(Wire::Themes_Set, vec![json!("Default Dark Modern")]),
+			(Wire::Keybinding_Add, vec![json!("land.test"), json!("ctrl+k")]),
+			(Wire::Keybinding_Remove, vec![json!("land.test")]),
+			(Wire::Keybinding_Lookup, vec![json!("land.test")]),
+			(Wire::Keybinding_Get_All, Vec::new()),
+			(Wire::Keybinding_Resolve, vec![json!("ctrl+k")]),
+			(Wire::Keybinding_Evaluate_When, vec![json!("editorTextFocus")]),
+			(Wire::Local_PTY_Attach_To_Process, vec![json!(1)]),
+			(Wire::Local_PTY_Detach_From_Process, vec![json!(1)]),
+			(
+				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+				vec![json!("workspace"), json!(1)],
+			),
+			(
+				Wire::Local_PTY_Install_Auto_Reply,
+				vec![json!({ "match":"x", "answer":"y" })],
+			),
+			(Wire::Local_PTY_Refresh_Property, vec![json!(1), json!(0)]),
+			(Wire::Local_PTY_Uninstall_All_Auto_Replies, Vec::new()),
+			(Wire::Decorations_Clear, vec![json!("file:///tmp/land/a.rs")]),
+			(
+				Wire::Decorations_Get_Many,
+				vec![json!(["file:///tmp/land/a.rs"])],
+			),
+			(
+				Wire::Decorations_Set,
+				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
+			),
+		] {
+			assert_eq!(
+				Dispatch::TryWithContext::Fn(
+					WireName, &Arguments, FullPlan, &Detached
+				)
+				.await,
+				None,
+				"{WireName} must fall through while detached"
+			);
+
+			let Command = DecodeOk(WireName, &Arguments);
+
+			assert_eq!(
+				Runtime::Execute::Fn(Command, Detached.clone()).await,
+				Err(format!(
+					"{}: requires an application runtime context",
+					WireName
+				)),
+				"{WireName} executed detached reports the missing runtime"
+			);
+		}
+	});
+}
