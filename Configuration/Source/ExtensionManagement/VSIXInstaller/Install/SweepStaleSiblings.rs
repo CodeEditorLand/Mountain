@@ -62,13 +62,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 		let Path = Entry.path();
 
-		let Result = if Metadata.is_dir() {
+		if let Err(Error) = if Metadata.is_dir() {
 			fs::remove_dir_all(&Path)
 		} else {
 			fs::remove_file(&Path)
-		};
-
-		if let Err(Error) = Result {
+		} {
 			dev_log!(
 				"extensions",
 				"warn: [VSIXInstaller] could not remove stale sibling {}: {}",

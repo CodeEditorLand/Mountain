@@ -35,9 +35,13 @@ fn Fn() {
 		assert_eq!(State.Count(), 32, "every concurrent add must survive");
 
 		for Index in 0..32 {
-			let View = State.Get(&format!("view{Index}")).expect("tree view");
-
-			assert_eq!(View.ViewIdentifier, format!("view{Index}"));
+			assert_eq!(
+				State
+					.Get(&format!("view{Index}"))
+					.expect("tree view")
+					.ViewIdentifier,
+				format!("view{Index}")
+			);
 		}
 
 		// Concurrent closure updates to one shared row through cloned handles
@@ -81,9 +85,13 @@ fn Fn() {
 		}
 
 		for Index in 0..32 {
-			let View = State.Get(&format!("view{Index}")).expect("tree view");
-
-			assert_eq!(View.ViewIdentifier, format!("view{Index}"));
+			assert_eq!(
+				State
+					.Get(&format!("view{Index}"))
+					.expect("tree view")
+					.ViewIdentifier,
+				format!("view{Index}")
+			);
 		}
 	});
 }

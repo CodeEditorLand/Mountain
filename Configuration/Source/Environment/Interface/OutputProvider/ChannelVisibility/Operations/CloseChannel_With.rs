@@ -11,23 +11,24 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> =
-		Channels.update(ChannelIdentifier, |_, ChannelState| {
-			ChannelState.IsVisible = false;
+	match {
+		let Eliminated:Option<Value> =
+			Channels.update(ChannelIdentifier, |_, ChannelState| {
+				ChannelState.IsVisible = false;
 
-			// Re-use OutputReveal with `preserveFocus: true` and
-			// `visible: false` to push the updated visibility state -
-			// SkyEvent has no dedicated Hide variant; the renderer's
-			// reveal handler is idempotent and reads the latest IsVisible
-			// from state.
-			json!({
-				"channel": ChannelIdentifier,
-				"preserveFocus": true,
-				"visible": false,
-			})
-		});
-
-	match Payload {
+				// Re-use OutputReveal with `preserveFocus: true` and
+				// `visible: false` to push the updated visibility state -
+				// SkyEvent has no dedicated Hide variant; the renderer's
+				// reveal handler is idempotent and reads the latest IsVisible
+				// from state.
+				json!({
+					"channel": ChannelIdentifier,
+					"preserveFocus": true,
+					"visible": false,
+				})
+			});
+		Eliminated
+	} {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
@@ -61,21 +62,22 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> =
-		Channels.SetVisibility(ChannelIdentifier, false).await.map(|()| {
-			// Re-use OutputReveal with `preserveFocus: true` and
-			// `visible: false` to push the updated visibility state -
-			// SkyEvent has no dedicated Hide variant; the renderer's
-			// reveal handler is idempotent and reads the latest IsVisible
-			// from state.
-			json!({
-				"channel": ChannelIdentifier,
-				"preserveFocus": true,
-				"visible": false,
-			})
-		});
-
-	match Payload {
+	match {
+		let Eliminated:Option<Value> =
+			Channels.SetVisibility(ChannelIdentifier, false).await.map(|()| {
+				// Re-use OutputReveal with `preserveFocus: true` and
+				// `visible: false` to push the updated visibility state -
+				// SkyEvent has no dedicated Hide variant; the renderer's
+				// reveal handler is idempotent and reads the latest IsVisible
+				// from state.
+				json!({
+					"channel": ChannelIdentifier,
+					"preserveFocus": true,
+					"visible": false,
+				})
+			});
+		Eliminated
+	} {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {

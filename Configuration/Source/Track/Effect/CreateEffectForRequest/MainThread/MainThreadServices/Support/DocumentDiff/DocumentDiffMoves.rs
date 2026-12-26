@@ -88,12 +88,11 @@ pub(crate) fn Fn(
 
 					Current[Column + 1] = Length;
 
-					let Extended = Row + 1 < Rows
+					if Row + 1 < Rows
 						&& Column + 1 < Columns
 						&& Original[From.OriginalStart + Row + 1]
-							== Modified[To.ModifiedStart + Column + 1];
-
-					if Extended {
+							== Modified[To.ModifiedStart + Column + 1]
+					{
 						continue;
 					}
 

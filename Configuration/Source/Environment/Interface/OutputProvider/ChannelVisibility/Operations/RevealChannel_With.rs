@@ -28,17 +28,18 @@ where
 		});
 	}
 
-	let Payload:Option<Value> =
-		Channels.update(ChannelIdentifier, |_, ChannelState| {
-			ChannelState.IsVisible = true;
+	match {
+		let Eliminated:Option<Value> =
+			Channels.update(ChannelIdentifier, |_, ChannelState| {
+				ChannelState.IsVisible = true;
 
-			json!({
-				"channel": ChannelIdentifier,
-				"preserveFocus": PreserveFocus,
-			})
-		});
-
-	match Payload {
+				json!({
+					"channel": ChannelIdentifier,
+					"preserveFocus": PreserveFocus,
+				})
+			});
+		Eliminated
+	} {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
@@ -75,15 +76,16 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> =
-		Channels.Reveal(ChannelIdentifier).await.map(|()| {
-			json!({
-				"channel": ChannelIdentifier,
-				"preserveFocus": PreserveFocus,
-			})
-		});
-
-	match Payload {
+	match {
+		let Eliminated:Option<Value> =
+			Channels.Reveal(ChannelIdentifier).await.map(|()| {
+				json!({
+					"channel": ChannelIdentifier,
+					"preserveFocus": PreserveFocus,
+				})
+			});
+		Eliminated
+	} {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {

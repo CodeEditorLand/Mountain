@@ -97,15 +97,13 @@ impl Struct {
 			Value::String(Text) => (Text.clone(), String::new()),
 
 			Value::Object(RegExp) => {
-				let Source = RegExp.get("regexp")?.as_str()?.to_string();
-
 				let Flags = RegExp
 					.get("flags")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				(Source, Flags)
+				(RegExp.get("regexp")?.as_str()?.to_string(), Flags)
 			},
 
 			_ => return None,

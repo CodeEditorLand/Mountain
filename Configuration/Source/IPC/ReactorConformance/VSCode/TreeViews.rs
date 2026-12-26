@@ -55,8 +55,6 @@ pub fn Fn() -> Suite {
 
 		let Registry = "VSCode::TreeViews::Registry";
 
-		let Visibility = "VSCode::TreeViews::Visibility";
-
 		let Presentation = "VSCode::TreeViews::Presentation";
 
 		let mut Checks:Vec<Check> = Vec::new();
@@ -414,7 +412,7 @@ pub fn Fn() -> Suite {
 		// sibling hidden.
 		Checks.push(Verify(
 			"set-visible-updates-existing-view-only",
-			Visibility,
+			"VSCode::TreeViews::Visibility",
 			Family,
 			|| {
 				let State = TreeViewsState::default();
@@ -593,24 +591,25 @@ pub fn Fn() -> Suite {
 						)
 						.await;
 
-					let Updated = State
-						.Update(
-							"workbench.view.explorer",
-							|Identifier, View| {
-								assert_eq!(
-									Identifier,
-									"workbench.view.explorer"
-								);
+					assert!(
+						State
+							.Update(
+								"workbench.view.explorer",
+								|Identifier, View| {
+									assert_eq!(
+										Identifier,
+										"workbench.view.explorer"
+									);
 
-								View.Title =
-									Some("Explorer Updated".to_string());
+									View.Title =
+										Some("Explorer Updated".to_string());
 
-								View.Description = Some("Folder".to_string());
-							},
-						)
-						.await;
-
-					assert!(Updated);
+									View.Description =
+										Some("Folder".to_string());
+								},
+							)
+							.await
+					);
 
 					let Refreshed = State
 						.Get("workbench.view.explorer")
@@ -634,20 +633,19 @@ pub fn Fn() -> Suite {
 						std::sync::atomic::AtomicBool::new(false),
 					);
 
-					let RanInClosure = std::sync::Arc::clone(&Ran);
+					assert!(
+						!State
+							.Update("workbench.view.missing", move |_, View| {
+								std::sync::Arc::clone(&Ran).store(
+									true,
+									std::sync::atomic::Ordering::SeqCst,
+								);
 
-					let Updated = State
-						.Update("workbench.view.missing", move |_, View| {
-							RanInClosure.store(
-								true,
-								std::sync::atomic::Ordering::SeqCst,
-							);
-
-							View.Title = Some("Should Not Exist".to_string());
-						})
-						.await;
-
-					assert!(!Updated);
+								View.Title =
+									Some("Should Not Exist".to_string());
+							})
+							.await
+					);
 
 					assert!(!Ran.load(std::sync::atomic::Ordering::SeqCst));
 

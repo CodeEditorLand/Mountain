@@ -63,9 +63,7 @@ fn Fn() {
 				let State = State.clone();
 
 				Removals.push(tokio::spawn(async move {
-					let Handle = Index + 1;
-
-					assert!(State.UnregisterProvider(Handle).await);
+					assert!(State.UnregisterProvider((Index + 1)).await);
 				}));
 			}
 		}

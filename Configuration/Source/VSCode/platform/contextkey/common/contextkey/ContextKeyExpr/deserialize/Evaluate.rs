@@ -168,12 +168,11 @@ fn InList(Item:Option<&Value>, Source:Option<&Value>) -> bool {
 				{
 					if let Value::String(Text) = Item {
 						if Text.starts_with("file:///") {
-							let Lower = Text.to_lowercase();
-
 							return Items.iter().any(|Each| {
 								match Each {
 									Value::String(Candidate) => {
-										Candidate.to_lowercase() == Lower
+										Candidate.to_lowercase()
+											== Text.to_lowercase()
 									},
 
 									_ => false,
@@ -196,11 +195,9 @@ fn InList(Item:Option<&Value>, Source:Option<&Value>) -> bool {
 				#[cfg(windows)]
 				{
 					if Text.starts_with("file:///") {
-						let Lower = Text.to_lowercase();
-
-						return Map
-							.keys()
-							.any(|Key| Key.to_lowercase() == Lower);
+						return Map.keys().any(|Key| {
+							Key.to_lowercase() == Text.to_lowercase()
+						});
 					}
 				}
 			}

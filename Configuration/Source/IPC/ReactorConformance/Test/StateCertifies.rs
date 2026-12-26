@@ -238,12 +238,12 @@ fn Fn() {
 
 		assert_eq!(Certificate.gaps, 0);
 
-		let Family_Suite = Suites
+		if Suites
 			.iter()
 			.find(|Suite| Suite.family == Certificate.family)
-			.expect("state suite for certificate family");
-
-		if Family_Suite.certifies() {
+			.expect("state suite for certificate family")
+			.certifies()
+		{
 			assert!(Certificate.is_exact());
 
 			assert_eq!(Certificate.fidelity(), Fidelity::Exact);

@@ -985,15 +985,12 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				feature = "ReactorBestEffort"
 			))]
 			{
-				let Submitted =
-					crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
-						"$acceptTerminalClosed",
-						ClosedPayload,
-					);
-
 				if let Some(Detail) =
 					crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
-						&Submitted,
+						&crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+						"$acceptTerminalClosed",
+						ClosedPayload,
+					),
 					)
 				{
 					dev_log!(
@@ -1825,10 +1822,12 @@ mod TerminalFanoutPayloadTests {
 
 		assert_eq!(DataString, "a\u{fffd}b");
 
-		let Sky = TerminalDataEvent { data:DataString.as_ref(), id:7 };
-
 		assert_eq!(
-			serde_json::to_value(Sky).unwrap(),
+			serde_json::to_value(TerminalDataEvent {
+				data:DataString.as_ref(),
+				id:7
+			})
+			.unwrap(),
 			json!({ "data": "a\u{fffd}b", "id": 7 })
 		);
 
@@ -1840,16 +1839,16 @@ mod TerminalFanoutPayloadTests {
 
 	#[test]
 	fn ValidUtf8BorrowsTheChunk() {
-		let Chunk = b"hello";
-
-		let DataString = String::from_utf8_lossy(Chunk);
+		let DataString = String::from_utf8_lossy(b"hello");
 
 		assert!(matches!(DataString, std::borrow::Cow::Borrowed(_)));
 
-		let Sky = TerminalDataEvent { data:DataString.as_ref(), id:42 };
-
 		assert_eq!(
-			serde_json::to_value(Sky).unwrap(),
+			serde_json::to_value(TerminalDataEvent {
+				data:DataString.as_ref(),
+				id:42
+			})
+			.unwrap(),
 			json!({ "data": "hello", "id": 42 })
 		);
 

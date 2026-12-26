@@ -29,11 +29,9 @@ fn Fn() {
 			)
 			.await;
 
-			let WithPlan =
-				Dispatch::TryWithPlan::Fn(WireName, &Arguments, Plan).await;
-
 			assert_eq!(
-				WithContext, WithPlan,
+				WithContext,
+				Dispatch::TryWithPlan::Fn(WireName, &Arguments, Plan).await,
 				"{WireName} context-free dispatch matches plan dispatch"
 			);
 

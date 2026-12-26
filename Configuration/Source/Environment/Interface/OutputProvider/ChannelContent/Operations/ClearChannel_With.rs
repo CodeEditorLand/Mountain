@@ -11,14 +11,15 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> =
-		Channels.update(ChannelIdentifier, |_, ChannelState| {
-			ChannelState.Buffer.clear();
+	match {
+		let Eliminated:Option<Value> =
+			Channels.update(ChannelIdentifier, |_, ChannelState| {
+				ChannelState.Buffer.clear();
 
-			json!({ "channel": ChannelIdentifier })
-		});
-
-	match Payload {
+				json!({ "channel": ChannelIdentifier })
+			});
+		Eliminated
+	} {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
 				|Error| {
@@ -53,12 +54,13 @@ pub(crate) async fn Fn<F>(
 ) -> Result<(), Error_Common::Enum>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-	let Payload:Option<Value> = Channels
-		.ClearContent(ChannelIdentifier)
-		.await
-		.map(|()| json!({ "channel": ChannelIdentifier }));
-
-	match Payload {
+	match {
+		let Eliminated:Option<Value> = Channels
+			.ClearContent(ChannelIdentifier)
+			.await
+			.map(|()| json!({ "channel": ChannelIdentifier }));
+		Eliminated
+	} {
 		Some(Payload) => {
 			return Emit(SkyEvent::Enum::OutputClear.AsStr(), Payload).map_err(
 				|Error| {

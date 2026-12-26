@@ -41,9 +41,12 @@ pub async fn Fn(AppState:&ApplicationState) {
 	let GlobalPath = AppState.GlobalMementoPath.lock().clone();
 
 	if !GlobalPath.as_os_str().is_empty() {
-		let Snapshot = AppState.Configuration.GetGlobalMemento();
-
-		if let Err(Error) = MementoSaver::Fn(&GlobalPath, &Snapshot).await {
+		if let Err(Error) = MementoSaver::Fn(
+			&GlobalPath,
+			&AppState.Configuration.GetGlobalMemento(),
+		)
+		.await
+		{
 			dev_log!(
 				"storage",
 				"error: [MementoFlush] Failed to persist global memento to \
@@ -59,9 +62,12 @@ pub async fn Fn(AppState:&ApplicationState) {
 	if let Some(WorkSpacePath) =
 		WorkSpacePath.filter(|Path| !Path.as_os_str().is_empty())
 	{
-		let Snapshot = AppState.Configuration.GetWorkSpaceMemento();
-
-		if let Err(Error) = MementoSaver::Fn(&WorkSpacePath, &Snapshot).await {
+		if let Err(Error) = MementoSaver::Fn(
+			&WorkSpacePath,
+			&AppState.Configuration.GetWorkSpaceMemento(),
+		)
+		.await
+		{
 			dev_log!(
 				"storage",
 				"error: [MementoFlush] Failed to persist workspace memento to \

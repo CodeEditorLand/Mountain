@@ -67,20 +67,20 @@ impl Handle {
 
 	/// Number of entries in the latest snapshot.
 	pub fn len(&self) -> usize {
-		let Snapshot = self.Snapshot.borrow();
-
-		let Set:&HashSet<String> = &**Snapshot;
-
-		Set.len()
+		{
+			let Eliminated:&HashSet<String> = &**self.Snapshot.borrow();
+			Eliminated
+		}
+		.len()
 	}
 
 	/// Whether the latest snapshot is empty.
 	pub fn is_empty(&self) -> bool {
-		let Snapshot = self.Snapshot.borrow();
-
-		let Set:&HashSet<String> = &**Snapshot;
-
-		Set.is_empty()
+		{
+			let Eliminated:&HashSet<String> = &**self.Snapshot.borrow();
+			Eliminated
+		}
+		.is_empty()
 	}
 
 	/// Marks `uri` dirty or clean through the owning actor and awaits the
@@ -119,10 +119,8 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						WorkingCopyReactor::new(Initial, ActorSnapshot),
+						WorkingCopyReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

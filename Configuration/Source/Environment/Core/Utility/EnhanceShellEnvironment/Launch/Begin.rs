@@ -11,12 +11,11 @@ pub fn Fn() -> Option<Probe> {
 		return None;
 	}
 
-	let Shell = std::env::var("SHELL")
+	let Some(Shell) = std::env::var("SHELL")
 		.ok()
 		.filter(|Value| !Value.trim().is_empty())
-		.or_else(DefaultShell);
-
-	let Some(Shell) = Shell else {
+		.or_else(DefaultShell)
+	else {
 		return None;
 	};
 

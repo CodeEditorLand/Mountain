@@ -284,11 +284,8 @@ fn Protocol_Target(Wire:&str) -> Option<(String, String)> {
 
 			let Protocol = Resolve_Protocol(Protocol);
 
-			let Descriptor = Catalog::Current().protocol(Protocol)?;
-
-			let Entry = Descriptor.method(&Method)?;
-
-			if !Entry.request {
+			if !Catalog::Current().protocol(Protocol)?.method(&Method)?.request
+			{
 				return None;
 			}
 
@@ -486,11 +483,13 @@ mod Test {
 		] {
 			let (_, method) = wire.split_once('$').expect("protocol wire");
 
-			let descriptor = authentication
-				.method(&format!("${method}"))
-				.unwrap_or_else(|| panic!("missing notification {wire}"));
-
-			assert!(!descriptor.request, "{wire} must stay a notification");
+			assert!(
+				!authentication
+					.method(&format!("${method}"))
+					.unwrap_or_else(|| panic!("missing notification {wire}"))
+					.request,
+				"{wire} must stay a notification"
+			);
 		}
 	}
 
@@ -771,10 +770,10 @@ mod Test {
 
 		assert_eq!(bare.request_id, None);
 
-		let prefixed =
-			Invocation("ExtHostComments", "$toggleReaction", json!([1, 2, 3]));
-
-		assert_eq!(prefixed, bare);
+		assert_eq!(
+			Invocation("ExtHostComments", "$toggleReaction", json!([1, 2, 3])),
+			bare
+		);
 	}
 
 	/// Every reverse request sent by `TerminalProvider` (bare terminal wires)
@@ -851,15 +850,15 @@ mod Test {
 				"{wire} must resolve to {protocol}::{method}"
 			);
 
-			let descriptor = Catalog::Current()
-				.protocol(protocol)
-				.unwrap_or_else(|| panic!("missing protocol {protocol}"));
-
-			let entry = descriptor
-				.method(method)
-				.unwrap_or_else(|| panic!("missing method {method}"));
-
-			assert!(entry.request, "{wire} must be a manifest request");
+			assert!(
+				Catalog::Current()
+					.protocol(protocol)
+					.unwrap_or_else(|| panic!("missing protocol {protocol}"))
+					.method(method)
+					.unwrap_or_else(|| panic!("missing method {method}"))
+					.request,
+				"{wire} must be a manifest request"
+			);
 		}
 	}
 
@@ -1275,7 +1274,7 @@ pub async fn Settings_Search_Request(
 			let CancelSignal = CancelSignal.clone();
 
 			Box::pin(async move {
-				let Result_ = match CancelSignal {
+				(match CancelSignal {
 					Some(Signal) => {
 						Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 							"cocoon-main",
@@ -1296,9 +1295,8 @@ pub async fn Settings_Search_Request(
 						)
 						.await
 					},
-				};
-
-				Result_.map_err(|Error| {
+				})
+				.map_err(|Error| {
 					ProviderError::Forward {
 						description:format!("{}: {:?}", Wire, Error),
 					}

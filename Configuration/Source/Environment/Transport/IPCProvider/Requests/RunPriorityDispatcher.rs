@@ -37,7 +37,7 @@ pub(crate) async fn Fn(SideCarIdentifier:String) {
 			Err(_) => break,
 		};
 
-		let Waiter = {
+		match {
 			let mut Guard = match PriorityTable().lock() {
 				Ok(Guard) => Guard,
 
@@ -51,9 +51,7 @@ pub(crate) async fn Fn(SideCarIdentifier:String) {
 
 				_ => None,
 			}
-		};
-
-		match Waiter {
+		} {
 			Some(Waiter) => {
 				let _ = Waiter.Grant.send(Permit);
 			},

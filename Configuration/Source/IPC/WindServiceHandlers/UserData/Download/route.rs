@@ -31,9 +31,10 @@ pub(crate) async fn Fn(
 		})
 		.unwrap_or_default();
 
-	let Target = Arguments.get(1).and_then(super::Target_Path::Fn);
-
-	let (From, Target) = match (From.is_empty(), Target) {
+	let (From, Target) = match (
+		From.is_empty(),
+		Arguments.get(1).and_then(super::Target_Path::Fn),
+	) {
 		(true, _) => {
 			return Some(Err(String::from(
 				"download:download requires a source URI",

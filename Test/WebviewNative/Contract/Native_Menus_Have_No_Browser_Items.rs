@@ -20,14 +20,12 @@ fn Fn() {
 
 	let Source = Root.join("Configuration/Source");
 
-	let Menu_Files = [
+	for Relative in [
 		"Binary/Build/Builder/TauriBuild.rs",
 		"Binary/Build/Support/AppMenu.rs",
 		"Binary/Build/Support/AppMenu/SetAppMenu.rs",
 		"Binary/Host/Tray/EnableTray/InstallTraySurface.rs",
-	];
-
-	for Relative in Menu_Files {
+	] {
 		let Text = std::fs::read_to_string(Source.join(Relative))
 			.expect("read menu source file");
 
@@ -52,13 +50,14 @@ fn Fn() {
 		}
 	}
 
-	let TauriBuild = std::fs::read_to_string(
-		Source.join("Binary/Build/Builder/TauriBuild.rs"),
-	)
-	.expect("read TauriBuild.rs");
-
 	assert!(
-		Code_Only(&TauriBuild).contains("enable_macos_default_menu(false)"),
+		Code_Only(
+			&std::fs::read_to_string(
+				Source.join("Binary/Build/Builder/TauriBuild.rs"),
+			)
+			.expect("read TauriBuild.rs")
+		)
+		.contains("enable_macos_default_menu(false)"),
 		"Tauri's default macOS menu must stay disabled"
 	);
 
@@ -95,11 +94,10 @@ fn Fn() {
 		"tauri.conf.prod.json",
 		"tauri.microsoftstore.conf.json",
 	] {
-		let Config = std::fs::read_to_string(Root.join(Config_File))
-			.expect("read Tauri config");
-
 		assert!(
-			!Config.contains("\"menu\""),
+			!std::fs::read_to_string(Root.join(Config_File))
+				.expect("read Tauri config")
+				.contains("\"menu\""),
 			"{Config_File} must not configure a native menu; VS Code owns the menubar"
 		);
 	}

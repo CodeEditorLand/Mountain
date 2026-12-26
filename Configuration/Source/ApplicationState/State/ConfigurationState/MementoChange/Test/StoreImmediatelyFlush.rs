@@ -55,10 +55,10 @@ fn Fn() {
 				State.GetWorkSpaceMementoValue(Key)
 			};
 
-			let Keys =
-				State.GetMementoKeysForTarget(CurrentScope, Target::Machine);
-
-			Results.push((Stored, Keys));
+			Results.push((
+				Stored,
+				State.GetMementoKeysForTarget(CurrentScope, Target::Machine),
+			));
 
 			if CurrentScope == Scope::Global {
 				State
@@ -84,10 +84,10 @@ fn Fn() {
 				State.GetWorkSpaceMementoValue(Key)
 			};
 
-			let Remaining =
-				State.GetMementoKeysForTarget(CurrentScope, Target::Machine);
-
-			Results.push((Removed, Remaining));
+			Results.push((
+				Removed,
+				State.GetMementoKeysForTarget(CurrentScope, Target::Machine),
+			));
 		}
 
 		assert_eq!(

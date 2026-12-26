@@ -33,11 +33,14 @@ pub async fn Fn(
 	let (Reply, Response) = oneshot::channel::<Result<Value, String>>();
 
 	tokio::spawn(async move {
-		let outcome = Execute::Fn(command, context).await;
-
-		let Message = Completion::Struct { wire, outcome, reply:Reply };
-
-		if let Err(Error) = handle.send(Message).await {
+		if let Err(Error) = handle
+			.send(Completion::Struct {
+				wire,
+				outcome:Execute::Fn(command, context).await,
+				reply:Reply,
+			})
+			.await
+		{
 			let Completion::Struct { outcome, reply, .. } = Error.0;
 
 			let _ = reply.send(outcome);

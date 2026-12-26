@@ -135,7 +135,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let Payload =
 				Arguments.get(1).cloned().unwrap_or(::serde_json::Value::Null);
 
-			let Outcome = match CancelToken {
+			(match CancelToken {
 				Some(Token) => {
 					Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 						"cocoon-main",
@@ -156,9 +156,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					)
 					.await
 				},
-			};
-
-			Outcome.map_err(|Error| {
+			})
+			.map_err(|Error| {
 				format!("cocoon:request {} failed: {:?}", Method, Error)
 			})
 		},
@@ -170,11 +169,7 @@ mod Test {
 	/// A token that is already flipped yields a cancelled watch signal.
 	#[test]
 	fn AlreadyCancelledTokenYieldsCancelledSignal() {
-		let Token = Arc::new(AtomicBool::new(true));
-
-		let Signal = CancelSignal(Token);
-
-		assert!(*Signal.borrow());
+		assert!(*CancelSignal(Arc::new(AtomicBool::new(true))).borrow());
 	}
 
 	/// Flipping the atomic token after the signal is built reaches the watch
@@ -235,16 +230,15 @@ mod Test {
 			},
 		);
 
-		let Found = CurrentRequest::Const
-			.scope(("wind-1".to_string(), Registry), async {
-				CurrentCancelToken()
-			})
-			.await;
-
-		let Found =
-			Found.expect("correlated invoke must expose its cancel token");
-
-		assert!(Arc::ptr_eq(&Found, &Token));
+		assert!(Arc::ptr_eq(
+			&CurrentRequest::Const
+				.scope(("wind-1".to_string(), Registry), async {
+					CurrentCancelToken()
+				})
+				.await
+				.expect("correlated invoke must expose its cancel token"),
+			&Token
+		));
 	}
 
 	use super::*;

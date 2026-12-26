@@ -115,8 +115,6 @@ pub(in crate::IPC::Cancellation) fn Evict(
 
 	Now:Instant,
 ) -> Report {
-	let StaleAfter = InflightLimit::StaleAfter;
-
 	let mut Candidates:Vec<Candidate> = Vec::new();
 
 	let _ = Registry.scan::<String, ()>(.., |Key, Entry| {
@@ -135,7 +133,7 @@ pub(in crate::IPC::Cancellation) fn Evict(
 
 			AdmittedAt:Entry.AdmittedAt,
 
-			Stale:Cancelled || Age >= StaleAfter,
+			Stale:Cancelled || Age >= InflightLimit::StaleAfter,
 		});
 
 		std::ops::ControlFlow::Continue(())
@@ -681,12 +679,11 @@ mod Test {
 		}
 
 		for Key in ["wind-live-1", "wind-live-2", "wind-live-3"] {
-			let Token = Registry
-				.read(Key, |_, Each| Each.Cancelled.clone())
-				.expect("live entry must stay registered");
-
 			assert!(
-				!Token.load(Ordering::SeqCst),
+				!Registry
+					.read(Key, |_, Each| Each.Cancelled.clone())
+					.expect("live entry must stay registered")
+					.load(Ordering::SeqCst),
 				"eviction must not flip live token for {Key}"
 			);
 		}
@@ -729,27 +726,25 @@ mod Test {
 
 		let OldestToken = Arc::new(AtomicBool::new(false));
 
-		let MutexEntry = |Command:&str, Token:Arc<AtomicBool>, Sequence:u64| {
-			InFlight::Struct {
-				Command:Command.to_string(),
-
-				Channel:"wind".to_string(),
-
-				Cancelled:Token,
-
-				Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
-
-				Sequence,
-
-				AdmittedAt:Now,
-			}
-		};
-
 		assert!(
 			Registry
 				.insert(
 					"wind-oldest".to_string(),
-					MutexEntry("workbench", OldestToken.clone(), 1),
+					(|Command:&str, Token:Arc<AtomicBool>, Sequence:u64| {
+						InFlight::Struct {
+							Command:Command.to_string(),
+
+							Channel:"wind".to_string(),
+
+							Cancelled:Token,
+
+							Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
+
+							Sequence,
+
+							AdmittedAt:Now,
+						}
+					})("workbench", OldestToken.clone(), 1),
 				)
 				.is_ok()
 		);
@@ -788,11 +783,12 @@ mod Test {
 
 			assert!(Registry.contains_key(&Key));
 
-			let Token = Registry
-				.read(&Key, |_, Each| Each.Cancelled.clone())
-				.expect("newer live entry stays registered");
-
-			assert!(!Token.load(Ordering::SeqCst));
+			assert!(
+				!Registry
+					.read(&Key, |_, Each| Each.Cancelled.clone())
+					.expect("newer live entry stays registered")
+					.load(Ordering::SeqCst)
+			);
 		}
 
 		assert_eq!(Count.load(Ordering::SeqCst), 2);
@@ -896,8 +892,9 @@ mod Test {
 
 		assert!(Second.Snapshot().last_gaps.is_empty());
 
-		let Process = DiagnosticsModule::Snapshot();
-
-		assert_eq!(Process, DiagnosticsModule::Shared().Snapshot());
+		assert_eq!(
+			DiagnosticsModule::Snapshot(),
+			DiagnosticsModule::Shared().Snapshot()
+		);
 	}
 }

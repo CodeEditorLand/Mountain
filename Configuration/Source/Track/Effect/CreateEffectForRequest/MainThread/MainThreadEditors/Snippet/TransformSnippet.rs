@@ -250,9 +250,9 @@ fn ExpandBody(Captures:&regex::Captures, Body:&str) -> Option<String> {
 /// Reads one capture by numeric index or named group.
 fn CaptureText(Captures:&regex::Captures, Key:&str) -> Option<String> {
 	if !Key.is_empty() && Key.chars().all(|Each| Each.is_ascii_digit()) {
-		let Index = Key.parse::<usize>().ok()?;
-
-		return Captures.get(Index).map(|Each| Each.as_str().to_string());
+		return Captures
+			.get(Key.parse::<usize>().ok()?)
+			.map(|Each| Each.as_str().to_string());
 	}
 
 	if Key.is_empty() {

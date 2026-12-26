@@ -52,9 +52,10 @@ impl Handle {
 	pub fn Read<R>(&self, Access:impl FnOnce(&HashSet<String>) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Ids:&HashSet<String> = &*Snapshot;
-
-		Access(Ids)
+		Access({
+			let Eliminated:&HashSet<String> = &*Snapshot;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest id snapshot.

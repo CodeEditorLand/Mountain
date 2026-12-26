@@ -258,12 +258,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 						)
 						.unwrap_or_default();
 
-					let HasAuth = Metadata
+					if Metadata
 						.get("auth")
 						.map(|Auth| !Auth.is_null())
-						.unwrap_or(false);
-
-					if HasAuth
+						.unwrap_or(false)
 						&& !ProviderExtension.is_empty()
 						&& ProviderExtension != Requester
 						&& !AccessSeen.contains(&ProviderExtension)
@@ -409,12 +407,6 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		let CallID = Uuid::new_v4().to_string();
 
-		let Request = json!({
-			"callId": CallID,
-			"parameters": Input.clone(),
-			"toolId": ToolName,
-		});
-
 		crate::MainThreadWrite!(
 			State.ToolInvocations,
 			Insert(
@@ -434,7 +426,11 @@ impl LanguageModel::Trait for MountainEnvironment {
 		match ReverseRequest::Fn(
 			self,
 			"ExtHostLanguageModelTools$invokeTool",
-			json!([Request]),
+			json!([json!({
+				"callId": CallID,
+				"parameters": Input.clone(),
+				"toolId": ToolName,
+			})]),
 			15000,
 		)
 		.await
@@ -574,8 +570,6 @@ impl LanguageModel::Trait for MountainEnvironment {
 		)
 		.await?;
 
-		let Vectors = VectorsOf::Fn(&Answer, "computeEmbeddings")?;
-
 		crate::MainThreadWrite!(
 			State.Embeddings,
 			Insert(
@@ -584,7 +578,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 			)
 		);
 
-		Ok(Vectors)
+		Ok(VectorsOf::Fn(&Answer, "computeEmbeddings")?)
 	}
 
 	/// Registers an embeddings provider for `ModelID`.

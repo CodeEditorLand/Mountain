@@ -12,11 +12,10 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Std("pmset")
+		match crate::ProcessManagement::HiddenCommand::Std("pmset")
 			.args(["-g", "batt"])
-			.output();
-
-		match Output {
+			.output()
+		{
 			Ok(Output) => {
 				Ok(json!(
 					String::from_utf8_lossy(&Output.stdout)

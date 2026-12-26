@@ -10,9 +10,7 @@ impl Struct {
 	/// Gets all open documents from the latest immutable snapshot.
 	#[cfg(feature = "ReactorDocuments")]
 	pub fn GetAll(&self) -> HashMap<String, DocumentStateDTO> {
-		let Snapshot = self.OpenDocuments.Snapshot();
-
-		Snapshot.range_cloned::<String, _>(..).collect()
+		self.OpenDocuments.Snapshot().range_cloned::<String, _>(..).collect()
 	}
 }
 

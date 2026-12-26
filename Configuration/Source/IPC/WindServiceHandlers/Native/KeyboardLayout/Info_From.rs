@@ -129,14 +129,6 @@ pub fn Fn(InputSource:&str, Lang:&str) -> Value {
 		(Model.to_string(), Layout)
 	};
 
-	let Target = if cfg!(target_os = "windows") {
-		"windows"
-	} else if cfg!(target_os = "macos") {
-		"macos"
-	} else {
-		"linux"
-	};
-
 	json!({
 		"keyboardLayoutInfo": {
 			"layout": Layout,
@@ -145,7 +137,13 @@ pub fn Fn(InputSource:&str, Lang:&str) -> Value {
 			"rules": "",
 			"variant": "",
 		},
-		"keyboardMapping": Mapping_For(Target),
+		"keyboardMapping": Mapping_For((if cfg!(target_os = "windows") {
+		"windows"
+	} else if cfg!(target_os = "macos") {
+		"macos"
+	} else {
+		"linux"
+	})),
 	})
 }
 

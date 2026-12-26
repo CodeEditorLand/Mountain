@@ -31,13 +31,7 @@ pub fn Fn() -> Suite {
 
 		let AddKeybinding = "Keybindings::AddKeybinding";
 
-		let AddFromSource = "Keybindings::AddKeybindingFromSource";
-
 		let RemoveKeybinding = "Keybindings::RemoveKeybinding";
-
-		let RemoveBySource = "Keybindings::RemoveKeybindingsBySource";
-
-		let Lookup = "Keybindings::LookupKeybinding";
 
 		Suite::new(
 			"State::Keybindings",
@@ -101,7 +95,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"sourced-replacement-keeps-lookup-precedence",
-					AddFromSource,
+					"Keybindings::AddKeybindingFromSource",
 					Family,
 					|| {
 						let State = KeybindingState::default();
@@ -243,7 +237,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"removes-only-entries-from-source",
-					RemoveBySource,
+					"Keybindings::RemoveKeybindingsBySource",
 					Family,
 					|| {
 						let State = KeybindingState::default();
@@ -323,35 +317,43 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-				Verify("first-matching-entry-wins", Lookup, Family, || {
-					let State = KeybindingState::default();
+				Verify(
+					"first-matching-entry-wins",
+					"Keybindings::LookupKeybinding",
+					Family,
+					|| {
+						let State = KeybindingState::default();
 
-					Run(async {
-						State
-							.AddKeybinding(
-								"cmd.a".to_string(),
-								"ctrl+a".to_string(),
-								None,
-							)
-							.await;
+						Run(async {
+							State
+								.AddKeybinding(
+									"cmd.a".to_string(),
+									"ctrl+a".to_string(),
+									None,
+								)
+								.await;
 
-						State
-							.AddKeybindingFromSource(
-								"cmd.a".to_string(),
-								"ctrl+alt+a".to_string(),
-								Some("editorFocus".to_string()),
-								"ext.one".to_string(),
-							)
-							.await;
+							State
+								.AddKeybindingFromSource(
+									"cmd.a".to_string(),
+									"ctrl+alt+a".to_string(),
+									Some("editorFocus".to_string()),
+									"ext.one".to_string(),
+								)
+								.await;
 
-						assert_eq!(
-							State.LookupKeybinding("cmd.a"),
-							Some("ctrl+a".to_string())
-						);
+							assert_eq!(
+								State.LookupKeybinding("cmd.a"),
+								Some("ctrl+a".to_string())
+							);
 
-						assert_eq!(State.LookupKeybinding("cmd.missing"), None);
-					});
-				}),
+							assert_eq!(
+								State.LookupKeybinding("cmd.missing"),
+								None
+							);
+						});
+					},
+				),
 			],
 		)
 	}

@@ -373,13 +373,11 @@ fn maps_every_signature_install_error_to_actionable_refusal() {
 	for (Error, Expected) in &Cases {
 		let Message = Signature_Error_Message(Error);
 
-		let Detail = Error.to_string();
-
 		assert!(Message.starts_with(
 			"extensions:install signature verification refused: "
 		));
 
-		assert!(Message.contains(Detail.as_str()));
+		assert!(Message.contains(Error.to_string().as_str()));
 
 		assert!(Message.contains(*Expected));
 

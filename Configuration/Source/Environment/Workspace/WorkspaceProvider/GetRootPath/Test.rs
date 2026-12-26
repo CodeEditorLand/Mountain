@@ -46,15 +46,19 @@ fn EmptyFolderListHasNoRootPath() {
 
 #[test]
 fn MultipleFoldersHaveNoRootPath() {
-	let Folders =
-		[Folder("file:///work/a", "a", 0), Folder("file:///work/b", "b", 1)];
-
-	assert_eq!(GetRootPath(&Folders), None);
+	assert_eq!(
+		GetRootPath(&[
+			Folder("file:///work/a", "a", 0),
+			Folder("file:///work/b", "b", 1)
+		]),
+		None
+	);
 }
 
 #[test]
 fn SingleNonFileFolderHasNoNativeRootPath() {
-	let Folders = [Folder("untitled:Untitled-1", "Untitled", 0)];
-
-	assert_eq!(GetRootPath(&Folders), None);
+	assert_eq!(
+		GetRootPath(&[Folder("untitled:Untitled-1", "Untitled", 0)]),
+		None
+	);
 }

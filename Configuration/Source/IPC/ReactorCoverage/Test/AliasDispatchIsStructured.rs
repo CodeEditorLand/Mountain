@@ -23,9 +23,10 @@ async fn Fn() {
 
 	let flags = Shape::Flags::Fn(command);
 
-	let classification = Plan::Current::Fn().classify(command, flags);
-
-	assert_eq!(classification.decision(), Decision::Alias("file"));
+	assert_eq!(
+		Plan::Current::Fn().classify(command, flags).decision(),
+		Decision::Alias("file")
+	);
 
 	let before = Gap::Ring::Fn().total();
 

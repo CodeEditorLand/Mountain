@@ -19,10 +19,8 @@ fn Fn() {
 
 		let Dir = Support::Fn("plan-unavailable");
 
-		let MissingPath =
-			Dir.join("missing.bin").to_string_lossy().into_owned();
-
-		let Arguments = vec![json!(MissingPath)];
+		let Arguments =
+			vec![json!(Dir.join("missing.bin").to_string_lossy().into_owned())];
 
 		let ReadCapability = Capability::new("file.read");
 

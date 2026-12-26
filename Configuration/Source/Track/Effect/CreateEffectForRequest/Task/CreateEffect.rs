@@ -468,36 +468,37 @@ mod Test {
 
 		assert_eq!(ArraySpec.ProblemMatchers[1]["owner"], "custom");
 
-		let SingularSpec = ParseTask(
-			&json!({
-				"definition": {
-					"command": "npm",
-					"problemMatcher": "$eslint-stylish",
-					"type": "shell"
-				},
-				"name": "lint",
-				"source": "workspace"
-			}),
-			2,
-		)
-		.expect("shell task must parse");
-
 		assert_eq!(
-			SingularSpec.ProblemMatchers,
+			ParseTask(
+				&json!({
+					"definition": {
+						"command": "npm",
+						"problemMatcher": "$eslint-stylish",
+						"type": "shell"
+					},
+					"name": "lint",
+					"source": "workspace"
+				}),
+				2,
+			)
+			.expect("shell task must parse")
+			.ProblemMatchers,
 			vec![json!("$eslint-stylish")]
 		);
 
-		let EmptySpec = ParseTask(
-			&json!({
-				"definition": { "command": "npm", "type": "shell" },
-				"name": "plain",
-				"source": "workspace"
-			}),
-			3,
-		)
-		.expect("shell task must parse");
-
-		assert!(EmptySpec.ProblemMatchers.is_empty());
+		assert!(
+			ParseTask(
+				&json!({
+					"definition": { "command": "npm", "type": "shell" },
+					"name": "plain",
+					"source": "workspace"
+				}),
+				3,
+			)
+			.expect("shell task must parse")
+			.ProblemMatchers
+			.is_empty()
+		);
 	}
 
 	use serde_json::json;

@@ -8,16 +8,14 @@ fn Fn() {
 
 	use super::super::{Command, Decode};
 
-	let Wires = [
+	for Wire in [
 		Store::Foundation::Vocabulary::IPC::File_Exists,
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
 		Store::Foundation::Vocabulary::IPC::File_Readdir,
 		Store::Foundation::Vocabulary::IPC::File_Realpath,
 		Store::Foundation::Vocabulary::IPC::File_Stat,
 		Store::Foundation::Vocabulary::IPC::File_Write_File,
-	];
-
-	for Wire in Wires {
+	] {
 		let Plain = "/tmp/land reactor/decode plain.txt";
 
 		// The trailing content argument is only read by `file:writeFile`;
@@ -52,19 +50,19 @@ fn Fn() {
 
 		assert_eq!(Decoded.path(), FsPath);
 
-		let UriPath = if cfg!(windows) {
+		let UriArgument = json!({ "path":(if cfg!(windows) {
 			"/C:/land/decode uri.txt"
 		} else {
 			"/tmp/land/decode%20uri.txt"
-		};
+		}), "scheme":"file" });
 
-		let UriArgument = json!({ "path":UriPath, "scheme":"file" });
-
-		let Decoded = Decode::Fn::Fn(Wire, &WithContent(UriArgument.clone()))
-			.unwrap()
-			.expect("URI path decodes");
-
-		assert_eq!(Decoded.path(), ExtractPath(&UriArgument).unwrap());
+		assert_eq!(
+			Decode::Fn::Fn(Wire, &WithContent(UriArgument.clone()))
+				.unwrap()
+				.expect("URI path decodes")
+				.path(),
+			ExtractPath(&UriArgument).unwrap()
+		);
 	}
 
 	let Exists = Decode::Fn::Fn(

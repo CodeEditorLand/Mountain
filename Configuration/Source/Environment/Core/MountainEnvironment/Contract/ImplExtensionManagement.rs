@@ -538,87 +538,89 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		)
 		.await;
 
-		let Failure:Option<Value> = match Outcome {
-			Ok(Value::Bool(true)) => {
-				// An activation failure notification may have been processed
-				// before this reply; keep that recorded failure instead of
-				// overwriting it with Activated.
-				let RecordedFailure =
-					Registry.Get(&ExtensionID).and_then(|Entry| {
-						match Entry.get("state").and_then(Value::as_str) {
-							Some("failed") => {
-								Some(
-									Entry.get("error").cloned().unwrap_or_else(
-										|| {
-											serde_json::json!(format!(
-												"Extension '{}' failed to activate",
-												ExtensionID
-											))
-										},
-									),
-								)
-							},
+		if let Some(Error) = {
+			let Eliminated:Option<Value> = match Outcome {
+				Ok(Value::Bool(true)) => {
+					// An activation failure notification may have been
+					// processed before this reply; keep that recorded failure
+					// instead of overwriting it with Activated.
+					let RecordedFailure =
+						Registry.Get(&ExtensionID).and_then(|Entry| {
+							match Entry.get("state").and_then(Value::as_str) {
+								Some("failed") => {
+									Some(
+										Entry
+											.get("error")
+											.cloned()
+											.unwrap_or_else(|| {
+												serde_json::json!(format!(
+													"Extension '{}' failed to activate",
+													ExtensionID
+												))
+											}),
+									)
+								},
 
-							_ => None,
-						}
-					});
+								_ => None,
+							}
+						});
 
-				if let Some(Error) = RecordedFailure {
-					Some(Error)
-				} else {
-					crate::MainThreadWrite!(
-						Registry,
-						UpdateEntry(&ExtensionID, |Extension| {
-							Extension.insert(
-								"active".to_string(),
-								serde_json::json!(true),
-							);
+					if let Some(Error) = RecordedFailure {
+						Some(Error)
+					} else {
+						crate::MainThreadWrite!(
+							Registry,
+							UpdateEntry(&ExtensionID, |Extension| {
+								Extension.insert(
+									"active".to_string(),
+									serde_json::json!(true),
+								);
 
-							Extension.insert(
-								"state".to_string(),
-								serde_json::json!("activated"),
-							);
+								Extension.insert(
+									"state".to_string(),
+									serde_json::json!("activated"),
+								);
 
-							Extension.insert(
-								"activatedAt".to_string(),
-								serde_json::json!(ActivationNowMillis()),
-							);
+								Extension.insert(
+									"activatedAt".to_string(),
+									serde_json::json!(ActivationNowMillis()),
+								);
 
-							Extension.remove("error");
+								Extension.remove("error");
 
-							Extension.remove("failedAt");
+								Extension.remove("failedAt");
 
-							Extension.remove("missingExtensionDependency");
-						})
-					);
+								Extension.remove("missingExtensionDependency");
+							})
+						);
 
-					None
-				}
-			},
+						None
+					}
+				},
 
-			Ok(Value::Bool(false)) => {
-				Some(serde_json::json!(format!(
-					"Extension host does not know extension '{}'",
-					ExtensionID
-				)))
-			},
+				Ok(Value::Bool(false)) => {
+					Some(serde_json::json!(format!(
+						"Extension host does not know extension '{}'",
+						ExtensionID
+					)))
+				},
 
-			Ok(Other) => {
-				Some(serde_json::json!(format!(
-					"Extension host returned an unexpected $activate reply: {}",
-					Other
-				)))
-			},
+				Ok(Other) => {
+					Some(serde_json::json!(format!(
+						"Extension host returned an unexpected $activate reply: {}",
+						Other
+					)))
+				},
 
-			Err(Error) => {
-				Some(serde_json::json!(format!(
-					"$activate request failed: {}",
-					Error
-				)))
-			},
-		};
-
-		if let Some(Error) = Failure {
+				Err(Error) => {
+					Some(serde_json::json!(format!(
+						"$activate request failed: {}",
+						Error
+					)))
+				},
+			};
+			Eliminated
+		} {
 			let ErrorForUpdate = Error.clone();
 
 			crate::MainThreadWrite!(

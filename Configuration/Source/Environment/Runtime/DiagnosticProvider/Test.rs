@@ -69,10 +69,10 @@ fn suppression_rules_match_configured_fields() {
 
 	assert!(!ByCode.Matches("owner-a", "file:///a.ts", &Rustc));
 
-	let ByObjectCode =
-		Suppression::Rule { Code:Some(json!("E0308")), ..Default::default() };
-
-	assert!(ByObjectCode.Matches("owner-a", "file:///a.rs", &Rustc));
+	assert!(
+		Suppression::Rule { Code:Some(json!("E0308")), ..Default::default() }
+			.Matches("owner-a", "file:///a.rs", &Rustc)
+	);
 
 	let BySeverity =
 		Suppression::Rule { Severity:Some(4), ..Default::default() };
@@ -156,11 +156,12 @@ fn suppression_rules_resolve_inline_and_registered() {
 
 	assert_eq!(Inline[0].Source.as_deref(), Some("eslint"));
 
-	let Many =
+	assert_eq!(
 		Suppression::RulesOf(&json!([{ "source":"eslint" }, { "severity":1 }]))
-			.unwrap_or_else(|_| panic!("array"));
-
-	assert_eq!(Many.len(), 2);
+			.unwrap_or_else(|_| panic!("array"))
+			.len(),
+		2
+	);
 
 	assert!(Suppression::RulesOf(&json!("eslint")).is_err());
 
@@ -194,10 +195,12 @@ fn suppression_rules_resolve_inline_and_registered() {
 
 	assert!(AfterAdd > AfterReplace);
 
-	let Registered =
-		Suppression::RulesOf(&json!(true)).unwrap_or_else(|_| panic!("true"));
-
-	assert_eq!(Registered.len(), 2);
+	assert_eq!(
+		Suppression::RulesOf(&json!(true))
+			.unwrap_or_else(|_| panic!("true"))
+			.len(),
+		2
+	);
 
 	Suppression::Clear();
 
@@ -216,10 +219,13 @@ fn filter_parses_legacy_and_extended_keys() {
 
 	assert!(!Default.SuppressionActive);
 
-	let Legacy = Filter::Spec::Parse(Some(&json!("file:///a.rs")))
-		.unwrap_or_else(|_| panic!("legacy"));
-
-	assert_eq!(Legacy.UriKey.as_deref(), Some("file:///a.rs"));
+	assert_eq!(
+		Filter::Spec::Parse(Some(&json!("file:///a.rs")))
+			.unwrap_or_else(|_| panic!("legacy"))
+			.UriKey
+			.as_deref(),
+		Some("file:///a.rs")
+	);
 
 	let Extended = Filter::Spec::Parse(Some(&json!({
 		"code": "E0308",
@@ -408,42 +414,45 @@ fn history_is_bounded_and_queries_newest_first() {
 
 	HistoryState.PerOwnerCapacity = 2;
 
-	let A1 = History::Record(
-		&mut HistoryState,
-		"owner-a",
-		"file:///a1.rs",
-		vec![Marker(4, Some("eslint"), None, None)],
-		false,
-		"set",
-		10,
-	);
-
-	let A2 = History::Record(
-		&mut HistoryState,
-		"owner-a",
-		"file:///a2.rs",
-		vec![],
-		true,
-		"clear",
-		20,
-	);
-
-	let A3 = History::Record(
-		&mut HistoryState,
-		"owner-a",
-		"file:///a3.rs",
-		vec![Marker(8, Some("rustc"), None, None)],
-		false,
-		"set",
-		30,
-	);
-
 	// Per-owner bound 2 evicted A1.
-	assert_eq!(A1, 1);
+	assert_eq!(
+		History::Record(
+			&mut HistoryState,
+			"owner-a",
+			"file:///a1.rs",
+			vec![Marker(4, Some("eslint"), None, None)],
+			false,
+			"set",
+			10,
+		),
+		1
+	);
 
-	assert_eq!(A2, 2);
+	assert_eq!(
+		History::Record(
+			&mut HistoryState,
+			"owner-a",
+			"file:///a2.rs",
+			vec![],
+			true,
+			"clear",
+			20,
+		),
+		2
+	);
 
-	assert_eq!(A3, 3);
+	assert_eq!(
+		History::Record(
+			&mut HistoryState,
+			"owner-a",
+			"file:///a3.rs",
+			vec![Marker(8, Some("rustc"), None, None)],
+			false,
+			"set",
+			30,
+		),
+		3
+	);
 
 	assert_eq!(HistoryState.Entries.len(), 2);
 
@@ -453,30 +462,32 @@ fn history_is_bounded_and_queries_newest_first() {
 
 	assert_eq!(HistoryState.Entries[1].Uri, "file:///a3.rs");
 
-	let B1 = History::Record(
-		&mut HistoryState,
-		"owner-b",
-		"file:///b1.rs",
-		vec![],
-		false,
-		"clear",
-		40,
-	);
-
-	let B2 = History::Record(
-		&mut HistoryState,
-		"owner-b",
-		"file:///b2.rs",
-		vec![Marker(2, Some("ts"), None, None)],
-		false,
-		"set",
-		50,
-	);
-
 	// Global bound 3 evicted the oldest remaining entry (A2).
-	assert_eq!(B1, 4);
+	assert_eq!(
+		History::Record(
+			&mut HistoryState,
+			"owner-b",
+			"file:///b1.rs",
+			vec![],
+			false,
+			"clear",
+			40,
+		),
+		4
+	);
 
-	assert_eq!(B2, 5);
+	assert_eq!(
+		History::Record(
+			&mut HistoryState,
+			"owner-b",
+			"file:///b2.rs",
+			vec![Marker(2, Some("ts"), None, None)],
+			false,
+			"set",
+			50,
+		),
+		5
+	);
 
 	assert_eq!(HistoryState.Entries.len(), 3);
 

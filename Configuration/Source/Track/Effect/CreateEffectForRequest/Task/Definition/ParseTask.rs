@@ -166,7 +166,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 				.copied()
 				.collect();
 
-			let RawMatchers = Arrays
+			match Arrays
 				.iter()
 				.find(|Matchers| {
 					Matchers
@@ -184,9 +184,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 							Matchers.is_string() || Matchers.is_object()
 						})
 						.copied()
-				});
-
-			match RawMatchers {
+				}) {
 				Some(Value::Array(Matchers)) => Matchers.clone(),
 
 				Some(Matcher @ (Value::String(_) | Value::Object(_))) => {

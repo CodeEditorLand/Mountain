@@ -69,11 +69,10 @@ mod Test {
 
 	#[test]
 	fn Light_Mode_Is_Near_Black_And_Preserves_Alpha() {
-		let Source = vec![10u8, 20, 30, 200];
-
-		let Tinted = Tint(&Source, false);
-
-		assert_eq!(Tinted, vec![20, 20, 20, 200]);
+		assert_eq!(
+			Tint(&vec![10u8, 20, 30, 200], false),
+			vec![20, 20, 20, 200]
+		);
 	}
 
 	#[test]

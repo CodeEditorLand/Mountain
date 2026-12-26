@@ -14,9 +14,14 @@ fn Fn() {
 
 	assert_eq!(State.LookupKeybinding("cmd.a"), None);
 
-	let Stamp = ResolvedKeybindingStamp { Revision:0, Modified:None, Length:0 };
-
-	assert_eq!(State.GetResolvedCache(&Stamp), None);
+	assert_eq!(
+		State.GetResolvedCache(&ResolvedKeybindingStamp {
+			Revision:0,
+			Modified:None,
+			Length:0
+		}),
+		None
+	);
 
 	// Cloning shares the not-yet-started handle and snapshot; it spawns
 	// nothing either.

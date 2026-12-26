@@ -103,10 +103,8 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						TypeKeyReactor::new(Initial, ActorSnapshot),
+						TypeKeyReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

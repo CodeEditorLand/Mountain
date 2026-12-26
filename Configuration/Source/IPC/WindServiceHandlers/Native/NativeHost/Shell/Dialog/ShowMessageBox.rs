@@ -328,20 +328,20 @@ mod Tests {
 
 	#[test]
 	fn Options_Are_Taken_From_The_Object_Argument() {
-		let Proxied = vec![
-			json!(7),
-			json!({ "message": "Save changes?", "title": "FIDDEE" }),
-		];
-
 		assert_eq!(
-			OptionsOf(&Proxied).get("message").and_then(|Each| Each.as_str()),
+			OptionsOf(&vec![
+				json!(7),
+				json!({ "message": "Save changes?", "title": "FIDDEE" }),
+			])
+			.get("message")
+			.and_then(|Each| Each.as_str()),
 			Some("Save changes?")
 		);
 
-		let Direct = vec![json!({ "message": "Direct" })];
-
 		assert_eq!(
-			OptionsOf(&Direct).get("message").and_then(|Each| Each.as_str()),
+			OptionsOf(&vec![json!({ "message": "Direct" })])
+				.get("message")
+				.and_then(|Each| Each.as_str()),
 			Some("Direct")
 		);
 

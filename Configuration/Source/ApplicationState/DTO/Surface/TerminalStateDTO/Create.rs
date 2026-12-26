@@ -82,15 +82,16 @@ impl Struct {
 					HashMap::new();
 
 				for (Key, Raw) in Map {
-					let Entry = match Raw {
-						Value::String(Text) => Some(Text.to_string()),
+					Variables.insert(
+						Key.to_string(),
+						match Raw {
+							Value::String(Text) => Some(Text.to_string()),
 
-						Value::Null => None,
+							Value::Null => None,
 
-						Other => Some(Other.to_string()),
-					};
-
-					Variables.insert(Key.to_string(), Entry);
+							Other => Some(Other.to_string()),
+						},
+					);
 				}
 
 				Some(Variables)

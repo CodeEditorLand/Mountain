@@ -37,17 +37,19 @@ pub(crate) fn Fn(Params:&Value) -> bool {
 		_ => None,
 	};
 
-	let Flag = Options.and_then(|Options| {
-		match Options {
-			Value::Object(Map) => {
-				Map.get("allowTunneling").or_else(|| Map.get("AllowTunneling"))
-			},
+	!matches!(
+		Options.and_then(|Options| {
+			match Options {
+				Value::Object(Map) => {
+					Map.get("allowTunneling")
+						.or_else(|| Map.get("AllowTunneling"))
+				},
 
-			_ => None,
-		}
-	});
-
-	!matches!(Flag, Some(Value::Bool(false)))
+				_ => None,
+			}
+		}),
+		Some(Value::Bool(false))
+	)
 }
 
 #[cfg(test)]

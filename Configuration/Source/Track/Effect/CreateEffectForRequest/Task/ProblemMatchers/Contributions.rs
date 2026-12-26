@@ -110,9 +110,7 @@ impl Struct {
 
 		Name:&str,
 	) -> Option<Value> {
-		let Key = Name.strip_prefix('$').unwrap_or(Name);
-
-		self.Matchers.get(Key).cloned()
+		self.Matchers.get(Name.strip_prefix('$').unwrap_or(Name)).cloned()
 	}
 
 	/// Looks up a contributed named pattern; the leading `$` is optional.
@@ -121,9 +119,7 @@ impl Struct {
 
 		Name:&str,
 	) -> Option<Value> {
-		let Key = Name.strip_prefix('$').unwrap_or(Name);
-
-		self.Patterns.get(Key).cloned()
+		self.Patterns.get(Name.strip_prefix('$').unwrap_or(Name)).cloned()
 	}
 }
 

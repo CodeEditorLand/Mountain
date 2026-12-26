@@ -119,11 +119,9 @@ impl Tasks::Trait for MountainEnvironment {
 				return;
 			}
 
-			let IDString = format!("task-{}", ID);
-
 			Executions.push(
 				serde_json::to_value(TaskExecutionDTOOf(
-					&IDString,
+					&format!("task-{}", ID),
 					&Entry,
 					Task.as_ref(),
 				))

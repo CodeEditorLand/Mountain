@@ -40,9 +40,10 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		let Data = Right[Type_End..].trim_start().to_string();
-
-		Rows.insert(Name.to_string(), (Type.to_string(), Data));
+		Rows.insert(
+			Name.to_string(),
+			(Type.to_string(), Right[Type_End..].trim_start().to_string()),
+		);
 	}
 
 	Rows
@@ -54,15 +55,13 @@ mod Test {
 
 	#[test]
 	fn Parses_String_And_Dword_Rows() {
-		let Output = "\
+		let Parsed = Rows("\
 HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings
     AutoConfigURL    REG_SZ    http://wpad.example/proxy.pac
     ProxyEnable    REG_DWORD    0x1
     ProxyOverride    REG_SZ    <local>;*.internal
     ProxyServer    REG_SZ    http=10.0.0.1:3128;https=10.0.0.2:8443
-";
-
-		let Parsed = Rows(Output);
+");
 
 		assert_eq!(
 			Parsed.get("ProxyEnable"),
@@ -84,13 +83,13 @@ HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settin
 
 	#[test]
 	fn Skips_Non_String_Types_And_Header_Lines() {
-		let Output = "\
+		let Parsed = Rows(
+			"\
 HKEY_CURRENT_USER\\Environment
     Binary    REG_BINARY    00FF01
     Path    REG_EXPAND_SZ    %USERPROFILE%\\bin
-";
-
-		let Parsed = Rows(Output);
+",
+		);
 
 		assert_eq!(Parsed.len(), 1);
 

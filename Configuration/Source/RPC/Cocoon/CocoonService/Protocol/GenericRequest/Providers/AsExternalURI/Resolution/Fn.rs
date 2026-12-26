@@ -36,13 +36,11 @@ pub async fn Fn(
 		},
 	};
 
-	let Resolved = if AllowTunneling {
+	match if AllowTunneling {
 		super::ResolveWithTunnel::Fn(&Parsed, Environment).await
 	} else {
 		Ok(Parsed)
-	};
-
-	match Resolved {
+	} {
 		Ok(Resolved) => {
 			FileSystem::Ok::Fn(RequestID, &super::Components::Fn(&Resolved))
 		},

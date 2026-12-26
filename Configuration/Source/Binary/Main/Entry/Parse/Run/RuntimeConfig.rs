@@ -52,10 +52,11 @@ pub fn FromEnv() -> Config {
 
 	let MaxBlocking = std::env::var("LAND_RUNTIME_MAX_BLOCKING").ok();
 
-	let Available =
-		std::thread::available_parallelism().map(|N| N.get()).unwrap_or(1);
-
-	Resolve(Workers.as_deref(), MaxBlocking.as_deref(), Available)
+	Resolve(
+		Workers.as_deref(),
+		MaxBlocking.as_deref(),
+		std::thread::available_parallelism().map(|N| N.get()).unwrap_or(1),
+	)
 }
 
 /// Pure resolution and clamping used by `FromEnv`.
@@ -207,24 +208,30 @@ mod Tests {
 				.build()
 				.expect("clamped config must satisfy Tokio's builder asserts");
 
-		let BlockingName = Built.block_on(async {
-			tokio::task::spawn_blocking(|| {
-				std::thread::current().name().map(str::to_string)
-			})
-			.await
-			.expect("blocking task")
-		});
+		assert_eq!(
+			Built
+				.block_on(async {
+					tokio::task::spawn_blocking(|| {
+						std::thread::current().name().map(str::to_string)
+					})
+					.await
+					.expect("blocking task")
+				})
+				.as_deref(),
+			Some(THREAD_NAME)
+		);
 
-		assert_eq!(BlockingName.as_deref(), Some(THREAD_NAME));
-
-		let WorkerName = Built.block_on(async {
-			tokio::spawn(async {
-				std::thread::current().name().map(str::to_string)
-			})
-			.await
-			.expect("worker task")
-		});
-
-		assert_eq!(WorkerName.as_deref(), Some(THREAD_NAME));
+		assert_eq!(
+			Built
+				.block_on(async {
+					tokio::spawn(async {
+						std::thread::current().name().map(str::to_string)
+					})
+					.await
+					.expect("worker task")
+				})
+				.as_deref(),
+			Some(THREAD_NAME)
+		);
 	}
 }

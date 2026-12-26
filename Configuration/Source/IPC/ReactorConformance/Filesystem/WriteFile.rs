@@ -38,14 +38,12 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 	std::fs::create_dir(&Sub).expect("create writeFile fixture directory");
 
-	let Base64Payload = B64.encode([0u8, 1, 2, 250, 251]);
-
 	let Shapes:Vec<(&str, Value, Vec<u8>)> = vec![
 		("string-content", json!("hello world"), b"hello world".to_vec()),
 		("byte-array-content", json!([0, 1, 255]), vec![0, 1, 255]),
 		(
 			"base64-buffer-content",
-			json!({ "buffer":Base64Payload }),
+			json!({ "buffer":B64.encode([0u8, 1, 2, 250, 251]) }),
 			vec![0, 1, 2, 250, 251],
 		),
 		("empty-string-content", json!(""), Vec::new()),
@@ -128,15 +126,14 @@ async fn Write_Case(
 
 	let Fast_Path = Sub.join(format!("shape-{Index}-fast.bin"));
 
-	let Direct_Args = vec![
-		json!(Direct_Path.to_string_lossy().into_owned()),
-		Content.clone(),
-	];
-
 	let Fast_Args =
 		vec![json!(Fast_Path.to_string_lossy().into_owned()), Content];
 
-	let Direct = FileWriteNative(Direct_Args).await;
+	let Direct = FileWriteNative(vec![
+		json!(Direct_Path.to_string_lossy().into_owned()),
+		Content.clone(),
+	])
+	.await;
 
 	let Fast =
 		crate::IPC::ReactorCommands::Dispatch::Try::Fn(Wire, &Fast_Args).await;

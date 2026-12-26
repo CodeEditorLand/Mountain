@@ -50,17 +50,18 @@ fn Fn() {
 					)
 					.await;
 
-				let ResultsStored = Handle
-					.StoreTestResults(
-						&RunIdentifier,
-						vec![ResultRecord(
-							&format!("test{Index}"),
-							TestRunStatus::Enum::Passed,
-						)],
-					)
-					.await;
-
-				(StatusUpdated, ResultsStored)
+				(
+					StatusUpdated,
+					Handle
+						.StoreTestResults(
+							&RunIdentifier,
+							vec![ResultRecord(
+								&format!("test{Index}"),
+								TestRunStatus::Enum::Passed,
+							)],
+						)
+						.await,
+				)
 			}));
 		}
 
@@ -165,9 +166,10 @@ fn Fn() {
 			assert!(Task.await.expect("status task"));
 		}
 
-		let FinalStatus = Handle.Run("shared").expect("shared run").Status;
-
-		assert!(Statuses.contains(&FinalStatus));
+		assert!(
+			Statuses
+				.contains(&Handle.Run("shared").expect("shared run").Status)
+		);
 
 		assert_eq!(SharedRun.Status, TestRunStatus::Enum::Queued);
 	});

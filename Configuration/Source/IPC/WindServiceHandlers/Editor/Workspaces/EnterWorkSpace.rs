@@ -142,14 +142,13 @@ pub async fn Fn(
 							let Folders:Vec<WorkSpaceFolderStateDTO> =
 								match url::Url::from_file_path(&FilePathBuf) {
 									Ok(ConfigURI) => {
-										let Configured = Workspace
-											.get("folders")
-											.and_then(Value::as_array)
-											.map(Vec::as_slice)
-											.unwrap_or(&[]);
-
 										ToWorkspaceFolders::Fn(
-											Configured, &ConfigURI,
+											Workspace
+												.get("folders")
+												.and_then(Value::as_array)
+												.map(Vec::as_slice)
+												.unwrap_or(&[]),
+											&ConfigURI,
 										)
 										.into_iter()
 										.filter_map(|Folder| {

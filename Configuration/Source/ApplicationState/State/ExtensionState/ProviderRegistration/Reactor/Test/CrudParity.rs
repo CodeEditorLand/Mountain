@@ -129,7 +129,7 @@ fn Fn() {
 
 		let mut Scanned = Vec::new();
 
-		let Broke =
+		assert_eq!(
 			State.LanguageProviders.scan::<u64, u32>(.., |Handle, _| {
 				Scanned.push(*Handle);
 
@@ -138,21 +138,22 @@ fn Fn() {
 				}
 
 				std::ops::ControlFlow::Continue(())
-			});
-
-		assert_eq!(Broke, Some(7));
+			}),
+			Some(7)
+		);
 
 		assert_eq!(Scanned, vec![3, 7]);
 
 		let mut Counted = 0usize;
 
-		let NeverBroke = State.LanguageProviders.scan::<u64, ()>(.., |_, _| {
-			Counted += 1;
+		assert_eq!(
+			State.LanguageProviders.scan::<u64, ()>(.., |_, _| {
+				Counted += 1;
 
-			std::ops::ControlFlow::Continue(())
-		});
-
-		assert_eq!(NeverBroke, None);
+				std::ops::ControlFlow::Continue(())
+			}),
+			None
+		);
 
 		assert_eq!(Counted, 2);
 

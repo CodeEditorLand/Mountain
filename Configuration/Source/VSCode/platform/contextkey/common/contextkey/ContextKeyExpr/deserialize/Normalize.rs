@@ -48,17 +48,25 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 		},
 
 		WhenExpression::And(Parts) => {
-			let Normalized:Vec<WhenExpression> =
-				Parts.into_iter().map(Fn).collect();
-
-			NormalizeAnd(Normalized, true)
+			NormalizeAnd(
+				{
+					let Eliminated:Vec<WhenExpression> =
+						Parts.into_iter().map(Fn).collect();
+					Eliminated
+				},
+				true,
+			)
 		},
 
 		WhenExpression::Or(Parts) => {
-			let Normalized:Vec<WhenExpression> =
-				Parts.into_iter().map(Fn).collect();
-
-			NormalizeOr(Normalized, true)
+			NormalizeOr(
+				{
+					let Eliminated:Vec<WhenExpression> =
+						Parts.into_iter().map(Fn).collect();
+					Eliminated
+				},
+				true,
+			)
 		},
 	}
 }
@@ -117,9 +125,7 @@ pub(crate) fn NormalizeAnd(
 			None => break,
 		};
 
-		let LastElement = Expr.remove(OrIndex);
-
-		let LastParts = match LastElement {
+		let LastParts = match Expr.remove(OrIndex) {
 			WhenExpression::Or(Parts) => Parts,
 
 			_ => unreachable!(),
@@ -127,19 +133,21 @@ pub(crate) fn NormalizeAnd(
 
 		let SecondToLast = Expr.pop().unwrap();
 
-		let IsFinished = Expr.is_empty();
-
-		let Distributed:Vec<WhenExpression> = LastParts
-			.into_iter()
-			.map(|Element| {
-				NormalizeAnd(
-					vec![Element, SecondToLast.clone()],
-					ExtraRedundantCheck,
-				)
-			})
-			.collect();
-
-		let ResultElement = NormalizeOr(Distributed, IsFinished);
+		let ResultElement = NormalizeOr(
+			{
+				let Eliminated:Vec<WhenExpression> = LastParts
+					.into_iter()
+					.map(|Element| {
+						NormalizeAnd(
+							vec![Element, SecondToLast.clone()],
+							ExtraRedundantCheck,
+						)
+					})
+					.collect();
+				Eliminated
+			},
+			Expr.is_empty(),
+		);
 
 		if matches!(ResultElement, WhenExpression::False) {
 			return WhenExpression::False;

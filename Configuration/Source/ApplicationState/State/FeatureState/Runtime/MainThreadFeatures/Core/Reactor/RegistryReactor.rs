@@ -157,12 +157,11 @@ impl Reactor for RegistryReactor {
 			},
 
 			Command::Append { key, item, reply } => {
-				let Slot = self
-					.Entries
-					.entry(key)
-					.or_insert_with(|| Arc::new(Value::Array(Vec::new())));
-
-				let Stored = Arc::make_mut(Slot);
+				let Stored = Arc::make_mut(
+					self.Entries
+						.entry(key)
+						.or_insert_with(|| Arc::new(Value::Array(Vec::new()))),
+				);
 
 				if !Stored.is_array() {
 					*Stored = Value::Array(Vec::new());
@@ -178,12 +177,11 @@ impl Reactor for RegistryReactor {
 			},
 
 			Command::AppendField { key, field, item, reply } => {
-				let Entry = self
-					.Entries
-					.entry(key)
-					.or_insert_with(|| Arc::new(json!({})));
-
-				let Stored = Arc::make_mut(Entry);
+				let Stored = Arc::make_mut(
+					self.Entries
+						.entry(key)
+						.or_insert_with(|| Arc::new(json!({}))),
+				);
 
 				if !Stored.is_object() {
 					*Stored = json!({});
@@ -239,12 +237,11 @@ impl Reactor for RegistryReactor {
 			},
 
 			Command::Increment { key, reply } => {
-				let Entry = self
-					.Entries
-					.entry(key)
-					.or_insert_with(|| Arc::new(json!(0)));
-
-				let Stored = Arc::make_mut(Entry);
+				let Stored = Arc::make_mut(
+					self.Entries
+						.entry(key)
+						.or_insert_with(|| Arc::new(json!(0))),
+				);
 
 				let Current = Stored.as_u64().unwrap_or(0).saturating_add(1);
 

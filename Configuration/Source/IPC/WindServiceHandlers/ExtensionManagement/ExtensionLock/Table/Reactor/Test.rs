@@ -457,8 +457,6 @@ fn handlers_release_window() {
 
 		let WindowA = "reactor-window-a";
 
-		let WindowB = "reactor-window-b";
-
 		assert!(
 			Acquire(vec![
 				json!(WindowA),
@@ -488,7 +486,7 @@ fn handlers_release_window() {
 		tokio::time::sleep(Duration::from_millis(20)).await;
 
 		let OtherWindowWaiter = tokio::spawn(Acquire(vec![
-			json!(WindowB),
+			json!("reactor-window-b"),
 			json!("window-waiter-other"),
 			json!(ExtensionA),
 		]));
@@ -501,23 +499,21 @@ fn handlers_release_window() {
 
 		ReleaseWindow(WindowA);
 
-		let SameResult = timeout(Duration::from_secs(1), SameWindowWaiter)
-			.await
-			.expect("same-window waiter resolves")
-			.expect("join");
-
 		assert!(
-			SameResult.is_err(),
+			timeout(Duration::from_secs(1), SameWindowWaiter)
+				.await
+				.expect("same-window waiter resolves")
+				.expect("join")
+				.is_err(),
 			"same-window waiter is cancelled by window release"
 		);
 
-		let OtherResult = timeout(Duration::from_secs(1), OtherWindowWaiter)
-			.await
-			.expect("other-window waiter granted")
-			.expect("join");
-
 		assert!(
-			OtherResult.is_ok(),
+			timeout(Duration::from_secs(1), OtherWindowWaiter)
+				.await
+				.expect("other-window waiter granted")
+				.expect("join")
+				.is_ok(),
 			"other-window waiter receives the freed lock"
 		);
 
@@ -559,9 +555,11 @@ fn handlers_concurrent_acquire_release() {
 			Tasks.push(tokio::spawn(async move {
 				assert!(Acquire(Request(&Extension, &RequestID)).await.is_ok());
 
-				let Now = Active.fetch_add(1, Ordering::SeqCst) + 1;
-
-				assert_eq!(Now, 1, "exclusive holder for {RequestID}");
+				assert_eq!(
+					(Active.fetch_add(1, Ordering::SeqCst) + 1),
+					1,
+					"exclusive holder for {RequestID}"
+				);
 
 				tokio::task::yield_now().await;
 

@@ -199,12 +199,14 @@ async fn Fn() {
 		.await
 		.expect("registered");
 
-	let Removed = State
-		.UnregisterDebugConfigurationProviderByHandle(2)
-		.await
-		.expect("removed");
-
-	assert_eq!(Removed.ProviderHandle, 2);
+	assert_eq!(
+		State
+			.UnregisterDebugConfigurationProviderByHandle(2)
+			.await
+			.expect("removed")
+			.ProviderHandle,
+		2
+	);
 
 	assert!(State.GetDebugConfigurationProvider("chrome").is_none());
 
@@ -285,12 +287,14 @@ async fn Fn() {
 			.is_none()
 	);
 
-	let RemovedFactory = State
-		.UnregisterDebugAdapterDescriptorFactoryByHandle(31)
-		.await
-		.expect("removed");
-
-	assert_eq!(RemovedFactory.FactoryHandle, 31);
+	assert_eq!(
+		State
+			.UnregisterDebugAdapterDescriptorFactoryByHandle(31)
+			.await
+			.expect("removed")
+			.FactoryHandle,
+		31
+	);
 
 	assert!(State.GetDebugAdapterDescriptorFactory("node").is_none());
 

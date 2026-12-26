@@ -191,9 +191,7 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 			let Word = &Source[Start..End];
 
-			let IsKey = Scan::NextNonWhitespace(Source, End) == Some(b'=');
-
-			let Scope_ = if IsKey {
+			let Scope_ = if Scan::NextNonWhitespace(Source, End) == Some(b'=') {
 				Scope::Property
 			} else if Word == "true" || Word == "false" {
 				Scope::Constant

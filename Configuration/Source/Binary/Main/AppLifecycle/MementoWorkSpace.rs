@@ -355,9 +355,9 @@ fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 
 	#[cfg(feature = "ReactorMementos")]
 	{
-		let Handle = &app_state.Configuration.MementoWorkSpaceStorage;
-
-		if !Handle.SeedInitial(Loaded.clone()) {
+		if !(&app_state.Configuration.MementoWorkSpaceStorage)
+			.SeedInitial(Loaded.clone())
+		{
 			let Configuration = app_state.Configuration.clone();
 
 			match tokio::runtime::Handle::try_current() {

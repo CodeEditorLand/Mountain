@@ -92,14 +92,12 @@ fn guard_drop_releases_queued_waiter() {
 
 		Barrier.await.expect("barrier reply");
 
-		let Pending = Guard {
+		drop(Guard {
 			ExtensionID:Extension.to_string(),
 			RequestID:"guard-waiter-queued".to_string(),
 			Actor,
 			Armed:true,
-		};
-
-		drop(Pending);
+		});
 
 		// Cleanup drops the queued waiter's reply sender, cancelling it.
 		assert!(

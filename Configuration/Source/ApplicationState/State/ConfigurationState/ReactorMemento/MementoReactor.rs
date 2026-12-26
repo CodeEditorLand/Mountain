@@ -67,17 +67,17 @@ impl Reactor for MementoReactor {
 	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
 		match command {
 			Command::GetValue { key, reply } => {
-				let Stored =
-					self.Map.read(key.as_str(), |_, Value| Value.clone());
-
-				let _ = reply.send(Stored);
+				let _ = reply.send(
+					self.Map.read(key.as_str(), |_, Value| Value.clone()),
+				);
 			},
 
 			Command::GetAll { reply } => {
-				let All:HashMap<String, Value> =
-					self.Map.range_cloned::<String, _>(..).collect();
-
-				let _ = reply.send(All);
+				let _ = reply.send({
+					let Eliminated:HashMap<String, Value> =
+						self.Map.range_cloned::<String, _>(..).collect();
+					Eliminated
+				});
 			},
 
 			Command::SetValue { key, value, reply } => {

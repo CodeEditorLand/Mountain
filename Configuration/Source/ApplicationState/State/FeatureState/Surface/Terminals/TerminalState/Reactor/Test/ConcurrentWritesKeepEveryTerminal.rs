@@ -34,9 +34,7 @@ fn Fn() {
 
 		assert_eq!(State.Count(), 32);
 
-		let All = State.GetAll();
-
-		assert_eq!(All.len(), 32);
+		assert_eq!(State.GetAll().len(), 32);
 
 		for Index in 1..=32u64 {
 			assert!(State.Contains(Index));

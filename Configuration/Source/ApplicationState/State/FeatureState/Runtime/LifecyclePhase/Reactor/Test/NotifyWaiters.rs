@@ -40,15 +40,16 @@ fn Fn() {
 		// snapshot is already visible when it resumes.
 		State.SetPhase(Ready).await;
 
-		let Seen = tokio::time::timeout(
-			std::time::Duration::from_secs(1),
-			&mut Waiter,
-		)
-		.await
-		.expect("waiter woken by forward transition")
-		.expect("waiter task");
-
-		assert_eq!(Seen, Ready);
+		assert_eq!(
+			tokio::time::timeout(
+				std::time::Duration::from_secs(1),
+				&mut Waiter,
+			)
+			.await
+			.expect("waiter woken by forward transition")
+			.expect("waiter task"),
+			Ready
+		);
 
 		assert_eq!(State.GetPhase(), Ready);
 
@@ -70,15 +71,16 @@ fn Fn() {
 
 		State.SetPhase(Restored).await;
 
-		let Seen = tokio::time::timeout(
-			std::time::Duration::from_secs(1),
-			&mut Second,
-		)
-		.await
-		.expect("second waiter woken by forward transition")
-		.expect("second waiter task");
-
-		assert_eq!(Seen, Restored);
+		assert_eq!(
+			tokio::time::timeout(
+				std::time::Duration::from_secs(1),
+				&mut Second,
+			)
+			.await
+			.expect("second waiter woken by forward transition")
+			.expect("second waiter task"),
+			Restored
+		);
 	});
 }
 

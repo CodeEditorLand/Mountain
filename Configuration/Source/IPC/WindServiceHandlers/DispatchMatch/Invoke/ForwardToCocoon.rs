@@ -422,15 +422,16 @@ pub mod Classify {
 			None => Command,
 		};
 
-		let Method = match Command
-			.rfind(|Character| Character == ':' || Character == '.')
-		{
-			Some(Index) => &Command[Index + 1..],
+		(
+			Namespace,
+			match Command
+				.rfind(|Character| Character == ':' || Character == '.')
+			{
+				Some(Index) => &Command[Index + 1..],
 
-			None => Command,
-		};
-
-		(Namespace, Method)
+				None => Command,
+			},
+		)
 	}
 
 	/// Whether `Command` is a notification/event rather than a request.
@@ -680,11 +681,14 @@ pub mod Forward {
 				Ok(Response) => Ok(Response),
 
 				Err(Error) => {
-					let ReasonCode = Failure::ReasonOf(&Error);
-
 					let Detail = Error.to_string();
 
-					Failure::RequestFailed(Domain, Command, ReasonCode, &Detail)
+					Failure::RequestFailed(
+						Domain,
+						Command,
+						Failure::ReasonOf(&Error),
+						&Detail,
+					)
 				},
 			}
 		} else {
@@ -739,8 +743,6 @@ pub mod Deferred {
 				"CocoonDeferredNotificationDegraded",
 			);
 
-			let GapTotal = Gaps.total();
-
 			crate::dev_log!(
 				"ipc",
 				"warn: [NodeDeferred] notification {} deferred but Cocoon \
@@ -751,7 +753,7 @@ pub mod Deferred {
 				Error,
 				Tier,
 				Flags.bits(),
-				GapTotal
+				Gaps.total()
 			);
 
 			Discard::Ack::Fn(Reason::New("CocoonDeferredNotificationDegraded"))
@@ -864,14 +866,15 @@ mod Test {
 	fn notification_degradation_is_a_typed_ack_with_bounded_gap() {
 		let Before = Accounting::Shared().Snapshot();
 
-		let Outcome = Failure::NotificationDegraded(
-			"telemetry",
-			"telemetry:log",
-			"CocoonNotificationDegraded",
-			"no Tokio runtime; notification not scheduled",
+		assert_eq!(
+			Failure::NotificationDegraded(
+				"telemetry",
+				"telemetry:log",
+				"CocoonNotificationDegraded",
+				"no Tokio runtime; notification not scheduled",
+			),
+			Ok(Value::Null)
 		);
-
-		assert_eq!(Outcome, Ok(Value::Null));
 
 		let After = Accounting::Shared().Snapshot();
 
@@ -898,11 +901,9 @@ mod Test {
 		let Recorded = Accounting::GAP_CAPACITY + 100;
 
 		for Index in 0..Recorded {
-			let Command = format!("test:request{}", Index);
-
 			Recorder.RecordRequestFailure(
 				"test",
-				&Command,
+				&format!("test:request{}", Index),
 				"CocoonRPCError",
 				&Long,
 			);
@@ -1016,17 +1017,18 @@ mod Test {
 
 		assert!(Error.contains("gap_total="));
 
-		let After = Accounting::Shared().Snapshot();
-
-		assert!(After.request_failures >= Before.request_failures + 1);
+		assert!(
+			Accounting::Shared().Snapshot().request_failures
+				>= Before.request_failures + 1
+		);
 	}
 
 	#[tokio::test]
 	async fn notification_forward_returns_typed_ack() {
-		let Outcome =
-			Forward::Send("telemetry", "telemetry:log", json!([{}])).await;
-
-		assert_eq!(Outcome, Ok(Value::Null));
+		assert_eq!(
+			Forward::Send("telemetry", "telemetry:log", json!([{}])).await,
+			Ok(Value::Null)
+		);
 	}
 }
 
@@ -1084,20 +1086,18 @@ mod DeferredTest {
 
 	#[test]
 	fn rejected_deferred_notification_is_a_degraded_ack() {
-		let Before = crate::IPC::ReactorCoverage::Gap::Ring::Fn().total();
-
-		let Error = "Cocoon rejected the notification".to_string();
-
-		let Outcome = Deferred::Rejected(
-			"cocoonforward:onDidRejected",
-			"NodeDeferred",
-			&Error,
+		assert_eq!(
+			Deferred::Rejected(
+				"cocoonforward:onDidRejected",
+				"NodeDeferred",
+				&"Cocoon rejected the notification".to_string(),
+			),
+			Ok(Value::Null)
 		);
 
-		assert_eq!(Outcome, Ok(Value::Null));
-
-		let After = crate::IPC::ReactorCoverage::Gap::Ring::Fn().total();
-
-		assert!(After >= Before + 1);
+		assert!(
+			crate::IPC::ReactorCoverage::Gap::Ring::Fn().total()
+				>= crate::IPC::ReactorCoverage::Gap::Ring::Fn().total() + 1
+		);
 	}
 }

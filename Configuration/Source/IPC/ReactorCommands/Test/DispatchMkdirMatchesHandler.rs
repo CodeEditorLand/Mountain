@@ -9,9 +9,6 @@ fn Fn() {
 
 		let Wire = Store::Foundation::Vocabulary::IPC::File_Mkdir;
 
-		let Invalid =
-			"File path must be a string or URI object with path/fsPath field";
-
 		let Dir = Support::Fn("mkdir");
 
 		// `file:mkdir` creates the whole directory tree recursively and returns
@@ -36,11 +33,14 @@ fn Fn() {
 		// URI object input decodes to the same native path.
 		let UriDir = Dir.join("uri-dir");
 
-		let UriArgs =
-			vec![json!({ "scheme":"file", "fsPath":UriDir.to_string_lossy() })];
-
 		assert_eq!(
-			Dispatch::Try::Fn(Wire, &UriArgs).await,
+			Dispatch::Try::Fn(
+				Wire,
+				&vec![
+					json!({ "scheme":"file", "fsPath":UriDir.to_string_lossy() })
+				]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 
@@ -75,7 +75,8 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[json!(42)]).await,
-			Some(Err(Invalid.to_string()))
+
+			Some(Err("File path must be a string or URI object with path/fsPath field".to_string()))
 		);
 
 		let _ = std::fs::remove_dir_all(&Dir);

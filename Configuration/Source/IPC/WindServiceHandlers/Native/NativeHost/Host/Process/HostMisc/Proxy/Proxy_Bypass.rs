@@ -124,10 +124,10 @@ pub(crate) fn Fn(Patterns:&str, Host:&str, Port:Option<u16>) -> bool {
 fn Split_Port(Pattern:&str) -> (&str, Option<u16>) {
 	if let Some(Rest) = Pattern.strip_prefix('[') {
 		if let Some((Host, After)) = Rest.split_once(']') {
-			let Port =
-				After.strip_prefix(':').and_then(|P| P.parse::<u16>().ok());
-
-			return (Host, Port);
+			return (
+				Host,
+				After.strip_prefix(':').and_then(|P| P.parse::<u16>().ok()),
+			);
 		}
 	}
 
@@ -186,9 +186,7 @@ fn Ipv4(Text:&str) -> Option<u32> {
 			return None;
 		}
 
-		let Octet = Part.parse::<u8>().ok()?;
-
-		Value_ = (Value_ << 8) | u32::from(Octet);
+		Value_ = (Value_ << 8) | u32::from(Part.parse::<u8>().ok()?);
 	}
 
 	Some(Value_)

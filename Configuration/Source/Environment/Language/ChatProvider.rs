@@ -681,7 +681,7 @@ impl Chat::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Chat;
 
 		for Key in State.ContextProviders.Keys() {
-			let Matches = Key == ProviderID
+			if Key == ProviderID
 				|| State
 					.ContextProviders
 					.Get(&Key)
@@ -691,9 +691,8 @@ impl Chat::Trait for MountainEnvironment {
 							.and_then(Value::as_str)
 							.map(|Text| Text == ProviderID.as_str())
 					})
-					.unwrap_or(false);
-
-			if Matches {
+					.unwrap_or(false)
+			{
 				crate::MainThreadWrite!(State.ContextProviders, Remove(&Key));
 
 				crate::MainThreadWrite!(State.ContextItems, Remove(&Key));

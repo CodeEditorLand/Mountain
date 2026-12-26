@@ -7,12 +7,13 @@
 /// and the sidecar call is fire-and-forget. They are not provider invocations
 /// and stay on `SendLifecycleNotification` under `ReactorProviders`.
 pub(crate) async fn Fn(Method:&str, Arguments:Vec<Value>) -> Value {
-	let Handle =
-		Arguments.first().and_then(Value::as_u64).map(|Value_| Value_ as u32);
-
 	let Pid = Arguments.get(1).and_then(Value::as_u64);
 
-	match (Method, Handle, Pid) {
+	match (
+		Method,
+		Arguments.first().and_then(Value::as_u64).map(|Value_| Value_ as u32),
+		Pid,
+	) {
 		("$freeInlineCompletionsList", Some(Handle), Some(Pid)) => {
 			Lifecycle::ReleaseInlineList(Handle, Pid);
 		},

@@ -35,20 +35,6 @@ pub const DefaultTimeout:u64 = 30_000;
 pub fn Fn(Request:&Request::Struct) -> String {
 	let (Method, Params, Timeout, Correlation) = match &Request.Json {
 		Some(Json) => {
-			let Method = match Json.get("method").and_then(Value::as_str) {
-				Some(Each) if !Each.trim().is_empty() => {
-					Each.trim().to_string()
-				},
-
-				_ => {
-					return Reply::Err(Failure::New(
-						"usage",
-						"usage: {\"form\":\"call\",\"method\":\"<ipc-method>\",\
-					 \"params\":<json>}",
-					));
-				},
-			};
-
 			let Params =
 				Json.get("params").cloned().unwrap_or_else(|| json!([]));
 
@@ -62,7 +48,24 @@ pub fn Fn(Request:&Request::Struct) -> String {
 				.and_then(Value::as_str)
 				.map(str::to_string);
 
-			(Method, Params, Timeout, Correlation)
+			(
+				match Json.get("method").and_then(Value::as_str) {
+					Some(Each) if !Each.trim().is_empty() => {
+						Each.trim().to_string()
+					},
+
+					_ => {
+						return Reply::Err(Failure::New(
+							"usage",
+							"usage: {\"form\":\"call\",\"method\":\"<ipc-method>\",\
+					 \"params\":<json>}",
+						));
+					},
+				},
+				Params,
+				Timeout,
+				Correlation,
+			)
 		},
 
 		None => {
@@ -82,22 +85,25 @@ pub fn Fn(Request:&Request::Struct) -> String {
 				));
 			}
 
-			let Params = if Remainder.is_empty() {
-				json!([])
-			} else {
-				match serde_json::from_str::<Value>(Remainder) {
-					Ok(Each) => Each,
+			(
+				Method.to_string(),
+				if Remainder.is_empty() {
+					json!([])
+				} else {
+					match serde_json::from_str::<Value>(Remainder) {
+						Ok(Each) => Each,
 
-					Err(Error) => {
-						return Reply::Err(Failure::New(
-							"parse",
-							format!("invalid params JSON: {Error}"),
-						));
-					},
-				}
-			};
-
-			(Method.to_string(), Params, DefaultTimeout, None)
+						Err(Error) => {
+							return Reply::Err(Failure::New(
+								"parse",
+								format!("invalid params JSON: {Error}"),
+							));
+						},
+					}
+				},
+				DefaultTimeout,
+				None,
+			)
 		},
 	};
 
@@ -133,15 +139,15 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let TaskMethod = Method.clone();
 
 	tauri::async_runtime::spawn(async move {
-		let Outcome = DispatchRendererMethod::Fn(
-			&Transport,
-			TaskMethod,
-			Params,
-			Correlation,
-		)
-		.await;
-
-		let _ = Sender.send(Outcome);
+		let _ = Sender.send(
+			DispatchRendererMethod::Fn(
+				&Transport,
+				TaskMethod,
+				Params,
+				Correlation,
+			)
+			.await,
+		);
 	});
 
 	match Receiver.recv_timeout(std::time::Duration::from_millis(Timeout)) {

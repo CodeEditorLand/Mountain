@@ -70,9 +70,11 @@ impl ApplicationRunTime {
 		if let Some(WorkSpaceMementoPath) =
 			WorkSpaceMementoPath.filter(|Path| !Path.as_os_str().is_empty())
 		{
-			let WorkSpaceMemento = AppState.Configuration.GetWorkSpaceMemento();
-
-			MementoSaver::Fn(&WorkSpaceMementoPath, &WorkSpaceMemento).await?;
+			MementoSaver::Fn(
+				&WorkSpaceMementoPath,
+				&AppState.Configuration.GetWorkSpaceMemento(),
+			)
+			.await?;
 		}
 
 		Ok(())

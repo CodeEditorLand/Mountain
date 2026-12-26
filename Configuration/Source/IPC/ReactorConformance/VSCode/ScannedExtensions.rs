@@ -281,12 +281,18 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(State.Count(), 2);
 
-					let Replacement = HashMap::from([
-						("new.x".to_string(), Description("new.x", "2.0.0")),
-						("new.y".to_string(), Description("new.y", "3.0.0")),
-					]);
-
-					State.SetAll(Replacement).await;
+					State
+						.SetAll(HashMap::from([
+							(
+								"new.x".to_string(),
+								Description("new.x", "2.0.0"),
+							),
+							(
+								"new.y".to_string(),
+								Description("new.y", "3.0.0"),
+							),
+						]))
+						.await;
 
 					assert_eq!(State.Count(), 2);
 

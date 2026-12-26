@@ -13,11 +13,11 @@ use std::time::Duration;
 
 /// How long to wait for one reply line.
 pub fn Fn() -> Duration {
-	let Millis = std::env::var("LAND_REPL_TIMEOUT_MS")
-		.ok()
-		.and_then(|Each| Each.trim().parse::<u64>().ok())
-		.unwrap_or(5000)
-		.clamp(100, 600_000);
-
-	Duration::from_millis(Millis)
+	Duration::from_millis(
+		std::env::var("LAND_REPL_TIMEOUT_MS")
+			.ok()
+			.and_then(|Each| Each.trim().parse::<u64>().ok())
+			.unwrap_or(5000)
+			.clamp(100, 600_000),
+	)
 }

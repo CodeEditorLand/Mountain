@@ -43,36 +43,28 @@ mod Tests {
 	/// remains usable.
 	#[test]
 	fn MissingFilesystemCandidateIsNotUsableButPathFallbackIs() {
-		let Missing = ResolvedNode::Struct {
+		assert!(!Fn(&ResolvedNode::Struct {
 			Path:PathBuf::from(
 				"mountain-node-binary-that-does-not-exist-9f3a7c",
 			),
 
 			Source:NodeSource::Enum::Nvm,
-		};
+		}));
 
-		assert!(!Fn(&Missing));
-
-		let Fallback = ResolvedNode::Struct {
+		assert!(Fn(&ResolvedNode::Struct {
 			Path:PathBuf::from("node"),
 
 			Source:NodeSource::Enum::Path,
-		};
-
-		assert!(Fn(&Fallback));
+		}));
 	}
 
 	/// Asserts an existing filesystem candidate is usable.
 	#[test]
 	fn ExistingCandidateIsUsable() {
-		let Existing = std::env::current_exe().expect("current exe");
-
-		let Candidate = ResolvedNode::Struct {
-			Path:Existing,
+		assert!(Fn(&ResolvedNode::Struct {
+			Path:std::env::current_exe().expect("current exe"),
 
 			Source:NodeSource::Enum::Shipped,
-		};
-
-		assert!(Fn(&Candidate));
+		}));
 	}
 }

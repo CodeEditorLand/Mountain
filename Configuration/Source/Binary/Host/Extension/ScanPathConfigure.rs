@@ -68,9 +68,7 @@ pub fn Fn(
 	let mut ScanPathsGuard =
 		AppState.Extension.Registry.ExtensionScanPaths.lock();
 
-	let ScanPaths = AppendResolvedPaths(&mut ScanPathsGuard);
-
-	Ok(ScanPaths)
+	Ok(AppendResolvedPaths(&mut ScanPathsGuard))
 }
 
 /// Resolves the extension scan paths, appends them to the shared registry and

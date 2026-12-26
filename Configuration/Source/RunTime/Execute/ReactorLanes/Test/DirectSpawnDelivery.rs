@@ -20,13 +20,14 @@ use super::super::{Handle::Handle, Lane::Enum as Lane, Submit};
 async fn DirectSpawnReturnsTypedOutput() {
 	let Lanes = Handle::New([2, 2, 1]);
 
-	let Value = Lanes
-		.Submit(Lane::Normal, async { String::from("effect-result") })
-		.await
-		.await
-		.expect("directly spawned task completes");
-
-	assert_eq!(Value, "effect-result");
+	assert_eq!(
+		Lanes
+			.Submit(Lane::Normal, async { String::from("effect-result") })
+			.await
+			.await
+			.expect("directly spawned task completes"),
+		"effect-result"
+	);
 
 	let Snapshot = Lanes.Metrics();
 
@@ -41,12 +42,13 @@ async fn DirectSpawnReturnsTypedOutput() {
 
 #[tokio::test]
 async fn GlobalSubmitDeliversResult() {
-	let Output = Submit::Fn(Lane::Normal, async { 42_u32 })
-		.await
-		.await
-		.expect("global lane task completes");
-
-	assert_eq!(Output, 42);
+	assert_eq!(
+		Submit::Fn(Lane::Normal, async { 42_u32 })
+			.await
+			.await
+			.expect("global lane task completes"),
+		42
+	);
 
 	let Snapshot = super::super::Global::Fn().Metrics();
 
@@ -72,17 +74,17 @@ async fn LaneRunsUpToCapacityConcurrently() {
 
 		let TaskRunning = Arc::clone(&Running);
 
-		let Task = Lanes
-			.Submit(Lane::Normal, async move {
-				TaskRunning.fetch_add(1, Ordering::SeqCst);
+		Tasks.push(
+			Lanes
+				.Submit(Lane::Normal, async move {
+					TaskRunning.fetch_add(1, Ordering::SeqCst);
 
-				let _Permit = TaskGate.acquire().await.unwrap();
+					let _Permit = TaskGate.acquire().await.unwrap();
 
-				Index
-			})
-			.await;
-
-		Tasks.push(Task);
+					Index
+				})
+				.await,
+		);
 	}
 
 	super::Support::Until(|| Running.load(Ordering::SeqCst) == 2).await;

@@ -107,13 +107,11 @@ fn FileSystem_Gaps() -> Suite {
 		"VSCode::FileSystem::URI.percentDecode",
 		Family,
 		|| {
-			let Actual =
+			assert_eq!(
 				crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					"/some/%A0.txt",
-				);
-
-			assert_eq!(
-				Actual, "/some/%A0.txt",
+				),
+				"/some/%A0.txt",
 				"VS Code leaves invalid %A0 literal (uri.ts:746-757, uri.test.ts:583-586)"
 			);
 		},
@@ -177,9 +175,10 @@ fn FileSystem_Gaps() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:352-358 (`URI.file('a.file')`
 	// always yields a leading slash).
 	Checks.push(Verify("relative-path-leading-slash", File, Family, || {
-		let Actual = crate::VSCode::base::common::uri::URI::file::Fn("a.file");
-
-		assert_eq!(Actual["path"], json!("/a.file"));
+		assert_eq!(
+			crate::VSCode::base::common::uri::URI::file::Fn("a.file")["path"],
+			json!("/a.file")
+		);
 	}));
 
 	// Oracle: vs/base/test/common/uri.test.ts:14-19, 32-40. `URI.file` keeps
@@ -189,10 +188,11 @@ fn FileSystem_Gaps() -> Suite {
 		File,
 		Family,
 		|| {
-			let Actual =
-				crate::VSCode::base::common::uri::URI::file::Fn("C:/win/path");
-
-			assert_eq!(Actual["path"], json!("/C:/win/path"));
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn("C:/win/path")
+					["path"],
+				json!("/C:/win/path")
+			);
 
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
@@ -206,11 +206,12 @@ fn FileSystem_Gaps() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:343-350 (`URI.file` does not
 	// treat its argument as a URI; the path is `/file://path/to/file`).
 	Checks.push(Verify("path-is-not-parsed-as-uri", File, Family, || {
-		let Actual = crate::VSCode::base::common::uri::URI::file::Fn(
-			"file://path/to/file",
+		assert_eq!(
+			crate::VSCode::base::common::uri::URI::file::Fn(
+				"file://path/to/file",
+			)["path"],
+			json!("/file://path/to/file")
 		);
-
-		assert_eq!(Actual["path"], json!("/file://path/to/file"));
 	}));
 
 	Suite::new("VSCode::FileSystemGaps", Family, Checks)
@@ -219,10 +220,6 @@ fn FileSystem_Gaps() -> Suite {
 /// Builds the `VSCode::ConfigurationGaps` suite.
 fn Configuration_Gaps() -> Suite {
 	let Family = "VSCode::Configuration";
-
-	let Normalize = "VSCode::Configuration::NormalizeSettingsTree";
-
-	let Merge = "VSCode::Configuration::MergeValues";
 
 	let mut Checks:Vec<Check> = Vec::new();
 
@@ -234,20 +231,18 @@ fn Configuration_Gaps() -> Suite {
 	Checks.push(Verify(
 		"null-intermediate-ignores-dotted-child",
 
-		Normalize,
+		"VSCode::Configuration::NormalizeSettingsTree",
 
 		Family,
 
 		|| {
-			let Raw = Object(json!({
-				"a": null,
-				"a.b.c": { "c":1 }
-			}));
 
-			let Actual = Value::Object(NormalizeSettingsTree::Fn(&Raw));
 
 			assert_eq!(
-				Actual,
+				Value::Object(NormalizeSettingsTree::Fn(&Object(json!({
+				"a": null,
+				"a.b.c": { "c":1 }
+			})))),
 
 				json!({ "a":null }),
 
@@ -258,13 +253,18 @@ fn Configuration_Gaps() -> Suite {
 
 	// Oracle: configuration.test.ts:18-20 (`merge(base, add, false)` keeps an
 	// existing key `a`). `MergeValues::Fn_With(..., false)` now matches.
-	Checks.push(Verify("merge-without-overwrite", Merge, Family, || {
-		let mut Base = json!({ "a":1, "b":2 });
+	Checks.push(Verify(
+		"merge-without-overwrite",
+		"VSCode::Configuration::MergeValues",
+		Family,
+		|| {
+			let mut Base = json!({ "a":1, "b":2 });
 
-		MergeValues::Fn_With(&mut Base, json!({ "a":3, "c":4 }), false);
+			MergeValues::Fn_With(&mut Base, json!({ "a":3, "c":4 }), false);
 
-		assert_eq!(Base, json!({ "a":1, "b":2, "c":4 }));
-	}));
+			assert_eq!(Base, json!({ "a":1, "b":2, "c":4 }));
+		},
+	));
 
 	// Oracle: configuration.test.ts:145-182 (`mergeChanges` merges `{ keys,
 	// overrides }` change sets, de-duplicating keys and concatenating override
@@ -274,13 +274,11 @@ fn Configuration_Gaps() -> Suite {
 		"VSCode::Configuration::MergeChanges",
 		Family,
 		|| {
-			let Actual = MergeChanges::Fn(&[
-				json!({ "keys": ["a", "b"], "overrides": [] }),
-				json!({ "keys": ["c", "d"], "overrides": [] }),
-			]);
-
 			assert_eq!(
-				Actual,
+				MergeChanges::Fn(&[
+					json!({ "keys": ["a", "b"], "overrides": [] }),
+					json!({ "keys": ["c", "d"], "overrides": [] }),
+				]),
 				json!({ "keys": ["a", "b", "c", "d"], "overrides": [] })
 			);
 		},

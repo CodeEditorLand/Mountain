@@ -298,9 +298,10 @@ mod Test {
 				})
 			};
 
-			let outcome = runtime.Invoke(invocation, invoker).await;
-
-			assert_eq!(outcome, Outcome::Delivered(json!([{ "name":"main" }])));
+			assert_eq!(
+				runtime.Invoke(invocation, invoker).await,
+				Outcome::Delivered(json!([{ "name":"main" }]))
+			);
 
 			assert_eq!(calls.load(Ordering::SeqCst), 1);
 
@@ -351,20 +352,18 @@ mod Test {
 
 			let legacy = Runtime::New(Config::default());
 
-			let outcome = legacy
-				.Invoke(
-					BuildInvocation(
-						&registration,
-						"$resolveCompletionItem",
-						&arguments,
-						Some("req-resolve".to_string()),
-					),
-					counting(legacy_calls.clone()),
-				)
-				.await;
-
 			assert_eq!(
-				outcome,
+				legacy
+					.Invoke(
+						BuildInvocation(
+							&registration,
+							"$resolveCompletionItem",
+							&arguments,
+							Some("req-resolve".to_string()),
+						),
+						counting(legacy_calls.clone()),
+					)
+					.await,
 				Outcome::Delivered(json!({ "label":"resolved" }))
 			);
 

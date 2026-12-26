@@ -171,16 +171,18 @@ fn Fn() {
 			.await;
 
 		{
-			let Events = SourceEvents.lock().expect("events lock");
-
-			let Event = Events
-				.iter()
-				.find(|Event| {
-					Event.Key.as_deref() == Some("testExternalChange")
-				})
-				.expect("external event");
-
-			assert_eq!(Event.External, true);
+			assert_eq!(
+				SourceEvents
+					.lock()
+					.expect("events lock")
+					.iter()
+					.find(|Event| {
+						Event.Key.as_deref() == Some("testExternalChange")
+					})
+					.expect("external event")
+					.External,
+				true
+			);
 		}
 
 		// Default source (storeAll(..., false) equivalent).
@@ -195,14 +197,16 @@ fn Fn() {
 			.await;
 
 		{
-			let Events = SourceEvents.lock().expect("events lock");
-
-			let Event = Events
-				.iter()
-				.find(|Event| Event.Key.as_deref() == Some("testChange3"))
-				.expect("internal event");
-
-			assert_eq!(Event.External, false);
+			assert_eq!(
+				SourceEvents
+					.lock()
+					.expect("events lock")
+					.iter()
+					.find(|Event| Event.Key.as_deref() == Some("testChange3"))
+					.expect("internal event")
+					.External,
+				false
+			);
 		}
 
 		// External whole-map replacement flags every emitted per-key event.

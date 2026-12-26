@@ -40,18 +40,6 @@ pub fn Fn() -> Suite {
 
 		let Delta = "WorkspaceState::SetWorkSpaceFoldersReturnDelta";
 
-		let Folders = "WorkspaceState::SetWorkSpaceFolders";
-
-		let Trust = "WorkspaceState::SetTrustStatus";
-
-		let WindowState = "WorkspaceState::SetWindowState";
-
-		let WindowFocused = "WorkspaceState::SetWindowFocused";
-
-		let ActiveDocument = "WorkspaceState::SetActiveDocumentURI";
-
-		let ConfigurationPath = "WorkspaceState::SetConfigurationPath";
-
 		let Folder = |Name:&str, Index:usize| {
 			WorkSpaceFolderStateDTO::New(
 				Url::parse(&format!("file:///work/{Name}"))
@@ -155,7 +143,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"plain-replacement-writes-list",
-					Folders,
+					"WorkspaceState::SetWorkSpaceFolders",
 					Family,
 					|| {
 						let State = WorkspaceState::default();
@@ -180,24 +168,29 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-				Verify("trust-toggles-both-ways", Trust, Family, || {
-					let State = WorkspaceState::default();
+				Verify(
+					"trust-toggles-both-ways",
+					"WorkspaceState::SetTrustStatus",
+					Family,
+					|| {
+						let State = WorkspaceState::default();
 
-					Run(async {
-						assert!(!State.GetTrustStatus());
+						Run(async {
+							assert!(!State.GetTrustStatus());
 
-						State.SetTrustStatus(true).await;
+							State.SetTrustStatus(true).await;
 
-						assert!(State.GetTrustStatus());
+							assert!(State.GetTrustStatus());
 
-						State.SetTrustStatus(false).await;
+							State.SetTrustStatus(false).await;
 
-						assert!(!State.GetTrustStatus());
-					});
-				}),
+							assert!(!State.GetTrustStatus());
+						});
+					},
+				),
 				Verify(
 					"replacement-keeps-every-window-field",
-					WindowState,
+					"WorkspaceState::SetWindowState",
 					Family,
 					|| {
 						let State = WorkspaceState::default();
@@ -223,7 +216,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"focus-transitions-derive-active",
-					WindowFocused,
+					"WorkspaceState::SetWindowFocused",
 					Family,
 					|| {
 						let State = WorkspaceState::default();
@@ -271,7 +264,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"set-and-clear-active-document",
-					ActiveDocument,
+					"WorkspaceState::SetActiveDocumentURI",
 					Family,
 					|| {
 						let State = WorkspaceState::default();
@@ -298,7 +291,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"set-and-clear-configuration-path",
-					ConfigurationPath,
+					"WorkspaceState::SetConfigurationPath",
 					Family,
 					|| {
 						let State = WorkspaceState::default();

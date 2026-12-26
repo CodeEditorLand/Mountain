@@ -63,12 +63,12 @@ fn Fn() {
 
 		assert!(FirstReceiver.has_changed().is_err());
 
-		let Stored = Cancellations
+		Cancellations
 			.Take("req-2".to_string())
 			.await
-			.expect("stored sender");
-
-		Stored.send(true).expect("send replacement");
+			.expect("stored sender")
+			.send(true)
+			.expect("send replacement");
 
 		SecondReceiver.changed().await.expect("replacement changed");
 

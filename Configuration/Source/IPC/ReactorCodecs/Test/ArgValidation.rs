@@ -249,9 +249,10 @@ fn Validate_Args_Arity_Errors() {
 
 	assert!(Trailing_Required.Validate_Args(&[json!("x"), json!(1)]).is_ok());
 
-	let Error = Trailing_Required.Validate_Args(&[]).unwrap_err();
-
-	assert_eq!(Error.message, "missing required argument \"b\"");
+	assert_eq!(
+		Trailing_Required.Validate_Args(&[]).unwrap_err().message,
+		"missing required argument \"b\""
+	);
 
 	let Error = Trailing_Required.Validate_Args(&[json!("x")]).unwrap_err();
 
@@ -266,15 +267,13 @@ fn Validate_Args_Arity_Errors() {
 
 #[test]
 fn Validate_Named_Args_And_Result() {
-	let Returns = Shape::Parse("{ ok: boolean; count?: number }");
-
 	let Method = Make_Method(
 		vec![
 			Param("a", Shape::String, false, false),
 			Param("b", Shape::Number, true, false),
 			Param("rest", Shape::Array(Box::new(Shape::String)), false, true),
 		],
-		Returns,
+		Shape::Parse("{ ok: boolean; count?: number }"),
 	);
 
 	assert!(Method.Validate_Named_Args(&Map_Of(json!({"a": "x"}))).is_ok());
@@ -367,9 +366,10 @@ fn Validate_Named_Args_And_Result() {
 
 	assert_eq!(Error.actual, "missing");
 
-	let Error = Method.Validate_Result(&json!([])).unwrap_err();
-
-	assert_eq!(Error.path, Vec::<String>::new());
+	assert_eq!(
+		Method.Validate_Result(&json!([])).unwrap_err().path,
+		Vec::<String>::new()
+	);
 
 	let Error =
 		Method.Validate_Result(&json!({"count": "1", "ok": true})).unwrap_err();
@@ -414,15 +414,18 @@ fn Opaque_Parameters_Accept_Any_Value() {
 	for Value in
 		[json!(null), json!(true), json!(1), json!("x"), json!([]), json!({})]
 	{
-		let Args = vec![
-			Value.clone(),
-			Value.clone(),
-			Value.clone(),
-			Value.clone(),
-			Value.clone(),
-		];
-
-		assert!(Method.Validate_Args(&Args).is_ok(), "value: {Value}");
+		assert!(
+			Method
+				.Validate_Args(&vec![
+					Value.clone(),
+					Value.clone(),
+					Value.clone(),
+					Value.clone(),
+					Value.clone(),
+				])
+				.is_ok(),
+			"value: {Value}"
+		);
 	}
 
 	// The unknown return shape also accepts anything.

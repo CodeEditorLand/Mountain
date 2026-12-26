@@ -108,13 +108,11 @@ fn Source_Icon(
 
 	let Borrowed = App.default_window_icon()?;
 
-	let Owned = tauri::image::Image::new_owned(
+	let _ = Source.set(tauri::image::Image::new_owned(
 		Borrowed.rgba().to_vec(),
 		Borrowed.width(),
 		Borrowed.height(),
-	);
-
-	let _ = Source.set(Owned);
+	));
 
 	Source.get()
 }

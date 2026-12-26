@@ -106,9 +106,10 @@ impl Handle {
 	) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
-		let State:&UIStateSynchronization = &**Snapshot;
-
-		Access(State)
+		Access({
+			let Eliminated:&UIStateSynchronization = &**Snapshot;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest snapshot.
@@ -163,10 +164,8 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						UiStateReactor::new(Initial, ActorSnapshot),
+						UiStateReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

@@ -24,9 +24,7 @@ fn Fn() {
 
 	let mut Tree = String::new();
 
-	let Module = Root.join("DebugREPL.rs");
-
-	if let Ok(Text) = std::fs::read_to_string(&Module) {
+	if let Ok(Text) = std::fs::read_to_string(&Root.join("DebugREPL.rs")) {
 		Tree.push_str(&Text);
 
 		Tree.push('\n');

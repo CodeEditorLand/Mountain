@@ -320,12 +320,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.and_then(Value::as_array)
 		{
 			for Button in Buttons {
-				let Label = Button
+				let Some(Label) = Button
 					.get("label")
 					.and_then(Value::as_str)
-					.or_else(|| Button.as_str());
-
-				let Some(Label) = Label else {
+					.or_else(|| Button.as_str())
+				else {
 					continue;
 				};
 
@@ -1206,9 +1205,8 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Added:Vec<Value>,
 	) -> Result<bool, Error_Common::Enum> {
-		let Workspace = &self.ApplicationState.Workspace;
-
-		let mut Folders = Workspace.GetWorkSpaceFolders();
+		let mut Folders =
+			(&self.ApplicationState.Workspace).GetWorkSpaceFolders();
 
 		let StartIndex = (Start as usize).min(Folders.len());
 

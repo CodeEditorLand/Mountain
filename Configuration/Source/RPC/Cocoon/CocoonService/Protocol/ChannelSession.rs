@@ -207,7 +207,7 @@ impl Struct {
 				&Method,
 			);
 
-			let Response = GenericResponse {
+			self.Send_Response(GenericResponse {
 				error:Some(RpcError {
 					code:-32000,
 
@@ -227,9 +227,8 @@ impl Struct {
 				request_identifier:RequestIdentifier,
 
 				result:Vec::new(),
-			};
-
-			self.Send_Response(Response).await;
+			})
+			.await;
 
 			return;
 		}
@@ -277,33 +276,33 @@ impl Struct {
 				);
 			}
 
-			let Response = match DispatchResult {
-				Ok(gRPCResponse) => gRPCResponse.into_inner(),
+			if OutTx
+				.send(Envelope {
+					channel_id:ChannelID,
 
-				Err(Status) => {
-					GenericResponse {
-						error:Some(RpcError {
-							code:Status.code() as i32,
+					payload:Some(Payload::Response(match DispatchResult {
+						Ok(gRPCResponse) => gRPCResponse.into_inner(),
 
-							data:Vec::new(),
+						Err(Status) => {
+							GenericResponse {
+								error:Some(RpcError {
+									code:Status.code() as i32,
 
-							message:Status.message().to_string(),
-						}),
+									data:Vec::new(),
 
-						request_identifier:RequestIdentifier,
+									message:Status.message().to_string(),
+								}),
 
-						result:Vec::new(),
-					}
-				},
-			};
+								request_identifier:RequestIdentifier,
 
-			let Frame = Envelope {
-				channel_id:ChannelID,
-
-				payload:Some(Payload::Response(Response)),
-			};
-
-			if OutTx.send(Frame).await.is_err() {
+								result:Vec::new(),
+							}
+						},
+					})),
+				})
+				.await
+				.is_err()
+			{
 				#[cfg(feature = "ReactorRpc")]
 				{
 					super::SpawnChannelReadPump::Boundary::Outbound_Failed(
@@ -421,11 +420,8 @@ impl Struct {
 	async fn Shutdown(&mut self, Service:&CocoonService) {
 		self.Closed.cancel();
 
-		let RequestIDs:Vec<u64> = {
-			let InFlight = self.InFlight.lock();
-
-			InFlight.iter().copied().collect()
-		};
+		let RequestIDs:Vec<u64> =
+			{ self.InFlight.lock().iter().copied().collect() };
 
 		for RequestID in &RequestIDs {
 			if let Some(Token) = Service.ActiveOperations.get_cloned(RequestID)

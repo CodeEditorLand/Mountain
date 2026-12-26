@@ -70,29 +70,29 @@ impl Handle {
 			"ReactorLanes capacities must be positive"
 		);
 
-		let State = Arc::new(State {
-			Lanes:std::array::from_fn(|Index| {
-				LaneState {
-					Semaphore:Arc::new(Semaphore::new(Capacities[Index])),
+		Self {
+			State:Arc::new(State {
+				Lanes:std::array::from_fn(|Index| {
+					LaneState {
+						Semaphore:Arc::new(Semaphore::new(Capacities[Index])),
 
-					Capacity:Capacities[Index],
+						Capacity:Capacities[Index],
 
-					Waiting:AtomicU64::new(0),
+						Waiting:AtomicU64::new(0),
 
-					Submitted:AtomicU64::new(0),
+						Submitted:AtomicU64::new(0),
 
-					Completed:AtomicU64::new(0),
+						Completed:AtomicU64::new(0),
 
-					Panicked:AtomicU64::new(0),
+						Panicked:AtomicU64::new(0),
 
-					Dropped:AtomicU64::new(0),
-				}
+						Dropped:AtomicU64::new(0),
+					}
+				}),
+
+				InFlight:Mutex::new(Reactor::RequestSlab::new()),
 			}),
-
-			InFlight:Mutex::new(Reactor::RequestSlab::new()),
-		});
-
-		Self { State }
+		}
 	}
 
 	/// Returns the configured permit count of `Lane`.

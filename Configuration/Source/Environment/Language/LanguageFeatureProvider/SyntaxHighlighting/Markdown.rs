@@ -66,9 +66,11 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 				let ProbeIndent = LeadingIndentLen(ProbeLine);
 
-				let ProbeTrimmed = &ProbeLine[ProbeIndent..];
-
-				if IsClosingFence(ProbeTrimmed, FenceChar, FenceLen) {
+				if IsClosingFence(
+					&ProbeLine[ProbeIndent..],
+					FenceChar,
+					FenceLen,
+				) {
 					CloseIndex = Some(Probe);
 
 					break;
@@ -106,9 +108,8 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 			if let Some(Close) = CloseIndex {
 				let (CloseStart, CloseEnd, CloseFullEnd) = Lines[Close];
 
-				let CloseLine = &Source[CloseStart..CloseEnd];
-
-				let CloseIndent = LeadingIndentLen(CloseLine);
+				let CloseIndent =
+					LeadingIndentLen(&Source[CloseStart..CloseEnd]);
 
 				if CloseIndent > 0 {
 					Sink.PushScope(
@@ -392,11 +393,12 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 				let Double = Cursor + 1 < End && Bytes[Cursor + 1] == Byte;
 
 				if Double && AtWordBoundary {
-					let Needle = if Byte == b'*' { "**" } else { "__" };
-
-					if let Some(Close) =
-						FindDelimiter(Source, Cursor + 2, End, Needle)
-					{
+					if let Some(Close) = FindDelimiter(
+						Source,
+						Cursor + 2,
+						End,
+						if Byte == b'*' { "**" } else { "__" },
+					) {
 						if Close > Cursor + 2 {
 							Sink.PushScope(
 								Scope::Bold,
@@ -540,10 +542,8 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 				let mut Next = Scan::NextBoundary(Source, Cursor);
 
 				while Next < End {
-					let Current = Bytes[Next];
-
 					if matches!(
-						Current,
+						Bytes[Next],
 						b'`' | b'*' | b'_' | b'~' | b'[' | b'<' | b'\\'
 					) {
 						break;

@@ -96,11 +96,14 @@ pub fn Split_Wire(Wire:&str) -> (String, String) {
 pub fn Contract_Of(Wire:&str) -> Contract {
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
-	let Read_Only = ["read", "stat", "exists", "realpath"]
+	if ["read", "stat", "exists", "realpath"]
 		.iter()
-		.any(|Prefix| Verb.starts_with(Prefix));
-
-	if Read_Only { Contract::ReadOnlyRequest() } else { Contract::Request() }
+		.any(|Prefix| Verb.starts_with(Prefix))
+	{
+		Contract::ReadOnlyRequest()
+	} else {
+		Contract::Request()
+	}
 }
 
 /// The declared type label of one argument kind.

@@ -121,10 +121,10 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 				End += 1;
 			}
 
-			let Scope_ =
-				if Byte == b'!' { Scope::Keyword } else { Scope::Type };
-
-			Sink.PushScope(Scope_, &Source[Start..End]);
+			Sink.PushScope(
+				if Byte == b'!' { Scope::Keyword } else { Scope::Type },
+				&Source[Start..End],
+			);
 
 			Pos = End;
 
@@ -136,9 +136,7 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 			&& (Scan::StartsWith(Source, Pos, "---")
 				|| Scan::StartsWith(Source, Pos, "..."))
 		{
-			let After = Bytes.get(Pos + 3).copied();
-
-			let Boundary = match After {
+			let Boundary = match Bytes.get(Pos + 3).copied() {
 				None => true,
 
 				Some(Next) => Scan::IsWhitespaceByte(Next) || Next == b'#',
@@ -202,7 +200,7 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if End > Start {
 			let Word = &Source[Start..End];
 
-			let IsKey = Scan::NextNonWhitespaceIndex(Source, End)
+			let Scope_ = if Scan::NextNonWhitespaceIndex(Source, End)
 				.and_then(|Index| {
 					if Source.as_bytes().get(Index) == Some(&b':') {
 						Some(IsMappingColon(Source, Index))
@@ -210,9 +208,8 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 						None
 					}
 				})
-				.unwrap_or(false);
-
-			let Scope_ = if IsKey {
+				.unwrap_or(false)
+			{
 				Scope::Property
 			} else if IsConstant(Word) {
 				Scope::Constant
@@ -289,9 +286,7 @@ fn IsConstant(Word:&str) -> bool {
 
 /// Whether `Word` parses as a decimal/float number.
 fn IsNumber(Word:&str) -> bool {
-	let First = Word.as_bytes().first().copied();
-
-	let LooksNumeric = match First {
+	(match Word.as_bytes().first().copied() {
 		Some(Byte) => {
 			Byte.is_ascii_digit()
 				|| Byte == b'-'
@@ -300,9 +295,7 @@ fn IsNumber(Word:&str) -> bool {
 		},
 
 		None => false,
-	};
-
-	LooksNumeric && Word.parse::<f64>().is_ok()
+	}) && Word.parse::<f64>().is_ok()
 }
 
 /// End index of a block scalar whose indicator (`|` or `>`) is at `Pos`, or

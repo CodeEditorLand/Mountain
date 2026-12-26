@@ -307,38 +307,32 @@ pub async fn Fn(
 		},
 
 		Command::Enum::CommandsGetAll => {
-			let RunTime = RequireRuntime(&Context, Wire::Commands_Get_All)?;
 
-			CommandsGetAll(RunTime).await
+			CommandsGetAll(RequireRuntime(&Context, Wire::Commands_Get_All)?).await
 		},
 
 		Command::Enum::CommandsGetCommands => {
-			let RunTime = RequireRuntime(&Context, Wire::Commands_Get_Commands)?;
 
-			CommandsGetAll(RunTime).await
+			CommandsGetAll(RequireRuntime(&Context, Wire::Commands_Get_Commands)?).await
 		},
 
 		Command::Enum::ConfigurationGet { key } => {
-			let RunTime = RequireRuntime(&Context, Wire::Configuration_Get)?;
 
-			ConfigurationGet(RunTime, vec![key]).await
+			ConfigurationGet(RequireRuntime(&Context, Wire::Configuration_Get)?, vec![key]).await
 		},
 
 		Command::Enum::ConfigurationGetValue { key } => {
-			let RunTime = RequireRuntime(&Context, Wire::Configuration_Get_Value)?;
 
-			ConfigurationGet(RunTime, vec![key]).await
+			ConfigurationGet(RequireRuntime(&Context, Wire::Configuration_Get_Value)?, vec![key]).await
 		},
 
 		Command::Enum::ConfigurationInspect { key, overrides } => {
-			let RunTime = RequireRuntime(&Context, Wire::Configuration_Inspect)?;
 
-			let Handle = RequireHandle(&Context, Wire::Configuration_Inspect)?;
 
 			match ConfigurationRoute(
-				RunTime,
+				RequireRuntime(&Context, Wire::Configuration_Inspect)?,
 
-				Handle,
+				RequireHandle(&Context, Wire::Configuration_Inspect)?,
 
 				Wire::Configuration_Inspect,
 
@@ -359,9 +353,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::ConfigurationLookup { key } => {
-			let RunTime = RequireRuntime(&Context, Wire::Configuration_Lookup)?;
 
-			ConfigurationGet(RunTime, vec![key]).await
+			ConfigurationGet(RequireRuntime(&Context, Wire::Configuration_Lookup)?, vec![key]).await
 		},
 
 		Command::Enum::ConfigurationOnDidChange => {
@@ -369,16 +362,13 @@ pub async fn Fn(
 		},
 
 		Command::Enum::ConfigurationUpdate { key, value } => {
-			let RunTime = RequireRuntime(&Context, Wire::Configuration_Update)?;
 
-			ConfigurationUpdate(RunTime, vec![Value::String(key), value]).await
+			ConfigurationUpdate(RequireRuntime(&Context, Wire::Configuration_Update)?, vec![Value::String(key), value]).await
 		},
 
 		Command::Enum::ConfigurationUpdateValue { key, value } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Configuration_Update_Value)?;
 
-			ConfigurationUpdate(RunTime, vec![Value::String(key), value]).await
+			ConfigurationUpdate(RequireRuntime(&Context, Wire::Configuration_Update_Value)?, vec![Value::String(key), value]).await
 		},
 
 		Command::Enum::DebugAddBreakpoints { breakpoints } => {
@@ -407,9 +397,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::DebugGetBreakpoints => {
-			let RunTime = RequireRuntime(&Context, Wire::Debug_Get_Breakpoints)?;
 
-			RunTime
+			RequireRuntime(&Context, Wire::Debug_Get_Breakpoints)?
 				.Environment
 				.GetBreakpoints()
 				.await
@@ -441,16 +430,14 @@ pub async fn Fn(
 		},
 
 		Command::Enum::DecorationsClear { uri } => {
-			let RunTime = RequireRuntime(&Context, Wire::Decorations_Clear)?;
 
-			DecorationsClear(RunTime, vec![Value::String(uri)]).await
+			DecorationsClear(RequireRuntime(&Context, Wire::Decorations_Clear)?, vec![Value::String(uri)]).await
 		},
 
 		Command::Enum::DecorationsGetMany { uris } => {
-			let RunTime = RequireRuntime(&Context, Wire::Decorations_Get_Many)?;
 
 			DecorationsGetMany(
-				RunTime,
+				RequireRuntime(&Context, Wire::Decorations_Get_Many)?,
 
 				vec![Value::Array(
 					uris.into_iter().map(Value::String).collect(),
@@ -460,9 +447,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::DecorationsSet { uri, decoration } => {
-			let RunTime = RequireRuntime(&Context, Wire::Decorations_Set)?;
 
-			DecorationsSet(RunTime, vec![Value::String(uri), decoration]).await
+			DecorationsSet(RequireRuntime(&Context, Wire::Decorations_Set)?, vec![Value::String(uri), decoration]).await
 		},
 
 		Command::Enum::EnvironmentGet { key } => {
@@ -477,11 +463,10 @@ pub async fn Fn(
 				},
 
 				None => {
-					let value = std::env::var(&key).map_err(|Error| {
-						format!("Failed to get environment variable: {}", Error)
-					})?;
 
-					Ok(json!(value))
+					Ok(json!(std::env::var(&key).map_err(|Error| {
+						format!("Failed to get environment variable: {}", Error)
+					})?))
 				},
 			}
 		},
@@ -540,39 +525,33 @@ pub async fn Fn(
 		},
 
 		Command::Enum::KeybindingEvaluateWhen { clause, context } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Keybinding_Evaluate_When)?;
 
 			let Clause = clause.map(Value::String).unwrap_or(Value::Null);
 
 			let ContextValue = context.unwrap_or(Value::Null);
 
-			KeybindingEvaluateWhen(RunTime, vec![Clause, ContextValue]).await
+			KeybindingEvaluateWhen(RequireRuntime(&Context, Wire::Keybinding_Evaluate_When)?, vec![Clause, ContextValue]).await
 		},
 
 		Command::Enum::KeybindingGetAll => {
-			let RunTime = RequireRuntime(&Context, Wire::Keybinding_Get_All)?;
 
-			KeybindingGetAll(RunTime).await
+			KeybindingGetAll(RequireRuntime(&Context, Wire::Keybinding_Get_All)?).await
 		},
 
 		Command::Enum::KeybindingLookup { command_id } => {
-			let RunTime = RequireRuntime(&Context, Wire::Keybinding_Lookup)?;
 
-			KeybindingLookup(RunTime, vec![Value::String(command_id)]).await
+			KeybindingLookup(RequireRuntime(&Context, Wire::Keybinding_Lookup)?, vec![Value::String(command_id)]).await
 		},
 
 		Command::Enum::KeybindingRemove { command_id } => {
-			let RunTime = RequireRuntime(&Context, Wire::Keybinding_Remove)?;
 
-			KeybindingRemove(RunTime, vec![Value::String(command_id)]).await
+			KeybindingRemove(RequireRuntime(&Context, Wire::Keybinding_Remove)?, vec![Value::String(command_id)]).await
 		},
 
 		Command::Enum::KeybindingResolve { key_expression, context } => {
-			let RunTime = RequireRuntime(&Context, Wire::Keybinding_Resolve)?;
 
 			KeybindingResolve(
-				RunTime,
+				RequireRuntime(&Context, Wire::Keybinding_Resolve)?,
 
 				vec![Value::String(key_expression), context],
 			)
@@ -593,10 +572,8 @@ pub async fn Fn(
 		| Command::Enum::LocalPtySetUnicodeVersion => PTYAcknowledge(),
 
 		Command::Enum::LocalPtyAttachToProcess { arguments } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Local_PTY_Attach_To_Process)?;
 
-			AttachToProcess(RunTime, arguments).await
+			AttachToProcess(RequireRuntime(&Context, Wire::Local_PTY_Attach_To_Process)?, arguments).await
 		},
 
 		Command::Enum::LocalPtyClearBuffer { terminal_id } => {
@@ -614,17 +591,13 @@ pub async fn Fn(
 		},
 
 		Command::Enum::LocalPtyCreateProcess { arguments } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Local_PTY_Create_Process)?;
 
-			LocalPTYCreateProcess(RunTime, arguments).await
+			LocalPTYCreateProcess(RequireRuntime(&Context, Wire::Local_PTY_Create_Process)?, arguments).await
 		},
 
 		Command::Enum::LocalPtyDetachFromProcess { arguments } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Local_PTY_Detach_From_Process)?;
 
-			DetachFromProcess(RunTime, arguments).await
+			DetachFromProcess(RequireRuntime(&Context, Wire::Local_PTY_Detach_From_Process)?, arguments).await
 		},
 
 		Command::Enum::LocalPtyDispose { terminal_id }
@@ -632,9 +605,8 @@ pub async fn Fn(
 		| Command::Enum::LocalPtyShutdown { terminal_id }
 
 		| Command::Enum::TerminalDispose { terminal_id } => {
-			let RunTime = RequireRuntime(&Context, CommandWire)?;
 
-			TerminalDispose(RunTime, vec![json!(terminal_id)]).await
+			TerminalDispose(RequireRuntime(&Context, CommandWire)?, vec![json!(terminal_id)]).await
 		},
 
 		Command::Enum::LocalPtyFreePortKillProcess { port } => {
@@ -763,9 +735,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::LocalPtyGetCwd { terminal_id } => {
-			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Get_Cwd)?;
 
-			PTYGetCwd(RunTime, &[json!(terminal_id)])
+			PTYGetCwd(RequireRuntime(&Context, Wire::Local_PTY_Get_Cwd)?, &[json!(terminal_id)])
 		},
 
 		Command::Enum::LocalPtyGetDefaultSystemShell => {
@@ -775,10 +746,8 @@ pub async fn Fn(
 		Command::Enum::LocalPtyGetEnvironment => LocalPTYGetEnvironment().await,
 
 		Command::Enum::LocalPtyGetInitialCwd { terminal_id } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Local_PTY_Get_Initial_Cwd)?;
 
-			PTYGetInitialCwd(RunTime, &[json!(terminal_id)])
+			PTYGetInitialCwd(RequireRuntime(&Context, Wire::Local_PTY_Get_Initial_Cwd)?, &[json!(terminal_id)])
 		},
 
 		Command::Enum::LocalPtyGetLatency
@@ -787,22 +756,20 @@ pub async fn Fn(
 		Command::Enum::LocalPtyGetProfiles => LocalPTYGetProfiles().await,
 
 		Command::Enum::LocalPtyGetRevivedPtyNewId { old_id } => {
-			let RunTime = RequireRuntime(
-				&Context,
 
-				Wire::Local_PTY_Get_Revived_PTY_New_ID,
-			)?;
-
-			let Handle = RequireHandle(
-				&Context,
-
-				Wire::Local_PTY_Get_Revived_PTY_New_ID,
-			)?;
 
 			match TerminalRoute(
-				RunTime,
+				RequireRuntime(
+				&Context,
 
-				Handle,
+				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+			)?,
+
+				RequireHandle(
+				&Context,
+
+				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+			)?,
 
 				Wire::Local_PTY_Get_Revived_PTY_New_ID,
 
@@ -861,10 +828,9 @@ pub async fn Fn(
 		| Command::Enum::LocalPtyWrite { terminal_id, text }
 
 		| Command::Enum::TerminalSendText { terminal_id, text } => {
-			let RunTime = RequireRuntime(&Context, CommandWire)?;
 
 			TerminalSendText(
-				RunTime,
+				RequireRuntime(&Context, CommandWire)?,
 
 				vec![json!(terminal_id), Value::String(text)],
 			)
@@ -872,16 +838,12 @@ pub async fn Fn(
 		},
 
 		Command::Enum::LocalPtyInstallAutoReply { arguments } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Local_PTY_Install_Auto_Reply)?;
 
-			let Handle =
-				RequireHandle(&Context, Wire::Local_PTY_Install_Auto_Reply)?;
 
 			match TerminalRoute(
-				RunTime,
+				RequireRuntime(&Context, Wire::Local_PTY_Install_Auto_Reply)?,
 
-				Handle,
+				RequireHandle(&Context, Wire::Local_PTY_Install_Auto_Reply)?,
 
 				Wire::Local_PTY_Install_Auto_Reply,
 
@@ -943,16 +905,12 @@ pub async fn Fn(
 		},
 
 		Command::Enum::LocalPtyRefreshProperty { terminal_id, property_id } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Local_PTY_Refresh_Property)?;
 
-			let Handle =
-				RequireHandle(&Context, Wire::Local_PTY_Refresh_Property)?;
 
 			match TerminalRoute(
-				RunTime,
+				RequireRuntime(&Context, Wire::Local_PTY_Refresh_Property)?,
 
-				Handle,
+				RequireHandle(&Context, Wire::Local_PTY_Refresh_Property)?,
 
 				Wire::Local_PTY_Refresh_Property,
 
@@ -973,35 +931,31 @@ pub async fn Fn(
 		},
 
 		Command::Enum::LocalPtySendSignal { terminal_id, signal } => {
-			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Send_Signal)?;
 
 			PTYSendSignal(
-				RunTime,
+				RequireRuntime(&Context, Wire::Local_PTY_Send_Signal)?,
 
 				&[json!(terminal_id), Value::String(signal)],
 			)
 		},
 
 		Command::Enum::LocalPtyResize { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Resize)?;
 
-			LocalPTYResize(RunTime, arguments).await
+			LocalPTYResize(RequireRuntime(&Context, Wire::Local_PTY_Resize)?, arguments).await
 		},
 
 		Command::Enum::LocalPtySerializeTerminalState => {
-			let RunTime = RequireRuntime(
+
+			SerializeTerminalState(RequireRuntime(
 				&Context,
 
 				Wire::Local_PTY_Serialize_Terminal_State,
-			)?;
-
-			SerializeTerminalState(RunTime).await
+			)?).await
 		},
 
 		Command::Enum::LocalPtyShutdownAll => {
-			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_Shutdown_All)?;
 
-			PTYShutdownAll(RunTime).await
+			PTYShutdownAll(RequireRuntime(&Context, Wire::Local_PTY_Shutdown_All)?).await
 		},
 
 		Command::Enum::LocalPtySetTerminalLayoutInfo { payload } => {
@@ -1030,28 +984,25 @@ pub async fn Fn(
 		Command::Enum::LocalPtySpawn { options }
 
 		| Command::Enum::TerminalCreate { options } => {
-			let RunTime = RequireRuntime(&Context, CommandWire)?;
 
-			TerminalCreate(RunTime, vec![options]).await
+			TerminalCreate(RequireRuntime(&Context, CommandWire)?, vec![options]).await
 		},
 
 		Command::Enum::LocalPtyUninstallAllAutoReplies => {
-			let RunTime = RequireRuntime(
-				&Context,
 
-				Wire::Local_PTY_Uninstall_All_Auto_Replies,
-			)?;
-
-			let Handle = RequireHandle(
-				&Context,
-
-				Wire::Local_PTY_Uninstall_All_Auto_Replies,
-			)?;
 
 			match TerminalRoute(
-				RunTime,
+				RequireRuntime(
+				&Context,
 
-				Handle,
+				Wire::Local_PTY_Uninstall_All_Auto_Replies,
+			)?,
+
+				RequireHandle(
+				&Context,
+
+				Wire::Local_PTY_Uninstall_All_Auto_Replies,
+			)?,
 
 				Wire::Local_PTY_Uninstall_All_Auto_Replies,
 
@@ -1072,17 +1023,14 @@ pub async fn Fn(
 		},
 
 		Command::Enum::NotificationEndProgress { id } => {
-			let Handle =
-				RequireHandle(&Context, Wire::Notification_End_Progress)?;
 
-			NotificationEndProgress(Handle, vec![Value::String(id)]).await
+			NotificationEndProgress(RequireHandle(&Context, Wire::Notification_End_Progress)?, vec![Value::String(id)]).await
 		},
 
 		Command::Enum::NotificationShow { message, severity, actions } => {
-			let Handle = RequireHandle(&Context, Wire::Notification_Show)?;
 
 			NotificationShow(
-				Handle,
+				RequireHandle(&Context, Wire::Notification_Show)?,
 
 				vec![
 					Value::String(message),
@@ -1096,11 +1044,9 @@ pub async fn Fn(
 		},
 
 		Command::Enum::NotificationShowProgress { title, cancellable } => {
-			let Handle =
-				RequireHandle(&Context, Wire::Notification_Show_Progress)?;
 
 			NotificationShowProgress(
-				Handle,
+				RequireHandle(&Context, Wire::Notification_Show_Progress)?,
 
 				vec![Value::String(title), json!(cancellable)],
 			)
@@ -1108,11 +1054,9 @@ pub async fn Fn(
 		},
 
 		Command::Enum::NotificationUpdateProgress { id, increment, message } => {
-			let Handle =
-				RequireHandle(&Context, Wire::Notification_Update_Progress)?;
 
 			NotificationUpdateProgress(
-				Handle,
+				RequireHandle(&Context, Wire::Notification_Update_Progress)?,
 
 				vec![
 					Value::String(id),
@@ -1126,10 +1070,9 @@ pub async fn Fn(
 		},
 
 		Command::Enum::OutputAppendLine { channel, text } => {
-			let Handle = RequireHandle(&Context, Wire::Output_Append_Line)?;
 
 			OutputAppendLine(
-				Handle,
+				RequireHandle(&Context, Wire::Output_Append_Line)?,
 
 				vec![Value::String(channel), Value::String(text)],
 			)
@@ -1137,28 +1080,24 @@ pub async fn Fn(
 		},
 
 		Command::Enum::OutputClear { channel } => {
-			let Handle = RequireHandle(&Context, Wire::Output_Clear)?;
 
-			OutputClear(Handle, vec![Value::String(channel)]).await
+			OutputClear(RequireHandle(&Context, Wire::Output_Clear)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Enum::OutputCreate { channel } => {
-			let Handle = RequireHandle(&Context, Wire::Output_Create)?;
 
-			OutputCreate(Handle, vec![Value::String(channel)]).await
+			OutputCreate(RequireHandle(&Context, Wire::Output_Create)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Enum::OutputDispose { channel } => {
-			let Handle = RequireHandle(&Context, Wire::Output_Dispose)?;
 
-			OutputDispose(Handle, vec![Value::String(channel)]).await
+			OutputDispose(RequireHandle(&Context, Wire::Output_Dispose)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Enum::OutputReplace { channel, text } => {
-			let Handle = RequireHandle(&Context, Wire::Output_Replace)?;
 
 			OutputReplace(
-				Handle,
+				RequireHandle(&Context, Wire::Output_Replace)?,
 
 				vec![Value::String(channel), Value::String(text)],
 			)
@@ -1166,16 +1105,14 @@ pub async fn Fn(
 		},
 
 		Command::Enum::OutputShow { channel } => {
-			let Handle = RequireHandle(&Context, Wire::Output_Show)?;
 
-			OutputShow(Handle, vec![Value::String(channel)]).await
+			OutputShow(RequireHandle(&Context, Wire::Output_Show)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Enum::ProgressBegin { location, title, cancellable } => {
-			let Handle = RequireHandle(&Context, Wire::Progress_Begin)?;
 
 			ProgressBegin(
-				Handle,
+				RequireHandle(&Context, Wire::Progress_Begin)?,
 
 				vec![
 					Value::String(location),
@@ -1189,19 +1126,14 @@ pub async fn Fn(
 		},
 
 		Command::Enum::ProgressEnd { id } => {
-			let Handle = RequireHandle(&Context, Wire::Progress_End)?;
 
-			ProgressEnd(Handle, vec![Value::String(id)]).await
+			ProgressEnd(RequireHandle(&Context, Wire::Progress_End)?, vec![Value::String(id)]).await
 		},
 
 		Command::Enum::ScmGetSourceControls => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Scm_Get_Source_Controls)?;
 
-			let Provider:Arc<dyn Common::SourceControlManagement::Provider::Trait> =
-				RunTime.Environment.Require();
 
-			Provider
+			{ let Eliminated: Arc<dyn Common::SourceControlManagement::Provider::Trait> = RequireRuntime(&Context, Wire::Scm_Get_Source_Controls)?.Environment.Require(); Eliminated }
 				.GetSourceControls()
 				.await
 				.map(|Providers| json!(Providers))
@@ -1242,9 +1174,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::SearchCancel { search_id } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_Cancel)?;
 
-			match SearchRoute(RunTime, Wire::Search_Cancel, vec![search_id]).await
+			match SearchRoute(RequireRuntime(&Context, Wire::Search_Cancel)?, Wire::Search_Cancel, vec![search_id]).await
 			{
 				Some(Outcome) => Outcome,
 
@@ -1265,73 +1196,62 @@ pub async fn Fn(
 		},
 
 		Command::Enum::SearchFileSearch { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_File_Search)?;
 
-			SearchFindFiles(RunTime, arguments).await
+			SearchFindFiles(RequireRuntime(&Context, Wire::Search_File_Search)?, arguments).await
 		},
 
 		Command::Enum::SearchFindFiles { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_Find_Files)?;
 
-			SearchFindFiles(RunTime, arguments).await
+			SearchFindFiles(RequireRuntime(&Context, Wire::Search_Find_Files)?, arguments).await
 		},
 
 		Command::Enum::SearchFindInFiles { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_Find_In_Files)?;
 
-			SearchFindInFiles(RunTime, arguments).await
+			SearchFindInFiles(RequireRuntime(&Context, Wire::Search_Find_In_Files)?, arguments).await
 		},
 
 		Command::Enum::SearchOnDidChangeResult => Ack("Search:EventAck"),
 
 		Command::Enum::SearchSearchFile { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_Search_File)?;
 
-			SearchFindFiles(RunTime, arguments).await
+			SearchFindFiles(RequireRuntime(&Context, Wire::Search_Search_File)?, arguments).await
 		},
 
 		Command::Enum::SearchSearchText { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_Search_Text)?;
 
-			SearchFindInFiles(RunTime, arguments).await
+			SearchFindInFiles(RequireRuntime(&Context, Wire::Search_Search_Text)?, arguments).await
 		},
 
 		Command::Enum::SearchTextSearch { arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::Search_Text_Search)?;
 
-			SearchFindInFiles(RunTime, arguments).await
+			SearchFindInFiles(RequireRuntime(&Context, Wire::Search_Text_Search)?, arguments).await
 		},
 
 		Command::Enum::StorageClose => Ack("Storage:Closed"),
 
 		Command::Enum::StorageDelete { key } => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Delete)?;
 
-			StorageDelete(RunTime, vec![Value::String(key)]).await
+			StorageDelete(RequireRuntime(&Context, Wire::Storage_Delete)?, vec![Value::String(key)]).await
 		},
 
 		Command::Enum::StorageGet { key } => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Get)?;
 
-			StorageGet(RunTime, vec![Value::String(key)]).await
+			StorageGet(RequireRuntime(&Context, Wire::Storage_Get)?, vec![Value::String(key)]).await
 		},
 
 		Command::Enum::StorageGetItems { request } => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Get_Items)?;
 
-			StorageGetItems(RunTime, vec![request]).await
+			StorageGetItems(RequireRuntime(&Context, Wire::Storage_Get_Items)?, vec![request]).await
 		},
 
 		Command::Enum::StorageIsUsed { request } => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Is_Used)?;
 
-			StorageIsUsed(RunTime, vec![request]).await
+			StorageIsUsed(RequireRuntime(&Context, Wire::Storage_Is_Used)?, vec![request]).await
 		},
 
 		Command::Enum::StorageKeys => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Keys)?;
 
-			StorageKeys(RunTime).await
+			StorageKeys(RequireRuntime(&Context, Wire::Storage_Keys)?).await
 		},
 
 		Command::Enum::StorageLogStorage { payload }
@@ -1345,14 +1265,12 @@ pub async fn Fn(
 		},
 
 		Command::Enum::StorageOptimize => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Optimize)?;
 
-			let Handle = RequireHandle(&Context, Wire::Storage_Optimize)?;
 
 			match StorageRoute(
-				RunTime,
+				RequireRuntime(&Context, Wire::Storage_Optimize)?,
 
-				Handle,
+				RequireHandle(&Context, Wire::Storage_Optimize)?,
 
 				Wire::Storage_Optimize,
 
@@ -1373,15 +1291,13 @@ pub async fn Fn(
 		},
 
 		Command::Enum::StorageSet { key, value } => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Set)?;
 
-			StorageSet(RunTime, vec![Value::String(key), value]).await
+			StorageSet(RequireRuntime(&Context, Wire::Storage_Set)?, vec![Value::String(key), value]).await
 		},
 
 		Command::Enum::StorageUpdateItems { request } => {
-			let RunTime = RequireRuntime(&Context, Wire::Storage_Update_Items)?;
 
-			StorageUpdateItems(RunTime, vec![request]).await
+			StorageUpdateItems(RequireRuntime(&Context, Wire::Storage_Update_Items)?, vec![request]).await
 		},
 
 		Command::Enum::TasksExecuteTask { task } => {
@@ -1465,16 +1381,14 @@ pub async fn Fn(
 		},
 
 		Command::Enum::TerminalHide { terminal_id } => {
-			let RunTime = RequireRuntime(&Context, Wire::Terminal_Hide)?;
 
-			TerminalHide(RunTime, vec![json!(terminal_id)]).await
+			TerminalHide(RequireRuntime(&Context, Wire::Terminal_Hide)?, vec![json!(terminal_id)]).await
 		},
 
 		Command::Enum::TerminalShow { terminal_id, preserve_focus } => {
-			let RunTime = RequireRuntime(&Context, Wire::Terminal_Show)?;
 
 			TerminalShow(
-				RunTime,
+				RequireRuntime(&Context, Wire::Terminal_Show)?,
 
 				vec![json!(terminal_id), json!(preserve_focus)],
 			)
@@ -1482,21 +1396,18 @@ pub async fn Fn(
 		},
 
 		Command::Enum::ThemesGetActive => {
-			let RunTime = RequireRuntime(&Context, Wire::Themes_Get_Active)?;
 
-			ThemesGetActive(RunTime).await
+			ThemesGetActive(RequireRuntime(&Context, Wire::Themes_Get_Active)?).await
 		},
 
 		Command::Enum::ThemesList => {
-			let RunTime = RequireRuntime(&Context, Wire::Themes_List)?;
 
-			ThemesList(RunTime).await
+			ThemesList(RequireRuntime(&Context, Wire::Themes_List)?).await
 		},
 
 		Command::Enum::ThemesSet { theme_id } => {
-			let RunTime = RequireRuntime(&Context, Wire::Themes_Set)?;
 
-			ThemesSet(RunTime, vec![Value::String(theme_id)]).await
+			ThemesSet(RequireRuntime(&Context, Wire::Themes_Set)?, vec![Value::String(theme_id)]).await
 		},
 
 		Command::Enum::WindowGetActiveWindowCount => Ok(json!(1)),
@@ -1514,39 +1425,29 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkbenchGetConfiguration => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Workbench_Get_Configuration)?;
 
-			WorkbenchConfiguration(RunTime, Vec::new()).await
+			WorkbenchConfiguration(RequireRuntime(&Context, Wire::Workbench_Get_Configuration)?, Vec::new()).await
 		},
 
 		Command::Enum::WorkingCopyGetAllDirty => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Working_Copy_Get_All_Dirty)?;
 
-			WorkingCopyGetAllDirty(RunTime).await
+			WorkingCopyGetAllDirty(RequireRuntime(&Context, Wire::Working_Copy_Get_All_Dirty)?).await
 		},
 
 		Command::Enum::WorkingCopyGetDirtyCount => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Working_Copy_Get_Dirty_Count)?;
 
-			WorkingCopyGetDirtyCount(RunTime).await
+			WorkingCopyGetDirtyCount(RequireRuntime(&Context, Wire::Working_Copy_Get_Dirty_Count)?).await
 		},
 
 		Command::Enum::WorkingCopyIsDirty { uri } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Working_Copy_Is_Dirty)?;
 
-			WorkingCopyIsDirty(RunTime, vec![Value::String(uri)]).await
+			WorkingCopyIsDirty(RequireRuntime(&Context, Wire::Working_Copy_Is_Dirty)?, vec![Value::String(uri)]).await
 		},
 
 		Command::Enum::WorkingCopySetDirty { uri, dirty } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Working_Copy_Set_Dirty)?;
 
 			WorkingCopySetDirty(
-				RunTime,
+				RequireRuntime(&Context, Wire::Working_Copy_Set_Dirty)?,
 
 				vec![Value::String(uri), json!(dirty)],
 			)
@@ -1554,9 +1455,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkspacesAddFolder { uri, name } => {
-			let RunTime = RequireRuntime(&Context, Wire::Workspaces_Add_Folder)?;
 
-			WorkSpacesAddFolder(RunTime, vec![Value::String(uri), name]).await
+			WorkSpacesAddFolder(RequireRuntime(&Context, Wire::Workspaces_Add_Folder)?, vec![Value::String(uri), name]).await
 		},
 
 		Command::Enum::WorkspacesAddRecentlyOpened { entries } => {
@@ -1615,10 +1515,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkspacesAddWorkSpaceFolders { uri, name } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Workspaces_Add_Work_Space_Folders)?;
 
-			WorkSpacesAddFolder(RunTime, vec![Value::String(uri), name]).await
+			WorkSpacesAddFolder(RequireRuntime(&Context, Wire::Workspaces_Add_Work_Space_Folders)?, vec![Value::String(uri), name]).await
 		},
 
 		Command::Enum::WorkspacesGetDirtyWorkspaces => {
@@ -1628,11 +1526,9 @@ pub async fn Fn(
 				Wire::Workspaces_Get_Dirty_Workspaces,
 			)?;
 
-			let Handle =
-				RequireHandle(&Context, Wire::Workspaces_Get_Dirty_Workspaces)?;
 
 			match WorkspacesRoute(
-				Handle,
+				RequireHandle(&Context, Wire::Workspaces_Get_Dirty_Workspaces)?,
 
 				RunTime,
 
@@ -1655,15 +1551,13 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkspacesGetFolders => {
-			let RunTime = RequireRuntime(&Context, Wire::Workspaces_Get_Folders)?;
 
-			WorkSpacesGetFolders(RunTime).await
+			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::Workspaces_Get_Folders)?).await
 		},
 
 		Command::Enum::WorkspacesGetName => {
-			let RunTime = RequireRuntime(&Context, Wire::Workspaces_Get_Name)?;
 
-			WorkSpacesGetName(RunTime).await
+			WorkSpacesGetName(RequireRuntime(&Context, Wire::Workspaces_Get_Name)?).await
 		},
 
 		Command::Enum::WorkspacesGetRecentlyOpened => {
@@ -1671,23 +1565,18 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkspacesGetWorkSpaceName => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Workspaces_Get_Work_Space_Name)?;
 
-			LabelGetWorkSpace(RunTime).await
+			LabelGetWorkSpace(RequireRuntime(&Context, Wire::Workspaces_Get_Work_Space_Name)?).await
 		},
 
 		Command::Enum::WorkspacesGetWorkspace => {
-			let RunTime = RequireRuntime(&Context, Wire::Workspaces_Get_Workspace)?;
 
-			WorkSpacesGetFolders(RunTime).await
+			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::Workspaces_Get_Workspace)?).await
 		},
 
 		Command::Enum::WorkspacesGetWorkspaceFolders => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Workspaces_Get_Workspace_Folders)?;
 
-			WorkSpacesGetFolders(RunTime).await
+			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::Workspaces_Get_Workspace_Folders)?).await
 		},
 
 		Command::Enum::WorkspacesGetWorkspaceIdentifier => {
@@ -1697,14 +1586,13 @@ pub async fn Fn(
 				Wire::Workspaces_Get_Workspace_Identifier,
 			)?;
 
-			let Handle = RequireHandle(
+
+			match WorkspacesRoute(
+				RequireHandle(
 				&Context,
 
 				Wire::Workspaces_Get_Workspace_Identifier,
-			)?;
-
-			match WorkspacesRoute(
-				Handle,
+			)?,
 
 				RunTime,
 
@@ -1727,10 +1615,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkspacesRemoveFolder { uri } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::Workspaces_Remove_Folder)?;
 
-			WorkSpacesRemoveFolder(RunTime, vec![Value::String(uri)]).await
+			WorkSpacesRemoveFolder(RequireRuntime(&Context, Wire::Workspaces_Remove_Folder)?, vec![Value::String(uri)]).await
 		},
 
 		Command::Enum::WorkspacesRemoveRecentlyOpened { uri } => {
@@ -1745,13 +1631,12 @@ pub async fn Fn(
 		},
 
 		Command::Enum::WorkspacesRemoveWorkSpaceFolders { uri } => {
-			let RunTime = RequireRuntime(
+
+			WorkSpacesRemoveFolder(RequireRuntime(
 				&Context,
 
 				Wire::Workspaces_Remove_Work_Space_Folders,
-			)?;
-
-			WorkSpacesRemoveFolder(RunTime, vec![Value::String(uri)]).await
+			)?, vec![Value::String(uri)]).await
 		},
 	}
 }

@@ -78,9 +78,7 @@ fn Fn() {
 		// Eventually; no later lower or equal request moved it back.
 		assert_eq!(State.GetPhase(), Eventually);
 
-		let HighestObserved = Reader.await.expect("reader task");
-
-		assert!(HighestObserved <= Eventually);
+		assert!(Reader.await.expect("reader task") <= Eventually);
 	});
 }
 

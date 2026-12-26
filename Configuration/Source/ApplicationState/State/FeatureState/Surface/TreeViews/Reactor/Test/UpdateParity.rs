@@ -14,8 +14,6 @@ fn Fn() {
 
 		State.AddOrUpdate("explorer".to_string(), View("explorer")).await;
 
-		let BeforeUpdate = Handle.Snapshot();
-
 		// `Update` mirrors `BBTreeMap::update`: it runs on an existing row,
 		// publishes a new snapshot and reports that the row existed.
 		assert!(
@@ -41,7 +39,10 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			BeforeUpdate.get("explorer").and_then(|View| View.Title.clone()),
+			Handle
+				.Snapshot()
+				.get("explorer")
+				.and_then(|View| View.Title.clone()),
 			None
 		);
 
@@ -49,12 +50,10 @@ fn Fn() {
 		let Ran =
 			std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
 
-		let RanInClosure = std::sync::Arc::clone(&Ran);
-
 		assert!(
 			!State
 				.Update("missing", move |_, View| {
-					RanInClosure
+					std::sync::Arc::clone(&Ran)
 						.store(true, std::sync::atomic::Ordering::SeqCst);
 
 					View.Title = Some("Created".to_string());

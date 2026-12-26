@@ -26,9 +26,12 @@ fn Fn() {
 
 		Search.RegisterFlag(1, Flag.clone()).await;
 
-		let Read = Search.CancellationFlag(1).expect("registered flag");
-
-		assert!(!Read.load(std::sync::atomic::Ordering::Relaxed));
+		assert!(
+			!Search
+				.CancellationFlag(1)
+				.expect("registered flag")
+				.load(std::sync::atomic::Ordering::Relaxed)
+		);
 
 		// Spawn a task that never finishes on its own, then register its abort
 		// handle as the active search for id 1.

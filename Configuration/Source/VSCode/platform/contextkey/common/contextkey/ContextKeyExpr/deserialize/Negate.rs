@@ -79,9 +79,14 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 		},
 
 		WhenExpression::And(Parts) => {
-			let Negated:Vec<WhenExpression> = Parts.iter().map(Fn).collect();
-
-			Normalize::NormalizeOr(Negated, true)
+			Normalize::NormalizeOr(
+				{
+					let Eliminated:Vec<WhenExpression> =
+						Parts.iter().map(Fn).collect();
+					Eliminated
+				},
+				true,
+			)
 		},
 
 		WhenExpression::Or(Parts) => {
@@ -118,9 +123,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 					}
 				}
 
-				let Combined = Normalize::NormalizeOr(All, false);
-
-				Result.insert(0, Combined);
+				Result.insert(0, Normalize::NormalizeOr(All, false));
 			}
 
 			Normalize::NormalizeOr(Result, true)

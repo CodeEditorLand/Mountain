@@ -31,14 +31,13 @@ fn Fn() {
 		] {
 			let Direct = FileExistsNative(Arguments.clone()).await;
 
-			let Fast = Dispatch::Try::Fn(Wire, &Arguments).await;
-
-			assert_eq!(Fast, Some(Direct));
+			assert_eq!(Dispatch::Try::Fn(Wire, &Arguments).await, Some(Direct));
 		}
 
-		let Present = Dispatch::Try::Fn(Wire, &[json!(FileText)]).await;
-
-		assert_eq!(Present, Some(Ok(json!(true))));
+		assert_eq!(
+			Dispatch::Try::Fn(Wire, &[json!(FileText)]).await,
+			Some(Ok(json!(true)))
+		);
 
 		// A missing path reports `false`, matching the handler.
 		let MissingText = Dir.join("absent.txt").to_string_lossy().into_owned();

@@ -82,21 +82,6 @@ pub fn Fn() -> String {
 		},
 	};
 
-	let Windows = match super::HandleOf() {
-		Ok(Handle) => {
-			use tauri::Manager;
-
-			Handle.webview_windows().len()
-		},
-
-		Err(_) => 0,
-	};
-
-	let Watches = super::super::super::Buffer::Fn()
-		.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.len();
-
 	Reply::Ok(json!({
 		"commands": { "count": Commands.len() },
 		"debugserver": std::env::var("DebugServer").unwrap_or_else(|_| String::from("off")),
@@ -115,8 +100,19 @@ pub fn Fn() -> String {
 		},
 		"route": super::super::Gates::Route(),
 		"uptime_ms": super::super::super::super::Config::Booted::Fn().elapsed().as_millis() as u64,
-		"watches": Watches,
-		"windows": { "count": Windows },
+		"watches": super::super::super::Buffer::Fn()
+		.lock()
+		.unwrap_or_else(|Each| Each.into_inner())
+		.len(),
+		"windows": { "count": (match super::HandleOf() {
+		Ok(Handle) => {
+			use tauri::Manager;
+
+			Handle.webview_windows().len()
+		},
+
+		Err(_) => 0,
+	}) },
 		"workspace": {
 			"active_document": ActiveDocument,
 			"active_document_source": ActiveSource,

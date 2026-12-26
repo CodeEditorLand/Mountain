@@ -201,15 +201,14 @@ impl Spec {
 		}
 
 		if let Some(Tags) = &self.Tags {
-			let HasTag = Marker
+			if !Marker
 				.Tags
 				.as_ref()
 				.map(|MarkerTags| {
 					MarkerTags.iter().any(|Tag| Tags.contains(Tag))
 				})
-				.unwrap_or(false);
-
-			if !HasTag {
+				.unwrap_or(false)
+			{
 				return false;
 			}
 		}
@@ -385,15 +384,16 @@ fn HistoryQueryOf(
 		Value::Bool(true) => Ok(Some(HistoryQuery::default())),
 
 		Value::Object(Map) => {
-			let Limit = Map
-				.get("limit")
-				.and_then(Value::as_u64)
-				.map(|Each| Each as usize);
-
 			let SinceSequence =
 				Map.get("sinceSequence").and_then(Value::as_u64);
 
-			Ok(Some(HistoryQuery { Limit, SinceSequence }))
+			Ok(Some(HistoryQuery {
+				Limit:Map
+					.get("limit")
+					.and_then(Value::as_u64)
+					.map(|Each| Each as usize),
+				SinceSequence,
+			}))
 		},
 
 		Other => {
@@ -423,15 +423,16 @@ fn SplitUri(Uri:&str) -> (&str, &str) {
 		None => "",
 	};
 
-	let Authority = match Rest.find(|Character| {
-		Character == '/' || Character == '?' || Character == '#'
-	}) {
-		Some(Index) => &Rest[..Index],
+	(
+		Scheme,
+		match Rest.find(|Character| {
+			Character == '/' || Character == '?' || Character == '#'
+		}) {
+			Some(Index) => &Rest[..Index],
 
-		None => Rest,
-	};
-
-	(Scheme, Authority)
+			None => Rest,
+		},
+	)
 }
 
 fn UriUnder(Uri:&str, Base:&str) -> bool {

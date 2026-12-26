@@ -33,15 +33,18 @@ pub fn Fn(
 		Ok(()) => Conformance_Check::Passed(Check_Name, Surface, Family),
 
 		Err(Payload) => {
-			let Detail = if let Some(Text) = Payload.downcast_ref::<&str>() {
-				(*Text).to_string()
-			} else if let Some(Text) = Payload.downcast_ref::<String>() {
-				Text.clone()
-			} else {
-				"state check panicked without a message".to_string()
-			};
-
-			Conformance_Check::Failed(Check_Name, Surface, Family, Detail)
+			Conformance_Check::Failed(
+				Check_Name,
+				Surface,
+				Family,
+				if let Some(Text) = Payload.downcast_ref::<&str>() {
+					(*Text).to_string()
+				} else if let Some(Text) = Payload.downcast_ref::<String>() {
+					Text.clone()
+				} else {
+					"state check panicked without a message".to_string()
+				},
+			)
 		},
 	}
 }

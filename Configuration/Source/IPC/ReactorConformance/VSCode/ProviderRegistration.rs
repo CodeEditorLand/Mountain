@@ -587,24 +587,29 @@ pub fn Fn() -> Suite {
 			|| {
 				let File = "file:///testbed/file.fb";
 
-				let Match = json!({ "language": "farboo", "scheme": "file" });
-
 				let Fail = json!({ "language": "farboo", "scheme": "http" });
 
 				let Mixed = Provider(
 					1,
 					ProviderType::Enum::Hover,
-					json!([Match, Fail]),
+					json!([
+						json!({ "language": "farboo", "scheme": "file" }),
+						Fail
+					]),
 				);
 
 				assert!(Mixed.MatchesSelector(File, "farboo"));
 
 				assert!(!Mixed.MatchesSelector(File, "other"));
 
-				let NoneMatch =
-					Provider(1, ProviderType::Enum::Hover, json!([Fail, Fail]));
-
-				assert!(!NoneMatch.MatchesSelector(File, "farboo"));
+				assert!(
+					!Provider(
+						1,
+						ProviderType::Enum::Hover,
+						json!([Fail, Fail])
+					)
+					.MatchesSelector(File, "farboo")
+				);
 
 				let LanguageThenWildcard = Provider(
 					1,

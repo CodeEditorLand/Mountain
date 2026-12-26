@@ -17,14 +17,11 @@ pub(in super::super::super) async fn Fn(Models:Vec<String>) {
 
 	#[cfg(all(feature = "ReactorProviders", feature = "ReactorBestEffort"))]
 	{
-		let Submitted =
-			crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
-				Wire, Payload,
-			);
-
 		if let Some(Detail) =
 			crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
-				&Submitted,
+				&crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+				Wire, Payload,
+			),
 			)
 
 		{

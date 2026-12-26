@@ -18,46 +18,50 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-	let Payload:Option<(Value, usize)> = {
-		let Ok(mut Sync) = DocumentSync.lock() else {
-			return 0;
-		};
+	match {
+		let Eliminated:Option<(Value, usize)> = {
+			let Ok(mut Sync) = DocumentSync.lock() else {
+				return 0;
+			};
 
-		let ModifiedDocuments:Vec<String> = Sync
-			.synchronized_documents
-			.iter()
-			.filter(|(_, Document)| Document.sync_state == SyncState::Modified)
-			.map(|(DocumentID, _)| DocumentID.clone())
-			.collect();
+			let ModifiedDocuments:Vec<String> = Sync
+				.synchronized_documents
+				.iter()
+				.filter(|(_, Document)| {
+					Document.sync_state == SyncState::Modified
+				})
+				.map(|(DocumentID, _)| DocumentID.clone())
+				.collect();
 
-		if ModifiedDocuments.is_empty() {
-			None
-		} else {
-			dev_log!(
-				"ipc",
-				"Synchronizing {} documents",
-				ModifiedDocuments.len()
-			);
+			if ModifiedDocuments.is_empty() {
+				None
+			} else {
+				dev_log!(
+					"ipc",
+					"Synchronizing {} documents",
+					ModifiedDocuments.len()
+				);
 
-			// Simulate synchronization process
-			Sync.last_sync_time = M!(SystemTime::now()
+				// Simulate synchronization process
+				Sync.last_sync_time = M!(SystemTime::now()
 				.duration_since(SystemTime::UNIX_EPOCH)
 				|> Default)
-			.as_millis() as u64;
+				.as_millis() as u64;
 
-			// Update sync status
-			Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(
-				&Sync.synchronized_documents,
-			);
+				// Update sync status
+				Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(
+					&Sync.synchronized_documents,
+				);
 
-			Some((
-				serde_json::to_value(&Sync.sync_status).unwrap_or(Value::Null),
-				ModifiedDocuments.len(),
-			))
-		}
-	};
-
-	match Payload {
+				Some((
+					serde_json::to_value(&Sync.sync_status)
+						.unwrap_or(Value::Null),
+					ModifiedDocuments.len(),
+				))
+			}
+		};
+		Eliminated
+	} {
 		Some((Payload, Count)) => {
 			if Emit("mountain_sync_status_update", Payload) { Count } else { 0 }
 		},

@@ -77,13 +77,18 @@ fn Fn() {
 
 				Seqs.lock().expect("seq lock").push(Seq);
 
-				let Receiver = State.RegisterPendingDapRequest(Seq).await;
-
 				let Message = json!({ "request_seq": Seq });
 
 				assert!(State.ResolvePendingDapRequest(Seq, &Message).await);
 
-				assert_eq!(Receiver.await.expect("response"), Message);
+				assert_eq!(
+					State
+						.RegisterPendingDapRequest(Seq)
+						.await
+						.await
+						.expect("response"),
+					Message
+				);
 			}));
 		}
 

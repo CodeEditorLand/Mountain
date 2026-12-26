@@ -185,13 +185,11 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		Some(Topic) => {
 			let Key = Topic.trim().to_lowercase();
 
-			let Found = Catalog.iter().find(|(Form, ..)| {
+			match Catalog.iter().find(|(Form, ..)| {
 				*Form == Key
 					|| (*Form == "gates" && Key == "features")
 					|| (*Form == "config" && Key == "configuration")
-			});
-
-			match Found {
+			}) {
 				Some((Form, Usage, Summary)) => {
 					Reply::Ok(json!({
 						"form": Form,

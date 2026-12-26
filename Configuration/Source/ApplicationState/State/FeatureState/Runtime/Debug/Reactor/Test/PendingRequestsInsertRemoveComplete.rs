@@ -14,8 +14,6 @@ async fn Fn() {
 	// Insert: the pending id is visible and the waiter is registered.
 	let Seq = 10u64;
 
-	let Receiver = State.RegisterPendingDapRequest(Seq).await;
-
 	assert!(
 		State
 			.Pending
@@ -30,7 +28,14 @@ async fn Fn() {
 	// Complete: resolving removes the id and delivers the response.
 	assert!(State.ResolvePendingDapRequest(Seq, &Message).await);
 
-	assert_eq!(Receiver.await.expect("response delivered"), Message);
+	assert_eq!(
+		State
+			.RegisterPendingDapRequest(Seq)
+			.await
+			.await
+			.expect("response delivered"),
+		Message
+	);
 
 	assert!(!State.ResolvePendingDapRequest(Seq, &Message).await);
 
@@ -63,14 +68,16 @@ async fn Fn() {
 	// Re-registering the same sequence replaces and drops the old sender.
 	let First = State.RegisterPendingDapRequest(7).await;
 
-	let Second = State.RegisterPendingDapRequest(7).await;
-
 	assert!(First.await.is_err(), "the replaced sender must be dropped");
 
 	assert!(State.ResolvePendingDapRequest(7, &json!({ "ok": true })).await);
 
 	assert_eq!(
-		Second.await.expect("replacement delivered"),
+		State
+			.RegisterPendingDapRequest(7)
+			.await
+			.await
+			.expect("replacement delivered"),
 		json!({ "ok": true })
 	);
 

@@ -112,27 +112,28 @@ impl<T:Transport> Proactor<T> {
 				(evicted, spawn_worker)
 			};
 
-			let gap = match evicted {
-				Some(evicted) => {
-					state.dropped = state.dropped.saturating_add(1);
+			(
+				spawn_worker,
+				match evicted {
+					Some(evicted) => {
+						state.dropped = state.dropped.saturating_add(1);
 
-					Some(state.record_gap(
-						GapKind::Dropped,
-						&evicted.sidecar,
-						&evicted.method,
-						format!(
-							"per-sidecar queue capacity {} exceeded; dropped \
+						Some(state.record_gap(
+							GapKind::Dropped,
+							&evicted.sidecar,
+							&evicted.method,
+							format!(
+								"per-sidecar queue capacity {} exceeded; dropped \
 							 oldest notification",
-							capacity
-						),
-						0,
-					))
+								capacity
+							),
+							0,
+						))
+					},
+
+					None => None,
 				},
-
-				None => None,
-			};
-
-			(spawn_worker, gap)
+			)
 		};
 
 		if let Some(gap) = gap {
@@ -247,10 +248,8 @@ impl<T:Transport> Proactor<T> {
 
 		let transport = Arc::clone(&self.transport);
 
-		let policy = self.config.policy;
-
 		let attempted = Attempt::run_with(
-			policy,
+			self.config.policy,
 			|error| transport.is_retryable(error),
 			|_attempt| {
 				let transport = Arc::clone(&transport);

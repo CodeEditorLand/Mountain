@@ -41,23 +41,23 @@ pub(super) fn Target_Dir() -> PathBuf {
 
 /// Batch shim text that forwards every argument to the executable.
 pub(super) fn Cmd_Wrapper(ExePath:&str) -> String {
-	let Escaped = ExePath.replace('%', "%%");
-
-	format!("@echo off\r\n\"{}\" %*\r\n", Escaped)
+	format!("@echo off\r\n\"{}\" %*\r\n", ExePath.replace('%', "%%"))
 }
 
 /// Appends `Directory` to the user `Path` when it is not already present.
 pub(super) fn Ensure_On_User_Path(Directory:&Path) -> Result<(), String> {
-	let Script = "$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); $items=@(); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' })}; if($items -notcontains $d){[Environment]::SetEnvironmentVariable('Path', (($items + $d) -join ';'), 'User')}";
-
-	Run_PowerShell(Script, Directory)
+	Run_PowerShell(
+		"$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); $items=@(); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' })}; if($items -notcontains $d){[Environment]::SetEnvironmentVariable('Path', (($items + $d) -join ';'), 'User')}",
+		Directory,
+	)
 }
 
 /// Removes `Directory` from the user `Path` when present.
 pub(super) fn Remove_From_User_Path(Directory:&Path) -> Result<(), String> {
-	let Script = "$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' -and $_ -ne $d }); [Environment]::SetEnvironmentVariable('Path', ($items -join ';'), 'User')}";
-
-	Run_PowerShell(Script, Directory)
+	Run_PowerShell(
+		"$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' -and $_ -ne $d }); [Environment]::SetEnvironmentVariable('Path', ($items -join ';'), 'User')}",
+		Directory,
+	)
 }
 
 fn Run_PowerShell(Script:&str, Directory:&Path) -> Result<(), String> {
@@ -99,8 +99,9 @@ mod Test {
 
 	#[test]
 	fn Cmd_Wrapper_Escapes_Percent_Signs() {
-		let Wrapper = Cmd_Wrapper("C:\\100%\\Land.exe");
-
-		assert!(Wrapper.contains("\"C:\\100%%\\Land.exe\" %*"));
+		assert!(
+			Cmd_Wrapper("C:\\100%\\Land.exe")
+				.contains("\"C:\\100%%\\Land.exe\" %*")
+		);
 	}
 }

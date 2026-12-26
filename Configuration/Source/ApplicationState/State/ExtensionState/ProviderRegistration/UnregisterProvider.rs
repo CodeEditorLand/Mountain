@@ -28,15 +28,13 @@ impl Struct {
 	/// removal returning `()`.
 	#[cfg(feature = "ReactorExtensionState")]
 	pub async fn UnregisterProvider(&self, handle:u32) -> bool {
-		let Existed = self.LanguageProviders.UnregisterProvider(handle).await;
-
 		dev_log!(
 			"extensions",
 			"[ProviderRegistration] Provider unregistered with handle: {}",
 			handle
 		);
 
-		Existed
+		self.LanguageProviders.UnregisterProvider(handle).await
 	}
 }
 

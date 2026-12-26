@@ -206,9 +206,7 @@ fn ApplyWindowFocused(
 	let Workspace = State.Workspace.clone();
 
 	tauri::async_runtime::spawn(async move {
-		let Transition = Workspace.SetWindowFocused(Focused).await;
-
-		let _ = Sender.send(Transition);
+		let _ = Sender.send(Workspace.SetWindowFocused(Focused).await);
 	});
 
 	Receiver.recv().unwrap_or_else(|_| {

@@ -146,10 +146,11 @@ async fn Fn() {
 
 	State.SetActiveDebugSession(Some("session-a".to_string())).await;
 
-	let RemovedB = State.UnregisterDebugSession("session-b").await;
-
 	assert_eq!(
-		RemovedB.map(|Session| Session.SessionID),
+		State
+			.UnregisterDebugSession("session-b")
+			.await
+			.map(|Session| Session.SessionID),
 		Some("session-b".to_string())
 	);
 

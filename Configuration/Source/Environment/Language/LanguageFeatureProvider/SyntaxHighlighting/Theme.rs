@@ -390,12 +390,11 @@ pub fn Resolve(ScopeName:&str) -> Style {
 	for Each in Scope::ALL {
 		let Candidate = Each.Name();
 
-		let Matches = ScopeName == Candidate
+		if ScopeName == Candidate
 			|| (ScopeName.len() > Candidate.len()
 				&& ScopeName.starts_with(Candidate)
-				&& ScopeName.as_bytes().get(Candidate.len()) == Some(&b'.'));
-
-		if Matches {
+				&& ScopeName.as_bytes().get(Candidate.len()) == Some(&b'.'))
+		{
 			let Better = match Best {
 				Some((Length, _)) => Candidate.len() > Length,
 

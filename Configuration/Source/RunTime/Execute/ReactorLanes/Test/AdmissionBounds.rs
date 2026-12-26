@@ -72,12 +72,15 @@ async fn AdmissionIsBoundedPerLaneAndIndependentAcrossLanes() {
 	// Releasing the first task's gate admits the waiting submission.
 	Gate.add_permits(1);
 
-	let Second = tokio::time::timeout(Duration::from_secs(1), Second)
-		.await
-		.expect("waiting submission is admitted after a permit is released")
-		.expect("submitter task did not panic");
-
-	assert_eq!(Second.await.unwrap(), 2);
+	assert_eq!(
+		tokio::time::timeout(Duration::from_secs(1), Second)
+			.await
+			.expect("waiting submission is admitted after a permit is released")
+			.expect("submitter task did not panic")
+			.await
+			.unwrap(),
+		2
+	);
 
 	assert_eq!(First.await.unwrap(), 1);
 
@@ -112,13 +115,15 @@ async fn CancelledWaiterReleasesItsGaugeAndSpawnsNothing() {
 
 	super::Support::Until(|| Lanes.Metrics().Interactive.Active == 1).await;
 
-	let Blocked = tokio::time::timeout(
-		Duration::from_millis(20),
-		Lanes.Submit(Lane::Interactive, async { 2 }),
-	)
-	.await;
-
-	assert!(Blocked.is_err(), "a full lane must not admit another task");
+	assert!(
+		tokio::time::timeout(
+			Duration::from_millis(20),
+			Lanes.Submit(Lane::Interactive, async { 2 }),
+		)
+		.await
+		.is_err(),
+		"a full lane must not admit another task"
+	);
 
 	let AfterCancel = Lanes.Metrics();
 

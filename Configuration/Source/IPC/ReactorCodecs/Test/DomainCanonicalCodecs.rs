@@ -161,9 +161,12 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 			);
 		}
 
-		let Required = Command.args.iter().filter(|Arg| Arg.required).count();
-
-		assert_eq!(Method.Min_Args(), Required, "{}", Command.wire);
+		assert_eq!(
+			Method.Min_Args(),
+			Command.args.iter().filter(|Arg| Arg.required).count(),
+			"{}",
+			Command.wire
+		);
 
 		assert_eq!(
 			Method.Max_Args(),
@@ -182,9 +185,7 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 	assert!(Owned > 0, "no domain-owned canonical descriptors");
 
-	let Domain_Rows = Domain_All::Fn().len();
-
-	assert!(Owned <= Domain_Rows);
+	assert!(Owned <= Domain_All::Fn().len());
 }
 
 #[test]
@@ -200,11 +201,12 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 			continue;
 		};
 
-		let Descriptor = Schema
+		if Schema
 			.find(Command.wire)
-			.unwrap_or_else(|| panic!("missing descriptor {}", Command.wire));
-
-		if Descriptor.source != "ReactorDomainCommands::Descriptor" {
+			.unwrap_or_else(|| panic!("missing descriptor {}", Command.wire))
+			.source
+			!= "ReactorDomainCommands::Descriptor"
+		{
 			continue;
 		}
 

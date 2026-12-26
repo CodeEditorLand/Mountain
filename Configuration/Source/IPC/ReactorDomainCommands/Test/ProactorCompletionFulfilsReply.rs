@@ -28,9 +28,10 @@ fn Fn() {
 			&mut Out,
 		);
 
-		let Received = Response.await.expect("reply fulfilled");
-
-		assert_eq!(Received, Ok(json!({ "closed": true })));
+		assert_eq!(
+			Response.await.expect("reply fulfilled"),
+			Ok(json!({ "closed": true }))
+		);
 
 		let Events:Vec<Event::Enum> = Out.into_iter().collect();
 
@@ -58,9 +59,10 @@ fn Fn() {
 			&mut Out,
 		);
 
-		let Received = Response.await.expect("reply fulfilled");
-
-		assert_eq!(Received, Err("boom".to_string()));
+		assert_eq!(
+			Response.await.expect("reply fulfilled"),
+			Err("boom".to_string())
+		);
 
 		let Events:Vec<Event::Enum> = Out.into_iter().collect();
 

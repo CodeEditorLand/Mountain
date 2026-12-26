@@ -320,13 +320,12 @@ fn Fn() {
 			let Verb =
 				Descriptor.wire.rsplit(':').next().unwrap_or(Descriptor.wire);
 
-			let Read_Only = ["read", "stat", "exists", "realpath"]
-				.iter()
-				.any(|Prefix| Verb.starts_with(Prefix));
-
 			assert_eq!(
 				Entry.contract,
-				if Read_Only {
+				if ["read", "stat", "exists", "realpath"]
+					.iter()
+					.any(|Prefix| Verb.starts_with(Prefix))
+				{
 					Contract::ReadOnlyRequest()
 				} else {
 					Contract::Request()

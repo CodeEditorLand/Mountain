@@ -16,7 +16,7 @@
 pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 	let First = Arguments.first()?;
 
-	let Name =
+	let Some(Name) =
 		crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of(First)
 			.or_else(|| {
 				First
@@ -24,9 +24,8 @@ pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 					.and_then(Value::as_str)
 					.filter(|Path| !Path.is_empty())
 					.map(String::from)
-			});
-
-	let Some(Name) = Name else {
+			})
+	else {
 		dev_log!(
 			"vscode-log",
 			"warn: [LoggerRegistry] setVisibility without a logger name"

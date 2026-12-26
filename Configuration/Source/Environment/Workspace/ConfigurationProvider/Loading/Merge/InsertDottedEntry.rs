@@ -8,9 +8,14 @@
 /// the dotted key a conflict that is ignored. Non-dotted keys merge object
 /// values recursively; scalars and arrays replace the existing value.
 pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
-	let Parts:Vec<&str> = Key.split('.').collect();
-
-	Insert(Tree, &Parts, Entry);
+	Insert(
+		Tree,
+		&{
+			let Eliminated:Vec<&str> = Key.split('.').collect();
+			Eliminated
+		},
+		Entry,
+	);
 }
 
 /// Inserts `Entry` at the remaining `Segments` inside `Tree`.
@@ -31,11 +36,12 @@ fn Insert(Tree:&mut Map<String, Value>, Segments:&[&str], Entry:Value) {
 		return;
 	}
 
-	let Child = Tree
-		.entry((*Head).to_string())
-		.or_insert_with(|| Value::Object(Map::new()));
-
-	Descend(Child, Rest, Entry);
+	Descend(
+		Tree.entry((*Head).to_string())
+			.or_insert_with(|| Value::Object(Map::new())),
+		Rest,
+		Entry,
+	);
 }
 
 /// Continues insertion below an existing intermediate node.

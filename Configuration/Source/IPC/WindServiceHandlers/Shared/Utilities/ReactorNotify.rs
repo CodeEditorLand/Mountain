@@ -46,13 +46,15 @@ pub fn Detail(Submitted:&Outcome<()>) -> Option<String> {
 				End -= 1;
 			}
 
-			let Clipped = if End < Detail.len() {
-				format!("{}…", &Detail[..End])
-			} else {
-				Detail.to_string()
-			};
-
-			Some(format!("{} (kind={})", Clipped, Other.kind()))
+			Some(format!(
+				"{} (kind={})",
+				(if End < Detail.len() {
+					format!("{}…", &Detail[..End])
+				} else {
+					Detail.to_string()
+				}),
+				Other.kind()
+			))
 		},
 	}
 }
@@ -60,21 +62,22 @@ pub fn Detail(Submitted:&Outcome<()>) -> Option<String> {
 /// Submit one fire-and-forget Cocoon notification to the bounded best-effort
 /// proactor and log any non-accepted outcome with its bounded detail and kind.
 pub fn Notify(Sidecar:&str, Method:&str, Payload:serde_json::Value) {
-	let Submitted =
-		crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+	if let Some(Detail) = Detail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 			Sidecar.to_string(),
 
 			Method.to_string(),
 
 			Payload,
-		);
-
-	if let Some(Detail) = Detail(&Submitted) {
+		)) {
 		crate::dev_log!(
 			"ipc",
+
 			"warn: [Vine] sidecar '{}' notification '{}' not accepted: {}",
+
 			Sidecar,
+
 			Method,
+
 			Detail
 		);
 	}
@@ -129,10 +132,9 @@ mod Test {
 
 	#[test]
 	fn overlong_detail_is_clipped_on_a_character_boundary() {
-		let Long = "é".repeat(DETAIL_LIMIT);
-
-		let Failed = Detail(&Outcome::<()>::failed(Long, 1))
-			.expect("failed outcome must be reported");
+		let Failed =
+			Detail(&Outcome::<()>::failed("é".repeat(DETAIL_LIMIT), 1))
+				.expect("failed outcome must be reported");
 
 		assert!(Failed.ends_with("… (kind=failed)"));
 

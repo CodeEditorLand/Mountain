@@ -142,9 +142,7 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 #[test]
 fn Summary_Matches_Recomputation_And_Is_Sorted() {
-	let Schema = Canonical::Current();
-
-	let Codecs = Codecs::From_Schema(Schema);
+	let Codecs = Codecs::From_Schema(Canonical::Current());
 
 	let Summary = Codecs.summary();
 
@@ -214,9 +212,7 @@ fn Summary_Matches_Recomputation_And_Is_Sorted() {
 
 #[test]
 fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
-	let Schema = Canonical::Current();
-
-	let Codecs = Codecs::From_Schema(Schema);
+	let Codecs = Codecs::From_Schema(Canonical::Current());
 
 	let mut Checked_Args = 0usize;
 

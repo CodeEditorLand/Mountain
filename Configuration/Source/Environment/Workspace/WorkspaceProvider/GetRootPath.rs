@@ -23,12 +23,13 @@
 
 /// Returns the single workspace folder's native path, if there is exactly one.
 pub fn Fn(Folders:&[WorkSpaceFolderStateDTO]) -> Option<String> {
-	let FolderURIs:Vec<Url> =
-		Folders.iter().map(|Folder| Folder.URI.clone()).collect();
-
-	GetWorkspaceScope::Fn(None, &FolderURIs)
-		.and_then(|URI| URI.to_file_path().ok())
-		.map(|Path| Path.to_string_lossy().into_owned())
+	GetWorkspaceScope::Fn(None, &{
+		let Eliminated:Vec<Url> =
+			Folders.iter().map(|Folder| Folder.URI.clone()).collect();
+		Eliminated
+	})
+	.and_then(|URI| URI.to_file_path().ok())
+	.map(|Path| Path.to_string_lossy().into_owned())
 }
 
 #[cfg(test)]

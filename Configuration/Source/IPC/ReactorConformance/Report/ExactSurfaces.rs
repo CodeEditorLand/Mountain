@@ -24,14 +24,15 @@ use Reactor::Routing::Fidelity;
 pub fn Fn() -> Vec<String> {
 	let Report = super::Current();
 
-	let Surfaces:BTreeSet<String> = Report
-		.certificates()
-		.into_iter()
-		.map(|Certificate| Certificate.surface)
-		.collect();
-
-	Surfaces
-		.into_iter()
-		.filter(|Surface| Report.fidelity_for(Surface) == Fidelity::Exact)
-		.collect()
+	{
+		let Eliminated:BTreeSet<String> = Report
+			.certificates()
+			.into_iter()
+			.map(|Certificate| Certificate.surface)
+			.collect();
+		Eliminated
+	}
+	.into_iter()
+	.filter(|Surface| Report.fidelity_for(Surface) == Fidelity::Exact)
+	.collect()
 }

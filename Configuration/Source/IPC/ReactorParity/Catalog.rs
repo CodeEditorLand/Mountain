@@ -135,14 +135,12 @@ impl Catalog {
 				.collect(),
 		);
 
-		let Available = Self::available();
-
 		Self {
 			entries:Entries,
 
 			plan:Plan,
 
-			available:Available,
+			available:Self::available(),
 
 			summary:OnceLock::new(),
 		}
@@ -365,11 +363,14 @@ const fn Unknown_Contract() -> Contract {
 fn Descriptor_Contract(Wire:&str) -> Contract {
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
-	let ReadOnly = ["read", "stat", "exists", "realpath"]
+	if ["read", "stat", "exists", "realpath"]
 		.iter()
-		.any(|Prefix| Verb.starts_with(Prefix));
-
-	if ReadOnly { Contract::ReadOnlyRequest() } else { Contract::Request() }
+		.any(|Prefix| Verb.starts_with(Prefix))
+	{
+		Contract::ReadOnlyRequest()
+	} else {
+		Contract::Request()
+	}
 }
 
 /// Side-derived default candidate for generated RPC method and handler rows.

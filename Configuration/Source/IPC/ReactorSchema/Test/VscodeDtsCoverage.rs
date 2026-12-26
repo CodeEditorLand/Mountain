@@ -68,13 +68,14 @@ fn Fn() {
 		} else {
 			assert!(Descriptor.signature.is_none());
 
-			let Expected = if Name.starts_with("onDid") {
-				Contract::Event()
-			} else {
-				Unknown_Contract()
-			};
-
-			assert_eq!(Descriptor.contract, Expected);
+			assert_eq!(
+				Descriptor.contract,
+				(if Name.starts_with("onDid") {
+					Contract::Event()
+				} else {
+					Unknown_Contract()
+				})
+			);
 
 			assert_eq!(Descriptor.provider, "");
 		}

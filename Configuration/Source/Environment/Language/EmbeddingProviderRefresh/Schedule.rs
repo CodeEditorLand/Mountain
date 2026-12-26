@@ -25,16 +25,15 @@ pub(crate) fn Fn(
 	RunTime.spawn(async move {
 		#[cfg(feature = "ReactorMainThread")]
 		{
-			let Models = &Environment
-				.ApplicationState
-				.Feature
-				.MainThread
-				.LanguageModels;
 
 			// The synchronous handler enqueued `RemoveDetached`; awaiting an
 			// ordered write through the same registry actor guarantees that
 			// command was applied before the refresh reads the snapshot.
-			let _ = Models.EmbeddingProviders.Remove(&HandleText).await;
+			let _ = (&Environment
+				.ApplicationState
+				.Feature
+				.MainThread
+				.LanguageModels).EmbeddingProviders.Remove(&HandleText).await;
 		}
 
 		#[cfg(not(feature = "ReactorMainThread"))]

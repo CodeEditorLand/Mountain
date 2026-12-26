@@ -47,8 +47,6 @@ pub fn Fn() -> Suite {
 
 		let Entries = "VSCode::Decorations::Entries";
 
-		let FileDecoration = "VSCode::Decorations::FileDecoration";
-
 		let TypeKeys = "VSCode::Decorations::TypeKeys";
 
 		let mut Checks:Vec<Check> = Vec::new();
@@ -115,7 +113,7 @@ pub fn Fn() -> Suite {
 		// through the cache unchanged.
 		Checks.push(Verify(
 			"file-decoration-fields-round-trip",
-			FileDecoration,
+			"VSCode::Decorations::FileDecoration",
 			Family,
 			|| {
 				let State = DecorationsState::default();

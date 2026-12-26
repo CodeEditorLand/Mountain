@@ -50,11 +50,11 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 			continue;
 		};
 
-		let Namespace = Pair.first().and_then(serde_json::Value::as_str);
-
 		let Name = Pair.get(1).and_then(serde_json::Value::as_str);
 
-		let (Some(Namespace), Some(Name)) = (Namespace, Name) else {
+		let (Some(Namespace), Some(Name)) =
+			(Pair.first().and_then(serde_json::Value::as_str), Name)
+		else {
 			continue;
 		};
 

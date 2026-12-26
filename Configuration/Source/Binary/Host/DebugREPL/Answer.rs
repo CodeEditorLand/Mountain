@@ -48,25 +48,21 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		"ping" => Some(String::from("ok pong")),
 
 		"state" => {
-			let Watches = Buffer::Fn()
-				.lock()
-				.unwrap_or_else(|Each| Each.into_inner())
-				.len();
-
-			let Ready =
-				Handles::Get::Fn().is_some() && Handles::Runtime::Fn().is_ok();
-
 			Some(format!(
 				"ok pid={} uptime_ms={} watches={} debugserver={} route={} \
 				 features={} ready={}",
 				std::process::id(),
 				Booted::Fn().elapsed().as_millis(),
-				Watches,
+				Buffer::Fn()
+					.lock()
+					.unwrap_or_else(|Each| Each.into_inner())
+					.len(),
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
 				Forms::Gates::Route(),
 				Forms::Gates::Names().join(","),
-				Ready,
+				(Handles::Get::Fn().is_some()
+					&& Handles::Runtime::Fn().is_ok()),
 			))
 		},
 
@@ -145,24 +141,25 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		},
 
 		"live" => {
-			let Target = match &Request.Json {
-				Some(Json) => {
-					Json.get("target")
-						.and_then(Value::as_str)
-						.unwrap_or("state")
-						.to_string()
-				},
+			Some(format!(
+				"ok live {}",
+				Fn(&(match &Request.Json {
+					Some(Json) => {
+						Json.get("target")
+							.and_then(Value::as_str)
+							.unwrap_or("state")
+							.to_string()
+					},
 
-				None => {
-					Request
-						.Args
-						.first()
-						.cloned()
-						.unwrap_or_else(|| String::from("state"))
-				},
-			};
-
-			Some(format!("ok live {}", Fn(&Target)))
+					None => {
+						Request
+							.Args
+							.first()
+							.cloned()
+							.unwrap_or_else(|| String::from("state"))
+					},
+				}))
+			))
 		},
 
 		_ => None,

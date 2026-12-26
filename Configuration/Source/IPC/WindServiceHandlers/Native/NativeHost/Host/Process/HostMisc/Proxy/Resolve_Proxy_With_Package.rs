@@ -26,9 +26,6 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Url =
-			Arguments.first().and_then(Value::as_str).unwrap_or("").to_string();
-
 		let Rows = super::Reg_Query_Key::Fn(
 			"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet \
 			 Settings",
@@ -39,7 +36,15 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		let Env:BTreeMap<String, String> = std::env::vars().collect();
 
-		Ok(json!(super::Windows_Proxy_Settings::Entries(&Settings, &Env, &Url)))
+		Ok(json!(super::Windows_Proxy_Settings::Entries(
+			&Settings,
+			&Env,
+			&Arguments
+				.first()
+				.and_then(Value::as_str)
+				.unwrap_or("")
+				.to_string()
+		)))
 	}
 
 	#[cfg(not(any(target_os = "macos", target_os = "windows")))]

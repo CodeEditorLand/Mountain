@@ -109,9 +109,7 @@ fn SerializeDistributesOr() {
 	// issue #106524: distributing AND normalizes equal expressions.
 	let Actual = Parse("(a || b) && c").unwrap();
 
-	let Expected = Parse("a && c || b && c").unwrap();
-
-	assert!(Equals(&Actual, &Expected));
+	assert!(Equals(&Actual, &Parse("a && c || b && c").unwrap()));
 }
 
 /// Leaf syntax serializes like VS Code's `serialize()`

@@ -11,11 +11,9 @@ impl Struct {
 		{
 			let mut updates = M!(Locked(self.real_time_updates));
 
-			let TargetClone = Target.clone();
-
 			updates
 				.Subscribers
-				.entry(TargetClone.clone())
+				.entry(Target.clone().clone())
 				.or_insert_with(Vec::new)
 				.push(subscriber);
 		}

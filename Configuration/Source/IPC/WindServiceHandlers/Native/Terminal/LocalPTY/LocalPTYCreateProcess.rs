@@ -108,29 +108,31 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 
 	if let Some(Base) = EnvironmentArgument {
 		for (Key, Raw) in Base {
-			let Entry = match Raw {
-				Value::String(Text) => Value::String(Text),
+			MergedEnvironment.insert(
+				Key,
+				match Raw {
+					Value::String(Text) => Value::String(Text),
 
-				Value::Null => Value::Null,
+					Value::Null => Value::Null,
 
-				Other => Value::String(Other.to_string()),
-			};
-
-			MergedEnvironment.insert(Key, Entry);
+					Other => Value::String(Other.to_string()),
+				},
+			);
 		}
 	}
 
 	if let Some(Value::Object(Local)) = Options.get("env").cloned() {
 		for (Key, Raw) in Local {
-			let Entry = match Raw {
-				Value::String(Text) => Value::String(Text),
+			MergedEnvironment.insert(
+				Key,
+				match Raw {
+					Value::String(Text) => Value::String(Text),
 
-				Value::Null => Value::Null,
+					Value::Null => Value::Null,
 
-				Other => Value::String(Other.to_string()),
-			};
-
-			MergedEnvironment.insert(Key, Entry);
+					Other => Value::String(Other.to_string()),
+				},
+			);
 		}
 	}
 

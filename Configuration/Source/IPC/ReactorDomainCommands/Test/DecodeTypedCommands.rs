@@ -22,12 +22,13 @@ fn Fn() {
 
 		assert_eq!(Empty.descriptor().wire, WireName);
 
-		let Extra =
+		assert_eq!(
 			Decode::Fn::Fn(WireName, &[json!({ "ignored": true }), json!(7)])
 				.expect("decode ok")
-				.expect("decoded");
-
-		assert_eq!(Extra.wire(), WireName);
+				.expect("decoded")
+				.wire(),
+			WireName
+		);
 	}
 
 	assert_eq!(

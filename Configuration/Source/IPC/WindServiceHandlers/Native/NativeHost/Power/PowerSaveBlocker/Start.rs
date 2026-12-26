@@ -83,10 +83,6 @@ pub fn Fn() -> Result<Value, String> {
 
 		const ES_CONTINUOUS:u32 = 0x8000_0000;
 
-		const ES_SYSTEM_REQUIRED:u32 = 0x0000_0001;
-
-		const ES_DISPLAY_REQUIRED:u32 = 0x0000_0002;
-
 		let (StopSender, StopReceiver) = std::sync::mpsc::channel::<()>();
 
 		let Thread = std::thread::Builder::new()
@@ -95,8 +91,14 @@ pub fn Fn() -> Result<Value, String> {
 				unsafe {
 					SetThreadExecutionState(
 						ES_CONTINUOUS
-							| ES_SYSTEM_REQUIRED
-							| ES_DISPLAY_REQUIRED,
+							| {
+								let Eliminated:u32 = 0x0000_0001;
+								Eliminated
+							}
+							| {
+								let Eliminated:u32 = 0x0000_0002;
+								Eliminated
+							},
 					);
 				}
 

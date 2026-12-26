@@ -50,11 +50,7 @@ pub fn Fn() -> Suite {
 
 		let Global_Surface = "Mementos::GlobalMemento";
 
-		let WorkSpace_Surface = "Mementos::WorkSpaceMemento";
-
 		let Snapshot_Surface = "Mementos::Snapshot";
-
-		let Persistence_Surface = "Mementos::Persistence";
 
 		Suite::new(
 			"State::Mementos",
@@ -385,7 +381,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"workspace-set-get-clear-replace-parity",
-					WorkSpace_Surface,
+					"Mementos::WorkSpaceMemento",
 					Family,
 					|| {
 						let State = ConfigurationState::default();
@@ -803,7 +799,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"persistence-round-trip-through-saver-and-loaders",
-					Persistence_Surface,
+					"Mementos::Persistence",
 					Family,
 					|| {
 						let Dir = TempDir::Fn("mementos");

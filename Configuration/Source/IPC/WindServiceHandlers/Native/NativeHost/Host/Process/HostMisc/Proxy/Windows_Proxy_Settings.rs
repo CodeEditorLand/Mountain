@@ -173,12 +173,12 @@ pub(crate) fn Pac_Kind(Url:&str) -> Pac_Url_Kind {
 	}
 
 	if Kind != Pac_Url_Kind::File {
-		let Authority = Rest
+		if Rest
 			.split(|C:char| C == '/' || C == '?' || C == '#')
 			.next()
-			.unwrap_or("");
-
-		if Authority.is_empty() {
+			.unwrap_or("")
+			.is_empty()
+		{
 			return Pac_Url_Kind::Invalid;
 		}
 	}
@@ -264,18 +264,19 @@ fn Endpoint_Parts(Endpoint:&str) -> (Option<Credentials>, String) {
 		None => (None, Authority),
 	};
 
-	let Credentials = Userinfo.map(|Userinfo| {
-		let (Username, Password) =
-			Userinfo.split_once(':').unwrap_or((Userinfo, ""));
+	(
+		Userinfo.map(|Userinfo| {
+			let (Username, Password) =
+				Userinfo.split_once(':').unwrap_or((Userinfo, ""));
 
-		Credentials {
-			Username:Percent_Decode(Username),
+			Credentials {
+				Username:Percent_Decode(Username),
 
-			Password:Percent_Decode(Password),
-		}
-	});
-
-	(Credentials, format!("{Scheme_Prefix}{Host_Port}{Tail}"))
+				Password:Percent_Decode(Password),
+			}
+		}),
+		format!("{Scheme_Prefix}{Host_Port}{Tail}"),
+	)
 }
 
 /// Normalizes one endpoint and drops any embedded credentials.
@@ -355,9 +356,7 @@ fn Select_Endpoint(
 
 	Scheme:&str,
 ) -> Option<(&'static str, String)> {
-	let Secure = matches!(Scheme, "https" | "wss");
-
-	let Order:&[&'static str] = if Secure {
+	let Order:&[&'static str] = if matches!(Scheme, "https" | "wss") {
 		&["https", "http", "all", "socks"]
 	} else {
 		&["http", "all", "socks", "https"]
@@ -390,12 +389,13 @@ fn Split_Host_Port(Endpoint:&str) -> (String, u16) {
 
 	if let Some(Rest) = Host_Port.strip_prefix('[') {
 		if let Some((Host, After)) = Rest.split_once(']') {
-			let Port = After
-				.strip_prefix(':')
-				.and_then(|P| P.parse::<u16>().ok())
-				.unwrap_or(0);
-
-			return (Host.to_string(), Port);
+			return (
+				Host.to_string(),
+				After
+					.strip_prefix(':')
+					.and_then(|P| P.parse::<u16>().ok())
+					.unwrap_or(0),
+			);
 		}
 	}
 
@@ -451,9 +451,9 @@ pub(crate) fn Entries(
 
 	match Select_Endpoint(&Map, &Scheme) {
 		Some((Key, Endpoint)) => {
-			let Kind = if Key == "socks" { "SOCKS" } else { "PROXY" };
-
-			vec![json!({ "host": Endpoint, "kind": Kind })]
+			vec![
+				json!({ "host": Endpoint, "kind": (if Key == "socks" { "SOCKS" } else { "PROXY" }) }),
+			]
 		},
 
 		None => vec![json!({ "kind": "DIRECT" })],
@@ -506,19 +506,17 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 
 	let Pac_Name = Pac_Kind_Name(Pac_Kind);
 
-	let Pac_State = match Pac_Kind {
-		Pac_Url_Kind::Unset => "disabled",
-
-		// A URL is configured but this host never downloads or evaluates it.
-		_ => "unknown",
-	};
-
 	json!({
 		"autoDetect": Settings.AutoDetect,
 		"configuredPac": {
 			"enabled": Pac_Enabled,
 			"kind": Pac_Name,
-			"state": Pac_State,
+			"state": (match Pac_Kind {
+		Pac_Url_Kind::Unset => "disabled",
+
+		// A URL is configured but this host never downloads or evaluates it.
+		_ => "unknown",
+	}),
 			"url": Settings.AutoConfigURL,
 		},
 		"environment": {},
@@ -608,11 +606,15 @@ mod Test {
 
 	#[test]
 	fn Disabled_Proxy_Resolves_Direct() {
-		let Settings =
-			Settings { ProxyEnable:false, ..Settings_Of("10.0.0.1:3128", "") };
-
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.com"),
+			Entries(
+				&Settings {
+					ProxyEnable:false,
+					..Settings_Of("10.0.0.1:3128", "")
+				},
+				&BTreeMap::new(),
+				"https://example.com"
+			),
 			vec![serde_json::json!({ "kind": "DIRECT" })]
 		);
 	}
@@ -686,15 +688,17 @@ mod Test {
 
 	#[test]
 	fn Environment_Proxy_Takes_Precedence_Over_Registry() {
-		let Settings = Settings_Of("10.0.0.1:3128", "");
-
 		let Env:BTreeMap<String, String> =
 			[("HTTPS_PROXY".to_string(), "http://env.proxy:8888".to_string())]
 				.into_iter()
 				.collect();
 
 		assert_eq!(
-			Entries(&Settings, &Env, "https://example.com"),
+			Entries(
+				&Settings_Of("10.0.0.1:3128", ""),
+				&Env,
+				"https://example.com"
+			),
 			vec!(
 				serde_json::json!({ "host": "env.proxy:8888", "kind": "PROXY" })
 			)
@@ -703,10 +707,12 @@ mod Test {
 
 	#[test]
 	fn Socks_Endpoint_Keeps_Socks_Kind() {
-		let Settings = Settings_Of("socks=127.0.0.1:1080", "");
-
 		assert_eq!(
-			Entries(&Settings, &BTreeMap::new(), "https://example.com"),
+			Entries(
+				&Settings_Of("socks=127.0.0.1:1080", ""),
+				&BTreeMap::new(),
+				"https://example.com"
+			),
 			vec!(
 				serde_json::json!({ "host": "127.0.0.1:1080", "kind": "SOCKS" })
 			)
@@ -715,10 +721,10 @@ mod Test {
 
 	#[test]
 	fn Parses_Single_And_Scheme_List_Forms() {
-		let Single = Parse_Proxy_Server("http://10.0.0.1:3128/");
-
 		assert_eq!(
-			Single.get("all").map(String::as_str),
+			Parse_Proxy_Server("http://10.0.0.1:3128/")
+				.get("all")
+				.map(String::as_str),
 			Some("10.0.0.1:3128")
 		);
 
@@ -893,11 +899,12 @@ mod Test {
 
 		assert_eq!(Value_["wpadDns"]["state"], "unsupported");
 
-		let Invalid = Settings {
-			AutoConfigURL:String::from("ftp://wpad/proxy.pac"),
-			..Settings
-		};
-
-		assert_eq!(Config(&Invalid)["configuredPac"]["kind"], "invalid");
+		assert_eq!(
+			Config(&Settings {
+				AutoConfigURL:String::from("ftp://wpad/proxy.pac"),
+				..Settings
+			})["configuredPac"]["kind"],
+			"invalid"
+		);
 	}
 }

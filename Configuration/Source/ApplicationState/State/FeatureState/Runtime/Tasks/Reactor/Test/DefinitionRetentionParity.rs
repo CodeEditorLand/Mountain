@@ -27,11 +27,12 @@ fn Fn() {
 			Some(json!({ "name": format!("task-{Last}") }))
 		);
 
-		let Count = State.Reactor.Read(|Snapshot| {
-			Snapshot.TaskDefinitions.range_cloned::<u64, _>(..).count()
-		});
-
-		assert_eq!(Count, MaxRetainedDefinitions);
+		assert_eq!(
+			State.Reactor.Read(|Snapshot| {
+				Snapshot.TaskDefinitions.range_cloned::<u64, _>(..).count()
+			}),
+			MaxRetainedDefinitions
+		);
 
 		// An active (running) execution protects its definition from eviction;
 		// an ended execution's definition is evictable.
@@ -60,11 +61,12 @@ fn Fn() {
 			Some(json!({ "name": format!("task-{Last}") }))
 		);
 
-		let Count = State.Reactor.Read(|Snapshot| {
-			Snapshot.TaskDefinitions.range_cloned::<u64, _>(..).count()
-		});
-
-		assert_eq!(Count, MaxRetainedDefinitions);
+		assert_eq!(
+			State.Reactor.Read(|Snapshot| {
+				Snapshot.TaskDefinitions.range_cloned::<u64, _>(..).count()
+			}),
+			MaxRetainedDefinitions
+		);
 	});
 }
 

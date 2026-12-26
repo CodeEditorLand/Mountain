@@ -22,9 +22,7 @@ fn Fn() {
 
 	assert_eq!(State.Read(|Map| Map.len()), 0);
 
-	let Counter = IDCounter::new(1);
-
-	assert_eq!(Counter.Peek(), 1);
+	assert_eq!(IDCounter::new(1).Peek(), 1);
 
 	assert_eq!(IDCounter::default().Peek(), 0);
 

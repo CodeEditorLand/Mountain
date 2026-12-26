@@ -49,9 +49,11 @@ fn Fn() {
 
 		// Each completion fulfils its own caller with the exact outcome.
 		for (Index, Wire, Outcome, Response) in Replies {
-			let Received = Response.await.expect("reply fulfilled by proactor");
-
-			assert_eq!(Received, Outcome, "reply {Index} for {Wire}");
+			assert_eq!(
+				Response.await.expect("reply fulfilled by proactor"),
+				Outcome,
+				"reply {Index} for {Wire}"
+			);
 		}
 
 		drop(Handle);
@@ -69,13 +71,15 @@ fn Fn() {
 		for (Index, Event) in Events.iter().enumerate() {
 			match Event {
 				Event::Enum::Completed { wire, ok } => {
-					let ExpectedWire = if Index % 2 == 0 {
-						"file:readFile"
-					} else {
-						"file:stat"
-					};
-
-					assert_eq!(*wire, ExpectedWire, "event {Index} wire");
+					assert_eq!(
+						*wire,
+						(if Index % 2 == 0 {
+							"file:readFile"
+						} else {
+							"file:stat"
+						}),
+						"event {Index} wire"
+					);
 
 					assert_eq!(*ok, Index != 3, "event {Index} ok");
 				},

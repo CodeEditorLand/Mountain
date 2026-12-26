@@ -155,13 +155,14 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.water_registrations, 35);
 
-	let api_gaps = summary
-		.gaps
-		.iter()
-		.filter(|gap| matches!(gap, Gap::ApiWithoutProviderKind { .. }))
-		.count();
-
-	assert_eq!(api_gaps, 0);
+	assert_eq!(
+		summary
+			.gaps
+			.iter()
+			.filter(|gap| matches!(gap, Gap::ApiWithoutProviderKind { .. }))
+			.count(),
+		0
+	);
 
 	assert_eq!(summary.gap_count(), 7);
 
@@ -242,21 +243,19 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		Some("languages.registerCompletionItemProvider")
 	);
 
-	let semantic = catalog
-		.descriptor(ProviderType::Enum::SemanticTokens)
-		.expect("semantic tokens descriptor");
-
 	assert_eq!(
-		semantic.primary_invocation,
+		catalog
+			.descriptor(ProviderType::Enum::SemanticTokens)
+			.expect("semantic tokens descriptor")
+			.primary_invocation,
 		Some("$provideDocumentSemanticTokens")
 	);
 
-	let range = catalog
-		.descriptor(ProviderType::Enum::DocumentRangeSemanticTokens)
-		.expect("range semantic tokens descriptor");
-
 	assert_eq!(
-		range.primary_invocation,
+		catalog
+			.descriptor(ProviderType::Enum::DocumentRangeSemanticTokens)
+			.expect("range semantic tokens descriptor")
+			.primary_invocation,
 		Some("$provideDocumentRangeSemanticTokens")
 	);
 
@@ -361,9 +360,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(compatible.route, Some(RoutingRoute::Native));
 
-	let strict = catalog.resolve("$provideHover", &Policy::Parity());
-
-	assert!(strict.is_gap());
+	assert!(catalog.resolve("$provideHover", &Policy::Parity()).is_gap());
 }
 
 /// `FileDecoration` is a relay-derived provider kind: its invocation
@@ -428,11 +425,12 @@ fn catalog_derives_file_decoration_relay_kind() {
 
 	assert!(api.gaps.is_empty());
 
-	let decorations = catalog
-		.protocol("ExtHostDecorations")
-		.expect("ExtHostDecorations protocol descriptor");
-
-	assert!(decorations.has_method("$provideFileDecoration"));
+	assert!(
+		catalog
+			.protocol("ExtHostDecorations")
+			.expect("ExtHostDecorations protocol descriptor")
+			.has_method("$provideFileDecoration")
+	);
 
 	assert_eq!(
 		catalog.resolve("$provideFileDecoration", &Policy::Compatible()).route,
@@ -489,11 +487,13 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 
 	assert!(type_hierarchy.gaps.is_empty());
 
-	let inline_edit = catalog
-		.descriptor(ProviderType::Enum::InlineEdit)
-		.expect("inline edit descriptor");
-
-	assert!(inline_edit.feature_surface.is_none());
+	assert!(
+		catalog
+			.descriptor(ProviderType::Enum::InlineEdit)
+			.expect("inline edit descriptor")
+			.feature_surface
+			.is_none()
+	);
 
 	let mapped = catalog
 		.api("workspace.registerTextDocumentContentProvider")
@@ -519,7 +519,7 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 fn catalog_maps_non_provider_apis_to_protocols() {
 	let catalog = Catalog::Current();
 
-	let expected = [
+	for (key, protocol) in [
 		(
 			"authentication.registerAuthenticationProvider",
 			"ExtHostAuthentication",
@@ -545,9 +545,7 @@ fn catalog_maps_non_provider_apis_to_protocols() {
 		),
 		("workspace.registerTimelineProvider", "ExtHostTimeline"),
 		("workspace.registerWorkspaceTimelineProvider", "ExtHostTimeline"),
-	];
-
-	for (key, protocol) in expected {
+	] {
 		let api = catalog.api(key).expect("registration API row");
 
 		assert_eq!(api.provider_kind, None, "{key} must not invent a kind");
@@ -612,11 +610,11 @@ fn catalog_derives_protocol_methods_from_manifest_and_water() {
 			.contains(&"$registerDynamicAuthProvider".to_string())
 	);
 
-	let comments =
-		catalog.protocol("ExtHostComments").expect("comments protocol");
-
 	assert_eq!(
-		comments.wire("$provideCommentingRanges"),
+		catalog
+			.protocol("ExtHostComments")
+			.expect("comments protocol")
+			.wire("$provideCommentingRanges"),
 		Some("ExtHostComments$provideCommentingRanges")
 	);
 
@@ -630,22 +628,26 @@ fn catalog_derives_protocol_methods_from_manifest_and_water() {
 
 	assert!(chat.has_method("$isFileIgnored"));
 
-	let tools = catalog
-		.protocol("ExtHostLanguageModelTools")
-		.expect("language model tools protocol");
+	assert!(
+		catalog
+			.protocol("ExtHostLanguageModelTools")
+			.expect("language model tools protocol")
+			.has_method("$invokeTool")
+	);
 
-	assert!(tools.has_method("$invokeTool"));
+	assert!(
+		catalog
+			.protocol("ExtHostEmbeddings")
+			.expect("embeddings protocol")
+			.has_method("$provideEmbeddings")
+	);
 
-	let embeddings =
-		catalog.protocol("ExtHostEmbeddings").expect("embeddings protocol");
-
-	assert!(embeddings.has_method("$provideEmbeddings"));
-
-	let ai = catalog
-		.protocol("ExtHostAiEmbeddingVector")
-		.expect("AI embedding vector protocol");
-
-	assert!(ai.has_method("$provideAiEmbeddingVector"));
+	assert!(
+		catalog
+			.protocol("ExtHostAiEmbeddingVector")
+			.expect("AI embedding vector protocol")
+			.has_method("$provideAiEmbeddingVector")
+	);
 
 	let settings = catalog
 		.protocol("ExtHostAiSettingsSearch")
@@ -745,22 +747,25 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 			})
 		};
 
-		let invocation = ProtocolInvocation {
-			protocol:"ExtHostAuthentication".to_string(),
+		assert_eq!(
+			runtime
+				.Invoke_Protocol(
+					ProtocolInvocation {
+						protocol:"ExtHostAuthentication".to_string(),
 
-			method:"$getAccounts".to_string(),
+						method:"$getAccounts".to_string(),
 
-			sidecar:"cocoon-main".to_string(),
+						sidecar:"cocoon-main".to_string(),
 
-			arguments:json!(["github"]),
+						arguments:json!(["github"]),
 
-			request_id:Some("req-auth-1".to_string()),
-		};
-
-		let outcome =
-			runtime.Invoke_Protocol(invocation, invoker.clone()).await;
-
-		assert_eq!(outcome, Outcome::Delivered(json!({ "accounts":[] })));
+						request_id:Some("req-auth-1".to_string()),
+					},
+					invoker.clone()
+				)
+				.await,
+			Outcome::Delivered(json!({ "accounts":[] }))
+		);
 
 		assert_eq!(calls.load(Ordering::SeqCst), 1);
 
@@ -786,23 +791,23 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 			Config::default().With_Fallback(Fallback::Unavailable),
 		);
 
-		let unknown_method = ProtocolInvocation {
-			protocol:"ExtHostAuthentication".to_string(),
-
-			method:"$notAProtocolMethod".to_string(),
-
-			sidecar:"cocoon-main".to_string(),
-
-			arguments:json!([]),
-
-			request_id:None,
-		};
-
-		let outcome =
-			unavailable.Invoke_Protocol(unknown_method, invoker.clone()).await;
-
 		assert_eq!(
-			outcome,
+			unavailable
+				.Invoke_Protocol(
+					ProtocolInvocation {
+						protocol:"ExtHostAuthentication".to_string(),
+
+						method:"$notAProtocolMethod".to_string(),
+
+						sidecar:"cocoon-main".to_string(),
+
+						arguments:json!([]),
+
+						request_id:None,
+					},
+					invoker.clone()
+				)
+				.await,
 			Outcome::Gap(ProviderGap::UnknownInvocation {
 				kind:"ExtHostAuthentication".to_string(),
 
@@ -810,24 +815,23 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 			})
 		);
 
-		let unknown_protocol = ProtocolInvocation {
-			protocol:"ExtHostNotAProtocol".to_string(),
-
-			method:"$getSession".to_string(),
-
-			sidecar:"cocoon-main".to_string(),
-
-			arguments:json!([]),
-
-			request_id:None,
-		};
-
-		let outcome = unavailable
-			.Invoke_Protocol(unknown_protocol, invoker.clone())
-			.await;
-
 		assert_eq!(
-			outcome,
+			unavailable
+				.Invoke_Protocol(
+					ProtocolInvocation {
+						protocol:"ExtHostNotAProtocol".to_string(),
+
+						method:"$getSession".to_string(),
+
+						sidecar:"cocoon-main".to_string(),
+
+						arguments:json!([]),
+
+						request_id:None,
+					},
+					invoker.clone()
+				)
+				.await,
 			Outcome::Gap(ProviderGap::Unsupported {
 				kind:"ExtHostNotAProtocol".to_string(),
 
@@ -836,23 +840,23 @@ fn protocol_proactor_validates_admits_and_preserves_invocation() {
 			})
 		);
 
-		let missing_sidecar = ProtocolInvocation {
-			protocol:"ExtHostAuthentication".to_string(),
-
-			method:"$getAccounts".to_string(),
-
-			sidecar:String::new(),
-
-			arguments:json!([]),
-
-			request_id:None,
-		};
-
-		let outcome =
-			unavailable.Invoke_Protocol(missing_sidecar, invoker.clone()).await;
-
 		assert_eq!(
-			outcome,
+			unavailable
+				.Invoke_Protocol(
+					ProtocolInvocation {
+						protocol:"ExtHostAuthentication".to_string(),
+
+						method:"$getAccounts".to_string(),
+
+						sidecar:String::new(),
+
+						arguments:json!([]),
+
+						request_id:None,
+					},
+					invoker.clone()
+				)
+				.await,
 			Outcome::Gap(ProviderGap::MissingExtHost {
 				kind:"ExtHostAuthentication".to_string(),
 
@@ -890,23 +894,23 @@ fn protocol_proactor_rejects_notification_methods() {
 			})
 		};
 
-		let invocation = ProtocolInvocation {
-			protocol:"ExtHostComments".to_string(),
-
-			method:"$deleteCommentThread".to_string(),
-
-			sidecar:"cocoon-main".to_string(),
-
-			arguments:json!([7]),
-
-			request_id:None,
-		};
-
-		let outcome =
-			runtime.Invoke_Protocol(invocation, invoker.clone()).await;
-
 		assert_eq!(
-			outcome,
+			runtime
+				.Invoke_Protocol(
+					ProtocolInvocation {
+						protocol:"ExtHostComments".to_string(),
+
+						method:"$deleteCommentThread".to_string(),
+
+						sidecar:"cocoon-main".to_string(),
+
+						arguments:json!([7]),
+
+						request_id:None,
+					},
+					invoker.clone()
+				)
+				.await,
 			Outcome::Gap(ProviderGap::InvalidRequest {
 				reason:
 					"protocol method $deleteCommentThread is a notification, \
@@ -917,22 +921,23 @@ fn protocol_proactor_rejects_notification_methods() {
 
 		assert_eq!(calls.load(Ordering::SeqCst), 0);
 
-		let invocation = ProtocolInvocation {
-			protocol:"ExtHostChatProvider".to_string(),
-
-			method:"$onChatModelsChange".to_string(),
-
-			sidecar:"cocoon-main".to_string(),
-
-			arguments:Value::Null,
-
-			request_id:None,
-		};
-
-		let outcome = runtime.Invoke_Protocol(invocation, invoker).await;
-
 		assert!(matches!(
-			outcome,
+			runtime
+				.Invoke_Protocol(
+					ProtocolInvocation {
+						protocol:"ExtHostChatProvider".to_string(),
+
+						method:"$onChatModelsChange".to_string(),
+
+						sidecar:"cocoon-main".to_string(),
+
+						arguments:Value::Null,
+
+						request_id:None,
+					},
+					invoker
+				)
+				.await,
 			Outcome::Gap(ProviderGap::InvalidRequest { .. })
 		));
 
@@ -955,26 +960,6 @@ fn protocol_proactor_cancellation_routes_protocol_completion() {
 
 		let started = Arc::new(Semaphore::new(0));
 
-		let invoker:ProtocolInvoker = {
-			let dropped = dropped.clone();
-
-			let started = started.clone();
-
-			Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
-				let dropped = dropped.clone();
-
-				let started = started.clone();
-
-				Box::pin(async move {
-					let _guard = DropFlag(dropped);
-
-					started.add_permits(1);
-
-					std::future::pending::<Result<Value, ProviderError>>().await
-				})
-			})
-		};
-
 		let invocation = ProtocolInvocation {
 			protocol:"ExtHostAuthentication".to_string(),
 
@@ -988,7 +973,29 @@ fn protocol_proactor_cancellation_routes_protocol_completion() {
 		};
 
 		let pending = runtime
-			.Submit_Protocol(invocation, invoker)
+			.Submit_Protocol(invocation, {
+				let Eliminated:ProtocolInvoker =
+					{
+						let dropped = dropped.clone();
+
+						let started = started.clone();
+
+						Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
+				let dropped = dropped.clone();
+
+				let started = started.clone();
+
+				Box::pin(async move {
+					let _guard = DropFlag(dropped);
+
+					started.add_permits(1);
+
+					std::future::pending::<Result<Value, ProviderError>>().await
+				})
+			})
+					};
+				Eliminated
+			})
 			.expect("protocol admitted");
 
 		let key = pending.Key();
@@ -1092,9 +1099,10 @@ fn bounded_in_flight_rejects_overload_and_recovers() {
 
 		gate.add_permits(1);
 
-		let outcome = first.Wait().await;
-
-		assert_eq!(outcome, Outcome::Delivered(json!({ "ok":true })));
+		assert_eq!(
+			first.Wait().await,
+			Outcome::Delivered(json!({ "ok":true }))
+		);
 
 		Eventually(|| runtime.Metrics().delivered == 1).await;
 
@@ -1251,28 +1259,30 @@ fn cancellation_by_key_and_future_drop_is_structured() {
 
 		let started2 = Arc::new(Semaphore::new(0));
 
-		let invoker2:Invoker = {
-			let dropped_future = dropped_future.clone();
+		let second = runtime
+			.Submit(invocation, {
+				let Eliminated:Invoker = {
+					let dropped_future = dropped_future.clone();
 
-			let started2 = started2.clone();
+					let started2 = started2.clone();
 
-			Arc::new(move |_invocation:Invocation| -> InvokerFuture {
-				let dropped_future = dropped_future.clone();
+					Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+						let dropped_future = dropped_future.clone();
 
-				let started2 = started2.clone();
+						let started2 = started2.clone();
 
-				Box::pin(async move {
-					let _guard = DropFlag(dropped_future);
+						Box::pin(async move {
+							let _guard = DropFlag(dropped_future);
 
-					started2.add_permits(1);
+							started2.add_permits(1);
 
-					std::future::pending::<Result<Value, ProviderError>>().await
-				})
+							std::future::pending::<Result<Value, ProviderError>>().await
+						})
+					})
+				};
+				Eliminated
 			})
-		};
-
-		let second =
-			runtime.Submit(invocation, invoker2).expect("second admitted");
+			.expect("second admitted");
 
 		started2.acquire().await.expect("second started").forget();
 
@@ -1466,16 +1476,12 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 			})
 		);
 
-		let unsupported = Kind_Invocation(
-			ProviderType::Enum::InlineEdit,
-			"$provideInlineEdit",
-		);
-
-		let outcome =
-			unavailable.Invoke(unsupported, counting_invoker.clone()).await;
-
 		assert!(matches!(
-			outcome,
+			unavailable.Invoke(Kind_Invocation(
+			ProviderType::Enum::InlineEdit,
+
+			"$provideInlineEdit",
+		), counting_invoker.clone()).await,
 
 			Outcome::Gap(ProviderGap::Unsupported { ref kind, .. })
 				if kind.as_str() == "InlineEdit"
@@ -1483,14 +1489,16 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 
 		assert_eq!(calls.load(Ordering::SeqCst), 0);
 
-		let unknown =
-			Kind_Invocation(ProviderType::Enum::Hover, "$provideNotHover");
-
-		let outcome =
-			unavailable.Invoke(unknown, counting_invoker.clone()).await;
-
 		assert_eq!(
-			outcome,
+			unavailable
+				.Invoke(
+					Kind_Invocation(
+						ProviderType::Enum::Hover,
+						"$provideNotHover"
+					),
+					counting_invoker.clone()
+				)
+				.await,
 			Outcome::Gap(ProviderGap::UnknownInvocation {
 				kind:"Hover".to_string(),
 
@@ -1539,9 +1547,10 @@ fn missing_provider_and_ext_host_are_structured_or_delegated() {
 		let legacy =
 			Runtime::New(Config::default().With_Fallback(Fallback::Legacy));
 
-		let outcome = legacy.Invoke(missing_sidecar, counting_invoker).await;
-
-		assert_eq!(outcome, Outcome::Delivered(json!("delegated")));
+		assert_eq!(
+			legacy.Invoke(missing_sidecar, counting_invoker).await,
+			Outcome::Delivered(json!("delegated"))
+		);
 
 		assert_eq!(calls.load(Ordering::SeqCst), 1);
 
@@ -1593,12 +1602,12 @@ fn file_decoration_is_admitted_under_unavailable_and_legacy() {
 				"$provideFileDecoration",
 			);
 
-			let pending = runtime
-				.Submit(invocation.clone(), invoker.clone())
-				.expect("file decoration invocation admitted");
-
 			assert_eq!(
-				pending.Wait().await,
+				runtime
+					.Submit(invocation.clone(), invoker.clone())
+					.expect("file decoration invocation admitted")
+					.Wait()
+					.await,
 				Outcome::Delivered(json!({ "badge":"!", "propagate":true }))
 			);
 
@@ -1606,10 +1615,8 @@ fn file_decoration_is_admitted_under_unavailable_and_legacy() {
 
 			assert_eq!(runtime.Metrics().gaps, 0);
 
-			let outcome = runtime.Invoke(invocation, invoker).await;
-
 			assert_eq!(
-				outcome,
+				runtime.Invoke(invocation, invoker).await,
 				Outcome::Delivered(json!({ "badge":"!", "propagate":true }))
 			);
 
@@ -1665,15 +1672,13 @@ fn retries_degrade_and_metrics_are_accounted() {
 			})
 		};
 
-		let outcome = runtime
-			.Invoke(
-				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
-				transient,
-			)
-			.await;
-
 		assert_eq!(
-			outcome,
+			runtime
+				.Invoke(
+					Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+					transient,
+				)
+				.await,
 			Outcome::Degraded(ProviderError::Transient {
 				description:"try again".to_string(),
 			})
@@ -1714,15 +1719,13 @@ fn retries_degrade_and_metrics_are_accounted() {
 				})
 			});
 
-		let outcome = strict
-			.Invoke(
-				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
-				failing,
-			)
-			.await;
-
 		assert_eq!(
-			outcome,
+			strict
+				.Invoke(
+					Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+					failing,
+				)
+				.await,
 			Outcome::Failed(ProviderError::Transient {
 				description:"still failing".to_string(),
 			})
@@ -1740,21 +1743,20 @@ fn retries_degrade_and_metrics_are_accounted() {
 fn shared_runtime_is_process_wide() {
 	let first = Runtime::Shared();
 
-	let second = Runtime::Shared();
-
-	assert!(std::ptr::eq(first, second));
+	assert!(std::ptr::eq(first, Runtime::Shared()));
 
 	Shared::Get().block_on(async {
 		let delivered_before = first.Metrics().delivered;
 
-		let outcome = first
-			.Invoke(
-				Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
-				Immediate_Invoker(json!({ "shared":true })),
-			)
-			.await;
-
-		assert_eq!(outcome, Outcome::Delivered(json!({ "shared":true })));
+		assert_eq!(
+			first
+				.Invoke(
+					Kind_Invocation(ProviderType::Enum::Hover, "$provideHover"),
+					Immediate_Invoker(json!({ "shared":true })),
+				)
+				.await,
+			Outcome::Delivered(json!({ "shared":true }))
+		);
 
 		Eventually(|| first.Metrics().delivered > delivered_before).await;
 

@@ -43,8 +43,6 @@ pub fn Fn() -> Suite {
 
 		let AcquireSurface = "ExtensionLock::Acquire";
 
-		let ReleaseSurface = "ExtensionLock::Release";
-
 		let Unique = || {
 			static NEXT:AtomicU64 = AtomicU64::new(0);
 
@@ -150,7 +148,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"unknown-release-is-a-noop",
-					ReleaseSurface,
+					"ExtensionLock::Release",
 					Family,
 					|| {
 						let Extension = Unique();

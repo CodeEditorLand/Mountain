@@ -6,18 +6,19 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Items:Vec<Value>) {
 		return;
 	}
 
-	let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
-
-	if let Err(Error) = IPCProvider
-		.SendNotificationToSideCar(
-			"cocoon-main".to_string(),
-			format!(
-				"{}$acceptStaticEntries",
-				Target::Enum::ExtHostStatusBar.GetTargetPrefix()
-			),
-			json!([Items]),
-		)
-		.await
+	if let Err(Error) = {
+		let Eliminated:Arc<dyn IPC::Provider::Trait> = env.Require();
+		Eliminated
+	}
+	.SendNotificationToSideCar(
+		"cocoon-main".to_string(),
+		format!(
+			"{}$acceptStaticEntries",
+			Target::Enum::ExtHostStatusBar.GetTargetPrefix()
+		),
+		json!([Items]),
+	)
+	.await
 	{
 		crate::dev_log!(
 			"ipc",

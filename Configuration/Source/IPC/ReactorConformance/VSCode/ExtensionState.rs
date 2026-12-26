@@ -327,21 +327,21 @@ pub fn Fn() -> Suite {
 						)
 						.await;
 
-					let Replacement = HashMap::from([
-						(
-							"pub.ext".to_string(),
-							vec!["externalUriOpener".to_string()],
-						),
-						(
-							"MS-VSCODE.vscode-team-tools".to_string(),
-							vec![
-								"externalUriOpener".to_string(),
-								"terminalShellEnv".to_string(),
-							],
-						),
-					]);
-
-					State.SetEnabledProposedAPIs(Replacement).await;
+					State
+						.SetEnabledProposedAPIs(HashMap::from([
+							(
+								"pub.ext".to_string(),
+								vec!["externalUriOpener".to_string()],
+							),
+							(
+								"MS-VSCODE.vscode-team-tools".to_string(),
+								vec![
+									"externalUriOpener".to_string(),
+									"terminalShellEnv".to_string(),
+								],
+							),
+						]))
+						.await;
 
 					let Enabled = State.GetEnabledProposedAPIs();
 

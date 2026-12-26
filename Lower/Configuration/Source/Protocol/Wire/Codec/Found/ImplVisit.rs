@@ -2,13 +2,12 @@
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
-		let Receiver = match &*Node.receiver {
-			syn::Expr::Path(Each) => Each.path.is_ident("Parameters"),
+		match (
+			match &*Node.receiver {
+				syn::Expr::Path(Each) => Each.path.is_ident("Parameters"),
 
-			_ => false,
-		};
-
-		let Key =
+				_ => false,
+			},
 			match (Node.method == "get", Node.args.len(), Node.args.first()) {
 				(true, 1, Some(syn::Expr::Lit(Each))) => {
 					match &Each.lit {
@@ -19,9 +18,8 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 				},
 
 				_ => None,
-			};
-
-		match (Receiver, Key) {
+			},
+		) {
 			(true, Some(Key)) => {
 				match self.Keys.iter().any(|Each| *Each == Key) {
 					true => {},

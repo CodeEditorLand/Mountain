@@ -96,18 +96,16 @@ pub fn Fn(
 		},
 
 		Channel::Enum::FileWriteFile => {
-			let External = Arguments
-				.first()
-				.and_then(|Argument| Argument.get("external"))
-				.and_then(Value::as_str)
-				.map(str::to_string);
-
 			Some(Command::Enum::WriteFile {
 				path:Path,
 
 				content:Content.unwrap_or_default(),
 
-				external:External,
+				external:Arguments
+					.first()
+					.and_then(|Argument| Argument.get("external"))
+					.and_then(Value::as_str)
+					.map(str::to_string),
 			})
 		},
 

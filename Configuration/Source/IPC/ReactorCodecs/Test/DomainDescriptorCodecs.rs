@@ -187,14 +187,20 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 		let Found = DescriptorCodec::For(Command.wire)
 			.unwrap_or_else(|| panic!("no codec for {}", Command.wire));
 
-		let Listed = Codecs
-			.iter()
-			.find(|Codec| Codec.wire == Command.wire)
-			.unwrap_or_else(|| {
-				panic!("{} missing from DescriptorCodec::All()", Command.wire)
-			});
-
-		assert_eq!(&Found, Listed, "wire {}", Command.wire);
+		assert_eq!(
+			&Found,
+			Codecs
+				.iter()
+				.find(|Codec| Codec.wire == Command.wire)
+				.unwrap_or_else(|| {
+					panic!(
+						"{} missing from DescriptorCodec::All()",
+						Command.wire
+					)
+				}),
+			"wire {}",
+			Command.wire
+		);
 
 		assert_eq!(Found.args.len(), Command.args.len());
 

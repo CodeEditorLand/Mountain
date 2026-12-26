@@ -53,34 +53,34 @@ pub fn Parse(
 ) -> Result<(String, Vec<Value>, u64), Failure> {
 	match &Request.Json {
 		Some(Json) => {
-			let Command = match Json.get("command").and_then(Value::as_str) {
-				Some(Each) if !Each.trim().is_empty() => {
-					Each.trim().to_string()
-				},
-
-				_ => {
-					return Err(Failure::New(
-						"usage",
-						"usage: ui <command> [args-json]  |  {\"form\":\"ui\",\
-					 \"command\":\"<id>\",\"args\":[...],\"timeout_ms\":15000}",
-					));
-				},
-			};
-
-			let Args = match Json.get("args") {
-				Some(Value::Array(Items)) => Items.clone(),
-
-				Some(Value::Null) | None => Vec::new(),
-
-				Some(Other) => vec![Other.clone()],
-			};
-
 			let Timeout = Json
 				.get("timeout_ms")
 				.and_then(Value::as_u64)
 				.unwrap_or(DefaultTimeout);
 
-			Ok((Command, Args, Timeout))
+			Ok((
+				match Json.get("command").and_then(Value::as_str) {
+					Some(Each) if !Each.trim().is_empty() => {
+						Each.trim().to_string()
+					},
+
+					_ => {
+						return Err(Failure::New(
+							"usage",
+							"usage: ui <command> [args-json]  |  {\"form\":\"ui\",\
+					 \"command\":\"<id>\",\"args\":[...],\"timeout_ms\":15000}",
+						));
+					},
+				},
+				match Json.get("args") {
+					Some(Value::Array(Items)) => Items.clone(),
+
+					Some(Value::Null) | None => Vec::new(),
+
+					Some(Other) => vec![Other.clone()],
+				},
+				Timeout,
+			))
 		},
 
 		None => {
@@ -112,24 +112,26 @@ pub fn Parse(
 				));
 			}
 
-			let Args = if Remainder.is_empty() {
-				Vec::new()
-			} else {
-				match serde_json::from_str::<Value>(Remainder) {
-					Ok(Value::Array(Items)) => Items,
+			Ok((
+				Command.to_string(),
+				if Remainder.is_empty() {
+					Vec::new()
+				} else {
+					match serde_json::from_str::<Value>(Remainder) {
+						Ok(Value::Array(Items)) => Items,
 
-					Ok(Other) => vec![Other],
+						Ok(Other) => vec![Other],
 
-					Err(Error) => {
-						return Err(Failure::New(
-							"parse",
-							format!("invalid args JSON: {Error}"),
-						));
-					},
-				}
-			};
-
-			Ok((Command.to_string(), Args, Timeout))
+						Err(Error) => {
+							return Err(Failure::New(
+								"parse",
+								format!("invalid args JSON: {Error}"),
+							));
+						},
+					}
+				},
+				Timeout,
+			))
 		},
 	}
 }

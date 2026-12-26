@@ -103,9 +103,10 @@ fn discard_ring_is_bounded_and_clips_commands() {
 		format!("telemetry:discard-{}", Recorded - 1)
 	);
 
-	let Long = format!("telemetry:{}", "x".repeat(Discard::COMMAND_LIMIT * 2));
-
-	Record::Discard(&Long, Discard::SHIM_SWALLOWED_REASON);
+	Record::Discard(
+		&format!("telemetry:{}", "x".repeat(Discard::COMMAND_LIMIT * 2)),
+		Discard::SHIM_SWALLOWED_REASON,
+	);
 
 	let Clipped = Snapshot::Fn();
 

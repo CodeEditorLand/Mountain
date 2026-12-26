@@ -37,19 +37,6 @@ pub fn Fn() -> Suite {
 
 		let Family = "Markers";
 
-		let AddDocument = "Markers::AddOrUpdateCustomDocument";
-
-		let RemoveDocument = "Markers::RemoveCustomDocument";
-
-		let AddStatusItem = "Markers::AddOrUpdateStatusBarItem";
-
-		let RemoveStatusItem = "Markers::RemoveStatusBarItem";
-
-		let NextProviderHandle =
-			"Markers::GetNextSourceControlManagementProviderHandle";
-
-		let ReadMarkers = "Markers::GetCustomDocuments";
-
 		let Document = |ViewType:&str| {
 			CustomDocumentStateDTO {
 				URI:Url::parse("file:///note.md").expect("url"),
@@ -102,7 +89,7 @@ pub fn Fn() -> Suite {
 			vec![
 				Verify(
 					"custom-document-add-and-upsert",
-					AddDocument,
+					"Markers::AddOrUpdateCustomDocument",
 					Family,
 					|| {
 						let State = MarkerState::default();
@@ -163,7 +150,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"custom-document-removal",
-					RemoveDocument,
+					"Markers::RemoveCustomDocument",
 					Family,
 					|| {
 						let State = MarkerState::default();
@@ -201,7 +188,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"status-item-add-and-upsert",
-					AddStatusItem,
+					"Markers::AddOrUpdateStatusBarItem",
 					Family,
 					|| {
 						let State = MarkerState::default();
@@ -253,40 +240,47 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-				Verify("status-item-removal", RemoveStatusItem, Family, || {
-					let State = MarkerState::default();
+				Verify(
+					"status-item-removal",
+					"Markers::RemoveStatusBarItem",
+					Family,
+					|| {
+						let State = MarkerState::default();
 
-					Run(async {
-						State
-							.AddOrUpdateStatusBarItem(
-								"left".to_string(),
-								StatusItem("hello"),
-							)
-							.await;
+						Run(async {
+							State
+								.AddOrUpdateStatusBarItem(
+									"left".to_string(),
+									StatusItem("hello"),
+								)
+								.await;
 
-						State
-							.AddOrUpdateStatusBarItem(
-								"right".to_string(),
-								StatusItem("world"),
-							)
-							.await;
+							State
+								.AddOrUpdateStatusBarItem(
+									"right".to_string(),
+									StatusItem("world"),
+								)
+								.await;
 
-						State.RemoveStatusBarItem("right").await;
+							State.RemoveStatusBarItem("right").await;
 
-						assert!(
-							!State.GetStatusBarItems().contains_key("right")
-						);
+							assert!(
+								!State
+									.GetStatusBarItems()
+									.contains_key("right")
+							);
 
-						assert_eq!(State.GetStatusBarItems().len(), 1);
+							assert_eq!(State.GetStatusBarItems().len(), 1);
 
-						State.RemoveStatusBarItem("missing").await;
+							State.RemoveStatusBarItem("missing").await;
 
-						assert_eq!(State.GetStatusBarItems().len(), 1);
-					});
-				}),
+							assert_eq!(State.GetStatusBarItems().len(), 1);
+						});
+					},
+				),
 				Verify(
 					"provider-handle-starts-at-one",
-					NextProviderHandle,
+					"Markers::GetNextSourceControlManagementProviderHandle",
 					Family,
 					|| {
 						let State = MarkerState::default();
@@ -329,7 +323,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"documents-and-status-items-are-independent",
-					ReadMarkers,
+					"Markers::GetCustomDocuments",
 					Family,
 					|| {
 						let State = MarkerState::default();

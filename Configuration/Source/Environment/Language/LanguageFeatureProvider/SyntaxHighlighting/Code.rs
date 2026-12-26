@@ -791,9 +791,7 @@ fn RustRawEnd(Source:&str, Start:usize, Hashes:usize) -> usize {
 fn LexRustQuote(Source:&str, Start:usize, Sink:&mut Sink) -> usize {
 	let Bytes = Source.as_bytes();
 
-	let Length = Bytes.len();
-
-	if Start + 1 < Length {
+	if Start + 1 < Bytes.len() {
 		if let Some(NextChar) = Source[Start + 1..].chars().next() {
 			if Scan::IsIdentifierStart(NextChar) {
 				let WordEnd = Scan::IdentifierEnd(Source, Start + 1);
@@ -866,13 +864,11 @@ fn LexQuoted(
 
 	Sink:&mut Sink,
 ) -> usize {
-	let Close = if Quote == b'"' { "\"" } else { "'" };
-
 	Scan::DelimitedEnd(
 		Source,
 		QuotePos,
 		1,
-		Close,
+		if Quote == b'"' { "\"" } else { "'" },
 		Multiline,
 		BackslashEscapes,
 		DoubledClose,
@@ -1031,8 +1027,6 @@ fn SkipBalancedBrace(Source:&str, Start:usize) -> usize {
 		}
 
 		if Byte == b'\'' || Byte == b'"' || Byte == b'`' {
-			let Quote = Byte;
-
 			Pos += 1;
 
 			while Pos < Length {
@@ -1048,7 +1042,7 @@ fn SkipBalancedBrace(Source:&str, Start:usize) -> usize {
 					continue;
 				}
 
-				if Inner == Quote {
+				if Inner == Byte {
 					Pos += 1;
 
 					break;

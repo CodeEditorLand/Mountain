@@ -67,12 +67,14 @@ fn Fn() {
 			Some(9)
 		);
 
-		let Removed = State
-			.UnregisterViewProvider("view.alpha")
-			.await
-			.expect("removed provider");
-
-		assert_eq!(Removed.Handle, 9);
+		assert_eq!(
+			State
+				.UnregisterViewProvider("view.alpha")
+				.await
+				.expect("removed provider")
+				.Handle,
+			9
+		);
 
 		assert_eq!(State.ViewProviderCount(), 0);
 
@@ -113,12 +115,14 @@ fn Fn() {
 			Some(13)
 		);
 
-		let Removed = State
-			.UnregisterSerializer("type.alpha")
-			.await
-			.expect("removed serializer");
-
-		assert_eq!(Removed.Handle, 13);
+		assert_eq!(
+			State
+				.UnregisterSerializer("type.alpha")
+				.await
+				.expect("removed serializer")
+				.Handle,
+			13
+		);
 
 		assert_eq!(State.SerializerCount(), 0);
 
@@ -139,12 +143,14 @@ fn Fn() {
 
 		assert_eq!(State.SerializerCount(), 1);
 
-		let Removed = State
-			.UnregisterViewProvider("shared")
-			.await
-			.expect("removed provider");
-
-		assert_eq!(Removed.Handle, 1);
+		assert_eq!(
+			State
+				.UnregisterViewProvider("shared")
+				.await
+				.expect("removed provider")
+				.Handle,
+			1
+		);
 
 		assert_eq!(State.ViewProviderCount(), 0);
 

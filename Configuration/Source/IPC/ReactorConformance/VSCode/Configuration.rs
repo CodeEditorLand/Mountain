@@ -65,10 +65,6 @@ pub fn Fn() -> Suite {
 
 	let Merge = "VSCode::Configuration::MergeValues";
 
-	let Merge_Trees = "VSCode::Configuration::MergeSettingsTrees";
-
-	let Merge_Changes = "VSCode::Configuration::MergeChanges";
-
 	let Remove = "VSCode::Configuration::RemoveDottedValue";
 
 	let Normalize = "VSCode::Configuration::NormalizeSettingsTree";
@@ -76,10 +72,6 @@ pub fn Fn() -> Suite {
 	let Overrides = "VSCode::Configuration::OverrideIdentifiers";
 
 	let Model_Surface = "VSCode::Configuration::ConfigurationModelOf";
-
-	let Language_Value = "VSCode::Configuration::LanguageValueFor";
-
-	let Language_Ids = "VSCode::Configuration::LanguageIdentifiersFor";
 
 	let mut Checks:Vec<Check> = Vec::new();
 
@@ -135,7 +127,7 @@ pub fn Fn() -> Suite {
 	// ts:857-874 (simple and recursive ConfigurationModel.merge).
 	Checks.push(Verify(
 		"settings-trees-merge-recursively",
-		Merge_Trees,
+		"VSCode::Configuration::MergeSettingsTrees",
 		Family,
 		|| {
 			let mut Base = Object(json!({
@@ -143,12 +135,13 @@ pub fn Fn() -> Suite {
 				"f": 1
 			}));
 
-			let Overlay = Object(json!({
-				"a": { "b":2 },
-				"c": 4
-			}));
-
-			MergeSettingsTrees::Fn(&mut Base, &Overlay);
+			MergeSettingsTrees::Fn(
+				&mut Base,
+				&Object(json!({
+					"a": { "b":2 },
+					"c": 4
+				})),
+			);
 
 			assert_eq!(
 				Value::Object(Base),
@@ -298,9 +291,7 @@ pub fn Fn() -> Suite {
 				"box.__proto__.pollutedByValuesTree": true
 			}));
 
-			let Tree = NormalizeSettingsTree::Fn(&Raw);
-
-			let Value_ = Value::Object(Tree);
+			let Value_ = Value::Object(NormalizeSettingsTree::Fn(&Raw));
 
 			assert_eq!(Value_["a"]["b"]["c"], json!(1));
 
@@ -388,11 +379,8 @@ pub fn Fn() -> Suite {
 		Model_Surface,
 		Family,
 		|| {
-			let Model =
-				ConfigurationModelOf::Fn(&json!({ "[x][y]": { "a":1 } }));
-
 			assert_eq!(
-				Model["overrides"],
+				ConfigurationModelOf::Fn(&json!({ "[x][y]": { "a":1 } }))["overrides"],
 				json!([ {
 					"identifiers": [ "x", "y" ],
 					"keys": [ "a" ],
@@ -490,7 +478,7 @@ pub fn Fn() -> Suite {
 	// defined by `[x]`, the single-language block wins (`a = 3`, `b = 1`).
 	Checks.push(Verify(
 		"single-language-block-wins-over-multi-identifier-block",
-		Language_Value,
+		"VSCode::Configuration::LanguageValueFor",
 		Family,
 		|| {
 			let Layer =
@@ -515,7 +503,7 @@ pub fn Fn() -> Suite {
 	// (`getKeysForOverrideIdentifier` lists the keys an override defines).
 	Checks.push(Verify(
 		"lists-identifiers-defining-a-key",
-		Language_Ids,
+		"VSCode::Configuration::LanguageIdentifiersFor",
 		Family,
 		|| {
 			let Layer =
@@ -546,13 +534,11 @@ pub fn Fn() -> Suite {
 		Normalize,
 		Family,
 		|| {
-			let Raw = Object(json!({
-				"a": null,
-				"a.b.c": { "c":1 }
-			}));
-
 			assert_eq!(
-				Value::Object(NormalizeSettingsTree::Fn(&Raw)),
+				Value::Object(NormalizeSettingsTree::Fn(&Object(json!({
+					"a": null,
+					"a.b.c": { "c":1 }
+				})))),
 				json!({ "a":null })
 			);
 		},
@@ -587,23 +573,21 @@ pub fn Fn() -> Suite {
 	// override identifier lists in first-seen order, de-duplicating entries.
 	Checks.push(Verify(
 		"merge-changes-deduplicates-keys-and-overrides",
-		Merge_Changes,
+		"VSCode::Configuration::MergeChanges",
 		Family,
 		|| {
-			let Actual = MergeChanges::Fn(&[
-				json!({
-					"keys": ["b", "b"],
-					"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
-				}),
-				json!({ "keys": ["b"], "overrides": [["b", ["3", "4"]]] }),
-				json!({
-					"keys": ["c", "a"],
-					"overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]]
-				}),
-			]);
-
 			assert_eq!(
-				Actual,
+				MergeChanges::Fn(&[
+					json!({
+						"keys": ["b", "b"],
+						"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
+					}),
+					json!({ "keys": ["b"], "overrides": [["b", ["3", "4"]]] }),
+					json!({
+						"keys": ["c", "a"],
+						"overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]]
+					}),
+				]),
 				json!({
 					"keys": ["b", "c", "a"],
 					"overrides": [

@@ -16,13 +16,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	};
 
-	let Sender = match super::super::State::Table::Fn().lock() {
+	match match super::super::State::Table::Fn().lock() {
 		Ok(mut Guard) => Guard.remove(&RequestID),
 
 		Err(_) => None,
-	};
-
-	match Sender {
+	} {
 		Some(Sender) => {
 			let _ = Sender.send(
 				Arguments.get(1).cloned().unwrap_or(Value::Array(vec![])),

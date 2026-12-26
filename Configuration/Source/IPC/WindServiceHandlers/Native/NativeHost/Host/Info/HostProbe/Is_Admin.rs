@@ -6,11 +6,10 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Std("id")
+		match crate::ProcessManagement::HiddenCommand::Std("id")
 			.arg("-u")
-			.output();
-
-		match Output {
+			.output()
+		{
 			Ok(Output) => {
 				Ok(json!(String::from_utf8_lossy(&Output.stdout).trim() == "0"))
 			},

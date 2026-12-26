@@ -64,14 +64,13 @@ fn Digest_Hex(
 		Invalid(format!("{What}: `digests` object is missing"))
 	})?;
 
-	let Encoded =
-		Digests.get("sha256").and_then(Value::as_str).ok_or_else(|| {
-			Invalid(format!("{What}: `digests.sha256` is missing"))
+	let Decoded = STANDARD
+		.decode(Digests.get("sha256").and_then(Value::as_str).ok_or_else(
+			|| Invalid(format!("{What}: `digests.sha256` is missing")),
+		)?)
+		.map_err(|Error| {
+			Invalid(format!("{What}: `digests.sha256` is not base64: {Error}"))
 		})?;
-
-	let Decoded = STANDARD.decode(Encoded).map_err(|Error| {
-		Invalid(format!("{What}: `digests.sha256` is not base64: {Error}"))
-	})?;
 
 	if Decoded.len() != 32 {
 		return Err(Invalid(format!(
@@ -136,13 +135,13 @@ pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
 
 	for (Key, Value) in Recorded {
-		let Decoded = STANDARD.decode(Key).map_err(|Error| {
-			Invalid(format!("entry key `{Key}` is not base64: {Error}"))
-		})?;
-
-		let Path = String::from_utf8(Decoded).map_err(|_| {
-			Invalid(format!("entry key `{Key}` does not decode to UTF-8"))
-		})?;
+		let Path =
+			String::from_utf8(STANDARD.decode(Key).map_err(|Error| {
+				Invalid(format!("entry key `{Key}` is not base64: {Error}"))
+			})?)
+			.map_err(|_| {
+				Invalid(format!("entry key `{Key}` does not decode to UTF-8"))
+			})?;
 
 		if Path.is_empty() || Path.contains('\0') {
 			return Err(Invalid(format!(

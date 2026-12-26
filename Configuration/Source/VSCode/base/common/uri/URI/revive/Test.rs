@@ -40,10 +40,8 @@ fn RoundTripPreservesComponentsAndTag() {
 /// `new Uri(components)` (`uri.test.ts:580`).
 #[test]
 fn MissingComponentsDefaultToEmpty() {
-	let Revived = Fn(Some(&json!({ "path": "/x", "scheme": "file" })));
-
 	assert_eq!(
-		Revived,
+		Fn(Some(&json!({ "path": "/x", "scheme": "file" }))),
 		json!({
 			"$mid": 1,
 			"scheme": "file",
@@ -100,9 +98,7 @@ fn CachedFieldsSurvive() {
 		"scheme": "file"
 	});
 
-	let Revived = Fn(Some(&Tagged));
-
-	assert_eq!(Revived, Tagged);
+	assert_eq!(Fn(Some(&Tagged)), Tagged);
 
 	let Other_Mid = Fn(Some(&json!({
 		"$mid": 7,
@@ -127,9 +123,10 @@ fn WireShapes() {
 
 	assert_eq!(From_String["$mid"], json!(1));
 
-	let From_Wrapper = Fn(Some(&json!({ "value": "file:///c:/wrapped" })));
-
-	assert_eq!(From_Wrapper["path"], json!("/c:/wrapped"));
+	assert_eq!(
+		Fn(Some(&json!({ "value": "file:///c:/wrapped" })))["path"],
+		json!("/c:/wrapped")
+	);
 
 	let From_Mid = Fn(Some(&json!({ "$mid": 1 })));
 
@@ -137,9 +134,10 @@ fn WireShapes() {
 
 	assert_eq!(From_Mid["path"], json!(""));
 
-	let Unknown = Fn(Some(&json!({ "value": 5 })));
-
-	assert_eq!(Unknown, file::Fn("/extensions/unknown"));
+	assert_eq!(
+		Fn(Some(&json!({ "value": 5 }))),
+		file::Fn("/extensions/unknown")
+	);
 
 	assert_eq!(Fn(None), file::Fn("/extensions/unknown"));
 

@@ -81,9 +81,7 @@ pub(crate) fn Fn(
 
 			let Start = u32::try_from(Pair[0].as_u64()?).ok()?;
 
-			let End = u32::try_from(Pair[1].as_u64()?).ok()?;
-
-			Some((Start, End))
+			Some((Start, u32::try_from(Pair[1].as_u64()?).ok()?))
 		}),
 
 		Busy:Stored.get("busy").and_then(Value::as_bool),
@@ -198,10 +196,12 @@ mod Tests {
 		] {
 			let Description = Bad.to_string();
 
-			let Stored = serde_json::json!({"valueSelection": Bad});
-
 			assert_eq!(
-				QuickPickFromStored(1, &Stored).ValueSelection,
+				QuickPickFromStored(
+					1,
+					&serde_json::json!({"valueSelection": Bad})
+				)
+				.ValueSelection,
 				None,
 				"expected None for valueSelection {Description}"
 			);
@@ -214,10 +214,8 @@ mod Tests {
 		] {
 			let Description = Bad.to_string();
 
-			let Stored = serde_json::json!({"busy": Bad});
-
 			assert_eq!(
-				QuickPickFromStored(1, &Stored).Busy,
+				QuickPickFromStored(1, &serde_json::json!({"busy": Bad})).Busy,
 				None,
 				"expected None for busy {Description}"
 			);

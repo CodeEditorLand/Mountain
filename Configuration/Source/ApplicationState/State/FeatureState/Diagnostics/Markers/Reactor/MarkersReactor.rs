@@ -183,13 +183,13 @@ impl Reactor for MarkersReactor {
 
 				reply,
 			} => {
-				let GroupsForProvider = self
-					.State
-					.SourceControlManagementResources
-					.entry(handle)
-					.or_insert_with(|| Arc::new(HashMap::new()));
-
-				Arc::make_mut(GroupsForProvider).insert(group_id, resources);
+				Arc::make_mut(
+					self.State
+						.SourceControlManagementResources
+						.entry(handle)
+						.or_insert_with(|| Arc::new(HashMap::new())),
+				)
+				.insert(group_id, resources);
 
 				self.Publish();
 

@@ -15,11 +15,9 @@
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Source = Root.join("Configuration/Source");
-
 	let mut Files = Vec::new();
 
-	Collect(&Source, &mut Files);
+	Collect(&Root.join("Configuration/Source"), &mut Files);
 
 	let mut Sites = Vec::new();
 

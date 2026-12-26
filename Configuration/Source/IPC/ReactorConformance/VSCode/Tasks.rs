@@ -58,10 +58,6 @@ pub fn Fn() -> Suite {
 
 		let Executions = "VSCode::Tasks::Executions";
 
-		let Definitions = "VSCode::Tasks::Definitions";
-
-		let Signatures = "VSCode::Tasks::Signatures";
-
 		let mut Checks:Vec<Check> = Vec::new();
 
 		let ProviderEntry =
@@ -368,7 +364,7 @@ pub fn Fn() -> Suite {
 		// resolving again replaces it, and an unknown run id has none.
 		Checks.push(Verify(
 			"resolved-task-definition-is-stored-per-run-id",
-			Definitions,
+			"VSCode::Tasks::Definitions",
 			Family,
 			|| {
 				let State = TasksState::default();
@@ -413,7 +409,7 @@ pub fn Fn() -> Suite {
 		// lookup, while a different signature keeps its own id.
 		Checks.push(Verify(
 			"task-signature-resolves-minted-id",
-			Signatures,
+			"VSCode::Tasks::Signatures",
 			Family,
 			|| {
 				let State = TasksState::default();

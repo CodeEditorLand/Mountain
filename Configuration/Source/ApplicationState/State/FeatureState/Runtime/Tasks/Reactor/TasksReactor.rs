@@ -153,14 +153,13 @@ impl TasksReactor {
 				break;
 			}
 
-			let Active = self
+			if !self
 				.ActiveExecutions
 				.read(&ID, |_, Entry| {
 					Entry.get("state").and_then(Value::as_str) != Some("ended")
 				})
-				.unwrap_or(false);
-
-			if !Active {
+				.unwrap_or(false)
+			{
 				let _ = NextDefinitions.remove(&ID);
 
 				Excess -= 1;

@@ -104,15 +104,13 @@ impl ReplayShard {
 			ReplayCommand::Start { terminal, reply } => {
 				let Replay = self.terminal_or_insert(terminal, false);
 
-				let Snapshot = if Replay.started {
+				let _ = reply.send(if Replay.started {
 					Vec::new()
 				} else {
 					Replay.started = true;
 
 					Replay.ring.to_vec()
-				};
-
-				let _ = reply.send(Snapshot);
+				});
 			},
 
 			ReplayCommand::Clear { terminal } => {
@@ -126,13 +124,12 @@ impl ReplayShard {
 			},
 
 			ReplayCommand::Snapshot { terminal, reply } => {
-				let Snapshot = self
-					.terminals
-					.get(&terminal)
-					.map(|Replay| Replay.ring.to_vec())
-					.unwrap_or_default();
-
-				let _ = reply.send(Snapshot);
+				let _ = reply.send(
+					self.terminals
+						.get(&terminal)
+						.map(|Replay| Replay.ring.to_vec())
+						.unwrap_or_default(),
+				);
 			},
 
 			ReplayCommand::ReplayAll { reply } => {

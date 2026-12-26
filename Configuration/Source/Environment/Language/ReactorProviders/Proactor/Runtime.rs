@@ -137,10 +137,8 @@ impl Runtime {
 
 		let state_for_sink = state.clone();
 
-		let proactor = ProviderProactor { state:state.clone() };
-
 		let (operations, _task) = spawn_operations(
-			proactor,
+			ProviderProactor { state:state.clone() },
 			config.capacity.max(1),
 			config.max_in_flight.max(1),
 			move |event:CompletionEvent| state_for_sink.Record_Event(&event),
@@ -249,12 +247,10 @@ impl Runtime {
 
 		let factory_invocation = invocation;
 
-		let factory_invoker = invoker;
-
 		let factory = move |_attempt:u32| {
 			let invocation = factory_invocation.clone();
 
-			let invoker = factory_invoker.clone();
+			let invoker = invoker.clone();
 
 			async move {
 				let kind = invocation.kind;
@@ -431,12 +427,10 @@ impl Runtime {
 
 		let factory_invocation = invocation;
 
-		let factory_invoker = invoker;
-
 		let factory = move |_attempt:u32| {
 			let invocation = factory_invocation.clone();
 
-			let invoker = factory_invoker.clone();
+			let invoker = invoker.clone();
 
 			async move {
 				let target = Target::Protocol(invocation.protocol.clone());

@@ -571,9 +571,7 @@ mod Test {
 
 		assert_eq!(LOCAL.Snapshot().NotificationFailures, 2);
 
-		let snapshot = Snapshot::Fn();
-
-		assert_eq!(Stats(&snapshot.notifications, method).failed, 2);
+		assert_eq!(Stats(&Snapshot::Fn().notifications, method).failed, 2);
 	}
 
 	#[test]

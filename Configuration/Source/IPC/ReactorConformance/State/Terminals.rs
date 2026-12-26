@@ -46,8 +46,6 @@ pub fn Fn() -> Suite {
 
 		let Clear = "Terminals::Clear";
 
-		let NextIdentifier = "Terminals::GetNextTerminalIdentifier";
-
 		let UpdateTitle = "Terminals::UpdateTitle";
 
 		let UpdateShellType = "Terminals::UpdateShellType";
@@ -55,8 +53,6 @@ pub fn Fn() -> Suite {
 		let UpdateCwd = "Terminals::UpdateCwd";
 
 		let InstallAutoReply = "Terminals::InstallAutoReply";
-
-		let Revived = "Terminals::InsertRevivedID";
 
 		let First = TerminalStateDTO::Create(
 			1,
@@ -234,7 +230,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"identifier-starts-at-one-and-increments",
-					NextIdentifier,
+					"Terminals::GetNextTerminalIdentifier",
 					Family,
 					|| {
 						let State = TerminalState::default();
@@ -489,7 +485,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"revived-mappings-pop-once-and-replace",
-					Revived,
+					"Terminals::InsertRevivedID",
 					Family,
 					|| {
 						let State = TerminalState::default();

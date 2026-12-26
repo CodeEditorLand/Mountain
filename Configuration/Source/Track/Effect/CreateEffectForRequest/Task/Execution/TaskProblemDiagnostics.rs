@@ -107,12 +107,16 @@ pub(super) fn Entries(
 	Owners
 		.into_iter()
 		.map(|(Owner, ByURI)| {
-			let Entries:Vec<Value> = ByURI
-				.into_iter()
-				.map(|(URI, Markers)| json!([URI, Markers]))
-				.collect();
-
-			(Owner, Value::Array(Entries))
+			(
+				Owner,
+				Value::Array({
+					let Eliminated:Vec<Value> = ByURI
+						.into_iter()
+						.map(|(URI, Markers)| json!([URI, Markers]))
+						.collect();
+					Eliminated
+				}),
+			)
 		})
 		.collect()
 }

@@ -5,27 +5,30 @@
 /// configurationModels.test.ts:92-100.
 #[test]
 fn Normalize_Ignores_Dotted_Child_Under_Null_Intermediate() {
-	let Raw = json!({ "a": null, "a.b.c": { "c": 1 } });
-
-	let Tree = NormalizeSettingsTree::Fn(Raw.as_object().expect("object"));
-
-	assert_eq!(Value::Object(Tree), json!({ "a": null }));
+	assert_eq!(
+		Value::Object(NormalizeSettingsTree::Fn(
+			json!({ "a": null, "a.b.c": { "c": 1 } })
+				.as_object()
+				.expect("object")
+		)),
+		json!({ "a": null })
+	);
 }
 
 /// A nested null intermediate ignores only the dotted path through it; its
 /// siblings still normalize.
 #[test]
 fn Normalize_Ignores_Dotted_Child_Under_Nested_Null_Intermediate() {
-	let Raw = json!({
-		"a": { "b": null, "keep": true },
-		"a.b.c": 1,
-		"a.d": 2,
-	});
-
-	let Tree = NormalizeSettingsTree::Fn(Raw.as_object().expect("object"));
-
 	assert_eq!(
-		Value::Object(Tree),
+		Value::Object(NormalizeSettingsTree::Fn(
+			json!({
+				"a": { "b": null, "keep": true },
+				"a.b.c": 1,
+				"a.d": 2,
+			})
+			.as_object()
+			.expect("object")
+		)),
 		json!({ "a": { "b": null, "keep": true, "d": 2 } })
 	);
 }
@@ -34,19 +37,19 @@ fn Normalize_Ignores_Dotted_Child_Under_Nested_Null_Intermediate() {
 /// conflict; the dotted key is ignored and the scalar is kept).
 #[test]
 fn Normalize_Ignores_Dotted_Child_Under_Scalar_Intermediate() {
-	let Raw = json!({
-		"a": 1,
-		"a.b": 2,
-		"flag": false,
-		"flag.x": 1,
-		"s": "text",
-		"s.t": true,
-	});
-
-	let Tree = NormalizeSettingsTree::Fn(Raw.as_object().expect("object"));
-
 	assert_eq!(
-		Value::Object(Tree),
+		Value::Object(NormalizeSettingsTree::Fn(
+			json!({
+				"a": 1,
+				"a.b": 2,
+				"flag": false,
+				"flag.x": 1,
+				"s": "text",
+				"s.t": true,
+			})
+			.as_object()
+			.expect("object")
+		)),
 		json!({ "a": 1, "flag": false, "s": "text" })
 	);
 }
@@ -56,27 +59,31 @@ fn Normalize_Ignores_Dotted_Child_Under_Scalar_Intermediate() {
 /// properties are invisible in JSON, so they are ignored).
 #[test]
 fn Normalize_Traverses_Array_Index_Intermediates_Like_Vs_Code() {
-	let Raw = json!({
-		"a": [ { "x": 1 }, 2 ],
-		"a.0.x": 3,
-		"a.1": 4,
-		"a.name": "ignored",
-	});
-
-	let Tree = NormalizeSettingsTree::Fn(Raw.as_object().expect("object"));
-
-	assert_eq!(Value::Object(Tree), json!({ "a": [ { "x": 3 }, 4 ] }));
+	assert_eq!(
+		Value::Object(NormalizeSettingsTree::Fn(
+			json!({
+				"a": [ { "x": 1 }, 2 ],
+				"a.0.x": 3,
+				"a.1": 4,
+				"a.name": "ignored",
+			})
+			.as_object()
+			.expect("object")
+		)),
+		json!({ "a": [ { "x": 3 }, 4 ] })
+	);
 }
 
 /// JavaScript array assignment past the end creates holes that serialize as
 /// `null`.
 #[test]
 fn Normalize_Extends_Array_With_Nulls_For_Out_Of_Range_Indices() {
-	let Raw = json!({ "a": [ 1 ], "a.2": 3 });
-
-	let Tree = NormalizeSettingsTree::Fn(Raw.as_object().expect("object"));
-
-	assert_eq!(Value::Object(Tree), json!({ "a": [ 1, null, 3 ] }));
+	assert_eq!(
+		Value::Object(NormalizeSettingsTree::Fn(
+			json!({ "a": [ 1 ], "a.2": 3 }).as_object().expect("object")
+		)),
+		json!({ "a": [ 1, null, 3 ] })
+	);
 }
 
 /// Oracle: configuration.test.ts:14-21 (`merge(base, add, true)` overwrites
@@ -202,13 +209,11 @@ fn Merge_Default_Overwrites_And_Replaces_Arrays() {
 /// Oracle: configuration.test.ts:149-152.
 #[test]
 fn MergeChanges_Only_Keys() {
-	let Actual = MergeChanges::Fn(&[
-		json!({ "keys": ["a", "b"], "overrides": [] }),
-		json!({ "keys": ["c", "d"], "overrides": [] }),
-	]);
-
 	assert_eq!(
-		Actual,
+		MergeChanges::Fn(&[
+			json!({ "keys": ["a", "b"], "overrides": [] }),
+			json!({ "keys": ["c", "d"], "overrides": [] }),
+		]),
 		json!({ "keys": ["a", "b", "c", "d"], "overrides": [] })
 	);
 }
@@ -216,14 +221,12 @@ fn MergeChanges_Only_Keys() {
 /// Oracle: configuration.test.ts:154-157.
 #[test]
 fn MergeChanges_Only_Keys_With_Duplicates() {
-	let Actual = MergeChanges::Fn(&[
-		json!({ "keys": ["a", "b"], "overrides": [] }),
-		json!({ "keys": ["c", "d"], "overrides": [] }),
-		json!({ "keys": ["a", "d", "e"], "overrides": [] }),
-	]);
-
 	assert_eq!(
-		Actual,
+		MergeChanges::Fn(&[
+			json!({ "keys": ["a", "b"], "overrides": [] }),
+			json!({ "keys": ["c", "d"], "overrides": [] }),
+			json!({ "keys": ["a", "d", "e"], "overrides": [] }),
+		]),
 		json!({ "keys": ["a", "b", "c", "d", "e"], "overrides": [] })
 	);
 }
@@ -231,13 +234,11 @@ fn MergeChanges_Only_Keys_With_Duplicates() {
 /// Oracle: configuration.test.ts:159-162.
 #[test]
 fn MergeChanges_Only_Overrides() {
-	let Actual = MergeChanges::Fn(&[
-		json!({ "keys": [], "overrides": [["a", ["1", "2"]]] }),
-		json!({ "keys": [], "overrides": [["b", ["3", "4"]]] }),
-	]);
-
 	assert_eq!(
-		Actual,
+		MergeChanges::Fn(&[
+			json!({ "keys": [], "overrides": [["a", ["1", "2"]]] }),
+			json!({ "keys": [], "overrides": [["b", ["3", "4"]]] }),
+		]),
 		json!({
 			"keys": [],
 			"overrides": [["a", ["1", "2"]], ["b", ["3", "4"]]]
@@ -250,14 +251,12 @@ fn MergeChanges_Only_Overrides() {
 /// order).
 #[test]
 fn MergeChanges_Only_Overrides_With_Duplicates() {
-	let Actual = MergeChanges::Fn(&[
-		json!({ "keys": [], "overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]] }),
-		json!({ "keys": [], "overrides": [["b", ["3", "4"]]] }),
-		json!({ "keys": [], "overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]] }),
-	]);
-
 	assert_eq!(
-		Actual,
+		MergeChanges::Fn(&[
+			json!({ "keys": [], "overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]] }),
+			json!({ "keys": [], "overrides": [["b", ["3", "4"]]] }),
+			json!({ "keys": [], "overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]] }),
+		]),
 		json!({
 			"keys": [],
 			"overrides": [
@@ -272,20 +271,18 @@ fn MergeChanges_Only_Overrides_With_Duplicates() {
 /// Oracle: configuration.test.ts:169-172.
 #[test]
 fn MergeChanges_Merges_Keys_And_Overrides() {
-	let Actual = MergeChanges::Fn(&[
-		json!({
-			"keys": ["b", "b"],
-			"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
-		}),
-		json!({ "keys": ["b"], "overrides": [["b", ["3", "4"]]] }),
-		json!({
-			"keys": ["c", "a"],
-			"overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]]
-		}),
-	]);
-
 	assert_eq!(
-		Actual,
+		MergeChanges::Fn(&[
+			json!({
+				"keys": ["b", "b"],
+				"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
+			}),
+			json!({ "keys": ["b"], "overrides": [["b", ["3", "4"]]] }),
+			json!({
+				"keys": ["c", "a"],
+				"overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]]
+			}),
+		]),
 		json!({
 			"keys": ["b", "c", "a"],
 			"overrides": [
@@ -306,9 +303,7 @@ fn MergeChanges_Single_Change_Is_Returned_As_Is() {
 		"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
 	});
 
-	let Actual = MergeChanges::Fn(&[Change.clone()]);
-
-	assert_eq!(Actual, Change);
+	assert_eq!(MergeChanges::Fn(&[Change.clone()]), Change);
 }
 
 /// Oracle: configuration.test.ts:179-182.

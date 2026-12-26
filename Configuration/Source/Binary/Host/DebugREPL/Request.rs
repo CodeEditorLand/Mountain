@@ -47,17 +47,15 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 			Failure::New("parse", "JSON request must be an object")
 		})?;
 
-		let Form = Object
-			.get("form")
-			.and_then(Value::as_str)
-			.ok_or_else(|| {
-				Failure::New("usage", "JSON request needs a string `form`")
-			})?
-			.trim()
-			.to_lowercase();
-
 		return Ok(Struct {
-			Form,
+			Form:Object
+				.get("form")
+				.and_then(Value::as_str)
+				.ok_or_else(|| {
+					Failure::New("usage", "JSON request needs a string `form`")
+				})?
+				.trim()
+				.to_lowercase(),
 			Rest:String::new(),
 			Args:Vec::new(),
 			Json:Some(Parsed),

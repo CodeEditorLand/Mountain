@@ -56,16 +56,17 @@ mod Test {
 
 	#[test]
 	fn Reports_Every_Requested_Binding_As_Failed() {
-		let Result_ = Sync(&[json!([
-			{ "accelerator": "CmdOrCtrl+Shift+L", "userSettingsLabel": "Show Land" },
+		assert_eq!(
+			Sync(&[json!([
+				{ "accelerator": "CmdOrCtrl+Shift+L", "userSettingsLabel": "Show Land" },
 
-			{ "accelerator": "Alt+Space" },
+				{ "accelerator": "Alt+Space" },
 
-			{ "userSettingsLabel": "" }
-		])])
-		.unwrap();
-
-		assert_eq!(Result_, json!({ "failed": ["Show Land", "Alt+Space"] }));
+				{ "userSettingsLabel": "" }
+			])])
+			.unwrap(),
+			json!({ "failed": ["Show Land", "Alt+Space"] })
+		);
 	}
 
 	#[test]

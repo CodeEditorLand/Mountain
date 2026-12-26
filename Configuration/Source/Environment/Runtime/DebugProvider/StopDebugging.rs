@@ -99,10 +99,12 @@ pub(crate) async fn Fn(
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
-		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
-
 		match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
-			&IPCProvider,
+			&{
+				let Eliminated:Arc<dyn IPC::Provider::Trait> =
+					Environment.Require();
+				Eliminated
+			},
 			&TargetSidecar,
 			&StopMethod,
 			json!([AdapterHandle]),

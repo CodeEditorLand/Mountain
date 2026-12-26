@@ -85,9 +85,7 @@ pub(crate) fn ParseFloat(Text:&str) -> Option<f64> {
 		Normalized.push('0');
 	}
 
-	let Number = Normalized.parse::<f64>().ok()?;
-
-	Some(Sign * Number)
+	Some(Sign * Normalized.parse::<f64>().ok()?)
 }
 
 /// JavaScript `Number(Text)`: the whole trimmed string must be numeric;

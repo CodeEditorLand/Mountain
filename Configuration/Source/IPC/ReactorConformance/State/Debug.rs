@@ -39,16 +39,6 @@ pub fn Fn() -> Suite {
 
 		let AddBreakpoints = "Debug::AddBreakpoints";
 
-		let RegisterSession = "Debug::RegisterDebugSession";
-
-		let NextSequence = "Debug::NextDapSequence";
-
-		let RegisterPending = "Debug::RegisterPendingDapRequest";
-
-		let CancelPending = "Debug::CancelPendingDapRequest";
-
-		let AppendConsole = "Debug::AppendDebugConsole";
-
 		let Session = |ID:&str, DebugType:&str| {
 			DebugSessionEntry {
 				SessionID:ID.to_string(),
@@ -152,7 +142,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"session-focus-promotion-and-unregister",
-					RegisterSession,
+					"Debug::RegisterDebugSession",
 					Family,
 					|| {
 						let State = DebugState::default();
@@ -246,7 +236,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"dap-sequence-starts-at-one",
-					NextSequence,
+					"Debug::NextDapSequence",
 					Family,
 					|| {
 						let State = DebugState::default();
@@ -267,7 +257,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"pending-resolve-delivers-and-removes",
-					RegisterPending,
+					"Debug::RegisterPendingDapRequest",
 					Family,
 					|| {
 						let State = DebugState::default();
@@ -318,7 +308,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"cancel-closes-waiter-and-replace-drops-old",
-					CancelPending,
+					"Debug::CancelPendingDapRequest",
 					Family,
 					|| {
 						let State = DebugState::default();
@@ -380,7 +370,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"console-appends-per-session",
-					AppendConsole,
+					"Debug::AppendDebugConsole",
 					Family,
 					|| {
 						let State = DebugState::default();

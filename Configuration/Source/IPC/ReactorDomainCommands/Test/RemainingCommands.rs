@@ -954,29 +954,28 @@ fn Fn() {
 				(vec![json!(7)], json!(7)),
 				(vec![json!({ "id":7 }), json!("ignored")], json!({ "id":7 })),
 			] {
-				let Decoded = DecodeOk(WireName, &Arguments);
+				assert_eq!(
+					DecodeOk(WireName, &Arguments),
+					(match WireName {
+						Wire::Local_PTY_Set_Interacted => {
+							Command::Enum::LocalPtySetInteracted {
+								payload:Expected,
+							}
+						},
 
-				let ExpectedCommand = match WireName {
-					Wire::Local_PTY_Set_Interacted => {
-						Command::Enum::LocalPtySetInteracted {
-							payload:Expected,
-						}
-					},
+						Wire::Local_PTY_Shell_Execution_Start => {
+							Command::Enum::LocalPtyShellExecutionStart {
+								payload:Expected,
+							}
+						},
 
-					Wire::Local_PTY_Shell_Execution_Start => {
-						Command::Enum::LocalPtyShellExecutionStart {
-							payload:Expected,
-						}
-					},
-
-					_ => {
-						Command::Enum::LocalPtyShellExecutionEnd {
-							payload:Expected,
-						}
-					},
-				};
-
-				assert_eq!(Decoded, ExpectedCommand);
+						_ => {
+							Command::Enum::LocalPtyShellExecutionEnd {
+								payload:Expected,
+							}
+						},
+					})
+				);
 			}
 		}
 
@@ -1353,10 +1352,12 @@ fn Fn() {
 				"{WireName} must fall through while detached"
 			);
 
-			let Command = DecodeOk(WireName, &Arguments);
-
 			assert_eq!(
-				Runtime::Execute::Fn(Command, Detached.clone()).await,
+				Runtime::Execute::Fn(
+					DecodeOk(WireName, &Arguments),
+					Detached.clone()
+				)
+				.await,
 				Err(format!(
 					"{}: requires an application runtime context",
 					WireName
@@ -1394,10 +1395,12 @@ fn Fn() {
 				"{WireName} runs detached with its native acknowledgement"
 			);
 
-			let Command = DecodeOk(WireName, &Arguments);
-
 			assert_eq!(
-				Runtime::Execute::Fn(Command, Detached.clone()).await,
+				Runtime::Execute::Fn(
+					DecodeOk(WireName, &Arguments),
+					Detached.clone()
+				)
+				.await,
 				Ok(Expected),
 				"{WireName} executes detached without a runtime"
 			);

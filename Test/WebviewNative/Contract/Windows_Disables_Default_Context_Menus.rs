@@ -53,15 +53,14 @@ fn Fn() {
 		);
 	}
 
-	let WindowBuild = std::fs::read_to_string(
-		Source.join("Binary/Build/Builder/WindowBuild/WindowBuild.rs"),
-	)
-	.expect("read WindowBuild.rs");
-
-	let WindowBuild = Code_Only(&WindowBuild);
-
 	assert!(
-		WindowBuild.contains("WebviewNative::Harden::Fn(&Window)"),
+		Code_Only(
+			&std::fs::read_to_string(
+				Source.join("Binary/Build/Builder/WindowBuild/WindowBuild.rs"),
+			)
+			.expect("read WindowBuild.rs")
+		)
+		.contains("WebviewNative::Harden::Fn(&Window)"),
 		"main window must call WebviewNative::Harden::Fn after build"
 	);
 }

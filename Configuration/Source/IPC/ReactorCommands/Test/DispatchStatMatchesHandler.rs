@@ -17,9 +17,7 @@ fn Fn() {
 
 		std::fs::write(&File, b"hello").unwrap();
 
-		let PathText = File.to_string_lossy().into_owned();
-
-		let Arguments = vec![json!(PathText)];
+		let Arguments = vec![json!(File.to_string_lossy().into_owned())];
 
 		let Direct = FileStatNative(Arguments.clone()).await;
 

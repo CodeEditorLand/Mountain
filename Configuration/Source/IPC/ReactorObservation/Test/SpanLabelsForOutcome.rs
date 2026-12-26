@@ -66,9 +66,7 @@ fn NativeProjectionMatchesRecordedObservation() {
 	// The wrapper then records the native observation exactly once.
 	Record::Invoke(Command, true, None);
 
-	let AfterRecord = Snapshot::Attributes();
-
-	assert_eq!(AfterRecord.total, Before.total + 1);
+	assert_eq!(Snapshot::Attributes().total, Before.total + 1);
 
 	let Recorded = Record::SpanLabels(Command);
 
@@ -90,9 +88,10 @@ fn ProjectionDoesNotOverwriteRetainedObservation() {
 	let RetainedBefore =
 		Record::SpanAttributes(Command).expect("attributes retained");
 
-	let Projected = Record::SpanLabelsForOutcome(Command, false, None);
-
-	assert!(Projected.contains(&("ipc.result", "Failed")));
+	assert!(
+		Record::SpanLabelsForOutcome(Command, false, None)
+			.contains(&("ipc.result", "Failed"))
+	);
 
 	assert_eq!(Snapshot::Attributes(), Before);
 
@@ -106,8 +105,6 @@ fn FailureProjectionCarriesNoSecretText() {
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:span-labels-failure";
-
-	let Secret = "secret token=abc123";
 
 	let Projected = Record::SpanLabelsForOutcome(Command, false, None);
 
@@ -125,7 +122,7 @@ fn FailureProjectionCarriesNoSecretText() {
 			&& !Value.contains("abc123")
 	}));
 
-	Record::Invoke(Command, false, Some(Secret));
+	Record::Invoke(Command, false, Some("secret token=abc123"));
 
 	let Recorded = Record::SpanLabels(Command);
 
@@ -173,21 +170,26 @@ async fn FallbackLabelsMatchRecordedObservation() {
 
 	let Token = Invocation::Token::New(Command);
 
-	let DispatchToken = Token.clone();
-
 	let OwnedCommand = Command.to_string();
 
-	let Dispatched = tokio::spawn(async move {
-		Invocation::Scope(DispatchToken, async move {
-			Record::Fallback(&OwnedCommand, Decision::DiscardAck, false, true);
+	assert!(
+		tokio::spawn(async move {
+			Invocation::Scope(Token.clone(), async move {
+				Record::Fallback(
+					&OwnedCommand,
+					Decision::DiscardAck,
+					false,
+					true,
+				);
 
-			Invocation::Mark(&OwnedCommand);
+				Invocation::Mark(&OwnedCommand);
+			})
+			.await;
 		})
-		.await;
-	})
-	.await;
-
-	assert!(Dispatched.is_ok(), "fallback dispatch simulation must not panic");
+		.await
+		.is_ok(),
+		"fallback dispatch simulation must not panic"
+	);
 
 	Invocation::Publish(&Token);
 
@@ -220,9 +222,7 @@ async fn FallbackLabelsMatchRecordedObservation() {
 
 	assert!(Projected.contains(&("ipc.implementation", "coverage:discard")));
 
-	let Recorded = Record::SpanLabels(Command);
-
-	assert_eq!(Projected, Recorded);
+	assert_eq!(Projected, Record::SpanLabels(Command));
 
 	// The wrapper consumes the receipt and records nothing; the span labels
 	// still equal the fallback's single recorded observation.

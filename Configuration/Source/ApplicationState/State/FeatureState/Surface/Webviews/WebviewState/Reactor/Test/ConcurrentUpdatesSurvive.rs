@@ -35,10 +35,13 @@ fn Fn() {
 		assert_eq!(State.Count(), 32, "every concurrent add must survive");
 
 		for Index in 0..32 {
-			let Webview =
-				State.Get(&format!("panel{Index}")).expect("webview panel");
-
-			assert_eq!(Webview.Handle, format!("panel{Index}"));
+			assert_eq!(
+				State
+					.Get(&format!("panel{Index}"))
+					.expect("webview panel")
+					.Handle,
+				format!("panel{Index}")
+			);
 		}
 
 		// Concurrent registrations to distinct ids all land.
@@ -111,10 +114,13 @@ fn Fn() {
 		);
 
 		for Index in 0..32 {
-			let Webview =
-				State.Get(&format!("panel{Index}")).expect("webview panel");
-
-			assert_eq!(Webview.Handle, format!("panel{Index}"));
+			assert_eq!(
+				State
+					.Get(&format!("panel{Index}"))
+					.expect("webview panel")
+					.Handle,
+				format!("panel{Index}")
+			);
 		}
 	});
 }

@@ -62,9 +62,10 @@ impl Handle {
 	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
 		let Current = self.Snapshot.borrow();
 
-		let State:&Snapshot = &**Current;
-
-		Access(State)
+		Access({
+			let Eliminated:&Snapshot = &**Current;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest immutable snapshot.
@@ -148,12 +149,10 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
 						LanguageProviderCancellationsReactor::new(
 							Initial,
-							ActorSnapshot,
+							self.Snapshot.clone(),
 						),
 						CommandCapacity,
 						|_Event:()| {},

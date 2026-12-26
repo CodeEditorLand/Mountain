@@ -77,9 +77,7 @@ pub fn Fn(URIDTO:&serde_json::Value) -> Result<Url, Error_Common::Enum> {
 	// 3. Object with scheme/authority/path - reconstruct the URI string.
 	let Scheme = M!(URIDTO |> Key("scheme") |> Texted);
 
-	let Path = M!(URIDTO |> Key("path") |> Texted);
-
-	match (Scheme, Path) {
+	match (Scheme, M!(URIDTO |> Key("path") |> Texted)) {
 		(Some(Scheme), Some(Path)) => {
 			let Authority = M!(URIDTO |> Key("authority") |> Texted |> Or(""));
 

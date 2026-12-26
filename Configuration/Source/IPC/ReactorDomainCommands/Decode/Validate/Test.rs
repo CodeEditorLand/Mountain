@@ -308,14 +308,17 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 
 		assert_eq!(Codec.args.len(), Command.args.len());
 
-		let Table = DescriptorCodec::For(Command.wire).unwrap_or_else(|| {
-			panic!(
-				"central DescriptorCodec::For has no codec for {}",
-				Command.wire
-			)
-		});
-
-		assert_eq!(Codec, Table, "wire {}", Command.wire);
+		assert_eq!(
+			Codec,
+			DescriptorCodec::For(Command.wire).unwrap_or_else(|| {
+				panic!(
+					"central DescriptorCodec::For has no codec for {}",
+					Command.wire
+				)
+			}),
+			"wire {}",
+			Command.wire
+		);
 
 		let Args = Args_For(Command);
 
@@ -337,16 +340,18 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 			Command.wire
 		);
 
-		let Decoded = Decode_Fn(Command.wire, &Args)
-			.unwrap_or_else(|Error| {
-				panic!(
-					"decode rejected valid args for {}: {Error}",
-					Command.wire
-				)
-			})
-			.unwrap_or_else(|| panic!("{} must decode", Command.wire));
-
-		assert_eq!(Decoded.wire(), Command.wire);
+		assert_eq!(
+			Decode_Fn(Command.wire, &Args)
+				.unwrap_or_else(|Error| {
+					panic!(
+						"decode rejected valid args for {}: {Error}",
+						Command.wire
+					)
+				})
+				.unwrap_or_else(|| panic!("{} must decode", Command.wire))
+				.wire(),
+			Command.wire
+		);
 
 		for (Index, Spec) in Command.args.iter().enumerate() {
 			let Some(Bad) = Invalid_Value(Spec.kind) else {
@@ -492,16 +497,14 @@ fn Adapter_Validates_All_Domain_Wires_With_Structured_Errors() {
 				Error.message
 			);
 
-			let Manual = Decode_Fn(Command.wire, &Missing)
-				.expect_err("manual decode must reject missing arg");
-
-			let Expected_Missing = Remaining_Manual_Error(Command.wire, Spec)
-				.unwrap_or_else(|| format!("Missing {}", Spec.name));
-
 			assert_eq!(
-				Manual, Expected_Missing,
+				Decode_Fn(Command.wire, &Missing)
+					.expect_err("manual decode must reject missing arg"),
+				Remaining_Manual_Error(Command.wire, Spec)
+					.unwrap_or_else(|| format!("Missing {}", Spec.name)),
 				"wire {} missing {}",
-				Command.wire, Spec.name
+				Command.wire,
+				Spec.name
 			);
 		}
 	}
@@ -532,14 +535,20 @@ fn Central_Descriptor_Table_Covers_Every_Domain_Wire() {
 		let Codec = Codec_For(Command.wire)
 			.unwrap_or_else(|| panic!("no central codec for {}", Command.wire));
 
-		let Listed = Central
-			.iter()
-			.find(|Candidate| Candidate.wire == Command.wire)
-			.unwrap_or_else(|| {
-				panic!("{} missing from DescriptorCodec::All()", Command.wire)
-			});
-
-		assert_eq!(&Codec, Listed, "wire {}", Command.wire);
+		assert_eq!(
+			&Codec,
+			Central
+				.iter()
+				.find(|Candidate| Candidate.wire == Command.wire)
+				.unwrap_or_else(|| {
+					panic!(
+						"{} missing from DescriptorCodec::All()",
+						Command.wire
+					)
+				}),
+			"wire {}",
+			Command.wire
+		);
 
 		assert_eq!(
 			DescriptorCodec::For(Command.wire),

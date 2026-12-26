@@ -10,9 +10,7 @@ fn Fn() {
 
 	assert_eq!(State.SCMHandleCounter.Snapshot().SCMHandleCounter, 1);
 
-	let Handle = Handle::new();
-
-	assert_eq!(Handle.Current(), 1);
+	assert_eq!(Handle::new().Current(), 1);
 }
 
 use crate::ApplicationState::State::FeatureState::State::{

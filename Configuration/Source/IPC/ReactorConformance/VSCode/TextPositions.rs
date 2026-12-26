@@ -38,34 +38,35 @@ use super::Check::Fn as Verify;
 pub fn Fn() -> Suite {
 	let Family = "VSCode::TextPositions";
 
-	let Offsets = "VSCode::TextPositions::ComputeLineOffsets";
-
-	let Position = "VSCode::TextPositions::LinePosToOffset";
-
 	let mut Checks:Vec<Check> = Vec::new();
 
 	// Oracle: positionToOffsetImpl.ts:97-113 (`_computeLineOffsets` starts at
 	// 0 and pushes the offset after every `\n`; only `\n` starts a line, so a
 	// lone `\r` does not). Byte offsets are [0,7] for "😀x\r\nz" (UTF-8), the
 	// byte equivalent of the same line starts.
-	Checks.push(Verify("line-starts-follow-lf-only", Offsets, Family, || {
-		assert_eq!(ComputeLineOffsets(""), vec![0]);
+	Checks.push(Verify(
+		"line-starts-follow-lf-only",
+		"VSCode::TextPositions::ComputeLineOffsets",
+		Family,
+		|| {
+			assert_eq!(ComputeLineOffsets(""), vec![0]);
 
-		assert_eq!(ComputeLineOffsets("abc"), vec![0]);
+			assert_eq!(ComputeLineOffsets("abc"), vec![0]);
 
-		assert_eq!(ComputeLineOffsets("a\nb\n"), vec![0, 2, 4]);
+			assert_eq!(ComputeLineOffsets("a\nb\n"), vec![0, 2, 4]);
 
-		assert_eq!(ComputeLineOffsets("\n"), vec![0, 1]);
+			assert_eq!(ComputeLineOffsets("\n"), vec![0, 1]);
 
-		// A lone `\r` is not a line terminator.
-		assert_eq!(ComputeLineOffsets("a\rb"), vec![0]);
+			// A lone `\r` is not a line terminator.
+			assert_eq!(ComputeLineOffsets("a\rb"), vec![0]);
 
-		assert_eq!(ComputeLineOffsets("ab\r\ncd"), vec![0, 4]);
+			assert_eq!(ComputeLineOffsets("ab\r\ncd"), vec![0, 4]);
 
-		assert_eq!(ComputeLineOffsets("a\r\n"), vec![0, 3]);
+			assert_eq!(ComputeLineOffsets("a\r\n"), vec![0, 3]);
 
-		assert_eq!(ComputeLineOffsets("😀x\r\nz"), vec![0, 7]);
-	}));
+			assert_eq!(ComputeLineOffsets("😀x\r\nz"), vec![0, 7]);
+		},
+	));
 
 	// Oracle: positionToOffsetImpl.ts:97-137 (`_computeLineOffsets` ends a
 	// CRLF line at `i - 1`; `getOffset` returns `lineStart + column - 1`;
@@ -74,7 +75,7 @@ pub fn Fn() -> Suite {
 	// used with the same clamped offsets.
 	Checks.push(Verify(
 		"crlf-line-text-excludes-carriage-return",
-		Position,
+		"VSCode::TextPositions::LinePosToOffset",
 		Family,
 		|| {
 			let Lf = "ab\ncd";

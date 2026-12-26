@@ -211,14 +211,12 @@ mod Test {
 		let Fragment_Position =
 			Merged.find("<key>CFBundleURLTypes</key>").unwrap();
 
-		let Identifier_Position =
-			Merged.find("<key>CFBundleIdentifier</key>").unwrap();
+		assert!(
+			Merged.find("<key>CFBundleIdentifier</key>").unwrap()
+				< Fragment_Position
+		);
 
-		let Closing_Position = Merged.rfind("</dict>").unwrap();
-
-		assert!(Identifier_Position < Fragment_Position);
-
-		assert!(Fragment_Position < Closing_Position);
+		assert!(Fragment_Position < Merged.rfind("</dict>").unwrap());
 
 		assert!(Merged.ends_with("</dict>\n</plist>\n"));
 
@@ -250,8 +248,6 @@ mod Test {
 
 	#[test]
 	fn Configured_Always_Declares_Land() {
-		let Fragment = Configured();
-
-		assert!(Fragment.contains("<string>land</string>"));
+		assert!(Configured().contains("<string>land</string>"));
 	}
 }

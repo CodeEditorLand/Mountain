@@ -54,25 +54,24 @@ pub(super) fn From_Temperature_Millidegrees(Temperature:i64) -> &'static str {
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Std("pmset")
+		match crate::ProcessManagement::HiddenCommand::Std("pmset")
 			.args(["-g", "therm"])
-			.output();
-
-		match Output {
+			.output()
+		{
 			Ok(Output) => {
-				let Limit = String::from_utf8_lossy(&Output.stdout)
-					.lines()
-					.find_map(|Line| {
-						Line.trim()
-							.strip_prefix("CPU_Speed_Limit")
-							.and_then(|Rest| Rest.split('=').nth(1))
-							.and_then(|Number| {
-								Number.trim().parse::<u32>().ok()
-							})
-					})
-					.unwrap_or(100);
-
-				Ok(json!(From_Cpu_Speed_Limit(Limit)))
+				Ok(json!(From_Cpu_Speed_Limit(
+					String::from_utf8_lossy(&Output.stdout)
+						.lines()
+						.find_map(|Line| {
+							Line.trim()
+								.strip_prefix("CPU_Speed_Limit")
+								.and_then(|Rest| Rest.split('=').nth(1))
+								.and_then(|Number| {
+									Number.trim().parse::<u32>().ok()
+								})
+						})
+						.unwrap_or(100)
+				)))
 			},
 
 			Err(_) => Ok(json!("nominal")),
@@ -131,7 +130,7 @@ pub fn Fn() -> Result<Value, String> {
 
 	#[cfg(target_os = "linux")]
 	{
-		let Hottest = std::fs::read_dir("/sys/class/thermal")
+		Ok(json!(match std::fs::read_dir("/sys/class/thermal")
 			.ok()
 			.map(|Entries| {
 				Entries
@@ -148,9 +147,8 @@ pub fn Fn() -> Result<Value, String> {
 					.filter_map(|Text| Text.trim().parse::<i64>().ok())
 					.max()
 			})
-			.flatten();
-
-		Ok(json!(match Hottest {
+			.flatten()
+		{
 			Some(Temperature) => From_Temperature_Millidegrees(Temperature),
 
 			None => "nominal",

@@ -103,9 +103,7 @@ fn Fn(Bytes:&[u8]) -> [u8; 32] {
 			let Big0 =
 				A.rotate_right(2) ^ A.rotate_right(13) ^ A.rotate_right(22);
 
-			let Majority = (A & B) ^ (A & C) ^ (B & C);
-
-			let Temp2 = Big0.wrapping_add(Majority);
+			let Temp2 = Big0.wrapping_add((A & B) ^ (A & C) ^ (B & C));
 
 			H = G;
 

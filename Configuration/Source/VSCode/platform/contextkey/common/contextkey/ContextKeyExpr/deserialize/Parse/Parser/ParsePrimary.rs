@@ -38,9 +38,7 @@ impl Struct {
 
 						let Operand = self.ParseOperand()?;
 
-						let Quoted = self.LastWasQuoted();
-
-						if !Quoted {
+						if !self.LastWasQuoted() {
 							match Operand.as_str() {
 								"true" => {
 									return Ok(WhenExpression::Defined(Key));
@@ -64,9 +62,7 @@ impl Struct {
 
 						let Operand = self.ParseOperand()?;
 
-						let Quoted = self.LastWasQuoted();
-
-						if !Quoted {
+						if !self.LastWasQuoted() {
 							match Operand.as_str() {
 								"true" => {
 									return Ok(WhenExpression::Not(Box::new(
@@ -96,24 +92,19 @@ impl Struct {
 							Some(Token::StringLiteral(Serialized)) => {
 								let Start = Serialized.find('/');
 
-								let End = Serialized.rfind('/');
-
-								match (Start, End) {
+								match (Start, Serialized.rfind('/')) {
 									(Some(Start), Some(End)) if Start < End => {
-										let Pattern = Serialized
-											[Start + 1..End]
-											.to_string();
-
-										let Flags = if Serialized[End + 1..]
-											.starts_with('i')
-										{
-											"i".to_string()
-										} else {
-											String::new()
-										};
-
 										Ok(WhenExpression::Matches(
-											Key, Pattern, Flags,
+											Key,
+											Serialized[Start + 1..End]
+												.to_string(),
+											if Serialized[End + 1..]
+												.starts_with('i')
+											{
+												"i".to_string()
+											} else {
+												String::new()
+											},
 										))
 									},
 
@@ -176,9 +167,7 @@ impl Struct {
 					Some(Token::In) => {
 						self.Advance();
 
-						let ListKey = self.ParseOperand()?;
-
-						Ok(WhenExpression::In(Key, ListKey, false))
+						Ok(WhenExpression::In(Key, self.ParseOperand()?, false))
 					},
 
 					Some(Token::NotKeyword) => {
@@ -190,9 +179,7 @@ impl Struct {
 								.to_string());
 						}
 
-						let ListKey = self.ParseOperand()?;
-
-						Ok(WhenExpression::In(Key, ListKey, true))
+						Ok(WhenExpression::In(Key, self.ParseOperand()?, true))
 					},
 
 					_ => Ok(WhenExpression::Defined(Key)),

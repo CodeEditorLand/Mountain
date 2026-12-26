@@ -54,22 +54,22 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 	) {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
-			let Submitted =
-				crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+			if let Some(Detail) = DegradedDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 					Channel.to_string(),
 
 					Method.to_string(),
 
 					Payload,
-				);
-
-			if let Some(Detail) = DegradedDetail(&Submitted) {
+				)) {
 				crate::dev_log!(
 					"ipc",
+
 					"warn: [VineIPCProvider] notification '{}' to sidecar \
 					 '{}' degraded: {}",
 					Method,
+
 					Channel,
+
 					Detail
 				);
 			}
@@ -157,9 +157,6 @@ mod Test {
 			serde_json::json!({ "probe": true }),
 		);
 
-		let After =
-			crate::Environment::Transport::IPCProvider::ReactorBestEffort::Diagnostics::Snapshot();
-
-		assert!(After.degraded >= Before.degraded + 1);
+		assert!(crate::Environment::Transport::IPCProvider::ReactorBestEffort::Diagnostics::Snapshot().degraded >= Before.degraded + 1);
 	}
 }

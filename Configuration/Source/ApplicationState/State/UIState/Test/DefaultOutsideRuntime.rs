@@ -36,10 +36,8 @@ fn Fn() {
 			.is_ok()
 	);
 
-	let Delivered = Receiver.blocking_recv().expect("reply delivered");
-
 	assert!(
-		matches!(Delivered, Ok(Value) if Value == serde_json::json!({ "ok": true }))
+		matches!(Receiver.blocking_recv().expect("reply delivered"), Ok(Value) if Value == serde_json::json!({ "ok": true }))
 	);
 
 	State.ClearAll();

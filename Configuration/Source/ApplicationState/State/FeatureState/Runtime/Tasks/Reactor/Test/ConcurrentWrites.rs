@@ -98,9 +98,8 @@ fn Fn() {
 		}
 
 		for Index in 0..32u64 {
-			let ID = IDs[Index as usize];
-
-			let Entry = State.Get(ID).expect("ended execution");
+			let Entry =
+				State.Get(IDs[Index as usize]).expect("ended execution");
 
 			assert_eq!(Entry["state"], json!("ended"));
 

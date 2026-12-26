@@ -9,9 +9,6 @@ fn Fn() {
 
 		let Wire = Store::Foundation::Vocabulary::IPC::File_Delete;
 
-		let Invalid =
-			"File path must be a string or URI object with path/fsPath field";
-
 		let Dir = Support::Fn("delete");
 
 		// Deleting a regular file returns the same typed null acknowledgement
@@ -20,10 +17,12 @@ fn Fn() {
 
 		std::fs::write(&File, b"payload").unwrap();
 
-		let FileText = File.to_string_lossy().into_owned();
-
 		assert_eq!(
-			Dispatch::Try::Fn(Wire, &[json!(FileText)]).await,
+			Dispatch::Try::Fn(
+				Wire,
+				&[json!(File.to_string_lossy().into_owned())]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 
@@ -34,12 +33,14 @@ fn Fn() {
 
 		std::fs::write(&UriFile, b"uri").unwrap();
 
-		let UriArgs = vec![
-			json!({ "scheme":"file", "fsPath":UriFile.to_string_lossy() }),
-		];
-
 		assert_eq!(
-			Dispatch::Try::Fn(Wire, &UriArgs).await,
+			Dispatch::Try::Fn(
+				Wire,
+				&vec![
+					json!({ "scheme":"file", "fsPath":UriFile.to_string_lossy() }),
+				]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 
@@ -50,10 +51,12 @@ fn Fn() {
 
 		std::fs::create_dir(&Empty).unwrap();
 
-		let EmptyText = Empty.to_string_lossy().into_owned();
-
 		assert_eq!(
-			Dispatch::Try::Fn(Wire, &[json!(EmptyText)]).await,
+			Dispatch::Try::Fn(
+				Wire,
+				&[json!(Empty.to_string_lossy().into_owned())]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 
@@ -118,7 +121,8 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[json!(42)]).await,
-			Some(Err(Invalid.to_string()))
+
+			Some(Err("File path must be a string or URI object with path/fsPath field".to_string()))
 		);
 
 		let _ = std::fs::remove_dir_all(&Dir);

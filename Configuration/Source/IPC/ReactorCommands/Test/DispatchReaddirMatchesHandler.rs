@@ -19,9 +19,7 @@ fn Fn() {
 
 		std::fs::create_dir(Dir.join("child")).unwrap();
 
-		let PathText = Dir.to_string_lossy().into_owned();
-
-		let Arguments = vec![json!(PathText)];
+		let Arguments = vec![json!(Dir.to_string_lossy().into_owned())];
 
 		let Direct = FileReaddirNative(Arguments.clone()).await;
 

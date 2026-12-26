@@ -2990,10 +2990,10 @@ fn Fn() {
 
 		assert!(!Descriptor.result_layout.is_empty());
 
-		let Found =
-			Find::Fn(Descriptor.wire).expect("descriptor found by wire");
-
-		assert!(std::ptr::eq(Found, Descriptor));
+		assert!(std::ptr::eq(
+			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
+			Descriptor
+		));
 	}
 
 	let ByWire = |Wire:&str| Find::Fn(Wire).expect("descriptor");

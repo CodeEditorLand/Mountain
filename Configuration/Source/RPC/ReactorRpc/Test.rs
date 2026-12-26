@@ -153,9 +153,9 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.evidence, "water:dispatch");
 
-	let bare = dispatch.Method.strip_prefix('$').unwrap_or(dispatch.Method);
-
-	let classification = Classify::Fact(bare);
+	let classification = Classify::Fact(
+		dispatch.Method.strip_prefix('$').unwrap_or(dispatch.Method),
+	);
 
 	assert_eq!(classification.kind, Kind::Handler);
 
@@ -169,9 +169,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.evidence, "water:gaps");
 
-	let classification = Classify::Fact(gap.Shape);
-
-	assert_eq!(classification.kind, Kind::Gap);
+	assert_eq!(Classify::Fact(gap.Shape).kind, Kind::Gap);
 
 	let method = RPC::METHODS
 		.iter()
@@ -194,11 +192,13 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(classification.evidence, "water:handlers");
 
-	let classification = Classify::Fact(
-		"ExtHostRPC/MainThreadCommandsShape/$reactorRpcTestMissing",
+	assert_eq!(
+		Classify::Fact(
+			"ExtHostRPC/MainThreadCommandsShape/$reactorRpcTestMissing",
+		)
+		.kind,
+		Kind::Unknown
 	);
-
-	assert_eq!(classification.kind, Kind::Unknown);
 }
 
 #[cfg(feature = "ReactorSchema")]
@@ -282,9 +282,7 @@ fn UnknownRequestEmptyResultBecomesStructuredError() {
 
 	let snapshot = Snapshot::Fn();
 
-	let stats = Stats(&snapshot.requests, method);
-
-	assert_eq!(stats.failed, 1);
+	assert_eq!(Stats(&snapshot.requests, method).failed, 1);
 
 	assert_eq!(snapshot.gap_count(method), 0);
 }
@@ -336,9 +334,7 @@ fn ExistingStructuredErrorsArePreserved() {
 
 	let snapshot = Snapshot::Fn();
 
-	let unknown_stats = Stats(&snapshot.requests, unknown_method);
-
-	assert_eq!(unknown_stats.gaps, 1);
+	assert_eq!(Stats(&snapshot.requests, unknown_method).gaps, 1);
 
 	assert_eq!(snapshot.gap_count(unknown_method), 1);
 
@@ -370,9 +366,12 @@ fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
 
 	let known_method = "FileSystem.ReadFile";
 
-	let response = Request::Finish(known_method, false, NullResponse(22));
-
-	assert!(response.get_ref().error.is_none());
+	assert!(
+		Request::Finish(known_method, false, NullResponse(22))
+			.get_ref()
+			.error
+			.is_none()
+	);
 
 	let snapshot = Snapshot::Fn();
 
@@ -517,10 +516,8 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 	let request_classification = Classify::Fact("reactor-rpc-test.bounded");
 
 	for index in 0..10 {
-		let method = format!("reactor-rpc-test.bounded.request.{}", index);
-
 		registry.RecordRequest(
-			&method,
+			&format!("reactor-rpc-test.bounded.request.{}", index),
 			request_classification,
 			Outcome::Unknown,
 		);

@@ -17,76 +17,6 @@
 
 use super::{Scan, Sink::Sink, Theme::Scope};
 
-const KEYWORDS:&[&str] = &[
-	"and", "as", "assert", "async", "await", "break", "class", "continue",
-	"def", "del", "elif", "else", "except", "finally", "for", "from", "global",
-	"if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass",
-	"raise", "return", "try", "while", "with", "yield",
-];
-
-const CONSTANTS:&[&str] =
-	&["True", "False", "None", "self", "cls", "NotImplemented", "Ellipsis"];
-
-const TYPES:&[&str] = &[
-	"Any",
-	"ArithmeticError",
-	"AssertionError",
-	"AttributeError",
-	"BaseException",
-	"Callable",
-	"ConnectionError",
-	"Dict",
-	"Exception",
-	"FileNotFoundError",
-	"Final",
-	"Generator",
-	"IOError",
-	"ImportError",
-	"IndexError",
-	"Iterable",
-	"Iterator",
-	"KeyError",
-	"List",
-	"LookupError",
-	"Mapping",
-	"ModuleNotFoundError",
-	"NameError",
-	"NotImplementedError",
-	"Optional",
-	"OSError",
-	"OverflowError",
-	"PermissionError",
-	"RecursionError",
-	"RuntimeError",
-	"Sequence",
-	"Set",
-	"StopIteration",
-	"TimeoutError",
-	"Tuple",
-	"TypeError",
-	"UnicodeDecodeError",
-	"UnicodeEncodeError",
-	"Union",
-	"ValueError",
-	"ZeroDivisionError",
-	"bool",
-	"bytearray",
-	"bytes",
-	"complex",
-	"dict",
-	"float",
-	"frozenset",
-	"int",
-	"list",
-	"memoryview",
-	"object",
-	"range",
-	"set",
-	"str",
-	"tuple",
-	"type",
-];
-
 /// Pending declaration context for the next identifier.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declaration {
@@ -310,19 +240,112 @@ fn LexWord(
 		return;
 	}
 
-	if Scan::ContainsWord(CONSTANTS, Word, false) {
+	if Scan::ContainsWord(
+		{
+			let Eliminated:&[&str] = &[
+				"True",
+				"False",
+				"None",
+				"self",
+				"cls",
+				"NotImplemented",
+				"Ellipsis",
+			];
+			Eliminated
+		},
+		Word,
+		false,
+	) {
 		Sink.PushScope(Scope::Constant, Word);
 
 		return;
 	}
 
-	if Scan::ContainsWord(KEYWORDS, Word, false) {
+	if Scan::ContainsWord(
+		{
+			let Eliminated:&[&str] = &[
+				"and", "as", "assert", "async", "await", "break", "class",
+				"continue", "def", "del", "elif", "else", "except", "finally",
+				"for", "from", "global", "if", "import", "in", "is", "lambda",
+				"nonlocal", "not", "or", "pass", "raise", "return", "try",
+				"while", "with", "yield",
+			];
+			Eliminated
+		},
+		Word,
+		false,
+	) {
 		Sink.PushScope(Scope::Keyword, Word);
 
 		return;
 	}
 
-	if Scan::ContainsWord(TYPES, Word, false) {
+	if Scan::ContainsWord(
+		{
+			let Eliminated:&[&str] = &[
+				"Any",
+				"ArithmeticError",
+				"AssertionError",
+				"AttributeError",
+				"BaseException",
+				"Callable",
+				"ConnectionError",
+				"Dict",
+				"Exception",
+				"FileNotFoundError",
+				"Final",
+				"Generator",
+				"IOError",
+				"ImportError",
+				"IndexError",
+				"Iterable",
+				"Iterator",
+				"KeyError",
+				"List",
+				"LookupError",
+				"Mapping",
+				"ModuleNotFoundError",
+				"NameError",
+				"NotImplementedError",
+				"Optional",
+				"OSError",
+				"OverflowError",
+				"PermissionError",
+				"RecursionError",
+				"RuntimeError",
+				"Sequence",
+				"Set",
+				"StopIteration",
+				"TimeoutError",
+				"Tuple",
+				"TypeError",
+				"UnicodeDecodeError",
+				"UnicodeEncodeError",
+				"Union",
+				"ValueError",
+				"ZeroDivisionError",
+				"bool",
+				"bytearray",
+				"bytes",
+				"complex",
+				"dict",
+				"float",
+				"frozenset",
+				"int",
+				"list",
+				"memoryview",
+				"object",
+				"range",
+				"set",
+				"str",
+				"tuple",
+				"type",
+			];
+			Eliminated
+		},
+		Word,
+		false,
+	) {
 		Sink.PushScope(Scope::Type, Word);
 
 		return;
@@ -449,9 +472,7 @@ fn LexString(
 
 	let Length = Bytes.len();
 
-	let DelimiterLen = if Triple { 3usize } else { 1usize };
-
-	let mut Pos = Start + PrefixLen + DelimiterLen;
+	let mut Pos = Start + PrefixLen + (if Triple { 3usize } else { 1usize });
 
 	let mut Segment = Start;
 
@@ -612,8 +633,6 @@ fn FieldEnd(Source:&str, Start:usize) -> usize {
 		}
 
 		if Byte == b'\'' || Byte == b'"' {
-			let Quote = Byte;
-
 			Pos += 1;
 
 			while Pos < Length {
@@ -629,7 +648,7 @@ fn FieldEnd(Source:&str, Start:usize) -> usize {
 					continue;
 				}
 
-				if Inner == Quote {
+				if Inner == Byte {
 					Pos += 1;
 
 					break;

@@ -260,14 +260,15 @@ where
 		})
 		.await;
 
-	let Payload:Option<Value> = Found.then(|| {
-		json!({
-			"state": StateValue,
-			"viewId": ViewIdentifier,
-		})
-	});
-
-	match Payload {
+	match {
+		let Eliminated:Option<Value> = Found.then(|| {
+			json!({
+				"state": StateValue,
+				"viewId": ViewIdentifier,
+			})
+		});
+		Eliminated
+	} {
 		Some(Payload) => {
 			Emit(SkyEvent::Enum::TreeViewRestoreState.AsStr(), Payload).map_err(
 				|Error| {

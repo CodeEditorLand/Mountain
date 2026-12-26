@@ -64,10 +64,6 @@ pub fn Fn() -> Suite {
 
 	let Negate_Surface = "VSCode::WhenClauses::Negate";
 
-	let Implies_Surface = "VSCode::WhenClauses::Implies";
-
-	let Normalize_Surface = "VSCode::WhenClauses::Normalize";
-
 	let mut Checks:Vec<Check> = Vec::new();
 
 	let Normalized = |Source:&str| -> String {
@@ -446,11 +442,10 @@ pub fn Fn() -> Suite {
 				assert_eq!(Normalized(Source), Expected, "{Source}");
 			}
 
-			let Actual = Parse("(a || b) && c").unwrap();
-
-			let Expected = Parse("a && c || b && c").unwrap();
-
-			assert!(ExprEquals(&Actual, &Expected));
+			assert!(ExprEquals(
+				&Parse("(a || b) && c").unwrap(),
+				&Parse("a && c || b && c").unwrap()
+			));
 		},
 	));
 
@@ -570,28 +565,33 @@ pub fn Fn() -> Suite {
 	// Oracle: contextkey.test.ts:326-354 (`implies` matrix) plus
 	// contextkey.ts:2130-2169 (`false` implies anything and anything
 	// implies `true`).
-	Checks.push(Verify("implies-matrix", Implies_Surface, Family, || {
-		for (P, Q, Expected) in [
-			("a && b", "a", true),
-			("a", "a && b", false),
-			("a", "a", true),
-			("a", "a || b", true),
-			("a", "a && b", false),
-			("a", "a && b || a && c", false),
-			("a && b", "b", true),
-			("a && b", "a && b || c", true),
-			("a || b", "a || c", false),
-			("a || b", "a || b", true),
-			("a && b", "a && b", true),
-			("a || b", "a || b || c", true),
-			("c && a && b", "c && a", true),
-			("false", "a", true),
-			("a", "true", true),
-			("true", "a", false),
-		] {
-			assert_eq!(Implies_Source(P, Q), Expected, "{P} => {Q}");
-		}
-	}));
+	Checks.push(Verify(
+		"implies-matrix",
+		"VSCode::WhenClauses::Implies",
+		Family,
+		|| {
+			for (P, Q, Expected) in [
+				("a && b", "a", true),
+				("a", "a && b", false),
+				("a", "a", true),
+				("a", "a || b", true),
+				("a", "a && b", false),
+				("a", "a && b || a && c", false),
+				("a && b", "b", true),
+				("a && b", "a && b || c", true),
+				("a || b", "a || c", false),
+				("a || b", "a || b", true),
+				("a && b", "a && b", true),
+				("a || b", "a || b || c", true),
+				("c && a && b", "c && a", true),
+				("false", "a", true),
+				("a", "true", true),
+				("true", "a", false),
+			] {
+				assert_eq!(Implies_Source(P, Q), Expected, "{P} => {Q}");
+			}
+		},
+	));
 
 	// Oracle: contextkey.test.ts:65-75 (`normalize`: unquoted boolean
 	// equality is equivalent to the key/negation), :257-276 (`issue
@@ -601,7 +601,7 @@ pub fn Fn() -> Suite {
 	// on unnormalized expression trees and through `Parse::Fn`.
 	Checks.push(Verify(
 		"normalize-folds-sorts-and-distributes",
-		Normalize_Surface,
+		"VSCode::WhenClauses::Normalize",
 		Family,
 		|| {
 			assert_eq!(Parse("key1 == true").unwrap(), Parse("key1").unwrap());
@@ -620,57 +620,61 @@ pub fn Fn() -> Suite {
 				Parse("key1").unwrap()
 			);
 
-			let Actual = Parse("(a || b) && c").unwrap();
+			assert!(ExprEquals(
+				&Parse("(a || b) && c").unwrap(),
+				&Parse("a && c || b && c").unwrap()
+			));
 
-			let Expected = Parse("a && c || b && c").unwrap();
-
-			assert!(ExprEquals(&Actual, &Expected));
-
-			let Sorted = Normalize(WhenExpression::And(vec![
-				WhenExpression::Defined("b".to_string()),
-				WhenExpression::True,
-				WhenExpression::Defined("a".to_string()),
-				WhenExpression::Defined("b".to_string()),
-			]));
-
-			assert_eq!(Serialize(&Sorted), "a && b");
-
-			let Flattened = Normalize(WhenExpression::And(vec![
-				WhenExpression::And(vec![
+			assert_eq!(
+				Serialize(&Normalize(WhenExpression::And(vec![
 					WhenExpression::Defined("b".to_string()),
-					WhenExpression::Defined("c".to_string()),
-				]),
-				WhenExpression::Defined("a".to_string()),
-			]));
-
-			assert_eq!(Serialize(&Flattened), "a && b && c");
-
-			let DeMorgan = Normalize(WhenExpression::Not(Box::new(
-				WhenExpression::And(vec![
+					WhenExpression::True,
 					WhenExpression::Defined("a".to_string()),
 					WhenExpression::Defined("b".to_string()),
-				]),
-			)));
+				]))),
+				"a && b"
+			);
 
-			assert_eq!(Serialize(&DeMorgan), "!a || !b");
+			assert_eq!(
+				Serialize(&Normalize(WhenExpression::And(vec![
+					WhenExpression::And(vec![
+						WhenExpression::Defined("b".to_string()),
+						WhenExpression::Defined("c".to_string()),
+					]),
+					WhenExpression::Defined("a".to_string()),
+				]))),
+				"a && b && c"
+			);
 
-			let Tautology = Normalize(WhenExpression::Or(vec![
-				WhenExpression::Defined("A".to_string()),
-				WhenExpression::Not(Box::new(WhenExpression::Defined(
-					"A".to_string(),
-				))),
-			]));
+			assert_eq!(
+				Serialize(&Normalize(WhenExpression::Not(Box::new(
+					WhenExpression::And(vec![
+						WhenExpression::Defined("a".to_string()),
+						WhenExpression::Defined("b".to_string()),
+					]),
+				)))),
+				"!a || !b"
+			);
 
-			assert_eq!(Serialize(&Tautology), "true");
+			assert_eq!(
+				Serialize(&Normalize(WhenExpression::Or(vec![
+					WhenExpression::Defined("A".to_string()),
+					WhenExpression::Not(Box::new(WhenExpression::Defined(
+						"A".to_string(),
+					))),
+				]))),
+				"true"
+			);
 
-			let Contradiction = Normalize(WhenExpression::And(vec![
-				WhenExpression::Defined("A".to_string()),
-				WhenExpression::Not(Box::new(WhenExpression::Defined(
-					"A".to_string(),
-				))),
-			]));
-
-			assert_eq!(Serialize(&Contradiction), "false");
+			assert_eq!(
+				Serialize(&Normalize(WhenExpression::And(vec![
+					WhenExpression::Defined("A".to_string()),
+					WhenExpression::Not(Box::new(WhenExpression::Defined(
+						"A".to_string(),
+					))),
+				]))),
+				"false"
+			);
 		},
 	));
 
@@ -724,9 +728,10 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(Some("ghost not in o"), &Map_Context));
 
-			let Quoted_Context = json!({ "item": "x", "list": ["x"] });
-
-			assert!(EvaluateClause(Some("item in 'list'"), &Quoted_Context));
+			assert!(EvaluateClause(
+				Some("item in 'list'"),
+				&json!({ "item": "x", "list": ["x"] })
+			));
 
 			assert!(!EvaluateClause(Some("a in nowhere"), &Context));
 
@@ -915,9 +920,10 @@ pub fn Fn() -> Suite {
 
 			assert!(!EvaluateClause(Some("lines =~ /one.two/"), &Context));
 
-			let Slash = json!({ "path": "a/b" });
-
-			assert!(EvaluateClause(Some("path =~ /a[/]b/"), &Slash));
+			assert!(EvaluateClause(
+				Some("path =~ /a[/]b/"),
+				&json!({ "path": "a/b" })
+			));
 		},
 	));
 

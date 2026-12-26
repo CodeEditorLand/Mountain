@@ -40,11 +40,8 @@ pub async fn Fn(
 	let mut TaskValue =
 		super::super::Registry::ResolveTaskDTO::Fn(RunTime, &Raw)?;
 
-	let ID =
-		super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue).await;
-
 	Some(json!({
-		"id": super::TaskEventID::Fn(ID),
+		"id": super::TaskEventID::Fn(super::super::Registry::EnsureTaskID::Fn(RunTime, &mut TaskValue).await),
 		"task": TaskValue,
 	}))
 }

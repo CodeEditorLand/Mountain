@@ -102,13 +102,13 @@ pub async fn Fn(
 		));
 	}
 
-	let Meta:Value = Response
-		.json()
-		.await
-		.map_err(|Error| format!("gallery: metadata unreadable: {Error}"))?;
-
 	let Meta = match Select_Compatible_Body::Fn(
-		Meta,
+		{
+			let Eliminated:Value = Response.json().await.map_err(|Error| {
+				format!("gallery: metadata unreadable: {Error}")
+			})?;
+			Eliminated
+		},
 		Publisher,
 		Name,
 		&Requested_Platform,

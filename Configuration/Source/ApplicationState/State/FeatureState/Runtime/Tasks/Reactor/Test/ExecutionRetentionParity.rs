@@ -45,17 +45,19 @@ fn Fn() {
 
 		assert!(State.GetTask(Last).is_some());
 
-		let EndedCount = State.Reactor.Read(|Snapshot| {
-			Snapshot
-				.ActiveExecutions
-				.range_cloned::<u64, _>(..)
-				.filter(|(_, Entry)| {
-					Entry.get("state").and_then(Value::as_str) == Some("ended")
-				})
-				.count()
-		});
-
-		assert_eq!(EndedCount, MaxRetainedExecutions);
+		assert_eq!(
+			State.Reactor.Read(|Snapshot| {
+				Snapshot
+					.ActiveExecutions
+					.range_cloned::<u64, _>(..)
+					.filter(|(_, Entry)| {
+						Entry.get("state").and_then(Value::as_str)
+							== Some("ended")
+					})
+					.count()
+			}),
+			MaxRetainedExecutions
+		);
 
 		// The active execution is never evicted even though its ID is the
 		// smallest in the map.

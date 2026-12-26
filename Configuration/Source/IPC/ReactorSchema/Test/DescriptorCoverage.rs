@@ -84,13 +84,14 @@ fn Fn() {
 			.iter()
 			.any(|Prefix| Verb.starts_with(Prefix));
 
-		let Expected_Contract = if Read_Only {
-			Contract::ReadOnlyRequest()
-		} else {
-			Contract::Request()
-		};
-
-		assert_eq!(Descriptor.contract, Expected_Contract);
+		assert_eq!(
+			Descriptor.contract,
+			(if Read_Only {
+				Contract::ReadOnlyRequest()
+			} else {
+				Contract::Request()
+			})
+		);
 
 		assert_eq!(Descriptor.contract, Contract_Of(Command.wire));
 
@@ -132,9 +133,6 @@ fn Fn() {
 
 	assert_eq!(Seen, Support::Descriptor_Wires());
 
-	let Expected_New =
-		Seen.iter().filter(|Wire| !Earlier.contains(*Wire)).count();
-
 	// Domain command descriptors (`ReactorDomainCommands`) share the
 	// `Descriptor` mechanism and carry capabilities; count them separately so
 	// this test still pins the `ReactorCommands` contribution.
@@ -145,7 +143,10 @@ fn Fn() {
 		Expected_Descriptor_Total
 	);
 
-	assert!(Expected_New <= Expected_Descriptor_Total);
+	assert!(
+		Seen.iter().filter(|Wire| !Earlier.contains(*Wire)).count()
+			<= Expected_Descriptor_Total
+	);
 
 	assert_eq!(
 		Current.summary().descriptors_with_capability,

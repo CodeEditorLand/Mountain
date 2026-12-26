@@ -57,10 +57,11 @@ fn Fn() {
 			let State = State.clone();
 
 			Tasks.push(tokio::spawn(async move {
-				let Metadata = Field(&format!("field{Index}"), json!(Index));
-
 				State
-					.Merge("publisher.shared", &Metadata)
+					.Merge(
+						"publisher.shared",
+						&Field(&format!("field{Index}"), json!(Index)),
+					)
 					.await
 					.expect("shared merge");
 			}));

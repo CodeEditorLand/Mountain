@@ -341,7 +341,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		// 6. Commit the new mirror for this group.
 		for Key in State.Tabs.Keys() {
-			let Belongs = State
+			if State
 				.Tabs
 				.Get(&Key)
 				.and_then(|Tab| {
@@ -349,9 +349,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 						.and_then(Value::as_str)
 						.map(|Text| Text == GroupID.as_str())
 				})
-				.unwrap_or(false);
-
-			if Belongs {
+				.unwrap_or(false)
+			{
 				crate::MainThreadWriteSync!(State.Tabs, Remove(&Key));
 			}
 		}

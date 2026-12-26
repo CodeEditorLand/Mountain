@@ -21,11 +21,14 @@ fn Fn() {
 			Writers.push(tokio::spawn(async move {
 				let ID = Search.NextID().await;
 
-				let Flag = std::sync::Arc::new(
-					std::sync::atomic::AtomicBool::new(false),
-				);
-
-				Search.RegisterFlag(ID, Flag).await;
+				Search
+					.RegisterFlag(
+						ID,
+						std::sync::Arc::new(
+							std::sync::atomic::AtomicBool::new(false),
+						),
+					)
+					.await;
 
 				ID
 			}));

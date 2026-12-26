@@ -17,9 +17,7 @@ fn Fn() {
 			.is_none()
 	);
 
-	let Handle = Handle::new();
-
-	assert!(Handle.Snapshot().ExternalURIOpeners.is_empty());
+	assert!(Handle::new().Snapshot().ExternalURIOpeners.is_empty());
 }
 
 use crate::ApplicationState::State::FeatureState::State::{

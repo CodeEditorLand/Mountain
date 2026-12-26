@@ -26,11 +26,11 @@ impl Endpoint {
 
 /// Resolves the loopback endpoint from the environment.
 pub fn Fn() -> Endpoint {
-	let Port = std::env::var("LAND_REPL_PORT")
-		.ok()
-		.and_then(|Each| Each.trim().parse::<u16>().ok())
-		.filter(|Each| *Each != 0)
-		.unwrap_or(5051);
-
-	Endpoint { Port }
+	Endpoint {
+		Port:std::env::var("LAND_REPL_PORT")
+			.ok()
+			.and_then(|Each| Each.trim().parse::<u16>().ok())
+			.filter(|Each| *Each != 0)
+			.unwrap_or(5051),
+	}
 }

@@ -145,13 +145,14 @@ fn Fn() {
 			"Unsupported buffer format"
 		);
 
-		let Outcome = Dispatch::Try::Fn(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
-			&[],
-		)
-		.await;
-
-		assert_eq!(Outcome, Some(Err("Missing file path".to_string())));
+		assert_eq!(
+			Dispatch::Try::Fn(
+				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				&[],
+			)
+			.await,
+			Some(Err("Missing file path".to_string()))
+		);
 
 		assert_eq!(
 			Dispatch::Try::Fn(

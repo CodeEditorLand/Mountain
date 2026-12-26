@@ -114,11 +114,9 @@ fn DecodeWhole(Run:&str) -> Option<String> {
 			return None;
 		}
 
-		let High = HexDigit::Fn(Bytes[I + 1])?;
-
-		let Low = HexDigit::Fn(Bytes[I + 2])?;
-
-		Decoded.push(High * 16 + Low);
+		Decoded.push(
+			HexDigit::Fn(Bytes[I + 1])? * 16 + HexDigit::Fn(Bytes[I + 2])?,
+		);
 
 		I += 3;
 	}

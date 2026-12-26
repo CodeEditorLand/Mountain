@@ -12,13 +12,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(Path:&Path) {
 		return;
 	}
 
-	let Result = if Path.is_dir() {
+	if let Err(Error) = if Path.is_dir() {
 		fs::remove_dir_all(Path)
 	} else {
 		fs::remove_file(Path)
-	};
-
-	if let Err(Error) = Result {
+	} {
 		dev_log!(
 			"extensions",
 			"warn: [VSIXInstaller] could not remove {}: {}",

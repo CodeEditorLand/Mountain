@@ -64,9 +64,11 @@ impl CommandRegistryHandle {
 	) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Commands:&BBTreeMap<String, CommandHandler<Wry>> = &**Snapshot;
-
-		Access(Commands)
+		Access({
+			let Eliminated:&BBTreeMap<String, CommandHandler<Wry>> =
+				&**Snapshot;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest command map snapshot.
@@ -158,10 +160,11 @@ impl CommandRegistryHandle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						CommandRegistryReactor::new(Initial, ActorSnapshot),
+						CommandRegistryReactor::new(
+							Initial,
+							self.Snapshot.clone(),
+						),
 						CommandCapacity,
 						|_Event:()| {},
 					);

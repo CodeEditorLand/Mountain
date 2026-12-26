@@ -76,8 +76,6 @@ pub fn Fn() -> Suite {
 
 		let Content = "VSCode::Webviews::Content";
 
-		let Registrations = "VSCode::Webviews::Registrations";
-
 		let mut Checks:Vec<Check> = Vec::new();
 
 		let DefaultContent = || -> Common::Webview::DTO::Struct {
@@ -710,7 +708,7 @@ pub fn Fn() -> Suite {
 		// removes only that row.
 		Checks.push(Verify(
 			"provider-and-serializer-registries-track-by-key",
-			Registrations,
+			"VSCode::Webviews::Registrations",
 			Family,
 			|| {
 				let State = WebviewsState::default();

@@ -56,9 +56,10 @@ fn Fn() {
 
 		assert_eq!(Loaded, Original);
 
-		let BestEffort = MementoLoader::LoadInitialMementoFromDisk::Fn(&Path);
-
-		assert_eq!(BestEffort, Original);
+		assert_eq!(
+			MementoLoader::LoadInitialMementoFromDisk::Fn(&Path),
+			Original
+		);
 
 		// Hydrate a fresh reactor handle through ReplaceAll (the typed
 		// whole-map command) and read the snapshot back.

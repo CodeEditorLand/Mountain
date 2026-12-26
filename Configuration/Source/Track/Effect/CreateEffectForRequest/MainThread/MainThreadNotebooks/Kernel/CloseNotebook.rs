@@ -80,15 +80,14 @@ pub async fn Fn(
 		);
 
 		for ExecutionKey in State.Executions.Keys() {
-			let Belongs = State
+			if State
 				.Executions
 				.Get(&ExecutionKey)
 				.map(|Execution| {
 					KeyText(Execution.get("uri").unwrap_or(&Value::Null)) == Key
 				})
-				.unwrap_or(false);
-
-			if Belongs {
+				.unwrap_or(false)
+			{
 				crate::MainThreadWrite!(
 					State.Executions,
 					Remove(&ExecutionKey)
@@ -97,15 +96,14 @@ pub async fn Fn(
 		}
 
 		for ExecutionKey in State.NotebookExecutions.Keys() {
-			let Belongs = State
+			if State
 				.NotebookExecutions
 				.Get(&ExecutionKey)
 				.map(|Execution| {
 					KeyText(Execution.get("uri").unwrap_or(&Value::Null)) == Key
 				})
-				.unwrap_or(false);
-
-			if Belongs {
+				.unwrap_or(false)
+			{
 				crate::MainThreadWrite!(
 					State.NotebookExecutions,
 					Remove(&ExecutionKey)

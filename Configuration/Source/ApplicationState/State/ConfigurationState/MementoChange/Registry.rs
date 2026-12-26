@@ -209,9 +209,8 @@ impl Struct {
 	/// Publishes a value-change event to matching listeners.
 	pub fn Publish(&self, Change:Event) {
 		let Callbacks:Vec<ValueCallback> = {
-			let Listeners = self.ValueListeners.read();
-
-			Listeners
+			self.ValueListeners
+				.read()
 				.values()
 				.filter(|Listener| {
 					Listener.Scope == Change.Scope
@@ -231,9 +230,8 @@ impl Struct {
 	/// Publishes a target-change event for `Scope`.
 	pub fn PublishTarget(&self, Scope:Scope) {
 		let Callbacks:Vec<TargetCallback> = {
-			let Listeners = self.TargetListeners.read();
-
-			Listeners
+			self.TargetListeners
+				.read()
 				.values()
 				.filter(|Listener| {
 					Listener.Scope.map_or(true, |Filtered| Filtered == Scope)
@@ -451,18 +449,17 @@ impl Struct {
 
 		External:bool,
 	) {
-		let OldTargets:HashMap<String, Target> =
-			self.Targets.read().get(&Scope).cloned().unwrap_or_default();
-
-		let HasMarker = New.contains_key(TargetKey::Const);
-
 		let NewTargets:HashMap<String, Target> = New
 			.get(TargetKey::Const)
 			.map(ParseTargetMarkers)
 			.unwrap_or_default();
 
-		let TargetsChanged = OldTargets != NewTargets
-			|| (HasMarker
+		let TargetsChanged = {
+			let Eliminated:HashMap<String, Target> =
+				self.Targets.read().get(&Scope).cloned().unwrap_or_default();
+			Eliminated
+		} != NewTargets
+			|| (New.contains_key(TargetKey::Const)
 				&& Old.get(TargetKey::Const) != New.get(TargetKey::Const));
 
 		self.ReplaceTargets(Scope, NewTargets.clone());

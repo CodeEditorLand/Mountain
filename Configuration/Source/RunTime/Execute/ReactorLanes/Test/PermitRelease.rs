@@ -15,9 +15,7 @@ use super::super::{Handle::Handle, Lane::Enum as Lane};
 async fn CompletionReleasesPermitAndTracking() {
 	let Lanes = Handle::New([1, 1, 1]);
 
-	let First = Lanes.Submit(Lane::Normal, async { 7 }).await;
-
-	assert_eq!(First.await.unwrap(), 7);
+	assert_eq!(Lanes.Submit(Lane::Normal, async { 7 }).await.await.unwrap(), 7);
 
 	let AfterFirst = Lanes.Metrics();
 
@@ -45,13 +43,12 @@ async fn CompletionReleasesPermitAndTracking() {
 async fn PanicReleasesPermitAndTracking() {
 	let Lanes = Handle::New([1, 1, 1]);
 
-	let Panicking = Lanes
+	let Joined = Lanes
 		.Submit(Lane::Interactive, async {
 			panic!("lane task panic");
 		})
+		.await
 		.await;
-
-	let Joined = Panicking.await;
 
 	assert!(Joined.is_err());
 
@@ -116,7 +113,8 @@ async fn AbortReleasesPermitAndTracking() {
 
 	assert_eq!(AfterAbort.Tracked, 0);
 
-	let Next = Lanes.Submit(Lane::Background, async { 5 }).await;
-
-	assert_eq!(Next.await.unwrap(), 5);
+	assert_eq!(
+		Lanes.Submit(Lane::Background, async { 5 }).await.await.unwrap(),
+		5
+	);
 }

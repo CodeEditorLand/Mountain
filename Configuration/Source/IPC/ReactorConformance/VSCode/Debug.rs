@@ -58,8 +58,6 @@ pub fn Fn() -> Suite {
 
 		let Breakpoints = "VSCode::Debug::Breakpoints";
 
-		let Sessions = "VSCode::Debug::Sessions";
-
 		let mut Checks:Vec<Check> = Vec::new();
 
 		let SourceBreakpoint = |Identifier:&str,
@@ -307,7 +305,7 @@ pub fn Fn() -> Suite {
 		// exactly the replacement in `getSessions(true)`).
 		Checks.push(Verify(
 			"sessions-register-lookup-and-dedupe",
-			Sessions,
+			"VSCode::Debug::Sessions",
 			Family,
 			|| {
 				let State = DebugState::default();
@@ -371,9 +369,7 @@ pub fn Fn() -> Suite {
 						.await
 						.expect("replace session a");
 
-					let All = State.GetAllDebugSessions();
-
-					assert_eq!(All.len(), 2);
+					assert_eq!(State.GetAllDebugSessions().len(), 2);
 
 					let Replaced = State
 						.GetDebugSession("session-a")

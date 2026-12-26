@@ -80,16 +80,6 @@ fn Fn() {
 
 		New += 1;
 
-		let Expected_Contract = if Id.ends_with("/Request") {
-			Requests += 1;
-
-			Contract::Request()
-		} else {
-			Notifications += 1;
-
-			Contract::Notification()
-		};
-
 		assert_eq!(Descriptor.id, Id);
 
 		assert_eq!(Descriptor.plane, Plane::ExtHostRpc);
@@ -100,16 +90,29 @@ fn Fn() {
 
 		assert_eq!(Descriptor.name, Entry.Handler.Wire);
 
-		assert_eq!(Descriptor.contract, Expected_Contract);
+		assert_eq!(
+			Descriptor.contract,
+			(if Id.ends_with("/Request") {
+				Requests += 1;
+
+				Contract::Request()
+			} else {
+				Notifications += 1;
+
+				Contract::Notification()
+			})
+		);
 
 		assert_eq!(Descriptor.contract, Contract_Of(&Id));
 
-		let Proxy = Entry
-			.Proxy
-			.as_ref()
-			.unwrap_or_else(|| panic!("reverse route {Id} has no proxy"));
-
-		assert_eq!(Descriptor.provider, Proxy.ID);
+		assert_eq!(
+			Descriptor.provider,
+			Entry
+				.Proxy
+				.as_ref()
+				.unwrap_or_else(|| panic!("reverse route {Id} has no proxy"))
+				.ID
+		);
 
 		assert_eq!(Descriptor.source, "Generated_Transport::Manifest");
 

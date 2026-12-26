@@ -24,10 +24,8 @@ fn Submit_Outside_Tokio_Runtime_Degrades_Without_Panicking() {
 
 	let proactor = proactor(&transport, config(4, 4, 2));
 
-	let outcome = proactor.submit(job("cocoon", "no-runtime"));
-
 	assert_eq!(
-		outcome,
+		proactor.submit(job("cocoon", "no-runtime")),
 		Outcome::degraded((), "no Tokio runtime; notification not scheduled")
 	);
 

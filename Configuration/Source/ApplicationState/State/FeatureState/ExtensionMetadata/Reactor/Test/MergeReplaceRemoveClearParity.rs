@@ -224,10 +224,10 @@ fn NonObjectEntryReplaced() {
 			json!({"pinned": true})
 		);
 
-		let Snapshot = Published.borrow();
-
 		assert_eq!(
-			Snapshot.read("publisher.odd", |_, Stored| Stored.clone()),
+			Published
+				.borrow()
+				.read("publisher.odd", |_, Stored| Stored.clone()),
 			Some(json!({"pinned": true}))
 		);
 	});

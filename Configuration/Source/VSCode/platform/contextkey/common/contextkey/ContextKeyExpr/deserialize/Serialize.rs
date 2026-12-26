@@ -59,29 +59,30 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> String {
 		},
 
 		WhenExpression::Compare(Key, Operator, Operand) => {
-			let Operator = match Operator {
-				CompareOperator::Less => "<",
+			format!(
+				"{} {} {}",
+				Key,
+				(match Operator {
+					CompareOperator::Less => "<",
 
-				CompareOperator::LessOrEqual => "<=",
+					CompareOperator::LessOrEqual => "<=",
 
-				CompareOperator::Greater => ">",
+					CompareOperator::Greater => ">",
 
-				CompareOperator::GreaterOrEqual => ">=",
-			};
+					CompareOperator::GreaterOrEqual => ">=",
+				}),
+				(match Operand {
+					CompareOperand::Number(Number) => {
+						if Number.fract() == 0.0 && Number.is_finite() {
+							format!("{:.0}", Number)
+						} else {
+							format!("{}", Number)
+						}
+					},
 
-			let Value_ = match Operand {
-				CompareOperand::Number(Number) => {
-					if Number.fract() == 0.0 && Number.is_finite() {
-						format!("{:.0}", Number)
-					} else {
-						format!("{}", Number)
-					}
-				},
-
-				CompareOperand::Text(Text) => Text.clone(),
-			};
-
-			format!("{} {} {}", Key, Operator, Value_)
+					CompareOperand::Text(Text) => Text.clone(),
+				})
+			)
 		},
 
 		WhenExpression::In(Key, ListKey, false) => {

@@ -128,10 +128,10 @@ fn test_performance_tick() {
 		let Listener = Wrapper.clone();
 
 		RefreshPerformance(&Wrapper, |Event, Payload:Value| {
-			let Reentered =
-				Listener.Read(|Snapshot| Snapshot.connection_uptime);
-
-			assert_eq!(Reentered, 10);
+			assert_eq!(
+				Listener.Read(|Snapshot| Snapshot.connection_uptime),
+				10
+			);
 
 			assert_eq!(Payload["connection_uptime"], 10);
 

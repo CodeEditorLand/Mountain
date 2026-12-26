@@ -177,18 +177,29 @@ fn Fn() {
 	for (Surface, Source_Flag) in &Fact_Rows {
 		let Surface = *Surface;
 
-		let Descriptor = Schema.find(Surface).unwrap_or_else(|| {
-			panic!("fact table surface {Surface} is missing from the schema")
-		});
-
-		assert_eq!(Descriptor.id.as_str(), Surface);
-
-		let Entry = Catalog.find(Surface).unwrap_or_else(|| {
-			panic!("fact table surface {Surface} is missing from the catalog")
-		});
+		assert_eq!(
+			Schema
+				.find(Surface)
+				.unwrap_or_else(|| {
+					panic!(
+						"fact table surface {Surface} is missing from the schema"
+					)
+				})
+				.id
+				.as_str(),
+			Surface
+		);
 
 		assert!(
-			Entry.sources.contains(*Source_Flag),
+			Catalog
+				.find(Surface)
+				.unwrap_or_else(|| {
+					panic!(
+						"fact table surface {Surface} is missing from the catalog"
+					)
+				})
+				.sources
+				.contains(*Source_Flag),
 			"surface {Surface} missing provenance {Source_Flag:?}"
 		);
 	}

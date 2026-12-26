@@ -69,9 +69,7 @@ impl Struct {
 				let mut dto =
 					MergedConfigurationStateDTO { Data:Current.clone() };
 
-				let Outcome = dto.SetValue(path, value);
-
-				match Outcome {
+				match dto.SetValue(path, value) {
 					Ok(()) => {
 						dev_log!(
 							"config",

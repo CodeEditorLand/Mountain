@@ -91,12 +91,11 @@ fn Build_Checks() -> Vec<Check> {
 
 		let Strict = Catalog.plan().resolve(Wire, &Available, &Parity);
 
-		let Strict_Good = Strict.route == Some(Route::Native)
+		if Strict.route == Some(Route::Native)
 			&& Strict.implementation == Some("reactor-commands:native")
 			&& Strict.fidelity == Fidelity::Exact
-			&& Strict.is_parity();
-
-		if Strict_Good {
+			&& Strict.is_parity()
+		{
 			Checks.push(Check::Passed(Strict_Name, Wire, "Routing"));
 		} else {
 			Checks.push(Check::Failed(
@@ -166,12 +165,11 @@ fn Build_Checks() -> Vec<Check> {
 
 		let Fallback = Catalog.plan().resolve(Wire, &Partial, &Compatible);
 
-		let Legacy_Good = Fallback.route == Some(Route::Legacy)
+		if Fallback.route == Some(Route::Legacy)
 			&& Fallback.implementation == Some("legacy:ipc")
 			&& Fallback.fidelity == Fidelity::Unverified
-			&& !Fallback.is_gap();
-
-		if Legacy_Good {
+			&& !Fallback.is_gap()
+		{
 			Checks.push(Check::Passed(Legacy_Name, Wire, "Routing"));
 		} else {
 			Checks.push(Check::Failed(

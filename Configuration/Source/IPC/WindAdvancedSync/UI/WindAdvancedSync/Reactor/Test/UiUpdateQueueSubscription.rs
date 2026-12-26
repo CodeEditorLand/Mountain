@@ -135,21 +135,21 @@ fn test_ui_update_queue_subscription() {
 		// The snapshot taken before subscribing is unaffected.
 		assert!(Empty.Subscribers.is_empty());
 
-		let First = RealTimeUpdate {
-			Target:"target-a".to_string(),
+		Updates
+			.QueueUpdate(RealTimeUpdate {
+				Target:"target-a".to_string(),
 
-			data:"first".to_string(),
-		};
+				data:"first".to_string(),
+			})
+			.await;
 
-		let Second = RealTimeUpdate {
-			Target:"target-b".to_string(),
+		Updates
+			.QueueUpdate(RealTimeUpdate {
+				Target:"target-b".to_string(),
 
-			data:"second".to_string(),
-		};
-
-		Updates.QueueUpdate(First).await;
-
-		Updates.QueueUpdate(Second).await;
+				data:"second".to_string(),
+			})
+			.await;
 
 		let Queued = Updates.Snapshot();
 
@@ -169,8 +169,6 @@ fn test_ui_update_queue_subscription() {
 
 		assert!(Empty.UpdateQueue.is_empty());
 
-		let Stamped = Queued.LastBroadcast;
-
 		let Drained = Updates.TakePendingUpdates().await;
 
 		assert_eq!(Drained.len(), 2);
@@ -183,7 +181,7 @@ fn test_ui_update_queue_subscription() {
 
 		assert!(AfterDrain.UpdateQueue.is_empty());
 
-		assert_eq!(AfterDrain.LastBroadcast, Stamped);
+		assert_eq!(AfterDrain.LastBroadcast, Queued.LastBroadcast);
 
 		assert_eq!(AfterDrain.Subscribers.len(), 2);
 

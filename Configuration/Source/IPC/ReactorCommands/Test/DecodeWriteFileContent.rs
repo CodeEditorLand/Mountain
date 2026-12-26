@@ -73,11 +73,10 @@ fn Fn() {
 		"scheme":"file",
 	});
 
-	let Decoded = Decode::Fn::Fn(Wire, &[WithExternal.clone(), json!("body")])
+	match Decode::Fn::Fn(Wire, &[WithExternal.clone(), json!("body")])
 		.unwrap()
-		.unwrap();
-
-	match Decoded {
+		.unwrap()
+	{
 		Command::Enum::WriteFile { path, content, external } => {
 			assert_eq!(path, ExtractPath(&WithExternal).unwrap());
 
@@ -97,12 +96,10 @@ fn Fn() {
 		"scheme":"file",
 	});
 
-	let Decoded =
-		Decode::Fn::Fn(Wire, &[NonStringExternal.clone(), json!("body")])
-			.unwrap()
-			.unwrap();
-
-	match Decoded {
+	match Decode::Fn::Fn(Wire, &[NonStringExternal.clone(), json!("body")])
+		.unwrap()
+		.unwrap()
+	{
 		Command::Enum::WriteFile { path, external, .. } => {
 			assert_eq!(path, ExtractPath(&NonStringExternal).unwrap());
 

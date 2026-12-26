@@ -75,16 +75,15 @@ pub async fn Fn(
 		"tasks.registerTaskProvider" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let Handle = Payload
+			let Some(Handle) = Payload
 				.get("handle")
 				.and_then(super::Commands::ProviderHandleOf::Fn)
 				.or_else(|| {
 					Arguments
 						.first()
 						.and_then(super::Commands::ProviderHandleOf::Fn)
-				});
-
-			let Some(Handle) = Handle else {
+				})
+			else {
 				return Some(Err(
 					"tasks.registerTaskProvider: missing handle".to_string()
 				));
@@ -116,16 +115,15 @@ pub async fn Fn(
 		"tasks.unregisterTaskProvider" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let Handle = Payload
+			let Some(Handle) = Payload
 				.get("handle")
 				.and_then(super::Commands::ProviderHandleOf::Fn)
 				.or_else(|| {
 					Arguments
 						.first()
 						.and_then(super::Commands::ProviderHandleOf::Fn)
-				});
-
-			let Some(Handle) = Handle else {
+				})
+			else {
 				return Some(Err(
 					"tasks.unregisterTaskProvider: missing handle".to_string(),
 				));

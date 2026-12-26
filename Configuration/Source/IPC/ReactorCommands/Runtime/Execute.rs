@@ -75,10 +75,11 @@ pub async fn Fn(
 				(false, None) => json!({ "fsPath": path }),
 			};
 
-			let Content =
-				Value::Array(content.into_iter().map(Value::from).collect());
-
-			FileWriteNative::Fn(vec![Resource, Content]).await
+			FileWriteNative::Fn(vec![
+				Resource,
+				Value::Array(content.into_iter().map(Value::from).collect()),
+			])
+			.await
 		},
 
 		Command::Enum::Delete { path, recursive } => {

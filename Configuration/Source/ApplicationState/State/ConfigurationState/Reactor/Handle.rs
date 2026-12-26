@@ -60,9 +60,10 @@ impl Handle {
 	pub fn Read<R>(&self, Access:impl FnOnce(&Value) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Tree:&Value = &**Snapshot;
-
-		Access(Tree)
+		Access({
+			let Eliminated:&Value = &**Snapshot;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest snapshot.
@@ -93,11 +94,11 @@ impl Handle {
 
 		let Current = self.Snapshot();
 
-		let CurrentTree:&Value = &Current;
-
-		let Next = Transform(CurrentTree);
-
-		self.ReplaceOrdered(Next).await;
+		self.ReplaceOrdered(Transform({
+			let Eliminated:&Value = &Current;
+			Eliminated
+		}))
+		.await;
 	}
 
 	/// Returns the scope's actor handle, starting the actor on first use.
@@ -110,10 +111,11 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						ConfigurationReactor::new(Initial, ActorSnapshot),
+						ConfigurationReactor::new(
+							Initial,
+							self.Snapshot.clone(),
+						),
 						CommandCapacity,
 						|_Event:()| {},
 					);

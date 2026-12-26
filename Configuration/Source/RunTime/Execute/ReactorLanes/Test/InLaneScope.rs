@@ -17,25 +17,27 @@ fn OutsideALaneTaskTheMarkerIsFalse() {
 async fn MarkerIsSetInsideAdmittedTaskAndClearedAfterwards() {
 	let Lanes = Handle::New([1, 1, 1]);
 
-	let Seen = Lanes
-		.Submit(Lane::Normal, async { InLane::Fn() })
-		.await
-		.await
-		.expect("lane task completes");
-
-	assert!(Seen);
+	assert!(
+		Lanes
+			.Submit(Lane::Normal, async { InLane::Fn() })
+			.await
+			.await
+			.expect("lane task completes")
+	);
 
 	assert!(!InLane::Fn());
 
-	let Panicking = Lanes
-		.Submit(Lane::Normal, async {
-			assert!(InLane::Fn());
+	assert!(
+		Lanes
+			.Submit(Lane::Normal, async {
+				assert!(InLane::Fn());
 
-			panic!("lane task panic");
-		})
-		.await;
-
-	assert!(Panicking.await.is_err());
+				panic!("lane task panic");
+			})
+			.await
+			.await
+			.is_err()
+	);
 
 	assert!(!InLane::Fn());
 

@@ -27,14 +27,11 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 			return;
 		};
 
-		let Submitted =
-			crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
-				Wire, Args,
-			);
-
 		if let Some(Detail) =
 			crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
-				&Submitted,
+				&crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+				Wire, Args,
+			),
 			)
 
 		{

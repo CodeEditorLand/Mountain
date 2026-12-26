@@ -21,13 +21,13 @@ fn Fn() {
 	// Deterministic: repeated calls and fresh reports render identical bytes.
 	assert_eq!(Json, crate::IPC::ReactorConformance::Report::Export::Json());
 
-	let Fresh_First = crate::IPC::ReactorConformance::Report::Fn();
-
-	let Fresh_Second = crate::IPC::ReactorConformance::Report::Fn();
-
 	assert_eq!(
-		crate::IPC::ReactorConformance::Report::Export::Of(&Fresh_First),
-		crate::IPC::ReactorConformance::Report::Export::Of(&Fresh_Second),
+		crate::IPC::ReactorConformance::Report::Export::Of(
+			&crate::IPC::ReactorConformance::Report::Fn()
+		),
+		crate::IPC::ReactorConformance::Report::Export::Of(
+			&crate::IPC::ReactorConformance::Report::Fn()
+		),
 		"equal reports must render byte-identical manifests"
 	);
 
@@ -350,10 +350,10 @@ fn Fn() {
 	crate::IPC::ReactorConformance::Report::Export::Write(&Target)
 		.expect("write manifest to temp directory");
 
-	let Written =
-		std::fs::read_to_string(&Target).expect("read written manifest");
-
-	assert_eq!(Written, Json);
+	assert_eq!(
+		std::fs::read_to_string(&Target).expect("read written manifest"),
+		Json
+	);
 
 	assert_eq!(
 		std::fs::read(&Target).expect("read manifest bytes"),
@@ -377,10 +377,11 @@ fn Fn() {
 				crate::IPC::ReactorConformance::Report::Export::Artifact()
 			);
 
-			let Committed = std::fs::read_to_string(&Requested)
-				.expect("read refreshed committed manifest");
-
-			assert_eq!(Committed, Json);
+			assert_eq!(
+				std::fs::read_to_string(&Requested)
+					.expect("read refreshed committed manifest"),
+				Json
+			);
 		},
 
 		_ => {
@@ -399,17 +400,15 @@ fn Fn() {
 		let Artifact =
 			crate::IPC::ReactorConformance::Report::Export::Artifact();
 
-		let Committed =
+		assert_eq!(
 			std::fs::read_to_string(&Artifact).unwrap_or_else(|Error| {
 				panic!(
 					"missing committed certificate manifest {}: {Error}; run the \
 					 conformance tests with LAND_CONFORMANCE_WRITE=1",
 					Artifact.display()
 				)
-			});
-
-		assert_eq!(
-			Committed, Json,
+			}),
+			Json,
 			"committed certificate manifest is stale; refresh it with \
 			 LAND_CONFORMANCE_WRITE=1"
 		);

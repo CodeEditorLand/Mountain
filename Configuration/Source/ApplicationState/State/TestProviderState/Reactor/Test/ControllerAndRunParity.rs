@@ -186,28 +186,30 @@ fn Fn() {
 
 		assert_eq!(DeriveRunStatus(&Replaced), TestRunStatus::Enum::Errored);
 
-		let EmptyRun = TestRun::Struct {
-			RunIdentifier:"run-empty".to_string(),
-			ControllerIdentifier:"alpha".to_string(),
-			Status:TestRunStatus::Enum::Queued,
-			StartedAt:Instant::now(),
-			Results:HashMap::new(),
-		};
+		assert_eq!(
+			DeriveRunStatus(&TestRun::Struct {
+				RunIdentifier:"run-empty".to_string(),
+				ControllerIdentifier:"alpha".to_string(),
+				Status:TestRunStatus::Enum::Queued,
+				StartedAt:Instant::now(),
+				Results:HashMap::new(),
+			}),
+			TestRunStatus::Enum::Passed
+		);
 
-		assert_eq!(DeriveRunStatus(&EmptyRun), TestRunStatus::Enum::Passed);
-
-		let PassedRun = TestRun::Struct {
-			RunIdentifier:"run-passed".to_string(),
-			ControllerIdentifier:"alpha".to_string(),
-			Status:TestRunStatus::Enum::Queued,
-			StartedAt:Instant::now(),
-			Results:HashMap::from([(
-				"test-ok".to_string(),
-				ResultRecord("test-ok", TestRunStatus::Enum::Passed),
-			)]),
-		};
-
-		assert_eq!(DeriveRunStatus(&PassedRun), TestRunStatus::Enum::Passed);
+		assert_eq!(
+			DeriveRunStatus(&TestRun::Struct {
+				RunIdentifier:"run-passed".to_string(),
+				ControllerIdentifier:"alpha".to_string(),
+				Status:TestRunStatus::Enum::Queued,
+				StartedAt:Instant::now(),
+				Results:HashMap::from([(
+					"test-ok".to_string(),
+					ResultRecord("test-ok", TestRunStatus::Enum::Passed),
+				)]),
+			}),
+			TestRunStatus::Enum::Passed
+		);
 
 		// Inserting an existing run identifier replaces the whole record.
 		Handle.InsertRun("run-b1".to_string(), Run("run-b1", "beta")).await;

@@ -20,67 +20,6 @@
 
 use super::{Scan, Sink::Sink, Theme::Scope};
 
-const VALUE_KEYWORDS:&[&str] = &[
-	"absolute",
-	"alternate",
-	"auto",
-	"block",
-	"bold",
-	"border-box",
-	"both",
-	"bottom",
-	"capitalize",
-	"center",
-	"column",
-	"contain",
-	"content-box",
-	"cover",
-	"currentColor",
-	"dashed",
-	"dotted",
-	"ease",
-	"fixed",
-	"flex",
-	"forwards",
-	"grid",
-	"hidden",
-	"inherit",
-	"initial",
-	"inline",
-	"inline-block",
-	"italic",
-	"left",
-	"linear",
-	"line-through",
-	"local",
-	"lowercase",
-	"monospace",
-	"none",
-	"normal",
-	"no-repeat",
-	"nowrap",
-	"pointer",
-	"relative",
-	"repeat",
-	"revert",
-	"right",
-	"row",
-	"scroll",
-	"sans-serif",
-	"serif",
-	"solid",
-	"space-around",
-	"space-between",
-	"sticky",
-	"top",
-	"transparent",
-	"underline",
-	"unset",
-	"uppercase",
-	"visible",
-	"wrap",
-];
-
 /// Tokenizes `Source` as CSS (or SCSS/LESS with `LineComments`).
 pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 	let Bytes = Source.as_bytes();
@@ -134,13 +73,11 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 
 		// Strings.
 		if Byte == b'"' || Byte == b'\'' {
-			let Close = if Byte == b'"' { "\"" } else { "'" };
-
 			Pos = Scan::DelimitedEnd(
 				Source,
 				Pos,
 				1,
-				Close,
+				if Byte == b'"' { "\"" } else { "'" },
 				false,
 				true,
 				false,
@@ -189,9 +126,7 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 				End += 1;
 			}
 
-			let Digits = End - (Pos + 1);
-
-			let ValidLength = matches!(Digits, 3 | 4 | 6 | 8);
+			let ValidLength = matches!((End - (Pos + 1)), 3 | 4 | 6 | 8);
 
 			let Boundary = Bytes.get(End).is_none_or(|Next| {
 				!Next.is_ascii_alphanumeric() && *Next != b'_' && *Next != b'-'
@@ -248,7 +183,73 @@ pub fn Fn(Source:&str, LineComments:bool, Sink:&mut Sink) {
 					) != Some(&b':')
 				{
 					Scope::Property
-				} else if Scan::ContainsWord(VALUE_KEYWORDS, Word, true) {
+				} else if Scan::ContainsWord(
+					{
+						let Eliminated:&[&str] = &[
+							"absolute",
+							"alternate",
+							"auto",
+							"block",
+							"bold",
+							"border-box",
+							"both",
+							"bottom",
+							"capitalize",
+							"center",
+							"column",
+							"contain",
+							"content-box",
+							"cover",
+							"currentColor",
+							"dashed",
+							"dotted",
+							"ease",
+							"fixed",
+							"flex",
+							"forwards",
+							"grid",
+							"hidden",
+							"inherit",
+							"initial",
+							"inline",
+							"inline-block",
+							"italic",
+							"left",
+							"linear",
+							"line-through",
+							"local",
+							"lowercase",
+							"monospace",
+							"none",
+							"normal",
+							"no-repeat",
+							"nowrap",
+							"pointer",
+							"relative",
+							"repeat",
+							"revert",
+							"right",
+							"row",
+							"scroll",
+							"sans-serif",
+							"serif",
+							"solid",
+							"space-around",
+							"space-between",
+							"sticky",
+							"top",
+							"transparent",
+							"underline",
+							"unset",
+							"uppercase",
+							"visible",
+							"wrap",
+						];
+						Eliminated
+					},
+					Word,
+					true,
+				) {
 					Scope::Keyword
 				} else {
 					Scope::Variable

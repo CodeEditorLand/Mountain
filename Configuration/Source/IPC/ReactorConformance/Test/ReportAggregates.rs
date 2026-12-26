@@ -141,14 +141,15 @@ fn Fn() {
 	assert!(!Certificates.is_empty());
 
 	for Pair in Certificates.windows(2) {
-		let Ordered = Pair[0].surface < Pair[1].surface
-			|| (Pair[0].surface == Pair[1].surface
-				&& Pair[0].family < Pair[1].family);
-
 		assert!(
-			Ordered,
+			(Pair[0].surface < Pair[1].surface
+				|| (Pair[0].surface == Pair[1].surface
+					&& Pair[0].family < Pair[1].family)),
 			"certificates out of order: ({}, {}) then ({}, {})",
-			Pair[0].surface, Pair[0].family, Pair[1].surface, Pair[1].family
+			Pair[0].surface,
+			Pair[0].family,
+			Pair[1].surface,
+			Pair[1].family
 		);
 	}
 

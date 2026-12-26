@@ -10,10 +10,14 @@ fn Fn() {
 
 	assert!(State.GetAllKeybindings().is_empty());
 
-	let InitialStamp =
-		ResolvedKeybindingStamp { Revision:0, Modified:None, Length:0 };
-
-	assert_eq!(State.GetResolvedCache(&InitialStamp), None);
+	assert_eq!(
+		State.GetResolvedCache(&ResolvedKeybindingStamp {
+			Revision:0,
+			Modified:None,
+			Length:0
+		}),
+		None
+	);
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()

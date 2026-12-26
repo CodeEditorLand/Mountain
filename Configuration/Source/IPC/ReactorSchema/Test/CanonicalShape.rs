@@ -52,9 +52,10 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 		.next()
 		.expect("at least one vscode-api key");
 
-	let Found = Canonical::find(&Example).expect("example API descriptor");
-
-	assert_eq!(Some(Found), Current.find(&Example));
+	assert_eq!(
+		Some(Canonical::find(&Example).expect("example API descriptor")),
+		Current.find(&Example)
+	);
 
 	assert_eq!(Canonical::find("definitely.missing.surface"), None);
 }
@@ -131,19 +132,21 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 		Summary.total
 	);
 
-	let Count_Signatures = Current
-		.iter()
-		.filter(|Descriptor| Descriptor.signature.is_some())
-		.count();
+	assert_eq!(
+		Summary.with_signature,
+		Current
+			.iter()
+			.filter(|Descriptor| Descriptor.signature.is_some())
+			.count()
+	);
 
-	let Count_Unsigned = Current
-		.iter()
-		.filter(|Descriptor| Descriptor.signature.is_none())
-		.count();
-
-	assert_eq!(Summary.with_signature, Count_Signatures);
-
-	assert_eq!(Summary.without_signature, Count_Unsigned);
+	assert_eq!(
+		Summary.without_signature,
+		Current
+			.iter()
+			.filter(|Descriptor| Descriptor.signature.is_none())
+			.count()
+	);
 
 	assert_eq!(
 		Summary.with_signature + Summary.without_signature,
@@ -196,12 +199,13 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 	for Namespace in &Namespaces {
 		let Filtered = Current.by_namespace(Namespace).count();
 
-		let Expected = Current
-			.iter()
-			.filter(|Descriptor| Descriptor.namespace == *Namespace)
-			.count();
-
-		assert_eq!(Filtered, Expected);
+		assert_eq!(
+			Filtered,
+			Current
+				.iter()
+				.filter(|Descriptor| Descriptor.namespace == *Namespace)
+				.count()
+		);
 
 		Namespace_Total += Filtered;
 	}

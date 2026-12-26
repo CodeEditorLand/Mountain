@@ -190,18 +190,6 @@ pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
 pub fn Fn(Request:&Request::Struct) -> String {
 	let (Js, Timeout, Wait) = match &Request.Json {
 		Some(Json) => {
-			let Js = match Json.get("js").and_then(Value::as_str) {
-				Some(Each) if !Each.trim().is_empty() => Each.to_string(),
-
-				_ => {
-					return Reply::Err(Failure::New(
-						"usage",
-						"usage: eval <js>  |  {\"form\":\"eval\",\"js\":\"<js>\",\
-					 \"timeout_ms\":5000}",
-					));
-				},
-			};
-
 			let Timeout = Json
 				.get("timeout_ms")
 				.and_then(Value::as_u64)
@@ -210,7 +198,21 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			let Wait =
 				Json.get("wait").and_then(Value::as_bool).unwrap_or(true);
 
-			(Js, Timeout, Wait)
+			(
+				match Json.get("js").and_then(Value::as_str) {
+					Some(Each) if !Each.trim().is_empty() => Each.to_string(),
+
+					_ => {
+						return Reply::Err(Failure::New(
+							"usage",
+							"usage: eval <js>  |  {\"form\":\"eval\",\"js\":\"<js>\",\
+					 \"timeout_ms\":5000}",
+						));
+					},
+				},
+				Timeout,
+				Wait,
+			)
 		},
 
 		None => {

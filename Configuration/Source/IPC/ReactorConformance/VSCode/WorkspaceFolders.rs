@@ -40,13 +40,19 @@ pub fn Fn() -> Suite {
 	// from `basenameOrAuthority(resource)`) and workspace.test.ts:135-143 (the
 	// absolute folder `/src/test` is named `test`).
 	Checks.push(Verify("extract-folder-name-from-uri", Naming, Family, || {
-		let Test = Url::parse("file:///src/test").expect("folder URI");
+		assert_eq!(
+			WorkSpaceFolderStateDTO::ExtractFolderName(
+				&Url::parse("file:///src/test").expect("folder URI")
+			),
+			"test"
+		);
 
-		assert_eq!(WorkSpaceFolderStateDTO::ExtractFolderName(&Test), "test");
-
-		let Test2 = Url::parse("file:///src/test2").expect("folder URI");
-
-		assert_eq!(WorkSpaceFolderStateDTO::ExtractFolderName(&Test2), "test2");
+		assert_eq!(
+			WorkSpaceFolderStateDTO::ExtractFolderName(
+				&Url::parse("file:///src/test2").expect("folder URI")
+			),
+			"test2"
+		);
 	}));
 
 	// Oracle: workspace.test.ts:155-164 (`toWorkspaceFolders with single
@@ -57,11 +63,12 @@ pub fn Fn() -> Suite {
 		Naming,
 		Family,
 		|| {
-			let URI = Url::parse("file:///src/test").expect("folder URI");
-
-			let Folder =
-				WorkSpaceFolderStateDTO::New(URI, "hello".to_string(), 0)
-					.expect("folder DTO");
+			let Folder = WorkSpaceFolderStateDTO::New(
+				Url::parse("file:///src/test").expect("folder URI"),
+				"hello".to_string(),
+				0,
+			)
+			.expect("folder DTO");
 
 			assert_eq!(Folder.GetDisplayName(), "hello");
 
@@ -78,12 +85,16 @@ pub fn Fn() -> Suite {
 		Naming,
 		Family,
 		|| {
-			let URI = Url::parse("file:///src/test").expect("folder URI");
-
-			let Folder = WorkSpaceFolderStateDTO::New(URI, String::new(), 0)
-				.expect("folder DTO");
-
-			assert_eq!(Folder.GetDisplayName(), "test");
+			assert_eq!(
+				WorkSpaceFolderStateDTO::New(
+					Url::parse("file:///src/test").expect("folder URI"),
+					String::new(),
+					0
+				)
+				.expect("folder DTO")
+				.GetDisplayName(),
+				"test"
+			);
 		},
 	));
 
@@ -94,22 +105,23 @@ pub fn Fn() -> Suite {
 	Checks.push(Verify("index-zero-is-root", Identity, Family, || {
 		let URI = Url::parse("file:///src/test").expect("folder URI");
 
-		let Root =
+		assert!(
 			WorkSpaceFolderStateDTO::New(URI.clone(), "test".to_string(), 0)
-				.expect("root folder DTO");
+				.expect("root folder DTO")
+				.IsRoot()
+		);
 
-		assert!(Root.IsRoot());
+		assert!(
+			!WorkSpaceFolderStateDTO::New(URI.clone(), "test".to_string(), 1)
+				.expect("second folder DTO")
+				.IsRoot()
+		);
 
-		let Second =
-			WorkSpaceFolderStateDTO::New(URI.clone(), "test".to_string(), 1)
-				.expect("second folder DTO");
-
-		assert!(!Second.IsRoot());
-
-		let Third = WorkSpaceFolderStateDTO::New(URI, "test".to_string(), 2)
-			.expect("third folder DTO");
-
-		assert!(!Third.IsRoot());
+		assert!(
+			!WorkSpaceFolderStateDTO::New(URI, "test".to_string(), 2)
+				.expect("third folder DTO")
+				.IsRoot()
+		);
 	}));
 
 	// Oracle: workspace.test.ts:166-184 (each folder keeps its URI and

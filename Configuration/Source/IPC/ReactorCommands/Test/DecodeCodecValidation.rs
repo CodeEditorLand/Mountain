@@ -332,11 +332,9 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 				Error.message
 			);
 
-			let Manual = Decode::Fn::Fn(Command.wire, &Missing)
-				.expect_err("manual decode must reject missing arg");
-
 			assert_eq!(
-				Manual,
+				Decode::Fn::Fn(Command.wire, &Missing)
+					.expect_err("manual decode must reject missing arg"),
 				format!("Missing {}", Spec.name),
 				"wire {} missing {}",
 				Command.wire,
@@ -389,16 +387,15 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 			"strict codec disagreed for recursive {Value}"
 		);
 
-		let Decoded = Decode::Fn::Fn(
+		match Decode::Fn::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Delete,
 			&Args,
 		)
 		.unwrap_or_else(|Error| {
 			panic!("decode rejected coerced recursive {Value}: {Error}")
 		})
-		.unwrap_or_else(|| panic!("delete must decode recursive {Value}"));
-
-		match Decoded {
+		.unwrap_or_else(|| panic!("delete must decode recursive {Value}"))
+		{
 			Command::Enum::Delete { recursive, .. } => {
 				assert_eq!(
 					recursive,
@@ -423,14 +420,13 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 			"adapter rejected non-object second arg {Second}"
 		);
 
-		let Decoded = Decode::Fn::Fn(
+		match Decode::Fn::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Delete,
 			&Args,
 		)
 		.unwrap()
-		.unwrap();
-
-		match Decoded {
+		.unwrap()
+		{
 			Command::Enum::Delete { recursive, .. } => {
 				assert!(!recursive, "second arg {Second}");
 			},
@@ -462,13 +458,15 @@ fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
 				"adapter rejected URI path {Replacement} for {Wire}"
 			);
 
-			let Decoded = Decode::Fn::Fn(Wire, &Args)
-				.unwrap_or_else(|Error| {
-					panic!("decode rejected URI path for {Wire}: {Error}")
-				})
-				.unwrap_or_else(|| panic!("{Wire} must decode URI path"));
-
-			assert_eq!(Decoded.path(), ExtractPath(&Replacement).unwrap());
+			assert_eq!(
+				Decode::Fn::Fn(Wire, &Args)
+					.unwrap_or_else(|Error| {
+						panic!("decode rejected URI path for {Wire}: {Error}")
+					})
+					.unwrap_or_else(|| panic!("{Wire} must decode URI path"))
+					.path(),
+				ExtractPath(&Replacement).unwrap()
+			);
 		}
 	}
 }
@@ -509,15 +507,13 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 
 		let Expected = BufferBytes(&Content).expect("content decodes");
 
-		let Decoded = Decode::Fn::Fn(Wire, &Args)
+		match Decode::Fn::Fn(Wire, &Args)
 			.unwrap_or_else(|Error| {
 				panic!("decode rejected content {Content}: {Error}")
 			})
 			.unwrap_or_else(|| {
 				panic!("writeFile must decode content {Content}")
-			});
-
-		match Decoded {
+			}) {
 			Command::Enum::WriteFile { content, .. } => {
 				assert_eq!(content, Expected, "content {Content}");
 			},
@@ -549,10 +545,12 @@ fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
 			Error.expected
 		);
 
-		let Manual = Decode::Fn::Fn(Wire, &Args)
-			.expect_err("manual decode must reject invalid content");
-
-		assert_eq!(Manual, BufferBytes(&Bad).unwrap_err(), "content {Bad}");
+		assert_eq!(
+			Decode::Fn::Fn(Wire, &Args)
+				.expect_err("manual decode must reject invalid content"),
+			BufferBytes(&Bad).unwrap_err(),
+			"content {Bad}"
+		);
 	}
 }
 

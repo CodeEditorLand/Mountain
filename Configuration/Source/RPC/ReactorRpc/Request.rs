@@ -88,11 +88,11 @@ pub fn Finish(
 		);
 	}
 
-	let is_null = serde_json::from_slice::<Value>(&inner.result)
+	if serde_json::from_slice::<Value>(&inner.result)
 		.map(|value| value.is_null())
-		.unwrap_or(false);
-
-	if is_null && matches!(classification.kind, Kind::Unknown | Kind::Gap) {
+		.unwrap_or(false)
+		&& matches!(classification.kind, Kind::Unknown | Kind::Gap)
+	{
 		let outcome = if classification.kind == Kind::Gap {
 			Outcome::Gap
 		} else {

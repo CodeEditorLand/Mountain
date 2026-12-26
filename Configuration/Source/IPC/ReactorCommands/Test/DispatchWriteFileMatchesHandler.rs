@@ -23,17 +23,17 @@ fn Fn() {
 
 		let FastPath = Dir.join("fast.txt");
 
-		let DirectArgs = vec![
-			json!(DirectPath.to_string_lossy().into_owned()),
-			json!("hello world"),
-		];
-
 		let FastArgs = vec![
 			json!(FastPath.to_string_lossy().into_owned()),
 			json!("hello world"),
 		];
 
-		let Direct = FileWriteNative(DirectArgs).await.expect("direct write");
+		let Direct = FileWriteNative(vec![
+			json!(DirectPath.to_string_lossy().into_owned()),
+			json!("hello world"),
+		])
+		.await
+		.expect("direct write");
 
 		let Fast = Dispatch::Try::Fn(Wire, &FastArgs)
 			.await
@@ -80,15 +80,16 @@ fn Fn() {
 
 			let PathText = Path.to_string_lossy().into_owned();
 
-			let Arguments = vec![json!(PathText.clone()), Content];
-
-			let Outcome = Dispatch::Try::Fn(Wire, &Arguments)
+			assert_eq!(
+				Dispatch::Try::Fn(
+					Wire,
+					&vec![json!(PathText.clone()), Content]
+				)
 				.await
 				.expect("fast path handled")
-				.expect("shape write succeeded");
-
-			assert_eq!(
-				Outcome.get("size").and_then(Value::as_u64),
+				.expect("shape write succeeded")
+				.get("size")
+				.and_then(Value::as_u64),
 				Some(Expected.len() as u64),
 				"shape {Index} metadata size"
 			);
@@ -123,23 +124,25 @@ fn Fn() {
 		// decoded `fsPath`.
 		let UriPath = Dir.join("uri.txt");
 
-		let UriText = UriPath.to_string_lossy().into_owned();
-
-		let UriArgs = vec![
-			json!({
-				"scheme":"file",
-				"fsPath":UriText,
-				"external":"file:///land/reactor/write-uri.txt"
-			}),
-			json!("via uri"),
-		];
-
-		let UriOutcome = Dispatch::Try::Fn(Wire, &UriArgs)
+		assert_eq!(
+			Dispatch::Try::Fn(
+				Wire,
+				&vec![
+					json!({
+						"scheme":"file",
+						"fsPath":UriPath.to_string_lossy().into_owned(),
+						"external":"file:///land/reactor/write-uri.txt"
+					}),
+					json!("via uri"),
+				]
+			)
 			.await
 			.expect("fast path handled")
-			.expect("URI write succeeded");
-
-		assert_eq!(UriOutcome.get("size").and_then(Value::as_u64), Some(7));
+			.expect("URI write succeeded")
+			.get("size")
+			.and_then(Value::as_u64),
+			Some(7)
+		);
 
 		assert_eq!(std::fs::read(&UriPath).unwrap(), b"via uri");
 
@@ -147,19 +150,14 @@ fn Fn() {
 		// verbatim: no second percent-decoding pass on the reconstructed path.
 		let LiteralPath = Dir.join("literal%20name.txt");
 
-		let LiteralText = LiteralPath.to_string_lossy().into_owned();
+		assert_eq!(Dispatch::Try::Fn(Wire, &vec![
+			json!({ "scheme":"file", "fsPath":LiteralPath.to_string_lossy().into_owned() }),
 
-		let LiteralArgs = vec![
-			json!({ "scheme":"file", "fsPath":LiteralText }),
 			json!("literal"),
-		];
-
-		let LiteralOutcome = Dispatch::Try::Fn(Wire, &LiteralArgs)
+		])
 			.await
 			.expect("fast path handled")
-			.expect("literal URI write succeeded");
-
-		assert_eq!(LiteralOutcome.get("size").and_then(Value::as_u64), Some(7));
+			.expect("literal URI write succeeded").get("size").and_then(Value::as_u64), Some(7));
 
 		assert_eq!(std::fs::read(&LiteralPath).unwrap(), b"literal");
 

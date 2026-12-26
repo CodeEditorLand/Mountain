@@ -145,8 +145,12 @@ mod Test {
 
 		assert_eq!(End, Transform.len());
 
-		let Snippet = "${TM_FILENAME/(.*)\\..+$/$1/}";
-
-		assert_eq!(super::super::ExpandSnippet::Fn(Snippet, &Context), "demo");
+		assert_eq!(
+			super::super::ExpandSnippet::Fn(
+				"${TM_FILENAME/(.*)\\..+$/$1/}",
+				&Context
+			),
+			"demo"
+		);
 	}
 }

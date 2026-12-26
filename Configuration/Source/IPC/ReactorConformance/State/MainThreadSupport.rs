@@ -429,10 +429,8 @@ pub async fn Concurrent(Registry:&Registry, Label:&str) {
 		Task.await.expect("append task");
 	}
 
-	let Log = Registry.Get("log").expect("log array");
-
 	assert_eq!(
-		Log.as_array().map(Vec::len),
+		Registry.Get("log").expect("log array").as_array().map(Vec::len),
 		Some(16),
 		"{Label}: every concurrent append must survive"
 	);

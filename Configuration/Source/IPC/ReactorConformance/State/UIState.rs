@@ -34,11 +34,7 @@ pub fn Fn() -> Suite {
 
 		let AddPending = "UIState::AddPendingRequest";
 
-		let RemovePending = "UIState::RemovePendingRequest";
-
 		let ClearAll = "UIState::ClearAll";
-
-		let GetPending = "UIState::GetPendingRequests";
 
 		Suite::new(
 			"State::UIState",
@@ -118,7 +114,7 @@ pub fn Fn() -> Suite {
 				}),
 				Verify(
 					"removes-present-and-absent",
-					RemovePending,
+					"UIState::RemovePendingRequest",
 					Family,
 					|| {
 						let State = UIState::default();
@@ -198,27 +194,32 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-				Verify("listing-matches-count", GetPending, Family, || {
-					let State = UIState::default();
+				Verify(
+					"listing-matches-count",
+					"UIState::GetPendingRequests",
+					Family,
+					|| {
+						let State = UIState::default();
 
-					Run(async {
-						for Id in ["x", "y"] {
-							let (Sender, _Receiver) =
-								oneshot::channel::<Pending>();
+						Run(async {
+							for Id in ["x", "y"] {
+								let (Sender, _Receiver) =
+									oneshot::channel::<Pending>();
 
-							State
-								.AddPendingRequest(Id.to_string(), Sender)
-								.await;
-						}
+								State
+									.AddPendingRequest(Id.to_string(), Sender)
+									.await;
+							}
 
-						assert_eq!(
-							State.GetPendingRequests().len(),
-							State.Count()
-						);
+							assert_eq!(
+								State.GetPendingRequests().len(),
+								State.Count()
+							);
 
-						assert_eq!(State.Count(), 2);
-					});
-				}),
+							assert_eq!(State.Count(), 2);
+						});
+					},
+				),
 			],
 		)
 	}

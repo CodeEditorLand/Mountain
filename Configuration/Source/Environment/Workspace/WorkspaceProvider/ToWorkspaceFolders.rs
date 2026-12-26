@@ -130,40 +130,40 @@ fn Dirname(URI:&Url) -> Url {
 		return URI.clone();
 	}
 
-	let Directory = if URI.scheme() == "file" {
-		if let Some(DriveEnd) = WindowsDriveEnd(Path) {
-			let Trimmed = Path.trim_end_matches('/');
-
-			if Trimmed.len() <= DriveEnd {
-				format!("{}/", &Path[..DriveEnd])
-			} else if let Some(Index) = Trimmed.rfind('/') {
-				if Index <= DriveEnd {
-					format!("{}/", &Trimmed[..DriveEnd])
-				} else {
-					Trimmed[..Index].to_string()
-				}
-			} else {
-				format!("{}/", &Path[..DriveEnd])
-			}
-		} else {
-			PosixDirname(Path)
-		}
-	} else {
-		let Directory = PosixDirname(Path);
-
-		if !URI.authority().is_empty()
-			&& !Directory.is_empty()
-			&& !Directory.starts_with('/')
-		{
-			"/".to_string()
-		} else {
-			Directory
-		}
-	};
-
 	let mut Result = URI.clone();
 
-	Result.set_path(&Directory);
+	Result.set_path(
+		&(if URI.scheme() == "file" {
+			if let Some(DriveEnd) = WindowsDriveEnd(Path) {
+				let Trimmed = Path.trim_end_matches('/');
+
+				if Trimmed.len() <= DriveEnd {
+					format!("{}/", &Path[..DriveEnd])
+				} else if let Some(Index) = Trimmed.rfind('/') {
+					if Index <= DriveEnd {
+						format!("{}/", &Trimmed[..DriveEnd])
+					} else {
+						Trimmed[..Index].to_string()
+					}
+				} else {
+					format!("{}/", &Path[..DriveEnd])
+				}
+			} else {
+				PosixDirname(Path)
+			}
+		} else {
+			let Directory = PosixDirname(Path);
+
+			if !URI.authority().is_empty()
+				&& !Directory.is_empty()
+				&& !Directory.starts_with('/')
+			{
+				"/".to_string()
+			} else {
+				Directory
+			}
+		}),
+	);
 
 	Result
 }
@@ -191,15 +191,11 @@ fn ResolvePath(Base:&Url, Path:&str) -> Url {
 	let mut Result = Base.clone();
 
 	if Base.scheme() == "file" {
-		let NewPath = ResolveFilePath(Base.path(), Path);
-
-		Result.set_path(&NewPath);
+		Result.set_path(&ResolveFilePath(Base.path(), Path));
 	} else {
 		let Path = ToPosixPath(Path);
 
-		let NewPath = PosixResolve(Base.path(), &Path);
-
-		Result.set_path(&NewPath);
+		Result.set_path(&PosixResolve(Base.path(), &Path));
 	}
 
 	Result
@@ -229,13 +225,14 @@ fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
 			if Bytes.len() == 2 || Bytes[2] == b'/' {
 				let Tail = &Configured[2..];
 
-				let DrivePath = format!(
-					"/{}:{}",
-					(Bytes[0] as char).to_ascii_lowercase(),
-					if Tail.is_empty() { "/" } else { Tail }
+				return PosixResolve(
+					"/",
+					&format!(
+						"/{}:{}",
+						(Bytes[0] as char).to_ascii_lowercase(),
+						if Tail.is_empty() { "/" } else { Tail }
+					),
 				);
-
-				return PosixResolve("/", &DrivePath);
 			}
 
 			if Bytes[0].eq_ignore_ascii_case(&Drive.as_bytes()[0]) {
@@ -351,9 +348,7 @@ fn ComparisonKey(URI:&Url) -> String {
 	let mut Key = URI.clone();
 
 	if IgnorePathCasing(URI) {
-		let Lowered = URI.path().to_lowercase();
-
-		Key.set_path(&Lowered);
+		Key.set_path(&URI.path().to_lowercase());
 	}
 
 	Key.to_string()

@@ -27,9 +27,7 @@ fn Fn() {
 
 	assert_eq!(State.GetRevision(), 32);
 
-	let Entries = State.GetAllKeybindings();
-
-	assert_eq!(Entries.len(), 32);
+	assert_eq!(State.GetAllKeybindings().len(), 32);
 
 	for Index in 0..32 {
 		assert_eq!(

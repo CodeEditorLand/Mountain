@@ -232,10 +232,10 @@ fn Fn() {
 			assert!(!Descriptor.args[1].required);
 		}
 
-		let Found =
-			Find::Fn(Descriptor.wire).expect("descriptor found by wire");
-
-		assert!(std::ptr::eq(Found, Descriptor));
+		assert!(std::ptr::eq(
+			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
+			Descriptor
+		));
 	}
 
 	// Channel::Priority classifies the mutating commands and readFile/stat/

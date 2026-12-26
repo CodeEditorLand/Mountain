@@ -115,109 +115,114 @@ fn boot_hydrates_seeded_workspace_and_leaves_empty_window_unset() {
 
 #[test]
 fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
-	let Runtime = tokio::runtime::Builder::new_current_thread()
+	tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
-		.expect("tokio runtime");
+		.expect("tokio runtime")
+		.block_on(async {
+			let Directory = TempDirectory("memento-workspace-enter");
 
-	Runtime.block_on(async {
-		let Directory = TempDirectory("memento-workspace-enter");
+			let State = ApplicationState::default();
 
-		let State = ApplicationState::default();
+			// Default state before any workspace is entered.
+			assert!(State.WorkSpaceMementoPath.lock().is_none());
 
-		// Default state before any workspace is entered.
-		assert!(State.WorkSpaceMementoPath.lock().is_none());
+			assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
 
-		assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
+			// A workspace with persisted state on disk.
+			let FirstPath = WorkSpaceMementoPath(&Directory, "workspace-one")
+				.expect("first path");
 
-		// A workspace with persisted state on disk.
-		let FirstPath = WorkSpaceMementoPath(&Directory, "workspace-one")
-			.expect("first path");
+			WriteMap(
+				&FirstPath,
+				&HashMap::from([
+					("workbench.panel".to_string(), json!({ "hidden":false })),
+					("editor.tabs".to_string(), json!(["a.rs", "b.rs"])),
+				]),
+			);
 
-		WriteMap(
-			&FirstPath,
-			&HashMap::from([
-				("workbench.panel".to_string(), json!({ "hidden":false })),
-				("editor.tabs".to_string(), json!(["a.rs", "b.rs"])),
-			]),
-		);
+			assert_eq!(
+				Enter(&State, &Directory, "workspace-one")
+					.await
+					.expect("first workspace published"),
+				FirstPath
+			);
 
-		let Published = Enter(&State, &Directory, "workspace-one")
-			.await
-			.expect("first workspace published");
+			assert_eq!(
+				*State.WorkSpaceMementoPath.lock(),
+				Some(FirstPath.clone())
+			);
 
-		assert_eq!(Published, FirstPath);
+			assert_eq!(
+				State.Configuration.GetWorkSpaceMementoValue("workbench.panel"),
+				Some(json!({ "hidden":false }))
+			);
 
-		assert_eq!(*State.WorkSpaceMementoPath.lock(), Some(FirstPath.clone()));
+			assert_eq!(
+				State.Configuration.GetWorkSpaceMementoValue("editor.tabs"),
+				Some(json!(["a.rs", "b.rs"]))
+			);
 
-		assert_eq!(
-			State.Configuration.GetWorkSpaceMementoValue("workbench.panel"),
-			Some(json!({ "hidden":false }))
-		);
+			// Switching to a workspace with a different persisted snapshot
+			// replaces both the path and the in-memory keys.
+			let SecondPath = WorkSpaceMementoPath(&Directory, "workspace-two")
+				.expect("second path");
 
-		assert_eq!(
-			State.Configuration.GetWorkSpaceMementoValue("editor.tabs"),
-			Some(json!(["a.rs", "b.rs"]))
-		);
+			WriteMap(
+				&SecondPath,
+				&HashMap::from([(
+					"workbench.panel".to_string(),
+					json!({ "hidden":true }),
+				)]),
+			);
 
-		// Switching to a workspace with a different persisted snapshot
-		// replaces both the path and the in-memory keys.
-		let SecondPath = WorkSpaceMementoPath(&Directory, "workspace-two")
-			.expect("second path");
+			assert_eq!(
+				Enter(&State, &Directory, "workspace-two")
+					.await
+					.expect("second workspace published"),
+				SecondPath
+			);
 
-		WriteMap(
-			&SecondPath,
-			&HashMap::from([(
-				"workbench.panel".to_string(),
-				json!({ "hidden":true }),
-			)]),
-		);
+			assert_eq!(
+				*State.WorkSpaceMementoPath.lock(),
+				Some(SecondPath.clone())
+			);
 
-		let Published = Enter(&State, &Directory, "workspace-two")
-			.await
-			.expect("second workspace published");
+			assert_eq!(
+				State.Configuration.GetWorkSpaceMementoValue("workbench.panel"),
+				Some(json!({ "hidden":true }))
+			);
 
-		assert_eq!(Published, SecondPath);
+			assert_eq!(
+				State.Configuration.GetWorkSpaceMementoValue("editor.tabs"),
+				None
+			);
 
-		assert_eq!(
-			*State.WorkSpaceMementoPath.lock(),
-			Some(SecondPath.clone())
-		);
+			// Switching to a workspace without a persisted file starts empty.
+			let ThirdPath = WorkSpaceMementoPath(&Directory, "workspace-three")
+				.expect("third path");
 
-		assert_eq!(
-			State.Configuration.GetWorkSpaceMementoValue("workbench.panel"),
-			Some(json!({ "hidden":true }))
-		);
+			assert!(!ThirdPath.exists());
 
-		assert_eq!(
-			State.Configuration.GetWorkSpaceMementoValue("editor.tabs"),
-			None
-		);
+			assert_eq!(
+				Enter(&State, &Directory, "workspace-three")
+					.await
+					.expect("third workspace published"),
+				ThirdPath
+			);
 
-		// Switching to a workspace without a persisted file starts empty.
-		let ThirdPath = WorkSpaceMementoPath(&Directory, "workspace-three")
-			.expect("third path");
+			assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
 
-		assert!(!ThirdPath.exists());
+			// Leaving the workspace clears the path and resets the snapshot so
+			// keys cannot leak into an empty window.
+			assert!(Enter(&State, &Directory, "NO_WORKSPACE").await.is_none());
 
-		let Published = Enter(&State, &Directory, "workspace-three")
-			.await
-			.expect("third workspace published");
+			assert!(State.WorkSpaceMementoPath.lock().is_none());
 
-		assert_eq!(Published, ThirdPath);
+			assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
 
-		assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
-
-		// Leaving the workspace clears the path and resets the snapshot so
-		// keys cannot leak into an empty window.
-		assert!(Enter(&State, &Directory, "NO_WORKSPACE").await.is_none());
-
-		assert!(State.WorkSpaceMementoPath.lock().is_none());
-
-		assert!(State.Configuration.GetWorkSpaceMemento().is_empty());
-
-		let _ = std::fs::remove_dir_all(&Directory);
-	});
+			let _ = std::fs::remove_dir_all(&Directory);
+		});
 }
 
 #[cfg(feature = "ReactorMementos")]

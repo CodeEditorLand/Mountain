@@ -102,9 +102,10 @@ fn Fn() {
 			Task.await.expect("append task");
 		}
 
-		let Log = State.Get("log").expect("log array");
-
-		assert_eq!(Log.as_array().map(Vec::len), Some(32));
+		assert_eq!(
+			State.Get("log").expect("log array").as_array().map(Vec::len),
+			Some(32)
+		);
 
 		// 32 distinct keys plus "shared", "counter" and "log".
 		assert_eq!(State.Len(), 35);

@@ -163,7 +163,7 @@ impl Comments::Trait for MountainEnvironment {
 		crate::MainThreadWrite!(State.CommentingRanges, Remove(&HandleText));
 
 		for ViewKey in State.CommentThreadsViews.Keys() {
-			let Belongs = State
+			if State
 				.CommentThreadsViews
 				.Get(&ViewKey)
 				.and_then(|View| {
@@ -171,9 +171,8 @@ impl Comments::Trait for MountainEnvironment {
 						.and_then(Value::as_str)
 						.map(|Text| Text == HandleText.as_str())
 				})
-				.unwrap_or(false);
-
-			if Belongs {
+				.unwrap_or(false)
+			{
 				crate::MainThreadWrite!(
 					State.CommentThreadsViews,
 					Remove(&ViewKey)
@@ -184,7 +183,7 @@ impl Comments::Trait for MountainEnvironment {
 		let Prefix = format!("{}:", Handle);
 
 		for Key in State.CommentThreads.Keys() {
-			let Belongs = Key.starts_with(&Prefix)
+			if Key.starts_with(&Prefix)
 				|| State
 					.CommentThreads
 					.Get(&Key)
@@ -194,9 +193,8 @@ impl Comments::Trait for MountainEnvironment {
 							.and_then(Value::as_str)
 							.map(|Text| Text == HandleText.as_str())
 					})
-					.unwrap_or(false);
-
-			if Belongs {
+					.unwrap_or(false)
+			{
 				crate::MainThreadWrite!(State.CommentThreads, Remove(&Key));
 			}
 		}
@@ -411,14 +409,12 @@ impl Comments::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if let Some(Key) = ThreadKeyForHandle::Fn(State, ThreadHandle) {
-			let ControllerHandle = ControllerOfKey::Fn(&Key);
-
 			crate::MainThreadWrite!(State.CommentThreads, Remove(&Key));
 
 			EmitCommentsChanged::Fn(
 				self,
 				"deleteThread",
-				&ControllerHandle,
+				&ControllerOfKey::Fn(&Key),
 				&ThreadHandle.to_string(),
 				None,
 			);

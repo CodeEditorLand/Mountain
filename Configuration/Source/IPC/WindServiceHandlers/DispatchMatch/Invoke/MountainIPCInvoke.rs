@@ -469,20 +469,15 @@ pub async fn Fn(
 	// unregistered degraded fallback) returns a structured error here.
 	#[cfg(feature = "ReactorCommands")]
 	if !TierRoutesToNode(TierFileSystem, "TierFileSystem") {
-		let Plan = crate::IPC::ReactorCommands::Plan::Current::Fn();
-
-		let Context =
-			crate::IPC::ReactorCommands::ExecutionContext::Struct::Create(
-				RunTime.clone(),
-				ApplicationHandle.clone(),
-			);
-
 		if let Some(Outcome) =
 			crate::IPC::ReactorCommands::Dispatch::TryWithContext::Fn(
 				command.as_str(),
 				&Arguments,
-				Plan,
-				&Context,
+				crate::IPC::ReactorCommands::Plan::Current::Fn(),
+				&crate::IPC::ReactorCommands::ExecutionContext::Struct::Create(
+					RunTime.clone(),
+					ApplicationHandle.clone(),
+				),
 			)
 			.await
 		{
@@ -580,28 +575,30 @@ pub async fn Fn(
 			GitToNode:TierRoutesToNode(TierSCM, "TierSCM"),
 		},
 	) {
-		let Plan = crate::IPC::ReactorDomainCommands::Plan::Current::Fn();
-
-		let Context =
-			crate::IPC::ReactorDomainCommands::ExecutionContext::Struct::Create(
-				RunTime.clone(),
-				ApplicationHandle.clone(),
-			);
-
 		if let Some(Outcome) =
 			crate::IPC::ReactorDomainCommands::Dispatch::TryWithContext::Fn(
 				command.as_str(),
+
 				&Arguments,
-				Plan,
-				&Context,
+
+				crate::IPC::ReactorDomainCommands::Plan::Current::Fn(),
+
+				&crate::IPC::ReactorDomainCommands::ExecutionContext::Struct::Create(
+				RunTime.clone(),
+
+				ApplicationHandle.clone(),
+			),
 			)
 			.await
 		{
 			#[cfg(feature = "Telemetry")]
 			EmitFastPathSpan(
 				command.as_str(),
+
 				OTLPStart,
+
 				Outcome.is_ok(),
+
 				IsHighFrequencyCommand,
 			);
 
@@ -5146,15 +5143,14 @@ const NOTIFY_DETAIL_LIMIT:usize = 160;
 /// any non-accepted outcome with its bounded detail and kind.
 #[cfg(feature = "ReactorBestEffort")]
 fn SubmitCocoonNotification(Sidecar:String, Method:String, Payload:Value) {
-	let Submitted =
-		crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+	if let Some(Detail) = BestEffortNotifyDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 			Sidecar, Method, Payload,
-		);
-
-	if let Some(Detail) = BestEffortNotifyDetail(&Submitted) {
+		)) {
 		dev_log!(
 			"ipc",
+
 			"warn: [notify] Cocoon notification not accepted: {}",
+
 			Detail
 		);
 	}
@@ -5177,13 +5173,15 @@ fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
 				End -= 1;
 			}
 
-			let Clipped = if End < Detail.len() {
-				format!("{}…", &Detail[..End])
-			} else {
-				Detail.to_string()
-			};
-
-			Some(format!("{} (kind={})", Clipped, Other.kind()))
+			Some(format!(
+				"{} (kind={})",
+				(if End < Detail.len() {
+					format!("{}…", &Detail[..End])
+				} else {
+					Detail.to_string()
+				}),
+				Other.kind()
+			))
 		},
 	}
 }
@@ -5284,10 +5282,11 @@ mod Test {
 
 		assert!(Dropped.contains("kind=dropped"));
 
-		let Long = "x".repeat(NOTIFY_DETAIL_LIMIT + 100);
-
-		let Failed = BestEffortNotifyDetail(&Outcome::<()>::failed(Long, 2))
-			.expect("failed outcome must be reported");
+		let Failed = BestEffortNotifyDetail(&Outcome::<()>::failed(
+			"x".repeat(NOTIFY_DETAIL_LIMIT + 100),
+			2,
+		))
+		.expect("failed outcome must be reported");
 
 		assert!(Failed.contains("kind=failed"));
 
@@ -5413,41 +5412,42 @@ fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
 		return None;
 	}
 
-	let Family = if Wire.starts_with("configuration:")
-		|| Wire.starts_with("environment:")
-		|| Wire.starts_with("workbench:")
-		|| Wire.starts_with("workspaces:")
-		|| Wire.starts_with("commands:")
-		|| Wire.starts_with("process:")
-		|| Wire.starts_with("workingCopy:")
-		|| Wire.starts_with("themes:")
-		|| Wire.starts_with("window:")
-		|| Wire.starts_with("keybinding:")
-		|| Wire.starts_with("decorations:")
-		|| Wire.starts_with("notification:")
-		|| Wire.starts_with("progress:")
-		|| Wire.starts_with("scm:")
-	{
-		DomainFamilyTier::Ungated
-	} else if Wire.starts_with("storage:") {
-		DomainFamilyTier::Storage
-	} else if Wire.starts_with("search:") {
-		DomainFamilyTier::Search
-	} else if Wire.starts_with("terminal:") || Wire.starts_with("localPty:") {
-		DomainFamilyTier::Terminal
-	} else if Wire.starts_with("output:") {
-		DomainFamilyTier::Output
-	} else if Wire.starts_with("debug:") {
-		DomainFamilyTier::Debug
-	} else if Wire.starts_with("tasks:") {
-		DomainFamilyTier::Tasks
-	} else if Wire.starts_with("git:") {
-		DomainFamilyTier::Git
-	} else {
-		return None;
-	};
-
-	Some(Family)
+	Some(
+		if Wire.starts_with("configuration:")
+			|| Wire.starts_with("environment:")
+			|| Wire.starts_with("workbench:")
+			|| Wire.starts_with("workspaces:")
+			|| Wire.starts_with("commands:")
+			|| Wire.starts_with("process:")
+			|| Wire.starts_with("workingCopy:")
+			|| Wire.starts_with("themes:")
+			|| Wire.starts_with("window:")
+			|| Wire.starts_with("keybinding:")
+			|| Wire.starts_with("decorations:")
+			|| Wire.starts_with("notification:")
+			|| Wire.starts_with("progress:")
+			|| Wire.starts_with("scm:")
+		{
+			DomainFamilyTier::Ungated
+		} else if Wire.starts_with("storage:") {
+			DomainFamilyTier::Storage
+		} else if Wire.starts_with("search:") {
+			DomainFamilyTier::Search
+		} else if Wire.starts_with("terminal:") || Wire.starts_with("localPty:")
+		{
+			DomainFamilyTier::Terminal
+		} else if Wire.starts_with("output:") {
+			DomainFamilyTier::Output
+		} else if Wire.starts_with("debug:") {
+			DomainFamilyTier::Debug
+		} else if Wire.starts_with("tasks:") {
+			DomainFamilyTier::Tasks
+		} else if Wire.starts_with("git:") {
+			DomainFamilyTier::Git
+		} else {
+			return None;
+		},
+	)
 }
 
 /// Whether the Echo dispatcher leaves `Family` native under `Tier`: `true`
@@ -5914,10 +5914,8 @@ mod DomainFastPathTest {
 			Wire::Progress_Begin,
 		] {
 			for Mask in 0..128u8 {
-				let Tier = TierForMask(Mask);
-
 				assert!(
-					DomainFastPathApplies(UngatedWire, Tier),
+					DomainFastPathApplies(UngatedWire, TierForMask(Mask)),
 					"{UngatedWire} has no Node tier gate in this dispatcher"
 				);
 			}

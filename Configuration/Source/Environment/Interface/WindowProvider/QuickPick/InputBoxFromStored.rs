@@ -50,9 +50,7 @@ pub(crate) fn Fn(
 
 			let Start = u32::try_from(Pair[0].as_u64()?).ok()?;
 
-			let End = u32::try_from(Pair[1].as_u64()?).ok()?;
-
-			Some((Start, End))
+			Some((Start, u32::try_from(Pair[1].as_u64()?).ok()?))
 		}),
 
 		Busy:Stored.get("busy").and_then(Value::as_bool),

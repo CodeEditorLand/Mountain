@@ -39,10 +39,10 @@ fn Fn() {
 		assert_eq!(State.Count(), 32, "every concurrent add must survive");
 
 		for Index in 0..32 {
-			let Channel =
-				State.Get(&format!("channel{Index}")).expect("channel");
-
-			assert_eq!(Channel.Buffer, format!("line{Index}"));
+			assert_eq!(
+				State.Get(&format!("channel{Index}")).expect("channel").Buffer,
+				format!("line{Index}")
+			);
 		}
 
 		// Concurrent appends to one shared channel through cloned handles must
@@ -70,10 +70,10 @@ fn Fn() {
 		);
 
 		for Index in 0..32 {
-			let Channel =
-				State.Get(&format!("channel{Index}")).expect("channel");
-
-			assert_eq!(Channel.Buffer, format!("line{Index}"));
+			assert_eq!(
+				State.Get(&format!("channel{Index}")).expect("channel").Buffer,
+				format!("line{Index}")
+			);
 		}
 	});
 }

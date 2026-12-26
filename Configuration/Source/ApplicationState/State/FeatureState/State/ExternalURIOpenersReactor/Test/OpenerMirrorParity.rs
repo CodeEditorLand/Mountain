@@ -54,13 +54,14 @@ fn Fn() {
 		// `scan` walks ascending scheme order until the closure breaks.
 		let mut Schemes = Vec::new();
 
-		let Broke = Openers.scan::<String, ()>(.., |Scheme, _| {
-			Schemes.push(Scheme.clone());
+		assert_eq!(
+			Openers.scan::<String, ()>(.., |Scheme, _| {
+				Schemes.push(Scheme.clone());
 
-			std::ops::ControlFlow::Continue(())
-		});
-
-		assert_eq!(Broke, None);
+				std::ops::ControlFlow::Continue(())
+			}),
+			None
+		);
 
 		assert_eq!(Schemes, vec!["http", "https", "mailto"]);
 

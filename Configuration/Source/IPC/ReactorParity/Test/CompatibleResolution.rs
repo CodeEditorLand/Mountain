@@ -57,11 +57,9 @@ fn Fn() {
 		let First =
 			Catalog.plan().resolve(Entry.surface, &Available, &Compatible);
 
-		let Second =
-			Catalog.plan().resolve(Entry.surface, &Available, &Compatible);
-
 		assert_eq!(
-			First, Second,
+			First,
+			Catalog.plan().resolve(Entry.surface, &Available, &Compatible),
 			"resolution for {} is not deterministic",
 			Entry.surface
 		);
@@ -73,11 +71,9 @@ fn Fn() {
 			Entry.surface
 		);
 
-		let Is_Gap = Expected_Gaps.binary_search(&Entry.surface).is_ok();
-
 		assert_eq!(
 			First.is_gap(),
-			Is_Gap,
+			Expected_Gaps.binary_search(&Entry.surface).is_ok(),
 			"gap classification mismatch for {}",
 			Entry.surface
 		);
@@ -125,14 +121,14 @@ fn Fn() {
 
 				assert!(First.is_parity());
 
-				let Required = Chosen.capability.unwrap_or_else(|| {
-					panic!(
-						"descriptor native without capability on {}",
-						Entry.surface
-					)
-				});
-
-				assert!(Available.contains(Required));
+				assert!(Available.contains(Chosen.capability.unwrap_or_else(
+					|| {
+						panic!(
+							"descriptor native without capability on {}",
+							Entry.surface
+						)
+					}
+				)));
 			} else {
 				assert_eq!(
 					First.fidelity,

@@ -31,14 +31,14 @@ use crate::IPC::ReactorObservation::{Invocation, Record, Snapshot};
 async fn SimulateNative(Command:&str) {
 	let Token = Invocation::Token::New(Command);
 
-	let DispatchToken = Token.clone();
-
-	let Dispatched = tokio::spawn(async move {
-		Invocation::Scope(DispatchToken, async {}).await;
-	})
-	.await;
-
-	assert!(Dispatched.is_ok(), "native dispatch simulation must not panic");
+	assert!(
+		tokio::spawn(async move {
+			Invocation::Scope(Token.clone(), async {}).await;
+		})
+		.await
+		.is_ok(),
+		"native dispatch simulation must not panic"
+	);
 
 	Invocation::Publish(&Token);
 
@@ -58,21 +58,21 @@ async fn SimulateFallback(
 ) {
 	let Token = Invocation::Token::New(Command);
 
-	let DispatchToken = Token.clone();
-
 	let OwnedCommand = Command.to_string();
 
-	let Dispatched = tokio::spawn(async move {
-		Invocation::Scope(DispatchToken, async move {
-			Record::Fallback(&OwnedCommand, Decision, false, Succeeded);
+	assert!(
+		tokio::spawn(async move {
+			Invocation::Scope(Token.clone(), async move {
+				Record::Fallback(&OwnedCommand, Decision, false, Succeeded);
 
-			Invocation::Mark(&OwnedCommand);
+				Invocation::Mark(&OwnedCommand);
+			})
+			.await;
 		})
-		.await;
-	})
-	.await;
-
-	assert!(Dispatched.is_ok(), "fallback dispatch simulation must not panic");
+		.await
+		.is_ok(),
+		"fallback dispatch simulation must not panic"
+	);
 
 	Invocation::Publish(&Token);
 
@@ -99,9 +99,7 @@ async fn NativeOnlyCommandRecordedOnce() {
 
 	let After = Snapshot::Fn();
 
-	let AfterAttributes = Snapshot::Attributes();
-
-	assert_eq!(AfterAttributes.total, BeforeAttributes.total + 1);
+	assert_eq!(Snapshot::Attributes().total, BeforeAttributes.total + 1);
 
 	assert!(After.total >= Before.total + 1);
 
@@ -151,9 +149,7 @@ async fn FallbackDiscardRecordedOnceWithFallbackRoute() {
 
 	let After = Snapshot::Fn();
 
-	let AfterAttributes = Snapshot::Attributes();
-
-	assert_eq!(AfterAttributes.total, BeforeAttributes.total + 1);
+	assert_eq!(Snapshot::Attributes().total, BeforeAttributes.total + 1);
 
 	assert!(After.total >= Before.total + 1);
 
@@ -213,9 +209,7 @@ async fn FallbackAliasFailureRecordedOnce() {
 
 	let After = Snapshot::Fn();
 
-	let AfterAttributes = Snapshot::Attributes();
-
-	assert_eq!(AfterAttributes.total, BeforeAttributes.total + 1);
+	assert_eq!(Snapshot::Attributes().total, BeforeAttributes.total + 1);
 
 	assert!(After.failed >= Before.failed + 1);
 
@@ -273,9 +267,7 @@ async fn UnavailableGapRecordedOnce() {
 
 	let After = Snapshot::Fn();
 
-	let AfterAttributes = Snapshot::Attributes();
-
-	assert_eq!(AfterAttributes.total, BeforeAttributes.total + 1);
+	assert_eq!(Snapshot::Attributes().total, BeforeAttributes.total + 1);
 
 	assert!(After.gaps >= Before.gaps + 1);
 
@@ -332,40 +324,39 @@ async fn ConcurrentCallsAreRecordedOnce() {
 		Tasks.push(tokio::spawn(async move {
 			let Token = Invocation::Token::New(&Command);
 
-			let DispatchToken = Token.clone();
-
 			let OwnedCommand = Command.clone();
 
 			let Fallback = Index % 2 == 0;
 
-			let Dispatched = tokio::spawn(async move {
-				Invocation::Scope(DispatchToken, async move {
-					#[cfg(feature = "ReactorCoverage")]
-					{
-						if Fallback {
-							Record::Fallback(
-								&OwnedCommand,
-								Reactor::Coverage::Decision::DiscardAck,
-								false,
-								true,
-							);
+			assert!(
+				tokio::spawn(async move {
+					Invocation::Scope(Token.clone(), async move {
+						#[cfg(feature = "ReactorCoverage")]
+						{
+							if Fallback {
+								Record::Fallback(
+									&OwnedCommand,
+									Reactor::Coverage::Decision::DiscardAck,
+									false,
+									true,
+								);
 
-							Invocation::Mark(&OwnedCommand);
+								Invocation::Mark(&OwnedCommand);
+							}
 						}
-					}
 
-					#[cfg(not(feature = "ReactorCoverage"))]
-					{
-						let _ = &OwnedCommand;
+						#[cfg(not(feature = "ReactorCoverage"))]
+						{
+							let _ = &OwnedCommand;
 
-						let _ = Fallback;
-					}
+							let _ = Fallback;
+						}
+					})
+					.await;
 				})
-				.await;
-			})
-			.await;
-
-			assert!(Dispatched.is_ok());
+				.await
+				.is_ok()
+			);
 
 			Invocation::Publish(&Token);
 
@@ -383,10 +374,8 @@ async fn ConcurrentCallsAreRecordedOnce() {
 
 	let After = Snapshot::Fn();
 
-	let AfterAttributes = Snapshot::Attributes();
-
 	assert_eq!(
-		AfterAttributes.total,
+		Snapshot::Attributes().total,
 		BeforeAttributes.total + Commands.len() as u64
 	);
 

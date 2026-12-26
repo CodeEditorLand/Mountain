@@ -53,10 +53,11 @@ fn Fn() {
 		// Untouched entries are shared between snapshots through `Arc`.
 		let BeforeKeep = Before.get("keep").expect("keep in before");
 
-		let AfterKeep = After.get("keep").expect("keep in after");
-
 		assert!(
-			std::sync::Arc::ptr_eq(BeforeKeep, AfterKeep),
+			std::sync::Arc::ptr_eq(
+				BeforeKeep,
+				After.get("keep").expect("keep in after")
+			),
 			"untouched entries must be shared across snapshots"
 		);
 

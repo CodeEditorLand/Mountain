@@ -270,12 +270,11 @@ fn GapRow(command:&str) -> Option<&'static crate::Generated::RPC::Gap> {
 	}
 
 	if let Some(rest) = command.strip_prefix("ExtHostRPC/") {
-		let shape = rest
-			.split(|character| character == '/' || character == '.')
-			.next()
-			.unwrap_or(rest);
-
-		if let Some(gap) = RPC::Gap_Shape(shape) {
+		if let Some(gap) = RPC::Gap_Shape(
+			rest.split(|character| character == '/' || character == '.')
+				.next()
+				.unwrap_or(rest),
+		) {
 			return Some(gap);
 		}
 	}

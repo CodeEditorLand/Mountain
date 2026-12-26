@@ -78,7 +78,7 @@ pub fn Fn(
 
 			#[cfg(target_os = "windows")]
 			{
-				let Overlay = match Count {
+				let _ = Window.set_overlay_icon(match Count {
 					Some(Number) if *Number > 0 => {
 						let (Rgba, Width, Height) =
 							super::Badge_Overlay::Count(*Number);
@@ -102,9 +102,7 @@ pub fn Fn(
 							_ => None,
 						}
 					},
-				};
-
-				let _ = Window.set_overlay_icon(Overlay);
+				});
 			}
 
 			#[cfg(not(any(target_os = "macos", target_os = "windows")))]

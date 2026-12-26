@@ -17,13 +17,9 @@ fn Fn() {
 
 		let File = Dir.join("payload.txt");
 
-		let Payload = "capability-fallback-payload";
+		std::fs::write(&File, "capability-fallback-payload").unwrap();
 
-		std::fs::write(&File, Payload).unwrap();
-
-		let PathText = File.to_string_lossy().into_owned();
-
-		let Arguments = vec![json!(PathText)];
+		let Arguments = vec![json!(File.to_string_lossy().into_owned())];
 
 		let FullPlan = CommandPlan::Current::Fn();
 
@@ -112,14 +108,11 @@ fn Fn() {
 
 		assert!(WithoutRead.remove(Capability::new("file.read")));
 
-		let Adjusted =
-			Plan::assemble(&CommandPlan::Requirements::Fn(), &WithoutRead);
-
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
 				&Arguments,
-				&Adjusted,
+				&Plan::assemble(&CommandPlan::Requirements::Fn(), &WithoutRead),
 			)
 			.await,
 			None

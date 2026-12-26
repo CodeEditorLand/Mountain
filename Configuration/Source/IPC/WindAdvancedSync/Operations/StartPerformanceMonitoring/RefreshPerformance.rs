@@ -13,22 +13,23 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitori
 	Emit:F,
 ) where
 	F: Fn(&str, Value) -> bool, {
-	let Payload:Option<Value> = {
-		let Ok(mut StatsGuard) = Stats.lock() else {
-			return;
-		};
+	match {
+		let Eliminated:Option<Value> = {
+			let Ok(mut StatsGuard) = Stats.lock() else {
+				return;
+			};
 
-		StatsGuard.last_update = M!(SystemTime::now()
+			StatsGuard.last_update = M!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Default)
-		.as_millis() as u64;
+			.as_millis() as u64;
 
-		StatsGuard.connection_uptime += 10;
+			StatsGuard.connection_uptime += 10;
 
-		serde_json::to_value(&*StatsGuard).ok()
-	};
-
-	match Payload {
+			serde_json::to_value(&*StatsGuard).ok()
+		};
+		Eliminated
+	} {
 		Some(Payload) => {
 			let _ = Emit("mountain_performance_update", Payload);
 		},

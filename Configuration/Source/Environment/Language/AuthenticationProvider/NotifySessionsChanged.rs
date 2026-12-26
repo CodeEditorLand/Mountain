@@ -23,16 +23,13 @@ pub(crate) async fn Fn(ProviderID:&str, Added:Vec<Value>, Removed:Vec<Value>) {
 
 	#[cfg(all(feature = "ReactorProviders", feature = "ReactorBestEffort"))]
 	{
-		let Submitted =
-			crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
+		if let Some(Detail) =
+			crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
+				&crate::Environment::Language::ReactorProviders::Protocols::Notify_Best_Effort(
 				"$onDidChangeAuthenticationSessions",
 
 				Payload,
-			);
-
-		if let Some(Detail) =
-			crate::Environment::Language::ReactorProviders::Protocols::Notify_Detail(
-				&Submitted,
+			),
 			)
 
 		{

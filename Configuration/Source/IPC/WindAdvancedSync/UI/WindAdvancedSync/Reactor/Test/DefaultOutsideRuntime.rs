@@ -39,19 +39,20 @@ fn test_default_outside_runtime() {
 
 	assert!(Documents.PendingChanges().is_empty());
 
-	let Change = DocumentChange {
-		change_id:"c".to_string(),
+	assert_eq!(
+		Documents.CheckForConflicts(&DocumentChange {
+			change_id:"c".to_string(),
 
-		document_id:"missing".to_string(),
+			document_id:"missing".to_string(),
 
-		change_type:ChangeType::Update,
+			change_type:ChangeType::Update,
 
-		content:None,
+			content:None,
 
-		applied:false,
-	};
-
-	assert_eq!(Documents.CheckForConflicts(&Change), Ok(()));
+			applied:false,
+		}),
+		Ok(())
+	);
 
 	assert_eq!(Ui.Read(|State| State.theme.clone()), "default");
 
@@ -75,19 +76,13 @@ fn test_default_outside_runtime() {
 	// nothing either.
 	let ClonedDocuments = Documents.clone();
 
-	let ClonedUi = Ui.clone();
-
-	let ClonedUpdates = Updates.clone();
-
-	let ClonedStats = Stats.clone();
-
 	assert!(
 		ClonedDocuments.Read(|State| State.synchronized_documents.is_empty())
 	);
 
-	assert_eq!(ClonedUi.Read(|State| State.theme.clone()), "default");
+	assert_eq!(Ui.clone().Read(|State| State.theme.clone()), "default");
 
-	assert!(ClonedUpdates.Read(|Manager| Manager.UpdateQueue.is_empty()));
+	assert!(Updates.clone().Read(|Manager| Manager.UpdateQueue.is_empty()));
 
-	assert_eq!(ClonedStats.Read(|Snapshot| Snapshot.connection_uptime), 0);
+	assert_eq!(Stats.clone().Read(|Snapshot| Snapshot.connection_uptime), 0);
 }

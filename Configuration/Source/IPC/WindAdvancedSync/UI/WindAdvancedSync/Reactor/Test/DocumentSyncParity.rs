@@ -271,10 +271,14 @@ fn test_document_sync_parity() {
 
 		assert!(Old.last_modified >= NowSecs);
 
-		let OldChanges =
-			Applied.pending_changes.get("old").expect("old changes");
-
-		assert!(OldChanges.iter().all(|Change| Change.applied));
+		assert!(
+			Applied
+				.pending_changes
+				.get("old")
+				.expect("old changes")
+				.iter()
+				.all(|Change| Change.applied)
+		);
 
 		assert!(!Applied.pending_changes["other"][0].applied);
 
@@ -429,21 +433,25 @@ fn test_document_sync_parity() {
 
 		let Listener = TickHandle.clone();
 
-		let Count = SyncOnce(&TickHandle, |Event, Payload:Value| {
-			// The emit runs after the actor reply, so a listener that reads
-			// the handle synchronously cannot deadlock.
-			let Reentered =
-				Listener.Read(|State| State.synchronized_documents.len());
+		assert_eq!(
+			SyncOnce(&TickHandle, |Event, Payload:Value| {
+				// The emit runs after the actor reply, so a listener that reads
+				// the handle synchronously cannot deadlock.
+				let Reentered =
+					Listener.Read(|State| State.synchronized_documents.len());
 
-			assert_eq!(Reentered, 3);
+				assert_eq!(Reentered, 3);
 
-			Emitted.lock().expect("emitted").push((Event.to_string(), Payload));
+				Emitted
+					.lock()
+					.expect("emitted")
+					.push((Event.to_string(), Payload));
 
-			true
-		})
-		.await;
-
-		assert_eq!(Count, 1);
+				true
+			})
+			.await,
+			1
+		);
 
 		{
 			let Events = Emitted.lock().expect("emitted");

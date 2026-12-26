@@ -33,9 +33,7 @@ pub(super) fn Fn(Args:&[Value]) -> Plan {
 
 	let Requested = Requests_Signature_Verification::Fn(Args);
 
-	let Trusted = Requires_Trusted_Signer::Fn(Args);
-
-	match (Archive, Trusted, Requested) {
+	match (Archive, Requires_Trusted_Signer::Fn(Args), Requested) {
 		(Some(Path), true, _) => Plan::RequireTrusted(Path),
 
 		(Some(Path), false, _) => Plan::Archive(Path),

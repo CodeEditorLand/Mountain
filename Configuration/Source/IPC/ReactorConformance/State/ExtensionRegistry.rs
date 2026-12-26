@@ -34,17 +34,7 @@ pub fn Fn() -> Suite {
 
 		let Family = "ExtensionRegistry";
 
-		let ScanPaths = "ExtensionRegistry::SetExtensionScanPaths";
-
-		let EnableProposed = "ExtensionRegistry::EnableProposedAPI";
-
-		let SetProposed = "ExtensionRegistry::SetEnabledProposedAPIs";
-
-		let NextProviderHandle = "ExtensionRegistry::GetNextProviderHandle";
-
 		let RegisterCommand = "ExtensionRegistry::RegisterCommand";
-
-		let Independence = "ExtensionRegistry::NewInstance";
 
 		Suite::new(
 			"State::ExtensionRegistry",
@@ -52,7 +42,7 @@ pub fn Fn() -> Suite {
 			vec![
 				Verify(
 					"scan-paths-replace-and-read",
-					ScanPaths,
+					"ExtensionRegistry::SetExtensionScanPaths",
 					Family,
 					|| {
 						let State = ExtensionRegistry::default();
@@ -90,7 +80,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"enable-proposed-api-appends-per-extension",
-					EnableProposed,
+					"ExtensionRegistry::EnableProposedAPI",
 					Family,
 					|| {
 						let State = ExtensionRegistry::default();
@@ -136,7 +126,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"set-proposed-api-replaces-whole-map",
-					SetProposed,
+					"ExtensionRegistry::SetEnabledProposedAPIs",
 					Family,
 					|| {
 						let State = ExtensionRegistry::default();
@@ -173,7 +163,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"provider-handle-starts-at-one-and-increments",
-					NextProviderHandle,
+					"ExtensionRegistry::GetNextProviderHandle",
 					Family,
 					|| {
 						let State = ExtensionRegistry::default();
@@ -252,7 +242,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"separate-instances-are-independent",
-					Independence,
+					"ExtensionRegistry::NewInstance",
 					Family,
 					|| {
 						let First = ExtensionRegistry::default();

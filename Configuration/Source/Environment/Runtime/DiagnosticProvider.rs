@@ -630,8 +630,6 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		}
 
 		if let Some(Format) = &Spec.Export {
-			let Exported = Export::Fn(&ResultList, Format);
-
 			let ResourcesText = ResultList.len().to_string();
 
 			crate::otel_event!(
@@ -642,7 +640,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				]
 			);
 
-			return Ok(Exported);
+			return Ok(Export::Fn(&ResultList, Format));
 		}
 
 		let Serialized = serde_json::to_value(&ResultList)

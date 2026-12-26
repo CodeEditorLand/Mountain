@@ -246,9 +246,6 @@ mod X11 {
 			let Close:Option<CloseDisplayFn> =
 				std::mem::transmute(dlsym(X11, c"XCloseDisplay".as_ptr()));
 
-			let Free:Option<FreeFn> =
-				std::mem::transmute(dlsym(X11, c"XFree".as_ptr()));
-
 			let (
 				Some(Open),
 				Some(Root),
@@ -256,7 +253,11 @@ mod X11 {
 				Some(Query),
 				Some(Close),
 				Some(Free),
-			) = (Open, Root, Alloc, Query, Close, Free)
+			) = (Open, Root, Alloc, Query, Close, {
+				let Eliminated:Option<FreeFn> =
+					std::mem::transmute(dlsym(X11, c"XFree".as_ptr()));
+				Eliminated
+			})
 			else {
 				return None;
 			};
@@ -275,9 +276,7 @@ mod X11 {
 				return None;
 			}
 
-			let Root_Window = Root(Display);
-
-			let Idle = if Query(Display, Root_Window, Info) != 0 {
+			let Idle = if Query(Display, Root(Display), Info) != 0 {
 				Some((*Info).idle as u64)
 			} else {
 				None

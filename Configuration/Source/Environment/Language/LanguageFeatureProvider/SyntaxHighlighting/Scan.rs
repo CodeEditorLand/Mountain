@@ -223,9 +223,7 @@ pub fn NextNonWhitespace(Source:&str, From:usize) -> Option<u8> {
 pub fn AtLineStart(Source:&str, Index:usize) -> bool {
 	let Bytes = Source.as_bytes();
 
-	let Clamped = Index.min(Bytes.len());
-
-	let mut Cursor = Clamped;
+	let mut Cursor = Index.min(Bytes.len());
 
 	while Cursor > 0 {
 		let Byte = Bytes[Cursor - 1];

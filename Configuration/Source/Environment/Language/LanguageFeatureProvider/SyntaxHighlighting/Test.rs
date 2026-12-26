@@ -207,7 +207,7 @@ fn language_ids_normalize_and_alias() {
 /// Every supported language produces at least one non-default token.
 #[test]
 fn every_supported_language_highlights() {
-	let Samples = [
+	for (ID, Sample) in [
 		("rust", "fn main() {}"),
 		("javascript", "const x = 1;"),
 		("typescript", "const x: number = 1;"),
@@ -229,9 +229,7 @@ fn every_supported_language_highlights() {
 		("xml", "<?xml version=\"1.0\"?><a/>"),
 		("markdown", "# T"),
 		("sql", "SELECT 1;"),
-	];
-
-	for (ID, Sample) in Samples {
+	] {
 		let Result = Engine::Fn(Sample, ID);
 
 		Dense(Sample, &Result);
@@ -788,37 +786,7 @@ fn token_budget_folds_tail_into_default_foreground() {
 /// exact coverage for every supported language.
 #[test]
 fn incomplete_and_unicode_inputs_are_covered() {
-	let Snippets = [
-		"\"unterminated",
-		"'unterminated",
-		"/* open",
-		"```",
-		"`${",
-		"\\",
-		"é😀中文",
-		"fn \u{0}\u{1}",
-		"'''",
-		"\"\"\"",
-		"<!--",
-		"<div",
-		"{\"a\":",
-		"|",
-		"a: &",
-		"SELECT 'x",
-		"#!/bin",
-		"r#\"",
-		"'a",
-		"0x",
-		"1e",
-		"\\u{1F600}",
-		"~~",
-		"**",
-		"[",
-		"<https://",
-		"---",
-	];
-
-	let Languages = [
+	for ID in [
 		"rust",
 		"javascript",
 		"typescript",
@@ -840,10 +808,36 @@ fn incomplete_and_unicode_inputs_are_covered() {
 		"xml",
 		"markdown",
 		"sql",
-	];
-
-	for ID in Languages {
-		for Snippet in Snippets {
+	] {
+		for Snippet in [
+			"\"unterminated",
+			"'unterminated",
+			"/* open",
+			"```",
+			"`${",
+			"\\",
+			"é😀中文",
+			"fn \u{0}\u{1}",
+			"'''",
+			"\"\"\"",
+			"<!--",
+			"<div",
+			"{\"a\":",
+			"|",
+			"a: &",
+			"SELECT 'x",
+			"#!/bin",
+			"r#\"",
+			"'a",
+			"0x",
+			"1e",
+			"\\u{1F600}",
+			"~~",
+			"**",
+			"[",
+			"<https://",
+			"---",
+		] {
 			let Result = Engine::Fn(Snippet, ID);
 
 			Dense(Snippet, &Result);

@@ -81,14 +81,11 @@ pub(crate) fn Fn(
 		let OriginalEndColumn =
 			ColumnsOf(&OriginalChars[..OriginalChars.len() - Suffix]);
 
-		let ModifiedEndColumn =
-			ColumnsOf(&ModifiedChars[..ModifiedChars.len() - Suffix]);
-
 		Changes.push(
 			Common::Workspace::DTO::TextDiff::TextDiffInnerChange::Struct {
 				ModifiedRange:json!({
 					"end": {
-						"character": ModifiedEndColumn,
+						"character": ColumnsOf(&ModifiedChars[..ModifiedChars.len() - Suffix]),
 						"line": ModifiedIndex,
 					},
 					"start": {

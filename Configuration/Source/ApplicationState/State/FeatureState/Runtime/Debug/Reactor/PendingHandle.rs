@@ -60,9 +60,10 @@ impl Handle {
 	pub fn Read<R>(&self, Access:impl FnOnce(&PendingSnapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
-		let State:&PendingSnapshot = &*Snapshot;
-
-		Access(State)
+		Access({
+			let Eliminated:&PendingSnapshot = &*Snapshot;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest pending snapshot.
@@ -178,10 +179,8 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						PendingReactor::new(Initial, ActorSnapshot),
+						PendingReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

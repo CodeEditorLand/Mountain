@@ -29,10 +29,10 @@ async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 	let proactor = proactor(&transport, config(4, 8, 2));
 
 	for index in 0..7 {
-		let outcome =
-			proactor.submit(job("cocoon", &format!("method-{index}")));
-
-		assert_eq!(outcome, Outcome::queued(()));
+		assert_eq!(
+			proactor.submit(job("cocoon", &format!("method-{index}"))),
+			Outcome::queued(())
+		);
 	}
 
 	let snapshot = proactor.metrics();

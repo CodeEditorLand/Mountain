@@ -60,15 +60,16 @@ pub(crate) async fn Fn(
 		if let Some(Webview) =
 			env.ApplicationState.Feature.Webviews.Get(&handle)
 		{
-			let IPCProvider:Arc<dyn IPC::Provider::Trait> = env.Require();
-
-			if let Err(Error) = IPCProvider
-				.SendNotificationToSideCar(
-					"cocoon-main".to_string(),
-					"ExtHostWebviews$onMissingCsp".to_string(),
-					json!([handle.clone(), Webview.ExtensionIdentifier]),
-				)
-				.await
+			if let Err(Error) = {
+				let Eliminated:Arc<dyn IPC::Provider::Trait> = env.Require();
+				Eliminated
+			}
+			.SendNotificationToSideCar(
+				"cocoon-main".to_string(),
+				"ExtHostWebviews$onMissingCsp".to_string(),
+				json!([handle.clone(), Webview.ExtensionIdentifier]),
+			)
+			.await
 			{
 				crate::dev_log!(
 					"ipc",

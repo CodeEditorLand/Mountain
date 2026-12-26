@@ -117,9 +117,10 @@ fn ExistingFileUriExpectationsStillHold() {
 
 	assert_eq!(Unc["path"], json!("/files/c#/p.cs"));
 
-	let Literal = Fn("file:///c:/test %25/path");
-
-	assert_eq!(Literal["path"], json!("/c:/test %/path"));
+	assert_eq!(
+		Fn("file:///c:/test %25/path")["path"],
+		json!("/c:/test %/path")
+	);
 
 	let Malformed = Fn("file://some/%.txt");
 

@@ -66,12 +66,6 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 	let (Message, Title, Kind, Detail, Buttons, CancelId, Wait, Timeout) =
 		match &Request.Json {
 			Some(Json) => {
-				let Message = Json
-					.get("message")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
-
 				let Title = Json
 					.get("title")
 					.and_then(Value::as_str)
@@ -105,7 +99,19 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 					.and_then(Value::as_u64)
 					.unwrap_or(DefaultTimeout);
 
-				(Message, Title, Kind, Detail, Buttons, CancelId, Wait, Timeout)
+				(
+					Json.get("message")
+						.and_then(Value::as_str)
+						.unwrap_or("")
+						.to_string(),
+					Title,
+					Kind,
+					Detail,
+					Buttons,
+					CancelId,
+					Wait,
+					Timeout,
+				)
 			},
 
 			None => {
@@ -275,14 +281,12 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let DialogOptions = Options.Value.clone();
 
 	tauri::async_runtime::spawn(async move {
-		let Outcome = crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
+		super::super::Alerts::Finish(Id, crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
 			Handle,
 
 			vec![DialogOptions],
 		)
-		.await;
-
-		super::super::Alerts::Finish(Id, Outcome);
+		.await);
 	});
 
 	if Options.Wait {

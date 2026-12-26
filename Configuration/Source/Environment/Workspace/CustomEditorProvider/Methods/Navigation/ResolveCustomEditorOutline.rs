@@ -30,11 +30,12 @@ impl MountainEnvironment {
 		.await
 		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
 
-		let Resolved = !matches!(&Reply, Value::Null | Value::Bool(false));
-
 		let _ = NoteCustomEditorNavigation(
 			&Handle,
-			CustomEditorNavigationChange::OutlineResolved(Resolved),
+			CustomEditorNavigationChange::OutlineResolved(!matches!(
+				&Reply,
+				Value::Null | Value::Bool(false)
+			)),
 		);
 
 		Ok(Reply)

@@ -25,9 +25,9 @@ pub(super) fn Fn(
 		for _ in 0..Workers.max(1) {
 			Scope.spawn(|| {
 				loop {
-					let Position = Next.fetch_add(1, Ordering::Relaxed);
-
-					let Some(&Index) = Stale.get(Position) else {
+					let Some(&Index) =
+						Stale.get(Next.fetch_add(1, Ordering::Relaxed))
+					else {
 						break;
 					};
 

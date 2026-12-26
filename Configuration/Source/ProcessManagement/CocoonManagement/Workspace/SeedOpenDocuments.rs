@@ -41,18 +41,16 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			#[cfg(feature = "ReactorBestEffort")]
 			{
-				let Submitted =
-					crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+				if let Some(Detail) = DegradedDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 						SideCarID.to_string(),
 
 						"$acceptModelAdded".to_string(),
 
 						Parameters,
-					);
-
-				if let Some(Detail) = DegradedDetail(&Submitted) {
+					)) {
 					dev_log!(
 						"exthost",
+
 						"warn: [CocoonManagement] $acceptModelAdded seed \
 						 degraded: {}",
 						Detail

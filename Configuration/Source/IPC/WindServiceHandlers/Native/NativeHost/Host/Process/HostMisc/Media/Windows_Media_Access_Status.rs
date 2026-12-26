@@ -187,12 +187,10 @@ mod Test {
 
 	#[test]
 	fn Parses_Reg_Query_Value_Row() {
-		let Output = "\
+		assert_eq!(Consent_Value("\
 HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone
     Value    REG_SZ    Deny
-";
-
-		assert_eq!(Consent_Value(Output), Some(String::from("Deny")));
+"), Some(String::from("Deny")));
 
 		assert_eq!(Consent_Value("HKEY_CURRENT_USER\\Nothing\n"), None);
 	}

@@ -46,11 +46,12 @@ impl OutputChannelsReactor {
 		const MaxBufferSize:usize = 10 * 1_048_576;
 
 		if Buffer.len() + Value.len() > MaxBufferSize {
-			let KeepBudget:usize = MaxBufferSize
-				.saturating_sub(Value.len())
-				.saturating_sub(1_048_576);
-
-			let mut TrimSize:usize = Buffer.len().saturating_sub(KeepBudget);
+			let mut TrimSize:usize = Buffer.len().saturating_sub({
+				let Eliminated:usize = MaxBufferSize
+					.saturating_sub(Value.len())
+					.saturating_sub(1_048_576);
+				Eliminated
+			});
 
 			while TrimSize > 0 && !Buffer.is_char_boundary(TrimSize) {
 				TrimSize -= 1;
@@ -113,11 +114,10 @@ impl Reactor for OutputChannelsReactor {
 			},
 
 			Command::Register { id, name, reply } => {
-				let Entry = self.Channels.entry(id).or_insert_with(|| {
-					Arc::new(OutputChannelStateDTO::default())
-				});
-
-				let State = Arc::make_mut(Entry);
+				let State =
+					Arc::make_mut(self.Channels.entry(id).or_insert_with(
+						|| Arc::new(OutputChannelStateDTO::default()),
+					));
 
 				if State.Name.is_empty() {
 					State.Name = name;
@@ -129,11 +129,10 @@ impl Reactor for OutputChannelsReactor {
 			},
 
 			Command::RecordAppend { id, text, reply } => {
-				let Entry = self.Channels.entry(id).or_insert_with(|| {
-					Arc::new(OutputChannelStateDTO::default())
-				});
-
-				let State = Arc::make_mut(Entry);
+				let State =
+					Arc::make_mut(self.Channels.entry(id).or_insert_with(
+						|| Arc::new(OutputChannelStateDTO::default()),
+					));
 
 				let _ = State.Append(&text);
 
@@ -145,9 +144,10 @@ impl Reactor for OutputChannelsReactor {
 			Command::AppendContent { id, value, reply } => {
 				let Applied = match self.Channels.get_mut(&id) {
 					Some(Entry) => {
-						let State = Arc::make_mut(Entry);
-
-						Self::AppendWithinCap(&mut State.Buffer, &value);
+						Self::AppendWithinCap(
+							&mut Arc::make_mut(Entry).Buffer,
+							&value,
+						);
 
 						Some(())
 					},

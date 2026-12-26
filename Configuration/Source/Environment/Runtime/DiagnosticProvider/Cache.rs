@@ -50,10 +50,9 @@ pub(crate) fn Generation() -> u64 {
 
 /// Returns the cached value for `Key`, if present.
 pub(crate) fn Get(Key:u64) -> Option<Value> {
-	let Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
-
-	Guard
+	Shared()
+		.lock()
+		.unwrap_or_else(|Poisoned| Poisoned.into_inner())
 		.Entries
 		.iter()
 		.find(|(Stored, _)| *Stored == Key)

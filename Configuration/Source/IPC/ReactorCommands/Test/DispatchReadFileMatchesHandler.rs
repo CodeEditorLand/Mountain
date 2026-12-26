@@ -37,23 +37,32 @@ fn Fn() {
 
 		let Value = Fast.unwrap().unwrap();
 
-		let Buffer =
-			Value.get("buffer").and_then(Value::as_str).expect("buffer string");
-
-		assert_eq!(B64.decode(Buffer).unwrap(), Bytes);
+		assert_eq!(
+			B64.decode(
+				Value
+					.get("buffer")
+					.and_then(Value::as_str)
+					.expect("buffer string")
+			)
+			.unwrap(),
+			Bytes
+		);
 
 		assert_eq!(Value.as_object().unwrap().len(), 1);
 
 		// URI object input decodes to the same native path and bytes.
 		let UriArguments = vec![json!({ "scheme":"file", "fsPath":PathText })];
 
-		let UriOutcome = Dispatch::Try::Fn(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
-			&UriArguments,
-		)
-		.await;
-
-		assert_eq!(UriOutcome.unwrap().unwrap(), Value);
+		assert_eq!(
+			Dispatch::Try::Fn(
+				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				&UriArguments,
+			)
+			.await
+			.unwrap()
+			.unwrap(),
+			Value
+		);
 
 		// Missing file path error parity.
 		assert_eq!(

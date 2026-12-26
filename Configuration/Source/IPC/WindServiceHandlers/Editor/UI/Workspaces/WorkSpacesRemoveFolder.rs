@@ -47,9 +47,7 @@ pub async fn Fn(
 
 	let ApplicationState = &RunTime.Environment.ApplicationState;
 
-	let Workspace = &ApplicationState.Workspace;
-
-	let mut Folders = Workspace.GetWorkSpaceFolders();
+	let mut Folders = (&ApplicationState.Workspace).GetWorkSpaceFolders();
 
 	Folders.retain(|F| F.URI.to_string() != URIStr);
 

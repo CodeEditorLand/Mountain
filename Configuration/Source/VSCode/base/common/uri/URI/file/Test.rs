@@ -46,13 +46,9 @@ fn ArgumentIsPathNotUri() {
 
 	assert_eq!(Payload["path"], json!("/file://path/to/file"));
 
-	let Literal_Percent = Fn("/foo/%A0.txt");
+	assert_eq!(Fn("/foo/%A0.txt")["path"], json!("/foo/%A0.txt"));
 
-	assert_eq!(Literal_Percent["path"], json!("/foo/%A0.txt"));
-
-	let Encoded = Fn("/foo/%2e.txt");
-
-	assert_eq!(Encoded["path"], json!("/foo/%2e.txt"));
+	assert_eq!(Fn("/foo/%2e.txt")["path"], json!("/foo/%2e.txt"));
 }
 
 /// On Windows, backslashes normalize and the drive letter keeps its case in
@@ -64,21 +60,13 @@ fn WindowsDrivePathAndFsPath() {
 
 	assert_eq!(Upper["path"], json!("/C:/win/path"));
 
-	let Lower = Fn("c:/win/path");
+	assert_eq!(Fn("c:/win/path")["path"], json!("/c:/win/path"));
 
-	assert_eq!(Lower["path"], json!("/c:/win/path"));
+	assert_eq!(Fn("c:\\win\\path")["path"], json!("/c:/win/path"));
 
-	let Backslash = Fn("c:\\win\\path");
+	assert_eq!(Fn("C:\\win/path")["path"], json!("/C:/win/path"));
 
-	assert_eq!(Backslash["path"], json!("/c:/win/path"));
-
-	let Mixed = Fn("C:\\win/path");
-
-	assert_eq!(Mixed["path"], json!("/C:/win/path"));
-
-	let Trailing = Fn("c:/win/path/");
-
-	assert_eq!(Trailing["path"], json!("/c:/win/path/"));
+	assert_eq!(Fn("c:/win/path/")["path"], json!("/c:/win/path/"));
 
 	// `fsPath` parity (uri.test.ts:32-40): lowercased drive letter and native
 	// separators, whether the input is a file:// URL or a bare URI path.
@@ -139,13 +127,15 @@ fn WindowsUncAndLiteralPercent() {
 
 	assert_eq!(Unc["path"], json!("/c$/GitDevelopment/express"));
 
-	let Literal = Fn("c:\\test with %\\path");
+	assert_eq!(
+		Fn("c:\\test with %\\path")["path"],
+		json!("/c:/test with %/path")
+	);
 
-	assert_eq!(Literal["path"], json!("/c:/test with %/path"));
-
-	let Escaped = Fn("c:\\test with %25\\path");
-
-	assert_eq!(Escaped["path"], json!("/c:/test with %25/path"));
+	assert_eq!(
+		Fn("c:\\test with %25\\path")["path"],
+		json!("/c:/test with %25/path")
+	);
 
 	let Unicode = Fn("\\\\shäres\\path\\c#\\plugin.json");
 

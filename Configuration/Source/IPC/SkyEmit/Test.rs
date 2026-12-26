@@ -150,11 +150,12 @@ mod Test {
 
 		let Channel = "sky://test/emit-failure-diagnostics";
 
-		let Result = EmitMeasured(Channel, json!({ "a": 1 }), |_, _| {
+		assert_eq!(
+			EmitMeasured(Channel, json!({ "a": 1 }), |_, _| {
+				Err("renderer gone".to_string())
+			}),
 			Err("renderer gone".to_string())
-		});
-
-		assert_eq!(Result, Err("renderer gone".to_string()));
+		);
 
 		let After = Diagnostics::Snapshot();
 

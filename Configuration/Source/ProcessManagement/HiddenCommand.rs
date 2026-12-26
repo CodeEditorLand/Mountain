@@ -33,9 +33,10 @@ pub fn Std(Program:impl AsRef<OsStr>) -> std::process::Command {
 	{
 		use std::os::windows::process::CommandExt;
 
-		const CREATE_NO_WINDOW:u32 = 0x08000000;
-
-		Command.creation_flags(CREATE_NO_WINDOW);
+		Command.creation_flags({
+			let Eliminated:u32 = 0x08000000;
+			Eliminated
+		});
 	}
 
 	Command
@@ -47,9 +48,10 @@ pub fn Tokio(Program:impl AsRef<OsStr>) -> tokio::process::Command {
 
 	#[cfg(windows)]
 	{
-		const CREATE_NO_WINDOW:u32 = 0x08000000;
-
-		Command.creation_flags(CREATE_NO_WINDOW);
+		Command.creation_flags({
+			let Eliminated:u32 = 0x08000000;
+			Eliminated
+		});
 	}
 
 	Command

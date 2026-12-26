@@ -63,28 +63,29 @@ mod SharedPayload {
 
 			let calls = Arc::clone(&calls);
 
-			let callback:ListenerCallback =
-				Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
-					pointers
-						.lock()
-						.expect("pointer log")
-						.push(Arc::as_ptr(&payload) as usize);
+			register(&listeners, "channel", {
+				let Eliminated:ListenerCallback =
+					Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
+						pointers
+							.lock()
+							.expect("pointer log")
+							.push(Arc::as_ptr(&payload) as usize);
 
-					strong_counts
-						.lock()
-						.expect("strong count log")
-						.push(Arc::strong_count(&payload));
+						strong_counts
+							.lock()
+							.expect("strong count log")
+							.push(Arc::strong_count(&payload));
 
-					assert_eq!((&*payload)["message"], json!("hello"));
+						assert_eq!((&*payload)["message"], json!("hello"));
 
-					assert_eq!((&*payload)["items"][index], json!(index));
+						assert_eq!((&*payload)["items"][index], json!(index));
 
-					calls.fetch_add(1, Ordering::SeqCst);
+						calls.fetch_add(1, Ordering::SeqCst);
 
-					Ok(())
-				});
-
-			register(&listeners, "channel", callback);
+						Ok(())
+					});
+				Eliminated
+			});
 		}
 
 		Fanout::Fn(
@@ -107,10 +108,8 @@ mod SharedPayload {
 			"both listeners must see the same Arc payload allocation"
 		);
 
-		let strong_counts = strong_counts.lock().expect("strong count log");
-
 		assert_eq!(
-			&*strong_counts,
+			&*strong_counts.lock().expect("strong count log"),
 			&[2, 2],
 			"one handle in Fanout plus one per-listener handle; no payload clones"
 		);
@@ -129,40 +128,45 @@ mod SharedPayload {
 
 		let reentrant_listeners = Arc::clone(&listeners);
 
-		let reentrant:ListenerCallback =
-			Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
-				let updated = reentrant_listeners.update_or_insert(
-					"channel".to_string(),
-					Vec::new(),
-					|_, channel_listeners, _| {
-						let late:ListenerCallback = Arc::new(|_| Ok(()));
+		register(&listeners, "channel", {
+			let Eliminated:ListenerCallback =
+				Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
+					assert!(
+						reentrant_listeners
+							.update_or_insert(
+								"channel".to_string(),
+								Vec::new(),
+								|_, channel_listeners, _| {
+									channel_listeners.push({
+										let Eliminated:ListenerCallback =
+											Arc::new(|_| Ok(()));
+										Eliminated
+									});
+								},
+							)
+							.is_ok()
+					);
 
-						channel_listeners.push(late);
-					},
-				);
+					assert_eq!(
+						reentrant_listeners
+							.read("channel", |_, channel_listeners| {
+								channel_listeners.len()
+							}),
+						Some(2),
+						"callback must be able to re-lock and update listeners"
+					);
 
-				assert!(updated.is_ok());
+					assert_eq!((&*payload)["message"], json!("hello"));
 
-				assert_eq!(
-					reentrant_listeners
-						.read("channel", |_, channel_listeners| {
-							channel_listeners.len()
-						}),
-					Some(2),
-					"callback must be able to re-lock and update listeners"
-				);
+					done.lock()
+						.expect("completion sender")
+						.send(())
+						.expect("report re-entrant callback");
 
-				assert_eq!((&*payload)["message"], json!("hello"));
-
-				done.lock()
-					.expect("completion sender")
-					.send(())
-					.expect("report re-entrant callback");
-
-				Ok(())
-			});
-
-		register(&listeners, "channel", reentrant);
+					Ok(())
+				});
+			Eliminated
+		});
 
 		let dispatch_listeners = Arc::clone(&listeners);
 
@@ -199,27 +203,29 @@ mod SharedPayload {
 
 		let failing_calls = Arc::clone(&calls);
 
-		let failing:ListenerCallback =
-			Arc::new(move |_:Arc<Value>| -> Result<(), String> {
-				failing_calls.lock().expect("call log").push("failing");
+		register(&listeners, "channel", {
+			let Eliminated:ListenerCallback =
+				Arc::new(move |_:Arc<Value>| -> Result<(), String> {
+					failing_calls.lock().expect("call log").push("failing");
 
-				Err("boom".to_string())
-			});
-
-		register(&listeners, "channel", failing);
+					Err("boom".to_string())
+				});
+			Eliminated
+		});
 
 		let healthy_calls = Arc::clone(&calls);
 
-		let healthy:ListenerCallback =
-			Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
-				healthy_calls.lock().expect("call log").push("healthy");
+		register(&listeners, "channel", {
+			let Eliminated:ListenerCallback =
+				Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
+					healthy_calls.lock().expect("call log").push("healthy");
 
-				assert_eq!((&*payload)["message"], json!("hello"));
+					assert_eq!((&*payload)["message"], json!("hello"));
 
-				Ok(())
-			});
-
-		register(&listeners, "channel", healthy);
+					Ok(())
+				});
+			Eliminated
+		});
 
 		let errors = Arc::new(Mutex::new(Vec::new()));
 
@@ -271,10 +277,11 @@ mod SharedPayload {
 
 		let listeners = Listeners::new();
 
-		let failing:ListenerCallback =
-			Arc::new(|_:Arc<Value>| Err("boom-diag".to_string()));
-
-		register(&listeners, "diag-listener-failure", failing);
+		register(&listeners, "diag-listener-failure", {
+			let Eliminated:ListenerCallback =
+				Arc::new(|_:Arc<Value>| Err("boom-diag".to_string()));
+			Eliminated
+		});
 
 		let errors = Arc::new(Mutex::new(Vec::new()));
 
@@ -314,10 +321,8 @@ mod SharedPayload {
 
 		let Before = Diagnostics::Snapshot();
 
-		let listeners = Listeners::new();
-
 		Fanout::Fn(
-			&listeners,
+			&Listeners::new(),
 			"diag-missing-channel",
 			json!({ "message": "hello" }),
 			|_| {},
@@ -327,13 +332,15 @@ mod SharedPayload {
 
 		assert!(After.metrics.dropped >= Before.metrics.dropped + 1);
 
-		let Gap = After
-			.last_gaps
-			.iter()
-			.find(|Gap| Gap.channel == "diag-missing-channel")
-			.expect("no listeners gap recorded");
-
-		assert_eq!(Gap.kind, Diagnostics::GapKind::NoListeners);
+		assert_eq!(
+			After
+				.last_gaps
+				.iter()
+				.find(|Gap| Gap.channel == "diag-missing-channel")
+				.expect("no listeners gap recorded")
+				.kind,
+			Diagnostics::GapKind::NoListeners
+		);
 	}
 
 	/// A successful fanout counts delivered without a gap, and a local
@@ -344,9 +351,10 @@ mod SharedPayload {
 
 		let listeners = Listeners::new();
 
-		let healthy:ListenerCallback = Arc::new(|_:Arc<Value>| Ok(()));
-
-		register(&listeners, "diag-delivered-channel", healthy);
+		register(&listeners, "diag-delivered-channel", {
+			let Eliminated:ListenerCallback = Arc::new(|_:Arc<Value>| Ok(()));
+			Eliminated
+		});
 
 		let Before = Diagnostics::Snapshot();
 

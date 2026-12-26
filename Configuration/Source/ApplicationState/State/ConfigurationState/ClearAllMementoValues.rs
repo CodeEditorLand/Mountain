@@ -49,10 +49,11 @@ impl Struct {
 			// as the clear. `None` means the actor rejected the write, so no
 			// change event is published.
 			if let Some(Old) = Handle.ClearAllReturningOld().await {
-				let HadEntries = !Old.is_empty();
-
-				self.MementoChangeRegistry
-					.RecordClearAll(Scope, External, HadEntries);
+				self.MementoChangeRegistry.RecordClearAll(
+					Scope,
+					External,
+					!Old.is_empty(),
+				);
 			}
 		}
 	}

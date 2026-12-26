@@ -143,10 +143,9 @@ fn ParityAcrossRandomOrdersDuplicateKeysAndPaging() {
 				for &MaxResults in &Limits {
 					let Expected = FullPage(&Events, Offset, MaxResults);
 
-					let Actual = BoundedPage(&Events, Offset, MaxResults);
-
 					assert_eq!(
-						Actual, Expected,
+						BoundedPage(&Events, Offset, MaxResults),
+						Expected,
 						"seed={Seed} round={Round} offset={Offset} \
 						 max_results={MaxResults}"
 					);

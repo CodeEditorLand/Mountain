@@ -115,9 +115,11 @@ fn Fn() {
 			json!({ "scheme":"file", "fsPath":Target }),
 		];
 
-		let Decoded = Decode::Fn::Fn(Wire, &UriArguments).unwrap().unwrap();
-
-		assert_eq!(Decoded.path(), Source, "{Label} URI");
+		assert_eq!(
+			Decode::Fn::Fn(Wire, &UriArguments).unwrap().unwrap().path(),
+			Source,
+			"{Label} URI"
+		);
 	}
 
 	// Mkdir decodes its directory path.

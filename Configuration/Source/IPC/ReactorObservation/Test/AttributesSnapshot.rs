@@ -83,9 +83,7 @@ fn Fn() {
 	// A failure with a secret-bearing error keeps only metadata.
 	let FailedCommand = "ReactorObservationTest:attributes-failure";
 
-	let Secret = "secret token=abc123";
-
-	Record::Invoke(FailedCommand, false, Some(Secret));
+	Record::Invoke(FailedCommand, false, Some("secret token=abc123"));
 
 	let Failed = Record::SpanAttributes(FailedCommand)
 		.expect("failure attributes retained");

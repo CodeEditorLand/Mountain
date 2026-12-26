@@ -142,12 +142,12 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 	];
 
 	for (Label, Bad) in Cases {
-		let Bytes =
-			serde_json::to_vec(&Bad).expect("serialise malformed manifest");
-
 		assert!(
 			matches!(
-				Signature_Manifest::Fn(&Bytes),
+				Signature_Manifest::Fn(
+					&serde_json::to_vec(&Bad)
+						.expect("serialise malformed manifest")
+				),
 				Err(InstallError::Enum::SignatureManifestInvalid(_))
 			),
 			"expected SignatureManifestInvalid for {Label}"

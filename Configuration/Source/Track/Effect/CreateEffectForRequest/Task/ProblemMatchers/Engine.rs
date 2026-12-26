@@ -141,14 +141,14 @@ impl Struct {
 
 					Pattern.Fill(&mut Captured, &Captures);
 
-					let FileOnly = Pattern.FileOnly
-						|| (Captured.Location.is_none()
-							&& Captured.Line.is_none()
-							&& Captured.File.is_some());
-
-					if let Some(Problem) =
-						BuildProblem(Matcher, FileOnly, &Captured)
-					{
+					if let Some(Problem) = BuildProblem(
+						Matcher,
+						Pattern.FileOnly
+							|| (Captured.Location.is_none()
+								&& Captured.Line.is_none()
+								&& Captured.File.is_some()),
+						&Captured,
+					) {
 						Emitted.push(Problem);
 					}
 				}
@@ -342,9 +342,7 @@ fn BuildProblem(
 
 		let EndLine = NumberOf(Data.EndLine.as_deref());
 
-		let EndColumn = NumberOf(Data.EndColumn.as_deref());
-
-		match (StartColumn, EndColumn) {
+		match (StartColumn, NumberOf(Data.EndColumn.as_deref())) {
 			(Some(StartColumn), Some(EndColumn)) => {
 				(
 					StartLine,
@@ -368,15 +366,13 @@ fn BuildProblem(
 		.and_then(Severity::Enum::FromText)
 		.unwrap_or(Matcher.Severity);
 
-	let Code = Data
-		.Code
-		.as_deref()
-		.map(str::trim)
-		.filter(|Text| !Text.is_empty())
-		.map(str::to_string);
-
 	Some(Problem::Struct {
-		Code,
+		Code:Data
+			.Code
+			.as_deref()
+			.map(str::trim)
+			.filter(|Text| !Text.is_empty())
+			.map(str::to_string),
 		Column,
 		EndColumn,
 		EndLine,
@@ -412,11 +408,12 @@ fn ParseLocation(Text:&str) -> Option<(u32, u32, u32, u32)> {
 	let StartColumn = Parts[1].trim().parse::<u32>().ok()?;
 
 	if Parts.len() > 3 {
-		let EndLine = Parts[2].trim().parse::<u32>().ok()?;
-
-		let EndColumn = Parts[3].trim().parse::<u32>().ok()?;
-
-		Some((StartLine, StartColumn, EndLine, EndColumn))
+		Some((
+			StartLine,
+			StartColumn,
+			Parts[2].trim().parse::<u32>().ok()?,
+			Parts[3].trim().parse::<u32>().ok()?,
+		))
 	} else {
 		Some((StartLine, StartColumn, StartLine, StartColumn))
 	}

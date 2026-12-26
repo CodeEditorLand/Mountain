@@ -53,9 +53,7 @@ pub async fn Fn(
 
 	let ApplicationState = &RunTime.Environment.ApplicationState;
 
-	let Workspace = &ApplicationState.Workspace;
-
-	let mut Folders = Workspace.GetWorkSpaceFolders();
+	let mut Folders = (&ApplicationState.Workspace).GetWorkSpaceFolders();
 
 	let Index = Folders.len();
 

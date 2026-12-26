@@ -35,9 +35,11 @@ fn Fn() {
 	let before = ring.total();
 
 	for index in 0..300 {
-		let method = format!("coverage-test:unknown{}", index);
-
-		ring.record(&method, Decision::Unavailable, "coverage-test");
+		ring.record(
+			&format!("coverage-test:unknown{}", index),
+			Decision::Unavailable,
+			"coverage-test",
+		);
 	}
 
 	assert!(ring.total() >= before + 300);

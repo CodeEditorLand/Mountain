@@ -140,13 +140,7 @@ pub(crate) fn Fn(
 		Format::Json => {
 			let Diagnostics:Vec<Value> = Sorted
 				.iter()
-				.map(|Pair| {
-					let Uri = &Pair.0;
-
-					let Markers = &Pair.1;
-
-					json!({ "markers": Markers, "uri": Uri })
-				})
+				.map(|Pair| json!({ "markers": (&Pair.1), "uri": (&Pair.0) }))
 				.collect();
 
 			json!({
@@ -163,9 +157,7 @@ pub(crate) fn Fn(
 			for Pair in &Sorted {
 				let Uri = &Pair.0;
 
-				let Markers = &Pair.1;
-
-				for Marker in Markers.iter() {
+				for Marker in (&Pair.1).iter() {
 					Results.push(SarifResult(Uri, Marker));
 				}
 			}

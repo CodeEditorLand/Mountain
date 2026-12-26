@@ -112,13 +112,15 @@ fn Fn() {
 
 			std::fs::write(&UriSource, b"uri rename").unwrap();
 
-			let UriArgs = vec![
-				json!({ "scheme":"file", "fsPath":UriSource.to_string_lossy() }),
-				json!({ "scheme":"file", "fsPath":UriTarget.to_string_lossy() }),
-			];
-
 			assert_eq!(
-				Dispatch::Try::Fn(Wire, &UriArgs).await,
+				Dispatch::Try::Fn(
+					Wire,
+					&vec![
+						json!({ "scheme":"file", "fsPath":UriSource.to_string_lossy() }),
+						json!({ "scheme":"file", "fsPath":UriTarget.to_string_lossy() }),
+					]
+				)
+				.await,
 				Some(Ok(Value::Null)),
 				"{Wire} URI"
 			);

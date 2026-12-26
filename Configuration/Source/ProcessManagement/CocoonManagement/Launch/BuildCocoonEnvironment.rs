@@ -268,8 +268,6 @@ use std::collections::HashMap;
 /// `Static/Application`, executable-relative and cwd-relative packaged/dev
 /// layouts.
 fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
-	const Entry:&str = "vs/workbench/api/node/extensionHostProcess.js";
-
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	if let Ok(Explicit) = std::env::var("LAND_VSCODE_OUT") {
@@ -315,7 +313,14 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 
 	Candidates
 		.into_iter()
-		.find(|Each| Each.join(Entry).is_file())
+		.find(|Each| {
+			Each.join({
+				let Eliminated:&str =
+					"vs/workbench/api/node/extensionHostProcess.js";
+				Eliminated
+			})
+			.is_file()
+		})
 		.map(NativePath)
 }
 

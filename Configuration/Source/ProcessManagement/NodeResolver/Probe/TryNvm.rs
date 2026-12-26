@@ -77,15 +77,14 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 		.and_then(|Name| Installed.iter().position(|(Entry, _)| *Entry == Name))
 		.and_then(|Index| Installed.get(Index).cloned());
 
-	let Selected = match SelectedByAlias {
+	(match SelectedByAlias {
 		Some(Found) => Some(Found),
 
 		None => {
 			Installed.into_iter().max_by(|A, B| CompareVersions(&A.0, &B.0))
 		},
-	};
-
-	Selected.map(|(_, Path)| {
+	})
+	.map(|(_, Path)| {
 		ResolvedNode::Struct { Path, Source:NodeSource::Enum::Nvm }
 	})
 }
@@ -153,9 +152,7 @@ fn MatchInstalled(Alias:&str, Installed:&[String]) -> Option<String> {
 
 	let Normalized = Trimmed.trim_start_matches('v');
 
-	let First = Normalized.chars().next()?;
-
-	if !First.is_ascii_digit() {
+	if !Normalized.chars().next()?.is_ascii_digit() {
 		return None;
 	}
 
@@ -179,12 +176,15 @@ fn VersionParts(Version:&str) -> Vec<u64> {
 		.trim_start_matches('v')
 		.split('.')
 		.map(|Part| {
-			let Digits:String = Part
-				.chars()
-				.take_while(|Character| Character.is_ascii_digit())
-				.collect();
-
-			Digits.parse::<u64>().unwrap_or(0)
+			{
+				let Eliminated:String = Part
+					.chars()
+					.take_while(|Character| Character.is_ascii_digit())
+					.collect();
+				Eliminated
+			}
+			.parse::<u64>()
+			.unwrap_or(0)
 		})
 		.collect()
 }

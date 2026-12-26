@@ -14,9 +14,7 @@ fn Fn() {
 
 	assert!(!State.LanguageProviderCancellations.Contains("missing"));
 
-	let Handle = Handle::new();
-
-	assert!(Handle.Snapshot().Cancellations.is_empty());
+	assert!(Handle::new().Snapshot().Cancellations.is_empty());
 }
 
 use crate::ApplicationState::State::FeatureState::State::{

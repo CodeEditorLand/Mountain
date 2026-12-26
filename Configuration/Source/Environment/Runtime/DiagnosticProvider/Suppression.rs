@@ -126,13 +126,12 @@ impl Rule {
 		}
 
 		if let Some(TagPattern) = self.Tag {
-			let HasTag = Marker
+			if !Marker
 				.Tags
 				.as_ref()
 				.map(|Tags| Tags.contains(&TagPattern))
-				.unwrap_or(false);
-
-			if !HasTag {
+				.unwrap_or(false)
+			{
 				return false;
 			}
 		}

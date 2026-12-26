@@ -66,13 +66,14 @@ fn Fn() {
 		// The process-global free functions share one handle and one store.
 		let _ = ExtensionMetadata::Clear::Fn().await;
 
-		let Merged = ExtensionMetadata::Merge::Fn(
-			"publisher.global-outside",
-			&Fields(json!({"pinned": true})),
-		)
-		.await;
-
-		assert_eq!(Merged, json!({"pinned": true}));
+		assert_eq!(
+			ExtensionMetadata::Merge::Fn(
+				"publisher.global-outside",
+				&Fields(json!({"pinned": true})),
+			)
+			.await,
+			json!({"pinned": true})
+		);
 
 		assert_eq!(
 			ExtensionMetadata::Get::Fn("publisher.global-outside"),

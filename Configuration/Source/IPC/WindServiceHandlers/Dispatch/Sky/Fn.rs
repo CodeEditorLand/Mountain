@@ -254,9 +254,14 @@ pub async fn Fn(
 
 	#[cfg(feature = "ReactorDiagnostics")]
 	{
-		let GroupsSnapshot =
-			RunTime.Environment.ApplicationState.Feature.Markers.Handle.Groups(
-				|Groups| {
+		SCMGroupCount = ReplaySCMGroups(
+			&RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.Markers
+				.Handle
+				.Groups(|Groups| {
 					let Snapshot = bbtree::BBTreeMap::new();
 
 					for (Handle, ProviderGroups) in Groups.iter() {
@@ -265,11 +270,7 @@ pub async fn Fn(
 					}
 
 					Snapshot
-				},
-			);
-
-		SCMGroupCount = ReplaySCMGroups(
-			&GroupsSnapshot,
+				}),
 			&ProviderIdentifierByHandle,
 			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 		);

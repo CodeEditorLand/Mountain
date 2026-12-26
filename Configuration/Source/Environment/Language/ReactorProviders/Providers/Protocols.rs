@@ -198,10 +198,8 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 			continue;
 		}
 
-		let shape = Shape_Name(target, proxy.Interface.as_str());
-
 		manifest_targets_by_shape
-			.entry(shape)
+			.entry(Shape_Name(target, proxy.Interface.as_str()))
 			.or_default()
 			.insert(target.to_string());
 
@@ -251,7 +249,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 	let mut descriptors = Vec::new();
 
 	for shape in shapes {
-		let target = manifest_targets_by_shape
+		let Some(target) = manifest_targets_by_shape
 			.get(&shape)
 			.and_then(|targets| targets.iter().next())
 			.cloned()
@@ -260,9 +258,8 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 					.get(&shape)
 					.and_then(|targets| targets.iter().next())
 					.cloned()
-			});
-
-		let Some(target) = target else {
+			})
+		else {
 			continue;
 		};
 
@@ -390,17 +387,12 @@ pub(crate) fn Match_Protocol(
 		let mut contains_candidate = false;
 
 		for method in &protocol.methods {
-			let token = Normalize(&method.name);
-
-			if token.contains(candidate.as_str()) {
+			if Normalize(&method.name).contains(candidate.as_str()) {
 				contains_candidate = true;
 			}
 
-			let without_dollar =
-				method.name.strip_prefix('$').unwrap_or(&method.name);
-
 			method_words.extend(
-				Words(without_dollar)
+				Words(method.name.strip_prefix('$').unwrap_or(&method.name))
 					.into_iter()
 					.filter(|word| word.len() >= 4),
 			);

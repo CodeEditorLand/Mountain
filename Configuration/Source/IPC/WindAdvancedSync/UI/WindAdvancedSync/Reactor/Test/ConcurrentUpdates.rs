@@ -373,10 +373,11 @@ fn test_concurrent_updates() {
 		let mut Uptimes = Vec::new();
 
 		for Task in Tasks {
-			let Payload = Task.await.expect("tick task");
-
-			Uptimes
-				.push(Payload["connection_uptime"].as_u64().expect("uptime"));
+			Uptimes.push(
+				Task.await.expect("tick task")["connection_uptime"]
+					.as_u64()
+					.expect("uptime"),
+			);
 		}
 
 		Uptimes.sort();

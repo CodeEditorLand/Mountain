@@ -86,16 +86,17 @@ impl Handle {
 			return;
 		}
 
-		let Initial = {
-			let Snapshot = self.Snapshot.borrow();
-
-			Arc::clone(&*Snapshot)
-		};
-
 		let ActorSnapshot = self.Snapshot.clone();
 
 		let (Actor, _Task) = spawn(
-			IDCounterReactor::new(Initial, ActorSnapshot),
+			IDCounterReactor::new(
+				{
+					let Snapshot = self.Snapshot.borrow();
+
+					Arc::clone(&*Snapshot)
+				},
+				ActorSnapshot,
+			),
 			CommandCapacity,
 			|_Event:()| {},
 		);
@@ -148,10 +149,8 @@ impl Handle {
 						Arc::clone(&*Snapshot)
 					};
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						IDCounterReactor::new(Initial, ActorSnapshot),
+						IDCounterReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

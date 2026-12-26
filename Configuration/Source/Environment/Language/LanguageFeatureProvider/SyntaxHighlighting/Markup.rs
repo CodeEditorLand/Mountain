@@ -184,13 +184,11 @@ pub fn Fn(Source:&str, IsHtml:bool, Sink:&mut Sink) {
 			}
 
 			if Inner == b'"' || Inner == b'\'' {
-				let Close = if Inner == b'"' { "\"" } else { "'" };
-
 				Cursor = Scan::DelimitedEnd(
 					Source,
 					Cursor,
 					1,
-					Close,
+					if Inner == b'"' { "\"" } else { "'" },
 					true,
 					false,
 					false,
@@ -256,11 +254,11 @@ pub fn Fn(Source:&str, IsHtml:bool, Sink:&mut Sink) {
 			let LowerName = Name.to_ascii_lowercase();
 
 			if LowerName == "script" || LowerName == "style" {
-				let CloseNeedle = format!("</{}", LowerName);
-
-				if let Some(Offset) =
-					FindIgnoreAsciiCase(Source, Cursor, &CloseNeedle)
-				{
+				if let Some(Offset) = FindIgnoreAsciiCase(
+					Source,
+					Cursor,
+					&format!("</{}", LowerName),
+				) {
 					let Inner = &Source[Cursor..Offset];
 
 					if !Inner.is_empty() {
@@ -342,7 +340,9 @@ fn FindUntil(Source:&str, From:usize, Needle:&str) -> Option<usize> {
 /// Absolute byte index of the first ASCII-case-insensitive occurrence of the
 /// already-lowercase `Needle` at or after `From`.
 fn FindIgnoreAsciiCase(Source:&str, From:usize, Needle:&str) -> Option<usize> {
-	let Haystack = Source.get(From..)?.to_ascii_lowercase();
-
-	Haystack.find(Needle).map(|Offset| From + Offset)
+	Source
+		.get(From..)?
+		.to_ascii_lowercase()
+		.find(Needle)
+		.map(|Offset| From + Offset)
 }

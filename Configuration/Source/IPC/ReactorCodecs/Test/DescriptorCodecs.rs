@@ -178,9 +178,10 @@ fn All_Twelve_Wires_Have_Descriptor_Codecs() {
 			.find(|Codec| Codec.wire == Command.wire)
 			.expect("file codec in the central table");
 
-		let Found = DescriptorCodec::For(Command.wire).expect("codec for wire");
-
-		assert_eq!(&Found, Codec);
+		assert_eq!(
+			&DescriptorCodec::For(Command.wire).expect("codec for wire"),
+			Codec
+		);
 
 		assert_eq!(Codec.args.len(), Command.args.len());
 
@@ -720,11 +721,13 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
 		DescriptorCodec::For("file:writeFile").expect("file:writeFile codec");
 
 	for Bad in [json!(42), json!(true), json!({"buffer": 42})] {
-		let Args = vec![json!("/tmp/a"), Bad.clone()];
-
-		let Error = Write.Validate_Args_For_Decode(&Args).unwrap_err();
-
-		assert_eq!(Error.path, vec!["args".to_string(), "[1]".to_string()]);
+		assert_eq!(
+			Write
+				.Validate_Args_For_Decode(&vec![json!("/tmp/a"), Bad.clone()])
+				.unwrap_err()
+				.path,
+			vec!["args".to_string(), "[1]".to_string()]
+		);
 	}
 
 	// Decode mode accepts every BufferBytes content form and URI path.

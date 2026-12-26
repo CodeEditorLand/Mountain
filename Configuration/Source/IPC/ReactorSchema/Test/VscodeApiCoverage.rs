@@ -83,15 +83,16 @@ fn Fn() {
 			Signatures += 1;
 		}
 
-		let Expected_Contract = if Parsed.return_kind == ReturnKind::Event
-			|| Name.starts_with("onDid")
-		{
-			Contract::Event()
-		} else {
-			Contract::Request().cancellable(true)
-		};
-
-		assert_eq!(Descriptor.contract, Expected_Contract);
+		assert_eq!(
+			Descriptor.contract,
+			(if Parsed.return_kind == ReturnKind::Event
+				|| Name.starts_with("onDid")
+			{
+				Contract::Event()
+			} else {
+				Contract::Request().cancellable(true)
+			})
+		);
 
 		assert_eq!(Descriptor.provider, Facts::Text(Row, "Provider"));
 
@@ -114,15 +115,15 @@ fn Fn() {
 
 	let Summary = Current.summary();
 
-	let Expected_Thenables = Rows
-		.iter()
-		.filter(|Row| {
-			Signature::Parse(&Facts::Text(Row, "Signature")).return_kind
-				== ReturnKind::Thenable
-		})
-		.count();
-
-	assert_eq!(Summary.thenables, Expected_Thenables);
+	assert_eq!(
+		Summary.thenables,
+		Rows.iter()
+			.filter(|Row| {
+				Signature::Parse(&Facts::Text(Row, "Signature")).return_kind
+					== ReturnKind::Thenable
+			})
+			.count()
+	);
 
 	#[allow(unused_mut)]
 	let mut Synthesized = 0usize;

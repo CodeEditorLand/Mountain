@@ -15,7 +15,7 @@ pub(crate) async fn Fn(
 
 	TerminalID:u64,
 ) {
-	let Result_ = {
+	if let Err(Error) = {
 		#[cfg(feature = "ReactorProviders")]
 		{
 			let _ = Provider;
@@ -43,9 +43,7 @@ pub(crate) async fn Fn(
 				)
 				.await
 		}
-	};
-
-	if let Err(Error) = Result_ {
+	} {
 		dev_log!(
 			"terminal",
 			"warn: [TerminalProvider] $startExtensionTerminal failed ID={}: {}",

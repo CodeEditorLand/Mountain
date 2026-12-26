@@ -330,9 +330,8 @@ fn MatchesMultiLineLoopedStylishPattern() {
 /// capture into Warning + code.
 #[test]
 fn MatchesMultiLineStylishSeverityLetter() {
-	let Matchers = ResolveAll(&[json!("$jshint-stylish")], "workspace");
-
-	let mut Engine = Engine::New(Matchers);
+	let mut Engine =
+		Engine::New(ResolveAll(&[json!("$jshint-stylish")], "workspace"));
 
 	Engine.PushLine("src/a.js");
 
@@ -514,10 +513,12 @@ fn CompilesEveryBuiltinMatcherAndPattern() {
 		"eslint-stylish",
 		"go",
 	] {
-		let Resolved =
-			Matcher::Resolve(&json!(format!("${}", Name)), "workspace");
-
-		assert!(Resolved.is_some(), "built-in matcher ${} must resolve", Name);
+		assert!(
+			Matcher::Resolve(&json!(format!("${}", Name)), "workspace")
+				.is_some(),
+			"built-in matcher ${} must resolve",
+			Name
+		);
 	}
 
 	for Name in [
@@ -534,12 +535,15 @@ fn CompilesEveryBuiltinMatcherAndPattern() {
 		"eslint-stylish",
 		"go",
 	] {
-		let Resolved = Matcher::Resolve(
-			&json!({ "owner": "probe", "pattern": format!("${}", Name) }),
-			"workspace",
+		assert!(
+			Matcher::Resolve(
+				&json!({ "owner": "probe", "pattern": format!("${}", Name) }),
+				"workspace",
+			)
+			.is_some(),
+			"built-in pattern ${} must resolve",
+			Name
 		);
-
-		assert!(Resolved.is_some(), "built-in pattern ${} must resolve", Name);
 	}
 }
 

@@ -195,10 +195,11 @@ fn MinimalEncodingPreservesDelimitersAndRuns() {
 		);
 	}
 
-	let Long = format!("prefix?{Suffix}#tail");
-
 	assert_eq!(
-		Fn_With(&json!({ "scheme": "test", "path": Long }), true),
+		Fn_With(
+			&json!({ "scheme": "test", "path": format!("prefix?{Suffix}#tail") }),
+			true
+		),
 		format!("test:prefix%3F{Suffix}%23tail")
 	);
 }
@@ -320,11 +321,9 @@ fn DriveLetterNormalization() {
 	for Scheme in ["http", "https", "HtTp", "HTTPS"] {
 		let Parsed = parse::Fn(&format!("{Scheme}://example.test/C:/Secret"));
 
-		let Normal = format!("{Scheme}://example.test/C%3A/Secret");
-
 		let Minimal = format!("{Scheme}://example.test/C:/Secret");
 
-		assert_eq!(Fn(&Parsed), Normal);
+		assert_eq!(Fn(&Parsed), format!("{Scheme}://example.test/C%3A/Secret"));
 
 		assert_eq!(Fn_With(&Parsed, true), Minimal);
 
@@ -361,13 +360,15 @@ fn EscapingAndRoundTrip() {
 
 	assert_eq!(Fn(&parse::Fn("file://some/%A0.txt")), "file://some/%25A0.txt");
 
-	let Malformed = parse::Fn(&Fn(&file::Fn("/foo/%A0.txt")));
+	assert_eq!(
+		parse::Fn(&Fn(&file::Fn("/foo/%A0.txt")))["path"],
+		json!("/foo/%A0.txt")
+	);
 
-	assert_eq!(Malformed["path"], json!("/foo/%A0.txt"));
-
-	let Escaped = parse::Fn(&Fn(&file::Fn("/foo/%2e.txt")));
-
-	assert_eq!(Escaped["path"], json!("/foo/%2e.txt"));
+	assert_eq!(
+		parse::Fn(&Fn(&file::Fn("/foo/%2e.txt")))["path"],
+		json!("/foo/%2e.txt")
+	);
 }
 
 /// Query and fragment encoding round-trips through `parse`
@@ -383,9 +384,7 @@ fn QueryAndFragmentRoundTrip() {
 
 	assert_eq!(Fn(&Uri), "https://go.microsoft.com/fwlink/?LinkId%3D518008");
 
-	let Again = parse::Fn(&Fn(&Uri));
-
-	assert_eq!(Again["query"], Uri["query"]);
+	assert_eq!(parse::Fn(&Fn(&Uri))["query"], Uri["query"]);
 
 	let Uri =
 		parse::Fn("https://go.microsoft.com/fwlink/?LinkId=518008&foö&ké¥=üü");

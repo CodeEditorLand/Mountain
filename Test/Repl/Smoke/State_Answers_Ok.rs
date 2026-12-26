@@ -35,11 +35,13 @@ fn Fn() {
 		);
 	}
 
-	let Pid = Field(&Reply, "pid")
-		.and_then(|Each| Each.parse::<u32>().ok())
-		.unwrap_or(0);
-
-	assert!(Pid > 0, "`state` pid must be a positive process id: {Reply:?}");
+	assert!(
+		Field(&Reply, "pid")
+			.and_then(|Each| Each.parse::<u32>().ok())
+			.unwrap_or(0)
+			> 0,
+		"`state` pid must be a positive process id: {Reply:?}"
+	);
 }
 
 use crate::Support::{

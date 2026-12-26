@@ -57,19 +57,19 @@ fn ActiveRouter() -> &'static ReplayRouter {
 	Router.get_or_init(|| {
 		let Count = ShardCount();
 
-		let Shards = (0..Count)
-			.map(|_| {
-				let (Handle, _Runner) = spawn(
-					ReplayShard::new(MaxBufferedBytes),
-					MailboxCapacity,
-					|_Event:ReplayEvent| {},
-				);
+		ReplayRouter::new(
+			(0..Count)
+				.map(|_| {
+					let (Handle, _Runner) = spawn(
+						ReplayShard::new(MaxBufferedBytes),
+						MailboxCapacity,
+						|_Event:ReplayEvent| {},
+					);
 
-				Handle
-			})
-			.collect();
-
-		ReplayRouter::new(Shards)
+					Handle
+				})
+				.collect(),
+		)
 	})
 }
 
@@ -308,9 +308,7 @@ mod Tests {
 			AppendTasks.push(tokio::spawn(async move {
 				let Chunk = format!("[{Index:02}]");
 
-				let Live = Append(Fourth, Chunk.as_bytes()).await;
-
-				(Index, Live)
+				(Index, Append(Fourth, Chunk.as_bytes()).await)
 			}));
 		}
 

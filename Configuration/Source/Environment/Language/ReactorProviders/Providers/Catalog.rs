@@ -152,13 +152,12 @@ impl Catalog {
 		for &(wire, kind) in
 			crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::MainRegistration::Const
 		{
-			let builder = kinds.entry(kind as u8).or_insert_with(|| KindBuilder {
+
+			kinds.entry(kind as u8).or_insert_with(|| KindBuilder {
 				kind,
 
 				wires:Vec::new(),
-			});
-
-			builder.wires.push(RegistrationWire {
+			}).wires.push(RegistrationWire {
 				wire,
 
 				table:"MainThreadLanguageFeaturesShape",
@@ -170,13 +169,12 @@ impl Catalog {
 		for &(wire, kind) in
 			crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Const
 		{
-			let builder = kinds.entry(kind as u8).or_insert_with(|| KindBuilder {
+
+			kinds.entry(kind as u8).or_insert_with(|| KindBuilder {
 				kind,
 
 				wires:Vec::new(),
-			});
-
-			builder.wires.push(RegistrationWire {
+			}).wires.push(RegistrationWire {
 				wire,
 
 				table:"LegacyNotification",
@@ -191,15 +189,15 @@ impl Catalog {
 		// Track tables. Every row is gated by the generated manifest and
 		// Water's RPC table.
 		for (kind, wire) in Relay_Kinds() {
-			let builder = kinds
+			kinds
 				.entry(kind as u8)
-				.or_insert_with(|| KindBuilder { kind, wires:Vec::new() });
-
-			builder.wires.push(RegistrationWire {
-				wire,
-				table:"GeneratedProviderSurface",
-				water_surface:None,
-			});
+				.or_insert_with(|| KindBuilder { kind, wires:Vec::new() })
+				.wires
+				.push(RegistrationWire {
+					wire,
+					table:"GeneratedProviderSurface",
+					water_surface:None,
+				});
 		}
 
 		let mut descriptors = Vec::with_capacity(kinds.len());
@@ -214,18 +212,6 @@ impl Catalog {
 
 		let referenced_protocols:std::collections::BTreeSet<String> =
 			apis.iter().filter_map(|api| api.protocol.clone()).collect();
-
-		let protocols:Vec<ProtocolDescriptor> = all_protocols
-			.into_iter()
-			.filter(|protocol| {
-				// `ExtHostLanguageFeatures` is catalogued as the provider kind
-				// descriptors above, not as a second protocol descriptor.
-				protocol.key != "ExtHostLanguageFeatures"
-					&& (protocol.has_provider_callback()
-						|| referenced_protocols.contains(&protocol.key)
-						|| Protocols::Serves_Provider_Request(protocol))
-			})
-			.collect();
 
 		let (water_invocations, water_registrations) = Water_Counts();
 
@@ -290,7 +276,21 @@ impl Catalog {
 
 			apis,
 
-			protocols,
+			protocols:{
+				let Eliminated:Vec<ProtocolDescriptor> = all_protocols
+					.into_iter()
+					.filter(|protocol| {
+						// `ExtHostLanguageFeatures` is catalogued as the
+						// provider kind descriptors above, not as a second
+						// protocol descriptor.
+						protocol.key != "ExtHostLanguageFeatures"
+							&& (protocol.has_provider_callback()
+								|| referenced_protocols.contains(&protocol.key)
+								|| Protocols::Serves_Provider_Request(protocol))
+					})
+					.collect();
+				Eliminated
+			},
 
 			water_invocations,
 
@@ -442,9 +442,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 	let mut water_invocations = Vec::new();
 
 	for method in &invocation_methods {
-		let listed = Water_Invocation_Surface(method);
-
-		match listed {
+		match Water_Invocation_Surface(method) {
 			Some(surface) => water_invocations.push(surface),
 
 			None => {
@@ -579,9 +577,7 @@ fn Collect_Apis(
 					continue;
 				}
 
-				let key = format!("{namespace}.{name}");
-
-				rows.entry(key).or_insert((
+				rows.entry(format!("{namespace}.{name}")).or_insert((
 					namespace.to_string(),
 					name.to_string(),
 					"vscode-dts.json".to_string(),
@@ -606,9 +602,6 @@ fn Collect_Apis(
 
 			let feature_surface = kind_descriptor
 				.and_then(|descriptor| descriptor.feature_surface);
-
-			let invocation_method = kind_descriptor
-				.and_then(|descriptor| descriptor.primary_invocation);
 
 			let schema_present = Schema_Has(&key);
 
@@ -635,7 +628,8 @@ fn Collect_Apis(
 
 				feature_surface,
 
-				invocation_method,
+				invocation_method:kind_descriptor
+					.and_then(|descriptor| descriptor.primary_invocation),
 
 				water_surface,
 
@@ -689,9 +683,8 @@ fn Match_Kind(
 ) -> Option<ProviderType::Enum> {
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
-	let member = stripped.strip_suffix("Provider").unwrap_or(stripped);
-
-	let candidate = Normalize(member);
+	let candidate =
+		Normalize(stripped.strip_suffix("Provider").unwrap_or(stripped));
 
 	if candidate.len() < 4 {
 		return None;
@@ -707,11 +700,10 @@ fn Match_Kind(
 				continue;
 			}
 
-			let matches = candidate == token
+			if !(candidate == token
 				|| candidate.starts_with(&token)
-				|| token.starts_with(&candidate);
-
-			if !matches {
+				|| token.starts_with(&candidate))
+			{
 				continue;
 			}
 
@@ -737,12 +729,11 @@ fn Wire_Token(wire:&str) -> String {
 
 	let stripped = normalized.strip_prefix("register").unwrap_or(&normalized);
 
-	let stripped = stripped
+	stripped
 		.strip_suffix("provider")
 		.or_else(|| stripped.strip_suffix("support"))
-		.unwrap_or(stripped);
-
-	stripped.to_string()
+		.unwrap_or(stripped)
+		.to_string()
 }
 
 /// Lowercase ASCII alphanumerics of `text`, dropping every other character.
@@ -791,11 +782,10 @@ fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
 fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 	let expected = format!("Reverse/{wire}/Request");
 
-	let declared = crate::Generated_Transport::Entries()
+	if !crate::Generated_Transport::Entries()
 		.iter()
-		.any(|entry| entry.ID == expected && entry.Handler.Wire == wire);
-
-	if !declared {
+		.any(|entry| entry.ID == expected && entry.Handler.Wire == wire)
+	{
 		return false;
 	}
 

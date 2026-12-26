@@ -38,12 +38,12 @@ use super::{
 
 /// Parses the compact JSON payload of an `ok ` or `err ` reply.
 fn Payload(Line:&str) -> Value {
-	let Text = Line
-		.strip_prefix("ok ")
-		.or_else(|| Line.strip_prefix("err "))
-		.unwrap_or("");
-
-	serde_json::from_str(Text).unwrap_or(Value::Null)
+	serde_json::from_str(
+		Line.strip_prefix("ok ")
+			.or_else(|| Line.strip_prefix("err "))
+			.unwrap_or(""),
+	)
+	.unwrap_or(Value::Null)
 }
 
 /// Asserts the reply is one of the structured `ok <json>` / `err <json>` lines.
@@ -149,17 +149,14 @@ fn Malformed_Json_Request_Becomes_A_Parse_Error_Reply() {
 
 	assert_eq!(Payload(&Line)["kind"], "parse");
 
-	let Missing = Answer::Fn("{\"method\":\"x\"}");
+	assert_eq!(Payload(&Answer::Fn("{\"method\":\"x\"}"))["kind"], "usage");
 
-	assert_eq!(Payload(&Missing)["kind"], "usage");
+	assert_eq!(Payload(&Answer::Fn("{\"form\":7}"))["kind"], "usage");
 
-	let NonString = Answer::Fn("{\"form\":7}");
-
-	assert_eq!(Payload(&NonString)["kind"], "usage");
-
-	let Unknown = Answer::Fn("{\"form\":\"nope\"}");
-
-	assert_eq!(Unknown, "refused: unknown form `nope`");
+	assert_eq!(
+		Answer::Fn("{\"form\":\"nope\"}"),
+		"refused: unknown form `nope`"
+	);
 }
 
 #[test]
@@ -183,10 +180,8 @@ fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
 
 	assert!(Parsed.Json.is_none());
 
-	let Backslashes = Request::Words(r"C:\Temp\file --x");
-
 	assert_eq!(
-		Backslashes,
+		Request::Words(r"C:\Temp\file --x"),
 		vec![r"C:\Temp\file".to_string(), "--x".to_string()]
 	);
 }
@@ -200,9 +195,10 @@ fn Json_Request_Carries_Form_And_Fields() {
 
 	assert!(Parsed.Args.is_empty());
 
-	let Json = Parsed.Json.expect("JSON request keeps its object");
-
-	assert_eq!(Json["method"], "nativeHost:getOSColorScheme");
+	assert_eq!(
+		Parsed.Json.expect("JSON request keeps its object")["method"],
+		"nativeHost:getOSColorScheme"
+	);
 }
 
 #[test]
@@ -275,9 +271,7 @@ fn Help_Catalog_Lists_Every_Structured_Form() {
 
 	assert!(One["usage"].as_str().unwrap_or("").starts_with("call <method>"));
 
-	let Alias = Structured(&Answer::Fn("help features"));
-
-	assert_eq!(Alias["form"], "gates");
+	assert_eq!(Structured(&Answer::Fn("help features"))["form"], "gates");
 
 	let Unknown = Answer::Fn("help nonsense");
 
@@ -439,40 +433,36 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 
 #[test]
 fn Call_And_Eval_Refuse_Missing_Arguments_Before_Touching_Handles() {
-	let NoMethod = Answer::Fn("call");
+	assert_eq!(Payload(&Answer::Fn("call"))["kind"], "usage");
 
-	assert_eq!(Payload(&NoMethod)["kind"], "usage");
+	assert_eq!(
+		Payload(&Answer::Fn("call nativeHost:getOSColorScheme {not-json"))["kind"],
+		"parse"
+	);
 
-	let BadParams = Answer::Fn("call nativeHost:getOSColorScheme {not-json");
+	assert_eq!(
+		Payload(&Answer::Fn("{\"form\":\"call\",\"params\":[]}"))["kind"],
+		"usage"
+	);
 
-	assert_eq!(Payload(&BadParams)["kind"], "parse");
+	assert_eq!(Payload(&Answer::Fn("eval"))["kind"], "usage");
 
-	let JsonMissing = Answer::Fn("{\"form\":\"call\",\"params\":[]}");
-
-	assert_eq!(Payload(&JsonMissing)["kind"], "usage");
-
-	let NoJs = Answer::Fn("eval");
-
-	assert_eq!(Payload(&NoJs)["kind"], "usage");
-
-	let JsonNoJs = Answer::Fn("{\"form\":\"eval\"}");
-
-	assert_eq!(Payload(&JsonNoJs)["kind"], "usage");
+	assert_eq!(Payload(&Answer::Fn("{\"form\":\"eval\"}"))["kind"], "usage");
 }
 
 #[test]
 fn Ui_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
-	let NoCommand = Answer::Fn("ui");
+	assert_eq!(Payload(&Answer::Fn("ui"))["kind"], "usage");
 
-	assert_eq!(Payload(&NoCommand)["kind"], "usage");
+	assert_eq!(
+		Payload(&Answer::Fn("{\"form\":\"ui\",\"args\":[]}"))["kind"],
+		"usage"
+	);
 
-	let JsonMissing = Answer::Fn("{\"form\":\"ui\",\"args\":[]}");
-
-	assert_eq!(Payload(&JsonMissing)["kind"], "usage");
-
-	let BadArgs = Answer::Fn("ui workbench.action.showCommands {not-json");
-
-	assert_eq!(Payload(&BadArgs)["kind"], "parse");
+	assert_eq!(
+		Payload(&Answer::Fn("ui workbench.action.showCommands {not-json"))["kind"],
+		"parse"
+	);
 
 	// Valid usage with no attached AppHandle: both forms report not_ready
 	// before any script is injected.
@@ -480,17 +470,11 @@ fn Ui_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
 
 	assert_eq!(Payload(&Ui)["kind"], "not_ready");
 
-	let Icons = Answer::Fn("icons");
+	assert_eq!(Payload(&Answer::Fn("icons"))["kind"], "not_ready");
 
-	assert_eq!(Payload(&Icons)["kind"], "not_ready");
+	assert_eq!(Payload(&Answer::Fn("commands workbench"))["kind"], "not_ready");
 
-	let Commands = Answer::Fn("commands workbench");
-
-	assert_eq!(Payload(&Commands)["kind"], "not_ready");
-
-	let Registry = Answer::Fn("commands registry");
-
-	assert_eq!(Payload(&Registry)["kind"], "not_ready");
+	assert_eq!(Payload(&Answer::Fn("commands registry"))["kind"], "not_ready");
 }
 
 #[test]
@@ -772,24 +756,26 @@ fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
 
 	assert!(FromModels.Model("file:///missing.ts").is_none());
 
-	let FromGroups = Forms::Snapshot::Documents::Live {
-		Available:true,
-
-		Via:Some("editor-groups".to_string()),
-
-		Models:vec![],
-
-		Editors:vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()],
-
-		Active:None,
-
-		Groups:Some(2),
-
-		Reason:None,
-	};
-
 	assert_eq!(
-		FromGroups.Uris(),
+		Forms::Snapshot::Documents::Live {
+			Available:true,
+
+			Via:Some("editor-groups".to_string()),
+
+			Models:vec![],
+
+			Editors:vec![
+				"file:///x.ts".to_string(),
+				"file:///y.ts".to_string()
+			],
+
+			Active:None,
+
+			Groups:Some(2),
+
+			Reason:None,
+		}
+		.Uris(),
 		vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()]
 	);
 }
@@ -805,17 +791,19 @@ fn Workspace_Settings_Parse_Is_Plain_Json_Only() {
 
 	assert_eq!(Parsed["files.exclude"]["**/target"], true);
 
-	let NotObject = Forms::Snapshot::Configuration::ParseSettings("[1, 2]")
-		.expect_err("an array is not a settings object");
+	assert!(
+		Forms::Snapshot::Configuration::ParseSettings("[1, 2]")
+			.expect_err("an array is not a settings object")
+			.contains("not a JSON object")
+	);
 
-	assert!(NotObject.contains("not a JSON object"));
-
-	let Jsonc = Forms::Snapshot::Configuration::ParseSettings(
-		"{\n // comment\n \"editor.tabSize\": 4\n}",
-	)
-	.expect_err("JSONC comments are not plain JSON");
-
-	assert!(Jsonc.contains("not plain JSON"));
+	assert!(
+		Forms::Snapshot::Configuration::ParseSettings(
+			"{\n // comment\n \"editor.tabSize\": 4\n}",
+		)
+		.expect_err("JSONC comments are not plain JSON")
+		.contains("not plain JSON")
+	);
 }
 
 #[test]
@@ -844,12 +832,13 @@ fn Outcome_Decodes_Success_And_Error_Envelopes_From_Both_Transports() {
 fn Result_Command_Completes_A_Pending_Callback_Slot() {
 	let Id = Callbacks::Register();
 
-	let Reply = ResultCommand::DebugREPLResult(
-		Id,
-		json!({"ok": true, "undefined": false, "value": "relayed"}),
+	assert_eq!(
+		ResultCommand::DebugREPLResult(
+			Id,
+			json!({"ok": true, "undefined": false, "value": "relayed"}),
+		),
+		Ok(json!({"accepted": true}))
 	);
-
-	assert_eq!(Reply, Ok(json!({"accepted": true})));
 
 	assert_eq!(Callbacks::Wait(Id, 100), Some(Ok((json!("relayed"), false))));
 
@@ -918,12 +907,15 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_Json_Buttons() {
 
 	assert_eq!(Fallback.Value["type"], "info");
 
-	let DetailOnly = Request::Parse("alert --detail \"Only detail\"")
-		.expect("request parses");
-
-	let FromDetail = Forms::Alert::Build(&DetailOnly).expect("options build");
-
-	assert_eq!(FromDetail.Message, "Only detail");
+	assert_eq!(
+		Forms::Alert::Build(
+			&Request::Parse("alert --detail \"Only detail\"")
+				.expect("request parses")
+		)
+		.expect("options build")
+		.Message,
+		"Only detail"
+	);
 
 	let Json = Request::Parse(
 		"{\"form\":\"alert\",\"message\":\"Save?\",\"title\":\"Land\",\"type\":\"error\",\"buttons\":[\"Save\",\"Cancel\"],\"cancelId\":1,\"wait\":true,\"timeout_ms\":99}",

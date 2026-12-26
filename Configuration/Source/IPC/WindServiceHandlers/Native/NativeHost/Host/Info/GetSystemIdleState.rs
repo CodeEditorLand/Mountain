@@ -75,9 +75,9 @@ pub fn Fn() -> Result<Value, String> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Idle = super::GetSystemIdleTime::Fn()?.as_u64().unwrap_or(0);
-
-		Ok(json!(State_From_Idle_Ms(Some(Idle))))
+		Ok(json!(State_From_Idle_Ms(Some(
+			super::GetSystemIdleTime::Fn()?.as_u64().unwrap_or(0)
+		))))
 	}
 
 	#[cfg(target_os = "linux")]

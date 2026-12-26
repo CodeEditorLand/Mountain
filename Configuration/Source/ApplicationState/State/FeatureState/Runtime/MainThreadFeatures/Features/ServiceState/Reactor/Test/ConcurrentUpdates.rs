@@ -211,9 +211,10 @@ fn Fn() {
 			Task.await.expect("append task");
 		}
 
-		let Log = First.Get("log").expect("log array");
-
-		assert_eq!(Log.as_array().map(Vec::len), Some(32));
+		assert_eq!(
+			First.Get("log").expect("log array").as_array().map(Vec::len),
+			Some(32)
+		);
 
 		assert_eq!(First.Len(), 11);
 

@@ -6,7 +6,7 @@ fn Fn() {
 
 	let (Declared, _) = Features();
 
-	let Modules = [
+	for (Feature, Parent, Module_File) in [
 		(
 			"ReactorCoverage",
 			"Configuration/Source/IPC.rs",
@@ -37,9 +37,7 @@ fn Fn() {
 			"Configuration/Source/Environment/Language.rs",
 			"Configuration/Source/Environment/Language/ReactorProviders.rs",
 		),
-	];
-
-	for (Feature, Parent, Module_File) in Modules {
+	] {
 		assert!(
 			Declared.contains(Feature),
 			"module feature {Feature} is not declared in Cargo.toml"
@@ -52,14 +50,12 @@ fn Fn() {
 
 		let Declaration = format!("pub mod {Feature};");
 
-		let At = Lines
+		let Attribute = format!("#[cfg(feature = \"{Feature}\")]");
+
+		let mut Previous = Lines
 			.iter()
 			.position(|Line| *Line == Declaration.as_str())
 			.unwrap_or_else(|| panic!("{Parent} must declare `{Declaration}`"));
-
-		let Attribute = format!("#[cfg(feature = \"{Feature}\")]");
-
-		let mut Previous = At;
 
 		let mut Gated = false;
 

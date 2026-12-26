@@ -48,10 +48,6 @@ pub fn Fn() -> Suite {
 
 		let Set_Surface = "VSCode::Storage::Memento.Set";
 
-		let Remove_Surface = "VSCode::Storage::Memento.Remove";
-
-		let Keys_Surface = "VSCode::Storage::Memento.Keys";
-
 		let mut Checks:Vec<Check> = Vec::new();
 
 		// Oracle: storageService.test.ts:95-103, 139-142 (get/getNumber/
@@ -253,7 +249,7 @@ pub fn Fn() -> Suite {
 		// and :195-236 (keys count tracks added and removed values).
 		Checks.push(Verify(
 			"remove-key-clears-only-that-key",
-			Remove_Surface,
+			"VSCode::Storage::Memento.Remove",
 			Family,
 			|| {
 				let State = ConfigurationState::default();
@@ -299,7 +295,7 @@ pub fn Fn() -> Suite {
 		// values) and :181-193 (removing every value leaves no keys).
 		Checks.push(Verify(
 			"keys-track-stored-values",
-			Keys_Surface,
+			"VSCode::Storage::Memento.Keys",
 			Family,
 			|| {
 				let State = ConfigurationState::default();

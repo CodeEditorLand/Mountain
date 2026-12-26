@@ -210,7 +210,7 @@ impl Search::Trait for MountainEnvironment {
 					loop {
 						tokio::time::sleep(Duration::from_millis(200)).await;
 
-						let Batch = {
+						EmitProgress(&Handle, &ClientID, {
 							let mut Guard = match Matches.lock() {
 								Ok(Guard) => Guard,
 
@@ -218,16 +218,14 @@ impl Search::Trait for MountainEnvironment {
 							};
 
 							Guard.TakeProgress()
-						};
-
-						EmitProgress(&Handle, &ClientID, Batch);
+						});
 
 						if Done.load(Ordering::Relaxed) {
 							break;
 						}
 					}
 
-					let Batch = {
+					EmitProgress(&Handle, &ClientID, {
 						let mut Guard = match Matches.lock() {
 							Ok(Guard) => Guard,
 
@@ -235,9 +233,7 @@ impl Search::Trait for MountainEnvironment {
 						};
 
 						Guard.TakeProgress()
-					};
-
-					EmitProgress(&Handle, &ClientID, Batch);
+					});
 				}))
 			},
 
@@ -258,7 +254,7 @@ impl Search::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		let PatternForWalker = Query.pattern.clone();
 
-		let WalkResult = tokio::task::spawn_blocking(move || {
+		match tokio::task::spawn_blocking(move || {
 			for FolderPath in Folders {
 				if CancelFlag
 					.as_ref()
@@ -450,9 +446,8 @@ impl Search::Trait for MountainEnvironment {
 				}
 			}
 		})
-		.await;
-
-		match WalkResult {
+		.await
+		{
 			Err(Error) => {
 				dev_log!(
 					"search",

@@ -20,43 +20,41 @@ fn Fn() {
 
 	let Strict = Policy::Parity();
 
-	let Request = Surface::new(
-		"ReactorParity::Test/request",
-		"ReactorParity::Test",
-		Contract::Request(),
-		vec![Candidate::new(
-			Route::DiscardAck,
-			"test:discard",
-			Fidelity::Exact,
-		)],
-	)
-	.requiring(Fidelity::Unverified);
-
-	let Notification = Surface::new(
-		"ReactorParity::Test/notification",
-		"ReactorParity::Test",
-		Contract::Notification(),
-		vec![Candidate::new(
-			Route::DiscardAck,
-			"test:discard",
-			Fidelity::Unverified,
-		)],
-	)
-	.requiring(Fidelity::Unverified);
-
-	let Event = Surface::new(
-		"ReactorParity::Test/event",
-		"ReactorParity::Test",
-		Contract::Event(),
-		vec![Candidate::new(
-			Route::DiscardAck,
-			"test:discard",
-			Fidelity::Unverified,
-		)],
-	)
-	.requiring(Fidelity::Unverified);
-
-	let Plan = Plan::new(vec![Request, Notification, Event]);
+	let Plan = Plan::new(vec![
+		Surface::new(
+			"ReactorParity::Test/request",
+			"ReactorParity::Test",
+			Contract::Request(),
+			vec![Candidate::new(
+				Route::DiscardAck,
+				"test:discard",
+				Fidelity::Exact,
+			)],
+		)
+		.requiring(Fidelity::Unverified),
+		Surface::new(
+			"ReactorParity::Test/notification",
+			"ReactorParity::Test",
+			Contract::Notification(),
+			vec![Candidate::new(
+				Route::DiscardAck,
+				"test:discard",
+				Fidelity::Unverified,
+			)],
+		)
+		.requiring(Fidelity::Unverified),
+		Surface::new(
+			"ReactorParity::Test/event",
+			"ReactorParity::Test",
+			Contract::Event(),
+			vec![Candidate::new(
+				Route::DiscardAck,
+				"test:discard",
+				Fidelity::Unverified,
+			)],
+		)
+		.requiring(Fidelity::Unverified),
+	]);
 
 	// A request with only DiscardAck is a gap even when the policy allows
 	// discards and the candidate claims Exact fidelity.

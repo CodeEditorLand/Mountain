@@ -69,13 +69,14 @@ fn Fn() {
 		// A wire whose capability is still native dispatches normally.
 		let TempPath = std::env::temp_dir().to_string_lossy().into_owned();
 
-		let ExistsOutcome = Dispatch::TryWithPlan::Fn(
-			Store::Foundation::Vocabulary::IPC::File_Exists,
-			&[json!(TempPath)],
-			&Plan,
-		)
-		.await;
-
-		assert_eq!(ExistsOutcome, Some(Ok(json!(true))));
+		assert_eq!(
+			Dispatch::TryWithPlan::Fn(
+				Store::Foundation::Vocabulary::IPC::File_Exists,
+				&[json!(TempPath)],
+				&Plan,
+			)
+			.await,
+			Some(Ok(json!(true)))
+		);
 	});
 }

@@ -47,15 +47,21 @@ impl Reactor for DiagnosticsReactor {
 	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
 		match command {
 			Command::SetByOwner { owner, diagnostics, reply } => {
-				let Resources:HashMap<String, Arc<Vec<MarkerDataDTO>>> =
-					diagnostics
-						.into_iter()
-						.map(|(Resource, Markers)| {
-							(Resource, Arc::new(Markers))
-						})
-						.collect();
-
-				self.Map.insert(owner, Arc::new(Resources));
+				self.Map.insert(
+					owner,
+					Arc::new({
+						let Eliminated:HashMap<
+							String,
+							Arc<Vec<MarkerDataDTO>>,
+						> = diagnostics
+							.into_iter()
+							.map(|(Resource, Markers)| {
+								(Resource, Arc::new(Markers))
+							})
+							.collect();
+						Eliminated
+					}),
+				);
 
 				self.Publish();
 
@@ -71,12 +77,12 @@ impl Reactor for DiagnosticsReactor {
 
 				reply,
 			} => {
-				let Resources = self
-					.Map
-					.entry(owner)
-					.or_insert_with(|| Arc::new(HashMap::new()));
-
-				Arc::make_mut(Resources).insert(resource, Arc::new(markers));
+				Arc::make_mut(
+					self.Map
+						.entry(owner)
+						.or_insert_with(|| Arc::new(HashMap::new())),
+				)
+				.insert(resource, Arc::new(markers));
 
 				self.Publish();
 

@@ -35,13 +35,14 @@ fn Fn() {
 				.expect("pending sender")
 				.send(Ok(json!({ "accepted": true })))
 				.is_ok(),
+
 			"the caller must still be awaiting the removed sender"
 		);
 
-		let Delivered = Receiver.await.expect("reply delivered");
 
 		assert!(
-			matches!(Delivered, Ok(Value) if Value == json!({ "accepted": true })),
+			matches!(Receiver.await.expect("reply delivered"), Ok(Value) if Value == json!({ "accepted": true })),
+
 			"removing must return the sender that completes its caller"
 		);
 

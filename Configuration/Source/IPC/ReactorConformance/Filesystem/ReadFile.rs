@@ -24,9 +24,12 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 	let File = Dir.join("read-payload.bin");
 
-	let Bytes:Vec<u8> = vec![0, 1, 2, 3, 250, 251, 252, b'h', b'i', 255];
-
-	std::fs::write(&File, &Bytes).expect("write readFile fixture");
+	std::fs::write(&File, &{
+		let Eliminated:Vec<u8> =
+			vec![0, 1, 2, 3, 250, 251, 252, b'h', b'i', 255];
+		Eliminated
+	})
+	.expect("write readFile fixture");
 
 	let PathText = File.to_string_lossy().into_owned();
 

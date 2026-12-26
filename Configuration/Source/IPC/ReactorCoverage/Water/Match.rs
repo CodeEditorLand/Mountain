@@ -79,10 +79,9 @@ pub fn Method(command:&str) -> Option<&'static Method> {
 		let mut found:Option<&'static Method> = None;
 
 		for row in METHODS {
-			let matches = row.Method == command
-				|| row.Method.strip_prefix('$') == Some(command);
-
-			if !matches {
+			if !(row.Method == command
+				|| row.Method.strip_prefix('$') == Some(command))
+			{
 				continue;
 			}
 
@@ -136,12 +135,11 @@ pub fn GapRow(command:&str) -> Option<&'static Gap> {
 	}
 
 	if let Some(rest) = command.strip_prefix("ExtHostRPC/") {
-		let shape = rest
-			.split(|character| character == '/' || character == '.')
-			.next()
-			.unwrap_or(rest);
-
-		if let Some(gap) = crate::Generated::RPC::Gap_Shape(shape) {
+		if let Some(gap) = crate::Generated::RPC::Gap_Shape(
+			rest.split(|character| character == '/' || character == '.')
+				.next()
+				.unwrap_or(rest),
+		) {
 			return Some(gap);
 		}
 	}

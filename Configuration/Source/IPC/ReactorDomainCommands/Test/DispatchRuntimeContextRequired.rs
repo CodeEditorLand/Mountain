@@ -209,27 +209,25 @@ fn Fn() {
 				},
 			};
 
-			let Expected = match Descriptor.context {
-				Need::Enum::ApplicationHandle => {
-					Err(format!(
-						"{}: requires an application handle context",
-						WireName
-					))
-				},
-
-				Need::Enum::Runtime | Need::Enum::RuntimeAndHandle => {
-					Err(format!(
-						"{}: requires an application runtime context",
-						WireName
-					))
-				},
-
-				Need::Enum::Detached => unreachable!(),
-			};
-
 			assert_eq!(
 				Runtime::Execute::Fn(Command, Detached.clone()).await,
-				Expected,
+				(match Descriptor.context {
+					Need::Enum::ApplicationHandle => {
+						Err(format!(
+							"{}: requires an application handle context",
+							WireName
+						))
+					},
+
+					Need::Enum::Runtime | Need::Enum::RuntimeAndHandle => {
+						Err(format!(
+							"{}: requires an application runtime context",
+							WireName
+						))
+					},
+
+					Need::Enum::Detached => unreachable!(),
+				}),
 				"{WireName} executed detached reports the missing handle"
 			);
 		}

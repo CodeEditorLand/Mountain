@@ -59,8 +59,6 @@ pub fn Fn() -> Suite {
 
 		let State = "VSCode::WorkspaceTrust::State";
 
-		let Independence = "VSCode::WorkspaceTrust::Independence";
-
 		let mut Checks:Vec<Check> = Vec::new();
 
 		// Oracle: workspaceTrust.test.ts:169-183 (`empty workspace - trusted`
@@ -72,9 +70,7 @@ pub fn Fn() -> Suite {
 			State,
 			Family,
 			|| {
-				let Workspace = WorkspaceState::default();
-
-				assert!(!Workspace.GetTrustStatus());
+				assert!(!WorkspaceState::default().GetTrustStatus());
 			},
 		));
 
@@ -181,7 +177,7 @@ pub fn Fn() -> Suite {
 		// those fields untouched.
 		Checks.push(Verify(
 			"unrelated-workspace-writes-leave-trust-unchanged",
-			Independence,
+			"VSCode::WorkspaceTrust::Independence",
 			Family,
 			|| {
 				let Workspace = WorkspaceState::default();

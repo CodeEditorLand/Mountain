@@ -40,14 +40,13 @@ fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
 			)
 			.await;
 
-		let GlobalSaved = ReadMap(&GlobalPath);
-
-		let WorkSpaceSaved = ReadMap(&WorkSpacePath);
-
-		assert_eq!(GlobalSaved.get("global.key"), Some(&json!("global-value")));
+		assert_eq!(
+			ReadMap(&GlobalPath).get("global.key"),
+			Some(&json!("global-value"))
+		);
 
 		assert_eq!(
-			WorkSpaceSaved.get("workspace.key"),
+			ReadMap(&WorkSpacePath).get("workspace.key"),
 			Some(&json!({ "n":1 }))
 		);
 
@@ -69,9 +68,7 @@ fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
 			Some(json!(2))
 		);
 
-		let GlobalAfter = ReadMap(&GlobalPath);
-
-		assert!(!GlobalAfter.contains_key("global.after"));
+		assert!(!ReadMap(&GlobalPath).contains_key("global.after"));
 
 		let _ = std::fs::remove_dir_all(&Directory);
 	});

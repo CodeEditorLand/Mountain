@@ -53,9 +53,7 @@ pub fn Handle(
 	loop {
 		let mut Header = String::new();
 
-		let Read = Reader.read_line(&mut Header)?;
-
-		if Read == 0 {
+		if Reader.read_line(&mut Header)? == 0 {
 			break;
 		}
 
@@ -101,21 +99,23 @@ pub fn Handle(
 
 	Reader.read_exact(&mut Body)?;
 
-	let Outcome = match serde_json::from_slice::<Value>(&Body) {
-		Ok(Parsed) => super::Outcome::Decode(&Parsed),
+	super::Callbacks::Complete(
+		Id,
+		match serde_json::from_slice::<Value>(&Body) {
+			Ok(Parsed) => super::Outcome::Decode(&Parsed),
 
-		Err(Error) => Err(format!("callback body is not JSON: {Error}")),
-	};
-
-	super::Callbacks::Complete(Id, Outcome);
+			Err(Error) => Err(format!("callback body is not JSON: {Error}")),
+		},
+	);
 
 	Respond(&mut Stream, "204 No Content")
 }
 
 /// Writes one CORS-enabled, bodyless HTTP response and flushes it.
 fn Respond(Stream:&mut TcpStream, Status:&str) -> std::io::Result<()> {
-	let Reply = format!(
-		"HTTP/1.1 {Status}\r\n\
+	Stream.write_all(
+		format!(
+			"HTTP/1.1 {Status}\r\n\
 		 Access-Control-Allow-Origin: *\r\n\
 		 Access-Control-Allow-Methods: POST, OPTIONS\r\n\
 		 Access-Control-Allow-Headers: content-type\r\n\
@@ -123,9 +123,9 @@ fn Respond(Stream:&mut TcpStream, Status:&str) -> std::io::Result<()> {
 		 Content-Length: 0\r\n\
 		 Connection: close\r\n\
 		 \r\n"
-	);
-
-	Stream.write_all(Reply.as_bytes())?;
+		)
+		.as_bytes(),
+	)?;
 
 	Stream.flush()
 }

@@ -51,16 +51,17 @@ fn signature_package_accepts_match_and_detects_tampering() {
 		("extension/main.js", b"exports.x = 2;"),
 	]);
 
-	let Stale_Entry = Manifest_For(
-		&Mutated,
-		&[
-			("extension/package.json", b"{}"),
-			("extension/main.js", b"exports.x = 1;"),
-		],
-	);
-
 	assert!(matches!(
-		Signature_Package::Fn(&Stale_Entry, &Mutated),
+		Signature_Package::Fn(
+			&Manifest_For(
+				&Mutated,
+				&[
+					("extension/package.json", b"{}"),
+					("extension/main.js", b"exports.x = 1;"),
+				],
+			),
+			&Mutated
+		),
 		Err(InstallError::Enum::SignatureEntryTampered(_))
 	));
 
@@ -110,11 +111,11 @@ fn signature_package_accepts_match_and_detects_tampering() {
 	// Package bytes that are not a zip at all.
 	let Not_Zip = b"not a zip";
 
-	let Not_Zip_Manifest =
-		Manifest_For(Not_Zip, &[("extension/package.json", b"{}")]);
-
 	assert!(matches!(
-		Signature_Package::Fn(&Not_Zip_Manifest, Not_Zip),
+		Signature_Package::Fn(
+			&Manifest_For(Not_Zip, &[("extension/package.json", b"{}")]),
+			Not_Zip
+		),
 		Err(InstallError::Enum::ArchiveRead(_))
 	));
 }

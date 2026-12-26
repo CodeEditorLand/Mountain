@@ -124,22 +124,20 @@ impl Registry {
 			},
 		};
 
-		let result = match outcome {
-			Outcome::Delivered => ResultKind::Delivered,
-
-			Outcome::Failed => ResultKind::Failed,
-
-			Outcome::Unknown | Outcome::Gap | Outcome::DegradedNotification => {
-				ResultKind::Gap
-			},
-		};
-
 		self.requests.record(&Observation::new(
 			method,
 			route,
 			implementation,
 			fidelity,
-			result,
+			match outcome {
+				Outcome::Delivered => ResultKind::Delivered,
+
+				Outcome::Failed => ResultKind::Failed,
+
+				Outcome::Unknown
+				| Outcome::Gap
+				| Outcome::DegradedNotification => ResultKind::Gap,
+			},
 		));
 
 		match outcome {

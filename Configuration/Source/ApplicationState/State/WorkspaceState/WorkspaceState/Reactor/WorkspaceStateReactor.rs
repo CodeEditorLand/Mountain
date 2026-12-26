@@ -72,19 +72,22 @@ impl Reactor for WorkspaceStateReactor {
 					.cloned()
 					.collect();
 
-				let Removed:Vec<WorkSpaceFolderStateDTO> = Old
-					.iter()
-					.filter(|Folder| !NewURIs.contains(&Folder.URI.to_string()))
-					.cloned()
-					.collect();
-
 				let mut Next = (*self.State).clone();
 
 				Next.WorkSpaceFolders = folders;
 
 				self.Publish(Next);
 
-				let _ = reply.send((Added, Removed));
+				let _ = reply.send((Added, {
+					let Eliminated:Vec<WorkSpaceFolderStateDTO> = Old
+						.iter()
+						.filter(|Folder| {
+							!NewURIs.contains(&Folder.URI.to_string())
+						})
+						.cloned()
+						.collect();
+					Eliminated
+				}));
 			},
 
 			Command::SetTrusted { trusted, reply } => {

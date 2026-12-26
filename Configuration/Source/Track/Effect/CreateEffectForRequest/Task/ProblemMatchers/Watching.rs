@@ -49,14 +49,12 @@ impl Pattern {
 			Value::String(Text) => (Text.clone(), None),
 
 			Value::Object(Map) => {
-				let Source = Map.get("regexp")?.as_str()?.to_string();
-
 				let File = Map
 					.get("file")
 					.and_then(Value::as_u64)
 					.map(|Group| Group as usize);
 
-				(Source, File)
+				(Map.get("regexp")?.as_str()?.to_string(), File)
 			},
 
 			_ => return None,
@@ -122,12 +120,12 @@ impl Struct {
 				Pattern::Compile(&Value::String(Text.to_string()))
 			});
 
-		let LegacyEnds =
+		if let (Some(Begins), Some(Ends)) = (
+			LegacyBegins,
 			Map.get("watchedTaskEndsRegExp").and_then(Value::as_str).and_then(
 				|Text| Pattern::Compile(&Value::String(Text.to_string())),
-			);
-
-		if let (Some(Begins), Some(Ends)) = (LegacyBegins, LegacyEnds) {
+			),
+		) {
 			return Some(Self { ActiveOnStart:false, Begins, Ends });
 		}
 
@@ -138,16 +136,14 @@ impl Struct {
 				Map.get("watching").filter(|Monitor| Monitor.is_object())
 			})?;
 
-		let Begins = Pattern::Compile(Monitor.get("beginsPattern")?)?;
-
-		let Ends = Pattern::Compile(Monitor.get("endsPattern")?)?;
-
-		let ActiveOnStart = Monitor
-			.get("activeOnStart")
-			.and_then(Value::as_bool)
-			.unwrap_or(false);
-
-		Some(Self { ActiveOnStart, Begins, Ends })
+		Some(Self {
+			ActiveOnStart:Monitor
+				.get("activeOnStart")
+				.and_then(Value::as_bool)
+				.unwrap_or(false),
+			Begins:Pattern::Compile(Monitor.get("beginsPattern")?)?,
+			Ends:Pattern::Compile(Monitor.get("endsPattern")?)?,
+		})
 	}
 
 	/// Serializes the monitor definition.

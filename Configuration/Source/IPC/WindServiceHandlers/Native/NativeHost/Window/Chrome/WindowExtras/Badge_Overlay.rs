@@ -235,10 +235,10 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 
 	let Gap = Scale;
 
-	let Total_Width =
-		Glyphs.len() as i32 * Glyph_Width + (Glyphs.len() as i32 - 1) * Gap;
-
-	let Origin_X = (Size - Total_Width) / 2;
+	let Origin_X = (Size
+		- (Glyphs.len() as i32 * Glyph_Width
+			+ (Glyphs.len() as i32 - 1) * Gap))
+		/ 2;
 
 	let Origin_Y = (Size - Glyph_Height) / 2;
 
@@ -364,14 +364,14 @@ mod Test {
 	fn Glyphs_Are_White_Pixels_Inside_Disc() {
 		let (Rgba, ..) = Count(8);
 
-		let White = Rgba
-			.chunks_exact(4)
-			.filter(|Pixel| {
-				Pixel[0] == 255 && Pixel[1] == 255 && Pixel[2] == 255
-			})
-			.count();
-
-		assert!(White > 0);
+		assert!(
+			Rgba.chunks_exact(4)
+				.filter(|Pixel| {
+					Pixel[0] == 255 && Pixel[1] == 255 && Pixel[2] == 255
+				})
+				.count()
+				> 0
+		);
 	}
 
 	#[test]
@@ -400,14 +400,15 @@ mod Test {
 
 			assert_eq!(Rgba.len(), 32 * 32 * 4);
 
-			let White = Rgba
-				.chunks_exact(4)
-				.filter(|Pixel| {
-					Pixel[0] == 255 && Pixel[1] == 255 && Pixel[2] == 255
-				})
-				.count();
-
-			assert!(White > 0, "sample {Sample} drew no glyph pixels");
+			assert!(
+				Rgba.chunks_exact(4)
+					.filter(|Pixel| {
+						Pixel[0] == 255 && Pixel[1] == 255 && Pixel[2] == 255
+					})
+					.count()
+					> 0,
+				"sample {Sample} drew no glyph pixels"
+			);
 
 			assert_ne!(Rgba, Dot().0, "sample {Sample} fell back to the dot");
 		}

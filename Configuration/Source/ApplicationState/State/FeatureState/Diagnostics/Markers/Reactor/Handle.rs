@@ -74,9 +74,10 @@ impl Handle {
 	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
 		let Current = self.Snapshot.borrow();
 
-		let State:&Snapshot = &**Current;
-
-		Access(State)
+		Access({
+			let Eliminated:&Snapshot = &**Current;
+			Eliminated
+		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest immutable snapshot.
@@ -94,9 +95,8 @@ impl Handle {
 
 		Access:impl FnOnce(&Provider::Struct) -> R,
 	) -> Option<R> {
-		let Snapshot = self.Snapshot.borrow();
-
-		Snapshot
+		self.Snapshot
+			.borrow()
 			.SourceControlManagementProviders
 			.get(&handle)
 			.map(|Provider| Access(Provider.as_ref()))
@@ -110,9 +110,8 @@ impl Handle {
 
 		Access:impl FnOnce(&HashMap<String, Group::Struct>) -> R,
 	) -> Option<R> {
-		let Snapshot = self.Snapshot.borrow();
-
-		Snapshot
+		self.Snapshot
+			.borrow()
 			.SourceControlManagementGroups
 			.get(&handle)
 			.map(|Groups| Access(Groups.as_ref()))
@@ -126,9 +125,8 @@ impl Handle {
 
 		Access:impl FnOnce(&HashMap<String, Vec<Resource::Struct>>) -> R,
 	) -> Option<R> {
-		let Snapshot = self.Snapshot.borrow();
-
-		Snapshot
+		self.Snapshot
+			.borrow()
 			.SourceControlManagementResources
 			.get(&handle)
 			.map(|Resources| Access(Resources.as_ref()))
@@ -415,10 +413,8 @@ impl Handle {
 					// `ReactorHandle` clone is dropped and the mailbox closes.
 					let Initial = self.Snapshot();
 
-					let ActorSnapshot = self.Snapshot.clone();
-
 					let (Actor, _Task) = spawn(
-						MarkersReactor::new(Initial, ActorSnapshot),
+						MarkersReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

@@ -29,9 +29,7 @@ fn Fn() {
 
 	assert!(!Handle.Snapshot().Controllers.contains_key("missing"));
 
-	let Constructed = TestProviderState::new();
-
-	assert!(!Constructed.Handle.ContainsController("missing"));
+	assert!(!TestProviderState::new().Handle.ContainsController("missing"));
 }
 
 use crate::ApplicationState::State::TestProviderState::{

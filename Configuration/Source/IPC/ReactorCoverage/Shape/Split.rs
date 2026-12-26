@@ -19,12 +19,12 @@ pub fn Fn(command:&str) -> (&str, &str) {
 			None => command,
 		};
 
-	let method =
+	(
+		namespace,
 		match command.rfind(|character| character == ':' || character == '.') {
 			Some(index) => &command[index + 1..],
 
 			None => command,
-		};
-
-	(namespace, method)
+		},
+	)
 }

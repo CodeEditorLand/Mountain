@@ -52,33 +52,6 @@ const OID_SIGNED_DATA:&[u8] =
 
 const OID_DATA:&[u8] = &[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01];
 
-const OID_SHA256:&[u8] =
-	&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
-
-const OID_SHA384:&[u8] =
-	&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02];
-
-const OID_SHA512:&[u8] =
-	&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03];
-
-const OID_RSA_ENCRYPTION:&[u8] =
-	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01];
-
-const OID_SHA256_WITH_RSA:&[u8] =
-	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B];
-
-const OID_SHA384_WITH_RSA:&[u8] =
-	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C];
-
-const OID_SHA512_WITH_RSA:&[u8] =
-	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D];
-
-const OID_MESSAGE_DIGEST:&[u8] =
-	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x04];
-
-const OID_CONTENT_TYPE:&[u8] =
-	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x03];
-
 fn Invalid(Reason:String) -> InstallError::Enum {
 	InstallError::Enum::SignatureInvalid(format!("CMS/PKCS#7: {Reason}"))
 }
@@ -334,31 +307,44 @@ pub fn Fn(
 		)));
 	}
 
-	let (HashAlgorithm, SignatureAlgorithm, ExpectedSignatureOID) =
-		if DigestOID.Content == OID_SHA256 {
-			(
-				&ring::digest::SHA256,
-				&ring::signature::RSA_PKCS1_2048_8192_SHA256,
-				OID_SHA256_WITH_RSA,
-			)
-		} else if DigestOID.Content == OID_SHA384 {
-			(
-				&ring::digest::SHA384,
-				&ring::signature::RSA_PKCS1_2048_8192_SHA384,
-				OID_SHA384_WITH_RSA,
-			)
-		} else if DigestOID.Content == OID_SHA512 {
-			(
-				&ring::digest::SHA512,
-				&ring::signature::RSA_PKCS1_2048_8192_SHA512,
-				OID_SHA512_WITH_RSA,
-			)
-		} else {
-			return Err(InstallError::Enum::SignatureUnsupported(format!(
-				"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
-				hex::encode(DigestOID.Content)
-			)));
-		};
+	let (HashAlgorithm, SignatureAlgorithm, ExpectedSignatureOID) = if DigestOID
+		.Content
+		== {
+			let Eliminated:&[u8] =
+				&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
+			Eliminated
+		} {
+		(&ring::digest::SHA256, &ring::signature::RSA_PKCS1_2048_8192_SHA256, {
+			let Eliminated:&[u8] =
+				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B];
+			Eliminated
+		})
+	} else if DigestOID.Content == {
+		let Eliminated:&[u8] =
+			&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02];
+		Eliminated
+	} {
+		(&ring::digest::SHA384, &ring::signature::RSA_PKCS1_2048_8192_SHA384, {
+			let Eliminated:&[u8] =
+				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C];
+			Eliminated
+		})
+	} else if DigestOID.Content == {
+		let Eliminated:&[u8] =
+			&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03];
+		Eliminated
+	} {
+		(&ring::digest::SHA512, &ring::signature::RSA_PKCS1_2048_8192_SHA512, {
+			let Eliminated:&[u8] =
+				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D];
+			Eliminated
+		})
+	} else {
+		return Err(InstallError::Enum::SignatureUnsupported(format!(
+			"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
+			hex::encode(DigestOID.Content)
+		)));
+	};
 
 	let SignedAttrs = if Fields.first().copied() == Some(0xA0) {
 		let (Attrs, Rest) = Read_Tlv(Fields).map_err(Invalid)?;
@@ -387,8 +373,11 @@ pub fn Fn(
 		)));
 	}
 
-	if SignatureOID.Content != OID_RSA_ENCRYPTION
-		&& SignatureOID.Content != ExpectedSignatureOID
+	if SignatureOID.Content != {
+		let Eliminated:&[u8] =
+			&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01];
+		Eliminated
+	} && SignatureOID.Content != ExpectedSignatureOID
 	{
 		return Err(InstallError::Enum::SignatureUnsupported(format!(
 			"CMS signature algorithm OID 0x{} (only RSA PKCS#1 v1.5 is verified)",
@@ -456,7 +445,11 @@ pub fn Fn(
 			let (FirstValue, _MoreValues) =
 				Read_Tlv(AttributeValues.Content).map_err(Invalid)?;
 
-			if AttributeType.Content == OID_MESSAGE_DIGEST {
+			if AttributeType.Content == {
+				let Eliminated:&[u8] =
+					&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x04];
+				Eliminated
+			} {
 				if FirstValue.Tag != 0x04 {
 					return Err(Invalid(String::from(
 						"messageDigest attribute is not an OCTET STRING",
@@ -470,7 +463,11 @@ pub fn Fn(
 				}
 
 				MessageDigest = Some(FirstValue.Content);
-			} else if AttributeType.Content == OID_CONTENT_TYPE {
+			} else if AttributeType.Content == {
+				let Eliminated:&[u8] =
+					&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x03];
+				Eliminated
+			} {
 				if FirstValue.Tag != 0x06 {
 					return Err(Invalid(String::from(
 						"contentType attribute is not an OID",
@@ -485,9 +482,9 @@ pub fn Fn(
 			Invalid(String::from("signed attributes carry no messageDigest"))
 		})?;
 
-		let ActualDigest = ring::digest::digest(HashAlgorithm, SignedBytes);
-
-		if ActualDigest.as_ref() != ExpectedDigest {
+		if ring::digest::digest(HashAlgorithm, SignedBytes).as_ref()
+			!= ExpectedDigest
+		{
 			return Err(Invalid(String::from(
 				"messageDigest attribute does not match the signed bytes",
 			)));
@@ -535,14 +532,14 @@ pub fn Fn(
 			continue;
 		}
 
-		let PublicKey:&[u8] = &Certificate.public_key().subject_public_key.data;
-
-		let Verified = ring::signature::UnparsedPublicKey::new(
-			SignatureAlgorithm,
-			PublicKey,
-		)
-		.verify(&MessageToVerify, SignatureValue.Content)
-		.is_ok();
+		let Verified =
+			ring::signature::UnparsedPublicKey::new(SignatureAlgorithm, {
+				let Eliminated:&[u8] =
+					&Certificate.public_key().subject_public_key.data;
+				Eliminated
+			})
+			.verify(&MessageToVerify, SignatureValue.Content)
+			.is_ok();
 
 		if Verified {
 			Found = Some(Signer {

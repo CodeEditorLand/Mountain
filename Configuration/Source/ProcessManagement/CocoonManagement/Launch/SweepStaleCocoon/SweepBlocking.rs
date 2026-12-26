@@ -114,11 +114,10 @@ pub(crate) fn Fn(Port:u16) {
 			PID
 		);
 
-		let TermStatus = crate::ProcessManagement::HiddenCommand::Std("kill")
+		match crate::ProcessManagement::HiddenCommand::Std("kill")
 			.arg(PID.to_string())
-			.status();
-
-		match TermStatus {
+			.status()
+		{
 			Ok(Status) if Status.success() => {},
 
 			Ok(Status) => {
@@ -172,12 +171,10 @@ pub(crate) fn Fn(Port:u16) {
 				PID
 			);
 
-			let KillStatus =
-				crate::ProcessManagement::HiddenCommand::Std("kill")
-					.args(["-9", &PID.to_string()])
-					.status();
-
-			match KillStatus {
+			match crate::ProcessManagement::HiddenCommand::Std("kill")
+				.args(["-9", &PID.to_string()])
+				.status()
+			{
 				Ok(Status) if Status.success() => {},
 
 				Ok(Status) => {

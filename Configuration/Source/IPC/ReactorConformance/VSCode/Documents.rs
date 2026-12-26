@@ -438,23 +438,24 @@ pub fn Fn() -> Suite {
 
 				assert!(Document.IsDirty);
 
-				let Outcome = Document
-					.ApplyChanges(
-						3,
-						&json!([{
-							"range": {
-								"endColumn": 5,
-								"endLineNumber": 0,
-								"startColumn": 5,
-								"startLineNumber": 0
-							},
-							"text": "\ninserted"
-						}]),
-						true,
-					)
-					.expect("apply insert line");
-
-				assert_eq!(Outcome, ApplyOutcome::Applied);
+				assert_eq!(
+					Document
+						.ApplyChanges(
+							3,
+							&json!([{
+								"range": {
+									"endColumn": 5,
+									"endLineNumber": 0,
+									"startColumn": 5,
+									"startLineNumber": 0
+								},
+								"text": "\ninserted"
+							}]),
+							true,
+						)
+						.expect("apply insert line"),
+					ApplyOutcome::Applied
+				);
 
 				assert_eq!(
 					Document.Lines,
@@ -509,11 +510,12 @@ pub fn Fn() -> Suite {
 
 				assert!(!Document.IsDirty);
 
-				let Outcome = Document
-					.ApplyChanges(3, &json!("one\ntwo"), true)
-					.expect("apply LF full text");
-
-				assert_eq!(Outcome, ApplyOutcome::Applied);
+				assert_eq!(
+					Document
+						.ApplyChanges(3, &json!("one\ntwo"), true)
+						.expect("apply LF full text"),
+					ApplyOutcome::Applied
+				);
 
 				assert_eq!(Document.EOL, "\n");
 

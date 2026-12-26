@@ -88,9 +88,7 @@ impl Reactor for LifecycleReactor {
 			},
 
 			Command::Advance { new_phase, reply } => {
-				let Transition = self.Advance(new_phase);
-
-				let _ = reply.send(Transition);
+				let _ = reply.send(self.Advance(new_phase));
 			},
 		}
 	}

@@ -45,8 +45,6 @@ pub fn Fn() -> Suite {
 
 		let Transitions = "VSCode::LifecyclePhases::Transitions";
 
-		let Labels = "VSCode::LifecyclePhases::Labels";
-
 		let mut Checks:Vec<Check> = Vec::new();
 
 		// Oracle: lifecycle.ts:193-221 (`LifecyclePhase` enum: Starting = 1,
@@ -137,7 +135,7 @@ pub fn Fn() -> Suite {
 		// Ready, Restored and Eventually to those exact names).
 		Checks.push(Verify(
 			"phase-labels-match-upstream-names",
-			Labels,
+			"VSCode::LifecyclePhases::Labels",
 			Family,
 			|| {
 				assert_eq!(PhaseLabel(Starting), "Starting");

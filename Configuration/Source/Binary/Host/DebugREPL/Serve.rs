@@ -27,13 +27,11 @@ const MaxLine:usize = 1024 * 1024;
 /// Serves one client: reads lines until EOF and writes one reply per non-empty
 /// line.
 pub(in super::super) fn Fn(mut Stream:TcpStream) {
-	let Clone = match Stream.try_clone() {
+	let mut Reader = BufReader::new(match Stream.try_clone() {
 		Ok(It) => It,
 
 		Err(_) => return,
-	};
-
-	let mut Reader = BufReader::new(Clone);
+	});
 
 	loop {
 		match ReadLine(&mut Reader) {

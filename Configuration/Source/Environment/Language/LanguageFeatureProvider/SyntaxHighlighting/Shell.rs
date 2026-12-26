@@ -16,22 +16,6 @@
 
 use super::{Scan, Sink::Sink, Theme::Scope};
 
-const KEYWORDS:&[&str] = &[
-	"if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done",
-	"case", "esac", "in", "function", "select", "time", "coproc", "return",
-	"exit", "break", "continue", "local", "export", "readonly", "declare",
-	"typeset", "unset", "shift", "trap", "set", "eval", "exec", "source",
-	"alias",
-];
-
-const BUILTINS:&[&str] = &[
-	"echo", "printf", "read", "cd", "pwd", "pushd", "popd", "dirs", "type",
-	"hash", "command", "builtin", "let", "expr", "test", "true", "false",
-	"umask", "ulimit", "wait", "jobs", "fg", "bg", "kill", "getopts",
-];
-
-const CONSTANTS:&[&str] = &["true", "false"];
-
 /// Pending declaration context for the next identifier.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declaration {
@@ -316,19 +300,51 @@ fn LexWord(
 		return;
 	}
 
-	if Scan::ContainsWord(CONSTANTS, Word, false) {
+	if Scan::ContainsWord(
+		{
+			let Eliminated:&[&str] = &["true", "false"];
+			Eliminated
+		},
+		Word,
+		false,
+	) {
 		Sink.PushScope(Scope::Constant, Word);
 
 		return;
 	}
 
-	if Scan::ContainsWord(KEYWORDS, Word, false) {
+	if Scan::ContainsWord(
+		{
+			let Eliminated:&[&str] = &[
+				"if", "then", "else", "elif", "fi", "for", "while", "until",
+				"do", "done", "case", "esac", "in", "function", "select",
+				"time", "coproc", "return", "exit", "break", "continue",
+				"local", "export", "readonly", "declare", "typeset", "unset",
+				"shift", "trap", "set", "eval", "exec", "source", "alias",
+			];
+			Eliminated
+		},
+		Word,
+		false,
+	) {
 		Sink.PushScope(Scope::Keyword, Word);
 
 		return;
 	}
 
-	if Scan::ContainsWord(BUILTINS, Word, false) {
+	if Scan::ContainsWord(
+		{
+			let Eliminated:&[&str] = &[
+				"echo", "printf", "read", "cd", "pwd", "pushd", "popd", "dirs",
+				"type", "hash", "command", "builtin", "let", "expr", "test",
+				"true", "false", "umask", "ulimit", "wait", "jobs", "fg", "bg",
+				"kill", "getopts",
+			];
+			Eliminated
+		},
+		Word,
+		false,
+	) {
 		Sink.PushScope(Scope::FunctionCall, Word);
 
 		return;

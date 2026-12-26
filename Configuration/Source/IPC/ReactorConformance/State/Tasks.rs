@@ -45,8 +45,6 @@ pub fn Fn() -> Suite {
 
 		let RegisterProvider = "Tasks::RegisterProvider";
 
-		let RememberSignature = "Tasks::RememberTaskSignature";
-
 		Suite::new(
 			"State::Tasks",
 			Family,
@@ -283,7 +281,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"signatures-resolve-and-overwrite",
-					RememberSignature,
+					"Tasks::RememberTaskSignature",
 					Family,
 					|| {
 						let State = Tasks::default();

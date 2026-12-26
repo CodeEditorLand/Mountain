@@ -991,12 +991,10 @@ mod Test {
 
 		let Command = "workbench.action.testEmitFailure";
 
-		let Outcome = ForwardRendererCommand(
+		match ForwardRendererCommand(
 			Command,
 			Some(Err("renderer disconnected".to_string())),
-		);
-
-		match Outcome {
+		) {
 			Err(Error_Common::Enum::CommandExecution {
 				CommandIdentifier,
 				Reason,
@@ -1036,9 +1034,7 @@ mod Test {
 
 		let Command = "workbench.action.testWindowMissing";
 
-		let Outcome = ForwardRendererCommand(Command, None);
-
-		match Outcome {
+		match ForwardRendererCommand(Command, None) {
 			Err(Error_Common::Enum::CommandExecution {
 				CommandIdentifier,
 				Reason,
@@ -1055,13 +1051,15 @@ mod Test {
 
 		assert!(After.metrics.failed >= Before.metrics.failed + 1);
 
-		let Gap = After
-			.last_gaps
-			.iter()
-			.find(|Gap| Gap.command == Command)
-			.expect("window missing gap recorded");
-
-		assert_eq!(Gap.kind, Diagnostics::GapKind::WindowMissing);
+		assert_eq!(
+			After
+				.last_gaps
+				.iter()
+				.find(|Gap| Gap.command == Command)
+				.expect("window missing gap recorded")
+				.kind,
+			Diagnostics::GapKind::WindowMissing
+		);
 	}
 
 	/// A successful emit is a `Delivered` outcome and records no gap.

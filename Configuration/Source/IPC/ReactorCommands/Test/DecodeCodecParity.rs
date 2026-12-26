@@ -184,13 +184,15 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 	for Command in Commands {
 		let Args = Args_For(Command);
 
-		let Decoded = Decode::Fn::Fn(Command.wire, &Args)
-			.unwrap_or_else(|Error| {
-				panic!("valid args rejected for {}: {Error}", Command.wire)
-			})
-			.unwrap_or_else(|| panic!("{} must decode", Command.wire));
-
-		assert_eq!(Decoded.wire(), Command.wire);
+		assert_eq!(
+			Decode::Fn::Fn(Command.wire, &Args)
+				.unwrap_or_else(|Error| {
+					panic!("valid args rejected for {}: {Error}", Command.wire)
+				})
+				.unwrap_or_else(|| panic!("{} must decode", Command.wire))
+				.wire(),
+			Command.wire
+		);
 
 		// Undeclared extra positional arguments are ignored, matching the
 		// manual decoder and the descriptor codec.
@@ -200,15 +202,17 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 
 		Extra.push(json!(99));
 
-		let Decoded = Decode::Fn::Fn(Command.wire, &Extra)
-			.unwrap_or_else(|Error| {
-				panic!("extra args rejected for {}: {Error}", Command.wire)
-			})
-			.unwrap_or_else(|| {
-				panic!("{} must decode with extras", Command.wire)
-			});
-
-		assert_eq!(Decoded.wire(), Command.wire);
+		assert_eq!(
+			Decode::Fn::Fn(Command.wire, &Extra)
+				.unwrap_or_else(|Error| {
+					panic!("extra args rejected for {}: {Error}", Command.wire)
+				})
+				.unwrap_or_else(|| {
+					panic!("{} must decode with extras", Command.wire)
+				})
+				.wire(),
+			Command.wire
+		);
 
 		// A wrong-typed declared argument returns the existing error string.
 		for Spec in Command.args {
@@ -222,18 +226,20 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 
 				Place(&mut Coerced, Spec, Bad);
 
-				let Decoded = Decode::Fn::Fn(Command.wire, &Coerced)
-					.unwrap_or_else(|Error| {
-						panic!(
-							"coerced arg rejected for {} ({}): {Error}",
-							Command.wire, Spec.name
-						)
-					})
-					.unwrap_or_else(|| {
-						panic!("{} must decode coerced", Command.wire)
-					});
-
-				assert_eq!(Decoded.wire(), Command.wire);
+				assert_eq!(
+					Decode::Fn::Fn(Command.wire, &Coerced)
+						.unwrap_or_else(|Error| {
+							panic!(
+								"coerced arg rejected for {} ({}): {Error}",
+								Command.wire, Spec.name
+							)
+						})
+						.unwrap_or_else(|| {
+							panic!("{} must decode coerced", Command.wire)
+						})
+						.wire(),
+					Command.wire
+				);
 
 				continue;
 			};
@@ -242,13 +248,13 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 
 			Place(&mut Bad_Args, Spec, Bad.clone());
 
-			let Error = Decode::Fn::Fn(Command.wire, &Bad_Args)
-				.expect_err("invalid arg must fail");
-
 			assert_eq!(
-				Error, Expected,
+				Decode::Fn::Fn(Command.wire, &Bad_Args)
+					.expect_err("invalid arg must fail"),
+				Expected,
 				"wire {} arg {} value {Bad}",
-				Command.wire, Spec.name
+				Command.wire,
+				Spec.name
 			);
 		}
 
@@ -266,11 +272,9 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 
 			Missing.truncate(Index);
 
-			let Error = Decode::Fn::Fn(Command.wire, &Missing)
-				.expect_err("missing arg must fail");
-
 			assert_eq!(
-				Error,
+				Decode::Fn::Fn(Command.wire, &Missing)
+					.expect_err("missing arg must fail"),
 				format!("Missing {}", Spec.name),
 				"wire {} missing arg at {Index}",
 				Command.wire
@@ -303,25 +307,22 @@ fn Uri_And_Path_Objects_Decode_For_Every_Path_Argument() {
 
 				Place(&mut Args, Spec, Replacement.clone());
 
-				let Decoded = Decode::Fn::Fn(Command.wire, &Args)
-					.unwrap_or_else(|Error| {
-						panic!(
-							"URI path rejected for {} ({}): {Error}",
-							Command.wire, Spec.name
-						)
-					})
-					.unwrap_or_else(|| {
-						panic!("{} must decode URI path", Command.wire)
-					});
-
-				let Expected =
+				assert_eq!(
+					Paths(
+						&Decode::Fn::Fn(Command.wire, &Args)
+							.unwrap_or_else(|Error| {
+								panic!(
+									"URI path rejected for {} ({}): {Error}",
+									Command.wire, Spec.name
+								)
+							})
+							.unwrap_or_else(|| {
+								panic!("{} must decode URI path", Command.wire)
+							})
+					)[Path_Ordinal],
 					ExtractPath(Replacement).unwrap_or_else(|Error| {
 						panic!("replacement must be a valid path: {Error}")
-					});
-
-				assert_eq!(
-					Paths(&Decoded)[Path_Ordinal],
-					Expected,
+					}),
 					"wire {} arg {} replacement {Replacement}",
 					Command.wire,
 					Spec.name
@@ -355,15 +356,13 @@ fn WriteFile_Content_Variants_Match_BufferBytes() {
 	for Content in Shapes {
 		let Expected = BufferBytes(&Content).expect("content shape decodes");
 
-		let Decoded = Decode::Fn::Fn(Wire, &[json!(Plain), Content.clone()])
+		match Decode::Fn::Fn(Wire, &[json!(Plain), Content.clone()])
 			.unwrap_or_else(|Error| {
 				panic!("writeFile content {Content} rejected: {Error}")
 			})
 			.unwrap_or_else(|| {
 				panic!("writeFile must decode content {Content}")
-			});
-
-		match Decoded {
+			}) {
 			Command::Enum::WriteFile { content, .. } => {
 				assert_eq!(content, Expected, "content {Content}");
 			},
@@ -382,17 +381,17 @@ fn WriteFile_Content_Variants_Match_BufferBytes() {
 	] {
 		let Expected = BufferBytes(&Bad).unwrap_err();
 
-		let Error = Decode::Fn::Fn(Wire, &[json!(Plain), Bad.clone()])
-			.expect_err("invalid content must fail");
-
-		assert_eq!(Error, Expected, "content {Bad}");
+		assert_eq!(
+			Decode::Fn::Fn(Wire, &[json!(Plain), Bad.clone()])
+				.expect_err("invalid content must fail"),
+			Expected,
+			"content {Bad}"
+		);
 	}
 }
 
 #[test]
 fn Delete_Recursive_Field_Coercion_Is_Unchanged() {
-	let Wire = Store::Foundation::Vocabulary::IPC::File_Delete;
-
 	let Dir = "/tmp/land codec parity/delete dir";
 
 	for (Arguments, Expected) in [
@@ -406,13 +405,15 @@ fn Delete_Recursive_Field_Coercion_Is_Unchanged() {
 		(vec![json!(Dir), json!("not-an-object")], false),
 		(vec![json!(Dir), json!(42)], false),
 	] {
-		let Decoded = Decode::Fn::Fn(Wire, &Arguments)
-			.unwrap_or_else(|Error| {
-				panic!("delete args {Arguments:?} rejected: {Error}")
-			})
-			.unwrap_or_else(|| panic!("delete must decode {Arguments:?}"));
-
-		match Decoded {
+		match Decode::Fn::Fn(
+			Store::Foundation::Vocabulary::IPC::File_Delete,
+			&Arguments,
+		)
+		.unwrap_or_else(|Error| {
+			panic!("delete args {Arguments:?} rejected: {Error}")
+		})
+		.unwrap_or_else(|| panic!("delete must decode {Arguments:?}"))
+		{
 			Command::Enum::Delete { path, recursive } => {
 				assert_eq!(path, ExtractPath(&json!(Dir)).unwrap());
 
@@ -450,8 +451,6 @@ fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
 	super::Support::Run(async {
 		let Read = Store::Foundation::Vocabulary::IPC::File_Read_File;
 
-		let Write = Store::Foundation::Vocabulary::IPC::File_Write_File;
-
 		assert_eq!(
 			crate::IPC::ReactorCommands::Dispatch::Try::Fn(Read, &[]).await,
 			Some(Err("Missing file path".to_string()))
@@ -469,7 +468,7 @@ fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
 
 		assert_eq!(
 			crate::IPC::ReactorCommands::Dispatch::Try::Fn(
-				Write,
+				Store::Foundation::Vocabulary::IPC::File_Write_File,
 				&[json!("/tmp/land codec parity/never-written.txt"), json!(42)]
 			)
 			.await,

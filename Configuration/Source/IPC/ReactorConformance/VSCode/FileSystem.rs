@@ -67,14 +67,12 @@ pub fn Fn() -> Suite {
 		Family,
 
 		|| {
-			let Input = "/c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins/c%23/plugin.json";
 
-			let Expected = "/c:/Source/Zürich or Zurich (ˈzjʊərɪk,/Code/resources/app/plugins/c#/plugin.json";
 
 			assert_eq!(
-				crate::VSCode::base::common::uri::URI::percentDecode::Fn(Input),
+				crate::VSCode::base::common::uri::URI::percentDecode::Fn("/c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins/c%23/plugin.json"),
 
-				Expected
+				"/c:/Source/Zürich or Zurich (ˈzjʊərɪk,/Code/resources/app/plugins/c#/plugin.json"
 			);
 		},
 	));
@@ -320,15 +318,17 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.file",
 		Family,
 		|| {
-			let Plain =
-				crate::VSCode::base::common::uri::URI::file::Fn("c:/win/path");
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn("c:/win/path")
+					["path"],
+				json!("/c:/win/path")
+			);
 
-			assert_eq!(Plain["path"], json!("/c:/win/path"));
-
-			let Trailing =
-				crate::VSCode::base::common::uri::URI::file::Fn("c:/win/path/");
-
-			assert_eq!(Trailing["path"], json!("/c:/win/path/"));
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn("c:/win/path/")
+					["path"],
+				json!("/c:/win/path/")
+			);
 		},
 	));
 
@@ -361,17 +361,19 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.file",
 		Family,
 		|| {
-			let Literal = crate::VSCode::base::common::uri::URI::file::Fn(
-				"c:\\test with %\\path",
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn(
+					"c:\\test with %\\path",
+				)["path"],
+				json!("/c:/test with %/path")
 			);
 
-			assert_eq!(Literal["path"], json!("/c:/test with %/path"));
-
-			let Escaped = crate::VSCode::base::common::uri::URI::file::Fn(
-				"c:\\test with %25\\path",
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn(
+					"c:\\test with %25\\path",
+				)["path"],
+				json!("/c:/test with %25/path")
 			);
-
-			assert_eq!(Escaped["path"], json!("/c:/test with %25/path"));
 		},
 	));
 
@@ -385,11 +387,12 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.file.ToPath",
 		Family,
 		|| {
-			let Path = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-				"file:///c:/alex.txt",
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+					"file:///c:/alex.txt",
+				),
+				std::path::PathBuf::from("c:\\alex.txt")
 			);
-
-			assert_eq!(Path, std::path::PathBuf::from("c:\\alex.txt"));
 		},
 	));
 
@@ -403,13 +406,11 @@ pub fn Fn() -> Suite {
 		Family,
 
 		|| {
-			let Path =
-				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-					"file:///c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins",
-				);
 
 			assert_eq!(
-				Path,
+				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+					"file:///c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins",
+				),
 
 				std::path::PathBuf::from(
 					"c:\\Source\\Zürich or Zurich (ˈzjʊərɪk,\\Code\\resources\\app\\plugins"
@@ -424,12 +425,10 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.file.ToPath",
 		Family,
 		|| {
-			let Path = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-				"file://monacotools/folder/isi.txt",
-			);
-
 			assert_eq!(
-				Path,
+				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+					"file://monacotools/folder/isi.txt",
+				),
 				std::path::PathBuf::from("\\\\monacotools\\folder\\isi.txt")
 			);
 		},
@@ -500,16 +499,17 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.file",
 		Family,
 		|| {
-			let Relative =
-				crate::VSCode::base::common::uri::URI::file::Fn("a.file");
-
-			assert_eq!(Relative["path"], json!("/a.file"));
-
-			let Literal = crate::VSCode::base::common::uri::URI::file::Fn(
-				"file://path/to/file",
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn("a.file")["path"],
+				json!("/a.file")
 			);
 
-			assert_eq!(Literal["path"], json!("/file://path/to/file"));
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn(
+					"file://path/to/file",
+				)["path"],
+				json!("/file://path/to/file")
+			);
 		},
 	));
 
@@ -521,10 +521,11 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.file",
 		Family,
 		|| {
-			let Drive =
-				crate::VSCode::base::common::uri::URI::file::Fn("C:/win/path");
-
-			assert_eq!(Drive["path"], json!("/C:/win/path"));
+			assert_eq!(
+				crate::VSCode::base::common::uri::URI::file::Fn("C:/win/path")
+					["path"],
+				json!("/C:/win/path")
+			);
 
 			#[cfg(windows)]
 			assert_eq!(
@@ -615,13 +616,11 @@ pub fn Fn() -> Suite {
 		"VSCode::FileSystem::URI.revive",
 		Family,
 		|| {
-			let Missing = revive::Fn(Some(&json!({
-				"path": "/x",
-				"scheme": "file"
-			})));
-
 			assert_eq!(
-				Missing,
+				revive::Fn(Some(&json!({
+					"path": "/x",
+					"scheme": "file"
+				}))),
 				json!({
 					"$mid": 1,
 					"scheme": "file",
@@ -882,11 +881,13 @@ pub fn Fn() -> Suite {
 				let Parsed =
 					parse::Fn(&format!("{Scheme}://example.test/C:/Secret"));
 
-				let Normal = format!("{Scheme}://example.test/C%3A/Secret");
-
 				let Minimal = format!("{Scheme}://example.test/C:/Secret");
 
-				assert_eq!(toString::Fn(&Parsed), Normal, "{Scheme}");
+				assert_eq!(
+					toString::Fn(&Parsed),
+					format!("{Scheme}://example.test/C%3A/Secret"),
+					"{Scheme}"
+				);
 
 				assert_eq!(
 					toString::Fn_With(&Parsed, true),
@@ -961,11 +962,10 @@ pub fn Fn() -> Suite {
 				);
 			}
 
-			let Long = format!("prefix?{Suffix}#tail");
 
 			assert_eq!(
 				toString::Fn_With(
-					&json!({ "scheme": "test", "path": Long }),
+					&json!({ "scheme": "test", "path": format!("prefix?{Suffix}#tail") }),
 
 					true
 				),
@@ -1264,11 +1264,10 @@ pub fn Fn() -> Suite {
 				assert_eq!(fsPath::Fn(&parse::Fn(Input)), Expected, "{Input}");
 			}
 
-			let Authority_Only = parse::Fn(
-				"file://%2Fhome%2Fticino%2Fdesktop%2Fcpluscplus%2Ftest.cpp",
-			);
 
-			assert_eq!(fsPath::Fn(&Authority_Only), "\\");
+			assert_eq!(fsPath::Fn(&parse::Fn(
+				"file://%2Fhome%2Fticino%2Fdesktop%2Fcpluscplus%2Ftest.cpp",
+			)), "\\");
 		},
 	));
 
@@ -1404,19 +1403,19 @@ fn Service_Checks() -> Vec<Check> {
 					"file:writeFile must succeed, got {Written:?}"
 				);
 
-				let Body = Read
-					.expect("file:readFile must be routed")
-					.expect("file:readFile must succeed");
-
-				let Encoded = Body
-					.get("buffer")
-					.and_then(Value::as_str)
-					.expect("file:readFile must return a base64 buffer");
-
-				let Bytes =
-					B64.decode(Encoded).expect("buffer must be valid base64");
-
-				assert_eq!(Bytes, b"contents".to_vec());
+				assert_eq!(
+					B64.decode(
+						Read.expect("file:readFile must be routed")
+							.expect("file:readFile must succeed")
+							.get("buffer")
+							.and_then(Value::as_str)
+							.expect(
+								"file:readFile must return a base64 buffer"
+							)
+					)
+					.expect("buffer must be valid base64"),
+					b"contents".to_vec()
+				);
 			},
 		));
 
@@ -1437,19 +1436,20 @@ fn Service_Checks() -> Vec<Check> {
 			"VSCode::FileSystem::file:readFile",
 			Family,
 			|| {
-				let Body = Read_Regular
-					.expect("file:readFile must be routed")
-					.expect("file:readFile must succeed");
-
-				let Encoded = Body
-					.get("buffer")
-					.and_then(Value::as_str)
-					.expect("file:readFile must return a base64 buffer");
-
-				let Bytes =
-					B64.decode(Encoded).expect("buffer must be valid base64");
-
-				assert_eq!(Bytes, b"contents".to_vec());
+				assert_eq!(
+					B64.decode(
+						Read_Regular
+							.expect("file:readFile must be routed")
+							.expect("file:readFile must succeed")
+							.get("buffer")
+							.and_then(Value::as_str)
+							.expect(
+								"file:readFile must return a base64 buffer"
+							)
+					)
+					.expect("buffer must be valid base64"),
+					b"contents".to_vec()
+				);
 			},
 		));
 
@@ -1549,11 +1549,12 @@ fn Service_Checks() -> Vec<Check> {
 					"file:mkdir must create the nested directory"
 				);
 
-				let Entries = Listed
-					.expect("file:readdir must be routed")
-					.expect("file:readdir must succeed");
-
-				assert_eq!(Entries, json!([["a.txt", 1], ["child", 2]]));
+				assert_eq!(
+					Listed
+						.expect("file:readdir must be routed")
+						.expect("file:readdir must succeed"),
+					json!([["a.txt", 1], ["child", 2]])
+				);
 			},
 		));
 

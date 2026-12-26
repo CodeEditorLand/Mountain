@@ -167,18 +167,16 @@ impl MethodCodec {
 
 			match Args.get(Index) {
 				Some(Value) => {
-					let Path = vec!["args".to_string(), format!("[{Index}]")];
-
-					Param.shape.Validate_At(Value, &Path)?;
+					Param.shape.Validate_At(
+						Value,
+						&vec!["args".to_string(), format!("[{Index}]")],
+					)?;
 				},
 
 				None => {
 					if !Param.optional {
-						let Path =
-							vec!["args".to_string(), format!("[{Index}]")];
-
 						return Err(CodecError::new(
-							&Path,
+							&vec!["args".to_string(), format!("[{Index}]")],
 							&Param.shape.Describe(),
 							"missing",
 							&format!(

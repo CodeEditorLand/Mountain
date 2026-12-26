@@ -38,9 +38,7 @@ pub(crate) fn Fn(
 
 	let (Scheme, ..) = Parse_Url(Url);
 
-	let Secure = matches!(Scheme.as_str(), "https" | "wss");
-
-	let Names:&[&str] = if Secure {
+	let Names:&[&str] = if matches!(Scheme.as_str(), "https" | "wss") {
 		&["HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"]
 	} else {
 		&["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"]
@@ -128,12 +126,13 @@ pub(crate) fn Parse_Url(Url:&str) -> (String, String, u16) {
 
 	if let Some(After) = Host_Port.strip_prefix('[') {
 		if let Some((Host, Rest)) = After.split_once(']') {
-			let Port = Rest
-				.strip_prefix(':')
-				.and_then(|Text| Text.parse::<u16>().ok())
-				.unwrap_or(Default_Port);
-
-			return (Scheme, Host.to_string(), Port);
+			return (
+				Scheme,
+				Host.to_string(),
+				Rest.strip_prefix(':')
+					.and_then(|Text| Text.parse::<u16>().ok())
+					.unwrap_or(Default_Port),
+			);
 		}
 	}
 
@@ -181,10 +180,11 @@ mod Test {
 
 	#[test]
 	fn Socks_Value_Answers_Socks_Keyword() {
-		let Map = Env(&[("ALL_PROXY", "socks5h://user:pass@127.0.0.1:1080/")]);
-
 		assert_eq!(
-			Resolve("https://example.com", &Map),
+			Resolve(
+				"https://example.com",
+				&Env(&[("ALL_PROXY", "socks5h://user:pass@127.0.0.1:1080/")])
+			),
 			"SOCKS 127.0.0.1:1080"
 		);
 	}

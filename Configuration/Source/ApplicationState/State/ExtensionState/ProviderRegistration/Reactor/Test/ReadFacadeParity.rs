@@ -21,30 +21,32 @@ fn Fn() {
 		// `scan` over the full range visits ascending handles.
 		let mut Scanned = Vec::new();
 
-		let NeverBroke = Handle.scan::<u64, ()>(.., |Key, Provider| {
-			Scanned.push((*Key, Provider.Handle));
+		assert_eq!(
+			Handle.scan::<u64, ()>(.., |Key, Provider| {
+				Scanned.push((*Key, Provider.Handle));
 
-			std::ops::ControlFlow::Continue(())
-		});
-
-		assert_eq!(NeverBroke, None);
+				std::ops::ControlFlow::Continue(())
+			}),
+			None
+		);
 
 		assert_eq!(Scanned, vec![(1, 1), (5, 5), (9, 9)]);
 
 		// `scan` honours range bounds and stops on `Break`.
 		let mut Partial = Vec::new();
 
-		let Broke = Handle.scan::<u64, u64>(5u64.., |Key, _| {
-			Partial.push(*Key);
+		assert_eq!(
+			Handle.scan::<u64, u64>(5u64.., |Key, _| {
+				Partial.push(*Key);
 
-			if *Key == 9 {
-				return std::ops::ControlFlow::Break(9);
-			}
+				if *Key == 9 {
+					return std::ops::ControlFlow::Break(9);
+				}
 
-			std::ops::ControlFlow::Continue(())
-		});
-
-		assert_eq!(Broke, Some(9));
+				std::ops::ControlFlow::Continue(())
+			}),
+			Some(9)
+		);
 
 		assert_eq!(Partial, vec![5, 9]);
 

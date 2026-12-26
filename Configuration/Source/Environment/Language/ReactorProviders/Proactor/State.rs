@@ -196,14 +196,12 @@ impl State {
 			},
 		};
 
-		let surface = match event.method.is_empty() {
-			true => "unknown".to_string(),
-
-			false => event.method.clone(),
-		};
-
 		self.ledger.record(&Observation::new(
-			surface,
+			match event.method.is_empty() {
+				true => "unknown".to_string(),
+
+				false => event.method.clone(),
+			},
 			Route::Native,
 			"reactor-providers:proactor",
 			Fidelity::Unverified,
@@ -225,7 +223,7 @@ impl State {
 	) {
 		let (kind, protocol) = Event_Target(&target);
 
-		let event = CompletionEvent {
+		self.Record_Event(&CompletionEvent {
 			key:None,
 
 			kind,
@@ -235,9 +233,7 @@ impl State {
 			method:method.to_string(),
 
 			outcome:Outcome::Gap(gap.clone()),
-		};
-
-		self.Record_Event(&event);
+		});
 	}
 }
 

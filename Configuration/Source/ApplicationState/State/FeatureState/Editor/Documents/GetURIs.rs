@@ -13,9 +13,11 @@ impl Struct {
 	/// Gets all document URIs in key order from the latest immutable snapshot.
 	#[cfg(feature = "ReactorDocuments")]
 	pub fn GetURIs(&self) -> Vec<String> {
-		let Snapshot = self.OpenDocuments.Snapshot();
-
-		Snapshot.range_cloned::<String, _>(..).map(|(URI, _)| URI).collect()
+		self.OpenDocuments
+			.Snapshot()
+			.range_cloned::<String, _>(..)
+			.map(|(URI, _)| URI)
+			.collect()
 	}
 }
 

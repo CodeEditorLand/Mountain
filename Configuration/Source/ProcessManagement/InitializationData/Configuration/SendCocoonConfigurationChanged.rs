@@ -34,18 +34,16 @@ pub(crate) async fn Fn(
 
 	#[cfg(feature = "ReactorBestEffort")]
 	{
-		let Submitted =
-			crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+		if let Some(Detail) = DegradedDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 				"cocoon-main".to_string(),
 
 				"configuration.changed".to_string(),
 
 				Parameters,
-			);
-
-		if let Some(Detail) = DegradedDetail(&Submitted) {
+			)) {
 			dev_log!(
 				"config",
+
 				"warn: [InitializationData] configuration.changed Cocoon \
 				 notify degraded: {}",
 				Detail

@@ -79,11 +79,12 @@ pub fn Split_Key(Key:&str) -> (String, String) {
 		None => String::new(),
 	};
 
-	let Name = match Key.rfind('.') {
-		Some(Dot) => Key[Dot + 1..].to_string(),
+	(
+		Namespace,
+		match Key.rfind('.') {
+			Some(Dot) => Key[Dot + 1..].to_string(),
 
-		None => Key.to_string(),
-	};
-
-	(Namespace, Name)
+			None => Key.to_string(),
+		},
+	)
 }

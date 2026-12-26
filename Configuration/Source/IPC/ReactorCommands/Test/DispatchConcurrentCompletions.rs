@@ -22,13 +22,15 @@ fn Fn() {
 			let PathText = File.to_string_lossy().into_owned();
 
 			Tasks.push(tokio::spawn(async move {
-				let Outcome = Dispatch::Try::Fn(
-					Store::Foundation::Vocabulary::IPC::File_Read_File,
-					&[json!(PathText)],
+				(
+					Index,
+					Payload,
+					Dispatch::Try::Fn(
+						Store::Foundation::Vocabulary::IPC::File_Read_File,
+						&[json!(PathText)],
+					)
+					.await,
 				)
-				.await;
-
-				(Index, Payload, Outcome)
 			}));
 		}
 
@@ -38,13 +40,14 @@ fn Fn() {
 			let Value =
 				Outcome.expect("fast path handled").expect("read succeeded");
 
-			let Buffer = Value
-				.get("buffer")
-				.and_then(Value::as_str)
-				.expect("buffer string");
-
 			assert_eq!(
-				B64.decode(Buffer).unwrap(),
+				B64.decode(
+					Value
+						.get("buffer")
+						.and_then(Value::as_str)
+						.expect("buffer string")
+				)
+				.unwrap(),
 				Payload.as_bytes(),
 				"file {Index}"
 			);

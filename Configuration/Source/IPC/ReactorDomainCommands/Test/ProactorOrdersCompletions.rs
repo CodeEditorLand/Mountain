@@ -56,9 +56,11 @@ fn Fn() {
 
 		// Each completion fulfils its own caller with the exact outcome.
 		for (Index, Wire, Outcome, Response) in Replies {
-			let Received = Response.await.expect("reply fulfilled by proactor");
-
-			assert_eq!(Received, Outcome, "reply {Index} for {Wire}");
+			assert_eq!(
+				Response.await.expect("reply fulfilled by proactor"),
+				Outcome,
+				"reply {Index} for {Wire}"
+			);
 		}
 
 		drop(Handle);

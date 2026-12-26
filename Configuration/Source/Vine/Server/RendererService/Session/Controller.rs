@@ -206,7 +206,7 @@ impl Struct {
 					RequestIdentifier
 				);
 
-				let Response = ErrorResponse::Fn(
+				self.Send_Response(ErrorResponse::Fn(
 					RequestIdentifier,
 					-32000,
 					format!(
@@ -214,9 +214,8 @@ impl Struct {
 						RequestIdentifier
 					),
 					None,
-				);
-
-				self.Send_Response(Response).await;
+				))
+				.await;
 			},
 
 			super::Admission::Outcome::Full => {
@@ -229,15 +228,14 @@ impl Struct {
 					RequestIdentifier
 				);
 
-				let Response = ErrorResponse::Fn(
+				self.Send_Response(ErrorResponse::Fn(
 					RequestIdentifier,
 					-32000,
 					"Renderer session is busy: too many in-flight requests"
 						.to_string(),
 					None,
-				);
-
-				self.Send_Response(Response).await;
+				))
+				.await;
 			},
 
 			super::Admission::Outcome::Closed => {},
@@ -333,9 +331,8 @@ impl Struct {
 				}
 			};
 
-			let Frame = Response_Frame(ChannelID, Response);
-
-			if Outbound.send(Frame).await.is_err() {
+			if Outbound.send(Response_Frame(ChannelID, Response)).await.is_err()
+			{
 				Closed.cancel();
 			}
 

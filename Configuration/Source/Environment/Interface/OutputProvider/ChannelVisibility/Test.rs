@@ -117,33 +117,35 @@ async fn ChannelState(Visible:bool) -> ChannelsState {
 async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
 	let Channels = ChannelState(false).await;
 
-	let Observer = Channels.clone();
-
 	let Listener = Channels.clone();
 
-	let Task = tokio::spawn(async move {
-		RevealChannel_With(
-			&Channels,
-			"build",
-			true,
-			|_Event, _Payload:Value| {
-				let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+	assert!(
+		tokio::time::timeout(
+			Bound,
+			tokio::spawn(async move {
+				RevealChannel_With(
+					&Channels,
+					"build",
+					true,
+					|_Event, _Payload:Value| {
+						let _ = Listener
+							.Read(|Stored| Stored.contains_key("build"));
 
-				Ok(())
-			},
+						Ok(())
+					},
+				)
+				.await
+			})
 		)
 		.await
-	});
-
-	let Result = tokio::time::timeout(Bound, Task)
-		.await
 		.expect("reveal held OutputChannels across emit")
-		.expect("reveal task panicked");
-
-	assert!(Result.is_ok());
+		.expect("reveal task panicked")
+		.is_ok()
+	);
 
 	assert!(
-		Observer
+		Channels
+			.clone()
 			.Read(|Stored| Stored.get("build").map(|State| State.IsVisible))
 			.unwrap_or(false)
 	);
@@ -155,28 +157,34 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
 async fn close_channel_survives_a_listener_that_reenters_the_snapshot() {
 	let Channels = ChannelState(true).await;
 
-	let Observer = Channels.clone();
-
 	let Listener = Channels.clone();
 
-	let Task = tokio::spawn(async move {
-		CloseChannel_With(&Channels, "build", |_Event, _Payload:Value| {
-			let _ = Listener.Read(|Stored| Stored.contains_key("build"));
+	assert!(
+		tokio::time::timeout(
+			Bound,
+			tokio::spawn(async move {
+				CloseChannel_With(
+					&Channels,
+					"build",
+					|_Event, _Payload:Value| {
+						let _ = Listener
+							.Read(|Stored| Stored.contains_key("build"));
 
-			Ok(())
-		})
-		.await
-	});
-
-	let Result = tokio::time::timeout(Bound, Task)
+						Ok(())
+					},
+				)
+				.await
+			})
+		)
 		.await
 		.expect("close held OutputChannels across emit")
-		.expect("close task panicked");
-
-	assert!(Result.is_ok());
+		.expect("close task panicked")
+		.is_ok()
+	);
 
 	assert!(
-		!Observer
+		!Channels
+			.clone()
 			.Read(|Stored| Stored.get("build").map(|State| State.IsVisible))
 			.unwrap_or(true)
 	);

@@ -56,9 +56,7 @@ pub struct Layer {
 
 /// Resolves the workspace configuration layer from state or the settings file.
 pub fn Resolve(State:&ApplicationState) -> Layer {
-	let Configuration = &State.Configuration;
-
-	let StateLayer = Configuration.GetWorkSpaceConfiguration();
+	let StateLayer = (&State.Configuration).GetWorkSpaceConfiguration();
 
 	let StateHasKeys =
 		StateLayer.as_object().map(|Each| !Each.is_empty()).unwrap_or(false);
@@ -77,7 +75,7 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 		};
 	}
 
-	let Path = StatePath.or_else(|| {
+	let Some(Path) = StatePath.or_else(|| {
 		let mut Folders = State.Workspace.GetWorkSpaceFolders();
 
 		Folders.sort_by_key(|Folder| Folder.Index);
@@ -86,9 +84,7 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 			.first()
 			.and_then(|Folder| Folder.URI.to_file_path().ok())
 			.map(|Folder| Folder.join(".vscode").join("settings.json"))
-	});
-
-	let Some(Path) = Path else {
+	}) else {
 		return Layer {
 			Value:json!({}),
 

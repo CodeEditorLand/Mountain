@@ -27,14 +27,14 @@ fn Fn() {
 		// `scan` over the full range visits ascending identifiers.
 		let mut Scanned = Vec::new();
 
-		let NeverBroke =
+		assert_eq!(
 			Handle.scan::<String, ()>(.., |Identifier, Extension| {
 				Scanned.push((Identifier.clone(), Extension.Name.clone()));
 
 				std::ops::ControlFlow::Continue(())
-			});
-
-		assert_eq!(NeverBroke, None);
+			}),
+			None
+		);
 
 		assert_eq!(
 			Scanned,
@@ -48,20 +48,23 @@ fn Fn() {
 		// `scan` honours range bounds and stops on `Break`.
 		let mut Partial = Vec::new();
 
-		let Broke = Handle.scan::<String, String>(
-			"acme.b".to_string()..,
-			|Identifier, _| {
-				Partial.push(Identifier.clone());
+		assert_eq!(
+			Handle.scan::<String, String>(
+				"acme.b".to_string()..,
+				|Identifier, _| {
+					Partial.push(Identifier.clone());
 
-				if Identifier == "acme.c" {
-					return std::ops::ControlFlow::Break("acme.c".to_string());
-				}
+					if Identifier == "acme.c" {
+						return std::ops::ControlFlow::Break(
+							"acme.c".to_string(),
+						);
+					}
 
-				std::ops::ControlFlow::Continue(())
-			},
+					std::ops::ControlFlow::Continue(())
+				},
+			),
+			Some("acme.c".to_string())
 		);
-
-		assert_eq!(Broke, Some("acme.c".to_string()));
 
 		assert_eq!(Partial, vec!["acme.b".to_string(), "acme.c".to_string()]);
 

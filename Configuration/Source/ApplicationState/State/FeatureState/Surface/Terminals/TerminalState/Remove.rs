@@ -28,15 +28,13 @@ impl Struct {
 	/// the PTY. The default mode signature returns `()`.
 	#[cfg(feature = "ReactorTerminalState")]
 	pub async fn Remove(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
-		let Removed = self.Reactor.Remove(id).await;
-
 		dev_log!(
 			"terminal",
 			"[TerminalState] Terminal removed with ID: {}",
 			id
 		);
 
-		Removed
+		self.Reactor.Remove(id).await
 	}
 }
 

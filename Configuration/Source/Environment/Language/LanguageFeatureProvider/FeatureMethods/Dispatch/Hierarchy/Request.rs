@@ -22,12 +22,12 @@ pub(crate) async fn Fn(
 		.and_then(TextOf)
 		.or_else(|| Item.get("sessionId").and_then(TextOf));
 
-	let ItemID = Item
-		.get("_itemId")
-		.and_then(TextOf)
-		.or_else(|| Item.get("itemId").and_then(TextOf));
-
-	let (Some(SessionID), Some(ItemID)) = (SessionID, ItemID) else {
+	let (Some(SessionID), Some(ItemID)) = (
+		SessionID,
+		Item.get("_itemId")
+			.and_then(TextOf)
+			.or_else(|| Item.get("itemId").and_then(TextOf)),
+	) else {
 		return Ok(None);
 	};
 

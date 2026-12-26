@@ -24,11 +24,12 @@ fn Fn() {
 
 		assert_eq!(State.TaskIDForSignature("sig-1024"), Some(1024));
 
-		let Count = State.Reactor.Read(|Snapshot| {
-			Snapshot.TaskSignatures.range_cloned::<String, _>(..).count()
-		});
-
-		assert_eq!(Count, MaxRetainedSignatures);
+		assert_eq!(
+			State.Reactor.Read(|Snapshot| {
+				Snapshot.TaskSignatures.range_cloned::<String, _>(..).count()
+			}),
+			MaxRetainedSignatures
+		);
 
 		// Replacing an existing signature neither grows the map nor evicts
 		// another entry.
@@ -40,11 +41,12 @@ fn Fn() {
 
 		assert_eq!(State.TaskIDForSignature("sig-1024"), Some(1024));
 
-		let Count = State.Reactor.Read(|Snapshot| {
-			Snapshot.TaskSignatures.range_cloned::<String, _>(..).count()
-		});
-
-		assert_eq!(Count, MaxRetainedSignatures);
+		assert_eq!(
+			State.Reactor.Read(|Snapshot| {
+				Snapshot.TaskSignatures.range_cloned::<String, _>(..).count()
+			}),
+			MaxRetainedSignatures
+		);
 
 		// A lexicographically smallest new signature is evicted immediately.
 		State.RememberTaskSignature("aaa".to_string(), 7).await;

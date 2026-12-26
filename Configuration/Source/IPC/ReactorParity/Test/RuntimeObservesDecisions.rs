@@ -70,13 +70,16 @@ fn Fn() {
 
 	assert_eq!(Notification.1.delivered, 0);
 
-	let Circuit = Report
-		.surfaces
-		.iter()
-		.find(|(Name, _)| Name == "ReactorParityTest/circuit-open")
-		.expect("circuit gap surface retained");
-
-	assert_eq!(Circuit.1.gaps, 1);
+	assert_eq!(
+		Report
+			.surfaces
+			.iter()
+			.find(|(Name, _)| Name == "ReactorParityTest/circuit-open")
+			.expect("circuit gap surface retained")
+			.1
+			.gaps,
+		1
+	);
 
 	// Catalog fidelity is used when a route matches a descriptor candidate.
 	Runtime::Observe("file:readFile", Decision::Native, false, true);

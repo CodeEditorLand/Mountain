@@ -15,25 +15,27 @@ pub async fn Fn(
 
 	let Label = format!("aux-{}", NEXT_AUX.fetch_add(1, Ordering::Relaxed));
 
-	let Window = WebviewNative::Configure::Fn(
-		WebviewWindowBuilder::new(
-			&ApplicationHandle,
-			&Label,
-			WebviewUrl::External(Main.url().map_err(|Error| {
-				format!("openAuxiliaryWindow: main URL unavailable: {Error}")
-			})?),
-		)
-		.title("Land")
-		.inner_size(1280.0, 800.0),
-	)
-	.build()
-	.map_err(|Error| {
-		format!("openAuxiliaryWindow: window build failed: {Error}")
-	})?;
-
 	// Auxiliary windows load the workbench too: keep WebView2's native
 	// browser shortcuts and context menus out of them.
-	WebviewNative::Harden::Fn(&Window);
+	WebviewNative::Harden::Fn(
+		&WebviewNative::Configure::Fn(
+			WebviewWindowBuilder::new(
+				&ApplicationHandle,
+				&Label,
+				WebviewUrl::External(Main.url().map_err(|Error| {
+					format!(
+						"openAuxiliaryWindow: main URL unavailable: {Error}"
+					)
+				})?),
+			)
+			.title("Land")
+			.inner_size(1280.0, 800.0),
+		)
+		.build()
+		.map_err(|Error| {
+			format!("openAuxiliaryWindow: window build failed: {Error}")
+		})?,
+	);
 
 	Ok(json!(Label))
 }

@@ -20,13 +20,13 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
 		[&Services.FileSearchProviders, &Services.TextSearchProviders]
 	{
 		for Key in Registry.Keys() {
-			let MatchesHandle = Registry
+			if Registry
 				.Get(&Key)
 				.and_then(|Entry| Entry.get("handle").and_then(Value::as_u64))
 				.map(|EntryHandle| EntryHandle == Handle)
-				.unwrap_or(false);
-
-			if MatchesHandle || (!Scheme.is_empty() && Key == Scheme) {
+				.unwrap_or(false)
+				|| (!Scheme.is_empty() && Key == Scheme)
+			{
 				crate::MainThreadWriteSync!(Registry, Remove(&Key));
 			}
 		}

@@ -23,20 +23,18 @@ fn Fn() {
 
 		let Dir = Support::Fn("context-threading");
 
-		let Wire = Store::Foundation::Vocabulary::IPC::File_Mkdir;
-
 		let Target = Dir.join("made-by-context");
 
-		let TargetText = Target.to_string_lossy().into_owned();
-
-		let Arguments = vec![json!(TargetText)];
-
-		let Plan = CommandPlan::Current::Fn();
+		let Arguments = vec![json!(Target.to_string_lossy().into_owned())];
 
 		// Detached TryWithContext dispatches the same way as context-free Try.
-		let ViaContext =
-			Dispatch::TryWithContext::Fn(Wire, &Arguments, Plan, &Detached)
-				.await;
+		let ViaContext = Dispatch::TryWithContext::Fn(
+			Store::Foundation::Vocabulary::IPC::File_Mkdir,
+			&Arguments,
+			CommandPlan::Current::Fn(),
+			&Detached,
+		)
+		.await;
 
 		assert_eq!(ViaContext, Some(Ok(Value::Null)));
 
@@ -64,12 +62,10 @@ fn Fn() {
 
 		std::fs::write(&Victim, b"keep").unwrap();
 
-		let VictimArgs = vec![json!(Victim.to_string_lossy())];
-
 		assert_eq!(
 			Dispatch::TryWithContext::Fn(
 				DeleteWire,
-				&VictimArgs,
+				&vec![json!(Victim.to_string_lossy())],
 				&WithoutDelete,
 				&Detached
 			)

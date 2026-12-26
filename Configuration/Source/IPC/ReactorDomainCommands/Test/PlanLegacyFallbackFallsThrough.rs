@@ -185,14 +185,16 @@ fn Fn() {
 
 		assert!(WithoutStorageClose.remove(Capability::new("storage.close")));
 
-		let Adjusted = Plan::assemble(
-			&CommandPlan::Requirements::Fn(),
-			&WithoutStorageClose,
-		);
-
 		assert_eq!(
-			Dispatch::TryWithPlan::Fn(Wire::Storage_Close, &[], &Adjusted)
-				.await,
+			Dispatch::TryWithPlan::Fn(
+				Wire::Storage_Close,
+				&[],
+				&Plan::assemble(
+					&CommandPlan::Requirements::Fn(),
+					&WithoutStorageClose,
+				)
+			)
+			.await,
 			None
 		);
 

@@ -77,9 +77,8 @@ fn Fn() {
 			Some(Vec::new())
 		);
 
-		let Again = State.Start(8).await.expect("second start outcome");
 
-		assert!(Again.Replay.is_empty());
+		assert!(State.Start(8).await.expect("second start outcome").Replay.is_empty());
 
 		// After `Start`, chunks report `true` (emit live) and are not buffered.
 		assert_eq!(State.AppendOutput(8, b"live").await, Some(true));

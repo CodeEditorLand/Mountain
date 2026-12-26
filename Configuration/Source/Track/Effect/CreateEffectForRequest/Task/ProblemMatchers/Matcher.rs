@@ -196,11 +196,10 @@ impl Struct {
 	) -> Option<Vec<super::Pattern::Struct>> {
 		match Value {
 			Value::String(Name) => {
-				let Definition = Contributions
+				match Contributions
 					.NamedPattern(Name)
-					.or_else(|| super::Builtins::NamedPattern::Fn(Name))?;
-
-				match Definition {
+					.or_else(|| super::Builtins::NamedPattern::Fn(Name))?
+				{
 					Value::Array(Entries) => {
 						let Compiled:Vec<super::Pattern::Struct> = Entries
 							.iter()

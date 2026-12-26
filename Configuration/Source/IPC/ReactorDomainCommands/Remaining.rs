@@ -134,7 +134,7 @@ pub fn Decode(
 
 	Arguments:&[Value],
 ) -> Result<Option<Command::Enum>, String> {
-	let Decoded = match Wire {
+	Ok(match Wire {
 		Ipc::Commands_Execute => {
 			Some(Command::Enum::CommandsExecute {
 				command_id:RequiredText(
@@ -162,12 +162,6 @@ pub fn Decode(
 		Ipc::Debug_As_Debug_Source_URI => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			let Source = Payload
-				.get("source")
-				.filter(|Inner| Inner.is_object())
-				.cloned()
-				.unwrap_or(Payload);
-
 			let SessionID = Arguments
 				.first()
 				.and_then(|First| {
@@ -181,7 +175,11 @@ pub fn Decode(
 				.unwrap_or_default();
 
 			Some(Command::Enum::DebugAsDebugSourceUri {
-				source:Source,
+				source:Payload
+					.get("source")
+					.filter(|Inner| Inner.is_object())
+					.cloned()
+					.unwrap_or(Payload),
 
 				session_id:SessionID,
 			})
@@ -537,9 +535,7 @@ pub fn Decode(
 		},
 
 		_ => None,
-	};
-
-	Ok(Decoded)
+	})
 }
 
 /// The required string at `Index`, or `Error` when absent or not a string.

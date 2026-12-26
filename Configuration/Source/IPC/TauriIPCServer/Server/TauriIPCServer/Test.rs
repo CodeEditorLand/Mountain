@@ -129,9 +129,10 @@ mod reactor_queue {
 
 		// Draining returns the survivors oldest-first: 1..=capacity.
 		for index in 1..=capacity {
-			let drained = queue.pop_front().expect("queued message");
-
-			assert_eq!(drained.channel, format!("channel-{index}"));
+			assert_eq!(
+				queue.pop_front().expect("queued message").channel,
+				format!("channel-{index}")
+			);
 		}
 
 		assert!(queue.is_empty());
