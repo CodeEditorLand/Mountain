@@ -63,6 +63,9 @@ mod Queue;
 
 pub mod Contract;
 
+#[cfg(feature = "ReactorBestEffort")]
+pub mod ReactorBestEffort;
+
 pub mod Requests;
 
 pub mod State;

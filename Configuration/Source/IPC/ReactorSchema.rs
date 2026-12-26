@@ -1,0 +1,81 @@
+//! # LibraryMountain::IPC::ReactorSchema: canonical typed schema plane
+//!
+//! ## Contract
+//!
+//! - `Canonical::Build()` compiles one `Reactor::Schema::Schema` from every
+//!   embedded fact source, in this precedence order (first descriptor per id
+//!   wins; later duplicates are discarded without changing the kept row):
+//!   1. `vscode-api.json` rows (embedded Rest fact): id = `Key`, plane and
+//!      mechanism from the row labels, namespace = text before the first `.`,
+//!      name = text after the last `.`, signature = `Signature::Parse` of the
+//!      row `Signature`, contract `Event` when the return kind is `Event` or
+//!      the name starts with `onDid`, otherwise `Request` (cancellable),
+//!      provider = `Provider`, source = `Source`, no capability or fallback.
+//!   2. `vscode-dts.json` `surface` pairs (embedded Rest fact): id =
+//!      `namespace.name`, plane `RendererExtHost`, mechanism `VscodeApi`, no
+//!      signature, contract `Event` when the name starts with `onDid`,
+//!      otherwise the conservative unknown contract, source `vscode.d.ts`.
+//!   3. `EffectClaims::Rows` (generated Rest table): id = `Method`; absent ids
+//!      become plane `Unknown`, mechanism `EffectClaim`, namespace = `Domain`,
+//!      name = `Method`, conservative unknown contract, source
+//!      `effectClaims.json`.
+//!   4. `Generated::RPC` (`Water_Generated`): `METHODS`, `DISPATCH`, `HANDLERS`
+//!      and `GAPS` rows keyed by `Surface`; plane from the row `Side`
+//!      (`ExtHost` -> `ExtHostRpc`, `MainThread` -> `RendererMain`, otherwise
+//!      `Unknown`; dispatch and gap rows derive the side from their
+//!      `MainThread*`/`ExtHost*` shape prefix), mechanism `ExtHostRpc`,
+//!      namespace = `Shape`, name = `Method` for method/dispatch rows and
+//!      `Shape` for handler/gap rows, conservative unknown contract, source
+//!      `Water::RPC::<TABLE>`. Provider is the row side for `METHODS`, the
+//!      handler `Provider` for `HANDLERS`, `MainThread` for `DISPATCH` and
+//!      empty for `GAPS`.
+//!   5. `ReactorCommands::Descriptor::All::Fn()` (`ReactorCommands`): id =
+//!      `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at
+//!      the first `:` (or last `.`), signature synthesized from the declared
+//!      `ArgSpec` rows (parameter name verbatim, type = declared `ArgKind`
+//!      label, optional = not required) and `result_layout` (return kind
+//!      classified from that layout), contract `ReadOnlyRequest` when the wire
+//!      verb starts with `read`, `stat`, `exists` or `realpath`, otherwise
+//!      `Request`, capability/fallback from the descriptor, provider = handler
+//!      `target`, source `ReactorCommands::Descriptor`.
+//! - `Canonical::Current()` builds once per process behind `OnceLock`;
+//!   `Canonical::summary()` and `Canonical::find(id)` delegate to it.
+//! - `MUST NOT` hand-maintain a method list: every descriptor comes from an
+//!   embedded Rest fact, a generated table or a compiled descriptor.
+//!
+//! ## Limits
+//!
+//! - Duplicate ids keep the first descriptor only; provenance is not unioned.
+//!   For example an effect claim whose method equals a `vscode.d.ts` id keeps
+//!   the `VscodeApi` descriptor.
+//! - RPC facts compile only with `Water_Generated`; descriptors only with
+//!   `ReactorCommands`. Without them those sources contribute zero rows.
+//! - Malformed embedded JSON or table rows yield zero rows from that source
+//!   rather than panicking; the `Test` children pin the live row counts.
+//! - Descriptor signatures are synthesized metadata (typed argument names and
+//!   kinds from generated `ArgSpec` rows), not verbatim `vscode.d.ts` text.
+//! - Declared metadata is not behavioural proof; see `Reactor::Schema` limits.
+//!
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
+
+pub mod Canonical;
+
+pub mod Facts;
+
+pub mod Merge;
+
+pub mod VscodeApi;
+
+pub mod VscodeDts;
+
+pub mod EffectClaim;
+
+#[cfg(feature = "Water_Generated")]
+pub mod Rpc;
+
+#[cfg(feature = "ReactorCommands")]
+pub mod Descriptors;
+
+#[cfg(test)]
+mod Test;

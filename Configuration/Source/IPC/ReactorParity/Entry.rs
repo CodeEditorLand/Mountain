@@ -1,0 +1,46 @@
+//! # LibraryMountain::IPC::ReactorParity::Entry: one merged catalog surface
+//!
+//! ## Contract
+//!
+//! - `surface`, `owner`, `sources`, `contract` and `candidates` are the merged
+//!   facts for one surface name.
+//! - `sources` is the union of every table that named the surface; `owner` is
+//!   the first non-empty owner in build order; `contract` is the descriptor
+//!   contract when a descriptor contributed, otherwise the conservative
+//!   unclassified contract; `candidates` is the deduplicated priority list with
+//!   descriptor candidates first.
+//! - `is_gap` is structural: an entry with no candidate or only
+//!   `Route::Unavailable` candidates declares no usable route.
+//!
+//! ## Limits
+//!
+//! - The entry is a plain value; `Catalog` owns ordering and lookup.
+
+use Reactor::Routing::Candidate;
+
+/// One merged surface row of the parity catalog.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Entry {
+	/// Canonical method, wire or event name.
+	pub surface:&'static str,
+
+	/// Owning domain, namespace or generated source label.
+	pub owner:&'static str,
+
+	/// Fact tables that contributed this surface.
+	pub sources:super::Source::Source,
+
+	/// Observable contract; descriptor contracts win over conservative ones.
+	pub contract:Reactor::Routing::Contract,
+
+	/// Candidate routes in priority order, deduplicated by
+	/// `(route, implementation, capability)`.
+	pub candidates:Vec<Candidate>,
+}
+
+impl Entry {
+	/// Whether the entry declares no usable route.
+	pub fn is_gap(&self) -> bool {
+		self.candidates.iter().all(|Candidate| Candidate.route.is_unavailable())
+	}
+}

@@ -1,0 +1,81 @@
+//! # LibraryMountain::IPC::ReactorCommands::Test::PlanDegradedFallbackIsStructured: unregistered degraded fallback answers structurally
+
+#[test]
+fn Fn() {
+	super::Support::Run(async {
+		use Reactor::Capability::{
+			Capability,
+			Fallback,
+			Plan,
+			Requirement,
+			Route,
+		};
+		use serde_json::json;
+
+		use super::super::{Dispatch, Plan as CommandPlan};
+
+		let StatCapability = Capability::new("file.stat");
+
+		let Requirements:Vec<Requirement> = CommandPlan::Requirements::Fn()
+			.into_iter()
+			.map(|Declared| {
+				if Declared.capability == StatCapability {
+					Requirement::new(Declared.capability, Fallback::Degraded)
+				} else {
+					Declared
+				}
+			})
+			.collect();
+
+		let mut Available = CommandPlan::Available::Fn();
+
+		assert!(Available.remove(StatCapability));
+
+		let Plan = Plan::assemble(&Requirements, &Available);
+
+		assert_eq!(Plan.resolve(StatCapability), Some(Route::Degraded));
+
+		let Coverage = Plan.coverage();
+
+		assert_eq!(Coverage.missing, 1);
+
+		assert_eq!(Coverage.fallback, 1);
+
+		assert_eq!(Coverage.legacy, 0);
+
+		assert_eq!(Coverage.degraded, 1);
+
+		assert_eq!(Coverage.unavailable, 0);
+
+		assert_eq!(Coverage.missing_capabilities, vec![StatCapability]);
+
+		let Outcome = Dispatch::TryWithPlan::Fn(
+			Store::Foundation::Vocabulary::IPC::File_Stat,
+			&[json!("/nonexistent/plan-degraded")],
+			&Plan,
+		)
+		.await;
+
+		let Error = Outcome
+			.expect("degraded route must answer")
+			.expect_err("no degraded handler is registered in this slice");
+
+		assert!(Error.contains("file:stat"), "{Error}");
+
+		assert!(Error.contains("file.stat"), "{Error}");
+
+		assert!(Error.contains("degraded"), "{Error}");
+
+		// A wire whose capability is still native dispatches normally.
+		let TempPath = std::env::temp_dir().to_string_lossy().into_owned();
+
+		let ExistsOutcome = Dispatch::TryWithPlan::Fn(
+			Store::Foundation::Vocabulary::IPC::File_Exists,
+			&[json!(TempPath)],
+			&Plan,
+		)
+		.await;
+
+		assert_eq!(ExistsOutcome, Some(Ok(json!(true))));
+	});
+}

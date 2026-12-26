@@ -49,17 +49,21 @@ pub async fn Fn(
 			}
 		},
 
-		Some(Route::Unavailable) => Some(Err(format!(
-			"{}: capability {} unavailable in the current reactor plan",
-			Descriptor.wire,
-			Descriptor.capability.as_str()
-		))),
+		Some(Route::Unavailable) => {
+			Some(Err(format!(
+				"{}: capability {} unavailable in the current reactor plan",
+				Descriptor.wire,
+				Descriptor.capability.as_str()
+			)))
+		},
 
-		Some(Route::Degraded) => Some(Err(format!(
-			"{}: degraded fallback for capability {} is not registered",
-			Descriptor.wire,
-			Descriptor.capability.as_str()
-		))),
+		Some(Route::Degraded) => {
+			Some(Err(format!(
+				"{}: degraded fallback for capability {} is not registered",
+				Descriptor.wire,
+				Descriptor.capability.as_str()
+			)))
+		},
 
 		Some(Route::Legacy) | None => None,
 	}

@@ -55,3 +55,15 @@ pub mod ReactorCommands;
 /// Opt-in runtime surface coverage proactor and adaptive fallbacks.
 #[cfg(feature = "ReactorCoverage")]
 pub mod ReactorCoverage;
+
+/// Opt-in semantic routing catalog, parity observations and generated checks.
+#[cfg(feature = "ReactorParity")]
+pub mod ReactorParity;
+
+/// Opt-in canonical schema plane compiled from Rest facts and generated tables.
+#[cfg(feature = "ReactorSchema")]
+pub mod ReactorSchema;
+
+/// Opt-in behavioural conformance suites and parity certificates.
+#[cfg(feature = "ReactorConformance")]
+pub mod ReactorConformance;

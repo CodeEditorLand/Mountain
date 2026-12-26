@@ -1,0 +1,28 @@
+//! # LibraryMountain::IPC::ReactorCoverage::Water::ExtHostMethod: ExtHost-side method row
+//!
+//! ## Contract
+//!
+//! - `Fn(command)` MUST be true when `command` resolves to a generated Water
+//!   `Method` row whose `Side` is `ExtHost`.
+//! - Returns `false` when the `Water_Generated` feature is off.
+//!
+//! ## Limits
+//!
+//! - Read-only query; no allocation when the feature is off.
+
+/// Whether `command` resolves to an ExtHost-side Water method row.
+pub fn Fn(command:&str) -> bool {
+	#[cfg(feature = "Water_Generated")]
+	{
+		super::Match::Method(command)
+			.map(|row| row.Side == "ExtHost")
+			.unwrap_or(false)
+	}
+
+	#[cfg(not(feature = "Water_Generated"))]
+	{
+		let _ = command;
+
+		false
+	}
+}

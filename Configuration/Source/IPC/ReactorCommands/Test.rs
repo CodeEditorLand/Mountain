@@ -6,7 +6,10 @@
 //! `DispatchExistsMatchesHandler`, `DispatchReaddirMatchesHandler`,
 //! `DispatchReadFileMatchesHandler`, `DispatchRealpathMatchesHandler`,
 //! `DispatchStatMatchesHandler`, `DispatchWriteFileMatchesHandler`,
-//! `ProactorOrdersCompletions` and the `Support` temp-directory helper.
+//! `PlanCapabilitiesCovered`, `PlanCoverageNamesMissingCapabilities`,
+//! `PlanDegradedFallbackIsStructured`, `PlanLegacyFallbackFallsThrough`,
+//! `PlanUnavailableReturnsStructuredError`, `ProactorOrdersCompletions` and the
+//! `Support` temp-directory helper.
 
 mod DecodeAcceptsStringAndUriPaths;
 
@@ -31,6 +34,16 @@ mod DispatchRealpathMatchesHandler;
 mod DispatchStatMatchesHandler;
 
 mod DispatchWriteFileMatchesHandler;
+
+mod PlanCapabilitiesCovered;
+
+mod PlanCoverageNamesMissingCapabilities;
+
+mod PlanDegradedFallbackIsStructured;
+
+mod PlanLegacyFallbackFallsThrough;
+
+mod PlanUnavailableReturnsStructuredError;
 
 mod ProactorOrdersCompletions;
 

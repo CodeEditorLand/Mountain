@@ -4382,7 +4382,27 @@ pub async fn Fn(
 			// command as unknown.
 			},
 
-			Fallback: {
+			Fallback: 'ReactorCoverageFallback: {
+				// Opt-in runtime coverage proactor. Reached only for commands
+				// that matched no native arm above; `None` keeps the existing
+				// NodeDeferred/unhandled fallback unchanged. With the feature
+				// off this block is absent and the label is inert.
+				#[cfg(feature = "ReactorCoverage")]
+				if let Some(Result) =
+					crate::IPC::ReactorCoverage::Dispatch::Fallback::Fn(
+						&command,
+
+						&Arguments,
+
+						&RunTime,
+
+						&ApplicationHandle,
+					)
+					.await
+				{
+					break 'ReactorCoverageFallback Result;
+				}
+
 				use std::{str::FromStr, sync::OnceLock};
 
 				// Deferral is read from the process `TierIPC` environment

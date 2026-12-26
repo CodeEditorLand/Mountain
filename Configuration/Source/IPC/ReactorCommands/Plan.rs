@@ -7,8 +7,8 @@
 //!   `Runtime::Execute` in this build.
 //! - `Requirements::Fn()` maps every `Descriptor::All::Fn()` row to a
 //!   `Reactor::Capability::Requirement { capability, fallback }`, so the
-//!   descriptor table is the single source of truth for required capability
-//!   ids and fallback policies.
+//!   descriptor table is the single source of truth for required capability ids
+//!   and fallback policies.
 //! - `Current::Fn()` lazily assembles the process-wide default plan from those
 //!   requirements and the currently available capability set and returns the
 //!   same `&'static Reactor::Capability::Plan` on every call.

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()` lazily assembles `Plan::assemble(Requirements::Fn(), Available::Fn())`
-//!   once and returns the same `&'static Reactor::Capability::Plan` afterwards.
+//! - `Fn()` lazily assembles `Plan::assemble(Requirements::Fn(),
+//!   Available::Fn())` once and returns the same `&'static
+//!   Reactor::Capability::Plan` afterwards.
 //!
 //! ## Limits
 //!

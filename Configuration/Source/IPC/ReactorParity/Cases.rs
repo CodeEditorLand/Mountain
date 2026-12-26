@@ -1,0 +1,59 @@
+//! # LibraryMountain::IPC::ReactorParity::Cases: procedural case stream from the generated tables
+//!
+//! ## Contract
+//!
+//! - `Fn()` emits one `Case` per compiled generated fact row, in table order:
+//!   every `EffectClaims::Rows` row, every `Generated::RPC::METHODS` row, every
+//!   `DISPATCH` row, every `HANDLERS` row, every `GAPS` row (all gated behind
+//!   `Water_Generated`) and every `ReactorCommands` descriptor row (gated
+//!   behind `ReactorCommands`).
+//! - `Iter()` is the owned iterator form of the same stream.
+//! - No surface name is written by hand here: the tables are the case source.
+//!
+//! ## Limits
+//!
+//! - Cases are raw rows and keep duplicates; use `Catalog::find` to inspect the
+//!   merged entry for a case surface.
+//! - The stream allocates one vector sized by the live table lengths.
+
+use super::{Case::Case, Source::Source};
+
+/// Build every generated case from the compiled fact tables.
+pub fn Fn() -> Vec<Case> {
+	let mut Cases = Vec::new();
+
+	for &(_, Method, _) in crate::EffectClaims::Rows {
+		Cases.push(Case::new(Method, Source::EffectClaim));
+	}
+
+	#[cfg(feature = "Water_Generated")]
+	{
+		for Method in crate::Generated::RPC::METHODS {
+			Cases.push(Case::new(Method.Surface, Source::RpcMethod));
+		}
+
+		for Dispatch in crate::Generated::RPC::DISPATCH {
+			Cases.push(Case::new(Dispatch.Surface, Source::RpcDispatch));
+		}
+
+		for Handler in crate::Generated::RPC::HANDLERS {
+			Cases.push(Case::new(Handler.Surface, Source::RpcHandler));
+		}
+
+		for Gap in crate::Generated::RPC::GAPS {
+			Cases.push(Case::new(Gap.Surface, Source::RpcGap));
+		}
+	}
+
+	#[cfg(feature = "ReactorCommands")]
+	{
+		for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
+			Cases.push(Case::new(Descriptor.wire, Source::Descriptor));
+		}
+	}
+
+	Cases
+}
+
+/// Owned iterator over every generated case.
+pub fn Iter() -> std::vec::IntoIter<Case> { Fn().into_iter() }
