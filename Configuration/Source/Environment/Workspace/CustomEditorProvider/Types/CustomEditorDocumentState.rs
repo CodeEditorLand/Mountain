@@ -50,6 +50,9 @@ pub struct Struct {
 
 	/// Last selection snapshot from `$onDidChangeCustomTextEditorSelection`.
 	pub Selection:Option<Value>,
+
+	/// Navigation and view-state bookkeeping for the live handle.
+	pub Navigation:CustomEditorNavigationState,
 }
 
 pub mod ToValue;
@@ -73,6 +76,7 @@ use url::Url;
 use super::{
 	super::super::super::MountainEnvironment::MountainEnvironment,
 	CustomEditorEdit::Struct as CustomEditorEdit,
+	CustomEditorNavigationState::Struct as CustomEditorNavigationState,
 	CustomEditorPhase::Enum as CustomEditorPhase,
 };
 use crate::{

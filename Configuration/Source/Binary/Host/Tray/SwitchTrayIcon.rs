@@ -34,7 +34,9 @@ mod Tint;
 #[tauri::command]
 pub fn SwitchTrayIcon(
 	App:AppHandle,
+
 	IsDarkMode:bool,
+
 	PreserveColors:Option<bool>,
 ) {
 	dev_log!(

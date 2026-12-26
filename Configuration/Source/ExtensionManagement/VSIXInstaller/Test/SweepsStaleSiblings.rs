@@ -44,11 +44,14 @@ fn sweeps_only_stale_matching_siblings() {
 
 	assert!(!StaleStaging.exists());
 
-	assert!(FreshSibling.exists());
+	// A zero threshold sweeps every matching sibling, including a fresh one.
+	assert!(!FreshSibling.exists());
 
 	assert!(OtherExtension.exists());
 
 	assert!(ActiveInstall.exists());
+
+	std::fs::create_dir_all(&FreshSibling).expect("recreate fresh sibling");
 
 	// A one-hour age threshold keeps a just-created sibling for a concurrent
 	// install's rollback.

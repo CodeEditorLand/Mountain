@@ -553,9 +553,9 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 			{
 				"name": "acme",
 				"owner": "acme",
-				"source": "acme",
 				"pattern": "$acme-lint",
-				"severity": "warning"
+				"severity": "warning",
+				"source": "acme"
 			},
 			{
 				"name": "acme-multi-matcher",
@@ -563,34 +563,34 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 				"pattern": "$acme-multi"
 			},
 			{
-				"name": "acme-derived",
 				"base": "$acme",
+				"name": "acme-derived",
 				"owner": "acme-derived"
 			}
 		],
 		"problemPatterns": [
 			{
-				"name": "acme-lint",
-				"regexp": r"^(.+):(\d+):(\d+): (\w+): (.+)$",
+				"character": 3,
 				"file": 1,
 				"line": 2,
-				"character": 3,
-				"severity": 4,
-				"message": 5
+				"message": 5,
+				"name": "acme-lint",
+				"regexp": r"^(.+):(\d+):(\d+): (\w+): (.+)$",
+				"severity": 4
 			},
 			{
 				"name": "acme-multi",
 				"patterns": [
 					{
-						"regexp": r"^FILE (.+)$",
 						"file": 1,
-						"kind": "location"
+						"kind": "location",
+						"regexp": r"^FILE (.+)$"
 					},
 					{
-						"regexp": r"^AT (\d+):(\d+) (.+)$",
-						"line": 1,
 						"character": 2,
-						"message": 3
+						"line": 1,
+						"message": 3,
+						"regexp": r"^AT (\d+):(\d+) (.+)$"
 					}
 				]
 			}
@@ -677,16 +677,16 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 	let Overridden = Contributions::FromContributes(&[
 		json!({
 			"problemPatterns": [{
+				"message": 1,
 				"name": "dup",
-				"regexp": r"^FIRST (.+)$",
-				"message": 1
+				"regexp": r"^FIRST (.+)$"
 			}]
 		}),
 		json!({
 			"problemPatterns": [{
+				"message": 1,
 				"name": "dup",
-				"regexp": r"^SECOND (.+)$",
-				"message": 1
+				"regexp": r"^SECOND (.+)$"
 			}]
 		}),
 	]);
@@ -719,18 +719,18 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 fn TracksBackgroundWatchingPhases() {
 	let Matchers = ResolveAll(
 		&[json!({
-			"owner": "watch",
-			"pattern": {
-				"regexp": r"^(.+):(\d+):(\d+): (.+)$",
-				"file": 1,
-				"line": 2,
-				"column": 3,
-				"message": 4
-			},
 			"background": {
 				"activeOnStart": false,
 				"beginsPattern": "^BEGIN$",
 				"endsPattern": "^END$"
+			},
+			"owner": "watch",
+			"pattern": {
+				"column": 3,
+				"file": 1,
+				"line": 2,
+				"message": 4,
+				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
 			}
 		})],
 		"workspace",
@@ -784,10 +784,10 @@ fn TracksBackgroundWatchingPhases() {
 		&[json!({
 			"owner": "alias",
 			"pattern": {
-				"regexp": r"^(.+):(\d+): (.+)$",
 				"file": 1,
 				"line": 2,
-				"message": 3
+				"message": 3,
+				"regexp": r"^(.+):(\d+): (.+)$"
 			},
 			"watching": {
 				"activeOnStart": true,
@@ -815,10 +815,10 @@ fn TracksBackgroundWatchingPhases() {
 		&[json!({
 			"owner": "legacy",
 			"pattern": {
-				"regexp": r"^(.+):(\d+): (.+)$",
 				"file": 1,
 				"line": 2,
-				"message": 3
+				"message": 3,
+				"regexp": r"^(.+):(\d+): (.+)$"
 			},
 			"watchedTaskBeginsRegExp": "^start$",
 			"watchedTaskEndsRegExp": "^stop$"
@@ -853,14 +853,14 @@ fn TracksBackgroundWatchingPhases() {
 	// A partial background monitor is ignored rather than half-compiled.
 	let Partial = ResolveAll(
 		&[json!({
+			"background": { "beginsPattern": "^only-begin$" },
 			"owner": "partial",
 			"pattern": {
-				"regexp": r"^(.+):(\d+): (.+)$",
 				"file": 1,
 				"line": 2,
-				"message": 3
-			},
-			"background": { "beginsPattern": "^only-begin$" }
+				"message": 3,
+				"regexp": r"^(.+):(\d+): (.+)$"
+			}
 		})],
 		"workspace",
 	);

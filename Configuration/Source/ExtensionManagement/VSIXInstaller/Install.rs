@@ -11,6 +11,8 @@
 //! - `CreateParent::Fn`: creates the install path's parent directory.
 //! - `SweepStaleSiblings::Fn`: removes stale hidden staging/backup leftovers
 //!   for one installed base name.
+//! - `Remove_Path::Fn`: removes a staging/backup sibling that is a directory or
+//!   a regular file (best effort).
 //!
 //! ## Limits
 //!
@@ -36,3 +38,6 @@ pub mod CreateParent;
 
 /// Removes stale hidden staging/backup siblings.
 pub mod SweepStaleSiblings;
+
+/// Removes a staging/backup sibling that is a directory or a regular file.
+pub mod Remove_Path;

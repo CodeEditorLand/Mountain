@@ -30,6 +30,10 @@ fn NativePath(Text:&str) -> String {
 
 #[test]
 fn SingleFileFolderIsTheRootPath() {
+	#[cfg(windows)]
+	let URI = "file:///C:/work/a";
+
+	#[cfg(not(windows))]
 	let URI = "file:///work/a";
 
 	assert_eq!(GetRootPath(&[Folder(URI, "a", 0)]), Some(NativePath(URI)));

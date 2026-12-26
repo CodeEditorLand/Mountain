@@ -85,13 +85,17 @@ pub enum Enum {
 	SignatureEntryTampered(String),
 
 	/// The VSIX carries a file entry that the signed manifest does not cover.
-	#[error("VSIX contains an entry not covered by the signature manifest: {0}")]
+	#[error(
+		"VSIX contains an entry not covered by the signature manifest: {0}"
+	)]
 	SignatureEntryUnlisted(String),
 
 	/// The CMS signature and every manifest digest verified, but the signer is
 	/// not anchored in a trust store this build carries and revocation is not
 	/// checked.
-	#[error("VSIX signature is cryptographically valid but the signer is untrusted: {0}")]
+	#[error(
+		"VSIX signature is cryptographically valid but the signer is untrusted: {0}"
+	)]
 	SignatureUntrusted(String),
 }
 

@@ -30,6 +30,11 @@ impl MountainEnvironment {
 		)
 		.await?;
 
+		let _ = NoteCustomEditorNavigation(
+			&Handle,
+			CustomEditorNavigationChange::NavigationDisposed,
+		);
+
 		Ok(())
 	}
 }
@@ -52,7 +57,9 @@ use url::Url;
 
 use super::super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
+	Documents::NoteCustomEditorNavigation::Fn as NoteCustomEditorNavigation,
 	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
+	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,

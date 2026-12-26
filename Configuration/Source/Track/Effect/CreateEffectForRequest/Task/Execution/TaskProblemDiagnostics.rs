@@ -172,13 +172,13 @@ mod Test {
 
 		Affected.insert(URI.clone());
 
-		let Entries = Entries(None, &Problems, &Affected);
+		let Published = Entries(None, &Problems, &Affected);
 
-		assert_eq!(Entries.len(), 1);
+		assert_eq!(Published.len(), 1);
 
-		assert_eq!(Entries[0].0, "probe");
+		assert_eq!(Published[0].0, "probe");
 
-		let Array = Entries[0].1.as_array().unwrap();
+		let Array = Published[0].1.as_array().unwrap();
 
 		assert_eq!(Array.len(), 1);
 

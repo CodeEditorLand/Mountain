@@ -276,6 +276,12 @@ fn Fn() {
 				TargetEvents.lock().expect("target events lock").is_empty()
 			);
 
+			State.ClearMementoValue(CurrentScope, "test.target5", false).await;
+
+			TargetEvents.lock().expect("target events lock").clear();
+
+			ScopeEvents.lock().expect("value events lock").clear();
+
 			// Build up three MACHINE keys.
 			State
 				.SetMementoValue(

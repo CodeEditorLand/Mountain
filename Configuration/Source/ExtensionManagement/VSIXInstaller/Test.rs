@@ -15,7 +15,19 @@
 mod ValidatesManifestFields;
 
 #[cfg(test)]
-mod SignatureVerificationIsExplicitlyUnsupported;
+mod SignatureVerificationRequiresArchive;
 
 #[cfg(test)]
 mod SweepsStaleSiblings;
+
+#[cfg(test)]
+mod SignatureManifestRejectsMalformed;
+
+#[cfg(test)]
+mod SignaturePackageDetectsTampering;
+
+#[cfg(test)]
+mod VerifiesSignedArchiveFixture;
+
+#[cfg(test)]
+mod RemovesBackupPaths;

@@ -32,10 +32,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 		"tsc-watch" => {
 			Some(json!({
-				"name": "tsc-watch",
-				"owner": "typescript",
-				"pattern": "$tsc",
-				"source": "ts",
 				"background": {
 					"activeOnStart": true,
 					"beginsPattern": {
@@ -45,15 +41,15 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 						"regexp": r"^\s*(?:message TS6042:|\[?\D*.{1,2}[:.].{1,2}[:.].{1,2}\D*(├\D*\d{1,2}\D+┤)?(?:\]| -)) (?:Compilation complete\.|Found \d+ errors?\.) Watching for file changes\.",
 					},
 				},
+				"name": "tsc-watch",
+				"owner": "typescript",
+				"pattern": "$tsc",
+				"source": "ts",
 			}))
 		},
 
 		"tsgo-watch" => {
 			Some(json!({
-				"name": "tsgo-watch",
-				"owner": "typescript",
-				"pattern": "$tsc",
-				"source": "ts",
 				"background": {
 					"activeOnStart": true,
 					"beginsPattern": {
@@ -63,6 +59,10 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 						"regexp": r"^build finished in .*$",
 					},
 				},
+				"name": "tsgo-watch",
+				"owner": "typescript",
+				"pattern": "$tsc",
+				"source": "ts",
 			}))
 		},
 

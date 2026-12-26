@@ -57,8 +57,10 @@ mod Test {
 	#[test]
 	fn Reports_Every_Requested_Binding_As_Failed() {
 		let Result_ = Sync(&[json!([
-			{ "userSettingsLabel": "Show Land", "accelerator": "CmdOrCtrl+Shift+L" },
+			{ "accelerator": "CmdOrCtrl+Shift+L", "userSettingsLabel": "Show Land" },
+
 			{ "accelerator": "Alt+Space" },
+
 			{ "userSettingsLabel": "" }
 		])])
 		.unwrap();

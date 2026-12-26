@@ -11,10 +11,9 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		InstallError::Enum::ManifestMissing(Error.to_string())
 	})?;
 
-	let mut ManifestValue:Value =
-		serde_json::from_str(&Raw).map_err(|Error| {
-			InstallError::Enum::ManifestMissing(Error.to_string())
-		})?;
+	let ManifestValue:Value = serde_json::from_str(&Raw).map_err(|Error| {
+		InstallError::Enum::ManifestMissing(Error.to_string())
+	})?;
 
 	let mut Description:ExtensionDescriptionStateDTO =
 		serde_json::from_value(ManifestValue.clone()).map_err(|Error| {
@@ -55,10 +54,6 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			.and_then(|Metadata| Metadata.get("installedTimestamp"))
 			.and_then(Value::as_u64);
 	}
-
-	// The `let _ = &mut ManifestValue` binding is a no-op; it does not
-	// re-serialise anything.
-	let _ = &mut ManifestValue;
 
 	Ok(Description)
 }

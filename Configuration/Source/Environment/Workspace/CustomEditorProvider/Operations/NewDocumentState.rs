@@ -30,6 +30,8 @@ pub(crate) fn Fn(
 
 		IsEditable,
 
+		Navigation:CustomEditorNavigationState::default(),
+
 		Outline:None,
 
 		Phase:CustomEditorPhase::ResourceOpened,
@@ -70,6 +72,7 @@ use super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Types::{
 		CustomEditorDocumentState::Struct as CustomEditorDocumentState,
+		CustomEditorNavigationState::Struct as CustomEditorNavigationState,
 		CustomEditorPhase::Enum as CustomEditorPhase,
 	},
 };

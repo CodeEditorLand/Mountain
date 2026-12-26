@@ -40,7 +40,9 @@ pub(super) fn Fn(Rgba:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
 /// theme-tinted silhouette from `Fn`.
 pub(super) fn Optional(
 	Rgba:&[u8],
+
 	Is_Dark_Mode:bool,
+
 	Preserve_Colors:bool,
 ) -> Vec<u8> {
 	if Preserve_Colors { Rgba.to_vec() } else { Fn(Rgba, Is_Dark_Mode) }

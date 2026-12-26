@@ -22,12 +22,25 @@
 //!   expected digest and fails with `ChecksumMismatch` when they differ; an
 //!   empty expected digest is a no-op.
 //! - `Verify_Signature::Fn(<Path>) -> Result<(), InstallError::Enum>`: the
-//!   explicit unsupported exit for VSIX CMS/PKCS#7 signature verification. It
-//!   refuses with `SignatureUnsupported` because no CMS/PKCS#7 verifier exists
-//!   in this crate's dependencies; callers that require a verified signature
-//!   get a named error instead of a silent pass.
+//!   single-path entry point. VSIX signatures are detached: the
+//!   `.signature.manifest` and `.signature.p7s` live in a separate
+//!   `.signature.zip` archive, so an existing path is refused with
+//!   `SignatureArchiveRequired` (a named, actionable error, never a silent
+//!   pass) and a missing path is `SourceMissing`.
+//! - `Verify_Signature_Archive::Fn(<VSIXPath>, <SignatureArchivePath>) ->
+//!   Result<SignatureReport::Struct, InstallError::Enum>`: verifies the
+//!   Microsoft VSIX signing scheme end to end for integrity: reads
+//!   `.signature.manifest` and `.signature.p7s` from the archive, verifies the
+//!   CMS/PKCS#7 RSA signature over the manifest bytes against an embedded
+//!   signer certificate, then checks the manifest's package size/SHA-256, every
+//!   listed entry's presence/size/SHA-256 and full entry coverage. Distinct
+//!   statuses report a missing archive entry, malformed manifest, invalid CMS
+//!   signature, package mismatch, missing/tampered/unlisted entry and
+//!   unsupported CMS algorithm. `Require_Trusted::Fn` converts an
+//!   integrity-only report into `SignatureUntrusted`.
 //! - `UninstallExtension::Fn(<InstallDir>) -> Result<(), InstallError::Enum>`:
-//!   recursively deletes the install directory; `Ok` when already absent.
+//!   recursively deletes the install directory (or removes a corrupt
+//!   regular-file install slot); `Ok` when already absent.
 //! - `ReadFullManifest::Fn(<VSIXPath>) -> Result<Value, InstallError::Enum>`:
 //!   reads and parses `extension/package.json` without extracting or resolving
 //!   NLS.
@@ -42,13 +55,18 @@
 //!
 //! ## Limits
 //!
-//! - Does not verify a VSIX signature or checksum, and does not resolve NLS
-//!   placeholders in the manifest. `Verify_SHA256::Fn` is a hook the install
-//!   callers run when gallery metadata or an install request carries a digest;
-//!   `InstallVSIX::Fn` itself does not know the expected digest. Signature
-//!   verification is not implemented (no CMS/PKCS#7 verifier is available in
-//!   this crate's dependencies); `Verify_Signature::Fn` is the explicit refusal
-//!   a caller uses when it must verify one.
+//! - `InstallVSIX::Fn` itself does not verify a signature or checksum, and does
+//!   not resolve NLS placeholders in the manifest. `Verify_SHA256::Fn` is a
+//!   hook the install callers run when gallery metadata or an install request
+//!   carries a digest; `InstallVSIX::Fn` does not know the expected digest.
+//! - Signature verification is integrity-only and caller-supplied: the detached
+//!   `.signature.zip` archive is not fetched from the gallery and not matched
+//!   to a registry-published digest. The CMS signature and manifest digests are
+//!   verified, but no trust anchor, certificate-chain, revocation, timestamp or
+//!   Microsoft root policy exists in this crate, so a successful
+//!   `Verify_Signature_Archive::Fn` proves the package matches a manifest
+//!   signed by the embedded key, not that the signer is a trusted publisher.
+//!   `Require_Trusted::Fn` therefore always refuses an integrity-only result.
 //! - An existing install whose manifest parses is returned as-is without
 //!   comparing VSIX contents.
 //! - A crash between the staging rename and the backup cleanup can leave a

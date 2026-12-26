@@ -154,9 +154,7 @@ fn Cidr_Matches(Pattern:&str, Host:&str) -> bool {
 		return false;
 	};
 
-	let (Ok(Network), Ok(Address)) =
-		(Network.parse::<u32>(), Host.parse::<u32>())
-	else {
+	let (Some(Network), Some(Address)) = (Ipv4(Network), Ipv4(Host)) else {
 		return false;
 	};
 
@@ -171,6 +169,29 @@ fn Cidr_Matches(Pattern:&str, Host:&str) -> bool {
 	};
 
 	(Network & Mask) == (Address & Mask)
+}
+
+/// Parses a dotted IPv4 literal into its network-order `u32` value.
+fn Ipv4(Text:&str) -> Option<u32> {
+	let Parts:Vec<&str> = Text.split('.').collect();
+
+	if Parts.len() != 4 {
+		return None;
+	}
+
+	let mut Value_ = 0u32;
+
+	for Part in Parts {
+		if Part.is_empty() || !Part.bytes().all(|Byte| Byte.is_ascii_digit()) {
+			return None;
+		}
+
+		let Octet = Part.parse::<u8>().ok()?;
+
+		Value_ = (Value_ << 8) | u32::from(Octet);
+	}
+
+	Some(Value_)
 }
 
 /// Iterative glob match supporting `*` (any run) and `?` (one character).

@@ -15,6 +15,7 @@ impl CustomEditorDocumentState {
 			"handle": self.Handle,
 			"initData": self.InitData,
 			"isEditable": self.IsEditable,
+			"navigation": self.Navigation.ToValue(),
 			"outline": self.Outline,
 			"phase": self.Phase.AsStr(),
 			"position": self.Position,

@@ -6,7 +6,10 @@
 //!   handles the `$webview:`/`webview.` method family, the MainThread webview
 //!   methods, `$resolveCustomEditor` and the `webview.customEditor.*`
 //!   working-copy family (`create`, `resolve`, `dispose`, `save`, `saveAs`,
-//!   `undo`, `redo`, `revert`, `disposeEdits`); returns `None` otherwise.
+//!   `undo`, `redo`, `revert`, `disposeEdits`, `resolveOutline`,
+//!   `resolveNavigation`, `revealSymbol`, `revealRange`, `captureViewState`,
+//!   `restoreViewState`, `releaseViewState`, `disposeNavigation`); returns
+//!   `None` otherwise.
 //! - The full arm contract (channels, payload projection, provider registration
 //!   and error behaviour) is stated on the parent `Webview` module; this leaf
 //!   owns the `match`, and the shared readers/builders live in `super::Params`,
@@ -91,7 +94,9 @@ pub fn Fn<R:Runtime>(
 		| "webview.customEditor.undo"
 		| "webview.customEditor.redo"
 		| "webview.customEditor.revert"
-		| "webview.customEditor.disposeEdits" => {
+		| "webview.customEditor.disposeEdits"
+		| "webview.customEditor.resolveOutline"
+		| "webview.customEditor.resolveNavigation" => {
 			let Method = MethodName.to_string();
 
 			effect!(run_time, {
@@ -303,6 +308,170 @@ pub fn Fn<R:Runtime>(
 							})
 					},
 
+					"webview.customEditor.resolveOutline" => {
+						let Handle =
+							super::Params::TextAt::Fn(&Parameters, "handle", 2);
+
+						run_time
+							.Environment
+							.ResolveCustomEditorOutline(
+								ViewType, Resource, Handle,
+							)
+							.await
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.resolveNavigation" => {
+						let Handle =
+							super::Params::TextAt::Fn(&Parameters, "handle", 2);
+
+						run_time
+							.Environment
+							.ResolveCustomTextEditorNavigation(
+								ViewType, Resource, Handle,
+							)
+							.await
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					_ => Ok(json!(null)),
+				}
+			})
+		},
+
+		// ---- Custom-editor navigation and view-state effects (Sky ->
+		// ---- Mountain -> Cocoon). Handle-only calls resolve their sidecar
+		// ---- from the live document bound to the handle.
+		"webview.customEditor.revealSymbol"
+		| "webview.customEditor.revealRange"
+		| "webview.customEditor.captureViewState"
+		| "webview.customEditor.restoreViewState"
+		| "webview.customEditor.releaseViewState"
+		| "webview.customEditor.disposeNavigation" => {
+			let Method = MethodName.to_string();
+
+			effect!(run_time, {
+				let Parameters = Parameters.clone();
+
+				let Handle =
+					super::Params::TextAt::Fn(&Parameters, "handle", 0);
+
+				match Method.as_str() {
+					"webview.customEditor.revealSymbol" => {
+						let Version = NumberAt(&Parameters, "version", 1);
+
+						let Symbol = match Parameters.get("symbol") {
+							Some(Value) => NumberValue(Value),
+
+							None => {
+								match Parameters.get("id") {
+									Some(Value) => NumberValue(Value),
+
+									None => NumberAt(&Parameters, "symbol", 2),
+								}
+							},
+						};
+
+						let PreserveFocus =
+							FlagAt(&Parameters, "preserveFocus", 3);
+
+						run_time
+							.Environment
+							.RevealCustomEditorOutlineSymbol(
+								Handle,
+								Version,
+								Symbol,
+								PreserveFocus,
+							)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.revealRange" => {
+						let Range =
+							super::Params::Field::Fn(&Parameters, "range", 1);
+
+						let Selection = super::Params::Field::Fn(
+							&Parameters,
+							"selection",
+							2,
+						);
+
+						let PreserveFocus =
+							FlagAt(&Parameters, "preserveFocus", 3);
+
+						run_time
+							.Environment
+							.RevealCustomTextEditorRange(
+								Handle,
+								Range,
+								Selection,
+								PreserveFocus,
+							)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.captureViewState" => {
+						let StateID = NumberAt(&Parameters, "stateId", 1);
+
+						run_time
+							.Environment
+							.CaptureCustomTextEditorViewState(Handle, StateID)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.restoreViewState" => {
+						let StateID = NumberAt(&Parameters, "stateId", 1);
+
+						run_time
+							.Environment
+							.RestoreCustomTextEditorViewState(Handle, StateID)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.releaseViewState" => {
+						let StateID = NumberAt(&Parameters, "stateId", 1);
+
+						run_time
+							.Environment
+							.ReleaseCustomTextEditorViewState(Handle, StateID)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
+					"webview.customEditor.disposeNavigation" => {
+						run_time
+							.Environment
+							.DisposeCustomTextEditorNavigation(Handle)
+							.await
+							.map(|_| json!(null))
+							.map_err(|Error| {
+								format!("{} failed: {:?}", Method, Error)
+							})
+					},
+
 					_ => Ok(json!(null)),
 				}
 			})
@@ -362,13 +531,30 @@ pub fn Fn<R:Runtime>(
 
 						let Outcome = match RawSuffix {
 							"registerCustomEditor" => {
+								let Capabilities = super::Params::Field::Fn(
+									&Parameters,
+									"capabilities",
+									3,
+								);
+
+								let mut StoredOptions = Parameters
+									.get("options")
+									.cloned()
+									.unwrap_or_else(|| json!({}));
+
+								if let Some(Object) =
+									StoredOptions.as_object_mut()
+								{
+									Object.insert(
+										"capabilities".to_string(),
+										Capabilities,
+									);
+								}
+
 								provider
 									.RegisterCustomEditorProvider(
 										ViewType.clone(),
-										Parameters
-											.get("options")
-											.cloned()
-											.unwrap_or_else(|| json!({})),
+										StoredOptions,
 									)
 									.await
 							},
@@ -1224,14 +1410,25 @@ pub fn Fn<R:Runtime>(
 				// registry. Without this the registry stays empty and every
 				// later custom-editor effect (create/resolve/save/undo/...)
 				// fails `ValidateCustomEditorCall` with FeatureNotAvailable.
+				// The capability flags are stored with the options so
+				// `ResolveCustomEditorDetailed` can trigger outline/navigation
+				// resolution for providers that advertise them; the emitted
+				// Sky payload keeps the original options shape.
 				{
 					let provider:Arc<dyn CustomEditor::Trait> =
 						run_time.Environment.Require();
 
+					let mut StoredOptions = Options.clone();
+
+					StoredOptions.insert(
+						"capabilities".to_string(),
+						Capabilities.clone(),
+					);
+
 					if let Err(Error) = provider
 						.RegisterCustomEditorProvider(
 							ViewType.clone(),
-							Value::Object(Options.clone()),
+							Value::Object(StoredOptions),
 						)
 						.await
 					{
@@ -1426,6 +1623,25 @@ pub fn Fn<R:Runtime>(
 	}
 }
 
+/// Converts a JSON number to a saturating `u32`, or `0` when not a number.
+fn NumberValue(Value:&Value) -> u32 {
+	Value.as_u64().unwrap_or(0).min(u64::from(u32::MAX)) as u32
+}
+
+/// Reads a named or positional non-negative integer, or `0`.
+fn NumberAt(Parameters:&Value, Name:&str, Index:usize) -> u32 {
+	NumberValue(&super::Params::Field::Fn(Parameters, Name, Index))
+}
+
+/// Reads a named or positional boolean flag, or `false`.
+fn FlagAt(Parameters:&Value, Name:&str, Index:usize) -> bool {
+	Parameters
+		.get(Name)
+		.and_then(Value::as_bool)
+		.or_else(|| Parameters.get(Index).and_then(Value::as_bool))
+		.unwrap_or(false)
+}
+
 #[cfg(test)]
 mod Test {
 	#[test]
@@ -1491,6 +1707,45 @@ mod Test {
 		assert_eq!(Payload["viewColumn"], json!(2));
 
 		assert_eq!(Payload["options"]["enableFindWidget"], json!(true));
+	}
+
+	#[test]
+	fn NumberAt_And_FlagAt_Read_Named_And_Positional_Values() {
+		let Named = json!({
+			"preserveFocus": true,
+			"stateId": 7,
+			"symbol": 3,
+			"version": 2,
+		});
+
+		assert_eq!(NumberAt(&Named, "version", 1), 2);
+
+		assert_eq!(NumberAt(&Named, "symbol", 2), 3);
+
+		assert_eq!(NumberAt(&Named, "stateId", 1), 7);
+
+		assert!(FlagAt(&Named, "preserveFocus", 3));
+
+		let Positional = json!(["handle", 5, 4, true]);
+
+		assert_eq!(NumberAt(&Positional, "stateId", 1), 5);
+
+		assert_eq!(NumberAt(&Positional, "symbol", 2), 4);
+
+		assert!(FlagAt(&Positional, "preserveFocus", 3));
+
+		assert_eq!(NumberAt(&json!({ "stateId": -1 }), "stateId", 1), 0);
+
+		assert_eq!(
+			NumberAt(&json!({ "stateId": 4294967296u64 }), "stateId", 1),
+			u32::MAX
+		);
+
+		assert!(!FlagAt(
+			&json!({ "preserveFocus": "yes" }),
+			"preserveFocus",
+			3
+		));
 	}
 
 	use serde_json::json;

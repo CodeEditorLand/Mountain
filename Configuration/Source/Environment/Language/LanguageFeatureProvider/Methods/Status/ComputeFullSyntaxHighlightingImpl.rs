@@ -3,8 +3,12 @@
 impl MountainEnvironment {
 	/// Computes full-document syntax highlighting for `Source`.
 	///
-	/// Without a TextMate grammar engine in this host, the source is returned
-	/// as one token covering the whole document with the default foreground.
+	/// Delegates to the built-in deterministic pure-Rust lexer in
+	/// `LanguageFeatureProvider::SyntaxHighlighting`: `LanguageID` selects the
+	/// language lexer, the returned dense tokens cover `Source` exactly in
+	/// UTF-16 code units with `Foreground` indices into the dark-plus
+	/// `ColorMap`, and an unknown/plaintext language id or a source larger
+	/// than the byte bound falls back to one default-foreground token.
 	pub(crate) async fn ComputeFullSyntaxHighlightingImpl(
 		&self,
 
@@ -12,27 +16,12 @@ impl MountainEnvironment {
 
 		LanguageID:String,
 	) -> Result<SyntaxHighlighting::Struct, Error_Common::Enum> {
-		let _ = LanguageID;
+		let _ = self;
 
-		let Length = Source.encode_utf16().count() as u32;
-
-		let mut Tokens = Vec::new();
-
-		if Length > 0 {
-			Tokens.push(SyntaxHighlighting::Token::Struct {
-				FontStyle:0,
-
-				Foreground:0,
-
-				Length,
-			});
-		}
-
-		Ok(SyntaxHighlighting::Struct {
-			ColorMap:vec!["#d4d4d4".to_string()],
-
-			Tokens,
-		})
+		Ok(super::super::super::SyntaxHighlighting::Highlight(
+			&Source,
+			&LanguageID,
+		))
 	}
 }
 

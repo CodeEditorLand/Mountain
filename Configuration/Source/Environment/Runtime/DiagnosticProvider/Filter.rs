@@ -166,8 +166,11 @@ impl Spec {
 	/// predicates and suppression.
 	pub(crate) fn MarkerMatches(
 		&self,
+
 		Owner:&str,
+
 		Uri:&str,
+
 		Marker:&MarkerDataDTO,
 	) -> bool {
 		if let Some(Cap) = self.SeverityCap {
@@ -221,8 +224,11 @@ impl Spec {
 	/// True when a suppression rule rejects the marker.
 	pub(crate) fn IsSuppressed(
 		&self,
+
 		Owner:&str,
+
 		Uri:&str,
+
 		Marker:&MarkerDataDTO,
 	) -> bool {
 		if !self.SuppressionActive {

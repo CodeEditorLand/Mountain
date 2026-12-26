@@ -1,36 +1,30 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Verify::Verify_Signature: Verify_Signature
 
-/// Explicit unsupported exit for VSIX CMS/PKCS#7 signature verification.
+/// Single-path signature check for a VSIX file.
+///
+/// A VSIX signature is detached: `.signature.manifest` and `.signature.p7s`
+/// live in a separate `.signature.zip` archive, never inside the VSIX bytes
+/// the manifest hashes. A single path therefore cannot verify a signature.
+/// Callers that hold the signature archive use
+/// `Verify_Signature_Archive::Fn(<VSIXPath>, <SignatureArchivePath>)`;
+/// callers that need the signer to be trusted use
+/// `Verify_Signature_Archive::Require_Trusted::Fn`.
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::SourceMissing` when the VSIX path does not
-/// exist and `InstallError::Enum::SignatureUnsupported` otherwise: this crate
-/// carries no CMS/PKCS#7 verifier, so a caller that requires a verified
-/// signature is refused by name rather than given a silent pass.
+/// Returns `InstallError::Enum::SourceMissing` when the path does not exist
+/// and `InstallError::Enum::SignatureArchiveRequired` for any existing path:
+/// the caller must supply the detached signature archive.
 pub fn Fn(Path:&Path) -> Result<(), InstallError::Enum> {
 	if !Path.exists() {
 		return Err(InstallError::Enum::SourceMissing(Path.to_path_buf()));
 	}
 
-	Err(InstallError::Enum::SignatureUnsupported(Path.display().to_string()))
+	Err(InstallError::Enum::SignatureArchiveRequired(
+		Path.display().to_string(),
+	))
 }
 
-use std::{
-	fs::{self, File},
-	io::{self, Read},
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::path::{Path, PathBuf};
 
-use serde_json::Value;
-use sha2::{Digest as _, Sha256};
-use zip::ZipArchive;
-use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
-
-use crate::{
-	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	ExtensionManagement::VSIXInstaller::Contract::InstallError,
-	dev_log,
-};
+use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

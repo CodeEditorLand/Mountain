@@ -295,6 +295,7 @@ impl Struct {
 					if let Some(Object) = Definition.as_object_mut() {
 						Object.insert(
 							"active".to_string(),
+
 							json!(self.States[Index].WatchingActive),
 						);
 					}

@@ -8,6 +8,8 @@ pub mod NoteCustomEditorDocumentOpened;
 
 pub mod NoteCustomEditorEdit;
 
+pub mod NoteCustomEditorNavigation;
+
 pub mod NoteCustomEditorOutline;
 
 pub mod NoteCustomEditorRedone;

@@ -4,4 +4,6 @@ pub mod CustomEditorDocumentState;
 
 pub mod CustomEditorEdit;
 
+pub mod CustomEditorNavigationState;
+
 pub mod CustomEditorPhase;

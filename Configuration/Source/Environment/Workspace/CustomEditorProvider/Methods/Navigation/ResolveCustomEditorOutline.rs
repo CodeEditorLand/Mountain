@@ -15,7 +15,7 @@ impl MountainEnvironment {
 
 		let Sidecar = LookupSidecarForViewType(&ViewType);
 
-		ProxyCustomEditor(
+		let Reply = ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
 			&Sidecar,
 			"resolveCustomEditorOutline",
@@ -28,7 +28,16 @@ impl MountainEnvironment {
 			30_000,
 		)
 		.await
-		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })
+		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
+
+		let Resolved = !matches!(&Reply, Value::Null | Value::Bool(false));
+
+		let _ = NoteCustomEditorNavigation(
+			&Handle,
+			CustomEditorNavigationChange::OutlineResolved(Resolved),
+		);
+
+		Ok(Reply)
 	}
 }
 
@@ -50,11 +59,13 @@ use url::Url;
 
 use super::super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
+	Documents::NoteCustomEditorNavigation::Fn as NoteCustomEditorNavigation,
 	Operations::{
 		ProxyCustomEditor::Fn as ProxyCustomEditor,
 		ValidateCustomEditorCall::Fn as ValidateCustomEditorCall,
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
+	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,

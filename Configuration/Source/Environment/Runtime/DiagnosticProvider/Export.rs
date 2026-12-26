@@ -118,6 +118,7 @@ pub(crate) fn FormatOf(
 /// Builds the export value for `Resources` in `Format`.
 pub(crate) fn Fn(
 	Resources:&[(String, Vec<MarkerDataDTO>)],
+
 	Format:&Format,
 ) -> Value {
 	let mut Sorted:Vec<&(String, Vec<MarkerDataDTO>)> =
@@ -130,9 +131,9 @@ pub(crate) fn Fn(
 	match Format {
 		Format::Summary => {
 			json!({
-				"version": 1,
 				"format": "summary",
 				"summary": Summary,
+				"version": 1,
 			})
 		},
 
@@ -144,15 +145,15 @@ pub(crate) fn Fn(
 
 					let Markers = &Pair.1;
 
-					json!({ "uri": Uri, "markers": Markers })
+					json!({ "markers": Markers, "uri": Uri })
 				})
 				.collect();
 
 			json!({
-				"version": 1,
+				"diagnostics": Diagnostics,
 				"format": "json",
 				"summary": Summary,
-				"diagnostics": Diagnostics,
+				"version": 1,
 			})
 		},
 
@@ -171,16 +172,16 @@ pub(crate) fn Fn(
 
 			json!({
 				"$schema": "https://json.schemastore.org/sarif-2.1.0.json",
-				"version": "2.1.0",
 				"runs": [{
+					"results": Results,
 					"tool": {
 						"driver": {
-							"name": "Land",
 							"informationUri": "https://github.com/CodeEditorLand/Land",
+							"name": "Land",
 						},
 					},
-					"results": Results,
 				}],
+				"version": "2.1.0",
 			})
 		},
 	}
@@ -219,15 +220,15 @@ pub(crate) fn SummaryOf(Resources:&[(String, Vec<MarkerDataDTO>)]) -> Value {
 	}
 
 	json!({
-		"resources": Resources.len(),
-		"markers": Markers,
 		"bySeverity": {
 			"error": Error,
-			"warning": Warning,
-			"information": Information,
 			"hint": Hint,
+			"information": Information,
 			"other": Other,
+			"warning": Warning,
 		},
+		"markers": Markers,
+		"resources": Resources.len(),
 	})
 }
 
@@ -264,10 +265,10 @@ fn SarifResult(Uri:&str, Marker:&MarkerDataDTO) -> Value {
 			"physicalLocation": {
 				"artifactLocation": { "uri": Uri },
 				"region": {
-					"startLine": StartLine,
-					"startColumn": StartColumn,
-					"endLine": EndLine,
 					"endColumn": EndColumn,
+					"endLine": EndLine,
+					"startColumn": StartColumn,
+					"startLine": StartLine,
 				},
 			},
 		}]),

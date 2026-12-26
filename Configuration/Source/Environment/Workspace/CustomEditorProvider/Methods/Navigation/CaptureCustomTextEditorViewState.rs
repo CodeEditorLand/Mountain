@@ -26,7 +26,14 @@ impl MountainEnvironment {
 		)
 		.await
 		.map(|_| ())
-		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })
+		.map_err(|Error| Error_Common::Enum::IPCError { Description:Error })?;
+
+		let _ = NoteCustomEditorNavigation(
+			&Handle,
+			CustomEditorNavigationChange::ViewStateCaptured(StateID),
+		);
+
+		Ok(())
 	}
 }
 
@@ -48,8 +55,10 @@ use url::Url;
 
 use super::super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
+	Documents::NoteCustomEditorNavigation::Fn as NoteCustomEditorNavigation,
 	Operations::ProxyCustomEditor::Fn as ProxyCustomEditor,
 	State::LookupSidecarForHandle::Fn as LookupSidecarForHandle,
+	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,

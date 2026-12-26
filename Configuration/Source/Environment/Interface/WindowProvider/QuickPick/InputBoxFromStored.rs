@@ -40,6 +40,22 @@ pub(crate) fn Fn(
 			.get("severity")
 			.and_then(Value::as_u64)
 			.map(|Number| Number as u8),
+
+		ValueSelection:Stored.get("valueSelection").and_then(|Pair| {
+			let Pair = Pair.as_array()?;
+
+			if Pair.len() != 2 {
+				return None;
+			}
+
+			let Start = u32::try_from(Pair[0].as_u64()?).ok()?;
+
+			let End = u32::try_from(Pair[1].as_u64()?).ok()?;
+
+			Some((Start, End))
+		}),
+
+		Busy:Stored.get("busy").and_then(Value::as_bool),
 	}
 }
 

@@ -3,10 +3,21 @@
 /// Installs a local VSIX, or a gallery identifier's VSIX after downloading it,
 /// and answers its `ILocalExtension` envelope.
 ///
+/// Signature handling is selected by `Signature_Plan::Fn(&Args)`: neither a
+/// signature flag nor a detached signature archive keeps the existing install
+/// behaviour; a supplied `signatureArchivePath`/`signatureArchive` verifies
+/// integrity with `Verify_Signature_Archive::Fn` (or the strict
+/// `Require_Trusted::Fn` when `requireTrusted` is true); verification requested
+/// without a usable archive runs the single-path `Verify_Signature::Fn`, which
+/// refuses with `SignatureArchiveRequired`.
+///
 /// # Errors
 ///
-/// Returns an error string when the gallery download fails, the blocking
-/// install task fails to join or `VSIXInstaller::InstallVSIX` fails.
+/// Returns an error string when the gallery download fails, checksum or
+/// signature verification fails, the blocking install task fails to join or
+/// `VSIXInstaller::InstallVSIX` fails. Signature failures keep their
+/// `InstallError` detail and add an actionable hint through
+/// `Signature_Error_Message::Fn`.
 pub async fn Fn(
 	ApplicationHandle:AppHandle,
 
@@ -123,14 +134,56 @@ pub async fn Fn(
 		)?;
 	}
 
-	if Requests_Signature_Verification(&Args) {
-		VSIXInstaller::Verify::Verify_Signature::Fn(&VSIXPath).map_err(
-			|Error| {
-				format!(
-					"extensions:install signature verification refused: {Error}"
+	match Signature_Plan(&Args) {
+		SignatureVerificationPlan::Skip => {},
+
+		SignatureVerificationPlan::SinglePath => {
+			VSIXInstaller::Verify::Verify_Signature::Fn(&VSIXPath)
+				.map_err(|Error| Signature_Error_Message(&Error))?;
+		},
+
+		SignatureVerificationPlan::Archive(SignatureArchivePath) => {
+			let Report = VSIXInstaller::Verify::Verify_Signature_Archive::Fn(
+				&VSIXPath,
+				&SignatureArchivePath,
+			)
+			.map_err(|Error| Signature_Error_Message(&Error))?;
+
+			dev_log!(
+				"extensions",
+				"extensions:install signature integrity verified \
+				 (untrusted signer): signer='{}' issuer='{}' \
+				 certificateValid={} entries={} archive={}",
+				Report.SignerSubject,
+				Report.SignerIssuer,
+				Report.SignerCertificateValid,
+				Report.VerifiedEntries,
+				SignatureArchivePath.display()
+			);
+		},
+
+		SignatureVerificationPlan::RequireTrusted(SignatureArchivePath) => {
+			let Report =
+				VSIXInstaller::Verify::Verify_Signature_Archive::Require_Trusted::Fn(
+					&VSIXPath,
+
+					&SignatureArchivePath,
 				)
-			},
-		)?;
+				.map_err(|Error| Signature_Error_Message(&Error))?;
+
+			// This build carries no trust anchors, so `Require_Trusted` is
+			// expected to refuse; keep the report log for a future trust
+			// store.
+			dev_log!(
+				"extensions",
+				"extensions:install trusted signature verified: \
+				 signer='{}' issuer='{}' entries={} archive={}",
+				Report.SignerSubject,
+				Report.SignerIssuer,
+				Report.VerifiedEntries,
+				SignatureArchivePath.display()
+			);
+		},
 	}
 
 	let InstallRoot = UserExtensionDirectory();
@@ -147,7 +200,7 @@ pub async fn Fn(
 	.await
 	|> Context("extensions:install join error"))?;
 
-	let mut Outcome = M!(Joined |> Context("extensions:install failed"))?;
+	let mut Outcome = Joined.map_err(|Error| Install_Error_Message(&Error))?;
 
 	// Overlay persisted metadata (pinned, preRelease, scopes, ...) so the
 	// returned envelope agrees with the next `extensions:getInstalled` read.
@@ -414,7 +467,9 @@ use tauri::{AppHandle, Emitter};
 use super::{
 	Expected_Checksum::Fn as Expected_Checksum,
 	Gallery_Target::Fn as Gallery_Target,
-	Requests_Signature_Verification::Fn as Requests_Signature_Verification,
+	Install_Error_Message::Fn as Install_Error_Message,
+	Signature_Error_Message::Fn as Signature_Error_Message,
+	Signature_Plan::{Fn as Signature_Plan, Plan as SignatureVerificationPlan},
 };
 use crate::{
 	ExtensionManagement::VSIXInstaller,

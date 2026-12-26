@@ -219,7 +219,7 @@ impl Struct {
 					},
 
 					Other => {
-						super::Pattern::Struct::Compile(&Other, false)
+						super::Pattern::Struct::Compile(&Other, true)
 							.map(|Pattern| vec![Pattern])
 					},
 				}

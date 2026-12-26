@@ -78,13 +78,20 @@
 //!   than returning an error.
 //! - `Search::Fn` drops entries missing `namespace` or `name`.
 //! - `Download::Fn` verifies a published SHA-256 digest when the metadata
-//!   carries one, but never verifies a VSIX signature (no CMS/PKCS#7 verifier
-//!   exists in this crate's dependencies); the signature asset URL propagated
-//!   on version rows is only the registry's published location. The write is
-//!   staged through a sibling temporary file so a failed fetch, checksum or
-//!   write leaves the previous cache file intact, but a crash between write and
-//!   rename can leave the temp file and a rename failure after the replace
-//!   fallback can leave no cache file.
+//!   carries one, but neither fetches nor verifies the VSIX signature archive
+//!   (`Microsoft.VisualStudio.Services.VsixSignature`); the signature asset URL
+//!   propagated on version rows is only the registry's published location. A
+//!   caller that holds the detached `.signature.zip` can run
+//!   `VSIXInstaller::Verify::Verify_Signature_Archive::Fn`, which verifies the
+//!   CMS/PKCS#7 signature and manifest digests but not signer trust. The write
+//!   is staged through a hidden sibling temporary file so a failed fetch,
+//!   checksum or write leaves the previous cache file intact; when the direct
+//!   rename fails (Windows refuses to rename onto an existing file) the
+//!   previous cache file is moved aside to a hidden backup, the new file is
+//!   renamed into place, and the backup is restored if that rename fails, so a
+//!   failed replace no longer empties the cache. A crash between those two
+//!   renames can still leave only the hidden backup, and a crash while writing
+//!   can leave the hidden temp file; neither is treated as a cache entry.
 //! - Readme/changelog text is not fetched here: the workbench's substitute
 //!   gallery fetches it through `extensionsGallery.resourceUrlTemplate`.
 //! - Versions other than the primary one in `versions` carry their own

@@ -1,7 +1,10 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::API::Download::Download_With_Options: Download_With_Options
 
 /// Platform-aware download with pre-release and `engines.vscode`
-/// compatibility filters. See `Download`.
+/// compatibility filters. See `Download`. The cache write is staged through a
+/// hidden sibling temp file; when replacing an existing cache file fails on
+/// the direct rename (Windows), the previous file is moved to a hidden backup
+/// and restored if the new file cannot be renamed into place.
 ///
 /// # Errors
 ///
@@ -181,23 +184,56 @@ pub async fn Fn(
 
 	let Temp = Directory.join(format!(".{FileName}.{}.tmp", Unique::Fn()));
 
-	tokio::fs::write(&Temp, &Bytes).await.map_err(|Error| {
-		format!("gallery: writing {} failed: {Error}", Temp.display())
-	})?;
+	if let Err(Error) = tokio::fs::write(&Temp, &Bytes).await {
+		let _ = tokio::fs::remove_file(&Temp).await;
+
+		return Err(format!(
+			"gallery: writing {} failed: {Error}",
+			Temp.display()
+		));
+	}
 
 	if let Err(First) = tokio::fs::rename(&Temp, &Target).await {
 		// Windows refuses to rename onto an existing file; replace the cache
-		// file once, keeping the previous content until the new write is
-		// complete.
-		let _ = tokio::fs::remove_file(&Target).await;
+		// file once. Move the previous file to a hidden sibling backup first
+		// (instead of deleting it), then put the new file in place; restore
+		// the backup if the second rename fails so a failed replace never
+		// leaves the cache empty.
+		let Backup =
+			Directory.join(format!(".{FileName}.{}.backup", Unique::Fn()));
+
+		let Had_Previous = match tokio::fs::rename(&Target, &Backup).await {
+			Ok(()) => true,
+
+			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => false,
+
+			Err(Error) => {
+				let _ = tokio::fs::remove_file(&Temp).await;
+
+				return Err(format!(
+					"gallery: moving previous {} aside failed: {First}; backup: {Error}",
+					Target.display()
+				));
+			},
+		};
 
 		if let Err(Second) = tokio::fs::rename(&Temp, &Target).await {
+			if Had_Previous {
+				let _ = tokio::fs::rename(&Backup, &Target).await;
+			}
+
 			let _ = tokio::fs::remove_file(&Temp).await;
 
 			return Err(format!(
 				"gallery: writing {} failed: {First}; retry: {Second}",
 				Target.display()
 			));
+		}
+
+		if Had_Previous {
+			// Best effort: a stale hidden backup is not a cache entry and the
+			// next successful download does not depend on it.
+			let _ = tokio::fs::remove_file(&Backup).await;
 		}
 	}
 

@@ -94,6 +94,7 @@ use super::{
 /// `VSCodeAPI` surface.
 const Relay_Providers:&[(&str, &str)] = &[(
 	crate::Environment::Language::LanguageFeatureProvider::FeatureMethods::Provide::Code::ProvideFileDecoration::INVOCATION_METHOD,
+
 	crate::Environment::Language::LanguageFeatureProvider::FeatureMethods::Provide::Code::ProvideFileDecoration::REGISTRATION_WIRE,
 )];
 

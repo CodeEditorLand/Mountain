@@ -40,10 +40,14 @@ pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
 	};
 
 	if Needle.contains('/') || Needle.contains('\\') {
+		let Path = Path.replace('\\', "/");
+
+		let Needle = Needle.replace('\\', "/");
+
 		if IgnoreCase {
 			Composite(&Path.to_ascii_lowercase(), &Needle.to_ascii_lowercase())
 		} else {
-			Composite(Path, Needle)
+			Composite(&Path, &Needle)
 		}
 	} else {
 		Path.split(|C| C == '/' || C == '\\').any(|Segment| {

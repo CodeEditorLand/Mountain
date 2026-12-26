@@ -7,3 +7,5 @@ pub mod IsCustomEditorProviderRegistered;
 pub mod NoteCustomEditorProviderRegistered;
 
 pub mod NoteCustomEditorProviderUnregistered;
+
+pub mod ProviderCapabilitiesOf;

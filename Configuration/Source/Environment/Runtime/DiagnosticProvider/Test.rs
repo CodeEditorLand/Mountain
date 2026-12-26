@@ -222,17 +222,17 @@ fn filter_parses_legacy_and_extended_keys() {
 	assert_eq!(Legacy.UriKey.as_deref(), Some("file:///a.rs"));
 
 	let Extended = Filter::Spec::Parse(Some(&json!({
-		"uri": "file:///a.rs",
-		"severity": 4,
-		"owner": "rustc",
-		"source": ["rustc", "clippy"],
 		"code": "E0308",
-		"tag": 1,
-		"scheme": "file",
-		"workspaceFolder": "file:///work",
-		"suppress": { "severity": 1 },
 		"export": "sarif",
-		"history": { "limit": 5, "sinceSequence": 2 }
+		"history": { "limit": 5, "sinceSequence": 2 },
+		"owner": "rustc",
+		"scheme": "file",
+		"severity": 4,
+		"source": ["rustc", "clippy"],
+		"suppress": { "severity": 1 },
+		"tag": 1,
+		"uri": "file:///a.rs",
+		"workspaceFolder": "file:///work"
 	})))
 	.unwrap_or_else(|_| panic!("extended"));
 
@@ -353,8 +353,8 @@ fn filter_scopes_uri_by_owner_scheme_authority_and_workspace_folder() {
 
 	let Spec = Filter::Spec::Parse(Some(&json!({
 		"owner": "remote-owner",
-		"scheme": "vscode-remote",
-		"remoteAuthority": "ssh-remote+host"
+		"remoteAuthority": "ssh-remote+host",
+		"scheme": "vscode-remote"
 	})))
 	.unwrap_or_else(|_| panic!("remote"));
 
@@ -385,7 +385,7 @@ fn filter_scopes_uri_by_owner_scheme_authority_and_workspace_folder() {
 	assert!(!Spec.UriMatches("o", Local));
 
 	let Spec = Filter::Spec::Parse(Some(
-		&json!({ "uri":"file:///work/a.rs", "owner":["a", "b"] }),
+		&json!({ "owner":["a", "b"], "uri":"file:///work/a.rs" }),
 	))
 	.unwrap_or_else(|_| panic!("uri-owner"));
 
@@ -769,7 +769,7 @@ fn cache_keys_are_deterministic_and_content_sensitive() {
 		)]
 	};
 
-	let Filter = json!({ "severity":4, "owner":"eslint" });
+	let Filter = json!({ "owner":"eslint", "severity":4 });
 
 	let Base = Cache::KeyOf(&Snapshot(), Some(&Filter), 0, 0);
 

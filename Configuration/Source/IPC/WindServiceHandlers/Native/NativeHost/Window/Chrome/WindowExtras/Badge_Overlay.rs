@@ -422,13 +422,13 @@ mod Test {
 
 	#[test]
 	fn Unsupported_Or_Empty_Text_Falls_Back_To_Dot() {
-		assert_eq!(Text(""), Dot().0);
+		assert_eq!(Text("").0, Dot().0);
 
-		assert_eq!(Text("   "), Dot().0);
+		assert_eq!(Text("   ").0, Dot().0);
 
-		assert_eq!(Text("hello\u{263A}"), Dot().0);
+		assert_eq!(Text("hello\u{263A}").0, Dot().0);
 
-		assert_eq!(Text("a\u{00E9}b"), Dot().0);
+		assert_eq!(Text("a\u{00E9}b").0, Dot().0);
 	}
 
 	#[test]

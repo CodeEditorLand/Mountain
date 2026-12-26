@@ -63,6 +63,65 @@ impl MountainEnvironment {
 			self.MirrorCustomEditorDocument(&State).await;
 		}
 
+		// Mirror upstream `MainThreadCustomEditors`: after a successful
+		// resolve, a custom-text-editor provider that advertises
+		// `supportsNavigation` gets its navigation controller resolved and
+		// awaited, and a custom (non-text) provider that advertises
+		// `supportsOutline` gets its outline resolved in the background. Both
+		// are best-effort: the resolve itself already succeeded, so a failure
+		// is only logged.
+		let Capabilities = ProviderCapabilitiesOf(&ViewType);
+
+		if Capabilities.SupportsNavigation {
+			if let Err(Error) = self
+				.ResolveCustomTextEditorNavigation(
+					ViewType.clone(),
+					ResourceURI.clone(),
+					WebviewPanelHandle.clone(),
+				)
+				.await
+			{
+				dev_log!(
+					"extensions",
+					"warn: [CustomEditorProvider] navigation resolve failed \
+					 for '{}' at '{}': {:?}",
+					ViewType,
+					Resource,
+					Error
+				);
+			}
+		}
+
+		if Capabilities.SupportsOutline {
+			let Environment = self.clone();
+
+			let OutlineViewType = ViewType.clone();
+
+			let OutlineResource = ResourceURI.clone();
+
+			let OutlineHandle = WebviewPanelHandle.clone();
+
+			let _ = tokio::spawn(async move {
+				if let Err(Error) = Environment
+					.ResolveCustomEditorOutline(
+						OutlineViewType,
+						OutlineResource,
+						OutlineHandle,
+					)
+					.await
+				{
+					dev_log!(
+						"extensions",
+						"warn: [CustomEditorProvider] outline resolve failed \
+						 for '{}' at '{}': {:?}",
+						ViewType,
+						Resource,
+						Error
+					);
+				}
+			});
+		}
+
 		Ok(())
 	}
 }
@@ -90,6 +149,7 @@ use super::super::super::super::{
 		NormalizeCustomEditorInitData::Fn as NormalizeCustomEditorInitData,
 		ValidateCustomEditorCall::Fn as ValidateCustomEditorCall,
 	},
+	Registry::ProviderCapabilitiesOf::Fn as ProviderCapabilitiesOf,
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
 use crate::{

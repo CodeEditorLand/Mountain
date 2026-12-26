@@ -4,8 +4,9 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `quickInput:showQuickPick`; maps the item array in argument 0 (`label`,
-//!   `description`, `detail`, `picked`) and the options object in argument 1
-//!   (`placeholder`, `canPickMany`, `title`, `ignoreFocusOut`,
+//!   `description`, `detail`, `picked`, `type`, `iconPath`/`iconPathDto`,
+//!   `buttons`, `tooltip`, `resourceUri`, `handle`) and the options object in
+//!   argument 1 (`placeholder`, `canPickMany`, `title`, `ignoreFocusOut`,
 //!   `matchOnDescription`, `matchOnDetail`) to the provider DTOs, calls
 //!   `ShowQuickPick` and returns the selected labels as an array when
 //!   `canPickMany` is true, otherwise the first label or `null`.
@@ -18,8 +19,9 @@
 //!
 //! - A missing or non-array item argument becomes an empty item list; a missing
 //!   or non-string `label` becomes `""`, and `picked` defaults to `false`.
-//! - Each item sets `AlwaysShow` to `Some(false)`; other item fields follow the
-//!   DTO defaults.
+//! - Each item sets `AlwaysShow` to `Some(false)`; absent extended item fields
+//!   stay `None`, malformed extended fields are omitted rather than rejected,
+//!   and a `handle` above `u32::MAX` is ignored.
 //! - `canPickMany` is read from argument 1 and defaults to `false`.
 
 /// Shows a quick pick list built from arguments 0 and 1 and returns the
@@ -53,12 +55,42 @@ pub async fn Fn(
 
 					let Picked = M!(Item |> Key("picked") |> Flagged |> Or(false));
 
+					let Kind = Item
+						.get("type")
+						.and_then(Value::as_str)
+						.map(str::to_string);
+
+					let IconPath = Item
+						.get("iconPath")
+						.or_else(|| Item.get("iconPathDto"))
+						.cloned();
+
+					let Buttons = Item
+						.get("buttons")
+						.and_then(Value::as_array)
+						.cloned();
+
+					let Tooltip = Item.get("tooltip").cloned();
+
+					let ResourceUri = Item.get("resourceUri").cloned();
+
+					let Handle = Item
+						.get("handle")
+						.and_then(Value::as_u64)
+						.and_then(|Each| u32::try_from(Each).ok());
+
 					Some(QuickPickItem::Struct {
 						Label,
 						Description,
 						Detail,
 						Picked:Some(Picked),
 						AlwaysShow:Some(false),
+						Kind,
+						IconPath,
+						Buttons,
+						Tooltip,
+						ResourceUri,
+						Handle,
 					})
 				})
 				.collect()

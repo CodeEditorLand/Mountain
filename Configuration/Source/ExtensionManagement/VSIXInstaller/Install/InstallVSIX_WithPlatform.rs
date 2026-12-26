@@ -168,14 +168,10 @@ pub fn Fn(
 		Platform.clone().or(Description.TargetPlatform);
 
 	if let Some(BackupPath) = &Backup {
-		if let Err(Error) = fs::remove_dir_all(BackupPath) {
-			dev_log!(
-				"extensions",
-				"warn: [VSIXInstaller] could not remove backup {}: {}",
-				BackupPath.display(),
-				Error
-			);
-		}
+		// The replaced path is normally a directory, but a corrupt install
+		// slot can be a regular file; remove either shape so a backup never
+		// lingers until the stale sweep.
+		Remove_Path::Fn(BackupPath);
 	}
 
 	// A crash between the staging rename and the backup cleanup can leave a
@@ -234,6 +230,7 @@ use crate::{
 			BuildDescription,
 			CreateParent,
 			HealExecutableBits,
+			Remove_Path,
 			SweepStaleSiblings,
 		},
 	},

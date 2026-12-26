@@ -33,6 +33,8 @@ pub fn Fn(
 
 			State.Position = Position;
 
+			State.Navigation.Reset();
+
 			State.Phase = CustomEditorPhase::Resolved;
 
 			State.WebviewLive = true;

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::UninstallExtension: UninstallExtension
 
-/// Delete the install directory. Returns `Ok` if the path was already absent.
+/// Delete the install directory, or a corrupt regular-file install slot.
+/// Returns `Ok` if the path was already absent.
 ///
 /// # Errors
 ///
@@ -16,7 +17,17 @@ pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::Enum> {
 		return Ok(());
 	}
 
-	fs::remove_dir_all(InstallDir)
+	// A valid install is a directory, but a corrupt slot (for example a
+	// partial download that was placed at the install path) can be a regular
+	// file. `remove_dir_all` refuses those with NotADirectory; remove the file
+	// itself instead so an uninstall of a corrupt slot still succeeds.
+	let Result = if InstallDir.is_dir() {
+		fs::remove_dir_all(InstallDir)
+	} else {
+		fs::remove_file(InstallDir)
+	};
+
+	Result
 		.map_err(|Error| InstallError::Enum::FilesystemIO(Error.to_string()))?;
 
 	dev_log!(

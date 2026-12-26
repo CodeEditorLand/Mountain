@@ -3,7 +3,7 @@
 /// Asserts `in` and `not in` over arrays, maps and strings.
 #[test]
 fn ListMembership() {
-	let Context = json!({ "resourceExtname": ".rs", "supportedExtensions": [".rs", ".toml"], "viewMap": { "a": 1 } });
+	let Context = json!({ "a": "a", "resourceExtname": ".rs", "supportedExtensions": [".rs", ".toml"], "viewMap": { "a": 1 } });
 
 	assert!(EvaluateClause(
 		Some("resourceExtname in supportedExtensions"),
@@ -16,6 +16,8 @@ fn ListMembership() {
 	));
 
 	assert!(EvaluateClause(Some("a in viewMap"), &Context));
+
+	assert!(!EvaluateClause(Some("missing in viewMap"), &Context));
 }
 
 use serde_json::json;
