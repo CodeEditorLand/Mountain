@@ -5,7 +5,8 @@ use std::fmt;
 /// One structural gap found while deriving the provider catalog.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Gap {
-	/// A Rest `register*Provider` row matched no provider kind.
+	/// A Rest `register*Provider` row matched no provider kind and no derived
+	/// protocol descriptor.
 	ApiWithoutProviderKind {
 		/// Dotted API key.
 		api:String,

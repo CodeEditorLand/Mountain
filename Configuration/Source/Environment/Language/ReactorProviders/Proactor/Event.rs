@@ -18,6 +18,10 @@ pub struct CompletionEvent {
 	/// `Cancelled`/`TimedOut`).
 	pub kind:Option<ProviderType::Enum>,
 
+	/// Protocol key when the operation targeted a non-`ProviderType` protocol
+	/// (`None` for provider-kind operations).
+	pub protocol:Option<String>,
+
 	/// Invocation method or `"unknown"` when the surface could not be
 	/// resolved.
 	pub method:String,

@@ -8,6 +8,19 @@
 //!   extension so boot callers can await it instead of polling.
 //! - `GetNextProviderHandle() -> u32`: delegates to `Registry`.
 //!
+//! ## Storage modes
+//!
+//! - Default: `ProviderRegistration` and `ScannedExtensions` are the shared
+//!   `Arc<BBTreeMap<...>>` tables mutated in place.
+//! - `ReactorExtensionState`: `ProviderRegistration` and `ScannedExtensions`
+//!   each compose a per-aggregate reactor handle
+//!   (`ProviderRegistration::Reactor` / `ScannedExtensions::Reactor`). Their
+//!   `Default` impls spawn nothing and lazily start their actor on the first
+//!   write, so `State::Struct::default()` stays valid outside a Tokio runtime.
+//! - `ScanReady` and the scan-generation behaviour around it are unchanged in
+//!   both modes: the scanner still notifies `ScanReady` after installing the
+//!   scanned map and bumping the generation.
+//!
 //! ## Limits
 //!
 //! - In-memory only; does not persist or re-scan extensions.

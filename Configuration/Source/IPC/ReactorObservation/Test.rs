@@ -1,8 +1,8 @@
 //! # LibraryMountain::IPC::ReactorObservation::Test: ReactorObservation unit tests
 //!
 //! Leaves: `CountersAndNotifications`, `NotificationClassification`,
-//! `UnlistedCommand`, `BoundedState`, `SnapshotAndReset` and
-//! `DiagnosticsReport`.
+//! `UnlistedCommand`, `BoundedState`, `SnapshotAndReset`, `DiagnosticsReport`
+//! and `Discards`.
 //!
 //! All tests are pure observation checks: no Tauri application, Cocoon sidecar
 //! or network connection is required.
@@ -14,6 +14,8 @@ mod BoundedState;
 mod CountersAndNotifications;
 
 mod DiagnosticsReport;
+
+mod Discards;
 
 mod NotificationClassification;
 

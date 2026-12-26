@@ -68,12 +68,22 @@ pub async fn Fn(
 		SideCarIdentifier:"cocoon-main".to_string(),
 	};
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	Service
 		.Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.RegisterProvider(Handle, DTO);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Service
+		.Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.RegisterProvider(Handle, DTO)
+		.await;
 
 	// Mirror the handle into the debug adapter descriptor factory registry:
 	// `DebugProvider::StartDebugging` reads this map to decide which sidecar

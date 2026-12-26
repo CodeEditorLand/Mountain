@@ -44,6 +44,11 @@
 //! - `MUST` initialize the bounded proactor lazily on the current Tokio runtime
 //!   on first dispatch and keep its mailbox bounded
 //!   (`Runtime::Capacity::Const`, 256).
+//! - When the separate `ReactorCodecs` feature is also enabled,
+//!   `Decode::Fn::Fn` runs the derived `DescriptorCodec` in decode-compatible
+//!   mode after a successful manual decode (`Decode::Validate::Fn`). Every
+//!   dispatch entry reaches it through `Decode::Fn::Fn`. With `ReactorCodecs`
+//!   off the hook is not compiled and decode/dispatch behavior is unchanged.
 //!
 //! ## Limits
 //!
@@ -62,6 +67,9 @@
 //!   `IPC::Cancellation` on the opt-in fast path.
 //! - `FileProactor::Event::Enum` has no observers yet; the runner's sink is a
 //!   no-op and completions fulfil their oneshot replies.
+//! - Codec validation is a post-decode consistency gate: manual decode keeps
+//!   its acceptance rules, coercion and error strings, so no previously
+//!   accepted argument is rejected.
 //! - Compile-time Cargo features decide what code is compiled; runtime
 //!   capability plans decide which compiled implementation is used and
 //!   automatically choose the declared fallback when one is absent. They do not

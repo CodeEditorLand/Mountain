@@ -34,12 +34,21 @@ pub(crate) async fn Fn(
 		SideCarIdentifier:side_car_identifier,
 	};
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	let _ = Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
 		.insert(u64::from(handle), new_registration);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.RegisterProvider(handle, new_registration)
+		.await;
 
 	if let Some(Kind) =
 		Lifecycle::Types::Kind::Enum::FromProvider(provider_type)

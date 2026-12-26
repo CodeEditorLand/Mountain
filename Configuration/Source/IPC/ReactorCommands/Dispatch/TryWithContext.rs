@@ -7,7 +7,9 @@
 //!   dispatches through `Runtime::Dispatch::Fn(command, context)`.
 //! - A wire whose capability resolves to `Route::Native` decodes through
 //!   `Decode::Fn::Fn`; a decode error answers `Some(Err(error))` without
-//!   dispatching.
+//!   dispatching. With `ReactorCodecs` compiled, that decode also runs the
+//!   derived descriptor-codec validation after manual decode succeeds; decode
+//!   and validation errors both return `Some(Err(..))` before any handler runs.
 //! - `Route::Legacy` and an unplanned capability return `None` so the caller
 //!   keeps the existing Echo dispatcher; `Route::Unavailable` and
 //!   `Route::Degraded` return the same structured errors as `TryWithPlan`.

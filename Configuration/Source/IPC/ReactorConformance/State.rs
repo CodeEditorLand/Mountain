@@ -6,7 +6,8 @@
 //!   family in a fixed report order: `ConfigurationState`, `WorkspaceState`,
 //!   `Documents`, `WorkingCopy`, `OutputChannels`, `Diagnostics`, `Markers`,
 //!   `Keybindings`, `NavigationHistory`, `UIState`, `Tasks`, `Debug`,
-//!   `Terminals`, `Decorations`, `ExtensionRegistry` and `ExtensionLock`.
+//!   `Terminals`, `Decorations`, `ExtensionRegistry`, `ExtensionLock`,
+//!   `LifecyclePhase`, `TestProviderState`, `TreeViews` and `Webviews`.
 //! - Each suite exercises the real public reactor handle for its family in
 //!   process and records `Passed` only when the documented observable semantics
 //!   hold; each check runs in isolation and a panic becomes a structured
@@ -40,6 +41,8 @@ mod ExtensionRegistry;
 
 mod Keybindings;
 
+mod LifecyclePhase;
+
 mod Markers;
 
 mod NavigationHistory;
@@ -50,7 +53,13 @@ mod Tasks;
 
 mod Terminals;
 
+mod TestProviderState;
+
+mod TreeViews;
+
 mod UIState;
+
+mod Webviews;
 
 mod WorkingCopy;
 
@@ -77,6 +86,10 @@ pub fn Families() -> &'static [&'static str] {
 		"Decorations",
 		"ExtensionRegistry",
 		"ExtensionLock",
+		"LifecyclePhase",
+		"TestProviderState",
+		"TreeViews",
+		"Webviews",
 	]
 }
 
@@ -99,6 +112,10 @@ pub fn Suites() -> Vec<Suite> {
 		Decorations::Fn(),
 		ExtensionRegistry::Fn(),
 		ExtensionLock::Fn(),
+		LifecyclePhase::Fn(),
+		TestProviderState::Fn(),
+		TreeViews::Fn(),
+		Webviews::Fn(),
 	]
 }
 

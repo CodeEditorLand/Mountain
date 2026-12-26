@@ -15,22 +15,47 @@
 //!   `args[0].key` or `args[i].key`). A required missing argument is an error;
 //!   an optional missing argument is skipped. Undeclared extra positional
 //!   arguments are ignored.
+//! - `Validate_Args_With(args, mode)` selects the validation posture:
+//!   `Validation::Strict` is exactly `Validate_Args`; `Validation::Decode`
+//!   additionally accepts any value for an optional boolean argument because
+//!   `ReactorCommands::Decode::DecodeArg` coerces a present non-boolean
+//!   optional flag to `false`. `Validate_Args_For_Decode` is the
+//!   `Validation::Decode` convenience used by
+//!   `ReactorCommands::Decode::Validate`.
 //! - `Validate_Result` accepts every JSON value because descriptor result
 //!   layouts are human-readable metadata, not machine schemas.
 //!
 //! ## Limits
 //!
-//! - Does not hook into production decode or dispatch; existing decoders stay
-//!   authoritative.
-//! - `Path` arguments are modeled as strings; Uri-like path objects accepted by
-//!   the runtime `PathExtraction` are not modeled here.
-//! - Optional `bool` fields with a non-boolean value are rejected here, while
-//!   `DecodeArg` coerces them to `false`.
+//! - `Validate_Args`/`Validate_Args_With` are structural gates only; the
+//!   runtime `PathExtraction` and `BufferBytes` decoders remain authoritative
+//!   for exact acceptance and error text. `Path` object shapes are a superset
+//!   (non-empty field and `file://` scheme rules are runtime-only) and content
+//!   arrays are not byte-range checked.
+//! - Strict validation rejects an optional `bool` field with a non-boolean
+//!   value, while `DecodeArg` coerces it to `false`; use `Validation::Decode` /
+//!   `Validate_Args_For_Decode` for wire arguments.
+//! - `ReactorCommands::Decode::Fn::Fn` runs `Validation::Decode` only after the
+//!   manual decode succeeds, so existing error strings are never rewritten and
+//!   validation can only reject input the manual decoder accepted (a drift
+//!   guard, not a second decoder).
 
 use serde_json::Value;
 use Reactor::Codec::{CodecError, Shape};
 
 use super::{DescriptorArg, DescriptorArgSource};
+
+/// Validation posture for [`DescriptorCodec::Validate_Args_With`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Validation {
+	/// Every declared argument that is present must satisfy its structural
+	/// shape.
+	Strict,
+
+	/// Decode-compatible validation: an optional boolean argument accepts any
+	/// JSON value because the runtime decoder coerces non-booleans to `false`.
+	Decode,
+}
 
 /// Structural argument codec derived from one command descriptor.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -107,6 +132,17 @@ impl DescriptorCodec {
 
 	/// Validate positional arguments against the declared argument sources.
 	pub fn Validate_Args(&self, Args:&[Value]) -> Result<(), CodecError> {
+		self.Validate_Args_With(Args, Validation::Strict)
+	}
+
+	/// Validate positional arguments using the requested `Mode`.
+	pub fn Validate_Args_With(
+		&self,
+
+		Args:&[Value],
+
+		Mode:Validation,
+	) -> Result<(), CodecError> {
 		for Arg in &self.args {
 			let (Path, Found):(Vec<String>, Option<&Value>) = match Arg.source {
 				DescriptorArgSource::Positional(Index) => {
@@ -144,7 +180,16 @@ impl DescriptorCodec {
 			};
 
 			match Found {
-				Some(Value) => Arg.shape.Validate_At(Value, &Path)?,
+				Some(Value) => {
+					if Mode == Validation::Decode
+						&& !Arg.required
+						&& Arg.shape == Shape::Boolean
+					{
+						continue;
+					}
+
+					Arg.shape.Validate_At(Value, &Path)?;
+				},
 
 				None if Arg.required => {
 					return Err(CodecError::new(
@@ -160,6 +205,15 @@ impl DescriptorCodec {
 		}
 
 		Ok(())
+	}
+
+	/// Validate wire arguments with the runtime decoder's coercion rules.
+	pub fn Validate_Args_For_Decode(
+		&self,
+
+		Args:&[Value],
+	) -> Result<(), CodecError> {
+		self.Validate_Args_With(Args, Validation::Decode)
 	}
 
 	/// Validate a result value; descriptor results are always `Any`.

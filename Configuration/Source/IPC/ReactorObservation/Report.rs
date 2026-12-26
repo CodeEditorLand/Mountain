@@ -4,8 +4,10 @@
 //!
 //! - `Report` is an immutable snapshot of the routing ledger counters (`total`,
 //!   `delivered`, `degraded`, `failed`, `gaps`, `evicted`, `surfaces`), the
-//!   native-only `notifications` counter, the native failure gap ring counters
-//!   (`failure_gaps`, `failure_evicted`) and the retained `failures`.
+//!   native-only `notifications` counter, the explicit-discard counters
+//!   (`discards`, `discard_evicted`) and retained `discard_gaps`, the native
+//!   failure gap ring counters (`failure_gaps`, `failure_evicted`) and the
+//!   retained `failures`.
 //! - With `ReactorParity` enabled the ledger fields come from the shared
 //!   `ReactorParity::Runtime::Snapshot()` and therefore also include coverage
 //!   fallback observations; otherwise they come from the module-local ledger.
@@ -13,9 +15,9 @@
 //! ## Limits
 //!
 //! - Snapshot copies the retained surfaces and failures; bounded by 256
-//!   surfaces and 64 failures.
+//!   surfaces, 64 failures and 64 discard gap entries.
 
-use Reactor::Routing::SurfaceStats;
+use Reactor::{Coverage::GapEntry, Routing::SurfaceStats};
 
 use super::Failure::Failure;
 
@@ -42,6 +44,16 @@ pub struct Report {
 
 	/// Native observations classified as notifications.
 	pub notifications:u64,
+
+	/// Explicit, intentional native discards (for example Shim swallow-rule
+	/// telemetry drops) recorded with command and static rule reason.
+	pub discards:u64,
+
+	/// Explicit-discard ring entries evicted at capacity.
+	pub discard_evicted:u64,
+
+	/// Retained explicit-discard entries, oldest first (bounded to 64).
+	pub discard_gaps:Vec<GapEntry>,
 
 	/// Cumulative records in the native failure gap ring.
 	pub failure_gaps:u64,

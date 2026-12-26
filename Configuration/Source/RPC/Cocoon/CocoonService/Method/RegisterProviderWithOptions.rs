@@ -38,11 +38,19 @@ impl Struct {
 			SideCarIdentifier:"cocoon-main".to_string(),
 		};
 
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.Environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.RegisterProvider(handle, dto);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.Environment
+			.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.RegisterProviderDetached(handle, dto);
 
 		dev_log!(
 			"cocoon",

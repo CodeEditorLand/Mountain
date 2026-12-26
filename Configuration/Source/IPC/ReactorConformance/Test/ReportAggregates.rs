@@ -149,6 +149,22 @@ fn Fn() {
 
 	Expected.sort();
 
+	// The wave-5 state families contribute their surfaces to the expected
+	// exact set automatically once their behavioural suites certify.
+	#[cfg(feature = "ReactorBackend")]
+	{
+		for Family in
+			["LifecyclePhase", "TestProviderState", "TreeViews", "Webviews"]
+		{
+			assert!(
+				Expected
+					.iter()
+					.any(|Surface| Surface.starts_with(&format!("{Family}::"))),
+				"expected exact surfaces must include {Family}"
+			);
+		}
+	}
+
 	// Structural routing certificates never become Exact at family level and
 	// never grant Exact on their own.
 	assert!(Routing_Certificates.iter().all(|Certificate| {

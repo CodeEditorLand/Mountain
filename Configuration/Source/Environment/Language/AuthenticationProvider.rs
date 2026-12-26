@@ -54,6 +54,17 @@
 //!   `SubscriptionProvider` under `authentication.onDidChangeSessions`.
 //! - Refuses an empty provider id with `InvalidArgument`; a proxy or missing
 //!   runtime failure is `IPCError` (mechanism: `Result`).
+//! - Under `ReactorProviders`, every `ExtHostAuthentication$*` request/response
+//!   call is admitted by `ReactorProviders::Proactor::Runtime::Invoke_Protocol`
+//!   as the derived `ExtHostAuthentication` protocol with its exact method
+//!   (`getSession`, `getAccounts`, `getSessions`, `createSession`,
+//!   `removeSession`, `getSessionsFromChallenges`,
+//!   `createSessionFromChallenges`, `registerDynamicAuthProvider`,
+//!   `registerXaaAuthProvider`). The invoker is the existing cancellable
+//!   `ForwardCancellable` path (5 s timeout, cancel on drop, request-id
+//!   registration); the caller's `Authentication.<Method> failed: <text>`
+//!   `IPCError` mapping is unchanged. With the feature off the original
+//!   `ProxyCocoon` requests are kept unchanged.
 //!
 //! ## Limits
 //!
@@ -137,12 +148,11 @@ impl Authentication::Trait for MountainEnvironment {
 			.filter(|Value| Value.is_object())
 			.unwrap_or_else(|| json!({}));
 
-		let Answer = ProxyCocoon(
+		let Answer = ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"getSession",
 			json!([ProviderID, Scopes, OptionsValue]),
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -228,12 +238,11 @@ impl Authentication::Trait for MountainEnvironment {
 			});
 		};
 
-		let Answer = ProxyCocoon(
+		let Answer = ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"getAccounts",
 			json!([ProviderID]),
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -372,12 +381,11 @@ impl Authentication::Trait for MountainEnvironment {
 			.filter(|Value| Value.is_object())
 			.unwrap_or_else(|| json!({}));
 
-		let Answer = ProxyCocoon(
+		let Answer = ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"createSession",
 			json!([ProviderID, Scopes, OptionsValue]),
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -460,12 +468,11 @@ impl Authentication::Trait for MountainEnvironment {
 				});
 			};
 
-			ProxyCocoon(
+			ProxyAuthentication(
+				self,
 				&RunTime,
-				Target::Enum::ExtHostAuthentication,
 				"removeSession",
 				json!([ProviderID, SessionID]),
-				5000,
 			)
 			.await
 			.map_err(|Error| {
@@ -565,12 +572,11 @@ impl Authentication::Trait for MountainEnvironment {
 			.filter(|Value| Value.is_object())
 			.unwrap_or_else(|| json!({}));
 
-		let Answer = ProxyCocoon(
+		let Answer = ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"getSessions",
 			json!([ProviderID, Scopes, OptionsValue]),
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -660,12 +666,11 @@ impl Authentication::Trait for MountainEnvironment {
 			.filter(|Value| Value.is_object())
 			.unwrap_or_else(|| json!({}));
 
-		let Answer = ProxyCocoon(
+		let Answer = ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"getSessionsFromChallenges",
 			json!([ProviderID, Constraint, OptionsValue]),
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -741,12 +746,11 @@ impl Authentication::Trait for MountainEnvironment {
 			.filter(|Value| Value.is_object())
 			.unwrap_or_else(|| json!({}));
 
-		let Answer = ProxyCocoon(
+		let Answer = ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"createSessionFromChallenges",
 			json!([ProviderID, Constraint, OptionsValue]),
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -851,12 +855,11 @@ impl Authentication::Trait for MountainEnvironment {
 			Other => Other,
 		};
 
-		ProxyCocoon(
+		ProxyAuthentication(
+			self,
 			&RunTime,
-			Target::Enum::ExtHostAuthentication,
 			"registerDynamicAuthProvider",
 			Payload,
-			5000,
 		)
 		.await
 		.map_err(|Error| {
@@ -907,22 +910,16 @@ impl Authentication::Trait for MountainEnvironment {
 			});
 		};
 
-		ProxyCocoon(
-			&RunTime,
-			Target::Enum::ExtHostAuthentication,
-			"registerXaaAuthProvider",
-			Details,
-			5000,
-		)
-		.await
-		.map_err(|Error| {
-			Error_Common::Enum::IPCError {
-				Description:format!(
-					"Authentication.RegisterXaaAuthProvider failed: {}",
-					Error
-				),
-			}
-		})?;
+		ProxyAuthentication(self, &RunTime, "registerXaaAuthProvider", Details)
+			.await
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"Authentication.RegisterXaaAuthProvider failed: {}",
+						Error
+					),
+				}
+			})?;
 
 		Ok(())
 	}
@@ -956,6 +953,47 @@ impl Authentication::Trait for MountainEnvironment {
 		})?;
 
 		Ok(())
+	}
+}
+
+/// Sends one `ExtHostAuthentication$<Method>` request to `cocoon-main`.
+///
+/// Under `ReactorProviders` the request is admitted by the shared protocol
+/// proactor; with the feature off it is the original 5 s `ProxyCocoon`
+/// request.
+async fn ProxyAuthentication(
+	Environment:&MountainEnvironment,
+
+	RunTime:&Arc<ApplicationRunTime>,
+
+	Method:&str,
+
+	Arguments:Value,
+) -> Result<Value, String> {
+	#[cfg(feature = "ReactorProviders")]
+	{
+		let _ = RunTime;
+
+		crate::Environment::Language::ReactorProviders::Protocols::Authentication_Request(
+			Environment,
+
+			Method,
+
+			Arguments,
+		)
+		.await
+	}
+
+	#[cfg(not(feature = "ReactorProviders"))]
+	{
+		ProxyCocoon(
+			RunTime,
+			Target::Enum::ExtHostAuthentication,
+			Method,
+			Arguments,
+			5000,
+		)
+		.await
 	}
 }
 

@@ -154,6 +154,11 @@ pub(super) static Const:&[Rule::Struct] = &[
 		Target:RedirectTarget::Enum::Wind,
 	},
 	// ── 🔵 Telemetry — DISCARD ──
+	// A matched `telemetry:*` command reaches `RedirectTarget::None` in the
+	// Wind IPC dispatcher and answers `Discard::Ack("ShimSwallowed")`; with
+	// `ReactorObservation` enabled that intentional discard is counted and
+	// retained (command + rule reason only, bounded) through
+	// `IPC::ReactorObservation::Record::Discard`.
 	Rule::Struct {
 		action:SwallowAction::Enum::Discard,
 

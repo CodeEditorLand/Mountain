@@ -12,12 +12,20 @@
 //!   `vscode-api.json` rows and `vscode-dts.json` surface pairs whose member is
 //!   `register*Provider`. A row maps to a provider kind when its normalized
 //!   name equals, prefixes or is prefixed by a normalized registration wire
-//!   token (strip `register`, trailing `Provider`/`Support`, lowercase
-//!   alphanumerics); no explicit API-to-kind mapping table exists. Unmatched
-//!   rows are recorded as `Gap::ApiWithoutProviderKind`.
+//!   token (lowercase alphanumerics, strip leading `register` and trailing
+//!   `provider`/`support` case-insensitively); no explicit API-to-kind mapping
+//!   table exists. Rows unmatched to a kind map to a derived non-`ProviderType`
+//!   protocol descriptor (`Providers::Protocols`); rows matched by neither are
+//!   recorded as `Gap::ApiWithoutProviderKind`.
+//! - `Catalog::Build()` derives protocol descriptors from the generated Rest
+//!   `Proxies` table, the generated transport manifest reverse routes and the
+//!   Water `RPC::METHODS` rows. They are separate from `ProviderType` kinds and
+//!   never enter the provider kind plan.
 //! - A generated `ILanguageFeaturesService` tile surface
 //!   (`VSCodeAPI/<namespace>/<member>`) is normalized to the canonical dotted
-//!   API key (`<namespace>.<member>`) before checking the schema plane.
+//!   API key (`<namespace>.<member>`) before checking the schema plane. Kinds
+//!   the map omits fall back to an exact normalized-token match against Water
+//!   `VSCodeAPI/languages/register*Provider` surface rows.
 //! - `Summary::Build(&Catalog)` reports counts, sorted structural gaps, the
 //!   `Reactor::Capability` coverage (each kind requires a capability with a
 //!   `Fallback::Legacy` policy) and the `Reactor::Routing` compatible/parity
@@ -41,6 +49,10 @@ pub mod Catalog;
 pub mod Descriptor;
 
 pub mod Gap;
+
+pub mod ProtocolDescriptor;
+
+pub mod Protocols;
 
 pub mod RegistrationWire;
 

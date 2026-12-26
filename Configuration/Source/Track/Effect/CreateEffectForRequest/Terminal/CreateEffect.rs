@@ -565,7 +565,11 @@ pub fn Fn<R:Runtime>(
 					DTO.Options =
 						Some(json!({ "providerId": ProviderID.clone() }));
 
+					#[cfg(not(feature = "ReactorExtensionState"))]
 					Registration.RegisterProvider(Handle, DTO);
+
+					#[cfg(feature = "ReactorExtensionState")]
+					Registration.RegisterProvider(Handle, DTO).await;
 				}
 
 				crate::Environment::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase::Fn(
@@ -601,12 +605,22 @@ pub fn Fn<R:Runtime>(
 					),
 				);
 
+				#[cfg(not(feature = "ReactorExtensionState"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Extension
 					.ProviderRegistration
 					.UnregisterProvider(Handle);
+
+				#[cfg(feature = "ReactorExtensionState")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Extension
+					.ProviderRegistration
+					.UnregisterProvider(Handle)
+					.await;
 
 				Ok(json!(null))
 			})
@@ -877,7 +891,11 @@ pub fn Fn<R:Runtime>(
 					.collect();
 
 				for Handle in Handles {
+					#[cfg(not(feature = "ReactorExtensionState"))]
 					Registration.UnregisterProvider(Handle);
+
+					#[cfg(feature = "ReactorExtensionState")]
+					Registration.UnregisterProvider(Handle).await;
 				}
 
 				crate::Environment::TerminalProvider::Providers::Phase::ForgetTerminalProviderPhase::Fn(

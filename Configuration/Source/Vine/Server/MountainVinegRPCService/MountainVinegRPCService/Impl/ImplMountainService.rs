@@ -788,12 +788,22 @@ impl MountainService for Struct {
 							);
 
 						if let Some(Registration) = &Removed {
+							#[cfg(not(feature = "ReactorExtensionState"))]
 							self.RunTime
 								.Environment
 								.ApplicationState
 								.Extension
 								.ProviderRegistration
 								.UnregisterProvider(Registration.Handle as u32);
+
+							#[cfg(feature = "ReactorExtensionState")]
+							self.RunTime
+								.Environment
+								.ApplicationState
+								.Extension
+								.ProviderRegistration
+								.UnregisterProvider(Registration.Handle as u32)
+								.await;
 						}
 
 						dev_log!(

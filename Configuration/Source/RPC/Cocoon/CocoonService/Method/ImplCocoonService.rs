@@ -58,7 +58,8 @@ impl CocoonService for Struct {
 		// file-decoration providers cannot route to dead handles.
 		crate::Environment::MountainEnvironment::OrphanProvider::Reconnect::Clear_On_Reconnect::Fn(
 			&self.Environment,
-		);
+		)
+		.await;
 
 		// Register the outbound sender so other subsystems can push frames
 		// to this stream using the channel_id.

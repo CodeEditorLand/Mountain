@@ -11,6 +11,11 @@
 //!   documented event-name heuristic) and records one observation.
 //! - `Record::Notification(command, succeeded)` records one observation that is
 //!   explicitly a notification.
+//! - `Record::Discard(command, reason)` records one explicit, intentional
+//!   discard (for example a Shim swallow-rule telemetry drop) in a bounded
+//!   `Reactor::Coverage::GapRing` (capacity 64) keyed by the clipped command
+//!   with route `Decision::Native` and the static rule reason. It never records
+//!   arguments or payloads and never changes the caller's acknowledgement.
 //! - With `ReactorParity` enabled, observations go to
 //!   `ReactorParity::Runtime::Observe(command, Decision::Native, notification,
 //!   succeeded)`: the shared `Router` ledger (capacity 256) and
@@ -28,12 +33,13 @@
 //!   error byte length (never raw error text).
 //! - `Snapshot::Fn()` and `Diagnostics::Snapshot()` return a `Report` with
 //!   cumulative `total`, `delivered`, `degraded`, `failed`, `gaps`, `evicted`,
-//!   `notifications`, `failure_gaps`, `failure_evicted`, the retained
-//!   `surfaces` and the retained `failures`.
-//! - `Reset::Fn()` clears this module's notification counter, failure ring and
-//!   failure gap ring (and the local ledger when `ReactorParity` is off); with
-//!   `ReactorParity` on it also resets `coverage:native` health. It never
-//!   clears the shared `Runtime` ledger, which is owned by `ReactorParity`.
+//!   `notifications`, `discards`, `discard_evicted`, `failure_gaps`,
+//!   `failure_evicted`, the retained `surfaces`, `discard_gaps` and `failures`.
+//! - `Reset::Fn()` clears this module's notification counter, explicit-discard
+//!   ring, failure ring and failure gap ring (and the local ledger when
+//!   `ReactorParity` is off); with `ReactorParity` on it also resets
+//!   `coverage:native` health. It never clears the shared `Runtime` ledger,
+//!   which is owned by `ReactorParity`.
 //!
 //! ## Limits
 //!
@@ -42,13 +48,15 @@
 //! - With `ReactorParity` enabled, `total`, `delivered`, `degraded`, `failed`,
 //!   `gaps`, `evicted` and `surfaces` come from the shared `Runtime` ledger,
 //!   which also holds coverage fallback observations; they are not native-only.
-//!   `notifications`, `failure_gaps`, `failure_evicted` and `failures` are
-//!   native-only.
+//!   `notifications`, `discards`, `discard_evicted`, `discard_gaps`,
+//!   `failure_gaps`, `failure_evicted` and `failures` are native-only.
 //! - Raw error strings and arguments are never stored; only the error byte
 //!   length is retained.
-//! - Memory is bounded: 256 ledger surfaces, 64 distinct failure gap commands
-//!   and 64 recent failure records. No path allocates per call beyond the
-//!   ledger's surface key on first sight and a failure record on error.
+//! - Memory is bounded: 256 ledger surfaces, 64 distinct discard gap commands
+//!   (command names clipped to 160 bytes), 64 distinct failure gap commands and
+//!   64 recent failure records. No path allocates per call beyond the ledger's
+//!   surface key on first sight, a clipped discard command name when longer
+//!   than the limit, and a failure record on error.
 //! - Notification classification is a name heuristic only; an unrecognized
 //!   event name is treated as a request.
 //! - Wrapper hooks observe the final outcome returned by the forwarding call.
@@ -60,6 +68,8 @@
 pub mod Classify;
 
 pub mod Diagnostics;
+
+pub mod Discard;
 
 pub mod Failure;
 

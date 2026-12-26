@@ -227,21 +227,41 @@ pub async fn Fn(
 		// A case-different scanner key would otherwise leave two entries for
 		// one identifier in the registry.
 		if Previous_Key != Outcome.Identifier {
+			#[cfg(not(feature = "ReactorExtensionState"))]
 			Runtime
 				.Environment
 				.ApplicationState
 				.Extension
 				.ScannedExtensions
 				.Remove(&Previous_Key);
+
+			#[cfg(feature = "ReactorExtensionState")]
+			Runtime
+				.Environment
+				.ApplicationState
+				.Extension
+				.ScannedExtensions
+				.Remove(&Previous_Key)
+				.await;
 		}
 	}
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	Runtime
 		.Environment
 		.ApplicationState
 		.Extension
 		.ScannedExtensions
 		.AddOrUpdate(Outcome.Identifier.clone(), Outcome.Description.clone());
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Runtime
+		.Environment
+		.ApplicationState
+		.Extension
+		.ScannedExtensions
+		.AddOrUpdate(Outcome.Identifier.clone(), Outcome.Description.clone())
+		.await;
 
 	// Invalidate the cached `extensions:getInstalled` responses so the next
 	// read reflects the freshly installed extension.

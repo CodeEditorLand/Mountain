@@ -44,24 +44,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			}
 		}
 
-		// Update ApplicationState with scanned extensions
-		let Map = &self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions;
-
-		let mut ExistingKeys = Vec::new();
-
-		let _ = Map.scan::<String, ()>(.., |Key, _| {
-			ExistingKeys.push(Key.clone());
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		for Key in ExistingKeys {
-			Map.remove(&Key);
-		}
+		// Update ApplicationState with scanned extensions. Build the complete
+		// replacement map first, then install it in one `SetAll` swap (reactor
+		// mode publishes one immutable snapshot).
+		let mut Scanned:HashMap<String, ExtensionDescriptionStateDTO> =
+			HashMap::new();
 
 		for Extension in extensions {
 			// The scanner returns camelCase JSON (serde rename_all =
@@ -79,7 +66,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					.to_string();
 
 					if !Key.is_empty() {
-						let _ = Map.insert(Key, DTO);
+						let _ = Scanned.insert(Key, DTO);
 					}
 				},
 
@@ -95,13 +82,13 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			}
 		}
 
-		let mut ExtensionCount = 0usize;
+		let ExtensionCount = Scanned.len();
 
-		let _ = Map.scan::<String, ()>(.., |_, _| {
-			ExtensionCount += 1;
+		#[cfg(not(feature = "ReactorExtensionState"))]
+		self.ApplicationState.Extension.ScannedExtensions.SetAll(Scanned);
 
-			std::ops::ControlFlow::Continue(())
-		});
+		#[cfg(feature = "ReactorExtensionState")]
+		self.ApplicationState.Extension.ScannedExtensions.SetAll(Scanned).await;
 
 		dev_log!(
 			"lifecycle",
@@ -892,7 +879,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 	}
 }
 
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]

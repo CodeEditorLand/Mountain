@@ -3,9 +3,12 @@
 //! ## Contract
 //!
 //! - `Build(Catalog)` counts the catalog's provider kinds, registration wires,
-//!   registration APIs (mapped and unmapped), kinds with an invocation surface,
-//!   kinds with a feature surface, kinds with a canonical schema descriptor,
-//!   Water invocation/registration methods and every structural gap.
+//!   derived non-`ProviderType` protocols, registration APIs (kind-mapped,
+//!   protocol-mapped and unmapped), kinds with an invocation surface, kinds
+//!   with a feature surface, kinds with a canonical schema descriptor, Water
+//!   invocation/registration methods and every structural gap.
+//! - `apis_mapped` is the sum of `apis_kind_mapped` and `apis_protocol_mapped`;
+//!   `apis_unmapped` counts rows matched by neither.
 //! - `gaps` is the sorted union of every kind descriptor gap and every API
 //!   descriptor gap.
 //! - `capability_coverage` is the `Reactor::Capability::Coverage` of the
@@ -34,14 +37,29 @@ pub struct Summary {
 	/// Registration wires across both Track tables.
 	pub registration_wires:usize,
 
+	/// Derived non-`ProviderType` ExtHost protocol descriptors.
+	pub protocols:usize,
+
+	/// Protocol descriptors with at least one provider-style callback.
+	pub protocols_with_provider_callback:usize,
+
 	/// `register*Provider` registration API rows from Rest facts.
 	pub registration_apis:usize,
 
-	/// API rows matched to a provider kind.
+	/// API rows matched to a provider kind or a protocol descriptor.
 	pub apis_mapped:usize,
 
-	/// API rows with no derivable provider kind.
+	/// API rows matched to a `ProviderType::Enum` provider kind.
+	pub apis_kind_mapped:usize,
+
+	/// API rows matched to a non-`ProviderType` protocol descriptor.
+	pub apis_protocol_mapped:usize,
+
+	/// API rows with no derivable provider kind or protocol.
 	pub apis_unmapped:usize,
+
+	/// API rows with an exact Water `VSCodeAPI` surface row.
+	pub apis_with_water_surface:usize,
 
 	/// Provider kinds with at least one derived invocation method.
 	pub kinds_with_invocation:usize,
@@ -103,16 +121,45 @@ impl Summary {
 				.map(|descriptor| descriptor.registration_wires.len())
 				.sum(),
 
+			protocols:catalog.protocols().len(),
+
+			protocols_with_provider_callback:catalog
+				.protocols()
+				.iter()
+				.filter(|protocol| protocol.has_provider_callback())
+				.count(),
+
 			registration_apis:apis.len(),
 
 			apis_mapped:apis
 				.iter()
+				.filter(|api| {
+					api.provider_kind.is_some() || api.protocol.is_some()
+				})
+				.count(),
+
+			apis_kind_mapped:apis
+				.iter()
 				.filter(|api| api.provider_kind.is_some())
+				.count(),
+
+			apis_protocol_mapped:apis
+				.iter()
+				.filter(|api| {
+					api.provider_kind.is_none() && api.protocol.is_some()
+				})
 				.count(),
 
 			apis_unmapped:apis
 				.iter()
-				.filter(|api| api.provider_kind.is_none())
+				.filter(|api| {
+					api.provider_kind.is_none() && api.protocol.is_none()
+				})
+				.count(),
+
+			apis_with_water_surface:apis
+				.iter()
+				.filter(|api| api.water_surface.is_some())
 				.count(),
 
 			kinds_with_invocation:descriptors

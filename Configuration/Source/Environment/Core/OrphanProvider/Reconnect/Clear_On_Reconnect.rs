@@ -8,7 +8,7 @@
 /// providers; any entry still present here belongs to the dead host. The
 /// legacy scheme-keyed `Feature.ExternalURIOpeners` mirror is cleared too so a
 /// stale opener cannot survive a reconnect after `URIOpeners` is emptied.
-pub fn Fn(Environment:&MountainEnvironment) {
+pub async fn Fn(Environment:&MountainEnvironment) {
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	Services.URIOpeners.Clear();
@@ -60,7 +60,11 @@ pub fn Fn(Environment:&MountainEnvironment) {
 	);
 
 	for Handle in DecorationHandles {
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		Registration.UnregisterProvider(Handle as u32);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		Registration.UnregisterProvider(Handle as u32).await;
 	}
 }
 

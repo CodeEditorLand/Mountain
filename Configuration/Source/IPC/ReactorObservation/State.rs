@@ -11,15 +11,19 @@
 //!     implementation `native:ipc`, `Delivered` on success and `Failed` on
 //!     error.
 //!   - every notification increments the native notification counter;
+//!   - every explicit discard (see `Discard`) is counted in the bounded discard
+//!     gap ring and exposed as `discards`, `discard_evicted` and
+//!     `discard_gaps`;
 //!   - every failure records `(command, Decision::Native, "NativeIpcFailed")`
 //!     in a bounded `Reactor::Coverage::GapRing` (capacity 64) and appends a
 //!     metadata-only `Failure` to a bounded `FailureRing` (capacity 64).
 //! - `Snapshot()` aggregates the routing ledger report with the native
-//!   notification counter, failure gap ring counters and retained failures.
-//! - `Reset()` replaces module-local state (notification counter, failure gap
-//!   ring, failure ring, and the local ledger when `ReactorParity` is off) and
-//!   resets `coverage:native` health when `ReactorParity` is on. The shared
-//!   `Runtime` ledger is never cleared here.
+//!   notification counter, explicit-discard totals and entries, failure gap
+//!   ring counters and retained failures.
+//! - `Reset()` replaces module-local state (notification counter, explicit
+//!   discard ring, failure gap ring, failure ring, and the local ledger when
+//!   `ReactorParity` is off) and resets `coverage:native` health when
+//!   `ReactorParity` is on. The shared `Runtime` ledger is never cleared here.
 //! - Every mutex recovers a poisoned guard; nothing panics on lock poisoning.
 //!
 //! ## Limits
@@ -154,6 +158,8 @@ pub(super) fn Snapshot() -> Report {
 
 	let Failures = Failures();
 
+	let Discards = super::Discard::Snapshot();
+
 	Report {
 		total:Base.total,
 
@@ -168,6 +174,12 @@ pub(super) fn Snapshot() -> Report {
 		evicted:Base.evicted,
 
 		notifications:NOTIFICATIONS.load(Ordering::Relaxed),
+
+		discards:Discards.total,
+
+		discard_evicted:Discards.evicted,
+
+		discard_gaps:Discards.entries,
 
 		failure_gaps:FailureGaps.total(),
 
@@ -186,6 +198,8 @@ pub(super) fn Reset() {
 	*FailureGaps() = GapRing::new(FAILURE_CAPACITY);
 
 	*Failures() = FailureRing::new(FAILURE_CAPACITY);
+
+	super::Discard::Reset();
 
 	#[cfg(feature = "ReactorParity")]
 	crate::IPC::ReactorParity::Runtime::Reset(Decision::Native);

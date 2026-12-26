@@ -96,12 +96,22 @@ pub fn Fn(
 			SideCarIdentifier:"cocoon-main".to_string(),
 		};
 
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		run_time
 			.Environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.RegisterProvider(Handle, DTO);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		run_time
+			.Environment
+			.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.RegisterProvider(Handle, DTO)
+			.await;
 
 		if let Some(LifecycleKind) =
 			Lifecycle::Types::Kind::Enum::FromProvider(ProviderKind)

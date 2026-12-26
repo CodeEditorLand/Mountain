@@ -1,0 +1,54 @@
+//! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::Detached: detached write bridge
+//!
+//! ## Contract
+//!
+//! - `RegisterProviderDetached(<handle>, <provider>)` and
+//!   `UnregisterProviderDetached(<handle>)` spawn the typed reactor write on
+//!   Tauri's async runtime and return immediately.
+//! - `MUST` clone the reactor handle before spawning so the task owns no borrow
+//!   of the caller.
+//!
+//! ## Limits
+//!
+//! - Fire-and-forget: the write is applied asynchronously in mailbox order, so
+//!   a caller that must observe the result should await the async
+//!   `RegisterProvider` / `UnregisterProvider` writers instead. This bridge
+//!   exists for synchronous trait methods and sync notification dispatch that
+//!   cannot await.
+
+impl Struct {
+	/// Spawns a typed `RegisterProvider` write on Tauri's async runtime.
+	///
+	/// Use from synchronous boundaries that cannot await; async callers should
+	/// await `RegisterProvider` so the new snapshot is visible on return.
+	pub fn RegisterProviderDetached(
+		&self,
+
+		handle:u32,
+
+		provider:ProviderRegistrationDTO,
+	) {
+		let Handle = self.LanguageProviders.clone();
+
+		tauri::async_runtime::spawn(async move {
+			Handle.RegisterProvider(handle, provider).await;
+		});
+	}
+
+	/// Spawns a typed `UnregisterProvider` write on Tauri's async runtime.
+	///
+	/// Use from synchronous boundaries that cannot await; async callers should
+	/// await `UnregisterProvider` so the new snapshot is visible on return.
+	pub fn UnregisterProviderDetached(&self, handle:u32) {
+		let Handle = self.LanguageProviders.clone();
+
+		tauri::async_runtime::spawn(async move {
+			let _ = Handle.UnregisterProvider(handle).await;
+		});
+	}
+}
+
+use crate::ApplicationState::{
+	DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
+	State::ExtensionState::ProviderRegistration::Struct,
+};

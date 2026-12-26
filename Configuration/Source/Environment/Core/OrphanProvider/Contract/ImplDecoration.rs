@@ -24,10 +24,18 @@ impl Decoration::Trait for MountainEnvironment {
 			SideCarIdentifier,
 		};
 
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.RegisterProvider(ProviderHandle, Registration);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.RegisterProvider(ProviderHandle, Registration)
+			.await;
 
 		Ok(())
 	}
@@ -38,10 +46,18 @@ impl Decoration::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.UnregisterProvider(ProviderHandle);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.UnregisterProvider(ProviderHandle)
+			.await;
 
 		Ok(())
 	}

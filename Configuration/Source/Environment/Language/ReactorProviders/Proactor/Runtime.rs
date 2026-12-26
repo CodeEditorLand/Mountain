@@ -42,7 +42,13 @@ use Reactor::{
 use super::{
 	Config::Config,
 	Event::CompletionEvent,
-	Invocation::{Invocation, Invoker},
+	Invocation::{
+		Invocation,
+		Invoker,
+		ProtocolInvocation,
+		ProtocolInvoker,
+		Target,
+	},
 	Metrics::Metrics,
 	Outcome::{Kind_Label, Outcome, ProviderError, ProviderGap},
 	Policy::Policy,
@@ -168,7 +174,7 @@ impl Runtime {
 
 		if method.is_empty() {
 			return Err(self.Gap(
-				kind,
+				Target::Kind(kind),
 				&method,
 				ProviderGap::InvalidRequest {
 					reason:"empty invocation method".to_string(),
@@ -178,7 +184,7 @@ impl Runtime {
 
 		if invocation.sidecar.is_empty() {
 			return Err(self.Gap(
-				kind,
+				Target::Kind(kind),
 				&method,
 				ProviderGap::MissingExtHost {
 					kind:Kind_Label(kind),
@@ -192,7 +198,7 @@ impl Runtime {
 
 		let Some(descriptor) = Catalog::Current().descriptor(kind) else {
 			return Err(self.Gap(
-				kind,
+				Target::Kind(kind),
 				&method,
 				ProviderGap::Unsupported {
 					kind:Kind_Label(kind),
@@ -205,7 +211,7 @@ impl Runtime {
 
 		if !descriptor.has_invocation() {
 			return Err(self.Gap(
-				kind,
+				Target::Kind(kind),
 				&method,
 				ProviderGap::Unsupported {
 					kind:Kind_Label(kind),
@@ -224,7 +230,7 @@ impl Runtime {
 			.any(|candidate| *candidate == method.as_str())
 		{
 			return Err(self.Gap(
-				kind,
+				Target::Kind(kind),
 				&method,
 				ProviderGap::UnknownInvocation {
 					kind:Kind_Label(kind),
@@ -253,9 +259,25 @@ impl Runtime {
 				let method = invocation.method.clone();
 
 				match invoker(invocation).await {
-					Ok(value) => Ok(ProviderReply { value, kind, method }),
+					Ok(value) => {
+						Ok(ProviderReply {
+							value,
 
-					Err(error) => Err(ProviderFailure { error, kind, method }),
+							target:Target::Kind(kind),
+
+							method,
+						})
+					},
+
+					Err(error) => {
+						Err(ProviderFailure {
+							error,
+
+							target:Target::Kind(kind),
+
+							method,
+						})
+					},
 				}
 			}
 		};
@@ -268,7 +290,7 @@ impl Runtime {
 					.surfaces
 					.lock()
 					.unwrap_or_else(|poisoned| poisoned.into_inner())
-					.insert(key, (kind, method));
+					.insert(key, (Target::Kind(kind), method));
 
 				Ok(Pending {
 					key,
@@ -283,7 +305,7 @@ impl Runtime {
 				self.state.overloaded.fetch_add(1, Ordering::Relaxed);
 
 				Err(self.Gap(
-					kind,
+					Target::Kind(kind),
 					&method,
 					ProviderGap::Overloaded {
 						max_in_flight:self.config.max_in_flight.max(1),
@@ -294,7 +316,141 @@ impl Runtime {
 			Err(SubmitError::Closed(_)) => {
 				self.state.closed.fetch_add(1, Ordering::Relaxed);
 
-				Err(self.Gap(kind, &method, ProviderGap::Closed))
+				Err(self.Gap(Target::Kind(kind), &method, ProviderGap::Closed))
+			},
+		}
+	}
+
+	/// Admit one non-`ProviderType` protocol invocation without waiting for a
+	/// permit.
+	///
+	/// Returns `Err(Outcome::Gap(..))` for a structural gap; the invoker never
+	/// runs for a rejected request.
+	pub fn Submit_Protocol(
+		&self,
+
+		invocation:ProtocolInvocation,
+
+		invoker:ProtocolInvoker,
+	) -> Result<Pending, Outcome> {
+		let protocol = invocation.protocol.clone();
+
+		let method = invocation.method.clone();
+
+		let target = Target::Protocol(protocol.clone());
+
+		if method.is_empty() {
+			return Err(self.Gap(
+				target,
+				&method,
+				ProviderGap::InvalidRequest {
+					reason:"empty invocation method".to_string(),
+				},
+			));
+		}
+
+		if invocation.sidecar.is_empty() {
+			return Err(self.Gap(
+				target,
+				&method,
+				ProviderGap::MissingExtHost {
+					kind:protocol.clone(),
+
+					method:method.clone(),
+
+					sidecar:invocation.sidecar.clone(),
+				},
+			));
+		}
+
+		let Some(descriptor) = Catalog::Current().protocol(&protocol) else {
+			return Err(self.Gap(
+				target,
+				&method,
+				ProviderGap::Unsupported {
+					kind:protocol.clone(),
+
+					reason:"protocol is not in the derived protocol catalog"
+						.to_string(),
+				},
+			));
+		};
+
+		if !descriptor.has_method(&method) {
+			return Err(self.Gap(
+				target,
+				&method,
+				ProviderGap::UnknownInvocation {
+					kind:protocol.clone(),
+
+					method:method.clone(),
+				},
+			));
+		}
+
+		let policy = Policy::From_Config(&self.config);
+
+		let timeout = self.config.timeout;
+
+		let factory_invocation = invocation;
+
+		let factory_invoker = invoker;
+
+		let factory = move |_attempt:u32| {
+			let invocation = factory_invocation.clone();
+
+			let invoker = factory_invoker.clone();
+
+			async move {
+				let target = Target::Protocol(invocation.protocol.clone());
+
+				let method = invocation.method.clone();
+
+				match invoker(invocation).await {
+					Ok(value) => Ok(ProviderReply { value, target, method }),
+
+					Err(error) => {
+						Err(ProviderFailure { error, target, method })
+					},
+				}
+			}
+		};
+
+		match self.operations.try_submit_with(factory, policy, Some(timeout)) {
+			Ok(handle) => {
+				let key = handle.key();
+
+				self.state
+					.surfaces
+					.lock()
+					.unwrap_or_else(|poisoned| poisoned.into_inner())
+					.insert(key, (target, method));
+
+				Ok(Pending {
+					key,
+
+					handle:Some(handle),
+
+					state:self.state.clone(),
+				})
+			},
+
+			Err(SubmitError::Overloaded(_)) => {
+				self.state.overloaded.fetch_add(1, Ordering::Relaxed);
+
+				Err(self.Gap(
+					target,
+					&method,
+					ProviderGap::Overloaded {
+						max_in_flight:self.config.max_in_flight.max(1),
+					},
+				))
+			},
+
+			Err(SubmitError::Closed(_)) => {
+				self.state.closed.fetch_add(1, Ordering::Relaxed);
+
+				Err(self.Gap(target, &method, ProviderGap::Closed))
 			},
 		}
 	}
@@ -322,6 +478,33 @@ impl Runtime {
 		}
 	}
 
+	/// Submit and await one non-`ProviderType` protocol invocation, applying
+	/// the configured structural-gap fallback policy.
+	pub async fn Invoke_Protocol(
+		&self,
+
+		invocation:ProtocolInvocation,
+
+		invoker:ProtocolInvoker,
+	) -> Outcome {
+		let fallback_invocation = invocation.clone();
+
+		let fallback_invoker = invoker.clone();
+
+		match self.Submit_Protocol(invocation, invoker) {
+			Ok(pending) => pending.Wait().await,
+
+			Err(outcome) => {
+				self.Fallback_Protocol(
+					fallback_invocation,
+					fallback_invoker,
+					outcome,
+				)
+				.await
+			},
+		}
+	}
+
 	/// Apply the configured fallback to a structural gap.
 	async fn Fallback(
 		&self,
@@ -329,6 +512,43 @@ impl Runtime {
 		invocation:Invocation,
 
 		invoker:Invoker,
+
+		gap_outcome:Outcome,
+	) -> Outcome {
+		let eligible = matches!(
+			&gap_outcome,
+
+			Outcome::Gap(gap)
+				if matches!(
+					gap,
+
+					ProviderGap::MissingProvider { .. }
+						| ProviderGap::MissingExtHost { .. }
+						| ProviderGap::Unsupported { .. }
+						| ProviderGap::UnknownInvocation { .. }
+				)
+		);
+
+		if !eligible || self.config.fallback == Fallback::Unavailable {
+			return gap_outcome;
+		}
+
+		self.state.fallbacks.fetch_add(1, Ordering::Relaxed);
+
+		match invoker(invocation).await {
+			Ok(value) => Outcome::Delivered(value),
+
+			Err(error) => Outcome::Failed(error),
+		}
+	}
+
+	/// Apply the configured fallback to a structural protocol gap.
+	async fn Fallback_Protocol(
+		&self,
+
+		invocation:ProtocolInvocation,
+
+		invoker:ProtocolInvoker,
 
 		gap_outcome:Outcome,
 	) -> Outcome {
@@ -379,7 +599,7 @@ impl Runtime {
 	/// Record and return a missing-provider gap without applying fallback.
 	pub fn ReportMissingProvider(&self, kind:ProviderType::Enum) -> Outcome {
 		self.Gap(
-			kind,
+			Target::Kind(kind),
 			"",
 			ProviderGap::MissingProvider { kind:Kind_Label(kind) },
 		)
@@ -442,16 +662,8 @@ impl Runtime {
 	}
 
 	/// Record a structural gap and return its structured outcome.
-	fn Gap(
-		&self,
-
-		kind:ProviderType::Enum,
-
-		method:&str,
-
-		gap:ProviderGap,
-	) -> Outcome {
-		self.state.Record_Gap(kind, method, &gap);
+	fn Gap(&self, target:Target, method:&str, gap:ProviderGap) -> Outcome {
+		self.state.Record_Gap(target, method, &gap);
 
 		Outcome::Gap(gap)
 	}

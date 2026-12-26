@@ -77,11 +77,19 @@ pub fn Fn(
 	};
 
 	if IsDecorationUnregister || IsTextUnregister {
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		Environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.UnregisterProvider(Handle);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		Environment
+			.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.UnregisterProviderDetached(Handle);
 
 		return true;
 	}
@@ -136,11 +144,19 @@ pub fn Fn(
 		},
 	};
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.RegisterProvider(Handle, DTO);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.RegisterProviderDetached(Handle, DTO);
 
 	dev_log!(
 		"extensions",

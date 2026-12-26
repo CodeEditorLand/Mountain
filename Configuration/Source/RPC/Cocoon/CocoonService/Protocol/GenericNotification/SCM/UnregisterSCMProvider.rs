@@ -36,11 +36,20 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Handle = DirectHandle.unwrap_or_else(|| HandleFor(&SCMID));
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.UnregisterProvider(Handle);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.UnregisterProvider(Handle)
+		.await;
 
 	let _ = Environment.DisposeSourceControl(Handle).await;
 

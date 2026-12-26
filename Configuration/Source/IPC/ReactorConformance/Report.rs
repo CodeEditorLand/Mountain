@@ -12,6 +12,11 @@
 //! - `Certificates::Fn()` returns `Current().certificates()`;
 //!   `ExactSurfaces::Fn()` returns the sorted unique surfaces whose
 //!   `fidelity_for` is `Fidelity::Exact`.
+//! - `Export::Json()` renders a deterministic JSON manifest of
+//!   `Current().certificates()` and the exact surfaces; `Export::Write`
+//!   persists it to a chosen path and `Export::Write_Requested()` rewrites the
+//!   committed artifact `ReactorConformance/Generated/Certificates.json` only
+//!   when `LAND_CONFORMANCE_WRITE=1`.
 //!
 //! ## Limits
 //!
@@ -19,6 +24,8 @@
 //!   a fresh observation.
 //! - Only surfaces covered by a passing behavioural suite and with every check
 //!   passing appear in `ExactSurfaces::Fn()`.
+//! - The exported manifest is evidence of the compiled report, not an
+//!   independent oracle, and depends on the compiled feature set.
 
 use std::sync::OnceLock;
 
@@ -27,6 +34,8 @@ use Reactor::Conformance::Report as Conformance_Report;
 pub mod Certificates;
 
 pub mod ExactSurfaces;
+
+pub mod Export;
 
 /// Builds a fresh conformance report from the filesystem, routing and
 /// state-reactor suites.

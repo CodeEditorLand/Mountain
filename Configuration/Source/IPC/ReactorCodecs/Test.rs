@@ -3,7 +3,8 @@
 //! Leaves: `ArgValidation` (synthetic method validation), `Derivation`
 //! (synthetic schema derivation and feature adaptation), `CanonicalCodecs`
 //! (`ReactorSchema`: every signed canonical descriptor), `DescriptorCodecs`
-//! (`ReactorCommands`: the twelve command wires) and the `Support` sample
+//! (`ReactorCommands`: the twelve command wires, URI/path and `BufferBytes`
+//! shapes and the decode-compatible validation mode) and the `Support` sample
 //! generator.
 //!
 //! ## Contract

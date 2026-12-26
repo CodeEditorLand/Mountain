@@ -113,7 +113,11 @@ pub async fn Fn(
 		})
 		.unwrap_or(Value::Null);
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	Scanned.Remove(&Registry_Key);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Scanned.Remove(&Registry_Key).await;
 
 	// Drop persisted metadata so a later install of the same identifier does
 	// not inherit stale pinned/preRelease/targetPlatform state.

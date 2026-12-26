@@ -6,10 +6,15 @@
 /// `ReactorProviders` classification: callers pass raw non-language-feature
 /// protocols (`ExtHostChatProvider$*`, `ExtHostEmbeddings$*`,
 /// `ExtHostLanguageModelTools$*`, `ExtHostAiEmbeddingVector$*`,
-/// `ExtHostAiSettingsSearch$*`). None maps to a `ProviderType::Enum` kind or
-/// a derived catalog invocation surface, so this stays on the direct
-/// `SendRequest` path instead of the provider proactor; no provider gap is
-/// reported because no provider kind maps.
+/// `ExtHostAiSettingsSearch$*`). None maps to a `ProviderType::Enum` kind.
+/// Under `ReactorProviders`, a wire listed by the derived protocol catalog
+/// (`Catalog::protocols()`) is admitted by
+/// `ReactorProviders::Proactor::Runtime::Invoke_Protocol` with the existing
+/// direct `SendRequest` as the invoker and the same timeout; a failed forward
+/// keeps the `IPCError` description `"<Method> failed: <error>"`. Wires no
+/// derived protocol lists (`ExtHostAiSettingsSearch$startSearch`) keep the
+/// direct `SendRequest` path. With the feature off every wire keeps the direct
+/// path unchanged.
 pub(crate) async fn Fn(
 	Environment:&MountainEnvironment,
 
@@ -30,6 +35,24 @@ pub(crate) async fn Fn(
 	};
 
 	let _ = RunTime;
+
+	#[cfg(feature = "ReactorProviders")]
+	{
+		if crate::Environment::Language::ReactorProviders::Protocols::Is_Protocol_Wire(
+			Method,
+		) {
+			return crate::Environment::Language::ReactorProviders::Protocols::Reverse_Request(
+				Environment,
+
+				Method,
+
+				Parameters,
+
+				Timeout,
+			)
+			.await;
+		}
+	}
 
 	crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",

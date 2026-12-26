@@ -4,10 +4,13 @@
 /// reply.
 ///
 /// `ReactorProviders` classification: `ExtHostComments$*` is a separate
-/// ext-host protocol from `ExtHostLanguageFeaturesShape`. No
-/// `ProviderType::Enum` kind or derived catalog invocation surface maps to it,
-/// so this stays on the direct `SendRequest` path instead of the provider
-/// proactor; no provider gap is reported because no provider kind maps.
+/// ext-host protocol from `ExtHostLanguageFeaturesShape`; the derived protocol
+/// catalog lists `ExtHostComments` with `$provideCommentingRanges`. Under
+/// `ReactorProviders` the request is admitted by
+/// `ReactorProviders::Proactor::Runtime::Invoke_Protocol` with the existing
+/// direct `SendRequest` as the invoker and the same 5 s timeout; a forward
+/// failure keeps the direct path's error text. With the feature off the
+/// original `SendRequest` path is unchanged.
 ///
 /// # Errors
 ///
@@ -26,14 +29,31 @@ pub async fn Fn(
 		);
 	};
 
-	crate::Vine::Client::Dispatch::SendRequest::Fn(
-		"cocoon-main",
-		"ExtHostComments$provideCommentingRanges".to_string(),
-		json!([ControllerHandle, URI]),
-		5000,
-	)
-	.await
-	.map_err(|Error| format!("{:?}", Error))
+	#[cfg(feature = "ReactorProviders")]
+	{
+		crate::Environment::Language::ReactorProviders::Protocols::Comments_Request(
+			Environment,
+
+			"ExtHostComments$provideCommentingRanges",
+
+			json!([ControllerHandle, URI]),
+
+			5000,
+		)
+		.await
+	}
+
+	#[cfg(not(feature = "ReactorProviders"))]
+	{
+		crate::Vine::Client::Dispatch::SendRequest::Fn(
+			"cocoon-main",
+			"ExtHostComments$provideCommentingRanges".to_string(),
+			json!([ControllerHandle, URI]),
+			5000,
+		)
+		.await
+		.map_err(|Error| format!("{:?}", Error))
+	}
 }
 
 use std::sync::Arc;

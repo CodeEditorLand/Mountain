@@ -40,6 +40,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 	}
 
 	fn UnregisterProvider(&self, Handle:u32) {
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.RunTime
 			.Environment
 			.ApplicationState
@@ -47,6 +48,14 @@ impl Vine::Host::VineHost::Trait for Struct {
 			.ProviderRegistration
 			.LanguageProviders
 			.remove(&u64::from(Handle));
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.RunTime
+			.Environment
+			.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.UnregisterProviderDetached(Handle);
 	}
 
 	fn RegisterCommandInRegistry(
@@ -530,12 +539,21 @@ impl Vine::Host::VineHost::Trait for Struct {
 			SideCarIdentifier:"cocoon-main".to_string(),
 		};
 
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.RunTime
 			.Environment
 			.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.RegisterProvider(Handle, DTO);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.RunTime
+			.Environment
+			.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.RegisterProviderDetached(Handle, DTO);
 
 		use Common::LanguageFeature::DTO::ProviderType;
 

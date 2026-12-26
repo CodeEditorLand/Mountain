@@ -7,15 +7,19 @@
 //!   `Registration::Const`), the generated Water provider maps
 //!   (`ILanguageFeaturesService`, `Provide_Method`, `RPC::METHODS`) and the
 //!   Rest registration facts (`vscode-api.json` / `vscode-dts.json` rows whose
-//!   member is `register*Provider`). `Providers::Summary` reports the counts
-//!   and every derivable structural gap; no provider list is hand-maintained.
+//!   member is `register*Provider`). It also derives non-`ProviderType`
+//!   protocol descriptors from the generated Rest `Proxies` table, the
+//!   transport manifest reverse routes and Water `RPC::METHODS`.
+//!   `Providers::Summary` reports the counts and every derivable structural
+//!   gap; no provider list is hand-maintained.
 //! - `Proactor::Runtime` runs provider invocations through
 //!   `Reactor::Operation::Operations` on a bounded completion mailbox with
 //!   bounded in-flight admission, one total timeout, cooperative cancellation,
 //!   structured outcomes (`Delivered`/`Failed`/`Degraded`/`Gap`/`TimedOut`/
 //!   `Cancelled`), metrics, a bounded routing ledger and a declared fallback
 //!   policy (`Reactor::Capability::Fallback`) for missing providers or a
-//!   missing extension host.
+//!   missing extension host. `Invoke_Protocol` runs non-`ProviderType` protocol
+//!   invocations through the same bounded runtime and validation.
 //! - `Proactor::Runtime::Runtime::Shared()` owns the process-wide proactor on
 //!   one shared Tokio runtime (`Proactor::Shared::Get()`); tests reuse that
 //!   same runtime instead of building per-test runtimes.
@@ -23,6 +27,12 @@
 //!   invocations (`InvokeProvider::Dispatch::Fn`) through the proactor and
 //!   report missing-provider lookups in the `Forward` request paths. With the
 //!   feature off those paths keep their original implementation unchanged.
+//! - The opt-in hooks in `Protocols` route `AuthenticationProvider`'s
+//!   `ExtHostAuthentication$*` requests, `LanguageModelProvider`'s
+//!   `ReverseRequest` protocol wires and `CommentsProvider`'s
+//!   `SendProvideCommentingRanges` request through `Invoke_Protocol`; with the
+//!   feature off those callers keep their original `ProxyCocoon` /
+//!   `SendRequest` paths.
 //! - A missing provider or extension host is either delegated to the existing
 //!   provider path (`Fallback::Legacy`/`Degraded`) or returned as a structured
 //!   `ProviderGap` error (`Fallback::Unavailable`); no path turns it into a
@@ -40,9 +50,12 @@
 //!   provider kind behaves equivalently to VS Code; generated routes stay
 //!   `Fidelity::Unverified`.
 //! - Only `InvokeProvider::Dispatch::Fn` (single-method provider invocations)
-//!   and the `Forward` missing-provider branches are hooked. Explicit-method
-//!   hierarchy invocations (`InvokeProviderMethod`), resolve/release callbacks
-//!   and the `ProvideRawValue` direct arm still use their existing paths.
+//!   and the `Forward` missing-provider branches are hooked for `ProviderType`
+//!   kinds. Explicit-method hierarchy invocations (`InvokeProviderMethod`),
+//!   resolve/release callbacks and the `ProvideRawValue` direct arm still use
+//!   their existing paths. For non-`ProviderType` protocols only
+//!   request/response wires are hooked; fire-and-forget notifications stay on
+//!   their existing paths.
 //! - Cancellation is cooperative at await points: dropping the `Invoke` future
 //!   or the `Pending` handle cancels the operation and drops the provider
 //!   future, which triggers the existing `CancelOnDrop` forward cancellation; a
@@ -54,6 +67,10 @@ pub mod Providers;
 
 /// Completion-driven bounded provider operation proactor.
 pub mod Proactor;
+
+/// Opt-in hooks routing non-`ProviderType` provider protocol requests through
+/// the shared proactor.
+pub mod Protocols;
 
 #[cfg(test)]
 mod Test;

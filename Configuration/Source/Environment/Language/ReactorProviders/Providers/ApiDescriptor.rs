@@ -23,11 +23,21 @@ pub struct ApiDescriptor {
 	/// Provider kind matched through normalized registration wire tokens.
 	pub provider_kind:Option<ProviderType::Enum>,
 
+	/// Non-`ProviderType` ExtHost reverse protocol key matched through
+	/// normalized protocol tokens and provider-callback words, for example
+	/// `ExtHostAuthentication`; `None` when the row mapped to a provider kind
+	/// or matched no protocol.
+	pub protocol:Option<String>,
+
 	/// Feature tile surface inherited from the matched kind descriptor.
 	pub feature_surface:Option<&'static str>,
 
 	/// Primary invocation method inherited from the matched kind descriptor.
 	pub invocation_method:Option<&'static str>,
+
+	/// Exact Water `VSCodeAPI/<namespace>/<member>` surface row for this API,
+	/// when the generated `Surfaces` table lists one.
+	pub water_surface:Option<&'static str>,
 
 	/// Whether the canonical schema plane holds a descriptor for `key`.
 	pub schema_present:bool,

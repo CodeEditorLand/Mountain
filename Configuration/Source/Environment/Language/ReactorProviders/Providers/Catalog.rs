@@ -5,8 +5,13 @@
 //! - `Build()` reads the Track registration tables, the generated Water
 //!   provider tables (under `Water_Generated`) and the embedded Rest
 //!   registration facts (under `ReactorSchema`) and returns one sorted
-//!   descriptor per provider kind plus one descriptor per `register*Provider`
+//!   descriptor per provider kind, one descriptor per derived non-
+//!   `ProviderType` ExtHost protocol and one descriptor per `register*Provider`
 //!   API row.
+//! - Registration API rows map to a provider kind through normalized wire
+//!   tokens first (strip `register` and a trailing `provider`/`support`
+//!   case-insensitively after normalization); unmatched rows map to a protocol
+//!   descriptor through `Providers::Protocols::Match_Protocol`.
 //! - `Current()` builds once per process behind `OnceLock`; `summary()` caches
 //!   `Summary::Build(self)` behind `OnceLock`.
 //! - The routing plan contains one surface per provider kind, named by its
@@ -18,6 +23,12 @@
 //!   resolve as structured gaps.
 //! - No provider kind, API key or wire is listed by hand: every row comes from
 //!   a fact table or generated function.
+//! - A kind without an `ILanguageFeaturesService` surface falls back to an
+//!   exact normalized-token match against Water `VSCodeAPI/languages/
+//!   register*Provider` surface rows; InlineEdit and MappedEdits have no such
+//!   Water surface and stay gaps.
+//! - Protocol descriptors are retained when they expose a provider-style
+//!   callback or are referenced by a mapped registration API row.
 //!
 //! ## Limits
 //!
@@ -44,6 +55,8 @@ use super::{
 	ApiDescriptor::ApiDescriptor,
 	Descriptor::Descriptor,
 	Gap::Gap,
+	ProtocolDescriptor::ProtocolDescriptor,
+	Protocols,
 	RegistrationWire::RegistrationWire,
 	Summary::Summary,
 };
@@ -55,6 +68,9 @@ pub struct Catalog {
 
 	/// Registration API descriptors sorted by dotted key.
 	apis:Vec<ApiDescriptor>,
+
+	/// Derived non-`ProviderType` ExtHost protocol descriptors sorted by key.
+	protocols:Vec<ProtocolDescriptor>,
 
 	/// Water `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
 	water_invocations:Vec<&'static str>,
@@ -138,7 +154,24 @@ impl Catalog {
 			descriptors.push(Describe_Kind(builder));
 		}
 
-		let apis = Collect_Apis(&descriptors);
+		let all_protocols = Protocols::Build();
+
+		let apis = Collect_Apis(&descriptors, &all_protocols);
+
+		let referenced_protocols:std::collections::BTreeSet<String> =
+			apis.iter().filter_map(|api| api.protocol.clone()).collect();
+
+		let protocols:Vec<ProtocolDescriptor> = all_protocols
+			.into_iter()
+			.filter(|protocol| {
+				// `ExtHostLanguageFeatures` is catalogued as the 37
+				// `ProviderType` kind descriptors above, not as a second
+				// protocol descriptor.
+				protocol.key != "ExtHostLanguageFeatures"
+					&& (protocol.has_provider_callback()
+						|| referenced_protocols.contains(&protocol.key))
+			})
+			.collect();
 
 		let (water_invocations, water_registrations) = Water_Counts();
 
@@ -203,6 +236,8 @@ impl Catalog {
 
 			apis,
 
+			protocols,
+
 			water_invocations,
 
 			water_registrations,
@@ -227,6 +262,14 @@ impl Catalog {
 
 	/// Registration API descriptors sorted by dotted key.
 	pub fn apis(&self) -> &[ApiDescriptor] { &self.apis }
+
+	/// Derived non-`ProviderType` ExtHost protocol descriptors sorted by key.
+	pub fn protocols(&self) -> &[ProtocolDescriptor] { &self.protocols }
+
+	/// Look up one protocol descriptor by its proxy target key.
+	pub fn protocol(&self, key:&str) -> Option<&ProtocolDescriptor> {
+		self.protocols.iter().find(|protocol| protocol.key == key)
+	}
 
 	/// Look up one registration API descriptor by exact dotted key.
 	pub fn api(&self, key:&str) -> Option<&ApiDescriptor> {
@@ -397,7 +440,11 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 
 /// Derive registration API descriptors from the embedded Rest facts.
 #[cfg(feature = "ReactorSchema")]
-fn Collect_Apis(descriptors:&[Descriptor]) -> Vec<ApiDescriptor> {
+fn Collect_Apis(
+	descriptors:&[Descriptor],
+
+	protocols:&[ProtocolDescriptor],
+) -> Vec<ApiDescriptor> {
 	use crate::IPC::ReactorSchema::Facts;
 
 	let mut rows:BTreeMap<String, (String, String, String)> = BTreeMap::new();
@@ -460,6 +507,12 @@ fn Collect_Apis(descriptors:&[Descriptor]) -> Vec<ApiDescriptor> {
 		.map(|(key, (namespace, name, source))| {
 			let provider_kind = Match_Kind(&name, descriptors);
 
+			let protocol = if provider_kind.is_none() {
+				Protocols::Match_Protocol(&name, protocols)
+			} else {
+				None
+			};
+
 			let kind_descriptor = provider_kind.and_then(|kind| {
 				descriptors.iter().find(|descriptor| descriptor.kind == kind)
 			});
@@ -472,9 +525,11 @@ fn Collect_Apis(descriptors:&[Descriptor]) -> Vec<ApiDescriptor> {
 
 			let schema_present = Schema_Has(&key);
 
+			let water_surface = Water_Surface(&namespace, &name);
+
 			let mut gaps = Vec::new();
 
-			if provider_kind.is_none() {
+			if provider_kind.is_none() && protocol.is_none() {
 				gaps.push(Gap::ApiWithoutProviderKind { api:key.clone() });
 			}
 
@@ -489,9 +544,13 @@ fn Collect_Apis(descriptors:&[Descriptor]) -> Vec<ApiDescriptor> {
 
 				provider_kind,
 
+				protocol,
+
 				feature_surface,
 
 				invocation_method,
+
+				water_surface,
 
 				schema_present,
 
@@ -504,7 +563,13 @@ fn Collect_Apis(descriptors:&[Descriptor]) -> Vec<ApiDescriptor> {
 /// Without the `ReactorSchema` feature the embedded Rest facts are not
 /// compiled, so no registration API rows are derived.
 #[cfg(not(feature = "ReactorSchema"))]
-fn Collect_Apis(_descriptors:&[Descriptor]) -> Vec<ApiDescriptor> { Vec::new() }
+fn Collect_Apis(
+	_descriptors:&[Descriptor],
+
+	_protocols:&[ProtocolDescriptor],
+) -> Vec<ApiDescriptor> {
+	Vec::new()
+}
 
 /// Split a dotted API key into namespace and member when the member is a
 /// `register*Provider` name.
@@ -575,38 +640,89 @@ fn Match_Kind(
 	best.map(|(_, kind)| kind)
 }
 
-/// Normalize a registration wire to its provider token: strip `register`,
-/// trailing `Provider`/`Support`, lowercase alphanumerics only.
+/// Normalize a registration wire to its provider token: lowercase
+/// alphanumerics only, then strip a leading `register` and a trailing
+/// `provider`/`support` (both spellings occur in camelCase and snake_case
+/// wires).
 #[cfg(feature = "ReactorSchema")]
 fn Wire_Token(wire:&str) -> String {
-	let stripped = wire.strip_prefix("register").unwrap_or(wire);
+	let normalized = Normalize(wire);
+
+	let stripped = normalized.strip_prefix("register").unwrap_or(&normalized);
 
 	let stripped = stripped
-		.strip_suffix("Provider")
-		.or_else(|| stripped.strip_suffix("Support"))
+		.strip_suffix("provider")
+		.or_else(|| stripped.strip_suffix("support"))
 		.unwrap_or(stripped);
 
-	Normalize(stripped)
+	stripped.to_string()
 }
 
 /// Lowercase ASCII alphanumerics of `text`, dropping every other character.
-fn Normalize(text:&str) -> String {
+pub(crate) fn Normalize(text:&str) -> String {
 	text.chars()
 		.filter(|character| character.is_ascii_alphanumeric())
 		.map(|character| character.to_ascii_lowercase())
 		.collect()
 }
 
-/// Generated feature tile surface for a provider kind, when compiled.
+/// Generated feature tile surface for a provider kind, when compiled: the
+/// `ILanguageFeaturesService` map first, then an exact normalized-token match
+/// against Water `VSCodeAPI/languages/register*Provider` surface rows for
+/// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol).
 fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 	#[cfg(feature = "Water_Generated")]
 	{
-		crate::Generated::ILanguageFeaturesService(kind)
+		if let Some(surface) = crate::Generated::ILanguageFeaturesService(kind)
+		{
+			return Some(surface);
+		}
+
+		let token = Normalize(&format!("{kind:?}"));
+
+		for row in crate::Generated::Index::Surfaces::SURFACES {
+			let Some(member) =
+				row.Surface.strip_prefix("VSCodeAPI/languages/register")
+			else {
+				continue;
+			};
+
+			let Some(member) = member.strip_suffix("Provider") else {
+				continue;
+			};
+
+			if Normalize(member) == token {
+				return Some(row.Surface);
+			}
+		}
+
+		None
 	}
 
 	#[cfg(not(feature = "Water_Generated"))]
 	{
 		let _ = kind;
+
+		None
+	}
+}
+
+/// Exact Water `VSCodeAPI/<namespace>/<member>` surface row for one API,
+/// when the generated `Surfaces` table lists it.
+fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
+	#[cfg(feature = "Water_Generated")]
+	{
+		let surface = format!("VSCodeAPI/{namespace}/{name}");
+
+		crate::Generated::Index::Surfaces::SURFACES
+			.iter()
+			.find(|row| row.Surface == surface.as_str())
+			.map(|row| row.Surface)
+	}
+
+	#[cfg(not(feature = "Water_Generated"))]
+	{
+		let _ = (namespace, name);
 
 		None
 	}

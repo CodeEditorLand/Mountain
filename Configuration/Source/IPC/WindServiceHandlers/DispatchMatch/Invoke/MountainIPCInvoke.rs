@@ -2,6 +2,32 @@
 // Imports for the dispatch arms and helpers; local `use` bindings are scoped
 // to this file.
 
+/// Notify a Cocoon sidecar without letting delivery block the caller.
+///
+/// With `ReactorBestEffort` enabled the notification is submitted to the
+/// bounded best-effort proactor through `Submit::Fn`, which is synchronous
+/// and non-blocking; accepted outcomes (`Queued`/`Delivered`) are silent and
+/// any other outcome is logged through `dev_log!` with its clipped detail
+/// and kind. With the feature off the original direct
+/// `SendNotification::Fn(...).await` call is preserved and its result is
+/// ignored, exactly like the `let _ =` sites it replaces.
+macro_rules! NotifyCocoon {
+	($Sidecar:expr, $Method:expr, $Payload:expr) => {{
+		#[cfg(feature = "ReactorBestEffort")]
+		{
+			SubmitCocoonNotification($Sidecar, $Method, $Payload);
+		}
+
+		#[cfg(not(feature = "ReactorBestEffort"))]
+		{
+			let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+				$Sidecar, $Method, $Payload,
+			)
+			.await;
+		}
+	}};
+}
+
 /// Internal dispatcher for the Wind IPC path used by the Tauri command
 /// `MountainIPCInvoke` in `Binary/IPC/InvokeCommand.rs` and by the
 /// `mountain_ipc_invoke` / `mountain_ipc_invoke_correlated` wrappers.
@@ -162,7 +188,16 @@ pub async fn Fn(
 						},
 
 			crate::Shim::SwallowMap::RedirectTarget::Enum::None => {
-							// Discard silently
+							// Intentional discard: keep the default silent ack
+							// but make the telemetry drop observable with the
+							// command and rule reason (never arguments).
+							#[cfg(feature = "ReactorObservation")]
+							crate::IPC::ReactorObservation::Record::Discard(
+								&command,
+
+								"ShimSwallowed",
+							);
+
 							return Discard::Ack::Fn(Reason::New("ShimSwallowed"));
 						},
 
@@ -293,14 +328,13 @@ pub async fn Fn(
 					// Forward the workbench level to the extension host even on
 					// the high-frequency path so `LogOutputChannel.logLevel` /
 					// `onDidChangeLogLevel` track it.
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+					NotifyCocoon!(
 						"cocoon-main".to_string(),
 
 						"ExtHostLoggerService$setLogLevel".to_string(),
 
-						Payload,
-					)
-					.await;
+						Payload
+					);
 
 					return Discard::Ack::Fn(Reason::New("Logger:LevelApplied"));
 				},
@@ -896,14 +930,13 @@ pub async fn Fn(
 					json!([Level, Resource])
 				};
 
-				let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+				NotifyCocoon!(
 					"cocoon-main".to_string(),
 
 					"ExtHostLoggerService$setLogLevel".to_string(),
 
-					Payload,
-				)
-				.await;
+					Payload
+				);
 
 				Discard::Ack::Fn(Reason::New("Logger:LevelApplied"))
 			},
@@ -3232,14 +3265,13 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"window.didChangeTextEditorSelection".to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 					});
 				});
 
@@ -3380,14 +3412,13 @@ pub async fn Fn(
 											// ranges assume earlier ones
 											// applied to Cocoon's model.
 											for Event in Events {
-												let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+												NotifyCocoon!(
 													"cocoon-main".to_string(),
 
 													"$acceptModelChanged".to_string(),
 
 													Event
-												)
-												.await;
+												);
 											}
 										});
 									}
@@ -3473,14 +3504,13 @@ pub async fn Fn(
 								]);
 
 								tokio::spawn(async move {
-									let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+									NotifyCocoon!(
 										"cocoon-main".to_string(),
 
 										"$acceptModelChanged".to_string(),
 
 										Payload2
-									)
-									.await;
+									);
 								});
 							},
 						}
@@ -3531,14 +3561,13 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"window.didChangeActiveTextEditor".to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 					});
 				});
 
@@ -3577,14 +3606,13 @@ pub async fn Fn(
 											URI
 										);
 
-										let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+										NotifyCocoon!(
 												"cocoon-main".to_string(),
 
 												"$activateByEvent".to_string(),
 
-												json!({ "activationEvent": format!("onLanguage:{}", LanguageID) }),
-											)
-											.await;
+												json!({ "activationEvent": format!("onLanguage:{}", LanguageID) })
+											);
 									},
 								}
 							},
@@ -3614,14 +3642,13 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"$acceptVisibleEditorsChanged".to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 					});
 				});
 
@@ -3663,14 +3690,13 @@ pub async fn Fn(
 				tokio::spawn(async move {
 					tokio::spawn(async move {
 						for (Method, Body) in Notifications {
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+							NotifyCocoon!(
 								"cocoon-main".to_string(),
 
 								Method,
 
-								Body,
-							)
-							.await;
+								Body
+							);
 						}
 					});
 				});
@@ -3691,14 +3717,13 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"$acceptVisibleRangesChanged".to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 					});
 				});
 
@@ -3718,14 +3743,13 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"$acceptTextEditorOptionsChanged".to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 					});
 				});
 
@@ -3891,25 +3915,23 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"$acceptTextEditorDiffInformationChanged"
 								.to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 
 						for (Method, Params) in QuickDiffNotifications {
-							let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+							NotifyCocoon!(
 								"cocoon-main".to_string(),
 
 								Method,
 
-								Params,
-							)
-							.await;
+								Params
+							);
 						}
 					});
 				});
@@ -3929,14 +3951,13 @@ pub async fn Fn(
 
 				tokio::spawn(async move {
 					tokio::spawn(async move {
-						let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+						NotifyCocoon!(
 							"cocoon-main".to_string(),
 
 							"$acceptTextEditorViewColumnChanged".to_string(),
 
-							Payload,
-						)
-						.await;
+							Payload
+						);
 					});
 				});
 
@@ -4908,3 +4929,109 @@ use super::super::{
 		Routing::TierRoutesToNode::Fn as TierRoutesToNode,
 	},
 };
+
+#[cfg(feature = "ReactorBestEffort")]
+use ::Reactor::BestEffort::Outcome;
+
+/// Maximum bytes retained for a non-accepted notification's detail text.
+#[cfg(feature = "ReactorBestEffort")]
+const NOTIFY_DETAIL_LIMIT:usize = 160;
+
+/// Submit one Cocoon notification to the bounded best-effort proactor and log
+/// any non-accepted outcome with its bounded detail and kind.
+#[cfg(feature = "ReactorBestEffort")]
+fn SubmitCocoonNotification(Sidecar:String, Method:String, Payload:Value) {
+	let Submitted =
+		crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+			Sidecar, Method, Payload,
+		);
+
+	if let Some(Detail) = BestEffortNotifyDetail(&Submitted) {
+		dev_log!(
+			"ipc",
+			"warn: [notify] Cocoon notification not accepted: {}",
+			Detail
+		);
+	}
+}
+
+/// Describe a non-accepted best-effort notification outcome with bounded
+/// diagnostics, or `None` when the proactor accepted it
+/// (`Queued`/`Delivered`).
+#[cfg(feature = "ReactorBestEffort")]
+fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
+	match Submitted {
+		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
+
+		Other => {
+			let Detail = Other.detail().unwrap_or("notification not accepted");
+
+			let mut End = Detail.len().min(NOTIFY_DETAIL_LIMIT);
+
+			while End > 0 && !Detail.is_char_boundary(End) {
+				End -= 1;
+			}
+
+			let Clipped = if End < Detail.len() {
+				format!("{}…", &Detail[..End])
+			} else {
+				Detail.to_string()
+			};
+
+			Some(format!("{} (kind={})", Clipped, Other.kind()))
+		},
+	}
+}
+
+#[cfg(all(test, feature = "ReactorBestEffort"))]
+mod Test {
+	use ::Reactor::BestEffort::Outcome;
+
+	use super::{BestEffortNotifyDetail, NOTIFY_DETAIL_LIMIT};
+
+	#[test]
+	fn accepted_outcomes_are_silent() {
+		assert!(BestEffortNotifyDetail(&Outcome::queued(())).is_none());
+
+		assert!(BestEffortNotifyDetail(&Outcome::delivered(())).is_none());
+	}
+
+	#[test]
+	fn non_accepted_outcomes_report_kind_and_bounded_detail() {
+		let Degraded = BestEffortNotifyDetail(&Outcome::degraded(
+			(),
+			"no Tokio runtime; notification not scheduled",
+		))
+		.expect("degraded outcome must be reported");
+
+		assert!(Degraded.contains("no Tokio runtime"));
+
+		assert!(Degraded.contains("kind=degraded"));
+
+		let Dropped =
+			BestEffortNotifyDetail(&Outcome::dropped("lane overflow"))
+				.expect("dropped outcome must be reported");
+
+		assert!(Dropped.contains("lane overflow"));
+
+		assert!(Dropped.contains("kind=dropped"));
+
+		let Long = "x".repeat(NOTIFY_DETAIL_LIMIT + 100);
+
+		let Failed = BestEffortNotifyDetail(&Outcome::<()>::failed(Long, 2))
+			.expect("failed outcome must be reported");
+
+		assert!(Failed.contains("kind=failed"));
+
+		assert!(Failed.starts_with(&"x".repeat(NOTIFY_DETAIL_LIMIT)));
+
+		assert!(Failed.contains('…'));
+
+		assert!(
+			Failed.len()
+				<= NOTIFY_DETAIL_LIMIT
+					+ '…'.len_utf8()
+					+ " (kind=failed)".len()
+		);
+	}
+}

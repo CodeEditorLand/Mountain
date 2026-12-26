@@ -28,21 +28,32 @@
 //!   shape at the root path.
 //! - `DescriptorCodec::For(wire)` / `All()` derive argument codecs from
 //!   `ReactorCommands::Descriptor::All::Fn()`: `path`/`string` -> `String`,
-//!   `json` -> `Any`, `bool` -> `Boolean`, `number` -> `Number`, `content` ->
-//!   `string | number[] | { buffer: string | number[] }`. Descriptor arguments
-//!   are located by their declared `ArgSource` (`Positional`, `Named` or
-//!   `Field`) and validated with the same `Shape` rules. Descriptor results are
-//!   `Any`: `result_layout` is human-readable metadata, not a machine schema.
+//!   `path` accepts a path string or URI-like object, `json` -> `Any`, `bool`
+//!   -> `Boolean`, `number` -> `Number`, `content` -> every `BufferBytes`
+//!   payload (`string | any[] | { buffer?: string | any[] }`). Descriptor
+//!   arguments are located by their declared `ArgSource` (`Positional`, `Named`
+//!   or `Field`) and validated with the same `Shape` rules. Descriptor results
+//!   are `Any`: `result_layout` is human-readable metadata, not a machine
+//!   schema.
+//! - `DescriptorCodec::Validate_Args_For_Decode` (and `Validate_Args_With(...,
+//!   Validation::Decode)`) is the decode-compatible validation mode: optional
+//!   boolean arguments accept any value because the runtime decoder coerces
+//!   non-booleans to `false`. `ReactorCommands::Decode::Fn::Fn` calls it
+//!   through `ReactorCommands::Decode::Validate` under the `ReactorCodecs`
+//!   feature after manual decode succeeds; decode error strings stay
+//!   authoritative and no accepted input is rejected.
 //!
 //! ## Limits
 //!
-//! - Opt-in behind `ReactorCodecs`; existing decoders remain the default path
-//!   and nothing here hooks into production dispatch or decoding.
-//! - `Shape` validation is structural and stricter than the existing per-kind
-//!   decoders in places: `path` is modeled as `String` (Uri-like objects
-//!   accepted by `PathExtraction` are not modeled), and an optional `bool`
-//!   present with a non-boolean value is an error here whereas `DecodeArg`
-//!   coerces it to `false`.
+//! - Opt-in behind `ReactorCodecs`; without that feature `ReactorCommands`
+//!   decodes exactly as before and no validation runs. Under both features
+//!   validation is a post-decode structural consistency gate: the manual
+//!   decoder remains authoritative for acceptance, coercion and error text.
+//! - Strict `Shape` validation is structural and only approximates the runtime
+//!   decoders: `Path` objects need a string `fsPath`/`path`/`external` field
+//!   but non-empty and `file://` rules are runtime-only, content arrays are not
+//!   byte-range checked, and strict validation rejects an optional `bool`
+//!   with a non-boolean value whereas `Validation::Decode` accepts it.
 //! - Descriptor codecs validate declared arguments only; undeclared extra
 //!   positional arguments are ignored, matching `Decode::Fn`.
 //! - For synthesized command descriptors whose `ArgSpec` uses `Field` or
@@ -102,7 +113,7 @@ pub use ArgShape_Impl::Shape_For_ArgKind;
 #[path = "ReactorCodecs/DescriptorCodec.rs"]
 mod DescriptorCodec_Impl;
 
-pub use DescriptorCodec_Impl::DescriptorCodec;
+pub use DescriptorCodec_Impl::{DescriptorCodec, Validation};
 
 #[cfg(test)]
 mod Test;

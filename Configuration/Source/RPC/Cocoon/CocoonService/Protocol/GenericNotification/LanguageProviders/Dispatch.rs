@@ -119,12 +119,21 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 		if let Some(Handle) =
 			Handle.and_then(|Handle| u32::try_from(Handle).ok())
 		{
+			#[cfg(not(feature = "ReactorExtensionState"))]
 			Service
 				.Environment
 				.ApplicationState
 				.Extension
 				.ProviderRegistration
 				.UnregisterProvider(Handle);
+
+			#[cfg(feature = "ReactorExtensionState")]
+			Service
+				.Environment
+				.ApplicationState
+				.Extension
+				.ProviderRegistration
+				.UnregisterProviderDetached(Handle);
 		}
 
 		dev_log!(
@@ -174,12 +183,21 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 				SideCarIdentifier:"cocoon-main".to_string(),
 			};
 
+			#[cfg(not(feature = "ReactorExtensionState"))]
 			Service
 				.Environment
 				.ApplicationState
 				.Extension
 				.ProviderRegistration
 				.RegisterProvider(Handle, DTO);
+
+			#[cfg(feature = "ReactorExtensionState")]
+			Service
+				.Environment
+				.ApplicationState
+				.Extension
+				.ProviderRegistration
+				.RegisterProviderDetached(Handle, DTO);
 
 			return true;
 		},
@@ -239,12 +257,21 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 				SideCarIdentifier:"cocoon-main".to_string(),
 			};
 
+			#[cfg(not(feature = "ReactorExtensionState"))]
 			Service
 				.Environment
 				.ApplicationState
 				.Extension
 				.ProviderRegistration
 				.RegisterProvider(Handle, DTO);
+
+			#[cfg(feature = "ReactorExtensionState")]
+			Service
+				.Environment
+				.ApplicationState
+				.Extension
+				.ProviderRegistration
+				.RegisterProviderDetached(Handle, DTO);
 
 			return true;
 		},
@@ -426,12 +453,21 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&Struct) {
 		SideCarIdentifier:"cocoon-main".to_string(),
 	};
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	Service
 		.Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.RegisterProvider(Handle, DTO);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	Service
+		.Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.RegisterProviderDetached(Handle, DTO);
 }
 
 use Common::LanguageFeature::DTO::ProviderType;

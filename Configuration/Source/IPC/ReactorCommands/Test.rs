@@ -2,7 +2,9 @@
 //!
 //! Leaves: `DecodeAcceptsStringAndUriPaths`, `DecodeMissingPathErrors`,
 //! `DecodeMutatingArgs`, `DecodeUnsupportedWireIsNone`,
-//! `DecodeWriteFileContent`, `DescriptorsMatchChannels`,
+//! `DecodeWriteFileContent`, `DecodeCodecParity` (runs with and without
+//! `ReactorCodecs`), `DecodeCodecValidation` (`ReactorCodecs`: schema-derived
+//! validation wired into decode), `DescriptorsMatchChannels`,
 //! `DispatchConcurrentCompletions`, `DispatchContextThreading`,
 //! `DispatchCopyMatchesHandler`, `DispatchDeleteMatchesHandler`,
 //! `DispatchExistsMatchesHandler`, `DispatchMkdirMatchesHandler`,
@@ -15,6 +17,11 @@
 //! `Support` temp-directory helper.
 
 mod DecodeAcceptsStringAndUriPaths;
+
+#[cfg(feature = "ReactorCodecs")]
+mod DecodeCodecValidation;
+
+mod DecodeCodecParity;
 
 mod DecodeMissingPathErrors;
 

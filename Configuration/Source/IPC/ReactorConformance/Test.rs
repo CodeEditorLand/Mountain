@@ -1,7 +1,9 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test: conformance harness tests
 //!
-//! Leaves: `FilesystemCertifies`, `ReportAggregates`, `RoutingIsStructural`,
-//! `RuntimeTemps` and `StateCertifies`.
+//! Leaves: `CertificatesExport`, `FilesystemCertifies`, `ReportAggregates`,
+//! `RoutingIsStructural`, `RuntimeTemps` and `StateCertifies`.
+
+mod CertificatesExport;
 
 mod FilesystemCertifies;
 

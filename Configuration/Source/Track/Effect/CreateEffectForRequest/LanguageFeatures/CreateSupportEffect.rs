@@ -53,12 +53,22 @@ pub fn Fn<R:Runtime>(
 					_ => 0,
 				};
 
+				#[cfg(not(feature = "ReactorExtensionState"))]
 				run_time
 					.Environment
 					.ApplicationState
 					.Extension
 					.ProviderRegistration
 					.UnregisterProvider(Handle);
+
+				#[cfg(feature = "ReactorExtensionState")]
+				run_time
+					.Environment
+					.ApplicationState
+					.Extension
+					.ProviderRegistration
+					.UnregisterProvider(Handle)
+					.await;
 
 				Lifecycle::Registry::Lifecycle::ProviderUnregistered::Fn(
 					Handle,

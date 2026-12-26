@@ -22,6 +22,7 @@
 use std::{
 	sync::{
 		Arc,
+		Mutex,
 		atomic::{AtomicBool, AtomicUsize, Ordering},
 	},
 	time::Duration,
@@ -39,7 +40,13 @@ use super::{
 	Proactor::{
 		Config::Config,
 		Event::CompletionEvent,
-		Invocation::{Invocation, Invoker, InvokerFuture},
+		Invocation::{
+			Invocation,
+			Invoker,
+			InvokerFuture,
+			ProtocolInvocation,
+			ProtocolInvoker,
+		},
 		Outcome::{Outcome, ProviderError, ProviderGap},
 		Runtime::Runtime,
 		Shared,
@@ -118,17 +125,27 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert_eq!(summary.registration_wires, 72);
 
+	assert_eq!(summary.protocols, 34);
+
+	assert_eq!(summary.protocols_with_provider_callback, 32);
+
 	assert_eq!(summary.registration_apis, 49);
 
-	assert_eq!(summary.apis_mapped, 31);
+	assert_eq!(summary.apis_mapped, 49);
 
-	assert_eq!(summary.apis_unmapped, 18);
+	assert_eq!(summary.apis_kind_mapped, 32);
+
+	assert_eq!(summary.apis_protocol_mapped, 17);
+
+	assert_eq!(summary.apis_unmapped, 0);
+
+	assert_eq!(summary.apis_with_water_surface, 49);
 
 	assert_eq!(summary.kinds_with_invocation, 35);
 
-	assert_eq!(summary.kinds_with_feature_surface, 32);
+	assert_eq!(summary.kinds_with_feature_surface, 35);
 
-	assert_eq!(summary.kinds_in_schema, 29);
+	assert_eq!(summary.kinds_in_schema, 32);
 
 	assert_eq!(summary.water_invocations, 42);
 
@@ -140,11 +157,11 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		.filter(|gap| matches!(gap, Gap::ApiWithoutProviderKind { .. }))
 		.count();
 
-	assert_eq!(api_gaps, 18);
+	assert_eq!(api_gaps, 0);
 
-	assert_eq!(summary.gap_count(), 28);
+	assert_eq!(summary.gap_count(), 7);
 
-	assert!(summary.has_gap(&Gap::ApiWithoutProviderKind {
+	assert!(!summary.has_gap(&Gap::ApiWithoutProviderKind {
 		api:"lm.registerMcpServerDefinitionProvider".to_string(),
 	}));
 
@@ -156,7 +173,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		kind:"MappedEdits".to_string(),
 	}));
 
-	assert!(summary.has_gap(&Gap::ProviderKindWithoutFeatureSurface {
+	assert!(!summary.has_gap(&Gap::ProviderKindWithoutFeatureSurface {
 		kind:"WorkspaceSymbol".to_string(),
 	}));
 
@@ -251,9 +268,12 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		call.invocation_methods.contains(&"$provideCallHierarchyIncomingCalls")
 	);
 
-	assert!(call.feature_surface.is_none());
+	assert_eq!(
+		call.feature_surface,
+		Some("VSCodeAPI/languages/registerCallHierarchyProvider")
+	);
 
-	assert!(call.gaps.contains(&Gap::ProviderKindWithoutFeatureSurface {
+	assert!(!call.gaps.contains(&Gap::ProviderKindWithoutFeatureSurface {
 		kind:"CallHierarchy".to_string(),
 	}));
 
@@ -292,18 +312,22 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		Some(ProviderType::Enum::WorkspaceSymbol)
 	);
 
+	assert_eq!(
+		workspace_symbol.feature_surface,
+		Some("VSCodeAPI/languages/registerWorkspaceSymbolProvider")
+	);
+
+	assert_eq!(workspace_symbol.protocol, None);
+
 	let mcp = catalog
 		.api("lm.registerMcpServerDefinitionProvider")
 		.expect("MCP API row");
 
 	assert_eq!(mcp.provider_kind, None);
 
-	assert_eq!(
-		mcp.gaps,
-		vec![Gap::ApiWithoutProviderKind {
-			api:"lm.registerMcpServerDefinitionProvider".to_string(),
-		}]
-	);
+	assert_eq!(mcp.protocol.as_deref(), Some("ExtHostMcp"));
+
+	assert!(mcp.gaps.is_empty());
 
 	assert_eq!(summary.capability_coverage.total, 37);
 
@@ -336,6 +360,478 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 	let strict = catalog.resolve("$provideHover", &Policy::Parity());
 
 	assert!(strict.is_gap());
+}
+
+/// A registration API whose snake-case wire ends in lowercase `_provider`
+/// maps to its kind after case-insensitive suffix normalization, and kinds
+/// omitted by `ILanguageFeaturesService` fall back to exact Water surface
+/// rows.
+#[test]
+fn catalog_maps_range_formatting_and_water_feature_fallback() {
+	let catalog = Catalog::Current();
+
+	let range = catalog
+		.api("languages.registerDocumentRangeFormattingEditProvider")
+		.expect("range formatting API row");
+
+	assert_eq!(
+		range.provider_kind,
+		Some(ProviderType::Enum::DocumentRangeFormatting)
+	);
+
+	assert_eq!(range.protocol, None);
+
+	assert_eq!(
+		range.invocation_method,
+		Some("$provideDocumentRangeFormattingEdits")
+	);
+
+	assert_eq!(
+		range.feature_surface,
+		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
+	);
+
+	assert_eq!(
+		range.water_surface,
+		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
+	);
+
+	assert!(range.gaps.is_empty());
+
+	let type_hierarchy = catalog
+		.descriptor(ProviderType::Enum::TypeHierarchy)
+		.expect("type hierarchy descriptor");
+
+	assert_eq!(
+		type_hierarchy.feature_surface,
+		Some("VSCodeAPI/languages/registerTypeHierarchyProvider")
+	);
+
+	assert!(type_hierarchy.schema_present);
+
+	assert!(type_hierarchy.gaps.is_empty());
+
+	let inline_edit = catalog
+		.descriptor(ProviderType::Enum::InlineEdit)
+		.expect("inline edit descriptor");
+
+	assert!(inline_edit.feature_surface.is_none());
+
+	let mapped = catalog
+		.api("workspace.registerTextDocumentContentProvider")
+		.expect("text document content API row");
+
+	assert_eq!(
+		mapped.water_surface,
+		Some("VSCodeAPI/workspace/registerTextDocumentContentProvider")
+	);
+
+	assert_eq!(
+		mapped.protocol.as_deref(),
+		Some("ExtHostDocumentContentProviders")
+	);
+}
+
+/// Every non-language-feature registration API maps to a derived protocol
+/// descriptor rather than staying unmapped.
+#[test]
+fn catalog_maps_non_provider_apis_to_protocols() {
+	let catalog = Catalog::Current();
+
+	let expected = [
+		(
+			"authentication.registerAuthenticationProvider",
+			"ExtHostAuthentication",
+		),
+		("debug.registerDebugConfigurationProvider", "ExtHostDebugService"),
+		("lm.registerLanguageModelChatProvider", "ExtHostChatProvider"),
+		("lm.registerMcpServerDefinitionProvider", "ExtHostMcp"),
+		(
+			"notebooks.registerNotebookCellStatusBarItemProvider",
+			"ExtHostNotebook",
+		),
+		("tasks.registerTaskProvider", "ExtHostTask"),
+		("window.registerCustomEditorProvider", "ExtHostCustomEditors"),
+		("window.registerFileDecorationProvider", "ExtHostDecorations"),
+		("window.registerTerminalLinkProvider", "ExtHostTerminalService"),
+		("window.registerTerminalProfileProvider", "ExtHostTerminalService"),
+		("window.registerTreeDataProvider", "ExtHostTreeViews"),
+		("window.registerWebviewViewProvider", "ExtHostWebviewViews"),
+		("workspace.registerFileSystemProvider", "ExtHostFileSystem"),
+		("workspace.registerTaskProvider", "ExtHostTask"),
+		(
+			"workspace.registerTextDocumentContentProvider",
+			"ExtHostDocumentContentProviders",
+		),
+		("workspace.registerTimelineProvider", "ExtHostTimeline"),
+		("workspace.registerWorkspaceTimelineProvider", "ExtHostTimeline"),
+	];
+
+	for (key, protocol) in expected {
+		let api = catalog.api(key).expect("registration API row");
+
+		assert_eq!(api.provider_kind, None, "{key} must not invent a kind");
+
+		assert_eq!(api.protocol.as_deref(), Some(protocol), "{key}");
+
+		assert!(api.gaps.is_empty(), "{key} must have no API gap");
+
+		assert!(
+			catalog.protocol(protocol).is_some(),
+			"{key} protocol {protocol} must be in the catalog"
+		);
+	}
+
+	assert!(catalog.protocol("ExtHostLanguageFeatures").is_none());
+
+	assert_eq!(catalog.protocols().len(), catalog.summary().protocols);
+}
+
+/// Protocol descriptors carry the exact manifest/Water methods the hooks
+/// validate against.
+#[test]
+fn catalog_derives_protocol_methods_from_manifest_and_water() {
+	let catalog = Catalog::Current();
+
+	let authentication = catalog
+		.protocol("ExtHostAuthentication")
+		.expect("authentication protocol");
+
+	assert_eq!(authentication.shape, "ExtHostAuthenticationShape");
+
+	for method in [
+		"$getSession",
+		"$getAccounts",
+		"$getSessions",
+		"$createSession",
+		"$removeSession",
+		"$getSessionsFromChallenges",
+		"$createSessionFromChallenges",
+		"$registerDynamicAuthProvider",
+		"$registerXaaAuthProvider",
+	] {
+		assert!(authentication.has_method(method), "missing {method}");
+	}
+
+	let get_session =
+		authentication.method("$getSession").expect("getSession method");
+
+	assert_eq!(get_session.wire, "ExtHostAuthentication$getSession");
+
+	assert!(get_session.request);
+
+	assert!(
+		authentication
+			.provider_callbacks
+			.contains(&"$registerDynamicAuthProvider".to_string())
+	);
+
+	let comments =
+		catalog.protocol("ExtHostComments").expect("comments protocol");
+
+	assert_eq!(
+		comments.wire("$provideCommentingRanges"),
+		Some("ExtHostComments$provideCommentingRanges")
+	);
+
+	let chat = catalog
+		.protocol("ExtHostChatProvider")
+		.expect("chat provider protocol");
+
+	assert_eq!(chat.shape, "ExtHostLanguageModelsShape");
+
+	assert!(chat.has_method("$provideLanguageModelChatInfo"));
+
+	assert!(chat.has_method("$isFileIgnored"));
+
+	let tools = catalog
+		.protocol("ExtHostLanguageModelTools")
+		.expect("language model tools protocol");
+
+	assert!(tools.has_method("$invokeTool"));
+
+	let embeddings =
+		catalog.protocol("ExtHostEmbeddings").expect("embeddings protocol");
+
+	assert!(embeddings.has_method("$provideEmbeddings"));
+
+	let ai = catalog
+		.protocol("ExtHostAiEmbeddingVector")
+		.expect("AI embedding vector protocol");
+
+	assert!(ai.has_method("$provideAiEmbeddingVector"));
+}
+
+/// Protocol wire detection accepts only catalogued protocol/method pairs.
+#[test]
+fn protocol_wire_detection_matches_catalog() {
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostAuthentication$getSession"
+	));
+
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostAuthentication$registerXaaAuthProvider"
+	));
+
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostComments$provideCommentingRanges"
+	));
+
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostChatProvider$provideLanguageModelChatInfo"
+	));
+
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostLanguageModelTools$invokeTool"
+	));
+
+	assert!(super::Protocols::Is_Protocol_Wire(
+		"ExtHostEmbeddings$provideEmbeddings"
+	));
+
+	assert!(!super::Protocols::Is_Protocol_Wire(
+		"ExtHostAiSettingsSearch$startSearch"
+	));
+
+	assert!(!super::Protocols::Is_Protocol_Wire(
+		"ExtHostAuthentication$notARealMethod"
+	));
+
+	assert!(!super::Protocols::Is_Protocol_Wire(
+		"ExtHostNotAProtocol$getSession"
+	));
+
+	assert!(!super::Protocols::Is_Protocol_Wire("no-dollar-sign"));
+}
+
+/// The protocol path of the shared proactor validates protocol/method pairs,
+/// carries the exact invocation to the fake invoker and never runs the
+/// invoker for a structural gap under `Unavailable`.
+#[test]
+fn protocol_proactor_validates_admits_and_preserves_invocation() {
+	Shared::Get().block_on(async {
+		let runtime = Runtime::New(Config::default());
+
+		let seen = Arc::new(Mutex::new(None::<ProtocolInvocation>));
+
+		let calls = Arc::new(AtomicUsize::new(0));
+
+		let invoker:ProtocolInvoker = {
+			let seen = seen.clone();
+
+			let calls = calls.clone();
+
+			Arc::new(move |invocation:ProtocolInvocation| -> InvokerFuture {
+				let seen = seen.clone();
+
+				let calls = calls.clone();
+
+				Box::pin(async move {
+					calls.fetch_add(1, Ordering::SeqCst);
+
+					*seen.lock().expect("seen lock") = Some(invocation);
+
+					Ok(json!({ "accounts":[] }))
+				})
+			})
+		};
+
+		let invocation = ProtocolInvocation {
+			protocol:"ExtHostAuthentication".to_string(),
+
+			method:"$getAccounts".to_string(),
+
+			sidecar:"cocoon-main".to_string(),
+
+			arguments:json!(["github"]),
+
+			request_id:Some("req-auth-1".to_string()),
+		};
+
+		let outcome =
+			runtime.Invoke_Protocol(invocation, invoker.clone()).await;
+
+		assert_eq!(outcome, Outcome::Delivered(json!({ "accounts":[] })));
+
+		assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+		let recorded = seen
+			.lock()
+			.expect("seen lock")
+			.clone()
+			.expect("protocol invocation recorded");
+
+		assert_eq!(recorded.protocol, "ExtHostAuthentication");
+
+		assert_eq!(recorded.method, "$getAccounts");
+
+		assert_eq!(recorded.sidecar, "cocoon-main");
+
+		assert_eq!(recorded.arguments, json!(["github"]));
+
+		assert_eq!(recorded.request_id.as_deref(), Some("req-auth-1"));
+
+		assert_eq!(runtime.Metrics().gaps, 0);
+
+		let unavailable = Runtime::New(
+			Config::default().With_Fallback(Fallback::Unavailable),
+		);
+
+		let unknown_method = ProtocolInvocation {
+			protocol:"ExtHostAuthentication".to_string(),
+
+			method:"$notAProtocolMethod".to_string(),
+
+			sidecar:"cocoon-main".to_string(),
+
+			arguments:json!([]),
+
+			request_id:None,
+		};
+
+		let outcome =
+			unavailable.Invoke_Protocol(unknown_method, invoker.clone()).await;
+
+		assert_eq!(
+			outcome,
+			Outcome::Gap(ProviderGap::UnknownInvocation {
+				kind:"ExtHostAuthentication".to_string(),
+
+				method:"$notAProtocolMethod".to_string(),
+			})
+		);
+
+		let unknown_protocol = ProtocolInvocation {
+			protocol:"ExtHostNotAProtocol".to_string(),
+
+			method:"$getSession".to_string(),
+
+			sidecar:"cocoon-main".to_string(),
+
+			arguments:json!([]),
+
+			request_id:None,
+		};
+
+		let outcome = unavailable
+			.Invoke_Protocol(unknown_protocol, invoker.clone())
+			.await;
+
+		assert_eq!(
+			outcome,
+			Outcome::Gap(ProviderGap::Unsupported {
+				kind:"ExtHostNotAProtocol".to_string(),
+
+				reason:"protocol is not in the derived protocol catalog"
+					.to_string(),
+			})
+		);
+
+		let missing_sidecar = ProtocolInvocation {
+			protocol:"ExtHostAuthentication".to_string(),
+
+			method:"$getAccounts".to_string(),
+
+			sidecar:String::new(),
+
+			arguments:json!([]),
+
+			request_id:None,
+		};
+
+		let outcome =
+			unavailable.Invoke_Protocol(missing_sidecar, invoker.clone()).await;
+
+		assert_eq!(
+			outcome,
+			Outcome::Gap(ProviderGap::MissingExtHost {
+				kind:"ExtHostAuthentication".to_string(),
+
+				method:"$getAccounts".to_string(),
+
+				sidecar:String::new(),
+			})
+		);
+
+		assert_eq!(calls.load(Ordering::SeqCst), 1);
+	});
+}
+
+/// Cancelling a protocol operation by key settles `Cancelled`, drops the
+/// invoker future and routes a completion carrying the protocol key.
+#[test]
+fn protocol_proactor_cancellation_routes_protocol_completion() {
+	Shared::Get().block_on(async {
+		let runtime = Runtime::New(
+			Config::default().With_Timeout(Duration::from_secs(5)),
+		);
+
+		let mut completions = runtime.Completions();
+
+		let dropped = Arc::new(AtomicBool::new(false));
+
+		let started = Arc::new(Semaphore::new(0));
+
+		let invoker:ProtocolInvoker = {
+			let dropped = dropped.clone();
+
+			let started = started.clone();
+
+			Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
+				let dropped = dropped.clone();
+
+				let started = started.clone();
+
+				Box::pin(async move {
+					let _guard = DropFlag(dropped);
+
+					started.add_permits(1);
+
+					std::future::pending::<Result<Value, ProviderError>>().await
+				})
+			})
+		};
+
+		let invocation = ProtocolInvocation {
+			protocol:"ExtHostAuthentication".to_string(),
+
+			method:"$getSession".to_string(),
+
+			sidecar:"cocoon-main".to_string(),
+
+			arguments:json!(["github", ["read"], {}]),
+
+			request_id:None,
+		};
+
+		let pending = runtime
+			.Submit_Protocol(invocation, invoker)
+			.expect("protocol admitted");
+
+		let key = pending.Key();
+
+		started.acquire().await.expect("invoker started").forget();
+
+		assert!(runtime.Cancel(key).await);
+
+		assert_eq!(pending.Wait().await, Outcome::Cancelled);
+
+		Eventually(|| dropped.load(Ordering::SeqCst)).await;
+
+		Eventually(|| runtime.Metrics().cancelled == 1).await;
+
+		let event = Next_Event(&mut completions).await;
+
+		assert_eq!(event.outcome, Outcome::Cancelled);
+
+		assert_eq!(event.kind, None);
+
+		assert_eq!(event.protocol.as_deref(), Some("ExtHostAuthentication"));
+
+		assert_eq!(event.method, "$getSession");
+
+		assert_eq!(event.key, Some(key));
+	});
 }
 
 /// A full in-flight bound rejects a second invocation without starting it and

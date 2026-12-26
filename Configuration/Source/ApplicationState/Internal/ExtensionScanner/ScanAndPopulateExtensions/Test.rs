@@ -29,7 +29,15 @@ fn install_scanned_populates_state_without_logging() {
 
 	Map.insert("vscode.bat".to_string(), Description);
 
-	let (Installed, StateCount) = super::InstallScanned(&State, Map);
+	// `InstallScanned` is async in both modes so the reactor-backed `SetAll`
+	// can be awaited; the default-mode body installs synchronously.
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+		.expect("tokio runtime");
+
+	let (Installed, StateCount) =
+		Runtime.block_on(async { super::InstallScanned(&State, Map).await });
 
 	assert_eq!(Installed, 1);
 

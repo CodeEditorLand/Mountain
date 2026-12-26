@@ -24,12 +24,13 @@
 //! - `State::Suites()` builds one behavioural suite per migrated state-reactor
 //!   family (configuration, workspace, documents, working copy, output
 //!   channels, diagnostics, markers, keybindings, navigation history, UI state,
-//!   tasks, debug, terminals, decorations, extension registry and extension
-//!   lock). Each suite exercises the real public reactor handle in process and
-//!   records `Passed` only when the documented observable semantics hold; a
-//!   panic inside a check becomes `Failed` with the panic message. A family
-//!   whose reactor feature is not compiled emits one `Unsupported` check. State
-//!   surfaces are named `"<Family>::<Operation>"`.
+//!   tasks, debug, terminals, decorations, extension registry, extension lock,
+//!   lifecycle phase, test-provider state, tree views and webviews). Each suite
+//!   exercises the real public reactor handle in process and records `Passed`
+//!   only when the documented observable semantics hold; a panic inside a check
+//!   becomes `Failed` with the panic message. A family whose reactor feature is
+//!   not compiled emits one `Unsupported` check. State surfaces are named
+//!   `"<Family>::<Operation>"`.
 //! - `Routing::Fn()` is a structural suite (`OracleKind::Structural`) over
 //!   family `"Routing"`: strict `Policy::Parity()` resolves every descriptor
 //!   wire to `Native`/`reactor-commands:native`/`Exact`; removing a
@@ -49,6 +50,15 @@
 //!   state suites; `Report::Current()` caches that report once per process;
 //!   `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()` expose the
 //!   aggregated certificates and the surfaces that earned `Exact`.
+//! - `Report::Export::Json()` renders a deterministic, sorted JSON manifest of
+//!   `Report::Current().certificates()` and the exact surfaces. `Write(Path)`
+//!   persists that manifest to a chosen path; `Write_Committed()` writes the
+//!   generated artifact `ReactorConformance/Generated/Certificates.json` under
+//!   the Mountain crate; `Write_Requested()` does so only when
+//!   `LAND_CONFORMANCE_WRITE=1`. The export test writes to a temporary
+//!   directory, asserts determinism, ordering and that only actual certificates
+//!   are present, and compares the committed artifact with the current report
+//!   in the full `ReactorBackend` configuration.
 //! - Every filesystem case uses a fresh unique temporary directory created
 //!   outside the current working directory and removed when the suite's
 //!   `TempDir` guard drops. The shared multi-thread Tokio runtime is
@@ -80,8 +90,11 @@
 //! - Routing checks assert declared routing and coverage invariants; they are
 //!   not evidence that any generated RPC or effect-claim surface behaves like
 //!   its VS Code counterpart.
-//! - Certificates are in-process values, not persisted attestations, and
-//!   `Report::Current()` is a per-process snapshot of the first run.
+//! - `Report::Current()` is a per-process snapshot of the first run. The
+//!   exported manifest persists that snapshot's evidence for the compiled
+//!   feature set; it is not an independent oracle and does not upgrade any
+//!   certificate. A manifest refreshed in one feature configuration does not
+//!   match a report compiled with different features.
 
 pub mod Filesystem;
 

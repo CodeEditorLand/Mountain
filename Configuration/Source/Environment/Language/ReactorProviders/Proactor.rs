@@ -32,6 +32,12 @@
 //!   keeps its original behaviour.
 //! - `Runtime::Shared()` is the process-wide runtime built on `Shared::Get()`,
 //!   one shared multi-thread Tokio runtime used by tests too.
+//! - `Submit_Protocol` / `Invoke_Protocol` admit a non-`ProviderType`
+//!   `ProtocolInvocation` into the same bounded `Operations`, validating the
+//!   protocol key and exact method against `Providers::Catalog::protocols()`
+//!   and applying the same timeout, cancellation, retry, fallback, ledger and
+//!   completion-event routing. `CompletionEvent::protocol` carries the protocol
+//!   key for those operations.
 //!
 //! ## Limits
 //!

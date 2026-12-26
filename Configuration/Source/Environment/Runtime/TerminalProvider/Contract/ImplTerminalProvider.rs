@@ -1448,10 +1448,18 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			SideCarIdentifier,
 		};
 
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.RegisterProvider(ProviderHandle, Registration);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.RegisterProvider(ProviderHandle, Registration)
+			.await;
 
 		Ok(())
 	}
@@ -1481,10 +1489,18 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			SideCarIdentifier,
 		};
 
+		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.ApplicationState
 			.Extension
 			.ProviderRegistration
 			.RegisterProvider(ProviderHandle, Registration);
+
+		#[cfg(feature = "ReactorExtensionState")]
+		self.ApplicationState
+			.Extension
+			.ProviderRegistration
+			.RegisterProvider(ProviderHandle, Registration)
+			.await;
 
 		Ok(())
 	}

@@ -66,7 +66,7 @@ pub async fn Fn(
 							// log argument is skipped at runtime and the
 							// extension state stays empty.
 							let (CachedCount, StateCount) =
-								InstallScanned(_State, CachedMap);
+								InstallScanned(_State, CachedMap).await;
 
 							dev_log!(
 								"extensions",
@@ -212,6 +212,9 @@ pub async fn Fn(
 											match Identifier.is_empty() {
 												true => {},
 												false => {
+													#[cfg(not(
+														feature = "ReactorExtensionState"
+													))]
 													let _ =
 														(&ScannedExtensions
 															.ScannedExtensions)
@@ -221,6 +224,16 @@ pub async fn Fn(
 																Extension
 																	.clone(),
 															);
+
+													#[cfg(
+														feature = "ReactorExtensionState"
+													)]
+													ScannedExtensions
+														.AddOrUpdate(
+															Identifier.clone(),
+															Extension.clone(),
+														)
+														.await;
 
 													Merged.push((
 														Identifier, Extension,
@@ -478,7 +491,7 @@ pub async fn Fn(
 	// Install the scanned map OUTSIDE `dev_log!` for the same reason as the
 	// cache-hit path: log arguments are only evaluated when the tag is
 	// enabled, and extension discovery must not depend on `Trace`.
-	let (ScannedCount, StateCount) = InstallScanned(_State, All);
+	let (ScannedCount, StateCount) = InstallScanned(_State, All).await;
 
 	dev_log!(
 		"extensions",
@@ -506,14 +519,18 @@ pub async fn Fn(
 ///
 /// Kept as a plain function so the state update can never be swallowed by a
 /// disabled `dev_log!` argument tuple.
-fn InstallScanned(
+async fn InstallScanned(
 	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
 
 	Extensions:HashMap<String, ExtensionDescriptionStateDTO>,
 ) -> (usize, usize) {
 	let Installed = Extensions.len();
 
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	State.ScannedExtensions.SetAll(Extensions);
+
+	#[cfg(feature = "ReactorExtensionState")]
+	State.ScannedExtensions.SetAll(Extensions).await;
 
 	(Installed, State.ScannedExtensions.Count())
 }

@@ -40,6 +40,7 @@ use tokio::sync::broadcast;
 use super::{
 	Config::Config,
 	Event::CompletionEvent,
+	Invocation::Target,
 	Outcome::{Outcome, ProviderError},
 };
 
@@ -50,8 +51,8 @@ pub(crate) struct ProviderReply {
 	/// Delivered provider value.
 	pub value:Value,
 
-	/// Provider kind invoked.
-	pub kind:ProviderType::Enum,
+	/// Surface invoked (provider kind or protocol key).
+	pub target:Target,
 
 	/// Invocation method.
 	pub method:String,
@@ -63,8 +64,8 @@ pub(crate) struct ProviderFailure {
 	/// Final provider error.
 	pub error:ProviderError,
 
-	/// Provider kind invoked.
-	pub kind:ProviderType::Enum,
+	/// Surface invoked (provider kind or protocol key).
+	pub target:Target,
 
 	/// Invocation method.
 	pub method:String,
@@ -106,7 +107,7 @@ pub(crate) struct State {
 	pub completions:broadcast::Sender<CompletionEvent>,
 
 	/// Live operation surface map keyed by generational request key.
-	pub surfaces:Mutex<HashMap<RequestKey, (ProviderType::Enum, String)>>,
+	pub surfaces:Mutex<HashMap<RequestKey, (Target, String)>>,
 }
 
 impl State {
@@ -147,7 +148,7 @@ impl State {
 		&self,
 
 		key:RequestKey,
-	) -> Option<(ProviderType::Enum, String)> {
+	) -> Option<(Target, String)> {
 		self.surfaces
 			.lock()
 			.unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -216,16 +217,20 @@ impl State {
 	pub(crate) fn Record_Gap(
 		&self,
 
-		kind:ProviderType::Enum,
+		target:Target,
 
 		method:&str,
 
 		gap:&super::Outcome::ProviderGap,
 	) {
+		let (kind, protocol) = Event_Target(&target);
+
 		let event = CompletionEvent {
 			key:None,
 
-			kind:Some(kind),
+			kind,
+
+			protocol,
 
 			method:method.to_string(),
 
@@ -258,10 +263,14 @@ impl Proactor for ProviderProactor {
 
 		let event = match completion.outcome {
 			OperationOutcome::Completed(reply) => {
+				let (kind, protocol) = Event_Target(&reply.target);
+
 				CompletionEvent {
 					key:Some(key),
 
-					kind:Some(reply.kind),
+					kind,
+
+					protocol,
 
 					method:reply.method,
 
@@ -270,10 +279,14 @@ impl Proactor for ProviderProactor {
 			},
 
 			OperationOutcome::Failed(failure) => {
+				let (kind, protocol) = Event_Target(&failure.target);
+
 				CompletionEvent {
 					key:Some(key),
 
-					kind:Some(failure.kind),
+					kind,
+
+					protocol,
 
 					method:failure.method,
 
@@ -282,10 +295,14 @@ impl Proactor for ProviderProactor {
 			},
 
 			OperationOutcome::Degraded(failure) => {
+				let (kind, protocol) = Event_Target(&failure.target);
+
 				CompletionEvent {
 					key:Some(key),
 
-					kind:Some(failure.kind),
+					kind,
+
+					protocol,
 
 					method:failure.method,
 
@@ -296,10 +313,17 @@ impl Proactor for ProviderProactor {
 			OperationOutcome::Cancelled => {
 				let surface = self.state.Surface_Of(key);
 
+				let (kind, protocol) = surface
+					.as_ref()
+					.map(|(target, _)| Event_Target(target))
+					.unwrap_or((None, None));
+
 				CompletionEvent {
 					key:Some(key),
 
-					kind:surface.as_ref().map(|(kind, _)| *kind),
+					kind,
+
+					protocol,
 
 					method:surface
 						.map(|(_, method)| method)
@@ -312,10 +336,17 @@ impl Proactor for ProviderProactor {
 			OperationOutcome::TimedOut => {
 				let surface = self.state.Surface_Of(key);
 
+				let (kind, protocol) = surface
+					.as_ref()
+					.map(|(target, _)| Event_Target(target))
+					.unwrap_or((None, None));
+
 				CompletionEvent {
 					key:Some(key),
 
-					kind:surface.as_ref().map(|(kind, _)| *kind),
+					kind,
+
+					protocol,
 
 					method:surface
 						.map(|(_, method)| method)
@@ -335,5 +366,16 @@ impl Proactor for ProviderProactor {
 			.remove(&key);
 
 		out.push(event);
+	}
+}
+
+/// Event target fields for one surface: provider kind or protocol key.
+fn Event_Target(
+	target:&Target,
+) -> (Option<ProviderType::Enum>, Option<String>) {
+	match target {
+		Target::Kind(kind) => (Some(*kind), None),
+
+		Target::Protocol(protocol) => (None, Some(protocol.clone())),
 	}
 }

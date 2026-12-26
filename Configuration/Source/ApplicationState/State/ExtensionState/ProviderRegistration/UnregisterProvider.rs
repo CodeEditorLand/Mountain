@@ -2,6 +2,10 @@
 
 impl Struct {
 	/// Unregisters a language provider.
+	///
+	/// Default mode only: synchronous in-place removal; an absent handle is a
+	/// no-op.
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	pub fn UnregisterProvider(&self, handle:u32) {
 		self.LanguageProviders.remove(&u64::from(handle));
 
@@ -10,6 +14,29 @@ impl Struct {
 			"[ProviderRegistration] Provider unregistered with handle: {}",
 			handle
 		);
+	}
+
+	/// Unregisters a language provider through the owning reactor.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorExtensionState` this is an `async fn`: it sends the typed
+	/// `UnregisterProvider` command to the provider registration reactor and
+	/// awaits the reply sent after the new immutable snapshot is published.
+	/// Returns whether a provider existed under `handle`; removing an absent
+	/// handle is still a no-op. The default mode signature is the synchronous
+	/// removal returning `()`.
+	#[cfg(feature = "ReactorExtensionState")]
+	pub async fn UnregisterProvider(&self, handle:u32) -> bool {
+		let Existed = self.LanguageProviders.UnregisterProvider(handle).await;
+
+		dev_log!(
+			"extensions",
+			"[ProviderRegistration] Provider unregistered with handle: {}",
+			handle
+		);
+
+		Existed
 	}
 }
 

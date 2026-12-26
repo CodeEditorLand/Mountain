@@ -133,6 +133,17 @@ fn Fn() {
 
 	#[cfg(feature = "ReactorBackend")]
 	{
+		// Wave-5 families are registered, behavioural and certified by the
+		// dynamic loop above.
+		for Required in
+			["LifecyclePhase", "TestProviderState", "TreeViews", "Webviews"]
+		{
+			assert!(
+				Families.contains(&Required),
+				"missing wave-5 state family {Required}"
+			);
+		}
+
 		assert_eq!(
 			Certifying,
 			Families.len(),

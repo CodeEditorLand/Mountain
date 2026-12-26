@@ -6,14 +6,24 @@ pub(crate) async fn Fn(
 
 	handle:u32,
 ) -> Result<(), Error_Common::Enum> {
-	if Environment
+	#[cfg(not(feature = "ReactorExtensionState"))]
+	let Removed = Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.LanguageProviders
 		.remove(&u64::from(handle))
-		.is_none()
-	{
+		.is_some();
+
+	#[cfg(feature = "ReactorExtensionState")]
+	let Removed = Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.UnregisterProvider(handle)
+		.await;
+
+	if !Removed {
 		dev_log!(
 			"extensions",
 			"warn: Attempted to unregister non-existent provider handle: {}",

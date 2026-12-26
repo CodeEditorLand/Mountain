@@ -7,6 +7,12 @@
 //! - Path and String arguments are collected in declaration order (`source`
 //!   then `target` for the two-path commands); Content decodes to bytes and an
 //!   optional Bool flag decodes to `false` when absent or non-boolean.
+//! - Under `ReactorCodecs`, after the manual decode succeeds the raw arguments
+//!   are validated by `Decode::Validate::Fn` (the schema-derived descriptor
+//!   codec in decode-compatible mode); a codec failure is returned as
+//!   `Err(CodecError::to_string())` and no command is produced. Manual decode
+//!   errors are returned unchanged before validation runs, and without
+//!   `ReactorCodecs` no validation call is compiled.
 //!
 //! ## Limits
 //!
@@ -72,23 +78,21 @@ pub fn Fn(
 
 	let Target = Texts.next().unwrap_or_default();
 
-	match Descriptor.channel {
+	let Decoded = match Descriptor.channel {
 		Channel::Enum::FileReadFile => {
-			Ok(Some(Command::Enum::ReadFile { path:Path }))
+			Some(Command::Enum::ReadFile { path:Path })
 		},
 
-		Channel::Enum::FileStat => Ok(Some(Command::Enum::Stat { path:Path })),
+		Channel::Enum::FileStat => Some(Command::Enum::Stat { path:Path }),
 
 		Channel::Enum::FileReaddir => {
-			Ok(Some(Command::Enum::ReadDir { path:Path }))
+			Some(Command::Enum::ReadDir { path:Path })
 		},
 
-		Channel::Enum::FileExists => {
-			Ok(Some(Command::Enum::Exists { path:Path }))
-		},
+		Channel::Enum::FileExists => Some(Command::Enum::Exists { path:Path }),
 
 		Channel::Enum::FileRealpath => {
-			Ok(Some(Command::Enum::Realpath { path:Path }))
+			Some(Command::Enum::Realpath { path:Path })
 		},
 
 		Channel::Enum::FileWriteFile => {
@@ -98,45 +102,52 @@ pub fn Fn(
 				.and_then(Value::as_str)
 				.map(str::to_string);
 
-			Ok(Some(Command::Enum::WriteFile {
+			Some(Command::Enum::WriteFile {
 				path:Path,
 
 				content:Content.unwrap_or_default(),
 
 				external:External,
-			}))
+			})
 		},
 
 		Channel::Enum::FileDelete => {
-			Ok(Some(Command::Enum::Delete {
+			Some(Command::Enum::Delete {
 				path:Path,
 
 				recursive:Flag.unwrap_or(false),
-			}))
+			})
 		},
 
 		Channel::Enum::FileRename => {
-			Ok(Some(Command::Enum::Rename { source:Path, target:Target }))
+			Some(Command::Enum::Rename { source:Path, target:Target })
 		},
 
 		Channel::Enum::FileMove => {
-			Ok(Some(Command::Enum::Move { source:Path, target:Target }))
+			Some(Command::Enum::Move { source:Path, target:Target })
 		},
 
-		Channel::Enum::FileMkdir => {
-			Ok(Some(Command::Enum::Mkdir { path:Path }))
-		},
+		Channel::Enum::FileMkdir => Some(Command::Enum::Mkdir { path:Path }),
 
 		Channel::Enum::FileCopy => {
-			Ok(Some(Command::Enum::Copy { source:Path, target:Target }))
+			Some(Command::Enum::Copy { source:Path, target:Target })
 		},
 
 		Channel::Enum::FileCloneFile => {
-			Ok(Some(Command::Enum::CloneFile { source:Path, target:Target }))
+			Some(Command::Enum::CloneFile { source:Path, target:Target })
 		},
 
-		_ => Ok(None),
-	}
+		_ => None,
+	};
+
+	let Some(Decoded) = Decoded else {
+		return Ok(None);
+	};
+
+	#[cfg(feature = "ReactorCodecs")]
+	super::Validate::Fn(Wire, Arguments).map_err(|Error| Error.to_string())?;
+
+	Ok(Some(Decoded))
 }
 
 use serde_json::Value;

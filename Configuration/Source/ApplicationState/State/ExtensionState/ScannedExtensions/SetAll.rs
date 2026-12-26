@@ -2,6 +2,10 @@
 
 impl Struct {
 	/// Sets all scanned extensions.
+	///
+	/// Default mode only: removes every existing key one at a time, then
+	/// inserts the supplied entries into the shared map.
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	pub fn SetAll(
 		&self,
 
@@ -30,6 +34,33 @@ impl Struct {
 
 			std::ops::ControlFlow::Continue(())
 		});
+
+		dev_log!(
+			"extensions",
+			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
+			Count
+		);
+	}
+
+	/// Sets all scanned extensions through the owning reactor.
+	///
+	/// # Reactor mode
+	///
+	/// Under `ReactorExtensionState` this is an `async fn`: it sends the typed
+	/// `SetAll` command to the scanned extensions reactor, which replaces its
+	/// owned table with `extensions`, publishes the replacement immutable
+	/// snapshot and replies. The final key set matches the default clear-then-
+	/// insert implementation. The default mode signature is the synchronous
+	/// replacement.
+	#[cfg(feature = "ReactorExtensionState")]
+	pub async fn SetAll(
+		&self,
+
+		extensions:HashMap<String, ExtensionDescriptionStateDTO>,
+	) {
+		let Count = extensions.len();
+
+		self.ScannedExtensions.SetAll(extensions).await;
 
 		dev_log!(
 			"extensions",
