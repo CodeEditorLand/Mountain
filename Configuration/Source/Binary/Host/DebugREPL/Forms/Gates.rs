@@ -119,6 +119,8 @@ Reported!(
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
+	"ReactorScmReplay",
+	"ReactorNotificationProgress",
 	"ReactorBuild",
 	"ReactorBackend",
 );

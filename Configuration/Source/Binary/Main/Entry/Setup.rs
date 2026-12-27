@@ -37,6 +37,15 @@ pub fn Fn(
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", LocalhostURL);
 
+	// Compare the compiled Tauri security table with the ACL/CSP embedded in
+	// this build (active feature/profile). Drift is reported as a warning;
+	// Tauri's ACL remains the enforcement layer.
+	if let Err(Cause) =
+		crate::Binary::Main::Entry::TauriSecurity::Fn(app.handle())
+	{
+		dev_log!("lifecycle", "warn: [TauriSecurity] {}", Cause);
+	}
+
 	// ---------------------------------------------------------
 	// [Service Registry] Initialize service registry for
 	// land:// routing

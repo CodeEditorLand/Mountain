@@ -34,6 +34,33 @@ pub async fn Fn(
 
 	let Message = ArgString(&Arguments, 2);
 
+	// With `ReactorNotificationProgress` the actor owns per-id state,
+	// coalesces bursts inside its window, dedups repeated zero-increment
+	// messages and emits the coalesced update itself. `false` keeps the legacy
+	// inline emit for ids the actor does not own (or a closed actor).
+	#[cfg(feature = "ReactorNotificationProgress")]
+	{
+		if !crate::IPC::NotificationProgress::Update(
+			&ApplicationHandle,
+			ID.clone(),
+			Message.clone(),
+			Increment,
+		)
+		.await
+		{
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&ApplicationHandle,
+				SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
+				json!({
+					"id": ID,
+					"increment": Increment,
+					"message": Message,
+				}),
+			);
+		}
+	}
+
+	#[cfg(not(feature = "ReactorNotificationProgress"))]
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
 		SkyEvent::Enum::NotificationProgressUpdate.AsStr(),

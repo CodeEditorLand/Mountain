@@ -12,7 +12,9 @@
 //! - `MUST` run `Host::SingleInstance::Startup::Claim::Fn` before
 //!   `Parse::Run::Fn`.
 //! - Schema index: declares the boot step leaves `Parse`, `Run`, `Setup`,
-//!   `State` and `Window`; `Boot::Fn` delegates to them in order.
+//!   `State` and `Window`, plus the `TauriInvokeGate` static allowlist wrapper
+//!   and the `TauriSecurity` startup drift check; `Boot::Fn` delegates to the
+//!   boot steps in order.
 //!
 //! ## Limits
 //!
@@ -40,6 +42,13 @@ pub mod Run;
 
 /// Tauri setup hook body: services, DNS, Mist WebSocket and lifecycle setup.
 pub mod Setup;
+
+/// Static allowlist gate wrapping Tauri's generated invoke handler.
+pub mod TauriInvokeGate;
+
+/// Startup drift check of the compiled Tauri security table against the
+/// embedded ACL/CSP.
+pub mod TauriSecurity;
 
 /// Application state, workspace seeding, scheduler and localhost port.
 pub mod State;

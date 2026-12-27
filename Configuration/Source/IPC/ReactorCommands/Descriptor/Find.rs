@@ -8,10 +8,11 @@
 //! ## Limits
 //!
 //! - Strict ascending wire order, `wire == channel.AsStr()` and the lane
-//!   derivation from `channel.Priority()` are const-evaluated in `All.rs`, so a
-//!   drifting row fails compilation instead of silently missing a binary-search
-//!   lookup. `DescriptorsMatchChannels` still pins the remaining metadata
-//!   (target, capability, contract, context).
+//!   derivation from `channel.Priority()` are const-evaluated by
+//!   `Expand::Valid` in `All.rs`, so a drifting row fails compilation instead
+//!   of silently missing a binary-search lookup. `DescriptorsMatchChannels`
+//!   derives its expected metadata from the same canonical facts and
+//!   `Rows::ROWS` source rows; it no longer keeps a mirrored table.
 
 /// Finds the descriptor for a wire method string, or `None` when unsupported.
 pub fn Fn(Wire:&str) -> Option<&'static CommandDescriptor::Struct> {

@@ -6,7 +6,9 @@
 //!   Tauri builder with the logging and conditional localhost plugins, manages
 //!   the shared state, installs the setup hook (`Setup::Fn`), registers the
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
-//!   registers the invoke handler and builds the application.
+//!   registers the invoke handler wrapped by `TauriInvokeGate::Fn` (the
+//!   generated static allowlist gate in front of Tauri's ACL-authorised
+//!   dispatch) and builds the application.
 //! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command
 //!   delegating to
 //!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when
@@ -207,7 +209,7 @@ pub fn Fn(
 			});
 		})
 		.plugin(tauri_plugin_dialog::init())
-		.invoke_handler(tauri::generate_handler![
+		.invoke_handler(crate::Binary::Main::Entry::TauriInvokeGate::Fn(tauri::generate_handler![
 			crate::Binary::Host::Tray::SwitchTrayIcon::SwitchTrayIcon,
 
 			crate::Binary::IPC::Configuration::WorkbenchConfigurationCommand::MountainGetWorkbenchConfiguration,
@@ -456,7 +458,7 @@ pub fn Fn(
 			crate::IPC::AdvancedFeatures::Sessions::mountain_get_collaboration_sessions,
 
 			crate::IPC::AdvancedFeatures::Performance::mountain_get_performance_stats,
-		])
+		]))
 		.build(tauri::generate_context!());
 
 	Some(M!(Take_Ok(Built, App, Error, {

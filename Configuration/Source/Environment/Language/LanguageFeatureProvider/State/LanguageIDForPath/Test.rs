@@ -105,3 +105,66 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 		"plaintext"
 	);
 }
+
+#[test]
+fn filename_patterns_and_priority_follow_vscode_rules() {
+	let State = ScannedExtensions::default();
+
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+		.expect("tokio runtime");
+
+	Runtime.block_on(async {
+		Add(
+			&State,
+			"acme.one",
+			serde_json::json!([
+				{
+					"id": "acmeLang",
+					"extensions": [".json", ".acme"],
+					"filenames": ["SpecialFile"],
+					"filenamePatterns": ["*.acme.json", "**/scanned/**/*.md"],
+				},
+			]),
+		)
+		.await;
+	});
+
+	// Exact filename from any registration outranks a scanned extension: a
+	// built-in exact filename is not shadowed by an installed `.json` suffix.
+	assert_eq!(LanguageIDForPath(&State, Path::new("tsconfig.json")), "jsonc");
+
+	// Equal-length suffix ties keep the last registration (scanned extensions
+	// register after built-ins).
+	assert_eq!(
+		LanguageIDForPath(&State, Path::new("package.json")),
+		"acmeLang"
+	);
+
+	// Scanned filename globs outrank extension suffixes.
+	assert_eq!(
+		LanguageIDForPath(&State, Path::new("notes.acme.json")),
+		"acmeLang"
+	);
+
+	// Path globs match the normalized path; a scanned exact filename wins.
+	assert_eq!(
+		LanguageIDForPath(&State, Path::new("repo/scanned/doc.md")),
+		"acmeLang"
+	);
+
+	assert_eq!(
+		LanguageIDForPath(&State, Path::new("dir/specialfile")),
+		"acmeLang"
+	);
+
+	// Built-in filename globs still apply when no scanned rule matches.
+	assert_eq!(
+		LanguageIDForPath(&State, Path::new("tsconfig.build.json")),
+		"jsonc"
+	);
+
+	// Supplemental TOML comes from the generated tables.
+	assert_eq!(LanguageIDForPath(&State, Path::new("Cargo.toml")), "toml");
+}

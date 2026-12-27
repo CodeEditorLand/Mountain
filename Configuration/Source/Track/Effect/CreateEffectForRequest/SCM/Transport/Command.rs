@@ -26,7 +26,7 @@ pub(in super::super) async fn Fn(
 	// without this retention a reload leaves the SCM view with no groups or
 	// resource rows.
 	if let Some(SCMHandle) = ProviderHandleOf(Operation, &Payload) {
-		super::super::Replay::Record(SCMHandle, &Payload);
+		super::super::Replay::Record(SCMHandle, &Payload).await;
 	}
 
 	// Same channel request and failure fallback as `SkyRequest`; keep the

@@ -9,8 +9,10 @@
 //!   (`Tables::TauriSecurity`: capability identifier, permissions, allowed
 //!   commands, CSP directives): non-empty, `ALLOWED_COMMANDS` strictly
 //!   ascending (the invariant a binary-search allowlist relies on), and every
-//!   CSP directive name non-empty. Failures are logged as warnings; this is an
-//!   in-memory check with no I/O.
+//!   CSP directive name non-empty. Then compares the table with the ACL/CSP
+//!   Tauri actually embedded for this build via
+//!   `Binary/Main/Entry/TauriSecurity::Fn`. Failures and drift are logged as
+//!   warnings; this is an in-memory check with no I/O.
 //!
 //! ## Limits
 //!
@@ -52,6 +54,18 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 			crate::Tables::TauriSecurity::PERMISSIONS.len(),
 			crate::Tables::TauriSecurity::ALLOWED_COMMANDS.len(),
 			crate::Tables::TauriSecurity::CSP.len()
+		);
+	}
+
+	// Compare the compiled static table with the ACL/CSP Tauri embedded for
+	// this build (active feature/profile). Drift is logged, never fatal.
+	if let Err(Cause) = crate::Binary::Main::Entry::TauriSecurity::Fn(
+		&Environment.ApplicationHandle,
+	) {
+		dev_log!(
+			"lifecycle",
+			"warn: [StateBuild] Tauri security drift: {}",
+			Cause
 		);
 	}
 

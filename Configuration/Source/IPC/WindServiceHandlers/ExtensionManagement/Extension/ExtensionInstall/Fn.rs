@@ -11,6 +11,14 @@
 /// without a usable archive runs the single-path `Verify_Signature::Fn`, which
 /// refuses with `SignatureArchiveRequired`.
 ///
+/// Opt-in proactor path: with `ReactorExtensionState` compiled and
+/// `LAND_EXTENSION_INSTALL_PROACTOR` enabled, a request that names a local
+/// `.vsix` or a gallery identifier runs as a single-flight proactor flight
+/// (`InstallProactor::Bridge::Execute`): prepare (download + checksum +
+/// signature) is cancellable and deadline-bound, commit (blocking install +
+/// post-install state update) is non-cancellable. With the feature off or the
+/// gate unset, `Run` keeps the original direct pipeline.
+///
 /// # Errors
 ///
 /// Returns an error string when the gallery download fails, checksum or
@@ -40,6 +48,29 @@ pub async fn Fn(
 		})
 		.unwrap_or_default();
 
+	#[cfg(feature = "ReactorExtensionState")]
+	let Outcome =
+		if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Runtime::Runtime::Enabled()
+		{
+			match Proactor_Work(
+				ApplicationHandle.clone(),
+				Runtime.clone(),
+				Args.clone(),
+			) {
+				Some(Work) => {
+					crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Execute(
+						Work,
+					)
+					.await
+				},
+
+				None => Run(ApplicationHandle, Runtime, Args).await,
+			}
+		} else {
+			Run(ApplicationHandle, Runtime, Args).await
+		};
+
+	#[cfg(not(feature = "ReactorExtensionState"))]
 	let Outcome = Run(ApplicationHandle, Runtime, Args).await;
 
 	if let Err(Error) = &Outcome {
@@ -54,6 +85,132 @@ pub async fn Fn(
 	Outcome
 }
 
+/// The verified VSIX path and install platform resolved by the prepare stage.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct InstallPlan {
+	/// Verified local VSIX path (downloaded gallery cache file or caller
+	/// path).
+	pub(crate) VsixPath:std::path::PathBuf,
+
+	/// Optional requested target platform; `None` lets
+	/// `InstallVSIX_WithPlatform` derive it from the VSIX file name.
+	pub(crate) RequestedPlatform:Option<String>,
+}
+
+/// Builds the opt-in proactor flight for one install request, or `None` when
+/// the arguments name neither a local `.vsix` nor a gallery identifier (the
+/// legacy `Run` then keeps its null no-op answer).
+#[cfg(feature = "ReactorExtensionState")]
+pub(crate) fn Proactor_Work(
+	ApplicationHandle:AppHandle,
+
+	Runtime:Arc<ApplicationRunTime>,
+
+	Args:Vec<Value>,
+) -> Option<crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Work::Work>
+{
+	use crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::{
+		Key::{FlightKey, Kind, Options_Fingerprint},
+		Outcome::{Failure, Stage},
+		Work::{Box_Future, Commit_Handler, Prepare_Handler, Reply, Work},
+	};
+
+	let LocalVSIX = VSIXPathFromArgs(&Args).filter(|Path| {
+		Path.extension()
+			.and_then(|Value| Value.to_str())
+			.is_some_and(|Extension| Extension.eq_ignore_ascii_case("vsix"))
+	});
+
+	let Key = match LocalVSIX {
+		Some(Path) => FlightKey::Local(Path.to_string_lossy().as_ref()),
+
+		None => {
+			let (Identifier, Version, TargetPlatform) = Gallery_Target(&Args)?;
+
+			let Options = crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(
+				&Args,
+			);
+
+			FlightKey::Gallery(
+				Kind::Install,
+				&Identifier,
+				&Version,
+				&TargetPlatform,
+				&Options_Fingerprint(&Options),
+			)
+		},
+	};
+
+	let Prepare_Args = Args.clone();
+
+	let Prepare:Prepare_Handler =
+		Arc::new(move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
+			let Args = Prepare_Args.clone();
+
+			Box::pin(async move {
+				match Prepare_Install(&Args).await {
+					Ok(Some(Plan)) => Ok(Reply::Prepared(Plan)),
+
+					Ok(None) => {
+						Err(Failure {
+							stage:Stage::Preparing,
+
+							message:String::from(
+								"extensions:install: no VSIX path or \
+								 gallery identifier in arguments",
+							),
+						})
+					},
+
+					Err(Message) => {
+						Err(Failure { stage:Stage::Preparing, message:Message })
+					},
+				}
+			})
+		});
+
+	let Commit_Handle = ApplicationHandle;
+
+	let Commit_Runtime = Runtime;
+
+	let Commit_Args = Args;
+
+	let Commit:Commit_Handler = Arc::new(
+		move |Plan:InstallPlan| -> Box_Future<Result<Reply, Failure>> {
+			let ApplicationHandle = Commit_Handle.clone();
+
+			let Runtime = Commit_Runtime.clone();
+
+			let Args = Commit_Args.clone();
+
+			Box::pin(async move {
+				let OTELStart = crate::IPC::DevLog::NowNano::Fn();
+
+				match Commit_Install(
+					ApplicationHandle,
+					Runtime,
+					Args,
+					Plan,
+					OTELStart,
+				)
+				.await
+				{
+					Ok(Envelope) => Ok(Reply::Value(Envelope)),
+
+					Err(Message) => {
+						Err(Failure {
+							stage:Stage::Committing,
+							message:Message,
+						})
+					},
+				}
+			})
+		},
+	);
+
+	Some(Work::Install(Key, Prepare, Commit))
+}
+
 /// Installs a local VSIX or a gallery identifier's VSIX; `Fn` logs every
 /// failure with the extension identifier before returning it to the caller.
 async fn Run(
@@ -65,28 +222,52 @@ async fn Run(
 ) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
+	let Some(Plan) = Prepare_Install(&Args).await? else {
+		return Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Extension:ExtensionInstall",
+			),
+		);
+	};
+
+	Commit_Install(ApplicationHandle, Runtime, Args, Plan, OTELStart).await
+}
+
+/// Prepare stage: resolve the local or gallery VSIX, download it when needed
+/// and verify the supplied checksum and requested signature. Writes only the
+/// gallery cache (atomically, through `Download_With_Options`); never touches
+/// an extension install directory.
+///
+/// Returns `Ok(None)` for the legacy missing-argument / non-`.vsix` no-op
+/// answer, `Ok(Some(Plan))` for a verified VSIX and `Err(String)` for every
+/// download, checksum or signature failure.
+pub(crate) async fn Prepare_Install(
+	Args:&[Value],
+) -> Result<Option<InstallPlan>, String> {
+	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
+
 	let Options =
-		crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(&Args);
+		crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(Args);
 
-	let ExpectedChecksum = Expected_Checksum(&Args);
+	let ExpectedChecksum = Expected_Checksum(Args);
 
-	let LocalVSIX = VSIXPathFromArgs(&Args).filter(|Path| {
+	let LocalVSIX = VSIXPathFromArgs(Args).filter(|Path| {
 		Path.extension()
 			.and_then(|Value| Value.to_str())
 			.is_some_and(|Extension| Extension.eq_ignore_ascii_case("vsix"))
 	});
 
-	let (VSIXPath, RequestedPlatform):(std::path::PathBuf, Option<&str>) =
+	let (VSIXPath, RequestedPlatform):(std::path::PathBuf, Option<String>) =
 		match LocalVSIX {
 			Some(Path) => (Path, None),
 
 			None => {
 				let (Identifier, Version, TargetPlatform) =
-					match Gallery_Target(&Args) {
+					match Gallery_Target(Args) {
 						Some(Target) => Target,
 
 						None => {
-							match VSIXPathFromArgs(&Args) {
+							match VSIXPathFromArgs(Args) {
 								None => {
 									dev_log!(
 										"extensions",
@@ -114,11 +295,7 @@ async fn Run(
 								},
 							}
 
-							return Store::Foundation::Discard::Ack::Fn(
-								Store::Foundation::Discard::Reason::Struct::New(
-									"Extension:ExtensionInstall",
-								),
-							);
+							return Ok(None);
 						},
 					};
 
@@ -177,7 +354,7 @@ async fn Run(
 		)?;
 	}
 
-	match Signature_Plan(&Args) {
+	match Signature_Plan(Args) {
 		SignatureVerificationPlan::Skip => {},
 
 		SignatureVerificationPlan::SinglePath => {
@@ -228,6 +405,29 @@ async fn Run(
 			);
 		},
 	}
+
+	Ok(Some(InstallPlan { VsixPath:VSIXPath, RequestedPlatform }))
+}
+
+/// Commit stage: run the blocking `VSIXInstaller` staging/swap and every
+/// post-install state update (metadata overlay, previous-version cleanup,
+/// scanned-extension registry, scan-generation bump, Cocoon delta, installed
+/// event and `ILocalExtension` envelope). Called only for a flight that is
+/// still current and not cancelled; it is never run under a deadline.
+pub(crate) async fn Commit_Install(
+	ApplicationHandle:AppHandle,
+
+	Runtime:Arc<ApplicationRunTime>,
+
+	Args:Vec<Value>,
+
+	Plan:InstallPlan,
+
+	OTELStart:u64,
+) -> Result<Value, String> {
+	let VSIXPath = Plan.VsixPath;
+
+	let RequestedPlatform = Plan.RequestedPlatform;
 
 	let InstallRoot = UserExtensionDirectory();
 

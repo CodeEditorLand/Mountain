@@ -2,9 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `LanguageOf(<id>)` trims and ASCII-lowercases the VS Code language id and
-//!   maps supported ids and common aliases to a `Language`; an unknown or
-//!   plaintext id returns `None` (the engine then emits one default token).
+//! - `LanguageOf(<id>)` trims and ASCII-lowercases the VS Code language id,
+//!   resolves it (or one of its aliases) to a canonical language id through the
+//!   generated alias table (`Configuration/Generated/Fact/
+//!   LanguageAssociations.rs`: built-in manifest aliases, canonical ids and the
+//!   authored supplemental aliases), then maps the canonical id to a built-in
+//!   `Language`; an unknown or plaintext id returns `None` (the engine then
+//!   emits one default token).
+//! - The alias data is derived from the Rest contribution fact and the
+//!   supplemental manifest; this module owns only the lexer-target mapping from
+//!   canonical VS Code language ids to `Language`.
 //! - The set of `Some` ids is the exact supported-language contract documented
 //!   on `SyntaxHighlighting`.
 
@@ -79,40 +86,39 @@ pub enum Language {
 pub fn LanguageOf(ID:&str) -> Option<Language> {
 	let Normalized = ID.trim().to_ascii_lowercase();
 
-	match Normalized.as_str() {
+	let Aliases = crate::Generated_Fact_LanguageAssociations::ALIASES;
+
+	let Canonical = Aliases
+		.binary_search_by(|Row| Row.Alias.cmp(Normalized.as_str()))
+		.ok()
+		.map(|Index| Aliases[Index].Language)?;
+
+	match Canonical {
 		"rust" => Some(Language::Rust),
 
-		"javascript" | "javascriptreact" | "jsx" | "js" | "mjs" | "cjs" => {
-			Some(Language::JavaScript)
-		},
+		"javascript" | "javascriptreact" => Some(Language::JavaScript),
 
-		"typescript" | "typescriptreact" | "tsx" | "ts" => {
-			Some(Language::TypeScript)
-		},
+		"typescript" | "typescriptreact" => Some(Language::TypeScript),
 
-		"json" | "jsonl" | "ndjson" => Some(Language::Json),
+		"json" | "jsonl" => Some(Language::Json),
 
 		"jsonc" => Some(Language::Jsonc),
 
-		"python" | "py" => Some(Language::Python),
+		"python" => Some(Language::Python),
 
-		"c" | "h" => Some(Language::C),
+		"c" => Some(Language::C),
 
-		"cpp" | "c++" | "cc" | "cxx" | "hpp" | "hh" | "hxx" => {
-			Some(Language::Cpp)
-		},
+		"cpp" => Some(Language::Cpp),
 
-		"csharp" | "cs" | "c#" => Some(Language::CSharp),
+		"csharp" => Some(Language::CSharp),
 
 		"java" => Some(Language::Java),
 
-		"go" | "golang" => Some(Language::Go),
+		"go" => Some(Language::Go),
 
-		"shellscript" | "shell" | "bash" | "sh" | "zsh" | "ksh" => {
-			Some(Language::Shell)
-		},
+		"shellscript" => Some(Language::Shell),
 
-		"yaml" | "yml" => Some(Language::Yaml),
+		"yaml" => Some(Language::Yaml),
 
 		"toml" => Some(Language::Toml),
 
@@ -122,13 +128,13 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 
 		"less" => Some(Language::Less),
 
-		"html" | "htm" | "xhtml" => Some(Language::Html),
+		"html" => Some(Language::Html),
 
-		"xml" | "svg" | "xsl" | "xslt" | "plist" => Some(Language::Xml),
+		"xml" | "xsl" => Some(Language::Xml),
 
-		"markdown" | "md" => Some(Language::Markdown),
+		"markdown" => Some(Language::Markdown),
 
-		"sql" | "mysql" | "pgsql" | "plsql" | "sqlite" => Some(Language::Sql),
+		"sql" => Some(Language::Sql),
 
 		_ => None,
 	}

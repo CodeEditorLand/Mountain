@@ -25,6 +25,10 @@
 //!   installer and `extensions:getInstalled` envelope share one persisted
 //!   record instead of synthesising defaults. `TargetPlatform` is `None` for a
 //!   universal install and `Some("win32-x64")`-style for a platform build.
+//! - `Preview` (`preview`) and `Api` (`api`) carry the two remaining
+//!   `IExtensionDescription` manifest fields the Cocoon normalizer reads; both
+//!   are optional and omitted when absent so historic manifests keep their wire
+//!   shape.
 //! - `LocationOf`, `LocationPath` and `LocationURI` are the canonical readers
 //!   for `ExtensionLocation`: producers store a `file://` URL string, while
 //!   legacy `{ external }` / `{ href }` / `{ fsPath }` / `{ path }` objects are
@@ -288,6 +292,16 @@ pub struct Struct {
 	/// Manifest validation results (`[[severity, message], ...]`) when known.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub Validations:Option<Value>,
+
+	/// Whether this extension is a preview version (`preview` in
+	/// `package.json`).
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub Preview:Option<bool>,
+
+	/// API version declared by the extension manifest (`api` in
+	/// `package.json`).
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub Api:Option<String>,
 }
 
 mod Support;

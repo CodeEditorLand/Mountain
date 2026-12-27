@@ -187,6 +187,14 @@ ReactorMainThread = ["dep:Reactor"]
 ReactorExtensionMetadata = ["dep:Reactor"]
 ReactorMementos = ["dep:Reactor"]
 ReactorDomainCommands = ["dep:Reactor"]
+# Opt-in single-owner retained SCM replay log (`ScmReplayActor`). Not yet a
+# `ReactorBackend` member: add it to the umbrella only after its tests pass on
+# resume (see `.notes/build-matrix/inspections/scm-notification-actors.md`).
+ReactorScmReplay = ["dep:Reactor"]
+# Opt-in single-owner notification/progress state actor with coalescing,
+# dedup, lazy expiry, cancellation and bounded history. Not yet a
+# `ReactorBackend` member for the same reason.
+ReactorNotificationProgress = ["dep:Reactor"]
 ReactorBuild = []
 ReactorBackend = [
 	"ReactorIPC",

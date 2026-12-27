@@ -263,6 +263,15 @@ pub mod Generated_Transport;
 #[path = "../Generated/Fact/Keys.rs"]
 pub mod Generated_Fact_Keys;
 
+/// Generated fact-derived language-association tables
+/// (`Configuration/Generated/Fact/LanguageAssociations.rs`, written by
+/// `Maintain LanguageAssociations`): built-in extension, filename and
+/// filename-pattern associations, lowercased aliases and the language-id
+/// baseline. Wired at the crate root so the tables are compiled and reachable
+/// as `LibraryMountain::Generated_Fact_LanguageAssociations::*`.
+#[path = "../Generated/Fact/LanguageAssociations.rs"]
+pub mod Generated_Fact_LanguageAssociations;
+
 /// Generated DTO aliases (`Configuration/Generated/DTO/`, written by
 /// `Maintain Codegen DTO`): one module per Common DTO family, each holding
 /// `pub type` aliases from the Mountain wire types to their Common targets.

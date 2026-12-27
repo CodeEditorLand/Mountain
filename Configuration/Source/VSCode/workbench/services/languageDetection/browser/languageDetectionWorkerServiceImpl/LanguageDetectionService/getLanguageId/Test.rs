@@ -96,6 +96,49 @@ fn UnknownExtensionsFallBackToPlaintext() {
 	assert_eq!(Fn(Path::new("trailing.")), "plaintext");
 }
 
+/// Generated `filenamePatterns` globs outrank extension suffixes (but not
+/// exact filenames), path patterns match the normalized lowercased path, and
+/// the supplemental marketplace-only TOML language is part of the generated
+/// built-in tables.
+#[test]
+fn FilenamePatternsAndSupplementalLanguages() {
+	assert_eq!(Fn(Path::new("Dockerfile.dev")), "dockerfile");
+
+	assert_eq!(Fn(Path::new("Containerfile.prod")), "dockerfile");
+
+	assert_eq!(Fn(Path::new("Dockerfile")), "dockerfile");
+
+	assert_eq!(Fn(Path::new(".env.local")), "dotenv");
+
+	assert_eq!(Fn(Path::new("tsconfig.build.json")), "jsonc");
+
+	assert_eq!(Fn(Path::new("jsconfig.test.json")), "jsonc");
+
+	assert_eq!(Fn(Path::new("compose.yml")), "dockercompose");
+
+	assert_eq!(Fn(Path::new("compose.override.yaml")), "dockercompose");
+
+	assert_eq!(Fn(Path::new("docker-compose.dev.yml")), "dockercompose");
+
+	assert_eq!(Fn(Path::new("Jenkinsfile.prod")), "groovy");
+
+	assert_eq!(Fn(Path::new(".github/agents/reviewer.md")), "chatagent");
+
+	assert_eq!(Fn(Path::new("repo/.github/agents/reviewer.md")), "chatagent");
+
+	assert_eq!(Fn(Path::new("repo/.claude/rules/style.md")), "instructions");
+
+	assert_eq!(Fn(Path::new("repo/.cursor/rules/style.mdc")), "markdown");
+
+	assert_eq!(Fn(Path::new("repo/.git/config")), "properties");
+
+	assert_eq!(Fn(Path::new("repo/rebase-merge/done")), "git-rebase");
+
+	assert_eq!(Fn(Path::new("repo/.github/hooks/pre-commit.json")), "jsonc");
+
+	assert_eq!(Fn(Path::new("Cargo.toml")), "toml");
+}
+
 use std::path::Path;
 
 use super::Fn;

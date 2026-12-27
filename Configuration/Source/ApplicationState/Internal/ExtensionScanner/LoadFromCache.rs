@@ -228,6 +228,8 @@ pub async fn Fn(
 
 			AiKey:str("aiKey"),
 
+			Api:str("api"),
+
 			Browser:str("browser"),
 
 			Bugs:M!(Manifest |> Key("bugs") |> Clone),
@@ -299,6 +301,10 @@ pub async fn Fn(
 			Pinned:false,
 
 			PreRelease:false,
+
+			Preview:Manifest
+				.get("preview")
+				.and_then(serde_json::Value::as_bool),
 
 			Publisher,
 

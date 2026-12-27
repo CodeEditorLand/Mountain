@@ -22,6 +22,20 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
 
+	// Opt-in `ReactorExtensionState` + `LAND_EXTENSION_INSTALL_PROACTOR`:
+	// single-flight the gallery download through the bounded proactor;
+	// otherwise keep the direct download unchanged.
+	#[cfg(feature = "ReactorExtensionState")]
+	if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled() {
+		return crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
+			&Identifier,
+			&Version,
+			&TargetPlatform,
+			&Options,
+		)
+		.await;
+	}
+
 	Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
 		&Version,

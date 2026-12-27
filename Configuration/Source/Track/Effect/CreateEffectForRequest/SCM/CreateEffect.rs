@@ -175,7 +175,7 @@ pub fn Fn<R:Runtime>(
 				// A fresh registration starts a new retained command log for
 				// this handle; drop anything left from an earlier provider
 				// instance before replaying future groups/resources.
-				super::Replay::Forget(Handle);
+				super::Replay::Forget(Handle).await;
 
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
@@ -237,7 +237,10 @@ pub fn Fn<R:Runtime>(
 					Error
 				)));
 
-				super::Replay::Forget(Handle);
+				// Only clear the log owned by the generation observed here; a
+				// late unregister must not wipe a newer registration that
+				// reused the same handle.
+				super::Replay::ForgetIfCurrent(Handle).await;
 
 				let Result = super::Transport::SkyRequest::Fn(
 					&run_time.Environment,

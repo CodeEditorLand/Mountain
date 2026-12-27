@@ -202,6 +202,48 @@ fn language_ids_normalize_and_alias() {
 	assert_eq!(LanguageOf("text"), None);
 
 	assert_eq!(LanguageOf("klingon"), None);
+
+	// Aliases and canonical ids come from the generated language-association
+	// tables (manifest aliases plus the supplemental legacy alias rows).
+	assert_eq!(LanguageOf("JavaScript JSX"), Some(Language::JavaScript));
+
+	assert_eq!(LanguageOf("TypeScript React"), Some(Language::TypeScript));
+
+	assert_eq!(LanguageOf("javascriptreact"), Some(Language::JavaScript));
+
+	assert_eq!(LanguageOf("typescriptreact"), Some(Language::TypeScript));
+
+	assert_eq!(LanguageOf("mjs"), Some(Language::JavaScript));
+
+	assert_eq!(LanguageOf("cjs"), Some(Language::JavaScript));
+
+	assert_eq!(LanguageOf("c++"), Some(Language::Cpp));
+
+	assert_eq!(LanguageOf("hpp"), Some(Language::Cpp));
+
+	assert_eq!(LanguageOf("cs"), Some(Language::CSharp));
+
+	assert_eq!(LanguageOf("golang"), Some(Language::Go));
+
+	assert_eq!(LanguageOf("shell"), Some(Language::Shell));
+
+	assert_eq!(LanguageOf("TOML"), Some(Language::Toml));
+
+	assert_eq!(LanguageOf("md"), Some(Language::Markdown));
+
+	assert_eq!(LanguageOf("ndjson"), Some(Language::Json));
+
+	assert_eq!(LanguageOf("jsonl"), Some(Language::Json));
+
+	assert_eq!(LanguageOf("mysql"), Some(Language::Sql));
+
+	assert_eq!(LanguageOf("h"), Some(Language::C));
+
+	assert_eq!(LanguageOf("xsl"), Some(Language::Xml));
+
+	assert_eq!(LanguageOf("plist"), Some(Language::Xml));
+
+	assert_eq!(LanguageOf("latex"), None);
 }
 
 /// Every supported language produces at least one non-default token.

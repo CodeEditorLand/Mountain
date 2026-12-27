@@ -5,28 +5,27 @@
 //! - `Fn(Scanned, Path) -> String` resolves the language identifier for a file
 //!   path the way VS Code's `getLanguageIds(resource)`
 //!   (`vs/editor/common/services/languagesAssociations.ts`: lowercased path,
-//!   exact filename match wins over the longest extension suffix) does, using
-//!   the `contributes.languages[].filenames` / `.extensions` associations of
-//!   every scanned extension (built-in and installed). Languages contributed by
-//!   an installed extension are therefore recognized without a static table,
-//!   and the association data stays owned by the extension manifests.
-//! - Association precedence inside the scanned table: an exact filename match
-//!   wins over any extension suffix; among suffixes the longest wins; ties keep
-//!   the last association in ascending extension-identifier order (VS Code: the
-//!   last registered association wins).
-//! - When no scanned extension contributes a matching association, the built-in
-//!   VS Code association tables
-//!   (`VSCode::workbench::services::languageDetection::browser::
-//!   languageDetectionWorkerServiceImpl::LanguageDetectionService::
-//!   getLanguageId::Fn`) are the baseline, then the supplemental table below
-//!   covers languages Land's built-in lexers recognize while VS Code ships them
-//!   only as marketplace extensions.
+//!   exact filename match wins over the longest `filenamePatterns` glob, which
+//!   wins over the longest extension suffix) does, using one shared
+//!   `getLanguageId::Resolve::Selection` over the generated built-in tables
+//!   (`Configuration/Generated/Fact/LanguageAssociations.rs`) and the
+//!   `contributes.languages[].filenames` / `.filenamePatterns` / `.extensions`
+//!   associations of every scanned extension (built-in and installed).
+//! - Registration order: generated built-in/supplemental rows first in their
+//!   canonical order, then scanned extensions in ascending extension-id order
+//!   with each language's lists in manifest order. Equal-length pattern or
+//!   extension ties and duplicate exact filenames keep the last association in
+//!   that order (VS Code: the last registered association wins); an exact
+//!   filename from any registration wins over every pattern or extension.
+//! - Languages contributed by an installed extension are therefore recognized
+//!   without a static table, and the association data stays owned by the
+//!   generated projection plus the extension manifests.
 //! - Returns `"plaintext"` when nothing matches.
 //!
 //! ## Limits
 //!
-//! - `contributes.languages[].filenamePatterns` globs, `firstLine` regexes and
-//!   user-configured `files.associations` are not evaluated.
+//! - `firstLine` regexes and user-configured `files.associations` are not
+//!   evaluated.
 //! - Scanned extensions are read through one borrowed snapshot (`scan`); no
 //!   extension description is cloned.
 //! - Matching is ASCII case-insensitive, matching VS Code's `toLowerCase`
@@ -34,12 +33,15 @@
 
 use std::{ops::ControlFlow, path::Path};
 
-/// Languages Land's built-in lexers recognize that VS Code ships only as
-/// marketplace extensions: lowercased filename suffix -> language id.
-const SUPPLEMENTAL:[(&str, &str); 1] = [(".toml", "toml")];
+use serde_json::Value;
+
+use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Resolve::{
+	Offer_Builtin,
+	Selection,
+};
 
 /// Resolves the language id for `Path` from scanned extension language
-/// contributions, with the built-in VS Code tables as baseline.
+/// contributions and the generated built-in VS Code tables.
 pub(crate) fn Fn(
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
 	Path:&Path,
@@ -51,86 +53,66 @@ pub(crate) fn Fn(
 
 	let Lower = Filename.to_ascii_lowercase();
 
-	if let Some(ID) = From_Scanned(Scanned, &Lower) {
-		return ID;
-	}
+	let LowerPath =
+		Path.to_string_lossy().replace('\\', "/").to_ascii_lowercase();
 
-	let Builtin = crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Fn(
-		Path,
-	);
+	let mut Selection = Selection::New(&Lower, &LowerPath);
 
-	if Builtin != "plaintext" {
-		return Builtin;
-	}
+	Offer_Builtin(&mut Selection);
 
-	SUPPLEMENTAL
-		.iter()
-		.find(|(Suffix, _)| Lower.ends_with(Suffix))
-		.map(|(_, ID)| (*ID).to_string())
-		.unwrap_or_else(|| "plaintext".to_string())
+	Offer_Scanned(&mut Selection, Scanned);
+
+	Selection.Resolve().unwrap_or_else(|| "plaintext".to_string())
 }
 
-/// Resolves one lowercased filename against every scanned extension's
-/// `contributes.languages` associations.
-fn From_Scanned(
+/// Offers every scanned extension's `contributes.languages` associations to
+/// `Selection` in ascending extension-id order.
+fn Offer_Scanned(
+	Selection:&mut Selection,
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
-	Lower:&str,
-) -> Option<String> {
-	let mut Exact:Option<String> = None;
-
-	let mut Suffix:Option<(usize, String)> = None;
-
+) {
 	let _ = Scanned.ScannedExtensions.scan::<String, ()>(.., |_, Extension| {
 		let Some(Entries) = Extension
 			.Contributes
 			.as_ref()
 			.and_then(|Contributes| Contributes.get("languages"))
-			.and_then(serde_json::Value::as_array)
+			.and_then(Value::as_array)
 		else {
 			return ControlFlow::Continue(());
 		};
 
 		for Entry in Entries {
-			let Some(ID) = Entry.get("id").and_then(serde_json::Value::as_str)
-			else {
+			let Some(ID) = Entry.get("id").and_then(Value::as_str) else {
 				continue;
 			};
 
 			if let Some(Filenames) =
-				Entry.get("filenames").and_then(serde_json::Value::as_array)
+				Entry.get("filenames").and_then(Value::as_array)
 			{
-				if Filenames
-					.iter()
-					.filter_map(serde_json::Value::as_str)
-					.any(|Name| Name.eq_ignore_ascii_case(Lower))
-				{
-					Exact = Some(ID.to_string());
+				for Name in Filenames.iter().filter_map(Value::as_str) {
+					Selection.Offer_Filename(Name, ID);
+				}
+			}
+
+			if let Some(Patterns) =
+				Entry.get("filenamePatterns").and_then(Value::as_array)
+			{
+				for Pattern in Patterns.iter().filter_map(Value::as_str) {
+					Selection.Offer_Pattern(Pattern, ID);
 				}
 			}
 
 			if let Some(Extensions) =
-				Entry.get("extensions").and_then(serde_json::Value::as_array)
+				Entry.get("extensions").and_then(Value::as_array)
 			{
-				for Extension in
-					Extensions.iter().filter_map(serde_json::Value::as_str)
-				{
-					let Length = Extension.len();
-
-					if Lower.ends_with(&Extension.to_ascii_lowercase())
-						&& Suffix
-							.as_ref()
-							.map_or(true, |(Longest, _)| Length >= *Longest)
-					{
-						Suffix = Some((Length, ID.to_string()));
-					}
+				for Extension in Extensions.iter().filter_map(Value::as_str) {
+					Selection.Offer_Extension(Extension, ID);
 				}
 			}
 		}
 
 		ControlFlow::Continue(())
 	});
-
-	Exact.or_else(|| Suffix.map(|(_, ID)| ID))
 }
 
 #[cfg(test)]

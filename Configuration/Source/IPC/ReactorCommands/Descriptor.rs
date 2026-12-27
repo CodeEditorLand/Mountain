@@ -8,9 +8,14 @@
 //!   capability id and fallback policy.
 //! - `All::Fn()` is the static descriptor table sorted by wire;
 //!   `Find::Fn(wire)` binary-searches it and returns the descriptor for a wire
-//!   method string or `None` when unsupported. The table's strict ascending
-//!   order, `wire == channel.AsStr()` agreement and lane derivation from
-//!   `channel.Priority()` are asserted by const evaluation in `All.rs`.
+//!   method string or `None` when unsupported.
+//! - The table is not hand-declared row by row: `Rows::ROWS` authors only the
+//!   per-command policy (`channel`, `args`, `result_layout`, `target`,
+//!   `capability`), and `Expand::All()` derives `wire` from `channel.AsStr()`,
+//!   `lane` from `channel.Priority()` and the fixed
+//!   `result`/`cancel`/`feature_gate`/`fallback` columns at compile time. The
+//!   strict ascending order, capability naming policy and argument-shape
+//!   invariants are const-evaluated by `Expand::Valid` in `All.rs`.
 //!
 //! ## Limits
 //!
@@ -34,8 +39,14 @@ pub mod CancelPolicy;
 
 pub mod CommandDescriptor;
 
+pub mod Expand;
+
 pub mod Find;
 
 pub mod Lane;
 
 pub mod ResultKind;
+
+pub mod Row;
+
+pub mod Rows;

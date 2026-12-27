@@ -2,14 +2,20 @@
 
 /// Resolves the product URI scheme from `ProductURLProtocol` (runtime env
 /// overrides the generated environment table), lowercased and validated,
-/// falling back to `fiddee`.
+/// falling back to the generated `ProductUrlProtocol` identity constant.
 pub fn Fn() -> String {
 	let Candidate = crate::LandFixTier::Resolve("ProductUrlProtocol")
-		.unwrap_or_else(|| "fiddee".to_string());
+		.unwrap_or_else(|| {
+			Common::Generated::ProductIdentity::ProductUrlProtocol.to_string()
+		});
 
 	let Normalized = Candidate.trim().to_ascii_lowercase();
 
-	if IsScheme::Fn(&Normalized) { Normalized } else { "fiddee".to_string() }
+	if IsScheme::Fn(&Normalized) {
+		Normalized
+	} else {
+		Common::Generated::ProductIdentity::ProductUrlProtocol.to_string()
+	}
 }
 
 use std::{

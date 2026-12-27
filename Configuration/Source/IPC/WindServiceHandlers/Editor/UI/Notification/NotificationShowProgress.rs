@@ -41,6 +41,32 @@ pub async fn Fn(
 
 	let ID = NewID::Fn::Fn("progress");
 
+	// With `ReactorNotificationProgress` the actor owns the active item and
+	// emits the begin event; `false` is the explicit passthrough fallback to
+	// the legacy inline emit (unknown/closed actor).
+	#[cfg(feature = "ReactorNotificationProgress")]
+	{
+		if !crate::IPC::NotificationProgress::Begin(
+			&ApplicationHandle,
+			ID.clone(),
+			Title.clone(),
+			Cancellable,
+		)
+		.await
+		{
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&ApplicationHandle,
+				SkyEvent::Enum::NotificationProgressBegin.AsStr(),
+				json!({
+					"cancellable": Cancellable,
+					"id": ID,
+					"title": Title,
+				}),
+			);
+		}
+	}
+
+	#[cfg(not(feature = "ReactorNotificationProgress"))]
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
 		SkyEvent::Enum::NotificationProgressBegin.AsStr(),

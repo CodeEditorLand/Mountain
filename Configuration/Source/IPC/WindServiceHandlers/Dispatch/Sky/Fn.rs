@@ -206,7 +206,8 @@ pub async fn Fn(
 	// `__CEL_SERVICES__.SCM` exists, so the replay may arrive before the
 	// workbench has finished booting.
 	let SCMCommandPayloads:Vec<Value> =
-		crate::Track::Effect::CreateEffectForRequest::SCM::Replay::Snapshot();
+		crate::Track::Effect::CreateEffectForRequest::SCM::Replay::Snapshot()
+			.await;
 
 	for Payload in SCMCommandPayloads {
 		if ApplicationHandle.emit("sky://scm/command", Payload).is_ok() {

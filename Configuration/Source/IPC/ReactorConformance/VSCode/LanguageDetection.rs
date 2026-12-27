@@ -8,17 +8,19 @@
 //!   languageDetectionWorkerServiceImpl::LanguageDetectionService::
 //!   getLanguageId::Fn` against expectations derived from the vendored built-in
 //!   language contributions under `Dependency/Microsoft/Dependency/
-//!   Editor/extensions/*/package.json` (`contributes.languages[].extensions`
-//!   and `.filenames`) and `vs/editor/common/services/
-//!   languagesAssociations.ts` (lowercased path at :164, exact filename match
-//!   at :201-205/:227-230, longest extension suffix at :217-224), cited per
-//!   check.
+//!   Editor/extensions/*/package.json` (`contributes.languages[].extensions`,
+//!   `.filenames` and `.filenamePatterns`) projected through the generated
+//!   typed tables, and `vs/editor/common/services/ languagesAssociations.ts`
+//!   (lowercased path at :164, exact filename match at :201-205/:227-230,
+//!   longest filename-pattern match at :207-215, longest extension suffix at
+//!   :217-224, last registered wins at :196-199), cited per check.
 //!
 //! ## Limits
 //!
-//! - Built-in associations only: runtime-registered languages,
-//!   `filenamePatterns` globs, first-line/shebang detection and file content
-//!   are not consulted by the helper and are not asserted.
+//! - Built-in plus supplemental path associations only: runtime-registered
+//!   languages, first-line/shebang detection and file content are not consulted
+//!   by the helper and are not asserted; runtime extension resolution is
+//!   covered by `LanguageIDForPath` unit tests.
 //! - The `"plaintext"` fallback is Land's documented return for an unknown
 //!   association; VS Code's `getLanguageIds` yields `unknown` and the language
 //!   service falls back to `plaintext`.
@@ -142,6 +144,102 @@ pub fn Fn() -> Suite {
 			] {
 				assert_eq!(GetLanguageId(Path::new(Path)), Expected, "{Path}");
 			}
+		},
+	));
+
+	// Oracle: `languagesAssociations.ts`:207-215 (longest pattern match before
+	// extension) and the generated `filenamePatterns` rows from the vendored
+	// manifests (`docker`, `dotenv`, `typescript-basics`, `git-base`,
+	// `groovy`, `prompt-basics`, `markdown-basics`, `docker-compose`); the
+	// supplemental manifest contributes the marketplace-only TOML language
+	// Land's built-in lexer recognizes.
+	Checks.push(Verify(
+		"built-in-filename-pattern-and-supplemental-associations",
+		Surface,
+		Family,
+		|| {
+			for (Path, Expected) in [
+				("Dockerfile.dev", "dockerfile"),
+				("Containerfile.prod", "dockerfile"),
+				("project/.env.local", "dotenv"),
+				("tsconfig.build.json", "jsonc"),
+				("jsconfig.test.json", "jsonc"),
+				("compose.yml", "dockercompose"),
+				("compose.override.yaml", "dockercompose"),
+				("docker-compose.dev.yml", "dockercompose"),
+				("Jenkinsfile.prod", "groovy"),
+				(".github/agents/reviewer.md", "chatagent"),
+				("repo/.github/agents/reviewer.md", "chatagent"),
+				("repo/.claude/rules/style.md", "instructions"),
+				("repo/.cursor/rules/style.mdc", "markdown"),
+				("repo/.git/config", "properties"),
+				("repo/rebase-merge/done", "git-rebase"),
+				("repo/.github/hooks/pre-commit.json", "jsonc"),
+				("Cargo.toml", "toml"),
+			] {
+				assert_eq!(GetLanguageId(Path::new(Path)), Expected, "{Path}");
+			}
+		},
+	));
+
+	// Oracle: the generated typed projection is the single owner of the
+	// built-in association tables; counts, ordering and representative rows
+	// must match the vendored manifest projection (342 distinct built-in
+	// extensions plus the supplemental `.toml` row, 71 exact filenames and 26
+	// filename patterns).
+	Checks.push(Verify(
+		"generated-language-association-tables",
+		Surface,
+		Family,
+		|| {
+			use crate::Generated_Fact_LanguageAssociations as Tables;
+
+			assert_eq!(Tables::COUNTS.Extensions, Tables::EXTENSIONS.len());
+
+			assert_eq!(Tables::COUNTS.Filenames, Tables::FILENAMES.len());
+
+			assert_eq!(
+				Tables::COUNTS.FilenamePatterns,
+				Tables::FILENAME_PATTERNS.len()
+			);
+
+			assert_eq!(Tables::COUNTS.Aliases, Tables::ALIASES.len());
+
+			assert_eq!(Tables::COUNTS.Languages, Tables::LANGUAGE_IDS.len());
+
+			assert_eq!(Tables::COUNTS.Extensions, 343);
+
+			assert_eq!(Tables::COUNTS.Filenames, 71);
+
+			assert_eq!(Tables::COUNTS.FilenamePatterns, 26);
+
+			assert!(Tables::ALIASES.windows(2).all(|Pair| {
+				Pair[0].Alias.as_str() < Pair[1].Alias.as_str()
+			}));
+
+			assert!(
+				Tables::LANGUAGE_IDS
+					.windows(2)
+					.all(|Pair| { Pair[0].as_str() < Pair[1].as_str() })
+			);
+
+			assert!(Tables::LANGUAGE_IDS.contains(&"plaintext"));
+
+			assert!(Tables::LANGUAGE_IDS.contains(&"toml"));
+
+			assert!(Tables::EXTENSIONS.iter().any(|Row| {
+				Row.Extension == ".toml" && Row.Language == "toml"
+			}));
+
+			assert!(Tables::FILENAMES.iter().any(|Row| {
+				Row.Filename == "tsconfig.json" && Row.Language == "jsonc"
+			}));
+
+			assert!(Tables::FILENAME_PATTERNS.iter().any(|Row| {
+				Row.Pattern == "tsconfig.*.json"
+					&& Row.Language == "jsonc"
+					&& !Row.OnPath
+			}));
 		},
 	));
 

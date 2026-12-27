@@ -1,8 +1,20 @@
 //! # LibraryMountain::IPC::ReactorCommands::Test::DescriptorsMatchChannels: descriptor table agrees with Common channels
+//!
+//! ## Contract
+//!
+//! - The test derives every expected column from canonical facts or descriptor
+//!   invariants instead of mirroring the table: `wire` from `channel.AsStr()`,
+//!   `lane` from `channel.Priority()`, fixed policy from the table constants,
+//!   and authored policy by comparing the expanded descriptor with the
+//!   `Rows::ROWS` source row it came from.
+//! - Strict ascending wire order, unique channels/wires, capability naming
+//!   policy and argument-shape invariants are asserted for every row.
+//! - Argument-shape assertions below pin the decode contract (names, sources,
+//!   kinds, required flags) of the authored rows.
 
 #[test]
 fn Fn() {
-	use std::str::FromStr;
+	use std::{collections::BTreeSet, str::FromStr};
 
 	use Common::IPC::Channel::Enum as Channel;
 
@@ -11,14 +23,23 @@ fn Fn() {
 		ArgKind,
 		ArgSource,
 		CancelPolicy,
+		Expand,
 		Find,
 		Lane,
 		ResultKind,
+		Rows,
 	};
 
 	let Descriptors = All::Fn();
 
-	assert_eq!(Descriptors.len(), 12);
+	// One expanded descriptor per authored source row.
+	assert_eq!(Descriptors.len(), Rows::ROWS.len());
+	assert_eq!(Descriptors.len(), Expand::ROW_COUNT);
+	assert_eq!(Expand::All().len(), Descriptors.len());
+
+	// Every authored row satisfies the same const-evaluated invariants the
+	// table's compile-time assertion checks.
+	assert!(Expand::Valid(Rows::ROWS));
 
 	// The table MUST be strictly sorted by wire so `Find::Fn` can
 	// binary-search.
@@ -31,126 +52,69 @@ fn Fn() {
 		);
 	}
 
-	let Expected = [
-		(
-			Store::Foundation::Vocabulary::IPC::File_Clone_File,
-			Channel::FileCloneFile,
-			"file:cloneFile",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
-			Lane::Enum::Normal,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Copy,
-			Channel::FileCopy,
-			"file:copy",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Delete,
-			Channel::FileDelete,
-			"file:delete",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Exists,
-			Channel::FileExists,
-			"file:exists",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Mkdir,
-			Channel::FileMkdir,
-			"file:mkdir",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Move,
-			Channel::FileMove,
-			"file:move",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
-			Channel::FileReadFile,
-			"file:readFile",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Readdir,
-			Channel::FileReaddir,
-			"file:readdir",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn",
-			Lane::Enum::Normal,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Realpath,
-			Channel::FileRealpath,
-			"file:realpath",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath::Fn",
-			Lane::Enum::Normal,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Rename,
-			Channel::FileRename,
-			"file:rename",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Stat,
-			Channel::FileStat,
-			"file:stat",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn",
-			Lane::Enum::High,
-		),
-		(
-			Store::Foundation::Vocabulary::IPC::File_Write_File,
-			Channel::FileWriteFile,
-			"file:writeFile",
-			"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWriteNative::Fn",
-			Lane::Enum::High,
-		),
-	];
+	let mut Seen_Wires = BTreeSet::new();
+	let mut Seen_Channels = BTreeSet::new();
 
-	for (Descriptor, (Wire, ChannelVariant, WireText, Target, ExpectedLane)) in
-		Descriptors.iter().zip(Expected.iter())
-	{
-		assert_eq!(Descriptor.wire, *Wire);
+	for (Descriptor, Source) in Descriptors.iter().zip(Rows::ROWS.iter()) {
+		// The expansion is a pure projection of the authored row.
+		assert_eq!(Descriptor.channel, Source.channel);
+		assert_eq!(Descriptor.args.len(), Source.args.len());
+		assert_eq!(Descriptor.result_layout, Source.result_layout);
+		assert_eq!(Descriptor.target, Source.target);
+		assert_eq!(
+			Descriptor.capability,
+			Reactor::Capability::Capability::new(Source.capability)
+		);
 
-		assert_eq!(Descriptor.wire, *WireText);
-
-		assert_eq!(Descriptor.channel, *ChannelVariant);
-
+		// Derived wire and lane agree with the canonical channel table.
+		assert_eq!(Descriptor.wire, Descriptor.channel.AsStr());
+		assert_eq!(Descriptor.wire, Source.channel.AsStr());
 		assert_eq!(
 			Channel::from_str(Descriptor.wire).unwrap(),
 			Descriptor.channel
 		);
-
-		assert_eq!(Descriptor.channel.AsStr(), Descriptor.wire);
-
 		assert_eq!(
 			Descriptor.lane,
 			Lane::Enum::from(Descriptor.channel.Priority())
 		);
+		assert_eq!(
+			Descriptor.lane,
+			Lane::Enum::From_Priority(Descriptor.channel.Priority())
+		);
 
-		assert_eq!(Descriptor.lane, *ExpectedLane);
-
+		// Fixed table policy is derived, never authored per row.
 		assert_eq!(Descriptor.result, ResultKind::Enum::Json);
-
 		assert_eq!(Descriptor.cancel, CancelPolicy::Enum::None);
-
+		assert_eq!(Descriptor.feature_gate, Some(Expand::FEATURE_GATE));
 		assert_eq!(Descriptor.feature_gate, Some("ReactorCommands"));
+		assert_eq!(Descriptor.fallback, Reactor::Capability::Fallback::Legacy);
 
-		assert_eq!(Descriptor.target, *Target);
-
+		// Authored metadata is non-empty and follows the capability policy.
+		assert!(!Descriptor.target.is_empty());
 		assert!(!Descriptor.result_layout.is_empty());
+		assert!(Expand::Capability_Valid(
+			Descriptor.channel,
+			Descriptor.capability.as_str()
+		));
 
+		// Wires and channels are unique, and every wire resolves to this row.
+		assert!(
+			Seen_Wires.insert(Descriptor.wire),
+			"duplicate wire {}",
+			Descriptor.wire
+		);
+		assert!(
+			Seen_Channels.insert(Descriptor.channel.Name()),
+			"duplicate channel {}",
+			Descriptor.channel.Name()
+		);
+		assert!(std::ptr::eq(
+			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
+			Descriptor
+		));
+	}
+
+	for Descriptor in Descriptors {
 		let Two_Path = matches!(
 			Descriptor.channel,
 			Channel::FileCloneFile
@@ -231,38 +195,7 @@ fn Fn() {
 
 			assert!(!Descriptor.args[1].required);
 		}
-
-		assert!(std::ptr::eq(
-			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
-			Descriptor
-		));
 	}
-
-	// Channel::Priority classifies the mutating commands and readFile/stat/
-	// exists/writeFile High; cloneFile/readdir/realpath Normal.
-	assert_eq!(Descriptors[0].lane, Lane::Enum::Normal);
-
-	assert_eq!(Descriptors[1].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[2].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[3].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[4].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[5].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[6].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[7].lane, Lane::Enum::Normal);
-
-	assert_eq!(Descriptors[8].lane, Lane::Enum::Normal);
-
-	assert_eq!(Descriptors[9].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[10].lane, Lane::Enum::High);
-
-	assert_eq!(Descriptors[11].lane, Lane::Enum::High);
 
 	// Wires still served by the default dispatcher are not registered here.
 	for Unsupported in [
@@ -279,4 +212,56 @@ fn Fn() {
 			"{Unsupported} must stay on the default dispatcher"
 		);
 	}
+}
+
+/// The file capability policy accepts the dotted wire and the three documented
+/// verb shortenings, and rejects every other spelling.
+#[test]
+fn Capability_Policy_Matches_File_Wires() {
+	use Common::IPC::Channel::Enum as Channel;
+
+	use super::super::Descriptor::Expand;
+
+	for Channel in [
+		Channel::FileCloneFile,
+		Channel::FileCopy,
+		Channel::FileDelete,
+		Channel::FileExists,
+		Channel::FileMkdir,
+		Channel::FileMove,
+		Channel::FileReadFile,
+		Channel::FileReaddir,
+		Channel::FileRealpath,
+		Channel::FileRename,
+		Channel::FileStat,
+		Channel::FileWriteFile,
+	] {
+		let Wire = Channel.AsStr();
+
+		assert!(
+			Expand::Capability_Valid(Channel, &Wire.replace(':', ".")),
+			"{Wire} accepts its dotted wire as capability"
+		);
+
+		assert!(
+			!Expand::Capability_Valid(Channel, "bogus.capability"),
+			"{Wire} rejects an unrelated capability"
+		);
+	}
+
+	assert!(Expand::Capability_Valid(Channel::FileCloneFile, "file.clone"));
+	assert!(Expand::Capability_Valid(Channel::FileReadFile, "file.read"));
+	assert!(Expand::Capability_Valid(Channel::FileWriteFile, "file.write"));
+
+	assert!(!Expand::Capability_Valid(
+		Channel::FileCloneFile,
+		"file.cloneFile"
+	));
+	assert!(!Expand::Capability_Valid(Channel::FileCopy, "file.copyFile"));
+	assert!(!Expand::Capability_Valid(Channel::FileReadFile, "file.readFile"));
+	assert!(!Expand::Capability_Valid(
+		Channel::FileWriteFile,
+		"file.writeFile"
+	));
+	assert!(!Expand::Capability_Valid(Channel::FileDelete, "file.remove"));
 }

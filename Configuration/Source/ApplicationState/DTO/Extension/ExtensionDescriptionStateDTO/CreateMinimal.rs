@@ -21,6 +21,8 @@ impl Struct {
 
 			AiKey:None,
 
+			Api:None,
+
 			Browser:None,
 
 			Bugs:None,
@@ -80,6 +82,8 @@ impl Struct {
 			Pinned:false,
 
 			PreRelease:false,
+
+			Preview:None,
 
 			PublisherID:None,
 

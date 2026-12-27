@@ -626,17 +626,44 @@ pub(crate) async fn Fn(
 					},
 				);
 
-				match crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
-					&Identifier,
+				// Opt-in `ReactorExtensionState` + `LAND_EXTENSION_INSTALL_PROACTOR`:
+				// single-flight the gallery download through the bounded
+				// proactor; otherwise keep the direct download unchanged.
+				#[cfg(feature = "ReactorExtensionState")]
+				let Downloaded =
+					if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled()
+					{
+						crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
+							&Identifier,
+							&Version,
+							&TargetPlatform,
+							&Options,
+						)
+						.await
+					} else {
+						crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
+							&Identifier,
+							&Version,
+							&TargetPlatform,
+							&Options,
+						)
+						.await
+					};
 
-					&Version,
+				#[cfg(not(feature = "ReactorExtensionState"))]
+				let Downloaded =
+					crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
+						&Identifier,
 
-					&TargetPlatform,
+						&Version,
 
-					&Options,
-				)
-				.await
-				{
+						&TargetPlatform,
+
+						&Options,
+					)
+					.await;
+
+				match Downloaded {
 					Ok(URI) => Some(Ok(URI)),
 
 					Err(Why) => {
@@ -777,7 +804,27 @@ pub(crate) async fn Fn(
 					ExtID
 				);
 
-				match crate::ExtensionManagement::Gallery::API::Download::Download::Fn(&ExtID, "").await {
+				#[cfg(feature = "ReactorExtensionState")]
+				let Reinstall_Download =
+					if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled()
+					{
+						crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
+							&ExtID,
+							"",
+							"",
+							&crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::default(),
+						)
+						.await
+					} else {
+						crate::ExtensionManagement::Gallery::API::Download::Download::Fn(&ExtID, "")
+							.await
+					};
+
+				#[cfg(not(feature = "ReactorExtensionState"))]
+				let Reinstall_Download =
+					crate::ExtensionManagement::Gallery::API::Download::Download::Fn(&ExtID, "").await;
+
+				match Reinstall_Download {
 					Ok(URI) => {
 						Some(
 							ExtensionInstall::Fn::Fn(

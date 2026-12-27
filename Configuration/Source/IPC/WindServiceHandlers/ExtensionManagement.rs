@@ -27,6 +27,12 @@ pub mod ExtensionLock;
 
 pub mod Extensions;
 
+/// Opt-in `ReactorExtensionState`: bounded single-flight extension
+/// install/download proactor (runtime-gated by
+/// `LAND_EXTENSION_INSTALL_PROACTOR`; legacy handlers stay the default).
+#[cfg(feature = "ReactorExtensionState")]
+pub mod InstallProactor;
+
 /// Extension tips channel (`extensionTipsService`).
 pub mod ExtensionTipsService;
 

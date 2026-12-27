@@ -79,3 +79,8 @@ pub mod ReactorObservation;
 /// Opt-in typed descriptors and proactors for non-file IPC domains.
 #[cfg(feature = "ReactorDomainCommands")]
 pub mod ReactorDomainCommands;
+
+/// Opt-in single-owner notification/progress actor with coalescing, dedup,
+/// lazy expiry, cancellation and bounded history.
+#[cfg(feature = "ReactorNotificationProgress")]
+pub mod NotificationProgress;

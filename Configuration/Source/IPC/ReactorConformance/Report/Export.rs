@@ -49,10 +49,38 @@
 //! and then verifies that the committed bytes equal the current export. No
 //! certificate list is maintained by hand.
 //!
+//! ## Canonical provenance
+//!
+//! The manifest is the recorded evidence of a compiled report; it is not a
+//! `Land.Certificate/1` envelope. The Maintain domain `Maintain.Conformance`
+//! (`Element/Maintain/Configuration/Source/Derivation/Conformance.rs`) reads
+//! this deterministic manifest and its conformance sources, validates the
+//! recorded shape, counts and exactness semantics, and emits the canonical
+//! `Certificates.certificate.json` certificate in the same `Generated/`
+//! directory. That certificate records
+//! `Metadata.BehaviouralSuitesExecuted = false` and
+//! `Metadata.Evidence = "RecordedManifestOnly"`: it attests the recorded
+//! manifest bytes and verdicts without running or re-certifying any suite.
+//!
+//! After refreshing this manifest with the gated test command above, re-emit
+//! the canonical certificate and the provenance manifest:
+//!
+//! ```text
+//! cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance
+//! cargo run -q -p Maintain -- Provenance
+//! ```
+//!
+//! `Maintain Derivations Check` and `Maintain Gate` (`ConformanceGate`)
+//! report the certificate as stale when the manifest or any covered
+//! conformance source changes; the certificate is never refreshed by hand.
+//!
 //! ## Limits
 //!
 //! - The manifest is evidence of the compiled report, not an independent
 //!   oracle: it cannot certify anything the suites did not already earn.
+//! - The canonical certificate beside the manifest attests recorded manifest
+//!   bytes only; refreshing the manifest still requires running the suites in
+//!   the full backend configuration with `LAND_CONFORMANCE_WRITE=1`.
 //! - `Json()`, `Write_Committed()` and `Write_Requested()` snapshot
 //!   `Report::Current()` for the compiled feature set. A manifest refreshed in
 //!   one feature configuration (for example `ReactorBackend` with default

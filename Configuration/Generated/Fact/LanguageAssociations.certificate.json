@@ -1,0 +1,72 @@
+{
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.LanguageAssociations",
+  "Generator": "Maintain LanguageAssociations",
+  "Version": "language-associations/1",
+  "Input": "5e442e599b8eb715d499937f3b4abf33e4fc4a11697b5ae0c679dd47af5cac76",
+  "Key": "5e442e599b8eb715d499937f3b4abf33e4fc4a11697b5ae0c679dd47af5cac76",
+  "Dependencies": [],
+  "Stages": [],
+  "Inputs": [
+    {
+      "Path": "Element/Rest/Generated/Fact/contributions.json",
+      "Kind": "File",
+      "Sha256": "cfa33f7df3a1f71644745b1deb468682bb91b8d688e7ab70fd4a29287ec718e2",
+      "Bytes": 8085878
+    },
+    {
+      "Path": "Element/Mountain/Configuration/LanguageAssociations.json",
+      "Kind": "File",
+      "Sha256": "cef6fc04b1b0ff79bb7912cc0fcd7ebe8720f7283935f8d499a493a91134843b",
+      "Bytes": 1610
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+      "Kind": "File",
+      "Sha256": "3770e0e9106b50ce979b1009c308e2702746572870b39bda741f2a8534533378",
+      "Bytes": 36376,
+      "Policy": "CheckedIn"
+    }
+  ],
+  "Findings": [],
+  "Invariants": [
+    {
+      "Id": "Schema",
+      "Ok": true,
+      "Detail": "Land.LanguageAssociations/1"
+    },
+    {
+      "Id": "Digest",
+      "Ok": true,
+      "Detail": "e517b9d8b64624d3896eee3e605f5c9b290e4d5cddc87a66794ec32320fc0048"
+    },
+    {
+      "Id": "Counts",
+      "Ok": true,
+      "Detail": "extensions=343 filenames=71 patterns=26 aliases=143 languages=76 supplemental=1"
+    },
+    {
+      "Id": "Tables",
+      "Ok": true,
+      "Detail": "extensions=343 filenames=71 patterns=26 aliases=143 languages=76 sorted=true"
+    }
+  ],
+  "Regen": "cargo run -q -p Maintain -- LanguageAssociations",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "Counts": {
+      "Aliases": 143,
+      "Extensions": 343,
+      "FilenamePatterns": 26,
+      "Filenames": 71,
+      "Languages": 76,
+      "Supplemental": 1
+    },
+    "Digest": "e517b9d8b64624d3896eee3e605f5c9b290e4d5cddc87a66794ec32320fc0048",
+    "Findings": 0,
+    "Schema": "Land.LanguageAssociations/1"
+  }
+}

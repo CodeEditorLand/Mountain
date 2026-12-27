@@ -30,6 +30,27 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let ID = ArgString(&Arguments, 0);
 
+	// With `ReactorNotificationProgress` the actor flushes any pending
+	// coalesced update before the end event and removes the active item.
+	// `false` keeps the legacy inline emit for ids the actor does not own (or
+	// a closed actor).
+	#[cfg(feature = "ReactorNotificationProgress")]
+	{
+		if !crate::IPC::NotificationProgress::End(
+			&ApplicationHandle,
+			ID.clone(),
+		)
+		.await
+		{
+			let _ = crate::IPC::SkyEmit::LogSkyEmit(
+				&ApplicationHandle,
+				SkyEvent::Enum::NotificationProgressEnd.AsStr(),
+				json!({ "id": ID }),
+			);
+		}
+	}
+
+	#[cfg(not(feature = "ReactorNotificationProgress"))]
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
 		SkyEvent::Enum::NotificationProgressEnd.AsStr(),
