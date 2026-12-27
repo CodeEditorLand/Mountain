@@ -474,7 +474,7 @@ pub fn Fn(
 
 use tauri::App;
 
-/// Registers `tauri-plugin-fs` only when the `PluginFs` feature is on.
+/// Registers `tauri-plugin-fs` only when the `PluginFS` feature is on.
 ///
 /// Land's dialogs use `tauri_plugin_dialog`'s Rust-side `DialogExt`; no
 /// frontend code invokes `plugin:fs|*`, and without a capability those
@@ -482,15 +482,15 @@ use tauri::App;
 /// unregistered lets LTO drop its invoke dispatcher and command wrappers
 /// from the release binary. `tauri-plugin-fs` itself stays linked through
 /// `tauri-plugin-dialog` for `FilePath`/scope types.
-#[cfg(feature = "PluginFs")]
+#[cfg(feature = "PluginFS")]
 fn WithFSPlugin<R:tauri::Runtime>(
 	Builder:tauri::Builder<R>,
 ) -> tauri::Builder<R> {
 	Builder.plugin(tauri_plugin_fs::init())
 }
 
-/// No-op when `PluginFs` is off (the default).
-#[cfg(not(feature = "PluginFs"))]
+/// No-op when `PluginFS` is off (the default).
+#[cfg(not(feature = "PluginFS"))]
 fn WithFSPlugin<R:tauri::Runtime>(
 	Builder:tauri::Builder<R>,
 ) -> tauri::Builder<R> {

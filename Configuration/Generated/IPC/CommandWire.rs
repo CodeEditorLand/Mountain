@@ -268,7 +268,7 @@ pub enum DomainCommand {
 
 	/// `debug:asDebugSourceUri`
 	#[serde(rename = "debug:asDebugSourceUri")]
-	DebugAsDebugSourceUri,
+	DebugAsDebugSourceURI,
 
 	/// `debug:getBreakpoints`
 	#[serde(rename = "debug:getBreakpoints")]
@@ -360,203 +360,203 @@ pub enum DomainCommand {
 
 	/// `localPty:acceptDetachInstanceReply`
 	#[serde(rename = "localPty:acceptDetachInstanceReply")]
-	LocalPtyAcceptDetachInstanceReply,
+	LocalPTYAcceptDetachInstanceReply,
 
 	/// `localPty:acknowledgeDataEvent`
 	#[serde(rename = "localPty:acknowledgeDataEvent")]
-	LocalPtyAcknowledgeDataEvent,
+	LocalPTYAcknowledgeDataEvent,
 
 	/// `localPty:attachToProcess`
 	#[serde(rename = "localPty:attachToProcess")]
-	LocalPtyAttachToProcess,
+	LocalPTYAttachToProcess,
 
 	/// `localPty:clearBuffer`
 	#[serde(rename = "localPty:clearBuffer")]
-	LocalPtyClearBuffer,
+	LocalPTYClearBuffer,
 
 	/// `localPty:createProcess`
 	#[serde(rename = "localPty:createProcess")]
-	LocalPtyCreateProcess,
+	LocalPTYCreateProcess,
 
 	/// `localPty:detachFromProcess`
 	#[serde(rename = "localPty:detachFromProcess")]
-	LocalPtyDetachFromProcess,
+	LocalPTYDetachFromProcess,
 
 	/// `localPty:dispose`
 	#[serde(rename = "localPty:dispose")]
-	LocalPtyDispose,
+	LocalPTYDispose,
 
 	/// `localPty:freePortKillProcess`
 	#[serde(rename = "localPty:freePortKillProcess")]
-	LocalPtyFreePortKillProcess,
+	LocalPTYFreePortKillProcess,
 
 	/// `localPty:getBackendOS`
 	#[serde(rename = "localPty:getBackendOS")]
-	LocalPtyGetBackendOS,
+	LocalPTYGetBackendOS,
 
 	/// `localPty:getCwd`
 	#[serde(rename = "localPty:getCwd")]
-	LocalPtyGetCwd,
+	LocalPTYGetCWD,
 
 	/// `localPty:getDefaultSystemShell`
 	#[serde(rename = "localPty:getDefaultSystemShell")]
-	LocalPtyGetDefaultSystemShell,
+	LocalPTYGetDefaultSystemShell,
 
 	/// `localPty:getEnvironment`
 	#[serde(rename = "localPty:getEnvironment")]
-	LocalPtyGetEnvironment,
+	LocalPTYGetEnvironment,
 
 	/// `localPty:getInitialCwd`
 	#[serde(rename = "localPty:getInitialCwd")]
-	LocalPtyGetInitialCwd,
+	LocalPTYGetInitialCWD,
 
 	/// `localPty:getLatency`
 	#[serde(rename = "localPty:getLatency")]
-	LocalPtyGetLatency,
+	LocalPTYGetLatency,
 
 	/// `localPty:getPerformanceMarks`
 	#[serde(rename = "localPty:getPerformanceMarks")]
-	LocalPtyGetPerformanceMarks,
+	LocalPTYGetPerformanceMarks,
 
 	/// `localPty:getProfiles`
 	#[serde(rename = "localPty:getProfiles")]
-	LocalPtyGetProfiles,
+	LocalPTYGetProfiles,
 
 	/// `localPty:getRevivedPtyNewId`
 	#[serde(rename = "localPty:getRevivedPtyNewId")]
-	LocalPtyGetRevivedPtyNewId,
+	LocalPTYGetRevivedPTYNewID,
 
 	/// `localPty:getTerminalLayoutInfo`
 	#[serde(rename = "localPty:getTerminalLayoutInfo")]
-	LocalPtyGetTerminalLayoutInfo,
+	LocalPTYGetTerminalLayoutInfo,
 
 	/// `localPty:getWslPath`
 	#[serde(rename = "localPty:getWslPath")]
-	LocalPtyGetWslPath,
+	LocalPTYGetWslPath,
 
 	/// `localPty:input`
 	#[serde(rename = "localPty:input")]
-	LocalPtyInput,
+	LocalPTYInput,
 
 	/// `localPty:installAutoReply`
 	#[serde(rename = "localPty:installAutoReply")]
-	LocalPtyInstallAutoReply,
+	LocalPTYInstallAutoReply,
 
 	/// `localPty:listProcesses`
 	#[serde(rename = "localPty:listProcesses")]
-	LocalPtyListProcesses,
+	LocalPTYListProcesses,
 
 	/// `localPty:orphanQuestionReply`
 	#[serde(rename = "localPty:orphanQuestionReply")]
-	LocalPtyOrphanQuestionReply,
+	LocalPTYOrphanQuestionReply,
 
 	/// `localPty:processBinary`
 	#[serde(rename = "localPty:processBinary")]
-	LocalPtyProcessBinary,
+	LocalPTYProcessBinary,
 
 	/// `localPty:reduceConnectionGraceTime`
 	#[serde(rename = "localPty:reduceConnectionGraceTime")]
-	LocalPtyReduceConnectionGraceTime,
+	LocalPTYReduceConnectionGraceTime,
 
 	/// `localPty:refreshProperty`
 	#[serde(rename = "localPty:refreshProperty")]
-	LocalPtyRefreshProperty,
+	LocalPTYRefreshProperty,
 
 	/// `localPty:requestDetachInstance`
 	#[serde(rename = "localPty:requestDetachInstance")]
-	LocalPtyRequestDetachInstance,
+	LocalPTYRequestDetachInstance,
 
 	/// `localPty:resize`
 	#[serde(rename = "localPty:resize")]
-	LocalPtyResize,
+	LocalPTYResize,
 
 	/// `localPty:reviveTerminalProcesses`
 	#[serde(rename = "localPty:reviveTerminalProcesses")]
-	LocalPtyReviveTerminalProcesses,
+	LocalPTYReviveTerminalProcesses,
 
 	/// `localPty:sendSignal`
 	#[serde(rename = "localPty:sendSignal")]
-	LocalPtySendSignal,
+	LocalPTYSendSignal,
 
 	/// `localPty:serializeTerminalState`
 	#[serde(rename = "localPty:serializeTerminalState")]
-	LocalPtySerializeTerminalState,
+	LocalPTYSerializeTerminalState,
 
 	/// `localPty:setActive`
 	#[serde(rename = "localPty:setActive")]
-	LocalPtySetActive,
+	LocalPTYSetActive,
 
 	/// `localPty:setCwd`
 	#[serde(rename = "localPty:setCwd")]
-	LocalPtySetCwd,
+	LocalPTYSetCWD,
 
 	/// `localPty:setInteracted`
 	#[serde(rename = "localPty:setInteracted")]
-	LocalPtySetInteracted,
+	LocalPTYSetInteracted,
 
 	/// `localPty:setNextCommandId`
 	#[serde(rename = "localPty:setNextCommandId")]
-	LocalPtySetNextCommandId,
+	LocalPTYSetNextCommandID,
 
 	/// `localPty:setParentWindow`
 	#[serde(rename = "localPty:setParentWindow")]
-	LocalPtySetParentWindow,
+	LocalPTYSetParentWindow,
 
 	/// `localPty:setShellIntegrationActive`
 	#[serde(rename = "localPty:setShellIntegrationActive")]
-	LocalPtySetShellIntegrationActive,
+	LocalPTYSetShellIntegrationActive,
 
 	/// `localPty:setTerminalLayoutInfo`
 	#[serde(rename = "localPty:setTerminalLayoutInfo")]
-	LocalPtySetTerminalLayoutInfo,
+	LocalPTYSetTerminalLayoutInfo,
 
 	/// `localPty:setUnicodeVersion`
 	#[serde(rename = "localPty:setUnicodeVersion")]
-	LocalPtySetUnicodeVersion,
+	LocalPTYSetUnicodeVersion,
 
 	/// `localPty:shellExecutionEnd`
 	#[serde(rename = "localPty:shellExecutionEnd")]
-	LocalPtyShellExecutionEnd,
+	LocalPTYShellExecutionEnd,
 
 	/// `localPty:shellExecutionStart`
 	#[serde(rename = "localPty:shellExecutionStart")]
-	LocalPtyShellExecutionStart,
+	LocalPTYShellExecutionStart,
 
 	/// `localPty:shutdown`
 	#[serde(rename = "localPty:shutdown")]
-	LocalPtyShutdown,
+	LocalPTYShutdown,
 
 	/// `localPty:shutdownAll`
 	#[serde(rename = "localPty:shutdownAll")]
-	LocalPtyShutdownAll,
+	LocalPTYShutdownAll,
 
 	/// `localPty:spawn`
 	#[serde(rename = "localPty:spawn")]
-	LocalPtySpawn,
+	LocalPTYSpawn,
 
 	/// `localPty:start`
 	#[serde(rename = "localPty:start")]
-	LocalPtyStart,
+	LocalPTYStart,
 
 	/// `localPty:uninstallAllAutoReplies`
 	#[serde(rename = "localPty:uninstallAllAutoReplies")]
-	LocalPtyUninstallAllAutoReplies,
+	LocalPTYUninstallAllAutoReplies,
 
 	/// `localPty:updateIcon`
 	#[serde(rename = "localPty:updateIcon")]
-	LocalPtyUpdateIcon,
+	LocalPTYUpdateIcon,
 
 	/// `localPty:updateProperty`
 	#[serde(rename = "localPty:updateProperty")]
-	LocalPtyUpdateProperty,
+	LocalPTYUpdateProperty,
 
 	/// `localPty:updateTitle`
 	#[serde(rename = "localPty:updateTitle")]
-	LocalPtyUpdateTitle,
+	LocalPTYUpdateTitle,
 
 	/// `localPty:write`
 	#[serde(rename = "localPty:write")]
-	LocalPtyWrite,
+	LocalPTYWrite,
 
 	/// `notification:endProgress`
 	#[serde(rename = "notification:endProgress")]
@@ -604,7 +604,7 @@ pub enum DomainCommand {
 
 	/// `process:getCpuInfo`
 	#[serde(rename = "process:getCpuInfo")]
-	ProcessGetCpuInfo,
+	ProcessGetCPUInfo,
 
 	/// `process:getExecPath`
 	#[serde(rename = "process:getExecPath")]
@@ -616,7 +616,7 @@ pub enum DomainCommand {
 
 	/// `process:getPid`
 	#[serde(rename = "process:getPid")]
-	ProcessGetPid,
+	ProcessGetPID,
 
 	/// `process:getPlatform`
 	#[serde(rename = "process:getPlatform")]
@@ -632,11 +632,11 @@ pub enum DomainCommand {
 
 	/// `scm:getSourceControls`
 	#[serde(rename = "scm:getSourceControls")]
-	ScmGetSourceControls,
+	SCMGetSourceControls,
 
 	/// `scm:setActiveProvider`
 	#[serde(rename = "scm:setActiveProvider")]
-	ScmSetActiveProvider,
+	SCMSetActiveProvider,
 
 	/// `search:cancel`
 	#[serde(rename = "search:cancel")]
@@ -878,7 +878,7 @@ impl DomainCommand {
 		Self::ConfigurationUpdate,
 		Self::ConfigurationUpdateValue,
 		Self::DebugAddBreakpoints,
-		Self::DebugAsDebugSourceUri,
+		Self::DebugAsDebugSourceURI,
 		Self::DebugGetBreakpoints,
 		Self::DebugRemoveBreakpoints,
 		Self::DecorationsClear,
@@ -901,56 +901,56 @@ impl DomainCommand {
 		Self::KeybindingLookup,
 		Self::KeybindingRemove,
 		Self::KeybindingResolve,
-		Self::LocalPtyAcceptDetachInstanceReply,
-		Self::LocalPtyAcknowledgeDataEvent,
-		Self::LocalPtyAttachToProcess,
-		Self::LocalPtyClearBuffer,
-		Self::LocalPtyCreateProcess,
-		Self::LocalPtyDetachFromProcess,
-		Self::LocalPtyDispose,
-		Self::LocalPtyFreePortKillProcess,
-		Self::LocalPtyGetBackendOS,
-		Self::LocalPtyGetCwd,
-		Self::LocalPtyGetDefaultSystemShell,
-		Self::LocalPtyGetEnvironment,
-		Self::LocalPtyGetInitialCwd,
-		Self::LocalPtyGetLatency,
-		Self::LocalPtyGetPerformanceMarks,
-		Self::LocalPtyGetProfiles,
-		Self::LocalPtyGetRevivedPtyNewId,
-		Self::LocalPtyGetTerminalLayoutInfo,
-		Self::LocalPtyGetWslPath,
-		Self::LocalPtyInput,
-		Self::LocalPtyInstallAutoReply,
-		Self::LocalPtyListProcesses,
-		Self::LocalPtyOrphanQuestionReply,
-		Self::LocalPtyProcessBinary,
-		Self::LocalPtyReduceConnectionGraceTime,
-		Self::LocalPtyRefreshProperty,
-		Self::LocalPtyRequestDetachInstance,
-		Self::LocalPtyResize,
-		Self::LocalPtyReviveTerminalProcesses,
-		Self::LocalPtySendSignal,
-		Self::LocalPtySerializeTerminalState,
-		Self::LocalPtySetActive,
-		Self::LocalPtySetCwd,
-		Self::LocalPtySetInteracted,
-		Self::LocalPtySetNextCommandId,
-		Self::LocalPtySetParentWindow,
-		Self::LocalPtySetShellIntegrationActive,
-		Self::LocalPtySetTerminalLayoutInfo,
-		Self::LocalPtySetUnicodeVersion,
-		Self::LocalPtyShellExecutionEnd,
-		Self::LocalPtyShellExecutionStart,
-		Self::LocalPtyShutdown,
-		Self::LocalPtyShutdownAll,
-		Self::LocalPtySpawn,
-		Self::LocalPtyStart,
-		Self::LocalPtyUninstallAllAutoReplies,
-		Self::LocalPtyUpdateIcon,
-		Self::LocalPtyUpdateProperty,
-		Self::LocalPtyUpdateTitle,
-		Self::LocalPtyWrite,
+		Self::LocalPTYAcceptDetachInstanceReply,
+		Self::LocalPTYAcknowledgeDataEvent,
+		Self::LocalPTYAttachToProcess,
+		Self::LocalPTYClearBuffer,
+		Self::LocalPTYCreateProcess,
+		Self::LocalPTYDetachFromProcess,
+		Self::LocalPTYDispose,
+		Self::LocalPTYFreePortKillProcess,
+		Self::LocalPTYGetBackendOS,
+		Self::LocalPTYGetCWD,
+		Self::LocalPTYGetDefaultSystemShell,
+		Self::LocalPTYGetEnvironment,
+		Self::LocalPTYGetInitialCWD,
+		Self::LocalPTYGetLatency,
+		Self::LocalPTYGetPerformanceMarks,
+		Self::LocalPTYGetProfiles,
+		Self::LocalPTYGetRevivedPTYNewID,
+		Self::LocalPTYGetTerminalLayoutInfo,
+		Self::LocalPTYGetWslPath,
+		Self::LocalPTYInput,
+		Self::LocalPTYInstallAutoReply,
+		Self::LocalPTYListProcesses,
+		Self::LocalPTYOrphanQuestionReply,
+		Self::LocalPTYProcessBinary,
+		Self::LocalPTYReduceConnectionGraceTime,
+		Self::LocalPTYRefreshProperty,
+		Self::LocalPTYRequestDetachInstance,
+		Self::LocalPTYResize,
+		Self::LocalPTYReviveTerminalProcesses,
+		Self::LocalPTYSendSignal,
+		Self::LocalPTYSerializeTerminalState,
+		Self::LocalPTYSetActive,
+		Self::LocalPTYSetCWD,
+		Self::LocalPTYSetInteracted,
+		Self::LocalPTYSetNextCommandID,
+		Self::LocalPTYSetParentWindow,
+		Self::LocalPTYSetShellIntegrationActive,
+		Self::LocalPTYSetTerminalLayoutInfo,
+		Self::LocalPTYSetUnicodeVersion,
+		Self::LocalPTYShellExecutionEnd,
+		Self::LocalPTYShellExecutionStart,
+		Self::LocalPTYShutdown,
+		Self::LocalPTYShutdownAll,
+		Self::LocalPTYSpawn,
+		Self::LocalPTYStart,
+		Self::LocalPTYUninstallAllAutoReplies,
+		Self::LocalPTYUpdateIcon,
+		Self::LocalPTYUpdateProperty,
+		Self::LocalPTYUpdateTitle,
+		Self::LocalPTYWrite,
 		Self::NotificationEndProgress,
 		Self::NotificationShow,
 		Self::NotificationShowProgress,
@@ -962,15 +962,15 @@ impl DomainCommand {
 		Self::OutputReplace,
 		Self::OutputShow,
 		Self::ProcessGetArch,
-		Self::ProcessGetCpuInfo,
+		Self::ProcessGetCPUInfo,
 		Self::ProcessGetExecPath,
 		Self::ProcessGetMemoryInfo,
-		Self::ProcessGetPid,
+		Self::ProcessGetPID,
 		Self::ProcessGetPlatform,
 		Self::ProgressBegin,
 		Self::ProgressEnd,
-		Self::ScmGetSourceControls,
-		Self::ScmSetActiveProvider,
+		Self::SCMGetSourceControls,
+		Self::SCMSetActiveProvider,
 		Self::SearchCancel,
 		Self::SearchClearCache,
 		Self::SearchFileSearch,
@@ -1047,7 +1047,7 @@ impl DomainCommand {
 			Self::ConfigurationUpdate => "configuration:update",
 			Self::ConfigurationUpdateValue => "configuration:updateValue",
 			Self::DebugAddBreakpoints => "debug:addBreakpoints",
-			Self::DebugAsDebugSourceUri => "debug:asDebugSourceUri",
+			Self::DebugAsDebugSourceURI => "debug:asDebugSourceUri",
 			Self::DebugGetBreakpoints => "debug:getBreakpoints",
 			Self::DebugRemoveBreakpoints => "debug:removeBreakpoints",
 			Self::DecorationsClear => "decorations:clear",
@@ -1070,56 +1070,56 @@ impl DomainCommand {
 			Self::KeybindingLookup => "keybinding:lookup",
 			Self::KeybindingRemove => "keybinding:remove",
 			Self::KeybindingResolve => "keybinding:resolve",
-			Self::LocalPtyAcceptDetachInstanceReply => "localPty:acceptDetachInstanceReply",
-			Self::LocalPtyAcknowledgeDataEvent => "localPty:acknowledgeDataEvent",
-			Self::LocalPtyAttachToProcess => "localPty:attachToProcess",
-			Self::LocalPtyClearBuffer => "localPty:clearBuffer",
-			Self::LocalPtyCreateProcess => "localPty:createProcess",
-			Self::LocalPtyDetachFromProcess => "localPty:detachFromProcess",
-			Self::LocalPtyDispose => "localPty:dispose",
-			Self::LocalPtyFreePortKillProcess => "localPty:freePortKillProcess",
-			Self::LocalPtyGetBackendOS => "localPty:getBackendOS",
-			Self::LocalPtyGetCwd => "localPty:getCwd",
-			Self::LocalPtyGetDefaultSystemShell => "localPty:getDefaultSystemShell",
-			Self::LocalPtyGetEnvironment => "localPty:getEnvironment",
-			Self::LocalPtyGetInitialCwd => "localPty:getInitialCwd",
-			Self::LocalPtyGetLatency => "localPty:getLatency",
-			Self::LocalPtyGetPerformanceMarks => "localPty:getPerformanceMarks",
-			Self::LocalPtyGetProfiles => "localPty:getProfiles",
-			Self::LocalPtyGetRevivedPtyNewId => "localPty:getRevivedPtyNewId",
-			Self::LocalPtyGetTerminalLayoutInfo => "localPty:getTerminalLayoutInfo",
-			Self::LocalPtyGetWslPath => "localPty:getWslPath",
-			Self::LocalPtyInput => "localPty:input",
-			Self::LocalPtyInstallAutoReply => "localPty:installAutoReply",
-			Self::LocalPtyListProcesses => "localPty:listProcesses",
-			Self::LocalPtyOrphanQuestionReply => "localPty:orphanQuestionReply",
-			Self::LocalPtyProcessBinary => "localPty:processBinary",
-			Self::LocalPtyReduceConnectionGraceTime => "localPty:reduceConnectionGraceTime",
-			Self::LocalPtyRefreshProperty => "localPty:refreshProperty",
-			Self::LocalPtyRequestDetachInstance => "localPty:requestDetachInstance",
-			Self::LocalPtyResize => "localPty:resize",
-			Self::LocalPtyReviveTerminalProcesses => "localPty:reviveTerminalProcesses",
-			Self::LocalPtySendSignal => "localPty:sendSignal",
-			Self::LocalPtySerializeTerminalState => "localPty:serializeTerminalState",
-			Self::LocalPtySetActive => "localPty:setActive",
-			Self::LocalPtySetCwd => "localPty:setCwd",
-			Self::LocalPtySetInteracted => "localPty:setInteracted",
-			Self::LocalPtySetNextCommandId => "localPty:setNextCommandId",
-			Self::LocalPtySetParentWindow => "localPty:setParentWindow",
-			Self::LocalPtySetShellIntegrationActive => "localPty:setShellIntegrationActive",
-			Self::LocalPtySetTerminalLayoutInfo => "localPty:setTerminalLayoutInfo",
-			Self::LocalPtySetUnicodeVersion => "localPty:setUnicodeVersion",
-			Self::LocalPtyShellExecutionEnd => "localPty:shellExecutionEnd",
-			Self::LocalPtyShellExecutionStart => "localPty:shellExecutionStart",
-			Self::LocalPtyShutdown => "localPty:shutdown",
-			Self::LocalPtyShutdownAll => "localPty:shutdownAll",
-			Self::LocalPtySpawn => "localPty:spawn",
-			Self::LocalPtyStart => "localPty:start",
-			Self::LocalPtyUninstallAllAutoReplies => "localPty:uninstallAllAutoReplies",
-			Self::LocalPtyUpdateIcon => "localPty:updateIcon",
-			Self::LocalPtyUpdateProperty => "localPty:updateProperty",
-			Self::LocalPtyUpdateTitle => "localPty:updateTitle",
-			Self::LocalPtyWrite => "localPty:write",
+			Self::LocalPTYAcceptDetachInstanceReply => "localPty:acceptDetachInstanceReply",
+			Self::LocalPTYAcknowledgeDataEvent => "localPty:acknowledgeDataEvent",
+			Self::LocalPTYAttachToProcess => "localPty:attachToProcess",
+			Self::LocalPTYClearBuffer => "localPty:clearBuffer",
+			Self::LocalPTYCreateProcess => "localPty:createProcess",
+			Self::LocalPTYDetachFromProcess => "localPty:detachFromProcess",
+			Self::LocalPTYDispose => "localPty:dispose",
+			Self::LocalPTYFreePortKillProcess => "localPty:freePortKillProcess",
+			Self::LocalPTYGetBackendOS => "localPty:getBackendOS",
+			Self::LocalPTYGetCWD => "localPty:getCwd",
+			Self::LocalPTYGetDefaultSystemShell => "localPty:getDefaultSystemShell",
+			Self::LocalPTYGetEnvironment => "localPty:getEnvironment",
+			Self::LocalPTYGetInitialCWD => "localPty:getInitialCwd",
+			Self::LocalPTYGetLatency => "localPty:getLatency",
+			Self::LocalPTYGetPerformanceMarks => "localPty:getPerformanceMarks",
+			Self::LocalPTYGetProfiles => "localPty:getProfiles",
+			Self::LocalPTYGetRevivedPTYNewID => "localPty:getRevivedPtyNewId",
+			Self::LocalPTYGetTerminalLayoutInfo => "localPty:getTerminalLayoutInfo",
+			Self::LocalPTYGetWslPath => "localPty:getWslPath",
+			Self::LocalPTYInput => "localPty:input",
+			Self::LocalPTYInstallAutoReply => "localPty:installAutoReply",
+			Self::LocalPTYListProcesses => "localPty:listProcesses",
+			Self::LocalPTYOrphanQuestionReply => "localPty:orphanQuestionReply",
+			Self::LocalPTYProcessBinary => "localPty:processBinary",
+			Self::LocalPTYReduceConnectionGraceTime => "localPty:reduceConnectionGraceTime",
+			Self::LocalPTYRefreshProperty => "localPty:refreshProperty",
+			Self::LocalPTYRequestDetachInstance => "localPty:requestDetachInstance",
+			Self::LocalPTYResize => "localPty:resize",
+			Self::LocalPTYReviveTerminalProcesses => "localPty:reviveTerminalProcesses",
+			Self::LocalPTYSendSignal => "localPty:sendSignal",
+			Self::LocalPTYSerializeTerminalState => "localPty:serializeTerminalState",
+			Self::LocalPTYSetActive => "localPty:setActive",
+			Self::LocalPTYSetCWD => "localPty:setCwd",
+			Self::LocalPTYSetInteracted => "localPty:setInteracted",
+			Self::LocalPTYSetNextCommandID => "localPty:setNextCommandId",
+			Self::LocalPTYSetParentWindow => "localPty:setParentWindow",
+			Self::LocalPTYSetShellIntegrationActive => "localPty:setShellIntegrationActive",
+			Self::LocalPTYSetTerminalLayoutInfo => "localPty:setTerminalLayoutInfo",
+			Self::LocalPTYSetUnicodeVersion => "localPty:setUnicodeVersion",
+			Self::LocalPTYShellExecutionEnd => "localPty:shellExecutionEnd",
+			Self::LocalPTYShellExecutionStart => "localPty:shellExecutionStart",
+			Self::LocalPTYShutdown => "localPty:shutdown",
+			Self::LocalPTYShutdownAll => "localPty:shutdownAll",
+			Self::LocalPTYSpawn => "localPty:spawn",
+			Self::LocalPTYStart => "localPty:start",
+			Self::LocalPTYUninstallAllAutoReplies => "localPty:uninstallAllAutoReplies",
+			Self::LocalPTYUpdateIcon => "localPty:updateIcon",
+			Self::LocalPTYUpdateProperty => "localPty:updateProperty",
+			Self::LocalPTYUpdateTitle => "localPty:updateTitle",
+			Self::LocalPTYWrite => "localPty:write",
 			Self::NotificationEndProgress => "notification:endProgress",
 			Self::NotificationShow => "notification:show",
 			Self::NotificationShowProgress => "notification:showProgress",
@@ -1131,15 +1131,15 @@ impl DomainCommand {
 			Self::OutputReplace => "output:replace",
 			Self::OutputShow => "output:show",
 			Self::ProcessGetArch => "process:getArch",
-			Self::ProcessGetCpuInfo => "process:getCpuInfo",
+			Self::ProcessGetCPUInfo => "process:getCpuInfo",
 			Self::ProcessGetExecPath => "process:getExecPath",
 			Self::ProcessGetMemoryInfo => "process:getMemoryInfo",
-			Self::ProcessGetPid => "process:getPid",
+			Self::ProcessGetPID => "process:getPid",
 			Self::ProcessGetPlatform => "process:getPlatform",
 			Self::ProgressBegin => "progress:begin",
 			Self::ProgressEnd => "progress:end",
-			Self::ScmGetSourceControls => "scm:getSourceControls",
-			Self::ScmSetActiveProvider => "scm:setActiveProvider",
+			Self::SCMGetSourceControls => "scm:getSourceControls",
+			Self::SCMSetActiveProvider => "scm:setActiveProvider",
 			Self::SearchCancel => "search:cancel",
 			Self::SearchClearCache => "search:clearCache",
 			Self::SearchFileSearch => "search:fileSearch",
@@ -1220,7 +1220,7 @@ pub const DOMAIN_ROWS:&[(&str, &str, &str)] = &[
 	("ConfigurationUpdate", "ConfigurationUpdate", "configuration:update"),
 	("ConfigurationUpdateValue", "ConfigurationUpdateValue", "configuration:updateValue"),
 	("DebugAddBreakpoints", "DebugAddBreakpoints", "debug:addBreakpoints"),
-	("DebugAsDebugSourceUri", "DebugAsDebugSourceURI", "debug:asDebugSourceUri"),
+	("DebugAsDebugSourceURI", "DebugAsDebugSourceURI", "debug:asDebugSourceUri"),
 	("DebugGetBreakpoints", "DebugGetBreakpoints", "debug:getBreakpoints"),
 	("DebugRemoveBreakpoints", "DebugRemoveBreakpoints", "debug:removeBreakpoints"),
 	("DecorationsClear", "DecorationsClear", "decorations:clear"),
@@ -1243,56 +1243,56 @@ pub const DOMAIN_ROWS:&[(&str, &str, &str)] = &[
 	("KeybindingLookup", "KeybindingLookup", "keybinding:lookup"),
 	("KeybindingRemove", "KeybindingRemove", "keybinding:remove"),
 	("KeybindingResolve", "KeybindingResolve", "keybinding:resolve"),
-	("LocalPtyAcceptDetachInstanceReply", "LocalPTYAcceptDetachInstanceReply", "localPty:acceptDetachInstanceReply"),
-	("LocalPtyAcknowledgeDataEvent", "LocalPTYAcknowledgeDataEvent", "localPty:acknowledgeDataEvent"),
-	("LocalPtyAttachToProcess", "LocalPTYAttachToProcess", "localPty:attachToProcess"),
-	("LocalPtyClearBuffer", "LocalPTYClearBuffer", "localPty:clearBuffer"),
-	("LocalPtyCreateProcess", "LocalPTYCreateProcess", "localPty:createProcess"),
-	("LocalPtyDetachFromProcess", "LocalPTYDetachFromProcess", "localPty:detachFromProcess"),
-	("LocalPtyDispose", "LocalPTYDispose", "localPty:dispose"),
-	("LocalPtyFreePortKillProcess", "LocalPTYFreePortKillProcess", "localPty:freePortKillProcess"),
-	("LocalPtyGetBackendOS", "LocalPTYGetBackendOS", "localPty:getBackendOS"),
-	("LocalPtyGetCwd", "LocalPTYGetCwd", "localPty:getCwd"),
-	("LocalPtyGetDefaultSystemShell", "LocalPTYGetDefaultSystemShell", "localPty:getDefaultSystemShell"),
-	("LocalPtyGetEnvironment", "LocalPTYGetEnvironment", "localPty:getEnvironment"),
-	("LocalPtyGetInitialCwd", "LocalPTYGetInitialCwd", "localPty:getInitialCwd"),
-	("LocalPtyGetLatency", "LocalPTYGetLatency", "localPty:getLatency"),
-	("LocalPtyGetPerformanceMarks", "LocalPTYGetPerformanceMarks", "localPty:getPerformanceMarks"),
-	("LocalPtyGetProfiles", "LocalPTYGetProfiles", "localPty:getProfiles"),
-	("LocalPtyGetRevivedPtyNewId", "LocalPTYGetRevivedPTYNewID", "localPty:getRevivedPtyNewId"),
-	("LocalPtyGetTerminalLayoutInfo", "LocalPTYGetTerminalLayoutInfo", "localPty:getTerminalLayoutInfo"),
-	("LocalPtyGetWslPath", "LocalPTYGetWSLPath", "localPty:getWslPath"),
-	("LocalPtyInput", "LocalPTYInput", "localPty:input"),
-	("LocalPtyInstallAutoReply", "LocalPTYInstallAutoReply", "localPty:installAutoReply"),
-	("LocalPtyListProcesses", "LocalPTYListProcesses", "localPty:listProcesses"),
-	("LocalPtyOrphanQuestionReply", "LocalPTYOrphanQuestionReply", "localPty:orphanQuestionReply"),
-	("LocalPtyProcessBinary", "LocalPTYProcessBinary", "localPty:processBinary"),
-	("LocalPtyReduceConnectionGraceTime", "LocalPTYReduceConnectionGraceTime", "localPty:reduceConnectionGraceTime"),
-	("LocalPtyRefreshProperty", "LocalPTYRefreshProperty", "localPty:refreshProperty"),
-	("LocalPtyRequestDetachInstance", "LocalPTYRequestDetachInstance", "localPty:requestDetachInstance"),
-	("LocalPtyResize", "LocalPTYResize", "localPty:resize"),
-	("LocalPtyReviveTerminalProcesses", "LocalPTYReviveTerminalProcesses", "localPty:reviveTerminalProcesses"),
-	("LocalPtySendSignal", "LocalPTYSendSignal", "localPty:sendSignal"),
-	("LocalPtySerializeTerminalState", "LocalPTYSerializeTerminalState", "localPty:serializeTerminalState"),
-	("LocalPtySetActive", "LocalPTYSetActive", "localPty:setActive"),
-	("LocalPtySetCwd", "LocalPTYSetCwd", "localPty:setCwd"),
-	("LocalPtySetInteracted", "LocalPTYSetInteracted", "localPty:setInteracted"),
-	("LocalPtySetNextCommandId", "LocalPTYSetNextCommandID", "localPty:setNextCommandId"),
-	("LocalPtySetParentWindow", "LocalPTYSetParentWindow", "localPty:setParentWindow"),
-	("LocalPtySetShellIntegrationActive", "LocalPTYSetShellIntegrationActive", "localPty:setShellIntegrationActive"),
-	("LocalPtySetTerminalLayoutInfo", "LocalPTYSetTerminalLayoutInfo", "localPty:setTerminalLayoutInfo"),
-	("LocalPtySetUnicodeVersion", "LocalPTYSetUnicodeVersion", "localPty:setUnicodeVersion"),
-	("LocalPtyShellExecutionEnd", "LocalPTYShellExecutionEnd", "localPty:shellExecutionEnd"),
-	("LocalPtyShellExecutionStart", "LocalPTYShellExecutionStart", "localPty:shellExecutionStart"),
-	("LocalPtyShutdown", "LocalPTYShutdown", "localPty:shutdown"),
-	("LocalPtyShutdownAll", "LocalPTYShutdownAll", "localPty:shutdownAll"),
-	("LocalPtySpawn", "LocalPTYSpawn", "localPty:spawn"),
-	("LocalPtyStart", "LocalPTYStart", "localPty:start"),
-	("LocalPtyUninstallAllAutoReplies", "LocalPTYUninstallAllAutoReplies", "localPty:uninstallAllAutoReplies"),
-	("LocalPtyUpdateIcon", "LocalPTYUpdateIcon", "localPty:updateIcon"),
-	("LocalPtyUpdateProperty", "LocalPTYUpdateProperty", "localPty:updateProperty"),
-	("LocalPtyUpdateTitle", "LocalPTYUpdateTitle", "localPty:updateTitle"),
-	("LocalPtyWrite", "LocalPTYWrite", "localPty:write"),
+	("LocalPTYAcceptDetachInstanceReply", "LocalPTYAcceptDetachInstanceReply", "localPty:acceptDetachInstanceReply"),
+	("LocalPTYAcknowledgeDataEvent", "LocalPTYAcknowledgeDataEvent", "localPty:acknowledgeDataEvent"),
+	("LocalPTYAttachToProcess", "LocalPTYAttachToProcess", "localPty:attachToProcess"),
+	("LocalPTYClearBuffer", "LocalPTYClearBuffer", "localPty:clearBuffer"),
+	("LocalPTYCreateProcess", "LocalPTYCreateProcess", "localPty:createProcess"),
+	("LocalPTYDetachFromProcess", "LocalPTYDetachFromProcess", "localPty:detachFromProcess"),
+	("LocalPTYDispose", "LocalPTYDispose", "localPty:dispose"),
+	("LocalPTYFreePortKillProcess", "LocalPTYFreePortKillProcess", "localPty:freePortKillProcess"),
+	("LocalPTYGetBackendOS", "LocalPTYGetBackendOS", "localPty:getBackendOS"),
+	("LocalPTYGetCWD", "LocalPTYGetCWD", "localPty:getCwd"),
+	("LocalPTYGetDefaultSystemShell", "LocalPTYGetDefaultSystemShell", "localPty:getDefaultSystemShell"),
+	("LocalPTYGetEnvironment", "LocalPTYGetEnvironment", "localPty:getEnvironment"),
+	("LocalPTYGetInitialCWD", "LocalPTYGetInitialCWD", "localPty:getInitialCwd"),
+	("LocalPTYGetLatency", "LocalPTYGetLatency", "localPty:getLatency"),
+	("LocalPTYGetPerformanceMarks", "LocalPTYGetPerformanceMarks", "localPty:getPerformanceMarks"),
+	("LocalPTYGetProfiles", "LocalPTYGetProfiles", "localPty:getProfiles"),
+	("LocalPTYGetRevivedPTYNewID", "LocalPTYGetRevivedPTYNewID", "localPty:getRevivedPtyNewId"),
+	("LocalPTYGetTerminalLayoutInfo", "LocalPTYGetTerminalLayoutInfo", "localPty:getTerminalLayoutInfo"),
+	("LocalPTYGetWslPath", "LocalPTYGetWSLPath", "localPty:getWslPath"),
+	("LocalPTYInput", "LocalPTYInput", "localPty:input"),
+	("LocalPTYInstallAutoReply", "LocalPTYInstallAutoReply", "localPty:installAutoReply"),
+	("LocalPTYListProcesses", "LocalPTYListProcesses", "localPty:listProcesses"),
+	("LocalPTYOrphanQuestionReply", "LocalPTYOrphanQuestionReply", "localPty:orphanQuestionReply"),
+	("LocalPTYProcessBinary", "LocalPTYProcessBinary", "localPty:processBinary"),
+	("LocalPTYReduceConnectionGraceTime", "LocalPTYReduceConnectionGraceTime", "localPty:reduceConnectionGraceTime"),
+	("LocalPTYRefreshProperty", "LocalPTYRefreshProperty", "localPty:refreshProperty"),
+	("LocalPTYRequestDetachInstance", "LocalPTYRequestDetachInstance", "localPty:requestDetachInstance"),
+	("LocalPTYResize", "LocalPTYResize", "localPty:resize"),
+	("LocalPTYReviveTerminalProcesses", "LocalPTYReviveTerminalProcesses", "localPty:reviveTerminalProcesses"),
+	("LocalPTYSendSignal", "LocalPTYSendSignal", "localPty:sendSignal"),
+	("LocalPTYSerializeTerminalState", "LocalPTYSerializeTerminalState", "localPty:serializeTerminalState"),
+	("LocalPTYSetActive", "LocalPTYSetActive", "localPty:setActive"),
+	("LocalPTYSetCWD", "LocalPTYSetCWD", "localPty:setCwd"),
+	("LocalPTYSetInteracted", "LocalPTYSetInteracted", "localPty:setInteracted"),
+	("LocalPTYSetNextCommandID", "LocalPTYSetNextCommandID", "localPty:setNextCommandId"),
+	("LocalPTYSetParentWindow", "LocalPTYSetParentWindow", "localPty:setParentWindow"),
+	("LocalPTYSetShellIntegrationActive", "LocalPTYSetShellIntegrationActive", "localPty:setShellIntegrationActive"),
+	("LocalPTYSetTerminalLayoutInfo", "LocalPTYSetTerminalLayoutInfo", "localPty:setTerminalLayoutInfo"),
+	("LocalPTYSetUnicodeVersion", "LocalPTYSetUnicodeVersion", "localPty:setUnicodeVersion"),
+	("LocalPTYShellExecutionEnd", "LocalPTYShellExecutionEnd", "localPty:shellExecutionEnd"),
+	("LocalPTYShellExecutionStart", "LocalPTYShellExecutionStart", "localPty:shellExecutionStart"),
+	("LocalPTYShutdown", "LocalPTYShutdown", "localPty:shutdown"),
+	("LocalPTYShutdownAll", "LocalPTYShutdownAll", "localPty:shutdownAll"),
+	("LocalPTYSpawn", "LocalPTYSpawn", "localPty:spawn"),
+	("LocalPTYStart", "LocalPTYStart", "localPty:start"),
+	("LocalPTYUninstallAllAutoReplies", "LocalPTYUninstallAllAutoReplies", "localPty:uninstallAllAutoReplies"),
+	("LocalPTYUpdateIcon", "LocalPTYUpdateIcon", "localPty:updateIcon"),
+	("LocalPTYUpdateProperty", "LocalPTYUpdateProperty", "localPty:updateProperty"),
+	("LocalPTYUpdateTitle", "LocalPTYUpdateTitle", "localPty:updateTitle"),
+	("LocalPTYWrite", "LocalPTYWrite", "localPty:write"),
 	("NotificationEndProgress", "NotificationEndProgress", "notification:endProgress"),
 	("NotificationShow", "NotificationShow", "notification:show"),
 	("NotificationShowProgress", "NotificationShowProgress", "notification:showProgress"),
@@ -1304,15 +1304,15 @@ pub const DOMAIN_ROWS:&[(&str, &str, &str)] = &[
 	("OutputReplace", "OutputReplace", "output:replace"),
 	("OutputShow", "OutputShow", "output:show"),
 	("ProcessGetArch", "ProcessGetArch", "process:getArch"),
-	("ProcessGetCpuInfo", "ProcessGetCPUInfo", "process:getCpuInfo"),
+	("ProcessGetCPUInfo", "ProcessGetCPUInfo", "process:getCpuInfo"),
 	("ProcessGetExecPath", "ProcessGetExecPath", "process:getExecPath"),
 	("ProcessGetMemoryInfo", "ProcessGetMemoryInfo", "process:getMemoryInfo"),
-	("ProcessGetPid", "ProcessGetPid", "process:getPid"),
+	("ProcessGetPID", "ProcessGetPID", "process:getPid"),
 	("ProcessGetPlatform", "ProcessGetPlatform", "process:getPlatform"),
 	("ProgressBegin", "ProgressBegin", "progress:begin"),
 	("ProgressEnd", "ProgressEnd", "progress:end"),
-	("ScmGetSourceControls", "SCMGetSourceControls", "scm:getSourceControls"),
-	("ScmSetActiveProvider", "SCMSetActiveProvider", "scm:setActiveProvider"),
+	("SCMGetSourceControls", "SCMGetSourceControls", "scm:getSourceControls"),
+	("SCMSetActiveProvider", "SCMSetActiveProvider", "scm:setActiveProvider"),
 	("SearchCancel", "SearchCancel", "search:cancel"),
 	("SearchClearCache", "SearchClearCache", "search:clearCache"),
 	("SearchFileSearch", "SearchFileSearch", "search:fileSearch"),
@@ -1393,7 +1393,7 @@ impl crate::IPC::ReactorDomainCommands::Command::Enum {
 			Self::ConfigurationUpdate { .. } => DomainCommand::ConfigurationUpdate.As_Str(),
 			Self::ConfigurationUpdateValue { .. } => DomainCommand::ConfigurationUpdateValue.As_Str(),
 			Self::DebugAddBreakpoints { .. } => DomainCommand::DebugAddBreakpoints.As_Str(),
-			Self::DebugAsDebugSourceUri { .. } => DomainCommand::DebugAsDebugSourceUri.As_Str(),
+			Self::DebugAsDebugSourceURI { .. } => DomainCommand::DebugAsDebugSourceURI.As_Str(),
 			Self::DebugGetBreakpoints => DomainCommand::DebugGetBreakpoints.As_Str(),
 			Self::DebugRemoveBreakpoints { .. } => DomainCommand::DebugRemoveBreakpoints.As_Str(),
 			Self::DecorationsClear { .. } => DomainCommand::DecorationsClear.As_Str(),
@@ -1416,56 +1416,56 @@ impl crate::IPC::ReactorDomainCommands::Command::Enum {
 			Self::KeybindingLookup { .. } => DomainCommand::KeybindingLookup.As_Str(),
 			Self::KeybindingRemove { .. } => DomainCommand::KeybindingRemove.As_Str(),
 			Self::KeybindingResolve { .. } => DomainCommand::KeybindingResolve.As_Str(),
-			Self::LocalPtyAcceptDetachInstanceReply => DomainCommand::LocalPtyAcceptDetachInstanceReply.As_Str(),
-			Self::LocalPtyAcknowledgeDataEvent => DomainCommand::LocalPtyAcknowledgeDataEvent.As_Str(),
-			Self::LocalPtyAttachToProcess { .. } => DomainCommand::LocalPtyAttachToProcess.As_Str(),
-			Self::LocalPtyClearBuffer { .. } => DomainCommand::LocalPtyClearBuffer.As_Str(),
-			Self::LocalPtyCreateProcess { .. } => DomainCommand::LocalPtyCreateProcess.As_Str(),
-			Self::LocalPtyDetachFromProcess { .. } => DomainCommand::LocalPtyDetachFromProcess.As_Str(),
-			Self::LocalPtyDispose { .. } => DomainCommand::LocalPtyDispose.As_Str(),
-			Self::LocalPtyFreePortKillProcess { .. } => DomainCommand::LocalPtyFreePortKillProcess.As_Str(),
-			Self::LocalPtyGetBackendOS => DomainCommand::LocalPtyGetBackendOS.As_Str(),
-			Self::LocalPtyGetCwd { .. } => DomainCommand::LocalPtyGetCwd.As_Str(),
-			Self::LocalPtyGetDefaultSystemShell => DomainCommand::LocalPtyGetDefaultSystemShell.As_Str(),
-			Self::LocalPtyGetEnvironment => DomainCommand::LocalPtyGetEnvironment.As_Str(),
-			Self::LocalPtyGetInitialCwd { .. } => DomainCommand::LocalPtyGetInitialCwd.As_Str(),
-			Self::LocalPtyGetLatency => DomainCommand::LocalPtyGetLatency.As_Str(),
-			Self::LocalPtyGetPerformanceMarks => DomainCommand::LocalPtyGetPerformanceMarks.As_Str(),
-			Self::LocalPtyGetProfiles => DomainCommand::LocalPtyGetProfiles.As_Str(),
-			Self::LocalPtyGetRevivedPtyNewId { .. } => DomainCommand::LocalPtyGetRevivedPtyNewId.As_Str(),
-			Self::LocalPtyGetTerminalLayoutInfo => DomainCommand::LocalPtyGetTerminalLayoutInfo.As_Str(),
-			Self::LocalPtyGetWslPath => DomainCommand::LocalPtyGetWslPath.As_Str(),
-			Self::LocalPtyInput { .. } => DomainCommand::LocalPtyInput.As_Str(),
-			Self::LocalPtyInstallAutoReply { .. } => DomainCommand::LocalPtyInstallAutoReply.As_Str(),
-			Self::LocalPtyListProcesses => DomainCommand::LocalPtyListProcesses.As_Str(),
-			Self::LocalPtyOrphanQuestionReply => DomainCommand::LocalPtyOrphanQuestionReply.As_Str(),
-			Self::LocalPtyProcessBinary { .. } => DomainCommand::LocalPtyProcessBinary.As_Str(),
-			Self::LocalPtyReduceConnectionGraceTime => DomainCommand::LocalPtyReduceConnectionGraceTime.As_Str(),
-			Self::LocalPtyRefreshProperty { .. } => DomainCommand::LocalPtyRefreshProperty.As_Str(),
-			Self::LocalPtyRequestDetachInstance => DomainCommand::LocalPtyRequestDetachInstance.As_Str(),
-			Self::LocalPtyResize { .. } => DomainCommand::LocalPtyResize.As_Str(),
-			Self::LocalPtyReviveTerminalProcesses { .. } => DomainCommand::LocalPtyReviveTerminalProcesses.As_Str(),
-			Self::LocalPtySendSignal { .. } => DomainCommand::LocalPtySendSignal.As_Str(),
-			Self::LocalPtySerializeTerminalState => DomainCommand::LocalPtySerializeTerminalState.As_Str(),
-			Self::LocalPtySetActive { .. } => DomainCommand::LocalPtySetActive.As_Str(),
-			Self::LocalPtySetCwd { .. } => DomainCommand::LocalPtySetCwd.As_Str(),
-			Self::LocalPtySetInteracted { .. } => DomainCommand::LocalPtySetInteracted.As_Str(),
-			Self::LocalPtySetNextCommandId => DomainCommand::LocalPtySetNextCommandId.As_Str(),
-			Self::LocalPtySetParentWindow => DomainCommand::LocalPtySetParentWindow.As_Str(),
-			Self::LocalPtySetShellIntegrationActive { .. } => DomainCommand::LocalPtySetShellIntegrationActive.As_Str(),
-			Self::LocalPtySetTerminalLayoutInfo { .. } => DomainCommand::LocalPtySetTerminalLayoutInfo.As_Str(),
-			Self::LocalPtySetUnicodeVersion => DomainCommand::LocalPtySetUnicodeVersion.As_Str(),
-			Self::LocalPtyShellExecutionEnd { .. } => DomainCommand::LocalPtyShellExecutionEnd.As_Str(),
-			Self::LocalPtyShellExecutionStart { .. } => DomainCommand::LocalPtyShellExecutionStart.As_Str(),
-			Self::LocalPtyShutdown { .. } => DomainCommand::LocalPtyShutdown.As_Str(),
-			Self::LocalPtyShutdownAll => DomainCommand::LocalPtyShutdownAll.As_Str(),
-			Self::LocalPtySpawn { .. } => DomainCommand::LocalPtySpawn.As_Str(),
-			Self::LocalPtyStart { .. } => DomainCommand::LocalPtyStart.As_Str(),
-			Self::LocalPtyUninstallAllAutoReplies => DomainCommand::LocalPtyUninstallAllAutoReplies.As_Str(),
-			Self::LocalPtyUpdateIcon => DomainCommand::LocalPtyUpdateIcon.As_Str(),
-			Self::LocalPtyUpdateProperty { .. } => DomainCommand::LocalPtyUpdateProperty.As_Str(),
-			Self::LocalPtyUpdateTitle => DomainCommand::LocalPtyUpdateTitle.As_Str(),
-			Self::LocalPtyWrite { .. } => DomainCommand::LocalPtyWrite.As_Str(),
+			Self::LocalPTYAcceptDetachInstanceReply => DomainCommand::LocalPTYAcceptDetachInstanceReply.As_Str(),
+			Self::LocalPTYAcknowledgeDataEvent => DomainCommand::LocalPTYAcknowledgeDataEvent.As_Str(),
+			Self::LocalPTYAttachToProcess { .. } => DomainCommand::LocalPTYAttachToProcess.As_Str(),
+			Self::LocalPTYClearBuffer { .. } => DomainCommand::LocalPTYClearBuffer.As_Str(),
+			Self::LocalPTYCreateProcess { .. } => DomainCommand::LocalPTYCreateProcess.As_Str(),
+			Self::LocalPTYDetachFromProcess { .. } => DomainCommand::LocalPTYDetachFromProcess.As_Str(),
+			Self::LocalPTYDispose { .. } => DomainCommand::LocalPTYDispose.As_Str(),
+			Self::LocalPTYFreePortKillProcess { .. } => DomainCommand::LocalPTYFreePortKillProcess.As_Str(),
+			Self::LocalPTYGetBackendOS => DomainCommand::LocalPTYGetBackendOS.As_Str(),
+			Self::LocalPTYGetCWD { .. } => DomainCommand::LocalPTYGetCWD.As_Str(),
+			Self::LocalPTYGetDefaultSystemShell => DomainCommand::LocalPTYGetDefaultSystemShell.As_Str(),
+			Self::LocalPTYGetEnvironment => DomainCommand::LocalPTYGetEnvironment.As_Str(),
+			Self::LocalPTYGetInitialCWD { .. } => DomainCommand::LocalPTYGetInitialCWD.As_Str(),
+			Self::LocalPTYGetLatency => DomainCommand::LocalPTYGetLatency.As_Str(),
+			Self::LocalPTYGetPerformanceMarks => DomainCommand::LocalPTYGetPerformanceMarks.As_Str(),
+			Self::LocalPTYGetProfiles => DomainCommand::LocalPTYGetProfiles.As_Str(),
+			Self::LocalPTYGetRevivedPTYNewID { .. } => DomainCommand::LocalPTYGetRevivedPTYNewID.As_Str(),
+			Self::LocalPTYGetTerminalLayoutInfo => DomainCommand::LocalPTYGetTerminalLayoutInfo.As_Str(),
+			Self::LocalPTYGetWslPath => DomainCommand::LocalPTYGetWslPath.As_Str(),
+			Self::LocalPTYInput { .. } => DomainCommand::LocalPTYInput.As_Str(),
+			Self::LocalPTYInstallAutoReply { .. } => DomainCommand::LocalPTYInstallAutoReply.As_Str(),
+			Self::LocalPTYListProcesses => DomainCommand::LocalPTYListProcesses.As_Str(),
+			Self::LocalPTYOrphanQuestionReply => DomainCommand::LocalPTYOrphanQuestionReply.As_Str(),
+			Self::LocalPTYProcessBinary { .. } => DomainCommand::LocalPTYProcessBinary.As_Str(),
+			Self::LocalPTYReduceConnectionGraceTime => DomainCommand::LocalPTYReduceConnectionGraceTime.As_Str(),
+			Self::LocalPTYRefreshProperty { .. } => DomainCommand::LocalPTYRefreshProperty.As_Str(),
+			Self::LocalPTYRequestDetachInstance => DomainCommand::LocalPTYRequestDetachInstance.As_Str(),
+			Self::LocalPTYResize { .. } => DomainCommand::LocalPTYResize.As_Str(),
+			Self::LocalPTYReviveTerminalProcesses { .. } => DomainCommand::LocalPTYReviveTerminalProcesses.As_Str(),
+			Self::LocalPTYSendSignal { .. } => DomainCommand::LocalPTYSendSignal.As_Str(),
+			Self::LocalPTYSerializeTerminalState => DomainCommand::LocalPTYSerializeTerminalState.As_Str(),
+			Self::LocalPTYSetActive { .. } => DomainCommand::LocalPTYSetActive.As_Str(),
+			Self::LocalPTYSetCWD { .. } => DomainCommand::LocalPTYSetCWD.As_Str(),
+			Self::LocalPTYSetInteracted { .. } => DomainCommand::LocalPTYSetInteracted.As_Str(),
+			Self::LocalPTYSetNextCommandID => DomainCommand::LocalPTYSetNextCommandID.As_Str(),
+			Self::LocalPTYSetParentWindow => DomainCommand::LocalPTYSetParentWindow.As_Str(),
+			Self::LocalPTYSetShellIntegrationActive { .. } => DomainCommand::LocalPTYSetShellIntegrationActive.As_Str(),
+			Self::LocalPTYSetTerminalLayoutInfo { .. } => DomainCommand::LocalPTYSetTerminalLayoutInfo.As_Str(),
+			Self::LocalPTYSetUnicodeVersion => DomainCommand::LocalPTYSetUnicodeVersion.As_Str(),
+			Self::LocalPTYShellExecutionEnd { .. } => DomainCommand::LocalPTYShellExecutionEnd.As_Str(),
+			Self::LocalPTYShellExecutionStart { .. } => DomainCommand::LocalPTYShellExecutionStart.As_Str(),
+			Self::LocalPTYShutdown { .. } => DomainCommand::LocalPTYShutdown.As_Str(),
+			Self::LocalPTYShutdownAll => DomainCommand::LocalPTYShutdownAll.As_Str(),
+			Self::LocalPTYSpawn { .. } => DomainCommand::LocalPTYSpawn.As_Str(),
+			Self::LocalPTYStart { .. } => DomainCommand::LocalPTYStart.As_Str(),
+			Self::LocalPTYUninstallAllAutoReplies => DomainCommand::LocalPTYUninstallAllAutoReplies.As_Str(),
+			Self::LocalPTYUpdateIcon => DomainCommand::LocalPTYUpdateIcon.As_Str(),
+			Self::LocalPTYUpdateProperty { .. } => DomainCommand::LocalPTYUpdateProperty.As_Str(),
+			Self::LocalPTYUpdateTitle => DomainCommand::LocalPTYUpdateTitle.As_Str(),
+			Self::LocalPTYWrite { .. } => DomainCommand::LocalPTYWrite.As_Str(),
 			Self::NotificationEndProgress { .. } => DomainCommand::NotificationEndProgress.As_Str(),
 			Self::NotificationShow { .. } => DomainCommand::NotificationShow.As_Str(),
 			Self::NotificationShowProgress { .. } => DomainCommand::NotificationShowProgress.As_Str(),
@@ -1477,15 +1477,15 @@ impl crate::IPC::ReactorDomainCommands::Command::Enum {
 			Self::OutputReplace { .. } => DomainCommand::OutputReplace.As_Str(),
 			Self::OutputShow { .. } => DomainCommand::OutputShow.As_Str(),
 			Self::ProcessGetArch => DomainCommand::ProcessGetArch.As_Str(),
-			Self::ProcessGetCpuInfo => DomainCommand::ProcessGetCpuInfo.As_Str(),
+			Self::ProcessGetCPUInfo => DomainCommand::ProcessGetCPUInfo.As_Str(),
 			Self::ProcessGetExecPath => DomainCommand::ProcessGetExecPath.As_Str(),
 			Self::ProcessGetMemoryInfo => DomainCommand::ProcessGetMemoryInfo.As_Str(),
-			Self::ProcessGetPid => DomainCommand::ProcessGetPid.As_Str(),
+			Self::ProcessGetPID => DomainCommand::ProcessGetPID.As_Str(),
 			Self::ProcessGetPlatform => DomainCommand::ProcessGetPlatform.As_Str(),
 			Self::ProgressBegin { .. } => DomainCommand::ProgressBegin.As_Str(),
 			Self::ProgressEnd { .. } => DomainCommand::ProgressEnd.As_Str(),
-			Self::ScmGetSourceControls => DomainCommand::ScmGetSourceControls.As_Str(),
-			Self::ScmSetActiveProvider { .. } => DomainCommand::ScmSetActiveProvider.As_Str(),
+			Self::SCMGetSourceControls => DomainCommand::SCMGetSourceControls.As_Str(),
+			Self::SCMSetActiveProvider { .. } => DomainCommand::SCMSetActiveProvider.As_Str(),
 			Self::SearchCancel { .. } => DomainCommand::SearchCancel.As_Str(),
 			Self::SearchClearCache => DomainCommand::SearchClearCache.As_Str(),
 			Self::SearchFileSearch { .. } => DomainCommand::SearchFileSearch.As_Str(),

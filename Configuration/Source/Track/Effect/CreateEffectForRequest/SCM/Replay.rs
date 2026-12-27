@@ -18,9 +18,9 @@
 //! - `Snapshot() -> Vec<Value>`: returns every retained command in
 //!   provider-handle and arrival order.
 //!
-//! ## Opt-in actor (`ReactorScmReplay`)
+//! ## Opt-in actor (`ReactorSCMReplay`)
 //!
-//! - With the `ReactorScmReplay` Cargo feature the retained log is owned by the
+//! - With the `ReactorSCMReplay` Cargo feature the retained log is owned by the
 //!   single-owner `SCMReplayActor` (`Replay/Actor.rs`) behind `Handle`: typed
 //!   commands/events, per-provider generations with stale rejection, bounded
 //!   per-provider replay, provider table and outcome ledger, an immutable
@@ -39,7 +39,7 @@
 //! - Once a provider exceeds `MaxRetained` commands the oldest entries are
 //!   evicted, so replay is a bounded best-effort reconstruction; the live
 //!   provider state in Mountain remains authoritative.
-//! - Under `ReactorScmReplay` the actor additionally bounds the provider table
+//! - Under `ReactorSCMReplay` the actor additionally bounds the provider table
 //!   (`Limits::MaxProviders`, least-recently-used eviction) and the recent
 //!   outcome ledger (`Limits::MaxLedger`); writes to a shut-down actor are
 //!   refused with a typed `Closed` outcome instead of mutating state.
@@ -48,61 +48,61 @@
 //! burst; retaining every incremental splice grew without bound and made
 //! `sky:replay-events` re-emit tens of thousands of commands on reload.
 
-#[cfg(not(feature = "ReactorScmReplay"))]
+#[cfg(not(feature = "ReactorSCMReplay"))]
 use std::{collections::BTreeMap, sync::Mutex};
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 use std::sync::Arc;
 
 use once_cell::sync::Lazy;
 use serde_json::Value;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Actor.rs"]
 pub mod Actor;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Command.rs"]
 pub mod Command;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Event.rs"]
 pub mod Event;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Handle.rs"]
 pub mod Handle;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Limits.rs"]
 pub mod Limits;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Outcome.rs"]
 pub mod Outcome;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Snapshot.rs"]
 pub mod Snapshot;
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 #[path = "Replay/Status.rs"]
 pub mod Status;
 
-#[cfg(all(test, feature = "ReactorScmReplay"))]
+#[cfg(all(test, feature = "ReactorSCMReplay"))]
 #[path = "Replay/Test.rs"]
 pub mod ActorTests;
 
 /// Maximum retained commands per provider handle.
 pub(super) const MaxRetained:usize = 4096;
 
-#[cfg(not(feature = "ReactorScmReplay"))]
+#[cfg(not(feature = "ReactorSCMReplay"))]
 static Retained:Lazy<Mutex<BTreeMap<u32, Vec<Value>>>> =
 	Lazy::new(|| Mutex::new(BTreeMap::new()));
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 static GlobalHandle:Lazy<Handle::Handle> = Lazy::new(Handle::Handle::new);
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 fn Global() -> &'static Handle::Handle { &GlobalHandle }
 
 fn IsSplice(Payload:&Value) -> bool {
@@ -132,7 +132,7 @@ fn MergeSplice(Previous:&mut Value, Next:&Value) -> bool {
 }
 
 /// Retain one provider-scoped `sky://scm/command` payload for replay.
-#[cfg(not(feature = "ReactorScmReplay"))]
+#[cfg(not(feature = "ReactorSCMReplay"))]
 pub async fn Record(SCMHandle:u32, Payload:&Value) {
 	let Ok(mut Guard) = Retained.lock() else {
 		return;
@@ -158,7 +158,7 @@ pub async fn Record(SCMHandle:u32, Payload:&Value) {
 }
 
 /// Retain one provider-scoped `sky://scm/command` payload through the actor.
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 pub async fn Record(SCMHandle:u32, Payload:&Value) {
 	match Global().Record(SCMHandle, Payload.clone()).await {
 		Some(Outcome::RecordOutcome::Closed) => {
@@ -182,7 +182,7 @@ pub async fn Record(SCMHandle:u32, Payload:&Value) {
 }
 
 /// Drop every retained command for provider `SCMHandle`.
-#[cfg(not(feature = "ReactorScmReplay"))]
+#[cfg(not(feature = "ReactorSCMReplay"))]
 pub async fn Forget(SCMHandle:u32) {
 	if let Ok(mut Guard) = Retained.lock() {
 		Guard.remove(&SCMHandle);
@@ -190,7 +190,7 @@ pub async fn Forget(SCMHandle:u32) {
 }
 
 /// Drop every retained command for provider `SCMHandle` through the actor.
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 pub async fn Forget(SCMHandle:u32) {
 	match Global().Forget(SCMHandle).await {
 		Some(Outcome::ForgetOutcome::Closed) | None => {
@@ -208,12 +208,12 @@ pub async fn Forget(SCMHandle:u32) {
 
 /// Drop the retained commands for `SCMHandle` only when its generation has
 /// not changed since the call was made.
-#[cfg(not(feature = "ReactorScmReplay"))]
+#[cfg(not(feature = "ReactorSCMReplay"))]
 pub async fn ForgetIfCurrent(SCMHandle:u32) { Forget(SCMHandle).await; }
 
 /// Drop the retained commands for `SCMHandle` only when the generation
 /// observed before the call still owns the handle.
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 pub async fn ForgetIfCurrent(SCMHandle:u32) {
 	let Expected = Global().Generation(SCMHandle);
 
@@ -243,7 +243,7 @@ pub async fn ForgetIfCurrent(SCMHandle:u32) {
 }
 
 /// Snapshot every retained command, in provider-handle and arrival order.
-#[cfg(not(feature = "ReactorScmReplay"))]
+#[cfg(not(feature = "ReactorSCMReplay"))]
 pub async fn Snapshot() -> Vec<Value> {
 	match Retained.lock() {
 		Ok(Guard) => Guard.values().flatten().cloned().collect(),
@@ -254,7 +254,7 @@ pub async fn Snapshot() -> Vec<Value> {
 
 /// Snapshot every retained command through the actor, in provider-handle and
 /// arrival order.
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 pub async fn Snapshot() -> Vec<Value> {
 	match Global().Snapshot().await {
 		Some(Taken) => Taken.Commands,
@@ -272,16 +272,16 @@ pub async fn Snapshot() -> Vec<Value> {
 }
 
 /// Clear all retained state and close the actor to writes.
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 pub async fn Shutdown() -> Option<Outcome::ShutdownOutcome> {
 	Global().Shutdown().await
 }
 
 /// Latest immutable actor status snapshot.
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 pub fn Status() -> Arc<Status::Status> { Global().Snapshot_Status() }
 
-#[cfg(feature = "ReactorScmReplay")]
+#[cfg(feature = "ReactorSCMReplay")]
 use crate::dev_log;
 
 #[cfg(test)]

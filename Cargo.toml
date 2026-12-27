@@ -103,7 +103,7 @@ ExtensionHostCocoon = []
 # stays a dependency because `tauri-plugin-dialog` depends on it for
 # `FilePath`/scope types. Enable this feature only if a frontend fs consumer
 # is introduced.
-PluginFs = []
+PluginFS = []
 # Opt-in DNS server gate: compiles Mist's Hickory-backed `editor.land`
 # server into the app. Off by default; the server still refuses to start
 # unless `MistDNS=Enabled` is set in the runtime environment.
@@ -198,7 +198,7 @@ ReactorDomainCommands = ["dep:Reactor"]
 # Opt-in single-owner retained SCM replay log (`ScmReplayActor`). Not yet a
 # `ReactorBackend` member: add it to the umbrella only after its tests pass on
 # resume (see `.notes/build-matrix/inspections/scm-notification-actors.md`).
-ReactorScmReplay = ["dep:Reactor"]
+ReactorSCMReplay = ["dep:Reactor"]
 # Opt-in single-owner notification/progress state actor with coalescing,
 # dedup, lazy expiry, cancellation and bounded history. Not yet a
 # `ReactorBackend` member for the same reason.

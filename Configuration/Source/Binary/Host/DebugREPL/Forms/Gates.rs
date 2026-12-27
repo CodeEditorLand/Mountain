@@ -119,7 +119,7 @@ Reported!(
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
-	"ReactorScmReplay",
+	"ReactorSCMReplay",
 	"ReactorNotificationProgress",
 	"ReactorGitProcess",
 	"ReactorBuild",
