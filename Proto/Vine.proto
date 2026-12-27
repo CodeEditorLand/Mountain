@@ -632,7 +632,7 @@ message TreeItem {
 
 // Request to register an SCM provider.
 message RegisterSCMProviderRequest {
-  string SCMId = 1;
+  string SCMID = 1;
   string ExtensionID = 2;
 }
 
