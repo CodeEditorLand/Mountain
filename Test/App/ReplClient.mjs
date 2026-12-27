@@ -15,7 +15,7 @@
 //
 //   --port <n>         loopback port (default: LAND_REPL_PORT, else 5051)
 //   --timeout <ms>     per-reply read timeout (default 5000)
-//   --json             print one JSON array of {index, command, ok, reply}
+//   --JSON             print one JSON array of {index, command, ok, reply}
 //   --quiet            print nothing; exit code only
 //   --allow-refused    exit 0 even when a reply is `refused:`/`err`
 //   --file <path>      read requests from a UTF-8 file, one per line
@@ -31,14 +31,14 @@
 //
 // Examples:
 //   node repl-client.mjs ping state
-//   node repl-client.mjs --json --allow-refused extensions gates
+//   node repl-client.mjs --JSON --allow-refused extensions gates
 //   node repl-client.mjs --timeout 120000 'eval __LAND_TEST__.run("vs/base/test/common/strings.test")'
 
 import net from 'node:net';
 import fs from 'node:fs';
 
 const argv = process.argv.slice(2);
-const opts = { port: 0, timeout: 5000, json: false, quiet: false, allowRefused: false, file: null };
+const opts = { port: 0, timeout: 5000, JSON: false, quiet: false, allowRefused: false, file: null };
 const commands = [];
 
 function usage() {
@@ -59,7 +59,7 @@ for (let i = 0; i < argv.length; i++) {
 	if (arg === '--help' || arg === '-h') { usage(); process.exit(0); }
 	else if (arg === '--port' || arg === '-Port' || arg === '-p') opts.port = Number(next());
 	else if (arg === '--timeout' || arg === '-TimeoutMs' || arg === '-t') opts.timeout = Number(next());
-	else if (arg === '--json' || arg === '-Json') opts.json = true;
+	else if (arg === '--JSON' || arg === '-JSON' || arg === '--json' || arg === '-Json') opts.JSON = true;
 	else if (arg === '--quiet' || arg === '-Quiet') opts.quiet = true;
 	else if (arg === '--allow-refused' || arg === '-AllowRefused') opts.allowRefused = true;
 	else if (arg === '--file' || arg === '-CommandFile' || arg === '-f') opts.file = next();
@@ -105,7 +105,7 @@ let index = 0;
 
 function finish(code) {
 	try { socket.destroy(); } catch { /* already closed */ }
-	if (opts.json && !opts.quiet && results.length > 0) {
+	if (opts.JSON && !opts.quiet && results.length > 0) {
 		process.stdout.write(JSON.stringify(results, null, 2) + '\n');
 	}
 	process.exit(code);
@@ -142,11 +142,11 @@ socket.on('connect', async () => {
 		const ok = reply === 'ok' || reply.startsWith('ok ');
 		results.push({ index, command: request, ok, reply });
 		if (!ok && !opts.allowRefused) {
-			if (!opts.quiet && !opts.json) process.stdout.write(reply + '\n');
+			if (!opts.quiet && !opts.JSON) process.stdout.write(reply + '\n');
 			fail(3, '');
 			return;
 		}
-		if (!opts.quiet && !opts.json) process.stdout.write(reply + '\n');
+		if (!opts.quiet && !opts.JSON) process.stdout.write(reply + '\n');
 	}
 	finish(0);
 });

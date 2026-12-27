@@ -30,7 +30,7 @@
 //   --quick            fast read-only subset (snapshots, catalogs, icons, theme,
 //                      keybinding labels, menu ticks, console errors); no typing,
 //                      no temp files, no terminal/tasks/alert
-//   --json             print one JSON report object to stdout (nothing else)
+//   --JSON             print one JSON report object to stdout (nothing else)
 //   --no-alert         skip the native alert dialog check
 //   --only <list>      comma-separated check ids/prefixes or areas to run
 //   --list             list checks and exit
@@ -62,7 +62,7 @@ function parseArgs(argv) {
   const o = {
     port: Number.parseInt(process.env.LAND_REPL_PORT ?? '', 10) || 5052,
     cdpPort: Number.parseInt(process.env.LAND_CDP_PORT ?? '', 10) || 9229,
-    timeout: 15000, quick: false, json: false, noAlert: false, only: null, list: false, scratch: null,
+    timeout: 15000, quick: false, JSON: false, noAlert: false, only: null, list: false, scratch: null,
   };
   const need = (i, arg) => { if (i + 1 >= argv.length) { console.error(`functional-smoke: ${arg} needs a value`); process.exit(3); } return argv[i + 1]; };
   for (let i = 0; i < argv.length; i++) {
@@ -74,7 +74,7 @@ function parseArgs(argv) {
     else if (a === '--scratch') o.scratch = need(i++, a);
     else if (a === '--only') o.only = need(i++, a).split(',').map(s => s.trim()).filter(Boolean);
     else if (a === '--quick') o.quick = true;
-    else if (a === '--json') o.json = true;
+    else if (a === '--JSON' || a === '--json') o.JSON = true;
     else if (a === '--no-alert') o.noAlert = true;
     else if (a === '--list') o.list = true;
     else { console.error(`functional-smoke: unknown option ${a}`); process.exit(3); }
@@ -85,7 +85,7 @@ function parseArgs(argv) {
   return o;
 }
 const opts = parseArgs(process.argv.slice(2));
-const log = (...a) => { if (!opts.json) console.log(...a); };
+const log = (...a) => { if (!opts.JSON) console.log(...a); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const STAMP = `${process.pid}-${Date.now().toString(36)}`;
 const isWin = process.platform === 'win32';
@@ -623,7 +623,7 @@ async function check(id, area, title, fn, meta = {}) {
   if (error) r.error = error;
   r.evidence = evidence;
   results.push(r);
-  if (!opts.json) {
+  if (!opts.JSON) {
     log(`${status.padEnd(4)} ${id} — ${title} (${r.durationMs}ms)`);
     if (status === 'FAIL') log('     ' + JSON.stringify({ error: r.error, note, evidence }).slice(0, 1800));
     else if (status === 'WARN' || status === 'SKIP') log('     ' + (note || ''));
@@ -1706,7 +1706,7 @@ async function main() {
   }
   if (!ready) {
     const msg = { fatal: true, stage: 'repl-ready', port: opts.port, error: lastErr || 'REPL never reported ready=true', lastState };
-    if (opts.json) process.stdout.write(JSON.stringify(msg, null, 2) + '\n'); else console.error('functional-smoke: ' + JSON.stringify(msg));
+    if (opts.JSON) process.stdout.write(JSON.stringify(msg, null, 2) + '\n'); else console.error('functional-smoke: ' + JSON.stringify(msg));
     repl.close(); process.exit(2);
   }
   // Connect CDP (optional for REPL-only, but DOM checks fail without it).
@@ -1742,7 +1742,7 @@ async function main() {
     if ((res.ourTerminalsRemaining || []).length) residualProblems.push('our terminal instances remain: ' + res.ourTerminalsRemaining.join(','));
     residualResult = { id: 'cleanup.residual', area: 'cleanup', title: 'Suite leaves no temp files, our editors/terminals, overlays or native dialogs behind', status: residualProblems.length ? 'FAIL' : 'PASS', durationMs: 0, evidence: { residualProblems, ...res, cleanupSteps: cleanupInfo.steps.filter(s => s.step !== 'residual'), cleanupErrors: cleanupInfo.errors } };
     results.push(residualResult);
-    if (!opts.json) { log(`${residualResult.status.padEnd(4)} ${residualResult.id} — ${residualResult.title}`); if (residualResult.status === 'FAIL') log('     ' + JSON.stringify(residualProblems)); }
+    if (!opts.JSON) { log(`${residualResult.status.padEnd(4)} ${residualResult.id} — ${residualResult.title}`); if (residualResult.status === 'FAIL') log('     ' + JSON.stringify(residualProblems)); }
     try { repl.close(); } catch {} try { if (cdp) cdp.close(); } catch {}
   }
   const counts = { total: results.length, pass: results.filter(r => r.status === 'PASS').length, fail: results.filter(r => r.status === 'FAIL').length, warn: results.filter(r => r.status === 'WARN').length, skip: results.filter(r => r.status === 'SKIP').length };
@@ -1754,7 +1754,7 @@ async function main() {
     console: cdp ? { errorCount: cdp.consoleErrors.length, errors: cdp.consoleErrors.slice(0, 20), warningCount: cdp.consoleWarnings.length, warnings: cdp.consoleWarnings.slice(0, 10) } : null,
     cleanup: cleanupInfo, results,
   };
-  if (opts.json) process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  if (opts.JSON) process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   else {
     log('\n=== functional-smoke summary ===');
     log(`target: REPL 127.0.0.1:${opts.port} pid=${S.replPid}; CDP ${cdp ? '127.0.0.1:' + opts.cdpPort : 'unavailable'}; scratch=${S.scratchDir}; mode=${opts.quick ? 'quick' : 'full'}`);
@@ -1763,13 +1763,13 @@ async function main() {
     if (counts.warn) { log('warnings:'); for (const r of results.filter(x => x.status === 'WARN')) log(`  - ${r.id}: ${r.note || ''}`); }
     if (counts.skip) { log('skips:'); for (const r of results.filter(x => x.status === 'SKIP')) log(`  - ${r.id}: ${r.note || ''}`); }
     const con = report.console; if (con && con.errorCount) { log(`console errors observed: ${con.errorCount} (first: ${String(con.errors[0]?.text || '').slice(0, 180)})`); }
-    log(`report JSON is available with --json (started ${startedAt}, finished ${finishedAt}).`);
+    log(`report JSON is available with --JSON (started ${startedAt}, finished ${finishedAt}).`);
   }
   process.exit(counts.fail > 0 ? 1 : 0);
 }
 main().catch(err => {
   const msg = { fatal: true, error: err && err.stack ? err.stack.split('\n').slice(0, 6).join('\n') : String(err) };
   try { repl.close(); } catch {} try { if (cdp) cdp.close(); } catch {}
-  if (opts.json) process.stdout.write(JSON.stringify(msg, null, 2) + '\n'); else console.error('functional-smoke fatal: ' + JSON.stringify(msg));
+  if (opts.JSON) process.stdout.write(JSON.stringify(msg, null, 2) + '\n'); else console.error('functional-smoke fatal: ' + JSON.stringify(msg));
   process.exit(2);
 });

@@ -29,7 +29,7 @@ Loopback port. 0 (default) reads `LAND_REPL_PORT`, then falls back to 5051.
 Per-reply read timeout in milliseconds (default 5000). A slow form such as a
 test-bridge run needs a larger value.
 
-.PARAMETER Json
+.PARAMETER JSON
 Print one JSON array of `{index, command, ok, reply}` objects instead of raw
 reply lines.
 
@@ -41,7 +41,7 @@ Exit 0 even when a reply is `refused: ...` (exploration mode). By default a
 refusal exits 3.
 
 .OUTPUTS
-Raw replies on stdout (or JSON with -Json). Diagnostics go to stderr.
+Raw replies on stdout (or JSON with -JSON). Diagnostics go to stderr.
 
 .EXIT CODES
 0  every reply started with `ok` (or `refused:` with -AllowRefused)
@@ -54,7 +54,7 @@ pwsh -NoProfile -File "Element/Mountain/Test/App/ReplClient.ps1" ping state
 
 .EXAMPLE
 # Probe the workbench for extension and icon state; show JSON, allow refusals.
-pwsh -NoProfile -File "Element/Mountain/Test/App/ReplClient.ps1" -Json -AllowRefused extensions icons
+pwsh -NoProfile -File "Element/Mountain/Test/App/ReplClient.ps1" -JSON -AllowRefused extensions icons
 
 .EXAMPLE
 # Replay a request file against a non-default port.
@@ -75,7 +75,7 @@ param(
 
 	[int] $TimeoutMs = 5000,
 
-	[switch] $Json,
+	[switch] $JSON,
 
 	[switch] $Quiet,
 
@@ -195,7 +195,7 @@ try {
 			$ExitCode = 3
 		}
 
-		if (-not $Quiet -and -not $Json) {
+		if (-not $Quiet -and -not $JSON) {
 			Write-Output $Reply
 		}
 	}
@@ -206,7 +206,7 @@ try {
 	$Client.Close()
 }
 
-if ($Json -and -not $Quiet) {
+if ($JSON -and -not $Quiet) {
 	# `.ToArray()` rather than `@($Results)`: wrapping a generic List in the
 	# array subexpression makes ConvertTo-Json throw "Argument types do not
 	# match" on PowerShell 7.

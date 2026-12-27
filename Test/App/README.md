@@ -42,9 +42,9 @@ invokes them, and they never build, launch, stop or reload the app themselves.
 # 2. Probe the DebugREPL.
 node Element/Mountain/Test/App/ReplClient.mjs --port 5052 ping state
 
-# 3. Functional smoke (quick subset or full battery; --json for a report).
+# 3. Functional smoke (quick subset or full battery; --JSON for a report).
 node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --quick
-node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --json
+node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --JSON
 ```
 
 `FunctionalSmoke.mjs` resolves its scratch workspace from `--scratch <path>`,
