@@ -11,9 +11,8 @@
 //!   every other envelope is permission-checked and dispatched through
 //!   `TauriIPCServer::IncomingMessage`.
 //! - `MUST` reuse the request's own correlation id (`CorrelationID` or
-//!   `correlationID`; legacy `CorrelationId`, `correlationId` and
-//!   `correlation_id` accepted on read) instead of minting a parallel one
-//!   (mechanism: `CorrelationIDOf`).
+//!   `correlationID`; legacy `correlation_id` accepted on read) instead of
+//!   minting a parallel one (mechanism: `CorrelationIDOf`).
 //! - `MUST NOT` emit a second completion for a duplicate cancel or any
 //!   completion for a cancel whose key was already settled (mechanism:
 //!   `cancel_registry` and `settled_registry` set lookups).

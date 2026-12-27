@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: standard IPC message envelope with `ID` (wire name `ID`; legacy
-//!   `Id` accepted on read), `Command`, `Payload`, millisecond `Timestamp`,
-//!   optional `CorrelationID` (wire name `CorrelationID`; legacy
-//!   `CorrelationId`/`correlationId`/`correlation_id` accepted on read) and
+//! - `Struct`: standard IPC message envelope with `ID` (wire name `ID`),
+//!   `Command`, `Payload`, millisecond `Timestamp`, optional `CorrelationID`
+//!   (wire name `CorrelationID`; legacy `correlation_id` accepted on read) and
 //!   `Priority`.
 //! - `new(<Command>) -> Self`: builds a message with a fresh UUID `ID`,
 //!   `Payload: null`, `CorrelationID: None`, `Normal` priority and the current
@@ -29,8 +28,8 @@ pub mod WithPriority;
 /// A standard IPC message envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Message identifier, serialized as `ID`; legacy `Id` accepted on read.
-	#[serde(rename = "ID", alias = "Id")]
+	/// Message identifier, serialized as `ID`.
+	#[serde(rename = "ID")]
 	pub ID:String,
 
 	/// Wire command name.
@@ -43,8 +42,8 @@ pub struct Struct {
 	pub Timestamp:u64,
 
 	/// Optional correlation id, serialized as `CorrelationID`; legacy
-	/// `CorrelationId`/`correlationId`/`correlation_id` are accepted on read.
-	#[serde(rename = "CorrelationID", alias = "CorrelationId", alias = "correlationId", alias = "correlation_id")]
+	/// `correlation_id` is accepted on read.
+	#[serde(rename = "CorrelationID", alias = "correlation_id")]
 	pub CorrelationID:Option<String>,
 
 	/// Message priority.
