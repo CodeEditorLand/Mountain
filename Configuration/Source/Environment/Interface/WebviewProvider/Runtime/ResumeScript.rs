@@ -2,8 +2,7 @@
 
 /// Content-script event evaluated when a panel becomes visible again.
 pub(crate) fn Fn() -> &'static str {
-	"window.__LAND_WEBVIEW_PAUSED__ = false; window.dispatchEvent(new \
-	 CustomEvent('land:webview-resume')); true"
+	Script!("Environment/Interface/WebviewProvider/Runtime/ResumeScript")
 }
 
 use serde_json::{Value, json};

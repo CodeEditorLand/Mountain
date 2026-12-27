@@ -155,7 +155,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 							// normalize Windows `\` separators so the compiled
 							// regex matches on every platform.
 							let PathString =
-								path.to_string_lossy().replace('\\', "/");
+								Hosted::Path::Slash::Fn(&path.to_string_lossy());
 
 							if super::super::super::super::FileWatcherIgnore::Fn::Fn(&PathString) {
 							return false;

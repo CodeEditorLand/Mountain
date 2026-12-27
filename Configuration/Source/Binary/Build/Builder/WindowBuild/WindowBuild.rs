@@ -423,15 +423,31 @@ pub fn Fn(
 		crate::Route::Dimension::Transport::Enum::Enum::VineGRPC
 			| crate::Route::Dimension::Transport::Enum::Enum::VineGRPCWeb
 	) {
-		WindowBuilder = WindowBuilder.initialization_script(format!(
-			"window.__LAND_GRPC_ENDPOINT__ = {}; window.__LAND_GRPC_TOKEN__ = {}; window.__LAND_GRPC_SHELL__ = {};",
+		let GRPCConfig = crate::Script::Bind(
+			Script!("Binary/Build/Builder/WindowBuild/GRPCConfig"),
+			&serde_json::json!({
+				"__LAND_GRPC_ENDPOINT__": format!(
+					"{}://127.0.0.1:{}",
+					if Vine::Security::TLS::TLSEnabled::Fn() {
+						"https"
+					} else {
+						"http"
+					},
+					Vine::Policy::Endpoint::MountainPort::Const
+				),
+				"__LAND_GRPC_TOKEN__": Vine::Security::Token::SessionToken::Fn(),
+				"__LAND_GRPC_SHELL__": crate::Route::Dimension::Shell::As_Str::Fn(
+					Route.Shell
+				),
+			}),
+		)
+		.unwrap_or_else(|Error| {
+			log::error!("[WindowBuild] gRPC config script: {}", Error);
 
-			serde_json::to_string(&format!("{}://127.0.0.1:{}", (if Vine::Security::TLS::TLSEnabled::Fn() { "https" } else { "http" }), Vine::Policy::Endpoint::MountainPort::Const))?,
+			String::new()
+		});
 
-			serde_json::to_string(Vine::Security::Token::SessionToken::Fn())?,
-
-			serde_json::to_string(crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell))?,
-		).as_str());
+		WindowBuilder = WindowBuilder.initialization_script(GRPCConfig);
 	}
 
 	let Window = WindowBuilder.build()?;

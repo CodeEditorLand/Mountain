@@ -1,0 +1,147 @@
+// @ts-nocheck
+/**
+ * # Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Eval.ts: DebugREPL eval relay script.
+ *
+ * @module Binary/Host/DebugREPL/Forms/Eval
+ *
+ * ## Contract
+ *
+ * - Compiled by `Build.rs` `Scripts()` into
+ *   `OUT_DIR/Binary/Host/DebugREPL/Forms/Eval.js`; `Eval.rs` binds
+ *   `__LAND_ID__`, `__LAND_URL__` and `__LAND_JS__` to JSON literals through
+ *   `Script::Bind`.
+ * - Compiles the bound JS source with the async function constructor: the
+ *   expression form `return (<Js>\n);` is tried first, then the body form, so
+ *   expressions and statement bodies both resolve to the awaited value.
+ * - Ships `{ok, value, undefined}` or `{ok:false, error}` to Rust through the
+ *   CSP-safe `DebugREPLResult` relay first, then the localhost HTTP callback
+ *   `POST <__LAND_URL__><id>`.
+ *
+ * ## Limits
+ *
+ * - The value must be JSON-serialisable; circular structures, BigInt and
+ *   similar come back as `{ok:false, error}`.
+ */
+
+(function () {
+	var id = __LAND_ID__;
+
+	var url = __LAND_URL__ + id;
+
+	function fetchSend(b) {
+		try {
+			fetch(url, {
+				method: "POST",
+				mode: "cors",
+				headers: { "Content-Type": "text/plain;charset=UTF-8" },
+				body: b,
+			}).catch(function (e) {});
+		} catch (e) {}
+	}
+
+	function relay() {
+		try {
+			var T = globalThis.__TAURI_INTERNALS__;
+
+			if (T && typeof T.invoke === "function") {
+				return function (c, a) {
+					return T.invoke(c, a);
+				};
+			}
+
+			var H = globalThis.__LAND_HOST__;
+
+			if (H && typeof H.Invoke === "function") {
+				return function (c, a) {
+					return H.Invoke(c, a);
+				};
+			}
+		} catch (e) {}
+
+		return null;
+	}
+
+	function send(o) {
+		var b;
+
+		try {
+			b = JSON.stringify(o);
+		} catch (e) {
+			b = JSON.stringify({
+				ok: false,
+				error: "result is not JSON-serializable: " + e,
+			});
+		}
+
+		if (b === undefined) {
+			b = JSON.stringify({ ok: true, value: null, undefined: true });
+		}
+
+		var p;
+
+		try {
+			p = JSON.parse(b);
+		} catch (e) {
+			p = { ok: false, error: "result is not JSON-serializable" };
+
+			b = JSON.stringify(p);
+		}
+
+		var inv = relay();
+
+		if (inv) {
+			try {
+				Promise.resolve(inv("DebugREPLResult", { id: id, payload: p })).then(
+					function () {},
+
+					function () {
+						fetchSend(b);
+					},
+				);
+
+				return;
+			} catch (e) {}
+		}
+
+		fetchSend(b);
+	}
+
+	function done(v) {
+		var u =
+			v === undefined || typeof v === "function" || typeof v === "symbol";
+
+		send({ ok: true, value: u ? null : v, undefined: u });
+	}
+
+	function compile(src) {
+		var AF = (async function () {}).constructor;
+
+		try {
+			return new AF("return (" + src + "\n);");
+		} catch (e1) {
+			try {
+				return new AF(src);
+			} catch (e2) {
+				throw e2;
+			}
+		}
+	}
+
+	(async function () {
+		try {
+			var v = await compile(__LAND_JS__)();
+
+			done(v);
+		} catch (e) {
+			var m;
+
+			try {
+				m = String((e && e.stack) || e);
+			} catch (_) {
+				m = "unprintable exception";
+			}
+
+			send({ ok: false, error: m });
+		}
+	})();
+})();

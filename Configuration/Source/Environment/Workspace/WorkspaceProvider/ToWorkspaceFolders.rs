@@ -203,7 +203,7 @@ fn ResolvePath(Base:&Url, Path:&str) -> Url {
 
 /// Resolves a configured `path` for a `file` base URL path.
 fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
-	let Configured = Configured.replace('\\', "/");
+	let Configured = Hosted::Path::Slash::Fn(Configured);
 
 	if let Some(DriveEnd) = WindowsDriveEnd(BasePath) {
 		let Drive = &BasePath[1..DriveEnd];
@@ -252,7 +252,7 @@ fn ToPosixPath(Path:&str) -> String {
 	let mut Path = if Path.contains('/') {
 		Path.to_string()
 	} else {
-		Path.replace('\\', "/")
+		Hosted::Path::Slash::Fn(Path)
 	};
 
 	let Bytes = Path.as_bytes();

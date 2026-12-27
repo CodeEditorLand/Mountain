@@ -296,6 +296,14 @@ log = { workspace = true }
 notify = { workspace = true }
 once_cell = { workspace = true }
 open = { workspace = true }
+# OXC parses and re-emits the compiled `Script!` payloads with bound JSON
+# literals (`Library/Script.rs`); the build script already compiles with OXC.
+oxc_allocator = { workspace = true }
+oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+oxc_codegen = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_span = { workspace = true }
 parking_lot = { workspace = true }
 pem = { workspace = true }
 portable-pty = { workspace = true }

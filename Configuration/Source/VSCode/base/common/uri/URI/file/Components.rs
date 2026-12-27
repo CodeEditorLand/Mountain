@@ -30,7 +30,7 @@
 /// Splits a filesystem path into `(authority, path)` in decoded URI form.
 pub(super) fn Fn(Text:&str) -> (String, String) {
 	#[cfg(windows)]
-	let Normalized = Text.replace('\\', "/");
+	let Normalized = Hosted::Path::Slash::Fn(Text);
 
 	#[cfg(not(windows))]
 	let Normalized = Text.to_string();

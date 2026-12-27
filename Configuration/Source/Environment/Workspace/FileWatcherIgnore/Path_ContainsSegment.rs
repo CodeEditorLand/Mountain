@@ -40,9 +40,9 @@ pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
 	};
 
 	if Needle.contains('/') || Needle.contains('\\') {
-		let Path = Path.replace('\\', "/");
+		let Path = Hosted::Path::Slash::Fn(Path);
 
-		let Needle = Needle.replace('\\', "/");
+		let Needle = Hosted::Path::Slash::Fn(Needle);
 
 		if IgnoreCase {
 			Composite(&Path.to_ascii_lowercase(), &Needle.to_ascii_lowercase())

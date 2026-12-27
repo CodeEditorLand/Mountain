@@ -138,26 +138,16 @@ pub fn Parse(
 
 /// Builds the JS expression that runs one workbench command.
 pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
-	let CommandLiteral = serde_json::to_string(Command).map_err(|Error| {
-		Failure::New("serialize", format!("could not encode command: {Error}"))
-	})?;
-
-	let ArgsLiteral = serde_json::to_string(Args).map_err(|Error| {
-		Failure::New("serialize", format!("could not encode args: {Error}"))
-	})?;
-
-	Ok([
-		r#"(async () => {var W = globalThis.__CEL_WORKBENCH__;var S = globalThis.__CEL_SERVICES__;var H = null;var via = null;if (W && W.commands && typeof W.commands.executeCommand === "function") { H = W.commands; via = "workbench"; } else if (S && S.Commands && typeof S.Commands.executeCommand === "function") { H = S.Commands; via = "services"; }if (!H) { return { ok: false, unavailable: true, reason: "no workbench command service: neither __CEL_WORKBENCH__.commands.executeCommand nor __CEL_SERVICES__.Commands.executeCommand is present (workbench not booted yet, or this route has no workbench)" }; }var R = await H.executeCommand("#,
-
-		&CommandLiteral,
-
-		r#", ..."#,
-
-		&ArgsLiteral,
-
-		r#" );var payload = null;var serialized = true;var note = null;try { var s = JSON.stringify(R); if (s === undefined) { serialized = false; note = "result is " + (typeof R) + " (nothing to serialize)"; } else { payload = JSON.parse(s); } } catch (e) { serialized = false; note = "non-serializable result: " + String(e && e.message || e); }return { ok: true, via: via, result: payload, serialized: serialized, note: note };})()"#,
-	]
-	.concat())
+	crate::Script::Bind(
+		Script!("Binary/Host/DebugREPL/Forms/Ui"),
+		&serde_json::json!({
+			"__LAND_COMMAND__": Command,
+			"__LAND_ARGS__": Args,
+		}),
+	)
+	.map_err(|Error| {
+		Failure::New("serialize", format!("could not build ui script: {Error}"))
+	})
 }
 
 /// Maps one eval envelope from `Script` to the `ui` wire reply.

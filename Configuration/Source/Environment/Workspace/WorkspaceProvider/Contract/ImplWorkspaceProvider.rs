@@ -834,7 +834,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					let Path = Entry.path();
 
 					let Relative = match Path.strip_prefix(&RootForRel) {
-						Ok(R) => R.to_string_lossy().replace('\\', "/"),
+						Ok(R) => Hosted::Path::Slash::Fn(&R.to_string_lossy()),
 						Err(_) => M!(Path |> Lossy),
 					};
 
@@ -1045,15 +1045,19 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				match FolderURI.to_file_path() {
 					Ok(FolderPath) => {
 						match FilePath.strip_prefix(&FolderPath) {
-							Ok(Rel) => Rel.to_string_lossy().replace('\\', "/"),
+							Ok(Rel) => {
+								Hosted::Path::Slash::Fn(&Rel.to_string_lossy())
+							},
 
 							Err(_) => {
-								FilePath.to_string_lossy().replace('\\', "/")
+								Hosted::Path::Slash::Fn(
+									&FilePath.to_string_lossy(),
+								)
 							},
 						}
 					},
 
-					Err(_) => FilePath.to_string_lossy().replace('\\', "/"),
+					Err(_) => Hosted::Path::Slash::Fn(&FilePath.to_string_lossy()),
 				}
 			},
 

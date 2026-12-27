@@ -24,9 +24,11 @@ pub fn Fn(Root:&Path, Relative:&str) -> Result<Vec<Struct>, Vec<String>> {
 		let Source = match Directory {
 			true => {
 				Each.strip_prefix(Root)
-					.map(|One| One.to_string_lossy().replace('\\', "/"))
+					.map(|One| {
+						Hosted::Path::Slash::Fn(&One.to_string_lossy())
+					})
 					.unwrap_or_else(|_| {
-						Each.to_string_lossy().replace('\\', "/")
+						Hosted::Path::Slash::Fn(&Each.to_string_lossy())
 					})
 			},
 

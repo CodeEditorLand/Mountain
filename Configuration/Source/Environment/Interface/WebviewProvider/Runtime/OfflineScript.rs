@@ -2,12 +2,15 @@
 
 /// Content-script event evaluated when offline mode changes.
 pub(crate) fn Fn(Offline:bool) -> String {
-	format!(
-		"window.__LAND_WEBVIEW_OFFLINE__ = {}; window.dispatchEvent(new \
-		 CustomEvent('land:webview-offline', {{ detail: {{ offline: {} }} }})); \
-		 true",
-		Offline, Offline
+	crate::Script::Bind(
+		Script!("Environment/Interface/WebviewProvider/Runtime/OfflineScript"),
+		&json!({ "__LAND_OFFLINE__": Offline }),
 	)
+	.unwrap_or_else(|Error| {
+		dev_log!("lifecycle", "warn: offline script: {}", Error);
+
+		String::new()
+	})
 }
 
 use serde_json::{Value, json};

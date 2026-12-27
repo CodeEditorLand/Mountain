@@ -32,12 +32,14 @@ pub(super) fn Fn(
 
 		let Name = format!(
 			"{Name_Prefix}{}",
-			Path.strip_prefix(Prefix)
-				.map_err(|Error| {
-					format!("extensions:zip: strip prefix failed: {Error}")
-				})?
-				.to_string_lossy()
-				.replace('\\', "/")
+			Hosted::Path::Slash::Fn(
+				&Path
+					.strip_prefix(Prefix)
+					.map_err(|Error| {
+						format!("extensions:zip: strip prefix failed: {Error}")
+					})?
+					.to_string_lossy()
+			)
 		);
 
 		match Entry.file_type() {

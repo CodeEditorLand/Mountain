@@ -56,51 +56,20 @@ pub const DefaultTimeout:u64 = 5000;
 
 /// Builds the WebView script for one eval request.
 pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
-	let Literal = serde_json::to_string(Js).map_err(|Error| {
+	crate::Script::Bind(
+		Script!("Binary/Host/DebugREPL/Forms/Eval"),
+		&serde_json::json!({
+			"__LAND_ID__": Id,
+			"__LAND_URL__": format!("http://127.0.0.1:{Port}/__repl__/result/"),
+			"__LAND_JS__": Js,
+		}),
+	)
+	.map_err(|Error| {
 		Failure::New(
 			"serialize",
-			format!("could not encode JS source: {Error}"),
+			format!("could not build eval script: {Error}"),
 		)
-	})?;
-
-	let Id = Id.to_string();
-
-	let Port = Port.to_string();
-
-	Ok([
-		"(function(){",
-
-		"var id=",
-
-		&Id,
-
-		";",
-
-		"var url=\"http://127.0.0.1:",
-
-		&Port,
-
-		"/__repl__/result/\"+id;",
-
-		r#"function fetchSend(b){try{fetch(url,{method:"POST",mode:"cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:b}).catch(function(e){});}catch(e){}}"#,
-
-		r#"function relay(){try{var T=globalThis.__TAURI_INTERNALS__;if(T&&typeof T.invoke==="function"){return function(c,a){return T.invoke(c,a);};}var H=globalThis.__LAND_HOST__;if(H&&typeof H.Invoke==="function"){return function(c,a){return H.Invoke(c,a);};}}catch(e){}return null;}"#,
-
-		r#"function send(o){var b;try{b=JSON.stringify(o);}catch(e){b=JSON.stringify({ok:false,error:"result is not JSON-serializable: "+e});}if(b===undefined){b=JSON.stringify({ok:true,value:null,undefined:true});}var p;try{p=JSON.parse(b);}catch(e){p={ok:false,error:"result is not JSON-serializable"};b=JSON.stringify(p);}var inv=relay();if(inv){try{Promise.resolve(inv("DebugREPLResult",{id:id,payload:p})).then(function(){},function(){fetchSend(b);});return;}catch(e){}}fetchSend(b);}"#,
-
-		r#"function done(v){var u=(v===undefined)||(typeof v==="function")||(typeof v==="symbol");send({ok:true,value:u?null:v,undefined:u});}"#,
-
-		r#"function compile(src){var AF=(async function(){}).constructor;try{return new AF("return ("+src+"\n);");}catch(e1){try{return new AF(src);}catch(e2){throw e2;}}}"#,
-
-		r#"(async function(){try{var v=await compile("#,
-
-		&Literal,
-
-		r#")();done(v);}catch(e){var m;try{m=String(e&&e.stack||e);}catch(_){m="unprintable exception";}send({ok:false,error:m});}})();"#,
-
-		"})();",
-	]
-	.concat())
+	})
 }
 
 /// Registers a callback slot, injects the relay script into the live WebView

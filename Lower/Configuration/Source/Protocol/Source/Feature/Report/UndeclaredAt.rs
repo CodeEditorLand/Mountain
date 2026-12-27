@@ -18,8 +18,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
 
 		let Relative = Each
 			.strip_prefix(Root)
-			.map(|One| M!(One |> Lossy).replace('\\', "/"))
-			.unwrap_or_else(|_| M!(Each |> Lossy).replace('\\', "/"));
+			.map(|One| Hosted::Path::Slash::Fn(&M!(One |> Lossy)))
+			.unwrap_or_else(|_| Hosted::Path::Slash::Fn(&M!(Each |> Lossy)));
 
 		let mut Found =
 			Located { Declared:&Declared, Out:&mut Out, Source:&Relative };

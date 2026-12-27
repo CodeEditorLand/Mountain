@@ -3,7 +3,9 @@
 impl Struct {
 	/// The path portion of the URI, without a leading `file://`.
 	pub(crate) fn Path(&self) -> String {
-		self.URI.strip_prefix("file://").unwrap_or(&self.URI).replace('\\', "/")
+		Hosted::Path::Slash::Fn(
+			self.URI.strip_prefix("file://").unwrap_or(&self.URI),
+		)
 	}
 }
 
