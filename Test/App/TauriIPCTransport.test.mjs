@@ -27,7 +27,7 @@ const ScriptsDir = join(
 );
 
 const ProcessFn = readFileSync(join(ScriptsDir, "process-ipc-message-fn.js"), "utf8");
-const IpcSource = readFileSync(join(ScriptsDir, "ipc-protocol.js"), "utf8")
+const IPCSource = readFileSync(join(ScriptsDir, "ipc-protocol.js"), "utf8")
 	.replace("__RAW_process_ipc_message_fn__", () => ProcessFn)
 	.replace("__TEMPLATE_invoke_key__", () => JSON.stringify("invoke-key"))
 	.replace("__TEMPLATE_os_name__", () => JSON.stringify("windows"))
@@ -83,7 +83,7 @@ const MakeEnv = (Options = {}) => {
 	const Dispatch = (Name, Event) => {
 		for (const Fn of Listeners[Name] || []) Fn(Event || {});
 	};
-	const Run = () => vm.runInNewContext(IpcSource, Env.window);
+	const Run = () => vm.runInNewContext(IPCSource, Env.window);
 	const Send = (Cmd = "test", Payload = { a: 1 }) =>
 		Env.window.__TAURI_INTERNALS__.postMessage({
 			callback: 11,
