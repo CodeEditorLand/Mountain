@@ -15,7 +15,8 @@
 //! ## Limits
 //!
 //! - In-memory only; cleared on process exit.
-//! - `ShouldCache::Fn` matches a fixed list of static-asset extensions.
+//! - `ShouldCache::Fn` reads the generated `Cacheable` flags from
+//!   `Generated_Asset_Tables::MIME_ROWS` (`Maintain.AssetTables`).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

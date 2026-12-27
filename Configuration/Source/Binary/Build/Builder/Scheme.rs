@@ -12,11 +12,16 @@
 //! - `Entry::VSCodeWebviewSchemeHandler::Fn(<AppHandle>, <Request>) ->
 //!   Response`: resolves `vscode-webview://` requests via
 //!   `VSCodeWebviewSchemeHandlerInner::Fn`, catching panics as 500 responses.
-//! - `MUST` keep the handler children (`Embedded_Cache`, `ForwardHTTPRequest`,
-//!   `LandSchemeHandler`, `MIMEFromExtension`, `ParseHTTPResponse`,
-//!   `VSCodeFileSchemeHandlerInner`, `VSCodeWebviewSchemeHandlerInner`) and
-//!   `Entry` under the `Handlers` category, and the `Cache`, `Registry`,
-//!   `Response` and `DNSPort` state modules under the `State` category.
+//! - `MUST` keep the handler children (`AssetTable`, `Embedded_Cache`,
+//!   `ForwardHTTPRequest`, `LandSchemeHandler`, `MIMEFromExtension`,
+//!   `ParseHTTPResponse`, `VSCodeFileSchemeHandlerInner`,
+//!   `VSCodeWebviewSchemeHandlerInner`) and `Entry` under the `Handlers`
+//!   category, and the `Cache`, `Registry`, `Response` and `DNSPort` state
+//!   modules under the `State` category.
+//! - `AssetTable` resolves MIME rows and the `Cacheable`/`AssetRequest` policy
+//!   flags from the compile-time `Generated_Asset_Tables::MIME_ROWS`
+//!   (`Maintain.AssetTables`); `MIMEFromExtension`, `ShouldCache` and
+//!   `LandSchemeHandler` keep no extension list of their own.
 //! - `Embedded_Cache` keeps the decompressed bytes of embedded assets that
 //!   `asset_resolver().get()` would otherwise brotli-decompress on every
 //!   request; the asset resolvers consult it only when `Dev_Active::Fn` is
@@ -45,9 +50,9 @@
 //! - `State` groups the process-wide state and response builders: `Cache`,
 //!   `Registry`, `Response` and `DNSPort`.
 //! - `Handlers` groups the URI entry points, router and asset resolvers:
-//!   `Embedded_Cache`, `Entry`, `ForwardHTTPRequest`, `LandSchemeHandler`,
-//!   `MIMEFromExtension`, `ParseHTTPResponse`, `VSCodeFileSchemeHandlerInner`
-//!   and `VSCodeWebviewSchemeHandlerInner`.
+//!   `AssetTable`, `Embedded_Cache`, `Entry`, `ForwardHTTPRequest`,
+//!   `LandSchemeHandler`, `MIMEFromExtension`, `ParseHTTPResponse`,
+//!   `VSCodeFileSchemeHandlerInner` and `VSCodeWebviewSchemeHandlerInner`.
 //!
 //! Both categories are public and re-exported at this root, so every original
 //! path (`Scheme::<Child>`) remains valid.

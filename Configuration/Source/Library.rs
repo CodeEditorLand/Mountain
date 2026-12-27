@@ -272,6 +272,27 @@ pub mod Generated_Fact_Keys;
 #[path = "../Generated/Fact/LanguageAssociations.rs"]
 pub mod Generated_Fact_LanguageAssociations;
 
+/// Generated asset tables (`Configuration/Generated/Asset/Tables.rs`, written
+/// by `Maintain AssetTables`): typed extension-to-media-type rows projected
+/// from `Hosted::MIME::FromExtension::ROWS` with the `Cacheable` and
+/// `AssetRequest` policy flags consumed by the scheme handlers. Wired at the
+/// crate root so the tables are compiled and reachable as
+/// `LibraryMountain::Generated_Asset_Tables::*`.
+#[path = "../Generated/Asset/Tables.rs"]
+pub mod Generated_Asset_Tables;
+
+/// Generated typed command-wire module
+/// (`Configuration/Generated/IPC/CommandWire.rs`, written by
+/// `Maintain CommandWire`): the serde wire enums `FileCommand` and
+/// `DomainCommand`, their `(variant, channel, wire)` row tables and the
+/// `wire()` dispatch for both decoded `Command::Enum` types, derived from the
+/// descriptor rows and the Common channel table. Wired at the crate root so
+/// the module is compiled and reachable as
+/// `LibraryMountain::Generated_CommandWire::*`; `CommandWire.certificate.json`
+/// records the input and output digests.
+#[path = "../Generated/IPC/CommandWire.rs"]
+pub mod Generated_CommandWire;
+
 /// Generated DTO aliases (`Configuration/Generated/DTO/`, written by
 /// `Maintain Codegen DTO`): one module per Common DTO family, each holding
 /// `pub type` aliases from the Mountain wire types to their Common targets.

@@ -1,4 +1,47 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit::Fn::Fn: run one git subprocess
+//!
+//! ## Contract
+//!
+//! - `Fn(OperationID, Args, Cwd) -> Result<(i32, String, String), String>`:
+//!   runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
+//!   stderr)`.
+//! - With the opt-in `ReactorGitProcess` Cargo feature the invocation is
+//!   admitted, bounded, tracked and cancelled by `Git::Process::Execute`
+//!   (`GitProcessActor`); the return shape and error strings are unchanged.
+//! - Without the feature (the default) this is the legacy direct-spawn path:
+//!   spawn `git` with `kill_on_drop(true)`, register the PID in the process
+//!   global registry, bind the cancellation target to `Git(OperationID)`, await
+//!   output under `GitExecTimeout`, clear the PID, and return the output.
+//!
+//! ## Limits
+//!
+//! - `stdout` and `stderr` are decoded lossily and buffered with no size cap.
+//! - Under `ReactorGitProcess` the deadline is one total deadline covering
+//!   queue wait and execution; cancellation returns the killed-process exit
+//!   code `-1` with empty streams.
+
+/// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
+/// stderr)` through the process actor.
+///
+/// # Errors
+///
+/// Returns an error string when the actor is closed or overloaded, when
+/// spawning or waiting fails, or when the total deadline expires.
+#[cfg(feature = "ReactorGitProcess")]
+pub async fn Fn(
+	OperationID:&str,
+
+	Args:&[String],
+
+	Cwd:Option<&str>,
+) -> Result<(i32, String, String), String> {
+	crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Execute(
+		OperationID,
+		Args,
+		Cwd,
+	)
+	.await
+}
 
 /// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
 /// stderr)`.
@@ -7,6 +50,7 @@
 ///
 /// Returns an error string when spawning or waiting fails or when the 30 s
 /// timeout expires.
+#[cfg(not(feature = "ReactorGitProcess"))]
 pub async fn Fn(
 	OperationID:&str,
 
@@ -119,8 +163,10 @@ pub async fn Fn(
 	Ok((ExitCode, Stdout, Stderr))
 }
 
+#[cfg(not(feature = "ReactorGitProcess"))]
 use tokio::process::Command;
 
+#[cfg(not(feature = "ReactorGitProcess"))]
 use super::{
 	super::{
 		ClearPID::Fn as ClearPID,
@@ -130,4 +176,5 @@ use super::{
 	},
 	GitExecTimeout::Const as GitExecTimeout,
 };
+#[cfg(not(feature = "ReactorGitProcess"))]
 use crate::dev_log;

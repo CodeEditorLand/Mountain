@@ -6,6 +6,9 @@
 //!   `HandleClone`, `HandleExec`, `HandleFetch`, `HandleIsAvailable`,
 //!   `HandlePull`, `HandlePush`, `HandleRevListCount`, `HandleRevParse`,
 //!   `Router`) and the crate-private `Shared` utilities.
+//! - With the opt-in `ReactorGitProcess` Cargo feature `MUST` also declare
+//!   `Process`: the single-owner `GitProcessActor` that owns running git
+//!   invocations/PIDs, cancellation, bounded concurrency/queue and timeouts.
 //! - `MUST NOT` hold a definition of its own.
 //!
 //! ## Limits
@@ -21,3 +24,7 @@ pub mod Router;
 pub(crate) mod Shared;
 
 pub mod Handle;
+
+/// Opt-in single-owner actor for git subprocess lifecycle and PID accounting.
+#[cfg(feature = "ReactorGitProcess")]
+pub mod Process;

@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Path>) -> &'static str`: maps the path's final extension through
-//!   `Hosted::MIME::FromPath` and returns the bare media type (no charset
-//!   parameter) via `Hosted::MIME::Bare`.
+//! - `Fn(<Path>) -> &'static str`: maps the path's final extension through the
+//!   generated `MIME_ROWS` table (`Maintain.AssetTables`, a typed projection of
+//!   `Hosted::MIME::FromExtension::ROWS`) and returns its bare media type (no
+//!   charset parameter).
 //! - Refuses an unrecognised extension by returning `application/octet-stream`.
-//! - The extension table is `Hosted::MIME`; the scheme handler owns only the
-//!   bare-type view and the octet-stream fallback.
+//! - The extension table is the generated projection of `Hosted::MIME`; the
+//!   scheme handler owns only the lookup and the octet-stream fallback.
 //!
 //! ## Limits
 //!
@@ -17,8 +18,9 @@
 
 /// Returns the bare MIME type for a file path by suffix.
 pub(crate) fn Fn(Path:&str) -> &'static str {
-	Hosted::MIME::Bare::Fn(
-		Hosted::MIME::FromPath::Fn(std::path::Path::new(Path))
-			.unwrap_or("application/octet-stream"),
+	crate::Binary::Build::Builder::Scheme::Handlers::AssetTable::MIME_For_Path(
+		Path,
 	)
+	.map(|Row| Row.Bare)
+	.unwrap_or("application/octet-stream")
 }

@@ -33,10 +33,11 @@ pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 
 	let Live_Acl = Handle.acl_app_commands();
 
-	let mut Drift = TauriSecurity::Verify::Commands(
-		TauriSecurity::ALLOWED_COMMANDS,
-		&Live_Acl,
-	);
+	let Static_Commands = TauriSecurity::Active_Allowed_Commands();
+
+	let Static_Csp = TauriSecurity::Active_Csp();
+
+	let mut Drift = TauriSecurity::Verify::Commands(Static_Commands, &Live_Acl);
 
 	Drift.Missing_Feature_Commands = Active_Gated_Commands()
 		.into_iter()
@@ -50,16 +51,16 @@ pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 		None => Vec::new(),
 	};
 
-	Drift.Csp_Mismatches =
-		TauriSecurity::Verify::Csp(TauriSecurity::CSP, &Live_Csp);
+	Drift.Csp_Mismatches = TauriSecurity::Verify::Csp(Static_Csp, &Live_Csp);
 
 	if Drift.Is_Clean() {
 		dev_log!(
 			"lifecycle",
-			"[TauriSecurity] verified: {} static commands == embedded ACL, \
-			 {} CSP directives == embedded config",
-			TauriSecurity::ALLOWED_COMMANDS.len(),
-			TauriSecurity::CSP.len()
+			"[TauriSecurity] verified: capability={} {} static commands == \
+			 embedded ACL, {} CSP directives == embedded config",
+			TauriSecurity::Active_Capability_Identifier(),
+			Static_Commands.len(),
+			Static_Csp.len()
 		);
 
 		return Ok(());

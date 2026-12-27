@@ -6,7 +6,7 @@
 //!   list, in declaration order; the single source for `state`'s `features=`
 //!   field and the `gates.compiled` object. The list covers every Cargo feature
 //!   declared in `Element/Mountain/Cargo.toml`, including every `Reactor*`
-//!   gate: all 43 `Reactor*` leaves (among them `ReactorBuild`, which gates
+//!   gate: all 44 `Reactor*` leaves (among them `ReactorBuild`, which gates
 //!   only build-script behavior and has no runtime dependency) and the
 //!   `ReactorBackend` umbrella. The optional `Reactor` dependency is not a
 //!   feature (`dep:Reactor` suppresses its implicit feature).
@@ -121,6 +121,7 @@ Reported!(
 	"ReactorDomainCommands",
 	"ReactorScmReplay",
 	"ReactorNotificationProgress",
+	"ReactorGitProcess",
 	"ReactorBuild",
 	"ReactorBackend",
 );

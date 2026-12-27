@@ -31,12 +31,95 @@
 //!   `--config` override that changes CSP is not reflected in this const. The
 //!   startup drift check reports that difference instead of hiding it.
 //! - `ALLOWED_COMMANDS` lists `#[cfg(feature = ...)]`-gated handlers
-//!   unconditionally (an inert allow entry when the feature is off);
-//!   per-profile projections are not emitted yet.
+//!   unconditionally (an inert allow entry when the feature is off). The opt-in
+//!   `TauriProfileAcl` Cargo feature (default off) selects the compiled
+//!   `LandBundleProfile` row of the generated per-profile table
+//!   (`Configuration/Generated/Tauri/SecurityProfiles.rs`) instead, so the
+//!   static gate, permission lookup and startup drift check use that profile's
+//!   least-privilege surface. Without the feature (or when the build has no
+//!   baked profile name) the aggregate table above is used unchanged.
 //! - The static allowlist is additive: Tauri's resolved ACL remains the
 //!   authoritative check (denies, windows/webviews, origins and scopes).
 
 include!("../../../Generated/Tauri/Security.rs");
+
+/// Generated per-profile projection table
+/// (`Configuration/Generated/Tauri/SecurityProfiles.rs`): deduplicated
+/// `SecuritySurface` rows, one `ProfileSecurity` row per resolved Land
+/// profile, and `For_Profile`/`Row_For_Profile` lookups.
+///
+/// Only compiled under the opt-in `TauriProfileAcl` feature, so the default
+/// build does not depend on the generated profile table existing.
+#[cfg(feature = "TauriProfileAcl")]
+pub mod Profiles {
+	include!("../../../Generated/Tauri/SecurityProfiles.rs");
+}
+
+/// The profile name the build script baked from `LandBundleProfile`.
+#[cfg(feature = "TauriProfileAcl")]
+fn Active_Profile_Name() -> Option<&'static str> {
+	option_env!("LandBundleProfile")
+}
+
+/// The generated row of the compiled profile, when the opt-in
+/// `TauriProfileAcl` feature is enabled and `LandBundleProfile` names one.
+#[cfg(feature = "TauriProfileAcl")]
+fn Active_Profile_Row() -> Option<&'static Profiles::ProfileSecurity> {
+	Active_Profile_Name().and_then(Profiles::Row_For_Profile)
+}
+
+/// The profile-exact surface selected for this build under
+/// `TauriProfileAcl`; `None` when the aggregate table applies.
+#[cfg(feature = "TauriProfileAcl")]
+pub fn Active_Surface() -> Option<&'static Profiles::SecuritySurface> {
+	Active_Profile_Row().and_then(|Row| Profiles::SURFACES.get(Row.Surface))
+}
+
+/// The capability identifier of the active surface.
+#[cfg(feature = "TauriProfileAcl")]
+pub fn Active_Capability_Identifier() -> &'static str {
+	Active_Profile_Row()
+		.map(|Row| Row.CapabilityIdentifier)
+		.unwrap_or(CAPABILITY_IDENTIFIER)
+}
+
+/// The capability identifier of the active surface.
+#[cfg(not(feature = "TauriProfileAcl"))]
+pub fn Active_Capability_Identifier() -> &'static str { CAPABILITY_IDENTIFIER }
+
+/// The allow-list the static invoke gate enforces: the profile-exact surface
+/// under `TauriProfileAcl`, the aggregate `ALLOWED_COMMANDS` otherwise.
+#[cfg(feature = "TauriProfileAcl")]
+pub fn Active_Allowed_Commands() -> &'static [&'static str] {
+	Active_Surface()
+		.map(|Surface| Surface.AllowedCommands)
+		.unwrap_or(ALLOWED_COMMANDS)
+}
+
+/// The allow-list the static invoke gate enforces: the profile-exact surface
+/// under `TauriProfileAcl`, the aggregate `ALLOWED_COMMANDS` otherwise.
+#[cfg(not(feature = "TauriProfileAcl"))]
+pub fn Active_Allowed_Commands() -> &'static [&'static str] { ALLOWED_COMMANDS }
+
+/// The permissions granted by the active surface.
+#[cfg(feature = "TauriProfileAcl")]
+pub fn Active_Permissions() -> &'static [&'static str] {
+	Active_Surface().map(|Surface| Surface.Permissions).unwrap_or(PERMISSIONS)
+}
+
+/// The permissions granted by the active surface.
+#[cfg(not(feature = "TauriProfileAcl"))]
+pub fn Active_Permissions() -> &'static [&'static str] { PERMISSIONS }
+
+/// The CSP directives of the active surface.
+#[cfg(feature = "TauriProfileAcl")]
+pub fn Active_Csp() -> &'static [(&'static str, &'static str)] {
+	Active_Surface().map(|Surface| Surface.Csp).unwrap_or(CSP)
+}
+
+/// The CSP directives of the active surface.
+#[cfg(not(feature = "TauriProfileAcl"))]
+pub fn Active_Csp() -> &'static [(&'static str, &'static str)] { CSP }
 
 /// Whether every adjacent pair in `Table` is strictly ascending by byte order,
 /// the same ordering `str`'s `Ord` and slice binary search use.
@@ -103,6 +186,34 @@ const fn Csp_Names_Are_Non_Empty(Table:&[(&str, &str)]) -> bool {
 	true
 }
 
+/// Whether every generated profile surface is non-empty, sorted and unique.
+#[cfg(feature = "TauriProfileAcl")]
+const fn Profile_Surfaces_Are_Well_Formed() -> bool {
+	let mut Index = 0usize;
+
+	while Index < Profiles::SURFACES.len() {
+		let Surface = Profiles::SURFACES[Index];
+
+		if Surface.AllowedCommands.is_empty()
+			|| Surface.Permissions.is_empty()
+			|| Surface.Csp.is_empty()
+		{
+			return false;
+		}
+
+		if !Is_Strictly_Ascending(Surface.AllowedCommands)
+			|| !Is_Strictly_Ascending(Surface.Permissions)
+			|| !Csp_Names_Are_Non_Empty(Surface.Csp)
+		{
+			return false;
+		}
+
+		Index += 1;
+	}
+
+	true
+}
+
 // Always evaluated by rustc in every profile (no runtime cost): an empty,
 // unsorted or duplicate-bearing generated capability/permission/command/CSP
 // table must fail the build, not silently disable or weaken the generated
@@ -117,6 +228,17 @@ const _:() = {
 	assert!(Csp_Names_Are_Non_Empty(CSP));
 };
 
+// Under the opt-in `TauriProfileAcl` feature the generated profile table is
+// also proven non-empty and well-formed at compile time, in every profile.
+#[cfg(feature = "TauriProfileAcl")]
+const _:() = {
+	assert!(!Profiles::PROFILES.is_empty());
+	assert!(!Profiles::SURFACES.is_empty());
+	assert!(Profiles::PROFILE_COUNT == Profiles::PROFILES.len());
+	assert!(Profiles::SURFACE_COUNT == Profiles::SURFACES.len());
+	assert!(Profile_Surfaces_Are_Well_Formed());
+};
+
 /// Whether `Wire` is an application Tauri command wire name allowed by the
 /// generated `permissions/default.toml`.
 ///
@@ -125,13 +247,13 @@ const _:() = {
 /// Case-sensitive, matching Tauri's verbatim wire-name matching. Plugin
 /// commands (`plugin:<name>|<command>`) are not part of this table.
 pub fn Is_Allowed_Command(Wire:&str) -> bool {
-	ALLOWED_COMMANDS.binary_search(&Wire).is_ok()
+	Active_Allowed_Commands().binary_search(&Wire).is_ok()
 }
 
 /// Whether `Permission` is a webview plugin permission granted by the
 /// generated capability (`PERMISSIONS`, sorted at compile time).
 pub fn Is_Granted_Permission(Permission:&str) -> bool {
-	PERMISSIONS.binary_search(&Permission).is_ok()
+	Active_Permissions().binary_search(&Permission).is_ok()
 }
 
 /// The generated CSP value for `Name`, or `None` when the directive is absent.
@@ -139,7 +261,8 @@ pub fn Is_Granted_Permission(Permission:&str) -> bool {
 /// Linear scan: the table has a handful of directives and is not required to
 /// be sorted by the generator.
 pub fn Csp_Directive(Name:&str) -> Option<&'static str> {
-	CSP.iter()
+	Active_Csp()
+		.iter()
 		.find(|(Directive, _)| *Directive == Name)
 		.map(|(_, Value)| *Value)
 }

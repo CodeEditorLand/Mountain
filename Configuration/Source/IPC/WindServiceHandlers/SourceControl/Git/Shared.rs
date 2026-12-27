@@ -15,6 +15,10 @@
 //! - The registry has no eviction or capacity bound; entries are removed only
 //!   by `TakePID` or `ClearPID`.
 //! - Nothing is killed when an entry is dropped from the map.
+//! - With the opt-in `ReactorGitProcess` Cargo feature the map is no longer
+//!   written or read: `Git::Process::GitProcessActor` owns running PIDs and
+//!   cancellation state. The legacy accessors remain compiled only for the
+//!   default (feature-off) branch.
 //!
 //! Cohesive mechanism: `RunningProcesses` is the shared registry accessor
 //! used by the `ClearPID`, `RegisterPID`, `TakePID` and `RunningProcesses`

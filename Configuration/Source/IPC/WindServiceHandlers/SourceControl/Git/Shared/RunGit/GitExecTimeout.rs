@@ -7,6 +7,6 @@
 /// a credential prompt with no TTY, a stuck index lock, or a network mount
 /// that has gone unresponsive - releases the Mountain effect slot before
 /// the extension host's own watchdog fires.
-pub(super) const Const:Duration = Duration::from_secs(30);
+pub(crate) const Const:Duration = Duration::from_secs(30);
 
 use std::time::Duration;

@@ -28,17 +28,19 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 	// shape here so a malformed regeneration is reported instead of silently
 	// producing an empty or unsorted capability view. `Tables::TauriSecurity`
 	// also carries compile-time non-empty assertions for every profile.
+	let Active_Commands =
+		crate::Tables::TauriSecurity::Active_Allowed_Commands();
+
+	let Active_Csp = crate::Tables::TauriSecurity::Active_Csp();
+
 	let Tauri_Security_Valid =
-		!crate::Tables::TauriSecurity::CAPABILITY_IDENTIFIER.is_empty()
-			&& !crate::Tables::TauriSecurity::PERMISSIONS.is_empty()
-			&& !crate::Tables::TauriSecurity::ALLOWED_COMMANDS.is_empty()
-			&& !crate::Tables::TauriSecurity::CSP.is_empty()
-			&& crate::Tables::TauriSecurity::ALLOWED_COMMANDS
-				.windows(2)
-				.all(|Pair| Pair[0] < Pair[1])
-			&& crate::Tables::TauriSecurity::CSP
-				.iter()
-				.all(|(Name, _)| !Name.is_empty());
+		!crate::Tables::TauriSecurity::Active_Capability_Identifier()
+			.is_empty()
+			&& !crate::Tables::TauriSecurity::Active_Permissions().is_empty()
+			&& !Active_Commands.is_empty()
+			&& !Active_Csp.is_empty()
+			&& Active_Commands.windows(2).all(|Pair| Pair[0] < Pair[1])
+			&& Active_Csp.iter().all(|(Name, _)| !Name.is_empty());
 
 	if !Tauri_Security_Valid {
 		dev_log!(
@@ -50,10 +52,10 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 			"lifecycle",
 			"[StateBuild] Tauri security table: capability={} permissions={} \
 			 commands={} csp_directives={}",
-			crate::Tables::TauriSecurity::CAPABILITY_IDENTIFIER,
-			crate::Tables::TauriSecurity::PERMISSIONS.len(),
-			crate::Tables::TauriSecurity::ALLOWED_COMMANDS.len(),
-			crate::Tables::TauriSecurity::CSP.len()
+			crate::Tables::TauriSecurity::Active_Capability_Identifier(),
+			crate::Tables::TauriSecurity::Active_Permissions().len(),
+			Active_Commands.len(),
+			Active_Csp.len()
 		);
 	}
 

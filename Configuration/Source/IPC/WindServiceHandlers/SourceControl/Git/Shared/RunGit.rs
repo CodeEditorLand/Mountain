@@ -22,6 +22,11 @@
 //!   with spaces only for logs.
 //! - On timeout the process is killed when the wait future is dropped; the
 //!   handler does not wait for the kill to complete.
+//! - With the opt-in `ReactorGitProcess` Cargo feature `Fn::Fn` delegates to
+//!   `Git::Process::Execute`: the process actor owns the PID registry,
+//!   generations, bounded concurrency/queue, cancellation and timeout, while
+//!   the return shape and error strings stay the same. Without the feature the
+//!   legacy direct-spawn branch below is unchanged.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

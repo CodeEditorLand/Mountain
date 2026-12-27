@@ -110,23 +110,12 @@ pub(crate) fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
 			// returns an HTML body for missing paths. The webview asks for
 			// `.js`/`.json`/`.css` files; parsing HTML as JS crashes with
 			// `SyntaxError: Unexpected token '<'`. Rewrite the response to
-			// text/plain with an empty body when the request is for a known
-			// asset extension and upstream returned non-2xx.
+			// text/plain with an empty body when the request is for an asset
+			// extension flagged `AssetRequest` by the generated asset table
+			// (`Maintain.AssetTables`) and upstream returned non-2xx.
 			let LowerPath = path.to_ascii_lowercase();
 
-			if (LowerPath.ends_with(".js")
-				|| LowerPath.ends_with(".mjs")
-				|| LowerPath.ends_with(".cjs")
-				|| LowerPath.ends_with(".json")
-				|| LowerPath.ends_with(".map")
-				|| LowerPath.ends_with(".css")
-				|| LowerPath.ends_with(".wasm")
-				|| LowerPath.ends_with(".svg")
-				|| LowerPath.ends_with(".png")
-				|| LowerPath.ends_with(".woff")
-				|| LowerPath.ends_with(".woff2")
-				|| LowerPath.ends_with(".ttf")
-				|| LowerPath.ends_with(".otf"))
+			if super::AssetTable::Is_Asset_Request_Path(&LowerPath)
 				&& (status == 404
 					|| (status >= 400
 						&& headers

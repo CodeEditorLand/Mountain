@@ -6,6 +6,11 @@
 //!   `git:cancel(operationID)`; takes the PID registered for `<OperationID>`
 //!   and sends SIGTERM (Unix) or `taskkill /PID <pid> /T /F` (Windows), then
 //!   returns `null`.
+//! - With the opt-in `ReactorGitProcess` Cargo feature the lookup is
+//!   `Git::Process::Cancel(&OperationID)`: the `GitProcessActor` cancels every
+//!   tracked invocation sharing the wire operation id, signals their workers
+//!   and returns the PIDs to terminate here. Without the feature the legacy
+//!   `TakePID` registry lookup below is unchanged.
 //! - Refuses an unknown or empty id by logging and returning `null` instead of
 //!   an error (mechanism: `match` on `Option`).
 //!
@@ -13,8 +18,10 @@
 //!
 //! - Kill-command failures are ignored; the handler does not wait for or
 //!   confirm process exit.
-//! - A PID is consumed on cancel, so a second cancel for the same id is a
-//!   no-op.
+//! - A PID is consumed on cancel, so a second cancel for the same id is a no-op
+//!   on the legacy branch; under the actor branch a second cancel for an
+//!   already-cancelling invocation is reported as `AlreadyCancelling` and its
+//!   PID is returned again without firing a second signal.
 
 /// Cancels the git operation named by `<Arguments>[0]`.
 ///
@@ -28,29 +35,63 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		.map(str::to_string)
 		|> Default);
 
-	match TakePID(&OperationID) {
-		Some(PID) => {
-			dev_log!("git", "[Git] cancel op={} pid={}", OperationID, PID);
+	#[cfg(feature = "ReactorGitProcess")]
+	{
+		match crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Cancel(
+			&OperationID,
+		)
+		.await
+		{
+			Some(
+				crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Outcome::CancelOutcome {
+					Matched,
+					Pids,
+					QueuedCancelled,
+					AlreadyCancelling,
+				},
+			) if Matched > 0 => {
+				dev_log!(
+					"git",
+					"[Git] cancel op={} matched={} queued={} already-cancelling={} pids={:?}",
+					OperationID,
+					Matched,
+					QueuedCancelled,
+					AlreadyCancelling,
+					Pids
+				);
 
-			#[cfg(unix)]
-			{
-				let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
-					.args(["-TERM", &PID.to_string()])
-					.output();
-			}
+				for PID in Pids {
+					KillPID(PID);
+				}
+			},
 
-			#[cfg(windows)]
-			{
-				let _ =
-					crate::ProcessManagement::HiddenCommand::Std("taskkill")
-						.args(["/PID", &PID.to_string(), "/T", "/F"])
-						.output();
-			}
-		},
+			_ => {
+				dev_log!(
+					"git",
+					"[Git] cancel op={} pid=<unknown>",
+					OperationID
+				);
+			},
+		}
+	}
 
-		None => {
-			dev_log!("git", "[Git] cancel op={} pid=<unknown>", OperationID);
-		},
+	#[cfg(not(feature = "ReactorGitProcess"))]
+	{
+		match TakePID(&OperationID) {
+			Some(PID) => {
+				dev_log!("git", "[Git] cancel op={} pid={}", OperationID, PID);
+
+				KillPID(PID);
+			},
+
+			None => {
+				dev_log!(
+					"git",
+					"[Git] cancel op={} pid=<unknown>",
+					OperationID
+				);
+			},
+		}
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
@@ -58,9 +99,29 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	)
 }
 
-use serde_json::Value;
+/// Terminates one spawned git PID (SIGTERM on Unix, `taskkill /T /F` on
+/// Windows), ignoring kill-command failures like the legacy handler did.
+fn KillPID(PID:u32) {
+	#[cfg(unix)]
+	{
+		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
+			.args(["-TERM", &PID.to_string()])
+			.output();
+	}
 
-use crate::{
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID,
-	dev_log,
-};
+	#[cfg(windows)]
+	{
+		let _ = crate::ProcessManagement::HiddenCommand::Std("taskkill")
+			.args(["/PID", &PID.to_string(), "/T", "/F"])
+			.output();
+	}
+
+	#[cfg(not(any(unix, windows)))]
+	{
+		let _ = PID;
+	}
+}
+
+#[cfg(not(feature = "ReactorGitProcess"))]
+use crate::IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID;
+use crate::dev_log;

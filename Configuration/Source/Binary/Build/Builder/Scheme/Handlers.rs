@@ -3,6 +3,10 @@
 //! Router for the URI entry points, `land://` router and asset resolvers; each
 //! child owns one handler module.
 
+/// Generated asset-table lookups (MIME rows and policy flags).
+#[path = "AssetTable.rs"]
+pub mod AssetTable;
+
 /// Decompressed embedded-asset cache shared by the asset resolvers.
 #[path = "Embedded_Cache.rs"]
 pub mod Embedded_Cache;

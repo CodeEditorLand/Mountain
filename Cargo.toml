@@ -112,6 +112,14 @@ MistDNS = ["Mist/DNS"]
 # into the app. Off by default; the transport still requires
 # `TierWebSocket=Mist` in the runtime environment.
 MistWebSocket = ["Mist/WebSocket"]
+# Opt-in profile-exact Tauri ACL/CSP projection: when enabled, the generated
+# `Tables::TauriSecurity` resolves the compiled `LandBundleProfile` against
+# `Configuration/Generated/Tauri/SecurityProfiles.rs` and the invoke gate,
+# permission lookup and startup drift check use that profile's surface instead
+# of the aggregate `Security.rs` table. Default off: default builds keep the
+# aggregate table unchanged. The embedded Tauri ACL becomes profile-exact only
+# when the build driver also runs with `LAND_TAURI_PROFILE_ACL=1`.
+TauriProfileAcl = []
 
 # Route-branch compilation gates (see `default`), selected by generated profile
 # aliases and Maintain Build as real Cargo features:
@@ -195,6 +203,13 @@ ReactorScmReplay = ["dep:Reactor"]
 # dedup, lazy expiry, cancellation and bounded history. Not yet a
 # `ReactorBackend` member for the same reason.
 ReactorNotificationProgress = ["dep:Reactor"]
+# Opt-in single-owner git subprocess lifecycle actor (`GitProcessActor`):
+# tracked invocations/PIDs, per-invocation generations with stale completion
+# rejection, bounded concurrency + FIFO queue, cancellation/kill hand-off and
+# one total deadline. Not yet a `ReactorBackend` member: add it to the umbrella
+# only after its focused tests pass on resume (see
+# `.notes/build-matrix/inspections/git-scm-watch-actor.md`).
+ReactorGitProcess = ["dep:Reactor"]
 ReactorBuild = []
 ReactorBackend = [
 	"ReactorIPC",
@@ -266,7 +281,6 @@ Cache = { workspace = true }
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Console = { workspace = true }
 # Mountain's derived module trees (`Grammar::ModuleTree!`) expand at compile
 # time from the Source files and the Water surface table.
@@ -315,7 +329,6 @@ parking_lot = { workspace = true }
 pem = { workspace = true }
 portable-pty = { workspace = true }
 portpicker = { workspace = true }
-prost = { workspace = true }
 rand = { workspace = true }
 rcgen = { workspace = true }
 regex = { workspace = true }
@@ -373,8 +386,9 @@ tauri-plugin-log = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
 tokio-stream = { workspace = true }
-tokio-util = { workspace = true, features = ["full"] }
-toml = { workspace = true }
+# Only `sync::CancellationToken` is used (always available, no tokio-util feature
+# required); the workspace entry drops `full` so codec/io/net/time/join-map stay out.
+tokio-util = { workspace = true }
 tonic = { workspace = true }
 tower = { version = "0.5.3" }
 url = { workspace = true, features = ["serde"] }
@@ -389,9 +403,6 @@ Rest = { workspace = true }
 serde_json = { workspace = true }
 Syntactic = { workspace = true }
 tauri-build = { workspace = true, features = [] }
-
-[dev-dependencies]
-tokio-test = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]

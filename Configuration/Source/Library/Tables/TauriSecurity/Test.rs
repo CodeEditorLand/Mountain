@@ -25,7 +25,7 @@ fn AllowedCommandsBinarySearchIsExact() {
 		"ALLOWED_COMMANDS must stay strictly ascending"
 	);
 
-	for &Name in ALLOWED_COMMANDS {
+	for &Name in super::Active_Allowed_Commands() {
 		assert!(Is_Allowed_Command(Name), "generated command {Name} missing");
 	}
 
@@ -45,7 +45,7 @@ fn GrantedPermissionsBinarySearchIsExact() {
 		"PERMISSIONS must stay strictly ascending"
 	);
 
-	for &Permission in PERMISSIONS {
+	for &Permission in super::Active_Permissions() {
 		assert!(
 			Is_Granted_Permission(Permission),
 			"generated permission {Permission} missing"
@@ -62,7 +62,7 @@ fn GrantedPermissionsBinarySearchIsExact() {
 /// directives return `None`.
 #[test]
 fn CspDirectiveLookupIsExact() {
-	for &(Name, Value) in CSP {
+	for &(Name, Value) in super::Active_Csp() {
 		assert_eq!(Csp_Directive(Name), Some(Value));
 	}
 
