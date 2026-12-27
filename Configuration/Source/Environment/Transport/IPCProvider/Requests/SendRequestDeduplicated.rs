@@ -55,7 +55,7 @@ pub(crate) async fn Fn(
 			)
 			.await;
 
-			let Entry = {
+			if let Some(Entry) = {
 				let mut Guard = match DedupTable().lock() {
 					Ok(Guard) => Guard,
 
@@ -63,9 +63,7 @@ pub(crate) async fn Fn(
 				};
 
 				Guard.remove(&MapKeyForTask)
-			};
-
-			if let Some(Entry) = Entry {
+			} {
 				for Waiter in Entry.Waiters {
 					let _ = Waiter.send(Outcome.clone());
 				}

@@ -97,13 +97,12 @@ impl WatcherState {
 						// silently miss every event.
 						let mut Recipients:Vec<String> = vec![Handle.clone()];
 
-						let AliasList = state_clone
+						if let Some(AliasList) = state_clone
 							.Aliases
 							.lock()
 							.ok()
-							.and_then(|Guard| Guard.get(&Handle).cloned());
-
-						if let Some(AliasList) = AliasList {
+							.and_then(|Guard| Guard.get(&Handle).cloned())
+						{
 							Recipients.extend(AliasList);
 						}
 

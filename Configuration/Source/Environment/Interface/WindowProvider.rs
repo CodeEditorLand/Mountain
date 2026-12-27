@@ -1386,13 +1386,12 @@ impl Window::Trait for MountainEnvironment {
 		let Chat = &self.ApplicationState.Feature.MainThread.Chat;
 
 		if let Some(Active) = Chat.ActiveChatSession.Get("workspace") {
-			let Resource = Active
+			if let Some(Resource) = Active
 				.get("workspace")
 				.or_else(|| Active.get("resource"))
 				.or_else(|| Active.get("sessionResource"))
-				.cloned();
-
-			if let Some(Resource) = Resource {
+				.cloned()
+			{
 				if let Some(Text) = URIText::Fn(&Resource) {
 					if let Ok(Parsed) = Url::parse(&Text) {
 						return Ok(Some(Parsed));

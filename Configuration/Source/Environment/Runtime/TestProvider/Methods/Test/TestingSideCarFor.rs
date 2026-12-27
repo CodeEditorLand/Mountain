@@ -12,7 +12,7 @@ impl MountainEnvironment {
 	) -> String {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let ControllerID = match Method {
+		if let Some(ControllerID) = match Method {
 			"publishTestResults" => {
 				Parameters
 					.get(0)
@@ -42,9 +42,7 @@ impl MountainEnvironment {
 			},
 
 			_ => None,
-		};
-
-		if let Some(ControllerID) = ControllerID {
+		} {
 			#[cfg(not(feature = "ReactorTestProvider"))]
 			let SideCar = self
 				.ApplicationState

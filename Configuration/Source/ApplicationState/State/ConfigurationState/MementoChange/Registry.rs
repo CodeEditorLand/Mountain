@@ -573,12 +573,11 @@ fn ParseTargetMarkers(Marker:&Value) -> HashMap<String, Target> {
 	let mut Targets = HashMap::new();
 
 	for (Key, MarkerValue) in Object {
-		let Target = MarkerValue
+		if let Some(Target) = MarkerValue
 			.as_u64()
 			.and_then(|Number| u8::try_from(Number).ok())
-			.and_then(Target::FromMarker);
-
-		if let Some(Target) = Target {
+			.and_then(Target::FromMarker)
+		{
 			let _ = Targets.insert(Key, Target);
 		}
 	}

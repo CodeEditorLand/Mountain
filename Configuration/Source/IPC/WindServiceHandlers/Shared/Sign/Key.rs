@@ -5,9 +5,8 @@ pub fn Fn() -> &'static Vec<u8> {
 	static SigningKey:OnceLock<Vec<u8>> = OnceLock::new();
 
 	SigningKey.get_or_init(|| {
-		let Directory = dirs::data_dir().map(|Data| Data.join("Land"));
-
-		if let Some(Directory) = Directory {
+		if let Some(Directory) = dirs::data_dir().map(|Data| Data.join("Land"))
+		{
 			let Path = Directory.join("signing.key");
 
 			if let Ok(Bytes) = std::fs::read(&Path) {

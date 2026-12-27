@@ -110,14 +110,12 @@ pub fn Fn(Method:&str, Params:Value, Service:&Struct) -> bool {
 	if Method == "unregister_file_system_provider" {
 		let Removed = Registry::Parameters::UnregisterFromParams::Fn(&Params);
 
-		let Handle = match &Removed {
+		if let Some(Handle) = (match &Removed {
 			Some(Registration) => Some(Registration.Handle),
 
 			None => Registry::Parameters::NumberAt::Fn(&Params, "handle", 0),
-		};
-
-		if let Some(Handle) =
-			Handle.and_then(|Handle| u32::try_from(Handle).ok())
+		})
+		.and_then(|Handle| u32::try_from(Handle).ok())
 		{
 			#[cfg(not(feature = "ReactorExtensionState"))]
 			Service

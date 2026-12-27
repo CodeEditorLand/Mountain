@@ -75,19 +75,19 @@ pub fn Fn(
 		));
 	}
 
-	let ArchiveFile = File::open(SignatureArchivePath).map_err(|Error| {
-		InstallError::Enum::SignatureArchiveInvalid(format!(
-			"{}: {Error}",
-			SignatureArchivePath.display()
-		))
-	})?;
-
-	let mut Archive = ZipArchive::new(ArchiveFile).map_err(|Error| {
-		InstallError::Enum::SignatureArchiveInvalid(format!(
-			"{} is not a readable zip: {Error}",
-			SignatureArchivePath.display()
-		))
-	})?;
+	let mut Archive =
+		ZipArchive::new(File::open(SignatureArchivePath).map_err(|Error| {
+			InstallError::Enum::SignatureArchiveInvalid(format!(
+				"{}: {Error}",
+				SignatureArchivePath.display()
+			))
+		})?)
+		.map_err(|Error| {
+			InstallError::Enum::SignatureArchiveInvalid(format!(
+				"{} is not a readable zip: {Error}",
+				SignatureArchivePath.display()
+			))
+		})?;
 
 	if Archive.len() > MAX_SIGNATURE_ARCHIVE_ENTRIES {
 		return Err(InstallError::Enum::SignatureArchiveInvalid(format!(
@@ -178,10 +178,6 @@ pub fn Fn(
 
 	let VerifiedEntries = Signature_Package::Fn(&Manifest, &PackageBytes)?;
 
-	let ManifestSHA256 = hex::encode(Sha256::digest(&ManifestBytes));
-
-	let PackageSHA256 = hex::encode(Sha256::digest(&PackageBytes));
-
 	Ok(SignatureReport::Struct {
 		SignerSubject:Signer.Subject,
 
@@ -189,9 +185,9 @@ pub fn Fn(
 
 		SignerCertificateValid:Signer.CertificateValid,
 
-		ManifestSHA256,
+		ManifestSHA256:hex::encode(Sha256::digest(&ManifestBytes)),
 
-		PackageSHA256,
+		PackageSHA256:hex::encode(Sha256::digest(&PackageBytes)),
 
 		VerifiedEntries,
 

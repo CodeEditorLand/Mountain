@@ -107,9 +107,10 @@ fn Reserved(Character:char) -> Option<&'static str> {
 
 /// Upper-case hex digit for one nibble.
 fn Hex(Nibble:u8) -> char {
-	const DIGITS:&[u8; 16] = b"0123456789ABCDEF";
-
-	DIGITS[(Nibble & 0x0F) as usize] as char
+	({
+		let Eliminated:&[u8; 16] = b"0123456789ABCDEF";
+		Eliminated
+	})[(Nibble & 0x0F) as usize] as char
 }
 
 /// `encodeURIComponentMinimal`: escape only `?` and `#`.

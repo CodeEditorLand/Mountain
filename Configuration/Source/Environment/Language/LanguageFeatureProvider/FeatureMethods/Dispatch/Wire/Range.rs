@@ -42,11 +42,11 @@ pub(crate) fn Fn(Value:&Value) -> Value {
 		});
 	}
 
-	let Start = Object.get("start").or_else(|| Object.get("_start"));
-
 	let End = Object.get("end").or_else(|| Object.get("_end"));
 
-	if let (Some(Start), Some(End)) = (Start, End) {
+	if let (Some(Start), Some(End)) =
+		(Object.get("start").or_else(|| Object.get("_start")), End)
+	{
 		if let (Some((StartLine, StartColumn)), Some((EndLine, EndColumn))) =
 			(Endpoint::Fn(Start), Endpoint::Fn(End))
 		{

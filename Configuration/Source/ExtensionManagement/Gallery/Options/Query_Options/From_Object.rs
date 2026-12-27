@@ -9,11 +9,9 @@ impl Struct {
 
 		let Properties = Object.get("properties").and_then(Value::as_object);
 
-		let Product = Object.get("productVersion").or_else(|| {
+		if let Some(Product) = Object.get("productVersion").or_else(|| {
 			Properties.and_then(|Properties| Properties.get("productVersion"))
-		});
-
-		if let Some(Product) = Product {
+		}) {
 			let Version = match Product {
 				Value::String(Text) => Text.trim().to_string(),
 
@@ -50,7 +48,7 @@ impl Struct {
 			Out.Compatible = Compatible;
 		}
 
-		let PreRelease = Object
+		if let Some(PreRelease) = Object
 			.get("preRelease")
 			.and_then(Value::as_bool)
 			.or_else(|| {
@@ -75,9 +73,7 @@ impl Struct {
 				Properties
 					.and_then(|Properties| Properties.get("includePreRelease"))
 					.and_then(Value::as_bool)
-			});
-
-		if let Some(PreRelease) = PreRelease {
+			}) {
 			Out.IncludePreRelease = PreRelease;
 		}
 

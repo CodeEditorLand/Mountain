@@ -25,15 +25,14 @@ pub fn Fn(
 		);
 	}
 
-	let PID = RunTime
+	if let Some(PID) = RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Terminals
 		.Get(ID)
-		.and_then(|State| State.OSProcessIdentifier);
-
-	if let Some(PID) = PID {
+		.and_then(|State| State.OSProcessIdentifier)
+	{
 		#[cfg(unix)]
 		{
 			let _ = crate::ProcessManagement::HiddenCommand::Std("kill")

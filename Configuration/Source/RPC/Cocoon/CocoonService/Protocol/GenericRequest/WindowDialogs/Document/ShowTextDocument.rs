@@ -75,34 +75,30 @@ pub async fn Fn(
 
 	let ViewColumn = ViewColumnOf::Fn(&Options, &Nested);
 
-	let PreserveFocus = Options
+	let mut Payload = json!({
+		"preserveFocus": Options
 		.get("preserveFocus")
 		.and_then(Value::as_bool)
 		.or_else(|| Nested.get("preserveFocus").and_then(Value::as_bool))
-		.unwrap_or(false);
-
-	let Selection = Options
-		.get("selection")
-		.cloned()
-		.or_else(|| Nested.get("selection").cloned())
-		.filter(|Each| !Each.is_null());
-
-	let Pinned = Options
-		.get("pinned")
-		.and_then(Value::as_bool)
-		.or_else(|| Nested.get("pinned").and_then(Value::as_bool));
-
-	let mut Payload = json!({
-		"preserveFocus": PreserveFocus,
+		.unwrap_or(false),
 		"uri": URI,
 		"viewColumn": ViewColumn,
 	});
 
-	if let Some(Selection) = Selection {
+	if let Some(Selection) = Options
+		.get("selection")
+		.cloned()
+		.or_else(|| Nested.get("selection").cloned())
+		.filter(|Each| !Each.is_null())
+	{
 		Payload["selection"] = Selection;
 	}
 
-	if let Some(Pinned) = Pinned {
+	if let Some(Pinned) = Options
+		.get("pinned")
+		.and_then(Value::as_bool)
+		.or_else(|| Nested.get("pinned").and_then(Value::as_bool))
+	{
 		Payload["pinned"] = serde_json::Value::Bool(Pinned);
 	}
 

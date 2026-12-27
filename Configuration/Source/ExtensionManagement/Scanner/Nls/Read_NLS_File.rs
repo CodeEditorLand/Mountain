@@ -36,7 +36,7 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 	let mut Resolved = Map::with_capacity(Object.len());
 
 	for (Key, RawValue) in Object {
-		let Message = match RawValue.as_str() {
+		if let Some(Message) = match RawValue.as_str() {
 			Some(Text) => Some(Text.to_string()),
 
 			None => {
@@ -45,9 +45,7 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 					.and_then(Value::as_str)
 					.map(str::to_string)
 			},
-		};
-
-		if let Some(Message) = Message {
+		} {
 			Resolved.insert(Key.clone(), Value::String(Message));
 		}
 	}

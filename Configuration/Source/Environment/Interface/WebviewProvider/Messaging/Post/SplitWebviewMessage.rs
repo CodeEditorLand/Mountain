@@ -9,13 +9,12 @@
 pub(crate) fn Fn(Message:Value) -> (Value, Value) {
 	if let Value::Object(Object) = &Message {
 		if Object.contains_key("message") {
-			let Buffers = Object
+			if let Some(Buffers) = Object
 				.get("buffers")
 				.or_else(|| Object.get("transfer"))
 				.or_else(|| Object.get("arrayBuffers"))
-				.cloned();
-
-			if let Some(Buffers) = Buffers {
+				.cloned()
+			{
 				return (
 					Object.get("message").cloned().unwrap_or(Value::Null),
 					Buffers,

@@ -5,11 +5,10 @@
 pub(super) fn Fn(PID:u32, Fallback:&str) -> String {
 	#[cfg(unix)]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Std("lsof")
+		if let Ok(Output) = crate::ProcessManagement::HiddenCommand::Std("lsof")
 			.args(["-a", "-p", &PID.to_string(), "-d", "cwd", "-Fn"])
-			.output();
-
-		if let Ok(Output) = Output {
+			.output()
+		{
 			let Text = String::from_utf8_lossy(&Output.stdout);
 
 			for Line in Text.lines() {
