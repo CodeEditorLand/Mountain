@@ -28,11 +28,11 @@
 /// );
 /// ```
 pub fn Fn<R:tauri::Runtime>(
-	_ctx:tauri::URISchemeContext<'_, R>,
+	_ctx:tauri::UriSchemeContext<'_, R>,
 
 	request:tauri::http::request::Request<Vec<u8>>,
 
-	responder:tauri::URISchemeResponder,
+	responder:tauri::UriSchemeResponder,
 ) {
 	// A per-request OS thread is unbounded and pays ~100µs of spawn cost for
 	// every asset; the shared blocking pool reuses workers and is bounded.

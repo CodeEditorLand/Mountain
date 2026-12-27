@@ -3,7 +3,7 @@
 /// Publishes the route resolved once at boot so runtime branch decisions read
 /// the same record as the build-organization route.
 pub fn Set(Route:&Struct) {
-	let _ = Published::Const.set(Route.clone());
+	let _ = Published.set(Route.clone());
 }
 
 /// Returns the published boot route, or resolves it from the environment on
@@ -13,7 +13,7 @@ pub fn Set(Route:&Struct) {
 /// build-time default preset (`LAND_BUILD_ROUTE`, else `Sidecar`), which is
 /// always a valid preset.
 pub fn Fn() -> Struct {
-	if let Some(Route) = Published::Const.get() {
+	if let Some(Route) = Published.get() {
 		return Route.clone();
 	}
 

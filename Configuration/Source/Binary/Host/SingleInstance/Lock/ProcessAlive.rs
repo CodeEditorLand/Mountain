@@ -26,7 +26,7 @@ pub fn Fn(PID:u32) -> bool {
 		return true;
 	}
 
-	let Target = sysinfo::PID::from_u32(PID);
+	let Target = sysinfo::Pid::from_u32(PID);
 
 	let Ok(mut System) = sysinfo::System::new() else {
 		// Unknown liveness: assume alive so a live primary's lock is kept.

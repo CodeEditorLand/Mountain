@@ -50,7 +50,7 @@ fn Probe() -> bool {
 
 		// SAFETY: `SystemParametersInfoW` with `SPI_GETSCREENREADER` writes one
 		// `BOOL` into the pointed-to value; `Enabled` is a live stack `i32`.
-		let Ok = unsafe {
+		let Succeeded = unsafe {
 			windows_sys::Win32::UI::WindowsAndMessaging::SystemParametersInfoW(
 				windows_sys::Win32::UI::WindowsAndMessaging::SPI_GETSCREENREADER,
 				0,
@@ -59,7 +59,7 @@ fn Probe() -> bool {
 			)
 		};
 
-		Ok != 0 && Enabled != 0
+		Succeeded != 0 && Enabled != 0
 	}
 
 	#[cfg(not(target_os = "windows"))]

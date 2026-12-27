@@ -81,14 +81,15 @@ pub(crate) fn Fn(
 
 	#[cfg(not(feature = "ReactorExtensionState"))]
 	{
-		for Extension in application_state
+		let _ = application_state
 			.Extension
 			.ScannedExtensions
 			.ScannedExtensions
-			.values()
-		{
-			Collect(Extension);
-		}
+			.scan::<String, ()>(.., |_, Extension| {
+				Collect(Extension);
+
+				std::ops::ControlFlow::Continue(())
+			});
 	}
 
 	#[cfg(feature = "ReactorExtensionState")]

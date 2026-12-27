@@ -3,18 +3,16 @@
 //
 // ## Contract
 //
-// - `TILE`: rows of `(tile, surface, match)` for each authored override `.rs`
-//   module; every row names a surface present in
-//   `Override::Surfaces::SURFACES`.
-// - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit`
-//   overwrites it (mechanism: generated output).
+// - `TILE`: rows of `(tile, surface, match)` for each authored override `.rs` module; every row names a surface present in `Override::Surfaces::SURFACES`.
+// - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit` overwrites it (mechanism: generated output).
 //
 // ## Limits
 //
-// - Lists only authored override `.rs` modules, not every `Overrides.rs` row;
-//   the full override row table is `Override::Surfaces::SURFACES`.
-pub const TILE:&[(&str, &str, &str)] = &[(
-	"Mountain/VSCodeAPI/languages/registerDefinitionProvider",
-	"VSCodeAPI/languages/registerDefinitionProvider",
-	"exact",
-)];
+// - Lists only authored override `.rs` modules, not every `Overrides.rs` row; the full override row table is `Override::Surfaces::SURFACES`.
+pub const TILE: &[(&str, &str, &str)] = &[
+    (
+        "Mountain/VSCodeAPI/languages/registerDefinitionProvider",
+        "VSCodeAPI/languages/registerDefinitionProvider",
+        "exact",
+    ),
+];

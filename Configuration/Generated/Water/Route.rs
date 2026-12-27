@@ -2029,7 +2029,7 @@ pub const ROUTES: &[Row] = &[
         Compile: "IPC",
         Status: "Valid",
         State: "DriverCandidate",
-        Reason: "profile maps to preset Ipc; preserved",
+        Reason: "profile maps to preset IPC; preserved",
         Evidence: "Mountain/Configuration/Source/Route.rs PROFILES",
     },
     Row {
@@ -2281,7 +2281,7 @@ pub const ROUTES: &[Row] = &[
         Compile: "IPC",
         Status: "Valid",
         State: "DriverCandidate",
-        Reason: "profile maps to preset Ipc; preserved",
+        Reason: "profile maps to preset IPC; preserved",
         Evidence: "Mountain/Configuration/Source/Route.rs PROFILES",
     },
     Row {
@@ -2407,7 +2407,7 @@ pub const ROUTES: &[Row] = &[
         Compile: "IPC",
         Status: "Valid",
         State: "DriverCandidate",
-        Reason: "profile maps to preset Ipc; preserved",
+        Reason: "profile maps to preset IPC; preserved",
         Evidence: "Mountain/Configuration/Source/Route.rs PROFILES",
     },
     Row {
@@ -2502,7 +2502,7 @@ pub const INVARIANTS: &[&str] = &[
     "Invalid_Route: ExtensionHost=GroveWASM: Workbench=Server requires ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=None: Workbench=Server requires ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=ServerNode: Workbench=Bundled cannot use ExtensionHost=ServerNode",
-    "Invalid_Route: ExtensionHost=ServerNode: Workbench=None requires ExtensionHost=CocoonNode, ExtensionHostWorker, GroveWASM or None",
+    "Invalid_Route: ExtensionHost=ServerNode: Workbench=None requires ExtensionHost=CocoonNode, WebWorker, GroveWASM or None",
     "Invalid_Route: ExtensionHost=ServerNode: Workbench=Sky cannot use ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=ServerNode: Workbench=Static cannot use ExtensionHost=ServerNode",
     "Invalid_Route: ExtensionHost=WebWorker: Workbench=Desktop requires ExtensionHost=ServerNode, CocoonNode or None",
@@ -2568,7 +2568,7 @@ pub const TOTAL_COUNT: usize = 1175usize;
 /// Number of invalid route rows present in `RouteState.json`.
 pub const INVALID_COUNT: usize = 961usize;
 /// Deterministic digest of `ROUTES` and `INVARIANTS`.
-pub const DIGEST: &str = "b84efcecc8d5e13c10ad145807a8e581eb3adf3c25acbaf622593bf6ad4bf393";
+pub const DIGEST: &str = "3cc20ce213cdb1b648e314a60f53dcabb0a6d3616a2c7eaf7a27decfa31657e7";
 /// Finds one generated route row by identifier.
 pub fn Find(ID: &str) -> Option<&'static Row> {
     ROUTES.iter().find(|Row| Row.ID == ID)

@@ -119,7 +119,7 @@ async fn Run() -> Result<Value, String> {
 					if DeclaredSize > 0 {
 						match std::fs::metadata(&Path) {
 							Ok(Metadata)
-								if Verify_Size(&Metadata.len(), DeclaredSize) => {},
+								if Verify_Size(Metadata.len(), DeclaredSize) => {},
 
 							Ok(Metadata) => {
 								let _ = std::fs::remove_file(&Path);

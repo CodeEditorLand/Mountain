@@ -1741,7 +1741,7 @@ pub fn Fn<R:Runtime>(
 
 					Value::Number(Number) => Number.as_u64().unwrap_or(0) != 0,
 
-					Value::String(Text) => Hosted::Text::Truthy::Fn(Text),
+					Value::String(Text) => Hosted::Text::Truthy::Fn(&Text),
 
 					_ => false,
 				};

@@ -268,8 +268,10 @@ pub fn Csp_Directive(Name:&str) -> Option<&'static str> {
 }
 
 /// Drift comparison between the generated table and the embedded Tauri ACL/CSP.
+#[path = "TauriSecurity/Verify.rs"]
 pub mod Verify;
 
 /// Unit tests for the static allowlist and the generated-vs-live comparison.
 #[cfg(test)]
+#[path = "TauriSecurity/Test.rs"]
 mod Test;

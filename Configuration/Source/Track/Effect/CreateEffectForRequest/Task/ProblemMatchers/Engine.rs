@@ -26,7 +26,7 @@
 //!   are the resolved definitions stored at spawn and `problems` are the
 //!   emitted markers in output order. A watching matcher's reported definition
 //!   additionally carries its current `active` phase flag.
-//! - `DrainWatching() -> Vec<Watching::Struct>`: returns and clears the
+//! - `DrainWatching() -> Vec<Watching::Transition>`: returns and clears the
 //!   begin/end watching transitions recorded since the last drain, carrying the
 //!   matcher owner, the optional captured `file` group and the matcher's
 //!   `fileLocation` so the task publisher can clean the previously published
@@ -69,7 +69,7 @@ struct Struct
 
 	HasErrors:bool,
 
-	Transitions:Vec<super::Watching::Struct>,
+	Transitions:Vec<super::Watching::Transition>,
 }
 
 #[derive(Clone, Default)]
@@ -138,7 +138,7 @@ impl Struct {
 	/// last drain.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn DrainWatching(
 		&mut self,
-	) -> Vec<super::Watching::Struct> {
+	) -> Vec<super::Watching::Transition> {
 		std::mem::take(&mut self.Transitions)
 	}
 
@@ -304,7 +304,7 @@ impl Struct {
 
 			State.WatchingActive = true;
 
-			self.Transitions.push(super::Watching::Struct {
+			self.Transitions.push(super::Watching::Transition {
 				Kind:super::Watching::Kind::Begin,
 				Owner:Matcher.Owner.clone(),
 				File:Watching.Begins.CaptureFile(Line),
@@ -340,7 +340,7 @@ impl Struct {
 
 			State.WatchingActive = false;
 
-			self.Transitions.push(super::Watching::Struct {
+			self.Transitions.push(super::Watching::Transition {
 				Kind:super::Watching::Kind::End,
 				Owner:Matcher.Owner.clone(),
 				File:Watching.Ends.CaptureFile(Line),

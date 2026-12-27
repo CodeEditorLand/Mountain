@@ -192,7 +192,7 @@ pub enum Kind {
 
 /// One watching phase transition emitted by the engine.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct Transition {
 	/// Direction of the transition.
 	pub Kind:Kind,
 
