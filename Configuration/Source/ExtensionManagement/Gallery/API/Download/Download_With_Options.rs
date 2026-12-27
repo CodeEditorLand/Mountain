@@ -146,11 +146,9 @@ pub async fn Fn(
 		.get(&DownloadURL)
 		.send()
 		.await) |> Context("gallery: download request failed"))?
-		.bytes()
-		.await
-		.map_err(|Error| {
-			format!("gallery: download body unreadable: {Error}")
-		})?;
+	.bytes()
+	.await
+	.map_err(|Error| format!("gallery: download body unreadable: {Error}"))?;
 
 	if let Some(Expected) = Expected_SHA256::Fn(&Meta) {
 		let Actual = SHA256_Hex::Fn(&Bytes);

@@ -33,8 +33,7 @@ pub async fn Fn(
 		"getItems" => {
 			let Provider = Provider_Of(Transport)?;
 
-			let State =
-				M!((Provider.GetAllStorage(Global_Scope(Arg)).await) |> Context("Failed to read storage items"))?;
+			let State = M!((Provider.GetAllStorage(Global_Scope(Arg)).await) |> Context("Failed to read storage items"))?;
 
 			let Tuples:Vec<Value> = State
 				.as_object()

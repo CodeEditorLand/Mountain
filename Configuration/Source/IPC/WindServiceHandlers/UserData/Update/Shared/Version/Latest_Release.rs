@@ -15,12 +15,10 @@ pub async fn Fn() -> Result<Value, String> {
 			super::super::Contract::Current_Version::Fn()
 		))
 		.build()) |> Context("update: client build failed"))?
-		.get(super::super::Contract::Feed::Const)
-		.send()
-		.await
-		.map_err(|Error| {
-			format!("update: release feed unreachable: {Error}")
-		})?;
+	.get(super::super::Contract::Feed::Const)
+	.send()
+	.await
+	.map_err(|Error| format!("update: release feed unreachable: {Error}"))?;
 
 	if !Response.status().is_success() {
 		return Err(format!(

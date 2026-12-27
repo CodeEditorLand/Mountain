@@ -30,10 +30,10 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 			super::super::Contract::Current_Version::Fn()
 		))
 		.build()) |> Context("update: client build failed"))?
-		.get(URL)
-		.send()
-		.await
-		.map_err(|Error| format!("update: asset download failed: {Error}"))?;
+	.get(URL)
+	.send()
+	.await
+	.map_err(|Error| format!("update: asset download failed: {Error}"))?;
 
 	if !Response.status().is_success() {
 		return Err(format!(
