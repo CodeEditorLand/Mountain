@@ -15,7 +15,7 @@
 //!   compose; `LandProfile` maps by profile name.
 //! - `Invalid_Combinations_Name_The_Field`: each invalid Route combination is
 //!   refused with `Invalid_Route: <Field>=` naming the offending field.
-//! - `VineGRPCWeb_Transport_Is_Routable`: `VineGRPCWeb` parses, validates for
+//! - `VinegRPCWeb_Transport_Is_Routable`: `VinegRPCWeb` parses, validates for
 //!   `Shell=Tauri` and `Shell=Browser` with
 //!   `Static`/`Bundled`/`Sky`/`Embedded`, is refused for
 //!   Node/Electron/Server/Desktop/RemoteWeb/None, and reports the gRPC window

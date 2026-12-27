@@ -180,10 +180,10 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 
 		if Route.Shell == Shell::Enum::Enum::Tauri
 			&& !super::Tauri_Transport::Fn(Route.Transport)
-			&& Route.Transport != Transport::Enum::Enum::VineGRPCWeb
+			&& Route.Transport != Transport::Enum::Enum::VinegRPCWeb
 		{
 			return Err(format!(
-				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, VineGRPC or VineGRPCWeb",
+				"Invalid_Route: Transport={}: Shell=Tauri requires Transport=TauriIPC, TauriChannel, TauriEvents, VinegRPC or VinegRPCWeb",
 				Transport_Text
 			));
 		}
@@ -192,11 +192,11 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 			&& !matches!(
 				Route.Transport,
 				Transport::Enum::Enum::WebSocketDirect
-					| Transport::Enum::Enum::VineGRPCWeb
+					| Transport::Enum::Enum::VinegRPCWeb
 					| Transport::Enum::Enum::None
 			) {
 			return Err(format!(
-				"Invalid_Route: Transport={}: Shell=Browser requires Transport=WebSocketDirect, VineGRPCWeb or None",
+				"Invalid_Route: Transport={}: Shell=Browser requires Transport=WebSocketDirect, VinegRPCWeb or None",
 				Transport_Text
 			));
 		}
@@ -300,7 +300,7 @@ pub fn Fn(Route:&Struct) -> Result<(), String> {
 		));
 	}
 
-	if Route.Transport == Transport::Enum::Enum::VineGRPCWeb
+	if Route.Transport == Transport::Enum::Enum::VinegRPCWeb
 		&& !matches!(
 			Route.Shell,
 			Shell::Enum::Enum::Tauri | Shell::Enum::Enum::Browser

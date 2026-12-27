@@ -1,4 +1,4 @@
-//! # LibraryMountain::Test::RouteGenerated::Generated::Generated_VineGRPC_Combinations_Are_Present: Generated_VineGRPC_Combinations_Are_Present
+//! # LibraryMountain::Test::RouteGenerated::Generated::Generated_VinegRPC_Combinations_Are_Present: Generated_VinegRPC_Combinations_Are_Present
 
 use LibraryMountain::{
 	Generated::Index::Route::{COUNT, INVARIANTS, ROUTES, Row},
@@ -22,15 +22,15 @@ fn Fn() {
 
 	for Row in ROUTES
 		.iter()
-		.filter(|Row| Row.Kind == "Combination" && Row.Transport == "VineGRPC")
+		.filter(|Row| Row.Kind == "Combination" && Row.Transport == "VinegRPC")
 	{
 		Seen += 1;
 
-		assert_eq!(Row.Shell, "Tauri", "VineGRPC combination {} shell", Row.ID);
+		assert_eq!(Row.Shell, "Tauri", "VinegRPC combination {} shell", Row.ID);
 
 		assert!(
 			matches!(Row.Workbench, "Static" | "Bundled" | "Sky"),
-			"VineGRPC combination {} workbench {}",
+			"VinegRPC combination {} workbench {}",
 			Row.ID,
 			Row.Workbench
 		);
@@ -40,7 +40,7 @@ fn Fn() {
 				Row.ExtensionHost,
 				"CocoonNode" | "GroveWASM" | "WebWorker" | "None"
 			),
-			"VineGRPC combination {} extension host {}",
+			"VinegRPC combination {} extension host {}",
 			Row.ID,
 			Row.ExtensionHost
 		);
@@ -48,6 +48,6 @@ fn Fn() {
 
 	assert_eq!(
 		Seen, 12,
-		"generated table must carry the 12 Tauri VineGRPC combinations"
+		"generated table must carry the 12 Tauri VinegRPC combinations"
 	);
 }

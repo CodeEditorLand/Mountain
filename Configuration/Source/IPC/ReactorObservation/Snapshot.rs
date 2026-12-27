@@ -8,7 +8,7 @@
 //!   notification counter, failure gap ring counters and retained failures.
 //! - `Attributes()` returns the bounded `AttributesReport` of the latest
 //!   structured observation attributes (route, fidelity, result, static
-//!   implementation id and notification flag) per retained command, for OTEL
+//!   implementation id and notification flag) per retained command, for OTel
 //!   span and telemetry export without separate parity tracking.
 //!
 //! ## Limits

@@ -155,12 +155,12 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 
 	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),
-		super::super::Contract::MountainGRPCPort::Const.to_string(),
+		super::super::Contract::MountaingRPCPort::Const.to_string(),
 	);
 
 	Environment.insert(
 		"COCOON_GRPC_PORT".into(),
-		super::super::Contract::CocoonGRPCPort::Const.to_string(),
+		super::super::Contract::CocoongRPCPort::Const.to_string(),
 	);
 
 	// Per-session Vine gRPC shared secret, inherited from Mountain's

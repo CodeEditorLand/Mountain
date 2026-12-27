@@ -1,15 +1,15 @@
-//! # LibraryMountain::Test::Route::Transport::VineGRPCWeb_Transport_Is_Routable: VineGRPCWeb_Transport_Is_Routable
+//! # LibraryMountain::Test::Route::Transport::VinegRPCWeb_Transport_Is_Routable: VinegRPCWeb_Transport_Is_Routable
 
 #[test]
 fn Fn() {
 	assert_eq!(
-		Transport::As_Str::Fn(Transport::Enum::Enum::VineGRPCWeb),
-		"VineGRPCWeb"
+		Transport::As_Str::Fn(Transport::Enum::Enum::VinegRPCWeb),
+		"VinegRPCWeb"
 	);
 
 	assert_eq!(
-		Transport::From_Str::Fn("VineGRPCWeb"),
-		Some(Transport::Enum::Enum::VineGRPCWeb)
+		Transport::From_Str::Fn("VinegRPCWeb"),
+		Some(Transport::Enum::Enum::VinegRPCWeb)
 	);
 
 	for (Preset_Name, Workbench_Value, Runtime_Path) in [
@@ -20,13 +20,13 @@ fn Fn() {
 	] {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
-			("LandTransport", "VineGRPCWeb"),
+			("LandTransport", "VinegRPCWeb"),
 		])
-		.expect("VineGRPCWeb override parses");
+		.expect("VinegRPCWeb override parses");
 
 		assert_eq!(
 			Route.Transport,
-			Transport::Enum::Enum::VineGRPCWeb,
+			Transport::Enum::Enum::VinegRPCWeb,
 			"{Preset_Name}"
 		);
 
@@ -35,24 +35,24 @@ fn Fn() {
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
 			Ok(()),
-			"{Preset_Name}: VineGRPCWeb must validate"
+			"{Preset_Name}: VinegRPCWeb must validate"
 		);
 
 		assert!(
 			!Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route),
-			"{Preset_Name}: VineGRPCWeb must not serve the R5 channel server"
+			"{Preset_Name}: VinegRPCWeb must not serve the R5 channel server"
 		);
 
 		assert!(
 			!Route::Branch::Feature::Required_Features::Fn(&Route)
 				.contains(&"RouteIPC"),
-			"{Preset_Name}: VineGRPCWeb must not require RouteIPC"
+			"{Preset_Name}: VinegRPCWeb must not require RouteIPC"
 		);
 
 		assert_eq!(
 			Route::Branch::Path::Runtime_Path::Fn(&Route),
 			Runtime_Path,
-			"{Preset_Name}: VineGRPCWeb window path"
+			"{Preset_Name}: VinegRPCWeb window path"
 		);
 	}
 
@@ -65,9 +65,9 @@ fn Fn() {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
 			("LandShell", "Browser"),
-			("LandTransport", "VineGRPCWeb"),
+			("LandTransport", "VinegRPCWeb"),
 		])
-		.expect("Browser VineGRPCWeb override parses");
+		.expect("Browser VinegRPCWeb override parses");
 
 		assert_eq!(Route.Shell, Shell::Enum::Enum::Browser, "{Preset_Name}");
 
@@ -76,7 +76,7 @@ fn Fn() {
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
 			Ok(()),
-			"{Preset_Name}: Browser VineGRPCWeb must validate"
+			"{Preset_Name}: Browser VinegRPCWeb must validate"
 		);
 	}
 
@@ -86,42 +86,42 @@ fn Fn() {
 			&[
 				("LandRoute", "Static"),
 				("LandShell", "Node"),
-				("LandTransport", "VineGRPCWeb"),
+				("LandTransport", "VinegRPCWeb"),
 			][..],
 		),
 		(
 			"Electron shell",
-			&[("LandRoute", "Electron"), ("LandTransport", "VineGRPCWeb")][..],
+			&[("LandRoute", "Electron"), ("LandTransport", "VinegRPCWeb")][..],
 		),
 		(
 			"Server workbench",
-			&[("LandRoute", "Server"), ("LandTransport", "VineGRPCWeb")][..],
+			&[("LandRoute", "Server"), ("LandTransport", "VinegRPCWeb")][..],
 		),
 		(
 			"Desktop workbench",
-			&[("LandRoute", "Electron"), ("LandTransport", "VineGRPCWeb")][..],
+			&[("LandRoute", "Electron"), ("LandTransport", "VinegRPCWeb")][..],
 		),
 		(
 			"RemoteWeb workbench",
-			&[("LandRoute", "Remote"), ("LandTransport", "VineGRPCWeb")][..],
+			&[("LandRoute", "Remote"), ("LandTransport", "VinegRPCWeb")][..],
 		),
 		(
 			"Headless workbench",
-			&[("LandRoute", "Headless"), ("LandTransport", "VineGRPCWeb")][..],
+			&[("LandRoute", "Headless"), ("LandTransport", "VinegRPCWeb")][..],
 		),
 		(
-			"Browser VineGRPC",
+			"Browser VinegRPC",
 			&[
 				("LandRoute", "Static"),
 				("LandShell", "Browser"),
-				("LandTransport", "VineGRPC"),
+				("LandTransport", "VinegRPC"),
 			][..],
 		),
 	] {
 		let Route = Resolution::From_Pairs::Fn(Pairs).expect("pairs parse");
 
 		let Refusal = Resolution::Validate::Fn(&Route)
-			.expect_err(&format!("{Label}: VineGRPCWeb must be refused"));
+			.expect_err(&format!("{Label}: VinegRPCWeb must be refused"));
 
 		assert!(
 			Refusal.starts_with("Invalid_Route: "),
@@ -129,13 +129,13 @@ fn Fn() {
 		);
 	}
 
-	let Web = Lookup::Preset::Fn("VineGRPCWeb").expect("VineGRPCWeb preset");
+	let Web = Lookup::Preset::Fn("VinegRPCWeb").expect("VinegRPCWeb preset");
 
 	assert_eq!(Web.Shell, Shell::Enum::Enum::Tauri);
 
 	assert_eq!(Web.Workbench, Workbench::Enum::Enum::Static);
 
-	assert_eq!(Web.Transport, Transport::Enum::Enum::VineGRPCWeb);
+	assert_eq!(Web.Transport, Transport::Enum::Enum::VinegRPCWeb);
 
 	assert_eq!(
 		Route::Branch::Feature::Required_Features::Fn(&Web),
@@ -146,14 +146,14 @@ fn Fn() {
 		Lookup::Profile_Route::Fn("debug-vine-grpc-web")
 			.expect("debug-vine-grpc-web profile")
 			.Transport,
-		Transport::Enum::Enum::VineGRPCWeb
+		Transport::Enum::Enum::VinegRPCWeb
 	);
 
 	assert_eq!(
 		Lookup::Profile_Route::Fn("debug-vine-grpc")
 			.expect("debug-vine-grpc profile")
 			.Transport,
-		Transport::Enum::Enum::VineGRPC
+		Transport::Enum::Enum::VinegRPC
 	);
 }
 

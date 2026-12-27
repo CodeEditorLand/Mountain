@@ -9,7 +9,7 @@
 //!   `discard_evicted`, `discard_gaps`), the native failure gap ring counters
 //!   (`failure_gaps`, `failure_evicted`) and the retained `failures`.
 //! - `Attributes()` returns the same bounded `AttributesReport` as
-//!   `Snapshot::Attributes()` for OTEL parity consumers.
+//!   `Snapshot::Attributes()` for OTel parity consumers.
 //!
 //! ## Limits
 //!

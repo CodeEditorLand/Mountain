@@ -53,11 +53,11 @@
 //!   not native failures and never write these native-only rings.
 //! - `SpanAttributes` exposes the structured observation metadata — `route`,
 //!   `fidelity`, `result`, static `implementation` id and `notification` — for
-//!   OTEL parity. `Attributes::Snapshot()` / `Snapshot::Attributes()` /
+//!   OTel parity. `Attributes::Snapshot()` / `Snapshot::Attributes()` /
 //!   `Diagnostics::Attributes()` return a bounded `AttributesReport` (capacity
 //!   256 commands, latest observation per command, sorted by command name) and
 //!   `Record::SpanAttributes(command)` returns the latest attributes for one
-//!   command. `SpanAttributes::Labels()` yields static OTEL-ready `(key,
+//!   command. `SpanAttributes::Labels()` yields static OTel-ready `(key,
 //!   value)` pairs; no telemetry dependency is added and no arguments,
 //!   payloads, error text or secrets are ever stored.
 //! - `Record::SpanLabels(command)` returns `ipc.command` plus the latest

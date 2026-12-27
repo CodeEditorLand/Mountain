@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::GRPCConnectMaxDelayMilliseconds: handshake retry ceiling
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::gRPCConnectMaxDelayMilliseconds: handshake retry ceiling
 //!
 //! ## Contract
 //!

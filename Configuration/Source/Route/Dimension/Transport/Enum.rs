@@ -20,10 +20,10 @@ pub enum Enum {
 	WebSocketDirect,
 
 	/// Vine gRPC renderer transport over the Tauri IPC proxy.
-	VineGRPC,
+	VinegRPC,
 
 	/// Vine gRPC-web renderer transport (Tauri webview or browser tab).
-	VineGRPCWeb,
+	VinegRPCWeb,
 
 	/// Legacy Electron IPC.
 	ElectronIPC,

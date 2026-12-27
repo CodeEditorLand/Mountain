@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::GRPCConnectBudgetMilliseconds: handshake budget
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::gRPCConnectBudgetMilliseconds: handshake budget
 //!
 //! ## Contract
 //!

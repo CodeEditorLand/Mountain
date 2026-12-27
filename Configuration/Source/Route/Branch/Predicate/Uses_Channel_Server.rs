@@ -3,8 +3,8 @@
 /// Whether the route serves the vanilla `IMainProcessService`/`ChannelClient`
 /// over Tauri IPC (`Transport` is `TauriChannel` or `TauriIPC` and the
 /// workbench is not the legacy `Sky` bridge, which keeps
-/// `TauriMainProcessService`). The Vine gRPC transports (`VineGRPC` and
-/// `VineGRPCWeb`) do not use the R5 channel server.
+/// `TauriMainProcessService`). The Vine gRPC transports (`VinegRPC` and
+/// `VinegRPCWeb`) do not use the R5 channel server.
 pub fn Fn(Route:&Struct) -> bool {
 	matches!(
 		Route.Transport,

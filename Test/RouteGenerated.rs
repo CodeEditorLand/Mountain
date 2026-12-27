@@ -29,15 +29,15 @@
 //!   presets, `39` profiles and `13` overlays.
 //! - `Generated_Valid_Combinations_Pass_Mountain_Validate`: every Water-emitted
 //!   valid combination row is accepted by `Route::Resolution::Validate::Fn`.
-//! - `Generated_VineGRPC_Combinations_Are_Present`: the generated table carries
-//!   the `12` Tauri `VineGRPC` combinations (`Static`/`Bundled`/`Sky` x four
-//!   extension hosts), and no `VineGRPC` row uses another shell or workbench.
-//! - `Generated_VineGRPCWeb_Combinations_Are_Present`: the generated table
-//!   carries the `24` `VineGRPCWeb` combinations (`Tauri` and `Browser` x
+//! - `Generated_VinegRPC_Combinations_Are_Present`: the generated table carries
+//!   the `12` Tauri `VinegRPC` combinations (`Static`/`Bundled`/`Sky` x four
+//!   extension hosts), and no `VinegRPC` row uses another shell or workbench.
+//! - `Generated_VinegRPCWeb_Combinations_Are_Present`: the generated table
+//!   carries the `24` `VinegRPCWeb` combinations (`Tauri` and `Browser` x
 //!   `Static`/`Bundled`/`Sky` x four extension hosts).
 //! - `Four_Way_Validation_Parity_On_Generated_Combinations`: every generated
 //!   valid combination is accepted by Mountain `Validate` and the Vine, Wind
-//!   and Cocoon records carry the matching `VineGRPCWeb` vocabulary/validation.
+//!   and Cocoon records carry the matching `VinegRPCWeb` vocabulary/validation.
 //! - `Generated_Invariants_Name_A_Field`: every Water-emitted invariant starts
 //!   with `Invalid_Route: ` and names one of the five dimension fields; the
 //!   table counts stay consistent (`ROUTES.len() == COUNT`).
@@ -49,7 +49,7 @@
 //!   combination returns `Invalid_Route: <Field>=<value>: <reason>` naming one
 //!   of `Shell`, `Workbench`, `ExtensionHost`, `Transport` or `Compile`.
 //! - `Generated_gRPC_Combinations_Require_RouteCocoon`: every generated
-//!   `VineGRPC`/`VineGRPCWeb` combination (12 + 24) requires the `RouteCocoon`
+//!   `VinegRPC`/`VinegRPCWeb` combination (12 + 24) requires the `RouteCocoon`
 //!   feature.
 //! - `MUST` fail on any drift between the generated table and Mountain's
 //!   `Route` tables (mechanism: direct equality assertions).

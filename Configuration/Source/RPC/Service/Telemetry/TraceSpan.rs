@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::Service::Telemetry::TraceSpan: OTEL span DTO
+//! # LibraryMountain::RPC::Service::Telemetry::TraceSpan: OTel span DTO
 //!
 //! ## Contract
 //!
@@ -12,7 +12,7 @@
 //! - Does not validate identifier formats.
 //! - Does not compute duration or enforce `end_time >= start_time`.
 
-/// OTEL trace span: models a single span with trace ID, span ID, parent, name,
+/// OTel trace span: models a single span with trace ID, span ID, parent, name,
 /// and timing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {

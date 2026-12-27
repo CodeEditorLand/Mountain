@@ -7,8 +7,8 @@
 //!   restore, seeding, restart handler, stale sweep, IO forwarders and pattern
 //!   matching: `Contract`, `State`, `WebSocket`, `Lifecycle`, `Health`,
 //!   `Launch` and `Workspace`.
-//! - `Contract` owns the port constants (`CocoonGRPCPort` default 50052,
-//!   `MountainGRPCPort` default 50051), the WebSocket port/secret cells,
+//! - `Contract` owns the port constants (`CocoongRPCPort` default 50052,
+//!   `MountaingRPCPort` default 50051), the WebSocket port/secret cells,
 //!   backoff parameters (200 ms initial, 2 s ceiling, 30 s budget), handshake
 //!   and health constants, and the bundle probe; `State` owns the global
 //!   `CocoonState`/`CocoonHealth`/`CocoonPID` and the process-state type;

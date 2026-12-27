@@ -18,7 +18,7 @@
 //!   stale scheme entries or listener handles.
 //! - Spawns a detached task that calls
 //!   `Vine::Client::Connection::ConnectToSideCar::Fn("cocoon-main",
-//!   "http://127.0.0.1:<CocoonGRPCPort>")`, letting the Vine client own the
+//!   "http://127.0.0.1:<CocoongRPCPort>")`, letting the Vine client own the
 //!   retry/backoff loop until Cocoon binds; a failure is logged as degraded
 //!   via `dev_log`. Once connected, the task pushes the real language registry
 //!   through `LanguageFeatureProvider::NotifyLanguageIDs` (`$acceptLanguageIds`)
@@ -92,7 +92,7 @@ pub(crate) async fn Fn(
 	// its child, leaving the stale node process holding the gRPC port. Probe
 	// the port and terminate any listener before spawning a fresh Cocoon.
 	super::SweepStaleCocoon::Fn::Fn(
-		super::super::Contract::CocoonGRPCPort::Const,
+		super::super::Contract::CocoongRPCPort::Const,
 	);
 
 	// Resolve the Node binary via NodeResolver (shipped -> version managers
@@ -291,7 +291,7 @@ pub(crate) async fn Fn(
 	// AirStart takes for Air.
 	let CocoonAddress = format!(
 		"http://127.0.0.1:{}",
-		super::super::Contract::CocoonGRPCPort::Const
+		super::super::Contract::CocoongRPCPort::Const
 	);
 
 	// Capture the configured telemetry level before the spawned connect task:

@@ -243,12 +243,12 @@ The router:
 | Endpoint                 | Default           | Source                                                                                |
 | :----------------------- | :---------------- | :------------------------------------------------------------------------------------ |
 | MountainService          | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
-| [Cocoon][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoonGRPCPort.rs`  |
+| [Cocoon][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoongRPCPort.rs`  |
 | [Air][Air] 🪁 gRPC       | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
 
 `NetworkMountainPort` and `NetworkCocoonPort` override the
 [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋 ports at compile time.
-`CocoonGRPCPort` and `MountainGRPCPort` use those overrides when present and
+`CocoongRPCPort` and `MountaingRPCPort` use those overrides when present and
 fall back to the [`Vine`][Vine] 🌿 endpoint defaults.
 
 ### Client 🔗
@@ -316,9 +316,9 @@ environment map includes:
 | Constant                          | Value    | Meaning                                            |
 | :-------------------------------- | :------- | :------------------------------------------------- |
 | `HealthCheckIntervalSeconds`      | `5`      | Interval between [Cocoon][Cocoon] 🦋 health polls  |
-| `GRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
-| `GRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
-| `GRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
+| `gRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
+| `gRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
+| `gRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
 | `HandshakeTimeoutMilliseconds`    | `60_000` | Timeout constant for extension-host initialization |
 | `MaxRestartAttempts`              | `5`      | Crash-loop restart ceiling                         |
 | `RestartWindowSeconds`            | `300`    | Quiet window after which the restart budget resets |

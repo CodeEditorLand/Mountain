@@ -106,7 +106,7 @@ gaps until search, SCM, debug, and custom editors all worked.
   flag baked at compile time via `build.rs`'s `PropagatePostHogSentinel()`.
 - **OTLP proxy** in `LocalhostPlugin`. Forwards `/v1/traces` requests to a local
   OTLP collector at `127.0.0.1:4318` via raw TCP so the renderer's
-  `OTELBridge.ts` can send telemetry without CORS issues.
+  `OTelBridge.ts` can send telemetry without CORS issues.
 - **`NodeResolver` module** (`ProcessManagement/NodeResolver.rs`). Eight-step
   ladder: `Pick` env → shipped runtime → fnm / volta / asdf / nvm → Homebrew →
   PATH fallback. Verifies version against `Require` (default 20) and warns on

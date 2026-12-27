@@ -1,11 +1,11 @@
-//! # LibraryMountain::IPC::ReactorObservation::SpanAttributes: OTEL-ready observation labels
+//! # LibraryMountain::IPC::ReactorObservation::SpanAttributes: OTel-ready observation labels
 //!
 //! ## Contract
 //!
 //! - `SpanAttributes` is the structured, metadata-only description of the
 //!   latest observation recorded for one command: `route`, `fidelity`,
 //!   `result`, static `implementation` id and the `notification` flag.
-//! - `Labels()` returns the four static `(key, value)` pairs an OTEL span or
+//! - `Labels()` returns the four static `(key, value)` pairs an OTel span or
 //!   telemetry exporter can attach without maintaining a second parity table:
 //!   `ipc.route`, `ipc.fidelity`, `ipc.result` and `ipc.implementation`.
 //! - `IsParity()` is true when `fidelity` counts as parity (`Exact` or
@@ -39,7 +39,7 @@ pub struct SpanAttributes {
 }
 
 impl SpanAttributes {
-	/// Static OTEL-ready `(key, value)` pairs for this observation.
+	/// Static OTel-ready `(key, value)` pairs for this observation.
 	pub fn Labels(&self) -> [(&'static str, &'static str); 4] {
 		[
 			("ipc.route", self.route.as_str()),

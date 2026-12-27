@@ -36,7 +36,7 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
+	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match Args.first().and_then(|Each| {
 		crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Identity::ID_From_Value::Fn(
@@ -52,7 +52,7 @@ pub async fn Fn(
 				"extensions:uninstall no-op: Arguments[0] missing identifier"
 			);
 
-			otel_span!("extensions:uninstall:noop-missing-id", OTELStart);
+			otel_span!("extensions:uninstall:noop-missing-id", OTelStart);
 
 			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
 				"Extension:ExtensionUninstall",
@@ -206,7 +206,7 @@ pub async fn Fn(
 
 	otel_span!(
 		"extensions:uninstall:ok",
-		OTELStart,
+		OTelStart,
 		&[("extension.identifier", Identifier.as_str())]
 	);
 

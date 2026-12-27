@@ -18,8 +18,8 @@ pub mod Generated_Route_Rows_Have_A_Matching_Preset;
 #[path = "Generated/Generated_Valid_Combinations_Pass_Mountain_Validate.rs"]
 pub mod Generated_Valid_Combinations_Pass_Mountain_Validate;
 
-#[path = "Generated/Generated_VineGRPCWeb_Combinations_Are_Present.rs"]
-pub mod Generated_VineGRPCWeb_Combinations_Are_Present;
+#[path = "Generated/Generated_VinegRPCWeb_Combinations_Are_Present.rs"]
+pub mod Generated_VinegRPCWeb_Combinations_Are_Present;
 
-#[path = "Generated/Generated_VineGRPC_Combinations_Are_Present.rs"]
-pub mod Generated_VineGRPC_Combinations_Are_Present;
+#[path = "Generated/Generated_VinegRPC_Combinations_Are_Present.rs"]
+pub mod Generated_VinegRPC_Combinations_Are_Present;

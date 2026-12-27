@@ -19,7 +19,7 @@ pub mod Configuration;
 /// Wire-method priority lane table for Echo's work-stealing scheduler.
 pub mod EchoAction;
 
-/// OTEL telemetry service and its span/metric DTOs.
+/// OTel telemetry service and its span/metric DTOs.
 pub mod Telemetry;
 
 /// Terminal-emulation handle (gated behind `terminals`).

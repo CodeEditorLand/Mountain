@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::ReactorObservation::Test::AttributesSnapshot: structured attributes for OTEL parity
+//! # LibraryMountain::IPC::ReactorObservation::Test::AttributesSnapshot: structured attributes for OTel parity
 //!
 //! ## Contract
 //!
 //! - `Record::SpanAttributes(command)` returns the latest route, fidelity,
 //!   result, static implementation id and notification flag for a command.
-//! - `SpanAttributes::Labels()` yields the four static OTEL-ready pairs and
+//! - `SpanAttributes::Labels()` yields the four static OTel-ready pairs and
 //!   `IsParity()` reflects the recorded fidelity.
 //! - The attributes snapshot is bounded to 256 commands, counts evictions and
 //!   cumulative observations, keeps the newest commands and never retains raw

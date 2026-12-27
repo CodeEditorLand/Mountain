@@ -7,7 +7,7 @@
 //!   `Embedded`, `RemoteWeb`, `Desktop`, `None`), `ExtensionHost`
 //!   (`ServerNode`, `CocoonNode`, `CocoonInProcess`, `GroveWASM`, `WebWorker`,
 //!   `None`), `Transport` (`ServerWS`, `TauriIPC`, `TauriChannel`,
-//!   `TauriEvents`, `WebSocketDirect`, `VineGRPC`, `VineGRPCWeb`,
+//!   `TauriEvents`, `WebSocketDirect`, `VinegRPC`, `VinegRPCWeb`,
 //!   `ElectronIPC`, `None`) and `Compile` (list of Rest/Sky flavours).
 //! - `Record::Struct` is the resolved route record: `Route` (preset name), the
 //!   four dimensions and `Compile`.
@@ -67,12 +67,12 @@
 //!   `TauriEvents`) are preserved for profile/overlay mapping and refused
 //!   unless their matching dimensions hold (`TauriEvents` only with
 //!   `Workbench=Sky`, `Desktop` only with `Shell=Electron`).
-//! - `VineGRPC` is accepted only with `Shell=Tauri` and `Workbench` `Static`,
-//!   `Bundled`, `Sky` or `Embedded`; `VineGRPCWeb` is accepted with
+//! - `VinegRPC` is accepted only with `Shell=Tauri` and `Workbench` `Static`,
+//!   `Bundled`, `Sky` or `Embedded`; `VinegRPCWeb` is accepted with
 //!   `Shell=Tauri` or `Shell=Browser` and the same four workbenches. `Server`/
 //!   `RemoteWeb` keep `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
 //!   `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`
-//!   (Browser routes also accept `VineGRPCWeb`).
+//!   (Browser routes also accept `VinegRPCWeb`).
 //! - `Table::Presets::Const` stays authored: Water's generated table emits
 //!   named route rows only for `R1`/`R2`/`R3`/`R42` and its Combination grid
 //!   omits `Embedded` and `RemoteWeb`, so the 23 named presets have no

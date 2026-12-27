@@ -184,14 +184,14 @@ pub(crate) fn Proactor_Work(
 			let Args = Commit_Args.clone();
 
 			Box::pin(async move {
-				let OTELStart = crate::IPC::DevLog::NowNano::Fn();
+				let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 				match Commit_Install(
 					ApplicationHandle,
 					Runtime,
 					Args,
 					Plan,
-					OTELStart,
+					OTelStart,
 				)
 				.await
 				{
@@ -220,7 +220,7 @@ async fn Run(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
+	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Some(Plan) = Prepare_Install(&Args).await? else {
 		return Store::Foundation::Discard::Ack::Fn(
@@ -230,7 +230,7 @@ async fn Run(
 		);
 	};
 
-	Commit_Install(ApplicationHandle, Runtime, Args, Plan, OTELStart).await
+	Commit_Install(ApplicationHandle, Runtime, Args, Plan, OTelStart).await
 }
 
 /// Prepare stage: resolve the local or gallery VSIX, download it when needed
@@ -244,7 +244,7 @@ async fn Run(
 pub(crate) async fn Prepare_Install(
 	Args:&[Value],
 ) -> Result<Option<InstallPlan>, String> {
-	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
+	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
 		crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::From_Args(Args);
@@ -277,7 +277,7 @@ pub(crate) async fn Prepare_Install(
 
 									otel_span!(
 										"extensions:install:noop-missing-arg",
-										OTELStart
+										OTelStart
 									);
 								},
 
@@ -290,7 +290,7 @@ pub(crate) async fn Prepare_Install(
 
 									otel_span!(
 										"extensions:install:noop-not-vsix",
-										OTELStart
+										OTelStart
 									);
 								},
 							}
@@ -423,7 +423,7 @@ pub(crate) async fn Commit_Install(
 
 	Plan:InstallPlan,
 
-	OTELStart:u64,
+	OTelStart:u64,
 ) -> Result<Value, String> {
 	let VSIXPath = Plan.VsixPath;
 
@@ -582,7 +582,7 @@ pub(crate) async fn Commit_Install(
 
 	otel_span!(
 		"extensions:install:ok",
-		OTELStart,
+		OTelStart,
 		&[
 			("extension.identifier", Outcome.Identifier.as_str()),
 			("extension.version", Outcome.Version.as_str()),

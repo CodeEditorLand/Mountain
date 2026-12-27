@@ -536,7 +536,7 @@ fn Collect_APIs(
 
 	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
-	for row in Facts::Rows(Facts::VSCODE_API) {
+	for row in Facts::Rows(Facts::VSCodeAPI) {
 		let key = Facts::Text(&row, "Key");
 
 		let Some((namespace, name)) = Registration_API(&key) else {
@@ -553,7 +553,7 @@ fn Collect_APIs(
 	}
 
 	if let Ok(document) =
-		serde_json::from_str::<serde_json::Value>(Facts::VSCODE_DTS)
+		serde_json::from_str::<serde_json::Value>(Facts::VSCodeDTS)
 	{
 		if let Some(surface) =
 			document.get("surface").and_then(serde_json::Value::as_array)

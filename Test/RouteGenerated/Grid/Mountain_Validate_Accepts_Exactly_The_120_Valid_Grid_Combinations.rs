@@ -27,8 +27,8 @@ fn Fn() {
 					"TauriChannel",
 					"TauriEvents",
 					"WebSocketDirect",
-					"VineGRPC",
-					"VineGRPCWeb",
+					"VinegRPC",
+					"VinegRPCWeb",
 					"ElectronIPC",
 					"None",
 				] {

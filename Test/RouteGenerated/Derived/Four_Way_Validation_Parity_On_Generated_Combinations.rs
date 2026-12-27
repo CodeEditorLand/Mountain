@@ -31,7 +31,7 @@ fn Fn() {
 		),)
 		.expect("read Vine Policy_Of.rs")
 		.contains("Record.Transport == \"Bridge\""),
-		"Vine Policy_Of must stay transport-neutral for VineGRPCWeb"
+		"Vine Policy_Of must stay transport-neutral for VinegRPCWeb"
 	);
 
 	let Policy_Enum = std::fs::read_to_string(
@@ -41,8 +41,8 @@ fn Fn() {
 
 	assert!(
 		Policy_Enum.contains("pub enum Enum")
-			&& !Policy_Enum.contains("VineGRPCWeb"),
-		"Vine policy enum must not add a VineGRPCWeb transport variant"
+			&& !Policy_Enum.contains("VinegRPCWeb"),
+		"Vine policy enum must not add a VinegRPCWeb transport variant"
 	);
 
 	let Wind = std::fs::read_to_string(Root.join(
@@ -51,8 +51,8 @@ fn Fn() {
 	.expect("read Wind TransportValue.ts");
 
 	assert!(
-		Wind.contains("\"VineGRPC\"") && Wind.contains("\"VineGRPCWeb\""),
-		"Wind TransportValue must carry VineGRPC and VineGRPCWeb"
+		Wind.contains("\"VinegRPC\"") && Wind.contains("\"VinegRPCWeb\""),
+		"Wind TransportValue must carry VinegRPC and VinegRPCWeb"
 	);
 
 	let Wind_Validate =
@@ -63,8 +63,8 @@ fn Fn() {
 
 	assert!(
 		Wind_Validate.contains("export default")
-			&& Wind_Validate.contains("VineGRPCWeb"),
-		"Wind ValidateRoute must validate VineGRPCWeb"
+			&& Wind_Validate.contains("VinegRPCWeb"),
+		"Wind ValidateRoute must validate VinegRPCWeb"
 	);
 
 	assert!(
@@ -84,7 +84,7 @@ fn Fn() {
 	assert!(
 		Cocoon_Policy.contains("export default")
 			&& Cocoon_Policy.contains("Record.Transport === \"Bridge\""),
-		"Cocoon PolicyOf must stay transport-neutral for VineGRPCWeb"
+		"Cocoon PolicyOf must stay transport-neutral for VinegRPCWeb"
 	);
 }
 

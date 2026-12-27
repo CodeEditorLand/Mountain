@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::CocoonGRPCPort: Cocoon gRPC port
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::CocoongRPCPort: Cocoon gRPC port
 //!
 //! ## Contract
 //!

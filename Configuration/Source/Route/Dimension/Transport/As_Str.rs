@@ -13,9 +13,9 @@ pub fn Fn(Value:Enum) -> &'static str {
 
 		Enum::WebSocketDirect => "WebSocketDirect",
 
-		Enum::VineGRPC => "VineGRPC",
+		Enum::VinegRPC => "VinegRPC",
 
-		Enum::VineGRPCWeb => "VineGRPCWeb",
+		Enum::VinegRPCWeb => "VinegRPCWeb",
 
 		Enum::ElectronIPC => "ElectronIPC",
 

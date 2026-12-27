@@ -1,15 +1,15 @@
-//! # LibraryMountain::Test::Route::Transport::VineGRPC_Transport_Is_Routable: VineGRPC_Transport_Is_Routable
+//! # LibraryMountain::Test::Route::Transport::VinegRPC_Transport_Is_Routable: VinegRPC_Transport_Is_Routable
 
 #[test]
 fn Fn() {
 	assert_eq!(
-		Transport::As_Str::Fn(Transport::Enum::Enum::VineGRPC),
-		"VineGRPC"
+		Transport::As_Str::Fn(Transport::Enum::Enum::VinegRPC),
+		"VinegRPC"
 	);
 
 	assert_eq!(
-		Transport::From_Str::Fn("VineGRPC"),
-		Some(Transport::Enum::Enum::VineGRPC)
+		Transport::From_Str::Fn("VinegRPC"),
+		Some(Transport::Enum::Enum::VinegRPC)
 	);
 
 	for (Preset_Name, Workbench_Value) in [
@@ -20,13 +20,13 @@ fn Fn() {
 	] {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
-			("LandTransport", "VineGRPC"),
+			("LandTransport", "VinegRPC"),
 		])
-		.expect("VineGRPC override parses");
+		.expect("VinegRPC override parses");
 
 		assert_eq!(
 			Route.Transport,
-			Transport::Enum::Enum::VineGRPC,
+			Transport::Enum::Enum::VinegRPC,
 			"{Preset_Name}"
 		);
 
@@ -35,7 +35,7 @@ fn Fn() {
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
 			Ok(()),
-			"{Preset_Name}: VineGRPC must validate"
+			"{Preset_Name}: VinegRPC must validate"
 		);
 	}
 
@@ -45,26 +45,26 @@ fn Fn() {
 			&[
 				("LandRoute", "Static"),
 				("LandShell", "Browser"),
-				("LandTransport", "VineGRPC"),
+				("LandTransport", "VinegRPC"),
 			][..],
 		),
 		(
 			"Server workbench",
-			&[("LandRoute", "Server"), ("LandTransport", "VineGRPC")][..],
+			&[("LandRoute", "Server"), ("LandTransport", "VinegRPC")][..],
 		),
 		(
 			"Desktop workbench",
-			&[("LandRoute", "Electron"), ("LandTransport", "VineGRPC")][..],
+			&[("LandRoute", "Electron"), ("LandTransport", "VinegRPC")][..],
 		),
 		(
 			"Headless workbench",
-			&[("LandRoute", "Headless"), ("LandTransport", "VineGRPC")][..],
+			&[("LandRoute", "Headless"), ("LandTransport", "VinegRPC")][..],
 		),
 	] {
 		let Route = Resolution::From_Pairs::Fn(Pairs).expect("pairs parse");
 
 		let Refusal = Resolution::Validate::Fn(&Route)
-			.expect_err(&format!("{Label}: VineGRPC must be refused"));
+			.expect_err(&format!("{Label}: VinegRPC must be refused"));
 
 		assert!(
 			Refusal.starts_with("Invalid_Route: "),

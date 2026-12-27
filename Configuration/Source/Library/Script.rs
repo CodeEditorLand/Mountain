@@ -13,7 +13,7 @@
 //!   placeholder. The caller replaces that single placeholder with
 //!   `serde_json::Value::to_string()` of the payload object (the same
 //!   expression-position substitution used by `CSSShim`, `InitialState` and
-//!   `GRPCConfig`); the inserted JSON is never rescanned.
+//!   `gRPCConfig`); the inserted JSON is never rescanned.
 //! - Build-known values are pre-bound at build time instead (see
 //!   `Build/Scripts.rs`, which emits `OfflineScript.true.js` /
 //!   `OfflineScript.false.js` through `Syntactic::TypeScript::Bind::Fn`).

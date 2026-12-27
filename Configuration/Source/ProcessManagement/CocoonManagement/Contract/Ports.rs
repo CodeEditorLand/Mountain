@@ -8,9 +8,9 @@
 pub mod Port;
 
 /// The Cocoon gRPC port.
-#[path = "CocoonGRPCPort.rs"]
-pub mod CocoonGRPCPort;
+#[path = "CocoongRPCPort.rs"]
+pub mod CocoongRPCPort;
 
 /// The Mountain gRPC port.
-#[path = "MountainGRPCPort.rs"]
-pub mod MountainGRPCPort;
+#[path = "MountaingRPCPort.rs"]
+pub mod MountaingRPCPort;

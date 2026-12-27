@@ -22,7 +22,7 @@ fn Fn() {
 
 	for Row in ROUTES.iter().filter(|Row| {
 		Row.Kind == "Combination"
-			&& matches!(Row.Transport, "VineGRPC" | "VineGRPCWeb")
+			&& matches!(Row.Transport, "VinegRPC" | "VinegRPCWeb")
 	}) {
 
 		assert!(
@@ -35,5 +35,5 @@ fn Fn() {
 		Seen += 1;
 	}
 
-	assert_eq!(Seen, 36, "12 VineGRPC + 24 VineGRPCWeb combinations");
+	assert_eq!(Seen, 36, "12 VinegRPC + 24 VinegRPCWeb combinations");
 }

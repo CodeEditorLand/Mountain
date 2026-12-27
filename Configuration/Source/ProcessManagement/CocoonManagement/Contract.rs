@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the compile-time port parser and constants (`Port`,
-//!   `CocoonGRPCPort`, `MountainGRPCPort`, `GRPCConnectInitialMilliseconds`,
-//!   `GRPCConnectMaxDelayMilliseconds`, `GRPCConnectBudgetMilliseconds`,
+//!   `CocoongRPCPort`, `MountaingRPCPort`, `gRPCConnectInitialMilliseconds`,
+//!   `gRPCConnectMaxDelayMilliseconds`, `gRPCConnectBudgetMilliseconds`,
 //!   `CocoonBundleProbe`, `HandshakeTimeoutMilliseconds`,
 //!   `HealthCheckIntervalSeconds`, `MaxRestartAttempts`,
 //!   `RestartWindowSeconds`).
@@ -18,10 +18,10 @@
 //! ## Categories
 //!
 //! - `Ports` groups the compile-time port parser and ports: `Port`,
-//!   `CocoonGRPCPort` and `MountainGRPCPort`.
+//!   `CocoongRPCPort` and `MountaingRPCPort`.
 //! - `Timings` groups handshake and health timings:
-//!   `GRPCConnectInitialMilliseconds`, `GRPCConnectMaxDelayMilliseconds`,
-//!   `GRPCConnectBudgetMilliseconds`, `HandshakeTimeoutMilliseconds` and
+//!   `gRPCConnectInitialMilliseconds`, `gRPCConnectMaxDelayMilliseconds`,
+//!   `gRPCConnectBudgetMilliseconds`, `HandshakeTimeoutMilliseconds` and
 //!   `HealthCheckIntervalSeconds`.
 //! - `Restart` groups the bundle probe and restart budget: `CocoonBundleProbe`,
 //!   `MaxRestartAttempts` and `RestartWindowSeconds`.

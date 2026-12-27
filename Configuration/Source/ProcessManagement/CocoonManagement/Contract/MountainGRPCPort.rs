@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::MountainGRPCPort: Mountain gRPC port
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::MountaingRPCPort: Mountain gRPC port
 //!
 //! ## Contract
 //!

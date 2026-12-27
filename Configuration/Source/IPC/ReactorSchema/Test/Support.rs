@@ -26,7 +26,7 @@ use Reactor::Schema::{ReturnKind, Signature};
 use super::super::{Facts, Merge::Unknown_Contract};
 
 /// The live `vscode-api.json` rows.
-pub fn API_Rows() -> Vec<serde_json::Value> { Facts::Rows(Facts::VSCODE_API) }
+pub fn API_Rows() -> Vec<serde_json::Value> { Facts::Rows(Facts::VSCodeAPI) }
 
 /// The non-empty `Key` values of `vscode-api.json`.
 pub fn API_Keys() -> BTreeSet<String> {
@@ -67,7 +67,7 @@ pub fn API_Event_IDs() -> BTreeSet<String> {
 /// The `[namespace, name]` pairs of the `vscode-dts.json` `surface` array.
 pub fn Dts_Pairs() -> Vec<(String, String)> {
 	let Ok(Document) =
-		serde_json::from_str::<serde_json::Value>(Facts::VSCODE_DTS)
+		serde_json::from_str::<serde_json::Value>(Facts::VSCodeDTS)
 	else {
 		return Vec::new();
 	};

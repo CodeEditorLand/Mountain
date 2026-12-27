@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Enum` lists the transport dimension values (`ServerWS`, `TauriIPC`,
-//!   `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `VineGRPC`,
-//!   `VineGRPCWeb`, `ElectronIPC`, `None`).
+//!   `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `VinegRPC`,
+//!   `VinegRPCWeb`, `ElectronIPC`, `None`).
 //! - `As_Str::Fn(Value)` returns the env spelling; `From_Str::Fn(Text)` parses
 //!   it.
 //!

@@ -43,7 +43,7 @@ sequenceDiagram
     participant ME as MountainEnvironment
     participant ART as ApplicationRunTime (Echo)
     participant BK as Post-setup Task
-    participant GRPC as Vine gRPC Server
+    participant gRPC as Vine gRPC Server
     participant COCOON as Cocoon (Node.js)
     participant AIR as Air Daemon
 
@@ -415,7 +415,7 @@ Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, 
 
 All three services are mounted on the same authenticated `tonic` router
 (`Configuration/Source/Vine/Server/Initialize.rs`). `RendererService` is
-selected by the `VineGRPC`/`VineGRPCWeb` routes through [Wind][Wind] 🍃's
+selected by the `VinegRPC`/`VinegRPCWeb` routes through [Wind][Wind] 🍃's
 `gRPCChannelClient`, while the Tauri invoke transport stays the default. The
 router accepts HTTP/1.1 and installs `gRPCWebLayer` so the renderer's
 `ConnectWeb` transport can reach the same loopback port; the Tauri window

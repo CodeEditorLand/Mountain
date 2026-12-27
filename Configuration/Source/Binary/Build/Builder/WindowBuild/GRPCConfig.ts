@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/GRPCConfig.ts: renderer gRPC configuration globals.
+ * # Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/gRPCConfig.ts: renderer gRPC configuration globals.
  *
- * @module Binary/Build/Builder/WindowBuild/GRPCConfig
+ * @module Binary/Build/Builder/WindowBuild/gRPCConfig
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Build/Builder/WindowBuild/GRPCConfig.js`; `WindowBuild.rs`
+ *   `OUT_DIR/Binary/Build/Builder/WindowBuild/gRPCConfig.js`; `WindowBuild.rs`
  *   substitutes the expression-only placeholders
  *   `__LAND_GRPC_ENDPOINT_VALUE__`, `__LAND_GRPC_TOKEN_VALUE__` and
  *   `__LAND_GRPC_SHELL_VALUE__` with JSON literals and installs the result as

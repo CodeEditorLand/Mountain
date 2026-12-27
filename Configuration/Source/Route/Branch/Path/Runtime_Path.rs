@@ -21,7 +21,7 @@
 /// - `ipc-window` (R5): remaining Tauri window routes that serve the R5 channel
 ///   server (`Uses_Channel_Server`).
 /// - `window`: any other window route, including the Vine gRPC transports
-///   (`VineGRPC`, `VineGRPCWeb`), which talk gRPC instead of the R5 channel
+///   (`VinegRPC`, `VinegRPCWeb`), which talk gRPC instead of the R5 channel
 ///   server (`Uses_Channel_Server` is false).
 pub fn Fn(Route:&Struct) -> &'static str {
 	if Route.Shell == Shell::Enum::Enum::Electron {
@@ -52,7 +52,7 @@ pub fn Fn(Route:&Struct) -> &'static str {
 
 	if matches!(
 		Route.Transport,
-		Transport::Enum::Enum::VineGRPC | Transport::Enum::Enum::VineGRPCWeb
+		Transport::Enum::Enum::VinegRPC | Transport::Enum::Enum::VinegRPCWeb
 	) {
 		return "window";
 	}

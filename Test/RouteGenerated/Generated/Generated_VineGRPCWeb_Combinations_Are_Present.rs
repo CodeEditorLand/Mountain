@@ -1,4 +1,4 @@
-//! # LibraryMountain::Test::RouteGenerated::Generated::Generated_VineGRPCWeb_Combinations_Are_Present: Generated_VineGRPCWeb_Combinations_Are_Present
+//! # LibraryMountain::Test::RouteGenerated::Generated::Generated_VinegRPCWeb_Combinations_Are_Present: Generated_VinegRPCWeb_Combinations_Are_Present
 
 use LibraryMountain::{
 	Generated::Index::Route::{COUNT, INVARIANTS, ROUTES, Row},
@@ -25,7 +25,7 @@ fn Fn() {
 	let mut Browser = 0usize;
 
 	for Row in ROUTES.iter().filter(|Row| {
-		Row.Kind == "Combination" && Row.Transport == "VineGRPCWeb"
+		Row.Kind == "Combination" && Row.Transport == "VinegRPCWeb"
 	}) {
 		Seen += 1;
 
@@ -34,12 +34,12 @@ fn Fn() {
 
 			"Browser" => Browser += 1,
 
-			Other => panic!("VineGRPCWeb combination {} shell {Other}", Row.ID),
+			Other => panic!("VinegRPCWeb combination {} shell {Other}", Row.ID),
 		}
 
 		assert!(
 			matches!(Row.Workbench, "Static" | "Bundled" | "Sky"),
-			"VineGRPCWeb combination {} workbench {}",
+			"VinegRPCWeb combination {} workbench {}",
 			Row.ID,
 			Row.Workbench
 		);
@@ -49,7 +49,7 @@ fn Fn() {
 				Row.ExtensionHost,
 				"CocoonNode" | "GroveWASM" | "WebWorker" | "None"
 			),
-			"VineGRPCWeb combination {} extension host {}",
+			"VinegRPCWeb combination {} extension host {}",
 			Row.ID,
 			Row.ExtensionHost
 		);
@@ -57,10 +57,10 @@ fn Fn() {
 
 	assert_eq!(
 		Seen, 24,
-		"generated table must carry 24 VineGRPCWeb combinations"
+		"generated table must carry 24 VinegRPCWeb combinations"
 	);
 
-	assert_eq!(Tauri, 12, "12 Tauri VineGRPCWeb combinations");
+	assert_eq!(Tauri, 12, "12 Tauri VinegRPCWeb combinations");
 
-	assert_eq!(Browser, 12, "12 Browser VineGRPCWeb combinations");
+	assert_eq!(Browser, 12, "12 Browser VinegRPCWeb combinations");
 }

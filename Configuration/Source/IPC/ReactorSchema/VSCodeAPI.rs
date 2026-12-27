@@ -29,7 +29,7 @@ use super::{Facts, Merge::Merge};
 
 /// Register every `vscode-api.json` row into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-	for Row in Facts::Rows(Facts::VSCODE_API) {
+	for Row in Facts::Rows(Facts::VSCodeAPI) {
 		let Key = Facts::Text(&Row, "Key");
 
 		if Key.is_empty() {

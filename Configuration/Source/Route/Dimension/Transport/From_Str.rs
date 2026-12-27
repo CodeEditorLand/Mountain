@@ -13,9 +13,9 @@ pub fn Fn(Text:&str) -> Option<Enum> {
 
 		"WebSocketDirect" => Some(Enum::WebSocketDirect),
 
-		"VineGRPC" => Some(Enum::VineGRPC),
+		"VinegRPC" => Some(Enum::VinegRPC),
 
-		"VineGRPCWeb" => Some(Enum::VineGRPCWeb),
+		"VinegRPCWeb" => Some(Enum::VinegRPCWeb),
 
 		"ElectronIPC" => Some(Enum::ElectronIPC),
 

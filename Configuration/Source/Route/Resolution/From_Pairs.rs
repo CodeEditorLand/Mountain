@@ -87,7 +87,7 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 	if let Some(Text) = Lookup("LandTransport") {
 		Route.Transport = Transport::From_Str::Fn(Text).ok_or_else(|| {
 			format!(
-				"Invalid_Route: LandTransport={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, VineGRPC, VineGRPCWeb, ElectronIPC, None)",
+				"Invalid_Route: LandTransport={}: unknown transport (allowed: ServerWS, TauriIPC, TauriChannel, TauriEvents, WebSocketDirect, VinegRPC, VinegRPCWeb, ElectronIPC, None)",
 
 				Text
 			)

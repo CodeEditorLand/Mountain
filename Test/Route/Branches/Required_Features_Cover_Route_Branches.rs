@@ -102,7 +102,7 @@ fn Fn() {
 
 	assert_eq!(
 		Route::Branch::Feature::Required_Features::Fn(
-			&Lookup::Preset::Fn("WorkerVineGRPCWeb").unwrap()
+			&Lookup::Preset::Fn("WorkerVinegRPCWeb").unwrap()
 		),
 		vec!["RouteWindow", "RouteCocoon"]
 	);

@@ -95,7 +95,7 @@ pub(super) async fn Fn(
 			.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
 			.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
 			// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
-			// `AIR_` + `grpc.bind_address`); `AirGRPCAddress` above is kept
+			// `AIR_` + `grpc.bind_address`); `AirgRPCAddress` above is kept
 			// for the AirClient-side convention.
 			.env(
 				"AIR_GRPC_BIND_ADDRESS",

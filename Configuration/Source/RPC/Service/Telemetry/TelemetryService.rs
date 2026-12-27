@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::Service::Telemetry::TelemetryService: OTEL telemetry service
+//! # LibraryMountain::RPC::Service::Telemetry::TelemetryService: OTel telemetry service
 //!
 //! ## Contract
 //!
@@ -27,7 +27,7 @@
 //!   the handle.
 //! - Does not validate metric names, counts, sums or span identifiers.
 
-/// OTEL telemetry service handle.
+/// OTel telemetry service handle.
 #[derive(Clone)]
 pub struct Struct {
 	/// Whether the OTLP gate was open when this handle was constructed.

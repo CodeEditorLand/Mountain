@@ -23,7 +23,7 @@
 //! ## Limits
 //!
 //! - This records coverage fallback decisions only. Native arms that already
-//!   ran before the fallback are outside this ledger; their existing OTEL spans
+//!   ran before the fallback are outside this ledger; their existing OTel spans
 //!   remain the transport for those paths.
 //! - Observations are in-process and non-durable; health is caller-driven and
 //!   never retries a failed operation.

@@ -938,8 +938,8 @@ Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
 (`Server`, `Static`, `Bundled`, [`Sky`][Sky] 🌌, `Embedded`, `RemoteWeb`,
 `Desktop`, `None`), `ExtensionHost` (`ServerNode`, `CocoonNode`,
 `CocoonInProcess`, `GroveWASM`, `WebWorker`, `None`), `Transport` (`ServerWS`,
-`TauriIPC`, `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `VineGRPC`,
-`VineGRPCWeb`, `ElectronIPC`, `None`); `Compile` carries the compile flavours
+`TauriIPC`, `TauriChannel`, `TauriEvents`, `WebSocketDirect`, `VinegRPC`,
+`VinegRPCWeb`, `ElectronIPC`, `None`); `Compile` carries the compile flavours
 (`Server`, `Static`, `IPC`, `ExtensionHost`, `ExtensionHostWorker`, `Desktop`).
 
 `Profile_Route` and `Overlay_Route` read [Water][Water] 💧's generated
@@ -953,7 +953,7 @@ combination grid.
 
 | Env key                                                                           | Meaning                                                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LandRoute`                                                                       | Preset name: `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, [`Sky`][Sky] 🌌, `Bundled`, `Static`, `IPC`, `Embedded`, `Minimal`, [`Grove`][Grove] 🌳, `GroveWeb`, [`Worker`][Worker] 🍩, `WorkerBrowser`, `Remote`, `Headless`, `HeadlessWorker`, `Electron`, `VineGRPC`, `VineGRPCWeb`, `SkyVineGRPCWeb`, `BundledVineGRPCWeb`, `WorkerVineGRPCWeb`                                                      |
+| `LandRoute`                                                                       | Preset name: `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, [`Sky`][Sky] 🌌, `Bundled`, `Static`, `IPC`, `Embedded`, `Minimal`, [`Grove`][Grove] 🌳, `GroveWeb`, [`Worker`][Worker] 🍩, `WorkerBrowser`, `Remote`, `Headless`, `HeadlessWorker`, `Electron`, `VinegRPC`, `VinegRPCWeb`, `SkyVinegRPCWeb`, `BundledVinegRPCWeb`, `WorkerVinegRPCWeb`                                                      |
 | `LandProfile`                                                                     | Existing build profile mapped onto a preset (`debug`, `debug-mountain`, `debug-electron`, `production`, `release`, `web-browser`, `bundler-preparation`, `debug-*-bundled`, `debug-server`, `debug-static`, `debug-ipc`, `debug-embedded`, `debug-minimal`, `debug-remote`, `debug-worker`, `debug-headless`, `production-*`, `release-*`); every profile and `.env.Land.*` overlay is preserved as a mapping |
 | `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`, `LandCompile` | Per-dimension overrides applied after the preset/profile                                                                                                                                                                                                                                                                                                                                                      |
 | `LandRemoteURL`                                                                   | Remote workbench URL for `Workbench=RemoteWeb` (`Initial_URL` prefers it, then the server URL, then the localhost fallback)                                                                                                                                                                                                                                                                                   |
@@ -971,12 +971,12 @@ Route branches in the boot path:
   `Static`/[`Sky`][Sky] 🌌/`Bundled`/`Embedded`.
 - `Transport=TauriChannel` (R5): [Cocoon][Cocoon] 🦋 runs with the vanilla
   `IMainProcessService`/`ChannelClient` framing over Tauri IPC.
-- `Transport=VineGRPC`/`VineGRPCWeb` (gRPC): `VineGRPC` is accepted only with
-  `Shell=Tauri`; `VineGRPCWeb` is accepted with `Shell=Tauri` or `Browser`; both
+- `Transport=VinegRPC`/`VinegRPCWeb` (gRPC): `VinegRPC` is accepted only with
+  `Shell=Tauri`; `VinegRPCWeb` is accepted with `Shell=Tauri` or `Browser`; both
   require `Workbench` `Static`/`Bundled`/[`Sky`][Sky] 🌌/`Embedded`. The
   generated matrix rows are
-  `Combination/Tauri/<Workbench>/<ExtensionHost>/VineGRPC` (12) and
-  `Combination/<Tauri|Browser>/<Workbench>/<ExtensionHost>/VineGRPCWeb` (24) for
+  `Combination/Tauri/<Workbench>/<ExtensionHost>/VinegRPC` (12) and
+  `Combination/<Tauri|Browser>/<Workbench>/<ExtensionHost>/VinegRPCWeb` (24) for
   `CocoonNode`, `GroveWASM`, `WebWorker` and `None`. [Mountain][Mountain] ⛰️
   serves the generic `Vine.RendererService`
   (`Call`/`Notify`/`Cancel`/`OpenStream`/`Watch`) on the shared router; Wind/Sky

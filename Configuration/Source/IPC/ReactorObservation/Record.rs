@@ -29,13 +29,13 @@
 //!   for `command` in the bounded attributes table, or `None` when the command
 //!   is not retained. Arguments, payloads, error text and secrets are never
 //!   stored.
-//! - `SpanLabels(command)` returns the OTEL-ready attribute list for a span:
+//! - `SpanLabels(command)` returns the OTel-ready attribute list for a span:
 //!   always `ipc.command` followed by the latest observation's `ipc.route`,
 //!   `ipc.fidelity`, `ipc.result` and `ipc.implementation` pairs when the
 //!   command is retained. It borrows `command` for the `ipc.command` value and
 //!   never allocates payload-derived data.
 //! - `SpanLabelsForOutcome(command, succeeded, observed_fallback)` returns the
-//!   OTEL-ready attribute list for the invocation that is finishing now, before
+//!   OTel-ready attribute list for the invocation that is finishing now, before
 //!   the wrapper's `Record::Invoke` runs. When `observed_fallback` is `Some`,
 //!   it carries the attributes the coverage fallback recorded for this call on
 //!   its per-invocation token; when it is `None`, the labels are the native
@@ -111,7 +111,7 @@ pub fn SpanAttributes(command:&str) -> Option<ObservationAttributes> {
 	Attributes::Lookup(command)
 }
 
-/// OTEL-ready span attributes for `command`: `ipc.command` plus the latest
+/// OTel-ready span attributes for `command`: `ipc.command` plus the latest
 /// retained observation labels when one exists.
 pub fn SpanLabels<'a>(command:&'a str) -> Vec<(&'static str, &'a str)> {
 	let mut Labels:Vec<(&'static str, &'a str)> = Vec::with_capacity(5);
@@ -127,7 +127,7 @@ pub fn SpanLabels<'a>(command:&'a str) -> Vec<(&'static str, &'a str)> {
 	Labels
 }
 
-/// OTEL-ready span attributes for the IPC invocation that is finishing now.
+/// OTel-ready span attributes for the IPC invocation that is finishing now.
 ///
 /// The dispatcher emits its OTLP span before the entry wrapper's
 /// `Record::Invoke` runs, so the latest retained attributes for `command` still

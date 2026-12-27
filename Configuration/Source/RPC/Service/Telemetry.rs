@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::Service::Telemetry: OTEL telemetry RPC
+//! # LibraryMountain::RPC::Service::Telemetry: OTel telemetry RPC
 //!
 //! ## Contract
 //!
@@ -17,8 +17,8 @@
 /// snapshot.
 pub mod ServiceMetrics;
 
-/// Telemetry service: OTEL telemetry service handle gated by the OTLP switch.
+/// Telemetry service: OTel telemetry service handle gated by the OTLP switch.
 pub mod TelemetryService;
 
-/// Trace span DTO: models a single OTEL span with ID, parent, timing, and name.
+/// Trace span DTO: models a single OTel span with ID, parent, timing, and name.
 pub mod TraceSpan;

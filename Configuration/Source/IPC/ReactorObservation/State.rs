@@ -12,7 +12,7 @@
 //!     error;
 //!   - every observation also stores its structured `SpanAttributes` (route,
 //!     fidelity, result, static implementation id and notification flag) in the
-//!     bounded `Attributes` table for OTEL parity export;
+//!     bounded `Attributes` table for OTel parity export;
 //!   - the attributes are computed by `NativeAttributes`, the same helper
 //!     `Record::SpanLabelsForOutcome` uses to project a native call's span
 //!     labels before the wrapper's `Record::Invoke` records the observation;

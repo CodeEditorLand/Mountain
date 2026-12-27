@@ -30,7 +30,7 @@
 //!   timeout).
 //! - `RendererService` is mounted on the same authenticated router; it is the
 //!   generic `Vine.RendererService` surface (`Call`/`Notify`/`Cancel`/
-//!   `OpenStream`/`Watch`) that the `VineGRPC`/`VineGRPCWeb` routes call
+//!   `OpenStream`/`Watch`) that the `VinegRPC`/`VinegRPCWeb` routes call
 //!   through Wind's `gRPCChannelClient`.
 //! - `MUST NOT` bind `<CocoonAddressString>`: it is validated and logged as the
 //!   remote Cocoon endpoint only.
@@ -133,7 +133,7 @@ pub fn Fn(
 		CocoonServiceImpl::new(RunTime.Environment.clone());
 
 	// Create the generic renderer gRPC surface (renderer -> Mountain). The
-	// VineGRPC/VineGRPCWeb routes select the renderer gRPC client; it shares
+	// VinegRPC/VinegRPCWeb routes select the renderer gRPC client; it shares
 	// the Mountain router, interceptor and message caps with the other two
 	// services.
 	let renderer_service_impl =

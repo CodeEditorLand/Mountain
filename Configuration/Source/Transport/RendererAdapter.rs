@@ -13,7 +13,7 @@
 //!   `Vine.RendererService`; it carries the host `AppHandle` so dispatch is
 //!   shared, `Attach(Contract::gRPCEmitter::Type)` installs the emitter while a
 //!   renderer stream is open, `Detach()` clears it, and `Emit` refuses until a
-//!   stream is attached. The `VineGRPC`/`VineGRPCWeb` routes select the
+//!   stream is attached. The `VinegRPC`/`VinegRPCWeb` routes select the
 //!   renderer gRPC client that opens the stream.
 //! - `Operations::DispatchRendererMethod::Fn(Transport, Method, Params,
 //!   CorrelationID) -> Result<Value, String>`: the one renderer dispatch path.

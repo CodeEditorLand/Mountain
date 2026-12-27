@@ -4,16 +4,16 @@
 //! child owns one constant.
 
 /// Initial handshake retry delay.
-#[path = "GRPCConnectInitialMilliseconds.rs"]
-pub mod GRPCConnectInitialMilliseconds;
+#[path = "gRPCConnectInitialMilliseconds.rs"]
+pub mod gRPCConnectInitialMilliseconds;
 
 /// Maximum handshake retry delay.
-#[path = "GRPCConnectMaxDelayMilliseconds.rs"]
-pub mod GRPCConnectMaxDelayMilliseconds;
+#[path = "gRPCConnectMaxDelayMilliseconds.rs"]
+pub mod gRPCConnectMaxDelayMilliseconds;
 
 /// Total handshake retry budget.
-#[path = "GRPCConnectBudgetMilliseconds.rs"]
-pub mod GRPCConnectBudgetMilliseconds;
+#[path = "gRPCConnectBudgetMilliseconds.rs"]
+pub mod gRPCConnectBudgetMilliseconds;
 
 /// Timeout for the extension-host handshake.
 #[path = "HandshakeTimeoutMilliseconds.rs"]

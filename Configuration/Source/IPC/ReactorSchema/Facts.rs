@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `VSCODE_API`, `VSCODE_DTS` and `EFFECT_CLAIMS` MUST be the generated Rest
+//! - `VSCodeAPI`, `VSCodeDTS` and `EFFECT_CLAIMS` MUST be the generated Rest
 //!   fact files embedded verbatim at compile time; nothing is copied by hand.
 //! - `Text` MUST return the string field named by `Field`, or the empty string
 //!   when the field is absent or not a string.
@@ -17,11 +17,11 @@
 //!   `EffectClaims::Rows` table; runtime rows come from the generated table.
 
 /// Generated Rest fact: declared `vscode.d.ts` API signatures.
-pub const VSCODE_API:&str =
+pub const VSCodeAPI:&str =
 	include_str!("../../../../../Rest/Generated/Fact/vscode-api.json");
 
 /// Generated Rest fact: `vscode.d.ts` namespaces and surface pairs.
-pub const VSCODE_DTS:&str =
+pub const VSCodeDTS:&str =
 	include_str!("../../../../../Rest/Generated/Fact/vscode-dts.json");
 
 /// Generated Rest fact: effect claim rows.

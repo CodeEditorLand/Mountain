@@ -50,7 +50,7 @@
 //!   `--disable-backgrounding-occluded-windows` and
 //!   `--disable-renderer-backgrounding` on Windows. Linux WebKitGTK ignores the
 //!   policy.
-//! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
+//! - On `Transport=VinegRPC|VinegRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
 //!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when
 //!   `MOUNTAIN_ENABLE_TLS`), `window.__LAND_GRPC_TOKEN__`
@@ -426,16 +426,16 @@ pub fn Fn(
 	// runs; Sky's `LoadgRPCRendererClient` reads these globals.
 	if matches!(
 		Route.Transport,
-		crate::Route::Dimension::Transport::Enum::Enum::VineGRPC
-			| crate::Route::Dimension::Transport::Enum::Enum::VineGRPCWeb
+		crate::Route::Dimension::Transport::Enum::Enum::VinegRPC
+			| crate::Route::Dimension::Transport::Enum::Enum::VinegRPCWeb
 	) {
 		// Precompiled template + textual JSON substitution: this is a release
 		// path executed once per main-window build, so it must not pull the
 		// OXC parse/bind/emit pipeline (`Script::Bind`) into the runtime link.
 		// The `*_VALUE__` placeholders appear only in expression position in
-		// GRPCConfig.ts; the `window.__LAND_GRPC_*__` property names are
+		// gRPCConfig.ts; the `window.__LAND_GRPC_*__` property names are
 		// distinct and stay untouched.
-		let GRPCEndpoint = format!(
+		let gRPCEndpoint = format!(
 			"{}://127.0.0.1:{}",
 			if Vine::Security::TLS::TLSEnabled::Fn() {
 				"https"
@@ -445,28 +445,28 @@ pub fn Fn(
 			Vine::Policy::Endpoint::MountainPort::Const
 		);
 
-		let GRPCShell = crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell);
+		let gRPCShell = crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell);
 
-		let GRPCToken = Vine::Security::Token::SessionToken::Fn();
+		let gRPCToken = Vine::Security::Token::SessionToken::Fn();
 
-		let GRPCConfig = Script!("Binary/Build/Builder/WindowBuild/GRPCConfig")
+		let gRPCConfig = Script!("Binary/Build/Builder/WindowBuild/gRPCConfig")
 			.replace(
 				"__LAND_GRPC_ENDPOINT_VALUE__",
-				&serde_json::to_string(&GRPCEndpoint)
+				&serde_json::to_string(&gRPCEndpoint)
 					.unwrap_or_else(|_| String::from("null")),
 			)
 			.replace(
 				"__LAND_GRPC_SHELL_VALUE__",
-				&serde_json::to_string(&GRPCShell)
+				&serde_json::to_string(&gRPCShell)
 					.unwrap_or_else(|_| String::from("null")),
 			)
 			.replace(
 				"__LAND_GRPC_TOKEN_VALUE__",
-				&serde_json::to_string(&GRPCToken)
+				&serde_json::to_string(&gRPCToken)
 					.unwrap_or_else(|_| String::from("null")),
 			);
 
-		WindowBuilder = WindowBuilder.initialization_script(GRPCConfig);
+		WindowBuilder = WindowBuilder.initialization_script(gRPCConfig);
 	}
 
 	let Window = WindowBuilder.build()?;

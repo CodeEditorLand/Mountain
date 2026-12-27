@@ -76,7 +76,7 @@
 //! - `Watch` ignores the notification `Parameter` (it is size-checked only);
 //!   the filter is the notification `Method`.
 //! - `Initialize` mounts it behind `RouteCocoon` on the same router as
-//!   `MountainService` and `CocoonService`; the `VineGRPC`/`VineGRPCWeb` routes
+//!   `MountainService` and `CocoonService`; the `VinegRPC`/`VinegRPCWeb` routes
 //!   select the renderer gRPC client that calls it.
 //!
 //! Schema index: this file declares its children and holds no definition of its

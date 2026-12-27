@@ -4,7 +4,7 @@
 pub fn Fn(Route:&Struct) -> bool {
 	matches!(
 		Route.Transport,
-		Transport::Enum::Enum::VineGRPC | Transport::Enum::Enum::VineGRPCWeb
+		Transport::Enum::Enum::VinegRPC | Transport::Enum::Enum::VinegRPCWeb
 	)
 }
 

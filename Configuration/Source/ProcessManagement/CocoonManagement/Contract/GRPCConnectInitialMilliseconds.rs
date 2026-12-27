@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::GRPCConnectInitialMilliseconds: handshake retry delay
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Contract::gRPCConnectInitialMilliseconds: handshake retry delay
 //!
 //! ## Contract
 //!
