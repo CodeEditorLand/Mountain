@@ -16,7 +16,13 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	));
 
 	if let Value::Object(ref mut Fields) = Manifest {
-		Fields.insert("extensionLocation".to_string(), Location.clone());
+		// `ILocalExtension.manifest` is an `IExtensionManifest` and must not
+		// carry `extensionLocation`; the envelope's `location` below is the
+		// tagged URI the renderer revives. A string copy in the manifest would
+		// override that URI in VS Code's `toExtensionDescription`
+		// (`...extension.manifest` spread) and make
+		// `getExtensionManagementServer` throw `Invalid Extension file:///...`.
+		Fields.remove("extensionLocation");
 	}
 
 	json!({
@@ -73,3 +79,35 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn manifest_never_carries_a_string_extension_location() {
+		let Result = Fn(
+			"dbaeumer.vscode-eslint",
+			std::path::Path::new(
+				"C:/Users/Nikola/.fcd/extensions/dbaeumer.vscode-eslint-3.0.34",
+			),
+			json!({
+				"extensionLocation": "file:///C:/Users/Nikola/.fcd/extensions/dbaeumer.vscode-eslint-3.0.34",
+				"name": "vscode-eslint",
+				"publisher": "dbaeumer",
+				"version": "3.0.34"
+			}),
+		);
+
+		assert!(
+			Result["manifest"].get("extensionLocation").is_none(),
+			"ILocalExtension.manifest must stay an IExtensionManifest"
+		);
+
+		assert_eq!(Result["manifest"]["name"], json!("vscode-eslint"));
+
+		assert_eq!(Result["location"]["$mid"], json!(1));
+
+		assert_eq!(Result["location"]["scheme"], json!("file"));
+	}
+}

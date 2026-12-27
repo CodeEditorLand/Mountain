@@ -178,11 +178,16 @@ pub async fn Fn(
 
 			match Manifest {
 				Value::Object(ref mut Map) => {
-					Map.insert(
-						"extensionLocation".to_string(),
-
-						Location.clone(),
-					);
+					// `ILocalExtension.manifest` is an `IExtensionManifest`, which
+					// has no `extensionLocation`; the envelope's `location` below
+					// is the tagged URI the renderer revives. Leaving a string
+					// copy inside the manifest lets VS Code's
+					// `toExtensionDescription` (`...extension.manifest` spread
+					// after `extensionLocation: extension.location`) replace the
+					// revived URI with a string, so `getExtensionManagementServer`
+					// reads `.scheme` as undefined and throws
+					// `Invalid Extension file:///...`.
+					Map.remove("extensionLocation");
 
 					Map.entry("publisher".to_string())
 						.or_insert_with(|| json!(Publisher.clone()));

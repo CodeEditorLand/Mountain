@@ -384,6 +384,19 @@ pub async fn Fn(
 		}
 	}
 
+	// `Descriptor` is the extension-host description and keeps its
+	// `extensionLocation` string for `NotifyCocoonDeltaExtensions`; the
+	// `ILocalExtension.manifest` inside the envelope must not carry it.
+	// VS Code's `toExtensionDescription` spreads `...extension.manifest` after
+	// `extensionLocation: extension.location`, so a string copy here would
+	// replace the revived URI and make `getExtensionManagementServer` throw
+	// `Invalid Extension file:///...`.
+	let mut Manifest = Descriptor.clone();
+
+	if let Value::Object(ref mut Fields) = Manifest {
+		Fields.remove("extensionLocation");
+	}
+
 	let mut Envelope = json!({
 		"forceAutoUpdate": false,
 		"hasPreReleaseVersion": Description.HasPreReleaseVersion,
@@ -395,7 +408,7 @@ pub async fn Fn(
 		"isValid": true,
 		"isWorkspaceScoped": Description.IsWorkspaceScoped,
 		"location": URIFromFilePath(Outcome.InstalledAt.to_string_lossy()),
-		"manifest": Descriptor,
+		"manifest": Manifest,
 		"pinned": Description.Pinned,
 		"preRelease": Description.PreRelease,
 		"private": false,
