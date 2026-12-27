@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Notification: notification degradation accounting
+//! # LibraryMountain::RPC::ReactorRPC::Notification: notification degradation accounting
 //!
 //! ## Contract
 //!

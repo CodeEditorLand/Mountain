@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Get_Cwd(<RunTime>, <Arguments>) -> Result<Value, String>`: returns the
+//! - `Get_CWD(<RunTime>, <Arguments>) -> Result<Value, String>`: returns the
 //!   process's live working directory via `lsof`, falling back to the recorded
 //!   one, or `null` for an unknown id.
-//! - `Get_Initial_Cwd(<RunTime>, <Arguments>) -> Result<Value, String>`:
+//! - `Get_Initial_CWD(<RunTime>, <Arguments>) -> Result<Value, String>`:
 //!   returns the terminal state's recorded working directory, or `null` for an
 //!   unknown id.
 //! - `Clear_Buffer(<Arguments>) -> Result<Value, String>`: drops the replay
@@ -23,20 +23,20 @@
 //!
 //! ## Limits
 //!
-//! - `Get_Initial_Cwd` reads `CurrentWorkingDirectory`, which `setCwd` can
+//! - `Get_Initial_CWD` reads `CurrentWorkingDirectory`, which `setCwd` can
 //!   update; it is not guaranteed to remain the creation directory.
-//! - `Get_Cwd` and `Send_Signal` are no-ops off Unix for the `lsof`/`kill`
+//! - `Get_CWD` and `Send_Signal` are no-ops off Unix for the `lsof`/`kill`
 //!   steps.
 //! - `Shutdown_All` ignores per-terminal dispose errors.
 //! - Never returns `Err`.
 
 pub mod ID_From_Args;
 
-pub mod Cwd_Of;
+pub mod CWD_Of;
 
-pub mod Get_Cwd;
+pub mod Get_CWD;
 
-pub mod Get_Initial_Cwd;
+pub mod Get_Initial_CWD;
 
 pub mod Clear_Buffer;
 

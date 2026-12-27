@@ -36,7 +36,7 @@ fn Exec_Quote(Value:&str) -> String {
 
 /// Builds the `.desktop` file body for `Exe` and `Schemes`.
 pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
-	let Mime:Vec<String> = Schemes
+	let MIME:Vec<String> = Schemes
 		.iter()
 		.map(|Scheme| format!("x-scheme-handler/{Scheme}"))
 		.collect();
@@ -44,7 +44,7 @@ pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
 	format!(
 		"[Desktop Entry]\nType=Application\nVersion=1.0\nName=Land\nComment=Land URL handler\nExec={} %u\nTerminal=false\nNoDisplay=true\nStartupNotify=false\nCategories=Utility;\nMimeType={};\n",
 		Exec_Quote(&Exe.to_string_lossy()),
-		Mime.join(";")
+		MIME.join(";")
 	)
 }
 
@@ -88,10 +88,10 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 	let mut Failures:Vec<String> = Vec::new();
 
 	for Scheme in Schemes {
-		let Mime = format!("x-scheme-handler/{Scheme}");
+		let MIME = format!("x-scheme-handler/{Scheme}");
 
 		match crate::ProcessManagement::HiddenCommand::Std("xdg-mime")
-			.args(["default", File_Name, Mime.as_str()])
+			.args(["default", File_Name, MIME.as_str()])
 			.output()
 		{
 			Ok(Output) if Output.status.success() => {},

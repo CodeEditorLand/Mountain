@@ -4,7 +4,7 @@
 //!
 //! - Four typed `Reactor::Actor::Reactor` aggregates replace the four
 //!   `Arc<Mutex<...>>` holders under `ReactorWindSync`: `DocumentSync` owns
-//!   `DocumentSynchronization`, `UiState` owns `UIStateSynchronization`,
+//!   `DocumentSynchronization`, `UIState` owns `UIStateSynchronization`,
 //!   `RealtimeUpdates` owns `RealTimeUpdateManager`, and `PerformanceStats`
 //!   owns `PerformanceStats`.
 //! - Every mutation is a typed command handled by the owning actor. Each actor
@@ -30,7 +30,7 @@
 
 pub mod DocumentSync;
 
-pub mod UiState;
+pub mod UIState;
 
 pub mod RealtimeUpdates;
 

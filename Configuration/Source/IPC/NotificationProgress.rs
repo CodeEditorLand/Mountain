@@ -69,7 +69,7 @@ use self::Handle::Handle as ActorHandle;
 pub async fn Begin(
 	ApplicationHandle:&AppHandle,
 
-	Id:String,
+	ID:String,
 
 	Title:String,
 
@@ -77,7 +77,7 @@ pub async fn Begin(
 ) -> bool {
 	matches!(
 		ActorHandle::Global(ApplicationHandle)
-			.Begin(Id, Title, Cancellable)
+			.Begin(ID, Title, Cancellable)
 			.await,
 		Some(Outcome::BeginOutcome::Started { .. })
 			| Some(Outcome::BeginOutcome::Restarted { .. })
@@ -90,7 +90,7 @@ pub async fn Begin(
 pub async fn Update(
 	ApplicationHandle:&AppHandle,
 
-	Id:String,
+	ID:String,
 
 	Message:String,
 
@@ -98,7 +98,7 @@ pub async fn Update(
 ) -> bool {
 	matches!(
 		ActorHandle::Global(ApplicationHandle)
-			.Update(Id, Message, Increment)
+			.Update(ID, Message, Increment)
 			.await,
 		Some(Outcome::UpdateOutcome::Queued { .. })
 			| Some(Outcome::UpdateOutcome::Merged { .. })
@@ -108,9 +108,9 @@ pub async fn Update(
 
 /// Ends one notification progress item; `true` when the actor emitted the
 /// pending update and/or end event and the caller must not emit inline.
-pub async fn End(ApplicationHandle:&AppHandle, Id:String) -> bool {
+pub async fn End(ApplicationHandle:&AppHandle, ID:String) -> bool {
 	matches!(
-		ActorHandle::Global(ApplicationHandle).End(Id).await,
+		ActorHandle::Global(ApplicationHandle).End(ID).await,
 		Some(Outcome::EndOutcome::Ended { .. })
 	)
 }

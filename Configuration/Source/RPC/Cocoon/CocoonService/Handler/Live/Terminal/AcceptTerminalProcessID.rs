@@ -27,7 +27,7 @@
 pub async fn Fn(
 	Service:&Struct,
 
-	Request:TerminalProcessIdNotification,
+	Request:TerminalProcessIDNotification,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
@@ -47,6 +47,6 @@ pub async fn Fn(
 
 use serde_json::json;
 use tonic::{Response, Status};
-use Vine::Generated::{Empty, TerminalProcessIdNotification};
+use Vine::Generated::{Empty, TerminalProcessIDNotification};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

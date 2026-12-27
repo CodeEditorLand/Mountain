@@ -14,7 +14,7 @@
 //! - `Read() -> Live`: runs `Script` through `Forms::Eval::Run` with a bounded
 //!   wait (`DefaultTimeout` = 2000 ms) and maps the payload or the eval failure
 //!   (`<kind>: <message>`) into `Live`.
-//! - `Live::Uris() -> Vec<String>`: sorted unique open-document URIs (Monaco
+//! - `Live::URIs() -> Vec<String>`: sorted unique open-document URIs (Monaco
 //!   models first, then editor-group resources); `Live::Model(<uri>)` looks up
 //!   one model summary.
 //!
@@ -71,8 +71,8 @@ pub struct Live {
 impl Live {
 	/// Sorted, de-duplicated open-document URIs: Monaco models first, then
 	/// editor-group resources.
-	pub fn Uris(&self) -> Vec<String> {
-		let mut Uris:Vec<String> = self
+	pub fn URIs(&self) -> Vec<String> {
+		let mut URIs:Vec<String> = self
 			.Models
 			.iter()
 			.filter_map(|Each| {
@@ -80,22 +80,22 @@ impl Live {
 			})
 			.collect();
 
-		if Uris.is_empty() {
-			Uris = self.Editors.clone();
+		if URIs.is_empty() {
+			URIs = self.Editors.clone();
 		}
 
-		Uris.sort();
+		URIs.sort();
 
-		Uris.dedup();
+		URIs.dedup();
 
-		Uris
+		URIs
 	}
 
-	/// Returns the model summary for `Uri`, if the renderer reported one.
-	pub fn Model(&self, Uri:&str) -> Option<&Value> {
+	/// Returns the model summary for `URI`, if the renderer reported one.
+	pub fn Model(&self, URI:&str) -> Option<&Value> {
 		self.Models
 			.iter()
-			.find(|Each| Each.get("uri").and_then(Value::as_str) == Some(Uri))
+			.find(|Each| Each.get("uri").and_then(Value::as_str) == Some(URI))
 	}
 }
 

@@ -37,8 +37,8 @@
 //!   application windows through `EnumWindows` (front-to-back z-order,
 //!   excluding the host process) in `powershell` and answers `{ "kind":
 //!   "windows", "windows": [{ "sourceId": "window:<hwnd>:0", "title": ...,
-//!   "bounds": { "x", "y", "width", "height" }, "iconDataUrl":
-//!   "data:image/png;base64,..." }] }`; `iconDataUrl` is omitted when the
+//!   "bounds": { "x", "y", "width", "height" }, "iconDataURL":
+//!   "data:image/png;base64,..." }] }`; `iconDataURL` is omitted when the
 //!   process path or icon cannot be read. A failed script, or any non-Windows
 //!   host, answers `{ "kind": "systemPicker" }`.
 //! - `Sync_System_Wide_Keybindings(Arguments)`: this host registers no global
@@ -65,7 +65,7 @@
 //! - `Read_Proxy_Config_With_Package()`: on macOS runs `scutil --proxy`; on
 //!   Windows reads the per-user IE/WinINET registry settings (`ProxyEnable`,
 //!   `ProxyServer`, `ProxyOverride`, `AutoConfigURL`, `AutoDetect`). Answers `{
-//!   environment: {}, autoDetect, wpadDhcp: {state:"unsupported"}, wpadDns:
+//!   environment: {}, autoDetect, wpadDhcp: {state:"unsupported"}, wpadDNS:
 //!   {state:"unsupported"}, configuredPac: {enabled, kind, state, url}, pac:
 //!   null|{content,kind,source,url}, staticRules: [], platform: { http, https,
 //!   socks, pac, ... } }`; enabled Windows endpoint entries add
@@ -131,7 +131,7 @@
 //!   proxy environment variables; PAC scripts are detected and reported by URL
 //!   kind but never downloaded or evaluated (no JavaScript engine dependency
 //!   exists in this crate to run `FindProxyForURL`), and no DHCP/DNS WPAD probe
-//!   runs, so `wpadDhcp`/`wpadDns` answer `{ "state": "unsupported" }`. Windows
+//!   runs, so `wpadDhcp`/`wpadDNS` answer `{ "state": "unsupported" }`. Windows
 //!   credentials are read only from `ProxyServer` userinfo, not from Credential
 //!   Manager.
 //! - Windows camera/microphone status reads the per-application

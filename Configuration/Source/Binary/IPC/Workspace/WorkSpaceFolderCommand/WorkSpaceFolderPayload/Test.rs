@@ -5,7 +5,7 @@ use super::Struct;
 /// `URI` serialises as `uri` and both the canonical and legacy spellings
 /// deserialise.
 #[test]
-fn UriFieldUsesCamelCaseWireName() {
+fn URIFieldUsesCamelCaseWireName() {
 	let Payload = Struct {
 		URI:"file:///workspace".to_string(),
 
@@ -14,10 +14,10 @@ fn UriFieldUsesCamelCaseWireName() {
 		Index:0,
 	};
 
-	let Json = serde_json::to_value(&Payload).expect("serialise");
+	let JSON = serde_json::to_value(&Payload).expect("serialise");
 
 	assert_eq!(
-		Json,
+		JSON,
 		serde_json::json!({
 			"uri": "file:///workspace",
 			"name": "workspace",
@@ -25,7 +25,7 @@ fn UriFieldUsesCamelCaseWireName() {
 		})
 	);
 
-	assert!(Json.get("uRI").is_none());
+	assert!(JSON.get("uRI").is_none());
 
 	let Legacy:Struct = serde_json::from_value(serde_json::json!({
 		"index": 0,

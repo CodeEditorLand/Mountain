@@ -20,7 +20,7 @@ pub(in super::super) fn Fn(
 	Data:Option<Vec<u8>>,
 ) -> GenericResponse {
 	GenericResponse {
-		error:Some(RpcError {
+		error:Some(RPCError {
 			code:Code,
 			data:Data.unwrap_or_default(),
 			message:Message,
@@ -32,4 +32,4 @@ pub(in super::super) fn Fn(
 	}
 }
 
-use Vine::Generated::{GenericResponse, RpcError};
+use Vine::Generated::{GenericResponse, RPCError};

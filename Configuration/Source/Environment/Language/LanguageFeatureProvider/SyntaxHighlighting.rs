@@ -99,16 +99,16 @@ pub mod Python;
 pub mod Shell;
 
 /// JSON/JSONC lexer.
-pub mod Json;
+pub mod JSON;
 
 /// YAML lexer.
-pub mod Yaml;
+pub mod YAML;
 
 /// TOML lexer.
-pub mod Toml;
+pub mod TOML;
 
 /// CSS/SCSS/LESS lexer.
-pub mod Css;
+pub mod CSS;
 
 /// HTML/XML markup lexer.
 pub mod Markup;

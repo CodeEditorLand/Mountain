@@ -5,13 +5,13 @@
 //! - `Default::default()` matches the legacy per-provider ceiling
 //!   (`super::MaxRetained`, 4096 commands) and adds bounded provider-table,
 //!   ledger and mailbox ceilings.
-//! - Every ceiling is clamped to at least one by `ScmReplayActor::new`.
+//! - Every ceiling is clamped to at least one by `SCMReplayActor::new`.
 //!
 //! ## Limits
 //!
 //! - Pure value type: it carries no state and performs no I/O.
 
-/// Bounds applied by `ScmReplayActor`.
+/// Bounds applied by `SCMReplayActor`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
 	/// Maximum retained commands per provider handle.

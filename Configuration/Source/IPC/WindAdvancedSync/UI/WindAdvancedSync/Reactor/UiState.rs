@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UiState: UI-state reactor
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState: UI-state reactor
 //!
 //! ## Contract
 //!
 //! - `Command::Command`: typed UI-state command `UpdateUIState`, carrying the
 //!   complete replacement `UIStateSynchronization`.
-//! - `UiStateReactor::UiStateReactor`: typed `Reactor::Actor::Reactor` that
+//! - `UIStateReactor::UIStateReactor`: typed `Reactor::Actor::Reactor` that
 //!   solely owns the UI-state aggregate after start and publishes a new
 //!   immutable snapshot before replying.
 //! - `Handle::Handle`: cheaply cloneable handle. Reads borrow the latest
@@ -23,6 +23,6 @@
 
 pub mod Command;
 
-pub mod UiStateReactor;
+pub mod UIStateReactor;
 
 pub mod Handle;

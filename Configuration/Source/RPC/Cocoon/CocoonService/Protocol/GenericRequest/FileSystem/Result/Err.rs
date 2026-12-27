@@ -21,11 +21,11 @@ pub(crate) fn Fn(
 	Message:String,
 ) -> Response<GenericResponse> {
 	Response::new(GenericResponse {
-		error:Some(RpcError { code:Code, data:Vec::new(), message:Message }),
+		error:Some(RPCError { code:Code, data:Vec::new(), message:Message }),
 		request_identifier:RequestID,
 		result:Vec::new(),
 	})
 }
 
 use tonic::Response;
-use Vine::Generated::{GenericResponse, RpcError};
+use Vine::Generated::{GenericResponse, RPCError};

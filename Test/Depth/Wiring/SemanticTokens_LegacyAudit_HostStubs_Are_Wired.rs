@@ -34,7 +34,7 @@ fn Fn() {
 		),
 		"LanguageFeatures.rs",
 		&[
-			"PreviousResultIdOf::Fn(",
+			"PreviousResultIDOf::Fn(",
 			"\"language:provideSemanticTokens\"",
 			"\"language:provideDocumentRangeSemanticTokens\"",
 		],
@@ -44,7 +44,7 @@ fn Fn() {
 		Read_Tree(
 			"Configuration/Source/Environment/Language/LanguageFeatureProvider"
 		)
-		.contains("PreviousResultId:Option<String>"),
+		.contains("PreviousResultID:Option<String>"),
 		"LanguageFeatureProvider trait forwards previous_result_id"
 	);
 

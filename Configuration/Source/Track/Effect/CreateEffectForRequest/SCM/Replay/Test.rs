@@ -1,4 +1,4 @@
-//! # CreateEffectForRequest::SCM::Replay::Test: behavioural tests for `ScmReplayActor`
+//! # CreateEffectForRequest::SCM::Replay::Test: behavioural tests for `SCMReplayActor`
 //!
 //! ## Contract
 //!
@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 use tokio::sync::oneshot;
 
 use super::{
-	Actor::ScmReplayActor,
+	Actor::SCMReplayActor,
 	Command::Command,
 	Event::Event,
 	Handle::Handle,
@@ -38,16 +38,16 @@ fn Small_Limits() -> Limits {
 	Limits { MaxRetained:4, MaxProviders:4, MaxLedger:8, CommandCapacity:16 }
 }
 
-fn New_Actor(Bounds:Limits) -> (ScmReplayActor, Latest<Arc<Status>>) {
+fn New_Actor(Bounds:Limits) -> (SCMReplayActor, Latest<Arc<Status>>) {
 	let LatestStatus = Latest::new(Arc::new(Status::default()));
 
-	let Actor = ScmReplayActor::new(Bounds, LatestStatus.clone());
+	let Actor = SCMReplayActor::new(Bounds, LatestStatus.clone());
 
 	(Actor, LatestStatus)
 }
 
 async fn Record(
-	Actor:&mut ScmReplayActor,
+	Actor:&mut SCMReplayActor,
 
 	Handle:u32,
 
@@ -66,7 +66,7 @@ async fn Record(
 }
 
 async fn Record_Expected(
-	Actor:&mut ScmReplayActor,
+	Actor:&mut SCMReplayActor,
 
 	Handle:u32,
 
@@ -92,7 +92,7 @@ async fn Record_Expected(
 }
 
 async fn Forget(
-	Actor:&mut ScmReplayActor,
+	Actor:&mut SCMReplayActor,
 
 	Handle:u32,
 
@@ -110,7 +110,7 @@ async fn Forget(
 	(Applied.await.expect("forget reply"), Out.into_iter().collect())
 }
 
-async fn Take_Snapshot(Actor:&mut ScmReplayActor) -> Snapshot {
+async fn Take_Snapshot(Actor:&mut SCMReplayActor) -> Snapshot {
 	let (Reply, Taken) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -120,7 +120,7 @@ async fn Take_Snapshot(Actor:&mut ScmReplayActor) -> Snapshot {
 	Taken.await.expect("snapshot reply")
 }
 
-async fn Shutdown(Actor:&mut ScmReplayActor) -> ShutdownOutcome {
+async fn Shutdown(Actor:&mut SCMReplayActor) -> ShutdownOutcome {
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();

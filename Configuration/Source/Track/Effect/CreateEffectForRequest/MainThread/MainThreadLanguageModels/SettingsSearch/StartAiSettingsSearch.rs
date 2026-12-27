@@ -1,4 +1,4 @@
-//! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::SettingsSearch::StartAiSettingsSearch: AI settings-search fan-out
+//! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::SettingsSearch::StartAISettingsSearch: AI settings-search fan-out
 
 /// Starts one AI settings search across every registered settings-search
 /// provider by sending
@@ -8,7 +8,7 @@
 /// `SettingsSearchResults`; a provider whose reverse call fails is skipped and
 /// absent from the returned handle list. State machine: ProviderRegistered ->
 /// SearchStarted -> ResultsStreamed. When `SearchID` is supplied, a
-/// `startAiSettingsSearch` cancellation dispatch naming the same id stops the
+/// `startAISettingsSearch` cancellation dispatch naming the same id stops the
 /// fan-out before the next provider is called and wakes the watch signal of
 /// the in-flight `$startSearch` request so Vine sends `CancelOperation`.
 ///

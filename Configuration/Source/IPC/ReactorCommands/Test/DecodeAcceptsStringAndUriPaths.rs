@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorCommands::Test::DecodeAcceptsStringAndUriPaths: typed path decode
+//! # LibraryMountain::IPC::ReactorCommands::Test::DecodeAcceptsStringAndURIPaths: typed path decode
 
 #[test]
 fn Fn() {
@@ -34,34 +34,34 @@ fn Fn() {
 
 		assert_eq!(Decoded.descriptor().wire, Wire);
 
-		let FsPath = if cfg!(windows) {
+		let FSPath = if cfg!(windows) {
 			"C:\\land\\decode fs.txt"
 		} else {
 			"/tmp/land/decode fs.txt"
 		};
 
-		let FsArgument = json!({ "fsPath":FsPath, "scheme":"file" });
+		let FSArgument = json!({ "fsPath":FSPath, "scheme":"file" });
 
-		let Decoded = Decode::Fn::Fn(Wire, &WithContent(FsArgument.clone()))
+		let Decoded = Decode::Fn::Fn(Wire, &WithContent(FSArgument.clone()))
 			.unwrap()
 			.expect("URI fsPath decodes");
 
-		assert_eq!(Decoded.path(), ExtractPath(&FsArgument).unwrap());
+		assert_eq!(Decoded.path(), ExtractPath(&FSArgument).unwrap());
 
-		assert_eq!(Decoded.path(), FsPath);
+		assert_eq!(Decoded.path(), FSPath);
 
-		let UriArgument = json!({ "path":(if cfg!(windows) {
+		let URIArgument = json!({ "path":(if cfg!(windows) {
 			"/C:/land/decode uri.txt"
 		} else {
 			"/tmp/land/decode%20uri.txt"
 		}), "scheme":"file" });
 
 		assert_eq!(
-			Decode::Fn::Fn(Wire, &WithContent(UriArgument.clone()))
+			Decode::Fn::Fn(Wire, &WithContent(URIArgument.clone()))
 				.unwrap()
 				.expect("URI path decodes")
 				.path(),
-			ExtractPath(&UriArgument).unwrap()
+			ExtractPath(&URIArgument).unwrap()
 		);
 	}
 

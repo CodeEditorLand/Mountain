@@ -45,8 +45,8 @@ pub mod Outcome;
 pub mod ResultCommand;
 
 /// Localhost HTTP callback endpoint for `eval` results.
-#[path = "Http.rs"]
-pub mod Http;
+#[path = "HTTP.rs"]
+pub mod HTTP;
 
 /// Structured control-plane forms (`help`, `call`, `alert`, `eval`, ...).
 #[path = "Forms.rs"]

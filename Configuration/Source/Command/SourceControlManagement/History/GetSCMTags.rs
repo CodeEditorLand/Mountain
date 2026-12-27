@@ -7,7 +7,7 @@
 //!   short commit, iso-strict creation date, and returns `{ tags: [{ name,
 //!   commit, date }] }` newest first.
 //! - Refuses a missing workspace folder or a non-file folder URI with the
-//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim (mechanism: `?` on
+//!   `Support::RepositoryCWD::CWD::Fn` error verbatim (mechanism: `?` on
 //!   `Result`).
 //! - Refuses a non-zero git exit with git's trimmed stderr, or `git tag exited
 //!   with code <ExitCode>` when stderr is empty (mechanism: `match` on
@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - `ProviderIdentifier` is logged only; the working directory is the first
-//!   workspace folder, resolved through `Support::RepositoryCwd::Cwd::Fn`.
+//!   workspace folder, resolved through `Support::RepositoryCWD::CWD::Fn`.
 //! - A line with fewer than three tab-separated fields yields empty strings for
 //!   the missing fields rather than an error.
 //! - Ordering is git's `-creatordate` ordering, not a re-sort here.
@@ -26,7 +26,7 @@
 ///
 /// # Errors
 ///
-/// Returns the `Support::RepositoryCwd::Cwd::Fn` message when no workspace
+/// Returns the `Support::RepositoryCWD::CWD::Fn` message when no workspace
 /// folder resolves to a local path, and git's trimmed stderr (or an exit-code
 /// message) when `git tag --list` exits non-zero.
 pub async fn GetSCMTags(
@@ -36,7 +36,7 @@ pub async fn GetSCMTags(
 ) -> Result<Value, String> {
 	dev_log!("commands", "reading tags for provider: {}", ProviderIdentifier);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec![
 		"tag".into(),
@@ -48,7 +48,7 @@ pub async fn GetSCMTags(
 	];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:tags", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:tags", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -84,7 +84,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

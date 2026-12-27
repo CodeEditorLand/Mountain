@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorSchema::VscodeApi: descriptors from `vscode-api.json`
+//! # LibraryMountain::IPC::ReactorSchema::VSCodeAPI: descriptors from `vscode-api.json`
 //!
 //! ## Contract
 //!

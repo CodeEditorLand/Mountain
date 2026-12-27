@@ -69,14 +69,14 @@ pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 		}
 	}
 
-	// 3) Cwd-relative (Land root, Element root or Mountain root).
-	if let Ok(Cwd) = std::env::current_dir() {
+	// 3) CWD-relative (Land root, Element root or Mountain root).
+	if let Ok(CWD) = std::env::current_dir() {
 		Candidates
-			.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/serve.js"));
+			.push(CWD.join("Element/Rest/Target/Microsoft/VSCode/serve.js"));
 
-		Candidates.push(Cwd.join("../Rest/Target/Microsoft/VSCode/serve.js"));
+		Candidates.push(CWD.join("../Rest/Target/Microsoft/VSCode/serve.js"));
 
-		Candidates.push(Cwd.join("Rest/Target/Microsoft/VSCode/serve.js"));
+		Candidates.push(CWD.join("Rest/Target/Microsoft/VSCode/serve.js"));
 	}
 
 	Candidates

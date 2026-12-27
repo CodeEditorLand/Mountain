@@ -159,8 +159,8 @@ impl Handle {
 
 	/// Sets an existing terminal's working directory; reports whether it
 	/// existed.
-	pub async fn UpdateCwd(&self, id:u64, cwd:Option<PathBuf>) -> bool {
-		self.Dispatch(|reply| Command::UpdateCwd { id, cwd, reply })
+	pub async fn UpdateCWD(&self, id:u64, cwd:Option<PathBuf>) -> bool {
+		self.Dispatch(|reply| Command::UpdateCWD { id, cwd, reply })
 			.await
 			.unwrap_or(false)
 	}

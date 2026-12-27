@@ -150,7 +150,7 @@ mod Active {
 			| ArgKind::Enum::Path
 			| ArgKind::Enum::Content => json!("land-conformance"),
 
-			ArgKind::Enum::Json => {
+			ArgKind::Enum::JSON => {
 				if Spec.required {
 					json!("land-conformance")
 				} else {
@@ -327,7 +327,7 @@ mod Active {
 
 						assert_eq!(
 							Descriptor.result,
-							ResultKind::Enum::Json,
+							ResultKind::Enum::JSON,
 							"{Wire}: result encoding must be JSON"
 						);
 
@@ -433,9 +433,9 @@ mod Active {
 						"Available must hold exactly the distinct descriptor capabilities"
 					);
 
-					let Ids:Vec<Capability> = Available.iter().collect();
+					let IDs:Vec<Capability> = Available.iter().collect();
 
-					for Pair in Ids.windows(2) {
+					for Pair in IDs.windows(2) {
 						assert!(
 							Pair[0] < Pair[1],
 							"Available capabilities must be sorted and unique"

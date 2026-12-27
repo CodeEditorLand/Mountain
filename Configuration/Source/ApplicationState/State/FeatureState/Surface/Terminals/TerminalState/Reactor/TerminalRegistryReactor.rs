@@ -202,7 +202,7 @@ impl Reactor for TerminalRegistryReactor {
 				let _ = reply.send(Applied);
 			},
 
-			Command::UpdateCwd { id, cwd, reply } => {
+			Command::UpdateCWD { id, cwd, reply } => {
 				let Applied = match self.ActiveTerminals.get_mut(&id) {
 					Some(Entry) => {
 						Arc::make_mut(Entry).CurrentWorkingDirectory = cwd;
@@ -259,7 +259,7 @@ impl Reactor for TerminalRegistryReactor {
 						Some(StartOutcome {
 							Name:State.Name.clone(),
 
-							Pid:State.OSProcessIdentifier.unwrap_or(0),
+							PID:State.OSProcessIdentifier.unwrap_or(0),
 
 							Replay,
 						})

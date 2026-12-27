@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `quickInput:showQuickPick`; maps the item array in argument 0 (`label`,
-//!   `description`, `detail`, `picked`, `type`, `iconPath`/`iconPathDto`,
+//!   `description`, `detail`, `picked`, `type`, `iconPath`/`iconPathDTO`,
 //!   `buttons`, `tooltip`, `resourceUri`, `handle`) and the options object in
 //!   argument 1 (`placeholder`, `canPickMany`, `title`, `ignoreFocusOut`,
 //!   `matchOnDescription`, `matchOnDetail`) to the provider DTOs, calls
@@ -62,7 +62,7 @@ pub async fn Fn(
 
 					let IconPath = Item
 						.get("iconPath")
-						.or_else(|| Item.get("iconPathDto"))
+						.or_else(|| Item.get("iconPathDTO"))
 						.cloned();
 
 					let Buttons = Item
@@ -72,7 +72,7 @@ pub async fn Fn(
 
 					let Tooltip = Item.get("tooltip").cloned();
 
-					let ResourceUri = Item.get("resourceUri").cloned();
+					let ResourceURI = Item.get("resourceUri").cloned();
 
 					let Handle = Item
 						.get("handle")
@@ -89,7 +89,7 @@ pub async fn Fn(
 						IconPath,
 						Buttons,
 						Tooltip,
-						ResourceUri,
+						ResourceURI,
 						Handle,
 					})
 				})

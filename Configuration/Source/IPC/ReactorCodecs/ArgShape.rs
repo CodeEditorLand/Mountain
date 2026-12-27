@@ -14,7 +14,7 @@
 //!     `external`, so an object such as `{}` fails validation only when the
 //!     runtime decoder rejects it;
 //!   - `String` -> `Shape::String`;
-//!   - `Json` -> `Shape::Any`;
+//!   - `JSON` -> `Shape::Any`;
 //!   - `Bool` -> `Shape::Boolean`;
 //!   - `Number` -> `Shape::Number`;
 //!   - `Content` -> `string | any[] | { buffer?: string | any[] }`, matching
@@ -83,7 +83,7 @@ pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
 
 		ArgKind::Enum::String => Shape::String,
 
-		ArgKind::Enum::Json => Shape::Any,
+		ArgKind::Enum::JSON => Shape::Any,
 
 		ArgKind::Enum::Bool => Shape::Boolean,
 
@@ -101,7 +101,7 @@ pub fn Shape_For_Domain_ArgKind(Kind:Domain_ArgKind::Enum) -> Shape {
 
 		Domain_ArgKind::Enum::String => Shape::String,
 
-		Domain_ArgKind::Enum::Json => Shape::Any,
+		Domain_ArgKind::Enum::JSON => Shape::Any,
 
 		Domain_ArgKind::Enum::Bool => Shape::Boolean,
 

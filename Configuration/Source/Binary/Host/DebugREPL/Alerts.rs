@@ -4,14 +4,14 @@
 //!
 //! - `Begin(<Message>, <Title>, <Kind>) -> u64`: appends a `pending` record
 //!   (dropping the oldest beyond `Capacity::Const` = 64) and returns its id.
-//! - `Finish(<Id>, Result<Value, String>)`: records the dialog outcome on the
+//! - `Finish(<ID>, Result<Value, String>)`: records the dialog outcome on the
 //!   matching record: `Ok({response})` -> `answered` with the button index,
 //!   `Err` -> `failed` with the error text, then wakes waiters.
-//! - `Wait(<Id>, <Millis>) -> Option<Record>`: blocks until the record leaves
+//! - `Wait(<ID>, <Millis>) -> Option<Record>`: blocks until the record leaves
 //!   `pending` or the timeout elapses; returns the latest record.
-//! - `List() -> Vec<Record>` / `Last() -> Option<Record>` / `Find(<Id>) ->
+//! - `List() -> Vec<Record>` / `Last() -> Option<Record>` / `Find(<ID>) ->
 //!   Option<Record>`: point-in-time snapshots for the reply forms.
-//! - `Record::Json() -> Value`: `{id, message, title, type, status, response,
+//! - `Record::JSON() -> Value`: `{id, message, title, type, status, response,
 //!   error, opened_at_ms}`.
 //!
 //! ## Limits
@@ -24,7 +24,7 @@
 #[derive(Clone)]
 pub struct Record {
 	/// Monotonic alert id (starts at 1).
-	pub Id:u64,
+	pub ID:u64,
 
 	/// Effective message shown (or the handler's fallback when empty).
 	pub Message:String,
@@ -50,10 +50,10 @@ pub struct Record {
 
 impl Record {
 	/// Renders the record as the JSON object used by every alert reply.
-	pub fn Json(&self) -> Value {
+	pub fn JSON(&self) -> Value {
 		json!({
 			"error": self.Error,
-			"id": self.Id,
+			"id": self.ID,
 			"message": self.Message,
 			"opened_at_ms": self.OpenedAt,
 			"response": self.Response,
@@ -71,7 +71,7 @@ pub(in super::super) const Capacity:usize = 64;
 pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 	static Next:AtomicU64 = AtomicU64::new(1);
 
-	let Id = Next.fetch_add(1, Ordering::Relaxed);
+	let ID = Next.fetch_add(1, Ordering::Relaxed);
 
 	let (Lock, _) = Store();
 
@@ -82,7 +82,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 	}
 
 	Guard.push_back(Record {
-		Id,
+		ID,
 		Message,
 		Title,
 		Kind,
@@ -93,16 +93,16 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 			as u64,
 	});
 
-	Id
+	ID
 }
 
-/// Records the dialog outcome for `Id` and wakes waiters.
-pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
+/// Records the dialog outcome for `ID` and wakes waiters.
+pub fn Finish(ID:u64, Outcome:Result<Value, String>) {
 	let (Lock, Signal) = Store();
 
 	let mut Guard = M!(Locked(Lock));
 
-	if let Some(Entry) = Guard.iter_mut().find(|Each| Each.Id == Id) {
+	if let Some(Entry) = Guard.iter_mut().find(|Each| Each.ID == ID) {
 		match Outcome {
 			Ok(Answer) => {
 				Entry.Status = "answered";
@@ -126,8 +126,8 @@ pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
 	Signal.notify_all();
 }
 
-/// Waits until alert `Id` leaves `pending` or `Millis` elapses.
-pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
+/// Waits until alert `ID` leaves `pending` or `Millis` elapses.
+pub fn Wait(ID:u64, Millis:u64) -> Option<Record> {
 	let (Lock, Signal) = Store();
 
 	let Deadline =
@@ -136,7 +136,7 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
 	let mut Guard = M!(Locked(Lock));
 
 	loop {
-		let Current = Guard.iter().find(|Each| Each.Id == Id).cloned();
+		let Current = Guard.iter().find(|Each| Each.ID == ID).cloned();
 
 		match Current.as_ref() {
 			None => return None,
@@ -160,11 +160,11 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
 	}
 }
 
-/// Returns a clone of alert `Id`, if it is still in the ledger.
-pub fn Find(Id:u64) -> Option<Record> {
+/// Returns a clone of alert `ID`, if it is still in the ledger.
+pub fn Find(ID:u64) -> Option<Record> {
 	let (Lock, _) = Store();
 
-	M!(Locked(Lock)).iter().find(|Each| Each.Id == Id).cloned()
+	M!(Locked(Lock)).iter().find(|Each| Each.ID == ID).cloned()
 }
 
 /// Returns every alert record, oldest first.

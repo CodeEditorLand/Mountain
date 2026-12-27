@@ -31,7 +31,7 @@ use std::path::Path;
 
 use Reactor::Conformance::{Check, Suite};
 
-use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Fn as GetLanguageId;
+use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Fn as GetLanguageID;
 
 use super::Check::Fn as Verify;
 
@@ -83,7 +83,7 @@ pub fn Fn() -> Suite {
 				("query.sql", "sql"),
 				("run.sh", "shellscript"),
 			] {
-				assert_eq!(GetLanguageId(Path::new(Path)), Expected, "{Path}");
+				assert_eq!(GetLanguageID(Path::new(Path)), Expected, "{Path}");
 			}
 		},
 	));
@@ -117,7 +117,7 @@ pub fn Fn() -> Suite {
 				("archive.d.ts", "typescript"),
 				("my.bashrc", "shellscript"),
 			] {
-				assert_eq!(GetLanguageId(Path::new(Path)), Expected, "{Path}");
+				assert_eq!(GetLanguageID(Path::new(Path)), Expected, "{Path}");
 			}
 		},
 	));
@@ -142,7 +142,7 @@ pub fn Fn() -> Suite {
 				("", "plaintext"),
 				("trailing.", "plaintext"),
 			] {
-				assert_eq!(GetLanguageId(Path::new(Path)), Expected, "{Path}");
+				assert_eq!(GetLanguageID(Path::new(Path)), Expected, "{Path}");
 			}
 		},
 	));
@@ -177,7 +177,7 @@ pub fn Fn() -> Suite {
 				("repo/.github/hooks/pre-commit.json", "jsonc"),
 				("Cargo.toml", "toml"),
 			] {
-				assert_eq!(GetLanguageId(Path::new(Path)), Expected, "{Path}");
+				assert_eq!(GetLanguageID(Path::new(Path)), Expected, "{Path}");
 			}
 		},
 	));

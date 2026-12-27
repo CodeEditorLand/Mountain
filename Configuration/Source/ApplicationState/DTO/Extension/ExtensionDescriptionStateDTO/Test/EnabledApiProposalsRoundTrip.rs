@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Test::EnabledApiProposalsRoundTrip: enabled_api_proposals_round_trip
+//! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Test::EnabledAPIProposalsRoundTrip: enabled_api_proposals_round_trip
 
 /// `enabledApiProposals` is read from package.json and always serialised as an
 /// array: declared names survive, an explicit empty array survives, and an
@@ -14,7 +14,7 @@ fn enabled_api_proposals_round_trip() {
 	.expect("manifest with proposals deserialises");
 
 	assert_eq!(
-		Declared.EnabledApiProposals,
+		Declared.EnabledAPIProposals,
 		vec![
 			"workspaceFolderLocations".to_string(),
 			"extensionsAny".to_string()
@@ -36,7 +36,7 @@ fn enabled_api_proposals_round_trip() {
 	}))
 	.expect("manifest with empty proposals deserialises");
 
-	assert!(Empty.EnabledApiProposals.is_empty());
+	assert!(Empty.EnabledAPIProposals.is_empty());
 
 	assert_eq!(
 		serde_json::to_value(&Empty)
@@ -52,7 +52,7 @@ fn enabled_api_proposals_round_trip() {
 	}))
 	.expect("manifest without proposals deserialises");
 
-	assert!(Absent.EnabledApiProposals.is_empty());
+	assert!(Absent.EnabledAPIProposals.is_empty());
 
 	assert_eq!(
 		serde_json::to_value(&Absent)

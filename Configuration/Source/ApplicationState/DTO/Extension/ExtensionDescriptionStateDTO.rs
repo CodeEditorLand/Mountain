@@ -25,7 +25,7 @@
 //!   installer and `extensions:getInstalled` envelope share one persisted
 //!   record instead of synthesising defaults. `TargetPlatform` is `None` for a
 //!   universal install and `Some("win32-x64")`-style for a platform build.
-//! - `Preview` (`preview`) and `Api` (`api`) carry the two remaining
+//! - `Preview` (`preview`) and `API` (`api`) carry the two remaining
 //!   `IExtensionDescription` manifest fields the Cocoon normalizer reads; both
 //!   are optional and omitted when absent so historic manifests keep their wire
 //!   shape.
@@ -99,7 +99,7 @@ pub struct Struct {
 	/// (empty array when the manifest declares none) so every description has
 	/// the stable `string[]` shape the host expects.
 	#[serde(default)]
-	pub EnabledApiProposals:Vec<String>,
+	pub EnabledAPIProposals:Vec<String>,
 
 	// --- Entry Points ---
 	/// Main entry point path (Node.js runtime)
@@ -203,7 +203,7 @@ pub struct Struct {
 		skip_serializing_if = "Option::is_none",
 		rename = "aiKey"
 	)]
-	pub AiKey:Option<String>,
+	pub AIKey:Option<String>,
 
 	/// Marketplace-side extension kind (`["ui"]`, `["workspace"]`,
 	/// `["web"]`). Wind uses this to decide which host to run the
@@ -301,7 +301,7 @@ pub struct Struct {
 	/// API version declared by the extension manifest (`api` in
 	/// `package.json`).
 	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Api:Option<String>,
+	pub API:Option<String>,
 }
 
 mod Support;

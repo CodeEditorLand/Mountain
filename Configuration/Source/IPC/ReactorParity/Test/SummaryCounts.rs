@@ -119,13 +119,13 @@ fn Fn() {
 	{
 		use crate::Generated::RPC;
 
-		assert_eq!(Summary.count(Source::RpcMethod), RPC::METHOD_COUNT);
+		assert_eq!(Summary.count(Source::RPCMethod), RPC::METHOD_COUNT);
 
-		assert_eq!(Summary.count(Source::RpcDispatch), RPC::DISPATCH_COUNT);
+		assert_eq!(Summary.count(Source::RPCDispatch), RPC::DISPATCH_COUNT);
 
-		assert_eq!(Summary.count(Source::RpcHandler), RPC::COUNT);
+		assert_eq!(Summary.count(Source::RPCHandler), RPC::COUNT);
 
-		assert_eq!(Summary.count(Source::RpcGap), RPC::GAP_COUNT);
+		assert_eq!(Summary.count(Source::RPCGap), RPC::GAP_COUNT);
 	}
 
 	#[cfg(feature = "ReactorCommands")]

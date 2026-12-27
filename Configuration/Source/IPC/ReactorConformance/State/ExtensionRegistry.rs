@@ -107,10 +107,10 @@ pub fn Fn() -> Suite {
 								)
 								.await;
 
-							let Apis = State.GetEnabledProposedAPIs();
+							let APIs = State.GetEnabledProposedAPIs();
 
 							assert_eq!(
-								Apis.get("ext.a").cloned(),
+								APIs.get("ext.a").cloned(),
 								Some(vec![
 									"api.one".to_string(),
 									"api.two".to_string()
@@ -118,7 +118,7 @@ pub fn Fn() -> Suite {
 							);
 
 							assert_eq!(
-								Apis.get("ext.b").cloned(),
+								APIs.get("ext.b").cloned(),
 								Some(vec!["api.three".to_string()])
 							);
 						});
@@ -148,14 +148,14 @@ pub fn Fn() -> Suite {
 
 							State.SetEnabledProposedAPIs(Replacement).await;
 
-							let Apis = State.GetEnabledProposedAPIs();
+							let APIs = State.GetEnabledProposedAPIs();
 
-							assert_eq!(Apis.len(), 1);
+							assert_eq!(APIs.len(), 1);
 
-							assert!(!Apis.contains_key("ext.a"));
+							assert!(!APIs.contains_key("ext.a"));
 
 							assert_eq!(
-								Apis.get("ext.c").cloned(),
+								APIs.get("ext.c").cloned(),
 								Some(vec!["api.four".to_string()])
 							);
 						});

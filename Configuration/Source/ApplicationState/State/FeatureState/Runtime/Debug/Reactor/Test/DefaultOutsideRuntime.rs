@@ -43,10 +43,10 @@ fn Fn() {
 	assert!(State.Registry.Snapshot().DebugConfigurationProviders.is_empty());
 
 	assert!(
-		State.Pending.Read(|Snapshot| Snapshot.PendingDapRequests.is_empty())
+		State.Pending.Read(|Snapshot| Snapshot.PendingDAPRequests.is_empty())
 	);
 
-	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDapSeq), 1);
+	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDAPSeq), 1);
 }
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::Struct as DebugState;

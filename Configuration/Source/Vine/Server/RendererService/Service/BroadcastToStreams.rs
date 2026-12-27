@@ -68,7 +68,7 @@ pub(in super::super) fn Fn(
 
 	if Eligible == 0 {
 		return Err(format!(
-			"GrpcRendererTransport: no renderer stream attached; cannot emit \
+			"gRPCRendererTransport: no renderer stream attached; cannot emit \
 			 '{}'",
 			Channel
 		));
@@ -76,7 +76,7 @@ pub(in super::super) fn Fn(
 
 	if Delivered == 0 {
 		return Err(format!(
-			"GrpcRendererTransport: renderer stream is not accepting frames \
+			"gRPCRendererTransport: renderer stream is not accepting frames \
 			 for '{}': {}",
 			Channel,
 			LastError.unwrap_or_else(|| "no receiver".to_string())

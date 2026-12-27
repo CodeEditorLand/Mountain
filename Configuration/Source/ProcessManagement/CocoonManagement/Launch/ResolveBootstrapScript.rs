@@ -57,20 +57,20 @@ pub(crate) fn Fn(
 		}
 	}
 
-	// 3) Cwd-relative (Land root or Mountain root).
-	if let Ok(Cwd) = std::env::current_dir() {
-		Candidates.push(Cwd.join(
+	// 3) CWD-relative (Land root or Mountain root).
+	if let Ok(CWD) = std::env::current_dir() {
+		Candidates.push(CWD.join(
 			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
 		));
 
 		Candidates.push(
-			Cwd.join(
+			CWD.join(
 				"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
 			),
 		);
 
 		Candidates.push(
-			Cwd.join("Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js"),
+			CWD.join("Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js"),
 		);
 	}
 

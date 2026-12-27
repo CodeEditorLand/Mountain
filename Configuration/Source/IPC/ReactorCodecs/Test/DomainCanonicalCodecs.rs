@@ -40,7 +40,7 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
 
-		ArgKind::Enum::Json => json!({"any": [1, "two", null]}),
+		ArgKind::Enum::JSON => json!({"any": [1, "two", null]}),
 
 		ArgKind::Enum::Bool => json!(true),
 
@@ -55,7 +55,7 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
-		ArgKind::Enum::Json => None,
+		ArgKind::Enum::JSON => None,
 
 		ArgKind::Enum::Bool => Some(json!("yes")),
 

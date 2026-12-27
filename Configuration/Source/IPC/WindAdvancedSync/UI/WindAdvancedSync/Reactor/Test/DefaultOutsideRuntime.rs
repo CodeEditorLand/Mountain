@@ -9,7 +9,7 @@ use crate::IPC::WindAdvancedSync::{
 		DocumentSync::Handle::Handle as DocumentSyncHandle,
 		PerformanceStats::Handle::Handle as PerformanceStatsHandle,
 		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
-		UiState::Handle::Handle as UiStateHandle,
+		UIState::Handle::Handle as UIStateHandle,
 	},
 };
 
@@ -22,7 +22,7 @@ fn test_default_outside_runtime() {
 
 	let Documents = DocumentSyncHandle::new();
 
-	let Ui = UiStateHandle::new();
+	let UI = UIStateHandle::new();
 
 	let Updates = RealtimeUpdatesHandle::new();
 
@@ -54,13 +54,13 @@ fn test_default_outside_runtime() {
 		Ok(())
 	);
 
-	assert_eq!(Ui.Read(|State| State.theme.clone()), "default");
+	assert_eq!(UI.Read(|State| State.theme.clone()), "default");
 
-	assert_eq!(Ui.Read(|State| State.layout.grid_layout.columns), 1);
+	assert_eq!(UI.Read(|State| State.layout.grid_layout.columns), 1);
 
-	assert_eq!(Ui.Read(|State| State.layout.grid_layout.rows), 1);
+	assert_eq!(UI.Read(|State| State.layout.grid_layout.rows), 1);
 
-	assert!(Ui.Read(|State| State.active_editor.is_none()));
+	assert!(UI.Read(|State| State.active_editor.is_none()));
 
 	assert!(Updates.Read(|Manager| {
 		Manager.Subscribers.is_empty() && Manager.UpdateQueue.is_empty()
@@ -80,7 +80,7 @@ fn test_default_outside_runtime() {
 		ClonedDocuments.Read(|State| State.synchronized_documents.is_empty())
 	);
 
-	assert_eq!(Ui.clone().Read(|State| State.theme.clone()), "default");
+	assert_eq!(UI.clone().Read(|State| State.theme.clone()), "default");
 
 	assert!(Updates.clone().Read(|Manager| Manager.UpdateQueue.is_empty()));
 

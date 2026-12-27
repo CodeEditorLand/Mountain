@@ -44,7 +44,7 @@ pub fn Entries() -> Vec<Entry> {
 	}
 
 	#[cfg(feature = "Water_Generated")]
-	Collect_Rpc(&mut Entries);
+	Collect_RPC(&mut Entries);
 
 	#[cfg(feature = "ReactorCommands")]
 	Collect_Descriptors(&mut Entries);
@@ -63,7 +63,7 @@ pub fn Entries() -> Vec<Entry> {
 
 /// Merge every `Generated::RPC` table into `Entries`.
 #[cfg(feature = "Water_Generated")]
-fn Collect_Rpc(Entries:&mut BTreeMap<&'static str, Entry>) {
+fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 	use crate::Generated::RPC;
 
 	for Method in RPC::METHODS {
@@ -84,7 +84,7 @@ fn Collect_Rpc(Entries:&mut BTreeMap<&'static str, Entry>) {
 			Entry {
 				surface:Method.Surface,
 				owner:Method.Shape,
-				sources:Source::RpcMethod,
+				sources:Source::RPCMethod,
 				contract:Unknown_Contract(),
 				candidates:Candidates,
 			},
@@ -97,7 +97,7 @@ fn Collect_Rpc(Entries:&mut BTreeMap<&'static str, Entry>) {
 			Entry {
 				surface:Dispatch.Surface,
 				owner:Dispatch.Shape,
-				sources:Source::RpcDispatch,
+				sources:Source::RPCDispatch,
 				contract:Unknown_Contract(),
 				candidates:vec![Candidate::new(
 					Route::Native,
@@ -114,7 +114,7 @@ fn Collect_Rpc(Entries:&mut BTreeMap<&'static str, Entry>) {
 			Entry {
 				surface:Handler.Surface,
 				owner:Handler.Shape,
-				sources:Source::RpcHandler,
+				sources:Source::RPCHandler,
 				contract:Unknown_Contract(),
 				candidates:vec![super::Side_Candidate(Handler.Side)],
 			},
@@ -127,7 +127,7 @@ fn Collect_Rpc(Entries:&mut BTreeMap<&'static str, Entry>) {
 			Entry {
 				surface:Gap.Surface,
 				owner:Gap.Shape,
-				sources:Source::RpcGap,
+				sources:Source::RPCGap,
 				contract:Unknown_Contract(),
 				candidates:Vec::new(),
 			},

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::Toml: TOML lexer
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::TOML: TOML lexer
 //!
 //! ## Contract
 //!

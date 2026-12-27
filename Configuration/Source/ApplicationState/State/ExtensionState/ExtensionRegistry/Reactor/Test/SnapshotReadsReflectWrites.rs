@@ -83,12 +83,12 @@ fn Fn() {
 
 		State.SetEnabledProposedAPIs(Replacement).await;
 
-		let Apis = State.GetEnabledProposedAPIs();
+		let APIs = State.GetEnabledProposedAPIs();
 
-		assert_eq!(Apis.len(), 1);
+		assert_eq!(APIs.len(), 1);
 
 		assert_eq!(
-			Apis.get("ext.b").cloned(),
+			APIs.get("ext.b").cloned(),
 			Some(vec!["api.three".to_string()])
 		);
 

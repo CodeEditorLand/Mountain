@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Scanner::Nls::Read_NLS_File: Read_NLS_File
+//! # LibraryMountain::ExtensionManagement::Scanner::NLS::Read_NLS_File: Read_NLS_File
 
 /// Parse one NLS JSON file into `{key → message}`. Entries can be bare strings
 /// or `{message, comment}` objects - only `message` is kept. Returns `None`

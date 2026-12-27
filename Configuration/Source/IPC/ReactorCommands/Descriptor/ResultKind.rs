@@ -4,5 +4,5 @@
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
 	/// A JSON `serde_json::Value` reply.
-	Json,
+	JSON,
 }

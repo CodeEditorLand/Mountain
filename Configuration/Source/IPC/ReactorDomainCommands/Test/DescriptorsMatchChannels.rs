@@ -91,7 +91,7 @@ fn Fn() {
 		);
 
 		// Fixed table policy is derived, never authored per row.
-		assert_eq!(Descriptor.result, ResultKind::Enum::Json);
+		assert_eq!(Descriptor.result, ResultKind::Enum::JSON);
 		assert_eq!(Descriptor.cancel, CancelPolicy::Enum::None);
 		assert_eq!(Descriptor.feature_gate, Some(Expand::FEATURE_GATE));
 		assert_eq!(Descriptor.feature_gate, Some("ReactorDomainCommands"));
@@ -180,7 +180,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].source, ArgSource::Enum::Positional(0));
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(!Descriptor.args[0].required);
 	}
@@ -199,7 +199,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].source, ArgSource::Enum::Positional(0));
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(!Descriptor.args[0].required);
 	}
@@ -237,7 +237,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[1].source, ArgSource::Enum::Positional(1));
 
-		assert_eq!(Descriptor.args[1].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[1].kind, ArgKind::Enum::JSON);
 
 		assert!(Descriptor.args[1].required);
 	}
@@ -269,7 +269,7 @@ fn Fn() {
 
 	assert_eq!(Set.args[1].name, "storage value");
 
-	assert_eq!(Set.args[1].kind, ArgKind::Enum::Json);
+	assert_eq!(Set.args[1].kind, ArgKind::Enum::JSON);
 
 	assert!(Set.args[1].required);
 
@@ -284,7 +284,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].name, "request");
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(!Descriptor.args[0].required);
 	}
@@ -305,7 +305,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[1].name, "folder name");
 
-		assert_eq!(Descriptor.args[1].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[1].kind, ArgKind::Enum::JSON);
 
 		assert!(!Descriptor.args[1].required);
 	}
@@ -337,7 +337,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].name, "include pattern");
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(Descriptor.args[0].required);
 	}
@@ -353,7 +353,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].name, "query or pattern");
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(Descriptor.args[0].required);
 	}
@@ -364,7 +364,7 @@ fn Fn() {
 
 	assert_eq!(Cancel.args[0].name, "search id");
 
-	assert_eq!(Cancel.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(Cancel.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!Cancel.args[0].required);
 
@@ -447,7 +447,7 @@ fn Fn() {
 
 		Store::Foundation::Vocabulary::IPC::Process_Get_Memory_Info,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_Pid,
+		Store::Foundation::Vocabulary::IPC::Process_Get_PID,
 
 		Store::Foundation::Vocabulary::IPC::Process_Get_Platform,
 
@@ -469,7 +469,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].source, ArgSource::Enum::Positional(0));
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(!Descriptor.args[0].required);
 	}
@@ -484,7 +484,7 @@ fn Fn() {
 		"create options or positional arguments"
 	);
 
-	assert_eq!(CreateProcess.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(CreateProcess.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!CreateProcess.args[0].required);
 
@@ -561,7 +561,7 @@ fn Fn() {
 	assert_eq!(Resize.args[2].name, "rows");
 
 	for Arg in Resize.args {
-		assert_eq!(Arg.kind, ArgKind::Enum::Json);
+		assert_eq!(Arg.kind, ArgKind::Enum::JSON);
 
 		assert!(!Arg.required);
 	}
@@ -574,14 +574,14 @@ fn Fn() {
 
 	assert_eq!(Layout.args[0].name, "layout payload");
 
-	assert_eq!(Layout.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(Layout.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!Layout.args[0].required);
 
 	// Literal localPty atoms and debug:asDebugSourceUri argument shapes.
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Cwd,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_Cwd,
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_CWD,
+		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_CWD,
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Clear_Buffer,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -592,7 +592,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.args[0].source, ArgSource::Enum::Positional(0));
 
-		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::Json);
+		assert_eq!(Descriptor.args[0].kind, ArgKind::Enum::JSON);
 
 		assert!(!Descriptor.args[0].required);
 	}
@@ -604,7 +604,7 @@ fn Fn() {
 
 	assert_eq!(SendSignal.args[0].name, "terminal_id");
 
-	assert_eq!(SendSignal.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(SendSignal.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!SendSignal.args[0].required);
 
@@ -612,7 +612,7 @@ fn Fn() {
 
 	assert_eq!(SendSignal.args[1].source, ArgSource::Enum::Positional(1));
 
-	assert_eq!(SendSignal.args[1].kind, ArgKind::Enum::Json);
+	assert_eq!(SendSignal.args[1].kind, ArgKind::Enum::JSON);
 
 	assert!(!SendSignal.args[1].required);
 
@@ -623,7 +623,7 @@ fn Fn() {
 
 	assert_eq!(SourceUri.args[0].name, "source");
 
-	assert_eq!(SourceUri.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(SourceUri.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!SourceUri.args[0].required);
 
@@ -631,7 +631,7 @@ fn Fn() {
 
 	assert_eq!(SourceUri.args[1].source, ArgSource::Enum::Positional(1));
 
-	assert_eq!(SourceUri.args[1].kind, ArgKind::Enum::Json);
+	assert_eq!(SourceUri.args[1].kind, ArgKind::Enum::JSON);
 
 	assert!(!SourceUri.args[1].required);
 
@@ -722,7 +722,7 @@ fn Fn() {
 
 	assert_eq!(NotificationShow.args[2].source, ArgSource::Enum::Positional(2));
 
-	assert_eq!(NotificationShow.args[2].kind, ArgKind::Enum::Json);
+	assert_eq!(NotificationShow.args[2].kind, ArgKind::Enum::JSON);
 
 	for Arg in NotificationShow.args {
 		assert!(!Arg.required);
@@ -827,7 +827,7 @@ fn Fn() {
 
 	assert_eq!(DebugBreakpoints.args[0].name, "breakpoints");
 
-	assert_eq!(DebugBreakpoints.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(DebugBreakpoints.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!DebugBreakpoints.args[0].required);
 
@@ -838,20 +838,20 @@ fn Fn() {
 
 	assert_eq!(DebugRemoveBreakpoints.args[0].name, "breakpoints");
 
-	assert_eq!(DebugRemoveBreakpoints.args[0].kind, ArgKind::Enum::Json);
+	assert_eq!(DebugRemoveBreakpoints.args[0].kind, ArgKind::Enum::JSON);
 
 	assert!(!DebugRemoveBreakpoints.args[0].required);
 
-	let ScmSetActiveProvider =
-		ByWire(Store::Foundation::Vocabulary::IPC::Scm_Set_Active_Provider);
+	let SCMSetActiveProvider =
+		ByWire(Store::Foundation::Vocabulary::IPC::SCM_Set_Active_Provider);
 
-	assert_eq!(ScmSetActiveProvider.args.len(), 1);
+	assert_eq!(SCMSetActiveProvider.args.len(), 1);
 
-	assert_eq!(ScmSetActiveProvider.args[0].name, "handle");
+	assert_eq!(SCMSetActiveProvider.args[0].name, "handle");
 
-	assert_eq!(ScmSetActiveProvider.args[0].kind, ArgKind::Enum::Number);
+	assert_eq!(SCMSetActiveProvider.args[0].kind, ArgKind::Enum::Number);
 
-	assert!(!ScmSetActiveProvider.args[0].required);
+	assert!(!SCMSetActiveProvider.args[0].required);
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Working_Copy_Is_Dirty,
@@ -882,7 +882,7 @@ fn Fn() {
 
 	// JSON so absent, null and non-booleans default to `true` like
 	// `ArgBoolTrue`.
-	assert_eq!(WorkingCopySetDirty.args[1].kind, ArgKind::Enum::Json);
+	assert_eq!(WorkingCopySetDirty.args[1].kind, ArgKind::Enum::JSON);
 
 	assert!(!WorkingCopySetDirty.args[1].required);
 
@@ -890,7 +890,7 @@ fn Fn() {
 		Store::Foundation::Vocabulary::IPC::Commands_Get_All,
 		Store::Foundation::Vocabulary::IPC::Commands_Get_Commands,
 		Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints,
-		Store::Foundation::Vocabulary::IPC::Scm_Get_Source_Controls,
+		Store::Foundation::Vocabulary::IPC::SCM_Get_Source_Controls,
 		Store::Foundation::Vocabulary::IPC::Themes_Get_Active,
 		Store::Foundation::Vocabulary::IPC::Themes_List,
 		Store::Foundation::Vocabulary::IPC::Working_Copy_Get_All_Dirty,

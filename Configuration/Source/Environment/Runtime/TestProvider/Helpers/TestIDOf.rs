@@ -5,7 +5,7 @@ pub(crate) fn Fn(Record:&Value, Fallback:&str) -> String {
 	Record
 		.get("id")
 		.or_else(|| Record.get("extId"))
-		.or_else(|| Record.get("testId"))
+		.or_else(|| Record.get("testID"))
 		.or_else(|| Record.get("testID"))
 		.and_then(Value::as_str)
 		.filter(|Each| !Each.is_empty())

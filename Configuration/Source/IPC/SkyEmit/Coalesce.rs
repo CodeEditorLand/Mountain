@@ -72,7 +72,7 @@ pub const MaxBytes:usize = 8 * 1024 * 1024;
 pub const DecorationsChannel:&str = "sky://decorations/changed";
 
 /// Renderer channel for SCM UI mirror commands.
-pub const ScmChannel:&str = "sky://scm/command";
+pub const SCMChannel:&str = "sky://scm/command";
 
 /// Renderer channel for diagnostics/marker changes.
 pub const DiagnosticsChannel:&str = "sky://diagnostics/changed";
@@ -105,7 +105,7 @@ static QueueSender:OnceLock<Sender<Envelope>> = OnceLock::new();
 /// coalescer buffers. Checked before any payload conversion so every other
 /// channel keeps the direct one-pass emit.
 pub fn Coalescable(Channel:&str) -> bool {
-	matches!(Channel, DecorationsChannel | ScmChannel | DiagnosticsChannel)
+	matches!(Channel, DecorationsChannel | SCMChannel | DiagnosticsChannel)
 }
 
 /// Queue one coalescable renderer event. `Err((Channel, Payload))` means the
@@ -256,7 +256,7 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 			Some(format!("decorations:{}", FieldKey(Payload.get("handle"))))
 		},
 
-		ScmChannel => {
+		SCMChannel => {
 			let Op = Payload.get("op")?.as_str()?;
 
 			match Op {
@@ -321,7 +321,7 @@ fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 	match Channel {
 		DecorationsChannel => MergeDecorations(Previous, Next),
 
-		ScmChannel => MergeScmCommand(Previous, Next),
+		SCMChannel => MergeSCMCommand(Previous, Next),
 
 		DiagnosticsChannel => MergeDiagnostics(Previous, Next),
 
@@ -354,7 +354,7 @@ fn MergeDecorations(Previous:&Value, Next:&Value) -> Option<Value> {
 
 /// SCM UI mirror commands: merge only the tail run of the same operation for
 /// the same provider/group; every other operation keeps its own entry.
-fn MergeScmCommand(Previous:&Value, Next:&Value) -> Option<Value> {
+fn MergeSCMCommand(Previous:&Value, Next:&Value) -> Option<Value> {
 	let Op = Next.get("op")?.as_str()?;
 
 	if Previous.get("op").and_then(Value::as_str) != Some(Op) {
@@ -419,7 +419,7 @@ fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
 
 	let mut Merged = Second.clone();
 
-	for Key in ["Uris", "truncatedURIs"] {
+	for Key in ["URIs", "truncatedURIs"] {
 		let Combined = UnionArrays(First.get(Key), Second.get(Key))?;
 
 		Merged.insert(Key.to_string(), Combined);
@@ -482,7 +482,7 @@ fn MergeChangedURIs(
 		for Item in Items {
 			let Key = Item
 				.get("uri")
-				.map(|Uri| Uri.to_string())
+				.map(|URI| URI.to_string())
 				.unwrap_or_else(|| Item.to_string());
 
 			if !ByURI.contains_key(&Key) {
@@ -549,7 +549,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn ConsecutiveScmSplicesConcatenate() {
+	fn ConsecutiveSCMSplicesConcatenate() {
 		let First = json!({
 			"op": "spliceResourceStates",
 			"scmHandle": 0,
@@ -562,9 +562,9 @@ mod Tests {
 			"splices": [[0, 0, { "resourceUri": "file:///b" }]],
 		});
 
-		assert_eq!(MergeKey(ScmChannel, &First), MergeKey(ScmChannel, &Second));
+		assert_eq!(MergeKey(SCMChannel, &First), MergeKey(SCMChannel, &Second));
 
-		let Merged = MergeScmCommand(&First, &Second).expect("splices merge");
+		let Merged = MergeSCMCommand(&First, &Second).expect("splices merge");
 
 		assert_eq!(Merged["splices"].as_array().map(Vec::len), Some(2));
 	}
@@ -585,7 +585,7 @@ mod Tests {
 			"features": { "hideWhenEmpty": true },
 		});
 
-		let Merged = MergeScmCommand(&First, &Second).expect("features merge");
+		let Merged = MergeSCMCommand(&First, &Second).expect("features merge");
 
 		assert_eq!(Merged["features"]["label"], json!("Changes"));
 
@@ -608,14 +608,14 @@ mod Tests {
 			"label": "Staged",
 		});
 
-		assert_ne!(MergeKey(ScmChannel, &First), MergeKey(ScmChannel, &Second));
+		assert_ne!(MergeKey(SCMChannel, &First), MergeKey(SCMChannel, &Second));
 	}
 
 	#[test]
-	fn DiagnosticsLaterSnapshotWinsPerUri() {
+	fn DiagnosticsLaterSnapshotWinsPerURI() {
 		let First = json!({
 			"owner": "eslint",
-			"Uris": ["file:///a", "file:///b"],
+			"URIs": ["file:///a", "file:///b"],
 			"changedURIs": [
 				{ "uri": "file:///a", "markers": [1], "truncated": false },
 				{ "uri": "file:///b", "markers": [2], "truncated": false },
@@ -625,7 +625,7 @@ mod Tests {
 
 		let Second = json!({
 			"owner": "eslint",
-			"Uris": ["file:///a"],
+			"URIs": ["file:///a"],
 			"changedURIs": [
 				{ "uri": "file:///a", "markers": [], "truncated": false },
 			],
@@ -643,7 +643,7 @@ mod Tests {
 
 		assert_eq!(Changed[1]["markers"], json!([2]));
 
-		assert_eq!(Merged["Uris"].as_array().map(Vec::len), Some(2));
+		assert_eq!(Merged["URIs"].as_array().map(Vec::len), Some(2));
 	}
 
 	#[test]
@@ -653,7 +653,7 @@ mod Tests {
 		);
 
 		assert!(
-			MergeKey(ScmChannel, &json!({ "op": "registerGroups" })).is_none()
+			MergeKey(SCMChannel, &json!({ "op": "registerGroups" })).is_none()
 		);
 	}
 }

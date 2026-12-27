@@ -17,7 +17,7 @@
 //!     `Record::SpanLabelsForOutcome` uses to project a native call's span
 //!     labels before the wrapper's `Record::Invoke` records the observation;
 //!   - every notification increments the native notification counter;
-//!   - every failure records `(command, Decision::Native, "NativeIpcFailed")`
+//!   - every failure records `(command, Decision::Native, "NativeIPCFailed")`
 //!     in a bounded `Reactor::Coverage::GapRing` (capacity 64) and appends a
 //!     metadata-only `Failure` to a bounded `FailureRing` (capacity 64).
 //! - `ObserveFallback(command, decision, notification, succeeded)` records one
@@ -38,7 +38,7 @@
 //!     this call's own fallback labels before the wrapper's `Record::Invoke`
 //!     consumes the receipt;
 //!   - it never writes the native failure gap ring or failure ring, so a
-//!     fallback failure or gap is never mislabelled `NativeIpcFailed`.
+//!     fallback failure or gap is never mislabelled `NativeIPCFailed`.
 //! - `ObserveFallbackOpen(command, decision)` records one structured gap for a
 //!   circuit-open non-native route through `Runtime::ObserveOpen` and stores
 //!   attributes with `ResultKind::Gap`; it also remembers them on the active
@@ -95,7 +95,7 @@ pub const LEDGER_CAPACITY:usize = 256;
 pub const FAILURE_CAPACITY:usize = 64;
 
 /// Static reason recorded for a failed native invocation.
-pub const FAILURE_REASON:&str = "NativeIpcFailed";
+pub const FAILURE_REASON:&str = "NativeIPCFailed";
 
 /// Implementation id recorded for a native observation.
 #[cfg(feature = "ReactorParity")]

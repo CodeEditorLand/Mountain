@@ -7,7 +7,7 @@
 //!   `EffectClaim`, namespace = `Domain`, name = `Method`, no signature, the
 //!   conservative unknown contract, empty provider and source
 //!   `effectClaims.json`, with no capability or fallback.
-//! - Ids already registered by an earlier source keep that descriptor
+//! - IDs already registered by an earlier source keep that descriptor
 //!   unchanged; duplicate effect-claim methods keep the first row.
 //! - Every row records `Sources::EffectClaim` provenance under its method, with
 //!   owner = the row `Domain`, even when an earlier source owns the descriptor;

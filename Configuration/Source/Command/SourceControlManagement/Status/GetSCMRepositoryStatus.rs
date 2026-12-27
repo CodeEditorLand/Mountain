@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `GetSCMRepositoryStatus(State, ProviderIdentifier) -> Result<Value,
-//!   String>`: resolves the repository via `Support::RepositoryCwd::Cwd::Fn`,
+//!   String>`: resolves the repository via `Support::RepositoryCWD::CWD::Fn`,
 //!   reads the current branch with `git rev-parse --abbrev-ref HEAD`, and
 //!   returns `{ ahead, behind, branch, changed, detached, remote, repository
 //!   }`.
@@ -12,7 +12,7 @@
 //!   @{upstream}...HEAD`, the changed count with `git status --porcelain=v1`,
 //!   and the `origin` URL with `git remote get-url origin`; each probe degrades
 //!   to `0`/`0`/`0`/`null` when it fails.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and a non-zero `rev-parse` exit with git's stderr (or
 //!   `git rev-parse exited with code <N>` when stderr is empty) (mechanism:
 //!   `Result`).
@@ -20,7 +20,7 @@
 //! ## Limits
 //!
 //! - `ProviderIdentifier` is only logged; the command reads the workspace
-//!   repository resolved by `Support::RepositoryCwd::Cwd::Fn`.
+//!   repository resolved by `Support::RepositoryCWD::CWD::Fn`.
 //! - The ahead/behind, changed-count and remote probes never fail the call;
 //!   failures degrade to zero or `null`.
 //! - Does not report per-remote status or submodule state.
@@ -47,13 +47,13 @@ pub async fn GetSCMRepositoryStatus(
 		ProviderIdentifier
 	);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let BranchArgs:Vec<String> =
 		vec!["rev-parse".into(), "--abbrev-ref".into(), "HEAD".into()];
 
 	let (BranchExit, BranchOut, BranchErr) =
-		RunGit::Fn::Fn("scm:status:branch", &BranchArgs, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:status:branch", &BranchArgs, Some(&CWD)).await?;
 
 	if BranchExit != 0 {
 		return Err(if BranchErr.trim().is_empty() {
@@ -77,7 +77,7 @@ pub async fn GetSCMRepositoryStatus(
 	let (Behind, Ahead) = match RunGit::Fn::Fn(
 		"scm:status:count",
 		&CountArgs,
-		Some(&Cwd),
+		Some(&CWD),
 	)
 	.await
 	{
@@ -108,7 +108,7 @@ pub async fn GetSCMRepositoryStatus(
 		"ahead": Ahead,
 		"behind": Behind,
 		"branch": Branch,
-		"changed": (match RunGit::Fn::Fn("scm:status:porcelain", &StatusArgs, Some(&Cwd)).await
+		"changed": (match RunGit::Fn::Fn("scm:status:porcelain", &StatusArgs, Some(&CWD)).await
 		{
 			Ok((0, Out, _)) => {
 				Out.lines().filter(|Line| !Line.trim().is_empty()).count()
@@ -117,7 +117,7 @@ pub async fn GetSCMRepositoryStatus(
 			_ => 0,
 		}),
 		"detached": Detached,
-		"remote": (match RunGit::Fn::Fn("scm:status:remote", &RemoteArgs, Some(&Cwd)).await {
+		"remote": (match RunGit::Fn::Fn("scm:status:remote", &RemoteArgs, Some(&CWD)).await {
 			Ok((0, Out, _)) => {
 				let URL = Out.trim();
 
@@ -130,7 +130,7 @@ pub async fn GetSCMRepositoryStatus(
 
 			_ => None,
 		}),
-		"repository": Cwd,
+		"repository": CWD,
 	}))
 }
 
@@ -141,7 +141,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

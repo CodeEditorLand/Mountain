@@ -12,8 +12,8 @@
 pub fn Fn() -> Option<(u32, String)> {
 	let State = SharedState::Const.lock().ok()?;
 
-	match (State.Pid, State.URL.as_ref()) {
-		(Some(Pid), Some(URL)) => Some((Pid, URL.clone())),
+	match (State.PID, State.URL.as_ref()) {
+		(Some(PID), Some(URL)) => Some((PID, URL.clone())),
 
 		_ => None,
 	}

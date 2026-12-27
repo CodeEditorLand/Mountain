@@ -221,11 +221,11 @@ fn Fn() {
 	assert_eq!(Current.resolve(Capability::new("nonexistent")), None);
 
 	// Every compiled capability id is listed once, sorted by the set.
-	let Ids:Vec<Capability> = Available.iter().collect();
+	let IDs:Vec<Capability> = Available.iter().collect();
 
-	assert_eq!(Ids.len(), 161);
+	assert_eq!(IDs.len(), 161);
 
-	for Pair in Ids.windows(2) {
+	for Pair in IDs.windows(2) {
 		assert!(
 			Pair[0] < Pair[1],
 			"available capabilities must be sorted and unique"

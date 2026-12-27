@@ -42,7 +42,7 @@
 //! - `closeTab(tabIds, preserveFocus?)` removes each known tab from
 //!   `Editors.Tabs` and its group's `tabs`, reindexes the remaining tabs in
 //!   that group, moves the group's `activeTab` when the removed tab was active,
-//!   sends `$acceptTabOperation` close (`{ kind: 1, groupId, index, tabDto }`)
+//!   sends `$acceptTabOperation` close (`{ kind: 1, groupId, index, tabDTO }`)
 //!   to Cocoon so the ext host drops the tab and fires `onDidChangeTabs`, and
 //!   emits `sky://editor/tab-close` (`{ preserveFocus, tabIds, tabs: [{ id,
 //!   groupId, index, uri }] }`) so Sky closes the live workbench tabs through

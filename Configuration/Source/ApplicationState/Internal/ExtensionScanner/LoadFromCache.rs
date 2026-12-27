@@ -226,9 +226,9 @@ pub async fn Fn(
 		let DTO = ExtensionDescriptionStateDTO {
 			ActivationEvents:arr("activationEvents"),
 
-			AiKey:str("aiKey"),
+			AIKey:str("aiKey"),
 
-			Api:str("api"),
+			API:str("api"),
 
 			Browser:str("browser"),
 
@@ -244,7 +244,7 @@ pub async fn Fn(
 
 			DisplayName:str("displayName"),
 
-			EnabledApiProposals:arr("enabledApiProposals").unwrap_or_default(),
+			EnabledAPIProposals:arr("enabledApiProposals").unwrap_or_default(),
 
 			Engines:M!(Manifest
 				|> Key("engines")

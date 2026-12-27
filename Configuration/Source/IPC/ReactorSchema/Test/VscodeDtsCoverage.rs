@@ -1,9 +1,9 @@
-//! # LibraryMountain::IPC::ReactorSchema::Test::VscodeDtsCoverage: every dts surface pair is covered
+//! # LibraryMountain::IPC::ReactorSchema::Test::VSCodeDtsCoverage: every dts surface pair is covered
 //!
 //! ## Contract
 //!
 //! - Every `[namespace, name]` pair of `vscode-dts.json` resolves to a
-//!   `VscodeApi` descriptor on plane `RendererExtHost` with the pair's
+//!   `VSCodeAPI` descriptor on plane `RendererExtHost` with the pair's
 //!   namespace and name.
 //! - Pairs also present in `vscode-api.json` keep the API descriptor (with its
 //!   parsed signature); dts-only pairs have no signature and carry `Event` for
@@ -35,22 +35,22 @@ fn Fn() {
 
 	assert!(!Pairs.is_empty());
 
-	let Api = Support::Api_Keys();
+	let API = Support::API_Keys();
 
 	let mut Unique:BTreeSet<String> = BTreeSet::new();
 
 	for (Namespace, Name) in &Pairs {
-		let Id = format!("{Namespace}.{Name}");
+		let ID = format!("{Namespace}.{Name}");
 
-		Unique.insert(Id.clone());
+		Unique.insert(ID.clone());
 
 		let Descriptor = Current
-			.find(&Id)
-			.unwrap_or_else(|| panic!("missing vscode-dts pair {Id}"));
+			.find(&ID)
+			.unwrap_or_else(|| panic!("missing vscode-dts pair {ID}"));
 
 		assert_eq!(Descriptor.plane, Plane::RendererExtHost);
 
-		assert_eq!(Descriptor.mechanism, Mechanism::VscodeApi);
+		assert_eq!(Descriptor.mechanism, Mechanism::VSCodeAPI);
 
 		assert_eq!(Descriptor.namespace, *Namespace);
 
@@ -62,7 +62,7 @@ fn Fn() {
 
 		assert!(Descriptor.fallback.is_none());
 
-		if Api.contains(&Id) {
+		if API.contains(&ID) {
 			// The vscode-api row was registered first and keeps its signature.
 			assert!(Descriptor.signature.is_some());
 		} else {
@@ -81,25 +81,25 @@ fn Fn() {
 		}
 	}
 
-	let Dts_Only = Support::Dts_Only_Ids();
+	let Dts_Only = Support::Dts_Only_IDs();
 
 	assert_eq!(
 		Dts_Only,
-		Unique.iter().filter(|Id| !Api.contains(*Id)).cloned().collect()
+		Unique.iter().filter(|ID| !API.contains(*ID)).cloned().collect()
 	);
 
-	// One VscodeApi descriptor per unique API key or dts pair id.
-	let Expected_Vscode = Api.union(&Unique).count();
+	// One VSCodeAPI descriptor per unique API key or dts pair id.
+	let Expected_VSCode = API.union(&Unique).count();
 
 	assert_eq!(
-		Current.by_mechanism(Mechanism::VscodeApi).count(),
-		Expected_Vscode
+		Current.by_mechanism(Mechanism::VSCodeAPI).count(),
+		Expected_VSCode
 	);
 
-	// Dts-only rows are exactly the signature-less VscodeApi descriptors.
+	// Dts-only rows are exactly the signature-less VSCodeAPI descriptors.
 	assert_eq!(
 		Current
-			.by_mechanism(Mechanism::VscodeApi)
+			.by_mechanism(Mechanism::VSCodeAPI)
 			.filter(|Descriptor| Descriptor.signature.is_none())
 			.count(),
 		Dts_Only.len()

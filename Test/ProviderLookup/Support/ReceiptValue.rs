@@ -95,7 +95,7 @@ pub fn Fn() -> Value {
 			"mapRows": Map.get("files").and_then(Value::as_array).expect("map files").len(),
 			"nativeHandlers": Generated::Index::Surfaces::NATIVE.len(),
 			"overrideRows": OverrideSurfaces::SURFACES.len(),
-			"schemaApi": Schema
+			"schemaAPI": Schema
 				.get("api")
 				.and_then(Value::as_array)
 				.expect("schema api")

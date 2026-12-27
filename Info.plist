@@ -34,7 +34,7 @@
 		<string>development</string>
 		<key>ProductServerApplicationName</key>
 		<string>fiddee-server</string>
-		<key>ProductUrlProtocol</key>
+		<key>ProductURLProtocol</key>
 		<string>fiddee</string>
 		<key>ProductVersion</key>
 		<string>1.118.0</string>

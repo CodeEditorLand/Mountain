@@ -52,20 +52,20 @@ pub fn Fn() -> String {
 
 	let Live = super::Documents::Read();
 
-	let LiveUris = Live.Uris();
+	let LiveURIs = Live.URIs();
 
-	let (DocumentCount, DocumentSource, DocumentUris) = match Live.Available {
-		true => (LiveUris.len(), "renderer", LiveUris),
+	let (DocumentCount, DocumentSource, DocumentURIs) = match Live.Available {
+		true => (LiveURIs.len(), "renderer", LiveURIs),
 
 		false => (RustDocuments.len(), "state", RustDocuments.clone()),
 	};
 
 	let (ActiveDocument, ActiveSource) = match Live.Active.clone() {
-		Some(Uri) => (Some(Uri), "renderer"),
+		Some(URI) => (Some(URI), "renderer"),
 
 		None => {
 			match RustActive.clone() {
-				Some(Uri) => (Some(Uri), "state"),
+				Some(URI) => (Some(URI), "state"),
 
 				None => (None, "none"),
 			}
@@ -119,7 +119,7 @@ pub fn Fn() -> String {
 			"folders": Folders.iter().map(|Each| Each.GetDisplayName()).collect::<Vec<_>>(),
 			"identifier": State.GetWorkSpaceIdentifier().ok(),
 			"open_document_count": DocumentCount,
-			"open_documents": DocumentUris,
+			"open_documents": DocumentURIs,
 			"open_documents_source": DocumentSource,
 			"rust_active_document": RustActive,
 			"rust_open_document_count": RustDocuments.len(),

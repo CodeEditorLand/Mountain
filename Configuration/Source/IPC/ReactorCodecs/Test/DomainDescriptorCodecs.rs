@@ -10,7 +10,7 @@
 //!   and `None` for unknown wires.
 //! - Argument names, required flags, sources and shapes match the declared
 //!   domain `ArgSpec` rows through the shared `ArgKind` shape mapping: `Path`
-//!   -> URI-like union, `String` -> `String`, `Json` -> `Any`, `Bool` ->
+//!   -> URI-like union, `String` -> `String`, `JSON` -> `Any`, `Bool` ->
 //!   `Boolean`, `Number` -> `Number`, `Content` -> the `BufferBytes` union.
 //! - For every domain wire, generated valid arguments validate; a wrong type at
 //!   a declared source fails with the structured source path; missing required
@@ -50,7 +50,7 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
 
-		ArgKind::Enum::Json => json!({"any": [1, "two", null]}),
+		ArgKind::Enum::JSON => json!({"any": [1, "two", null]}),
 
 		ArgKind::Enum::Bool => json!(true),
 
@@ -65,7 +65,7 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
-		ArgKind::Enum::Json => None,
+		ArgKind::Enum::JSON => None,
 
 		ArgKind::Enum::Bool => Some(json!("yes")),
 
@@ -257,7 +257,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::String), Shape::String);
 
-	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Json), Shape::Any);
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::JSON), Shape::Any);
 
 	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Bool), Shape::Boolean);
 
@@ -322,7 +322,7 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 		for (Domain, File) in [
 			(ArgKind::Enum::Path, File_ArgKind::Enum::Path),
 			(ArgKind::Enum::String, File_ArgKind::Enum::String),
-			(ArgKind::Enum::Json, File_ArgKind::Enum::Json),
+			(ArgKind::Enum::JSON, File_ArgKind::Enum::JSON),
 			(ArgKind::Enum::Bool, File_ArgKind::Enum::Bool),
 			(ArgKind::Enum::Number, File_ArgKind::Enum::Number),
 			(ArgKind::Enum::Content, File_ArgKind::Enum::Content),

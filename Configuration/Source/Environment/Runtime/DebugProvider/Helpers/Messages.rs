@@ -2,17 +2,17 @@
 //!
 //! Router for the DAP message observation leaves; each child owns one helper.
 
-/// ObserveDapMessage.
-#[path = "ObserveDapMessage.rs"]
-pub mod ObserveDapMessage;
+/// ObserveDAPMessage.
+#[path = "ObserveDAPMessage.rs"]
+pub mod ObserveDAPMessage;
 
-/// ResolveDapResponse.
-#[path = "ResolveDapResponse.rs"]
-pub mod ResolveDapResponse;
+/// ResolveDAPResponse.
+#[path = "ResolveDAPResponse.rs"]
+pub mod ResolveDAPResponse;
 
-/// IsStandardDapEvent.
-#[path = "IsStandardDapEvent.rs"]
-pub mod IsStandardDapEvent;
+/// IsStandardDAPEvent.
+#[path = "IsStandardDAPEvent.rs"]
+pub mod IsStandardDAPEvent;
 
 /// SessionDTOOf.
 #[path = "SessionDTOOf.rs"]

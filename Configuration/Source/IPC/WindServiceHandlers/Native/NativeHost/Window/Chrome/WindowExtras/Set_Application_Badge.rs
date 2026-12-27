@@ -80,22 +80,22 @@ pub fn Fn(
 			{
 				let _ = Window.set_overlay_icon(match Count {
 					Some(Number) if *Number > 0 => {
-						let (Rgba, Width, Height) =
+						let (RGBA, Width, Height) =
 							super::Badge_Overlay::Count(*Number);
 
 						Some(tauri::image::Image::new_owned(
-							Rgba, Width, Height,
+							RGBA, Width, Height,
 						))
 					},
 
 					_ => {
 						match Label {
 							Some(Text) if !Text.is_empty() => {
-								let (Rgba, Width, Height) =
+								let (RGBA, Width, Height) =
 									super::Badge_Overlay::Text(Text);
 
 								Some(tauri::image::Image::new_owned(
-									Rgba, Width, Height,
+									RGBA, Width, Height,
 								))
 							},
 

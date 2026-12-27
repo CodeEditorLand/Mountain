@@ -7,7 +7,7 @@ pub(super) fn Fn(Arguments:&[Value]) -> String {
 	if let Some(Value::Object(Fields)) = Arguments.first() {
 		if let Some(Text) = Fields
 			.get("sessionId")
-			.or_else(|| Fields.get("SessionId"))
+			.or_else(|| Fields.get("SessionID"))
 			.or_else(|| Fields.get("id"))
 			.and_then(Value::as_str)
 		{

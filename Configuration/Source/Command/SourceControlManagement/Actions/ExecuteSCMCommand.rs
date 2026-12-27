@@ -6,7 +6,7 @@
 //!   String>`: maps `CommandName` to a `git` invocation (`commit`/`git.commit`,
 //!   `push`/`git.push`, `pull`/`git.pull`, `fetch`/`git.fetch`,
 //!   `stash`/`git.stash`, `stashPop`/`git.stashPop`/`stash.pop`) and runs it
-//!   via `RunGit` in the `Support::RepositoryCwd::Cwd::Fn` directory.
+//!   via `RunGit` in the `Support::RepositoryCWD::CWD::Fn` directory.
 //! - `commit` requires a non-empty message from `Arguments` as a JSON string or
 //!   its `message` field and passes it with `-m`; `fetch` passes `--all
 //!   --prune`; `stash` passes `push --include-untracked`; `stashPop` passes
@@ -15,7 +15,7 @@
 //!   trimmed stdout or trimmed stderr when stdout is empty.
 //! - Refuses an unknown `CommandName` with an error naming it, a missing or
 //!   empty commit message (`"commit requires a non-empty message"`), a missing
-//!   workspace folder via `Support::RepositoryCwd::Cwd::Fn`, `RunGit` failures,
+//!   workspace folder via `Support::RepositoryCWD::CWD::Fn`, `RunGit` failures,
 //!   and a non-zero exit with git's stderr (or an exit-code message)
 //!   (mechanism: `Result` and `match`).
 //!
@@ -44,7 +44,7 @@ pub async fn ExecuteSCMCommand(
 ) -> Result<Value, String> {
 	dev_log!("commands", "executing SCM command: {}", CommandName);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let GitArgs:Vec<String> = match CommandName.as_str() {
 		"git.commit" | "commit" => {
@@ -85,7 +85,7 @@ pub async fn ExecuteSCMCommand(
 	let OperationID = format!("scm:{}", CommandName);
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn(&OperationID, &GitArgs, Some(&Cwd)).await?;
+		RunGit::Fn::Fn(&OperationID, &GitArgs, Some(&CWD)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({
@@ -108,7 +108,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

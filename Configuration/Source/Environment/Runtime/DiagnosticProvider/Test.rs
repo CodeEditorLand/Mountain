@@ -213,7 +213,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 fn filter_parses_legacy_and_extended_keys() {
 	let Default = Filter::Spec::Parse(None).unwrap_or_else(|_| panic!("none"));
 
-	assert!(Default.UriKey.is_none());
+	assert!(Default.URIKey.is_none());
 
 	assert!(Default.SeverityCap.is_none());
 
@@ -222,7 +222,7 @@ fn filter_parses_legacy_and_extended_keys() {
 	assert_eq!(
 		Filter::Spec::Parse(Some(&json!("file:///a.rs")))
 			.unwrap_or_else(|_| panic!("legacy"))
-			.UriKey
+			.URIKey
 			.as_deref(),
 		Some("file:///a.rs")
 	);
@@ -242,7 +242,7 @@ fn filter_parses_legacy_and_extended_keys() {
 	})))
 	.unwrap_or_else(|_| panic!("extended"));
 
-	assert_eq!(Extended.UriKey.as_deref(), Some("file:///a.rs"));
+	assert_eq!(Extended.URIKey.as_deref(), Some("file:///a.rs"));
 
 	assert_eq!(Extended.SeverityCap, Some(4));
 
@@ -364,42 +364,42 @@ fn filter_scopes_uri_by_owner_scheme_authority_and_workspace_folder() {
 	})))
 	.unwrap_or_else(|_| panic!("remote"));
 
-	assert!(Spec.UriMatches("remote-owner", Remote));
+	assert!(Spec.URIMatches("remote-owner", Remote));
 
-	assert!(!Spec.UriMatches("other-owner", Remote));
+	assert!(!Spec.URIMatches("other-owner", Remote));
 
-	assert!(!Spec.UriMatches("remote-owner", Local));
+	assert!(!Spec.URIMatches("remote-owner", Local));
 
 	let Spec =
 		Filter::Spec::Parse(Some(&json!({ "workspaceFolder":"file:///work" })))
 			.unwrap_or_else(|_| panic!("folder"));
 
-	assert!(Spec.UriMatches("o", "file:///work/a.rs"));
+	assert!(Spec.URIMatches("o", "file:///work/a.rs"));
 
-	assert!(Spec.UriMatches("o", "file:///work"));
+	assert!(Spec.URIMatches("o", "file:///work"));
 
-	assert!(Spec.UriMatches("o", "file:///work/sub/b.rs"));
+	assert!(Spec.URIMatches("o", "file:///work/sub/b.rs"));
 
-	assert!(!Spec.UriMatches("o", "file:///workspace/a.rs"));
+	assert!(!Spec.URIMatches("o", "file:///workspace/a.rs"));
 
 	let Spec =
 		Filter::Spec::Parse(Some(&json!({ "authority":"ssh-remote+host" })))
 			.unwrap_or_else(|_| panic!("authority"));
 
-	assert!(Spec.UriMatches("o", Remote));
+	assert!(Spec.URIMatches("o", Remote));
 
-	assert!(!Spec.UriMatches("o", Local));
+	assert!(!Spec.URIMatches("o", Local));
 
 	let Spec = Filter::Spec::Parse(Some(
 		&json!({ "owner":["a", "b"], "uri":"file:///work/a.rs" }),
 	))
 	.unwrap_or_else(|_| panic!("uri-owner"));
 
-	assert!(Spec.UriMatches("a", Local));
+	assert!(Spec.URIMatches("a", Local));
 
-	assert!(!Spec.UriMatches("c", Local));
+	assert!(!Spec.URIMatches("c", Local));
 
-	assert!(!Spec.UriMatches("a", "file:///work/b.rs"));
+	assert!(!Spec.URIMatches("a", "file:///work/b.rs"));
 }
 
 #[test]
@@ -458,9 +458,9 @@ fn history_is_bounded_and_queries_newest_first() {
 
 	assert!(HistoryState.Entries.iter().all(|Each| Each.Owner == "owner-a"));
 
-	assert_eq!(HistoryState.Entries[0].Uri, "file:///a2.rs");
+	assert_eq!(HistoryState.Entries[0].URI, "file:///a2.rs");
 
-	assert_eq!(HistoryState.Entries[1].Uri, "file:///a3.rs");
+	assert_eq!(HistoryState.Entries[1].URI, "file:///a3.rs");
 
 	// Global bound 3 evicted the oldest remaining entry (A2).
 	assert_eq!(
@@ -491,11 +491,11 @@ fn history_is_bounded_and_queries_newest_first() {
 
 	assert_eq!(HistoryState.Entries.len(), 3);
 
-	assert_eq!(HistoryState.Entries[0].Uri, "file:///a3.rs");
+	assert_eq!(HistoryState.Entries[0].URI, "file:///a3.rs");
 
-	assert_eq!(HistoryState.Entries[1].Uri, "file:///b1.rs");
+	assert_eq!(HistoryState.Entries[1].URI, "file:///b1.rs");
 
-	assert_eq!(HistoryState.Entries[2].Uri, "file:///b2.rs");
+	assert_eq!(HistoryState.Entries[2].URI, "file:///b2.rs");
 
 	let Newest = History::Query(&HistoryState, None, None, None, 10);
 
@@ -525,14 +525,14 @@ fn history_is_bounded_and_queries_newest_first() {
 
 	assert_eq!(Owned.len(), 1);
 
-	assert_eq!(Owned[0].Uri, "file:///a3.rs");
+	assert_eq!(Owned[0].URI, "file:///a3.rs");
 
-	let OneUri =
+	let OneURI =
 		History::Query(&HistoryState, None, Some("file:///b2.rs"), None, 10);
 
-	assert_eq!(OneUri.len(), 1);
+	assert_eq!(OneURI.len(), 1);
 
-	assert_eq!(OneUri[0].Sequence, 5);
+	assert_eq!(OneURI[0].Sequence, 5);
 
 	let Since = History::Query(&HistoryState, None, None, Some(4), 10);
 
@@ -554,7 +554,7 @@ fn history_entry_serializes_camel_case() {
 
 		Owner:"eslint".to_string(),
 
-		Uri:"file:///a.ts".to_string(),
+		URI:"file:///a.ts".to_string(),
 
 		Markers:vec![Marker(
 			4,
@@ -620,46 +620,46 @@ fn export_builds_json_summary_and_sarif() {
 		),
 	];
 
-	let JsonExport = Export::Fn(&Resources, &Export::Format::Json);
+	let JSONExport = Export::Fn(&Resources, &Export::Format::JSON);
 
-	assert_eq!(JsonExport.get("version").and_then(Value::as_u64), Some(1));
+	assert_eq!(JSONExport.get("version").and_then(Value::as_u64), Some(1));
 
-	assert_eq!(JsonExport.get("format").and_then(Value::as_str), Some("json"));
+	assert_eq!(JSONExport.get("format").and_then(Value::as_str), Some("json"));
 
 	assert_eq!(
-		JsonExport.pointer("/summary/resources").and_then(Value::as_u64),
+		JSONExport.pointer("/summary/resources").and_then(Value::as_u64),
 		Some(2)
 	);
 
 	assert_eq!(
-		JsonExport.pointer("/summary/markers").and_then(Value::as_u64),
+		JSONExport.pointer("/summary/markers").and_then(Value::as_u64),
 		Some(2)
 	);
 
 	assert_eq!(
-		JsonExport.pointer("/summary/bySeverity/error").and_then(Value::as_u64),
+		JSONExport.pointer("/summary/bySeverity/error").and_then(Value::as_u64),
 		Some(1)
 	);
 
 	assert_eq!(
-		JsonExport
+		JSONExport
 			.pointer("/summary/bySeverity/warning")
 			.and_then(Value::as_u64),
 		Some(1)
 	);
 
 	assert_eq!(
-		JsonExport.pointer("/diagnostics/0/uri").and_then(Value::as_str),
+		JSONExport.pointer("/diagnostics/0/uri").and_then(Value::as_str),
 		Some("file:///a.rs")
 	);
 
 	assert_eq!(
-		JsonExport.pointer("/diagnostics/1/uri").and_then(Value::as_str),
+		JSONExport.pointer("/diagnostics/1/uri").and_then(Value::as_str),
 		Some("file:///b.ts")
 	);
 
 	assert_eq!(
-		JsonExport
+		JSONExport
 			.pointer("/diagnostics/0/markers/0/severity")
 			.and_then(Value::as_u64),
 		Some(8)
@@ -737,7 +737,7 @@ fn export_builds_json_summary_and_sarif() {
 
 	assert_eq!(
 		Export::FormatOf(&json!(true)).unwrap_or_else(|_| panic!("true")),
-		Some(Export::Format::Json)
+		Some(Export::Format::JSON)
 	);
 
 	assert_eq!(

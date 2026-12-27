@@ -20,7 +20,7 @@ impl Trait for Struct {
 	fn Emit(&self, Channel:&str, Payload:Value) -> Result<(), String> {
 		let Some(Emitter) = self.Attached.read().clone() else {
 			return Err(format!(
-				"GrpcRendererTransport: renderer stream is not attached; cannot emit '{}'",
+				"gRPCRendererTransport: renderer stream is not attached; cannot emit '{}'",
 				Channel
 			));
 		};

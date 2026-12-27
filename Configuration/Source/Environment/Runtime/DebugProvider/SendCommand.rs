@@ -19,7 +19,7 @@
 //!
 //! ## Limits
 //!
-//! - Allocates the DAP `seq` from `DebugState.NextDapSequence` (ignoring
+//! - Allocates the DAP `seq` from `DebugState.NextDAPSequence` (ignoring
 //!   `Arguments.seq`) so responses correlate unambiguously.
 //! - A response that does not arrive within 15 s (or an adapter whose reader
 //!   task never resolves it) cancels the pending waiter and returns the
@@ -64,12 +64,12 @@ pub(crate) async fn Fn(
 	let Debug = &Environment.ApplicationState.Feature.Debug;
 
 	#[cfg(not(feature = "ReactorDebug"))]
-	let RequestSeq = Debug.NextDapSequence();
+	let RequestSeq = Debug.NextDAPSequence();
 
 	#[cfg(feature = "ReactorDebug")]
-	let RequestSeq = Debug.NextDapSequence().await;
+	let RequestSeq = Debug.NextDAPSequence().await;
 
-	let DapRequest = json!({
+	let DAPRequest = json!({
 		"arguments": M!(Arguments |> Key("arguments") |> Clone |> Or(Arguments.clone())),
 		"command": Command,
 		"seq": RequestSeq,
@@ -81,7 +81,7 @@ pub(crate) async fn Fn(
 			match Entry.StdinSender.as_ref() {
 				Some(Sender) => {
 					let Body =
-						serde_json::to_vec(&DapRequest).map_err(|Error| {
+						serde_json::to_vec(&DAPRequest).map_err(|Error| {
 							Error_Common::Enum::IPCError {
 								Description:format!(
 									"Failed to serialize DAP request for \
@@ -102,18 +102,18 @@ pub(crate) async fn Fn(
 					Frame.extend_from_slice(&Body);
 
 					#[cfg(not(feature = "ReactorDebug"))]
-					let Receiver = Debug.RegisterPendingDapRequest(RequestSeq);
+					let Receiver = Debug.RegisterPendingDAPRequest(RequestSeq);
 
 					#[cfg(feature = "ReactorDebug")]
 					let Receiver =
-						Debug.RegisterPendingDapRequest(RequestSeq).await;
+						Debug.RegisterPendingDAPRequest(RequestSeq).await;
 
 					if let Err(Error) = Sender.send(Frame) {
 						#[cfg(not(feature = "ReactorDebug"))]
-						Debug.CancelPendingDapRequest(RequestSeq);
+						Debug.CancelPendingDAPRequest(RequestSeq);
 
 						#[cfg(feature = "ReactorDebug")]
-						Debug.CancelPendingDapRequest(RequestSeq).await;
+						Debug.CancelPendingDAPRequest(RequestSeq).await;
 
 						return Err(Error_Common::Enum::IPCError {
 							Description:format!(
@@ -139,10 +139,10 @@ pub(crate) async fn Fn(
 
 						_ => {
 							#[cfg(not(feature = "ReactorDebug"))]
-							Debug.CancelPendingDapRequest(RequestSeq);
+							Debug.CancelPendingDAPRequest(RequestSeq);
 
 							#[cfg(feature = "ReactorDebug")]
-							Debug.CancelPendingDapRequest(RequestSeq).await;
+							Debug.CancelPendingDAPRequest(RequestSeq).await;
 
 							return Ok(json!({
 								"command": Command,
@@ -184,16 +184,16 @@ pub(crate) async fn Fn(
 		);
 
 		#[cfg(not(feature = "ReactorDebug"))]
-		let Receiver = Debug.RegisterPendingDapRequest(RequestSeq);
+		let Receiver = Debug.RegisterPendingDAPRequest(RequestSeq);
 
 		#[cfg(feature = "ReactorDebug")]
-		let Receiver = Debug.RegisterPendingDapRequest(RequestSeq).await;
+		let Receiver = Debug.RegisterPendingDAPRequest(RequestSeq).await;
 
 		match IPCProvider
 			.SendNotificationToSideCar(
 				TargetSidecar.clone(),
 				SendMethod,
-				json!([AdapterHandle, DapRequest.clone()]),
+				json!([AdapterHandle, DAPRequest.clone()]),
 			)
 			.await
 		{
@@ -208,10 +208,10 @@ pub(crate) async fn Fn(
 
 					_ => {
 						#[cfg(not(feature = "ReactorDebug"))]
-						Debug.CancelPendingDapRequest(RequestSeq);
+						Debug.CancelPendingDAPRequest(RequestSeq);
 
 						#[cfg(feature = "ReactorDebug")]
-						Debug.CancelPendingDapRequest(RequestSeq).await;
+						Debug.CancelPendingDAPRequest(RequestSeq).await;
 
 						return Ok(json!({
 							"command": Command,
@@ -225,10 +225,10 @@ pub(crate) async fn Fn(
 
 			Err(Error) => {
 				#[cfg(not(feature = "ReactorDebug"))]
-				Debug.CancelPendingDapRequest(RequestSeq);
+				Debug.CancelPendingDAPRequest(RequestSeq);
 
 				#[cfg(feature = "ReactorDebug")]
-				Debug.CancelPendingDapRequest(RequestSeq).await;
+				Debug.CancelPendingDAPRequest(RequestSeq).await;
 
 				dev_log!(
 					"exthost",
@@ -247,7 +247,7 @@ pub(crate) async fn Fn(
 	// ext-host adapter handle (for example `server` / `pipeServer` descriptors
 	// awaiting connection wiring, or commands fired before
 	// `RegisterDebugSession` has landed).
-	let SendDapMethod = format!(
+	let SendDAPMethod = format!(
 		"{}$sendDAPRequest",
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
@@ -257,14 +257,14 @@ pub(crate) async fn Fn(
 	match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 		&IPCProvider,
 		&TargetSidecar,
-		&SendDapMethod,
+		&SendDAPMethod,
 		json!([{
 			"handle": Environment
 				.ApplicationState
 				.Feature
 				.Debug
 				.GetDebugAdapterHandle(&SessionID),
-			"request": DapRequest,
+			"request": DAPRequest,
 			"sessionId": SessionID,
 		}]),
 		15000,

@@ -33,23 +33,23 @@ pub const DefaultTimeout:u64 = 30_000;
 
 /// Dispatches one renderer IPC method and returns its JSON result.
 pub fn Fn(Request:&Request::Struct) -> String {
-	let (Method, Params, Timeout, Correlation) = match &Request.Json {
-		Some(Json) => {
+	let (Method, Params, Timeout, Correlation) = match &Request.JSON {
+		Some(JSON) => {
 			let Params =
-				Json.get("params").cloned().unwrap_or_else(|| json!([]));
+				JSON.get("params").cloned().unwrap_or_else(|| json!([]));
 
-			let Timeout = Json
+			let Timeout = JSON
 				.get("timeout_ms")
 				.and_then(Value::as_u64)
 				.unwrap_or(DefaultTimeout);
 
-			let Correlation = Json
+			let Correlation = JSON
 				.get("correlation_id")
 				.and_then(Value::as_str)
 				.map(str::to_string);
 
 			(
-				match Json.get("method").and_then(Value::as_str) {
+				match JSON.get("method").and_then(Value::as_str) {
 					Some(Each) if !Each.trim().is_empty() => {
 						Each.trim().to_string()
 					},

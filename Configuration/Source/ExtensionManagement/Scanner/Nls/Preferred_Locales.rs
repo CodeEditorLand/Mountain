@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Scanner::Nls::Preferred_Locales: Preferred_Locales
+//! # LibraryMountain::ExtensionManagement::Scanner::NLS::Preferred_Locales: Preferred_Locales
 
 /// The display locales to try for `package.nls.<locale>.json`, most specific
 /// first: `VSCODE_NLS_CONFIG.locale`, then `VSLANG`, `LC_ALL`, `LC_MESSAGES`

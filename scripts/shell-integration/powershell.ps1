@@ -23,18 +23,18 @@ function __Land-Escape([string]$Value) {
 }
 
 function prompt {
-    $Cwd = (Get-Location).Path
+    $CWD = (Get-Location).Path
     __Land-Osc 'A'
-    __Land-Osc ('P;cwd=' + $Cwd)
+    __Land-Osc ('P;cwd=' + $CWD)
     if ($Global:__LandNonce) {
         __Land-Osc ('EnvSingleStart;1;' + $Global:__LandNonce)
         __Land-Osc ('EnvSingleEntry;PATH;' + (__Land-Escape $env:PATH) + ';' + $Global:__LandNonce)
         __Land-Osc ('EnvSingleEntry;HOME;' + (__Land-Escape $env:USERPROFILE) + ';' + $Global:__LandNonce)
-        __Land-Osc ('EnvSingleEntry;PWD;' + (__Land-Escape $Cwd) + ';' + $Global:__LandNonce)
+        __Land-Osc ('EnvSingleEntry;PWD;' + (__Land-Escape $CWD) + ';' + $Global:__LandNonce)
         __Land-Osc ('EnvSingleEnd;' + $Global:__LandNonce)
     }
     __Land-Osc 'B'
-    return "PS $Cwd> "
+    return "PS $CWD> "
 }
 
 $env:VSCODE_SHELL_INTEGRATION = '1'

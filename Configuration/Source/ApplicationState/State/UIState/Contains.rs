@@ -15,7 +15,7 @@ impl Struct {
 	/// Reactor mode: synchronous lookup in the latest immutable id snapshot,
 	/// with no mutex.
 	pub fn Contains(&self, id:&str) -> bool {
-		self.PendingUserInterfaceRequest.Read(|Ids| Ids.contains(id))
+		self.PendingUserInterfaceRequest.Read(|IDs| IDs.contains(id))
 	}
 }
 

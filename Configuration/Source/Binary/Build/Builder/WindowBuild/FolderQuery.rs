@@ -53,7 +53,7 @@ fn Encode(NativePath:&Path) -> String {
 
 	// Windows `canonicalize()` returns an extended-length path
 	// (`\\?\D:\...`). Encoding that verbatim into `?folder=` makes the
-	// workbench URI parser throw `UriError: path cannot begin with two
+	// workbench URI parser throw `URIError: path cannot begin with two
 	// slashes`, leaving a blank window. Strip the Win32 prefix while
 	// preserving real UNC paths (`\\?\UNC\server\share` -> `\\server\share`).
 	let NativeText = if let Some(Rest) = RawNative.strip_prefix("\\\\?\\UNC\\")

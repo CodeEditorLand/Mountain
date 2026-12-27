@@ -43,13 +43,13 @@
 //!   admission, structured gaps, overload, timeout, cancellation, retry and
 //!   degradation, fallback policy, metrics, ledger and completion routing. The
 //!   process-wide `Runtime::Shared()` is checked with monotonic counters.
-//! - `Rpc::Fn()` builds one behavioural suite named `"Rpc::InboundSafety"` for
-//!   family `"Rpc"` when `ReactorRpc` is compiled. It checks pure inbound
+//! - `RPC::Fn()` builds one behavioural suite named `"RPC::InboundSafety"` for
+//!   family `"RPC"` when `ReactorRPC` is compiled. It checks pure inbound
 //!   classification precedence, `Request::Finish`/`FinishResult`/`Failure`,
 //!   notification outcome accounting and `Notification::StateChanging`, local
 //!   `Observe::Registry` ledger and gap-ring semantics, and the shared
 //!   process-wide registry with unique method names and monotonic bounds.
-//!   Without their features, `Providers` and `Rpc` each emit one `Unsupported`
+//!   Without their features, `Providers` and `RPC` each emit one `Unsupported`
 //!   check.
 //! - `DomainCommands::Fn()` builds one behavioural suite named
 //!   `"DomainCommands::DescriptorsAndProactor"` for family `"DomainCommands"`
@@ -82,7 +82,7 @@
 //!   providers and rpc suites; `Report::Current()` caches that report once per
 //!   process; `Report::Certificates::Fn()` and `Report::ExactSurfaces::Fn()`
 //!   expose the aggregated certificates and the surfaces that earned `Exact`.
-//! - `Report::Export::Json()` renders a deterministic, sorted JSON manifest of
+//! - `Report::Export::JSON()` renders a deterministic, sorted JSON manifest of
 //!   `Report::Current().certificates()` and the exact surfaces. `Write(Path)`
 //!   persists that manifest to a chosen path; `Write_Committed()` writes the
 //!   generated artifact `ReactorConformance/Generated/Certificates.json` under
@@ -126,7 +126,7 @@
 //!   and proactor with fake invokers only; they do not claim VS Code provider
 //!   semantics beyond the asserted catalog mappings and proactor contracts and
 //!   never open a sidecar or extension-host connection.
-//! - `Rpc` checks are pure classification/observation checks without a live
+//! - `RPC` checks are pure classification/observation checks without a live
 //!   Cocoon sidecar or gRPC connection; process-wide ledger/gap-ring totals are
 //!   asserted only with monotonic bounds and per-call unique method names
 //!   isolate per-method statistics from concurrent report runs.
@@ -150,7 +150,7 @@ pub mod Report;
 
 pub mod Routing;
 
-pub mod Rpc;
+pub mod RPC;
 
 pub mod Runtime;
 

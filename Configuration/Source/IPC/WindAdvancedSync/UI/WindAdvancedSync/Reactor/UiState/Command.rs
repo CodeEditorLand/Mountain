@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UiState::Command: Command
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::Command: Command
 
 use tokio::sync::oneshot;
 

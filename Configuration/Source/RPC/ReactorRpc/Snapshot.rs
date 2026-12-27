@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Snapshot: inbound diagnostics snapshot
+//! # LibraryMountain::RPC::ReactorRPC::Snapshot: inbound diagnostics snapshot
 //!
 //! ## Contract
 //!

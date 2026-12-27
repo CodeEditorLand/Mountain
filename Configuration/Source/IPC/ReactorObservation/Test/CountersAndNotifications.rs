@@ -88,7 +88,7 @@ fn Fn() {
 		.find(|Entry| Entry.command == FailedCommand)
 		.expect("failure record retained");
 
-	assert_eq!(Failed.reason, "NativeIpcFailed");
+	assert_eq!(Failed.reason, "NativeIPCFailed");
 
 	assert_eq!(Failed.error_bytes, ErrorText.len());
 
@@ -178,7 +178,7 @@ fn Fn() {
 		.find(|Entry| Entry.command == FailedNotification)
 		.expect("failed notification record retained");
 
-	assert_eq!(Failed.reason, "NativeIpcFailed");
+	assert_eq!(Failed.reason, "NativeIPCFailed");
 
 	assert_eq!(Failed.error_bytes, 0);
 }

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Scanner::Nls::LoadNLSBundle: LoadNLSBundle
+//! # LibraryMountain::ExtensionManagement::Scanner::NLS::LoadNLSBundle: LoadNLSBundle
 
 /// Load an extension's NLS bundles into a `{key → string}` map: the English
 /// default `package.nls.json` overlaid with any `package.nls.<locale>.json` for
@@ -99,7 +99,7 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
-	ExtensionManagement::Scanner::Nls::{Preferred_Locales, Read_NLS_File},
+	ExtensionManagement::Scanner::NLS::{Preferred_Locales, Read_NLS_File},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

@@ -19,7 +19,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	};
 
 	let Some(Service_ID) = ServiceID::Fn(&Payload) else {
-		return Err("getServiceInfo payload requires serviceId".to_string());
+		return Err("getServiceInfo payload requires serviceID".to_string());
 	};
 
 	let Stored = Registry::Fn().lock().ok().and_then(|mut Services| {

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Count(Count) -> (Rgba, Width, Height)`: renders a 32x32 RGBA taskbar
+//! - `Count(Count) -> (RGBA, Width, Height)`: renders a 32x32 RGBA taskbar
 //!   overlay icon: a red disc with the decimal count in white; counts above
 //!   `99` render as `"99+"` and counts `<= 0` render the plain disc.
-//! - `Dot() -> (Rgba, Width, Height)`: renders a 32x32 RGBA red disc with a
+//! - `Dot() -> (RGBA, Width, Height)`: renders a 32x32 RGBA red disc with a
 //!   white centre dot, used for non-numeric badge labels.
-//! - `Text(Text) -> (Rgba, Width, Height)`: renders a 32x32 RGBA red disc with
+//! - `Text(Text) -> (RGBA, Width, Height)`: renders a 32x32 RGBA red disc with
 //!   `Text` in white when every character has a glyph in the built-in 3x5
 //!   bitmap font; an empty string or any unsupported character falls back to
 //!   the white centre dot (`Dot`).
@@ -158,7 +158,7 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 
 	let Radius = 15.0f32;
 
-	let mut Rgba = vec![0u8; (Size * Size * 4) as usize];
+	let mut RGBA = vec![0u8; (Size * Size * 4) as usize];
 
 	// Solid red disc with a one-pixel alpha ramp at the edge.
 	for Y in 0..Size {
@@ -181,13 +181,13 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 
 			let Index = ((Y * Size + X) * 4) as usize;
 
-			Rgba[Index] = 204;
+			RGBA[Index] = 204;
 
-			Rgba[Index + 1] = 32;
+			RGBA[Index + 1] = 32;
 
-			Rgba[Index + 2] = 32;
+			RGBA[Index + 2] = 32;
 
-			Rgba[Index + 3] = Alpha;
+			RGBA[Index + 3] = Alpha;
 		}
 	}
 
@@ -202,23 +202,23 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 				if Dx * Dx + Dy * Dy <= 25.0 {
 					let Index = ((Y * Size + X) * 4) as usize;
 
-					Rgba[Index] = 255;
+					RGBA[Index] = 255;
 
-					Rgba[Index + 1] = 255;
+					RGBA[Index + 1] = 255;
 
-					Rgba[Index + 2] = 255;
+					RGBA[Index + 2] = 255;
 				}
 			}
 		}
 
-		return (Rgba, Size as u32, Size as u32);
+		return (RGBA, Size as u32, Size as u32);
 	}
 
 	let Glyphs:Vec<[[u8; 3]; 5]> =
 		Text.chars().filter_map(Glyph).take(8).collect();
 
 	if Glyphs.is_empty() {
-		return (Rgba, Size as u32, Size as u32);
+		return (RGBA, Size as u32, Size as u32);
 	}
 
 	let Scale:i32 = if Glyphs.len() <= 2 {
@@ -264,22 +264,22 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 						let Index = ((Y * Size + X) * 4) as usize;
 
 						// Keep glyphs inside the opaque disc.
-						if Rgba[Index + 3] == 0 {
+						if RGBA[Index + 3] == 0 {
 							continue;
 						}
 
-						Rgba[Index] = 255;
+						RGBA[Index] = 255;
 
-						Rgba[Index + 1] = 255;
+						RGBA[Index + 1] = 255;
 
-						Rgba[Index + 2] = 255;
+						RGBA[Index + 2] = 255;
 					}
 				}
 			}
 		}
 	}
 
-	(Rgba, Size as u32, Size as u32)
+	(RGBA, Size as u32, Size as u32)
 }
 
 /// Renders the numeric-count overlay icon.
@@ -322,22 +322,22 @@ mod Test {
 	}
 
 	#[test]
-	fn Overlay_Has_32x32_Rgba_And_Red_Centre() {
-		let (Rgba, Width, Height) = Count(5);
+	fn Overlay_Has_32x32_RGBA_And_Red_Centre() {
+		let (RGBA, Width, Height) = Count(5);
 
 		assert_eq!((Width, Height), (32, 32));
 
-		assert_eq!(Rgba.len(), 32 * 32 * 4);
+		assert_eq!(RGBA.len(), 32 * 32 * 4);
 
 		// Top-left corner is outside the disc.
-		assert_eq!(Rgba[3], 0);
+		assert_eq!(RGBA[3], 0);
 
 		// A point near the left edge of the disc is opaque red.
 		let Index = ((16 * 32 + 3) * 4) as usize;
 
-		assert_eq!(Rgba[Index + 3], 255);
+		assert_eq!(RGBA[Index + 3], 255);
 
-		assert!(Rgba[Index] > Rgba[Index + 1]);
+		assert!(RGBA[Index] > RGBA[Index + 1]);
 	}
 
 	#[test]
@@ -362,10 +362,10 @@ mod Test {
 
 	#[test]
 	fn Glyphs_Are_White_Pixels_Inside_Disc() {
-		let (Rgba, ..) = Count(8);
+		let (RGBA, ..) = Count(8);
 
 		assert!(
-			Rgba.chunks_exact(4)
+			RGBA.chunks_exact(4)
 				.filter(|Pixel| {
 					Pixel[0] == 255 && Pixel[1] == 255 && Pixel[2] == 255
 				})
@@ -376,32 +376,32 @@ mod Test {
 
 	#[test]
 	fn Dot_Is_Red_With_White_Centre() {
-		let (Rgba, Width, Height) = Dot();
+		let (RGBA, Width, Height) = Dot();
 
 		assert_eq!((Width, Height), (32, 32));
 
 		let Centre = ((16 * 32 + 16) * 4) as usize;
 
-		assert_eq!(Rgba[Centre..Centre + 4], [255u8, 255, 255, 255]);
+		assert_eq!(RGBA[Centre..Centre + 4], [255u8, 255, 255, 255]);
 
 		let Edge = ((16 * 32 + 2) * 4) as usize;
 
-		assert_eq!(Rgba[Edge + 3], 255);
+		assert_eq!(RGBA[Edge + 3], 255);
 
-		assert_eq!(Rgba[Edge], 204);
+		assert_eq!(RGBA[Edge], 204);
 	}
 
 	#[test]
-	fn Text_Renders_Letters_And_Symbols_Inside_32x32_Rgba() {
+	fn Text_Renders_Letters_And_Symbols_Inside_32x32_RGBA() {
 		for Sample in ["Hi", "OK", "A", "?", "3!", "Build", "PR#42"] {
-			let (Rgba, Width, Height) = Text(Sample);
+			let (RGBA, Width, Height) = Text(Sample);
 
 			assert_eq!((Width, Height), (32, 32));
 
-			assert_eq!(Rgba.len(), 32 * 32 * 4);
+			assert_eq!(RGBA.len(), 32 * 32 * 4);
 
 			assert!(
-				Rgba.chunks_exact(4)
+				RGBA.chunks_exact(4)
 					.filter(|Pixel| {
 						Pixel[0] == 255 && Pixel[1] == 255 && Pixel[2] == 255
 					})
@@ -410,7 +410,7 @@ mod Test {
 				"sample {Sample} drew no glyph pixels"
 			);
 
-			assert_ne!(Rgba, Dot().0, "sample {Sample} fell back to the dot");
+			assert_ne!(RGBA, Dot().0, "sample {Sample} fell back to the dot");
 		}
 	}
 
@@ -434,7 +434,7 @@ mod Test {
 
 	#[test]
 	fn Long_Labels_Stay_Inside_The_Disc() {
-		let (Rgba, Width, Height) = Text("ABCDEFGH");
+		let (RGBA, Width, Height) = Text("ABCDEFGH");
 
 		assert_eq!((Width, Height), (32, 32));
 
@@ -442,9 +442,9 @@ mod Test {
 			for X in 0..32i32 {
 				let Index = ((Y * 32 + X) * 4) as usize;
 
-				if Rgba[Index] == 255
-					&& Rgba[Index + 1] == 255
-					&& Rgba[Index + 2] == 255
+				if RGBA[Index] == 255
+					&& RGBA[Index + 1] == 255
+					&& RGBA[Index + 2] == 255
 				{
 					let Dx = X as f32 - 15.5;
 

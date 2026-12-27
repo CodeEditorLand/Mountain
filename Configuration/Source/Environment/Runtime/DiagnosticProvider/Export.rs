@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Format`: `Json` (full machine-readable envelope), `Summary` (counts only)
+//! - `Format`: `JSON` (full machine-readable envelope), `Summary` (counts only)
 //!   or `Sarif` (SARIF 2.1.0 log with one `result` per marker).
 //! - `FormatOf(&Value) -> Result<Option<Format>, Error_Common::Enum>`: parses
 //!   the `export` filter value: `false`/`null` disables export, `true` or `{
@@ -39,7 +39,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Format {
 	/// Full JSON envelope with every marker.
-	Json,
+	JSON,
 
 	/// Counts only.
 	Summary,
@@ -52,7 +52,7 @@ impl Format {
 	/// Wire name of the format.
 	pub(crate) fn AsStr(&self) -> &'static str {
 		match self {
-			Format::Json => "json",
+			Format::JSON => "json",
 
 			Format::Summary => "summary",
 
@@ -70,11 +70,11 @@ pub(crate) fn FormatOf(
 
 		Value::Bool(false) => Ok(None),
 
-		Value::Bool(true) => Ok(Some(Format::Json)),
+		Value::Bool(true) => Ok(Some(Format::JSON)),
 
 		Value::String(Name) => {
 			match Name.as_str() {
-				"json" | "full" => Ok(Some(Format::Json)),
+				"json" | "full" => Ok(Some(Format::JSON)),
 
 				"summary" => Ok(Some(Format::Summary)),
 
@@ -97,7 +97,7 @@ pub(crate) fn FormatOf(
 			match Map.get("format") {
 				Some(Inner) => FormatOf(Inner),
 
-				None => Ok(Some(Format::Json)),
+				None => Ok(Some(Format::JSON)),
 			}
 		},
 
@@ -137,7 +137,7 @@ pub(crate) fn Fn(
 			})
 		},
 
-		Format::Json => {
+		Format::JSON => {
 			let Diagnostics:Vec<Value> = Sorted
 				.iter()
 				.map(|Pair| json!({ "markers": (&Pair.1), "uri": (&Pair.0) }))
@@ -155,10 +155,10 @@ pub(crate) fn Fn(
 			let mut Results:Vec<Value> = Vec::new();
 
 			for Pair in &Sorted {
-				let Uri = &Pair.0;
+				let URI = &Pair.0;
 
 				for Marker in (&Pair.1).iter() {
-					Results.push(SarifResult(Uri, Marker));
+					Results.push(SarifResult(URI, Marker));
 				}
 			}
 
@@ -224,7 +224,7 @@ pub(crate) fn SummaryOf(Resources:&[(String, Vec<MarkerDataDTO>)]) -> Value {
 	})
 }
 
-fn SarifResult(Uri:&str, Marker:&MarkerDataDTO) -> Value {
+fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 	let StartLine = Marker.StartLineNumber.max(1);
 
 	let EndLine = Marker.EndLineNumber.max(StartLine);
@@ -255,7 +255,7 @@ fn SarifResult(Uri:&str, Marker:&MarkerDataDTO) -> Value {
 		"locations".to_string(),
 		json!([{
 			"physicalLocation": {
-				"artifactLocation": { "uri": Uri },
+				"artifactLocation": { "uri": URI },
 				"region": {
 					"endColumn": EndColumn,
 					"endLine": EndLine,

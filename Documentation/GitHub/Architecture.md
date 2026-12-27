@@ -370,15 +370,15 @@ let mut Builder = match Vine::Security::TLS::ServerTLSFromEnv::Fn()? {
 
 let Router = Builder
     .accept_http1(true)
-    .add_service(GrpcWebLayer.layer(InterceptedService::new(
+    .add_service(gRPCWebLayer.layer(InterceptedService::new(
         MountainServiceServer::new(MountainService),
         Interceptor.clone(),
     )))
-    .add_service(GrpcWebLayer.layer(InterceptedService::new(
+    .add_service(gRPCWebLayer.layer(InterceptedService::new(
         CocoonServiceServer::new(cocoon_service_impl),
         Interceptor.clone(),
     )))
-    .add_service(GrpcWebLayer.layer(InterceptedService::new(
+    .add_service(gRPCWebLayer.layer(InterceptedService::new(
         RendererServiceServer::new(renderer_service_impl),
         Interceptor,
     )));
@@ -394,8 +394,8 @@ Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, 
 - Optional TLS is enabled with `MOUNTAIN_ENABLE_TLS` and certificate paths from
   `Vine::Security::Env`
 - Every mounted service shares the session interceptor, the 4 MB message-size
-  cap, the connection limit and the `GrpcWebLayer` adapter
-- `Server::accept_http1(true)` plus `GrpcWebLayer` accept binary gRPC-Web
+  cap, the connection limit and the `gRPCWebLayer` adapter
+- `Server::accept_http1(true)` plus `gRPCWebLayer` accept binary gRPC-Web
   (`ConnectWeb`) on the same loopback port; `application/grpc-web-text` is
   refused with 415
 
@@ -416,8 +416,8 @@ Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, 
 All three services are mounted on the same authenticated `tonic` router
 (`Configuration/Source/Vine/Server/Initialize.rs`). `RendererService` is
 selected by the `VineGRPC`/`VineGRPCWeb` routes through [Wind][Wind] 🍃's
-`GrpcChannelClient`, while the Tauri invoke transport stays the default. The
-router accepts HTTP/1.1 and installs `GrpcWebLayer` so the renderer's
+`gRPCChannelClient`, while the Tauri invoke transport stays the default. The
+router accepts HTTP/1.1 and installs `gRPCWebLayer` so the renderer's
 `ConnectWeb` transport can reach the same loopback port; the Tauri window
 injects the endpoint, session token and shell into `window.__LAND_GRPC_*`.
 
@@ -451,7 +451,7 @@ lifecycle:
 3. **Environment construction**:
    `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`
    sets `VSCODE_PIPE_LOGGING`, `VSCODE_VERBOSE_LOGGING`, `VSCODE_PARENT_PID`,
-   `CocoonSessionId`, `LAND_EXTHOST_SOCKET`, `LAND_EXTHOST_TRANSPORT=Pipe`,
+   `CocoonSessionID`, `LAND_EXTHOST_SOCKET`, `LAND_EXTHOST_TRANSPORT=Pipe`,
    `MOUNTAIN_GRPC_PORT`, `COCOON_GRPC_PORT`, `VINE_AUTH_TOKEN`, optional
    `COCOON_WS_PORT`/`COCOON_WS_SECRET`, `PATH`, `HOME`, `Product*`/`Tier*`/
    `Network*` variables and the diagnostics allowlist

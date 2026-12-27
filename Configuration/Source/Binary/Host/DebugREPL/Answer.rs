@@ -78,9 +78,9 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		},
 
 		"log" => {
-			let Count:usize = match &Request.Json {
-				Some(Json) => {
-					Json.get("count")
+			let Count:usize = match &Request.JSON {
+				Some(JSON) => {
+					JSON.get("count")
 						.and_then(Value::as_u64)
 						.map(|Each| Each as usize)
 						.unwrap_or(20)
@@ -114,9 +114,9 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		},
 
 		"source" => {
-			let Which = match &Request.Json {
-				Some(Json) => {
-					Json.get("which")
+			let Which = match &Request.JSON {
+				Some(JSON) => {
+					JSON.get("which")
 						.and_then(Value::as_str)
 						.unwrap_or("app")
 						.to_string()
@@ -141,9 +141,9 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		"live" => {
 			Some(format!(
 				"ok live {}",
-				Fn(&(match &Request.Json {
-					Some(Json) => {
-						Json.get("target")
+				Fn(&(match &Request.JSON {
+					Some(JSON) => {
+						JSON.get("target")
 							.and_then(Value::as_str)
 							.unwrap_or("state")
 							.to_string()

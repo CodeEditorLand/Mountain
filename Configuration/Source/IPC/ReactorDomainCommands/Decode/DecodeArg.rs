@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `String` requires a JSON string and names the argument on mismatch.
-//! - `Json` accepts any JSON value and returns it verbatim.
+//! - `JSON` accepts any JSON value and returns it verbatim.
 //! - `Bool` requires a boolean when the argument is required; an optional
 //!   non-boolean decodes as `false`, matching the handlers' `Flagged` +
 //!   `Default` reads.
@@ -41,7 +41,7 @@ pub fn Fn(
 				})
 		},
 
-		ArgKind::Enum::Json => Ok(DecodedValue::Enum::Json((*Value).clone())),
+		ArgKind::Enum::JSON => Ok(DecodedValue::Enum::JSON((*Value).clone())),
 
 		ArgKind::Enum::Bool => {
 			match Value.as_bool() {

@@ -15,14 +15,14 @@
 //!   deliberate no-op as in the sequential pump. Stream end cancels tracked
 //!   operation tokens, aborts and joins every task, removes the
 //!   `CHANNEL_REGISTRY` entry and logs the close.
-//! - Under `ReactorRpc`, dispatcher results are never discarded: a notification
+//! - Under `ReactorRPC`, dispatcher results are never discarded: a notification
 //!   dispatch error is counted at the transport boundary and logged with its
 //!   method/status while the session keeps running (the dispatcher already
-//!   recorded the failed handler outcome in `ReactorRpc::Observe`); a request
+//!   recorded the failed handler outcome in `ReactorRPC::Observe`); a request
 //!   dispatch error is counted and logged with method/id/status and still
 //!   answered with a structured `RPCError` response frame; a notification
 //!   dropped by the pending cap or a request rejected by the admission cap is
-//!   recorded as `Failed` in the bounded `ReactorRpc::Observe` registry; an
+//!   recorded as `Failed` in the bounded `ReactorRPC::Observe` registry; an
 //!   outbound send failure or abnormal task exit is counted. Boundary counters
 //!   are fixed-size atomics in `SpawnChannelReadPump::Boundary`.
 //!
@@ -35,7 +35,7 @@
 //! - A duplicate in-flight `RequestIdentifier` is refused with a `-32000` error
 //!   response instead of replacing the tracked operation.
 //! - Notifications beyond `MaxPendingNotifications` are dropped with a warning.
-//! - Without `ReactorRpc` dispatcher results are discarded exactly as before
+//! - Without `ReactorRPC` dispatcher results are discarded exactly as before
 //!   and no boundary accounting is compiled.
 //! - Boundary counters are cumulative in-process atomics only; they retain no
 //!   per-method history and never reset.
@@ -122,7 +122,7 @@ impl Struct {
 	fn Reap(&mut self) {
 		while let Some(Result_) = self.Tasks.try_join_next() {
 			if let Err(Error) = Result_ {
-				#[cfg(feature = "ReactorRpc")]
+				#[cfg(feature = "ReactorRPC")]
 				super::SpawnChannelReadPump::Boundary::Task_Abnormal(
 					super::SpawnChannelReadPump::Boundary::Shared(),
 				);
@@ -147,7 +147,7 @@ impl Struct {
 		};
 
 		if self.OutTx.send(Frame).await.is_err() {
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
 				super::SpawnChannelReadPump::Boundary::Outbound_Failed(
 					super::SpawnChannelReadPump::Boundary::Shared(),
@@ -175,7 +175,7 @@ impl Struct {
 	) {
 		let RequestIdentifier = RequestData.request_identifier;
 
-		#[cfg(feature = "ReactorRpc")]
+		#[cfg(feature = "ReactorRPC")]
 		let Method = RequestData.method.clone();
 
 		let Inserted = {
@@ -201,14 +201,14 @@ impl Struct {
 				}
 			);
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			super::SpawnChannelReadPump::Boundary::Request_Rejected(
 				super::SpawnChannelReadPump::Boundary::Shared(),
 				&Method,
 			);
 
 			self.Send_Response(GenericResponse {
-				error:Some(RpcError {
+				error:Some(RPCError {
 					code:-32000,
 
 					data:Vec::new(),
@@ -265,7 +265,7 @@ impl Struct {
 			)
 			.await;
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			if let Err(Status) = &DispatchResult {
 				super::SpawnChannelReadPump::Boundary::Request_Failed(
 					super::SpawnChannelReadPump::Boundary::Shared(),
@@ -285,7 +285,7 @@ impl Struct {
 
 						Err(Status) => {
 							GenericResponse {
-								error:Some(RpcError {
+								error:Some(RPCError {
 									code:Status.code() as i32,
 
 									data:Vec::new(),
@@ -303,7 +303,7 @@ impl Struct {
 				.await
 				.is_err()
 			{
-				#[cfg(feature = "ReactorRpc")]
+				#[cfg(feature = "ReactorRPC")]
 				{
 					super::SpawnChannelReadPump::Boundary::Outbound_Failed(
 						super::SpawnChannelReadPump::Boundary::Shared(),
@@ -349,7 +349,7 @@ impl Struct {
 				Notification.method
 			);
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			super::SpawnChannelReadPump::Boundary::Notification_Dropped(
 				super::SpawnChannelReadPump::Boundary::Shared(),
 				&Notification.method,
@@ -364,10 +364,10 @@ impl Struct {
 
 		let Pending = self.PendingNotifications.clone();
 
-		#[cfg(feature = "ReactorRpc")]
+		#[cfg(feature = "ReactorRPC")]
 		let ChannelID = self.ChannelID;
 
-		#[cfg(feature = "ReactorRpc")]
+		#[cfg(feature = "ReactorRPC")]
 		let Method = Notification.method.clone();
 
 		self.Tasks.spawn(async move {
@@ -385,7 +385,7 @@ impl Struct {
 				return;
 			};
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
 				let Result_ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
@@ -404,7 +404,7 @@ impl Struct {
 				);
 			}
 
-			#[cfg(not(feature = "ReactorRpc"))]
+			#[cfg(not(feature = "ReactorRPC"))]
 			{
 				let _ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
@@ -531,7 +531,7 @@ use Vine::Generated::{
 	GenericNotification,
 	GenericRequest,
 	GenericResponse,
-	RpcError,
+	RPCError,
 	envelope::Payload,
 };
 

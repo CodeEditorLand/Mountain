@@ -16,7 +16,7 @@
 //! - Credentials (`user:pass@`) and trailing paths are stripped from the proxy
 //!   value; `socks*://` values answer `SOCKS`, every other value answers
 //!   `PROXY`.
-//! - `Parse_Url(Url) -> (Scheme, Host, Port)`: extracts the lowercased scheme,
+//! - `Parse_URL(Url) -> (Scheme, Host, Port)`: extracts the lowercased scheme,
 //!   host (brackets stripped, userinfo removed) and effective port (`443` for
 //!   `https`/`wss`, `80` otherwise).
 //!
@@ -36,7 +36,7 @@ pub(crate) fn Fn(
 		return String::from("DIRECT");
 	}
 
-	let (Scheme, ..) = Parse_Url(Url);
+	let (Scheme, ..) = Parse_URL(Url);
 
 	let Names:&[&str] = if matches!(Scheme.as_str(), "https" | "wss") {
 		&["HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"]
@@ -61,7 +61,7 @@ pub(crate) fn Bypassed(
 
 	Env:&std::collections::BTreeMap<String, String>,
 ) -> bool {
-	let (_, Host, Port) = Parse_Url(Url);
+	let (_, Host, Port) = Parse_URL(Url);
 
 	["NO_PROXY", "no_proxy"]
 		.iter()
@@ -104,7 +104,7 @@ pub(crate) fn Pac_Entry(Value:&str) -> Option<String> {
 }
 
 /// Extracts `(lowercased scheme, host, effective port)` from a URL.
-pub(crate) fn Parse_Url(Url:&str) -> (String, String, u16) {
+pub(crate) fn Parse_URL(Url:&str) -> (String, String, u16) {
 	let Lower = Url.trim().to_ascii_lowercase();
 
 	let (Scheme, Rest) = match Lower.split_once("://") {
@@ -212,14 +212,14 @@ mod Test {
 	}
 
 	#[test]
-	fn Parse_Url_Extracts_Port_And_Host() {
+	fn Parse_URL_Extracts_Port_And_Host() {
 		assert_eq!(
-			super::Parse_Url("https://User:Pass@Example.COM:9443/a?b=1"),
+			super::Parse_URL("https://User:Pass@Example.COM:9443/a?b=1"),
 			(String::from("https"), String::from("example.com"), 9443)
 		);
 
 		assert_eq!(
-			super::Parse_Url("http://example.com"),
+			super::Parse_URL("http://example.com"),
 			(String::from("http"), String::from("example.com"), 80)
 		);
 	}

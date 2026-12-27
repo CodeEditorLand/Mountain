@@ -72,10 +72,10 @@ pub(crate) fn Fn(Port:u16) {
 
 	let Stdout = String::from_utf8_lossy(&Output.stdout);
 
-	let Pids:Vec<i32> =
+	let PIDs:Vec<i32> =
 		Stdout.lines().filter_map(|L| L.trim().parse::<i32>().ok()).collect();
 
-	if Pids.is_empty() {
+	if PIDs.is_empty() {
 		dev_log!(
 			"cocoon",
 			"warn: [CocoonSweep] Port {} answered but lsof found no LISTEN \
@@ -95,7 +95,7 @@ pub(crate) fn Fn(Port:u16) {
 		time::Duration,
 	};
 
-	for PID in Pids {
+	for PID in PIDs {
 		if PID == SelfPID {
 			dev_log!(
 				"cocoon",

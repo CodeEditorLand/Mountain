@@ -21,7 +21,7 @@
 //! ## Opt-in actor (`ReactorScmReplay`)
 //!
 //! - With the `ReactorScmReplay` Cargo feature the retained log is owned by the
-//!   single-owner `ScmReplayActor` (`Replay/Actor.rs`) behind `Handle`: typed
+//!   single-owner `SCMReplayActor` (`Replay/Actor.rs`) behind `Handle`: typed
 //!   commands/events, per-provider generations with stale rejection, bounded
 //!   per-provider replay, provider table and outcome ledger, an immutable
 //!   `Latest<Arc<Status>>` snapshot and `Shutdown`.

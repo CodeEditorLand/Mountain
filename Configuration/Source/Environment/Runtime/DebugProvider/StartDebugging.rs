@@ -15,17 +15,17 @@
 //!   `HasResolve2Method`,
 //!   `ExtHostDebugService.$resolveDebugConfigurationWithSubstitutedVariables(
 //!   handle, folderUri, configuration)` (5 s); then
-//!   `ExtHostDebugService.$provideDebugAdapter(factoryHandle, sessionDto)` (5
+//!   `ExtHostDebugService.$provideDebugAdapter(factoryHandle, sessionDTO)` (5
 //!   s). The session DTO carries `{ id, type, name, folderUri, configuration }`
 //!   so the ext host can revive the workspace folder. If a provider rewrites
 //!   `type`, the factory lookup, session DTO type and `DebugState` session
 //!   entry all use the resolved type. Spawns or connects by descriptor type
 //!   (`executable`, `server`, `pipeServer`, `implementation`), registers the
 //!   session in `DebugState`, notifies Cocoon
-//!   `ExtHostDebugService.$acceptDebugSessionStarted(sessionDto)` and emits
+//!   `ExtHostDebugService.$acceptDebugSessionStarted(sessionDTO)` and emits
 //!   `sky://debug/sessionStart`. For an `implementation` descriptor it also
 //!   starts the ext-host adapter with
-//!   `ExtHostDebugService.$startDASession(handle, sessionDto)` and records that
+//!   `ExtHostDebugService.$startDASession(handle, sessionDTO)` and records that
 //!   numeric handle for `SendCommand`.
 //! - A configuration given only by `name` (the string `nameOrConfig` form of
 //!   `$startDebugging`) is resolved against cached
@@ -66,7 +66,7 @@ mod Test {
 	/// parsed.
 	#[test]
 	fn strips_jsonc_comments_and_trailing_commas() {
-		let Clean = StripJsonc::Fn(
+		let Clean = StripJSONC::Fn(
 			r#"{
 			// line comment
 			"version": "0.2.0",
@@ -85,11 +85,11 @@ mod Test {
 		assert_eq!(Parsed["configurations"][0]["name"], "Run");
 	}
 
-	use super::StripJsonc;
+	use super::StripJSONC;
 }
 
-/// StripJsonc.
-pub mod StripJsonc;
+/// StripJSONC.
+pub mod StripJSONC;
 
 /// ResolveNamedConfiguration.
 pub mod ResolveNamedConfiguration;

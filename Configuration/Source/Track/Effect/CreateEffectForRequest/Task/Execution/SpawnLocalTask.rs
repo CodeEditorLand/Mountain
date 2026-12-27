@@ -152,8 +152,8 @@ pub(super) async fn Fn(
 
 	Builder.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
 
-	if let Some(Cwd) = &Spec.Cwd {
-		Builder.current_dir(Cwd);
+	if let Some(CWD) = &Spec.CWD {
+		Builder.current_dir(CWD);
 	}
 
 	for (Key, Value) in &Spec.Env {
@@ -273,8 +273,8 @@ pub(super) async fn Fn(
 
 	// Base directory for resolving captured relative file paths when
 	// publishing streaming markers to diagnostics.
-	let BaseDir:Option<PathBuf> = Spec.Cwd.as_ref().map(|Cwd| {
-		let Path = PathBuf::from(Cwd);
+	let BaseDir:Option<PathBuf> = Spec.CWD.as_ref().map(|CWD| {
+		let Path = PathBuf::from(CWD);
 
 		if Path.is_absolute() {
 			Path

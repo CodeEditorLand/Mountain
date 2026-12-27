@@ -31,19 +31,19 @@ pub fn Fn() -> Vec<Case> {
 	#[cfg(feature = "Water_Generated")]
 	{
 		for Method in crate::Generated::RPC::METHODS {
-			Cases.push(Case::new(Method.Surface, Source::RpcMethod));
+			Cases.push(Case::new(Method.Surface, Source::RPCMethod));
 		}
 
 		for Dispatch in crate::Generated::RPC::DISPATCH {
-			Cases.push(Case::new(Dispatch.Surface, Source::RpcDispatch));
+			Cases.push(Case::new(Dispatch.Surface, Source::RPCDispatch));
 		}
 
 		for Handler in crate::Generated::RPC::HANDLERS {
-			Cases.push(Case::new(Handler.Surface, Source::RpcHandler));
+			Cases.push(Case::new(Handler.Surface, Source::RPCHandler));
 		}
 
 		for Gap in crate::Generated::RPC::GAPS {
-			Cases.push(Case::new(Gap.Surface, Source::RpcGap));
+			Cases.push(Case::new(Gap.Surface, Source::RPCGap));
 		}
 	}
 

@@ -15,7 +15,7 @@ impl Struct {
 	/// Reactor mode: synchronous read of the latest immutable id snapshot,
 	/// with no mutex.
 	pub fn Count(&self) -> usize {
-		self.PendingUserInterfaceRequest.Read(|Ids| Ids.len())
+		self.PendingUserInterfaceRequest.Read(|IDs| IDs.len())
 	}
 }
 

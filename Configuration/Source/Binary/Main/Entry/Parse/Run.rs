@@ -173,10 +173,10 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			}
 
 			match std::env::current_dir() {
-				Ok(Cwd) => {
-					Candidates.push(Cwd.join(".env.Land"));
+				Ok(CWD) => {
+					Candidates.push(CWD.join(".env.Land"));
 
-					match Cwd.parent() {
+					match CWD.parent() {
 						Some(Parent) => {
 							Candidates.push(Parent.join(".env.Land"));
 						},
@@ -184,9 +184,9 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 						None => {},
 					}
 
-					Candidates.push(Cwd.join(".env.Land.Sample"));
+					Candidates.push(CWD.join(".env.Land.Sample"));
 
-					match Cwd.parent() {
+					match CWD.parent() {
 						Some(Parent) => {
 							Candidates.push(Parent.join(".env.Land.Sample"));
 						},

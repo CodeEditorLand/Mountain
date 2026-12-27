@@ -244,7 +244,7 @@ impl Debug::Trait for MountainEnvironment {
 						Object
 							.get("id")
 							.or_else(|| Object.get("breakpointId"))
-							.or_else(|| Object.get("Id"))
+							.or_else(|| Object.get("ID"))
 							.and_then(Value::as_str)
 							.map(str::to_string)
 					},

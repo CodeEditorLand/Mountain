@@ -71,7 +71,7 @@ pub(crate) async fn Fn(
 		}
 	})?;
 
-	let Pid = ChildProcess.id();
+	let PID = ChildProcess.id();
 
 	ForwardIO::Fn(&mut ChildProcess);
 
@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 
 		State.Child = Some(ChildProcess);
 
-		State.Pid = Pid;
+		State.PID = PID;
 
 		State.URL = Some(ServerURL.clone());
 	}
@@ -94,7 +94,7 @@ pub(crate) async fn Fn(
 	dev_log!(
 		"lifecycle",
 		"[ServerManagement] Spawned vanilla server pid={:?} port={} url={}",
-		Pid,
+		PID,
 		Port,
 		ServerURL
 	);

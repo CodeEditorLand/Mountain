@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ObserveDapMessage: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ObserveDAPMessage: leaf
 
 /// Records the active stack item and debug console lines from one DAP
 /// message, and forwards non-standard events to Cocoon as
@@ -17,10 +17,10 @@ pub(crate) async fn Fn(
 	// Wake any awaited DAP request (Evaluate/customDebugAdapterRequest) before
 	// recording stack/console side effects.
 	#[cfg(not(feature = "ReactorDebug"))]
-	ResolveDapResponse(&Environment.ApplicationState, Message);
+	ResolveDAPResponse(&Environment.ApplicationState, Message);
 
 	#[cfg(feature = "ReactorDebug")]
-	ResolveDapResponse(&Environment.ApplicationState, Message).await;
+	ResolveDAPResponse(&Environment.ApplicationState, Message).await;
 
 	let EventName = Message.get("event").and_then(Value::as_str);
 
@@ -134,7 +134,7 @@ pub(crate) async fn Fn(
 		return;
 	};
 
-	if IsStandardDapEvent(EventName) {
+	if IsStandardDAPEvent(EventName) {
 		return;
 	}
 
@@ -210,7 +210,7 @@ use crate::{
 	dev_log,
 };
 use super::{
-	IsStandardDapEvent::Fn as IsStandardDapEvent,
-	ResolveDapResponse::Fn as ResolveDapResponse,
+	IsStandardDAPEvent::Fn as IsStandardDAPEvent,
+	ResolveDAPResponse::Fn as ResolveDAPResponse,
 	SessionDTOOf::Fn as SessionDTOOf,
 };

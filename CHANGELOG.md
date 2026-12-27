@@ -23,7 +23,7 @@ rejections per workspace session** to **zero**.
   `std::io::Error` formatting stops tripping the breaker on extension probes. We
   stamp `-32004` for these so the client classifies on code first.
 - **Three-shape `GetURLFromURIComponentsDTO`** in
-  `Environment/Utility/UriParsing.rs`: accepts a plain string, `{external}`
+  `Environment/Utility/URIParsing.rs`: accepts a plain string, `{external}`
   object, or `{scheme,path}` components. Diagnostic publishes from rust-analyzer
   stop dropping when the URI shape varies between code paths.
 - **Deferred-no-op file watching** in `Environment/FileWatcherProvider.rs`.
@@ -111,9 +111,9 @@ gaps until search, SCM, debug, and custom editors all worked.
   ladder: `Pick` env → shipped runtime → fnm / volta / asdf / nvm → Homebrew →
   PATH fallback. Verifies version against `Require` (default 20) and warns on
   downgrade.
-- **`UriComponents` helper module** (`Environment/UriComponents/`). Centralises
+- **`URIComponents` helper module** (`Environment/URIComponents/`). Centralises
   every URI payload sent to the renderer with the required `$mid: 1` marshalling
-  marker. Exposes `FromFilePath`, `FromUrl`, `StampMidUri`, `Normalize`.
+  marker. Exposes `FromFilePath`, `FromURL`, `StampMidURI`, `Normalize`.
 - **Local VSIX installer** (`Environment/VsixInstaller.rs`). Two-pass extraction
   reads the manifest before writing, includes zip-slip protection, unpacks into
   `~/.land/extensions`, then notifies [Cocoon][Cocoon] 🦋 via `$deltaExtensions`
@@ -128,7 +128,7 @@ gaps until search, SCM, debug, and custom editors all worked.
 - **Native file watcher** (`Environment/FileWatcherProvider.rs`). Backed by the
   `notify` crate. Includes debouncing, glob-to-regex pattern filtering, and IPC
   forwarding to [Cocoon][Cocoon] 🦋 as `$fileWatcher:event`.
-- **`BuildInitialUrl`** reads `~/.land/workspaces/RecentlyOpened.json` and
+- **`BuildInitialURL`** reads `~/.land/workspaces/RecentlyOpened.json` and
   passes `?folder=<path>` to the initial webview URL, skipping the destructive
   reload-on-Welcome.
 - **`ParseWorkspaceFolders`** CLI parsing: `--folder` flags, positional dirs,
@@ -205,7 +205,7 @@ gaps until search, SCM, debug, and custom editors all worked.
   next workbench reload.
 - **Extension manifest passthrough**: 14 fields added to
   `ExtensionDescriptionStateDTO` (`Categories`, `DisplayName`, `Description`,
-  `Keywords`, `Repository`, `Bugs`, `Homepage`, `License`, `Icon`, `AiKey`,
+  `Keywords`, `Repository`, `Bugs`, `Homepage`, `License`, `Icon`, `AIKey`,
   `ExtensionKind`, `Capabilities`, `ExtensionDependencies`, `ExtensionPack`).
 - **Static asset path resolution** in `Utilities.rs`. Accepts both
   `/Static/Application/` (absolute) and `Static/Application/` (relative). The
@@ -286,14 +286,14 @@ every core service in place to back the workbench.
   2,800-line `CocoonService` → 15 submodules.
 - **Thread safety**: `static mut` → `RwLock` in `Scheme.rs` (829 lines),
   `ServiceRegistry.rs` (820 lines), `CertificateManager.rs` (395 lines),
-  `TlsCommands.rs` (184 lines). Cleaned 150+ unused imports across 40+ provider
+  `TLSCommands.rs` (184 lines). Cleaned 150+ unused imports across 40+ provider
   files.
 - **Binary entry point** moved from `Library.rs` into `Source/Binary.rs`.
   Library API and binary configuration now separable.
 
 ### Fixed
 
-- **RPC error response**: string → proper `RpcError` struct with JSON-RPC code
+- **RPC error response**: string → proper `RPCError` struct with JSON-RPC code
   `-32601`.
 - **DTO deserialisation** for `InputBoxOptionsDTO`, `OpenDialogOptionsDTO`,
   `SaveDialogOptionsDTO`.

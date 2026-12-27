@@ -323,7 +323,7 @@ pub async fn Fn(
 
 		"loggers": [],
 
-		"mainPid": std::process::id(),
+		"mainPID": std::process::id(),
 
 		"os": OSSection,
 

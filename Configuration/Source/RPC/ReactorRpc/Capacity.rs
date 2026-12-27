@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Capacity: bounded registry sizes
+//! # LibraryMountain::RPC::ReactorRPC::Capacity: bounded registry sizes
 //!
 //! ## Contract
 //!

@@ -83,7 +83,7 @@ pub async fn Fn(
 			continue;
 		}
 
-		let Cwd = M!(Config
+		let CWD = M!(Config
 			|> Key("cwd")
 			|> Texted
 			|> Map(str::to_string)
@@ -112,7 +112,7 @@ pub async fn Fn(
 			|> Default);
 
 		let Options = json!({
-			"cwd":       Cwd,
+			"cwd":       CWD,
 			"name":      Name,
 			"shellArgs": ShellArgs,
 			"shellPath": Executable,

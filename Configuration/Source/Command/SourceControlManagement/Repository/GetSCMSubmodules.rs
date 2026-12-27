@@ -11,7 +11,7 @@
 //! - `ref` is the parenthesised text of the line, or `null` when the line has
 //!   no `(...)` pair.
 //! - Refuses a missing workspace folder or a non-file folder URI with the
-//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim (mechanism: `?` on
+//!   `Support::RepositoryCWD::CWD::Fn` error verbatim (mechanism: `?` on
 //!   `Result`).
 //! - Refuses a non-zero git exit with git's trimmed stderr, or `git submodule
 //!   status exited with code <ExitCode>` when stderr is empty (mechanism:
@@ -20,7 +20,7 @@
 //! ## Limits
 //!
 //! - `ProviderIdentifier` is logged only; the working directory is the first
-//!   workspace folder, resolved through `Support::RepositoryCwd::Cwd::Fn`.
+//!   workspace folder, resolved through `Support::RepositoryCWD::CWD::Fn`.
 //! - A `U` (merge-conflict) prefix is reported as `initialized`; only `-` and
 //!   `+` map to their own states.
 //! - A line missing its commit or path field yields an empty string in that
@@ -31,7 +31,7 @@
 ///
 /// # Errors
 ///
-/// Returns the `Support::RepositoryCwd::Cwd::Fn` message when no workspace
+/// Returns the `Support::RepositoryCWD::CWD::Fn` message when no workspace
 /// folder resolves to a local path, and git's trimmed stderr (or an exit-code
 /// message) when `git submodule status --recursive` exits non-zero.
 pub async fn GetSCMSubmodules(
@@ -45,13 +45,13 @@ pub async fn GetSCMSubmodules(
 		ProviderIdentifier
 	);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> =
 		vec!["submodule".into(), "status".into(), "--recursive".into()];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:submodules", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:submodules", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -101,7 +101,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

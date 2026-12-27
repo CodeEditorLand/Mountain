@@ -17,7 +17,7 @@ fn Fn() {
 			("Providers", &State.Providers),
 			("Tools", &State.Tools),
 			("EmbeddingProviders", &State.EmbeddingProviders),
-			("AiEmbeddingVectorProviders", &State.AiEmbeddingVectorProviders),
+			("AIEmbeddingVectorProviders", &State.AIEmbeddingVectorProviders),
 			("RelatedInformationProviders", &State.RelatedInformationProviders),
 			("SettingsSearchProviders", &State.SettingsSearchProviders),
 			("FileIgnoreProviders", &State.FileIgnoreProviders),

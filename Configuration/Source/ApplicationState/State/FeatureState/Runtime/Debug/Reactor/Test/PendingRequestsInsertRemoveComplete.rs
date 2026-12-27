@@ -5,11 +5,11 @@ async fn Fn() {
 	let State = DebugState::default();
 
 	// Sequence allocation starts at one and advances through the actor.
-	assert_eq!(State.NextDapSequence().await, 1);
+	assert_eq!(State.NextDAPSequence().await, 1);
 
-	assert_eq!(State.NextDapSequence().await, 2);
+	assert_eq!(State.NextDAPSequence().await, 2);
 
-	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDapSeq), 3);
+	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDAPSeq), 3);
 
 	// Insert: the pending id is visible and the waiter is registered.
 	let Seq = 10u64;
@@ -17,7 +17,7 @@ async fn Fn() {
 	assert!(
 		State
 			.Pending
-			.Read(|Snapshot| Snapshot.PendingDapRequests.contains(&Seq))
+			.Read(|Snapshot| Snapshot.PendingDAPRequests.contains(&Seq))
 	);
 
 	let Message = json!({
@@ -26,55 +26,55 @@ async fn Fn() {
 	});
 
 	// Complete: resolving removes the id and delivers the response.
-	assert!(State.ResolvePendingDapRequest(Seq, &Message).await);
+	assert!(State.ResolvePendingDAPRequest(Seq, &Message).await);
 
 	assert_eq!(
 		State
-			.RegisterPendingDapRequest(Seq)
+			.RegisterPendingDAPRequest(Seq)
 			.await
 			.await
 			.expect("response delivered"),
 		Message
 	);
 
-	assert!(!State.ResolvePendingDapRequest(Seq, &Message).await);
+	assert!(!State.ResolvePendingDAPRequest(Seq, &Message).await);
 
 	assert!(
 		!State
 			.Pending
-			.Read(|Snapshot| Snapshot.PendingDapRequests.contains(&Seq))
+			.Read(|Snapshot| Snapshot.PendingDAPRequests.contains(&Seq))
 	);
 
 	// Absent sequence reports no waiter.
-	assert!(!State.ResolvePendingDapRequest(999, &Message).await);
+	assert!(!State.ResolvePendingDAPRequest(999, &Message).await);
 
 	// Cancel: removing drops the sender, so the waiter sees a closed channel.
-	let Cancelled = State.RegisterPendingDapRequest(5).await;
+	let Cancelled = State.RegisterPendingDAPRequest(5).await;
 
 	assert!(
-		State.Pending.Read(|Snapshot| Snapshot.PendingDapRequests.contains(&5))
+		State.Pending.Read(|Snapshot| Snapshot.PendingDAPRequests.contains(&5))
 	);
 
-	State.CancelPendingDapRequest(5).await;
+	State.CancelPendingDAPRequest(5).await;
 
 	assert!(Cancelled.await.is_err());
 
 	assert!(
 		!State
 			.Pending
-			.Read(|Snapshot| Snapshot.PendingDapRequests.contains(&5))
+			.Read(|Snapshot| Snapshot.PendingDAPRequests.contains(&5))
 	);
 
 	// Re-registering the same sequence replaces and drops the old sender.
-	let First = State.RegisterPendingDapRequest(7).await;
+	let First = State.RegisterPendingDAPRequest(7).await;
 
 	assert!(First.await.is_err(), "the replaced sender must be dropped");
 
-	assert!(State.ResolvePendingDapRequest(7, &json!({ "ok": true })).await);
+	assert!(State.ResolvePendingDAPRequest(7, &json!({ "ok": true })).await);
 
 	assert_eq!(
 		State
-			.RegisterPendingDapRequest(7)
+			.RegisterPendingDAPRequest(7)
 			.await
 			.await
 			.expect("replacement delivered"),
@@ -82,14 +82,14 @@ async fn Fn() {
 	);
 
 	// Resolving a request whose receiver was dropped reports no delivery.
-	let Dropped = State.RegisterPendingDapRequest(8).await;
+	let Dropped = State.RegisterPendingDAPRequest(8).await;
 
 	drop(Dropped);
 
-	assert!(!State.ResolvePendingDapRequest(8, &Message).await);
+	assert!(!State.ResolvePendingDAPRequest(8, &Message).await);
 
 	assert!(
-		State.Pending.Read(|Snapshot| Snapshot.PendingDapRequests.is_empty())
+		State.Pending.Read(|Snapshot| Snapshot.PendingDAPRequests.is_empty())
 	);
 }
 

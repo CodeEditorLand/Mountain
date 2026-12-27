@@ -83,7 +83,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				crate::Environment::DebugProvider::Helpers::ObserveDapMessage::Fn(
+				crate::Environment::DebugProvider::Helpers::ObserveDAPMessage::Fn(
 					&run_time.Environment,
 
 					&session_id,
@@ -470,7 +470,7 @@ pub fn Fn<R:Runtime>(
 					.map(|Entry| Entry.SideCarIdentifier)
 					.unwrap_or_else(|| "cocoon-main".to_string());
 
-				crate::Environment::DebugProvider::Helpers::ObserveDapMessage::Fn(
+				crate::Environment::DebugProvider::Helpers::ObserveDAPMessage::Fn(
 					&run_time.Environment,
 
 					&SessionID,
@@ -1028,7 +1028,7 @@ pub fn Fn<R:Runtime>(
 					// `DebugSession.onDidChangeName` and
 					// `debug.activeDebugSession.name` stay current. Compiled
 					// `mainThreadDebugService.js` sends
-					// `$acceptDebugSessionNameChanged(sessionDto, name)`; the
+					// `$acceptDebugSessionNameChanged(sessionDTO, name)`; the
 					// ext host resolves the session by the DTO's `id`/`type`.
 					let Some(Session) = run_time
 						.Environment

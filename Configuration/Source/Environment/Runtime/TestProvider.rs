@@ -75,7 +75,7 @@
 //!   sent at most once per run and only for terminal runs with a `finishedAt`
 //!   (or terminal `status`); no result item is invented. `SerializeTestRun`
 //!   fills each serialized task state's `messages` from the run's stored
-//!   `$appendTestMessagesInRun` entries keyed by `(taskId, testId)`, attaches
+//!   `$appendTestMessagesInRun` entries keyed by `(taskId, testID)`, attaches
 //!   each task's real output buffers from the stored `$appendOutputToRun`
 //!   entries as `output`, and sets each task's `hasCoverage` from the stored
 //!   `$appendCoverage` entries naming that task (per-task, not run-wide).
@@ -198,9 +198,9 @@
 //!   vanilla `items` array (one entry per test id) and aligns each item's
 //!   `tasks` array with the run's `tasks` registry (synthesizing the `run` task
 //!   when no task record exists). Each task state's `messages` carries the
-//!   stored serialized `ITestMessage` entries for that `(taskId, testId)` and
+//!   stored serialized `ITestMessage` entries for that `(taskId, testID)` and
 //!   each serialized task carries an `output` array of its stored output
-//!   buffers (`{ location, output, testId }`); the vanilla ext host
+//!   buffers (`{ location, output, testID }`); the vanilla ext host
 //!   `TestResults.to` converter only reads error-type messages, so `output` and
 //!   output-type messages are a Land extension for other consumers.
 //!   `hasCoverage` is per task: true only for tasks named by a stored

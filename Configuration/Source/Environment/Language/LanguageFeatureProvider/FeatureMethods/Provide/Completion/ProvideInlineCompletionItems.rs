@@ -97,7 +97,7 @@ pub(crate) async fn Fn(
 
 	Ok(match Response {
 		Some(Reply) => {
-			let Pid = Reply.get("pid").and_then(Value::as_u64);
+			let PID = Reply.get("pid").and_then(Value::as_u64);
 
 			let HasItems = Reply
 				.get("items")
@@ -105,12 +105,12 @@ pub(crate) async fn Fn(
 				.map(|Items| !Items.is_empty())
 				.unwrap_or(false);
 
-			if let (Some(Handle), Some(Pid)) = (Handle, Pid) {
+			if let (Some(Handle), Some(PID)) = (Handle, PID) {
 				if HasItems {
 					crate::Environment::LanguageFeatureProvider::Lifecycle::Registry::Sessions::RecordInlineList::Fn(
 						Handle,
 
-						Pid,
+						PID,
 
 						RequestIdentifier,
 					);
@@ -127,11 +127,11 @@ pub(crate) async fn Fn(
 			// An empty list has no item that triggers Sky's dispose path, so
 			// free the extHost cache immediately instead of leaking it.
 			if !HasItems {
-				if let (Some(Handle), Some(Pid)) = (Handle, Pid) {
+				if let (Some(Handle), Some(PID)) = (Handle, PID) {
 					crate::Environment::LanguageFeatureProvider::Lifecycle::Registry::Sessions::ReleaseInlineList::Fn(
 						Handle,
 
-						Pid,
+						PID,
 					);
 
 					let _ = super::super::super::super::Resolve::InlineLifecycle::Fn(
@@ -140,7 +140,7 @@ pub(crate) async fn Fn(
 						vec![
 							json!(Handle),
 
-							json!(Pid),
+							json!(PID),
 
 							json!({ "kind": "empty" }),
 						],

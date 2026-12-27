@@ -174,7 +174,7 @@ pub fn Decode(
 				})
 				.unwrap_or_default();
 
-			Some(Command::Enum::DebugAsDebugSourceUri {
+			Some(Command::Enum::DebugAsDebugSourceURI {
 				source:Payload
 					.get("source")
 					.filter(|Inner| Inner.is_object())
@@ -196,7 +196,7 @@ pub fn Decode(
 		},
 
 		Ipc::Decorations_Get_Many => {
-			Some(Command::Enum::DecorationsGetMany { uris:Uris(Arguments) })
+			Some(Command::Enum::DecorationsGetMany { uris:URIs(Arguments) })
 		},
 
 		Ipc::Decorations_Set => {
@@ -323,61 +323,61 @@ pub fn Decode(
 		},
 
 		Ipc::Local_PTY_Attach_To_Process => {
-			Some(Command::Enum::LocalPtyAttachToProcess {
+			Some(Command::Enum::LocalPTYAttachToProcess {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
 		Ipc::Local_PTY_Accept_Detach_Instance_Reply => {
-			Some(Command::Enum::LocalPtyAcceptDetachInstanceReply)
+			Some(Command::Enum::LocalPTYAcceptDetachInstanceReply)
 		},
 
 		Ipc::Local_PTY_Clear_Buffer => {
-			Some(Command::Enum::LocalPtyClearBuffer {
+			Some(Command::Enum::LocalPTYClearBuffer {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
 		Ipc::Local_PTY_Detach_From_Process => {
-			Some(Command::Enum::LocalPtyDetachFromProcess {
+			Some(Command::Enum::LocalPTYDetachFromProcess {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
 		Ipc::Local_PTY_Free_Port_Kill_Process => {
-			Some(Command::Enum::LocalPtyFreePortKillProcess {
+			Some(Command::Enum::LocalPTYFreePortKillProcess {
 				port:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Get_Cwd => {
-			Some(Command::Enum::LocalPtyGetCwd {
+		Ipc::Local_PTY_Get_CWD => {
+			Some(Command::Enum::LocalPTYGetCWD {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Get_Initial_Cwd => {
-			Some(Command::Enum::LocalPtyGetInitialCwd {
+		Ipc::Local_PTY_Get_Initial_CWD => {
+			Some(Command::Enum::LocalPTYGetInitialCWD {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
 		Ipc::Local_PTY_Get_Revived_PTY_New_ID => {
-			Some(Command::Enum::LocalPtyGetRevivedPtyNewId {
+			Some(Command::Enum::LocalPTYGetRevivedPTYNewID {
 				old_id:U64At(Arguments, 1),
 			})
 		},
 
-		Ipc::Local_PTY_Get_WSL_Path => Some(Command::Enum::LocalPtyGetWslPath),
+		Ipc::Local_PTY_Get_WSL_Path => Some(Command::Enum::LocalPTYGetWslPath),
 
 		Ipc::Local_PTY_Install_Auto_Reply => {
-			Some(Command::Enum::LocalPtyInstallAutoReply {
+			Some(Command::Enum::LocalPTYInstallAutoReply {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
 		Ipc::Local_PTY_Refresh_Property => {
-			Some(Command::Enum::LocalPtyRefreshProperty {
+			Some(Command::Enum::LocalPTYRefreshProperty {
 				terminal_id:U64At(Arguments, 0),
 
 				property_id:U64At(Arguments, 1),
@@ -385,17 +385,17 @@ pub fn Decode(
 		},
 
 		Ipc::Local_PTY_Request_Detach_Instance => {
-			Some(Command::Enum::LocalPtyRequestDetachInstance)
+			Some(Command::Enum::LocalPTYRequestDetachInstance)
 		},
 
 		Ipc::Local_PTY_Revive_Terminal_Processes => {
-			Some(Command::Enum::LocalPtyReviveTerminalProcesses {
+			Some(Command::Enum::LocalPTYReviveTerminalProcesses {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
 		Ipc::Local_PTY_Send_Signal => {
-			Some(Command::Enum::LocalPtySendSignal {
+			Some(Command::Enum::LocalPTYSendSignal {
 				terminal_id:U64At(Arguments, 0),
 
 				signal:SignalAt(Arguments, 1),
@@ -403,13 +403,13 @@ pub fn Decode(
 		},
 
 		Ipc::Local_PTY_Set_Active => {
-			Some(Command::Enum::LocalPtySetActive {
+			Some(Command::Enum::LocalPTYSetActive {
 				terminal_id:SignedAt(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Set_Cwd => {
-			Some(Command::Enum::LocalPtySetCwd {
+		Ipc::Local_PTY_Set_CWD => {
+			Some(Command::Enum::LocalPTYSetCWD {
 				terminal_id:SignedOrZero(Arguments, 0),
 
 				cwd:TextAt(Arguments, 1),
@@ -417,55 +417,55 @@ pub fn Decode(
 		},
 
 		Ipc::Local_PTY_Set_Interacted => {
-			Some(Command::Enum::LocalPtySetInteracted {
+			Some(Command::Enum::LocalPTYSetInteracted {
 				payload:FirstOrNull(Arguments),
 			})
 		},
 
 		Ipc::Local_PTY_Set_Next_Command_ID => {
-			Some(Command::Enum::LocalPtySetNextCommandId)
+			Some(Command::Enum::LocalPTYSetNextCommandID)
 		},
 
 		Ipc::Local_PTY_Set_Parent_Window => {
-			Some(Command::Enum::LocalPtySetParentWindow)
+			Some(Command::Enum::LocalPTYSetParentWindow)
 		},
 
 		Ipc::Local_PTY_Set_Shell_Integration_Active => {
-			Some(Command::Enum::LocalPtySetShellIntegrationActive {
+			Some(Command::Enum::LocalPTYSetShellIntegrationActive {
 				terminal_id:SignedOrZero(Arguments, 0),
 			})
 		},
 
 		Ipc::Local_PTY_Set_Unicode_Version => {
-			Some(Command::Enum::LocalPtySetUnicodeVersion)
+			Some(Command::Enum::LocalPTYSetUnicodeVersion)
 		},
 
 		Ipc::Local_PTY_Shell_Execution_End => {
-			Some(Command::Enum::LocalPtyShellExecutionEnd {
+			Some(Command::Enum::LocalPTYShellExecutionEnd {
 				payload:FirstOrNull(Arguments),
 			})
 		},
 
 		Ipc::Local_PTY_Shell_Execution_Start => {
-			Some(Command::Enum::LocalPtyShellExecutionStart {
+			Some(Command::Enum::LocalPTYShellExecutionStart {
 				payload:FirstOrNull(Arguments),
 			})
 		},
 
-		Ipc::Local_PTY_Shutdown_All => Some(Command::Enum::LocalPtyShutdownAll),
+		Ipc::Local_PTY_Shutdown_All => Some(Command::Enum::LocalPTYShutdownAll),
 
 		Ipc::Local_PTY_Start => {
-			Some(Command::Enum::LocalPtyStart {
+			Some(Command::Enum::LocalPTYStart {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
 		Ipc::Local_PTY_Uninstall_All_Auto_Replies => {
-			Some(Command::Enum::LocalPtyUninstallAllAutoReplies)
+			Some(Command::Enum::LocalPTYUninstallAllAutoReplies)
 		},
 
 		Ipc::Local_PTY_Update_Property => {
-			Some(Command::Enum::LocalPtyUpdateProperty {
+			Some(Command::Enum::LocalPTYUpdateProperty {
 				terminal_id:U64At(Arguments, 0),
 
 				property_id:U64At(Arguments, 1),
@@ -607,7 +607,7 @@ fn SignalAt(Arguments:&[Value], Index:usize) -> String {
 }
 
 /// The string elements of the URI array at position 0; anything else is empty.
-fn Uris(Arguments:&[Value]) -> Vec<String> {
+fn URIs(Arguments:&[Value]) -> Vec<String> {
 	Arguments
 		.first()
 		.and_then(Value::as_array)

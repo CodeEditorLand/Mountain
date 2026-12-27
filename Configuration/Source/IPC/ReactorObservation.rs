@@ -47,7 +47,7 @@
 //!   `Route::from(decision)` and route-intrinsic fidelity for fallback routes).
 //! - Every native failed invocation is also recorded in a bounded
 //!   `Reactor::Coverage::GapRing` (capacity 64) keyed by command with route
-//!   `Decision::Native` and static reason `NativeIpcFailed`, and appended to a
+//!   `Decision::Native` and static reason `NativeIPCFailed`, and appended to a
 //!   bounded 64-entry `FailureRing` holding only command, static reason and
 //!   error byte length (never raw error text). Fallback failures and gaps are
 //!   not native failures and never write these native-only rings.

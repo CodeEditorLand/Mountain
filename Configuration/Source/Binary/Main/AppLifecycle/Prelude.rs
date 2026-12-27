@@ -33,7 +33,7 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 		crate::Binary::Host::DebugREPL::Install::Fn();
 	}
 
-	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", localhost_url);
+	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostURL={}", localhost_url);
 
 	dev_log!(
 		"lifecycle",

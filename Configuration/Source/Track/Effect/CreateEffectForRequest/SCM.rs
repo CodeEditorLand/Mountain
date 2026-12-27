@@ -35,7 +35,7 @@
 //!   re-emit the exact live sequence after a renderer reload;
 //!   `registerSourceControl` and `unregisterSourceControl` clear the provider's
 //!   retained log. With the opt-in `ReactorScmReplay` Cargo feature that log is
-//!   owned by `Replay::Actor::ScmReplayActor` (typed commands/events,
+//!   owned by `Replay::Actor::SCMReplayActor` (typed commands/events,
 //!   per-provider generations with stale rejection, bounded provider table and
 //!   outcome ledger, `Shutdown`); without it the legacy `Lazy<Mutex<..>>` log
 //!   is unchanged. `unregisterSourceControl` clears only the generation it

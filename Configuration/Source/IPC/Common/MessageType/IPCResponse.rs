@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: IPC response envelope with `CorrelationID` (wire name
-//!   `CorrelationId`), `Data`, `Success`, optional `Error` and millisecond
+//!   `CorrelationID`; legacy `CorrelationId`/`correlationId`/`correlation_id`
+//!   accepted on read), `Data`, `Success`, optional `Error` and millisecond
 //!   `Timestamp`.
 //! - `Success(<CorrelationID>, <Data>) -> Self`: builds a success response with
 //!   `Error: None` and the current UTC millisecond timestamp.
@@ -22,8 +23,9 @@ pub mod Error;
 /// An IPC response envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Correlation id of the request, serialized as `CorrelationId`.
-	#[serde(rename = "CorrelationId")]
+	/// Correlation id of the request, serialized as `CorrelationID`; legacy
+	/// `CorrelationId`/`correlationId`/`correlation_id` are accepted on read.
+	#[serde(rename = "CorrelationID", alias = "CorrelationId", alias = "correlationId", alias = "correlation_id")]
 	pub CorrelationID:String,
 
 	/// Response payload; `null` on the error form.

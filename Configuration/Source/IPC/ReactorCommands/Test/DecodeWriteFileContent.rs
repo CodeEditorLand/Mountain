@@ -59,7 +59,7 @@ fn Fn() {
 	// `external` is captured from the resource argument exactly like the
 	// handler's `M!(... |> Key("external") |> Texted)` pipeline: only a string
 	// counts, anything else is ignored.
-	let FsPath = if cfg!(windows) {
+	let FSPath = if cfg!(windows) {
 		"C:\\land\\write external.txt"
 	} else {
 		"/tmp/land/write external.txt"
@@ -69,7 +69,7 @@ fn Fn() {
 
 	let WithExternal = json!({
 		"external":External,
-		"fsPath":FsPath,
+		"fsPath":FSPath,
 		"scheme":"file",
 	});
 
@@ -80,7 +80,7 @@ fn Fn() {
 		Command::Enum::WriteFile { path, content, external } => {
 			assert_eq!(path, ExtractPath(&WithExternal).unwrap());
 
-			assert_eq!(path, FsPath);
+			assert_eq!(path, FSPath);
 
 			assert_eq!(content, b"body");
 
@@ -92,7 +92,7 @@ fn Fn() {
 
 	let NonStringExternal = json!({
 		"external":42,
-		"fsPath":FsPath,
+		"fsPath":FSPath,
 		"scheme":"file",
 	});
 

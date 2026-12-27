@@ -514,11 +514,11 @@ pub fn Fn() -> Suite {
 					"[x][y]": { "a":2 }
 				}))));
 
-			let mut Ids = LanguageIdentifiersFor::Fn(&Layer, "a");
+			let mut IDs = LanguageIdentifiersFor::Fn(&Layer, "a");
 
-			Ids.sort();
+			IDs.sort();
 
-			assert_eq!(Ids, vec!["x".to_string(), "y".to_string()]);
+			assert_eq!(IDs, vec!["x".to_string(), "y".to_string()]);
 
 			assert_eq!(
 				LanguageIdentifiersFor::Fn(&Layer, "editor.wordWrap"),

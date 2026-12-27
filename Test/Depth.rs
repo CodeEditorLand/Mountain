@@ -116,7 +116,7 @@
 //!   paginating; `KeybindingProvider.rs` recovers malformed entries per
 //!   entry; `SynchronizationProvider.rs` validates the `updatedAt`/`data`
 //!   envelope; `DebugProvider.rs` and the three adapter readers route DAP
-//!   messages through `ObserveDapMessage`; `Webview/Provider.rs` accepts
+//!   messages through `ObserveDAPMessage`; `Webview/Provider.rs` accepts
 //!   serializer `Options` and `WebviewProvider.rs` stores/emits them;
 //!   `LocalizationProvider.rs` substitutes `{0}`/`{1}` placeholders in one
 //!   pass; `UserInterfaceProvider.rs` refuses non-path dialog results; and

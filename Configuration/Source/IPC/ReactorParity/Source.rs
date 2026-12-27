@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Each flag names one compiled fact table that contributed a surface to the
-//!   parity catalog: `EffectClaim` (Rest effect claims), `RpcMethod`,
-//!   `RpcDispatch`, `RpcHandler`, `RpcGap` (Water `Generated::RPC`) and
+//!   parity catalog: `EffectClaim` (Rest effect claims), `RPCMethod`,
+//!   `RPCDispatch`, `RPCHandler`, `RPCGap` (Water `Generated::RPC`) and
 //!   `Descriptor` (`ReactorCommands` command descriptors).
 //! - `union` combines provenance when several tables name the same surface;
 //!   `contains` tests whether one table contributed.
@@ -28,16 +28,16 @@ impl Source {
 	pub const EffectClaim:Self = Self(1 << 0);
 
 	/// Water generated RPC method row (`Generated::RPC::METHODS`).
-	pub const RpcMethod:Self = Self(1 << 1);
+	pub const RPCMethod:Self = Self(1 << 1);
 
 	/// Water generated dispatch row (`Generated::RPC::DISPATCH`).
-	pub const RpcDispatch:Self = Self(1 << 2);
+	pub const RPCDispatch:Self = Self(1 << 2);
 
 	/// Water generated handler row (`Generated::RPC::HANDLERS`).
-	pub const RpcHandler:Self = Self(1 << 3);
+	pub const RPCHandler:Self = Self(1 << 3);
 
 	/// Water generated gap row (`Generated::RPC::GAPS`).
-	pub const RpcGap:Self = Self(1 << 4);
+	pub const RPCGap:Self = Self(1 << 4);
 
 	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).
 	pub const Descriptor:Self = Self(1 << 5);
@@ -45,10 +45,10 @@ impl Source {
 	/// Every individual source flag with its stable report label.
 	pub const Flags:[(&'static str, Self); 6] = [
 		("EffectClaim", Self::EffectClaim),
-		("RpcMethod", Self::RpcMethod),
-		("RpcDispatch", Self::RpcDispatch),
-		("RpcHandler", Self::RpcHandler),
-		("RpcGap", Self::RpcGap),
+		("RPCMethod", Self::RPCMethod),
+		("RPCDispatch", Self::RPCDispatch),
+		("RPCHandler", Self::RPCHandler),
+		("RPCGap", Self::RPCGap),
 		("Descriptor", Self::Descriptor),
 	];
 
@@ -59,10 +59,10 @@ impl Source {
 	pub const fn All() -> Self {
 		Self(
 			Self::EffectClaim.0
-				| Self::RpcMethod.0
-				| Self::RpcDispatch.0
-				| Self::RpcHandler.0
-				| Self::RpcGap.0
+				| Self::RPCMethod.0
+				| Self::RPCDispatch.0
+				| Self::RPCHandler.0
+				| Self::RPCGap.0
 				| Self::Descriptor.0,
 		)
 	}

@@ -92,7 +92,7 @@ async fn Wait_For(
 async fn Begin(
 	Actor:&mut NotificationProgressActor,
 
-	Id:&str,
+	ID:&str,
 
 	Title:&str,
 
@@ -106,7 +106,7 @@ async fn Begin(
 
 	Actor.handle(
 		Command::Begin {
-			Id:Id.to_string(),
+			ID:ID.to_string(),
 			Title:Title.to_string(),
 			Cancellable,
 			Now,
@@ -121,7 +121,7 @@ async fn Begin(
 async fn Update(
 	Actor:&mut NotificationProgressActor,
 
-	Id:&str,
+	ID:&str,
 
 	Message:&str,
 
@@ -135,7 +135,7 @@ async fn Update(
 
 	Actor.handle(
 		Command::Update {
-			Id:Id.to_string(),
+			ID:ID.to_string(),
 			Message:Message.to_string(),
 			Increment,
 			Now,
@@ -150,7 +150,7 @@ async fn Update(
 async fn End(
 	Actor:&mut NotificationProgressActor,
 
-	Id:&str,
+	ID:&str,
 
 	Now:u64,
 ) -> (EndOutcome, Vec<Event>) {
@@ -158,7 +158,7 @@ async fn End(
 
 	let mut Out = Outbox::<Event>::new();
 
-	Actor.handle(Command::End { Id:Id.to_string(), Now, Reply }, &mut Out);
+	Actor.handle(Command::End { ID:ID.to_string(), Now, Reply }, &mut Out);
 
 	(Applied.await.expect("end reply"), Out.into_iter().collect())
 }
@@ -166,7 +166,7 @@ async fn End(
 async fn Cancel(
 	Actor:&mut NotificationProgressActor,
 
-	Id:&str,
+	ID:&str,
 
 	Now:u64,
 ) -> (CancelOutcome, Vec<Event>) {
@@ -174,7 +174,7 @@ async fn Cancel(
 
 	let mut Out = Outbox::<Event>::new();
 
-	Actor.handle(Command::Cancel { Id:Id.to_string(), Now, Reply }, &mut Out);
+	Actor.handle(Command::Cancel { ID:ID.to_string(), Now, Reply }, &mut Out);
 
 	(Applied.await.expect("cancel reply"), Out.into_iter().collect())
 }
@@ -182,7 +182,7 @@ async fn Cancel(
 fn Flush_Due(
 	Actor:&mut NotificationProgressActor,
 
-	Id:&str,
+	ID:&str,
 
 	Generation:u64,
 
@@ -191,7 +191,7 @@ fn Flush_Due(
 	let mut Out = Outbox::<Event>::new();
 
 	Actor.handle(
-		Command::FlushDue { Id:Id.to_string(), Generation, Now },
+		Command::FlushDue { ID:ID.to_string(), Generation, Now },
 		&mut Out,
 	);
 
@@ -242,7 +242,7 @@ async fn BeginEmitsExactLegacyPayload() {
 
 	assert_eq!(Status.Active.len(), 1);
 
-	assert_eq!(Status.Active[0].Id, "progress-1");
+	assert_eq!(Status.Active[0].ID, "progress-1");
 
 	assert!(!Status.Active[0].Pending);
 
@@ -266,8 +266,8 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 
 	assert!(matches!(
 		&Events[0],
-		Event::ArmFlush { Id, Generation:1, After }
-			if Id == "progress-2" && *After == Duration::from_millis(16)
+		Event::ArmFlush { ID, Generation:1, After }
+			if ID == "progress-2" && *After == Duration::from_millis(16)
 	));
 
 	let (Second, Events) =
@@ -402,7 +402,7 @@ async fn EndFlushesPendingUpdateBeforeEnd() {
 }
 
 #[tokio::test]
-async fn UnknownIdsReturnPassthroughWithoutEvents() {
+async fn UnknownIDsReturnPassthroughWithoutEvents() {
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (Updated, Events) = Update(&mut Actor, "missing", "x", 1.0, 1000).await;
@@ -474,11 +474,11 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 
 	assert_eq!(Status.Active.len(), 1);
 
-	assert_eq!(Status.Active[0].Id, "progress-5");
+	assert_eq!(Status.Active[0].ID, "progress-5");
 
 	assert_eq!(Status.Metrics.Expired, 1);
 
-	assert_eq!(Status.History[0].Id, "progress-4");
+	assert_eq!(Status.History[0].ID, "progress-4");
 
 	assert_eq!(Status.History[0].Kind, HistoryKind::Expired);
 
@@ -518,11 +518,11 @@ async fn MaxActiveEvictsOldestWithEndEvent() {
 
 	assert_eq!(Status.Active.len(), 2);
 
-	assert_eq!(Status.Active[0].Id, "b");
+	assert_eq!(Status.Active[0].ID, "b");
 
-	assert_eq!(Status.Active[1].Id, "c");
+	assert_eq!(Status.Active[1].ID, "c");
 
-	assert_eq!(Status.History[0].Id, "a");
+	assert_eq!(Status.History[0].ID, "a");
 
 	assert_eq!(Status.History[0].Kind, HistoryKind::Evicted);
 
@@ -636,26 +636,26 @@ async fn HistoryIsBounded() {
 
 	let (mut Actor, LatestStatus) = New_Actor(Config);
 
-	for (Index, Id) in ["h1", "h2", "h3"].into_iter().enumerate() {
+	for (Index, ID) in ["h1", "h2", "h3"].into_iter().enumerate() {
 		let Now = 1000 + Index as u64;
 
-		Begin(&mut Actor, Id, "T", false, Now).await;
+		Begin(&mut Actor, ID, "T", false, Now).await;
 
-		End(&mut Actor, Id, Now + 1).await;
+		End(&mut Actor, ID, Now + 1).await;
 	}
 
 	let Status = LatestStatus.borrow().clone();
 
 	assert_eq!(Status.History.len(), 2);
 
-	let Ids:Vec<&str> =
-		Status.History.iter().map(|Entry| Entry.Id.as_str()).collect();
+	let IDs:Vec<&str> =
+		Status.History.iter().map(|Entry| Entry.ID.as_str()).collect();
 
-	assert_eq!(Ids, vec!["h2", "h3"]);
+	assert_eq!(IDs, vec!["h2", "h3"]);
 }
 
 #[tokio::test]
-async fn RestartedIdFlushesAndEndsOldGeneration() {
+async fn RestartedIDFlushesAndEndsOldGeneration() {
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (First, _) = Begin(&mut Actor, "progress-9", "One", false, 1000).await;

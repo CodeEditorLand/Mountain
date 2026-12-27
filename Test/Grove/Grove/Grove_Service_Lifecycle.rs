@@ -20,7 +20,7 @@ fn Fn() {
 
 	// getServiceInfo returns the stored registration.
 	let Info =
-		Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
+		Call("grove:getServiceInfo", &[json!({ "serviceID": Service_ID })]);
 
 	assert_eq!(Info["name"], json!("grove-wasm-lifecycle-test"));
 
@@ -42,14 +42,14 @@ fn Fn() {
 				"service_type": "ExtensionHost",
 				"version": "0.2.0",
 			},
-			"serviceId": Service_ID,
+			"serviceID": Service_ID,
 		})],
 	);
 
 	assert_eq!(Updated["success"], json!(true), "{Updated}");
 
 	let Info_After =
-		Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
+		Call("grove:getServiceInfo", &[json!({ "serviceID": Service_ID })]);
 
 	assert_eq!(Info_After["version"], json!("0.2.0"));
 
@@ -61,7 +61,7 @@ fn Fn() {
 	// heartbeat succeeds for a registered service.
 	let Beat = Call(
 		"grove:heartbeat",
-		&[json!({ "serviceId": Service_ID, "timestamp": 1 })],
+		&[json!({ "serviceID": Service_ID, "timestamp": 1 })],
 	);
 
 	assert_eq!(Beat["success"], json!(true), "{Beat}");
@@ -79,13 +79,13 @@ fn Fn() {
 
 	// unregisterService removes it.
 	let Removed =
-		Call("grove:unregisterService", &[json!({ "serviceId": Service_ID })]);
+		Call("grove:unregisterService", &[json!({ "serviceID": Service_ID })]);
 
 	assert_eq!(Removed["success"], json!(true), "{Removed}");
 
 	// getServiceInfo falls back to the Grove placeholder.
 	let Placeholder =
-		Call("grove:getServiceInfo", &[json!({ "serviceId": Service_ID })]);
+		Call("grove:getServiceInfo", &[json!({ "serviceID": Service_ID })]);
 
 	assert_eq!(Placeholder["name"], json!(Service_ID));
 
@@ -94,7 +94,7 @@ fn Fn() {
 	assert_eq!(Placeholder["service_type"], json!("ExtensionHost"));
 
 	// heartbeat on the removed id refuses with Unknown service.
-	let After = Call("grove:heartbeat", &[json!({ "serviceId": Service_ID })]);
+	let After = Call("grove:heartbeat", &[json!({ "serviceID": Service_ID })]);
 
 	assert_eq!(After["success"], json!(false));
 
@@ -106,7 +106,7 @@ fn Fn() {
 	let Unknown_Update = Call(
 		"grove:updateService",
 		&[
-			json!({ "registration": Registration, "serviceId": "grove-missing" }),
+			json!({ "registration": Registration, "serviceID": "grove-missing" }),
 		],
 	);
 

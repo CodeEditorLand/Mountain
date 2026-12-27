@@ -26,7 +26,7 @@ fn In_Editor_Land(Domain:&str) -> bool {
 	let Trimmed = Domain.trim().trim_end_matches('.');
 
 	Trimmed.eq_ignore_ascii_case("editor.land")
-		|| Hosted::Text::Ends_Ignore_Ascii_Case::Fn(Trimmed, ".editor.land")
+		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(Trimmed, ".editor.land")
 }
 
 /// Returns whether `Domain` is `update.editor.land` or a subdomain of it.
@@ -34,7 +34,7 @@ fn In_Update_Editor_Land(Domain:&str) -> bool {
 	let Trimmed = Domain.trim().trim_end_matches('.');
 
 	Trimmed.eq_ignore_ascii_case("update.editor.land")
-		|| Hosted::Text::Ends_Ignore_Ascii_Case::Fn(
+		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(
 			Trimmed,
 			".update.editor.land",
 		)

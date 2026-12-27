@@ -43,8 +43,8 @@ pub mod LastAlert;
 pub mod Eval;
 
 /// `ui <command>` workbench command bridge via the live command service.
-#[path = "Forms/Ui.rs"]
-pub mod Ui;
+#[path = "Forms/UI.rs"]
+pub mod UI;
 
 /// `gates` / `features` compiled features and runtime flags.
 #[path = "Forms/Gates.rs"]
@@ -70,7 +70,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 		"eval" => Eval::Fn(Request),
 
-		"ui" => Ui::Fn(Request),
+		"ui" => UI::Fn(Request),
 
 		"gates" | "features" => Gates::Fn(),
 
@@ -80,7 +80,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 		"workspace" => Snapshot::Workspace::Fn(),
 
-		"dto" => Snapshot::Dto::Fn(),
+		"dto" => Snapshot::DTO::Fn(),
 
 		"extensions" => Snapshot::Extensions::Fn(),
 

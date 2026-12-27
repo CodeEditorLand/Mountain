@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 
-	Pid:Option<i64>,
+	PID:Option<i64>,
 
 	ExtHostTerminalID:Option<&str>,
 
@@ -18,9 +18,9 @@ pub(crate) fn Fn(
 
 	Payload.insert("name".to_string(), json!(Name));
 
-	if let Some(Pid) = Pid {
-		if Pid != 0 {
-			Payload.insert("pid".to_string(), json!(Pid));
+	if let Some(PID) = PID {
+		if PID != 0 {
+			Payload.insert("pid".to_string(), json!(PID));
 		}
 	}
 

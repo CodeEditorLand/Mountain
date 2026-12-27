@@ -4,7 +4,7 @@
 //!
 //! - Every `Reverse/` row of `Generated_Transport::Entries()` resolves under
 //!   its manifest id (`Reverse/<Key>/<Request|Notification>`) with plane
-//!   `ExtHostRpc`, mechanism `ExtHostRpc`, namespace = row `Shape.Name`, name =
+//!   `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Shape.Name`, name =
 //!   row `Handler.Wire`, provider = row `Proxy.ID`, no signature, no capability
 //!   or fallback and source `Generated_Transport::Manifest`.
 //! - `/Request` rows carry `Contract::Request()`; `/Notification` rows carry
@@ -41,7 +41,7 @@ fn Fn() {
 
 	let Earlier = Support::Earlier_Than_Reverse();
 
-	let mut Manifest_Ids:BTreeSet<String> = BTreeSet::new();
+	let mut Manifest_IDs:BTreeSet<String> = BTreeSet::new();
 
 	let mut Requests = 0usize;
 
@@ -54,23 +54,23 @@ fn Fn() {
 			continue;
 		}
 
-		let Id = Entry.ID.clone();
+		let ID = Entry.ID.clone();
 
 		assert!(
-			Manifest_Ids.insert(Id.clone()),
-			"duplicate reverse manifest id {Id}"
+			Manifest_IDs.insert(ID.clone()),
+			"duplicate reverse manifest id {ID}"
 		);
 
 		assert!(
-			Id.ends_with("/Request") || Id.ends_with("/Notification"),
-			"unexpected reverse id suffix {Id}"
+			ID.ends_with("/Request") || ID.ends_with("/Notification"),
+			"unexpected reverse id suffix {ID}"
 		);
 
 		let Descriptor = Current
-			.find(&Id)
-			.unwrap_or_else(|| panic!("missing reverse route {Id}"));
+			.find(&ID)
+			.unwrap_or_else(|| panic!("missing reverse route {ID}"));
 
-		if Earlier.contains(&Id) {
+		if Earlier.contains(&ID) {
 			// An earlier source would own the descriptor and the reverse row
 			// would add nothing; the live manifest has no such collision.
 			assert_ne!(Descriptor.source, "Generated_Transport::Manifest");
@@ -80,11 +80,11 @@ fn Fn() {
 
 		New += 1;
 
-		assert_eq!(Descriptor.id, Id);
+		assert_eq!(Descriptor.id, ID);
 
-		assert_eq!(Descriptor.plane, Plane::ExtHostRpc);
+		assert_eq!(Descriptor.plane, Plane::ExtHostRPC);
 
-		assert_eq!(Descriptor.mechanism, Mechanism::ExtHostRpc);
+		assert_eq!(Descriptor.mechanism, Mechanism::ExtHostRPC);
 
 		assert_eq!(Descriptor.namespace, Entry.Shape.Name);
 
@@ -92,7 +92,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.contract,
-			(if Id.ends_with("/Request") {
+			(if ID.ends_with("/Request") {
 				Requests += 1;
 
 				Contract::Request()
@@ -103,14 +103,14 @@ fn Fn() {
 			})
 		);
 
-		assert_eq!(Descriptor.contract, Contract_Of(&Id));
+		assert_eq!(Descriptor.contract, Contract_Of(&ID));
 
 		assert_eq!(
 			Descriptor.provider,
 			Entry
 				.Proxy
 				.as_ref()
-				.unwrap_or_else(|| panic!("reverse route {Id} has no proxy"))
+				.unwrap_or_else(|| panic!("reverse route {ID} has no proxy"))
 				.ID
 		);
 
@@ -123,17 +123,17 @@ fn Fn() {
 		assert!(Descriptor.fallback.is_none());
 
 		assert_eq!(
-			Provenance.get(&Id),
+			Provenance.get(&ID),
 			None,
-			"reverse route {Id} must not enter the routing catalog"
+			"reverse route {ID} must not enter the routing catalog"
 		);
 	}
 
-	assert_eq!(Manifest_Ids, Support::Reverse_Ids());
+	assert_eq!(Manifest_IDs, Support::Reverse_IDs());
 
-	assert!(!Manifest_Ids.is_empty());
+	assert!(!Manifest_IDs.is_empty());
 
-	assert_eq!(Requests + Notifications, Manifest_Ids.len());
+	assert_eq!(Requests + Notifications, Manifest_IDs.len());
 
 	assert!(Requests > 0);
 
@@ -141,7 +141,7 @@ fn Fn() {
 
 	// No earlier source id is a reverse row id, so every reverse row adds one
 	// descriptor.
-	assert!(Earlier.is_disjoint(&Manifest_Ids));
+	assert!(Earlier.is_disjoint(&Manifest_IDs));
 
 	// No extras: every `Reverse/` descriptor is a generated manifest row and
 	// the reverse source contributes exactly the generated rows.
@@ -150,7 +150,7 @@ fn Fn() {
 	for Descriptor in Current.iter() {
 		if Descriptor.id.starts_with("Reverse/") {
 			assert!(
-				Manifest_Ids.contains(&Descriptor.id),
+				Manifest_IDs.contains(&Descriptor.id),
 				"extra reverse descriptor {}",
 				Descriptor.id
 			);
@@ -163,7 +163,7 @@ fn Fn() {
 		}
 	}
 
-	assert_eq!(Reverse_Descriptors, Manifest_Ids.len());
+	assert_eq!(Reverse_Descriptors, Manifest_IDs.len());
 
 	assert_eq!(Reverse_Descriptors, New);
 }

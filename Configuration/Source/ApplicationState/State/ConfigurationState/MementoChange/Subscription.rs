@@ -17,23 +17,23 @@ pub struct Struct {
 	Registry:Weak<Registry>,
 
 	/// Identifier of the listener or hook entry in the registry.
-	Id:u64,
+	ID:u64,
 
 	/// Whether this guard has already unsubscribed.
 	Active:AtomicBool,
 }
 
 impl Struct {
-	/// Creates an active guard for entry `Id` in `Registry`.
-	pub(crate) fn new(Registry:Weak<Registry>, Id:u64) -> Self {
-		Self { Registry, Id, Active:AtomicBool::new(true) }
+	/// Creates an active guard for entry `ID` in `Registry`.
+	pub(crate) fn new(Registry:Weak<Registry>, ID:u64) -> Self {
+		Self { Registry, ID, Active:AtomicBool::new(true) }
 	}
 
 	/// Removes the subscription from its registry. Idempotent.
 	pub fn Unsubscribe(&self) {
 		if self.Active.swap(false, Ordering::SeqCst) {
 			if let Some(Registry) = self.Registry.upgrade() {
-				Registry.Unsubscribe(self.Id);
+				Registry.Unsubscribe(self.ID);
 			}
 		}
 	}

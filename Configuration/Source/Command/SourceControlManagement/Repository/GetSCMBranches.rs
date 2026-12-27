@@ -10,14 +10,14 @@
 //! - `MUST` derive `isRemote` from the full refname (`refs/remotes/`), not from
 //!   an `origin/` name heuristic, and skip symbolic refs such as `origin/HEAD`
 //!   whose `%(symref)` field is non-empty.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and a non-zero git exit with git's stderr (or `git
 //!   branch exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - `ProviderIdentifier` is only logged; the command reads the workspace
-//!   repository resolved by `Support::RepositoryCwd::Cwd::Fn`.
+//!   repository resolved by `Support::RepositoryCWD::CWD::Fn`.
 //! - Does not resolve upstream ahead/behind counts.
 
 #[command]
@@ -38,7 +38,7 @@ pub async fn GetSCMBranches(
 		ProviderIdentifier
 	);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec![
 		"branch".into(),
@@ -49,7 +49,7 @@ pub async fn GetSCMBranches(
 	];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:branches", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:branches", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -107,7 +107,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

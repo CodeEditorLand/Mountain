@@ -4,11 +4,11 @@
 //!
 //! - `CheckoutSCMBranch(State, BranchName) -> Result<Value, String>`: refuses
 //!   an empty trimmed branch name, resolves the repository directory via
-//!   `Support::RepositoryCwd::Cwd::Fn`, runs `git checkout <BranchName>`
+//!   `Support::RepositoryCWD::CWD::Fn`, runs `git checkout <BranchName>`
 //!   through `RunGit`, and returns `{ branch, success: true }` on exit code 0.
 //! - Refuses an empty or whitespace-only `BranchName` with `"checkout requires
 //!   a branch name"`, a missing workspace folder via
-//!   `Support::RepositoryCwd::Cwd::Fn`, `RunGit` spawn/wait/timeout failures,
+//!   `Support::RepositoryCWD::CWD::Fn`, `RunGit` spawn/wait/timeout failures,
 //!   and a non-zero exit with git's stderr (or an exit-code message when stderr
 //!   is empty) (mechanism: `Result`).
 //!
@@ -36,12 +36,12 @@ pub async fn CheckoutSCMBranch(
 		return Err("checkout requires a branch name".to_string());
 	}
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec!["checkout".into(), BranchName.clone()];
 
 	let (ExitCode, _Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:checkout", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:checkout", &Args, Some(&CWD)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({ "branch": BranchName, "success": true }))
@@ -61,7 +61,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

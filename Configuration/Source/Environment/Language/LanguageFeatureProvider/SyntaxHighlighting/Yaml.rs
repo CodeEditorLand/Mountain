@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::Yaml: YAML lexer
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::YAML: YAML lexer
 //!
 //! ## Contract
 //!

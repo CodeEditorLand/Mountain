@@ -308,7 +308,7 @@ mod Active {
 								"catalog gaps must be distinct"
 							);
 
-							let mut Api_Gaps = 0usize;
+							let mut API_Gaps = 0usize;
 
 							let mut Missing_Invocation:Vec<String> = Vec::new();
 
@@ -319,8 +319,8 @@ mod Active {
 
 							for Gap in &Summary.gaps {
 								match Gap {
-									Gap::ApiWithoutProviderKind { .. } => {
-										Api_Gaps += 1;
+									Gap::APIWithoutProviderKind { .. } => {
+										API_Gaps += 1;
 									},
 
 									Gap::ProviderKindWithoutInvocation {
@@ -355,7 +355,7 @@ mod Active {
 							}
 
 							assert_eq!(
-								Api_Gaps, 0,
+								API_Gaps, 0,
 								"every API maps to a provider"
 							);
 
@@ -398,7 +398,7 @@ mod Active {
 
 							assert!(
 								!Summary
-									.has_gap(&Gap::ApiWithoutProviderKind {
+									.has_gap(&Gap::APIWithoutProviderKind {
 									api:
 										"lm.registerMcpServerDefinitionProvider"
 											.to_string(),
@@ -686,30 +686,30 @@ mod Active {
 
 							assert!(Decoration.gaps.is_empty());
 
-							let Hover_Api = Catalog
+							let Hover_API = Catalog
 								.api("languages.registerHoverProvider")
 								.expect("hover API row");
 
 							assert_eq!(
-								Hover_Api.provider_kind,
+								Hover_API.provider_kind,
 								Some(ProviderType::Enum::Hover)
 							);
 
 							assert_eq!(
-								Hover_Api.invocation_method,
+								Hover_API.invocation_method,
 								Some("$provideHover")
 							);
 
 							assert_eq!(
-								Hover_Api.feature_surface,
+								Hover_API.feature_surface,
 								Some(
 									"VSCodeAPI/languages/registerHoverProvider"
 								)
 							);
 
-							assert!(Hover_Api.gaps.is_empty());
+							assert!(Hover_API.gaps.is_empty());
 
-							assert_eq!(Hover_Api.source, "vscode-api.json");
+							assert_eq!(Hover_API.source, "vscode-api.json");
 
 							let Workspace_Symbol = Catalog
 								.api(
@@ -732,18 +732,18 @@ mod Active {
 
 							assert_eq!(Workspace_Symbol.protocol, None);
 
-							let Mcp = Catalog
+							let MCP = Catalog
 								.api("lm.registerMcpServerDefinitionProvider")
 								.expect("MCP API row");
 
-							assert_eq!(Mcp.provider_kind, None);
+							assert_eq!(MCP.provider_kind, None);
 
 							assert_eq!(
-								Mcp.protocol.as_deref(),
+								MCP.protocol.as_deref(),
 								Some("ExtHostMcp")
 							);
 
-							assert!(Mcp.gaps.is_empty());
+							assert!(MCP.gaps.is_empty());
 
 							let Range_Formatting = Catalog
 								.api(
@@ -786,37 +786,37 @@ mod Active {
 
 							// Every API row maps to exactly one kind or one
 							// protocol, with unique sorted keys.
-							let mut Api_Keys:Vec<&str> = Vec::new();
+							let mut API_Keys:Vec<&str> = Vec::new();
 
 							let mut Kind_Mapped = 0usize;
 
 							let mut Protocol_Mapped = 0usize;
 
-							for Api in Catalog.apis() {
-								Api_Keys.push(Api.key.as_str());
+							for API in Catalog.apis() {
+								API_Keys.push(API.key.as_str());
 
 								assert_eq!(
-									Api.key,
-									format!("{}.{}", Api.namespace, Api.name)
+									API.key,
+									format!("{}.{}", API.namespace, API.name)
 								);
 
 								assert!(
-									Api.provider_kind.is_some()
-										^ Api.protocol.is_some(),
+									API.provider_kind.is_some()
+										^ API.protocol.is_some(),
 									"{} must map to exactly one provider kind or \
 									 protocol",
-									Api.key
+									API.key
 								);
 
-								assert!(Api.gaps.is_empty());
+								assert!(API.gaps.is_empty());
 
 								assert!(
-									Api.water_surface.is_some(),
+									API.water_surface.is_some(),
 									"{} must have a Water surface",
-									Api.key
+									API.key
 								);
 
-								if let Some(Kind) = Api.provider_kind {
+								if let Some(Kind) = API.provider_kind {
 									Kind_Mapped += 1;
 
 									let Descriptor = Catalog
@@ -824,28 +824,28 @@ mod Active {
 										.expect("mapped kind descriptor");
 
 									assert_eq!(
-										Api.feature_surface,
+										API.feature_surface,
 										Descriptor.feature_surface
 									);
 
 									assert_eq!(
-										Api.invocation_method,
+										API.invocation_method,
 										Descriptor.primary_invocation
 									);
 								}
 
-								if let Some(Protocol) = &Api.protocol {
+								if let Some(Protocol) = &API.protocol {
 									Protocol_Mapped += 1;
 
 									assert!(
 										Catalog.protocol(Protocol).is_some(),
 										"{} maps to missing protocol {Protocol}",
-										Api.key
+										API.key
 									);
 								}
 							}
 
-							assert_eq!(Api_Keys.len(), 49);
+							assert_eq!(API_Keys.len(), 49);
 
 							assert_eq!(Kind_Mapped, 33);
 
@@ -854,7 +854,7 @@ mod Active {
 							assert_eq!(Kind_Mapped + Protocol_Mapped, 49);
 
 							assert!(
-								Api_Keys
+								API_Keys
 									.windows(2)
 									.all(|Pair| Pair[0] < Pair[1]),
 								"API rows must be sorted by unique key"
@@ -1202,11 +1202,11 @@ mod Active {
 								Embeddings.has_method("$provideEmbeddings")
 							);
 
-							let Ai = Catalog
+							let AI = Catalog
 								.protocol("ExtHostAiEmbeddingVector")
 								.expect("AI embedding vector protocol");
 
-							assert!(Ai.has_method("$provideAiEmbeddingVector"));
+							assert!(AI.has_method("$provideAiEmbeddingVector"));
 
 							let Expected_Protocols = [
 								(
@@ -1280,24 +1280,24 @@ mod Active {
 							assert_eq!(Expected_Protocols.len(), 16);
 
 							for (Key, Protocol) in Expected_Protocols {
-								let Api =
+								let API =
 									Catalog.api(Key).unwrap_or_else(|| {
 										panic!("missing registration API {Key}")
 									});
 
 								assert_eq!(
-									Api.provider_kind, None,
+									API.provider_kind, None,
 									"{Key} must not invent a kind"
 								);
 
 								assert_eq!(
-									Api.protocol.as_deref(),
+									API.protocol.as_deref(),
 									Some(Protocol),
 									"{Key}"
 								);
 
 								assert!(
-									Api.gaps.is_empty(),
+									API.gaps.is_empty(),
 									"{Key} must have no API gap"
 								);
 
@@ -1311,31 +1311,31 @@ mod Active {
 							// provider kind from the manifest reverse request
 							// `$provideFileDecoration`, so its registration API
 							// maps to the kind instead of the protocol.
-							let Decoration_Api = Catalog
+							let Decoration_API = Catalog
 								.api("window.registerFileDecorationProvider")
 								.expect("file decoration API row");
 
 							assert_eq!(
-								Decoration_Api.provider_kind,
+								Decoration_API.provider_kind,
 								Some(ProviderType::Enum::FileDecoration)
 							);
 
-							assert_eq!(Decoration_Api.protocol, None);
+							assert_eq!(Decoration_API.protocol, None);
 
 							assert_eq!(
-								Decoration_Api.invocation_method,
+								Decoration_API.invocation_method,
 								Some("$provideFileDecoration")
 							);
 
 							assert_eq!(
-								Decoration_Api.feature_surface,
+								Decoration_API.feature_surface,
 								Some(
 									"VSCodeAPI/window/\
 									 registerFileDecorationProvider"
 								)
 							);
 
-							assert!(Decoration_Api.gaps.is_empty());
+							assert!(Decoration_API.gaps.is_empty());
 						}
 					},
 				),

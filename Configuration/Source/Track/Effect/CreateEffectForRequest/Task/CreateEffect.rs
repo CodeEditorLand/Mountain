@@ -354,7 +354,7 @@ mod Test {
 
 		assert!(Spec.Shell);
 
-		assert_eq!(Spec.Cwd.as_deref(), Some("/tmp/project"));
+		assert_eq!(Spec.CWD.as_deref(), Some("/tmp/project"));
 
 		assert_eq!(ShellLine(&Spec), "npm run build");
 	}

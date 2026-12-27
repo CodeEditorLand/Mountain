@@ -436,8 +436,8 @@ impl Keybinding::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let Command = Rule
 			.get("command")
-			.or_else(|| Rule.get("CommandId"))
 			.or_else(|| Rule.get("CommandID"))
+			.or_else(|| Rule.get("CommandId"))
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -518,8 +518,8 @@ impl Keybinding::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		let Command = Rule
 			.get("command")
-			.or_else(|| Rule.get("CommandId"))
 			.or_else(|| Rule.get("CommandID"))
+			.or_else(|| Rule.get("CommandId"))
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();

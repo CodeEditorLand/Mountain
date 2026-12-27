@@ -20,12 +20,12 @@
 //!     the bounded history read surface),
 //!   - `export` (resolved through `Export::FormatOf`; switches the query to an
 //!     export envelope).
-//! - `Spec::UriMatches(Owner, Uri)` applies owner, exact URI, scheme, authority
+//! - `Spec::URIMatches(Owner, URI)` applies owner, exact URI, scheme, authority
 //!   and workspace-folder scoping.
-//! - `Spec::MarkerMatches(Owner, Uri, Marker)` applies the severity cap,
+//! - `Spec::MarkerMatches(Owner, URI, Marker)` applies the severity cap,
 //!   source/code/tag predicates and suppression (all configured criteria must
 //!   pass).
-//! - `Spec::IsSuppressed(Owner, Uri, Marker)` reports whether a suppression
+//! - `Spec::IsSuppressed(Owner, URI, Marker)` reports whether a suppression
 //!   rule rejects the marker, independent of the other predicates.
 //! - `Spec::DropsEmptyResources()` is true when a marker predicate or at least
 //!   one suppression rule is active, in which case empty resource groups are
@@ -45,7 +45,7 @@
 pub(crate) struct Spec {
 	/// Canonical resource URI key, when `uri` (or the legacy string form) is
 	/// given.
-	pub UriKey:Option<String>,
+	pub URIKey:Option<String>,
 
 	/// Maximum marker severity kept (8 Error, 4 Warning, 2 Information,
 	/// 1 Hint).
@@ -109,13 +109,13 @@ impl Spec {
 
 		let Some(Map) = FilterValue.as_object() else {
 			// Legacy form: the filter value itself is the resource URI.
-			Spec.UriKey = Some(UriKeyOf(FilterValue)?);
+			Spec.URIKey = Some(URIKeyOf(FilterValue)?);
 
 			return Ok(Spec);
 		};
 
-		Spec.UriKey = match Map.get("uri") {
-			Some(UriValue) => Some(UriKeyOf(UriValue)?),
+		Spec.URIKey = match Map.get("uri") {
+			Some(URIValue) => Some(URIKeyOf(URIValue)?),
 
 			None => None,
 		};
@@ -169,7 +169,7 @@ impl Spec {
 
 		Owner:&str,
 
-		Uri:&str,
+		URI:&str,
 
 		Marker:&MarkerDataDTO,
 	) -> bool {
@@ -213,7 +213,7 @@ impl Spec {
 			}
 		}
 
-		if self.IsSuppressed(Owner, Uri, Marker) {
+		if self.IsSuppressed(Owner, URI, Marker) {
 			return false;
 		}
 
@@ -226,7 +226,7 @@ impl Spec {
 
 		Owner:&str,
 
-		Uri:&str,
+		URI:&str,
 
 		Marker:&MarkerDataDTO,
 	) -> bool {
@@ -234,25 +234,25 @@ impl Spec {
 			return false;
 		}
 
-		self.Suppression.iter().any(|Rule| Rule.Matches(Owner, Uri, Marker))
+		self.Suppression.iter().any(|Rule| Rule.Matches(Owner, URI, Marker))
 	}
 
 	/// True when the owner/resource passes the owner, URI, scheme, authority
 	/// and workspace-folder scoping.
-	pub(crate) fn UriMatches(&self, Owner:&str, Uri:&str) -> bool {
+	pub(crate) fn URIMatches(&self, Owner:&str, URI:&str) -> bool {
 		if let Some(Owners) = &self.Owners {
 			if !Owners.iter().any(|Each| Each.as_str() == Owner) {
 				return false;
 			}
 		}
 
-		if let Some(UriKey) = &self.UriKey {
-			if UriKey.as_str() != Uri {
+		if let Some(URIKey) = &self.URIKey {
+			if URIKey.as_str() != URI {
 				return false;
 			}
 		}
 
-		let (Scheme, Authority) = SplitUri(Uri);
+		let (Scheme, Authority) = SplitURI(URI);
 
 		if let Some(Schemes) = &self.Schemes {
 			if !Schemes
@@ -270,7 +270,7 @@ impl Spec {
 		}
 
 		if let Some(Folders) = &self.WorkspaceFolders {
-			if !Folders.iter().any(|Folder| UriUnder(Uri, Folder)) {
+			if !Folders.iter().any(|Folder| URIUnder(URI, Folder)) {
 				return false;
 			}
 		}
@@ -288,8 +288,8 @@ impl Spec {
 	}
 }
 
-fn UriKeyOf(UriValue:&Value) -> Result<String, Error_Common::Enum> {
-	crate::VSCode::base::common::uri::URI::from::Fn(UriValue)
+fn URIKeyOf(URIValue:&Value) -> Result<String, Error_Common::Enum> {
+	crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
 		.map(|URL| URL.to_string())
 }
 
@@ -410,11 +410,11 @@ fn HistoryQueryOf(
 	}
 }
 
-fn SplitUri(Uri:&str) -> (&str, &str) {
-	let (Scheme, Rest) = match Uri.split_once(':') {
+fn SplitURI(URI:&str) -> (&str, &str) {
+	let (Scheme, Rest) = match URI.split_once(':') {
 		Some((Scheme, Rest)) => (Scheme, Rest),
 
-		None => ("", Uri),
+		None => ("", URI),
 	};
 
 	let Rest = match Rest.strip_prefix("//") {
@@ -435,16 +435,16 @@ fn SplitUri(Uri:&str) -> (&str, &str) {
 	)
 }
 
-fn UriUnder(Uri:&str, Base:&str) -> bool {
+fn URIUnder(URI:&str, Base:&str) -> bool {
 	if Base.is_empty() {
 		return true;
 	}
 
-	if Uri == Base {
+	if URI == Base {
 		return true;
 	}
 
-	let Some(Rest) = Uri.strip_prefix(Base) else {
+	let Some(Rest) = URI.strip_prefix(Base) else {
 		return false;
 	};
 

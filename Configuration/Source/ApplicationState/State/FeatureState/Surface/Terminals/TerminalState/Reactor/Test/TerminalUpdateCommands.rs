@@ -37,7 +37,7 @@ fn Fn() {
 		);
 
 		assert!(
-			State.UpdateCwd(7, std::path::PathBuf::from("/tmp/work")).await
+			State.UpdateCWD(7, std::path::PathBuf::from("/tmp/work")).await
 		);
 
 		assert_eq!(
@@ -58,7 +58,7 @@ fn Fn() {
 
 		assert_eq!(Outcome.Name, "pwsh");
 
-		assert_eq!(Outcome.Pid, 4242);
+		assert_eq!(Outcome.PID, 4242);
 
 		assert!(Outcome.Replay.is_empty());
 
@@ -71,7 +71,7 @@ fn Fn() {
 
 		assert_eq!(Again.Name, "pwsh");
 
-		assert_eq!(Again.Pid, 4242);
+		assert_eq!(Again.PID, 4242);
 
 		assert!(Again.Replay.is_empty());
 	});

@@ -159,14 +159,14 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 		summary
 			.gaps
 			.iter()
-			.filter(|gap| matches!(gap, Gap::ApiWithoutProviderKind { .. }))
+			.filter(|gap| matches!(gap, Gap::APIWithoutProviderKind { .. }))
 			.count(),
 		0
 	);
 
 	assert_eq!(summary.gap_count(), 7);
 
-	assert!(!summary.has_gap(&Gap::ApiWithoutProviderKind {
+	assert!(!summary.has_gap(&Gap::APIWithoutProviderKind {
 		api:"lm.registerMcpServerDefinitionProvider".to_string(),
 	}));
 

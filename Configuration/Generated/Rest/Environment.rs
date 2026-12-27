@@ -43,7 +43,7 @@ pub const ALL: &[(&str, &str)] = &[
     ("ProductNameShort", "FIDDEE"),
     ("ProductQuality", "development"),
     ("ProductServerApplicationName", "fiddee-server"),
-    ("ProductUrlProtocol", "fiddee"),
+    ("ProductURLProtocol", "fiddee"),
     ("ProductVersion", "1.118.0"),
     ("Record", "0"),
     ("Require", "20"),

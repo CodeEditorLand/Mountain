@@ -117,7 +117,7 @@ pub fn Fn<R:Runtime>(
 			})
 		},
 
-		"Terminal.GetProcessId" | "Terminal.GetProcessID" => {
+		"Terminal.GetProcessID" | "Terminal.GetProcessId" => {
 			effect!(run_time, {
 				let Provider:Arc<dyn Terminal::Provider::Trait> =
 					run_time.Environment.Require();
@@ -326,12 +326,12 @@ pub fn Fn<R:Runtime>(
 				let PID =
 					Parameters.get(1).and_then(Value::as_u64).unwrap_or(0);
 
-				let Cwd = StringAt(&Parameters, 2);
+				let CWD = StringAt(&Parameters, 2);
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://terminal/processId",
-					json!({ "cwd": Cwd, "id": ID, "pid": PID }),
+					json!({ "cwd": CWD, "id": ID, "pid": PID }),
 				);
 
 				Ok(json!(null))

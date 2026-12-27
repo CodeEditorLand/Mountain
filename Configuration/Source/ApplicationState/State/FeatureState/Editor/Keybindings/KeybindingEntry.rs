@@ -4,7 +4,7 @@
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Struct {
 	/// Command identifier (e.g. "workbench.action.files.save").
-	#[serde(rename = "CommandId", alias = "CommandID")]
+	#[serde(rename = "CommandID", alias = "CommandId")]
 	pub CommandID:String,
 
 	/// Key expression (e.g. "ctrl+s", "cmd+shift+p").

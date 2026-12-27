@@ -18,7 +18,7 @@ impl Struct {
 	/// with no mutex.
 	pub fn GetPendingRequests(&self) -> Vec<String> {
 		self.PendingUserInterfaceRequest
-			.Read(|Ids| Ids.iter().cloned().collect())
+			.Read(|IDs| IDs.iter().cloned().collect())
 	}
 }
 

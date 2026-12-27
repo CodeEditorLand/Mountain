@@ -19,7 +19,7 @@
 //!   `provider`/`support` case-insensitively); no explicit API-to-kind mapping
 //!   table exists. Rows unmatched to a kind map to a derived non-`ProviderType`
 //!   protocol descriptor (`Providers::Protocols`); rows matched by neither are
-//!   recorded as `Gap::ApiWithoutProviderKind`.
+//!   recorded as `Gap::APIWithoutProviderKind`.
 //! - `Catalog::Build()` derives protocol descriptors from the generated Rest
 //!   `Proxies` table, the generated transport manifest reverse routes and the
 //!   Water `RPC::METHODS` rows. They are separate from `ProviderType` kinds and
@@ -51,7 +51,7 @@
 //!   generated table knows it.
 //! - Descriptors are declared metadata, not behavioural proof.
 
-pub mod ApiDescriptor;
+pub mod APIDescriptor;
 
 pub mod Catalog;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Command::SourceControlManagement::Support::RepositoryCwd::Cwd: default working directory
+//! # LibraryMountain::Command::SourceControlManagement::Support::RepositoryCWD::CWD: default working directory
 //!
 //! ## Contract
 //!

@@ -22,17 +22,17 @@ pub(super) async fn Fn(PID:u32) -> Result<(), String> {
 			.to_string());
 	}
 
-	let PidText = PID.to_string();
+	let PIDText = PID.to_string();
 
 	#[cfg(windows)]
 	let Status = crate::ProcessManagement::HiddenCommand::Tokio("taskkill")
-		.args(["/PID", PidText.as_str(), "/T", "/F"])
+		.args(["/PID", PIDText.as_str(), "/T", "/F"])
 		.status()
 		.await;
 
 	#[cfg(not(windows))]
 	let Status = crate::ProcessManagement::HiddenCommand::Tokio("kill")
-		.args(["-TERM", PidText.as_str()])
+		.args(["-TERM", PIDText.as_str()])
 		.status()
 		.await;
 

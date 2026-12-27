@@ -175,7 +175,7 @@ fn Fn() {
 
 		assert!(!State.UpdateShellType(99, "bash".to_string()).await);
 
-		assert!(!State.UpdateCwd(99, std::path::PathBuf::from("/tmp")).await);
+		assert!(!State.UpdateCWD(99, std::path::PathBuf::from("/tmp")).await);
 
 		assert!(State.Start(99).await.is_none());
 

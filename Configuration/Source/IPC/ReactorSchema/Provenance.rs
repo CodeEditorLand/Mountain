@@ -19,7 +19,7 @@
 //!
 //! - Provenance records table membership, not row counts: duplicate rows share
 //!   one flag.
-//! - `VscodeApi` rows (`vscode-api.json`, `vscode.d.ts`) are canonical
+//! - `VSCodeAPI` rows (`vscode-api.json`, `vscode.d.ts`) are canonical
 //!   descriptors but not routing-catalog sources, so they record no entry here.
 //! - Reverse transport rows (`Reverse/<Key>/<Request|Notification>`) are
 //!   canonical descriptors but not routing-catalog sources, so they record no
@@ -44,16 +44,16 @@ impl Sources {
 	pub const EffectClaim:Self = Self(1 << 0);
 
 	/// Water generated RPC method row (`Generated::RPC::METHODS`).
-	pub const RpcMethod:Self = Self(1 << 1);
+	pub const RPCMethod:Self = Self(1 << 1);
 
 	/// Water generated dispatch row (`Generated::RPC::DISPATCH`).
-	pub const RpcDispatch:Self = Self(1 << 2);
+	pub const RPCDispatch:Self = Self(1 << 2);
 
 	/// Water generated handler row (`Generated::RPC::HANDLERS`).
-	pub const RpcHandler:Self = Self(1 << 3);
+	pub const RPCHandler:Self = Self(1 << 3);
 
 	/// Water generated gap row (`Generated::RPC::GAPS`).
-	pub const RpcGap:Self = Self(1 << 4);
+	pub const RPCGap:Self = Self(1 << 4);
 
 	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).
 	pub const Descriptor:Self = Self(1 << 5);
@@ -65,10 +65,10 @@ impl Sources {
 	pub const fn All() -> Self {
 		Self(
 			Self::EffectClaim.0
-				| Self::RpcMethod.0
-				| Self::RpcDispatch.0
-				| Self::RpcHandler.0
-				| Self::RpcGap.0
+				| Self::RPCMethod.0
+				| Self::RPCDispatch.0
+				| Self::RPCHandler.0
+				| Self::RPCGap.0
 				| Self::Descriptor.0,
 		)
 	}
@@ -118,13 +118,13 @@ impl Provenance {
 	/// Create an empty provenance map.
 	pub fn new() -> Self { Self::default() }
 
-	/// Record one fact-table contribution for `Id`; repeated contributions
+	/// Record one fact-table contribution for `ID`; repeated contributions
 	/// union flags and keep the first non-empty owner, side, capability and
 	/// contract.
 	pub fn record(
 		&mut self,
 
-		Id:&str,
+		ID:&str,
 
 		Source:Sources,
 
@@ -136,7 +136,7 @@ impl Provenance {
 
 		Contract:Option<Contract>,
 	) {
-		let Record = self.entries.entry(Id.to_string()).or_insert_with(|| {
+		let Record = self.entries.entry(ID.to_string()).or_insert_with(|| {
 			Record {
 				owner:String::new(),
 
@@ -170,11 +170,11 @@ impl Provenance {
 	}
 
 	/// Look up the provenance record of one canonical id.
-	pub fn get(&self, Id:&str) -> Option<&Record> { self.entries.get(Id) }
+	pub fn get(&self, ID:&str) -> Option<&Record> { self.entries.get(ID) }
 
 	/// Every `(id, record)` pair sorted by id.
 	pub fn iter(&self) -> impl Iterator<Item = (&str, &Record)> + '_ {
-		self.entries.iter().map(|(Id, Record)| (Id.as_str(), Record))
+		self.entries.iter().map(|(ID, Record)| (ID.as_str(), Record))
 	}
 
 	/// Number of canonical ids with routing provenance.

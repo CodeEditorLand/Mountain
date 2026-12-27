@@ -87,7 +87,7 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 	let Git = Loaded.get("vscode.git").expect("git hydrated");
 
 	assert_eq!(
-		Git.EnabledApiProposals,
+		Git.EnabledAPIProposals,
 		vec![
 			"workspaceFolderLocations".to_string(),
 			"extensionsAny".to_string()
@@ -117,7 +117,7 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	let Emmet = Loaded.get("vscode.emmet").expect("emmet hydrated");
 
-	assert!(Emmet.EnabledApiProposals.is_empty());
+	assert!(Emmet.EnabledAPIProposals.is_empty());
 
 	assert_eq!(
 		serde_json::to_value(Emmet)
@@ -128,7 +128,7 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	let Bat = Loaded.get("vscode.bat").expect("bat hydrated");
 
-	assert!(Bat.EnabledApiProposals.is_empty());
+	assert!(Bat.EnabledAPIProposals.is_empty());
 
 	assert_eq!(
 		serde_json::to_value(Bat)

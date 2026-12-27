@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Build()` MUST register every source in the root precedence order
-//!   (`VscodeApi`, `VscodeDts`, `EffectClaim`, then `Rpc` under
+//!   (`VSCodeAPI`, `VSCodeDts`, `EffectClaim`, then `RPC` under
 //!   `Water_Generated`, `Descriptors` under `ReactorCommands`,
 //!   `DomainDescriptors` under `ReactorDomainCommands` and `Reverse` last) into
 //!   one id-keyed map and return `Schema::new` over its values, which sorts by
 //!   id and keeps one descriptor per id.
 //! - The same compilation pass records routing fact provenance for every
-//!   `EffectClaim`, `Rpc` and `Descriptors` row, including rows whose id is
+//!   `EffectClaim`, `RPC` and `Descriptors` row, including rows whose id is
 //!   already owned by an earlier schema source. `Reverse` rows record no
 //!   provenance, and `DomainDescriptors` rows record none either, so the
 //!   routing catalog keeps its inbound surface set.
@@ -53,14 +53,14 @@ impl Canonical {
 
 		let mut Provenance = ProvenanceMap::new();
 
-		super::VscodeApi::Collect(&mut Entries);
+		super::VSCodeAPI::Collect(&mut Entries);
 
-		super::VscodeDts::Collect(&mut Entries);
+		super::VSCodeDts::Collect(&mut Entries);
 
 		super::EffectClaim::Collect(&mut Entries, &mut Provenance);
 
 		#[cfg(feature = "Water_Generated")]
-		super::Rpc::Collect(&mut Entries, &mut Provenance);
+		super::RPC::Collect(&mut Entries, &mut Provenance);
 
 		#[cfg(feature = "ReactorCommands")]
 		super::Descriptors::Collect(&mut Entries, &mut Provenance);
@@ -99,7 +99,7 @@ impl Canonical {
 	pub fn summary() -> SchemaSummary { Self::Current().summary() }
 
 	/// Look up one descriptor of `Current()` by exact id.
-	pub fn find(Id:&str) -> Option<&'static Descriptor> {
-		Self::Current().find(Id)
+	pub fn find(ID:&str) -> Option<&'static Descriptor> {
+		Self::Current().find(ID)
 	}
 }

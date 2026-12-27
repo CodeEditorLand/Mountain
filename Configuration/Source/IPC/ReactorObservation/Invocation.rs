@@ -137,7 +137,7 @@ pub fn Remember(Command:&str, Attributes:SpanAttributes) {
 /// One handled-invocation receipt awaiting the wrapper's `Record::Invoke`.
 struct Receipt {
 	/// Tokio task that received the dispatch result.
-	task:Option<tokio::task::Id>,
+	task:Option<tokio::task::ID>,
 
 	/// Command handled by the coverage fallback.
 	command:String,

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Command::SourceControlManagement::Support::RepositoryCwd::Resolve: matching working directory
+//! # LibraryMountain::Command::SourceControlManagement::Support::RepositoryCWD::Resolve: matching working directory
 //!
 //! ## Contract
 //!

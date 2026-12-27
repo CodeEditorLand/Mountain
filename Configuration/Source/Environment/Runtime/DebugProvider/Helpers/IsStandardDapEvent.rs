@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::IsStandardDapEvent: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::IsStandardDAPEvent: leaf
 
 /// Returns whether `EventName` is a DAP event the workbench's raw debug
 /// session handles itself (and therefore not a custom session event).

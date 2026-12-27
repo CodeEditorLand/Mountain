@@ -42,7 +42,7 @@ impl MountainEnvironment {
 
 		let Include = TestRunRequest
 			.get("include")
-			.or_else(|| TestRunRequest.get("testIds"))
+			.or_else(|| TestRunRequest.get("testIDs"))
 			.cloned()
 			.unwrap_or_else(|| json!([ControllerIdentifier]));
 
@@ -165,7 +165,7 @@ impl MountainEnvironment {
 									"duration": Result.DurationMs,
 									"state": StateValue,
 									"taskId": "run",
-									"testId": Result.TestIdentifier,
+									"testID": Result.TestIdentifier,
 									"type": "state",
 								}));
 							}

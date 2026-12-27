@@ -57,7 +57,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Service.contains("GrpcRendererTransport"),
+		Service.contains("gRPCRendererTransport"),
 		"the renderer service must use the shared gRPC transport"
 	);
 

@@ -80,13 +80,13 @@ fn Fn() {
 			);
 		}
 
-		let Apis = State.GetEnabledProposedAPIs();
+		let APIs = State.GetEnabledProposedAPIs();
 
-		assert_eq!(Apis.len(), 32);
+		assert_eq!(APIs.len(), 32);
 
 		for Index in 0..32 {
 			assert_eq!(
-				Apis.get(&format!("ext-{Index}")).cloned(),
+				APIs.get(&format!("ext-{Index}")).cloned(),
 				Some(vec![format!("api-{Index}")]),
 				"missing ext-{Index}"
 			);

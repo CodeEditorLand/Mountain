@@ -586,7 +586,7 @@ pub fn Fn() -> Suite {
 
 	// Oracle: vs/base/test/common/uri.test.ts:576-581 (`URI.revive({
 	// scheme: '' }).scheme === ''`; revival skips validation) and
-	// vs/base/common/uri.ts:161-181 (`new Uri(components)` defaults every
+	// vs/base/common/uri.ts:161-181 (`new URI(components)` defaults every
 	// missing or falsy component with `|| _empty`).
 	Checks.push(Verify(
 		"revive-empty-scheme-stays-empty",
@@ -650,7 +650,7 @@ pub fn Fn() -> Suite {
 	));
 
 	// Oracle: vs/base/common/uri.ts:404-419 (`URI.revive` clones the
-	// components and `new Uri(components)` keeps extra fields; the cached
+	// components and `new URI(components)` keeps extra fields; the cached
 	// `external`, `fsPath` and `_sep` renderer state survives revival and an
 	// existing `$mid` is preserved).
 	Checks.push(Verify(
@@ -1114,40 +1114,40 @@ pub fn Fn() -> Suite {
 				);
 			}
 
-			let Uri = parse::Fn("https://go.microsoft.com/fwlink/?LinkId=518008");
+			let URI = parse::Fn("https://go.microsoft.com/fwlink/?LinkId=518008");
 
 			assert_eq!(
-				toString::Fn_With(&Uri, true),
+				toString::Fn_With(&URI, true),
 
 				"https://go.microsoft.com/fwlink/?LinkId=518008"
 			);
 
 			assert_eq!(
-				toString::Fn(&Uri),
+				toString::Fn(&URI),
 
 				"https://go.microsoft.com/fwlink/?LinkId%3D518008"
 			);
 
-			assert_eq!(parse::Fn(&toString::Fn(&Uri))["query"], Uri["query"]);
+			assert_eq!(parse::Fn(&toString::Fn(&URI))["query"], URI["query"]);
 
-			let Uri = parse::Fn(
+			let URI = parse::Fn(
 				"https://go.microsoft.com/fwlink/?LinkId=518008&foö&ké¥=üü",
 			);
 
 			assert_eq!(
-				toString::Fn_With(&Uri, true),
+				toString::Fn_With(&URI, true),
 
 				"https://go.microsoft.com/fwlink/?LinkId=518008&foö&ké¥=üü"
 			);
 
 			assert_eq!(
-				toString::Fn(&Uri),
+				toString::Fn(&URI),
 
 				"https://go.microsoft.com/fwlink/?LinkId%3D518008%26fo%C3%B6%26k%C3%A9%C2%A5%3D%C3%BC%C3%BC"
 			);
 
 			assert_eq!(
-				parse::Fn(&toString::Fn(&Uri))["query"],
+				parse::Fn(&toString::Fn(&URI))["query"],
 
 				json!("LinkId=518008&foö&ké¥=üü")
 			);
@@ -1204,7 +1204,7 @@ pub fn Fn() -> Suite {
 	// URI.fsPath
 	// ------------------------------------------------------------------
 
-	let FsPath = "VSCode::FileSystem::URI.fsPath";
+	let FSPath = "VSCode::FileSystem::URI.fsPath";
 
 	// Oracle: vs/base/test/common/uri.test.ts:32-48 (`file#fsPath
 	// (win-special)`), :51-60 (authority-only root), :207-215 (`parse`
@@ -1215,7 +1215,7 @@ pub fn Fn() -> Suite {
 	Checks.push(Windows_Only(
 		"fs-path-windows-spelling",
 
-		FsPath,
+		FSPath,
 
 		Family,
 
@@ -1277,7 +1277,7 @@ pub fn Fn() -> Suite {
 	// lowercases it).
 	Checks.push(Windows_Only(
 		"fs-path-keep-drive-letter-casing",
-		FsPath,
+		FSPath,
 		Family,
 		|| {
 			assert_eq!(
@@ -1317,7 +1317,7 @@ pub fn Fn() -> Suite {
 	// uri.test.ts:51-60, :338-341.
 	Checks.push(Windows_Only(
 		"fs-path-non-file-schemes-and-root",
-		FsPath,
+		FSPath,
 		Family,
 		|| {
 			assert_eq!(

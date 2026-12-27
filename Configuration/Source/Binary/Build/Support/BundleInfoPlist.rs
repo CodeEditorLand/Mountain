@@ -4,7 +4,7 @@
 //!
 //! - `Xml_Escape(Value) -> String`: escapes `&`, `<`, `>`, `"` and `'` for XML
 //!   text and attribute values.
-//! - `Url_Types(Schemes) -> String`: returns the `<key>CFBundleURLTypes</key>`
+//! - `URL_Types(Schemes) -> String`: returns the `<key>CFBundleURLTypes</key>`
 //!   plist fragment declaring one `CFBundleURLSchemes` array entry for every
 //!   valid scheme; scheme names are lowercased, duplicates collapse and invalid
 //!   names (anything outside `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`) are
@@ -15,7 +15,7 @@
 //!   `CFBundleURLTypes` is already declared. A plist without a closing
 //!   `</dict>`/`</plist>` is `Err`.
 //! - `Configured() -> String`: fragment for the runtime deep-link schemes
-//!   (`land` plus the configured `ProductUrlProtocol`) from
+//!   (`land` plus the configured `ProductURLProtocol`) from
 //!   `Binary::Host::DeepLink::Register::Schemes`.
 //!
 //! ## Limits
@@ -64,7 +64,7 @@ fn Normalized_Schemes(Schemes:&[String]) -> Vec<String> {
 }
 
 /// Builds the `CFBundleURLTypes` plist fragment for `Schemes`.
-pub fn Url_Types(Schemes:&[String]) -> String {
+pub fn URL_Types(Schemes:&[String]) -> String {
 	let Schemes = Normalized_Schemes(Schemes);
 
 	if Schemes.is_empty() {
@@ -90,7 +90,7 @@ pub fn Url_Types(Schemes:&[String]) -> String {
 
 /// Inserts the `CFBundleURLTypes` fragment into an existing XML plist.
 pub fn Merge_Into(Plist:&str, Schemes:&[String]) -> Result<String, String> {
-	let Fragment = Url_Types(Schemes);
+	let Fragment = URL_Types(Schemes);
 
 	if Fragment.is_empty() || Plist.contains("<key>CFBundleURLTypes</key>") {
 		return Ok(Plist.to_string());
@@ -123,12 +123,12 @@ pub fn Merge_Into(Plist:&str, Schemes:&[String]) -> Result<String, String> {
 
 /// `CFBundleURLTypes` fragment for the configured deep-link schemes.
 pub fn Configured() -> String {
-	Url_Types(&crate::Binary::Host::DeepLink::Register::Schemes::Fn())
+	URL_Types(&crate::Binary::Host::DeepLink::Register::Schemes::Fn())
 }
 
 #[cfg(test)]
 mod Test {
-	use super::{Configured, Merge_Into, Url_Types, Xml_Escape};
+	use super::{Configured, Merge_Into, URL_Types, Xml_Escape};
 
 	fn Schemes(Values:&[&str]) -> Vec<String> {
 		Values.iter().map(|Value| Value.to_string()).collect()
@@ -145,9 +145,9 @@ mod Test {
 	}
 
 	#[test]
-	fn Url_Types_Lists_Valid_Schemes_Once() {
+	fn URL_Types_Lists_Valid_Schemes_Once() {
 		let Fragment =
-			Url_Types(&Schemes(&["land", "FIDDEE", "land", "  fiddee  "]));
+			URL_Types(&Schemes(&["land", "FIDDEE", "land", "  fiddee  "]));
 
 		assert!(Fragment.contains("<key>CFBundleURLTypes</key>"));
 
@@ -163,8 +163,8 @@ mod Test {
 	}
 
 	#[test]
-	fn Url_Types_Skips_Invalid_Schemes() {
-		let Fragment = Url_Types(&Schemes(&[
+	fn URL_Types_Skips_Invalid_Schemes() {
+		let Fragment = URL_Types(&Schemes(&[
 			"land",
 			"1bad",
 			"has space",
@@ -180,9 +180,9 @@ mod Test {
 
 		assert!(!Fragment.contains("bad/scheme"));
 
-		assert_eq!(Url_Types(&Schemes(&["1bad", "has space", ""])), "");
+		assert_eq!(URL_Types(&Schemes(&["1bad", "has space", ""])), "");
 
-		assert_eq!(Url_Types(&[]), "");
+		assert_eq!(URL_Types(&[]), "");
 	}
 
 	#[test]

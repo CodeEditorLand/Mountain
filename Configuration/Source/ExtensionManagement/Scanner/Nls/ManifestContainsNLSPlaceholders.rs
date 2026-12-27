@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Scanner::Nls::ManifestContainsNLSPlaceholders: ManifestContainsNLSPlaceholders
+//! # LibraryMountain::ExtensionManagement::Scanner::NLS::ManifestContainsNLSPlaceholders: ManifestContainsNLSPlaceholders
 
 /// Walk a manifest value and return true as soon as any `%placeholder%` string
 /// is encountered. Used to decide whether a missing `package.nls.json` bundle

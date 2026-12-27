@@ -346,7 +346,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn ReplayAll_Orders_By_Terminal_Id() {
+	fn ReplayAll_Orders_By_Terminal_ID() {
 		let mut Shard = ReplayShard::new(16);
 
 		for (Terminal, Bytes) in

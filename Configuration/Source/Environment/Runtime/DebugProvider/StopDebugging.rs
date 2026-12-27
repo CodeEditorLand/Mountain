@@ -7,7 +7,7 @@
 //!   sender, stops any ext-host inline adapter through
 //!   `ExtHostDebugService.$stopDASession(handle)`, unregisters the session
 //!   (closing its stdin pipe), notifies Cocoon
-//!   `ExtHostDebugService.$acceptDebugSessionTerminated(sessionDto)` on the
+//!   `ExtHostDebugService.$acceptDebugSessionTerminated(sessionDTO)` on the
 //!   owning sidecar (default `cocoon-main`) and emits `sky://debug/sessionEnd`.
 //! - `MUST` tolerate unknown sessions and serialize/send/notify failures and
 //!   always return `Ok(())`.

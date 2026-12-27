@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::ReactorSchema::Rpc: descriptors from Water RPC tables
+//! # LibraryMountain::IPC::ReactorSchema::RPC: descriptors from Water RPC tables
 //!
 //! ## Contract
 //!
 //! - Every row of `Generated::RPC::METHODS`, `DISPATCH`, `HANDLERS` and `GAPS`
-//!   is registered under id = `Surface` with mechanism `ExtHostRpc`, plane from
-//!   the row side (`ExtHost` -> `ExtHostRpc`, `MainThread` -> `RendererMain`,
+//!   is registered under id = `Surface` with mechanism `ExtHostRPC`, plane from
+//!   the row side (`ExtHost` -> `ExtHostRPC`, `MainThread` -> `RendererMain`,
 //!   otherwise `Unknown`), namespace = `Shape`, no signature and the
 //!   conservative unknown contract.
 //! - `METHODS` rows carry name = `Method`, provider = row `Side`, source
@@ -15,10 +15,10 @@
 //!   `Water::RPC::HANDLERS`.
 //! - `GAPS` rows carry name = `Shape`, empty provider, source
 //!   `Water::RPC::GAPS`; their plane comes from the shape prefix.
-//! - Ids already registered by an earlier table or source keep that descriptor
+//! - IDs already registered by an earlier table or source keep that descriptor
 //!   unchanged.
-//! - Every row records its table provenance (`Sources::RpcMethod`,
-//!   `RpcDispatch`, `RpcHandler` or `RpcGap`) under its surface, with owner =
+//! - Every row records its table provenance (`Sources::RPCMethod`,
+//!   `RPCDispatch`, `RPCHandler` or `RPCGap`) under its surface, with owner =
 //!   `Shape` and side = the row side, even when an earlier source owns the
 //!   descriptor; repeated rows union flags and keep the first side.
 //!
@@ -50,7 +50,7 @@ pub fn Collect(
 	for Method in RPC::METHODS {
 		Provenance.record(
 			Method.Surface,
-			Sources::RpcMethod,
+			Sources::RPCMethod,
 			Method.Shape,
 			Some(Method.Side),
 			None,
@@ -62,7 +62,7 @@ pub fn Collect(
 			Descriptor {
 				id:Method.Surface.to_string(),
 				plane:Side_Plane(Method.Side),
-				mechanism:Mechanism::ExtHostRpc,
+				mechanism:Mechanism::ExtHostRPC,
 				namespace:Method.Shape.to_string(),
 				name:Method.Method.to_string(),
 				signature:None,
@@ -78,7 +78,7 @@ pub fn Collect(
 	for Dispatch in RPC::DISPATCH {
 		Provenance.record(
 			Dispatch.Surface,
-			Sources::RpcDispatch,
+			Sources::RPCDispatch,
 			Dispatch.Shape,
 			Some(Shape_Side(Dispatch.Shape)),
 			None,
@@ -90,7 +90,7 @@ pub fn Collect(
 			Descriptor {
 				id:Dispatch.Surface.to_string(),
 				plane:Side_Plane(Shape_Side(Dispatch.Shape)),
-				mechanism:Mechanism::ExtHostRpc,
+				mechanism:Mechanism::ExtHostRPC,
 				namespace:Dispatch.Shape.to_string(),
 				name:Dispatch.Method.to_string(),
 				signature:None,
@@ -106,7 +106,7 @@ pub fn Collect(
 	for Handler in RPC::HANDLERS {
 		Provenance.record(
 			Handler.Surface,
-			Sources::RpcHandler,
+			Sources::RPCHandler,
 			Handler.Shape,
 			Some(Handler.Side),
 			None,
@@ -118,7 +118,7 @@ pub fn Collect(
 			Descriptor {
 				id:Handler.Surface.to_string(),
 				plane:Side_Plane(Handler.Side),
-				mechanism:Mechanism::ExtHostRpc,
+				mechanism:Mechanism::ExtHostRPC,
 				namespace:Handler.Shape.to_string(),
 				name:Handler.Shape.to_string(),
 				signature:None,
@@ -134,7 +134,7 @@ pub fn Collect(
 	for Gap in RPC::GAPS {
 		Provenance.record(
 			Gap.Surface,
-			Sources::RpcGap,
+			Sources::RPCGap,
 			Gap.Shape,
 			Some(Shape_Side(Gap.Shape)),
 			None,
@@ -146,7 +146,7 @@ pub fn Collect(
 			Descriptor {
 				id:Gap.Surface.to_string(),
 				plane:Side_Plane(Shape_Side(Gap.Shape)),
-				mechanism:Mechanism::ExtHostRpc,
+				mechanism:Mechanism::ExtHostRPC,
 				namespace:Gap.Shape.to_string(),
 				name:Gap.Shape.to_string(),
 				signature:None,
@@ -163,7 +163,7 @@ pub fn Collect(
 /// Map a generated row `Side` label to its schema plane.
 pub fn Side_Plane(Side:&str) -> Plane {
 	match Side {
-		"ExtHost" => Plane::ExtHostRpc,
+		"ExtHost" => Plane::ExtHostRPC,
 
 		"MainThread" => Plane::RendererMain,
 

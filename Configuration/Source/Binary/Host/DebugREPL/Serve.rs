@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Stream>)`: reads newline-delimited requests until EOF, skips blank
 //!   lines, routes HTTP callback requests (first word `POST`/`OPTIONS`/`GET`)
-//!   to `Http::Handle` and closes that connection, answers every other
+//!   to `HTTP::Handle` and closes that connection, answers every other
 //!   non-empty line through `Answer::Fn` and writes exactly one reply line per
 //!   request, in order.
 //! - `MUST` bound input: a line longer than `MaxLine` (1 MiB) is drained and
@@ -59,8 +59,8 @@ pub(in super::super) fn Fn(mut Stream:TcpStream) {
 					continue;
 				}
 
-				if Http::Is(Trimmed) {
-					let _ = Http::Handle(Stream, &mut Reader, Trimmed);
+				if HTTP::Is(Trimmed) {
+					let _ = HTTP::Handle(Stream, &mut Reader, Trimmed);
 
 					return;
 				}
@@ -151,4 +151,4 @@ use std::{
 	net::TcpStream,
 };
 
-use super::{Answer, Http, Reply};
+use super::{Answer, HTTP, Reply};

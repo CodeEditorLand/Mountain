@@ -376,7 +376,7 @@ pub async fn Fn(
 
 		"logsLocation": DirectoryURL(&LogsLocation)?,
 
-		"parentPid": std::process::id(),
+		"parentPID": std::process::id(),
 
 		"quality": crate::LandFixTier::Resolve("ProductQuality")
 			.unwrap_or_else(|| String::from("development")),

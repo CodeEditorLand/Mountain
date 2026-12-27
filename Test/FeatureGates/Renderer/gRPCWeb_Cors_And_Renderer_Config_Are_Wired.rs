@@ -13,11 +13,11 @@ fn Fn() {
 
 	assert!(
 		Initialize.contains("accept_http1(true)")
-			&& Initialize.contains("GrpcWebLayer"),
-		"Vine Initialize must accept HTTP/1.1 and mount GrpcWebLayer"
+			&& Initialize.contains("gRPCWebLayer"),
+		"Vine Initialize must accept HTTP/1.1 and mount gRPCWebLayer"
 	);
 
-	let gRPCWeb = Read_Tree("Configuration/Source/Vine/Server/GrpcWeb");
+	let gRPCWeb = Read_Tree("Configuration/Source/Vine/Server/gRPCWeb");
 
 	for Marker in [
 		"application/grpc-web",
@@ -25,10 +25,10 @@ fn Fn() {
 		"ACCESS_CONTROL_ALLOW_HEADERS",
 		"grpc-status",
 		"TrailerFlag",
-		"GrpcWebLayer",
-		"GrpcWebBody",
+		"gRPCWebLayer",
+		"gRPCWebBody",
 	] {
-		assert!(gRPCWeb.contains(Marker), "GrpcWeb.rs missing {Marker}");
+		assert!(gRPCWeb.contains(Marker), "gRPCWeb.rs missing {Marker}");
 	}
 
 	let WindowBuild = Read(
@@ -56,7 +56,7 @@ fn Fn() {
 			&& Bridge.contains(
 				"CreategRPCChannelClient(ResolvegRPCClientOptions())"
 			),
-		"Sky LoadGrpcRendererClient must pass injected endpoint/token/shell"
+		"Sky LoadgRPCRendererClient must pass injected endpoint/token/shell"
 	);
 
 	let gRPC_Client = Read(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Scanner::Nls::ResolveNLSPlaceholdersInner: ResolveNLSPlaceholdersInner
+//! # LibraryMountain::ExtensionManagement::Scanner::NLS::ResolveNLSPlaceholdersInner: ResolveNLSPlaceholdersInner
 
 /// Internal NLS walker that also counts substitutions made vs. unresolved
 /// placeholders it saw, so the outer scanner can log a one-line summary per

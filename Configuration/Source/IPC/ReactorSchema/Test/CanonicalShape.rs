@@ -47,7 +47,7 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 	assert_eq!(Current.len(), Support::Expected_Total());
 
 	// `Canonical::find` delegates to the singleton.
-	let Example = Support::Api_Keys()
+	let Example = Support::API_Keys()
 		.into_iter()
 		.next()
 		.expect("at least one vscode-api key");
@@ -61,21 +61,21 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 }
 
 #[test]
-fn Ids_Are_Sorted_Unique_And_Findable() {
+fn IDs_Are_Sorted_Unique_And_Findable() {
 	let Current = Canonical::Current();
 
-	let Ids:Vec<&str> =
+	let IDs:Vec<&str> =
 		Current.iter().map(|Descriptor| Descriptor.id.as_str()).collect();
 
-	let mut Sorted = Ids.clone();
+	let mut Sorted = IDs.clone();
 
 	Sorted.sort_unstable();
 
 	Sorted.dedup();
 
-	assert_eq!(Ids, Sorted);
+	assert_eq!(IDs, Sorted);
 
-	for Window in Ids.windows(2) {
+	for Window in IDs.windows(2) {
 		assert!(
 			Window[0] < Window[1],
 			"ids not strictly ascending: {:?}",
@@ -215,7 +215,7 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 	// Mechanism families map to their expected planes.
 	for Descriptor in Current.iter() {
 		match Descriptor.mechanism {
-			Mechanism::VscodeApi => {
+			Mechanism::VSCodeAPI => {
 				assert_eq!(Descriptor.plane, Plane::RendererExtHost)
 			},
 
@@ -225,10 +225,10 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 			Mechanism::Descriptor => assert_eq!(Descriptor.plane, Plane::Wind),
 
-			Mechanism::ExtHostRpc => {
+			Mechanism::ExtHostRPC => {
 				assert!(matches!(
 					Descriptor.plane,
-					Plane::ExtHostRpc | Plane::RendererMain | Plane::Unknown
+					Plane::ExtHostRPC | Plane::RendererMain | Plane::Unknown
 				))
 			},
 

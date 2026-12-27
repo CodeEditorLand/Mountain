@@ -24,9 +24,9 @@ impl Default for Struct {
 
 			DebugSessions:Arc::new(BBTreeMap::new()),
 
-			NextDapSeq:Arc::new(AtomicU64::new(1)),
+			NextDAPSeq:Arc::new(AtomicU64::new(1)),
 
-			PendingDapRequests:Arc::new(Mutex::new(LocalBBTreeMap::new())),
+			PendingDAPRequests:Arc::new(Mutex::new(LocalBBTreeMap::new())),
 
 			ProvidedConfigurations:Arc::new(BBTreeMap::new()),
 

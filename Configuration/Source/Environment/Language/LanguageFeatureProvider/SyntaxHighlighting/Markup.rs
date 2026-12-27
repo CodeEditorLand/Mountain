@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source, IsHtml, Sink)` tokenizes HTML/XML: `<!-- ... -->` comments,
+//! - `Fn(Source, IsHTML, Sink)` tokenizes HTML/XML: `<!-- ... -->` comments,
 //!   `<![CDATA[ ... ]]>` sections as strings, `<!...>` declarations and
 //!   `<?...?>` processing instructions as keywords, tag delimiters and names
 //!   (`Tag`), attribute names (`Attribute`), `=` as operator, quoted attribute
 //!   values as strings (escapes not interpreted), unquoted values as strings,
 //!   `>`/`/>` as punctuation, and entity references (`&amp;`, `&#123;`,
 //!   `&#x1F;`) in text as constants.
-//! - With `IsHtml`, the body of an opening `<script>` tag (not self-closing) up
+//! - With `IsHTML`, the body of an opening `<script>` tag (not self-closing) up
 //!   to the case-insensitive `</script` is lexed with the JavaScript lexer, and
 //!   `<style>` up to `</style` with the CSS lexer; the closing tag itself is
 //!   lexed normally afterwards. XML has no implicit raw-text elements.
@@ -18,10 +18,10 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Code, Css, Languages::Language, Scan, Sink::Sink, Theme::Scope};
+use super::{Code, CSS, Languages::Language, Scan, Sink::Sink, Theme::Scope};
 
-/// Tokenizes `Source` as HTML (`IsHtml`) or XML.
-pub fn Fn(Source:&str, IsHtml:bool, Sink:&mut Sink) {
+/// Tokenizes `Source` as HTML (`IsHTML`) or XML.
+pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -250,11 +250,11 @@ pub fn Fn(Source:&str, IsHtml:bool, Sink:&mut Sink) {
 		Pos = Cursor;
 
 		// HTML raw-text elements: `<script>` is JavaScript, `<style>` is CSS.
-		if IsHtml && !Closing && !SelfClosing {
+		if IsHTML && !Closing && !SelfClosing {
 			let LowerName = Name.to_ascii_lowercase();
 
 			if LowerName == "script" || LowerName == "style" {
-				if let Some(Offset) = FindIgnoreAsciiCase(
+				if let Some(Offset) = FindIgnoreASCIICase(
 					Source,
 					Cursor,
 					&format!("</{}", LowerName),
@@ -265,7 +265,7 @@ pub fn Fn(Source:&str, IsHtml:bool, Sink:&mut Sink) {
 						if LowerName == "script" {
 							Code::Fn(Inner, Language::JavaScript, Sink);
 						} else {
-							Css::Fn(Inner, false, Sink);
+							CSS::Fn(Inner, false, Sink);
 						}
 					}
 
@@ -277,7 +277,7 @@ pub fn Fn(Source:&str, IsHtml:bool, Sink:&mut Sink) {
 						if LowerName == "script" {
 							Code::Fn(Inner, Language::JavaScript, Sink);
 						} else {
-							Css::Fn(Inner, false, Sink);
+							CSS::Fn(Inner, false, Sink);
 						}
 					}
 
@@ -339,7 +339,7 @@ fn FindUntil(Source:&str, From:usize, Needle:&str) -> Option<usize> {
 
 /// Absolute byte index of the first ASCII-case-insensitive occurrence of the
 /// already-lowercase `Needle` at or after `From`.
-fn FindIgnoreAsciiCase(Source:&str, From:usize, Needle:&str) -> Option<usize> {
+fn FindIgnoreASCIICase(Source:&str, From:usize, Needle:&str) -> Option<usize> {
 	Source
 		.get(From..)?
 		.to_ascii_lowercase()

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ResolveDapResponse: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ResolveDAPResponse: leaf
 
 /// Resolves a pending awaited DAP request when `Message` is a DAP `response`
 /// carrying `request_seq`; returns whether a waiter existed.
@@ -12,7 +12,7 @@ pub(crate) fn Fn(State:&Arc<ApplicationState>, Message:&Value) -> bool {
 		return false;
 	};
 
-	State.Feature.Debug.ResolvePendingDapRequest(Seq, Message)
+	State.Feature.Debug.ResolvePendingDAPRequest(Seq, Message)
 }
 
 /// Resolves a pending awaited DAP request when `Message` is a DAP `response`
@@ -33,7 +33,7 @@ pub(crate) async fn Fn(State:&Arc<ApplicationState>, Message:&Value) -> bool {
 		return false;
 	};
 
-	State.Feature.Debug.ResolvePendingDapRequest(Seq, Message).await
+	State.Feature.Debug.ResolvePendingDAPRequest(Seq, Message).await
 }
 
 use std::sync::Arc;

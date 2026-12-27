@@ -108,7 +108,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 	// Cocoon's `vscode.env.sessionID` fallback chain resolves to Mountain's
 	// session identity even before the extension-host handshake lands.
 	Environment.insert(
-		"CocoonSessionId".into(),
+		"CocoonSessionID".into(),
 		crate::ProcessManagement::InitializationData::Identity::SessionID::Fn()
 			.to_string(),
 	);
@@ -334,16 +334,16 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 		}
 	}
 
-	if let Ok(Cwd) = std::env::current_dir() {
-		Candidates.push(Cwd.join("Static/Application"));
+	if let Ok(CWD) = std::env::current_dir() {
+		Candidates.push(CWD.join("Static/Application"));
 
-		Candidates.push(Cwd.join("../Static/Application"));
+		Candidates.push(CWD.join("../Static/Application"));
 
-		Candidates.push(Cwd.join("Rest/Target/Microsoft/VSCode/out"));
+		Candidates.push(CWD.join("Rest/Target/Microsoft/VSCode/out"));
 
-		Candidates.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out"));
+		Candidates.push(CWD.join("../Rest/Target/Microsoft/VSCode/out"));
 
-		Candidates.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out"));
+		Candidates.push(CWD.join("Element/Rest/Target/Microsoft/VSCode/out"));
 	}
 
 	Candidates

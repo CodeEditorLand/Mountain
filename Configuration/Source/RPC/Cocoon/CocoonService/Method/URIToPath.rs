@@ -6,7 +6,7 @@ impl Struct {
 	/// Virtual schemes (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
 	/// unknown schemes return `None`, as do an absent URI and an empty value.
 	pub(in super::super) fn URIToPath(
-		uri_opt:Option<&Uri>,
+		uri_opt:Option<&URI>,
 	) -> Option<std::path::PathBuf> {
 		let value = uri_opt?.value.as_str();
 
@@ -58,7 +58,7 @@ impl Struct {
 				{
 					dev_log!(
 						"cocoon",
-						"[CocoonService] UriToPath: virtual scheme '{}' has \
+						"[CocoonService] URIToPath: virtual scheme '{}' has \
 						 no filesystem path: {}",
 						scheme,
 						value
@@ -69,7 +69,7 @@ impl Struct {
 
 				dev_log!(
 					"cocoon",
-					"warn: [CocoonService] UriToPath: unknown scheme '{}' - \
+					"warn: [CocoonService] URIToPath: unknown scheme '{}' - \
 					 refusing to treat as disk path: {}",
 					scheme,
 					value
@@ -84,7 +84,7 @@ impl Struct {
 	}
 }
 
-use Vine::Generated::Uri;
+use Vine::Generated::URI;
 
 use crate::dev_log;
 use super::super::Struct;

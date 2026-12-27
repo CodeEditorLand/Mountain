@@ -166,9 +166,9 @@ impl NotificationProgressActor {
 
 		let Active:VecDeque<ActiveSummary> = Items
 			.into_iter()
-			.map(|(Id, Item)| {
+			.map(|(ID, Item)| {
 				ActiveSummary {
-					Id:Id.clone(),
+					ID:ID.clone(),
 
 					Generation:Item.Generation,
 
@@ -207,7 +207,7 @@ impl NotificationProgressActor {
 	fn Push_Update(
 		&mut self,
 
-		Id:&str,
+		ID:&str,
 
 		Pending:&PendingUpdate,
 
@@ -217,7 +217,7 @@ impl NotificationProgressActor {
 			Channel:SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
 
 			Payload:json!({
-				"id": Id,
+				"id": ID,
 				"increment": Pending.Increment,
 				"message": Pending.Message,
 			}),
@@ -229,12 +229,12 @@ impl NotificationProgressActor {
 			self.Metrics.UpdatesEmitted.saturating_add(1);
 	}
 
-	/// Emits one end payload for `Id`.
-	fn Push_End(&mut self, Id:&str, Kind:EmitKind, out:&mut Outbox<Event>) {
+	/// Emits one end payload for `ID`.
+	fn Push_End(&mut self, ID:&str, Kind:EmitKind, out:&mut Outbox<Event>) {
 		out.push(Event::Emit {
 			Channel:SkyEvent::Enum::NotificationProgressEnd.AsStr(),
 
-			Payload:json!({ "id": Id }),
+			Payload:json!({ "id": ID }),
 
 			Kind,
 		});
@@ -246,24 +246,24 @@ impl NotificationProgressActor {
 			.Active
 			.iter()
 			.filter(|(_, Item)| Item.ExpiresAt <= Now)
-			.map(|(Id, _)| Id.clone())
+			.map(|(ID, _)| ID.clone())
 			.collect();
 
-		for Id in Expired {
-			let Some(mut Item) = self.Active.remove(&Id) else {
+		for ID in Expired {
+			let Some(mut Item) = self.Active.remove(&ID) else {
 				continue;
 			};
 
 			if let Some(Pending) = Item.Pending.take() {
-				self.Push_Update(&Id, &Pending, out);
+				self.Push_Update(&ID, &Pending, out);
 			}
 
 			self.Metrics.Expired = self.Metrics.Expired.saturating_add(1);
 
-			self.Push_End(&Id, EmitKind::Expired, out);
+			self.Push_End(&ID, EmitKind::Expired, out);
 
 			self.Note_History(HistoryEntry {
-				Id,
+				ID,
 
 				Generation:Item.Generation,
 
@@ -280,7 +280,7 @@ impl NotificationProgressActor {
 			.Active
 			.iter()
 			.min_by_key(|(_, Item)| Item.StartedSeq)
-			.map(|(Id, _)| Id.clone())
+			.map(|(ID, _)| ID.clone())
 		else {
 			return false;
 		};
@@ -298,7 +298,7 @@ impl NotificationProgressActor {
 		self.Push_End(&Oldest, EmitKind::Evicted, out);
 
 		self.Note_History(HistoryEntry {
-			Id:Oldest,
+			ID:Oldest,
 
 			Generation:Item.Generation,
 
@@ -318,7 +318,7 @@ impl Reactor for NotificationProgressActor {
 
 	fn handle(&mut self, command:Self::Command, out:&mut Outbox<Self::Event>) {
 		match command {
-			Command::Begin { Id, Title, Cancellable, Now, Reply } => {
+			Command::Begin { ID, Title, Cancellable, Now, Reply } => {
 				self.Expire_Due(Now, out);
 
 				if self.Closed {
@@ -337,15 +337,15 @@ impl Reactor for NotificationProgressActor {
 
 				let mut Restarted = false;
 
-				if let Some(mut Existing) = self.Active.remove(&Id) {
+				if let Some(mut Existing) = self.Active.remove(&ID) {
 					if let Some(Pending) = Existing.Pending.take() {
-						self.Push_Update(&Id, &Pending, out);
+						self.Push_Update(&ID, &Pending, out);
 					}
 
-					self.Push_End(&Id, EmitKind::End, out);
+					self.Push_End(&ID, EmitKind::End, out);
 
 					self.Note_History(HistoryEntry {
-						Id:Id.clone(),
+						ID:ID.clone(),
 
 						Generation:Existing.Generation,
 
@@ -373,7 +373,7 @@ impl Reactor for NotificationProgressActor {
 				self.NextGeneration = self.NextGeneration.saturating_add(1);
 
 				self.Active.insert(
-					Id.clone(),
+					ID.clone(),
 					ActiveItem {
 						Generation,
 
@@ -398,7 +398,7 @@ impl Reactor for NotificationProgressActor {
 
 					Payload:json!({
 						"cancellable": Cancellable,
-						"id": Id,
+						"id": ID,
 						"title": Title,
 					}),
 
@@ -416,7 +416,7 @@ impl Reactor for NotificationProgressActor {
 				let _ = Reply.send(Outcome);
 			},
 
-			Command::Update { Id, Message, Increment, Now, Reply } => {
+			Command::Update { ID, Message, Increment, Now, Reply } => {
 				self.Expire_Due(Now, out);
 
 				if self.Closed {
@@ -438,7 +438,7 @@ impl Reactor for NotificationProgressActor {
 				let Increment =
 					if Increment.is_finite() { Increment } else { 0.0 };
 
-				let Some(mut Item) = self.Active.remove(&Id) else {
+				let Some(mut Item) = self.Active.remove(&ID) else {
 					self.Metrics.Passthrough =
 						self.Metrics.Passthrough.saturating_add(1);
 
@@ -458,7 +458,7 @@ impl Reactor for NotificationProgressActor {
 
 					self.Metrics.Merged = self.Metrics.Merged.saturating_add(1);
 
-					self.Active.insert(Id, Item);
+					self.Active.insert(ID, Item);
 
 					self.Publish();
 
@@ -472,7 +472,7 @@ impl Reactor for NotificationProgressActor {
 						self.Metrics.Deduped =
 							self.Metrics.Deduped.saturating_add(1);
 
-						self.Active.insert(Id, Item);
+						self.Active.insert(ID, Item);
 
 						self.Publish();
 
@@ -493,11 +493,11 @@ impl Reactor for NotificationProgressActor {
 
 				self.Metrics.Queued = self.Metrics.Queued.saturating_add(1);
 
-				self.Active.insert(Id.clone(), Item);
+				self.Active.insert(ID.clone(), Item);
 
 				if Arm {
 					out.push(Event::ArmFlush {
-						Id,
+						ID,
 
 						Generation,
 
@@ -510,7 +510,7 @@ impl Reactor for NotificationProgressActor {
 				let _ = Reply.send(UpdateOutcome::Queued { Generation });
 			},
 
-			Command::End { Id, Now, Reply } => {
+			Command::End { ID, Now, Reply } => {
 				self.Expire_Due(Now, out);
 
 				if self.Closed {
@@ -527,7 +527,7 @@ impl Reactor for NotificationProgressActor {
 					return;
 				}
 
-				let Some(mut Item) = self.Active.remove(&Id) else {
+				let Some(mut Item) = self.Active.remove(&ID) else {
 					self.Metrics.UnknownEnds =
 						self.Metrics.UnknownEnds.saturating_add(1);
 
@@ -544,7 +544,7 @@ impl Reactor for NotificationProgressActor {
 				let Generation = Item.Generation;
 
 				let Flushed = if let Some(Pending) = Item.Pending.take() {
-					self.Push_Update(&Id, &Pending, out);
+					self.Push_Update(&ID, &Pending, out);
 
 					true
 				} else {
@@ -553,10 +553,10 @@ impl Reactor for NotificationProgressActor {
 
 				self.Metrics.Ends = self.Metrics.Ends.saturating_add(1);
 
-				self.Push_End(&Id, EmitKind::End, out);
+				self.Push_End(&ID, EmitKind::End, out);
 
 				self.Note_History(HistoryEntry {
-					Id,
+					ID,
 
 					Generation,
 
@@ -570,7 +570,7 @@ impl Reactor for NotificationProgressActor {
 				let _ = Reply.send(EndOutcome::Ended { Generation, Flushed });
 			},
 
-			Command::Cancel { Id, Now, Reply } => {
+			Command::Cancel { ID, Now, Reply } => {
 				self.Expire_Due(Now, out);
 
 				if self.Closed {
@@ -587,7 +587,7 @@ impl Reactor for NotificationProgressActor {
 					return;
 				}
 
-				let Some(mut Item) = self.Active.remove(&Id) else {
+				let Some(mut Item) = self.Active.remove(&ID) else {
 					self.Metrics.Passthrough =
 						self.Metrics.Passthrough.saturating_add(1);
 
@@ -601,16 +601,16 @@ impl Reactor for NotificationProgressActor {
 				let Generation = Item.Generation;
 
 				if let Some(Pending) = Item.Pending.take() {
-					self.Push_Update(&Id, &Pending, out);
+					self.Push_Update(&ID, &Pending, out);
 				}
 
 				self.Metrics.Cancelled =
 					self.Metrics.Cancelled.saturating_add(1);
 
-				self.Push_End(&Id, EmitKind::Cancelled, out);
+				self.Push_End(&ID, EmitKind::Cancelled, out);
 
 				self.Note_History(HistoryEntry {
-					Id,
+					ID,
 
 					Generation,
 
@@ -624,7 +624,7 @@ impl Reactor for NotificationProgressActor {
 				let _ = Reply.send(CancelOutcome::Cancelled { Generation });
 			},
 
-			Command::FlushDue { Id, Generation, Now } => {
+			Command::FlushDue { ID, Generation, Now } => {
 				if self.Closed {
 					self.Metrics.StaleFlushes =
 						self.Metrics.StaleFlushes.saturating_add(1);
@@ -636,7 +636,7 @@ impl Reactor for NotificationProgressActor {
 
 				self.Expire_Due(Now, out);
 
-				let Some(mut Item) = self.Active.remove(&Id) else {
+				let Some(mut Item) = self.Active.remove(&ID) else {
 					self.Metrics.StaleFlushes =
 						self.Metrics.StaleFlushes.saturating_add(1);
 
@@ -649,7 +649,7 @@ impl Reactor for NotificationProgressActor {
 					self.Metrics.StaleFlushes =
 						self.Metrics.StaleFlushes.saturating_add(1);
 
-					self.Active.insert(Id, Item);
+					self.Active.insert(ID, Item);
 
 					self.Publish();
 
@@ -664,13 +664,13 @@ impl Reactor for NotificationProgressActor {
 					Item.LastEmitted =
 						Some((Pending.Message.clone(), Pending.Increment));
 
-					self.Push_Update(&Id, &Pending, out);
+					self.Push_Update(&ID, &Pending, out);
 
 					self.Metrics.Flushes =
 						self.Metrics.Flushes.saturating_add(1);
 				}
 
-				self.Active.insert(Id, Item);
+				self.Active.insert(ID, Item);
 
 				self.Publish();
 			},

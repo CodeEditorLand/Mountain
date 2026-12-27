@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Scanner::Nls: NLS bundle resolution
+//! # LibraryMountain::ExtensionManagement::Scanner::NLS: NLS bundle resolution
 //!
 //! ## Contract
 //!

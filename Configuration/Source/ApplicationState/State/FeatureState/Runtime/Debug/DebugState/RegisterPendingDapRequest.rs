@@ -1,17 +1,17 @@
-//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterPendingDapRequest: RegisterPendingDapRequest
+//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::RegisterPendingDAPRequest: RegisterPendingDAPRequest
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
-	pub fn RegisterPendingDapRequest(
+	pub fn RegisterPendingDAPRequest(
 		&self,
 
 		seq:u64,
 	) -> tokio::sync::oneshot::Receiver<serde_json::Value> {
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
-		self.PendingDapRequests.lock().insert(seq, Sender);
+		self.PendingDAPRequests.lock().insert(seq, Sender);
 
 		Receiver
 	}
@@ -21,7 +21,7 @@ impl Struct {
 impl Struct {
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
-	pub async fn RegisterPendingDapRequest(
+	pub async fn RegisterPendingDAPRequest(
 		&self,
 
 		seq:u64,

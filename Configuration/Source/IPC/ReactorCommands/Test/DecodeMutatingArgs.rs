@@ -110,13 +110,13 @@ fn Fn() {
 
 		// URI object inputs decode through PathExtraction without a second
 		// normalisation pass.
-		let UriArguments = vec![
+		let URIArguments = vec![
 			json!({ "scheme":"file", "fsPath":Source }),
 			json!({ "scheme":"file", "fsPath":Target }),
 		];
 
 		assert_eq!(
-			Decode::Fn::Fn(Wire, &UriArguments).unwrap().unwrap().path(),
+			Decode::Fn::Fn(Wire, &URIArguments).unwrap().unwrap().path(),
 			Source,
 			"{Label} URI"
 		);

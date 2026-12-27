@@ -12,9 +12,9 @@
 //!   entry (`DebugConfigurationProviders`) and in the ordered
 //!   `DebugConfigurationProviderLists` so a debug type can register several
 //!   providers (`GetDebugConfigurationProviders`).
-//! - `NextDapSequence`/`RegisterPendingDapRequest`/`ResolvePendingDapRequest`/
-//!   `CancelPendingDapRequest`: correlate awaited DAP responses by request
-//!   `seq`; `ResolvePendingDapRequest` returns whether a waiter existed.
+//! - `NextDAPSequence`/`RegisterPendingDAPRequest`/`ResolvePendingDAPRequest`/
+//!   `CancelPendingDAPRequest`: correlate awaited DAP responses by request
+//!   `seq`; `ResolvePendingDAPRequest` returns whether a waiter existed.
 //! - `SetDebugConfigurationProviderCapabilities`: updates the
 //!   `HasProvideMethod` / `HasResolveMethod` / `HasResolve2Method` flags on an
 //!   existing provider registration so `StartDebugging` can call

@@ -2877,7 +2877,7 @@ pub async fn Fn(
 				}))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Process_Get_Pid => Ok(json!(std::process::id())),
+			Store::Foundation::Vocabulary::IPC::Process_Get_PID => Ok(json!(std::process::id())),
 
 			Store::Foundation::Vocabulary::IPC::Process_Get_Exec_Path => {
 				Ok(json!(
@@ -4449,7 +4449,7 @@ pub async fn Fn(
 			// Returns the serialized list of all registered SCM providers
 			// through the SCM provider trait (single owner of provider
 			// serialization), avoiding a Cocoon round-trip.
-			Store::Foundation::Vocabulary::IPC::Scm_Get_Source_Controls => {
+			Store::Foundation::Vocabulary::IPC::SCM_Get_Source_Controls => {
 				use Common::SourceControlManagement::Provider::Trait as _;
 
 				let Provider:Arc<dyn Common::SourceControlManagement::Provider::Trait> =
@@ -4465,7 +4465,7 @@ pub async fn Fn(
 			// Records the active provider handle in ApplicationState so
 			// sky:replay-events and future Mountain-native SCM queries can
 			// surface the current focus without a Cocoon round-trip.
-			Store::Foundation::Vocabulary::IPC::Scm_Set_Active_Provider => {
+			Store::Foundation::Vocabulary::IPC::SCM_Set_Active_Provider => {
 				#[cfg(not(feature = "ReactorDiagnostics"))]
 				use std::sync::atomic::Ordering as AtomicOrdering;
 
@@ -4495,7 +4495,7 @@ pub async fn Fn(
 				Discard::Ack::Fn(Reason::New("SCM:ActiveProviderSet"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Scm_Create_Source_Control => {
+			Store::Foundation::Vocabulary::IPC::SCM_Create_Source_Control => {
 				forward_to_cocoon!("scm", command, Arguments)
 			},
 
@@ -5192,7 +5192,7 @@ fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
 /// emission of `Fn`; the tail builds the same name. Only the wire method name
 /// enters the name - arguments and error text never do.
 #[cfg(any(feature = "Telemetry", test))]
-fn IpcSpanName(command:&str, OutcomeOk:bool) -> String {
+fn IPCSpanName(command:&str, OutcomeOk:bool) -> String {
 	match OutcomeOk {
 		true => format!("land:mountain:ipc:{}", command),
 
@@ -5233,7 +5233,7 @@ fn EmitFastPathSpan(
 		return;
 	}
 
-	let SpanName = IpcSpanName(Command, OutcomeOk);
+	let SpanName = IPCSpanName(Command, OutcomeOk);
 
 	#[cfg(feature = "ReactorObservation")]
 	otel_span!(
@@ -5382,7 +5382,7 @@ struct DomainFastPathTier {
 /// `DomainFastPathApplies` keeps it on Echo.
 #[cfg(feature = "ReactorDomainCommands")]
 fn DomainFamilyTierOf(Wire:&str) -> Option<DomainFamilyTier> {
-	if Wire == Store::Foundation::Vocabulary::IPC::Scm_Create_Source_Control {
+	if Wire == Store::Foundation::Vocabulary::IPC::SCM_Create_Source_Control {
 		return None;
 	}
 
@@ -5667,7 +5667,7 @@ mod DomainFastPathTest {
 			Wire::Local_PTY_Get_Terminal_Layout_Info,
 			Wire::Local_PTY_Start,
 			Wire::Local_PTY_Set_Active,
-			Wire::Local_PTY_Set_Cwd,
+			Wire::Local_PTY_Set_CWD,
 			Wire::Local_PTY_Set_Interacted,
 			Wire::Local_PTY_Set_Shell_Integration_Active,
 			Wire::Local_PTY_Update_Property,
@@ -6079,13 +6079,13 @@ mod DomainFastPathTest {
 	#[test]
 	fn unconditionally_forwarded_scm_mutation_is_never_admitted() {
 		assert_eq!(
-			DomainFamilyTierOf(Wire::Scm_Create_Source_Control),
+			DomainFamilyTierOf(Wire::SCM_Create_Source_Control),
 			None,
 			"scm:createSourceControl always forwards to Cocoon on the Echo path"
 		);
 
 		assert!(!DomainFastPathApplies(
-			Wire::Scm_Create_Source_Control,
+			Wire::SCM_Create_Source_Control,
 			Native
 		));
 	}
@@ -6136,17 +6136,17 @@ mod DomainFastPathTest {
 
 #[cfg(test)]
 mod FastPathSpanTest {
-	use super::IpcSpanName;
+	use super::IPCSpanName;
 
 	#[test]
 	fn span_name_matches_the_ipc_convention() {
 		assert_eq!(
-			IpcSpanName("file:readFile", true),
+			IPCSpanName("file:readFile", true),
 			"land:mountain:ipc:file:readFile"
 		);
 
 		assert_eq!(
-			IpcSpanName("environment:get", true),
+			IPCSpanName("environment:get", true),
 			"land:mountain:ipc:environment:get"
 		);
 	}
@@ -6154,17 +6154,17 @@ mod FastPathSpanTest {
 	#[test]
 	fn only_failed_outcomes_carry_the_error_suffix() {
 		assert_eq!(
-			IpcSpanName("file:readFile", false),
+			IPCSpanName("file:readFile", false),
 			"land:mountain:ipc:file:readFile:error"
 		);
 
 		assert_eq!(
-			IpcSpanName("environment:get", false),
+			IPCSpanName("environment:get", false),
 			"land:mountain:ipc:environment:get:error"
 		);
 
 		assert!(
-			!IpcSpanName("environment:get", true).ends_with(":error"),
+			!IPCSpanName("environment:get", true).ends_with(":error"),
 			"successful fast-path spans keep the plain command name"
 		);
 	}

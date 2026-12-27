@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Host::DebugREPL::Http: localhost result callback for `eval`
+//! # LibraryMountain::Binary::Host::DebugREPL::HTTP: localhost result callback for `eval`
 //!
 //! ## Contract
 //!
@@ -82,11 +82,11 @@ pub fn Handle(
 		return Respond(&mut Stream, "405 Method Not Allowed");
 	}
 
-	let Id = match Path
+	let ID = match Path
 		.strip_prefix("/__repl__/result/")
 		.and_then(|Rest| Rest.parse::<u64>().ok())
 	{
-		Some(Id) => Id,
+		Some(ID) => ID,
 
 		None => return Respond(&mut Stream, "404 Not Found"),
 	};
@@ -100,7 +100,7 @@ pub fn Handle(
 	Reader.read_exact(&mut Body)?;
 
 	super::Callbacks::Complete(
-		Id,
+		ID,
 		match serde_json::from_slice::<Value>(&Body) {
 			Ok(Parsed) => super::Outcome::Decode(&Parsed),
 

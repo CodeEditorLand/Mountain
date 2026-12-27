@@ -44,18 +44,18 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 	assert_eq!(Codecs.iter().count(), Codecs.len());
 
-	let Ids:Vec<&str> =
+	let IDs:Vec<&str> =
 		Codecs.iter().map(|Method| Method.id.as_str()).collect();
 
-	let mut Sorted = Ids.clone();
+	let mut Sorted = IDs.clone();
 
 	Sorted.sort_unstable();
 
 	Sorted.dedup();
 
-	assert_eq!(Ids, Sorted);
+	assert_eq!(IDs, Sorted);
 
-	for Window in Ids.windows(2) {
+	for Window in IDs.windows(2) {
 		assert!(
 			Window[0] < Window[1],
 			"ids not strictly ascending: {Window:?}"
@@ -121,16 +121,16 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 	// Every canonical descriptor with a signature is represented, including
 	// synthesized command descriptors when `ReactorCommands` is enabled.
-	let Signed_Ids:BTreeSet<&str> = Schema
+	let Signed_IDs:BTreeSet<&str> = Schema
 		.iter()
 		.filter(|Descriptor| Descriptor.signature.is_some())
 		.map(|Descriptor| Descriptor.id.as_str())
 		.collect();
 
-	let Codec_Ids:BTreeSet<&str> =
+	let Codec_IDs:BTreeSet<&str> =
 		Codecs.iter().map(|Method| Method.id.as_str()).collect();
 
-	assert_eq!(Signed_Ids, Codec_Ids);
+	assert_eq!(Signed_IDs, Codec_IDs);
 
 	// `Current` is one shared instance equal to a fresh build.
 	assert!(std::ptr::eq(Codecs::Current(), Codecs::Current()));
@@ -301,7 +301,7 @@ fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
 }
 
 #[test]
-fn Vscode_Api_Examples_Found_At_Runtime() {
+fn VSCode_API_Examples_Found_At_Runtime() {
 	let Schema = Canonical::Current();
 
 	let Codecs = Codecs::From_Schema(Schema);
@@ -311,7 +311,7 @@ fn Vscode_Api_Examples_Found_At_Runtime() {
 	let mut Example:Option<(String, String)> = None;
 
 	for Descriptor in Schema.iter() {
-		if Descriptor.mechanism != Mechanism::VscodeApi {
+		if Descriptor.mechanism != Mechanism::VSCodeAPI {
 			continue;
 		}
 
@@ -336,10 +336,10 @@ fn Vscode_Api_Examples_Found_At_Runtime() {
 		}
 	}
 
-	let (Id, Param_Name) = Example
+	let (ID, Param_Name) = Example
 		.expect("a signed vscode-api row with one required string parameter");
 
-	let Method = Codecs.find(&Id).expect("codec for the example row");
+	let Method = Codecs.find(&ID).expect("codec for the example row");
 
 	assert_eq!(Method.params.len(), 1);
 

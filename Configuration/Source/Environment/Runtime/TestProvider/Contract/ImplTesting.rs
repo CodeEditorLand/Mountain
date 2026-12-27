@@ -217,7 +217,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		let Include = TestRunRequest
 			.get("include")
-			.or_else(|| TestRunRequest.get("testIds"))
+			.or_else(|| TestRunRequest.get("testIDs"))
 			.cloned()
 			.unwrap_or_else(|| json!([ControllerIdentifier.clone()]));
 
@@ -719,7 +719,7 @@ impl Testing::Trait for MountainEnvironment {
 			let mut Record = Result.clone();
 
 			if let Some(Object) = Record.as_object_mut() {
-				Object.insert("testId".to_string(), json!(TestID));
+				Object.insert("testID".to_string(), json!(TestID));
 
 				Object.insert("taskId".to_string(), json!("run"));
 			}
@@ -770,7 +770,7 @@ impl Testing::Trait for MountainEnvironment {
 				"duration": Record.get("duration").cloned().unwrap_or(Value::Null),
 				"state": StateValue,
 				"taskId": "run",
-				"testId": TestID,
+				"testID": TestID,
 				"type": "state",
 			}));
 
@@ -785,7 +785,7 @@ impl Testing::Trait for MountainEnvironment {
 						"state": StateValue,
 						"stateName": ResultStateName(StateValue),
 						"taskId": "run",
-						"testId": TestID,
+						"testID": TestID,
 					}),
 				)
 				.map_err(|Error| {
@@ -902,7 +902,7 @@ impl Testing::Trait for MountainEnvironment {
 						Object.insert("runId".to_string(), json!(RunID));
 
 						Object
-							.entry("testId".to_string())
+							.entry("testID".to_string())
 							.or_insert_with(|| json!(TestID));
 					}
 

@@ -50,7 +50,7 @@ pub fn Fn() -> Result<Value, String> {
 			},
 			"staticRules": [],
 			"wpadDhcp": {},
-			"wpadDns": {},
+			"wpadDNS": {},
 		}))
 	}
 

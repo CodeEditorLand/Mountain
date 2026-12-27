@@ -50,7 +50,7 @@ pub fn Fn() -> Suite {
 
 		let UpdateShellType = "Terminals::UpdateShellType";
 
-		let UpdateCwd = "Terminals::UpdateCwd";
+		let UpdateCWD = "Terminals::UpdateCWD";
 
 		let InstallAutoReply = "Terminals::InstallAutoReply";
 
@@ -317,14 +317,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-				Verify("update-cwd-existing-only", UpdateCwd, Family, || {
+				Verify("update-cwd-existing-only", UpdateCWD, Family, || {
 					let State = TerminalState::default();
 
 					Run(async {
 						State.AddOrUpdate(1, First.clone()).await;
 
 						assert!(
-							State.UpdateCwd(1, PathBuf::from("/tmp")).await
+							State.UpdateCWD(1, PathBuf::from("/tmp")).await
 						);
 
 						assert_eq!(
@@ -335,7 +335,7 @@ pub fn Fn() -> Suite {
 						);
 
 						assert!(
-							!State.UpdateCwd(99, PathBuf::from("/tmp")).await
+							!State.UpdateCWD(99, PathBuf::from("/tmp")).await
 						);
 
 						assert_eq!(State.Count(), 1);

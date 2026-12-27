@@ -204,7 +204,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"groupId": GroupID,
 					"index": Index,
 					"kind": 1,
-					"tabDto": TabSnapshotDTO(Tab),
+					"tabDTO": TabSnapshotDTO(Tab),
 				}),
 			));
 
@@ -246,7 +246,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"index": TargetIndex,
 					"kind": 3,
 					"oldIndex": CurrentIndex,
-					"tabDto": TabSnapshotDTO(Tab),
+					"tabDTO": TabSnapshotDTO(Tab),
 				}),
 			));
 
@@ -267,7 +267,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"groupId": GroupID,
 					"index": TargetIndex,
 					"kind": 0,
-					"tabDto": TabSnapshotDTO(Tab),
+					"tabDTO": TabSnapshotDTO(Tab),
 				}),
 			));
 
@@ -305,7 +305,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					"groupId": GroupID,
 					"index": Current.iter().position(|Each| Each == &Tab.ID).unwrap_or(0),
 					"kind": 2,
-					"tabDto": TabSnapshotDTO(Tab),
+					"tabDTO": TabSnapshotDTO(Tab),
 				}),
 			));
 		}

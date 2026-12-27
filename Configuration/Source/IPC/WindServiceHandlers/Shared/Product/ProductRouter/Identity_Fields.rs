@@ -13,7 +13,7 @@ pub(super) const Const:&[(&str, &str)] = &[
 	("quality", "ProductQuality"),
 	("serverApplicationName", "ProductServerApplicationName"),
 	("sharedDataFolderName", "ProductDataFolderName"),
-	("urlProtocol", "ProductUrlProtocol"),
+	("urlProtocol", "ProductURLProtocol"),
 	("version", "ProductVersion"),
 ];
 

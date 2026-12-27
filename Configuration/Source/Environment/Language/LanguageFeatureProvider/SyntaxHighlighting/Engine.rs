@@ -24,8 +24,8 @@ use Common::LanguageFeature::DTO::{
 
 use super::{
 	Code,
-	Css,
-	Json,
+	CSS,
+	JSON,
 	Languages::{Language, LanguageOf},
 	Limits::MAX_SOURCE_BYTES,
 	Markdown,
@@ -34,8 +34,8 @@ use super::{
 	Shell,
 	Sink::Sink,
 	Theme,
-	Toml,
-	Yaml,
+	TOML,
+	YAML,
 };
 
 /// Highlights `Source` for the VS Code language id `LanguageID`.
@@ -68,25 +68,25 @@ pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
 		| Language::CSharp
 		| Language::Java
 		| Language::Go
-		| Language::Sql => Code::Fn(Source, Language, Sink),
+		| Language::SQL => Code::Fn(Source, Language, Sink),
 
 		Language::Python => Python::Fn(Source, Sink),
 
 		Language::Shell => Shell::Fn(Source, Sink),
 
-		Language::Json => Json::Fn(Source, false, Sink),
+		Language::JSON => JSON::Fn(Source, false, Sink),
 
-		Language::Jsonc => Json::Fn(Source, true, Sink),
+		Language::JSONC => JSON::Fn(Source, true, Sink),
 
-		Language::Yaml => Yaml::Fn(Source, Sink),
+		Language::YAML => YAML::Fn(Source, Sink),
 
-		Language::Toml => Toml::Fn(Source, Sink),
+		Language::TOML => TOML::Fn(Source, Sink),
 
-		Language::Css => Css::Fn(Source, false, Sink),
+		Language::CSS => CSS::Fn(Source, false, Sink),
 
-		Language::Scss | Language::Less => Css::Fn(Source, true, Sink),
+		Language::Scss | Language::Less => CSS::Fn(Source, true, Sink),
 
-		Language::Html => Markup::Fn(Source, true, Sink),
+		Language::HTML => Markup::Fn(Source, true, Sink),
 
 		Language::Xml => Markup::Fn(Source, false, Sink),
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorSchema::Test::VscodeApiCoverage: every vscode-api row is a typed descriptor
+//! # LibraryMountain::IPC::ReactorSchema::Test::VSCodeAPICoverage: every vscode-api row is a typed descriptor
 //!
 //! ## Contract
 //!
@@ -27,7 +27,7 @@ use super::{
 fn Fn() {
 	let Current = Canonical::Current();
 
-	let Rows = Support::Api_Rows();
+	let Rows = Support::API_Rows();
 
 	assert!(!Rows.is_empty());
 
@@ -56,11 +56,11 @@ fn Fn() {
 			Mechanism::From_Label(&Facts::Text(Row, "Mechanism"))
 		);
 
-		assert_eq!(Descriptor.mechanism, Mechanism::VscodeApi);
+		assert_eq!(Descriptor.mechanism, Mechanism::VSCodeAPI);
 
 		let Namespace = Key.split('.').next().unwrap_or(&Key).to_string();
 
-		let Name = Support::Api_Name(&Key).to_string();
+		let Name = Support::API_Name(&Key).to_string();
 
 		assert_eq!(Descriptor.namespace, Namespace);
 

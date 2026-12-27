@@ -1,17 +1,17 @@
-//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::ResolvePendingDapRequest: ResolvePendingDapRequest
+//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugState::ResolvePendingDAPRequest: ResolvePendingDAPRequest
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
-	pub fn ResolvePendingDapRequest(
+	pub fn ResolvePendingDAPRequest(
 		&self,
 
 		seq:u64,
 
 		Message:&serde_json::Value,
 	) -> bool {
-		match self.PendingDapRequests.lock().remove(&seq) {
+		match self.PendingDAPRequests.lock().remove(&seq) {
 			Some(Sender) => Sender.send(Message.clone()).is_ok(),
 
 			None => false,
@@ -23,7 +23,7 @@ impl Struct {
 impl Struct {
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
-	pub async fn ResolvePendingDapRequest(
+	pub async fn ResolvePendingDAPRequest(
 		&self,
 
 		seq:u64,

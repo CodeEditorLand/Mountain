@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::ReactorProviders::Providers::ApiDescriptor: one registration API descriptor
+//! # LibraryMountain::Environment::Language::ReactorProviders::Providers::APIDescriptor: one registration API descriptor
 
 use Common::LanguageFeature::DTO::ProviderType;
 
@@ -6,7 +6,7 @@ use super::Gap::Gap;
 
 /// One `register*Provider` row from the Rest facts.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ApiDescriptor {
+pub struct APIDescriptor {
 	/// Dotted key, for example `languages.registerHoverProvider`.
 	pub key:String,
 

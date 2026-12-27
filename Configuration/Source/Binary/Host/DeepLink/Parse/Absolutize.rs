@@ -13,7 +13,7 @@
 
 /// Converts relative path arguments to absolute paths before forwarding.
 pub fn Fn(Args:&[OsString]) -> Vec<String> {
-	let Cwd = std::env::current_dir().ok();
+	let CWD = std::env::current_dir().ok();
 
 	let mut Out:Vec<String> = Vec::new();
 
@@ -25,13 +25,13 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		let Text = Token.to_string_lossy().into_owned();
 
 		if AfterDoubleDash {
-			Out.push(AbsolutizeValue::Fn(&Text, Cwd.as_deref()));
+			Out.push(AbsolutizeValue::Fn(&Text, CWD.as_deref()));
 
 			continue;
 		}
 
 		if ExpectValue {
-			Out.push(AbsolutizeValue::Fn(&Text, Cwd.as_deref()));
+			Out.push(AbsolutizeValue::Fn(&Text, CWD.as_deref()));
 
 			ExpectValue = false;
 
@@ -57,7 +57,7 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		if let Some(Rest) = Text.strip_prefix("--Folder=") {
 			Out.push(format!(
 				"--Folder={}",
-				AbsolutizeValue::Fn(Rest, Cwd.as_deref())
+				AbsolutizeValue::Fn(Rest, CWD.as_deref())
 			));
 
 			continue;
@@ -66,7 +66,7 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		if let Some(Rest) = Text.strip_prefix("--Workspace=") {
 			Out.push(format!(
 				"--Workspace={}",
-				AbsolutizeValue::Fn(Rest, Cwd.as_deref())
+				AbsolutizeValue::Fn(Rest, CWD.as_deref())
 			));
 
 			continue;
@@ -76,7 +76,7 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 			if let Some(Rest) = Text.strip_prefix("-F") {
 				Out.push(format!(
 					"-F{}",
-					AbsolutizeValue::Fn(Rest, Cwd.as_deref())
+					AbsolutizeValue::Fn(Rest, CWD.as_deref())
 				));
 
 				continue;
@@ -89,7 +89,7 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 			continue;
 		}
 
-		Out.push(AbsolutizeValue::Fn(&Text, Cwd.as_deref()));
+		Out.push(AbsolutizeValue::Fn(&Text, CWD.as_deref()));
 	}
 
 	Out

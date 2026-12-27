@@ -7,7 +7,7 @@
 //!   (`AllocateIdentifier`), revived-id bookkeeping (`InsertRevivedID`,
 //!   `PopRevivedID`), auto-reply rules (`InstallAutoReply`, `ClearAutoReplies`)
 //!   and per-terminal DTO updates (`UpdateTitle`, `UpdateShellType`,
-//!   `UpdateCwd`, `Start`, `AppendOutput`).
+//!   `UpdateCWD`, `Start`, `AppendOutput`).
 //! - `TerminalRegistryReactor::TerminalRegistryReactor`: typed
 //!   `Reactor::Actor::Reactor` that solely owns the terminal registry after
 //!   start. Its initial state is the snapshot supplied at spawn time.

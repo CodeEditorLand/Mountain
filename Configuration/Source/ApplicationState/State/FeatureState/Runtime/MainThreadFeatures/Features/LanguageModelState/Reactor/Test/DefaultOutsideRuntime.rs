@@ -13,7 +13,7 @@ fn Fn() {
 
 	assert!(State.EmbeddingProviders.IsEmpty());
 
-	assert!(State.AiEmbeddingVectorProviders.IsEmpty());
+	assert!(State.AIEmbeddingVectorProviders.IsEmpty());
 
 	assert!(State.RelatedInformationProviders.IsEmpty());
 

@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::ReactorSchema::VscodeDts: descriptors from `vscode-dts.json`
+//! # LibraryMountain::IPC::ReactorSchema::VSCodeDts: descriptors from `vscode-dts.json`
 //!
 //! ## Contract
 //!
 //! - Every `[namespace, name]` pair in the embedded `vscode-dts.json` `surface`
 //!   array becomes a descriptor with id = `namespace.name`, plane
-//!   `RendererExtHost`, mechanism `VscodeApi`, no signature, contract
+//!   `RendererExtHost`, mechanism `VSCodeAPI`, no signature, contract
 //!   `Contract::Event()` when the name starts with `onDid` and the conservative
 //!   unknown contract otherwise, empty provider, source `vscode.d.ts`, no
 //!   capability or fallback.
@@ -69,7 +69,7 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 			Descriptor {
 				id:format!("{Namespace}.{Name}"),
 				plane:Plane::RendererExtHost,
-				mechanism:Mechanism::VscodeApi,
+				mechanism:Mechanism::VSCodeAPI,
 				namespace:Namespace.to_string(),
 				name:Name.to_string(),
 				signature:None,

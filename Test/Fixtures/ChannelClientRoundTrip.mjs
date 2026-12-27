@@ -4,9 +4,9 @@
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
-const [IpcPath, BufferPath] = process.argv.slice(2);
+const [IPCPath, BufferPath] = process.argv.slice(2);
 
-const { IPCClient } = await import(pathToFileURL(IpcPath).href);
+const { IPCClient } = await import(pathToFileURL(IPCPath).href);
 
 const { VSBuffer } = await import(pathToFileURL(BufferPath).href);
 

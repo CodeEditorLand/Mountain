@@ -8,7 +8,7 @@
 //!   pipe, spawns an mpsc-fed writer task and a DAP-frame reader that emits
 //!   `sky://debug/dap-message` per message and, for DAP `output` events, also
 //!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, routes
-//!   each parsed message through `ObserveDapMessage`, and returns the sender.
+//!   each parsed message through `ObserveDAPMessage`, and returns the sender.
 //! - `MUST` reject a missing `path` with `InvalidArgument` (mechanism:
 //!   `Result`) and map connect failures to `IPCError`.
 //!
@@ -259,7 +259,7 @@ pub(crate) async fn Fn(
 			// Route every adapter message through the shared observer so
 			// stack item, console buffer and custom-event fan-out are
 			// recorded for pipe adapters too.
-			ObserveDapMessage(
+			ObserveDAPMessage(
 				&PipeReaderEnvironment,
 				&PipeReaderSessionID,
 				&Parsed,
@@ -301,7 +301,7 @@ use crate::{
 	Environment::{
 		DebugProvider::{
 			HandleAdapterExit::Fn as HandleAdapterExit,
-			ObserveDapMessage::Fn as ObserveDapMessage,
+			ObserveDAPMessage::Fn as ObserveDAPMessage,
 		},
 		MountainEnvironment::MountainEnvironment,
 	},

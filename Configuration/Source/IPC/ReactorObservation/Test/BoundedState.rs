@@ -34,7 +34,7 @@ fn FailureRingEvictsOldest() {
 	for Index in 0..100usize {
 		Ring.push(Failure::New(
 			format!("ReactorObservationTest:ring-{Index}"),
-			"NativeIpcFailed",
+			"NativeIPCFailed",
 			Index,
 		));
 	}

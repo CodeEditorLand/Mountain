@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Test: inbound RPC/notification safety tests
+//! # LibraryMountain::RPC::ReactorRPC::Test: inbound RPC/notification safety tests
 //!
 //! Pure classification, bounded-registry and hook tests: no Tauri application,
 //! Cocoon sidecar or live gRPC connection is required.
@@ -45,7 +45,7 @@
 
 use serde_json::Value;
 use tonic::Response;
-use Vine::Generated::{GenericResponse, RpcError};
+use Vine::Generated::{GenericResponse, RPCError};
 
 use super::{
 	Capacity,
@@ -90,7 +90,7 @@ fn ErrorResponse(
 	message:&str,
 ) -> Response<GenericResponse> {
 	Response::new(GenericResponse {
-		error:Some(RpcError {
+		error:Some(RPCError {
 			code,
 
 			data:Vec::new(),
@@ -194,7 +194,7 @@ fn GeneratedWaterRowsClassify() {
 
 	assert_eq!(
 		Classify::Fact(
-			"ExtHostRPC/MainThreadCommandsShape/$reactorRpcTestMissing",
+			"ExtHostRPC/MainThreadCommandsShape/$reactorRPCTestMissing",
 		)
 		.kind,
 		Kind::Unknown

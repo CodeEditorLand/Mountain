@@ -41,7 +41,7 @@ mod Test {
 	use crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn as Env_Proxy;
 
 	#[test]
-	fn Https_Uses_Https_Variable_And_Strips_Scheme() {
+	fn HTTPS_Uses_HTTPS_Variable_And_Strips_Scheme() {
 		let Env:BTreeMap<String, String> = [
 			("HTTP_PROXY".to_string(), "http://10.0.0.1:3128".to_string()),
 			(

@@ -17,7 +17,7 @@
 //!   `registerAiRelatedInformationProvider`,
 //!   `unregisterAiRelatedInformationProvider`, `getAiRelatedInformation`,
 //!   `registerAiSettingsSearchProvider`, `unregisterAiSettingsSearchProvider`,
-//!   `handleSearchResult` and the `startAiSettingsSearch` trigger).
+//!   `handleSearchResult` and the `startAISettingsSearch` trigger).
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect for each claimed method, or returns `None`
 //!   when the method is not in the set.
@@ -120,7 +120,7 @@
 //!   number[] }[]` so `ExtHostEmbeddings.computeEmbeddings` receives the
 //!   `vscode.Embedding[]` shape it expects; `countTokens` is the only caller of
 //!   `ExtHostChatProvider$provideTokenLength`.
-//! - AI settings search is started by the `startAiSettingsSearch` Track effect
+//! - AI settings search is started by the `startAISettingsSearch` Track effect
 //!   (`{ query, option }` or `[query, option]`), which sends
 //!   `ExtHostAiSettingsSearch$startSearch(handle, query, option)` to every
 //!   registered settings-search provider; the ext-host progress callback
@@ -129,18 +129,18 @@
 //!   SearchStarted -> ResultsStreamed, or SearchStarted -> Cancelled (during or
 //!   between provider calls) when a `searchId` is cancelled. Sky's
 //!   `InstallSearch` bridge wraps the workbench `IAiSettingsSearchService`
-//!   (exposed as `__CEL_SERVICES__.AiSettingsSearch` by Rest's
+//!   (exposed as `__CEL_SERVICES__.AISettingsSearch` by Rest's
 //!   `CELExposeAccessor`): it registers one bridge settings-search provider per
 //!   extension provider announced on
 //!   `sky://aiSettingsSearch/providerRegistered`/ `providerUnregistered`,
-//!   dispatches `startAiSettingsSearch` through `DispatchFrontendCommand` when
+//!   dispatches `startAISettingsSearch` through `DispatchFrontendCommand` when
 //!   the workbench starts a search, and feeds `sky://aiSettingsSearch/result`
 //!   payloads back into `IAiSettingsSearchService.handleSearchResult`. The
 //!   effect accepts an optional `searchId`, and a `{ cancel: true, searchId }`
 //!   dispatch on the same effect records the id in a process-wide cancellation
-//!   set so `SettingsSearch::StartAiSettingsSearch::Fn` stops before the next
+//!   set so `SettingsSearch::StartAISettingsSearch::Fn` stops before the next
 //!   provider. The cancel dispatch also wakes a per-search `watch` signal that
-//!   `SettingsSearch::StartAiSettingsSearch::Fn` passes to Vine's
+//!   `SettingsSearch::StartAISettingsSearch::Fn` passes to Vine's
 //!   `SendRequest::Cancellable` for the in-flight
 //!   `ExtHostAiSettingsSearch$startSearch` request; Vine sends
 //!   `CancelOperation` for that request id and Cocoon's request-scoped
@@ -211,7 +211,7 @@
 //! - `Models`: chat-model, embedding-model and tool helpers (`ChatModels`,
 //!   `Embeddings`, `Tools`).
 //! - `SettingsSearch`: AI settings-search fan-out and cancellation state
-//!   (`StartAiSettingsSearch`, `ReverseRequestCancellable`, `Cancellation`).
+//!   (`StartAISettingsSearch`, `ReverseRequestCancellable`, `Cancellation`).
 //! - `Values`: chat and embedding payload helpers.
 //!
 //! Schema index: this file declares its children and holds no definition of its

@@ -45,9 +45,9 @@ impl Handle {
 	pub fn new() -> Self {
 		Self {
 			Snapshot:Latest::new(Arc::new(PendingSnapshot {
-				PendingDapRequests:BBTreeSet::new(),
+				PendingDAPRequests:BBTreeSet::new(),
 
-				NextDapSeq:1,
+				NextDAPSeq:1,
 			})),
 
 			Actor:Arc::new(OnceCell::new()),
@@ -93,10 +93,10 @@ impl Handle {
 				 commands; sequence allocation skipped"
 			);
 
-			return self.Snapshot().NextDapSeq;
+			return self.Snapshot().NextDAPSeq;
 		}
 
-		Answer.await.unwrap_or_else(|_| self.Snapshot().NextDapSeq)
+		Answer.await.unwrap_or_else(|_| self.Snapshot().NextDAPSeq)
 	}
 
 	/// Transfers `sender` into the owning actor under `seq` and awaits the

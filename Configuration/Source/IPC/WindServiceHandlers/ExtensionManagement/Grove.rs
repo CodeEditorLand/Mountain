@@ -9,12 +9,12 @@
 //!     at `Arguments[0]` or a JSON string holding it) and answers a
 //!     `ServiceRegistrationResult` (`{success, service_id, error, timestamp}`)
 //!     with a fresh `service_id`;
-//!   - `grove:updateService`: `{serviceId, registration}` replaces a registered
+//!   - `grove:updateService`: `{serviceID, registration}` replaces a registered
 //!     service's registration;
-//!   - `grove:heartbeat`: `{serviceId, timestamp?}` refreshes `last_seen`;
-//!   - `grove:unregisterService`: `{serviceId}` removes the service;
-//!   - `grove:getServiceInfo`: `{serviceId}` returns the stored registration or
-//!     the placeholder `{name: serviceId, service_type: "ExtensionHost",
+//!   - `grove:heartbeat`: `{serviceID, timestamp?}` refreshes `last_seen`;
+//!   - `grove:unregisterService`: `{serviceID}` removes the service;
+//!   - `grove:getServiceInfo`: `{serviceID}` returns the stored registration or
+//!     the placeholder `{name: serviceID, service_type: "ExtensionHost",
 //!     version: "unknown", endpoint: "", capabilities: [], metadata: null}`;
 //!   - `grove:getAllServices`: returns the JSON array of registrations;
 //!   - any other `grove:*` command returns `None`.

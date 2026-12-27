@@ -99,7 +99,7 @@ pub struct Struct {
 
 	/// Whether the workbench has announced `localPty:start` for this terminal.
 	/// While false, PTY output is buffered but not emitted to Sky, because the
-	/// workbench has not yet inserted the `LocalPty` into its `_ptys` map and
+	/// workbench has not yet inserted the `LocalPTY` into its `_ptys` map and
 	/// would drop the first chunks (notably PowerShell's `ESC[6n` cursor
 	/// query, without which PSReadLine never draws a prompt).
 	#[serde(skip)]

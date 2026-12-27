@@ -126,7 +126,7 @@ pub enum Command {
 	},
 
 	/// Sets an existing terminal's current working directory.
-	UpdateCwd {
+	UpdateCWD {
 		/// Terminal identifier.
 		id:u64,
 

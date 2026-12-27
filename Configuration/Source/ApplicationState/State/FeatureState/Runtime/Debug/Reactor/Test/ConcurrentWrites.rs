@@ -73,17 +73,17 @@ fn Fn() {
 					.await
 					.expect("handle");
 
-				let Seq = State.NextDapSequence().await;
+				let Seq = State.NextDAPSequence().await;
 
 				Seqs.lock().expect("seq lock").push(Seq);
 
 				let Message = json!({ "request_seq": Seq });
 
-				assert!(State.ResolvePendingDapRequest(Seq, &Message).await);
+				assert!(State.ResolvePendingDAPRequest(Seq, &Message).await);
 
 				assert_eq!(
 					State
-						.RegisterPendingDapRequest(Seq)
+						.RegisterPendingDAPRequest(Seq)
 						.await
 						.await
 						.expect("response"),
@@ -103,11 +103,11 @@ fn Fn() {
 		assert_eq!(State.GetAllDebugConfigurationProviders().len(), 32);
 
 		for Index in 0..32u32 {
-			let Id = format!("bp-{Index:02}");
+			let ID = format!("bp-{Index:02}");
 
 			assert!(
-				State.GetBreakpoints().iter().any(|Raw| Raw["id"] == json!(Id)),
-				"missing breakpoint {Id}"
+				State.GetBreakpoints().iter().any(|Raw| Raw["id"] == json!(ID)),
+				"missing breakpoint {ID}"
 			);
 
 			let SessionID = format!("session-{Index:02}");
@@ -148,12 +148,12 @@ fn Fn() {
 
 		assert_eq!(Collected, (1..=32u64).collect::<Vec<_>>());
 
-		assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDapSeq), 33);
+		assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDAPSeq), 33);
 
 		assert!(
 			State
 				.Pending
-				.Read(|Snapshot| Snapshot.PendingDapRequests.is_empty())
+				.Read(|Snapshot| Snapshot.PendingDAPRequests.is_empty())
 		);
 	});
 }

@@ -207,14 +207,14 @@ pub(crate) fn KeyOf(
 
 		OwnerMap.len().hash(&mut Hasher);
 
-		let mut Uris:Vec<&String> = OwnerMap.keys().collect();
+		let mut URIs:Vec<&String> = OwnerMap.keys().collect();
 
-		Uris.sort();
+		URIs.sort();
 
-		for Uri in Uris {
-			Uri.hash(&mut Hasher);
+		for URI in URIs {
+			URI.hash(&mut Hasher);
 
-			if let Some(Markers) = OwnerMap.get(Uri) {
+			if let Some(Markers) = OwnerMap.get(URI) {
 				Markers.len().hash(&mut Hasher);
 
 				for Marker in Markers {

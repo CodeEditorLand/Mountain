@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::UiUpdateQueueSubscription: test_ui_update_queue_subscription
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::UIUpdateQueueSubscription: test_ui_update_queue_subscription
 
 use crate::IPC::WindAdvancedSync::UI::{
 	RealTimeUpdate::Struct as RealTimeUpdate,
 	WindAdvancedSync::Reactor::{
 		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
-		UiState::Handle::Handle as UiStateHandle,
+		UIState::Handle::Handle as UIStateHandle,
 	},
 };
 
@@ -17,9 +17,9 @@ fn test_ui_update_queue_subscription() {
 
 	Runtime.block_on(async {
 		// ---- UI state defaults and typed replacement -------------------
-		let Ui = UiStateHandle::new();
+		let UI = UIStateHandle::new();
 
-		let Initial = Ui.Snapshot();
+		let Initial = UI.Snapshot();
 
 		assert_eq!(Initial.theme, "default");
 
@@ -65,9 +65,9 @@ fn test_ui_update_queue_subscription() {
 
 		Next.layout.editor_groups.push("editor-1".to_string());
 
-		Ui.UpdateUIState(Next).await;
+		UI.UpdateUIState(Next).await;
 
-		let Updated = Ui.Snapshot();
+		let Updated = UI.Snapshot();
 
 		assert_eq!(Updated.theme, "dark");
 
@@ -93,7 +93,7 @@ fn test_ui_update_queue_subscription() {
 		assert!(Initial.layout.editor_groups.is_empty());
 
 		// The Read closure observes the published snapshot.
-		assert_eq!(Ui.Read(|State| State.theme.clone()), "dark");
+		assert_eq!(UI.Read(|State| State.theme.clone()), "dark");
 
 		// ---- Real-time updates: subscriptions, queue, drain ------------
 		let Updates = RealtimeUpdatesHandle::new();

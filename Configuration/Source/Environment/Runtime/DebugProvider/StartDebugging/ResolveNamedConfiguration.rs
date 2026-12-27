@@ -81,7 +81,7 @@ pub(crate) fn Fn(
 					&Base.join(".vscode").join("launch.json"),
 				) {
 					if let Ok(Parsed) =
-						serde_json::from_str::<Value>(&StripJsonc::Fn(&Text))
+						serde_json::from_str::<Value>(&StripJSONC::Fn(&Text))
 					{
 						if let Some(Items) = Parsed
 							.get("configurations")
@@ -123,4 +123,4 @@ use tauri::Emitter;
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-use super::StripJsonc;
+use super::StripJSONC;

@@ -7,13 +7,13 @@
 //!   Certificates are sorted by `(surface, family)`; exact surfaces and
 //!   families are sorted unique; equal reports therefore render byte-identical
 //!   text.
-//! - `Json()` renders `Of(Report::Current())`.
+//! - `JSON()` renders `Of(Report::Current())`.
 //! - `Exact_Surfaces(Report)` returns the sorted unique surfaces whose fidelity
 //!   in `Report` is `Exact`.
-//! - `Write(Target)` writes `Json()` to `Target`, creating parent directories.
+//! - `Write(Target)` writes `JSON()` to `Target`, creating parent directories.
 //! - `Artifact()` is the committed manifest path
 //!   `Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json`
-//!   under the Mountain crate root; `Write_Committed()` writes `Json()` there.
+//!   under the Mountain crate root; `Write_Committed()` writes `JSON()` there.
 //! - `Write_Requested()` calls `Write_Committed()` only when the environment
 //!   variable `LAND_CONFORMANCE_WRITE` equals `"1"`; otherwise it writes
 //!   nothing and returns `None`.
@@ -81,7 +81,7 @@
 //! - The canonical certificate beside the manifest attests recorded manifest
 //!   bytes only; refreshing the manifest still requires running the suites in
 //!   the full backend configuration with `LAND_CONFORMANCE_WRITE=1`.
-//! - `Json()`, `Write_Committed()` and `Write_Requested()` snapshot
+//! - `JSON()`, `Write_Committed()` and `Write_Requested()` snapshot
 //!   `Report::Current()` for the compiled feature set. A manifest refreshed in
 //!   one feature configuration (for example `ReactorBackend` with default
 //!   features) does not match a report compiled with different features; the
@@ -93,7 +93,7 @@
 
 use std::{
 	collections::BTreeSet,
-	path::{Path as FsPath, PathBuf},
+	path::{Path as FSPath, PathBuf},
 };
 
 use Reactor::{Conformance::Report as Conformance_Report, Routing::Fidelity};
@@ -102,7 +102,7 @@ use serde_json::json;
 /// Environment variable that enables rewriting the committed manifest.
 pub const Write_Environment:&str = "LAND_CONFORMANCE_WRITE";
 
-/// Manifest schema version emitted by `Of` and `Json`.
+/// Manifest schema version emitted by `Of` and `JSON`.
 pub const Schema_Version:u32 = 1;
 
 /// Path of the committed certificate manifest under the crate root.
@@ -228,15 +228,15 @@ pub fn Of(Report:&Conformance_Report) -> String {
 }
 
 /// Renders the manifest for `Report::Current()`.
-pub fn Json() -> String { Of(super::Current()) }
+pub fn JSON() -> String { Of(super::Current()) }
 
 /// Writes the current manifest to `Target`, creating parent directories.
-pub fn Write(Target:&FsPath) -> std::io::Result<()> {
+pub fn Write(Target:&FSPath) -> std::io::Result<()> {
 	if let Some(Parent) = Target.parent() {
 		std::fs::create_dir_all(Parent)?;
 	}
 
-	std::fs::write(Target, Json().as_bytes())
+	std::fs::write(Target, JSON().as_bytes())
 }
 
 /// Writes the current manifest to the committed artifact path.

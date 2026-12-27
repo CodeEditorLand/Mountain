@@ -432,7 +432,7 @@ pub(crate) async fn route(
 
 						let (StartName, StartPID) = match &Outcome {
 							Some(Started) => {
-								(Started.Name.clone(), Started.Pid)
+								(Started.Name.clone(), Started.PID)
 							},
 
 							None => (String::from("terminal"), 0),
@@ -529,8 +529,8 @@ pub(crate) async fn route(
 
 			// `ILocalPTYService.refreshProperty` - returns the current value
 			// of a PTY property. VS Code calls this for `ProcessID` (to show
-			// PID in the terminal tab tooltip) and `Cwd` (for smart basename).
-			// Property enum: 0=Cwd, 1=ProcessID, 2=Title, 3=OverrideName,
+			// PID in the terminal tab tooltip) and `CWD` (for smart basename).
+			// Property enum: 0=CWD, 1=ProcessID, 2=Title, 3=OverrideName,
 			// 4=ResolvedShellLaunchConfig, 5=ShellType
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Refresh_Property => {
 				use Common::{
@@ -546,8 +546,8 @@ pub(crate) async fn route(
 				if TerminalID == 0 {
 					Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
 				} else if PropID == 0 {
-					// TerminalProperty::Cwd - return last OSC 633 P;cwd= value
-					let Cwd = RunTime
+					// TerminalProperty::CWD - return last OSC 633 P;cwd= value
+					let CWD = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
@@ -558,7 +558,7 @@ pub(crate) async fn route(
 						.flatten()
 						.map(|P| P.to_string_lossy().into_owned());
 
-					Some(Ok(Cwd.map(|C| json!(C)).unwrap_or(Value::Null)))
+					Some(Ok(CWD.map(|C| json!(C)).unwrap_or(Value::Null)))
 				} else if PropID == 1 {
 					// TerminalProperty::ProcessID
 					let Provider:Arc<dyn Terminal::Provider::Trait> =
@@ -856,16 +856,16 @@ pub(crate) async fn route(
 			// OSC 633 P;cwd=<path> sequence from terminal output. Mountain
 			// forwards to Cocoon so `vscode.window.activeTerminal.
 			// shellIntegration.cwd` reflects the shell's current directory.
-			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Cwd => {
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Set_CWD => {
 				let TermID = M!(Arguments |> First |> Signed |> Default) as u64;
 
-				let Cwd = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
+				let CWD = M!(Arguments |> Key(1) |> Texted |> Default).to_string();
 
-				if !Cwd.is_empty() {
+				if !CWD.is_empty() {
 					// Persist CWD in ApplicationState. Lock, update, drop
 					// immediately.
 					#[cfg(not(feature = "ReactorTerminalState"))]
-					let _CwdPersisted = RunTime
+					let _CWDPersisted = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
@@ -873,26 +873,26 @@ pub(crate) async fn route(
 						.with_active_mut(|Map| {
 							Map.update(&TermID, |_, E| {
 								E.lock().CurrentWorkingDirectory =
-									Some(std::path::PathBuf::from(&Cwd));
+									Some(std::path::PathBuf::from(&CWD));
 							})
 						})
 						.is_some();
 
 					#[cfg(feature = "ReactorTerminalState")]
-					let _CwdPersisted = RunTime
+					let _CWDPersisted = RunTime
 						.Environment
 						.ApplicationState
 						.Feature
 						.Terminals
-						.UpdateCwd(
+						.UpdateCWD(
 							TermID,
-							std::path::PathBuf::from(&Cwd),
+							std::path::PathBuf::from(&CWD),
 						)
 						.await;
 
 					NotifyCocoon!(
 						"$acceptTerminalCwdChange",
-						serde_json::json!({ "id": TermID, "cwd": Cwd })
+						serde_json::json!({ "id": TermID, "cwd": CWD })
 					);
 				}
 
@@ -1090,11 +1090,11 @@ pub(crate) async fn route(
 
 			// Remaining localPty atoms.
 			"localPty:getCwd" => {
-				Some(Terminal::Session::PTYMisc::Get_Cwd::Fn(RunTime.clone(), &Arguments))
+				Some(Terminal::Session::PTYMisc::Get_CWD::Fn(RunTime.clone(), &Arguments))
 			},
 
 			"localPty:getInitialCwd" => {
-				Some(Terminal::Session::PTYMisc::Get_Initial_Cwd::Fn(RunTime.clone(), &Arguments))
+				Some(Terminal::Session::PTYMisc::Get_Initial_CWD::Fn(RunTime.clone(), &Arguments))
 			},
 
 			"localPty:clearBuffer" => {

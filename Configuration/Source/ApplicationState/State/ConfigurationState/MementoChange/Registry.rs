@@ -79,7 +79,7 @@ struct TargetListener {
 /// Shared per-`ConfigurationState` memento change registry.
 pub struct Struct {
 	/// Next identifier handed to a listener, flush hook or subscription.
-	NextId:AtomicU64,
+	NextID:AtomicU64,
 
 	/// Value-change listeners keyed by subscription identifier.
 	ValueListeners:RwLock<BBTreeMap<u64, ValueListener>>,
@@ -103,7 +103,7 @@ impl Struct {
 	/// Creates an empty registry.
 	pub fn new() -> Self {
 		Self {
-			NextId:AtomicU64::new(0),
+			NextID:AtomicU64::new(0),
 
 			ValueListeners:RwLock::new(BBTreeMap::new()),
 
@@ -118,7 +118,7 @@ impl Struct {
 	}
 
 	/// Allocates the next registry identifier.
-	fn Next(&self) -> u64 { self.NextId.fetch_add(1, Ordering::Relaxed) }
+	fn Next(&self) -> u64 { self.NextID.fetch_add(1, Ordering::Relaxed) }
 
 	/// Runs `Work` while holding the memento mutation gate and returns its
 	/// result.
@@ -145,14 +145,14 @@ impl Struct {
 
 		Callback:ValueCallback,
 	) -> Subscription {
-		let Id = self.Next();
+		let ID = self.Next();
 
 		let _ = self
 			.ValueListeners
 			.write()
-			.insert(Id, ValueListener { Scope, Key, Callback });
+			.insert(ID, ValueListener { Scope, Key, Callback });
 
-		Subscription::new(Arc::downgrade(self), Id)
+		Subscription::new(Arc::downgrade(self), ID)
 	}
 
 	/// Registers a target-change listener for an optional `Scope` filter.
@@ -163,14 +163,14 @@ impl Struct {
 
 		Callback:TargetCallback,
 	) -> Subscription {
-		let Id = self.Next();
+		let ID = self.Next();
 
 		let _ = self
 			.TargetListeners
 			.write()
-			.insert(Id, TargetListener { Scope, Callback });
+			.insert(ID, TargetListener { Scope, Callback });
 
-		Subscription::new(Arc::downgrade(self), Id)
+		Subscription::new(Arc::downgrade(self), ID)
 	}
 
 	/// Registers a persistence flush hook awaited by `FlushMemento`.
@@ -179,20 +179,20 @@ impl Struct {
 
 		Hook:FlushHook::Type,
 	) -> Subscription {
-		let Id = self.Next();
+		let ID = self.Next();
 
-		let _ = self.FlushHooks.write().insert(Id, Hook);
+		let _ = self.FlushHooks.write().insert(ID, Hook);
 
-		Subscription::new(Arc::downgrade(self), Id)
+		Subscription::new(Arc::downgrade(self), ID)
 	}
 
-	/// Removes the listener or hook registered under `Id`, if any.
-	pub fn Unsubscribe(&self, Id:u64) {
-		let _ = self.ValueListeners.write().remove(&Id);
+	/// Removes the listener or hook registered under `ID`, if any.
+	pub fn Unsubscribe(&self, ID:u64) {
+		let _ = self.ValueListeners.write().remove(&ID);
 
-		let _ = self.TargetListeners.write().remove(&Id);
+		let _ = self.TargetListeners.write().remove(&ID);
 
-		let _ = self.FlushHooks.write().remove(&Id);
+		let _ = self.FlushHooks.write().remove(&ID);
 	}
 
 	/// Returns a snapshot of registered flush hooks in registration order.
@@ -200,9 +200,9 @@ impl Struct {
 		let Hooks = self.FlushHooks.read();
 
 		let mut Entries:Vec<(u64, FlushHook::Type)> =
-			Hooks.iter().map(|(Id, Hook)| (*Id, Arc::clone(Hook))).collect();
+			Hooks.iter().map(|(ID, Hook)| (*ID, Arc::clone(Hook))).collect();
 
-		Entries.sort_by_key(|(Id, _)| *Id);
+		Entries.sort_by_key(|(ID, _)| *ID);
 
 		Entries.into_iter().map(|(_, Hook)| Hook).collect()
 	}

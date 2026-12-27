@@ -10,51 +10,51 @@
 //!     `Configuration::EnvironmentGet::Fn(RunTime, [key])` handler; detached,
 //!     reads `std::env::var(key)` and maps failures to `"Failed to get
 //!     environment variable: <error>"` and success to `json!(value)`;
-//!   - `LocalPtyAcknowledgeDataEvent`, `LocalPtyOrphanQuestionReply`,
-//!     `LocalPtyReduceConnectionGraceTime`, `LocalPtyUpdateIcon` and
-//!     `LocalPtyUpdateTitle` -> `Ack::Fn` with reason
+//!   - `LocalPTYAcknowledgeDataEvent`, `LocalPTYOrphanQuestionReply`,
+//!     `LocalPTYReduceConnectionGraceTime`, `LocalPTYUpdateIcon` and
+//!     `LocalPTYUpdateTitle` -> `Ack::Fn` with reason
 //!     `"Terminal:TerminalRouter"` (the same null acknowledgement the router's
 //!     inline arms produce);
-//!   - `LocalPtyGetBackendOS` -> the target-OS enum (`1` macOS, `2` Linux and
+//!   - `LocalPTYGetBackendOS` -> the target-OS enum (`1` macOS, `2` Linux and
 //!     every other target, `3` Windows), mirroring `TerminalRouter`'s
 //!     `#[cfg(target_os)]` mapping;
-//!   - `LocalPtyGetDefaultSystemShell`, `LocalPtyGetEnvironment` and
-//!     `LocalPtyGetProfiles` -> call the existing runtime-free
+//!   - `LocalPTYGetDefaultSystemShell`, `LocalPTYGetEnvironment` and
+//!     `LocalPTYGetProfiles` -> call the existing runtime-free
 //!     `LocalPTYGetDefaultShell::Fn`, `LocalPTYGetEnvironment::Fn` and
 //!     `LocalPTYGetProfiles::Fn` handlers directly;
-//!   - `LocalPtyGetLatency` and `LocalPtyGetPerformanceMarks` ->
+//!   - `LocalPTYGetLatency` and `LocalPTYGetPerformanceMarks` ->
 //!     `Ok(json!([]))`;
-//!   - `ProcessGetArch`, `ProcessGetCpuInfo`, `ProcessGetExecPath`,
-//!     `ProcessGetMemoryInfo`, `ProcessGetPid` and `ProcessGetPlatform`
+//!   - `ProcessGetArch`, `ProcessGetCPUInfo`, `ProcessGetExecPath`,
+//!     `ProcessGetMemoryInfo`, `ProcessGetPID` and `ProcessGetPlatform`
 //!     replicate the `MountainIPCInvoke` inline arms (architecture/platform
 //!     string mappings, `std::process::id()`, lossy `current_exe`, sysinfo
 //!     resident kilobytes in the Electron memory shape and the single-entry
 //!     `os.cpus()` shape);
 //!   - `WindowGetActiveWindowCount` -> `Ok(json!(1))`;
-//!   - `LocalPtyCreateProcess` calls
+//!   - `LocalPTYCreateProcess` calls
 //!     `LocalPTY::LocalPTYCreateProcess::Fn(RunTime, arguments)` with the
-//!     verbatim positional vector; `LocalPtyResize` calls
+//!     verbatim positional vector; `LocalPTYResize` calls
 //!     `LocalPTY::LocalPTYResize::Fn(RunTime, arguments)` the same way;
-//!   - `LocalPtyInput`, `LocalPtyWrite`, `LocalPtyProcessBinary` and
+//!   - `LocalPTYInput`, `LocalPTYWrite`, `LocalPTYProcessBinary` and
 //!     `TerminalSendText` call `Session::TerminalSendText::Fn(RunTime,
 //!     [terminal_id, text])`;
-//!   - `LocalPtyDispose`, `LocalPtyShutdown` and `TerminalDispose` call
+//!   - `LocalPTYDispose`, `LocalPTYShutdown` and `TerminalDispose` call
 //!     `Session::TerminalDispose::Fn(RunTime, [terminal_id])`;
-//!   - `LocalPtySpawn` and `TerminalCreate` call
+//!   - `LocalPTYSpawn` and `TerminalCreate` call
 //!     `Session::TerminalCreate::Fn(RunTime, [options])`;
 //!   - `TerminalShow` calls `Session::TerminalShow::Fn(RunTime, [terminal_id,
 //!     preserve_focus])`; `TerminalHide` calls
 //!     `Session::TerminalHide::Fn(RunTime, [terminal_id])`;
-//!   - `LocalPtyGetTerminalLayoutInfo` reads `terminal:layoutInfo` from the
+//!   - `LocalPTYGetTerminalLayoutInfo` reads `terminal:layoutInfo` from the
 //!     runtime's `Storage::Provider::Trait` and returns the stored JSON, or the
 //!     router's null ack when absent or unreadable (logging the read failure);
-//!   - `LocalPtySetTerminalLayoutInfo` writes `terminal:layoutInfo` through the
+//!   - `LocalPTYSetTerminalLayoutInfo` writes `terminal:layoutInfo` through the
 //!     same provider (ignoring the write result) and returns the router's null
 //!     ack;
-//!   - `LocalPtyListProcesses` mirrors the router's inline scan of
+//!   - `LocalPTYListProcesses` mirrors the router's inline scan of
 //!     `ApplicationState.Feature.Terminals.GetAll()` sorted by id into
 //!     `IProcessDetails` JSON objects;
-//!   - `LocalPtySerializeTerminalState` calls
+//!   - `LocalPTYSerializeTerminalState` calls
 //!     `Session::SerializeTerminalState::Fn(RunTime)`;
 //!   - `StorageClose` -> `Ack::Fn` with reason `"Storage:Closed"`;
 //!   - `StorageLogStorage { payload }` and `StorageOnDidChangeItems { payload
@@ -114,12 +114,12 @@
 //!     call the matching `Editor::UI::Keybinding::Keybinding*::Fn` handler with
 //!     the reconstructed positional arguments (`KeybindingGetAll` takes only
 //!     the runtime);
-//!   - `LocalPtyAttachToProcess` and `LocalPtyDetachFromProcess` call
+//!   - `LocalPTYAttachToProcess` and `LocalPTYDetachFromProcess` call
 //!     `Native::Terminal::LocalPTY::AttachToProcess::Fn(RunTime, arguments)`
 //!     and `DetachFromProcess::Fn(RunTime, arguments)` with the verbatim
 //!     argument vector;
-//!   - `LocalPtyRefreshProperty`, `LocalPtyGetRevivedPtyNewId`,
-//!     `LocalPtyInstallAutoReply` and `LocalPtyUninstallAllAutoReplies` call
+//!   - `LocalPTYRefreshProperty`, `LocalPTYGetRevivedPTYNewID`,
+//!     `LocalPTYInstallAutoReply` and `LocalPTYUninstallAllAutoReplies` call
 //!     `Native::Terminal::TerminalRouter::route(RunTime, handle, wire,
 //!     arguments)` verbatim with the reconstructed positional arguments
 //!     (`[terminal_id, property_id]`, `[null, old_id]`, the verbatim auto-reply
@@ -155,7 +155,7 @@
 //!     non-empty lists call `AddBreakpoints` / `RemoveBreakpoints` and map
 //!     success to `json!(null)` and failures to `"debug:addBreakpoints: {:?}"`
 //!     / `"debug:removeBreakpoints: {:?}"`;
-//!   - `DebugAsDebugSourceUri { source, session_id }` replicates the pure
+//!   - `DebugAsDebugSourceURI { source, session_id }` replicates the pure
 //!     `SourceControl::Debug::route` `debug:asDebugSourceUri` arm and its
 //!     `SourceURI::Fn` helper verbatim (`debug:sourceReference?sourceReference=
 //!     <n>[&session=<id>]` for a positive `sourceReference`, the path verbatim
@@ -163,27 +163,27 @@
 //!     `file://` slash-normalized fallback for a non-empty path, and `null`
 //!     otherwise); the route arm ignores its runtime and handle, so the row
 //!     runs detached;
-//!   - `LocalPtyAcceptDetachInstanceReply`, `LocalPtyGetWslPath`,
-//!     `LocalPtyRequestDetachInstance`, `LocalPtySetNextCommandId`,
-//!     `LocalPtySetParentWindow` and `LocalPtySetUnicodeVersion` call
+//!   - `LocalPTYAcceptDetachInstanceReply`, `LocalPTYGetWslPath`,
+//!     `LocalPTYRequestDetachInstance`, `LocalPTYSetNextCommandID`,
+//!     `LocalPTYSetParentWindow` and `LocalPTYSetUnicodeVersion` call
 //!     `Session::PTYMisc::Acknowledge::Fn()` verbatim (`Ok(Value::Null)` with
 //!     reason `"Terminal:PTYMisc"`), exactly like the router's literal
 //!     `PTYMisc` arms;
-//!   - `LocalPtyClearBuffer { terminal_id }` calls
+//!   - `LocalPTYClearBuffer { terminal_id }` calls
 //!     `Session::PTYMisc::Clear_Buffer::Fn(&[terminal_id])` verbatim (awaited
 //!     under `ReactorTerminal` where that handler is async); the handler itself
 //!     drops the replay buffer for a positive id and acknowledges
 //!     `"Terminal:PTYMisc"`, and the row is runtime-free;
-//!   - `LocalPtyGetCwd { terminal_id }` and `LocalPtyGetInitialCwd {
-//!     terminal_id }` call `Session::PTYMisc::Get_Cwd::Fn(RunTime,
-//!     &[terminal_id])` and `Get_Initial_Cwd::Fn(RunTime, &[terminal_id])`
+//!   - `LocalPTYGetCWD { terminal_id }` and `LocalPTYGetInitialCWD {
+//!     terminal_id }` call `Session::PTYMisc::Get_CWD::Fn(RunTime,
+//!     &[terminal_id])` and `Get_Initial_CWD::Fn(RunTime, &[terminal_id])`
 //!     verbatim with the carried runtime;
-//!   - `LocalPtySendSignal { terminal_id, signal }` calls
+//!   - `LocalPTYSendSignal { terminal_id, signal }` calls
 //!     `Session::PTYMisc::Send_Signal::Fn(RunTime, &[terminal_id, signal])`
 //!     verbatim with the carried runtime (the handler itself acknowledges
 //!     `"Terminal:PTYMisc"` when the id or signal is empty and only spawns
 //!     `kill -s <signal> <pid>` on Unix for a live terminal pid);
-//!   - `LocalPtyShutdownAll` calls `Session::PTYMisc::Shutdown_All::Fn(
+//!   - `LocalPTYShutdownAll` calls `Session::PTYMisc::Shutdown_All::Fn(
 //!     RunTime)` verbatim with the carried runtime;
 //!   - the wave-9 `localPty` relay rows call `TerminalRouter::route(RunTime,
 //!     handle, wire, arguments)` verbatim with the reconstructed positional
@@ -202,10 +202,10 @@
 //!     `:removeRecentlyOpened`, and `[]` for `:createUntitledWorkspace` /
 //!     `:clearRecentlyOpened`), so the router's file writes, emits and
 //!     recently-opened mutations stay in one place;
-//!   - `ScmGetSourceControls` resolves the runtime's
+//!   - `SCMGetSourceControls` resolves the runtime's
 //!     `Common::SourceControlManagement::Provider::Trait`, returns
 //!     `json!(providers)` and maps failures with `Error.to_string()`;
-//!   - `ScmSetActiveProvider` stores `handle as u32` in
+//!   - `SCMSetActiveProvider` stores `handle as u32` in
 //!     `ApplicationState.Feature.Markers.ActiveSourceControlManagementProvider`
 //!     with `Relaxed` ordering (or awaits `Markers.Handle.SetActiveProvider`
 //!     under `ReactorDiagnostics`), logs the wire and acknowledges
@@ -392,7 +392,7 @@ pub async fn Fn(
 			}
 		},
 
-		Command::Enum::DebugAsDebugSourceUri { source, session_id } => {
+		Command::Enum::DebugAsDebugSourceURI { source, session_id } => {
 			Ok(DebugSourceURI(&source, &session_id))
 		},
 
@@ -558,25 +558,25 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyAcknowledgeDataEvent
-		| Command::Enum::LocalPtyOrphanQuestionReply
-		| Command::Enum::LocalPtyReduceConnectionGraceTime
-		| Command::Enum::LocalPtyUpdateIcon
-		| Command::Enum::LocalPtyUpdateTitle => Ack("Terminal:TerminalRouter"),
+		Command::Enum::LocalPTYAcknowledgeDataEvent
+		| Command::Enum::LocalPTYOrphanQuestionReply
+		| Command::Enum::LocalPTYReduceConnectionGraceTime
+		| Command::Enum::LocalPTYUpdateIcon
+		| Command::Enum::LocalPTYUpdateTitle => Ack("Terminal:TerminalRouter"),
 
-		Command::Enum::LocalPtyAcceptDetachInstanceReply
-		| Command::Enum::LocalPtyGetWslPath
-		| Command::Enum::LocalPtyRequestDetachInstance
-		| Command::Enum::LocalPtySetNextCommandId
-		| Command::Enum::LocalPtySetParentWindow
-		| Command::Enum::LocalPtySetUnicodeVersion => PTYAcknowledge(),
+		Command::Enum::LocalPTYAcceptDetachInstanceReply
+		| Command::Enum::LocalPTYGetWslPath
+		| Command::Enum::LocalPTYRequestDetachInstance
+		| Command::Enum::LocalPTYSetNextCommandID
+		| Command::Enum::LocalPTYSetParentWindow
+		| Command::Enum::LocalPTYSetUnicodeVersion => PTYAcknowledge(),
 
-		Command::Enum::LocalPtyAttachToProcess { arguments } => {
+		Command::Enum::LocalPTYAttachToProcess { arguments } => {
 
 			AttachToProcess(RequireRuntime(&Context, Wire::Local_PTY_Attach_To_Process)?, arguments).await
 		},
 
-		Command::Enum::LocalPtyClearBuffer { terminal_id } => {
+		Command::Enum::LocalPTYClearBuffer { terminal_id } => {
 			let Arguments = [json!(terminal_id)];
 
 			#[cfg(not(feature = "ReactorTerminal"))]
@@ -590,26 +590,26 @@ pub async fn Fn(
 			}
 		},
 
-		Command::Enum::LocalPtyCreateProcess { arguments } => {
+		Command::Enum::LocalPTYCreateProcess { arguments } => {
 
 			LocalPTYCreateProcess(RequireRuntime(&Context, Wire::Local_PTY_Create_Process)?, arguments).await
 		},
 
-		Command::Enum::LocalPtyDetachFromProcess { arguments } => {
+		Command::Enum::LocalPTYDetachFromProcess { arguments } => {
 
 			DetachFromProcess(RequireRuntime(&Context, Wire::Local_PTY_Detach_From_Process)?, arguments).await
 		},
 
-		Command::Enum::LocalPtyDispose { terminal_id }
+		Command::Enum::LocalPTYDispose { terminal_id }
 
-		| Command::Enum::LocalPtyShutdown { terminal_id }
+		| Command::Enum::LocalPTYShutdown { terminal_id }
 
 		| Command::Enum::TerminalDispose { terminal_id } => {
 
 			TerminalDispose(RequireRuntime(&Context, CommandWire)?, vec![json!(terminal_id)]).await
 		},
 
-		Command::Enum::LocalPtyFreePortKillProcess { port } => {
+		Command::Enum::LocalPTYFreePortKillProcess { port } => {
 			TerminalCommand(
 				&Context,
 
@@ -620,7 +620,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyReviveTerminalProcesses { arguments } => {
+		Command::Enum::LocalPTYReviveTerminalProcesses { arguments } => {
 			TerminalCommand(
 				&Context,
 
@@ -631,7 +631,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtySetActive { terminal_id } => {
+		Command::Enum::LocalPTYSetActive { terminal_id } => {
 			let Arguments = match terminal_id {
 				Some(ID) => vec![json!(ID)],
 
@@ -641,18 +641,18 @@ pub async fn Fn(
 			TerminalCommand(&Context, Wire::Local_PTY_Set_Active, Arguments).await
 		},
 
-		Command::Enum::LocalPtySetCwd { terminal_id, cwd } => {
+		Command::Enum::LocalPTYSetCWD { terminal_id, cwd } => {
 			TerminalCommand(
 				&Context,
 
-				Wire::Local_PTY_Set_Cwd,
+				Wire::Local_PTY_Set_CWD,
 
 				vec![json!(terminal_id), Value::String(cwd)],
 			)
 			.await
 		},
 
-		Command::Enum::LocalPtySetInteracted { payload } => {
+		Command::Enum::LocalPTYSetInteracted { payload } => {
 			TerminalCommand(
 				&Context,
 
@@ -663,7 +663,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtySetShellIntegrationActive { terminal_id } => {
+		Command::Enum::LocalPTYSetShellIntegrationActive { terminal_id } => {
 			TerminalCommand(
 				&Context,
 
@@ -674,7 +674,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyShellExecutionEnd { payload } => {
+		Command::Enum::LocalPTYShellExecutionEnd { payload } => {
 			TerminalCommand(
 				&Context,
 
@@ -685,7 +685,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyShellExecutionStart { payload } => {
+		Command::Enum::LocalPTYShellExecutionStart { payload } => {
 			TerminalCommand(
 				&Context,
 
@@ -696,7 +696,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyStart { terminal_id } => {
+		Command::Enum::LocalPTYStart { terminal_id } => {
 			TerminalCommand(
 				&Context,
 
@@ -707,7 +707,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyUpdateProperty { terminal_id, property_id, value } => {
+		Command::Enum::LocalPTYUpdateProperty { terminal_id, property_id, value } => {
 			TerminalCommand(
 				&Context,
 
@@ -724,7 +724,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyGetBackendOS => {
+		Command::Enum::LocalPTYGetBackendOS => {
 			Ok(json!(if Hosted::Platform::Is_MacOS::Const {
 				1
 			} else if Hosted::Platform::Is_Windows::Const {
@@ -734,28 +734,28 @@ pub async fn Fn(
 			}))
 		},
 
-		Command::Enum::LocalPtyGetCwd { terminal_id } => {
+		Command::Enum::LocalPTYGetCWD { terminal_id } => {
 
-			PTYGetCwd(RequireRuntime(&Context, Wire::Local_PTY_Get_Cwd)?, &[json!(terminal_id)])
+			PTYGetCWD(RequireRuntime(&Context, Wire::Local_PTY_Get_CWD)?, &[json!(terminal_id)])
 		},
 
-		Command::Enum::LocalPtyGetDefaultSystemShell => {
+		Command::Enum::LocalPTYGetDefaultSystemShell => {
 			LocalPTYGetDefaultShell().await
 		},
 
-		Command::Enum::LocalPtyGetEnvironment => LocalPTYGetEnvironment().await,
+		Command::Enum::LocalPTYGetEnvironment => LocalPTYGetEnvironment().await,
 
-		Command::Enum::LocalPtyGetInitialCwd { terminal_id } => {
+		Command::Enum::LocalPTYGetInitialCWD { terminal_id } => {
 
-			PTYGetInitialCwd(RequireRuntime(&Context, Wire::Local_PTY_Get_Initial_Cwd)?, &[json!(terminal_id)])
+			PTYGetInitialCWD(RequireRuntime(&Context, Wire::Local_PTY_Get_Initial_CWD)?, &[json!(terminal_id)])
 		},
 
-		Command::Enum::LocalPtyGetLatency
-		| Command::Enum::LocalPtyGetPerformanceMarks => Ok(json!([])),
+		Command::Enum::LocalPTYGetLatency
+		| Command::Enum::LocalPTYGetPerformanceMarks => Ok(json!([])),
 
-		Command::Enum::LocalPtyGetProfiles => LocalPTYGetProfiles().await,
+		Command::Enum::LocalPTYGetProfiles => LocalPTYGetProfiles().await,
 
-		Command::Enum::LocalPtyGetRevivedPtyNewId { old_id } => {
+		Command::Enum::LocalPTYGetRevivedPTYNewID { old_id } => {
 
 
 			match TerminalRoute(
@@ -789,7 +789,7 @@ pub async fn Fn(
 			}
 		},
 
-		Command::Enum::LocalPtyGetTerminalLayoutInfo => {
+		Command::Enum::LocalPTYGetTerminalLayoutInfo => {
 			let RunTime = RequireRuntime(
 				&Context,
 
@@ -821,11 +821,11 @@ pub async fn Fn(
 			}
 		},
 
-		Command::Enum::LocalPtyInput { terminal_id, text }
+		Command::Enum::LocalPTYInput { terminal_id, text }
 
-		| Command::Enum::LocalPtyProcessBinary { terminal_id, text }
+		| Command::Enum::LocalPTYProcessBinary { terminal_id, text }
 
-		| Command::Enum::LocalPtyWrite { terminal_id, text }
+		| Command::Enum::LocalPTYWrite { terminal_id, text }
 
 		| Command::Enum::TerminalSendText { terminal_id, text } => {
 
@@ -837,7 +837,7 @@ pub async fn Fn(
 			.await
 		},
 
-		Command::Enum::LocalPtyInstallAutoReply { arguments } => {
+		Command::Enum::LocalPTYInstallAutoReply { arguments } => {
 
 
 			match TerminalRoute(
@@ -863,7 +863,7 @@ pub async fn Fn(
 			}
 		},
 
-		Command::Enum::LocalPtyListProcesses => {
+		Command::Enum::LocalPTYListProcesses => {
 			let RunTime = RequireRuntime(&Context, Wire::Local_PTY_List_Processes)?;
 
 			let Terminals =
@@ -904,7 +904,7 @@ pub async fn Fn(
 			Ok(json!(Processes))
 		},
 
-		Command::Enum::LocalPtyRefreshProperty { terminal_id, property_id } => {
+		Command::Enum::LocalPTYRefreshProperty { terminal_id, property_id } => {
 
 
 			match TerminalRoute(
@@ -930,7 +930,7 @@ pub async fn Fn(
 			}
 		},
 
-		Command::Enum::LocalPtySendSignal { terminal_id, signal } => {
+		Command::Enum::LocalPTYSendSignal { terminal_id, signal } => {
 
 			PTYSendSignal(
 				RequireRuntime(&Context, Wire::Local_PTY_Send_Signal)?,
@@ -939,12 +939,12 @@ pub async fn Fn(
 			)
 		},
 
-		Command::Enum::LocalPtyResize { arguments } => {
+		Command::Enum::LocalPTYResize { arguments } => {
 
 			LocalPTYResize(RequireRuntime(&Context, Wire::Local_PTY_Resize)?, arguments).await
 		},
 
-		Command::Enum::LocalPtySerializeTerminalState => {
+		Command::Enum::LocalPTYSerializeTerminalState => {
 
 			SerializeTerminalState(RequireRuntime(
 				&Context,
@@ -953,12 +953,12 @@ pub async fn Fn(
 			)?).await
 		},
 
-		Command::Enum::LocalPtyShutdownAll => {
+		Command::Enum::LocalPTYShutdownAll => {
 
 			PTYShutdownAll(RequireRuntime(&Context, Wire::Local_PTY_Shutdown_All)?).await
 		},
 
-		Command::Enum::LocalPtySetTerminalLayoutInfo { payload } => {
+		Command::Enum::LocalPTYSetTerminalLayoutInfo { payload } => {
 			let RunTime = RequireRuntime(
 				&Context,
 
@@ -981,14 +981,14 @@ pub async fn Fn(
 			Ack("Terminal:TerminalRouter")
 		},
 
-		Command::Enum::LocalPtySpawn { options }
+		Command::Enum::LocalPTYSpawn { options }
 
 		| Command::Enum::TerminalCreate { options } => {
 
 			TerminalCreate(RequireRuntime(&Context, CommandWire)?, vec![options]).await
 		},
 
-		Command::Enum::LocalPtyUninstallAllAutoReplies => {
+		Command::Enum::LocalPTYUninstallAllAutoReplies => {
 
 
 			match TerminalRoute(
@@ -1130,19 +1130,19 @@ pub async fn Fn(
 			ProgressEnd(RequireHandle(&Context, Wire::Progress_End)?, vec![Value::String(id)]).await
 		},
 
-		Command::Enum::ScmGetSourceControls => {
+		Command::Enum::SCMGetSourceControls => {
 
 
-			{ let Eliminated: Arc<dyn Common::SourceControlManagement::Provider::Trait> = RequireRuntime(&Context, Wire::Scm_Get_Source_Controls)?.Environment.Require(); Eliminated }
+			{ let Eliminated: Arc<dyn Common::SourceControlManagement::Provider::Trait> = RequireRuntime(&Context, Wire::SCM_Get_Source_Controls)?.Environment.Require(); Eliminated }
 				.GetSourceControls()
 				.await
 				.map(|Providers| json!(Providers))
 				.map_err(|Error| Error.to_string())
 		},
 
-		Command::Enum::ScmSetActiveProvider { handle } => {
+		Command::Enum::SCMSetActiveProvider { handle } => {
 			let RunTime =
-				RequireRuntime(&Context, Wire::Scm_Set_Active_Provider)?;
+				RequireRuntime(&Context, Wire::SCM_Set_Active_Provider)?;
 
 			#[cfg(not(feature = "ReactorDiagnostics"))]
 			use std::sync::atomic::Ordering as AtomicOrdering;
@@ -1321,7 +1321,7 @@ pub async fn Fn(
 			}))
 		},
 
-		Command::Enum::ProcessGetCpuInfo => {
+		Command::Enum::ProcessGetCPUInfo => {
 			// Return a single-entry array matching Node.js `os.cpus()` shape.
 			Ok(json!([{
 				"model": format!("{} ({})", std::env::consts::ARCH, std::env::consts::OS),
@@ -1370,7 +1370,7 @@ pub async fn Fn(
 			}))
 		},
 
-		Command::Enum::ProcessGetPid => Ok(json!(std::process::id())),
+		Command::Enum::ProcessGetPID => Ok(json!(std::process::id())),
 
 		Command::Enum::ProcessGetPlatform => {
 			Ok(json!(match std::env::consts::OS {
@@ -1908,8 +1908,8 @@ use crate::{
 				PTYMisc::{
 					Acknowledge::Fn as PTYAcknowledge,
 					Clear_Buffer::Fn as PTYClearBuffer,
-					Get_Cwd::Fn as PTYGetCwd,
-					Get_Initial_Cwd::Fn as PTYGetInitialCwd,
+					Get_CWD::Fn as PTYGetCWD,
+					Get_Initial_CWD::Fn as PTYGetInitialCWD,
 					Send_Signal::Fn as PTYSendSignal,
 					Shutdown_All::Fn as PTYShutdownAll,
 				},

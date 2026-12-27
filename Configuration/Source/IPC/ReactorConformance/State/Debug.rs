@@ -236,20 +236,20 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"dap-sequence-starts-at-one",
-					"Debug::NextDapSequence",
+					"Debug::NextDAPSequence",
 					Family,
 					|| {
 						let State = DebugState::default();
 
 						Run(async {
-							assert_eq!(State.NextDapSequence().await, 1);
+							assert_eq!(State.NextDAPSequence().await, 1);
 
-							assert_eq!(State.NextDapSequence().await, 2);
+							assert_eq!(State.NextDAPSequence().await, 2);
 
 							assert_eq!(
 								State
 									.Pending
-									.Read(|Snapshot| Snapshot.NextDapSeq),
+									.Read(|Snapshot| Snapshot.NextDAPSeq),
 								3
 							);
 						});
@@ -257,7 +257,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"pending-resolve-delivers-and-removes",
-					"Debug::RegisterPendingDapRequest",
+					"Debug::RegisterPendingDAPRequest",
 					Family,
 					|| {
 						let State = DebugState::default();
@@ -266,10 +266,10 @@ pub fn Fn() -> Suite {
 							let Seq = 10u64;
 
 							let Receiver =
-								State.RegisterPendingDapRequest(Seq).await;
+								State.RegisterPendingDAPRequest(Seq).await;
 
 							assert!(State.Pending.Read(|Snapshot| {
-								Snapshot.PendingDapRequests.contains(&Seq)
+								Snapshot.PendingDAPRequests.contains(&Seq)
 							}));
 
 							let Message = json!({
@@ -279,7 +279,7 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								State
-									.ResolvePendingDapRequest(Seq, &Message)
+									.ResolvePendingDAPRequest(Seq, &Message)
 									.await
 							);
 
@@ -290,17 +290,17 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								!State
-									.ResolvePendingDapRequest(Seq, &Message)
+									.ResolvePendingDAPRequest(Seq, &Message)
 									.await
 							);
 
 							assert!(!State.Pending.Read(|Snapshot| {
-								Snapshot.PendingDapRequests.contains(&Seq)
+								Snapshot.PendingDAPRequests.contains(&Seq)
 							}));
 
 							assert!(
 								!State
-									.ResolvePendingDapRequest(999, &Message)
+									.ResolvePendingDAPRequest(999, &Message)
 									.await
 							);
 						});
@@ -308,28 +308,28 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"cancel-closes-waiter-and-replace-drops-old",
-					"Debug::CancelPendingDapRequest",
+					"Debug::CancelPendingDAPRequest",
 					Family,
 					|| {
 						let State = DebugState::default();
 
 						Run(async {
 							let Cancelled =
-								State.RegisterPendingDapRequest(5).await;
+								State.RegisterPendingDAPRequest(5).await;
 
-							State.CancelPendingDapRequest(5).await;
+							State.CancelPendingDAPRequest(5).await;
 
 							assert!(Cancelled.await.is_err());
 
 							assert!(!State.Pending.Read(|Snapshot| {
-								Snapshot.PendingDapRequests.contains(&5)
+								Snapshot.PendingDAPRequests.contains(&5)
 							}));
 
 							let First =
-								State.RegisterPendingDapRequest(7).await;
+								State.RegisterPendingDAPRequest(7).await;
 
 							let Second =
-								State.RegisterPendingDapRequest(7).await;
+								State.RegisterPendingDAPRequest(7).await;
 
 							assert!(
 								First.await.is_err(),
@@ -338,7 +338,7 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								State
-									.ResolvePendingDapRequest(
+									.ResolvePendingDAPRequest(
 										7,
 										&json!({ "ok": true })
 									)
@@ -353,13 +353,13 @@ pub fn Fn() -> Suite {
 							// Resolving a request whose receiver was dropped
 							// reports no delivery.
 							let Dropped =
-								State.RegisterPendingDapRequest(8).await;
+								State.RegisterPendingDAPRequest(8).await;
 
 							drop(Dropped);
 
 							assert!(
 								!State
-									.ResolvePendingDapRequest(
+									.ResolvePendingDAPRequest(
 										8,
 										&json!({ "type": "response" })
 									)

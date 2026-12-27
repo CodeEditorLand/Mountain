@@ -104,7 +104,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(Outcome.Name, "pwsh");
 
-					assert_eq!(Outcome.Pid, 99);
+					assert_eq!(Outcome.PID, 99);
 
 					#[cfg(not(feature = "ReactorTerminal"))]
 					assert_eq!(Outcome.Replay, b"123".to_vec());

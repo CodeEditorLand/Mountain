@@ -12,7 +12,7 @@ pub struct Struct {
 	pub EmbeddingProviders:Registry,
 
 	/// AI embedding-vector provider handle -> registration.
-	pub AiEmbeddingVectorProviders:Registry,
+	pub AIEmbeddingVectorProviders:Registry,
 
 	/// Related-information-provider handle -> registration.
 	pub RelatedInformationProviders:Registry,

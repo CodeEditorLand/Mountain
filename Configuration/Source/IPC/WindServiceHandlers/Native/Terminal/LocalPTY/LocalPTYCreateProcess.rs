@@ -28,7 +28,7 @@ pub async fn Fn(
 
 	mut Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	// The workbench inserts the `LocalPty` into `_ptys` only after this RPC
+	// The workbench inserts the `LocalPTY` into `_ptys` only after this RPC
 	// resolves, so PTY output emitted before `localPty:start` would be dropped
 	// by its `onProcessData` handler (`_ptys.get(id)?.handleData(...)`). Ask
 	// the provider to buffer output until `Local_PTY_Start` replays it.
@@ -79,7 +79,7 @@ pub async fn Fn(
 /// arguments. This handler folds them into the options object so task
 /// terminals get their working directory and environment.
 fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
-	let CwdArgument = Arguments
+	let CWDArgument = Arguments
 		.get(1)
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.is_empty())
@@ -92,15 +92,15 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 		return;
 	};
 
-	let HasCwd = Options
+	let HasCWD = Options
 		.get("cwd")
 		.and_then(Value::as_str)
 		.map(|Text| !Text.is_empty())
 		.unwrap_or(false);
 
-	if !HasCwd {
-		if let Some(Cwd) = CwdArgument {
-			Options.insert("cwd".to_string(), Value::String(Cwd));
+	if !HasCWD {
+		if let Some(CWD) = CWDArgument {
+			Options.insert("cwd".to_string(), Value::String(CWD));
 		}
 	}
 

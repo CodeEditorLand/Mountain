@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UiState::Handle: Handle
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::Handle: Handle
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -8,7 +8,7 @@ use ::Reactor::{
 };
 use tokio::sync::{OnceCell, oneshot};
 
-use super::{Command::Command, UiStateReactor::UiStateReactor};
+use super::{Command::Command, UIStateReactor::UIStateReactor};
 use crate::{
 	IPC::WindAdvancedSync::UI::{
 		GridLayout::Struct as GridLayout,
@@ -166,7 +166,7 @@ impl Handle {
 					let Initial = self.Snapshot();
 
 					let (Actor, _Task) = spawn(
-						UiStateReactor::new(Initial, self.Snapshot.clone()),
+						UIStateReactor::new(Initial, self.Snapshot.clone()),
 						CommandCapacity,
 						|_Event:()| {},
 					);

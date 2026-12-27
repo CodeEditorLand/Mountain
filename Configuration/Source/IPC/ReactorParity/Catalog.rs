@@ -11,17 +11,17 @@
 //!   - `EffectClaim` provenance: owner = first claim domain, conservative
 //!     `Kind::Unknown` contract, candidate `Legacy` / `"effect-claims:track"` /
 //!     `Unverified`.
-//!   - `RpcMethod` provenance: owner = shape, conservative contract; candidate
+//!   - `RPCMethod` provenance: owner = shape, conservative contract; candidate
 //!     `Native` / `"water:dispatch"` / `Unverified` when
 //!     `Generated::RPC::Find_Dispatch(surface)` exists, then the side candidate
 //!     from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
 //!     `"water:ext-host"`, `MainThread` -> `Native` / `"water:main-thread"`,
 //!     anything else -> `Generic` / `"water:other"`, all `Unverified`).
-//!   - `RpcDispatch` provenance: owner = shape, candidate `Native` /
+//!   - `RPCDispatch` provenance: owner = shape, candidate `Native` /
 //!     `"water:dispatch"` / `Unverified`.
-//!   - `RpcHandler` provenance: owner = shape, the same side candidate as
+//!   - `RPCHandler` provenance: owner = shape, the same side candidate as
 //!     methods.
-//!   - `RpcGap` provenance: owner = shape, no candidates. A gap row always
+//!   - `RPCGap` provenance: owner = shape, no candidates. A gap row always
 //!     wins: any candidate derived from other tables is removed so the surface
 //!     stays a structured gap.
 //!   - `Descriptor` provenance (only with `ReactorCommands`): owner =
@@ -31,7 +31,7 @@
 //!     / `Exact` requiring the descriptor capability, then `Legacy` /
 //!     `"legacy:ipc"` / `Unverified`.
 //! - Descriptor candidates lead; remaining candidates follow source order
-//!   `EffectClaim`, `RpcMethod`, `RpcDispatch`, `RpcHandler` and are
+//!   `EffectClaim`, `RPCMethod`, `RPCDispatch`, `RPCHandler` and are
 //!   deduplicated by `(route, implementation, capability)`.
 //! - `Plan::new` sorts surfaces by name; entries are kept in the same order so
 //!   `find` can binary-search. Every `Surface` is built with
@@ -205,7 +205,7 @@ fn From_Canonical() -> Vec<Entry> {
 		let mut Candidates =
 			Candidates_Of(Descriptor.id.as_str(), Sources, Record);
 
-		if Sources.contains(Source::RpcGap) {
+		if Sources.contains(Source::RPCGap) {
 			Candidates.clear();
 		}
 
@@ -238,10 +238,10 @@ fn Map_Sources(
 
 	for (Schema, Parity) in [
 		(SchemaSources::EffectClaim, Source::EffectClaim),
-		(SchemaSources::RpcMethod, Source::RpcMethod),
-		(SchemaSources::RpcDispatch, Source::RpcDispatch),
-		(SchemaSources::RpcHandler, Source::RpcHandler),
-		(SchemaSources::RpcGap, Source::RpcGap),
+		(SchemaSources::RPCMethod, Source::RPCMethod),
+		(SchemaSources::RPCDispatch, Source::RPCDispatch),
+		(SchemaSources::RPCHandler, Source::RPCHandler),
+		(SchemaSources::RPCGap, Source::RPCGap),
 		(SchemaSources::Descriptor, Source::Descriptor),
 	] {
 		if Sources.contains(Schema) {
@@ -293,7 +293,7 @@ fn Candidates_Of(
 		);
 	}
 
-	if Sources.contains(Source::RpcMethod) {
+	if Sources.contains(Source::RPCMethod) {
 		if Has_Dispatch(Surface) {
 			Push_Candidate(
 				&mut Candidates,
@@ -311,7 +311,7 @@ fn Candidates_Of(
 		);
 	}
 
-	if Sources.contains(Source::RpcDispatch) {
+	if Sources.contains(Source::RPCDispatch) {
 		Push_Candidate(
 			&mut Candidates,
 			Candidate::new(
@@ -322,7 +322,7 @@ fn Candidates_Of(
 		);
 	}
 
-	if Sources.contains(Source::RpcHandler) {
+	if Sources.contains(Source::RPCHandler) {
 		Push_Candidate(
 			&mut Candidates,
 			Side_Candidate(Record.side.unwrap_or("")),

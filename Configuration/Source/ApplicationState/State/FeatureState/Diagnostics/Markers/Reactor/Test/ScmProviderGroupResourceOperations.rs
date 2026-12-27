@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::Reactor::Test::ScmProviderGroupResourceOperations: ScmProviderGroupResourceOperations
+//! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::Reactor::Test::SCMProviderGroupResourceOperations: SCMProviderGroupResourceOperations
 
 #[test]
 fn Fn() {

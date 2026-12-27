@@ -15,14 +15,14 @@
 //! - Under `ReactorSessions` the pump delegates to `ChannelSession::Run`:
 //!   notifications and requests run as independent tasks bounded by a
 //!   per-stream semaphore, while `Cancel` remains a deliberate no-op.
-//! - Under `ReactorRpc`, notification and request dispatcher results are never
+//! - Under `ReactorRPC`, notification and request dispatcher results are never
 //!   discarded: a notification error is counted at the transport boundary and
 //!   logged with its method/status while the loop continues; a request error is
 //!   counted and logged with its method/id/status and still answered with a
 //!   structured `RPCError` response frame; an outbound send failure is counted
 //!   before the pump exits. The fixed-size boundary counters live in `Boundary`
 //!   (`Boundary::Shared()` / `Counters::Snapshot`). The dispatchers already
-//!   record handler outcomes in `ReactorRpc::Observe`, so the pump does not
+//!   record handler outcomes in `ReactorRPC::Observe`, so the pump does not
 //!   double-record them.
 //!
 //! ## Limits
@@ -31,7 +31,7 @@
 //! - Does not support cancellation of an in-flight request (`Cancel` is ignored
 //!   in both modes).
 //! - Error responses carry the status code and message with empty `data`.
-//! - Without `ReactorRpc` the pump keeps its original discarding behaviour and
+//! - Without `ReactorRPC` the pump keeps its original discarding behaviour and
 //!   compiles no boundary accounting.
 //! - Boundary counters are cumulative in-process atomics only; they never
 //!   retain per-method history or reset.
@@ -72,7 +72,7 @@ pub(crate) fn Fn(
 
 				match M!(Take_Some_Or(Frame.payload, P, continue)) {
 					Payload::Notification(N) => {
-						#[cfg(feature = "ReactorRpc")]
+						#[cfg(feature = "ReactorRPC")]
 						{
 							let Method = N.method.clone();
 
@@ -91,7 +91,7 @@ pub(crate) fn Fn(
 							);
 						}
 
-						#[cfg(not(feature = "ReactorRpc"))]
+						#[cfg(not(feature = "ReactorRPC"))]
 						{
 							// Reuse the unary notification dispatcher verbatim.
 							let _ = super::GenericNotification::Dispatcher::Fn(
@@ -104,7 +104,7 @@ pub(crate) fn Fn(
 					Payload::Request(R) => {
 						let RequestID = R.request_identifier;
 
-						#[cfg(feature = "ReactorRpc")]
+						#[cfg(feature = "ReactorRPC")]
 						let Method = R.method.clone();
 
 						// Reuse the unary request dispatcher; wrap the result
@@ -117,7 +117,7 @@ pub(crate) fn Fn(
 							)
 							.await;
 
-						#[cfg(feature = "ReactorRpc")]
+						#[cfg(feature = "ReactorRPC")]
 						if let Err(Status) = &DispatchResult {
 							Boundary::Request_Failed(
 								Boundary::Shared(),
@@ -143,7 +143,7 @@ pub(crate) fn Fn(
 										channel_id:ChannelID,
 										payload:Some(Payload::Response(
 											GenericResponse {
-												error:Some(RpcError {
+												error:Some(RPCError {
 													code:Status.code() as i32,
 													data:Vec::new(),
 													message:Status
@@ -161,7 +161,7 @@ pub(crate) fn Fn(
 						{
 							Ok(()) => {},
 							Err(_) => {
-								#[cfg(feature = "ReactorRpc")]
+								#[cfg(feature = "ReactorRPC")]
 								{
 									Boundary::Outbound_Failed(
 										Boundary::Shared(),
@@ -215,7 +215,7 @@ pub(crate) fn Fn(
 	use Vine::Generated::{
 		Envelope,
 		GenericResponse,
-		RpcError,
+		RPCError,
 		envelope::Payload,
 	};
 	use futures_util::StreamExt;
@@ -227,9 +227,9 @@ use crate::dev_log;
 
 /// Bounded transport-boundary accounting for the Mountain→Cocoon direction.
 ///
-/// Only compiled under `ReactorRpc`; without the feature the pump keeps its
+/// Only compiled under `ReactorRPC`; without the feature the pump keeps its
 /// original discarding behaviour.
-#[cfg(feature = "ReactorRpc")]
+#[cfg(feature = "ReactorRPC")]
 pub(crate) mod Boundary {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -237,7 +237,7 @@ pub(crate) mod Boundary {
 	use Vine::Generated::Empty;
 
 	use crate::{
-		RPC::ReactorRpc::{
+		RPC::ReactorRPC::{
 			Classify,
 			Observe::{Outcome, Shared as ObserveShared},
 		},
@@ -335,7 +335,7 @@ pub(crate) mod Boundary {
 	/// log it with the method and error.
 	///
 	/// The notification dispatcher already records the handler failure in
-	/// `ReactorRpc::Observe` under this feature, so the pump adds boundary
+	/// `ReactorRPC::Observe` under this feature, so the pump adds boundary
 	/// accounting without double-recording the ledger outcome. The caller
 	/// keeps the channel loop running: notifications are fire-and-forget and
 	/// have no response frame to fail.
@@ -377,7 +377,7 @@ pub(crate) mod Boundary {
 	}
 
 	/// Count one notification dropped by the pending cap and record it as a
-	/// failed notification outcome in the bounded ReactorRpc registry.
+	/// failed notification outcome in the bounded ReactorRPC registry.
 	pub(crate) fn Notification_Dropped(counters:&Counters, method:&str) {
 		Counters::Bump(&counters.NotificationDrops);
 
@@ -404,7 +404,7 @@ pub(crate) mod Boundary {
 	/// with method, request id and error.
 	///
 	/// The request dispatcher already recorded the failure in
-	/// `ReactorRpc::Observe`; the caller still sends the structured error frame
+	/// `ReactorRPC::Observe`; the caller still sends the structured error frame
 	/// built from `status` to the peer.
 	pub(crate) fn Request_Failed(
 		counters:&Counters,
@@ -441,7 +441,7 @@ pub(crate) mod Boundary {
 	}
 }
 
-#[cfg(all(test, feature = "ReactorRpc"))]
+#[cfg(all(test, feature = "ReactorRPC"))]
 mod Test {
 	use tonic::{Response, Status};
 	use Vine::Generated::Empty;
@@ -456,7 +456,7 @@ mod Test {
 		Request_Rejected,
 		Task_Abnormal,
 	};
-	use crate::RPC::ReactorRpc::Snapshot;
+	use crate::RPC::ReactorRPC::Snapshot;
 
 	/// Per-method statistics from a ledger report, or zeroed defaults.
 	fn Stats(

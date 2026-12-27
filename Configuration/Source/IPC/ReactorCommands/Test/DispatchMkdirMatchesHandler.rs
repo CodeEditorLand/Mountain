@@ -31,20 +31,20 @@ fn Fn() {
 		);
 
 		// URI object input decodes to the same native path.
-		let UriDir = Dir.join("uri-dir");
+		let URIDir = Dir.join("uri-dir");
 
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
 				&vec![
-					json!({ "scheme":"file", "fsPath":UriDir.to_string_lossy() })
+					json!({ "scheme":"file", "fsPath":URIDir.to_string_lossy() })
 				]
 			)
 			.await,
 			Some(Ok(Value::Null))
 		);
 
-		assert!(UriDir.is_dir());
+		assert!(URIDir.is_dir());
 
 		// A blocked parent fails with the handler's error shape.
 		let Blocker = Dir.join("blocker");

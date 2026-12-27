@@ -29,7 +29,7 @@ use super::{
 	Callbacks,
 	Config,
 	Forms,
-	Http,
+	HTTP,
 	Outcome,
 	Reply,
 	Request,
@@ -142,7 +142,7 @@ fn Log_Watch_And_Where_Never_Panic_On_Empty_Or_Odd_Input() {
 }
 
 #[test]
-fn Malformed_Json_Request_Becomes_A_Parse_Error_Reply() {
+fn Malformed_JSON_Request_Becomes_A_Parse_Error_Reply() {
 	let Line = Answer::Fn("{not json");
 
 	assert!(Line.starts_with("err "), "unexpected reply: {Line}");
@@ -178,7 +178,7 @@ fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
 		]
 	);
 
-	assert!(Parsed.Json.is_none());
+	assert!(Parsed.JSON.is_none());
 
 	assert_eq!(
 		Request::Words(r"C:\Temp\file --x"),
@@ -187,7 +187,7 @@ fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
 }
 
 #[test]
-fn Json_Request_Carries_Form_And_Fields() {
+fn JSON_Request_Carries_Form_And_Fields() {
 	let Parsed = Request::Parse("  {\"form\":\"CALL\",\"method\":\"nativeHost:getOSColorScheme\",\"params\":[1]}  ")
 		.expect("JSON request parses");
 
@@ -196,13 +196,13 @@ fn Json_Request_Carries_Form_And_Fields() {
 	assert!(Parsed.Args.is_empty());
 
 	assert_eq!(
-		Parsed.Json.expect("JSON request keeps its object")["method"],
+		Parsed.JSON.expect("JSON request keeps its object")["method"],
 		"nativeHost:getOSColorScheme"
 	);
 }
 
 #[test]
-fn Reply_Formatting_Is_Compact_Single_Line_Json() {
+fn Reply_Formatting_Is_Compact_Single_Line_JSON() {
 	assert_eq!(Reply::Ok(json!({"a": 1})), "ok {\"a\":1}");
 
 	let Error = Reply::Err(Reply::Failure::With(
@@ -451,7 +451,7 @@ fn Call_And_Eval_Refuse_Missing_Arguments_Before_Touching_Handles() {
 }
 
 #[test]
-fn Ui_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
+fn UI_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
 	assert_eq!(Payload(&Answer::Fn("ui"))["kind"], "usage");
 
 	assert_eq!(
@@ -466,9 +466,9 @@ fn Ui_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
 
 	// Valid usage with no attached AppHandle: both forms report not_ready
 	// before any script is injected.
-	let Ui = Answer::Fn("ui workbench.action.showCommands");
+	let UI = Answer::Fn("ui workbench.action.showCommands");
 
-	assert_eq!(Payload(&Ui)["kind"], "not_ready");
+	assert_eq!(Payload(&UI)["kind"], "not_ready");
 
 	assert_eq!(Payload(&Answer::Fn("icons"))["kind"], "not_ready");
 
@@ -478,13 +478,13 @@ fn Ui_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
 }
 
 #[test]
-fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
+fn UI_Parses_Plain_And_JSON_Requests_And_Builds_The_Command_Script() {
 	let Plain = Request::Parse(
 		"ui workbench.action.openSettings [\"@id:editor.fontSize\"] --timeout 2500",
 	)
 	.expect("request parses");
 
-	let (Command, Args, Timeout) = Forms::Ui::Parse(&Plain).expect("ui parses");
+	let (Command, Args, Timeout) = Forms::UI::Parse(&Plain).expect("ui parses");
 
 	assert_eq!(Command, "workbench.action.openSettings");
 
@@ -492,12 +492,12 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 
 	assert_eq!(Timeout, 2500);
 
-	let Json = Request::Parse(
+	let JSON = Request::Parse(
 		"{\"form\":\"ui\",\"command\":\"workbench.action.foo\",\"args\":{\"a\":1},\"timeout_ms\":99}",
 	)
 	.expect("request parses");
 
-	let (Command, Args, Timeout) = Forms::Ui::Parse(&Json).expect("ui parses");
+	let (Command, Args, Timeout) = Forms::UI::Parse(&JSON).expect("ui parses");
 
 	assert_eq!(Command, "workbench.action.foo");
 
@@ -506,14 +506,14 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 
 	assert_eq!(Timeout, 99);
 
-	let Script = Forms::Ui::Script(
+	let Script = Forms::UI::Script(
 		"workbench.action.openSettings",
 		&[json!("@id:editor.fontSize")],
 	)
 	.expect("script builds");
 
 	// The build emits the compact OXC codegen form; the debug script is a
-	// payload template and `Forms::Ui::Script` only replaces its one
+	// payload template and `Forms::UI::Script` only replaces its one
 	// expression placeholder. Compare without insignificant whitespace.
 	let Compact:String =
 		Script.chars().filter(|Each| !Each.is_whitespace()).collect();
@@ -546,8 +546,8 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 }
 
 #[test]
-fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
-	let Line = Forms::Ui::ReplyOf(
+fn UI_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
+	let Line = Forms::UI::ReplyOf(
 		"workbench.action.openSettings",
 		&json!({
 			"note": "non-serializable result: TypeError: Converting circular structure to JSON",
@@ -577,7 +577,7 @@ fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 			.contains("non-serializable result")
 	);
 
-	let Good = Payload(&Forms::Ui::ReplyOf(
+	let Good = Payload(&Forms::UI::ReplyOf(
 		"workbench.action.openSettings",
 		&json!({
 			"note": null,
@@ -594,7 +594,7 @@ fn Ui_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 
 	assert!(Good["note"].is_null());
 
-	let Missing = Payload(&Forms::Ui::ReplyOf(
+	let Missing = Payload(&Forms::UI::ReplyOf(
 		"x",
 		&json!({
 			"ok": false,
@@ -726,7 +726,7 @@ fn Documents_Script_Reads_Models_Editor_Groups_And_Active_Editor() {
 }
 
 #[test]
-fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
+fn Documents_Live_URIs_Prefer_Models_Then_Editor_Groups() {
 	let FromModels = Forms::Snapshot::Documents::Live {
 		Available:true,
 
@@ -748,7 +748,7 @@ fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
 	};
 
 	assert_eq!(
-		FromModels.Uris(),
+		FromModels.URIs(),
 		vec!["file:///a.ts".to_string(), "file:///b.ts".to_string()]
 	);
 
@@ -781,13 +781,13 @@ fn Documents_Live_Uris_Prefer_Models_Then_Editor_Groups() {
 
 			Reason:None,
 		}
-		.Uris(),
+		.URIs(),
 		vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()]
 	);
 }
 
 #[test]
-fn Workspace_Settings_Parse_Is_Plain_Json_Only() {
+fn Workspace_Settings_Parse_Is_Plain_JSON_Only() {
 	let Parsed = Forms::Snapshot::Configuration::ParseSettings(
 		"{\"editor.fontSize\": 14, \"files.exclude\": {\"**/target\": true}}",
 	)
@@ -836,17 +836,17 @@ fn Outcome_Decodes_Success_And_Error_Envelopes_From_Both_Transports() {
 
 #[test]
 fn Result_Command_Completes_A_Pending_Callback_Slot() {
-	let Id = Callbacks::Register();
+	let ID = Callbacks::Register();
 
 	assert_eq!(
 		ResultCommand::DebugREPLResult(
-			Id,
+			ID,
 			json!({"ok": true, "undefined": false, "value": "relayed"}),
 		),
 		Ok(json!({"accepted": true}))
 	);
 
-	assert_eq!(Callbacks::Wait(Id, 100), Some(Ok((json!("relayed"), false))));
+	assert_eq!(Callbacks::Wait(ID, 100), Some(Ok((json!("relayed"), false))));
 
 	let Failed = Callbacks::Register();
 
@@ -900,7 +900,7 @@ fn Alert_Build_Turns_Plain_Flags_Into_ShowMessageBox_Options() {
 }
 
 #[test]
-fn Alert_Build_Applies_Handler_Fallbacks_And_Json_Buttons() {
+fn Alert_Build_Applies_Handler_Fallbacks_And_JSON_Buttons() {
 	let Empty = Request::Parse("alert").expect("request parses");
 
 	let Fallback = Forms::Alert::Build(&Empty).expect("options build");
@@ -923,12 +923,12 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_Json_Buttons() {
 		"Only detail"
 	);
 
-	let Json = Request::Parse(
+	let JSON = Request::Parse(
 		"{\"form\":\"alert\",\"message\":\"Save?\",\"title\":\"Land\",\"type\":\"error\",\"buttons\":[\"Save\",\"Cancel\"],\"cancelId\":1,\"wait\":true,\"timeout_ms\":99}",
 	)
 	.expect("request parses");
 
-	let Built = Forms::Alert::Build(&Json).expect("options build");
+	let Built = Forms::Alert::Build(&JSON).expect("options build");
 
 	assert_eq!(Built.Kind, "error");
 
@@ -942,7 +942,7 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_Json_Buttons() {
 }
 
 #[test]
-fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
+fn Eval_Script_Embeds_The_Js_Literal_And_Callback_URL() {
 	let Script = Forms::Eval::Script(
 		42,
 		5051,
@@ -987,9 +987,9 @@ fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
 
 #[test]
 fn Alert_Ledger_Records_Pending_Then_Answered_Outcomes() {
-	let Id = Alerts::Begin("ledger test".into(), "Land".into(), "info".into());
+	let ID = Alerts::Begin("ledger test".into(), "Land".into(), "info".into());
 
-	let Pending = Alerts::Find(Id).expect("record exists");
+	let Pending = Alerts::Find(ID).expect("record exists");
 
 	assert_eq!(Pending.Status, "pending");
 
@@ -997,24 +997,24 @@ fn Alert_Ledger_Records_Pending_Then_Answered_Outcomes() {
 
 	assert!(Pending.Response.is_none());
 
-	Alerts::Finish(Id, Ok(json!({"response": 0})));
+	Alerts::Finish(ID, Ok(json!({"response": 0})));
 
-	let Answered = Alerts::Wait(Id, 10).expect("record still in ledger");
+	let Answered = Alerts::Wait(ID, 10).expect("record still in ledger");
 
 	assert_eq!(Answered.Status, "answered");
 
 	assert_eq!(Answered.Response, Some(0));
 
-	assert_eq!(Answered.Json()["status"], "answered");
+	assert_eq!(Answered.JSON()["status"], "answered");
 
-	assert_eq!(Alerts::Last().map(|Each| Each.Id), Some(Id));
+	assert_eq!(Alerts::Last().map(|Each| Each.ID), Some(ID));
 
-	let FailedId =
+	let FailedID =
 		Alerts::Begin("ledger failure".into(), "Land".into(), "error".into());
 
-	Alerts::Finish(FailedId, Err("dialog join error".into()));
+	Alerts::Finish(FailedID, Err("dialog join error".into()));
 
-	let Failed = Alerts::Find(FailedId).expect("record exists");
+	let Failed = Alerts::Find(FailedID).expect("record exists");
 
 	assert_eq!(Failed.Status, "failed");
 
@@ -1024,20 +1024,20 @@ fn Alert_Ledger_Records_Pending_Then_Answered_Outcomes() {
 
 	assert_eq!(
 		Structured(&Answer::Fn("last-alert"))["alert"]["id"],
-		json!(FailedId)
+		json!(FailedID)
 	);
 }
 
 #[test]
 fn Eval_Callbacks_Complete_Or_Time_Out_Without_Panicking() {
-	let Id = Callbacks::Register();
+	let ID = Callbacks::Register();
 
-	assert_eq!(Callbacks::Wait(Id, 5), None);
+	assert_eq!(Callbacks::Wait(ID, 5), None);
 
-	Callbacks::Complete(Id, Ok((json!(5), false)));
+	Callbacks::Complete(ID, Ok((json!(5), false)));
 
 	// A late callback after the timeout is ignored.
-	Callbacks::Complete(Id, Ok((json!(6), false)));
+	Callbacks::Complete(ID, Ok((json!(6), false)));
 
 	let Late = Callbacks::Register();
 
@@ -1059,18 +1059,18 @@ fn Eval_Callbacks_Complete_Or_Time_Out_Without_Panicking() {
 }
 
 #[test]
-fn Http_Detects_Callback_Requests_Only() {
-	assert!(Http::Is("POST /__repl__/result/1 HTTP/1.1"));
+fn HTTP_Detects_Callback_Requests_Only() {
+	assert!(HTTP::Is("POST /__repl__/result/1 HTTP/1.1"));
 
-	assert!(Http::Is("OPTIONS /__repl__/result/1 HTTP/1.1"));
+	assert!(HTTP::Is("OPTIONS /__repl__/result/1 HTTP/1.1"));
 
-	assert!(Http::Is("GET / HTTP/1.1"));
+	assert!(HTTP::Is("GET / HTTP/1.1"));
 
-	assert!(!Http::Is("ping"));
+	assert!(!HTTP::Is("ping"));
 
-	assert!(!Http::Is("call nativeHost:getOSColorScheme"));
+	assert!(!HTTP::Is("call nativeHost:getOSColorScheme"));
 
-	assert!(!Http::Is("eval POST /x"));
+	assert!(!HTTP::Is("eval POST /x"));
 }
 
 #[test]

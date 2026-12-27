@@ -7,33 +7,33 @@
 //!   `StorageClose`, `StorageLogStorage`, `StorageOnDidChangeItems`,
 //!   `SearchClearCache`, `SearchOnDidChangeResult`,
 //!   `WorkspacesGetRecentlyOpened`, the six `ProcessGet*` reads,
-//!   `WindowGetActiveWindowCount` and the eleven detached `LocalPty*` reads and
-//!   acks, plus the eight wave-8 detached rows `DebugAsDebugSourceUri`,
-//!   `LocalPtyAcceptDetachInstanceReply`, `LocalPtyClearBuffer`,
-//!   `LocalPtyGetWslPath`, `LocalPtyRequestDetachInstance`,
-//!   `LocalPtySetNextCommandId`, `LocalPtySetParentWindow` and
-//!   `LocalPtySetUnicodeVersion`), the runtime-dependent configuration,
-//!   storage, workspace and search rows, the runtime-dependent `LocalPty*` and
+//!   `WindowGetActiveWindowCount` and the eleven detached `LocalPTY*` reads and
+//!   acks, plus the eight wave-8 detached rows `DebugAsDebugSourceURI`,
+//!   `LocalPTYAcceptDetachInstanceReply`, `LocalPTYClearBuffer`,
+//!   `LocalPTYGetWslPath`, `LocalPTYRequestDetachInstance`,
+//!   `LocalPTYSetNextCommandID`, `LocalPTYSetParentWindow` and
+//!   `LocalPTYSetUnicodeVersion`), the runtime-dependent configuration,
+//!   storage, workspace and search rows, the runtime-dependent `LocalPTY*` and
 //!   `Terminal*` rows, the application-handle-only `Output*`, `Notification*`,
 //!   `Progress*` and `WindowSetTitle` rows, and the runtime-dependent native
-//!   `CommandsGet*`, `Debug*`, `Scm*`, `Themes*` and `WorkingCopy*` rows, plus
+//!   `CommandsGet*`, `Debug*`, `SCM*`, `Themes*` and `WorkingCopy*` rows, plus
 //!   the remaining runtime-dependent native rows (`CommandsExecute`,
 //!   `CommandsExecuteCommand`, `ThemesSet`, the six `Keybinding*` rows,
-//!   `LocalPtyAttachToProcess`, `LocalPtyDetachFromProcess`,
-//!   `LocalPtyGetRevivedPtyNewId`, `LocalPtyInstallAutoReply`,
-//!   `LocalPtyRefreshProperty`, `LocalPtyUninstallAllAutoReplies`,
+//!   `LocalPTYAttachToProcess`, `LocalPTYDetachFromProcess`,
+//!   `LocalPTYGetRevivedPTYNewID`, `LocalPTYInstallAutoReply`,
+//!   `LocalPTYRefreshProperty`, `LocalPTYUninstallAllAutoReplies`,
 //!   `DecorationsClear`, `DecorationsGetMany` and `DecorationsSet`, plus the
 //!   runtime-dependent native provider-relay rows (`GitCancel`, `GitCheckout`,
 //!   `GitClone`, `GitExec`, `GitFetch`, `GitIsAvailable`, `GitPull`, `GitPush`,
 //!   `GitRevListCount`, `GitRevParse`, `TasksExecuteTask`,
 //!   `TasksGetTaskExecution` and `TasksGetTasks`) and the four wave-8
-//!   runtime-dependent literal `localPty` rows (`LocalPtyGetCwd`,
-//!   `LocalPtyGetInitialCwd`, `LocalPtySendSignal` and `LocalPtyShutdownAll`),
+//!   runtime-dependent literal `localPty` rows (`LocalPTYGetCWD`,
+//!   `LocalPTYGetInitialCWD`, `LocalPTYSendSignal` and `LocalPTYShutdownAll`),
 //!   plus the wave-9 runtime-dependent native `localPty` relay rows
-//!   (`LocalPtyFreePortKillProcess`, `LocalPtyReviveTerminalProcesses`,
-//!   `LocalPtySetActive`, `LocalPtySetCwd`, `LocalPtySetInteracted`,
-//!   `LocalPtySetShellIntegrationActive`, `LocalPtyShellExecutionStart`,
-//!   `LocalPtyShellExecutionEnd`, `LocalPtyStart` and `LocalPtyUpdateProperty`)
+//!   (`LocalPTYFreePortKillProcess`, `LocalPTYReviveTerminalProcesses`,
+//!   `LocalPTYSetActive`, `LocalPTYSetCWD`, `LocalPTYSetInteracted`,
+//!   `LocalPTYSetShellIntegrationActive`, `LocalPTYShellExecutionStart`,
+//!   `LocalPTYShellExecutionEnd`, `LocalPTYStart` and `LocalPTYUpdateProperty`)
 //!   and the workspace lifecycle/recently-opened rows
 //!   (`WorkspacesAddRecentlyOpened`, `WorkspacesClearRecentlyOpened`,
 //!   `WorkspacesCreateUntitledWorkspace`, `WorkspacesDeleteUntitledWorkspace`,
@@ -65,23 +65,23 @@
 //!   full positional argument vector verbatim because their native handlers
 //!   accept two shapes (object query or positional slots); the descriptor
 //!   declares the required leading slot as JSON.
-//! - `LocalPtyCreateProcess` and `LocalPtyResize` carry the full positional
+//! - `LocalPTYCreateProcess` and `LocalPTYResize` carry the full positional
 //!   argument vector verbatim (`arguments`) because `LocalPTYCreateProcess`
 //!   normalizes positional create arguments and `LocalPTYResize` accepts both
 //!   the `{ id, cols, rows }` object and `[id, cols, rows]` positional shapes;
 //!   the descriptors declare the polymorphic slots as optional JSON.
-//! - `TerminalCreate` and `LocalPtySpawn` carry the optional JSON `options`
-//!   (`Value::Null` when absent); `TerminalSendText`, `LocalPtyInput`,
-//!   `LocalPtyWrite` and `LocalPtyProcessBinary` carry the decoded `u64`
+//! - `TerminalCreate` and `LocalPTYSpawn` carry the optional JSON `options`
+//!   (`Value::Null` when absent); `TerminalSendText`, `LocalPTYInput`,
+//!   `LocalPTYWrite` and `LocalPTYProcessBinary` carry the decoded `u64`
 //!   `terminal_id` and string `text` (empty when absent); `TerminalDispose`,
-//!   `LocalPtyDispose`, `LocalPtyShutdown`, `TerminalHide` and
-//!   `LocalPtyGetTerminalLayoutInfo` carry ids or nothing; `TerminalShow`
+//!   `LocalPTYDispose`, `LocalPTYShutdown`, `TerminalHide` and
+//!   `LocalPTYGetTerminalLayoutInfo` carry ids or nothing; `TerminalShow`
 //!   carries `terminal_id` (default `0`) and `preserve_focus` (default
-//!   `false`); `LocalPtySetTerminalLayoutInfo` carries the optional JSON
+//!   `false`); `LocalPTYSetTerminalLayoutInfo` carries the optional JSON
 //!   `payload` (`Value::Null` when absent).
 //! - A missing or non-`u64` terminal id for `TerminalSendText` /
-//!   `LocalPtyInput` / `LocalPtyWrite` / `LocalPtyProcessBinary` or
-//!   `TerminalDispose` / `LocalPtyDispose` / `LocalPtyShutdown` is reported by
+//!   `LocalPTYInput` / `LocalPTYWrite` / `LocalPTYProcessBinary` or
+//!   `TerminalDispose` / `LocalPTYDispose` / `LocalPTYShutdown` is reported by
 //!   the typed decoder with the same error string the existing handler uses
 //!   (`terminal:sendText requires terminal_id as first argument` /
 //!   `terminal:dispose requires terminal_id as first argument`); their
@@ -103,12 +103,12 @@
 //!   }` and `ProgressEnd { id }` carry the optional id (default `""`);
 //!   `WindowSetTitle { title }` carries the optional title (default `""`).
 //! - `CommandsGetAll`, `CommandsGetCommands`, `DebugGetBreakpoints`,
-//!   `ScmGetSourceControls`, `ThemesGetActive`, `ThemesList`,
+//!   `SCMGetSourceControls`, `ThemesGetActive`, `ThemesList`,
 //!   `WorkingCopyGetAllDirty` and `WorkingCopyGetDirtyCount` take no arguments.
 //!   `DebugAddBreakpoints { breakpoints }` and `DebugRemoveBreakpoints {
 //!   breakpoints }` carry the optional JSON breakpoint list (`[]` when absent,
 //!   `null` or not an array, matching the router's
-//!   `as_array().cloned().unwrap_or_default()`); `ScmSetActiveProvider { handle
+//!   `as_array().cloned().unwrap_or_default()`); `SCMSetActiveProvider { handle
 //!   }` carries the optional `u64` handle (default `0`, truncated to `u32`
 //!   exactly like the inline arm).
 //! - `WorkingCopyIsDirty { uri }` and `WorkingCopySetDirty { uri, dirty }`
@@ -135,47 +135,47 @@
 //!   `KeybindingEvaluateWhen { clause, context }` carries the optional string
 //!   clause and the optional object context (`None` when absent or not an
 //!   object, selecting the provider's live context).
-//! - `LocalPtyAttachToProcess`, `LocalPtyDetachFromProcess` and
-//!   `LocalPtyInstallAutoReply` carry the full positional argument vector
+//! - `LocalPTYAttachToProcess`, `LocalPTYDetachFromProcess` and
+//!   `LocalPTYInstallAutoReply` carry the full positional argument vector
 //!   verbatim because the existing handlers accept both object and positional
-//!   shapes; `LocalPtyRefreshProperty { terminal_id, property_id }` and
-//!   `LocalPtyGetRevivedPtyNewId { old_id }` carry the `ArgU64`-decoded ids
+//!   shapes; `LocalPTYRefreshProperty { terminal_id, property_id }` and
+//!   `LocalPTYGetRevivedPTYNewID { old_id }` carry the `ArgU64`-decoded ids
 //!   (`0` when absent or not representable as `u64`); the ignored workspace id
 //!   of `localPty:getRevivedPtyNewId` stays descriptor-only;
-//!   `LocalPtyUninstallAllAutoReplies` takes no arguments.
+//!   `LocalPTYUninstallAllAutoReplies` takes no arguments.
 //! - `DecorationsGetMany { uris }` carries the string elements of the optional
 //!   URI array (`[]` when absent or not an array); `DecorationsSet { uri,
 //!   decoration }` carries the decoded URI and the optional decoration
 //!   (`Value::Null` when absent); `DecorationsClear { uri }` carries the
 //!   decoded URI.
-//! - `DebugAsDebugSourceUri { source, session_id }` carries the normalized DAP
+//! - `DebugAsDebugSourceURI { source, session_id }` carries the normalized DAP
 //!   source (`arguments[0].source` when it is an object, otherwise the whole
 //!   first argument, `null` when absent) and the session id from
 //!   `arguments[0].sessionId` / `arguments[0].session` or the string at
 //!   position 1 (`""` when absent or not a string).
-//! - `LocalPtyGetCwd`, `LocalPtyGetInitialCwd` and `LocalPtyClearBuffer` carry
+//! - `LocalPTYGetCWD`, `LocalPTYGetInitialCWD` and `LocalPTYClearBuffer` carry
 //!   the optional unsigned `terminal_id` (`0` when absent or not representable
-//!   as `u64`, matching `ID_From_Args`). `LocalPtySendSignal { terminal_id,
+//!   as `u64`, matching `ID_From_Args`). `LocalPTYSendSignal { terminal_id,
 //!   signal }` carries the same `terminal_id` default and the signal text: a
 //!   string verbatim, an unsigned number as its decimal text and `""` for
 //!   anything else (absent, `null`, negative/fractional numbers, other JSON
-//!   kinds), matching `Send_Signal`. `LocalPtyShutdownAll`,
-//!   `LocalPtySetParentWindow`, `LocalPtySetNextCommandId`,
-//!   `LocalPtySetUnicodeVersion`, `LocalPtyRequestDetachInstance`,
-//!   `LocalPtyAcceptDetachInstanceReply` and `LocalPtyGetWslPath` take no
+//!   kinds), matching `Send_Signal`. `LocalPTYShutdownAll`,
+//!   `LocalPTYSetParentWindow`, `LocalPTYSetNextCommandID`,
+//!   `LocalPTYSetUnicodeVersion`, `LocalPTYRequestDetachInstance`,
+//!   `LocalPTYAcceptDetachInstanceReply` and `LocalPTYGetWslPath` take no
 //!   arguments.
 //! - The wave-9 `localPty` relay rows decode with the terminal router's own
-//!   coercers: `LocalPtyStart { terminal_id }`, `LocalPtyFreePortKillProcess {
-//!   port }` and `LocalPtyUpdateProperty { terminal_id, property_id, value }`
-//!   use the `ArgU64`/`Texted` defaults (`0`, `0`, `""`); `LocalPtySetActive {
+//!   coercers: `LocalPTYStart { terminal_id }`, `LocalPTYFreePortKillProcess {
+//!   port }` and `LocalPTYUpdateProperty { terminal_id, property_id, value }`
+//!   use the `ArgU64`/`Texted` defaults (`0`, `0`, `""`); `LocalPTYSetActive {
 //!   terminal_id }` carries `Option<i64>` from `First |> Signed` (`None` when
-//!   absent or not an integer); `LocalPtySetShellIntegrationActive {
-//!   terminal_id }` and `LocalPtySetCwd { terminal_id, cwd }` carry the signed
+//!   absent or not an integer); `LocalPTYSetShellIntegrationActive {
+//!   terminal_id }` and `LocalPTYSetCWD { terminal_id, cwd }` carry the signed
 //!   `i64` (`0` default) and `cwd` string (`""` default) exactly as the router
-//!   reads them before its `as u64` cast; `LocalPtySetInteracted { payload }`,
-//!   `LocalPtyShellExecutionStart { payload }` and `LocalPtyShellExecutionEnd {
+//!   reads them before its `as u64` cast; `LocalPTYSetInteracted { payload }`,
+//!   `LocalPTYShellExecutionStart { payload }` and `LocalPTYShellExecutionEnd {
 //!   payload }` carry `ArgVal(0)` (`Value::Null` when absent);
-//!   `LocalPtyReviveTerminalProcesses { arguments }` carries the full
+//!   `LocalPTYReviveTerminalProcesses { arguments }` carries the full
 //!   positional argument vector verbatim because the handler accepts the
 //!   snapshot array plus optional locale and owns its shape validation.
 //! - The wave-9 workspace rows decode with the workspace router's own coercers:
@@ -251,7 +251,7 @@ pub enum Enum {
 
 	/// `debug:asDebugSourceUri` - resolve a DAP `Source` and optional session
 	/// id to a `file:` URI, a `debug:sourceReference` URI or `null`.
-	DebugAsDebugSourceUri { source:serde_json::Value, session_id:String },
+	DebugAsDebugSourceURI { source:serde_json::Value, session_id:String },
 
 	/// `debug:getBreakpoints` - list the stored breakpoints.
 	DebugGetBreakpoints,
@@ -344,198 +344,198 @@ pub enum Enum {
 
 	/// `localPty:acknowledgeDataEvent` - xterm flow-control heartbeat
 	/// acknowledged with `null`.
-	LocalPtyAcknowledgeDataEvent,
+	LocalPTYAcknowledgeDataEvent,
 
 	/// `localPty:acceptDetachInstanceReply` - detached-instance reply
 	/// acknowledged with `null`.
-	LocalPtyAcceptDetachInstanceReply,
+	LocalPTYAcceptDetachInstanceReply,
 
 	/// `localPty:attachToProcess` - report the live `{ id, pid }` for a
 	/// terminal from the verbatim argument vector, or `null`.
-	LocalPtyAttachToProcess { arguments:Vec<serde_json::Value> },
+	LocalPTYAttachToProcess { arguments:Vec<serde_json::Value> },
 
 	/// `localPty:clearBuffer` - drop the replay buffer for the terminal id and
 	/// return `null`.
-	LocalPtyClearBuffer { terminal_id:u64 },
+	LocalPTYClearBuffer { terminal_id:u64 },
 
 	/// `localPty:createProcess` - spawn a terminal from the verbatim positional
 	/// create arguments and return its bare positive integer id.
-	LocalPtyCreateProcess { arguments:Vec<serde_json::Value> },
+	LocalPTYCreateProcess { arguments:Vec<serde_json::Value> },
 
 	/// `localPty:detachFromProcess` - acknowledge a workbench detach from the
 	/// verbatim argument vector without altering the terminal and return
 	/// `null`.
-	LocalPtyDetachFromProcess { arguments:Vec<serde_json::Value> },
+	LocalPTYDetachFromProcess { arguments:Vec<serde_json::Value> },
 
 	/// `localPty:dispose` - dispose the terminal id and return `null`.
-	LocalPtyDispose { terminal_id:u64 },
+	LocalPTYDispose { terminal_id:u64 },
 
 	/// `localPty:freePortKillProcess` - kill the process listening on the port
 	/// on Unix (no-op elsewhere) and acknowledge with `null`.
-	LocalPtyFreePortKillProcess { port:u64 },
+	LocalPTYFreePortKillProcess { port:u64 },
 
 	/// `localPty:getBackendOS` - backend operating-system enum (`1` = macOS,
 	/// `2` = Linux, `3` = Windows).
-	LocalPtyGetBackendOS,
+	LocalPTYGetBackendOS,
 
 	/// `localPty:getCwd` - current working directory of the terminal process
 	/// (live `lsof` on Unix with recorded fallback), or `null`.
-	LocalPtyGetCwd { terminal_id:u64 },
+	LocalPTYGetCWD { terminal_id:u64 },
 
 	/// `localPty:getDefaultSystemShell` - default shell path as a JSON string.
-	LocalPtyGetDefaultSystemShell,
+	LocalPTYGetDefaultSystemShell,
 
 	/// `localPty:getEnvironment` - snapshot of the process environment as a
 	/// JSON object.
-	LocalPtyGetEnvironment,
+	LocalPTYGetEnvironment,
 
 	/// `localPty:getInitialCwd` - recorded working directory of the terminal
 	/// state, or `null`.
-	LocalPtyGetInitialCwd { terminal_id:u64 },
+	LocalPTYGetInitialCWD { terminal_id:u64 },
 
 	/// `localPty:getLatency` - PTY host latency measurements (always `[]`).
-	LocalPtyGetLatency,
+	LocalPTYGetLatency,
 
 	/// `localPty:getPerformanceMarks` - PTY host performance marks (always
 	/// `[]`).
-	LocalPtyGetPerformanceMarks,
+	LocalPTYGetPerformanceMarks,
 
 	/// `localPty:getProfiles` - installed terminal profiles as
 	/// `ITerminalProfile` JSON objects.
-	LocalPtyGetProfiles,
+	LocalPTYGetProfiles,
 
 	/// `localPty:getRevivedPtyNewId` - pop the revived-id mapping for the old
 	/// terminal id (allocating a fresh id when absent) and return the new id.
-	LocalPtyGetRevivedPtyNewId { old_id:u64 },
+	LocalPTYGetRevivedPTYNewID { old_id:u64 },
 
 	/// `localPty:getTerminalLayoutInfo` - read the persisted terminal layout
 	/// snapshot, or `null` when absent or unreadable.
-	LocalPtyGetTerminalLayoutInfo,
+	LocalPTYGetTerminalLayoutInfo,
 
 	/// `localPty:getWslPath` - WSL path translation acknowledged with `null`.
-	LocalPtyGetWslPath,
+	LocalPTYGetWslPath,
 
 	/// `localPty:input` - write text to the stdin of a terminal and return
 	/// `null`.
-	LocalPtyInput { terminal_id:u64, text:String },
+	LocalPTYInput { terminal_id:u64, text:String },
 
 	/// `localPty:installAutoReply` - install one session auto-reply rule from
 	/// the verbatim object or positional argument vector and return `null`.
-	LocalPtyInstallAutoReply { arguments:Vec<serde_json::Value> },
+	LocalPTYInstallAutoReply { arguments:Vec<serde_json::Value> },
 
 	/// `localPty:listProcesses` - list live terminals as `IProcessDetails`
 	/// JSON objects.
-	LocalPtyListProcesses,
+	LocalPTYListProcesses,
 
 	/// `localPty:orphanQuestionReply` - orphan-question reply acknowledged
 	/// with `null`.
-	LocalPtyOrphanQuestionReply,
+	LocalPTYOrphanQuestionReply,
 
 	/// `localPty:processBinary` - forward raw binary input to a terminal's
 	/// stdin and return `null`.
-	LocalPtyProcessBinary { terminal_id:u64, text:String },
+	LocalPTYProcessBinary { terminal_id:u64, text:String },
 
 	/// `localPty:refreshProperty` - read a PTY property (`0` = cwd string, `1`
 	/// = process id number) or `null`.
-	LocalPtyRefreshProperty { terminal_id:u64, property_id:u64 },
+	LocalPTYRefreshProperty { terminal_id:u64, property_id:u64 },
 
 	/// `localPty:requestDetachInstance` - detached-instance request
 	/// acknowledged with `null`.
-	LocalPtyRequestDetachInstance,
+	LocalPTYRequestDetachInstance,
 
 	/// `localPty:reviveTerminalProcesses` - respawn serialized terminals from
 	/// the verbatim positional argument vector and acknowledge with `null`.
-	LocalPtyReviveTerminalProcesses { arguments:Vec<serde_json::Value> },
+	LocalPTYReviveTerminalProcesses { arguments:Vec<serde_json::Value> },
 
 	/// `localPty:reduceConnectionGraceTime` - grace-time hint acknowledged
 	/// with `null`.
-	LocalPtyReduceConnectionGraceTime,
+	LocalPTYReduceConnectionGraceTime,
 
 	/// `localPty:resize` - resize a PTY from the verbatim object or positional
 	/// arguments and return `null`.
-	LocalPtyResize { arguments:Vec<serde_json::Value> },
+	LocalPTYResize { arguments:Vec<serde_json::Value> },
 
 	/// `localPty:sendSignal` - send a signal name or number to the terminal's
 	/// process (Unix `kill -s`; no-op elsewhere) and return `null`.
-	LocalPtySendSignal { terminal_id:u64, signal:String },
+	LocalPTYSendSignal { terminal_id:u64, signal:String },
 
 	/// `localPty:serializeTerminalState` - snapshot active terminals as
 	/// `ISerializedTerminalState` JSON objects.
-	LocalPtySerializeTerminalState,
+	LocalPTYSerializeTerminalState,
 
 	/// `localPty:setActive` - report the active terminal id (or `None` when no
 	/// terminal is active) to Cocoon and acknowledge with `null`.
-	LocalPtySetActive { terminal_id:Option<i64> },
+	LocalPTYSetActive { terminal_id:Option<i64> },
 
 	/// `localPty:setCwd` - record the terminal's reported working directory and
 	/// notify Cocoon; empty directories are ignored. Acknowledges with `null`.
-	LocalPtySetCwd { terminal_id:i64, cwd:String },
+	LocalPTYSetCWD { terminal_id:i64, cwd:String },
 
 	/// `localPty:setInteracted` - report the terminal interaction state payload
 	/// to Cocoon and acknowledge with `null`.
-	LocalPtySetInteracted { payload:serde_json::Value },
+	LocalPTYSetInteracted { payload:serde_json::Value },
 
 	/// `localPty:setNextCommandId` - next-command id hint acknowledged with
 	/// `null`.
-	LocalPtySetNextCommandId,
+	LocalPTYSetNextCommandID,
 
 	/// `localPty:setParentWindow` - parent-window hint acknowledged with
 	/// `null`.
-	LocalPtySetParentWindow,
+	LocalPTYSetParentWindow,
 
 	/// `localPty:setShellIntegrationActive` - report shell-integration
 	/// activation for the terminal id to Cocoon and acknowledge with `null`.
-	LocalPtySetShellIntegrationActive { terminal_id:i64 },
+	LocalPTYSetShellIntegrationActive { terminal_id:i64 },
 
 	/// `localPty:setTerminalLayoutInfo` - persist the optional terminal layout
 	/// payload and return `null`.
-	LocalPtySetTerminalLayoutInfo { payload:serde_json::Value },
+	LocalPTYSetTerminalLayoutInfo { payload:serde_json::Value },
 
 	/// `localPty:setUnicodeVersion` - Unicode version hint acknowledged with
 	/// `null`.
-	LocalPtySetUnicodeVersion,
+	LocalPTYSetUnicodeVersion,
 
 	/// `localPty:shellExecutionEnd` - report a finished shell execution payload
 	/// to Cocoon and acknowledge with `null`.
-	LocalPtyShellExecutionEnd { payload:serde_json::Value },
+	LocalPTYShellExecutionEnd { payload:serde_json::Value },
 
 	/// `localPty:shellExecutionStart` - report a started shell execution
 	/// payload to Cocoon and acknowledge with `null`.
-	LocalPtyShellExecutionStart { payload:serde_json::Value },
+	LocalPTYShellExecutionStart { payload:serde_json::Value },
 
 	/// `localPty:shutdown` - dispose the terminal id and return `null`.
-	LocalPtyShutdown { terminal_id:u64 },
+	LocalPTYShutdown { terminal_id:u64 },
 
 	/// `localPty:shutdownAll` - dispose every active terminal and return
 	/// `null`.
-	LocalPtyShutdownAll,
+	LocalPTYShutdownAll,
 
 	/// `localPty:spawn` - spawn a terminal from the optional options object
 	/// and return the provider response.
-	LocalPtySpawn { options:serde_json::Value },
+	LocalPTYSpawn { options:serde_json::Value },
 
 	/// `localPty:start` - mark the terminal started, replay its buffered output
 	/// as terminal data and acknowledge with `null`.
-	LocalPtyStart { terminal_id:u64 },
+	LocalPTYStart { terminal_id:u64 },
 
 	/// `localPty:uninstallAllAutoReplies` - clear every session auto-reply rule
 	/// and return `null`.
-	LocalPtyUninstallAllAutoReplies,
+	LocalPTYUninstallAllAutoReplies,
 
 	/// `localPty:updateIcon` - terminal icon update acknowledged with `null`.
-	LocalPtyUpdateIcon,
+	LocalPTYUpdateIcon,
 
 	/// `localPty:updateProperty` - store a PTY property (title/override name or
 	/// shell type), emit the property change and acknowledge with `null`.
-	LocalPtyUpdateProperty { terminal_id:u64, property_id:u64, value:String },
+	LocalPTYUpdateProperty { terminal_id:u64, property_id:u64, value:String },
 
 	/// `localPty:updateTitle` - terminal title update acknowledged with
 	/// `null`.
-	LocalPtyUpdateTitle,
+	LocalPTYUpdateTitle,
 
 	/// `localPty:write` - write text to the stdin of a terminal and return
 	/// `null`.
-	LocalPtyWrite { terminal_id:u64, text:String },
+	LocalPTYWrite { terminal_id:u64, text:String },
 
 	/// `notification:endProgress` - end a notification progress item and
 	/// return `null`.
@@ -585,11 +585,11 @@ pub enum Enum {
 	ProgressEnd { id:String },
 
 	/// `scm:getSourceControls` - list the registered SCM providers.
-	ScmGetSourceControls,
+	SCMGetSourceControls,
 
 	/// `scm:setActiveProvider` - record the active SCM provider handle and
 	/// return `null`.
-	ScmSetActiveProvider { handle:u64 },
+	SCMSetActiveProvider { handle:u64 },
 
 	/// `search:cancel` - cancel the active search with the given optional id
 	/// and acknowledge with `null`.
@@ -679,7 +679,7 @@ pub enum Enum {
 	ProcessGetArch,
 
 	/// `process:getCpuInfo` - single-entry `os.cpus()`-shaped CPU info array.
-	ProcessGetCpuInfo,
+	ProcessGetCPUInfo,
 
 	/// `process:getExecPath` - path of the current executable.
 	ProcessGetExecPath,
@@ -689,7 +689,7 @@ pub enum Enum {
 	ProcessGetMemoryInfo,
 
 	/// `process:getPid` - current process id.
-	ProcessGetPid,
+	ProcessGetPID,
 
 	/// `process:getPlatform` - process platform (`win32`, `darwin` or
 	/// `linux`).

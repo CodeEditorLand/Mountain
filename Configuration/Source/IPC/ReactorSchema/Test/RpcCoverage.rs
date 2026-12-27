@@ -1,13 +1,13 @@
-//! # LibraryMountain::IPC::ReactorSchema::Test::RpcCoverage: every Water RPC surface is covered
+//! # LibraryMountain::IPC::ReactorSchema::Test::RPCCoverage: every Water RPC surface is covered
 //!
 //! ## Contract
 //!
 //! - Every `METHODS`, `DISPATCH`, `HANDLERS` and `GAPS` surface resolves in the
 //!   canonical schema; surfaces not claimed by an earlier source are
-//!   `ExtHostRpc` descriptors carrying the metadata of the first table that
+//!   `ExtHostRPC` descriptors carrying the metadata of the first table that
 //!   lists them, in `METHODS`, `DISPATCH`, `HANDLERS`, `GAPS` order, with no
 //!   signature and the conservative unknown contract.
-//! - The count of `ExtHostRpc` descriptors equals the number of generated
+//! - The count of `ExtHostRPC` descriptors equals the number of generated
 //!   surfaces not claimed by earlier sources plus the generated reverse
 //!   transport rows not claimed by an earlier source or an RPC table.
 //!
@@ -26,7 +26,7 @@ use super::{
 	super::{
 		Canonical::Canonical,
 		Merge::Unknown_Contract,
-		Rpc::{Shape_Side, Side_Plane},
+		RPC::{Shape_Side, Side_Plane},
 	},
 	Support,
 };
@@ -35,7 +35,7 @@ use super::{
 fn Fn() {
 	let Current = Canonical::Current();
 
-	let Earlier = Support::Earlier_Than_Rpc();
+	let Earlier = Support::Earlier_Than_RPC();
 
 	// First table to list a surface owns its descriptor; later tables keep the
 	// earlier row unchanged.
@@ -59,7 +59,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.keys().cloned().collect::<BTreeSet<String>>(),
-		Support::Rpc_Surfaces()
+		Support::RPC_Surfaces()
 	);
 
 	assert!(!First.is_empty());
@@ -72,7 +72,7 @@ fn Fn() {
 			.unwrap_or_else(|| panic!("missing RPC surface {Surface}"));
 
 		if Earlier.contains(Surface) {
-			assert_ne!(Descriptor.mechanism, Mechanism::ExtHostRpc);
+			assert_ne!(Descriptor.mechanism, Mechanism::ExtHostRPC);
 
 			continue;
 		}
@@ -81,7 +81,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.id, *Surface);
 
-		assert_eq!(Descriptor.mechanism, Mechanism::ExtHostRpc);
+		assert_eq!(Descriptor.mechanism, Mechanism::ExtHostRPC);
 
 		assert!(Descriptor.signature.is_none());
 
@@ -162,16 +162,16 @@ fn Fn() {
 		}
 	}
 
-	// Reverse transport rows share the `ExtHostRpc` mechanism but have their
+	// Reverse transport rows share the `ExtHostRPC` mechanism but have their
 	// own `Reverse/` ids; count only those not claimed by an earlier source or
 	// an RPC table.
-	let Reverse_New = Support::Reverse_Ids()
+	let Reverse_New = Support::Reverse_IDs()
 		.iter()
-		.filter(|Id| !Earlier.contains(*Id) && !First.contains_key(*Id))
+		.filter(|ID| !Earlier.contains(*ID) && !First.contains_key(*ID))
 		.count();
 
 	assert_eq!(
-		Current.by_mechanism(Mechanism::ExtHostRpc).count(),
+		Current.by_mechanism(Mechanism::ExtHostRPC).count(),
 		New + Reverse_New
 	);
 }

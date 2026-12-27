@@ -8,7 +8,7 @@
 //!   stdin through an mpsc writer, reads DAP frames from stdout emitting
 //!   `sky://debug/dap-message` and, for DAP `output` events, also
 //!   `sky://debug/consoleAppend` with `{sessionId, category, output}`, routes
-//!   each parsed message through `ObserveDapMessage` (stack item, console
+//!   each parsed message through `ObserveDAPMessage` (stack item, console
 //!   buffer, custom-event fan-out), drains stderr into the dev log, and returns
 //!   `(sender, pid)`.
 //! - Refuses a missing `command` (mechanism: `Result` returning
@@ -61,7 +61,7 @@ pub(crate) async fn Fn(
 
 	let OptionsValue = M!(Descriptor |> Key("options") |> Clone |> Null);
 
-	let Cwd = M!(OptionsValue |> Key("cwd") |> Texted |> Map(str::to_string));
+	let CWD = M!(OptionsValue |> Key("cwd") |> Texted |> Map(str::to_string));
 
 	let EnvironmentOverrides:Vec<(String, String)> = M!(OptionsValue
 		|> Key("env")
@@ -83,9 +83,9 @@ pub(crate) async fn Fn(
 		.stdout(std::process::Stdio::piped())
 		.stderr(std::process::Stdio::piped());
 
-	match &Cwd {
-		Some(CwdPath) => {
-			Builder.current_dir(CwdPath);
+	match &CWD {
+		Some(CWDPath) => {
+			Builder.current_dir(CWDPath);
 		},
 
 		None => {},
@@ -324,7 +324,7 @@ pub(crate) async fn Fn(
 			// Route every adapter message through the same observer the
 			// effect channels use, so stack item, console buffer and
 			// custom-event fan-out are not bypassed for spawned adapters.
-			ObserveDapMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)
+			ObserveDAPMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)
 				.await;
 		}
 
@@ -383,7 +383,7 @@ use crate::{
 	Environment::{
 		DebugProvider::{
 			HandleAdapterExit::Fn as HandleAdapterExit,
-			ObserveDapMessage::Fn as ObserveDapMessage,
+			ObserveDAPMessage::Fn as ObserveDAPMessage,
 		},
 		MountainEnvironment::MountainEnvironment,
 	},

@@ -394,7 +394,7 @@ fn Opaque_Parameters_Accept_Any_Value() {
 		vec![
 			Param("any", Shape::Any, false, false),
 			Param("unknown", Shape::Unknown, false, false),
-			Param("uri", Shape::UnknownNamed("Uri".to_string()), false, false),
+			Param("uri", Shape::UnknownNamed("URI".to_string()), false, false),
 			Param(
 				"thenable",
 				Shape::Thenable(Box::new(Shape::String)),

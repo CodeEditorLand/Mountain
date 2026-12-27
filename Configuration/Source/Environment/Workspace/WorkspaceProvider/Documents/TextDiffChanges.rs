@@ -193,7 +193,7 @@ mod Tests {
 
 	/// UTF-16 columns count astral characters as two columns.
 	#[test]
-	fn InnerChangeColumnsAreUtf16() {
+	fn InnerChangeColumnsAreUTF16() {
 		let Original = Lines("a\u{1F600}b");
 
 		let Modified = Lines("a\u{1F600}c");

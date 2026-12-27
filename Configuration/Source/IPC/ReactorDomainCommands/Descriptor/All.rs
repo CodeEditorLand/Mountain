@@ -75,7 +75,7 @@
 //!   `channel.AsStr()` (the same string as the
 //!   `Store::Foundation::Vocabulary::IPC` constant for that wire), its `lane`
 //!   is `Lane::From_Priority(channel.Priority())`, `result` is always
-//!   `ResultKind::Json`, `cancel` is always `CancelPolicy::None`,
+//!   `ResultKind::JSON`, `cancel` is always `CancelPolicy::None`,
 //!   `feature_gate` is always `Some("ReactorDomainCommands")` and `fallback` is
 //!   always `Fallback::Legacy`. No derived column is hand-declared per row, so
 //!   the metadata cannot drift from `Common::IPC::Channel::Priority`.

@@ -29,22 +29,22 @@ fn Fn() {
 		assert!(!File.exists());
 
 		// URI object input decodes to the same native path.
-		let UriFile = Dir.join("uri.txt");
+		let URIFile = Dir.join("uri.txt");
 
-		std::fs::write(&UriFile, b"uri").unwrap();
+		std::fs::write(&URIFile, b"uri").unwrap();
 
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
 				&vec![
-					json!({ "scheme":"file", "fsPath":UriFile.to_string_lossy() }),
+					json!({ "scheme":"file", "fsPath":URIFile.to_string_lossy() }),
 				]
 			)
 			.await,
 			Some(Ok(Value::Null))
 		);
 
-		assert!(!UriFile.exists());
+		assert!(!URIFile.exists());
 
 		// An empty directory deletes without `recursive`.
 		let Empty = Dir.join("empty");

@@ -33,6 +33,6 @@ pub fn Fn(MethodName:&str) -> bool {
 			| "registerAiSettingsSearchProvider"
 			| "unregisterAiSettingsSearchProvider"
 			| "handleSearchResult"
-			| "startAiSettingsSearch"
+			| "startAISettingsSearch"
 	)
 }

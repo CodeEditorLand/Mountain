@@ -48,7 +48,7 @@
 //!   session names/cached markers, debug types, visualizers and visualizer
 //!   trees are recorded in `ApplicationState.Feature.MainThread.Services`.
 //!   `setDebugSessionName` also forwards the rename to the owning sidecar as
-//!   `ExtHostDebugService$acceptDebugSessionNameChanged(sessionDto, name)` (the
+//!   `ExtHostDebugService$acceptDebugSessionNameChanged(sessionDTO, name)` (the
 //!   compiled `mainThreadDebugService.js` calls it from
 //!   `session.onDidChangeName`), using the session's stored debug type and
 //!   sidecar from `Feature.Debug`. An unknown session is refused with an
@@ -78,7 +78,7 @@
 //! - Does not spawn or own debug adapter sessions; the debug provider owns
 //!   session execution state. It mirrors the active stack item and console
 //!   lines that arrive through the inline-adapter/effect channels, and the
-//!   spawned/connected adapter readers call the same `ObserveDapMessage`
+//!   spawned/connected adapter readers call the same `ObserveDAPMessage`
 //!   observer directly (so both paths share the mirror).
 //! - `acceptDAExit` auto-unregisters the inline adapter's session, clears its
 //!   adapter handle, emits `sky://debug/sessionEnd` and notifies the owning

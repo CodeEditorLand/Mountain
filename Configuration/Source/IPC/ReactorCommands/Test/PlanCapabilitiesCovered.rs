@@ -25,14 +25,14 @@ fn Fn() {
 
 	assert_eq!(Descriptors.len(), Expected.len());
 
-	for (Descriptor, (Wire, CapabilityId)) in
+	for (Descriptor, (Wire, CapabilityID)) in
 		Descriptors.iter().zip(Expected.iter())
 	{
 		assert_eq!(Descriptor.wire, *Wire);
 
-		assert_eq!(Descriptor.capability, Capability::new(CapabilityId));
+		assert_eq!(Descriptor.capability, Capability::new(CapabilityID));
 
-		assert_eq!(Descriptor.capability.as_str(), *CapabilityId);
+		assert_eq!(Descriptor.capability.as_str(), *CapabilityID);
 
 		assert_eq!(Descriptor.fallback, Fallback::Legacy);
 	}
@@ -52,8 +52,8 @@ fn Fn() {
 
 	assert_eq!(Available.len(), Expected.len());
 
-	for (_, CapabilityId) in Expected {
-		assert!(Available.contains(Capability::new(CapabilityId)));
+	for (_, CapabilityID) in Expected {
+		assert!(Available.contains(Capability::new(CapabilityID)));
 	}
 
 	let Current = CommandPlan::Current::Fn();
@@ -62,8 +62,8 @@ fn Fn() {
 
 	assert_eq!(Current.len(), Expected.len());
 
-	for (Wire, CapabilityId) in Expected {
-		let Capability = Capability::new(CapabilityId);
+	for (Wire, CapabilityID) in Expected {
+		let Capability = Capability::new(CapabilityID);
 
 		assert_eq!(Current.resolve(Capability), Some(Route::Native), "{Wire}");
 

@@ -13,7 +13,7 @@
 //!   controller into `ApplicationState.TestProviderState.Controllers` (and drop
 //!   its active runs on unregister) so `Testing::Trait::RunTests` can resolve
 //!   controllers created through the ext-host path.
-//! - `addTestsToRun` / `applyTestRunUpdates` accept `id` / `extId` / `testId`
+//! - `addTestsToRun` / `applyTestRunUpdates` accept `id` / `extId` / `testID`
 //!   item keys and stamp `controllerId` from the run when the item does not
 //!   carry one.
 //! - `MUST` fan the lifecycle out to Sky: `registerTestController` emits
@@ -42,7 +42,7 @@
 //! - `getCoverageDetails` implements the vanilla `(resultId, taskIndex, uri,
 //!   token)` contract: it resolves the stored `$appendCoverage` entry for the
 //!   run (by task index, or a task id string for legacy senders) and URI, then
-//!   reverse-calls Cocoon `ExtHostTesting$getCoverageDetails(coverageId,
+//!   reverse-calls Cocoon `ExtHostTesting$getCoverageDetails(coverageID,
 //!   undefined, token)` so the real per-line details come from the ext host's
 //!   coverage tracker. When the entry carries no coverage id, or the reverse
 //!   call fails, it falls back to any stored `detailedCoverage` array and
@@ -629,7 +629,7 @@ pub fn Fn<R:Runtime>(
 					}
 
 					let TestIDs = TargetRequest
-						.get("testIds")
+						.get("testIDs")
 						.cloned()
 						.unwrap_or_else(|| json!([]));
 
@@ -765,7 +765,7 @@ pub fn Fn<R:Runtime>(
 								"message": Envelope.get("ErrorMessage").cloned().unwrap_or(Value::Null),
 								"state": TestState,
 								"taskId": "run",
-								"testId": TestID,
+								"testID": TestID,
 							});
 
 							let TestIDForUpdate = TestID.clone();
@@ -811,7 +811,7 @@ pub fn Fn<R:Runtime>(
 								"duration": Envelope.get("DurationMs").cloned().unwrap_or(Value::Null),
 								"state": TestState,
 								"taskId": "run",
-								"testId": TestID,
+								"testID": TestID,
 								"type": "state",
 							}));
 						}
@@ -1175,7 +1175,7 @@ pub fn Fn<R:Runtime>(
 					match UpdateType {
 						"state" => {
 							let TestID = Update
-								.get("testId")
+								.get("testID")
 								.and_then(Value::as_str)
 								.unwrap_or("")
 								.to_string();
@@ -1191,7 +1191,7 @@ pub fn Fn<R:Runtime>(
 									"message": Update.get("message").cloned().unwrap_or(Value::Null),
 									"state": TestState,
 									"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
-									"testId": TestID,
+									"testID": TestID,
 								});
 
 								let TestIDForUpdate = TestID.clone();
@@ -1227,7 +1227,7 @@ pub fn Fn<R:Runtime>(
 										"state": TestState,
 										"stateName": StateName(TestState),
 										"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
-										"testId": TestID,
+										"testID": TestID,
 									}),
 								);
 							}
@@ -1255,7 +1255,7 @@ pub fn Fn<R:Runtime>(
 									let TestID = Test
 										.get("id")
 										.or_else(|| Test.get("extId"))
-										.or_else(|| Test.get("testId"))
+										.or_else(|| Test.get("testID"))
 										.and_then(Value::as_str)
 										.unwrap_or("")
 										.to_string();
@@ -1283,7 +1283,7 @@ pub fn Fn<R:Runtime>(
 
 						"markRetired" => {
 							if let Some(TestIDs) =
-								Update.get("testIds").and_then(Value::as_array)
+								Update.get("testIDs").and_then(Value::as_array)
 							{
 								for TestID in TestIDs {
 									let Key = KeyText(TestID);
@@ -1340,7 +1340,7 @@ pub fn Fn<R:Runtime>(
 						"location": Location,
 						"output": Output,
 						"taskId": TaskID,
-						"testId": TestID,
+						"testID": TestID,
 						"type": "output",
 					});
 
@@ -1440,7 +1440,7 @@ pub fn Fn<R:Runtime>(
 					let Update = json!({
 						"messages": Messages,
 						"taskId": TaskID,
-						"testId": TestID,
+						"testID": TestID,
 						"type": "messages",
 					});
 
@@ -1512,7 +1512,7 @@ pub fn Fn<R:Runtime>(
 										"duration": DurationForUpdate,
 										"state": TestStateValue,
 										"taskId": TaskIDForUpdate,
-										"testId": TestIDForUpdate,
+										"testID": TestIDForUpdate,
 									}),
 								);
 							}
@@ -1535,7 +1535,7 @@ pub fn Fn<R:Runtime>(
 							"state": TestStateValue,
 							"stateName": StateName(TestStateValue),
 							"taskId": TaskID,
-							"testId": TestID,
+							"testID": TestID,
 						}),
 					);
 
@@ -1549,7 +1549,7 @@ pub fn Fn<R:Runtime>(
 								"duration": Duration,
 								"state": TestStateValue,
 								"taskId": TaskID,
-								"testId": TestID,
+								"testID": TestID,
 								"type": "state",
 							}],
 						}),
@@ -1601,7 +1601,7 @@ pub fn Fn<R:Runtime>(
 					let TestID = Test
 						.get("id")
 						.or_else(|| Test.get("extId"))
-						.or_else(|| Test.get("testId"))
+						.or_else(|| Test.get("testID"))
 						.and_then(Value::as_str)
 						.unwrap_or("")
 						.to_string();
@@ -1753,7 +1753,7 @@ pub fn Fn<R:Runtime>(
 					let TestID = Item
 						.get("extId")
 						.or_else(|| Item.get("id"))
-						.or_else(|| Item.get("testId"))
+						.or_else(|| Item.get("testID"))
 						.and_then(Value::as_str)
 						.unwrap_or(Key.as_str())
 						.to_string();

@@ -12,7 +12,7 @@
 //!   (`Route::Unavailable`, `Fidelity::Incompatible`, `ResultKind::Gap`) and
 //!   never writes the native failure rings.
 //! - A failed fallback route is recorded once as failed under its own route and
-//!   never as `NativeIpcFailed`.
+//!   never as `NativeIPCFailed`.
 //! - Concurrent native and fallback invocations on separate Tokio tasks each
 //!   record exactly one observation and never consume another task's receipt.
 //!

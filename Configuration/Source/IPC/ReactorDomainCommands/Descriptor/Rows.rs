@@ -101,7 +101,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"configuration key",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -121,7 +121,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"configuration key",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -142,13 +142,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"configuration key",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"overrides",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -169,7 +169,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"configuration key",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -211,7 +211,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"configuration value",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:true,
 			},
 		],
@@ -239,7 +239,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"configuration value",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:true,
 			},
 		],
@@ -260,7 +260,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"breakpoints",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -281,13 +281,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"source",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"session",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -323,7 +323,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"breakpoints",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -363,7 +363,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"uris",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -390,7 +390,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"decoration",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -431,7 +431,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"operationId",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -452,25 +452,25 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"operationId",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"repoPath",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"treeish",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"detached",
 				source:ArgSource::Enum::Positional(3),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -492,25 +492,25 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"operationId",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
-				name:"cloneUrl",
+				name:"cloneURL",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"targetPath",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"branch",
 				source:ArgSource::Enum::Positional(3),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -532,13 +532,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"request or argv",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"cwd",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -560,13 +560,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"operationId",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"repoPath",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -603,13 +603,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"operationId",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"repoPath",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -631,19 +631,19 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"operationId",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"repoPath",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"arguments",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -665,19 +665,19 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"repoPath",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"fromRef",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"toRef",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -699,13 +699,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"repoPath",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"reference",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -739,7 +739,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"when",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -761,13 +761,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"when clause",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"context",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -850,7 +850,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"context",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -901,7 +901,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"terminal id or options",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -921,7 +921,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"terminal_id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -941,7 +941,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"create options or positional arguments",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -961,7 +961,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"terminal id or options",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1001,7 +1001,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"port",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1031,18 +1031,18 @@ pub const ROWS:&[Row::Struct] = &[
 		contract:Contract::ReadOnlyRequest(),
 	},
 	Row::Struct {
-		channel:Common::IPC::Channel::Enum::LocalPTYGetCwd,
+		channel:Common::IPC::Channel::Enum::LocalPTYGetCWD,
 
 		args:&[ArgSpec::Struct {
 			name:"terminal_id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
 		result_layout:"string current working directory (live lsof on Unix, recorded cwd fallback) or null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Cwd::Fn",
+		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_CWD::Fn",
 
 		capability:"localPty.getCwd",
 
@@ -1081,18 +1081,18 @@ pub const ROWS:&[Row::Struct] = &[
 		contract:Contract::ReadOnlyRequest(),
 	},
 	Row::Struct {
-		channel:Common::IPC::Channel::Enum::LocalPTYGetInitialCwd,
+		channel:Common::IPC::Channel::Enum::LocalPTYGetInitialCWD,
 
 		args:&[ArgSpec::Struct {
 			name:"terminal_id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
 		result_layout:"string recorded working directory or null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_Cwd::Fn",
+		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_CWD::Fn",
 
 		capability:"localPty.getInitialCwd",
 
@@ -1152,13 +1152,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"workspace id",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"old terminal id",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1238,19 +1238,19 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"auto-reply rule or match",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"reply",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"useCustomAnswer",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1345,13 +1345,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"terminal_id",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"property_id",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1388,19 +1388,19 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"terminal id or options",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"columns",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"rows",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1422,13 +1422,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"states",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"dateTimeFormatLocale",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1450,13 +1450,13 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"terminal_id",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"signal",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1492,7 +1492,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"terminal_id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1507,19 +1507,19 @@ pub const ROWS:&[Row::Struct] = &[
 		contract:Contract::Notification(),
 	},
 	Row::Struct {
-		channel:Common::IPC::Channel::Enum::LocalPTYSetCwd,
+		channel:Common::IPC::Channel::Enum::LocalPTYSetCWD,
 
 		args:&[
 			ArgSpec::Struct {
 				name:"terminal_id",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"cwd",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1540,7 +1540,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"payload",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1590,7 +1590,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"terminal_id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1610,7 +1610,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"layout payload",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1645,7 +1645,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"payload",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1665,7 +1665,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"payload",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1720,7 +1720,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"options",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1740,7 +1740,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"terminal_id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -1791,19 +1791,19 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"terminal_id",
 				source:ArgSource::Enum::Positional(0),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"property_id",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 			ArgSpec::Struct {
 				name:"value",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -1900,7 +1900,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"actions",
 				source:ArgSource::Enum::Positional(2),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -2174,7 +2174,7 @@ pub const ROWS:&[Row::Struct] = &[
 		contract:Contract::ReadOnlyRequest(),
 	},
 	Row::Struct {
-		channel:Common::IPC::Channel::Enum::ProcessGetPid,
+		channel:Common::IPC::Channel::Enum::ProcessGetPID,
 
 		args:&[],
 
@@ -2298,7 +2298,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"search id",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2333,7 +2333,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"include pattern",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:true,
 		}],
 
@@ -2353,7 +2353,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"include pattern",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:true,
 		}],
 
@@ -2373,7 +2373,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"query or pattern",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:true,
 		}],
 
@@ -2408,7 +2408,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"include pattern",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:true,
 		}],
 
@@ -2428,7 +2428,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"query or pattern",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:true,
 		}],
 
@@ -2448,7 +2448,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"query or pattern",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:true,
 		}],
 
@@ -2523,7 +2523,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"request",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2543,7 +2543,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"request",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2578,7 +2578,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"payload",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2598,7 +2598,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"payload",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2640,7 +2640,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"storage value",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:true,
 			},
 		],
@@ -2661,7 +2661,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"request",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2681,7 +2681,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"task",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2701,7 +2701,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"request",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2721,7 +2721,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"filter",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -2741,7 +2741,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"options",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -3014,7 +3014,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"dirty",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -3042,7 +3042,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"folder name",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -3063,7 +3063,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"entries",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -3090,7 +3090,7 @@ pub const ROWS:&[Row::Struct] = &[
 			ArgSpec::Struct {
 				name:"folder name",
 				source:ArgSource::Enum::Positional(1),
-				kind:ArgKind::Enum::Json,
+				kind:ArgKind::Enum::JSON,
 				required:false,
 			},
 		],
@@ -3141,7 +3141,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"target",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -3161,7 +3161,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"target",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 
@@ -3321,7 +3321,7 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[ArgSpec::Struct {
 			name:"uri",
 			source:ArgSource::Enum::Positional(0),
-			kind:ArgKind::Enum::Json,
+			kind:ArgKind::Enum::JSON,
 			required:false,
 		}],
 

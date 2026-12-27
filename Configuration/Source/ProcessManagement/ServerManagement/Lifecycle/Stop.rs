@@ -26,7 +26,7 @@ pub fn Fn() {
 
 	State.Child = None;
 
-	State.Pid = None;
+	State.PID = None;
 
 	State.URL = None;
 }

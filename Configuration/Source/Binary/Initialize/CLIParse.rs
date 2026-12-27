@@ -99,10 +99,10 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 		if std::env::var("Walk")
 			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(true)
-			&& let Ok(Cwd) = std::env::current_dir()
+			&& let Ok(CWD) = std::env::current_dir()
 		{
-			if !Cwd.parent().is_none() {
-				Collected.push(WalkUpToProjectRoot::Fn(&Cwd));
+			if !CWD.parent().is_none() {
+				Collected.push(WalkUpToProjectRoot::Fn(&CWD));
 			}
 		}
 	}

@@ -14,7 +14,7 @@
 //!   `DescriptorCodec::From_Domain_Descriptor`, which keeps each declared
 //!   `ArgSpec` name, required flag and `ArgSource` (`From_Domain_ArgSource`)
 //!   and maps its `ArgKind` through the shared `Shape_For_Domain_ArgKind`
-//!   (`String` -> string, `Json` -> any, `Bool` -> boolean, `Number` -> number,
+//!   (`String` -> string, `JSON` -> any, `Bool` -> boolean, `Number` -> number,
 //!   `Path` -> string or a `fsPath`/`path`/`external` string object, `Content`
 //!   -> string, array or `{ buffer?: string | any[] }`), with result shape
 //!   `Any` and `result_layout` kept as metadata. When `ReactorCommands` is also
@@ -28,10 +28,10 @@
 //! - All 161 domain wires are validated; none is skipped. The 102 rows mapped
 //!   by `Decode::Fn`'s descriptor-driven match and the 59 rows mapped by
 //!   `Remaining::Decode` are both validated after their manual decode succeeds.
-//!   Every declared domain argument is a positional `Json`, `String`, `Number`
+//!   Every declared domain argument is a positional `JSON`, `String`, `Number`
 //!   or `Bool` slot (no row declares `Path` or `Content`) and each shape is
 //!   exactly the acceptance rule of the manual decoder:
-//!   - `Json` -> `Any` accepts every JSON value including `null`;
+//!   - `JSON` -> `Any` accepts every JSON value including `null`;
 //!   - `String`, `Number` and `Bool` accept only their JSON kind; an optional
 //!     boolean accepts any value in decode-compatible mode because `DecodeArg`
 //!     coerces a present non-boolean to `false`;
@@ -45,13 +45,13 @@
 //!     their declared leading slots; the handlers keep their own acceptance
 //!     rules for the rest;
 //!   - the 59 `Remaining::Decode` rows declare only `String` and optional
-//!     `Json` positional slots (the wave-8 `git:*` and `tasks:*` rows add
-//!     optional `Json` leading slots, the literal `localPty` atoms plus
-//!     `debug:asDebugSourceUri` declare only optional `Json` slots, and the
+//!     `JSON` positional slots (the wave-8 `git:*` and `tasks:*` rows add
+//!     optional `JSON` leading slots, the literal `localPty` atoms plus
+//!     `debug:asDebugSourceUri` declare only optional `JSON` slots, and the
 //!     wave-9 `localPty` relay / workspace lifecycle rows declare only optional
-//!     `Json` slots): handler-lenient parameters (`when`, keybinding context,
+//!     `JSON` slots): handler-lenient parameters (`when`, keybinding context,
 //!     URI arrays, decoration payloads, `localPty` ids and signals and the
-//!     debug source/session payloads) are relaxed to `Json`, so the derived
+//!     debug source/session payloads) are relaxed to `JSON`, so the derived
 //!     codec accepts every argument vector `Remaining::Decode` accepts.
 //! - `Decode::Fn::Fn` calls this adapter only after the manual typed decode
 //!   (either the descriptor-driven match or `Remaining::Decode`) has returned

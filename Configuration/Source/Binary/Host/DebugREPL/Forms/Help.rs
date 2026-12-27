@@ -145,12 +145,12 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 
 /// Answers `help [form]`.
 pub fn Fn(Request:&Request::Struct) -> String {
-	let Topic = match &Request.Json {
-		Some(Json) => {
-			Json.get("topic")
+	let Topic = match &Request.JSON {
+		Some(JSON) => {
+			JSON.get("topic")
 				.and_then(Value::as_str)
 				.or_else(|| {
-					Json.get("form")
+					JSON.get("form")
 						.and_then(Value::as_str)
 						.filter(|Each| !Each.eq_ignore_ascii_case("help"))
 				})

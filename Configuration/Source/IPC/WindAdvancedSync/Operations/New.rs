@@ -31,7 +31,7 @@ pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
 
 			runtime:runtime.clone(),
 
-			ui_state_sync:Reactor::UiState::Handle::Handle::new(),
+			ui_state_sync:Reactor::UIState::Handle::Handle::new(),
 		}
 	}
 

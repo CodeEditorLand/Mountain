@@ -4,15 +4,15 @@
 //!
 //! - Every row of `crate::Generated_Transport::Entries()` whose `ID` starts
 //!   with `Reverse/` is registered under id = the manifest row `ID`
-//!   (`Reverse/<Key>/<Request|Notification>`), plane `ExtHostRpc`, mechanism
-//!   `ExtHostRpc`, namespace = the row `Shape.Name`, name = the row
+//!   (`Reverse/<Key>/<Request|Notification>`), plane `ExtHostRPC`, mechanism
+//!   `ExtHostRPC`, namespace = the row `Shape.Name`, name = the row
 //!   `Handler.Wire`, no signature, no capability or fallback, provider = the
 //!   row `Proxy.ID` when present (otherwise empty) and source
 //!   `Generated_Transport::Manifest`.
 //! - The contract is `Contract::Request()` for rows whose id ends with
 //!   `/Request`, `Contract::Notification()` for rows whose id ends with
 //!   `/Notification`, and the conservative unknown contract otherwise.
-//! - Ids already registered by an earlier source keep that descriptor unchanged
+//! - IDs already registered by an earlier source keep that descriptor unchanged
 //!   (first id wins). Reverse rows record no routing provenance, so
 //!   `ReactorParity::Catalog` (which projects only provenance-bearing
 //!   descriptors) keeps its inbound surface set.
@@ -60,8 +60,8 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 			Into,
 			Descriptor {
 				id:Entry.ID.clone(),
-				plane:Plane::ExtHostRpc,
-				mechanism:Mechanism::ExtHostRpc,
+				plane:Plane::ExtHostRPC,
+				mechanism:Mechanism::ExtHostRPC,
 				namespace:Entry.Shape.Name.clone(),
 				name:Entry.Handler.Wire.clone(),
 				signature:None,
@@ -76,10 +76,10 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 }
 
 /// Contract of one reverse transport row, derived from its manifest id suffix.
-pub fn Contract_Of(Id:&str) -> Contract {
-	if Id.ends_with("/Request") {
+pub fn Contract_Of(ID:&str) -> Contract {
+	if ID.ends_with("/Request") {
 		Contract::Request()
-	} else if Id.ends_with("/Notification") {
+	} else if ID.ends_with("/Notification") {
 		Contract::Notification()
 	} else {
 		Unknown_Contract()

@@ -4,12 +4,12 @@
 //!
 //! - `GetSCMBlame(State, Path) -> Result<Value, String>`: runs `git blame
 //!   --line-porcelain -- <Path>` via `RunGit` in the
-//!   `Support::RepositoryCwd::Cwd::Fn` directory and returns `{ lines, path }`
+//!   `Support::RepositoryCWD::CWD::Fn` directory and returns `{ lines, path }`
 //!   where each line row has `line` (1-based), `commit`, `author`, `date`,
 //!   `summary` and `text`.
 //! - `MUST` treat each tab-prefixed content line as the end of the current
 //!   porcelain header block.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and a non-zero git exit with git's stderr (or `git
 //!   blame exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
@@ -33,7 +33,7 @@ pub async fn GetSCMBlame(
 ) -> Result<Value, String> {
 	dev_log!("commands", "reading blame for: {}", Path);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec![
 		"blame".into(),
@@ -43,7 +43,7 @@ pub async fn GetSCMBlame(
 	];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:blame", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:blame", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -105,7 +105,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

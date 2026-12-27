@@ -339,7 +339,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// the workbench's `IMarkerService`.
 		let EventPayload = json!({
 			"Owner": Owner,
-			"Uris": ChangedURIKeys,
+			"URIs": ChangedURIKeys,
 			"changedURIs": ChangedEntries,
 			"owner": Owner,
 			"truncatedURIs": TruncatedURIKeys,
@@ -460,7 +460,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			let EventPayload = json!({
 				"Owner": Owner,
-				"Uris": ChangedURIKeys,
+				"URIs": ChangedURIKeys,
 				"changedURIs": ChangedEntries,
 				"owner": Owner,
 				"truncatedURIs": [],
@@ -484,13 +484,13 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			}
 		}
 
-		let ClearedUris = ChangedURIKeys.len().to_string();
+		let ClearedURIs = ChangedURIKeys.len().to_string();
 
 		crate::otel_event!(
 			"mountain:diagnostics:cleared",
 			&[
 				("diagnostics.owner", Owner.as_str()),
-				("diagnostics.cleared_uris", ClearedUris.as_str()),
+				("diagnostics.cleared_uris", ClearedURIs.as_str()),
 			]
 		);
 
@@ -521,7 +521,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			let Entries = History::StoreQuery(
 				Spec.Owners.as_deref(),
-				Spec.UriKey.as_deref(),
+				Spec.URIKey.as_deref(),
 				HistoryQuery.SinceSequence,
 				Limit,
 			);
@@ -583,7 +583,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		for (Owner, OwnerMap) in &Snapshot {
 			for (URIKey, Markers) in OwnerMap.iter() {
-				if !Spec.UriMatches(Owner, URIKey) {
+				if !Spec.URIMatches(Owner, URIKey) {
 					continue;
 				}
 
@@ -605,7 +605,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 					// Legacy: an explicit `uri` filter reported the resource
 					// even when severity filtering removed every marker; keep
 					// that behavior unless a new predicate/suppression is on.
-					if Spec.UriKey.is_some() && !Spec.DropsEmptyResources() {
+					if Spec.URIKey.is_some() && !Spec.DropsEmptyResources() {
 						ResultMap.entry(URIKey.clone()).or_default();
 					}
 

@@ -3,7 +3,7 @@
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			AiEmbeddingVectorProviders:Registry::new(),
+			AIEmbeddingVectorProviders:Registry::new(),
 
 			ChatRequests:Registry::new(),
 

@@ -122,7 +122,7 @@ fn Fn() {
 
 		// A URI object with an `external` hint is accepted and writes the
 		// decoded `fsPath`.
-		let UriPath = Dir.join("uri.txt");
+		let URIPath = Dir.join("uri.txt");
 
 		assert_eq!(
 			Dispatch::Try::Fn(
@@ -130,7 +130,7 @@ fn Fn() {
 				&vec![
 					json!({
 						"scheme":"file",
-						"fsPath":UriPath.to_string_lossy().into_owned(),
+						"fsPath":URIPath.to_string_lossy().into_owned(),
 						"external":"file:///land/reactor/write-uri.txt"
 					}),
 					json!("via uri"),
@@ -144,7 +144,7 @@ fn Fn() {
 			Some(7)
 		);
 
-		assert_eq!(std::fs::read(&UriPath).unwrap(), b"via uri");
+		assert_eq!(std::fs::read(&URIPath).unwrap(), b"via uri");
 
 		// A URI object without an `external` hint writes the decoded `fsPath`
 		// verbatim: no second percent-decoding pass on the reconstructed path.

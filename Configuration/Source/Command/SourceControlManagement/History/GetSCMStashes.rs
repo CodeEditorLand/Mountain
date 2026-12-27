@@ -5,7 +5,7 @@
 //! - `GetSCMStashes(State, ProviderIdentifier) -> Result<Value, String>`: runs
 //!   `git stash list --format=%gd%09%gs%09%ci` via `RunGit` and returns `{
 //!   stashes: [{ date, message, ref }] }`.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and a non-zero git exit with git's stderr (or `git
 //!   stash list exited with code <N>` when stderr is empty) (mechanism:
 //!   `Result`).
@@ -13,7 +13,7 @@
 //! ## Limits
 //!
 //! - `ProviderIdentifier` is only logged; the command reads the workspace
-//!   repository resolved by `Support::RepositoryCwd::Cwd::Fn`.
+//!   repository resolved by `Support::RepositoryCWD::CWD::Fn`.
 //! - Does not inspect stash contents or restore entries; `ExecuteSCMCommand`
 //!   owns the `stash` and `stashPop` verbs.
 
@@ -35,13 +35,13 @@ pub async fn GetSCMStashes(
 		ProviderIdentifier
 	);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> =
 		vec!["stash".into(), "list".into(), "--format=%gd%09%gs%09%ci".into()];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:stashes", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:stashes", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -79,7 +79,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

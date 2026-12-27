@@ -77,7 +77,7 @@ pub fn Fn<R:Runtime>(
 					},
 				};
 
-				let Cwd = if WorkingDir.is_empty() {
+				let CWD = if WorkingDir.is_empty() {
 					M!(std::env::current_dir() |> Default)
 				} else {
 					std::path::PathBuf::from(&WorkingDir)
@@ -88,7 +88,7 @@ pub fn Fn<R:Runtime>(
 					"[$gitExec] Received gRPC Request: Method='$gitExec' \
 					 args={:?} cwd={}",
 					Args,
-					Cwd.display()
+					CWD.display()
 				);
 
 				let StartAt = std::time::Instant::now();
@@ -97,7 +97,7 @@ pub fn Fn<R:Runtime>(
 					Duration::from_secs(30),
 					crate::ProcessManagement::HiddenCommand::Tokio("git")
 						.args(&Args)
-						.current_dir(&Cwd)
+						.current_dir(&CWD)
 						.output(),
 				)
 				.await
@@ -105,7 +105,7 @@ pub fn Fn<R:Runtime>(
 					format!(
 						"$gitExec timed out after 30s: args={:?} cwd={}",
 						Args,
-						Cwd.display()
+						CWD.display()
 					)
 				})?
 				.map_err(|Error| {

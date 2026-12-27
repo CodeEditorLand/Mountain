@@ -4,10 +4,10 @@
 pub fn Fn() -> Option<PathBuf> {
 	let mut Roots:Vec<PathBuf> = Vec::new();
 
-	if let Ok(Cwd) = std::env::current_dir() {
-		Roots.push(Cwd.join("../Rest/Target/Microsoft/VSCode/out/vs"));
+	if let Ok(CWD) = std::env::current_dir() {
+		Roots.push(CWD.join("../Rest/Target/Microsoft/VSCode/out/vs"));
 
-		Roots.push(Cwd.join("Element/Rest/Target/Microsoft/VSCode/out/vs"));
+		Roots.push(CWD.join("Element/Rest/Target/Microsoft/VSCode/out/vs"));
 	}
 
 	if let Ok(Exe) = std::env::current_exe() {

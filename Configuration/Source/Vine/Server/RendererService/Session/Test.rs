@@ -4,7 +4,7 @@ mod BoundedAdmissionRefusesOverflow;
 
 mod CancelBeforeCompletionFiresToken;
 
-mod CancelUnknownIdIsRejected;
+mod CancelUnknownIDIsRejected;
 
 mod CloseCancelsAndClearsInFlight;
 

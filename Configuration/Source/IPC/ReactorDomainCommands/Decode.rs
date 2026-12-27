@@ -9,7 +9,7 @@
 //!   `environment:get` descriptor names its key `"environment key"` so the
 //!   missing-key error matches the existing handler; the optional storage
 //!   payload argument is named `"payload"`.
-//! - A `String` argument must be a JSON string, a `Json` argument is carried
+//! - A `String` argument must be a JSON string, a `JSON` argument is carried
 //!   verbatim (any JSON value, including `null`), a `Bool` argument must be a
 //!   boolean when required and decodes to `false` when optional and absent or
 //!   non-boolean, and a `Number` argument must be a JSON number.
@@ -25,7 +25,7 @@
 //!   `ConfigurationUpdateValue` keys, `StorageGet` / `StorageDelete` keys,
 //!   `StorageSet` keys and `WorkspacesAddFolder` /
 //!   `WorkspacesAddWorkSpaceFolders` / `WorkspacesRemoveFolder` /
-//!   `WorkspacesRemoveWorkSpaceFolders` URIs. Polymorphic slots stay `Json` and
+//!   `WorkspacesRemoveWorkSpaceFolders` URIs. Polymorphic slots stay `JSON` and
 //!   are validated by the existing handler: configuration get/inspect keys and
 //!   overrides, storage request objects, workspace folder names and the search
 //!   id.

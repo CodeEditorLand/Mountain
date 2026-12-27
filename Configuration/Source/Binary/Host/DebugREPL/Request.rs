@@ -31,7 +31,7 @@ pub struct Struct {
 	pub Args:Vec<String>,
 
 	/// Decoded JSON object for a JSON request, `None` for a plain line.
-	pub Json:Option<Value>,
+	pub JSON:Option<Value>,
 }
 
 /// Parses one request line into a `Struct` or a structured failure.
@@ -58,7 +58,7 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 				.to_lowercase(),
 			Rest:String::new(),
 			Args:Vec::new(),
-			Json:Some(Parsed),
+			JSON:Some(Parsed),
 		});
 	}
 
@@ -72,7 +72,7 @@ pub fn Parse(Line:&str) -> Result<Struct, Failure> {
 		Form:Form.to_lowercase(),
 		Rest:Rest.to_string(),
 		Args:Words(Rest),
-		Json:None,
+		JSON:None,
 	})
 }
 

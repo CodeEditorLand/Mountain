@@ -1,13 +1,13 @@
 // @ts-nocheck
 /**
- * # Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Ui.ts: DebugREPL workbench command bridge.
+ * # Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/UI.ts: DebugREPL workbench command bridge.
  *
- * @module Binary/Host/DebugREPL/Forms/Ui
+ * @module Binary/Host/DebugREPL/Forms/UI
  *
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Host/DebugREPL/Forms/Ui.js`; `Ui.rs` replaces the single
+ *   `OUT_DIR/Binary/Host/DebugREPL/Forms/UI.js`; `UI.rs` replaces the single
  *   payload expression placeholder with the JSON object
  *   `{ __LAND_COMMAND__, __LAND_ARGS__ }`. No runtime parser or token binder
  *   is involved.

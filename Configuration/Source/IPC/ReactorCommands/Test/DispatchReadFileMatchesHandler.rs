@@ -51,12 +51,12 @@ fn Fn() {
 		assert_eq!(Value.as_object().unwrap().len(), 1);
 
 		// URI object input decodes to the same native path and bytes.
-		let UriArguments = vec![json!({ "scheme":"file", "fsPath":PathText })];
+		let URIArguments = vec![json!({ "scheme":"file", "fsPath":PathText })];
 
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-				&UriArguments,
+				&URIArguments,
 			)
 			.await
 			.unwrap()

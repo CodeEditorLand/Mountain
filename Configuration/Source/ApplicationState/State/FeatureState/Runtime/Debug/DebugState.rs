@@ -16,7 +16,7 @@ pub struct Struct {
 
 	/// Pending awaited DAP responses keyed by request `seq`; resolved when a
 	/// DAP `response` message with that `request_seq` arrives.
-	pub PendingDapRequests: Arc<
+	pub PendingDAPRequests: Arc<
 		Mutex<
 			bbtree::unsync::BBTreeMap<
 				u64,
@@ -26,7 +26,7 @@ pub struct Struct {
 	>,
 
 	/// Monotonic DAP request sequence counter.
-	pub NextDapSeq:Arc<AtomicU64>,
+	pub NextDAPSeq:Arc<AtomicU64>,
 
 	/// Debug adapter descriptor factories organized by debug type.
 	pub DebugAdapterDescriptorFactories:
@@ -105,13 +105,13 @@ pub mod SetDebugConfigurationProviderCapabilities;
 
 pub mod UnregisterDebugConfigurationProviderByHandle;
 
-pub mod NextDapSequence;
+pub mod NextDAPSequence;
 
-pub mod RegisterPendingDapRequest;
+pub mod RegisterPendingDAPRequest;
 
-pub mod ResolvePendingDapRequest;
+pub mod ResolvePendingDAPRequest;
 
-pub mod CancelPendingDapRequest;
+pub mod CancelPendingDAPRequest;
 
 pub mod RegisterDebugAdapterDescriptorFactory;
 

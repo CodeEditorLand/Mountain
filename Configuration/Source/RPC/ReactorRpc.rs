@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc: inbound ext-host RPC safety and proactor routing
+//! # LibraryMountain::RPC::ReactorRPC: inbound ext-host RPC safety and proactor routing
 //!
 //! ## Contract
 //!
@@ -26,7 +26,7 @@
 //!
 //! ## Limits
 //!
-//! - Opt-in behind `ReactorRpc`; existing default dispatchers remain unchanged.
+//! - Opt-in behind `ReactorRPC`; existing default dispatchers remain unchanged.
 //! - Classification is by method name and dispatcher outcome only; it does not
 //!   inspect arguments or execute handlers.
 //! - Water RPC facts are compiled only with `Water_Generated`, canonical schema

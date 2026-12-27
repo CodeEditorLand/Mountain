@@ -28,10 +28,10 @@ pub enum Language {
 	TypeScript,
 
 	/// Strict JSON.
-	Json,
+	JSON,
 
 	/// JSON with comments.
-	Jsonc,
+	JSONC,
 
 	/// Python.
 	Python,
@@ -55,13 +55,13 @@ pub enum Language {
 	Shell,
 
 	/// YAML.
-	Yaml,
+	YAML,
 
 	/// TOML.
-	Toml,
+	TOML,
 
 	/// CSS.
-	Css,
+	CSS,
 
 	/// SCSS.
 	Scss,
@@ -70,7 +70,7 @@ pub enum Language {
 	Less,
 
 	/// HTML.
-	Html,
+	HTML,
 
 	/// XML (including SVG, XSLT, plist).
 	Xml,
@@ -79,7 +79,7 @@ pub enum Language {
 	Markdown,
 
 	/// SQL.
-	Sql,
+	SQL,
 }
 
 /// Maps a VS Code language id (or alias) to a built-in lexer.
@@ -100,9 +100,9 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 
 		"typescript" | "typescriptreact" => Some(Language::TypeScript),
 
-		"json" | "jsonl" => Some(Language::Json),
+		"json" | "jsonl" => Some(Language::JSON),
 
-		"jsonc" => Some(Language::Jsonc),
+		"jsonc" => Some(Language::JSONC),
 
 		"python" => Some(Language::Python),
 
@@ -118,23 +118,23 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 
 		"shellscript" => Some(Language::Shell),
 
-		"yaml" => Some(Language::Yaml),
+		"yaml" => Some(Language::YAML),
 
-		"toml" => Some(Language::Toml),
+		"toml" => Some(Language::TOML),
 
-		"css" => Some(Language::Css),
+		"css" => Some(Language::CSS),
 
 		"scss" => Some(Language::Scss),
 
 		"less" => Some(Language::Less),
 
-		"html" => Some(Language::Html),
+		"html" => Some(Language::HTML),
 
 		"xml" | "xsl" => Some(Language::Xml),
 
 		"markdown" => Some(Language::Markdown),
 
-		"sql" => Some(Language::Sql),
+		"sql" => Some(Language::SQL),
 
 		_ => None,
 	}

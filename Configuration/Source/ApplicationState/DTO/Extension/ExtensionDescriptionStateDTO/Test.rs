@@ -4,4 +4,4 @@
 mod MetadataFieldsDefaultFromMinimalManifest;
 
 #[cfg(test)]
-mod EnabledApiProposalsRoundTrip;
+mod EnabledAPIProposalsRoundTrip;

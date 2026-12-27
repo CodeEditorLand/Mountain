@@ -106,18 +106,18 @@ fn Fn() {
 			);
 
 			// URI object inputs decode to the same native paths.
-			let UriSource = Dir.join(format!("uri-source-{Index}.txt"));
+			let URISource = Dir.join(format!("uri-source-{Index}.txt"));
 
-			let UriTarget = Dir.join(format!("uri-target-{Index}.txt"));
+			let URITarget = Dir.join(format!("uri-target-{Index}.txt"));
 
-			std::fs::write(&UriSource, b"uri rename").unwrap();
+			std::fs::write(&URISource, b"uri rename").unwrap();
 
 			assert_eq!(
 				Dispatch::Try::Fn(
 					Wire,
 					&vec![
-						json!({ "scheme":"file", "fsPath":UriSource.to_string_lossy() }),
-						json!({ "scheme":"file", "fsPath":UriTarget.to_string_lossy() }),
+						json!({ "scheme":"file", "fsPath":URISource.to_string_lossy() }),
+						json!({ "scheme":"file", "fsPath":URITarget.to_string_lossy() }),
 					]
 				)
 				.await,
@@ -125,9 +125,9 @@ fn Fn() {
 				"{Wire} URI"
 			);
 
-			assert!(!UriSource.exists());
+			assert!(!URISource.exists());
 
-			assert_eq!(std::fs::read(&UriTarget).unwrap(), b"uri rename");
+			assert_eq!(std::fs::read(&URITarget).unwrap(), b"uri rename");
 		}
 
 		let _ = std::fs::remove_dir_all(&Dir);

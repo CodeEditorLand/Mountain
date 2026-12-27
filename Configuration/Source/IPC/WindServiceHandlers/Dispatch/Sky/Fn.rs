@@ -581,7 +581,7 @@ pub async fn Fn(
 				"sky://diagnostics/changed",
 				serde_json::json!({
 					"Owner": Owner,
-					"Uris": URIs,
+					"URIs": URIs,
 					"changedURIs": ChangedEntries,
 					"owner": Owner,
 				}),

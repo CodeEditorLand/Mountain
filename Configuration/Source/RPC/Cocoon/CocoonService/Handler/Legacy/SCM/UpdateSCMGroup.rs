@@ -33,7 +33,7 @@
 pub async fn Fn(
 	Service:&Struct,
 
-	Request:UpdateScmGroupRequest,
+	Request:UpdateSCMGroupRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
@@ -73,6 +73,6 @@ pub async fn Fn(
 
 use serde_json::json;
 use tonic::{Response, Status};
-use Vine::Generated::{Empty, UpdateScmGroupRequest};
+use Vine::Generated::{Empty, UpdateSCMGroupRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

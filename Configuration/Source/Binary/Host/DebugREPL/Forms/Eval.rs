@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Script(<Id>, <Port>, <Js>) -> Result<String, Failure>`: builds the
+//! - `Script(<ID>, <Port>, <Js>) -> Result<String, Failure>`: builds the
 //!   script injected into the WebView. It compiles `<Js>` with the async
 //!   function constructor (`(async function(){}).constructor`): the
 //!   expression form `return (<Js>\n);` is tried first, so expressions
@@ -14,7 +14,7 @@
 //!   through `globalThis.__TAURI_INTERNALS__.invoke("DebugREPLResult", {id,
 //!   payload})`, or `globalThis.__LAND_HOST__.Invoke` when the Tauri internal
 //!   is absent; (2) on absence or rejection of the relay, the localhost HTTP
-//!   callback `POST http://127.0.0.1:<Port>/__repl__/result/<Id>`. Pure: no
+//!   callback `POST http://127.0.0.1:<Port>/__repl__/result/<ID>`. Pure: no
 //!   handle, no I/O.
 //! - `Run(<Js>, <Millis>) -> Result<(u64, Value, bool), Failure>`: registers a
 //!   callback slot, injects the script into the `main` window (or the first
@@ -55,9 +55,9 @@
 pub const DefaultTimeout:u64 = 5000;
 
 /// Builds the WebView script for one eval request.
-pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
+pub fn Script(ID:u64, Port:u16, Js:&str) -> Result<String, Failure> {
 	let Payload = serde_json::json!({
-		"__LAND_ID__": Id,
+		"__LAND_ID__": ID,
 		"__LAND_JS__": Js,
 		"__LAND_URL__": format!("http://127.0.0.1:{Port}/__repl__/result/"),
 	});
@@ -96,41 +96,41 @@ fn Prepare(Js:&str) -> Result<u64, Failure> {
 	let Port = super::super::super::Config::BoundPort::Get()
 		.unwrap_or_else(super::super::super::Config::Port::Fn);
 
-	let Id = super::super::Callbacks::Register();
+	let ID = super::super::Callbacks::Register();
 
-	let Script = match Script(Id, Port, Js) {
+	let Script = match Script(ID, Port, Js) {
 		Ok(Each) => Each,
 
 		Err(Problem) => {
-			super::super::Callbacks::Cancel(Id);
+			super::super::Callbacks::Cancel(ID);
 
 			return Err(Problem);
 		},
 	};
 
 	if let Err(Error) = Window.eval(&Script) {
-		super::super::Callbacks::Cancel(Id);
+		super::super::Callbacks::Cancel(ID);
 
 		return Err(Failure::With(
 			"dispatch",
 			format!("could not dispatch eval to the WebView: {Error}"),
 			"id",
-			json!(Id),
+			json!(ID),
 		));
 	}
 
-	Ok(Id)
+	Ok(ID)
 }
 
 /// Evaluates JS in the live WebView and waits for the page's result.
 pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
-	let Id = Prepare(Js)?;
+	let ID = Prepare(Js)?;
 
-	match super::super::Callbacks::Wait(Id, Timeout) {
-		Some(Ok((Value, Undefined))) => Ok((Id, Value, Undefined)),
+	match super::super::Callbacks::Wait(ID, Timeout) {
+		Some(Ok((Value, Undefined))) => Ok((ID, Value, Undefined)),
 
 		Some(Err(Error)) => {
-			Err(Failure::With("eval_error", Error, "id", json!(Id)))
+			Err(Failure::With("eval_error", Error, "id", json!(ID)))
 		},
 
 		None => {
@@ -143,7 +143,7 @@ pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
 				 callback reached the REPL)"
 				),
 				"id",
-				json!(Id),
+				json!(ID),
 			))
 		},
 	}
@@ -151,18 +151,18 @@ pub fn Run(Js:&str, Timeout:u64) -> Result<(u64, Value, bool), Failure> {
 
 /// Evaluates JS in the live WebView and returns its JSON value.
 pub fn Fn(Request:&Request::Struct) -> String {
-	let (Js, Timeout, Wait) = match &Request.Json {
-		Some(Json) => {
-			let Timeout = Json
+	let (Js, Timeout, Wait) = match &Request.JSON {
+		Some(JSON) => {
+			let Timeout = JSON
 				.get("timeout_ms")
 				.and_then(Value::as_u64)
 				.unwrap_or(DefaultTimeout);
 
 			let Wait =
-				Json.get("wait").and_then(Value::as_bool).unwrap_or(true);
+				JSON.get("wait").and_then(Value::as_bool).unwrap_or(true);
 
 			(
-				match Json.get("js").and_then(Value::as_str) {
+				match JSON.get("js").and_then(Value::as_str) {
 					Some(Each) if !Each.trim().is_empty() => Each.to_string(),
 
 					_ => {
@@ -204,16 +204,16 @@ pub fn Fn(Request:&Request::Struct) -> String {
 
 	if !Wait {
 		return match Prepare(&Js) {
-			Ok(Id) => Reply::Ok(json!({ "dispatched": true, "id": Id })),
+			Ok(ID) => Reply::Ok(json!({ "dispatched": true, "id": ID })),
 
 			Err(Problem) => Reply::Err(Problem),
 		};
 	}
 
 	match Run(&Js, Timeout) {
-		Ok((Id, Value, Undefined)) => {
+		Ok((ID, Value, Undefined)) => {
 			Reply::Ok(
-				json!({ "id": Id, "undefined": Undefined, "value": Value }),
+				json!({ "id": ID, "undefined": Undefined, "value": Value }),
 			)
 		},
 

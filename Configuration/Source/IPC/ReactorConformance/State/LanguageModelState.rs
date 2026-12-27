@@ -133,8 +133,8 @@ pub fn Fn() -> Suite {
 									&State.EmbeddingProviders,
 								),
 								(
-									"AiEmbeddingVectorProviders",
-									&State.AiEmbeddingVectorProviders,
+									"AIEmbeddingVectorProviders",
+									&State.AIEmbeddingVectorProviders,
 								),
 								(
 									"RelatedInformationProviders",

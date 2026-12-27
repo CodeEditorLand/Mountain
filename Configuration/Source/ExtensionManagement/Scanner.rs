@@ -52,7 +52,7 @@
 pub mod Scan;
 
 /// NLS bundle loading and placeholder resolution.
-pub mod Nls;
+pub mod NLS;
 
 /// Default configuration collection across scanned extensions.
 pub mod Configuration;

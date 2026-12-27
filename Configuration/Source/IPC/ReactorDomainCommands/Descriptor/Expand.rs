@@ -6,7 +6,7 @@
 //!   typed `CommandDescriptor::Struct` the rest of the IPC plane reads. `wire`
 //!   is derived from `channel.AsStr()`, `lane` from
 //!   `Lane::From_Priority(channel.Priority())`, `result` is always
-//!   `ResultKind::Json`, `cancel` is always `CancelPolicy::None`,
+//!   `ResultKind::JSON`, `cancel` is always `CancelPolicy::None`,
 //!   `feature_gate` is always `Some(FEATURE_GATE)` and `fallback` is always
 //!   `Fallback::Legacy`; only the per-command policy (`args`, `result_layout`,
 //!   `target`, `capability`, `context`, `contract`) comes from the authored
@@ -58,7 +58,7 @@ pub const fn Row_Of(Source:&Row::Struct) -> CommandDescriptor::Struct {
 
 		args:Source.args,
 
-		result:ResultKind::Enum::Json,
+		result:ResultKind::Enum::JSON,
 
 		result_layout:Source.result_layout,
 

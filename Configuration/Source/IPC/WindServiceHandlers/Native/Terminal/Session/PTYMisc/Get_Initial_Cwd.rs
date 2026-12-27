@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_Cwd::Fn: Get_Initial_Cwd
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_CWD::Fn: Get_Initial_CWD
 
 /// `localPty:getInitialCwd(id)`: the terminal state's recorded working
 /// directory, which `setCwd` can update.

@@ -5,7 +5,7 @@ use super::Struct;
 /// `ModelVersionID` serialises as `modelVersionId` (VS Code `IMarkerData`) and
 /// both the canonical and legacy spellings deserialise.
 #[test]
-fn ModelVersionIdFieldUsesCamelCaseWireName() {
+fn ModelVersionIDFieldUsesCamelCaseWireName() {
 	let Marker = Struct {
 		Severity:8,
 
@@ -23,11 +23,11 @@ fn ModelVersionIdFieldUsesCamelCaseWireName() {
 		..Default::default()
 	};
 
-	let Json = serde_json::to_value(&Marker).expect("serialise");
+	let JSON = serde_json::to_value(&Marker).expect("serialise");
 
-	assert_eq!(Json.get("modelVersionId"), Some(&serde_json::json!(7)));
+	assert_eq!(JSON.get("modelVersionId"), Some(&serde_json::json!(7)));
 
-	assert!(Json.get("modelVersionID").is_none());
+	assert!(JSON.get("modelVersionID").is_none());
 
 	let Legacy:Struct = serde_json::from_value(serde_json::json!({
 		"endColumn": 2,

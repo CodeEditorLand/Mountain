@@ -117,7 +117,7 @@ pub fn Arg_Type(
 
 		Enum::String => "string",
 
-		Enum::Json => "json",
+		Enum::JSON => "json",
 
 		Enum::Bool => "bool",
 

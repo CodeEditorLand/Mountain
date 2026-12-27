@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Api_Rows`, `Api_Keys`, `Dts_Pairs`, `Dts_Ids`, `Dts_Only_Ids`,
-//!   `Effect_Methods`, `Rpc_Surfaces`/`Descriptor_Wires`, `Domain_Wires` and
-//!   `Reverse_Ids` read the live embedded facts and generated tables.
-//! - `Earlier_Than_Effect`, `Earlier_Than_Rpc`, `Earlier_Than_Descriptors`,
+//! - `API_Rows`, `API_Keys`, `Dts_Pairs`, `Dts_IDs`, `Dts_Only_IDs`,
+//!   `Effect_Methods`, `RPC_Surfaces`/`Descriptor_Wires`, `Domain_Wires` and
+//!   `Reverse_IDs` read the live embedded facts and generated tables.
+//! - `Earlier_Than_Effect`, `Earlier_Than_RPC`, `Earlier_Than_Descriptors`,
 //!   `Earlier_Than_Domain` and `Earlier_Than_Reverse` return the id sets
 //!   registered by earlier sources in precedence order.
 //! - `New_Domain_Wires` and `New_Descriptor_Wires` are the live domain and file
@@ -26,11 +26,11 @@ use Reactor::Schema::{ReturnKind, Signature};
 use super::super::{Facts, Merge::Unknown_Contract};
 
 /// The live `vscode-api.json` rows.
-pub fn Api_Rows() -> Vec<serde_json::Value> { Facts::Rows(Facts::VSCODE_API) }
+pub fn API_Rows() -> Vec<serde_json::Value> { Facts::Rows(Facts::VSCODE_API) }
 
 /// The non-empty `Key` values of `vscode-api.json`.
-pub fn Api_Keys() -> BTreeSet<String> {
-	Api_Rows()
+pub fn API_Keys() -> BTreeSet<String> {
+	API_Rows()
 		.iter()
 		.map(|Row| Facts::Text(Row, "Key"))
 		.filter(|Key| !Key.is_empty())
@@ -38,11 +38,11 @@ pub fn Api_Keys() -> BTreeSet<String> {
 }
 
 /// The member segment after the last `.` of a dotted key.
-pub fn Api_Name(Key:&str) -> &str { Key.rsplit('.').next().unwrap_or(Key) }
+pub fn API_Name(Key:&str) -> &str { Key.rsplit('.').next().unwrap_or(Key) }
 
 /// API keys whose descriptor contract must be `Event`.
-pub fn Api_Event_Ids() -> BTreeSet<String> {
-	Api_Rows()
+pub fn API_Event_IDs() -> BTreeSet<String> {
+	API_Rows()
 		.iter()
 		.filter_map(|Row| {
 			let Key = Facts::Text(Row, "Key");
@@ -54,7 +54,7 @@ pub fn Api_Event_Ids() -> BTreeSet<String> {
 			let Parsed = Signature::Parse(&Facts::Text(Row, "Signature"));
 
 			if Parsed.return_kind == ReturnKind::Event
-				|| Api_Name(&Key).starts_with("onDid")
+				|| API_Name(&Key).starts_with("onDid")
 			{
 				Some(Key)
 			} else {
@@ -93,7 +93,7 @@ pub fn Dts_Pairs() -> Vec<(String, String)> {
 }
 
 /// Unique ids of the `vscode-dts.json` surface pairs.
-pub fn Dts_Ids() -> BTreeSet<String> {
+pub fn Dts_IDs() -> BTreeSet<String> {
 	Dts_Pairs()
 		.iter()
 		.map(|(Namespace, Name)| format!("{Namespace}.{Name}"))
@@ -101,10 +101,10 @@ pub fn Dts_Ids() -> BTreeSet<String> {
 }
 
 /// `vscode-dts.json` ids not already declared by `vscode-api.json`.
-pub fn Dts_Only_Ids() -> BTreeSet<String> {
-	let Api = Api_Keys();
+pub fn Dts_Only_IDs() -> BTreeSet<String> {
+	let API = API_Keys();
 
-	Dts_Ids().into_iter().filter(|Id| !Api.contains(Id)).collect()
+	Dts_IDs().into_iter().filter(|ID| !API.contains(ID)).collect()
 }
 
 /// Unique method ids of the generated effect claim table.
@@ -115,27 +115,27 @@ pub fn Effect_Methods() -> BTreeSet<String> {
 		.collect()
 }
 
-/// Ids registered before the effect claim source: API rows and dts pairs.
+/// IDs registered before the effect claim source: API rows and dts pairs.
 pub fn Earlier_Than_Effect() -> BTreeSet<String> {
-	let mut Ids = Api_Keys();
+	let mut IDs = API_Keys();
 
-	Ids.extend(Dts_Ids());
+	IDs.extend(Dts_IDs());
 
-	Ids
+	IDs
 }
 
-/// Ids registered before the Water RPC source.
-pub fn Earlier_Than_Rpc() -> BTreeSet<String> {
-	let mut Ids = Earlier_Than_Effect();
+/// IDs registered before the Water RPC source.
+pub fn Earlier_Than_RPC() -> BTreeSet<String> {
+	let mut IDs = Earlier_Than_Effect();
 
-	Ids.extend(Effect_Methods());
+	IDs.extend(Effect_Methods());
 
-	Ids
+	IDs
 }
 
 /// Every `Surface` of the generated Water RPC tables.
 #[cfg(feature = "Water_Generated")]
-pub fn Rpc_Surfaces() -> BTreeSet<String> {
+pub fn RPC_Surfaces() -> BTreeSet<String> {
 	use crate::Generated::RPC;
 
 	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
@@ -185,25 +185,25 @@ pub fn Domain_Wires() -> BTreeSet<String> {
 	}
 }
 
-/// Ids registered before the descriptor source.
+/// IDs registered before the descriptor source.
 pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
-	let mut Ids = Earlier_Than_Rpc();
+	let mut IDs = Earlier_Than_RPC();
 
 	#[cfg(feature = "Water_Generated")]
-	Ids.extend(Rpc_Surfaces());
+	IDs.extend(RPC_Surfaces());
 
-	Ids
+	IDs
 }
 
-/// Ids registered before the domain descriptor source: every earlier source,
+/// IDs registered before the domain descriptor source: every earlier source,
 /// including compiled file command descriptors.
 pub fn Earlier_Than_Domain() -> BTreeSet<String> {
-	let mut Ids = Earlier_Than_Descriptors();
+	let mut IDs = Earlier_Than_Descriptors();
 
 	#[cfg(feature = "ReactorCommands")]
-	Ids.extend(Descriptor_Wires());
+	IDs.extend(Descriptor_Wires());
 
-	Ids
+	IDs
 }
 
 /// Domain command descriptor wires not claimed by an earlier source.
@@ -215,24 +215,24 @@ pub fn New_Domain_Wires() -> BTreeSet<String> {
 
 /// File and domain command descriptor wires not claimed by an earlier source.
 pub fn New_Descriptor_Wires() -> BTreeSet<String> {
-	let mut Ids = New_Domain_Wires();
+	let mut IDs = New_Domain_Wires();
 
 	#[cfg(feature = "ReactorCommands")]
 	{
 		let Earlier = Earlier_Than_Descriptors();
 
-		Ids.extend(
+		IDs.extend(
 			Descriptor_Wires()
 				.into_iter()
 				.filter(|Wire| !Earlier.contains(Wire)),
 		);
 	}
 
-	Ids
+	IDs
 }
 
 /// Every manifest row id of a generated reverse transport route.
-pub fn Reverse_Ids() -> BTreeSet<String> {
+pub fn Reverse_IDs() -> BTreeSet<String> {
 	crate::Generated_Transport::Entries()
 		.into_iter()
 		.filter(|Entry| Entry.ID.starts_with("Reverse/"))
@@ -240,39 +240,39 @@ pub fn Reverse_Ids() -> BTreeSet<String> {
 		.collect()
 }
 
-/// Ids registered before the reverse transport source: every earlier source,
+/// IDs registered before the reverse transport source: every earlier source,
 /// including compiled file and domain command descriptors.
 pub fn Earlier_Than_Reverse() -> BTreeSet<String> {
-	let mut Ids = Earlier_Than_Domain();
+	let mut IDs = Earlier_Than_Domain();
 
-	Ids.extend(Domain_Wires());
+	IDs.extend(Domain_Wires());
 
-	Ids
+	IDs
 }
 
 /// Expected canonical descriptor count: the union of every source id.
 pub fn Expected_Total() -> usize {
-	let mut Ids = Earlier_Than_Rpc();
+	let mut IDs = Earlier_Than_RPC();
 
 	#[cfg(feature = "Water_Generated")]
-	Ids.extend(Rpc_Surfaces());
+	IDs.extend(RPC_Surfaces());
 
 	#[cfg(feature = "ReactorCommands")]
-	Ids.extend(Descriptor_Wires());
+	IDs.extend(Descriptor_Wires());
 
-	Ids.extend(Domain_Wires());
+	IDs.extend(Domain_Wires());
 
-	Ids.extend(Reverse_Ids());
+	IDs.extend(Reverse_IDs());
 
-	Ids.len()
+	IDs.len()
 }
 
 /// Expected `Event` contract count of the API and dts facts alone.
-pub fn Expected_Api_Events() -> usize {
-	let mut Events = Api_Event_Ids().len();
+pub fn Expected_API_Events() -> usize {
+	let mut Events = API_Event_IDs().len();
 
-	for Id in Dts_Only_Ids() {
-		if Api_Name(&Id).starts_with("onDid") {
+	for ID in Dts_Only_IDs() {
+		if API_Name(&ID).starts_with("onDid") {
 			Events += 1;
 		}
 	}
@@ -285,7 +285,7 @@ pub fn Expected_Api_Events() -> usize {
 /// `Contract::Notification()` for `/Notification` rows, so they do not
 /// contribute here.
 pub fn Expected_Events() -> usize {
-	let mut Events = Expected_Api_Events();
+	let mut Events = Expected_API_Events();
 
 	#[cfg(feature = "ReactorDomainCommands")]
 	{

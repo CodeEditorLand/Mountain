@@ -28,9 +28,9 @@ fn Fn() {
 			"Configuration/Source/IPC/ReactorConformance.rs",
 		),
 		(
-			"ReactorRpc",
+			"ReactorRPC",
 			"Configuration/Source/RPC.rs",
-			"Configuration/Source/RPC/ReactorRpc.rs",
+			"Configuration/Source/RPC/ReactorRPC.rs",
 		),
 		(
 			"ReactorProviders",

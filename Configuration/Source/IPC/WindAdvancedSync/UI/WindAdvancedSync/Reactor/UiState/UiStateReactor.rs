@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UiState::UiStateReactor: UiStateReactor
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::UIStateReactor: UIStateReactor
 
 use std::sync::Arc;
 
@@ -16,7 +16,7 @@ use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateS
 /// this actor is the only writer: every `UpdateUIState` swaps in a new
 /// immutable `Arc<UIStateSynchronization>` and publishes it to the shared
 /// `Latest` before replying.
-pub struct UiStateReactor {
+pub struct UIStateReactor {
 	/// The UI-state aggregate owned by this actor.
 	State:Arc<UIStateSynchronization>,
 
@@ -24,7 +24,7 @@ pub struct UiStateReactor {
 	Snapshot:Latest<Arc<UIStateSynchronization>>,
 }
 
-impl UiStateReactor {
+impl UIStateReactor {
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -46,7 +46,7 @@ impl UiStateReactor {
 	}
 }
 
-impl Reactor for UiStateReactor {
+impl Reactor for UIStateReactor {
 	type Command = Command;
 
 	type Event = ();

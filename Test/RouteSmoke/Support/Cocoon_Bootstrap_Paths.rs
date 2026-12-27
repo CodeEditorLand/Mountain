@@ -4,14 +4,14 @@
 pub fn Fn() -> Vec<std::path::PathBuf> {
 	let mut Candidates = Vec::new();
 
-	if let Ok(Cwd) = std::env::current_dir() {
+	if let Ok(CWD) = std::env::current_dir() {
 		Candidates.push(
-			Cwd.join(
+			CWD.join(
 				"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
 			),
 		);
 
-		Candidates.push(Cwd.join(
+		Candidates.push(CWD.join(
 			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
 		));
 	}

@@ -9,7 +9,7 @@
 //!   generated fact tables again.
 //! - Provenance records which routing tables named a surface: Rest effect
 //!   claims (`EffectClaim`), Water RPC methods, dispatch rows, handler rows and
-//!   gap rows (`RpcMethod`, `RpcDispatch`, `RpcHandler`, `RpcGap`), and
+//!   gap rows (`RPCMethod`, `RPCDispatch`, `RPCHandler`, `RPCGap`), and
 //!   `ReactorCommands` descriptors (`Descriptor`, gated behind
 //!   `ReactorCommands`). RPC facts are compiled only with `Water_Generated`.
 //! - `Catalog::Current()` builds the catalog once per process behind

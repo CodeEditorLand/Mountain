@@ -40,15 +40,15 @@ fn Fn() {
 		assert!(Object.get("path").and_then(Value::as_str).is_some());
 
 		// URI object input decodes to the same canonical URI payload.
-		let UriArguments = vec![json!({ "scheme":"file", "fsPath":FileText })];
+		let URIArguments = vec![json!({ "scheme":"file", "fsPath":FileText })];
 
-		let DirectUri = FileRealpath(UriArguments.clone()).await;
+		let DirectURI = FileRealpath(URIArguments.clone()).await;
 
-		let FastUri = Dispatch::Try::Fn(Wire, &UriArguments).await;
+		let FastURI = Dispatch::Try::Fn(Wire, &URIArguments).await;
 
-		assert_eq!(FastUri, Some(DirectUri));
+		assert_eq!(FastURI, Some(DirectURI));
 
-		assert_eq!(FastUri.unwrap().unwrap(), Value);
+		assert_eq!(FastURI.unwrap().unwrap(), Value);
 
 		// Missing path argument error parity: the handler says "Missing path".
 		assert_eq!(

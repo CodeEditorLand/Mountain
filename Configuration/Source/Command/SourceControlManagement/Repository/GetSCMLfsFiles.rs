@@ -7,7 +7,7 @@
 //!   [{ downloaded, oid, path }] }`.
 //! - Returns `{ available: false, files: [] }` when stderr reports a missing
 //!   git-lfs (`is not a git command` or contains `git-lfs`).
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and any other non-zero git exit with git's stderr (or
 //!   `git lfs ls-files exited with code <N>` when stderr is empty) (mechanism:
 //!   `Result` and `match`).
@@ -17,7 +17,7 @@
 //! - Detects a missing git-lfs by stderr text, so another error mentioning
 //!   `git-lfs` is reported as unavailable.
 //! - `ProviderIdentifier` is only logged; the command reads the workspace
-//!   repository resolved by `Support::RepositoryCwd::Cwd::Fn`.
+//!   repository resolved by `Support::RepositoryCWD::CWD::Fn`.
 //! - Does not verify OID content beyond git-lfs's status marker (`*` means
 //!   downloaded).
 
@@ -39,12 +39,12 @@ pub async fn GetSCMLfsFiles(
 		ProviderIdentifier
 	);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec!["lfs".into(), "ls-files".into(), "-l".into()];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:lfs", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:lfs", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return match Stderr.contains("is not a git command")
@@ -105,7 +105,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

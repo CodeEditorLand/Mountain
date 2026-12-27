@@ -15,7 +15,7 @@ fn Fn() {
 
 	let Providers_Suite = crate::IPC::ReactorConformance::Providers::Fn();
 
-	let Rpc_Suite = crate::IPC::ReactorConformance::Rpc::Fn();
+	let RPC_Suite = crate::IPC::ReactorConformance::RPC::Fn();
 
 	let VSCode_Suites = crate::IPC::ReactorConformance::VSCode::Suites();
 
@@ -52,7 +52,7 @@ fn Fn() {
 		assert_eq!(First.suites()[2 + Families.len() + Index], *Suite);
 	}
 
-	// DomainCommands, Providers and Rpc suites are appended after the oracle
+	// DomainCommands, Providers and RPC suites are appended after the oracle
 	// suites.
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len()],
@@ -66,7 +66,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len() + 2],
-		Rpc_Suite
+		RPC_Suite
 	);
 
 	assert_eq!(
@@ -80,15 +80,15 @@ fn Fn() {
 
 	assert_eq!(Providers_Suite.family, "Providers");
 
-	assert_eq!(Rpc_Suite.name, "Rpc::InboundSafety");
+	assert_eq!(RPC_Suite.name, "RPC::InboundSafety");
 
-	assert_eq!(Rpc_Suite.family, "Rpc");
+	assert_eq!(RPC_Suite.family, "RPC");
 
 	assert!(DomainCommands_Suite.is_behavioural());
 
 	assert!(Providers_Suite.is_behavioural());
 
-	assert!(Rpc_Suite.is_behavioural());
+	assert!(RPC_Suite.is_behavioural());
 
 	let Failures:Vec<String> = First
 		.suites()
@@ -170,7 +170,7 @@ fn Fn() {
 
 	let Providers_Certificates = First.certificates_for_family("Providers");
 
-	let Rpc_Certificates = First.certificates_for_family("Rpc");
+	let RPC_Certificates = First.certificates_for_family("RPC");
 
 	let VSCode_Certificates:Vec<_> = Certificates
 		.iter()
@@ -185,7 +185,7 @@ fn Fn() {
 			+ State_Certificates.len()
 			+ VSCode_Certificates.len()
 			+ Providers_Certificates.len()
-			+ Rpc_Certificates.len(),
+			+ RPC_Certificates.len(),
 		Certificates.len()
 	);
 
@@ -214,7 +214,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Rpc_Certificates.iter().all(|Certificate| Certificate.family == "Rpc")
+		RPC_Certificates.iter().all(|Certificate| Certificate.family == "RPC")
 	);
 
 	assert!(
@@ -257,7 +257,7 @@ fn Fn() {
 			"ScannedExtensions",
 			"ProviderRegistration",
 			"Providers",
-			"Rpc",
+			"RPC",
 			"MainThreadCore",
 			"EditorState",
 			"TestingState",
@@ -277,12 +277,12 @@ fn Fn() {
 		}
 	}
 
-	// Providers and Rpc certificates are behavioural and either fully exact or
+	// Providers and RPC certificates are behavioural and either fully exact or
 	// explicitly unsupported when their reactor feature is not compiled.
 	for (Family, Suite) in [
 		("DomainCommands", &DomainCommands_Suite),
 		("Providers", &Providers_Suite),
-		("Rpc", &Rpc_Suite),
+		("RPC", &RPC_Suite),
 	] {
 		let Family_Certificates = First.certificates_for_family(Family);
 
@@ -336,7 +336,7 @@ fn Fn() {
 		for (Family, Suite) in [
 			("DomainCommands", &DomainCommands_Suite),
 			("Providers", &Providers_Suite),
-			("Rpc", &Rpc_Suite),
+			("RPC", &RPC_Suite),
 		] {
 			assert!(
 				Suite.certifies(),
@@ -578,14 +578,14 @@ fn Fn() {
 
 		#[cfg(feature = "Water_Generated")]
 		{
-			let mut Rpc_Checked = 0usize;
+			let mut RPC_Checked = 0usize;
 
 			for Method in crate::Generated::RPC::METHODS {
 				if Behavioural_Surfaces.contains(Method.Surface) {
 					continue;
 				}
 
-				Rpc_Checked += 1;
+				RPC_Checked += 1;
 
 				assert_eq!(
 					First.fidelity_for(Method.Surface),
@@ -600,7 +600,7 @@ fn Fn() {
 					continue;
 				}
 
-				Rpc_Checked += 1;
+				RPC_Checked += 1;
 
 				assert_eq!(
 					First.fidelity_for(Handler.Surface),
@@ -615,7 +615,7 @@ fn Fn() {
 					continue;
 				}
 
-				Rpc_Checked += 1;
+				RPC_Checked += 1;
 
 				assert_eq!(
 					First.fidelity_for(Dispatch.Surface),
@@ -625,7 +625,7 @@ fn Fn() {
 				);
 			}
 
-			assert!(Rpc_Checked > 0, "no generated RPC surfaces were checked");
+			assert!(RPC_Checked > 0, "no generated RPC surfaces were checked");
 		}
 	}
 

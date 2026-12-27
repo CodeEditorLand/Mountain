@@ -36,7 +36,7 @@
 //! - The closure mutators `with_active`, `with_active_mut`, `with_revived` and
 //!   `with_auto_replies` exist only in default mode. Reactor mode replaces them
 //!   with `Get`/`GetAll` reads and typed `UpdateTitle`, `UpdateShellType`,
-//!   `UpdateCwd`, `Start`, `AppendOutput`, `InsertRevivedID`, `PopRevivedID`,
+//!   `UpdateCWD`, `Start`, `AppendOutput`, `InsertRevivedID`, `PopRevivedID`,
 //!   `InstallAutoReply` and `ClearAutoReplies` commands.
 //!
 //! ## Limits
@@ -121,7 +121,7 @@ pub mod UpdateTitle;
 pub mod UpdateShellType;
 
 #[cfg(feature = "ReactorTerminalState")]
-pub mod UpdateCwd;
+pub mod UpdateCWD;
 
 #[cfg(feature = "ReactorTerminalState")]
 pub mod Start;

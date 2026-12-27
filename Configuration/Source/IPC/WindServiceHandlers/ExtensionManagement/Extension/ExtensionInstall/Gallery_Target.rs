@@ -50,7 +50,7 @@ pub(super) fn Fn(Args:&[Value]) -> Option<(String, String, String)> {
 		|| !Identifier.contains('.')
 		|| Identifier.contains('/')
 		|| Identifier.contains('\\')
-		|| Hosted::Text::Ends_Ignore_Ascii_Case::Fn(&Identifier, ".vsix")
+		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(&Identifier, ".vsix")
 		|| std::path::Path::new(&Identifier).exists()
 	{
 		return None;

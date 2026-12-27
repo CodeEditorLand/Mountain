@@ -25,17 +25,17 @@ use serde_json::json;
 use super::{super::Codecs, Support};
 
 /// Build one synthetic descriptor.
-fn Descriptor(Id:&str, Signature_Text:Option<&str>) -> Descriptor {
+fn Descriptor(ID:&str, Signature_Text:Option<&str>) -> Descriptor {
 	Descriptor {
-		id:Id.to_string(),
+		id:ID.to_string(),
 
 		plane:Plane::RendererExtHost,
 
-		mechanism:Mechanism::VscodeApi,
+		mechanism:Mechanism::VSCodeAPI,
 
 		namespace:"test".to_string(),
 
-		name:Id.rsplit('.').next().unwrap_or(Id).to_string(),
+		name:ID.rsplit('.').next().unwrap_or(ID).to_string(),
 
 		signature:Signature_Text.map(Signature::Parse),
 

@@ -7,7 +7,7 @@ use std::fmt;
 pub enum Gap {
 	/// A Rest `register*Provider` row matched no provider kind and no derived
 	/// protocol descriptor.
-	ApiWithoutProviderKind {
+	APIWithoutProviderKind {
 		/// Dotted API key.
 		api:String,
 	},
@@ -59,7 +59,7 @@ pub enum Gap {
 impl fmt::Display for Gap {
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Self::ApiWithoutProviderKind { api } => {
+			Self::APIWithoutProviderKind { api } => {
 				write!(
 					formatter,
 					"registration API '{api}' has no provider kind"

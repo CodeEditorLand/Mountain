@@ -29,7 +29,7 @@ use serde_json::Value;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
-	Actor::ScmReplayActor,
+	Actor::SCMReplayActor,
 	Command::Command,
 	Limits::Limits,
 	Outcome::{ForgetOutcome, RecordOutcome, ShutdownOutcome},
@@ -215,7 +215,7 @@ impl Handle {
 					let Limits = self.Limits;
 
 					let (Actor, _Task) = spawn(
-						ScmReplayActor::new(Limits, self.Status.clone()),
+						SCMReplayActor::new(Limits, self.Status.clone()),
 						Limits.CommandCapacity,
 						|_Event:super::Event::Event| {},
 					);

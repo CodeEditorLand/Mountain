@@ -56,7 +56,7 @@ fn Fn() {
 	assert_eq!(String_Reply["success"], json!(true), "{String_Reply}");
 
 	let _ =
-		Call("grove:unregisterService", &[json!({ "serviceId": Service_ID })]);
+		Call("grove:unregisterService", &[json!({ "serviceID": Service_ID })]);
 }
 
 use crate::Support::Call::Fn as Call;

@@ -91,13 +91,13 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	// Literal localPty atoms and debug:asDebugSourceUri keep their handler
 	// defaults in both feature configurations.
 	assert_eq!(
-		Decode::Fn::Fn(Wire::Local_PTY_Get_Cwd, &[json!(7)]),
-		Ok(Some(Command::Enum::LocalPtyGetCwd { terminal_id:7 }))
+		Decode::Fn::Fn(Wire::Local_PTY_Get_CWD, &[json!(7)]),
+		Ok(Some(Command::Enum::LocalPTYGetCWD { terminal_id:7 }))
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
-		Ok(Some(Command::Enum::LocalPtySendSignal {
+		Ok(Some(Command::Enum::LocalPTYSendSignal {
 			terminal_id:7,
 			signal:"2".to_string(),
 		}))
@@ -108,27 +108,27 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 			Wire::Local_PTY_Set_Unicode_Version,
 			&[json!("ignored")]
 		),
-		Ok(Some(Command::Enum::LocalPtySetUnicodeVersion))
+		Ok(Some(Command::Enum::LocalPTYSetUnicodeVersion))
 	);
 
 	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
 	// keep their handler defaults in both feature configurations.
 	assert_eq!(
 		Decode::Fn::Fn(Wire::Local_PTY_Start, &[json!(7)]),
-		Ok(Some(Command::Enum::LocalPtyStart { terminal_id:7 }))
+		Ok(Some(Command::Enum::LocalPTYStart { terminal_id:7 }))
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn(Wire::Local_PTY_Set_Active, &[]),
-		Ok(Some(Command::Enum::LocalPtySetActive { terminal_id:None }))
+		Ok(Some(Command::Enum::LocalPTYSetActive { terminal_id:None }))
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn(
-			Wire::Local_PTY_Set_Cwd,
+			Wire::Local_PTY_Set_CWD,
 			&[json!(7), json!("/tmp/land")]
 		),
-		Ok(Some(Command::Enum::LocalPtySetCwd {
+		Ok(Some(Command::Enum::LocalPTYSetCWD {
 			terminal_id:7,
 			cwd:"/tmp/land".to_string(),
 		}))
@@ -139,7 +139,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 			Wire::Local_PTY_Update_Property,
 			&[json!(7), json!(2), json!("build")]
 		),
-		Ok(Some(Command::Enum::LocalPtyUpdateProperty {
+		Ok(Some(Command::Enum::LocalPTYUpdateProperty {
 			terminal_id:7,
 			property_id:2,
 			value:"build".to_string(),
@@ -148,7 +148,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn(Wire::Local_PTY_Shell_Execution_Start, &[]),
-		Ok(Some(Command::Enum::LocalPtyShellExecutionStart {
+		Ok(Some(Command::Enum::LocalPTYShellExecutionStart {
 			payload:serde_json::Value::Null,
 		}))
 	);
@@ -183,7 +183,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 			Wire::Debug_As_Debug_Source_URI,
 			&[json!({ "source":{ "path":"/tmp/a.rs" }, "sessionId":"s1" })]
 		),
-		Ok(Some(Command::Enum::DebugAsDebugSourceUri {
+		Ok(Some(Command::Enum::DebugAsDebugSourceURI {
 			source:json!({ "path":"/tmp/a.rs" }),
 			session_id:"s1".to_string(),
 		}))

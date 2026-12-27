@@ -15,7 +15,7 @@
 //!   runtime registration is a no-op: the schemes are declared statically in
 //!   the app bundle's `Info.plist` as `CFBundleURLTypes`; the pure
 //!   fragment/merge builder for those schemes lives in
-//!   `Binary::Build::Support::BundleInfoPlist` (`Url_Types`, `Merge_Into`,
+//!   `Binary::Build::Support::BundleInfoPlist` (`URL_Types`, `Merge_Into`,
 //!   `Configured`).
 //!
 //! ## Limits

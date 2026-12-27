@@ -20,7 +20,7 @@ use crate::IPC::WindAdvancedSync::{
 			DocumentSync::Handle::Handle as DocumentSyncHandle,
 			PerformanceStats::Handle::Handle as PerformanceStatsHandle,
 			RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
-			UiState::Handle::Handle as UiStateHandle,
+			UIState::Handle::Handle as UIStateHandle,
 		},
 	},
 };
@@ -317,15 +317,15 @@ fn test_concurrent_updates() {
 		assert!(Updates.Read(|Manager| Manager.UpdateQueue.is_empty()));
 
 		// ---- UI state: whole-snapshot consistency under concurrent writes -
-		let Ui = UiStateHandle::new();
+		let UI = UIStateHandle::new();
 
 		let mut Tasks = Vec::new();
 
 		for Index in 0..32 {
-			let Ui = Ui.clone();
+			let UI = UI.clone();
 
 			Tasks.push(tokio::spawn(async move {
-				let mut Next = (*Ui.Snapshot()).clone();
+				let mut Next = (*UI.Snapshot()).clone();
 
 				Next.theme = format!("theme-{Index}");
 
@@ -334,7 +334,7 @@ fn test_concurrent_updates() {
 				Next.cursor_positions
 					.insert(format!("editor-{Index}"), (Index as u32, 0));
 
-				Ui.UpdateUIState(Next).await;
+				UI.UpdateUIState(Next).await;
 			}));
 		}
 
@@ -342,18 +342,18 @@ fn test_concurrent_updates() {
 			Task.await.expect("ui task");
 		}
 
-		let FinalUi = Ui.Snapshot();
+		let FinalUI = UI.Snapshot();
 
-		let Index:usize = FinalUi
+		let Index:usize = FinalUI
 			.theme
 			.trim_start_matches("theme-")
 			.parse()
 			.expect("theme index");
 
-		assert_eq!(FinalUi.active_editor, Some(format!("editor-{Index}")));
+		assert_eq!(FinalUI.active_editor, Some(format!("editor-{Index}")));
 
 		assert_eq!(
-			FinalUi.cursor_positions.get(&format!("editor-{Index}")),
+			FinalUI.cursor_positions.get(&format!("editor-{Index}")),
 			Some(&(Index as u32, 0))
 		);
 

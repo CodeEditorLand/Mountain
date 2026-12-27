@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Host::DebugREPL::Forms::Snapshot::Dto: `dto` DTO/model snapshot
+//! # LibraryMountain::Binary::Host::DebugREPL::Forms::Snapshot::DTO: `dto` DTO/model snapshot
 //!
 //! ## Contract
 //!
@@ -48,9 +48,9 @@ pub fn Fn() -> String {
 		.Documents
 		.GetAll()
 		.into_iter()
-		.map(|(Uri, Document)| {
+		.map(|(URI, Document)| {
 			(
-				Uri,
+				URI,
 				json!({
 					"dirty": Document.IsDirty,
 					"language": Document.LanguageIdentifier,
@@ -71,15 +71,15 @@ pub fn Fn() -> String {
 			let mut Map = serde_json::Map::new();
 
 			for Model in &Live.Models {
-				if let Some(Uri) = Model.get("uri").and_then(Value::as_str) {
+				if let Some(URI) = Model.get("uri").and_then(Value::as_str) {
 					Map.insert(
-						Uri.to_string(),
+						URI.to_string(),
 						json!({
 							"dirty": Model.get("dirty").cloned().unwrap_or(Value::Null),
 							"language": Model.get("language").cloned().unwrap_or(Value::Null),
 							"line_count": Model.get("line_count").cloned().unwrap_or(Value::Null),
 							"source": "renderer",
-							"uri": Uri,
+							"uri": URI,
 							"version": Model.get("version").cloned().unwrap_or(Value::Null),
 						}),
 					);
@@ -87,10 +87,10 @@ pub fn Fn() -> String {
 			}
 
 			if Map.is_empty() {
-				for Uri in Live.Uris() {
+				for URI in Live.URIs() {
 					Map.insert(
-						Uri.clone(),
-						json!({ "source": "renderer-editor-group", "uri": Uri }),
+						URI.clone(),
+						json!({ "source": "renderer-editor-group", "uri": URI }),
 					);
 				}
 			}

@@ -185,7 +185,7 @@ graph LR
         COCOON["RPC/Cocoon/CocoonService<br/>CocoonService"]
         RENDERER["Vine/Server/RendererService<br/>RendererService"]
         AUTH["Session interceptor<br/>x-vine-auth-token"]
-        WEB["GrpcWebLayer<br/>binary gRPC-Web + CORS"]
+        WEB["gRPCWebLayer<br/>binary gRPC-Web + CORS"]
 
         SERVER --> MOUNTAIN
         SERVER --> COCOON
@@ -222,9 +222,9 @@ The router:
   logged only
 - keeps the session-token interceptor and the 4 MB message-size cap on every
   service
-- accepts HTTP/1.1 with `Server::accept_http1(true)` and installs `GrpcWebLayer`
+- accepts HTTP/1.1 with `Server::accept_http1(true)` and installs `gRPCWebLayer`
   for binary gRPC-Web; `application/grpc-web-text` is refused with 415
-- uses `Configuration/Source/Vine/Server/GrpcWeb` for CORS headers, trailer
+- uses `Configuration/Source/Vine/Server/gRPCWeb` for CORS headers, trailer
   framing and status encoding
 
 ### Security 🔐
@@ -299,7 +299,7 @@ environment map includes:
 | `VSCODE_PIPE_LOGGING`           | Enables pipe logging for the extension host                               |
 | `VSCODE_VERBOSE_LOGGING`        | Enables verbose extension-host logging                                    |
 | `VSCODE_PARENT_PID`             | Parent process id for extension-host shutdown semantics                   |
-| `CocoonSessionId`               | Shares [Mountain][Mountain] ⛰️'s session identity with the extension host |
+| `CocoonSessionID`               | Shares [Mountain][Mountain] ⛰️'s session identity with the extension host |
 | `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC       |
 | `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                          |
 | `MOUNTAIN_GRPC_PORT`            | [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 port                            |
@@ -336,7 +336,7 @@ sends:
 
 - `ExtHostTelemetry$initializeTelemetryLevel` with the configured telemetry
   level
-- language ids through `LanguageFeatureProvider::NotifyLanguageIds`
+- language ids through `LanguageFeatureProvider::NotifyLanguageIDs`
 - the resolved default terminal profile through
   `TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit`
 - existing status-bar entries through
@@ -395,7 +395,7 @@ bundled workbench:
 | `perfMarks`            | Required non-optional array                                       | Must be `[]`                                           |
 | `colorScheme`          | Window theming                                                    | Must be `{ dark: bool, highContrast: bool }`           |
 | `loggers`              | Required non-optional array                                       | Must be `[]`                                           |
-| `mainPid`              | Shared-process communication                                      | `std::process::id()` as number                         |
+| `mainPID`              | Shared-process communication                                      | `std::process::id()` as number                         |
 | `os`                   | OS-specific code paths                                            | `{ release, hostname, arch }`                          |
 | `profiles`             | `reviveProfile()` called on every URI field                       | See below                                              |
 
@@ -407,7 +407,7 @@ The default profile carries all 13 URI fields, including
 objects, because VS Code calls `.with(...)` on every one without a null check.
 
 To avoid hitting `json!` macro recursion limits, the sub-objects
-(`ProfilesSection`, `ProductConfig`, `NlsSection`, `OSSection`) are pre-built as
+(`ProfilesSection`, `ProductConfig`, `NLSSection`, `OSSection`) are pre-built as
 `serde_json::Value` bindings before the main `json!({...})` call.
 
 ### Configuration Init Data ⚙️
@@ -452,7 +452,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 | `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [Sky][Sky] 🌌 dispatch helpers                                                                                                                                                                              |
 | `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                                                |
 | `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                                            |
-| `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIpcInvoke`, `MountainIpcInvokeCorrelated` and `RegisterWindIpcHandlers`                                                                                                                                                                   |
+| `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIPCInvoke`, `MountainIPCInvokeCorrelated` and `RegisterWindIPCHandlers`                                                                                                                                                                   |
 | `Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/` | [`Cocoon`][Cocoon] 🦋, `Extension`, `ExtensionGalleryManifest`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `ExtensionTipsService`, [`Grove`][Grove] 🌳, `LanguageDetection`, `LanguageFeatures`, `LanguagePacks`, `SharedWebContentExtractor` |
 | `Configuration/Source/IPC/WindServiceHandlers/Native/`              | External terminal, file system, keyboard layout, native dialog, native host, terminal and watcher handlers                                                                                                                                         |
 | `Configuration/Source/IPC/WindServiceHandlers/Process/`             | `MCP`, `Playwright`, `ProcessTunnel`, `RemoteTunnel`, `UtilityProcessWorker`                                                                                                                                                                       |

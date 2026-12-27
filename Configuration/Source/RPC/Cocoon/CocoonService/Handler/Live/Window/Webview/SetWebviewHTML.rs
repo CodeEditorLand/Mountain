@@ -31,7 +31,7 @@
 pub async fn Fn(
 	Service:&Struct,
 
-	Request:SetWebviewHtmlRequest,
+	Request:SetWebviewHTMLRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
@@ -68,6 +68,6 @@ pub async fn Fn(
 use serde_json::json;
 use tonic::{Response, Status};
 use Common::{Webview, Webview::Provider::Trait as _};
-use Vine::Generated::{Empty, SetWebviewHtmlRequest};
+use Vine::Generated::{Empty, SetWebviewHTMLRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

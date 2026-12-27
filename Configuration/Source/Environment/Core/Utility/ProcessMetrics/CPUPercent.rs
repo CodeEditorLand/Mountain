@@ -154,13 +154,13 @@ pub fn Fn() -> f64 {
 
 		let Elapsed = Now.ToU64().saturating_sub(Creation.ToU64());
 
-		let Cpu = Kernel.ToU64().saturating_add(User.ToU64());
+		let CPU = Kernel.ToU64().saturating_add(User.ToU64());
 
 		if Elapsed == 0 {
 			return 0.0;
 		}
 
-		return Cpu as f64 / Elapsed as f64 * 100.0;
+		return CPU as f64 / Elapsed as f64 * 100.0;
 	}
 
 	#[allow(unreachable_code)]

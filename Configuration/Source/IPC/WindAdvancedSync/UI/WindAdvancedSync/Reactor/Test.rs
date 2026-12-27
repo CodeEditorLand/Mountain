@@ -13,4 +13,4 @@ mod DocumentSyncParity;
 mod PerformanceTick;
 
 #[cfg(test)]
-mod UiUpdateQueueSubscription;
+mod UIUpdateQueueSubscription;

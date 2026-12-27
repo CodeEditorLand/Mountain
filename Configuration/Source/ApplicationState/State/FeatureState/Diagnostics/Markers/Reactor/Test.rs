@@ -10,7 +10,7 @@ mod CustomDocumentAndStatusBarOperations;
 mod ProviderHandleCounter;
 
 #[cfg(test)]
-mod ScmProviderGroupResourceOperations;
+mod SCMProviderGroupResourceOperations;
 
 #[cfg(test)]
 mod ConcurrentUpdatesSurvive;

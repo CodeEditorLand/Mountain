@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::Css: CSS/SCSS/LESS lexer
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::CSS: CSS/SCSS/LESS lexer
 //!
 //! ## Contract
 //!

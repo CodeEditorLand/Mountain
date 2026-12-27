@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Register() -> u64`: reserves a pending slot for one eval request.
-//! - `Complete(<Id>, Result<(Value, bool), String>)`: fills a pending slot with
+//! - `Complete(<ID>, Result<(Value, bool), String>)`: fills a pending slot with
 //!   the page's `(value, undefined)` pair or its error text and wakes the
 //!   waiter; unknown or already-cancelled ids are ignored.
-//! - `Wait(<Id>, <Millis>) -> Option<Result<(Value, bool), String>>`: blocks
+//! - `Wait(<ID>, <Millis>) -> Option<Result<(Value, bool), String>>`: blocks
 //!   until the page posts the result (`Some`) or the timeout elapses (`None`,
 //!   slot removed).
-//! - `Cancel(<Id>)`: removes a slot whose script could not be dispatched.
+//! - `Cancel(<ID>)`: removes a slot whose script could not be dispatched.
 //!
 //! ## Limits
 //!
@@ -28,24 +28,24 @@ enum Slot {
 pub fn Register() -> u64 {
 	static Next:AtomicU64 = AtomicU64::new(1);
 
-	let Id = Next.fetch_add(1, Ordering::Relaxed);
+	let ID = Next.fetch_add(1, Ordering::Relaxed);
 
 	let (Lock, _) = Store();
 
 	Lock.lock()
 		.unwrap_or_else(Hosted::Poison::Recover::Fn)
-		.insert(Id, Slot::Waiting);
+		.insert(ID, Slot::Waiting);
 
-	Id
+	ID
 }
 
-/// Fills pending slot `Id` with the page's outcome and wakes the waiter.
-pub fn Complete(Id:u64, Outcome:Result<(Value, bool), String>) {
+/// Fills pending slot `ID` with the page's outcome and wakes the waiter.
+pub fn Complete(ID:u64, Outcome:Result<(Value, bool), String>) {
 	let (Lock, Signal) = Store();
 
 	let mut Guard = M!(Locked(Lock));
 
-	if let Some(Entry) = Guard.get_mut(&Id) {
+	if let Some(Entry) = Guard.get_mut(&ID) {
 		if matches!(Entry, Slot::Waiting) {
 			*Entry = Slot::Done(Outcome);
 
@@ -54,15 +54,15 @@ pub fn Complete(Id:u64, Outcome:Result<(Value, bool), String>) {
 	}
 }
 
-/// Removes slot `Id` without waiting (dispatch failed).
-pub fn Cancel(Id:u64) {
+/// Removes slot `ID` without waiting (dispatch failed).
+pub fn Cancel(ID:u64) {
 	let (Lock, _) = Store();
 
-	M!(Locked(Lock)).remove(&Id);
+	M!(Locked(Lock)).remove(&ID);
 }
 
-/// Waits for slot `Id` to complete, removing it either way.
-pub fn Wait(Id:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
+/// Waits for slot `ID` to complete, removing it either way.
+pub fn Wait(ID:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
 	let (Lock, Signal) = Store();
 
 	let Deadline =
@@ -71,11 +71,11 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
 	let mut Guard = M!(Locked(Lock));
 
 	loop {
-		match Guard.get(&Id) {
+		match Guard.get(&ID) {
 			None => return None,
 
 			Some(Slot::Done(_)) => {
-				match Guard.remove(&Id) {
+				match Guard.remove(&ID) {
 					Some(Slot::Done(Outcome)) => return Some(Outcome),
 
 					_ => return None,
@@ -88,7 +88,7 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
 		let Now = std::time::Instant::now();
 
 		if Now >= Deadline {
-			Guard.remove(&Id);
+			Guard.remove(&ID);
 
 			return None;
 		}

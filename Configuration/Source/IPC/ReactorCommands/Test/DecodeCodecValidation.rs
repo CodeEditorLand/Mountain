@@ -49,7 +49,7 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 			json!("/tmp/land codec validation/plain.txt")
 		},
 
-		ArgKind::Enum::Json => json!({"any": [1, "two", null]}),
+		ArgKind::Enum::JSON => json!({"any": [1, "two", null]}),
 
 		ArgKind::Enum::Bool => json!(true),
 
@@ -64,7 +64,7 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
-		ArgKind::Enum::Json => None,
+		ArgKind::Enum::JSON => None,
 
 		ArgKind::Enum::Bool => Some(json!("yes")),
 
@@ -158,7 +158,7 @@ fn Expected_Invalid_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
 			Some(format!("Argument {} must be a string", Spec.name))
 		},
 
-		ArgKind::Enum::Json => None,
+		ArgKind::Enum::JSON => None,
 
 		ArgKind::Enum::Bool if Spec.required => {
 			Some(format!("Argument {} must be a boolean", Spec.name))
@@ -345,7 +345,7 @@ fn Adapter_Validates_All_Twelve_Wires_With_Structured_Errors() {
 }
 
 #[test]
-fn Adapter_Accepts_Uri_Paths_And_Coerced_Optional_Bool() {
+fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 	let Delete =
 		DescriptorCodec::For("file:delete").expect("file:delete codec");
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCwd: resolve a working directory
+//! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCWD: resolve a working directory
 //!
 //! ## Contract
 //!

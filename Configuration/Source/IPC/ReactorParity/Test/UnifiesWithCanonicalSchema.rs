@@ -35,10 +35,10 @@ fn Expected_Sources(Sources:SchemaSources) -> Source {
 
 	for (Schema, Parity) in [
 		(SchemaSources::EffectClaim, Source::EffectClaim),
-		(SchemaSources::RpcMethod, Source::RpcMethod),
-		(SchemaSources::RpcDispatch, Source::RpcDispatch),
-		(SchemaSources::RpcHandler, Source::RpcHandler),
-		(SchemaSources::RpcGap, Source::RpcGap),
+		(SchemaSources::RPCMethod, Source::RPCMethod),
+		(SchemaSources::RPCDispatch, Source::RPCDispatch),
+		(SchemaSources::RPCHandler, Source::RPCHandler),
+		(SchemaSources::RPCGap, Source::RPCGap),
 		(SchemaSources::Descriptor, Source::Descriptor),
 	] {
 		if Sources.contains(Schema) {
@@ -66,10 +66,10 @@ fn Fn() {
 	let Entry_Surfaces:BTreeSet<&str> =
 		Catalog.entries().iter().map(|Entry| Entry.surface).collect();
 
-	let Provenance_Ids:BTreeSet<&str> =
-		Provenance.iter().map(|(Id, _)| Id).collect();
+	let Provenance_IDs:BTreeSet<&str> =
+		Provenance.iter().map(|(ID, _)| ID).collect();
 
-	assert_eq!(Entry_Surfaces, Provenance_Ids);
+	assert_eq!(Entry_Surfaces, Provenance_IDs);
 
 	// Every catalog entry matches one canonical descriptor and provenance.
 	for Entry in Catalog.entries() {
@@ -109,7 +109,7 @@ fn Fn() {
 			assert_eq!(Entry.contract.kind, Reactor::Routing::Kind::Unknown);
 		}
 
-		if Entry.sources.contains(Source::RpcGap) {
+		if Entry.sources.contains(Source::RPCGap) {
 			assert!(Entry.candidates.is_empty());
 		}
 
@@ -117,18 +117,18 @@ fn Fn() {
 	}
 
 	// Every provenance id resolves in the canonical schema.
-	for (Id, Record) in Provenance.iter() {
+	for (ID, Record) in Provenance.iter() {
 		assert!(
-			Schema.find(Id).is_some(),
-			"provenance id {Id} is missing from the canonical schema"
+			Schema.find(ID).is_some(),
+			"provenance id {ID} is missing from the canonical schema"
 		);
 
 		assert!(!Record.owner.is_empty());
 
 		assert!(!Record.sources.is_empty());
 
-		let Entry = Catalog.find(Id).unwrap_or_else(|| {
-			panic!("provenance id {Id} is missing from the catalog")
+		let Entry = Catalog.find(ID).unwrap_or_else(|| {
+			panic!("provenance id {ID} is missing from the catalog")
 		});
 
 		assert_eq!(Entry.owner, Record.owner.as_str());
@@ -148,19 +148,19 @@ fn Fn() {
 		use crate::Generated::RPC;
 
 		for Method in RPC::METHODS {
-			Fact_Rows.insert((Method.Surface, Source::RpcMethod));
+			Fact_Rows.insert((Method.Surface, Source::RPCMethod));
 		}
 
 		for Dispatch in RPC::DISPATCH {
-			Fact_Rows.insert((Dispatch.Surface, Source::RpcDispatch));
+			Fact_Rows.insert((Dispatch.Surface, Source::RPCDispatch));
 		}
 
 		for Handler in RPC::HANDLERS {
-			Fact_Rows.insert((Handler.Surface, Source::RpcHandler));
+			Fact_Rows.insert((Handler.Surface, Source::RPCHandler));
 		}
 
 		for Gap in RPC::GAPS {
-			Fact_Rows.insert((Gap.Surface, Source::RpcGap));
+			Fact_Rows.insert((Gap.Surface, Source::RPCGap));
 		}
 	}
 

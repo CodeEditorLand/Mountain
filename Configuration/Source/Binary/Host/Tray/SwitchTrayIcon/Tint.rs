@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rgba, IsDarkMode) -> Vec<u8>`: converts one row-major RGBA icon into a
+//! - `Fn(RGBA, IsDarkMode) -> Vec<u8>`: converts one row-major RGBA icon into a
 //!   monochrome silhouette that contrasts with the taskbar theme: dark mode
 //!   paints every pixel white, light mode paints it near-black; each pixel's
 //!   alpha is preserved unchanged and the byte length is identical.
-//! - `Optional(Rgba, IsDarkMode, PreserveColors) -> Vec<u8>`: returns `Rgba`
+//! - `Optional(RGBA, IsDarkMode, PreserveColors) -> Vec<u8>`: returns `RGBA`
 //!   unchanged (original colours and alpha preserved) when `PreserveColors` is
 //!   true; otherwise identical to `Fn`.
 //!
@@ -17,13 +17,13 @@
 //! - Does not alter the icon's dimensions.
 
 /// Returns the theme-tinted RGBA bytes for one icon.
-pub(super) fn Fn(Rgba:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
+pub(super) fn Fn(RGBA:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
 	let (Red, Green, Blue) =
 		if Is_Dark_Mode { (255u8, 255u8, 255u8) } else { (20u8, 20u8, 20u8) };
 
-	let mut Tinted = Vec::with_capacity(Rgba.len());
+	let mut Tinted = Vec::with_capacity(RGBA.len());
 
-	for Pixel in Rgba.chunks_exact(4) {
+	for Pixel in RGBA.chunks_exact(4) {
 		Tinted.push(Red);
 
 		Tinted.push(Green);
@@ -36,16 +36,16 @@ pub(super) fn Fn(Rgba:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
 	Tinted
 }
 
-/// Returns `Rgba` unchanged when `Preserve_Colors` is true, otherwise the
+/// Returns `RGBA` unchanged when `Preserve_Colors` is true, otherwise the
 /// theme-tinted silhouette from `Fn`.
 pub(super) fn Optional(
-	Rgba:&[u8],
+	RGBA:&[u8],
 
 	Is_Dark_Mode:bool,
 
 	Preserve_Colors:bool,
 ) -> Vec<u8> {
-	if Preserve_Colors { Rgba.to_vec() } else { Fn(Rgba, Is_Dark_Mode) }
+	if Preserve_Colors { RGBA.to_vec() } else { Fn(RGBA, Is_Dark_Mode) }
 }
 
 #[cfg(test)]

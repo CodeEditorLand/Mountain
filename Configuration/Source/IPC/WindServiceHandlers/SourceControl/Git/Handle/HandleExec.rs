@@ -26,7 +26,7 @@
 /// Returns an error string when the argv is empty or when `git` fails to
 /// spawn, wait or finish within the timeout.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-	let (Argv, Cwd, OperationID) = match Arguments.first() {
+	let (Argv, CWD, OperationID) = match Arguments.first() {
 		Some(First) if First.is_object() => {
 			let Obj = M!(Let_Some(First.as_object(), Obj, {
 				return Err(
@@ -69,7 +69,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let (ExitCode, Stdout, Stderr) = RunGit(
 		&OperationIDRef,
 		&Argv,
-		if Cwd.is_empty() { None } else { Some(Cwd.as_str()) },
+		if CWD.is_empty() { None } else { Some(CWD.as_str()) },
 	)
 	.await?;
 

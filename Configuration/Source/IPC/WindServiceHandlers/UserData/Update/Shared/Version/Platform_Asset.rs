@@ -6,7 +6,7 @@
 ///
 /// The returned name is lowercased; matching is a substring test.
 pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
-	let OS = match Hosted::Platform::Os::Const {
+	let OS = match Hosted::Platform::OS::Const {
 		"macos" => ["macos", "darwin", "osx", "apple"],
 
 		"windows" => ["windows", "win", "msi", "exe"],

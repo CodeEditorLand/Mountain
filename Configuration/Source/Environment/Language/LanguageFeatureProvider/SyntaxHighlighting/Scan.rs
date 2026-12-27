@@ -432,9 +432,9 @@ pub fn DelimitedEnd(
 /// Handles decimal digits with `_` separators, a fraction only when `.` is
 /// followed by a digit (so `1..10` keeps `..` as an operator), an exponent
 /// with optional sign, `0x`/`0b`/`0o` prefixes, and identifier-like suffixes
-/// (`u32`, `f64`, `n`, `px`, `j`, ...). With `SqlLike`, date/time pieces
+/// (`u32`, `f64`, `n`, `px`, `j`, ...). With `SQLLike`, date/time pieces
 /// (letters, `_` and `.`) continue the number token.
-pub fn NumberEnd(Source:&str, Start:usize, SqlLike:bool) -> usize {
+pub fn NumberEnd(Source:&str, Start:usize, SQLLike:bool) -> usize {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -522,7 +522,7 @@ pub fn NumberEnd(Source:&str, Start:usize, SqlLike:bool) -> usize {
 		}
 	}
 
-	if SqlLike {
+	if SQLLike {
 		while Pos < Length
 			&& (Bytes[Pos].is_ascii_alphanumeric()
 				|| Bytes[Pos] == b'_'

@@ -135,7 +135,7 @@ fn Fn() {
 			);
 		}
 
-		if Entry.sources.contains(Source::RpcGap) {
+		if Entry.sources.contains(Source::RPCGap) {
 			assert!(
 				Entry.candidates.is_empty(),
 				"gap surface {} must not keep candidates",
@@ -177,11 +177,11 @@ fn Fn() {
 		for Method in RPC::METHODS {
 			let Entry = Catalog.find(Method.Surface).expect("method surface");
 
-			assert!(Entry.sources.contains(Source::RpcMethod));
+			assert!(Entry.sources.contains(Source::RPCMethod));
 
 			assert_eq!(Entry.owner, Method.Shape);
 
-			if Entry.sources.contains(Source::RpcGap) {
+			if Entry.sources.contains(Source::RPCGap) {
 				continue;
 			}
 
@@ -240,7 +240,7 @@ fn Fn() {
 			let Entry =
 				Catalog.find(Dispatch.Surface).expect("dispatch surface");
 
-			assert!(Entry.sources.contains(Source::RpcDispatch));
+			assert!(Entry.sources.contains(Source::RPCDispatch));
 
 			assert_eq!(Entry.owner, Dispatch.Shape);
 
@@ -255,11 +255,11 @@ fn Fn() {
 		for Handler in RPC::HANDLERS {
 			let Entry = Catalog.find(Handler.Surface).expect("handler surface");
 
-			assert!(Entry.sources.contains(Source::RpcHandler));
+			assert!(Entry.sources.contains(Source::RPCHandler));
 
 			assert_eq!(Entry.owner, Handler.Shape);
 
-			if Entry.sources.contains(Source::RpcGap) {
+			if Entry.sources.contains(Source::RPCGap) {
 				continue;
 			}
 
@@ -286,7 +286,7 @@ fn Fn() {
 		for Gap in RPC::GAPS {
 			let Entry = Catalog.find(Gap.Surface).expect("gap surface");
 
-			assert!(Entry.sources.contains(Source::RpcGap));
+			assert!(Entry.sources.contains(Source::RPCGap));
 
 			assert_eq!(Entry.owner, Gap.Shape);
 

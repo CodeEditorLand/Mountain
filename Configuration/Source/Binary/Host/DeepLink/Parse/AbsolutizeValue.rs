@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Token>, <Cwd>) -> String`: returns URIs, absolute paths and
+//! - `Fn(<Token>, <CWD>) -> String`: returns URIs, absolute paths and
 //!   non-path-shaped tokens unchanged; joins relative path-shaped tokens onto
-//!   `Cwd` when known.
+//!   `CWD` when known.
 //!
 //! ## Limits
 //!
 //! - Does not check that the resulting path exists.
 
 /// Absolutises one token when it is a relative, path-shaped value.
-pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
+pub(in super::super) fn Fn(Token:&str, CWD:Option<&Path>) -> String {
 	if IsURI::Fn(Token) {
 		return Token.to_string();
 	}
@@ -22,8 +22,8 @@ pub(in super::super) fn Fn(Token:&str, Cwd:Option<&Path>) -> String {
 		return Token.to_string();
 	}
 
-	match Cwd {
-		Some(Cwd) => Cwd.join(Raw).to_string_lossy().into_owned(),
+	match CWD {
+		Some(CWD) => CWD.join(Raw).to_string_lossy().into_owned(),
 
 		None => Token.to_string(),
 	}

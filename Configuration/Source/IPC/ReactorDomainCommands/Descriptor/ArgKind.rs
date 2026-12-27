@@ -10,7 +10,7 @@ pub enum Enum {
 	String,
 
 	/// Any JSON value, carried verbatim.
-	Json,
+	JSON,
 
 	/// Boolean.
 	Bool,

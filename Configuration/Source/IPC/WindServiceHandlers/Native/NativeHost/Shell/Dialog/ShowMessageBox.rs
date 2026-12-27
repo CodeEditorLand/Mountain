@@ -93,7 +93,7 @@ pub async fn Fn(
 
 	let Labels = ParseLabels(&Options);
 
-	let CancelId =
+	let CancelID =
 		Options.get("cancelId").and_then(|Each| Each.as_i64()).unwrap_or(-1);
 
 	let Buttons = match Labels.len() {
@@ -129,7 +129,7 @@ pub async fn Fn(
 
 		let Result = Builder.blocking_show_with_result();
 
-		ResponseFor(&Result, &Labels, CancelId)
+		ResponseFor(&Result, &Labels, CancelID)
 	})
 	.await
 	{
@@ -257,12 +257,12 @@ fn ResponseFor(
 
 	Labels:&[String],
 
-	CancelId:i64,
+	CancelID:i64,
 ) -> i64 {
 	let Last = Labels.len().saturating_sub(1) as i64;
 
-	let Dismissed = match CancelId >= 0 {
-		true => CancelId,
+	let Dismissed = match CancelID >= 0 {
+		true => CancelID,
 
 		false => {
 			match Labels.is_empty() {

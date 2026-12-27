@@ -426,7 +426,7 @@ use crate::{
 	},
 	Environment::Utility,
 	ExtensionManagement::Scanner::{
-		Nls::{
+		NLS::{
 			LoadNLSBundle,
 			ManifestContainsNLSPlaceholders,
 			ResolveNLSPlaceholdersInner,

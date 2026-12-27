@@ -110,7 +110,7 @@ pub fn Route(
 
 			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
-					"Mcp:Uninstalled",
+					"MCP:Uninstalled",
 				),
 			))
 		},
@@ -188,7 +188,7 @@ pub fn Route(
 
 			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
-					"Mcp:ManifestSet",
+					"MCP:ManifestSet",
 				),
 			))
 		},

@@ -63,44 +63,44 @@ pub struct Options {
 
 /// Builds the `ShowMessageBox` options from a plain or JSON `alert` request.
 pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
-	let (Message, Title, Kind, Detail, Buttons, CancelId, Wait, Timeout) =
-		match &Request.Json {
-			Some(Json) => {
-				let Title = Json
+	let (Message, Title, Kind, Detail, Buttons, CancelID, Wait, Timeout) =
+		match &Request.JSON {
+			Some(JSON) => {
+				let Title = JSON
 					.get("title")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
 
-				let Kind = Json
+				let Kind = JSON
 					.get("type")
 					.and_then(Value::as_str)
 					.unwrap_or("info")
 					.to_lowercase();
 
-				let Detail = Json
+				let Detail = JSON
 					.get("detail")
 					.and_then(Value::as_str)
 					.map(str::to_string);
 
-				let Buttons = Json
+				let Buttons = JSON
 					.get("buttons")
 					.and_then(Value::as_array)
 					.cloned()
 					.filter(|Each| !Each.is_empty());
 
-				let CancelId = Json.get("cancelId").and_then(Value::as_i64);
+				let CancelID = JSON.get("cancelId").and_then(Value::as_i64);
 
 				let Wait =
-					Json.get("wait").and_then(Value::as_bool).unwrap_or(false);
+					JSON.get("wait").and_then(Value::as_bool).unwrap_or(false);
 
-				let Timeout = Json
+				let Timeout = JSON
 					.get("timeout_ms")
 					.and_then(Value::as_u64)
 					.unwrap_or(DefaultTimeout);
 
 				(
-					Json.get("message")
+					JSON.get("message")
 						.and_then(Value::as_str)
 						.unwrap_or("")
 						.to_string(),
@@ -108,7 +108,7 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 					Kind,
 					Detail,
 					Buttons,
-					CancelId,
+					CancelID,
 					Wait,
 					Timeout,
 				)
@@ -238,7 +238,7 @@ pub fn Build(Request:&Request::Struct) -> Result<Options, Failure> {
 		Object.insert(String::from("buttons"), Value::Array(Items));
 	}
 
-	if let Some(Index) = CancelId {
+	if let Some(Index) = CancelID {
 		Object.insert(String::from("cancelId"), json!(Index));
 	}
 
@@ -272,7 +272,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		},
 	};
 
-	let Id = super::super::Alerts::Begin(
+	let ID = super::super::Alerts::Begin(
 		Options.Message.clone(),
 		Options.Title.clone(),
 		Options.Kind.clone(),
@@ -281,7 +281,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	let DialogOptions = Options.Value.clone();
 
 	tauri::async_runtime::spawn(async move {
-		super::super::Alerts::Finish(Id, crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
+		super::super::Alerts::Finish(ID, crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
 			Handle,
 
 			vec![DialogOptions],
@@ -290,43 +290,43 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	});
 
 	if Options.Wait {
-		match super::super::Alerts::Wait(Id, Options.Timeout) {
+		match super::super::Alerts::Wait(ID, Options.Timeout) {
 			Some(Entry) if Entry.Status == "pending" => {
 				return Reply::Err(Failure::With(
 					"timeout",
 					format!(
-						"timeout after {}ms waiting for alert {Id} to be dismissed",
+						"timeout after {}ms waiting for alert {ID} to be dismissed",
 						Options.Timeout
 					),
 					"id",
-					json!(Id),
+					json!(ID),
 				));
 			},
 
-			Some(Entry) => return Reply::Ok(Entry.Json()),
+			Some(Entry) => return Reply::Ok(Entry.JSON()),
 
 			None => {
 				return Reply::Err(Failure::With(
 					"dispatch",
 					format!(
-						"alert {Id} vanished from the ledger before it was answered"
+						"alert {ID} vanished from the ledger before it was answered"
 					),
 					"id",
-					json!(Id),
+					json!(ID),
 				));
 			},
 		}
 	}
 
-	match super::super::Alerts::Find(Id) {
-		Some(Entry) => Reply::Ok(Entry.Json()),
+	match super::super::Alerts::Find(ID) {
+		Some(Entry) => Reply::Ok(Entry.JSON()),
 
 		None => {
 			Reply::Err(Failure::With(
 				"dispatch",
-				format!("alert {Id} vanished from the ledger"),
+				format!("alert {ID} vanished from the ledger"),
 				"id",
-				json!(Id),
+				json!(ID),
 			))
 		},
 	}

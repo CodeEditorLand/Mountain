@@ -8,7 +8,7 @@ fn Fn() {
 		),
 		"TerminalRouter.rs",
 		&[
-			"Local_Pty_Install_Auto_Reply",
+			"Local_PTY_Install_Auto_Reply",
 			"useCustomAnswer",
 			"UseCustomAnswer:UseCustom",
 			"A default answer never replaces a custom one",

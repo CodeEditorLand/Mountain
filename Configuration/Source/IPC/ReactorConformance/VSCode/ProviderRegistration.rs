@@ -454,20 +454,20 @@ pub fn Fn() -> Suite {
 			Selector,
 			Family,
 			|| {
-				let Uri = "file:///testbed/file.fb";
+				let URI = "file:///testbed/file.fb";
 
 				let Plain =
 					Provider(1, ProviderType::Enum::Hover, json!("farboo"));
 
-				assert!(Plain.MatchesSelector(Uri, "farboo"));
+				assert!(Plain.MatchesSelector(URI, "farboo"));
 
-				assert!(!Plain.MatchesSelector(Uri, "other"));
+				assert!(!Plain.MatchesSelector(URI, "other"));
 
 				let Wild = Provider(1, ProviderType::Enum::Hover, json!("*"));
 
-				assert!(Wild.MatchesSelector(Uri, "farboo"));
+				assert!(Wild.MatchesSelector(URI, "farboo"));
 
-				assert!(Wild.MatchesSelector(Uri, "other"));
+				assert!(Wild.MatchesSelector(URI, "other"));
 
 				assert!(
 					Wild.MatchesSelector("untitled:Untitled-1", "plaintext")
@@ -479,9 +479,9 @@ pub fn Fn() -> Suite {
 					json!({ "language": "farboo" }),
 				);
 
-				assert!(Object.MatchesSelector(Uri, "farboo"));
+				assert!(Object.MatchesSelector(URI, "farboo"));
 
-				assert!(!Object.MatchesSelector(Uri, "other"));
+				assert!(!Object.MatchesSelector(URI, "other"));
 
 				let Any = Provider(
 					1,
@@ -489,9 +489,9 @@ pub fn Fn() -> Suite {
 					json!([{ "language": "*" }]),
 				);
 
-				assert!(Any.MatchesSelector(Uri, "farboo"));
+				assert!(Any.MatchesSelector(URI, "farboo"));
 
-				assert!(Any.MatchesSelector(Uri, "other"));
+				assert!(Any.MatchesSelector(URI, "other"));
 			},
 		));
 
@@ -524,16 +524,16 @@ pub fn Fn() -> Suite {
 						.MatchesSelector("http://testbed/file.fb", "farboo")
 				);
 
-				let SchemeHttp = Provider(
+				let SchemeHTTP = Provider(
 					1,
 					ProviderType::Enum::Hover,
 					json!({ "language": "farboo", "scheme": "http" }),
 				);
 
-				assert!(!SchemeHttp.MatchesSelector(File, "farboo"));
+				assert!(!SchemeHTTP.MatchesSelector(File, "farboo"));
 
 				assert!(
-					SchemeHttp
+					SchemeHTTP
 						.MatchesSelector("http://testbed/file.fb", "farboo")
 				);
 

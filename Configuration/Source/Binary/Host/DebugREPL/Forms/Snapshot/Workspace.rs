@@ -48,20 +48,20 @@ pub fn Fn() -> String {
 
 	let Live = super::Documents::Read();
 
-	let LiveUris = Live.Uris();
+	let LiveURIs = Live.URIs();
 
 	let (Documents, DocumentsSource) = match Live.Available {
-		true => (LiveUris, "renderer"),
+		true => (LiveURIs, "renderer"),
 
 		false => (RustDocuments.clone(), "state"),
 	};
 
 	let (ActiveDocument, ActiveSource) = match Live.Active.clone() {
-		Some(Uri) => (Some(Uri), "renderer"),
+		Some(URI) => (Some(URI), "renderer"),
 
 		None => {
 			match RustActive.clone() {
-				Some(Uri) => (Some(Uri), "state"),
+				Some(URI) => (Some(URI), "state"),
 
 				None => (None, "none"),
 			}

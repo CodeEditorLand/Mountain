@@ -2,15 +2,15 @@
 
 /// Marks an inline-completion list `Released` and removes it together with its
 /// session entry.
-pub(crate) fn Fn(Handle:u32, Pid:u64) {
+pub(crate) fn Fn(Handle:u32, PID:u64) {
 	let mut Registry =
 		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
-	if let Some(mut List) = Registry.InlineLists.remove(&(Handle, Pid)) {
+	if let Some(mut List) = Registry.InlineLists.remove(&(Handle, PID)) {
 		List.Phase = Phase::Released;
 	}
 
-	Registry.Sessions.remove(&(Handle, Kind::InlineCompletion, Pid));
+	Registry.Sessions.remove(&(Handle, Kind::InlineCompletion, PID));
 }
 
 use std::{

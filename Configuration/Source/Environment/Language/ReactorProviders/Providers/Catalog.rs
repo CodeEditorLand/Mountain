@@ -78,7 +78,7 @@ use Reactor::{
 };
 
 use super::{
-	ApiDescriptor::ApiDescriptor,
+	APIDescriptor::APIDescriptor,
 	Descriptor::Descriptor,
 	Gap::Gap,
 	ProtocolDescriptor::ProtocolDescriptor,
@@ -105,7 +105,7 @@ pub struct Catalog {
 	descriptors:Vec<Descriptor>,
 
 	/// Registration API descriptors sorted by dotted key.
-	apis:Vec<ApiDescriptor>,
+	apis:Vec<APIDescriptor>,
 
 	/// Derived non-`ProviderType` ExtHost protocol descriptors sorted by key.
 	protocols:Vec<ProtocolDescriptor>,
@@ -209,7 +209,7 @@ impl Catalog {
 
 		let all_protocols = Protocols::Build();
 
-		let apis = Collect_Apis(&descriptors, &all_protocols);
+		let apis = Collect_APIs(&descriptors, &all_protocols);
 
 		let referenced_protocols:BBTreeSet<String> =
 			apis.iter().filter_map(|api| api.protocol.clone()).collect();
@@ -317,7 +317,7 @@ impl Catalog {
 	}
 
 	/// Registration API descriptors sorted by dotted key.
-	pub fn apis(&self) -> &[ApiDescriptor] { &self.apis }
+	pub fn apis(&self) -> &[APIDescriptor] { &self.apis }
 
 	/// Derived non-`ProviderType` ExtHost protocol descriptors sorted by key.
 	pub fn protocols(&self) -> &[ProtocolDescriptor] { &self.protocols }
@@ -328,7 +328,7 @@ impl Catalog {
 	}
 
 	/// Look up one registration API descriptor by exact dotted key.
-	pub fn api(&self, key:&str) -> Option<&ApiDescriptor> {
+	pub fn api(&self, key:&str) -> Option<&APIDescriptor> {
 		self.apis.iter().find(|api| api.key == key)
 	}
 
@@ -527,11 +527,11 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 
 /// Derive registration API descriptors from the embedded Rest facts.
 #[cfg(feature = "ReactorSchema")]
-fn Collect_Apis(
+fn Collect_APIs(
 	descriptors:&[Descriptor],
 
 	protocols:&[ProtocolDescriptor],
-) -> Vec<ApiDescriptor> {
+) -> Vec<APIDescriptor> {
 	use crate::IPC::ReactorSchema::Facts;
 
 	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
@@ -539,7 +539,7 @@ fn Collect_Apis(
 	for row in Facts::Rows(Facts::VSCODE_API) {
 		let key = Facts::Text(&row, "Key");
 
-		let Some((namespace, name)) = Registration_Api(&key) else {
+		let Some((namespace, name)) = Registration_API(&key) else {
 			continue;
 		};
 
@@ -612,10 +612,10 @@ fn Collect_Apis(
 			let mut gaps = Vec::new();
 
 			if provider_kind.is_none() && protocol.is_none() {
-				gaps.push(Gap::ApiWithoutProviderKind { api:key.clone() });
+				gaps.push(Gap::APIWithoutProviderKind { api:key.clone() });
 			}
 
-			ApiDescriptor {
+			APIDescriptor {
 				key,
 
 				namespace,
@@ -646,18 +646,18 @@ fn Collect_Apis(
 /// Without the `ReactorSchema` feature the embedded Rest facts are not
 /// compiled, so no registration API rows are derived.
 #[cfg(not(feature = "ReactorSchema"))]
-fn Collect_Apis(
+fn Collect_APIs(
 	_descriptors:&[Descriptor],
 
 	_protocols:&[ProtocolDescriptor],
-) -> Vec<ApiDescriptor> {
+) -> Vec<APIDescriptor> {
 	Vec::new()
 }
 
 /// Split a dotted API key into namespace and member when the member is a
 /// `register*Provider` name.
 #[cfg(feature = "ReactorSchema")]
-fn Registration_Api(key:&str) -> Option<(&str, &str)> {
+fn Registration_API(key:&str) -> Option<(&str, &str)> {
 	let (namespace, name) = key.split_once('.')?;
 
 	if !Is_Registration_Name(name) {

@@ -141,7 +141,7 @@ pub fn Fn(
 		);
 
 		crate::MainThreadWriteSync!(
-			Models.AiEmbeddingVectorProviders,
+			Models.AIEmbeddingVectorProviders,
 			Remove(&HandleText)
 		);
 

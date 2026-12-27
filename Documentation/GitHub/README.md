@@ -83,7 +83,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   authenticated router at `127.0.0.1:50051`. The router is loopback-only,
   authenticated by the per-session `VINE_AUTH_TOKEN` in the `x-vine-auth-token`
   metadata key, optionally TLS-wrapped through `MOUNTAIN_ENABLE_TLS`, and
-  accepts binary gRPC-Web over HTTP/1.1 through `GrpcWebLayer`.
+  accepts binary gRPC-Web over HTTP/1.1 through `gRPCWebLayer`.
 - **[Cocoon][Cocoon] 🦋.**
   `Configuration/Source/ProcessManagement/CocoonManagement` resolves
   `Target/Bootstrap/Implementation/Cocoon/Main.js` in the [Cocoon][Cocoon] 🦋

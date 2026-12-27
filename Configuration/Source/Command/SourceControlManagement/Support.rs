@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `RepositoryCwd` (subprocess working-directory resolution) and
+//! - Declares `RepositoryCWD` (subprocess working-directory resolution) and
 //!   `Porcelain` (git porcelain path parsing).
 //!
 //! ## Limits
@@ -16,4 +16,4 @@
 pub mod Porcelain;
 
 /// Resolves the working directory for SCM git subprocess commands.
-pub mod RepositoryCwd;
+pub mod RepositoryCWD;

@@ -95,13 +95,13 @@ impl MountainEnvironment {
 				OutputIndex.entry(TaskID).or_default().push(json!({
 					"location": Entry.get("location").cloned().unwrap_or(Value::Null),
 					"output": Entry.get("output").cloned().unwrap_or(Value::Null),
-					"testId": Entry.get("testId").cloned().unwrap_or(Value::Null),
+					"testID": Entry.get("testID").cloned().unwrap_or(Value::Null),
 				}));
 			}
 		}
 
 		// Real per-test messages per task from `$appendTestMessagesInRun` /
-		// `applyTestRunUpdates` message entries, keyed by `(taskId, testId)`.
+		// `applyTestRunUpdates` message entries, keyed by `(taskId, testID)`.
 		let mut MessageIndex:std::collections::HashMap<
 			(String, String),
 			Vec<Value>,
@@ -120,7 +120,7 @@ impl MountainEnvironment {
 					if TaskID.is_empty() { "run".to_string() } else { TaskID };
 
 				let TestID = Entry
-					.get("testId")
+					.get("testID")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
@@ -307,7 +307,7 @@ impl MountainEnvironment {
 						.get("profileId")
 						.cloned()
 						.unwrap_or_else(|| json!("")),
-					"testIds": Include,
+					"testIDs": Include,
 				}],
 			})
 		});

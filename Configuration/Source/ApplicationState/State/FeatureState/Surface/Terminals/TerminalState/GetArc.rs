@@ -7,7 +7,7 @@
 //! `ReactorTerminalState` the stored value is an immutable snapshot
 //! `Arc<TerminalStateDTO>`; `GetArc` returns that shared snapshot value. It
 //! cannot be locked for mutation; writers use the typed update commands on
-//! `TerminalState` (`UpdateTitle`, `UpdateShellType`, `UpdateCwd`, `Start`,
+//! `TerminalState` (`UpdateTitle`, `UpdateShellType`, `UpdateCWD`, `Start`,
 //! `AppendOutput`).
 
 impl Struct {

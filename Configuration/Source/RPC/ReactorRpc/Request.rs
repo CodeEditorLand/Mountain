@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Request: request observation and structured errors
+//! # LibraryMountain::RPC::ReactorRPC::Request: request observation and structured errors
 //!
 //! ## Contract
 //!

@@ -83,7 +83,7 @@ fn Fn() {
 		);
 
 		// Fixed table policy is derived, never authored per row.
-		assert_eq!(Descriptor.result, ResultKind::Enum::Json);
+		assert_eq!(Descriptor.result, ResultKind::Enum::JSON);
 		assert_eq!(Descriptor.cancel, CancelPolicy::Enum::None);
 		assert_eq!(Descriptor.feature_gate, Some(Expand::FEATURE_GATE));
 		assert_eq!(Descriptor.feature_gate, Some("ReactorCommands"));

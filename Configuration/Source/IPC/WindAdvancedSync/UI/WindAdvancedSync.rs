@@ -43,7 +43,7 @@ pub struct Struct {
 
 	#[cfg(feature = "ReactorWindSync")]
 	pub(in crate::IPC::WindAdvancedSync) ui_state_sync:
-		Reactor::UiState::Handle::Handle,
+		Reactor::UIState::Handle::Handle,
 
 	#[cfg(feature = "ReactorWindSync")]
 	pub(in crate::IPC::WindAdvancedSync) real_time_updates:

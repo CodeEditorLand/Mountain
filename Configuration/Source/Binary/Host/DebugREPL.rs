@@ -83,7 +83,7 @@
 //!   `Booted`, `BoundPort`, `Enabled` and `Port`.
 //! - `Runtime` groups the watcher ring, protocol, handles, ledger, callbacks
 //!   and REPL server: `Watch`, `Buffer`, `Capacity`, `Reply`, `Request`,
-//!   `Handles`, `Alerts`, `Callbacks`, `Outcome`, `ResultCommand`, `Http`,
+//!   `Handles`, `Alerts`, `Callbacks`, `Outcome`, `ResultCommand`, `HTTP`,
 //!   `Forms`, `Answer`, `Serve` and `Install`.
 //!
 //! Both categories are public and re-exported at this root, so every original

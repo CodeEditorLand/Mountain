@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Host::DebugREPL::Forms::Ui: workbench command bridge
+//! # LibraryMountain::Binary::Host::DebugREPL::Forms::UI: workbench command bridge
 //!
 //! ## Contract
 //!
@@ -51,15 +51,15 @@ pub const DefaultTimeout:u64 = 15_000;
 pub fn Parse(
 	Request:&Request::Struct,
 ) -> Result<(String, Vec<Value>, u64), Failure> {
-	match &Request.Json {
-		Some(Json) => {
-			let Timeout = Json
+	match &Request.JSON {
+		Some(JSON) => {
+			let Timeout = JSON
 				.get("timeout_ms")
 				.and_then(Value::as_u64)
 				.unwrap_or(DefaultTimeout);
 
 			Ok((
-				match Json.get("command").and_then(Value::as_str) {
+				match JSON.get("command").and_then(Value::as_str) {
 					Some(Each) if !Each.trim().is_empty() => {
 						Each.trim().to_string()
 					},
@@ -72,7 +72,7 @@ pub fn Parse(
 						));
 					},
 				},
-				match Json.get("args") {
+				match JSON.get("args") {
 					Some(Value::Array(Items)) => Items.clone(),
 
 					Some(Value::Null) | None => Vec::new(),
@@ -143,7 +143,7 @@ pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
 		"__LAND_COMMAND__": Command,
 	});
 
-	Ok(Script!("Binary/Host/DebugREPL/Forms/Ui")
+	Ok(Script!("Binary/Host/DebugREPL/Forms/UI")
 		.replace("__LAND_BIND_PAYLOAD__", &Payload.to_string()))
 }
 

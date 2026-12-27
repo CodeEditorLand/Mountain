@@ -10,7 +10,7 @@
 //!   inside the subject stay in `message`.
 //! - Returns an empty `commits` list when git reports `does not have any
 //!   commits yet`.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and other non-zero git exits with git's stderr (or `git
 //!   log exited with code <N>` when stderr is empty) (mechanism: `Result`).
 //!
@@ -39,7 +39,7 @@ pub async fn GetSCMCommitHistory(
 
 	dev_log!("commands", "getting commit history, max count: {}", MaxCommits);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec![
 		"log".into(),
@@ -48,7 +48,7 @@ pub async fn GetSCMCommitHistory(
 	];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:log", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:log", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		// An empty repository (no HEAD yet) is a normal state for the
@@ -97,7 +97,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

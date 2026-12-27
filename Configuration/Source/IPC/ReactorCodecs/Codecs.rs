@@ -90,9 +90,9 @@ impl Codecs {
 	pub fn methods(&self) -> &[MethodCodec] { &self.methods }
 
 	/// Look up one method codec by exact id.
-	pub fn find(&self, Id:&str) -> Option<&MethodCodec> {
+	pub fn find(&self, ID:&str) -> Option<&MethodCodec> {
 		self.methods
-			.binary_search_by(|Method| Method.id.as_str().cmp(Id))
+			.binary_search_by(|Method| Method.id.as_str().cmp(ID))
 			.ok()
 			.map(|Index| &self.methods[Index])
 	}

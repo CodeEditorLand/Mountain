@@ -44,12 +44,12 @@ pub fn Fn() -> Suite {
 					let State = UIState::default();
 
 					Run(async {
-						for Id in ["a", "b", "c"] {
+						for ID in ["a", "b", "c"] {
 							let (Sender, _Receiver) =
 								oneshot::channel::<Pending>();
 
 							State
-								.AddPendingRequest(Id.to_string(), Sender)
+								.AddPendingRequest(ID.to_string(), Sender)
 								.await;
 						}
 
@@ -63,12 +63,12 @@ pub fn Fn() -> Suite {
 
 						assert!(!State.Contains("missing"));
 
-						let mut Ids = State.GetPendingRequests();
+						let mut IDs = State.GetPendingRequests();
 
-						Ids.sort();
+						IDs.sort();
 
 						assert_eq!(
-							Ids,
+							IDs,
 							vec![
 								"a".to_string(),
 								"b".to_string(),
@@ -105,11 +105,11 @@ pub fn Fn() -> Suite {
 							"replaced sender must be dropped"
 						);
 
-						let mut Ids = State.GetPendingRequests();
+						let mut IDs = State.GetPendingRequests();
 
-						Ids.sort();
+						IDs.sort();
 
-						assert_eq!(Ids, vec!["a".to_string(), "b".to_string()]);
+						assert_eq!(IDs, vec!["a".to_string(), "b".to_string()]);
 					});
 				}),
 				Verify(
@@ -202,12 +202,12 @@ pub fn Fn() -> Suite {
 						let State = UIState::default();
 
 						Run(async {
-							for Id in ["x", "y"] {
+							for ID in ["x", "y"] {
 								let (Sender, _Receiver) =
 									oneshot::channel::<Pending>();
 
 								State
-									.AddPendingRequest(Id.to_string(), Sender)
+									.AddPendingRequest(ID.to_string(), Sender)
 									.await;
 							}
 

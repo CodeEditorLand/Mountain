@@ -711,7 +711,7 @@ pub fn Fn<R:Runtime>(
 								"kind": 1,
 								"groupId": GroupID,
 								"index": Index,
-								"tabDto": DTO,
+								"tabDTO": DTO,
 							}));
 						}
 					}
@@ -892,7 +892,7 @@ pub fn Fn<R:Runtime>(
 								"kind": 1,
 								"groupId": ID.clone(),
 								"index": Index,
-								"tabDto": DTO,
+								"tabDTO": DTO,
 							}));
 						}
 					}

@@ -9,7 +9,7 @@
 //!   immediately visible to the next command and to the published status.
 //! - The actor sink performs renderer emits through the injected `Emitter` and
 //!   schedules one short-lived timer task per `Event::ArmFlush`; the timer
-//!   sends `Command::FlushDue { Id, Generation, Now }` back to the actor, where
+//!   sends `Command::FlushDue { ID, Generation, Now }` back to the actor, where
 //!   a stale or superseded flush is ignored and counted.
 //! - `Global(ApplicationHandle)` lazily binds the process-wide handle to the
 //!   Tauri application handle, emitting through `IPC::SkyEmit::LogSkyEmit`.
@@ -139,14 +139,14 @@ impl Handle {
 	pub async fn Begin(
 		&self,
 
-		Id:String,
+		ID:String,
 
 		Title:String,
 
 		Cancellable:bool,
 	) -> Option<BeginOutcome> {
 		self.Dispatch_Write(|Reply| {
-			Command::Begin { Id, Title, Cancellable, Now:NowMillis(), Reply }
+			Command::Begin { ID, Title, Cancellable, Now:NowMillis(), Reply }
 		})
 		.await
 	}
@@ -155,28 +155,28 @@ impl Handle {
 	pub async fn Update(
 		&self,
 
-		Id:String,
+		ID:String,
 
 		Message:String,
 
 		Increment:f64,
 	) -> Option<UpdateOutcome> {
 		self.Dispatch_Write(|Reply| {
-			Command::Update { Id, Message, Increment, Now:NowMillis(), Reply }
+			Command::Update { ID, Message, Increment, Now:NowMillis(), Reply }
 		})
 		.await
 	}
 
 	/// Ends one notification progress item, flushing any pending update.
-	pub async fn End(&self, Id:String) -> Option<EndOutcome> {
-		self.Dispatch_Write(|Reply| Command::End { Id, Now:NowMillis(), Reply })
+	pub async fn End(&self, ID:String) -> Option<EndOutcome> {
+		self.Dispatch_Write(|Reply| Command::End { ID, Now:NowMillis(), Reply })
 			.await
 	}
 
 	/// Cancels one notification progress item, flushing any pending update.
-	pub async fn Cancel(&self, Id:String) -> Option<CancelOutcome> {
+	pub async fn Cancel(&self, ID:String) -> Option<CancelOutcome> {
 		self.Dispatch_Write(|Reply| {
-			Command::Cancel { Id, Now:NowMillis(), Reply }
+			Command::Cancel { ID, Now:NowMillis(), Reply }
 		})
 		.await
 	}
@@ -236,7 +236,7 @@ impl Handle {
 									(&*Emitter)(Channel, Payload);
 								},
 
-								Event::ArmFlush { Id, Generation, After } => {
+								Event::ArmFlush { ID, Generation, After } => {
 									let ActorRef = Arc::clone(&ActorRef);
 
 									tokio::spawn(async move {
@@ -245,7 +245,7 @@ impl Handle {
 										if let Some(Actor) = ActorRef.get() {
 											let _ = Actor
 												.send(Command::FlushDue {
-													Id,
+													ID,
 													Generation,
 													Now:NowMillis(),
 												})

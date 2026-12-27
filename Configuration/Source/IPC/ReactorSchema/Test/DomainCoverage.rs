@@ -192,13 +192,13 @@ fn Every_Live_Row_Is_Mapped() {
 
 	assert_eq!(
 		Events,
-		Support::Expected_Events() - Support::Expected_Api_Events()
+		Support::Expected_Events() - Support::Expected_API_Events()
 	);
 }
 
 #[cfg(feature = "ReactorDomainCommands")]
 #[test]
-fn Existing_Ids_Are_Not_Overwritten() {
+fn Existing_IDs_Are_Not_Overwritten() {
 	use std::collections::BTreeMap;
 
 	use Reactor::{Routing::Contract, Schema::Descriptor};

@@ -10,10 +10,10 @@
 //!   and `PerOwnerCapacity` entries per owner (default 64; `0` disables the
 //!   per-owner bound). Recording past either bound evicts the oldest entries
 //!   first.
-//! - `Record(&mut State, Owner, Uri, Markers, Truncated, Kind, TimestampMillis)
+//! - `Record(&mut State, Owner, URI, Markers, Truncated, Kind, TimestampMillis)
 //!   -> u64`: appends one entry, enforces both bounds and returns the assigned
 //!   sequence.
-//! - `Query(&State, Owners, Uri, SinceSequence, Limit) -> Vec<Entry>`: returns
+//! - `Query(&State, Owners, URI, SinceSequence, Limit) -> Vec<Entry>`: returns
 //!   matching entries newest-first, at most `Limit` (`0` yields none).
 //! - `StoreRecord` / `StoreQuery` / `StoreClear`: process-wide history used by
 //!   the provider. `SetDiagnostics` records every changed URI,
@@ -47,7 +47,7 @@ pub(crate) struct Entry {
 	pub Owner:String,
 
 	/// Resource URI whose markers changed.
-	pub Uri:String,
+	pub URI:String,
 
 	/// Post-update markers for the resource (empty for a clear).
 	pub Markers:Vec<MarkerDataDTO>,
@@ -96,7 +96,7 @@ pub(crate) fn Record(
 
 	Owner:&str,
 
-	Uri:&str,
+	URI:&str,
 
 	Markers:Vec<MarkerDataDTO>,
 
@@ -117,7 +117,7 @@ pub(crate) fn Record(
 
 		Owner:Owner.to_string(),
 
-		Uri:Uri.to_string(),
+		URI:URI.to_string(),
 
 		Markers,
 
@@ -160,7 +160,7 @@ pub(crate) fn Query(
 
 	Owners:Option<&[String]>,
 
-	Uri:Option<&str>,
+	URI:Option<&str>,
 
 	SinceSequence:Option<u64>,
 
@@ -180,8 +180,8 @@ pub(crate) fn Query(
 			}
 		}
 
-		if let Some(Uri) = Uri {
-			if Each.Uri.as_str() != Uri {
+		if let Some(URI) = URI {
+			if Each.URI.as_str() != URI {
 				continue;
 			}
 		}
@@ -214,7 +214,7 @@ fn NowMillis() -> u64 { Hosted::Time::Now_Millis::Fn() }
 pub(crate) fn StoreRecord(
 	Owner:&str,
 
-	Uri:&str,
+	URI:&str,
 
 	Markers:Vec<MarkerDataDTO>,
 
@@ -224,14 +224,14 @@ pub(crate) fn StoreRecord(
 ) -> u64 {
 	let mut Guard = M!(Locked(Shared()));
 
-	Record(&mut Guard, Owner, Uri, Markers, Truncated, Kind, NowMillis())
+	Record(&mut Guard, Owner, URI, Markers, Truncated, Kind, NowMillis())
 }
 
 /// Reads the process-wide history.
 pub(crate) fn StoreQuery(
 	Owners:Option<&[String]>,
 
-	Uri:Option<&str>,
+	URI:Option<&str>,
 
 	SinceSequence:Option<u64>,
 
@@ -239,7 +239,7 @@ pub(crate) fn StoreQuery(
 ) -> Vec<Entry> {
 	let Guard = M!(Locked(Shared()));
 
-	Query(&Guard, Owners, Uri, SinceSequence, Limit)
+	Query(&Guard, Owners, URI, SinceSequence, Limit)
 }
 
 /// Clears the process-wide history and resets its sequence counter.

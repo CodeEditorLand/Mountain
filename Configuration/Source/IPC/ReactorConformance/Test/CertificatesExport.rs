@@ -16,10 +16,10 @@ fn Fn() {
 	let Expected_Exact:Vec<String> =
 		crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
 
-	let Json = crate::IPC::ReactorConformance::Report::Export::Json();
+	let JSON = crate::IPC::ReactorConformance::Report::Export::JSON();
 
 	// Deterministic: repeated calls and fresh reports render identical bytes.
-	assert_eq!(Json, crate::IPC::ReactorConformance::Report::Export::Json());
+	assert_eq!(JSON, crate::IPC::ReactorConformance::Report::Export::JSON());
 
 	assert_eq!(
 		crate::IPC::ReactorConformance::Report::Export::Of(
@@ -32,15 +32,15 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Json,
+		JSON,
 		crate::IPC::ReactorConformance::Report::Export::Of(Current_Report),
-		"Json must equal the pure export of the current report"
+		"JSON must equal the pure export of the current report"
 	);
 
-	assert!(Json.ends_with('\n'));
+	assert!(JSON.ends_with('\n'));
 
 	let Manifest:serde_json::Value =
-		serde_json::from_str(&Json).expect("valid export JSON");
+		serde_json::from_str(&JSON).expect("valid export JSON");
 
 	assert_eq!(Manifest["schemaVersion"], serde_json::json!(1));
 
@@ -208,7 +208,7 @@ fn Fn() {
 			"ScannedExtensions",
 			"ProviderRegistration",
 			"Providers",
-			"Rpc",
+			"RPC",
 			"MainThreadCore",
 			"EditorState",
 			"TestingState",
@@ -318,10 +318,10 @@ fn Fn() {
 	// Pure export of an empty report certifies nothing.
 	let Empty = Report::default();
 
-	let Empty_Json = crate::IPC::ReactorConformance::Report::Export::Of(&Empty);
+	let Empty_JSON = crate::IPC::ReactorConformance::Report::Export::Of(&Empty);
 
 	let Empty_Manifest:serde_json::Value =
-		serde_json::from_str(&Empty_Json).expect("valid empty export");
+		serde_json::from_str(&Empty_JSON).expect("valid empty export");
 
 	assert_eq!(
 		Empty_Manifest["certificates"].as_array().map(Vec::len),
@@ -352,12 +352,12 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Target).expect("read written manifest"),
-		Json
+		JSON
 	);
 
 	assert_eq!(
 		std::fs::read(&Target).expect("read manifest bytes"),
-		Json.as_bytes()
+		JSON.as_bytes()
 	);
 
 	// The env-gated helper writes only when LAND_CONFORMANCE_WRITE=1.
@@ -380,7 +380,7 @@ fn Fn() {
 			assert_eq!(
 				std::fs::read_to_string(&Requested)
 					.expect("read refreshed committed manifest"),
-				Json
+				JSON
 			);
 		},
 
@@ -408,7 +408,7 @@ fn Fn() {
 					Artifact.display()
 				)
 			}),
-			Json,
+			JSON,
 			"committed certificate manifest is stale; refresh it with \
 			 LAND_CONFORMANCE_WRITE=1"
 		);

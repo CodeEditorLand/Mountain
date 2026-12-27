@@ -56,21 +56,21 @@ fn ColorAt(
 		.find(Needle)
 		.unwrap_or_else(|| panic!("missing needle {Needle:?}"));
 
-	let Utf16Offset = Source[..ByteOffset].encode_utf16().count() as u64;
+	let UTF16Offset = Source[..ByteOffset].encode_utf16().count() as u64;
 
 	let mut Cursor = 0u64;
 
 	for Each in &Result.Tokens {
 		let Next = Cursor + u64::from(Each.Length);
 
-		if Utf16Offset >= Cursor && Utf16Offset < Next {
+		if UTF16Offset >= Cursor && UTF16Offset < Next {
 			return (Each.Foreground, Each.FontStyle);
 		}
 
 		Cursor = Next;
 	}
 
-	panic!("offset {Utf16Offset} not covered for needle {Needle:?}");
+	panic!("offset {UTF16Offset} not covered for needle {Needle:?}");
 }
 
 /// Asserts the foreground of the token starting at `Needle`.
@@ -191,7 +191,7 @@ fn language_ids_normalize_and_alias() {
 
 	assert_eq!(LanguageOf("shellscript"), Some(Language::Shell));
 
-	assert_eq!(LanguageOf("yml"), Some(Language::Yaml));
+	assert_eq!(LanguageOf("yml"), Some(Language::YAML));
 
 	assert_eq!(LanguageOf("svg"), Some(Language::Xml));
 
@@ -227,15 +227,15 @@ fn language_ids_normalize_and_alias() {
 
 	assert_eq!(LanguageOf("shell"), Some(Language::Shell));
 
-	assert_eq!(LanguageOf("TOML"), Some(Language::Toml));
+	assert_eq!(LanguageOf("TOML"), Some(Language::TOML));
 
 	assert_eq!(LanguageOf("md"), Some(Language::Markdown));
 
-	assert_eq!(LanguageOf("ndjson"), Some(Language::Json));
+	assert_eq!(LanguageOf("ndjson"), Some(Language::JSON));
 
-	assert_eq!(LanguageOf("jsonl"), Some(Language::Json));
+	assert_eq!(LanguageOf("jsonl"), Some(Language::JSON));
 
-	assert_eq!(LanguageOf("mysql"), Some(Language::Sql));
+	assert_eq!(LanguageOf("mysql"), Some(Language::SQL));
 
 	assert_eq!(LanguageOf("h"), Some(Language::C));
 
@@ -428,17 +428,17 @@ fn json_highlights_keys_values_and_comments() {
 
 	AssertColor(Source, &Result, "null", 8);
 
-	let Jsonc = "{ // note\n \"a\": 1 }";
+	let JSONC = "{ // note\n \"a\": 1 }";
 
-	let JsoncResult = Engine::Fn(Jsonc, "jsonc");
+	let JSONCResult = Engine::Fn(JSONC, "jsonc");
 
-	Dense(Jsonc, &JsoncResult);
+	Dense(JSONC, &JSONCResult);
 
-	AssertColor(Jsonc, &JsoncResult, "// note", 1);
+	AssertColor(JSONC, &JSONCResult, "// note", 1);
 
-	AssertColor(Jsonc, &JsoncResult, "\"a\"", 7);
+	AssertColor(JSONC, &JSONCResult, "\"a\"", 7);
 
-	AssertColor(Jsonc, &JsoncResult, "1", 4);
+	AssertColor(JSONC, &JSONCResult, "1", 4);
 
 	let Strict = "{ // note\n \"a\": 1 }";
 

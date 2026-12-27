@@ -16,7 +16,7 @@ pub struct Failure {
 	/// IPC command that failed.
 	pub command:String,
 
-	/// Static reason label (`NativeIpcFailed`).
+	/// Static reason label (`NativeIPCFailed`).
 	pub reason:&'static str,
 
 	/// Byte length of the error string, never its contents.

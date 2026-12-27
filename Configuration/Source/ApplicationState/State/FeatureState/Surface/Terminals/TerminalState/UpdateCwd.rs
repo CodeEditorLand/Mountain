@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::UpdateCwd: UpdateCwd
+//! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::UpdateCWD: UpdateCWD
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
@@ -7,8 +7,8 @@ impl Struct {
 	///
 	/// Returns `true` when the terminal existed and the snapshot was published;
 	/// an absent id is ignored and returns `false`.
-	pub async fn UpdateCwd(&self, id:u64, cwd:std::path::PathBuf) -> bool {
-		self.Reactor.UpdateCwd(id, Some(cwd)).await
+	pub async fn UpdateCWD(&self, id:u64, cwd:std::path::PathBuf) -> bool {
+		self.Reactor.UpdateCWD(id, Some(cwd)).await
 	}
 }
 

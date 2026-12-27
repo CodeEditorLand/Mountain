@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Cwd::Fn: Get_Cwd
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_CWD::Fn: Get_CWD
 
 /// `localPty:getCwd(id)`: the terminal process's current directory.
 pub fn Fn(
@@ -17,7 +17,7 @@ pub fn Fn(
 			let Fallback = State.GetWorkingDirectory();
 
 			match State.OSProcessIdentifier {
-				Some(PID) => Ok(json!(super::Cwd_Of::Fn(PID, &Fallback))),
+				Some(PID) => Ok(json!(super::CWD_Of::Fn(PID, &Fallback))),
 
 				None => Ok(json!(Fallback)),
 			}

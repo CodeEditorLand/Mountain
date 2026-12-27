@@ -10,8 +10,8 @@ use bbtree::unsync::BBTreeSet;
 #[derive(Clone, Debug)]
 pub struct PendingSnapshot {
 	/// Pending awaited DAP responses keyed by request `seq`.
-	pub PendingDapRequests:BBTreeSet<u64>,
+	pub PendingDAPRequests:BBTreeSet<u64>,
 
 	/// Next DAP request sequence that `NextSequence` will allocate.
-	pub NextDapSeq:u64,
+	pub NextDAPSeq:u64,
 }

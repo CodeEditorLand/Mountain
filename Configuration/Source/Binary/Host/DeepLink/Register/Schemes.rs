@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> Vec<String>`: returns `land` plus the lowercased
-//!   `ProductURLProtocol` (default: the generated `ProductUrlProtocol`
+//!   `ProductURLProtocol` (default: the generated `ProductURLProtocol`
 //!   identity) when it is a valid scheme and not already present.
 //!
 //! ## Limits
@@ -14,9 +14,9 @@
 pub(crate) fn Fn() -> Vec<String> {
 	let mut Schemes = vec!["land".to_string()];
 
-	let Product = crate::LandFixTier::Resolve("ProductUrlProtocol")
+	let Product = crate::LandFixTier::Resolve("ProductURLProtocol")
 		.unwrap_or_else(|| {
-			Common::Generated::ProductIdentity::ProductUrlProtocol.to_string()
+			Common::Generated::ProductIdentity::ProductURLProtocol.to_string()
 		});
 
 	let Product = Product.trim().to_ascii_lowercase();

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
-//!   `git:clone(operationID, cloneUrl, targetPath, ref?)`; runs `git clone`
+//!   `git:clone(operationID, cloneURL, targetPath, ref?)`; runs `git clone`
 //!   with `--branch <ref>` when given, followed by `--` and the URL/path so
 //!   arguments cannot be read as flags.
-//! - Refuses an empty `cloneUrl` or `targetPath` with `"git:clone requires
-//!   cloneUrl and targetPath"` and a non-zero exit with `"git clone failed:
+//! - Refuses an empty `cloneURL` or `targetPath` with `"git:clone requires
+//!   cloneURL and targetPath"` and a non-zero exit with `"git clone failed:
 //!   <stderr>"` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -16,11 +16,11 @@
 //! - The handler does not create the parent of `<targetPath>` or inspect
 //!   `<stderr>` beyond reporting it on failure.
 
-/// Clones `<cloneUrl>` into `<targetPath>` and returns `null`.
+/// Clones `<cloneURL>` into `<targetPath>` and returns `null`.
 ///
 /// # Errors
 ///
-/// Returns an error string when `cloneUrl` or `targetPath` is empty, when
+/// Returns an error string when `cloneURL` or `targetPath` is empty, when
 /// `git` cannot run, or when `git clone` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
@@ -30,7 +30,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let TargetPath = ArgString(&Arguments, 2);
 
 	if CloneURL.is_empty() || TargetPath.is_empty() {
-		return Err("git:clone requires cloneUrl and targetPath".to_string());
+		return Err("git:clone requires cloneURL and targetPath".to_string());
 	}
 
 	let mut Argv:Vec<String> = vec!["clone".to_string()];

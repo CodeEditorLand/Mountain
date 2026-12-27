@@ -36,9 +36,9 @@ impl UIStateReactor {
 
 	/// Publishes a new immutable snapshot of the pending request ids.
 	fn Publish(&self) {
-		let Ids:BBTreeSet<String> = self.Pending.keys().cloned().collect();
+		let IDs:BBTreeSet<String> = self.Pending.keys().cloned().collect();
 
-		self.Snapshot.publish(Arc::new(Ids));
+		self.Snapshot.publish(Arc::new(IDs));
 	}
 }
 

@@ -22,7 +22,7 @@
 //! - A failed platform probe answers `"nominal"`; `Ok` is always returned.
 
 /// Maps a macOS `CPU_Speed_Limit` percentage to a thermal state.
-pub(super) fn From_Cpu_Speed_Limit(Limit:u32) -> &'static str {
+pub(super) fn From_CPU_Speed_Limit(Limit:u32) -> &'static str {
 	match Limit {
 		100 => "nominal",
 
@@ -59,7 +59,7 @@ pub fn Fn() -> Result<Value, String> {
 			.output()
 		{
 			Ok(Output) => {
-				Ok(json!(From_Cpu_Speed_Limit(
+				Ok(json!(From_CPU_Speed_Limit(
 					String::from_utf8_lossy(&Output.stdout)
 						.lines()
 						.find_map(|Line| {
@@ -169,19 +169,19 @@ pub fn Fn() -> Result<Value, String> {
 mod Test {
 	use super::{
 		From_Battery_Saver,
-		From_Cpu_Speed_Limit,
+		From_CPU_Speed_Limit,
 		From_Temperature_Millidegrees,
 	};
 
 	#[test]
-	fn Mac_Cpu_Speed_Limit_Mapping() {
-		assert_eq!(From_Cpu_Speed_Limit(100), "nominal");
+	fn Mac_CPU_Speed_Limit_Mapping() {
+		assert_eq!(From_CPU_Speed_Limit(100), "nominal");
 
-		assert_eq!(From_Cpu_Speed_Limit(99), "fair");
+		assert_eq!(From_CPU_Speed_Limit(99), "fair");
 
-		assert_eq!(From_Cpu_Speed_Limit(90), "fair");
+		assert_eq!(From_CPU_Speed_Limit(90), "fair");
 
-		assert_eq!(From_Cpu_Speed_Limit(89), "serious");
+		assert_eq!(From_CPU_Speed_Limit(89), "serious");
 	}
 
 	#[test]

@@ -6,7 +6,7 @@
 //!   `Filesystem::Fn()`, `Routing::Fn()`, every state-reactor suite from
 //!   `State::Suites()` and the VS Code-derived oracle suites from
 //!   `VSCode::Suites()`, then `DomainCommands::Fn()`, `Providers::Fn()` and
-//!   `Rpc::Fn()`, in that order. Each call reruns the suites, so filesystem
+//!   `RPC::Fn()`, in that order. Each call reruns the suites, so filesystem
 //!   checks always observe a new temporary directory and state checks always
 //!   observe fresh reactor handles. `VSCode::GapSuites()` is intentionally
 //!   excluded: it is the historical gap inventory, every entry delegates to the
@@ -17,7 +17,7 @@
 //! - `Certificates::Fn()` returns `Current().certificates()`;
 //!   `ExactSurfaces::Fn()` returns the sorted unique surfaces whose
 //!   `fidelity_for` is `Fidelity::Exact`.
-//! - `Export::Json()` renders a deterministic JSON manifest of
+//! - `Export::JSON()` renders a deterministic JSON manifest of
 //!   `Current().certificates()` and the exact surfaces; `Export::Write`
 //!   persists it to a chosen path and `Export::Write_Requested()` rewrites the
 //!   committed artifact `ReactorConformance/Generated/Certificates.json` only
@@ -55,7 +55,7 @@ pub fn Fn() -> Conformance_Report {
 
 	Suites.push(super::Providers::Fn());
 
-	Suites.push(super::Rpc::Fn());
+	Suites.push(super::RPC::Fn());
 
 	Conformance_Report::new(Suites)
 }

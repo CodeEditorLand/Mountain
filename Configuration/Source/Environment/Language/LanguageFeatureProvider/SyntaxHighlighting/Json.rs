@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::Json: JSON/JSONC lexer
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::SyntaxHighlighting::JSON: JSON/JSONC lexer
 //!
 //! ## Contract
 //!

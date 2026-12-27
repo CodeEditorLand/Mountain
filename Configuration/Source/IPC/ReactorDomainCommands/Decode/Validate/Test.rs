@@ -19,7 +19,7 @@
 //! - `Decode::Fn::Fn` stays authoritative for acceptance and error strings:
 //!   manual errors keep their exact strings, optional booleans coerce to
 //!   `false`, extra trailing arguments are ignored, optional absent slots use
-//!   the manual defaults, and `Json` slots accept `null` and arbitrary values.
+//!   the manual defaults, and `JSON` slots accept `null` and arbitrary values.
 //! - A drift test generates candidate argument vectors for every wire and
 //!   asserts that every vector the manual decoder accepts is also accepted by
 //!   the codec (codec-accepted is a superset of manual decode), so validation
@@ -58,7 +58,7 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 
 		ArgKind::Enum::String => json!("land-codec-validation"),
 
-		ArgKind::Enum::Json => json!({"any":[1, "two", null]}),
+		ArgKind::Enum::JSON => json!({"any":[1, "two", null]}),
 
 		ArgKind::Enum::Bool => json!(true),
 
@@ -73,7 +73,7 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
-		ArgKind::Enum::Json => None,
+		ArgKind::Enum::JSON => None,
 
 		ArgKind::Enum::Bool => Some(json!("yes")),
 
@@ -164,7 +164,7 @@ fn Expected_Manual_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
 			Some(format!("Argument {} must be a string", Spec.name))
 		},
 
-		ArgKind::Enum::Json => None,
+		ArgKind::Enum::JSON => None,
 
 		ArgKind::Enum::Bool if Spec.required => {
 			Some(format!("Argument {} must be a boolean", Spec.name))
@@ -637,17 +637,17 @@ fn Structured_Codec_Error_For_Missing_Or_Invalid_Declared_Argument() {
 	// A wrong-typed Number slot is reported with its declared path.
 	let Show = "terminal:show";
 
-	let Wrong_Id = Validate_Fn(Show, &[json!("not-a-number")])
+	let Wrong_ID = Validate_Fn(Show, &[json!("not-a-number")])
 		.expect_err("non-number terminal id must fail codec");
 
-	assert_eq!(Wrong_Id.path, vec!["args".to_string(), "[0]".to_string()]);
+	assert_eq!(Wrong_ID.path, vec!["args".to_string(), "[0]".to_string()]);
 
-	assert_eq!(Wrong_Id.expected, "number");
+	assert_eq!(Wrong_ID.expected, "number");
 
-	assert_eq!(Wrong_Id.actual, "\"not-a-number\"");
+	assert_eq!(Wrong_ID.actual, "\"not-a-number\"");
 
 	assert_eq!(
-		Wrong_Id.to_string(),
+		Wrong_ID.to_string(),
 		"at args[0]: expected number, got \"not-a-number\": expected number"
 	);
 
@@ -799,12 +799,12 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Resize, &[]),
-		Command::Enum::LocalPtyResize { arguments:Vec::new() }
+		Command::Enum::LocalPTYResize { arguments:Vec::new() }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Create_Process, &[]),
-		Command::Enum::LocalPtyCreateProcess { arguments:Vec::new() }
+		Command::Enum::LocalPTYCreateProcess { arguments:Vec::new() }
 	);
 
 	assert_eq!(
@@ -841,7 +841,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Set_Terminal_Layout_Info, &[json!(null)]),
-		Command::Enum::LocalPtySetTerminalLayoutInfo { payload:Value::Null }
+		Command::Enum::LocalPTYSetTerminalLayoutInfo { payload:Value::Null }
 	);
 
 	assert_eq!(
@@ -932,14 +932,14 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 			.to_string())
 	);
 
-	for Id in [json!(-1), json!(1.5)] {
+	for ID in [json!(-1), json!(1.5)] {
 		assert!(
-			Validate_Fn(Wire::Terminal_Dispose, &[Id.clone()]).is_ok(),
-			"number shape accepts {Id}"
+			Validate_Fn(Wire::Terminal_Dispose, &[ID.clone()]).is_ok(),
+			"number shape accepts {ID}"
 		);
 
 		assert_eq!(
-			Decode_Fn(Wire::Terminal_Dispose, &[Id.clone()]),
+			Decode_Fn(Wire::Terminal_Dispose, &[ID.clone()]),
 			Err("terminal:dispose requires terminal_id as first argument"
 				.to_string())
 		);
@@ -953,19 +953,19 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	assert!(Validate_Fn(Wire::Terminal_Dispose, &[json!(null)]).is_err());
 
 	// Object-vs-positional terminal resize and createProcess vectors are
-	// carried verbatim; only their declared leading Json slots are validated.
+	// carried verbatim; only their declared leading JSON slots are validated.
 	let Resize_Object = vec![json!({"cols":80,"rows":24})];
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Resize, &Resize_Object),
-		Command::Enum::LocalPtyResize { arguments:Resize_Object.clone() }
+		Command::Enum::LocalPTYResize { arguments:Resize_Object.clone() }
 	);
 
 	let Resize_Positional = vec![json!(1), json!(2), json!(3), json!(4)];
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Resize, &Resize_Positional),
-		Command::Enum::LocalPtyResize { arguments:Resize_Positional.clone() }
+		Command::Enum::LocalPTYResize { arguments:Resize_Positional.clone() }
 	);
 
 	let Mixed =
@@ -973,14 +973,14 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Resize, &Mixed),
-		Command::Enum::LocalPtyResize { arguments:Mixed.clone() }
+		Command::Enum::LocalPTYResize { arguments:Mixed.clone() }
 	);
 
 	let Create = vec![json!({"command":"pwsh"}), json!("extra")];
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Create_Process, &Create),
-		Command::Enum::LocalPtyCreateProcess { arguments:Create.clone() }
+		Command::Enum::LocalPTYCreateProcess { arguments:Create.clone() }
 	);
 
 	// Search query rows accept the object query and the variable-length
@@ -1011,7 +1011,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		Command::Enum::SearchFindFiles { arguments:Find_Files.clone() }
 	);
 
-	// workingCopy dirty flag is a Json slot: non-booleans mean `true`, and a
+	// workingCopy dirty flag is a JSON slot: non-booleans mean `true`, and a
 	// missing URI keeps the handler's own error string.
 	assert_eq!(
 		Accepts(
@@ -1052,23 +1052,23 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// Number edges: the codec accepts every JSON number; the manual decoder
 	// keeps its own u64/f64 normalization.
 	assert_eq!(
-		Accepts(Wire::Scm_Set_Active_Provider, &[json!(3)]),
-		Command::Enum::ScmSetActiveProvider { handle:3 }
+		Accepts(Wire::SCM_Set_Active_Provider, &[json!(3)]),
+		Command::Enum::SCMSetActiveProvider { handle:3 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Scm_Set_Active_Provider, &[json!(-1)]),
-		Command::Enum::ScmSetActiveProvider { handle:0 }
+		Accepts(Wire::SCM_Set_Active_Provider, &[json!(-1)]),
+		Command::Enum::SCMSetActiveProvider { handle:0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Scm_Set_Active_Provider, &[json!(1.5)]),
-		Command::Enum::ScmSetActiveProvider { handle:0 }
+		Accepts(Wire::SCM_Set_Active_Provider, &[json!(1.5)]),
+		Command::Enum::SCMSetActiveProvider { handle:0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Scm_Set_Active_Provider, &[]),
-		Command::Enum::ScmSetActiveProvider { handle:0 }
+		Accepts(Wire::SCM_Set_Active_Provider, &[]),
+		Command::Enum::SCMSetActiveProvider { handle:0 }
 	);
 
 	assert_eq!(
@@ -1083,7 +1083,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		}
 	);
 
-	// Remaining::Decode rows: handler-lenient optional slots are Json in the
+	// Remaining::Decode rows: handler-lenient optional slots are JSON in the
 	// descriptor, required leading slots are String, and extra arguments pass.
 	assert_eq!(
 		Accepts(
@@ -1136,7 +1136,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Refresh_Property, &[json!(-1), json!(1.5)]),
-		Command::Enum::LocalPtyRefreshProperty { terminal_id:0, property_id:0 }
+		Command::Enum::LocalPTYRefreshProperty { terminal_id:0, property_id:0 }
 	);
 
 	assert_eq!(
@@ -1145,26 +1145,26 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	// Literal localPty atoms and debug:asDebugSourceUri: lenient ids, signals
-	// and source/session payloads stay optional Json slots, so every handler
+	// and source/session payloads stay optional JSON slots, so every handler
 	// form passes validation while the manual decode owns the defaults.
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Get_Cwd, &[json!(-1), json!("ignored")]),
-		Command::Enum::LocalPtyGetCwd { terminal_id:0 }
+		Accepts(Wire::Local_PTY_Get_CWD, &[json!(-1), json!("ignored")]),
+		Command::Enum::LocalPTYGetCWD { terminal_id:0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Get_Initial_Cwd, &[json!("7")]),
-		Command::Enum::LocalPtyGetInitialCwd { terminal_id:0 }
+		Accepts(Wire::Local_PTY_Get_Initial_CWD, &[json!("7")]),
+		Command::Enum::LocalPTYGetInitialCWD { terminal_id:0 }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Clear_Buffer, &[json!(1.5)]),
-		Command::Enum::LocalPtyClearBuffer { terminal_id:0 }
+		Command::Enum::LocalPTYClearBuffer { terminal_id:0 }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
-		Command::Enum::LocalPtySendSignal {
+		Command::Enum::LocalPTYSendSignal {
 			terminal_id:7,
 			signal:"2".to_string(),
 		}
@@ -1172,7 +1172,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Send_Signal, &[json!(7), json!(-2)]),
-		Command::Enum::LocalPtySendSignal {
+		Command::Enum::LocalPTYSendSignal {
 			terminal_id:7,
 			signal:String::new(),
 		}
@@ -1181,26 +1181,26 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	for (WireName, Expected) in [
 		(
 			Wire::Local_PTY_Accept_Detach_Instance_Reply,
-			Command::Enum::LocalPtyAcceptDetachInstanceReply,
+			Command::Enum::LocalPTYAcceptDetachInstanceReply,
 		),
-		(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPtyGetWslPath),
+		(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPTYGetWslPath),
 		(
 			Wire::Local_PTY_Request_Detach_Instance,
-			Command::Enum::LocalPtyRequestDetachInstance,
+			Command::Enum::LocalPTYRequestDetachInstance,
 		),
 		(
 			Wire::Local_PTY_Set_Next_Command_ID,
-			Command::Enum::LocalPtySetNextCommandId,
+			Command::Enum::LocalPTYSetNextCommandID,
 		),
 		(
 			Wire::Local_PTY_Set_Parent_Window,
-			Command::Enum::LocalPtySetParentWindow,
+			Command::Enum::LocalPTYSetParentWindow,
 		),
 		(
 			Wire::Local_PTY_Set_Unicode_Version,
-			Command::Enum::LocalPtySetUnicodeVersion,
+			Command::Enum::LocalPTYSetUnicodeVersion,
 		),
-		(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPtyShutdownAll),
+		(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPTYShutdownAll),
 	] {
 		assert_eq!(Accepts(WireName, &[]), Expected);
 
@@ -1215,60 +1215,60 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 				"sessionId":"s1",
 			})]
 		),
-		Command::Enum::DebugAsDebugSourceUri {
+		Command::Enum::DebugAsDebugSourceURI {
 			source:json!({ "path":"/tmp/a.rs" }),
 			session_id:"s1".to_string(),
 		}
 	);
 
 	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
-	// declare only optional Json slots, so every handler-lenient argument form
+	// declare only optional JSON slots, so every handler-lenient argument form
 	// passes validation while the manual decode owns the defaults.
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Start, &[json!("7"), json!("ignored")]),
-		Command::Enum::LocalPtyStart { terminal_id:0 }
+		Command::Enum::LocalPTYStart { terminal_id:0 }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Free_Port_Kill_Process, &[json!(-1)]),
-		Command::Enum::LocalPtyFreePortKillProcess { port:0 }
+		Command::Enum::LocalPTYFreePortKillProcess { port:0 }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Revive_Terminal_Processes, &[json!("states")]),
-		Command::Enum::LocalPtyReviveTerminalProcesses {
+		Command::Enum::LocalPTYReviveTerminalProcesses {
 			arguments:vec![json!("states")],
 		}
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Set_Active, &[json!("not-an-integer")]),
-		Command::Enum::LocalPtySetActive { terminal_id:None }
+		Command::Enum::LocalPTYSetActive { terminal_id:None }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Set_Cwd, &[json!(-1), json!(7)]),
-		Command::Enum::LocalPtySetCwd { terminal_id:-1, cwd:String::new() }
+		Accepts(Wire::Local_PTY_Set_CWD, &[json!(-1), json!(7)]),
+		Command::Enum::LocalPTYSetCWD { terminal_id:-1, cwd:String::new() }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Set_Interacted, &[json!({ "id":7 })]),
-		Command::Enum::LocalPtySetInteracted { payload:json!({ "id":7 }) }
+		Command::Enum::LocalPTYSetInteracted { payload:json!({ "id":7 }) }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Set_Shell_Integration_Active, &[]),
-		Command::Enum::LocalPtySetShellIntegrationActive { terminal_id:0 }
+		Command::Enum::LocalPTYSetShellIntegrationActive { terminal_id:0 }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Shell_Execution_Start, &[json!([1, 2])]),
-		Command::Enum::LocalPtyShellExecutionStart { payload:json!([1, 2]) }
+		Command::Enum::LocalPTYShellExecutionStart { payload:json!([1, 2]) }
 	);
 
 	assert_eq!(
 		Accepts(Wire::Local_PTY_Shell_Execution_End, &[json!(null)]),
-		Command::Enum::LocalPtyShellExecutionEnd { payload:Value::Null }
+		Command::Enum::LocalPTYShellExecutionEnd { payload:Value::Null }
 	);
 
 	assert_eq!(
@@ -1276,7 +1276,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 			Wire::Local_PTY_Update_Property,
 			&[json!(7), json!(2), json!("build")]
 		),
-		Command::Enum::LocalPtyUpdateProperty {
+		Command::Enum::LocalPTYUpdateProperty {
 			terminal_id:7,
 			property_id:2,
 			value:"build".to_string(),
@@ -1347,7 +1347,7 @@ fn All_Domain_Arguments_Are_Shape_Compatible_Positional_Slots() {
 			assert!(
 				matches!(
 					Spec.kind,
-					ArgKind::Enum::Json
+					ArgKind::Enum::JSON
 						| ArgKind::Enum::String
 						| ArgKind::Enum::Number
 						| ArgKind::Enum::Bool
@@ -1463,7 +1463,7 @@ fn Shape_Mapping_Matches_ReactorCodecs_ArgShape() {
 	for (Domain, File) in [
 		(ArgKind::Enum::Path, File_ArgKind::Enum::Path),
 		(ArgKind::Enum::String, File_ArgKind::Enum::String),
-		(ArgKind::Enum::Json, File_ArgKind::Enum::Json),
+		(ArgKind::Enum::JSON, File_ArgKind::Enum::JSON),
 		(ArgKind::Enum::Bool, File_ArgKind::Enum::Bool),
 		(ArgKind::Enum::Number, File_ArgKind::Enum::Number),
 		(ArgKind::Enum::Content, File_ArgKind::Enum::Content),
@@ -1484,7 +1484,7 @@ fn Domain_Shape_Mapping_Is_Exposed_By_The_Central_Table() {
 
 	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::String), Shape::String);
 
-	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Json), Shape::Any);
+	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::JSON), Shape::Any);
 
 	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::Bool), Shape::Boolean);
 

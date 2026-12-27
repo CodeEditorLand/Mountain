@@ -12,7 +12,7 @@
 //!      the name starts with `onDid`, otherwise `Request` (cancellable),
 //!      provider = `Provider`, source = `Source`, no capability or fallback.
 //!   2. `vscode-dts.json` `surface` pairs (embedded Rest fact): id =
-//!      `namespace.name`, plane `RendererExtHost`, mechanism `VscodeApi`, no
+//!      `namespace.name`, plane `RendererExtHost`, mechanism `VSCodeAPI`, no
 //!      signature, contract `Event` when the name starts with `onDid`,
 //!      otherwise the conservative unknown contract, source `vscode.d.ts`.
 //!   3. `EffectClaims::Rows` (generated Rest table): id = `Method`; absent ids
@@ -21,9 +21,9 @@
 //!      `effectClaims.json`.
 //!   4. `Generated::RPC` (`Water_Generated`): `METHODS`, `DISPATCH`, `HANDLERS`
 //!      and `GAPS` rows keyed by `Surface`; plane from the row `Side`
-//!      (`ExtHost` -> `ExtHostRpc`, `MainThread` -> `RendererMain`, otherwise
+//!      (`ExtHost` -> `ExtHostRPC`, `MainThread` -> `RendererMain`, otherwise
 //!      `Unknown`; dispatch and gap rows derive the side from their
-//!      `MainThread*`/`ExtHost*` shape prefix), mechanism `ExtHostRpc`,
+//!      `MainThread*`/`ExtHost*` shape prefix), mechanism `ExtHostRPC`,
 //!      namespace = `Shape`, name = `Method` for method/dispatch rows and
 //!      `Shape` for handler/gap rows, conservative unknown contract, source
 //!      `Water::RPC::<TABLE>`. Provider is the row side for `METHODS`, the
@@ -48,7 +48,7 @@
 //!      and source `ReactorDomainCommands::Descriptor`.
 //!   7. `Generated_Transport::Entries()` reverse rows (always compiled): id =
 //!      manifest row `ID` (`Reverse/<Key>/<Request|Notification>`), plane
-//!      `ExtHostRpc`, mechanism `ExtHostRpc`, namespace = row `Shape.Name`,
+//!      `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Shape.Name`,
 //!      name = row `Handler.Wire`, no signature, contract `Request` for
 //!      `/Request` rows and `Notification` for `/Notification` rows (the
 //!      conservative unknown contract otherwise), provider = row `Proxy.ID`,
@@ -74,7 +74,7 @@
 //!
 //! - Duplicate ids keep the first descriptor only; the canonical descriptor's
 //!   own provenance text is not unioned. For example an effect claim whose
-//!   method equals a `vscode.d.ts` id keeps the `VscodeApi` descriptor; the
+//!   method equals a `vscode.d.ts` id keeps the `VSCodeAPI` descriptor; the
 //!   routing tables that named it are still recorded in `Provenance`.
 //! - RPC facts compile only with `Water_Generated`; file descriptors only with
 //!   `ReactorCommands`; domain descriptors only with `ReactorDomainCommands`.
@@ -109,16 +109,16 @@ pub mod Merge;
 
 pub mod Provenance;
 
-pub mod VscodeApi;
+pub mod VSCodeAPI;
 
-pub mod VscodeDts;
+pub mod VSCodeDts;
 
 pub mod EffectClaim;
 
 pub mod Reverse;
 
 #[cfg(feature = "Water_Generated")]
-pub mod Rpc;
+pub mod RPC;
 
 #[cfg(feature = "ReactorCommands")]
 pub mod Descriptors;

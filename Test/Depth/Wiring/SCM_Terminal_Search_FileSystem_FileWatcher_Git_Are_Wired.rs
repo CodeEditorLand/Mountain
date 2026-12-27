@@ -69,7 +69,7 @@ fn Fn() {
 			"\"$terminal:create\"",
 			"\"Terminal.CreateTerminal\"",
 			"\"Terminal.Resize\"",
-			"\"Terminal.GetProcessId\"",
+			"\"Terminal.GetProcessID\"",
 			"\"Terminal.GetProviders\"",
 			"\"Terminal.RegisterProfileProvider\"",
 			"\"Terminal.ProvideLinks\"",
@@ -110,11 +110,11 @@ fn Fn() {
 		"TerminalRouter.rs",
 		&[
 			"Terminal_Create",
-			"Local_Pty_Create_Process",
-			"Local_Pty_Get_Profiles",
-			"Local_Pty_Set_Shell_Integration_Active",
-			"Local_Pty_Shell_Execution_Start",
-			"Local_Pty_Install_Auto_Reply",
+			"Local_PTY_Create_Process",
+			"Local_PTY_Get_Profiles",
+			"Local_PTY_Set_Shell_Integration_Active",
+			"Local_PTY_Shell_Execution_Start",
+			"Local_PTY_Install_Auto_Reply",
 		],
 	);
 

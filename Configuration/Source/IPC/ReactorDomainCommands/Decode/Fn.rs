@@ -17,10 +17,10 @@
 //!     `WorkspacesGetName`, `WorkspacesGetWorkSpaceName`,
 //!     `WorkspacesGetWorkspaceIdentifier`, `WorkspacesGetDirtyWorkspaces`,
 //!     `WorkspacesGetRecentlyOpened`, the six `ProcessGet*` reads,
-//!     `WindowGetActiveWindowCount`, the eleven detached `LocalPty*` reads and
-//!     acks, and `LocalPtyGetTerminalLayoutInfo`, `LocalPtyListProcesses` and
-//!     `LocalPtySerializeTerminalState`, plus `CommandsGetAll`,
-//!     `CommandsGetCommands`, `DebugGetBreakpoints`, `ScmGetSourceControls`,
+//!     `WindowGetActiveWindowCount`, the eleven detached `LocalPTY*` reads and
+//!     acks, and `LocalPTYGetTerminalLayoutInfo`, `LocalPTYListProcesses` and
+//!     `LocalPTYSerializeTerminalState`, plus `CommandsGetAll`,
+//!     `CommandsGetCommands`, `DebugGetBreakpoints`, `SCMGetSourceControls`,
 //!     `ThemesGetActive`, `ThemesList`, `WorkingCopyGetAllDirty` and
 //!     `WorkingCopyGetDirtyCount`) take no arguments and ignore extras;
 //!   - `EnvironmentGet { key }` reads the required string key;
@@ -48,15 +48,15 @@
 //!     the required leading JSON slot and carry the full original positional
 //!     argument vector verbatim so the native two-shape search handlers keep
 //!     their exact acceptance rules.
-//!   - `TerminalCreate` and `LocalPtySpawn` read the optional JSON `options`
-//!     (absent or `null` -> `Value::Null`); `LocalPtySetTerminalLayoutInfo`
+//!   - `TerminalCreate` and `LocalPTYSpawn` read the optional JSON `options`
+//!     (absent or `null` -> `Value::Null`); `LocalPTYSetTerminalLayoutInfo`
 //!     reads the optional JSON `payload` the same way;
-//!   - `TerminalSendText`, `LocalPtyInput`, `LocalPtyWrite` and
-//!     `LocalPtyProcessBinary` read the required `u64` `terminal_id` (absent or
+//!   - `TerminalSendText`, `LocalPTYInput`, `LocalPTYWrite` and
+//!     `LocalPTYProcessBinary` read the required `u64` `terminal_id` (absent or
 //!     not representable as `u64` -> the handler's `"terminal:sendText requires
 //!     terminal_id as first argument"` error) and the optional string `text`
 //!     (absent -> `""`);
-//!   - `TerminalDispose`, `LocalPtyDispose` and `LocalPtyShutdown` read the
+//!   - `TerminalDispose`, `LocalPTYDispose` and `LocalPTYShutdown` read the
 //!     required `u64` `terminal_id` (absent or not representable as `u64` ->
 //!     the handler's `"terminal:dispose requires terminal_id as first
 //!     argument"` error);
@@ -64,7 +64,7 @@
 //!     representable as `u64` -> `0`); `TerminalShow` reads the optional `u64`
 //!     `terminal_id` (same default `0`) and the optional bool `preserve_focus`
 //!     (absent or non-bool -> `false`);
-//!   - `LocalPtyCreateProcess` and `LocalPtyResize` validate the declared
+//!   - `LocalPTYCreateProcess` and `LocalPTYResize` validate the declared
 //!     optional JSON slots and carry the full original positional argument
 //!     vector verbatim (`arguments`) so the existing handlers keep their exact
 //!     normalization and acceptance rules.
@@ -86,7 +86,7 @@
 //!   - `DebugAddBreakpoints` and `DebugRemoveBreakpoints` read the optional
 //!     JSON `breakpoints` value (`[]` when absent, `null` or not an array,
 //!     matching the router's `as_array().cloned().unwrap_or_default()`);
-//!     `ScmSetActiveProvider` reads the optional number `handle` (default `0`
+//!     `SCMSetActiveProvider` reads the optional number `handle` (default `0`
 //!     when absent or not representable as `u64`).
 //!   - `WorkingCopyIsDirty` reads the optional string `uri`; a missing URI is
 //!     reported with the handler's own `"workingCopy:isDirty requires uri"`
@@ -127,16 +127,16 @@
 //!   declared arguments only. It never rewrites a manual decode error, never
 //!   inspects extra trailing arguments, and adds no new rejections for the 161
 //!   descriptor-backed domain wires (the 102 match rows plus the 59
-//!   `Remaining::Decode` rows): every declared slot is `Json`, `String`,
+//!   `Remaining::Decode` rows): every declared slot is `JSON`, `String`,
 //!   `Number` or `Bool`, and the codec shapes equal the manual acceptance rules
 //!   (optional booleans accept any value in decode-compatible mode, absent
-//!   optional slots are skipped, `Json` accepts every value including `null`).
-//!   The 59 remaining rows declare only `String` and optional `Json` positional
+//!   optional slots are skipped, `JSON` accepts every value including `null`).
+//!   The 59 remaining rows declare only `String` and optional `JSON` positional
 //!   slots — handler-lenient parameters such as `when`, context objects, URI
 //!   arrays, `localPty` ids and signals, the `debug:asDebugSourceUri`
 //!   source/session payloads, the wave-8 `git:*`/`tasks:*` payloads and the
 //!   wave-9 `localPty` relay / workspace lifecycle payloads are relaxed to
-//!   `Json` — so their codec accepts every argument vector `Remaining::Decode`
+//!   `JSON` — so their codec accepts every argument vector `Remaining::Decode`
 //!   accepts. `ReactorCodecs::DescriptorCodec::For` now derives codecs from
 //!   every compiled descriptor table: all 161 `ReactorDomainCommands` rows when
 //!   `ReactorDomainCommands` is enabled (plus the twelve `ReactorCommands` file
@@ -261,18 +261,18 @@ pub fn Fn(
 		},
 
 		Channel::Enum::LocalPTYAcknowledgeDataEvent => {
-			Some(Command::Enum::LocalPtyAcknowledgeDataEvent)
+			Some(Command::Enum::LocalPTYAcknowledgeDataEvent)
 		},
 
 		Channel::Enum::LocalPTYCreateProcess => {
-			Some(Command::Enum::LocalPtyCreateProcess {
+			Some(Command::Enum::LocalPTYCreateProcess {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
 		Channel::Enum::LocalPTYDispose => {
-			Some(Command::Enum::LocalPtyDispose {
-				terminal_id:RequiredIdOf(
+			Some(Command::Enum::LocalPTYDispose {
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
@@ -280,36 +280,36 @@ pub fn Fn(
 		},
 
 		Channel::Enum::LocalPTYGetBackendOS => {
-			Some(Command::Enum::LocalPtyGetBackendOS)
+			Some(Command::Enum::LocalPTYGetBackendOS)
 		},
 
 		Channel::Enum::LocalPTYGetDefaultSystemShell => {
-			Some(Command::Enum::LocalPtyGetDefaultSystemShell)
+			Some(Command::Enum::LocalPTYGetDefaultSystemShell)
 		},
 
 		Channel::Enum::LocalPTYGetEnvironment => {
-			Some(Command::Enum::LocalPtyGetEnvironment)
+			Some(Command::Enum::LocalPTYGetEnvironment)
 		},
 
 		Channel::Enum::LocalPTYGetLatency => {
-			Some(Command::Enum::LocalPtyGetLatency)
+			Some(Command::Enum::LocalPTYGetLatency)
 		},
 
 		Channel::Enum::LocalPTYGetPerformanceMarks => {
-			Some(Command::Enum::LocalPtyGetPerformanceMarks)
+			Some(Command::Enum::LocalPTYGetPerformanceMarks)
 		},
 
 		Channel::Enum::LocalPTYGetProfiles => {
-			Some(Command::Enum::LocalPtyGetProfiles)
+			Some(Command::Enum::LocalPTYGetProfiles)
 		},
 
 		Channel::Enum::LocalPTYGetTerminalLayoutInfo => {
-			Some(Command::Enum::LocalPtyGetTerminalLayoutInfo)
+			Some(Command::Enum::LocalPTYGetTerminalLayoutInfo)
 		},
 
 		Channel::Enum::LocalPTYInput => {
-			Some(Command::Enum::LocalPtyInput {
-				terminal_id:RequiredIdOf(
+			Some(Command::Enum::LocalPTYInput {
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
@@ -319,16 +319,16 @@ pub fn Fn(
 		},
 
 		Channel::Enum::LocalPTYListProcesses => {
-			Some(Command::Enum::LocalPtyListProcesses)
+			Some(Command::Enum::LocalPTYListProcesses)
 		},
 
 		Channel::Enum::LocalPTYOrphanQuestionReply => {
-			Some(Command::Enum::LocalPtyOrphanQuestionReply)
+			Some(Command::Enum::LocalPTYOrphanQuestionReply)
 		},
 
 		Channel::Enum::LocalPTYProcessBinary => {
-			Some(Command::Enum::LocalPtyProcessBinary {
-				terminal_id:RequiredIdOf(
+			Some(Command::Enum::LocalPTYProcessBinary {
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
@@ -338,26 +338,26 @@ pub fn Fn(
 		},
 
 		Channel::Enum::LocalPTYReduceConnectionGraceTime => {
-			Some(Command::Enum::LocalPtyReduceConnectionGraceTime)
+			Some(Command::Enum::LocalPTYReduceConnectionGraceTime)
 		},
 
 		Channel::Enum::LocalPTYResize => {
-			Some(Command::Enum::LocalPtyResize { arguments:Arguments.to_vec() })
+			Some(Command::Enum::LocalPTYResize { arguments:Arguments.to_vec() })
 		},
 
 		Channel::Enum::LocalPTYSerializeTerminalState => {
-			Some(Command::Enum::LocalPtySerializeTerminalState)
+			Some(Command::Enum::LocalPTYSerializeTerminalState)
 		},
 
 		Channel::Enum::LocalPTYSetTerminalLayoutInfo => {
-			Some(Command::Enum::LocalPtySetTerminalLayoutInfo {
+			Some(Command::Enum::LocalPTYSetTerminalLayoutInfo {
 				payload:PayloadOf(Values.next()),
 			})
 		},
 
 		Channel::Enum::LocalPTYShutdown => {
-			Some(Command::Enum::LocalPtyShutdown {
-				terminal_id:RequiredIdOf(
+			Some(Command::Enum::LocalPTYShutdown {
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
@@ -365,22 +365,22 @@ pub fn Fn(
 		},
 
 		Channel::Enum::LocalPTYSpawn => {
-			Some(Command::Enum::LocalPtySpawn {
+			Some(Command::Enum::LocalPTYSpawn {
 				options:PayloadOf(Values.next()),
 			})
 		},
 
 		Channel::Enum::LocalPTYUpdateIcon => {
-			Some(Command::Enum::LocalPtyUpdateIcon)
+			Some(Command::Enum::LocalPTYUpdateIcon)
 		},
 
 		Channel::Enum::LocalPTYUpdateTitle => {
-			Some(Command::Enum::LocalPtyUpdateTitle)
+			Some(Command::Enum::LocalPTYUpdateTitle)
 		},
 
 		Channel::Enum::LocalPTYWrite => {
-			Some(Command::Enum::LocalPtyWrite {
-				terminal_id:RequiredIdOf(
+			Some(Command::Enum::LocalPTYWrite {
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
@@ -472,11 +472,11 @@ pub fn Fn(
 		},
 
 		Channel::Enum::SCMGetSourceControls => {
-			Some(Command::Enum::ScmGetSourceControls)
+			Some(Command::Enum::SCMGetSourceControls)
 		},
 
 		Channel::Enum::SCMSetActiveProvider => {
-			Some(Command::Enum::ScmSetActiveProvider {
+			Some(Command::Enum::SCMSetActiveProvider {
 				handle:U64Of(Values.next()),
 			})
 		},
@@ -586,7 +586,7 @@ pub fn Fn(
 		Channel::Enum::ProcessGetArch => Some(Command::Enum::ProcessGetArch),
 
 		Channel::Enum::ProcessGetCPUInfo => {
-			Some(Command::Enum::ProcessGetCpuInfo)
+			Some(Command::Enum::ProcessGetCPUInfo)
 		},
 
 		Channel::Enum::ProcessGetExecPath => {
@@ -597,7 +597,7 @@ pub fn Fn(
 			Some(Command::Enum::ProcessGetMemoryInfo)
 		},
 
-		Channel::Enum::ProcessGetPid => Some(Command::Enum::ProcessGetPid),
+		Channel::Enum::ProcessGetPID => Some(Command::Enum::ProcessGetPID),
 
 		Channel::Enum::ProcessGetPlatform => {
 			Some(Command::Enum::ProcessGetPlatform)
@@ -611,7 +611,7 @@ pub fn Fn(
 
 		Channel::Enum::TerminalDispose => {
 			Some(Command::Enum::TerminalDispose {
-				terminal_id:RequiredIdOf(
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
@@ -626,7 +626,7 @@ pub fn Fn(
 
 		Channel::Enum::TerminalSendText => {
 			Some(Command::Enum::TerminalSendText {
-				terminal_id:RequiredIdOf(
+				terminal_id:RequiredIDOf(
 					Values.next(),
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
@@ -763,7 +763,7 @@ pub fn Fn(
 /// The decoded optional JSON payload, or `Value::Null` when absent.
 fn PayloadOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 	match Decoded {
-		Some(DecodedValue::Enum::Json(Payload)) => Payload,
+		Some(DecodedValue::Enum::JSON(Payload)) => Payload,
 
 		_ => Value::Null,
 	}
@@ -816,7 +816,7 @@ fn F64Of(Decoded:Option<DecodedValue::Enum>) -> f64 {
 /// other JSON value is carried verbatim like the handler's `ArgVal`.
 fn ActionsOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 	match Decoded {
-		Some(DecodedValue::Enum::Json(Payload)) if !Payload.is_null() => {
+		Some(DecodedValue::Enum::JSON(Payload)) if !Payload.is_null() => {
 			Payload
 		},
 
@@ -828,7 +828,7 @@ fn ActionsOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 /// matching the router's `as_array().cloned().unwrap_or_default()`.
 fn ArrayOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 	match Decoded {
-		Some(DecodedValue::Enum::Json(Payload)) if Payload.is_array() => {
+		Some(DecodedValue::Enum::JSON(Payload)) if Payload.is_array() => {
 			Payload
 		},
 
@@ -840,7 +840,7 @@ fn ArrayOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 /// matching the handler's `ArgBoolTrue`.
 fn BoolOrTrueOf(Decoded:Option<DecodedValue::Enum>) -> bool {
 	match Decoded {
-		Some(DecodedValue::Enum::Json(Value::Bool(Flag))) => Flag,
+		Some(DecodedValue::Enum::JSON(Value::Bool(Flag))) => Flag,
 
 		_ => true,
 	}
@@ -862,7 +862,7 @@ fn RequiredTextOf(
 
 /// The required terminal id, or the handler's own missing-id error when the
 /// argument is absent or not a `u64`.
-fn RequiredIdOf(
+fn RequiredIDOf(
 	Decoded:Option<DecodedValue::Enum>,
 
 	Error:&'static str,

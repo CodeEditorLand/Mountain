@@ -35,7 +35,7 @@ pub fn Fn(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
-	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostUrl={}", LocalhostURL);
+	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostURL={}", LocalhostURL);
 
 	// Compare the compiled Tauri security table with the ACL/CSP embedded in
 	// this build (active feature/profile). Drift is reported as a warning;

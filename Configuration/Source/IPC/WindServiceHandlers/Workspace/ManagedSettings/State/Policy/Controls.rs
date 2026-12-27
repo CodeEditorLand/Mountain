@@ -28,7 +28,7 @@ pub fn Fn() -> &'static [(&'static str, Kind::Enum)] {
 		("vscode.allowedHarnesses", Kind::Enum::String),
 		("sandbox.enabled", Kind::Enum::Boolean),
 		("sandbox.sandboxMcpServers", Kind::Enum::Boolean),
-		("sandbox.sandboxLspServers", Kind::Enum::Boolean),
+		("sandbox.sandboxLSPServers", Kind::Enum::Boolean),
 		("sandbox.auth.git", Kind::Enum::Boolean),
 		("sandbox.auth.gh", Kind::Enum::Boolean),
 		("sandbox.allowBypass", Kind::Enum::Boolean),

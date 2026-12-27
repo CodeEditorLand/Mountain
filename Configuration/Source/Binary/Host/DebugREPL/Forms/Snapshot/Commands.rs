@@ -116,9 +116,9 @@ fn Registry() -> Result<Vec<String>, Failure> {
 /// Answers the `commands` form: workbench commands when reachable, else the
 /// Mountain registry.
 pub fn Fn(Request:&Request::Struct) -> String {
-	let Mode = match &Request.Json {
-		Some(Json) => {
-			Json.get("source")
+	let Mode = match &Request.JSON {
+		Some(JSON) => {
+			JSON.get("source")
 				.and_then(Value::as_str)
 				.unwrap_or("auto")
 				.to_string()
@@ -135,9 +135,9 @@ pub fn Fn(Request:&Request::Struct) -> String {
 	.to_lowercase();
 
 	let Timeout = Request
-		.Json
+		.JSON
 		.as_ref()
-		.and_then(|Json| Json.get("timeout_ms").and_then(Value::as_u64))
+		.and_then(|JSON| JSON.get("timeout_ms").and_then(Value::as_u64))
 		.unwrap_or(DefaultTimeout);
 
 	if Mode == "registry" {

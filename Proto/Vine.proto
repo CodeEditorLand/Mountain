@@ -120,7 +120,7 @@ message Envelope {
   // registry-assigned identifier. Receivers can compare this against the
   // identifier observed at channel-open time to detect frames from a stale
   // (pre-reconnect) channel.
-  uint64 ChannelId = 5;
+  uint64 ChannelID = 5;
 }
 
 // A generic request message containing a method name and serialized parameters.
@@ -186,7 +186,7 @@ message Range {
 }
 
 // A Uniform Resource Identifier (URI).
-message Uri {
+message URI {
   string Value = 1;
 }
 
@@ -202,7 +202,7 @@ message Argument {
 
 // A workspace folder.
 message WorkspaceFolder {
-  Uri Uri = 1;
+  URI URI = 1;
   string Name = 2;
 }
 
@@ -234,21 +234,21 @@ enum TextDocumentSaveReason {
 message InitExtensionHostRequest {
   repeated WorkspaceFolder WorkSpaceFolders = 1;
   map<string, string> Configuration = 2;
-  string WorkspaceId = 3;
+  string WorkspaceID = 3;
 }
 
 // ==================== Commands ====================
 
 // Request to register a command.
 message RegisterCommandRequest {
-  string CommandId = 1;
-  string ExtensionId = 2;
+  string CommandID = 1;
+  string ExtensionID = 2;
   string Title = 3;
 }
 
 // Request to execute a command.
 message ExecuteCommandRequest {
-  string CommandId = 1;
+  string CommandID = 1;
   repeated Argument Arguments = 2;
 }
 
@@ -262,7 +262,7 @@ message ExecuteCommandResponse {
 
 // Request to unregister a command.
 message UnregisterCommandRequest {
-  string CommandId = 1;
+  string CommandID = 1;
 }
 
 // ==================== Language Features ====================
@@ -271,12 +271,12 @@ message UnregisterCommandRequest {
 message RegisterProviderRequest {
   string LanguageSelector = 1;
   uint32 Handle = 2;
-  string ExtensionId = 3;
+  string ExtensionID = 3;
 }
 
 // Request for hover information.
 message ProvideHoverRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -289,7 +289,7 @@ message ProvideHoverResponse {
 
 // Request for completion items.
 message ProvideCompletionItemsRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
   string TriggerCharacter = 4;
@@ -310,7 +310,7 @@ message CompletionItem {
 
 // Request for definition location.
 message ProvideDefinitionRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -321,13 +321,13 @@ message ProvideDefinitionResponse {
 }
 
 message Location {
-  Uri Uri = 1;
+  URI URI = 1;
   Range Range = 2;
 }
 
 // Request for references.
 message ProvideReferencesRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -339,7 +339,7 @@ message ProvideReferencesResponse {
 
 // Request for code actions.
 message ProvideCodeActionsRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Range Range = 2;
   uint32 ProviderHandle = 3;
 }
@@ -359,7 +359,7 @@ message CodeAction {
 
 // Request to show a text document.
 message ShowTextDocumentRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   ViewColumn ViewColumn = 2;
   bool PreserveFocus = 3;
 }
@@ -383,19 +383,19 @@ message ShowMessageResponse {
 
 // Request to create a status bar item.
 message CreateStatusBarItemRequest {
-  string Id = 1;
+  string ID = 1;
   string Text = 2;
   string Tooltip = 3;
 }
 
 // Response for creating a status bar item.
 message CreateStatusBarItemResponse {
-  string ItemId = 1;
+  string ItemID = 1;
 }
 
 // Request to set status bar text.
 message SetStatusBarTextRequest {
-  string ItemId = 1;
+  string ItemID = 1;
   string Text = 2;
 }
 
@@ -417,9 +417,9 @@ message CreateWebviewPanelResponse {
 }
 
 // Request to set webview HTML.
-message SetWebviewHtmlRequest {
+message SetWebviewHTMLRequest {
   uint32 Handle = 1;
-  string Html = 2;
+  string HTML = 2;
 }
 
 // Request for webview message.
@@ -435,7 +435,7 @@ message OnDidReceiveMessageRequest {
 
 // Request to read a file.
 message ReadFileRequest {
-  Uri Uri = 1;
+  URI URI = 1;
 }
 
 // Response with file contents.
@@ -446,14 +446,14 @@ message ReadFileResponse {
 
 // Request to write a file.
 message WriteFileRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   bytes Content = 2;
   string Encoding = 3;
 }
 
 // Request for file metadata.
 message StatRequest {
-  Uri Uri = 1;
+  URI URI = 1;
 }
 
 // Response with file metadata.
@@ -466,7 +466,7 @@ message StatResponse {
 
 // Request to read directory contents.
 message ReaddirRequest {
-  Uri Uri = 1;
+  URI URI = 1;
 }
 
 // Response with directory contents.
@@ -476,7 +476,7 @@ message ReaddirResponse {
 
 // Request to watch a file.
 message WatchFileRequest {
-  Uri Uri = 1;
+  URI URI = 1;
 }
 
 // ==================== Workspace Operations ====================
@@ -489,7 +489,7 @@ message FindFilesRequest {
 
 // Response with found files.
 message FindFilesResponse {
-  repeated string Uris = 1;
+  repeated string URIs = 1;
 }
 
 // Request to find text in files.
@@ -505,14 +505,14 @@ message FindTextInFilesResponse {
 }
 
 message TextMatch {
-  Uri Uri = 1;
+  URI URI = 1;
   Range Range = 2;
   string Preview = 3;
 }
 
 // Request to open a document.
 message OpenDocumentRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   ViewColumn ViewColumn = 2;
 }
 
@@ -533,7 +533,7 @@ message SaveAllResponse {
 
 // Request to apply an edit.
 message ApplyEditRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   repeated TextEdit Edits = 2;
 }
 
@@ -565,40 +565,40 @@ message OpenTerminalRequest {
   string Name = 1;
   string ShellPath = 2;
   repeated string ShellArgs = 3;
-  string Cwd = 4;
+  string CWD = 4;
 }
 
 // Request for terminal input.
 message TerminalInputRequest {
-  uint32 TerminalId = 1;
+  uint32 TerminalID = 1;
   bytes Data = 2;
 }
 
 // Request to close a terminal.
 message CloseTerminalRequest {
-  uint32 TerminalId = 1;
+  uint32 TerminalID = 1;
 }
 
 // Notification that a terminal was opened.
 message TerminalOpenedNotification {
-  uint32 TerminalId = 1;
+  uint32 TerminalID = 1;
   string Name = 2;
 }
 
 // Notification that a terminal was closed.
 message TerminalClosedNotification {
-  uint32 TerminalId = 1;
+  uint32 TerminalID = 1;
 }
 
 // Notification of terminal process ID.
-message TerminalProcessIdNotification {
-  uint32 TerminalId = 1;
-  uint32 ProcessId = 2;
+message TerminalProcessIDNotification {
+  uint32 TerminalID = 1;
+  uint32 ProcessID = 2;
 }
 
 // Notification of terminal output.
 message TerminalDataNotification {
-  uint32 TerminalId = 1;
+  uint32 TerminalID = 1;
   bytes Data = 2;
 }
 
@@ -606,13 +606,13 @@ message TerminalDataNotification {
 
 // Request to register a tree view provider.
 message RegisterTreeViewProviderRequest {
-  string ViewId = 1;
-  string ExtensionId = 2;
+  string ViewID = 1;
+  string ExtensionID = 2;
 }
 
 // Request for tree children.
 message GetTreeChildrenRequest {
-  string ViewId = 1;
+  string ViewID = 1;
   string TreeItemHandle = 2;
 }
 
@@ -633,18 +633,18 @@ message TreeItem {
 // Request to register an SCM provider.
 message RegisterSCMProviderRequest {
   string SCMId = 1;
-  string ExtensionId = 2;
+  string ExtensionID = 2;
 }
 
 // Request to update SCM group.
 message UpdateSCMGroupRequest {
-  string ProviderId = 1;
-  string GroupId = 2;
+  string ProviderID = 1;
+  string GroupID = 2;
   repeated SourceControlResourceState ResourceStates = 3;
 }
 
 message SourceControlResourceState {
-  Uri Uri = 1;
+  URI URI = 1;
   string State = 2;
   string Decorations = 3;
 }
@@ -666,7 +666,7 @@ message GitExecResponse {
 // Request to register a debug adapter.
 message RegisterDebugAdapterRequest {
   string DebugType = 1;
-  string ExtensionId = 2;
+  string ExtensionID = 2;
 }
 
 message DebugConfiguration {
@@ -691,12 +691,12 @@ message StartDebuggingResponse {
 
 // Request to participate in save.
 message ParticipateInSaveRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   TextDocumentSaveReason Reason = 2;
 }
 
 message TextEditForSave {
-  Uri Uri = 1;
+  URI URI = 1;
   repeated TextEdit Edits = 2;
 }
 
@@ -739,7 +739,7 @@ message DocumentFilter {
 
 // Request for document highlights.
 message ProvideDocumentHighlightsRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -758,7 +758,7 @@ message ProvideDocumentHighlightsResponse {
 
 // Request for document symbols.
 message ProvideDocumentSymbolsRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   uint32 ProviderHandle = 2;
 }
 
@@ -800,7 +800,7 @@ message ProvideWorkSpaceSymbolsResponse {
 
 // Request for rename edits.
 message ProvideRenameEditsRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   string NewName = 3;
   uint32 ProviderHandle = 4;
@@ -818,7 +818,7 @@ message ProvideRenameEditsResponse {
 
 // Request for document formatting.
 message ProvideDocumentFormattingRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   uint32 TabSize = 2;
   bool InsertSpaces = 3;
   uint32 ProviderHandle = 4;
@@ -831,7 +831,7 @@ message ProvideDocumentFormattingResponse {
 
 // Request for range formatting.
 message ProvideDocumentRangeFormattingRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Range Range = 2;
   uint32 TabSize = 3;
   bool InsertSpaces = 4;
@@ -847,13 +847,13 @@ message ProvideDocumentRangeFormattingResponse {
 message RegisterOnTypeFormattingProviderRequest {
   string LanguageSelector = 1;
   uint32 Handle = 2;
-  string ExtensionId = 3;
+  string ExtensionID = 3;
   repeated string TriggerCharacters = 4;
 }
 
 // Request for on-type formatting.
 message ProvideOnTypeFormattingRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   string Character = 3;
   uint32 TabSize = 4;
@@ -870,14 +870,14 @@ message ProvideOnTypeFormattingResponse {
 message RegisterSignatureHelpProviderRequest {
   string LanguageSelector = 1;
   uint32 Handle = 2;
-  string ExtensionId = 3;
+  string ExtensionID = 3;
   repeated string TriggerCharacters = 4;
   repeated string RetriggerCharacters = 5;
 }
 
 // Request for signature help.
 message ProvideSignatureHelpRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -905,14 +905,14 @@ message ProvideSignatureHelpResponse {
 
 // Request for code lenses.
 message ProvideCodeLensesRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   uint32 ProviderHandle = 2;
 }
 
 // A code lens.
 message CodeLens {
   Range Range = 1;
-  string CommandId = 2;
+  string CommandID = 2;
   string CommandTitle = 3;
   repeated Argument CommandArguments = 4;
 }
@@ -924,7 +924,7 @@ message ProvideCodeLensesResponse {
 
 // Request for folding ranges.
 message ProvideFoldingRangesRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   uint32 ProviderHandle = 2;
 }
 
@@ -943,7 +943,7 @@ message ProvideFoldingRangesResponse {
 
 // Request for selection ranges.
 message ProvideSelectionRangesRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   repeated Position Positions = 2;
   uint32 ProviderHandle = 3;
 }
@@ -962,14 +962,14 @@ message ProvideSelectionRangesResponse {
 message RegisterSemanticTokensProviderRequest {
   string LanguageSelector = 1;
   uint32 Handle = 2;
-  string ExtensionId = 3;
+  string ExtensionID = 3;
   repeated string TokenTypes = 4;
   repeated string TokenModifiers = 5;
 }
 
 // Request for semantic tokens.
 message ProvideSemanticTokensRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   uint32 ProviderHandle = 2;
 }
 
@@ -977,12 +977,12 @@ message ProvideSemanticTokensRequest {
 message ProvideSemanticTokensResponse {
   // Flat array: [deltaLine, deltaStartChar, length, tokenType, tokenModifiers, ...]
   repeated uint32 Data = 1;
-  uint32 ResultId = 2;
+  uint32 ResultID = 2;
 }
 
 // Request for inlay hints.
 message ProvideInlayHintsRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Range Range = 2;
   uint32 ProviderHandle = 3;
 }
@@ -1007,7 +1007,7 @@ message ProvideInlayHintsResponse {
 message TypeHierarchyItem {
   string Name = 1;
   uint32 Kind = 2;
-  Uri Uri = 3;
+  URI URI = 3;
   Range Range = 4;
   Range SelectionRange = 5;
   string Detail = 6;
@@ -1015,7 +1015,7 @@ message TypeHierarchyItem {
 
 // Request for type hierarchy.
 message ProvideTypeHierarchyRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
   TypeHierarchyItem Item = 4;
@@ -1030,7 +1030,7 @@ message ProvideTypeHierarchyResponse {
 message CallHierarchyItem {
   string Name = 1;
   uint32 Kind = 2;
-  Uri Uri = 3;
+  URI URI = 3;
   Range Range = 4;
   Range SelectionRange = 5;
   string Detail = 6;
@@ -1038,7 +1038,7 @@ message CallHierarchyItem {
 
 // Request for call hierarchy.
 message ProvideCallHierarchyRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
   CallHierarchyItem Item = 4;
@@ -1057,7 +1057,7 @@ message ProvideCallHierarchyResponse {
 
 // Request for linked editing ranges.
 message ProvideLinkedEditingRangesRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -1120,7 +1120,7 @@ message ShowProgressRequest {
   ProgressLocation Location = 2;
   string Title = 3;
   bool Cancellable = 4;
-  string ExtensionId = 5;
+  string ExtensionID = 5;
 }
 
 // Response acknowledging progress start.
@@ -1151,35 +1151,35 @@ message DisposeWebviewPanelRequest {
 
 // Request to open an external URI.
 message OpenExternalRequest {
-  string Uri = 1;
+  string URI = 1;
 }
 
 // ==================== File System (Extended) Messages ====================
 
 // Request to delete a file.
 message DeleteFileRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   bool Recursive = 2;
   bool UseTrash = 3;
 }
 
 // Request to rename a file.
 message RenameFileRequest {
-  Uri Source = 1;
-  Uri Target = 2;
+  URI Source = 1;
+  URI Target = 2;
   bool Overwrite = 3;
 }
 
 // Request to copy a file.
 message CopyFileRequest {
-  Uri Source = 1;
-  Uri Target = 2;
+  URI Source = 1;
+  URI Target = 2;
   bool Overwrite = 3;
 }
 
 // Request to create a directory.
 message CreateDirectoryRequest {
-  Uri Uri = 1;
+  URI URI = 1;
 }
 
 // ==================== Output Channel Messages ====================
@@ -1187,35 +1187,35 @@ message CreateDirectoryRequest {
 // Request to create an output channel.
 message CreateOutputChannelRequest {
   string Name = 1;
-  string LanguageId = 2;
-  string ExtensionId = 3;
+  string LanguageID = 2;
+  string ExtensionID = 3;
 }
 
 // Response with channel ID.
 message CreateOutputChannelResponse {
-  string ChannelId = 1;
+  string ChannelID = 1;
 }
 
 // Request to append to an output channel.
 message AppendOutputRequest {
-  string ChannelId = 1;
+  string ChannelID = 1;
   string Value = 2;
 }
 
 // Request to clear an output channel.
 message ClearOutputRequest {
-  string ChannelId = 1;
+  string ChannelID = 1;
 }
 
 // Request to show an output channel.
 message ShowOutputRequest {
-  string ChannelId = 1;
+  string ChannelID = 1;
   bool PreserveFocus = 2;
 }
 
 // Request to dispose an output channel.
 message DisposeOutputRequest {
-  string ChannelId = 1;
+  string ChannelID = 1;
 }
 
 // ==================== Task Messages ====================
@@ -1229,7 +1229,7 @@ message TaskDefinition {
 // Request to register a task provider.
 message RegisterTaskProviderRequest {
   string Type = 1;
-  string ExtensionId = 2;
+  string ExtensionID = 2;
 }
 
 // Request to execute a task.
@@ -1241,60 +1241,60 @@ message ExecuteTaskRequest {
 
 // Response with task execution.
 message ExecuteTaskResponse {
-  uint32 TaskId = 1;
+  uint32 TaskID = 1;
   bool Success = 2;
 }
 
 // Request to terminate a task.
 message TerminateTaskRequest {
-  uint32 TaskId = 1;
+  uint32 TaskID = 1;
 }
 
 // ==================== Authentication Messages ====================
 
 // Request to get an authentication session.
 message GetAuthenticationSessionRequest {
-  string ProviderId = 1;
+  string ProviderID = 1;
   repeated string Scopes = 2;
-  string ExtensionId = 3;
+  string ExtensionID = 3;
   bool CreateIfNone = 4;
   bool ClearSessionPreference = 5;
 }
 
 // Response with authentication session.
 message GetAuthenticationSessionResponse {
-  string Id = 1;
+  string ID = 1;
   string AccessToken = 2;
   string AccountLabel = 3;
-  string AccountId = 4;
+  string AccountID = 4;
   repeated string Scopes = 5;
 }
 
 // Request to register an authentication provider.
 message RegisterAuthenticationProviderRequest {
-  string Id = 1;
+  string ID = 1;
   string Label = 2;
   bool SupportsMultipleAccounts = 3;
-  string ExtensionId = 4;
+  string ExtensionID = 4;
 }
 
 // ==================== Debug (Extended) Messages ====================
 
 // Request to stop debugging.
 message StopDebuggingRequest {
-  string SessionId = 1;
+  string SessionID = 1;
 }
 
 // ==================== Extension Messages ====================
 
 // Request to get an extension.
 message GetExtensionRequest {
-  string ExtensionId = 1;
+  string ExtensionID = 1;
 }
 
 // Extension information.
 message ExtensionInfo {
-  string Id = 1;
+  string ID = 1;
   string DisplayName = 2;
   string Version = 3;
   bool IsActive = 4;
@@ -1315,7 +1315,7 @@ message GetAllExtensionsResponse {
 
 // Request to resize a terminal.
 message ResizeTerminalRequest {
-  uint32 TerminalId = 1;
+  uint32 TerminalID = 1;
   uint32 Cols = 2;
   uint32 Rows = 3;
 }
@@ -1345,7 +1345,7 @@ message InlineCompletionContext {
 
 // Request for inline completion items (e.g. GitHub Copilot ghost text).
 message ProvideInlineCompletionRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
   InlineCompletionContext Context = 4;

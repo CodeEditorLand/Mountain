@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Cwd_Of::Fn: Cwd_Of
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::CWD_Of::Fn: CWD_Of
 
 /// The live working directory of `PID` via `lsof`, falling back to `Fallback`
 /// when `lsof` cannot answer.

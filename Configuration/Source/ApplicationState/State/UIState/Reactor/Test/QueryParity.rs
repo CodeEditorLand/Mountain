@@ -32,12 +32,12 @@ fn Fn() {
 
 		assert!(!State.Contains("missing"));
 
-		let mut Ids = State.GetPendingRequests();
+		let mut IDs = State.GetPendingRequests();
 
-		Ids.sort();
+		IDs.sort();
 
 		assert_eq!(
-			Ids,
+			IDs,
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 
@@ -52,12 +52,12 @@ fn Fn() {
 
 		assert_eq!(State.Count(), 3);
 
-		let mut Ids = State.GetPendingRequests();
+		let mut IDs = State.GetPendingRequests();
 
-		Ids.sort();
+		IDs.sort();
 
 		assert_eq!(
-			Ids,
+			IDs,
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 
@@ -74,11 +74,11 @@ fn Fn() {
 
 		assert!(State.Contains("c"));
 
-		let mut Ids = State.GetPendingRequests();
+		let mut IDs = State.GetPendingRequests();
 
-		Ids.sort();
+		IDs.sort();
 
-		assert_eq!(Ids, vec!["b".to_string(), "c".to_string()]);
+		assert_eq!(IDs, vec!["b".to_string(), "c".to_string()]);
 
 		assert_eq!(State.Count(), State.GetPendingRequests().len());
 
@@ -87,11 +87,11 @@ fn Fn() {
 
 		assert_eq!(State.Count(), 2);
 
-		let mut Ids = State.GetPendingRequests();
+		let mut IDs = State.GetPendingRequests();
 
-		Ids.sort();
+		IDs.sort();
 
-		assert_eq!(Ids, vec!["b".to_string(), "c".to_string()]);
+		assert_eq!(IDs, vec!["b".to_string(), "c".to_string()]);
 
 		State.ClearAll().await;
 

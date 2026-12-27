@@ -45,7 +45,7 @@ fn Fn() {
 
 	assert_eq!(Written["counts"]["schemaMethods"].as_u64(), Some(35));
 
-	assert_eq!(Written["counts"]["schemaApi"].as_u64(), Some(156));
+	assert_eq!(Written["counts"]["schemaAPI"].as_u64(), Some(156));
 
 	assert_eq!(Written["counts"]["dictionaryUnique"].as_u64(), Some(403));
 

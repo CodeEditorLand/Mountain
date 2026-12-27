@@ -9,9 +9,9 @@
 //!   `GetSCMTags`), `Repository` (`DiscoverSCMRepositories`, `GetSCMBranches`,
 //!   `GetSCMLfsFiles`, `GetSCMSubmodules`) and `Actions` (`CheckoutSCMBranch`,
 //!   `ExecuteSCMCommand`, `StageSCMResource`), plus the `Support` helpers
-//!   (`RepositoryCwd`, `Porcelain`).
+//!   (`RepositoryCWD`, `Porcelain`).
 //! - `MUST` resolve subprocess working directories through
-//!   `Support::RepositoryCwd::Cwd::Fn` and surface git's stderr verbatim on
+//!   `Support::RepositoryCWD::CWD::Fn` and surface git's stderr verbatim on
 //!   non-zero exit (falling back to an exit-code message when stderr is empty).
 //! - Errors propagate as `Result<Value, String>`.
 //!

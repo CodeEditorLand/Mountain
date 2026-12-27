@@ -84,7 +84,7 @@
 //!   `countTokens` effect in
 //!   `MainThread::Families::MainThreadLanguageModels::CreateEffect::Fn`.
 //! - `ExtHostAiSettingsSearch$startSearch` is sent by the
-//!   `startAiSettingsSearch` Track effect in
+//!   `startAISettingsSearch` Track effect in
 //!   `MainThread::Families::MainThreadLanguageModels::CreateEffect::Fn` to
 //!   every registered settings-search provider. The protocol is derived from
 //!   the Rest proxy, the manifest `Reverse/ExtHostAiSettingsSearch$startSearch/
@@ -95,11 +95,11 @@
 //!   The ext-host progress callback
 //!   streams results back through `handleSearchResult`. Sky's `InstallSearch`
 //!   bridge registers one workbench settings-search provider and dispatches
-//!   `startAiSettingsSearch` through `DispatchFrontendCommand` when the
+//!   `startAISettingsSearch` through `DispatchFrontendCommand` when the
 //!   workbench settings editor searches; it forwards the workbench cancellation
-//!   token as a second `startAiSettingsSearch` dispatch with `{ cancel: true,
+//!   token as a second `startAISettingsSearch` dispatch with `{ cancel: true,
 //!   searchId }`, which
-//!   `MainThread::Families::MainThreadLanguageModels::SettingsSearch::StartAiSettingsSearch::Fn`
+//!   `MainThread::Families::MainThreadLanguageModels::SettingsSearch::StartAISettingsSearch::Fn`
 //!   links to the in-flight `$startSearch` request through Vine's cancellable
 //!   send.
 //! - The bare `unregisterProvider` pruning path in
@@ -513,9 +513,9 @@ impl LanguageModel::Trait for MountainEnvironment {
 		// Fall back to a registered AI embedding-vector provider when no
 		// `vscode.lm` embeddings provider matches the model.
 		if Handle.is_none() {
-			for Key in State.AiEmbeddingVectorProviders.Keys() {
+			for Key in State.AIEmbeddingVectorProviders.Keys() {
 				let Matches = State
-					.AiEmbeddingVectorProviders
+					.AIEmbeddingVectorProviders
 					.Get(&Key)
 					.map(|Entry| {
 						Entry.get("model").and_then(Value::as_str)

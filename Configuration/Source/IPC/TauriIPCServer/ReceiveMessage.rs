@@ -10,8 +10,9 @@
 //!   `IPC::Cancellation::Consume` and emitting a `Cancelled: true` completion;
 //!   every other envelope is permission-checked and dispatched through
 //!   `TauriIPCServer::IncomingMessage`.
-//! - `MUST` reuse the request's own correlation id (`CorrelationID`,
-//!   `correlationId` or `correlation_id`) instead of minting a parallel one
+//! - `MUST` reuse the request's own correlation id (`CorrelationID` or
+//!   `correlationID`; legacy `CorrelationId`, `correlationId` and
+//!   `correlation_id` accepted on read) instead of minting a parallel one
 //!   (mechanism: `CorrelationIDOf`).
 //! - `MUST NOT` emit a second completion for a duplicate cancel or any
 //!   completion for a cancel whose key was already settled (mechanism:
@@ -201,7 +202,7 @@ pub(crate) async fn Fn(
 
 						data:serde_json::json!({
 							"Cancelled": true,
-							"CorrelationId": ID,
+							"CorrelationID": ID,
 							"Error": "cancelled",
 							"Success": false,
 							"Timestamp": M!(std::time::SystemTime::now()

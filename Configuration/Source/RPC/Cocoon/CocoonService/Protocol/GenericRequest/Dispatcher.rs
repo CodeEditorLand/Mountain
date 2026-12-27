@@ -55,12 +55,12 @@
 //!   shared wire name is disambiguated by payload shape).
 //! - Refuses a failed file-system, command, secret or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
-//! - Under `ReactorRpc`, every finished request is observed through
-//!   `ReactorRpc::Request::Finish` / `FinishResult`: existing structured
+//! - Under `ReactorRPC`, every finished request is observed through
+//!   `ReactorRPC::Request::Finish` / `FinishResult`: existing structured
 //!   `-32601`/`-32000` frames are preserved, a silent null/empty success for an
 //!   unknown or generated-gap method becomes a structured error, and the
 //!   outcome is recorded in the bounded request ledger and gap ring. The
-//!   `ReactorRpc` layer never delegates an inbound method back to Cocoon.
+//!   `ReactorRPC` layer never delegates an inbound method back to Cocoon.
 //!
 //! ## Limits
 //!
@@ -89,7 +89,7 @@
 //!   scheme that happens to equal a registered language-model vendor would be
 //!   removed as a language-model provider instead of a file-system
 //!   registration.
-//! - The `ReactorRpc` observation hook is opt-in: without the feature the
+//! - The `ReactorRPC` observation hook is opt-in: without the feature the
 //!   dispatcher keeps its existing responses and records nothing.
 //!
 //! Because: the generic `process_mountain_request` endpoint multiplexes many
@@ -191,8 +191,8 @@ pub async fn Fn(
 				]
 			);
 
-			#[cfg(feature = "ReactorRpc")]
-			let Fallback = crate::RPC::ReactorRpc::Request::Finish(
+			#[cfg(feature = "ReactorRPC")]
+			let Fallback = crate::RPC::ReactorRPC::Request::Finish(
 				&Request.method,
 				false,
 				Fallback,
@@ -739,8 +739,8 @@ pub async fn Fn(
 		]
 	);
 
-	#[cfg(feature = "ReactorRpc")]
-	let Response = crate::RPC::ReactorRpc::Request::FinishResult(
+	#[cfg(feature = "ReactorRPC")]
+	let Response = crate::RPC::ReactorRPC::Request::FinishResult(
 		&Request.method,
 		true,
 		Response,

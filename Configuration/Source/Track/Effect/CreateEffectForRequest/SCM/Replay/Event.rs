@@ -11,7 +11,7 @@
 //!
 //! - Events are observational; they never carry the retained payloads.
 
-/// Typed events emitted by `ScmReplayActor`.
+/// Typed events emitted by `SCMReplayActor`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
 	/// A command was appended to the provider's retained log.

@@ -16,10 +16,10 @@ fn Sign_And_Validate_Use_Hmac_SHA256() {
 
 	// RFC 4231 test case 2 (key "Jefe", data "what do ya want for
 	// nothing?") pins the HMAC construction.
-	let Rfc = Sign_With(b"Jefe", "what do ya want for nothing?");
+	let RFC = Sign_With(b"Jefe", "what do ya want for nothing?");
 
 	assert_eq!(
-		Rfc,
+		RFC,
 		STANDARD.encode([
 			0x5B, 0xDC, 0xC1, 0x46, 0xBF, 0x60, 0x75, 0x4E, 0x6A, 0x04, 0x24,
 			0x26, 0x08, 0x95, 0x75, 0xC7, 0x5A, 0x00, 0x3F, 0x08, 0x9D, 0x27,

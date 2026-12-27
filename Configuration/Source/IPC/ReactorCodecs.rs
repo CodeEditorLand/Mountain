@@ -86,7 +86,7 @@
 //!   domain wires, and both together yield 173. `ReactorCodecs`,
 //!   `ReactorCommands` and `ReactorDomainCommands` are all enabled by
 //!   `ReactorBackend`.
-//! - Named/opaque shapes (`Uri`, `TextDocument`, `Partial<T>`, `Thenable<T>`,
+//! - Named/opaque shapes (`URI`, `TextDocument`, `Partial<T>`, `Thenable<T>`,
 //!   functions, ...) accept any JSON value; the codecs validate structure, not
 //!   TypeScript assignability, and never execute anything.
 //! - Build-time codec table generation (wave 5 item P2-4) is deferred:

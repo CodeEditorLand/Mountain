@@ -82,7 +82,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		.and_then(|Inner| Inner.get("options"))
 		.or_else(|| Definition.get("options"));
 
-	let Cwd = Options
+	let CWD = Options
 		.and_then(|Inner| Inner.get("cwd"))
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.trim().is_empty())
@@ -131,7 +131,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 		Args,
 		Command,
 		CommandLine,
-		Cwd,
+		CWD,
 		Definition:Definition.clone(),
 		Env:{
 			let Eliminated:Vec<(String, String)> = Options

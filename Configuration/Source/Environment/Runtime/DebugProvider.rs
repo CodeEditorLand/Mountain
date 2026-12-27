@@ -51,7 +51,7 @@
 //!   legacy reverse-RPC path. On the stdio and inline-adapter paths
 //!   `SendCommand` now registers a pending request by DAP `seq` and awaits the
 //!   correlated `response` (resolved from the adapter reader tasks and
-//!   `ObserveDapMessage`) for up to 15 s, returning the real DAP response; only
+//!   `ObserveDAPMessage`) for up to 15 s, returning the real DAP response; only
 //!   a timeout or an unreadable adapter returns the transport ack.
 //! - Spawned/connected adapter reader tasks resolve pending DAP requests and,
 //!   when the adapter stream ends, unregister the session, emit
@@ -59,8 +59,8 @@
 //!   `$acceptDebugSessionTerminated` (`HandleAdapterExit`).
 //! - Stack-item and console state are observed from messages routed through the
 //!   `debug.dap-response`/`acceptDAMessage`/`acceptDAError`/`acceptDAExit`
-//!   effects and through `ObserveDapMessage`; the spawned/connected adapter
-//!   readers also route every parsed DAP message through `ObserveDapMessage`
+//!   effects and through `ObserveDAPMessage`; the spawned/connected adapter
+//!   readers also route every parsed DAP message through `ObserveDAPMessage`
 //!   before the next frame, so they share the same stack-item, console and
 //!   custom-event fan-out path.
 //! - The active-session and custom-event fan-out notifications use the vanilla

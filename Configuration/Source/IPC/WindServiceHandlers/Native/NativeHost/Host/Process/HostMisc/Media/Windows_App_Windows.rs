@@ -28,19 +28,19 @@ public static class LandAppWindows {
 	[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
 	[DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
 	[StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
-	public static string List(int ownPid) {
+	public static string List(int ownPID) {
 		var Out = new StringBuilder();
 		EnumWindows((h, l) => {
 			if (!IsWindowVisible(h)) return true;
 			int Len = GetWindowTextLength(h);
 			if (Len <= 0) return true;
-			uint Pid; GetWindowThreadProcessId(h, out Pid);
-			if (Pid == (uint)ownPid) return true;
+			uint PID; GetWindowThreadProcessId(h, out PID);
+			if (PID == (uint)ownPID) return true;
 			var Title = new StringBuilder(Len + 1);
 			GetWindowText(h, Title, Title.Capacity);
 			if (Title.Length == 0) return true;
 			RECT R; GetWindowRect(h, out R);
-			Out.Append(h.ToInt64()).Append('\u001f').Append(Pid).Append('\u001f')
+			Out.Append(h.ToInt64()).Append('\u001f').Append(PID).Append('\u001f')
 				.Append(R.Left).Append('\u001f').Append(R.Top).Append('\u001f')
 				.Append(R.Right - R.Left).Append('\u001f').Append(R.Bottom - R.Top).Append('\u001f')
 				.Append(Title.ToString().Replace('\u001f', ' ').Replace('\r', ' ').Replace('\n', ' ')).Append('\n');
@@ -55,10 +55,10 @@ foreach ($Line in ([LandAppWindows]::List(__OWN__) -split "`n")) {
 	if ([string]::IsNullOrWhiteSpace($Line)) { continue }
 	$Parts = $Line -split ([char]31)
 	if ($Parts.Length -lt 7) { continue }
-	$ProcId = [int]$Parts[1]
+	$ProcID = [int]$Parts[1]
 	$Icon = $null
 	try {
-		$Proc = Get-Process -Id $ProcId -ErrorAction Stop
+		$Proc = Get-Process -ID $ProcID -ErrorAction Stop
 		if ($Proc.Path) {
 			$Ico = [System.Drawing.Icon]::ExtractAssociatedIcon($Proc.Path)
 			if ($Ico) {
@@ -75,10 +75,10 @@ foreach ($Line in ([LandAppWindows]::List(__OWN__) -split "`n")) {
 		title = $Parts[6]
 		bounds = [ordered]@{ x = [int]$Parts[2]; y = [int]$Parts[3]; width = [int]$Parts[4]; height = [int]$Parts[5] }
 	}
-	if ($Icon) { $Row.iconDataUrl = $Icon }
+	if ($Icon) { $Row.iconDataURL = $Icon }
 	$Rows += [pscustomobject]$Row
 }
-ConvertTo-Json -InputObject @($Rows) -Compress -Depth 5"##
+ConvertTo-JSON -InputObject @($Rows) -Compress -Depth 5"##
 	.replace("__OWN__", &OwnPID.to_string());
 
 	let Output = crate::ProcessManagement::HiddenCommand::Std("powershell")
@@ -129,9 +129,9 @@ ConvertTo-Json -InputObject @($Rows) -Compress -Depth 5"##
 			Entry["bounds"] = Bounds.clone();
 		}
 
-		if let Some(Icon) = Row.get("iconDataUrl").and_then(Value::as_str) {
+		if let Some(Icon) = Row.get("iconDataURL").and_then(Value::as_str) {
 			if !Icon.is_empty() {
-				Entry["iconDataUrl"] = json!(Icon);
+				Entry["iconDataURL"] = json!(Icon);
 			}
 		}
 

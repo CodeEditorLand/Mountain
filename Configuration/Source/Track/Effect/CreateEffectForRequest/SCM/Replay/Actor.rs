@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ScmReplayActor` is the one owner of the retained provider-scoped
+//! - `SCMReplayActor` is the one owner of the retained provider-scoped
 //!   `sky://scm/command` payloads. It implements `Reactor::Actor::Reactor` with
 //!   synchronous, non-blocking handlers: no I/O, no awaiting and no spawning
 //!   happen inside `handle`.
@@ -64,7 +64,7 @@ struct ProviderLog {
 }
 
 /// Single-owner actor for the retained SCM UI command log.
-pub struct ScmReplayActor {
+pub struct SCMReplayActor {
 	/// Provider logs keyed by SCM provider handle.
 	Providers:BTreeMap<u32, ProviderLog>,
 
@@ -96,7 +96,7 @@ pub struct ScmReplayActor {
 	Closed:bool,
 }
 
-impl ScmReplayActor {
+impl SCMReplayActor {
 	/// Creates an actor with `Bounds` (each ceiling clamped to at least one)
 	/// publishing status to `Status`.
 	pub fn new(Bounds:Limits, Status:Latest<Arc<Status>>) -> Self {
@@ -195,7 +195,7 @@ impl ScmReplayActor {
 	}
 }
 
-impl Reactor for ScmReplayActor {
+impl Reactor for SCMReplayActor {
 	type Command = Command;
 
 	type Event = Event;

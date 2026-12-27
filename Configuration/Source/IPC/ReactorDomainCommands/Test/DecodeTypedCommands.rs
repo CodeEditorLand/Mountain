@@ -330,7 +330,7 @@ fn Fn() {
 	// decode through `Remaining::Decode` into their typed commands.
 	assert_eq!(
 		Decode::Fn::Fn(Wire::Local_PTY_Start, &[json!(7)]).unwrap(),
-		Some(Command::Enum::LocalPtyStart { terminal_id:7 })
+		Some(Command::Enum::LocalPTYStart { terminal_id:7 })
 	);
 
 	assert_eq!(
@@ -339,7 +339,7 @@ fn Fn() {
 			&[json!(7), json!(2), json!("build")]
 		)
 		.unwrap(),
-		Some(Command::Enum::LocalPtyUpdateProperty {
+		Some(Command::Enum::LocalPTYUpdateProperty {
 			terminal_id:7,
 			property_id:2,
 			value:"build".to_string(),

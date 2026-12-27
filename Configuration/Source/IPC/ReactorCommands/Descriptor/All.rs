@@ -11,7 +11,7 @@
 //!   and expanded by `Expand::All` at compile time: each descriptor's `wire` is
 //!   `channel.AsStr()`, its `lane` is
 //!   `Lane::From_Priority(channel.Priority())`, `result` is always
-//!   `ResultKind::Json`, `cancel` is always `CancelPolicy::None`,
+//!   `ResultKind::JSON`, `cancel` is always `CancelPolicy::None`,
 //!   `feature_gate` is always `Some("ReactorCommands")` and `fallback` is
 //!   always `Fallback::Legacy`. No derived column is hand-declared per row, so
 //!   the metadata cannot drift from `Common::IPC::Channel::Priority`.

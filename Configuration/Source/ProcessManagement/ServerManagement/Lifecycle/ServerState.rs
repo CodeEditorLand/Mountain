@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Child, Pid, URL }`: running server state: the spawned child, its
+//! - `Struct { Child, PID, URL }`: running server state: the spawned child, its
 //!   pid and its URL.
 //!
 //! ## Limits
@@ -14,7 +14,7 @@
 pub(crate) struct Struct {
 	pub(crate) Child:Option<tokio::process::Child>,
 
-	pub(crate) Pid:Option<u32>,
+	pub(crate) PID:Option<u32>,
 
 	pub(crate) URL:Option<String>,
 }

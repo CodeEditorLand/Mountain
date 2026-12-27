@@ -12,7 +12,7 @@
 //! - Refuses an empty or whitespace-only `ResourceURI` with `"stage requires a
 //!   resource path"` (mechanism: `if` guard returning `Err`).
 //! - Refuses a missing workspace folder with the
-//!   `Support::RepositoryCwd::Cwd::Fn` error verbatim, and a non-zero git exit
+//!   `Support::RepositoryCWD::CWD::Fn` error verbatim, and a non-zero git exit
 //!   with git's trimmed stderr or `git <Args> exited with code <ExitCode>`
 //!   (mechanism: `Result`).
 //!
@@ -30,7 +30,7 @@
 /// # Errors
 ///
 /// Returns `"stage requires a resource path"` for an empty `ResourceURI`, the
-/// `Support::RepositoryCwd::Cwd::Fn` message when no workspace folder resolves,
+/// `Support::RepositoryCWD::CWD::Fn` message when no workspace folder resolves,
 /// and git's trimmed stderr (or an exit-code message) when the git call exits
 /// non-zero.
 pub async fn StageSCMResource(
@@ -61,7 +61,7 @@ pub async fn StageSCMResource(
 		ResourceURI.clone()
 	};
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = if Staged {
 		vec!["add".into(), "--".into(), Path]
@@ -70,7 +70,7 @@ pub async fn StageSCMResource(
 	};
 
 	let (ExitCode, _Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:stage", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:stage", &Args, Some(&CWD)).await?;
 
 	if ExitCode == 0 {
 		Ok(json!({ "success": true }))
@@ -90,7 +90,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

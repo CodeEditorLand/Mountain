@@ -14615,7 +14615,7 @@ pub const CLASSIFIED: &[Classified] = &[
     },
     Classified {
         Source: "EffectClaim",
-        ID: "MainThread/startAiSettingsSearch/Exact",
+        ID: "MainThread/startAISettingsSearch/Exact",
         Reason: "ClaimWithoutTransportRow",
     },
     Classified {
@@ -33239,7 +33239,7 @@ fn Entries_Chunk_19(Rows: &mut Vec<Common::Transport::Manifest::Entry::Entry>) {
         Proxy: None,
         Handler: Common::Transport::Manifest::Entry::HandlerRef::New(
             "git:shared:resolveCwd",
-            "SourceControl::Git::Shared::ResolveCwd",
+            "SourceControl::Git::Shared::ResolveCWD",
             "Fn",
         ),
         EffectClaim: None,
@@ -37576,7 +37576,7 @@ fn Entries_Chunk_25(Rows: &mut Vec<Common::Transport::Manifest::Entry::Entry>) {
         Handler: Common::Transport::Manifest::Entry::HandlerRef::New(
             "sky://aiSettingsSearch/providerRegistered",
             "SkyEvent",
-            "AiSettingsSearchProviderRegistered",
+            "AISettingsSearchProviderRegistered",
         ),
         EffectClaim: None,
         ChannelID: None,
@@ -37599,7 +37599,7 @@ fn Entries_Chunk_25(Rows: &mut Vec<Common::Transport::Manifest::Entry::Entry>) {
         Handler: Common::Transport::Manifest::Entry::HandlerRef::New(
             "sky://aiSettingsSearch/providerUnregistered",
             "SkyEvent",
-            "AiSettingsSearchProviderUnregistered",
+            "AISettingsSearchProviderUnregistered",
         ),
         EffectClaim: None,
         ChannelID: None,
@@ -37622,7 +37622,7 @@ fn Entries_Chunk_25(Rows: &mut Vec<Common::Transport::Manifest::Entry::Entry>) {
         Handler: Common::Transport::Manifest::Entry::HandlerRef::New(
             "sky://aiSettingsSearch/result",
             "SkyEvent",
-            "AiSettingsSearchResult",
+            "AISettingsSearchResult",
         ),
         EffectClaim: None,
         ChannelID: None,
@@ -37645,7 +37645,7 @@ fn Entries_Chunk_25(Rows: &mut Vec<Common::Transport::Manifest::Entry::Entry>) {
         Handler: Common::Transport::Manifest::Entry::HandlerRef::New(
             "sky://aiSettingsSearch/started",
             "SkyEvent",
-            "AiSettingsSearchStarted",
+            "AISettingsSearchStarted",
         ),
         EffectClaim: None,
         ChannelID: None,

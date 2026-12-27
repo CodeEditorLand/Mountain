@@ -190,7 +190,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
     authenticated router: the per-session `VINE_AUTH_TOKEN` is sent in the
     `x-vine-auth-token` metadata key, optional TLS is enabled with
     `MOUNTAIN_ENABLE_TLS`, the router is loopback-only, and
-    `Server::accept_http1(true)` plus `GrpcWebLayer` accept binary gRPC-Web over
+    `Server::accept_http1(true)` plus `gRPCWebLayer` accept binary gRPC-Web over
     HTTP/1.1 (the text variant is refused with 415). [`Cocoon`][Cocoon] 🦋
     connects to [Mountain][Mountain] ⛰️ on `127.0.0.1:50051`
     (`MOUNTAIN_GRPC_PORT`); [Mountain][Mountain] ⛰️ connects to
@@ -289,7 +289,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
     emits `sky://workspace/trustChanged`); file watching uses the real `notify`
     provider with per-`(handle, path, kind)` debounce and watcher deduplication.
     The canonical-URI and edit-session-identity providers are real reverse
-    callers: `WorkspaceProvider.ProvideCanonicalUri` sends
+    callers: `WorkspaceProvider.ProvideCanonicalURI` sends
     `ExtHostWorkspace$provideCanonicalUri`, and
     `AnnounceWorkspaceFolderIdentity` sends `$onWillCreateEditSessionIdentity`,
     `$getEditSessionIdentifier` and `$provideEditSessionIdentityMatch` on folder
@@ -307,7 +307,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
     `CommentsProvider::CommentsSnapshot` answers `sky:comments:snapshot`;
     `MainThreadNotebooks` stores kernel DTOs and affinity and emits
     `sky://notebook/kernel-registered|updated|removed|affinity`;
-    `EnvironmentProvider::ResolveLanguage`/`ResolveUriScheme` feed
+    `EnvironmentProvider::ResolveLanguage`/`ResolveURIScheme` feed
     `InitializationData`; `TerminalProvider` sends `$acceptDefaultProfile` at
     [Cocoon][Cocoon] 🦋 connect (`SendDefaultProfileAtInit`);
     `Providers::AsExternalUri` returns the shared `Components` reply and opens
@@ -980,10 +980,10 @@ Route branches in the boot path:
   `CocoonNode`, `GroveWASM`, `WebWorker` and `None`. [Mountain][Mountain] ⛰️
   serves the generic `Vine.RendererService`
   (`Call`/`Notify`/`Cancel`/`OpenStream`/`Watch`) on the shared router; Wind/Sky
-  select `GrpcChannelClient`. `Server`/`RemoteWeb` keep `ServerWS`, `Desktop`
+  select `gRPCChannelClient`. `Server`/`RemoteWeb` keep `ServerWS`, `Desktop`
   keeps `ElectronIPC`, `None` keeps `WebSocketDirect`/`None`, and Node routes
   keep `WebSocketDirect`/`None`. `Initialize` accepts HTTP/1.1 and installs
-  `GrpcWebLayer` (binary gRPC-Web + CORS preflight/headers + trailer frame;
+  `gRPCWebLayer` (binary gRPC-Web + CORS preflight/headers + trailer frame;
   `application/grpc-web-text` is 415), and the Tauri window injects the
   endpoint/session token/shell into the renderer globals (`__LAND_GRPC_*`).
   Every gRPC route requires `RouteCocoon` (including

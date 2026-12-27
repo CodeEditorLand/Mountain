@@ -25,10 +25,10 @@ fn Fn() {
 		),
 		(Wire::Local_PTY_Dispose, vec![json!(7)]),
 		(Wire::Local_PTY_Get_Backend_OS, Vec::new()),
-		(Wire::Local_PTY_Get_Cwd, vec![json!(7)]),
+		(Wire::Local_PTY_Get_CWD, vec![json!(7)]),
 		(Wire::Local_PTY_Get_Default_System_Shell, Vec::new()),
 		(Wire::Local_PTY_Get_Environment, Vec::new()),
-		(Wire::Local_PTY_Get_Initial_Cwd, vec![json!(7)]),
+		(Wire::Local_PTY_Get_Initial_CWD, vec![json!(7)]),
 		(Wire::Local_PTY_Get_Latency, Vec::new()),
 		(Wire::Local_PTY_Get_Performance_Marks, Vec::new()),
 		(Wire::Local_PTY_Get_Profiles, Vec::new()),
@@ -59,7 +59,7 @@ fn Fn() {
 		(Wire::Local_PTY_Free_Port_Kill_Process, vec![json!(3000)]),
 		(Wire::Local_PTY_Revive_Terminal_Processes, vec![json!([{ "id":7 }])]),
 		(Wire::Local_PTY_Set_Active, vec![json!(7)]),
-		(Wire::Local_PTY_Set_Cwd, vec![json!(7), json!("/tmp/land")]),
+		(Wire::Local_PTY_Set_CWD, vec![json!(7), json!("/tmp/land")]),
 		(Wire::Local_PTY_Set_Interacted, vec![json!({ "id":7 })]),
 		(Wire::Local_PTY_Set_Shell_Integration_Active, vec![json!(7)]),
 		(Wire::Local_PTY_Shell_Execution_End, vec![json!({ "id":7 })]),
@@ -73,7 +73,7 @@ fn Fn() {
 		(Wire::Process_Get_CPU_Info, Vec::new()),
 		(Wire::Process_Get_Exec_Path, Vec::new()),
 		(Wire::Process_Get_Memory_Info, Vec::new()),
-		(Wire::Process_Get_Pid, Vec::new()),
+		(Wire::Process_Get_PID, Vec::new()),
 		(Wire::Process_Get_Platform, Vec::new()),
 		(Wire::Terminal_Create, vec![json!({ "shellPath":"pwsh" })]),
 		(Wire::Terminal_Dispose, vec![json!(7)]),
@@ -95,60 +95,60 @@ fn Fn() {
 	for (WireName, Expected) in [
 		(
 			Wire::Local_PTY_Accept_Detach_Instance_Reply,
-			Command::Enum::LocalPtyAcceptDetachInstanceReply,
+			Command::Enum::LocalPTYAcceptDetachInstanceReply,
 		),
 		(
 			Wire::Local_PTY_Acknowledge_Data_Event,
-			Command::Enum::LocalPtyAcknowledgeDataEvent,
+			Command::Enum::LocalPTYAcknowledgeDataEvent,
 		),
-		(Wire::Local_PTY_Get_Backend_OS, Command::Enum::LocalPtyGetBackendOS),
+		(Wire::Local_PTY_Get_Backend_OS, Command::Enum::LocalPTYGetBackendOS),
 		(
 			Wire::Local_PTY_Get_Default_System_Shell,
-			Command::Enum::LocalPtyGetDefaultSystemShell,
+			Command::Enum::LocalPTYGetDefaultSystemShell,
 		),
 		(
 			Wire::Local_PTY_Get_Environment,
-			Command::Enum::LocalPtyGetEnvironment,
+			Command::Enum::LocalPTYGetEnvironment,
 		),
-		(Wire::Local_PTY_Get_Latency, Command::Enum::LocalPtyGetLatency),
+		(Wire::Local_PTY_Get_Latency, Command::Enum::LocalPTYGetLatency),
 		(
 			Wire::Local_PTY_Get_Performance_Marks,
-			Command::Enum::LocalPtyGetPerformanceMarks,
+			Command::Enum::LocalPTYGetPerformanceMarks,
 		),
-		(Wire::Local_PTY_Get_Profiles, Command::Enum::LocalPtyGetProfiles),
-		(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPtyGetWslPath),
+		(Wire::Local_PTY_Get_Profiles, Command::Enum::LocalPTYGetProfiles),
+		(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPTYGetWslPath),
 		(
 			Wire::Local_PTY_Orphan_Question_Reply,
-			Command::Enum::LocalPtyOrphanQuestionReply,
+			Command::Enum::LocalPTYOrphanQuestionReply,
 		),
 		(
 			Wire::Local_PTY_Reduce_Connection_Grace_Time,
-			Command::Enum::LocalPtyReduceConnectionGraceTime,
+			Command::Enum::LocalPTYReduceConnectionGraceTime,
 		),
 		(
 			Wire::Local_PTY_Request_Detach_Instance,
-			Command::Enum::LocalPtyRequestDetachInstance,
+			Command::Enum::LocalPTYRequestDetachInstance,
 		),
 		(
 			Wire::Local_PTY_Set_Next_Command_ID,
-			Command::Enum::LocalPtySetNextCommandId,
+			Command::Enum::LocalPTYSetNextCommandID,
 		),
 		(
 			Wire::Local_PTY_Set_Parent_Window,
-			Command::Enum::LocalPtySetParentWindow,
+			Command::Enum::LocalPTYSetParentWindow,
 		),
 		(
 			Wire::Local_PTY_Set_Unicode_Version,
-			Command::Enum::LocalPtySetUnicodeVersion,
+			Command::Enum::LocalPTYSetUnicodeVersion,
 		),
-		(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPtyShutdownAll),
-		(Wire::Local_PTY_Update_Icon, Command::Enum::LocalPtyUpdateIcon),
-		(Wire::Local_PTY_Update_Title, Command::Enum::LocalPtyUpdateTitle),
+		(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPTYShutdownAll),
+		(Wire::Local_PTY_Update_Icon, Command::Enum::LocalPTYUpdateIcon),
+		(Wire::Local_PTY_Update_Title, Command::Enum::LocalPTYUpdateTitle),
 		(Wire::Process_Get_Arch, Command::Enum::ProcessGetArch),
-		(Wire::Process_Get_CPU_Info, Command::Enum::ProcessGetCpuInfo),
+		(Wire::Process_Get_CPU_Info, Command::Enum::ProcessGetCPUInfo),
 		(Wire::Process_Get_Exec_Path, Command::Enum::ProcessGetExecPath),
 		(Wire::Process_Get_Memory_Info, Command::Enum::ProcessGetMemoryInfo),
-		(Wire::Process_Get_Pid, Command::Enum::ProcessGetPid),
+		(Wire::Process_Get_PID, Command::Enum::ProcessGetPID),
 		(Wire::Process_Get_Platform, Command::Enum::ProcessGetPlatform),
 		(
 			Wire::Window_Get_Active_Window_Count,
@@ -168,7 +168,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Spawn, &[]),
-		Command::Enum::LocalPtySpawn { options:Value::Null }
+		Command::Enum::LocalPTYSpawn { options:Value::Null }
 	);
 
 	let Options = json!({ "args":["-NoLogo"], "shellPath":"pwsh" });
@@ -180,7 +180,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Spawn, &[Options.clone()]),
-		Command::Enum::LocalPtySpawn { options:Options.clone() }
+		Command::Enum::LocalPTYSpawn { options:Options.clone() }
 	);
 
 	// --- sendText family: required u64 id + optional string text ---
@@ -189,13 +189,13 @@ fn Fn() {
 			Command::Enum::TerminalSendText { terminal_id, text }
 		}),
 		(Wire::Local_PTY_Input, |terminal_id, text| {
-			Command::Enum::LocalPtyInput { terminal_id, text }
+			Command::Enum::LocalPTYInput { terminal_id, text }
 		}),
 		(Wire::Local_PTY_Process_Binary, |terminal_id, text| {
-			Command::Enum::LocalPtyProcessBinary { terminal_id, text }
+			Command::Enum::LocalPTYProcessBinary { terminal_id, text }
 		}),
 		(Wire::Local_PTY_Write, |terminal_id, text| {
-			Command::Enum::LocalPtyWrite { terminal_id, text }
+			Command::Enum::LocalPTYWrite { terminal_id, text }
 		}),
 	];
 
@@ -249,10 +249,10 @@ fn Fn() {
 			Command::Enum::TerminalDispose { terminal_id }
 		}),
 		(Wire::Local_PTY_Dispose, |terminal_id| {
-			Command::Enum::LocalPtyDispose { terminal_id }
+			Command::Enum::LocalPTYDispose { terminal_id }
 		}),
 		(Wire::Local_PTY_Shutdown, |terminal_id| {
-			Command::Enum::LocalPtyShutdown { terminal_id }
+			Command::Enum::LocalPTYShutdown { terminal_id }
 		}),
 	];
 
@@ -350,40 +350,40 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Create_Process, &PositionalCreate),
-		Command::Enum::LocalPtyCreateProcess {
+		Command::Enum::LocalPTYCreateProcess {
 			arguments:PositionalCreate.clone(),
 		}
 	);
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Create_Process, &[]),
-		Command::Enum::LocalPtyCreateProcess { arguments:Vec::new() }
+		Command::Enum::LocalPTYCreateProcess { arguments:Vec::new() }
 	);
 
 	// --- localPty:resize carries object or positional arguments verbatim ---
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Resize, &[]),
-		Command::Enum::LocalPtyResize { arguments:Vec::new() }
+		Command::Enum::LocalPTYResize { arguments:Vec::new() }
 	);
 
 	let ObjectResize = vec![json!({ "id":7, "cols":120, "rows":40 })];
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Resize, &ObjectResize),
-		Command::Enum::LocalPtyResize { arguments:ObjectResize.clone() }
+		Command::Enum::LocalPTYResize { arguments:ObjectResize.clone() }
 	);
 
 	let PositionalResize = vec![json!(7), json!(120), json!(40)];
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Resize, &PositionalResize),
-		Command::Enum::LocalPtyResize { arguments:PositionalResize.clone() }
+		Command::Enum::LocalPTYResize { arguments:PositionalResize.clone() }
 	);
 
 	// --- localPty:setTerminalLayoutInfo: optional JSON payload ---
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Set_Terminal_Layout_Info, &[]),
-		Command::Enum::LocalPtySetTerminalLayoutInfo { payload:Value::Null }
+		Command::Enum::LocalPTYSetTerminalLayoutInfo { payload:Value::Null }
 	);
 
 	let Layout =
@@ -391,22 +391,22 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Set_Terminal_Layout_Info, &[Layout.clone()]),
-		Command::Enum::LocalPtySetTerminalLayoutInfo { payload:Layout.clone() }
+		Command::Enum::LocalPTYSetTerminalLayoutInfo { payload:Layout.clone() }
 	);
 
 	// --- literal localPty atoms: lenient ids, signals and defaults ---
 	for (WireName, Expected) in [
 		(
-			Wire::Local_PTY_Get_Cwd,
-			Command::Enum::LocalPtyGetCwd { terminal_id:0 },
+			Wire::Local_PTY_Get_CWD,
+			Command::Enum::LocalPTYGetCWD { terminal_id:0 },
 		),
 		(
-			Wire::Local_PTY_Get_Initial_Cwd,
-			Command::Enum::LocalPtyGetInitialCwd { terminal_id:0 },
+			Wire::Local_PTY_Get_Initial_CWD,
+			Command::Enum::LocalPTYGetInitialCWD { terminal_id:0 },
 		),
 		(
 			Wire::Local_PTY_Clear_Buffer,
-			Command::Enum::LocalPtyClearBuffer { terminal_id:0 },
+			Command::Enum::LocalPTYClearBuffer { terminal_id:0 },
 		),
 	] {
 		assert_eq!(DecodeOk(WireName, &[]), Expected);
@@ -417,23 +417,23 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		DecodeOk(Wire::Local_PTY_Get_Cwd, &[json!(7)]),
-		Command::Enum::LocalPtyGetCwd { terminal_id:7 }
+		DecodeOk(Wire::Local_PTY_Get_CWD, &[json!(7)]),
+		Command::Enum::LocalPTYGetCWD { terminal_id:7 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Local_PTY_Get_Initial_Cwd, &[json!(7), json!("extra")]),
-		Command::Enum::LocalPtyGetInitialCwd { terminal_id:7 }
+		DecodeOk(Wire::Local_PTY_Get_Initial_CWD, &[json!(7), json!("extra")]),
+		Command::Enum::LocalPTYGetInitialCWD { terminal_id:7 }
 	);
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Clear_Buffer, &[json!(7)]),
-		Command::Enum::LocalPtyClearBuffer { terminal_id:7 }
+		Command::Enum::LocalPTYClearBuffer { terminal_id:7 }
 	);
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), json!("SIGINT")]),
-		Command::Enum::LocalPtySendSignal {
+		Command::Enum::LocalPTYSendSignal {
 			terminal_id:7,
 			signal:"SIGINT".to_string(),
 		}
@@ -441,7 +441,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), json!(15)]),
-		Command::Enum::LocalPtySendSignal {
+		Command::Enum::LocalPTYSendSignal {
 			terminal_id:7,
 			signal:"15".to_string(),
 		}
@@ -449,7 +449,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), json!(-15)]),
-		Command::Enum::LocalPtySendSignal {
+		Command::Enum::LocalPTYSendSignal {
 			terminal_id:7,
 			signal:String::new(),
 		}
@@ -457,7 +457,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Send_Signal, &[]),
-		Command::Enum::LocalPtySendSignal {
+		Command::Enum::LocalPTYSendSignal {
 			terminal_id:0,
 			signal:String::new(),
 		}
@@ -474,12 +474,12 @@ fn Fn() {
 	] {
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Start, &Arguments),
-			Command::Enum::LocalPtyStart { terminal_id:Expected }
+			Command::Enum::LocalPTYStart { terminal_id:Expected }
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Free_Port_Kill_Process, &Arguments),
-			Command::Enum::LocalPtyFreePortKillProcess { port:Expected }
+			Command::Enum::LocalPTYFreePortKillProcess { port:Expected }
 		);
 	}
 
@@ -488,14 +488,14 @@ fn Fn() {
 			Wire::Local_PTY_Revive_Terminal_Processes,
 			&[json!([{ "id":7 }]), json!("en-US")]
 		),
-		Command::Enum::LocalPtyReviveTerminalProcesses {
+		Command::Enum::LocalPTYReviveTerminalProcesses {
 			arguments:vec![json!([{ "id":7 }]), json!("en-US")],
 		}
 	);
 
 	assert_eq!(
 		DecodeOk(Wire::Local_PTY_Revive_Terminal_Processes, &[]),
-		Command::Enum::LocalPtyReviveTerminalProcesses { arguments:Vec::new() }
+		Command::Enum::LocalPTYReviveTerminalProcesses { arguments:Vec::new() }
 	);
 
 	for (Arguments, Expected) in [
@@ -508,7 +508,7 @@ fn Fn() {
 	] {
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Set_Active, &Arguments),
-			Command::Enum::LocalPtySetActive { terminal_id:Expected }
+			Command::Enum::LocalPTYSetActive { terminal_id:Expected }
 		);
 	}
 
@@ -522,13 +522,13 @@ fn Fn() {
 	] {
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Set_Shell_Integration_Active, &Arguments),
-			Command::Enum::LocalPtySetShellIntegrationActive {
+			Command::Enum::LocalPTYSetShellIntegrationActive {
 				terminal_id:Expected,
 			}
 		);
 	}
 
-	for (Arguments, ExpectedTerminal, ExpectedCwd) in [
+	for (Arguments, ExpectedTerminal, ExpectedCWD) in [
 		(Vec::new(), 0i64, String::new()),
 		(vec![json!(-1)], -1, String::new()),
 		(vec![json!("7"), json!("/tmp")], 0, "/tmp".to_string()),
@@ -540,10 +540,10 @@ fn Fn() {
 		),
 	] {
 		assert_eq!(
-			DecodeOk(Wire::Local_PTY_Set_Cwd, &Arguments),
-			Command::Enum::LocalPtySetCwd {
+			DecodeOk(Wire::Local_PTY_Set_CWD, &Arguments),
+			Command::Enum::LocalPTYSetCWD {
 				terminal_id:ExpectedTerminal,
-				cwd:ExpectedCwd,
+				cwd:ExpectedCWD,
 			}
 		);
 	}
@@ -563,17 +563,17 @@ fn Fn() {
 			DecodeOk(WireName, &[]),
 			match WireName {
 				Wire::Local_PTY_Set_Interacted => {
-					Command::Enum::LocalPtySetInteracted { payload:Value::Null }
+					Command::Enum::LocalPTYSetInteracted { payload:Value::Null }
 				},
 
 				Wire::Local_PTY_Shell_Execution_Start => {
-					Command::Enum::LocalPtyShellExecutionStart {
+					Command::Enum::LocalPTYShellExecutionStart {
 						payload:Value::Null,
 					}
 				},
 
 				_ =>
-					Command::Enum::LocalPtyShellExecutionEnd {
+					Command::Enum::LocalPTYShellExecutionEnd {
 						payload:Value::Null,
 					},
 			}
@@ -583,17 +583,17 @@ fn Fn() {
 			DecodeOk(WireName, &[Payload.clone(), json!("ignored")]),
 			match WireName {
 				Wire::Local_PTY_Set_Interacted => {
-					Command::Enum::LocalPtySetInteracted { payload:Payload }
+					Command::Enum::LocalPTYSetInteracted { payload:Payload }
 				},
 
 				Wire::Local_PTY_Shell_Execution_Start => {
-					Command::Enum::LocalPtyShellExecutionStart {
+					Command::Enum::LocalPTYShellExecutionStart {
 						payload:Payload,
 					}
 				},
 
 				_ =>
-					Command::Enum::LocalPtyShellExecutionEnd { payload:Payload },
+					Command::Enum::LocalPTYShellExecutionEnd { payload:Payload },
 			}
 		);
 	}
@@ -618,7 +618,7 @@ fn Fn() {
 	] {
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Update_Property, &Arguments),
-			Command::Enum::LocalPtyUpdateProperty {
+			Command::Enum::LocalPTYUpdateProperty {
 				terminal_id:ExpectedTerminal,
 				property_id:ExpectedProperty,
 				value:ExpectedValue,
@@ -630,12 +630,12 @@ fn Fn() {
 	for (WireName, Expected) in [
 		(
 			Wire::Local_PTY_Get_Terminal_Layout_Info,
-			Command::Enum::LocalPtyGetTerminalLayoutInfo,
+			Command::Enum::LocalPTYGetTerminalLayoutInfo,
 		),
-		(Wire::Local_PTY_List_Processes, Command::Enum::LocalPtyListProcesses),
+		(Wire::Local_PTY_List_Processes, Command::Enum::LocalPTYListProcesses),
 		(
 			Wire::Local_PTY_Serialize_Terminal_State,
-			Command::Enum::LocalPtySerializeTerminalState,
+			Command::Enum::LocalPTYSerializeTerminalState,
 		),
 	] {
 		assert_eq!(DecodeOk(WireName, &[]), Expected);

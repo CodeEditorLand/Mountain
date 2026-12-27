@@ -503,8 +503,8 @@
 		{
 			"FunctionName": "Fn",
 			"WireName": "git:shared:resolveCwd",
-			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Shared/ResolveCwd.rs",
-			"Module": "SourceControl::Git::Shared::ResolveCwd"
+			"File": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Shared/ResolveCWD.rs",
+			"Module": "SourceControl::Git::Shared::ResolveCWD"
 		},
 		{
 			"FunctionName": "Fn",

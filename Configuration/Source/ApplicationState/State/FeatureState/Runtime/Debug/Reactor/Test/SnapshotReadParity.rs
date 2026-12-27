@@ -11,7 +11,7 @@ async fn Fn() {
 	assert!(State.Registry.Snapshot().DebugConfigurationProviders.is_empty());
 
 	assert!(
-		State.Pending.Read(|Snapshot| Snapshot.PendingDapRequests.is_empty())
+		State.Pending.Read(|Snapshot| Snapshot.PendingDAPRequests.is_empty())
 	);
 
 	let Session = DebugSessionEntry {
@@ -79,9 +79,9 @@ async fn Fn() {
 
 	State.SetResolvedConfiguration("node", json!({ "name": "r" })).await;
 
-	let Seq = State.NextDapSequence().await;
+	let Seq = State.NextDAPSequence().await;
 
-	let Receiver = State.RegisterPendingDapRequest(Seq).await;
+	let Receiver = State.RegisterPendingDAPRequest(Seq).await;
 
 	// Session getters match the latest immutable session snapshot.
 	{
@@ -232,22 +232,22 @@ async fn Fn() {
 	assert!(
 		State
 			.Pending
-			.Read(|Snapshot| Snapshot.PendingDapRequests.contains(&Seq))
+			.Read(|Snapshot| Snapshot.PendingDAPRequests.contains(&Seq))
 	);
 
-	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDapSeq), 2);
+	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDAPSeq), 2);
 
 	let Message = json!({ "request_seq": Seq, "type": "response" });
 
-	assert!(State.ResolvePendingDapRequest(Seq, &Message).await);
+	assert!(State.ResolvePendingDAPRequest(Seq, &Message).await);
 
 	assert_eq!(Receiver.await.expect("resolved"), Message);
 
 	assert!(
-		State.Pending.Read(|Snapshot| Snapshot.PendingDapRequests.is_empty())
+		State.Pending.Read(|Snapshot| Snapshot.PendingDAPRequests.is_empty())
 	);
 
-	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDapSeq), 2);
+	assert_eq!(State.Pending.Read(|Snapshot| Snapshot.NextDAPSeq), 2);
 
 	// A stale snapshot taken before a write stays immutable.
 	let Before = State.Sessions.Snapshot();

@@ -7,7 +7,7 @@
 //!   (a missing `value` is `null`); any other payload -> `Err(error text)`
 //!   using `payload.error` when present, else a fixed fallback sentence.
 //! - `MUST` decode identically on both result transports: the localhost HTTP
-//!   callback (`Http`) and the CSP-safe Tauri relay command (`ResultCommand`)
+//!   callback (`HTTP`) and the CSP-safe Tauri relay command (`ResultCommand`)
 //!   both call this one function (mechanism: single implementation).
 //!
 //! ## Limits

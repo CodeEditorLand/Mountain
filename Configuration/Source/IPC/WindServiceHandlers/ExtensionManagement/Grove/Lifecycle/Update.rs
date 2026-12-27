@@ -26,7 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		return Ok(ResultOf::Fn(
 			false,
 			None,
-			Some("update payload requires serviceId".to_string()),
+			Some("update payload requires serviceID".to_string()),
 		));
 	};
 

@@ -39,18 +39,18 @@ impl PendingReactor {
 
 		Snapshot:Latest<Arc<PendingSnapshot>>,
 	) -> Self {
-		Self { Pending:BBTreeMap::new(), NextSeq:Initial.NextDapSeq, Snapshot }
+		Self { Pending:BBTreeMap::new(), NextSeq:Initial.NextDAPSeq, Snapshot }
 	}
 
 	/// Publishes a new immutable snapshot of the pending ids and next
 	/// sequence.
 	fn Publish(&self) {
-		let Ids:BBTreeSet<u64> = self.Pending.keys().copied().collect();
+		let IDs:BBTreeSet<u64> = self.Pending.keys().copied().collect();
 
 		self.Snapshot.publish(Arc::new(PendingSnapshot {
-			PendingDapRequests:Ids,
+			PendingDAPRequests:IDs,
 
-			NextDapSeq:self.NextSeq,
+			NextDAPSeq:self.NextSeq,
 		}));
 	}
 }

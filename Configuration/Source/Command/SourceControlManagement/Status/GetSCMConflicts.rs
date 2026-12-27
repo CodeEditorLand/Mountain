@@ -8,7 +8,7 @@
 //!   path with sorted, deduplicated index stages.
 //! - `MUST` read stage numbers from the third whitespace field of each
 //!   NUL-separated entry and ignore entries without a tab or a positive stage.
-//! - Refuses a missing workspace folder via `Support::RepositoryCwd::Cwd::Fn`,
+//! - Refuses a missing workspace folder via `Support::RepositoryCWD::CWD::Fn`,
 //!   `RunGit` failures, and a non-zero git exit with git's stderr (or `git
 //!   ls-files -u exited with code <N>` when stderr is empty) (mechanism:
 //!   `Result`).
@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - `ProviderIdentifier` is only logged; the command reads the workspace
-//!   repository resolved by `Support::RepositoryCwd::Cwd::Fn`.
+//!   repository resolved by `Support::RepositoryCWD::CWD::Fn`.
 //! - Does not resolve conflict contents or markers; only index stage presence.
 
 #[command]
@@ -37,12 +37,12 @@ pub async fn GetSCMConflicts(
 		ProviderIdentifier
 	);
 
-	let Cwd = RepositoryCwd::Fn(State.inner())?;
+	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec!["ls-files".into(), "-u".into(), "-z".into()];
 
 	let (ExitCode, Stdout, Stderr) =
-		RunGit::Fn::Fn("scm:conflicts", &Args, Some(&Cwd)).await?;
+		RunGit::Fn::Fn("scm:conflicts", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return Err(if Stderr.trim().is_empty() {
@@ -116,7 +116,7 @@ use tauri::{State, command};
 
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
-	Command::SourceControlManagement::Support::RepositoryCwd::Cwd as RepositoryCwd,
+	Command::SourceControlManagement::Support::RepositoryCWD::CWD as RepositoryCWD,
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::RunGit,
 	dev_log,
 };

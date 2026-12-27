@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Text(String)` carries a string or path argument in its string form.
-//! - `Json(Value)` carries a `Json` argument verbatim.
+//! - `JSON(Value)` carries a `JSON` argument verbatim.
 //! - `Bool(bool)` carries a validated boolean flag; an optional non-bool value
 //!   decodes as `false` to match the handlers' `Flagged` + `Default` reads.
 //! - `Number(Number)` carries a validated JSON number.
@@ -21,7 +21,7 @@ pub enum Enum {
 	Text(String),
 
 	/// JSON value carried verbatim.
-	Json(serde_json::Value),
+	JSON(serde_json::Value),
 
 	/// Decoded boolean flag.
 	Bool(bool),

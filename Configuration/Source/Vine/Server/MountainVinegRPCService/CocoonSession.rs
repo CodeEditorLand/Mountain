@@ -14,9 +14,9 @@
 //!   `cancel_operation`; `Response` frames are logged and ignored. Stream end
 //!   cancels tracked operations, aborts and joins every task, removes the
 //!   `CHANNEL_REGISTRY` entry and logs the close.
-//! - Under `ReactorRpc`, request and notification results are never discarded:
+//! - Under `ReactorRPC`, request and notification results are never discarded:
 //!   a notification error is recorded as `Failed` in the bounded
-//!   `ReactorRpc::Observe` registry, counted at the transport boundary and
+//!   `ReactorRPC::Observe` registry, counted at the transport boundary and
 //!   logged with method/status while the session keeps running; a request
 //!   answered with an in-band `RPCError` frame or a gRPC `Status` error is
 //!   recorded in the registry (`Failed`, or `Unknown`/`Gap` for `-32601`),
@@ -37,7 +37,7 @@
 //!   response instead of replacing the tracked operation.
 //! - Notifications beyond `MaxPendingNotifications` are dropped with a warning;
 //!   notifications are bounded but have no response or cancel token.
-//! - Without `ReactorRpc` dispatcher results are discarded exactly as before
+//! - Without `ReactorRPC` dispatcher results are discarded exactly as before
 //!   and no boundary accounting is compiled.
 //! - Boundary counters are cumulative in-process atomics only; they retain no
 //!   per-method history and never reset.
@@ -124,7 +124,7 @@ impl Struct {
 	fn Reap(&mut self) {
 		while let Some(Result_) = self.Tasks.try_join_next() {
 			if let Err(Error) = Result_ {
-				#[cfg(feature = "ReactorRpc")]
+				#[cfg(feature = "ReactorRPC")]
 				super::SpawnCocoonChannelReadPump::Boundary::Task_Abnormal(
 					super::SpawnCocoonChannelReadPump::Boundary::Shared(),
 				);
@@ -149,7 +149,7 @@ impl Struct {
 		};
 
 		if self.OutTx.send(Frame).await.is_err() {
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
 				super::SpawnCocoonChannelReadPump::Boundary::Outbound_Failed(
 					super::SpawnCocoonChannelReadPump::Boundary::Shared(),
@@ -177,7 +177,7 @@ impl Struct {
 	) {
 		let RequestIdentifier = RequestData.request_identifier;
 
-		#[cfg(feature = "ReactorRpc")]
+		#[cfg(feature = "ReactorRPC")]
 		let Method = RequestData.method.clone();
 
 		let Inserted = {
@@ -203,14 +203,14 @@ impl Struct {
 				}
 			);
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			super::SpawnCocoonChannelReadPump::Boundary::Request_Rejected(
 				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
 				&Method,
 			);
 
 			self.Send_Response(GenericResponse {
-				error:Some(RpcError {
+				error:Some(RPCError {
 					code:-32000,
 
 					data:Vec::new(),
@@ -264,7 +264,7 @@ impl Struct {
 			let DispatchResult =
 				Service.process_cocoon_request(Request::new(RequestData)).await;
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			match &DispatchResult {
 				Ok(gRPCResponse) => {
 					if let Some(Error) = &gRPCResponse.get_ref().error {
@@ -303,7 +303,7 @@ impl Struct {
 
 						Err(Status) => {
 							GenericResponse {
-								error:Some(RpcError {
+								error:Some(RPCError {
 									code:Status.code() as i32,
 
 									data:Vec::new(),
@@ -321,7 +321,7 @@ impl Struct {
 				.await
 				.is_err()
 			{
-				#[cfg(feature = "ReactorRpc")]
+				#[cfg(feature = "ReactorRPC")]
 				{
 					super::SpawnCocoonChannelReadPump::Boundary::Outbound_Failed(
 						super::SpawnCocoonChannelReadPump::Boundary::Shared(),
@@ -367,7 +367,7 @@ impl Struct {
 				Notification.method
 			);
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			super::SpawnCocoonChannelReadPump::Boundary::Notification_Dropped(
 				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
 				&Notification.method,
@@ -382,10 +382,10 @@ impl Struct {
 
 		let Pending = self.PendingNotifications.clone();
 
-		#[cfg(feature = "ReactorRpc")]
+		#[cfg(feature = "ReactorRPC")]
 		let ChannelID = self.ChannelID;
 
-		#[cfg(feature = "ReactorRpc")]
+		#[cfg(feature = "ReactorRPC")]
 		let Method = Notification.method.clone();
 
 		self.Tasks.spawn(async move {
@@ -403,7 +403,7 @@ impl Struct {
 				return;
 			};
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
 				let Result_ = Service
 					.send_cocoon_notification(Request::new(Notification))
@@ -420,7 +420,7 @@ impl Struct {
 				);
 			}
 
-			#[cfg(not(feature = "ReactorRpc"))]
+			#[cfg(not(feature = "ReactorRPC"))]
 			{
 				let _ = Service
 					.send_cocoon_notification(Request::new(Notification))
@@ -550,7 +550,7 @@ use Vine::Generated::{
 	GenericNotification,
 	GenericRequest,
 	GenericResponse,
-	RpcError,
+	RPCError,
 	envelope::Payload,
 	mountain_service_server::MountainService as _,
 };

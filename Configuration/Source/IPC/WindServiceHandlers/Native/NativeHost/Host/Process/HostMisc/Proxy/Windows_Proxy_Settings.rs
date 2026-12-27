@@ -23,11 +23,11 @@
 //!   credentials.
 //! - `Config(Settings) -> Value`: answers the `@vscode/os-proxy-resolver`
 //!   native-host config shape (`autoDetect`, `configuredPac`, `pac`,
-//!   `platform`, `staticRules`, `wpadDhcp`, `wpadDns`). Each enabled
+//!   `platform`, `staticRules`, `wpadDhcp`, `wpadDNS`). Each enabled
 //!   `platform.http`/`https`/`socks` entry adds `username`/`password` when the
 //!   selected `ProxyServer` endpoint embedded credentials.
-//! - `Pac_Kind(Url) -> Pac_Url_Kind`: classifies an `AutoConfigURL` as `Unset`,
-//!   `Http`, `Https`, `File` or `Invalid` without fetching it.
+//! - `Pac_Kind(Url) -> Pac_URL_Kind`: classifies an `AutoConfigURL` as `Unset`,
+//!   `HTTP`, `HTTPS`, `File` or `Invalid` without fetching it.
 //!
 //! ## Limits
 //!
@@ -37,7 +37,7 @@
 //!   `configuredPac.state = "unknown"`, `pac.kind`, `pac.source =
 //!   "configured"`, `content = null`) but never downloaded or evaluated: there
 //!   is no JavaScript engine dependency in this crate to run `FindProxyForURL`.
-//!   `wpadDhcp`/`wpadDns` report `{ "state": "unsupported" }` because no DHCP
+//!   `wpadDhcp`/`wpadDNS` report `{ "state": "unsupported" }` because no DHCP
 //!   or DNS WPAD probe runs.
 //! - Credentials come only from `ProxyServer` userinfo (not from Windows
 //!   Credential Manager); they are returned to the native-host caller in
@@ -124,15 +124,15 @@ pub(crate) struct Credentials {
 
 /// How a configured `AutoConfigURL` is addressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Pac_Url_Kind {
+pub(crate) enum Pac_URL_Kind {
 	/// No `AutoConfigURL` is configured.
 	Unset,
 
 	/// `http://` PAC URL.
-	Http,
+	HTTP,
 
 	/// `https://` PAC URL.
-	Https,
+	HTTPS,
 
 	/// `file://` PAC URL.
 	File,
@@ -142,41 +142,41 @@ pub(crate) enum Pac_Url_Kind {
 }
 
 /// Classifies a configured `AutoConfigURL` without fetching or evaluating it.
-pub(crate) fn Pac_Kind(Url:&str) -> Pac_Url_Kind {
+pub(crate) fn Pac_Kind(Url:&str) -> Pac_URL_Kind {
 	let Url = Url.trim();
 
 	if Url.is_empty() {
-		return Pac_Url_Kind::Unset;
+		return Pac_URL_Kind::Unset;
 	}
 
 	if Url.chars().any(|C| C.is_whitespace() || C.is_control()) {
-		return Pac_Url_Kind::Invalid;
+		return Pac_URL_Kind::Invalid;
 	}
 
 	let Lower = Url.to_ascii_lowercase();
 
 	let (Kind, Rest) = if let Some(Rest) = Lower.strip_prefix("https://") {
-		(Pac_Url_Kind::Https, Rest)
+		(Pac_URL_Kind::HTTPS, Rest)
 	} else if let Some(Rest) = Lower.strip_prefix("http://") {
-		(Pac_Url_Kind::Http, Rest)
+		(Pac_URL_Kind::HTTP, Rest)
 	} else if let Some(Rest) = Lower.strip_prefix("file://") {
-		(Pac_Url_Kind::File, Rest)
+		(Pac_URL_Kind::File, Rest)
 	} else {
-		return Pac_Url_Kind::Invalid;
+		return Pac_URL_Kind::Invalid;
 	};
 
 	if Rest.is_empty() {
-		return Pac_Url_Kind::Invalid;
+		return Pac_URL_Kind::Invalid;
 	}
 
-	if Kind != Pac_Url_Kind::File {
+	if Kind != Pac_URL_Kind::File {
 		if Rest
 			.split(|C:char| C == '/' || C == '?' || C == '#')
 			.next()
 			.unwrap_or("")
 			.is_empty()
 		{
-			return Pac_Url_Kind::Invalid;
+			return Pac_URL_Kind::Invalid;
 		}
 	}
 
@@ -184,17 +184,17 @@ pub(crate) fn Pac_Kind(Url:&str) -> Pac_Url_Kind {
 }
 
 /// Stable string name for a PAC URL classification.
-fn Pac_Kind_Name(Kind:Pac_Url_Kind) -> &'static str {
+fn Pac_Kind_Name(Kind:Pac_URL_Kind) -> &'static str {
 	match Kind {
-		Pac_Url_Kind::Unset => "none",
+		Pac_URL_Kind::Unset => "none",
 
-		Pac_Url_Kind::Http => "http",
+		Pac_URL_Kind::HTTP => "http",
 
-		Pac_Url_Kind::Https => "https",
+		Pac_URL_Kind::HTTPS => "https",
 
-		Pac_Url_Kind::File => "file",
+		Pac_URL_Kind::File => "file",
 
-		Pac_Url_Kind::Invalid => "invalid",
+		Pac_URL_Kind::Invalid => "invalid",
 	}
 }
 
@@ -438,7 +438,7 @@ pub(crate) fn Entries(
 		return vec![json!({ "kind": "DIRECT" })];
 	}
 
-	let (Scheme, Host, Port) = super::Env_Proxy::Parse_Url(Url);
+	let (Scheme, Host, Port) = super::Env_Proxy::Parse_URL(Url);
 
 	if super::Proxy_Bypass::Fn(&Settings.ProxyOverride, &Host, Some(Port)) {
 		return vec![json!({ "kind": "DIRECT" })];
@@ -509,7 +509,7 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 			"enabled": Pac_Enabled,
 			"kind": Pac_Name,
 			"state": (match Pac_Kind {
-		Pac_Url_Kind::Unset => "disabled",
+		Pac_URL_Kind::Unset => "disabled",
 
 		// A URL is configured but this host never downloads or evaluates it.
 		_ => "unknown",
@@ -538,7 +538,7 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 		"staticRules": [],
 		// No DHCP or DNS WPAD probe runs in this host.
 		"wpadDhcp": { "state": "unsupported" },
-		"wpadDns": { "state": "unsupported" },
+		"wpadDNS": { "state": "unsupported" },
 	})
 }
 
@@ -550,7 +550,7 @@ mod Test {
 		Config,
 		Entries,
 		Pac_Kind,
-		Pac_Url_Kind,
+		Pac_URL_Kind,
 		Parse_Proxy_Server,
 		Settings,
 		Settings_From_Rows,
@@ -850,25 +850,25 @@ mod Test {
 
 	#[test]
 	fn AutoConfigURL_Is_Detected_And_Reported_Without_Evaluation() {
-		assert_eq!(Pac_Kind(""), Pac_Url_Kind::Unset);
+		assert_eq!(Pac_Kind(""), Pac_URL_Kind::Unset);
 
 		assert_eq!(
 			Pac_Kind("http://wpad.example/proxy.pac"),
-			Pac_Url_Kind::Http
+			Pac_URL_Kind::HTTP
 		);
 
 		assert_eq!(
 			Pac_Kind("HTTPS://wpad.example/proxy.pac"),
-			Pac_Url_Kind::Https
+			Pac_URL_Kind::HTTPS
 		);
 
-		assert_eq!(Pac_Kind("file:///etc/proxy.pac"), Pac_Url_Kind::File);
+		assert_eq!(Pac_Kind("file:///etc/proxy.pac"), Pac_URL_Kind::File);
 
-		assert_eq!(Pac_Kind("ftp://wpad/proxy.pac"), Pac_Url_Kind::Invalid);
+		assert_eq!(Pac_Kind("ftp://wpad/proxy.pac"), Pac_URL_Kind::Invalid);
 
-		assert_eq!(Pac_Kind("http:///proxy.pac"), Pac_Url_Kind::Invalid);
+		assert_eq!(Pac_Kind("http:///proxy.pac"), Pac_URL_Kind::Invalid);
 
-		assert_eq!(Pac_Kind("http://wpad/a b.pac"), Pac_Url_Kind::Invalid);
+		assert_eq!(Pac_Kind("http://wpad/a b.pac"), Pac_URL_Kind::Invalid);
 
 		let Settings = Settings {
 			AutoConfigURL:String::from("http://wpad.example/proxy.pac"),
@@ -894,7 +894,7 @@ mod Test {
 
 		assert_eq!(Value_["wpadDhcp"]["state"], "unsupported");
 
-		assert_eq!(Value_["wpadDns"]["state"], "unsupported");
+		assert_eq!(Value_["wpadDNS"]["state"], "unsupported");
 
 		assert_eq!(
 			Config(&Settings {

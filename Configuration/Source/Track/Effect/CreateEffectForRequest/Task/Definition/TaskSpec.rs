@@ -49,7 +49,7 @@ struct Struct
 		Vec<String>,
 
 	/// Optional working directory.
-	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Cwd:
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) CWD:
 		Option<String>,
 
 	/// Environment overrides.

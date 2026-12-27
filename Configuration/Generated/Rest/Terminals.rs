@@ -21,7 +21,7 @@
 
 pub const TERMINALS: &[(&str, &str, &str, &str, &str, &[&str], &str)] = &[
     (
-        "CliErrorExit",
+        "CLIErrorExit",
         "Mountain",
         "ExitCode",
         "Element/Mountain/Configuration/Source/Binary/Main/Entry.rs:440",
@@ -30,7 +30,7 @@ pub const TERMINALS: &[(&str, &str, &str, &str, &str, &[&str], &str)] = &[
         "cargo test -p Build",
     ),
     (
-        "CliRunErrorExit",
+        "CLIRunErrorExit",
         "Mountain",
         "ExitCode",
         "Element/Mountain/Configuration/Source/Binary/Main/Entry.rs:463",
@@ -150,7 +150,7 @@ pub const TERMINALS: &[(&str, &str, &str, &str, &str, &[&str], &str)] = &[
         "cargo test -p Build",
     ),
     (
-        "SideCarCliErrorExit",
+        "SideCarCLIErrorExit",
         "SideCar",
         "ExitCode",
         "Element/SideCar/Configuration/Source/Main.rs:57",

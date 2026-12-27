@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Classify: inbound method classification
+//! # LibraryMountain::RPC::ReactorRPC::Classify: inbound method classification
 //!
 //! ## Contract
 //!

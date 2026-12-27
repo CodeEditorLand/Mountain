@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Session::Test::CancelUnknownIdIsRejected: cancel unknown id
+//! # LibraryMountain::Vine::Server::RendererService::Session::Test::CancelUnknownIDIsRejected: cancel unknown id
 
 #[test]
 fn Fn() {

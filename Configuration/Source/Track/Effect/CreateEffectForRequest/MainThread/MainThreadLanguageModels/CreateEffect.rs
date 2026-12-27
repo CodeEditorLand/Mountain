@@ -1384,9 +1384,9 @@ pub fn Fn<R:Runtime>(
 				// (`ExtHostAiEmbeddingVector$provideAiEmbeddingVector`) when
 				// no `vscode.lm` embeddings provider matches the model.
 				if Handle.is_none() {
-					for Key in State.AiEmbeddingVectorProviders.Keys() {
+					for Key in State.AIEmbeddingVectorProviders.Keys() {
 						let Matches = State
-							.AiEmbeddingVectorProviders
+							.AIEmbeddingVectorProviders
 							.Get(&Key)
 							.map(|Entry| {
 								Entry.get("model").and_then(Value::as_str)
@@ -1513,7 +1513,7 @@ pub fn Fn<R:Runtime>(
 
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
-						State.AiEmbeddingVectorProviders,
+						State.AIEmbeddingVectorProviders,
 						Insert(
 							Handle.clone(),
 							json!({
@@ -1539,7 +1539,7 @@ pub fn Fn<R:Runtime>(
 					.LanguageModels;
 
 				crate::MainThreadWrite!(
-					State.AiEmbeddingVectorProviders,
+					State.AIEmbeddingVectorProviders,
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1819,7 +1819,7 @@ pub fn Fn<R:Runtime>(
 			})
 		},
 
-		"startAiSettingsSearch" => {
+		"startAISettingsSearch" => {
 			effect!(run_time, {
 				let State = &run_time
 					.Environment
@@ -1841,9 +1841,9 @@ pub fn Fn<R:Runtime>(
 				};
 
 				// Cancellation: Sky reuses the existing
-				// `startAiSettingsSearch` effect with `{ cancel: true, searchId
+				// `startAISettingsSearch` effect with `{ cancel: true, searchId
 				// }` so no new Track claim is needed. The marker is consulted
-				// by `StartAiSettingsSearch` before each provider call.
+				// by `StartAISettingsSearch` before each provider call.
 				let CancelRequested = match &Parameters {
 					Value::Object(Object) => {
 						Object
@@ -1877,13 +1877,13 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if Query.is_empty() {
-					return Err("startAiSettingsSearch failed: missing query"
+					return Err("startAISettingsSearch failed: missing query"
 						.to_string());
 				}
 
 				if State.SettingsSearchProviders.Keys().is_empty() {
 					return Err(
-						"startAiSettingsSearch failed: No settings search \
+						"startAISettingsSearch failed: No settings search \
 						 providers registered"
 							.to_string(),
 					);
@@ -1904,7 +1904,7 @@ pub fn Fn<R:Runtime>(
 					|| json!({ "embeddingsOnly": false, "limit": 5 }),
 				);
 
-				let Started = super::SettingsSearch::StartAiSettingsSearch::Fn(
+				let Started = super::SettingsSearch::StartAISettingsSearch::Fn(
 					&run_time,
 					Query.clone(),
 					Option,

@@ -112,7 +112,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// id instead of spawning a second PTY or emitting a second open.
 		if let Some(ExtHostID) = ExtHostTerminalID.as_deref() {
 			if let Some(ExistingID) = HostIDForExtHostTerminal(ExtHostID) {
-				let ExistingPid = self
+				let ExistingPID = self
 					.ApplicationState
 					.Feature
 					.Terminals
@@ -131,7 +131,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				return Ok(json!({
 					"id": ExistingID,
 					"name": &Name,
-					"pid": ExistingPid,
+					"pid": ExistingPID,
 				}));
 			}
 		}
@@ -547,7 +547,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			OpenedPayloadOf(
 				TerminalIdentifier,
 				&Name,
-				TerminalState.OSProcessIdentifier.map(|Pid| i64::from(Pid)),
+				TerminalState.OSProcessIdentifier.map(|PID| i64::from(PID)),
 				ExtHostTerminalID.as_deref(),
 				&OptionsValue,
 			),
@@ -1034,7 +1034,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		//   2. const pty = new LocalPTY(id, ...)        // POST-await
 		//   3. this._ptys.set(id, pty)                // POST-await
 		// The patched `_connectToDirectProxy` listener for
-		// `_localPtyService.onProcessReady` does
+		// `_localPTYService.onProcessReady` does
 		// `this._ptys.get(e.id)?.handleReady(e.event)`. If we emit
 		// synchronously while CreateTerminal is still inside step (1),
 		// the Tauri event fires before step (3) - `_ptys.get(id)` returns
@@ -1271,10 +1271,10 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						process::{Command as ProcessCommand, Stdio},
 					};
 
-					let PidText = PID.to_string();
+					let PIDText = PID.to_string();
 
 					let _ = ProcessCommand::new("taskkill")
-						.args(["/PID", PidText.as_str(), "/T", "/F"])
+						.args(["/PID", PIDText.as_str(), "/T", "/F"])
 						.stdout(Stdio::null())
 						.stderr(Stdio::null())
 						.creation_flags(0x0800_0000)
@@ -1731,8 +1731,8 @@ struct TerminalDataEvent<'a> {
 /// `Cow` moves its buffer when it is already owned (lossy UTF-8) and allocates
 /// once when it borrowed the chunk (valid UTF-8).
 #[cfg(feature = "ReactorTerminalFanout")]
-fn TerminalProcessDataPayload(Id:u64, Data:std::borrow::Cow<'_, str>) -> Value {
-	Value::Array(vec![Value::from(Id), Value::String(Data.into_owned())])
+fn TerminalProcessDataPayload(ID:u64, Data:std::borrow::Cow<'_, str>) -> Value {
+	Value::Array(vec![Value::from(ID), Value::String(Data.into_owned())])
 }
 
 use std::{
@@ -1834,7 +1834,7 @@ mod TerminalFanoutPayloadTests {
 	}
 
 	#[test]
-	fn ValidUtf8BorrowsTheChunk() {
+	fn ValidUTF8BorrowsTheChunk() {
 		let DataString = String::from_utf8_lossy(b"hello");
 
 		assert!(matches!(DataString, std::borrow::Cow::Borrowed(_)));

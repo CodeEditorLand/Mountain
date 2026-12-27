@@ -248,8 +248,8 @@ enum Recovery {
 /// is simply slow to acknowledge). A dead PID means the recorded port is now
 /// owned by an unrelated process, so the lockfile is stale and must be
 /// recovered instead of exiting during boot.
-fn BusyRecovery(PidAlive:bool) -> Recovery {
-	if PidAlive { Recovery::Secondary } else { Recovery::RecoverStale }
+fn BusyRecovery(PIDAlive:bool) -> Recovery {
+	if PIDAlive { Recovery::Secondary } else { Recovery::RecoverStale }
 }
 
 #[cfg(test)]
@@ -257,12 +257,12 @@ mod Tests {
 	use super::{BusyRecovery, Recovery};
 
 	#[test]
-	fn Busy_With_Live_Pid_Stays_Secondary() {
+	fn Busy_With_Live_PID_Stays_Secondary() {
 		assert_eq!(BusyRecovery(true), Recovery::Secondary);
 	}
 
 	#[test]
-	fn Busy_With_Dead_Pid_Recovers_Stale_Lock() {
+	fn Busy_With_Dead_PID_Recovers_Stale_Lock() {
 		assert_eq!(BusyRecovery(false), Recovery::RecoverStale);
 	}
 }

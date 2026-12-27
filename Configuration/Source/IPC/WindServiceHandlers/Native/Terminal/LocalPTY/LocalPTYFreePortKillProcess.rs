@@ -30,9 +30,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				.await
 			{
 				Ok(O) => {
-					let Pids = String::from_utf8_lossy(&O.stdout);
+					let PIDs = String::from_utf8_lossy(&O.stdout);
 
-					for PID in Pids.split_whitespace() {
+					for PID in PIDs.split_whitespace() {
 						match PID.parse::<u32>() {
 							Ok(P) => {
 								let _ = crate::ProcessManagement::HiddenCommand::Tokio("kill")

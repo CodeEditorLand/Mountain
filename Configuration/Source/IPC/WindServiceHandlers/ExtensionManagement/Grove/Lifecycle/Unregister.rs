@@ -26,7 +26,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		return Ok(ResultOf::Fn(
 			false,
 			None,
-			Some("unregister payload requires serviceId".to_string()),
+			Some("unregister payload requires serviceID".to_string()),
 		));
 	};
 

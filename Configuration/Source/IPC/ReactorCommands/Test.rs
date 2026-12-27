@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::ReactorCommands::Test: ReactorCommands unit tests
 //!
-//! Leaves: `DecodeAcceptsStringAndUriPaths`, `DecodeMissingPathErrors`,
+//! Leaves: `DecodeAcceptsStringAndURIPaths`, `DecodeMissingPathErrors`,
 //! `DecodeMutatingArgs`, `DecodeUnsupportedWireIsNone`,
 //! `DecodeWriteFileContent`, `DecodeCodecParity` (runs with and without
 //! `ReactorCodecs`), `DecodeCodecValidation` (`ReactorCodecs`: schema-derived
@@ -16,7 +16,7 @@
 //! `PlanUnavailableReturnsStructuredError`, `ProactorOrdersCompletions` and the
 //! `Support` temp-directory helper.
 
-mod DecodeAcceptsStringAndUriPaths;
+mod DecodeAcceptsStringAndURIPaths;
 
 #[cfg(feature = "ReactorCodecs")]
 mod DecodeCodecValidation;

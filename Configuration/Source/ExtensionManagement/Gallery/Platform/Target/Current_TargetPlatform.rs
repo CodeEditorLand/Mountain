@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 
 /// The host platform in VS Code's `TargetPlatform` spelling.
 pub fn Fn() -> String {
-	let OS = match Hosted::Platform::Os::Const {
+	let OS = match Hosted::Platform::OS::Const {
 		"macos" => "darwin",
 
 		"windows" => "win32",

@@ -27,9 +27,9 @@
 //!   and awaited through `SkyEmitHandlers::DispatchOutputAsync` after the
 //!   synchronous table lookup misses; the default build keeps them in the sync
 //!   table.
-//! - Without `ReactorRpc`, `MUST` return `Ok(Empty)` on every path; unknown
+//! - Without `ReactorRPC`, `MUST` return `Ok(Empty)` on every path; unknown
 //!   methods are logged and ignored.
-//! - Under `ReactorRpc`, handled notifications record `Delivered` (or an
+//! - Under `ReactorRPC`, handled notifications record `Delivered` (or an
 //!   explicit `Degraded` for state-changing command and SCM handlers whose
 //!   signature cannot report failure), unknown methods record a bounded
 //!   `Unknown`/`Gap` degradation and still acknowledge `Ok(Empty)`, and a
@@ -38,7 +38,7 @@
 //!
 //! ## Limits
 //!
-//! - Without `ReactorRpc`, does not propagate handler failures: command, secret
+//! - Without `ReactorRPC`, does not propagate handler failures: command, secret
 //!   and file-write results are discarded or logged.
 //! - `writeFile` decodes `file:` URIs and delegates to
 //!   `Environment::WriteFile`, honouring `create`/`overwrite` (both default
@@ -50,7 +50,7 @@
 //!   `()`.
 //! - Does not emit a channel for an unknown `statusBar.*`, `debug.*`,
 //!   `webview.*` or `tests.*` suffix: the family handlers log and ignore it.
-//! - Without `ReactorRpc`, handler failures remain discarded or logged and
+//! - Without `ReactorRPC`, handler failures remain discarded or logged and
 //!   unknown methods stay silent `Ok(Empty)` acknowledgements.
 //!
 //! Implementation detail: `SkyEmitHandler`, `SkyEmitHandlers` and
@@ -67,8 +67,8 @@ mod SkyEmitHandler;
 ///
 /// # Errors
 ///
-/// Without `ReactorRpc` never returns `Err`: all handler failures are
-/// discarded or logged. Under `ReactorRpc`, a failed `storeSecret`,
+/// Without `ReactorRPC` never returns `Err`: all handler failures are
+/// discarded or logged. Under `ReactorRPC`, a failed `storeSecret`,
 /// `deleteSecret` or `writeFile` returns `Err(Status)` after recording the
 /// failed outcome; unknown methods still acknowledge `Ok(Empty)`.
 pub async fn Fn(
@@ -100,8 +100,8 @@ pub async fn Fn(
 		"register_scm_provider" => {
 			SCM::RegisterSCMProvider::Fn(Params, &Service.Environment).await;
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Degraded(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Degraded(Method);
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -110,8 +110,8 @@ pub async fn Fn(
 			SCM::RegisterSCMResourceGroup::Fn(Params, &Service.Environment)
 				.await;
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Degraded(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Degraded(Method);
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -119,8 +119,8 @@ pub async fn Fn(
 		"update_scm_group" => {
 			SCM::UpdateSCMGroup::Fn(Params, &Service.Environment).await;
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Degraded(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Degraded(Method);
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -128,8 +128,8 @@ pub async fn Fn(
 		"unregister_scm_provider" => {
 			SCM::UnregisterSCMProvider::Fn(Params, &Service.Environment).await;
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Degraded(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Degraded(Method);
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -141,8 +141,8 @@ pub async fn Fn(
 	if Method == "terminal.resize" {
 		TerminalResize::Fn(Service, &Params).await;
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -154,8 +154,8 @@ pub async fn Fn(
 		LanguageProviders::Dispatch::RegisterTaskProvider(Params, Service)
 			.await;
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -172,14 +172,14 @@ pub async fn Fn(
 				notification.method
 			);
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
-				return crate::RPC::ReactorRpc::Notification::Unknown(Method);
+				return crate::RPC::ReactorRPC::Notification::Unknown(Method);
 			}
 		}
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -190,8 +190,8 @@ pub async fn Fn(
 	if Method == "task.completed" || Method == "tasks.completed" {
 		SkyEmit::TaskCompleted::Fn(Params, &Service.Environment).await;
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -202,8 +202,8 @@ pub async fn Fn(
 		Some(Handler) => {
 			Handler(Params, &Service.Environment);
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Delivered(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 			return Ok(Response::new(Empty {}));
 		},
@@ -221,8 +221,8 @@ pub async fn Fn(
 	)
 	.await
 	{
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -235,8 +235,8 @@ pub async fn Fn(
 	if Method.starts_with("statusBar.") {
 		SkyEmit::StatusBarLifecycle::Fn(Method, Params, &Service.Environment);
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -244,8 +244,8 @@ pub async fn Fn(
 	if Method.starts_with("debug.") {
 		SkyEmit::DebugLifecycle::Fn(Method, Params, &Service.Environment);
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -253,8 +253,8 @@ pub async fn Fn(
 	if Method.starts_with("webview.") {
 		SkyEmit::WebviewLifecycle::Fn(Method, Params, &Service.Environment);
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -262,8 +262,8 @@ pub async fn Fn(
 	if Method.starts_with("tests.") {
 		SkyEmit::TestsLifecycle::Fn(Method, Params, &Service.Environment);
 
-		#[cfg(feature = "ReactorRpc")]
-		crate::RPC::ReactorRpc::Notification::Delivered(Method);
+		#[cfg(feature = "ReactorRPC")]
+		crate::RPC::ReactorRPC::Notification::Delivered(Method);
 
 		return Ok(Response::new(Empty {}));
 	}
@@ -273,15 +273,15 @@ pub async fn Fn(
 		Store::Foundation::Vocabulary::Mechanism::Register_Command => {
 			Commands::RegisterCommand::Fn(Params, &Service.Environment).await;
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Degraded(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Degraded(Method);
 		},
 
 		"unregisterCommand" => {
 			Commands::UnregisterCommand::Fn(Params, &Service.Environment).await;
 
-			#[cfg(feature = "ReactorRpc")]
-			crate::RPC::ReactorRpc::Notification::Degraded(Method);
+			#[cfg(feature = "ReactorRPC")]
+			crate::RPC::ReactorRPC::Notification::Degraded(Method);
 		},
 
 		// ---- Secrets (fire-and-forget variants) ----
@@ -298,14 +298,14 @@ pub async fn Fn(
 			let Outcome =
 				Service.Environment.StoreSecret(ExtensionID, Key, Value).await;
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
-				return crate::RPC::ReactorRpc::Notification::StateChanging(
+				return crate::RPC::ReactorRPC::Notification::StateChanging(
 					Method, Outcome,
 				);
 			}
 
-			#[cfg(not(feature = "ReactorRpc"))]
+			#[cfg(not(feature = "ReactorRPC"))]
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
@@ -327,14 +327,14 @@ pub async fn Fn(
 			let Outcome =
 				Service.Environment.DeleteSecret(ExtensionID, Key).await;
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
-				return crate::RPC::ReactorRpc::Notification::StateChanging(
+				return crate::RPC::ReactorRPC::Notification::StateChanging(
 					Method, Outcome,
 				);
 			}
 
-			#[cfg(not(feature = "ReactorRpc"))]
+			#[cfg(not(feature = "ReactorRPC"))]
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
@@ -384,14 +384,14 @@ pub async fn Fn(
 				.WriteFile(&Path, Content, Create, Overwrite)
 				.await;
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
-				return crate::RPC::ReactorRpc::Notification::StateChanging(
+				return crate::RPC::ReactorRPC::Notification::StateChanging(
 					Method, Outcome,
 				);
 			}
 
-			#[cfg(not(feature = "ReactorRpc"))]
+			#[cfg(not(feature = "ReactorRPC"))]
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
@@ -409,9 +409,9 @@ pub async fn Fn(
 				notification.method
 			);
 
-			#[cfg(feature = "ReactorRpc")]
+			#[cfg(feature = "ReactorRPC")]
 			{
-				return crate::RPC::ReactorRpc::Notification::Unknown(Method);
+				return crate::RPC::ReactorRPC::Notification::Unknown(Method);
 			}
 		},
 	}

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `StartAiSettingsSearch::Fn(&Arc<ApplicationRunTime>, String, Value,
+//! - `StartAISettingsSearch::Fn(&Arc<ApplicationRunTime>, String, Value,
 //!   Option<String>) -> Vec<Value>`: fans one search out to every registered
 //!   settings-search provider and returns the started handles.
 //! - `ReverseRequestCancellable::Fn(&Arc<ApplicationRunTime>, &str, Value, u64,
@@ -20,8 +20,8 @@
 //! own.
 
 /// AI settings-search fan-out.
-#[path = "SettingsSearch/StartAiSettingsSearch.rs"]
-pub mod StartAiSettingsSearch;
+#[path = "SettingsSearch/StartAISettingsSearch.rs"]
+pub mod StartAISettingsSearch;
 
 /// Cancellable reverse request.
 #[path = "SettingsSearch/ReverseRequestCancellable.rs"]

@@ -22,7 +22,7 @@ use super::{
 	Snapshot::Snapshot,
 };
 
-/// Typed commands accepted by `ScmReplayActor`.
+/// Typed commands accepted by `SCMReplayActor`.
 pub enum Command {
 	/// Retain `Payload` for provider `Handle`.
 	Record {

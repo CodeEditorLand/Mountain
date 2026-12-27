@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::ReactorRpc::Observe: bounded inbound outcome registries
+//! # LibraryMountain::RPC::ReactorRPC::Observe: bounded inbound outcome registries
 //!
 //! ## Contract
 //!

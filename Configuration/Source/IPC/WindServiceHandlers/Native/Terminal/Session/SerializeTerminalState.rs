@@ -33,7 +33,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Entries.sort_by_key(|(TerminalID, _)| *TerminalID);
 
 	for (TerminalID, State) in Entries {
-		let Cwd = State.GetWorkingDirectory();
+		let CWD = State.GetWorkingDirectory();
 
 		Serialized.push(json!({
 			"id": TerminalID,
@@ -41,7 +41,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			// revived terminals start fresh without a stale prompt.
 			"orphanQuestionReply": false,
 			"processDetails": {
-				"cwd":   Cwd,
+				"cwd":   CWD,
 				"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
 				"title": State.Name,
 			},
@@ -50,7 +50,7 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 			"replayEvent": { "events": [] },
 			"shellLaunchConfig": {
 				"args":       State.ShellArguments,
-				"cwd":        Cwd,
+				"cwd":        CWD,
 				"executable": State.ShellPath,
 				"name":       State.Name,
 			},

@@ -17,7 +17,7 @@ use std::collections::VecDeque;
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActiveSummary {
 	/// Progress id minted by `NewID`.
-	pub Id:String,
+	pub ID:String,
 
 	/// Generation owning the active item.
 	pub Generation:u64,
@@ -112,7 +112,7 @@ pub enum HistoryKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryEntry {
 	/// Progress id.
-	pub Id:String,
+	pub ID:String,
 
 	/// Generation of the completed item.
 	pub Generation:u64,

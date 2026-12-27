@@ -81,7 +81,7 @@ fn Fn() {
 		"DispatchMatch.rs",
 		&[
 			"Input:Option<Value>",
-			"Dto[\"input\"] = Input.clone()",
+			"DTO[\"input\"] = Input.clone()",
 			"NormalizedTab[\"input\"] = Input.clone()",
 			"Entry[\"input\"] = Input.clone()",
 			"fn tab_snapshot_dto_preserves_input_descriptor()",
@@ -308,7 +308,7 @@ fn Fn() {
 		"DebugProvider.rs",
 		&[
 			"pub(crate) async fn Fn(",
-			"ResolveDapResponse(&Environment.ApplicationState, Message);",
+			"ResolveDAPResponse(&Environment.ApplicationState, Message);",
 		],
 	);
 
@@ -317,7 +317,7 @@ fn Fn() {
 			"Configuration/Source/Environment/Runtime/DebugProvider/SpawnExecutableAdapter.rs",
 		),
 		"SpawnExecutableAdapter.rs",
-		&["ObserveDapMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)"],
+		&["ObserveDAPMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)"],
 	);
 
 	Contains_All(
@@ -325,7 +325,7 @@ fn Fn() {
 			"Configuration/Source/Environment/Runtime/DebugProvider/ConnectServerAdapter.rs",
 		),
 		"ConnectServerAdapter.rs",
-		&["ObserveDapMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"],
+		&["ObserveDAPMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"],
 	);
 
 	Contains_All(
@@ -334,7 +334,7 @@ fn Fn() {
 		),
 		"ConnectPipeServerAdapter.rs",
 		&[
-			"ObserveDapMessage(",
+			"ObserveDAPMessage(",
 			"&PipeReaderEnvironment",
 			"&PipeReaderSessionID",
 		],

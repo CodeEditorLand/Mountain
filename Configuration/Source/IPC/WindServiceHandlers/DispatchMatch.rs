@@ -57,7 +57,7 @@
 //!   (`AnyInputDTO`: text, text diff, text merge, notebook, notebook diff,
 //!   custom editor, webview, terminal, interactive, chat or multi-diff, and
 //!   `kind: 0` only when the workbench input type is unknown);
-//!   `Tab::TabSnapshot` preserves it in the mirror and every `tabDto` (full
+//!   `Tab::TabSnapshot` preserves it in the mirror and every `tabDTO` (full
 //!   resync and open/close/update/move operations) forwards it so Cocoon maps
 //!   it to the matching `TabInputKind`. Extension-initiated
 //!   `closeTab`/`closeGroup` (`MainThreadEditors`) remove the mirrored tabs and

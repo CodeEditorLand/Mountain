@@ -33,7 +33,7 @@ pub fn Fn(
 	// [Boot] [Tauri] Builder setup (using TauriBuild module)
 	// ---------------------------------------------------------------------
 	let mut Builder =
-		WithFsPlugin(TauriBuild().plugin(LoggingPluginFn(log_level)));
+		WithFSPlugin(TauriBuild().plugin(LoggingPluginFn(log_level)));
 
 	if crate::Route::Branch::Predicate::Uses_Localhost::Fn(&Prepared.Route) {
 		Builder = Builder.plugin(LocalhostPluginFn(Prepared.ServerPort));
@@ -483,7 +483,7 @@ use tauri::App;
 /// from the release binary. `tauri-plugin-fs` itself stays linked through
 /// `tauri-plugin-dialog` for `FilePath`/scope types.
 #[cfg(feature = "PluginFs")]
-fn WithFsPlugin<R:tauri::Runtime>(
+fn WithFSPlugin<R:tauri::Runtime>(
 	Builder:tauri::Builder<R>,
 ) -> tauri::Builder<R> {
 	Builder.plugin(tauri_plugin_fs::init())
@@ -491,7 +491,7 @@ fn WithFsPlugin<R:tauri::Runtime>(
 
 /// No-op when `PluginFs` is off (the default).
 #[cfg(not(feature = "PluginFs"))]
-fn WithFsPlugin<R:tauri::Runtime>(
+fn WithFSPlugin<R:tauri::Runtime>(
 	Builder:tauri::Builder<R>,
 ) -> tauri::Builder<R> {
 	Builder

@@ -29,7 +29,7 @@ pub(in super::super) fn Fn(Token:&str) -> Option<Target> {
 	Some(Target::Path(if Raw.is_absolute() {
 		Raw
 	} else {
-		std::env::current_dir().map(|Cwd| Cwd.join(&Raw)).unwrap_or(Raw)
+		std::env::current_dir().map(|CWD| CWD.join(&Raw)).unwrap_or(Raw)
 	}))
 }
 

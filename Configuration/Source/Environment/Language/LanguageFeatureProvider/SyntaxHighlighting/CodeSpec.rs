@@ -1258,7 +1258,7 @@ pub fn SpecOf(Language:Language) -> Option<&'static Spec> {
 
 		Language::Go => Some(&GO),
 
-		Language::Sql => Some(&SQL),
+		Language::SQL => Some(&SQL),
 
 		_ => None,
 	}

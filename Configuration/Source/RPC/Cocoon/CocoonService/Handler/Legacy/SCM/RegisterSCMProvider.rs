@@ -37,7 +37,7 @@
 pub async fn Fn(
 	Service:&Struct,
 
-	Request:RegisterScmProviderRequest,
+	Request:RegisterSCMProviderRequest,
 ) -> Result<Response<Empty>, Status> {
 	dev_log!(
 		"cocoon",
@@ -120,7 +120,7 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	SourceControlManagement::Provider::Trait,
 };
-use Vine::Generated::{Empty, RegisterScmProviderRequest};
+use Vine::Generated::{Empty, RegisterSCMProviderRequest};
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

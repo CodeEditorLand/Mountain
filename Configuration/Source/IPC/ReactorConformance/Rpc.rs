@@ -1,28 +1,28 @@
-//! # LibraryMountain::IPC::ReactorConformance::Rpc: inbound RPC/notification safety checks
+//! # LibraryMountain::IPC::ReactorConformance::RPC: inbound RPC/notification safety checks
 //!
 //! ## Contract
 //!
-//! - With `ReactorRpc`, builds one behavioural suite named
-//!   `"Rpc::InboundSafety"` for family `"Rpc"`.
-//! - `Rpc::Classification` checks explicit-route/handler precedence and
+//! - With `ReactorRPC`, builds one behavioural suite named
+//!   `"RPC::InboundSafety"` for family `"RPC"`.
+//! - `RPC::Classification` checks explicit-route/handler precedence and
 //!   fact-based classification (`Dispatched`, `Handler`, `Known`, `Gap`,
 //!   `Unknown`) with the compiled Water and canonical-schema facts when
 //!   available.
-//! - `Rpc::Request` checks `Request::Finish`, `Request::FinishResult` and
+//! - `RPC::Request` checks `Request::Finish`, `Request::FinishResult` and
 //!   `Request::Failure`: unknown null success becomes `-32601`, empty results
 //!   become `-32000`, existing structured errors and non-null/null known
 //!   successes are preserved, and status errors pass through unchanged.
-//! - `Rpc::Notification` checks `Delivered`, `Degraded`, `Unknown` and
+//! - `RPC::Notification` checks `Delivered`, `Degraded`, `Unknown` and
 //!   `StateChanging` accounting, acknowledgement, propagated internal status
 //!   errors and the state-changing method set.
-//! - `Rpc::Observe` checks a fresh local `Registry` route/fidelity/gap
+//! - `RPC::Observe` checks a fresh local `Registry` route/fidelity/gap
 //!   accounting for every request and notification outcome, plus the shared
 //!   process-wide registry using per-call unique method names and monotonic
 //!   counter bounds.
-//! - `Rpc::GapRing` checks bounded local ledger/gap-ring capacities, evictions,
+//! - `RPC::GapRing` checks bounded local ledger/gap-ring capacities, evictions,
 //!   oldest-first retention, cumulative counters and the fixed process-wide
 //!   capacities.
-//! - Without `ReactorRpc`, one `Unsupported` check is reported.
+//! - Without `ReactorRPC`, one `Unsupported` check is reported.
 //!
 //! ## Limits
 //!
@@ -35,20 +35,20 @@
 
 use Reactor::Conformance::Suite;
 
-/// Builds the `Rpc` behavioural suite.
+/// Builds the `RPC` behavioural suite.
 pub fn Fn() -> Suite {
-	#[cfg(feature = "ReactorRpc")]
+	#[cfg(feature = "ReactorRPC")]
 	{
 		Active::Fn()
 	}
 
-	#[cfg(not(feature = "ReactorRpc"))]
+	#[cfg(not(feature = "ReactorRPC"))]
 	{
-		super::State::Unsupported("Rpc::InboundSafety", "Rpc", "ReactorRpc")
+		super::State::Unsupported("RPC::InboundSafety", "RPC", "ReactorRPC")
 	}
 }
 
-#[cfg(feature = "ReactorRpc")]
+#[cfg(feature = "ReactorRPC")]
 mod Active {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -58,11 +58,11 @@ mod Active {
 	};
 	use serde_json::{Value, json};
 	use tonic::{Code, Response, Status};
-	use Vine::Generated::{Empty, GenericResponse, RpcError};
+	use Vine::Generated::{Empty, GenericResponse, RPCError};
 
 	use crate::{
 		IPC::ReactorConformance::State::Check::Fn as Verify,
-		RPC::ReactorRpc::{
+		RPC::ReactorRPC::{
 			Capacity,
 			Classify::{self, Classification, Kind},
 			Notification,
@@ -72,17 +72,17 @@ mod Active {
 		},
 	};
 
-	const Family:&str = "Rpc";
+	const Family:&str = "RPC";
 
-	const Classification_Surface:&str = "Rpc::Classification";
+	const Classification_Surface:&str = "RPC::Classification";
 
-	const Request_Surface:&str = "Rpc::Request";
+	const Request_Surface:&str = "RPC::Request";
 
-	const Notification_Surface:&str = "Rpc::Notification";
+	const Notification_Surface:&str = "RPC::Notification";
 
-	const Observe_Surface:&str = "Rpc::Observe";
+	const Observe_Surface:&str = "RPC::Observe";
 
-	const GapRing_Surface:&str = "Rpc::GapRing";
+	const GapRing_Surface:&str = "RPC::GapRing";
 
 	/// Returns a process-unique method name so concurrent report runs never
 	/// share per-method ledger or gap statistics.
@@ -151,7 +151,7 @@ mod Active {
 		Message:&str,
 	) -> Response<GenericResponse> {
 		Response::new(GenericResponse {
-			error:Some(RpcError {
+			error:Some(RPCError {
 				code:Error_Code,
 
 				data:Vec::new(),
@@ -165,10 +165,10 @@ mod Active {
 		})
 	}
 
-	/// Builds the `Rpc` behavioural suite.
+	/// Builds the `RPC` behavioural suite.
 	pub fn Fn() -> Suite {
 		Suite::new(
-			"Rpc::InboundSafety",
+			"RPC::InboundSafety",
 			Family,
 			vec![
 				Verify(
@@ -358,7 +358,7 @@ mod Active {
 							assert_eq!(
 								Classify::Fact(
 									"ExtHostRPC/MainThreadCommandsShape/\
-									 $reactorConformanceRpcMissing"
+									 $reactorConformanceRPCMissing"
 								),
 								Classification::new(Kind::Unknown, "unknown")
 							);

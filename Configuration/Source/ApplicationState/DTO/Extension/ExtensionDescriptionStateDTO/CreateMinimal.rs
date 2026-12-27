@@ -19,9 +19,9 @@ impl Struct {
 		let Description = Self {
 			ActivationEvents:None,
 
-			AiKey:None,
+			AIKey:None,
 
-			Api:None,
+			API:None,
 
 			Browser:None,
 
@@ -37,7 +37,7 @@ impl Struct {
 
 			DisplayName:None,
 
-			EnabledApiProposals:Vec::new(),
+			EnabledAPIProposals:Vec::new(),
 
 			Engines:serde_json::json!({ "vscode": "*" }),
 

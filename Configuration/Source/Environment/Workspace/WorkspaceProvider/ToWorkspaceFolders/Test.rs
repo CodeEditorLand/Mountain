@@ -289,7 +289,7 @@ fn MultipleAbsoluteAndRelativeFoldersWithInvalidPaths() {
 }
 
 #[test]
-fn UriEntriesResolveAndKeepRawUri() {
+fn URIEntriesResolveAndKeepRawURI() {
 	let Actual = Resolve(json!([
 		{ "uri": "file:///src/test" },
 
@@ -318,7 +318,7 @@ fn UriEntriesResolveAndKeepRawUri() {
 }
 
 #[test]
-fn PathAndUriEntriesDeduplicate() {
+fn PathAndURIEntriesDeduplicate() {
 	let Actual = Resolve(json!([
 		{ "path": "/src/test" },
 
@@ -406,7 +406,7 @@ fn TrailingSlashesOnPathsAreNormalized() {
 }
 
 #[test]
-fn TrailingSlashOnUriEntryIsKeptAndDistinct() {
+fn TrailingSlashOnURIEntryIsKeptAndDistinct() {
 	let Actual = Resolve(json!([
 		{ "uri": "file:///src/test/" },
 
@@ -508,7 +508,7 @@ fn RemoteWorkspaceResolvesRelativePathsAndPreservesAuthority() {
 }
 
 #[test]
-fn NonFileUrisIgnorePathCaseForDuplicates() {
+fn NonFileURIsIgnorePathCaseForDuplicates() {
 	let Config = URI("vscode-remote://authority/home/user/test.code-workspace");
 
 	let Actual = ToWorkspaceFolders(
@@ -534,7 +534,7 @@ fn NonFileUrisIgnorePathCaseForDuplicates() {
 }
 
 #[test]
-fn FileUrisIgnorePathCaseOnNonLinuxHosts() {
+fn FileURIsIgnorePathCaseOnNonLinuxHosts() {
 	let Actual = Resolve(json!([
 		{ "path": "/src/Test" },
 
@@ -607,7 +607,7 @@ fn WindowsDriveFormConfigKeepsDriveForRootedPaths() {
 }
 
 #[test]
-fn RelativeUriEntryIsMadeAbsolute() {
+fn RelativeURIEntryIsMadeAbsolute() {
 	let Actual = Resolve(json!([{ "uri": "foo:relative/path" }]));
 
 	assert_eq!(Actual.len(), 1);

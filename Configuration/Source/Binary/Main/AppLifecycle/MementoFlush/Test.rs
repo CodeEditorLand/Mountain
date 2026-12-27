@@ -143,10 +143,10 @@ fn hook_skips_empty_global_and_missing_workspace_paths() {
 fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 	static Next:AtomicU64 = AtomicU64::new(0);
 
-	let Id = Next.fetch_add(1, Ordering::Relaxed);
+	let ID = Next.fetch_add(1, Ordering::Relaxed);
 
 	let Directory = std::env::temp_dir()
-		.join(format!("land-{Prefix}-{}-{Id}", std::process::id()));
+		.join(format!("land-{Prefix}-{}-{ID}", std::process::id()));
 
 	std::fs::create_dir_all(&Directory).expect("create temp dir");
 

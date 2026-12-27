@@ -8,7 +8,7 @@
 //!   `not_ready`.
 //! - `RuntimeReady() -> bool`: true once `ApplicationRunTime` is managed on the
 //!   handle (i.e. `call` can dispatch).
-//! - Leaves `App`, `Window`, `Workspace`, `Dto`, `Extensions`, `Icons`,
+//! - Leaves `App`, `Window`, `Workspace`, `DTO`, `Extensions`, `Icons`,
 //!   `Configuration`, `Commands`: each answers one JSON snapshot form from real
 //!   `ApplicationState` / Tauri window values.
 //!
@@ -22,7 +22,7 @@
 //!   renderer (`Models`, `EditorGroups`, `CodeEditorService`) because
 //!   `ApplicationState.Feature.Documents` and `Workspace.ActiveDocumentURI` are
 //!   only fed by `model:open` / `sky:editor:*` events the live workbench does
-//!   not emit for ordinary editor opens; `App`, `Workspace` and `Dto` prefer
+//!   not emit for ordinary editor opens; `App`, `Workspace` and `DTO` prefer
 //!   renderer data and fall back to Rust state with explicit `*_source` /
 //!   `*_unavailable` markers.
 //! - `Configuration::Resolve` returns the real workspace configuration layer:
@@ -43,8 +43,8 @@ pub mod Window;
 pub mod Workspace;
 
 /// `dto` DTO/model snapshot.
-#[path = "Snapshot/Dto.rs"]
-pub mod Dto;
+#[path = "Snapshot/DTO.rs"]
+pub mod DTO;
 
 /// `extensions` snapshot.
 #[path = "Snapshot/Extensions.rs"]

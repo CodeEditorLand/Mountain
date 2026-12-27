@@ -66,8 +66,8 @@ fn Fn() {
 		(Wire::Debug_Add_Breakpoints, vec![json!([{ "id":"bp-1" }])]),
 		(Wire::Debug_Get_Breakpoints, Vec::new()),
 		(Wire::Debug_Remove_Breakpoints, vec![json!(["bp-1"])]),
-		(Wire::Scm_Get_Source_Controls, Vec::new()),
-		(Wire::Scm_Set_Active_Provider, vec![json!(7)]),
+		(Wire::SCM_Get_Source_Controls, Vec::new()),
+		(Wire::SCM_Set_Active_Provider, vec![json!(7)]),
 		(Wire::Themes_Get_Active, Vec::new()),
 		(Wire::Themes_List, Vec::new()),
 		(Wire::Working_Copy_Get_All_Dirty, Vec::new()),
@@ -594,37 +594,37 @@ fn Fn() {
 
 	// --- SCM native reads and active-provider mutation ---
 	assert_eq!(
-		DecodeOk(Wire::Scm_Get_Source_Controls, &[]),
-		Command::Enum::ScmGetSourceControls
+		DecodeOk(Wire::SCM_Get_Source_Controls, &[]),
+		Command::Enum::SCMGetSourceControls
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Scm_Get_Source_Controls, &[json!("ignored")]),
-		Command::Enum::ScmGetSourceControls
+		DecodeOk(Wire::SCM_Get_Source_Controls, &[json!("ignored")]),
+		Command::Enum::SCMGetSourceControls
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Scm_Set_Active_Provider, &[]),
-		Command::Enum::ScmSetActiveProvider { handle:0 }
+		DecodeOk(Wire::SCM_Set_Active_Provider, &[]),
+		Command::Enum::SCMSetActiveProvider { handle:0 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Scm_Set_Active_Provider, &[json!(7)]),
-		Command::Enum::ScmSetActiveProvider { handle:7 }
+		DecodeOk(Wire::SCM_Set_Active_Provider, &[json!(7)]),
+		Command::Enum::SCMSetActiveProvider { handle:7 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Scm_Set_Active_Provider, &[json!(-1)]),
-		Command::Enum::ScmSetActiveProvider { handle:0 }
+		DecodeOk(Wire::SCM_Set_Active_Provider, &[json!(-1)]),
+		Command::Enum::SCMSetActiveProvider { handle:0 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Scm_Set_Active_Provider, &[json!(7.5)]),
-		Command::Enum::ScmSetActiveProvider { handle:0 }
+		DecodeOk(Wire::SCM_Set_Active_Provider, &[json!(7.5)]),
+		Command::Enum::SCMSetActiveProvider { handle:0 }
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn(Wire::Scm_Set_Active_Provider, &[json!("7")]),
+		Decode::Fn::Fn(Wire::SCM_Set_Active_Provider, &[json!("7")]),
 		Err("Argument handle must be a number".to_string())
 	);
 
