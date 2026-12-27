@@ -40,17 +40,17 @@
   "Artifacts": [
     {
       "Path": "Element/Mountain/permissions/default.toml",
-      "Sha256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
+      "SHA256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
       "Bytes": 4471
     },
     {
       "Path": "Element/Mountain/capabilities/default.json",
-      "Sha256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
+      "SHA256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
       "Bytes": 554
     },
     {
       "Path": "Element/Mountain/Configuration/Generated/Tauri/Security.rs",
-      "Sha256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
+      "SHA256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
       "Bytes": 5709
     }
   ]

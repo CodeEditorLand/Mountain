@@ -45,7 +45,7 @@ Table! {
 		("IWTNMMMMMM/Product/product/quality", "IWTNMMMMMM", "Product", "product", "quality", "\"development\"", "0ec01756815a3ebe47e7ea2b5f028b703f5a459a568e3ab8ce76255b85ab87b6", "Env/ProductQuality"),
 		("IWTNMMMMMM/Product/product/serverApplicationName", "IWTNMMMMMM", "Product", "product", "serverApplicationName", "\"fiddee-server\"", "779daf1c78668509ad0911718ea327c93b88b393a9fc8379a53c00b67cd37815", "Env/ProductServerApplicationName"),
 		("IWTNMMMMMM/Product/product/sharedDataFolderName", "IWTNMMMMMM", "Product", "product", "sharedDataFolderName", "\".fiddee\"", "5763c978748d832d002fc0aec81e0eb232a19b28e6d65557434e099193f78201", "Element/Sky/Public/product.json"),
-		("IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM", "Product", "product", "urlProtocol", "\"fiddee\"", "519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "Env/ProductUrlProtocol"),
+		("IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM", "Product", "product", "urlProtocol", "\"fiddee\"", "519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "Env/ProductURLProtocol"),
 		("IWTNMMMMMM/Product/product/version", "IWTNMMMMMM", "Product", "product", "version", "\"1.118.0\"", "2dfd56c55924e1a6d37b3c0e55ff3b4109d6dcdf24c614188a6ecc25286db83a", "Env/ProductVersion"),
 	],
 }

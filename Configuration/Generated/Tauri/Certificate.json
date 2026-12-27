@@ -12,79 +12,79 @@
     {
       "Path": "Element/Mountain/Configuration/TauriSecurity.json",
       "Kind": "File",
-      "Sha256": "13a9411a2ce8fa695ddf4f1d448786d4bfa9a2d745029d0fe5b0ba661a6dc647",
+      "SHA256": "13a9411a2ce8fa695ddf4f1d448786d4bfa9a2d745029d0fe5b0ba661a6dc647",
       "Bytes": 1143
     },
     {
       "Path": "Element/Mountain/tauri.conf.json",
       "Kind": "File",
-      "Sha256": "40fcf9de0aebd1364a9a081b6cbc76adaf30f7ba8e18642490b2dd8c333a71d6",
+      "SHA256": "40fcf9de0aebd1364a9a081b6cbc76adaf30f7ba8e18642490b2dd8c333a71d6",
       "Bytes": 4042
     },
     {
       "Path": "Element/Mountain/tauri.conf.prod.json",
       "Kind": "File",
-      "Sha256": "e7cbbe0f5d066a4fbe221570fcf1b624390ecc968b21265a5c43ec9f726df5f7",
+      "SHA256": "e7cbbe0f5d066a4fbe221570fcf1b624390ecc968b21265a5c43ec9f726df5f7",
       "Bytes": 4880
     },
     {
       "Path": "Element/Mountain/tauri.microsoftstore.conf.json",
       "Kind": "File",
-      "Sha256": "a42fc45215375bde0669ada689dbf15444ef3893d87ea1d8270ab1b5df2c1c14",
+      "SHA256": "a42fc45215375bde0669ada689dbf15444ef3893d87ea1d8270ab1b5df2c1c14",
       "Bytes": 216
     },
     {
       "Path": "Substrate/Hosted/Source/MIME/FromExtension.rs",
       "Kind": "File",
-      "Sha256": "a5a4f0233a38dc90ee2008c1443d7f0c8a719d77a6bef232ef29e39656973677",
+      "SHA256": "a5a4f0233a38dc90ee2008c1443d7f0c8a719d77a6bef232ef29e39656973677",
       "Bytes": 2121
     },
     {
       "Path": "Element/Rest/Generated/Fact/tauriConfig.json",
       "Kind": "File",
-      "Sha256": "370aaa452ee5088178a81b17c3bb1b6706ca34e61cd83f2c3dbf212e5d56582d",
+      "SHA256": "370aaa452ee5088178a81b17c3bb1b6706ca34e61cd83f2c3dbf212e5d56582d",
       "Bytes": 24772
     },
     {
       "Path": "Element/Mountain/Configuration/Source",
       "Kind": "Directory",
-      "Sha256": "3eaa2d15de5755ec13a6e0c837d003f529986fff283cb106607b8a99b835dd37",
+      "SHA256": "3eaa2d15de5755ec13a6e0c837d003f529986fff283cb106607b8a99b835dd37",
       "Bytes": 15795159
     },
     {
       "Path": "Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
       "Kind": "File",
-      "Sha256": "dc7aacb6afa359f1db8c8f9cb2b4251160af2f27775b82527100db0dee1149ef",
+      "SHA256": "dc7aacb6afa359f1db8c8f9cb2b4251160af2f27775b82527100db0dee1149ef",
       "Bytes": 20674
     },
     {
       "Path": "Element/Sky/Source",
       "Kind": "Directory",
-      "Sha256": "ad60157fd907e6f356c761f647fcd5f75fc7f2e3df92af11b4748ea91f55bddc",
+      "SHA256": "ad60157fd907e6f356c761f647fcd5f75fc7f2e3df92af11b4748ea91f55bddc",
       "Bytes": 4434872
     },
     {
       "Path": "Element/Wind/Source",
       "Kind": "Directory",
-      "Sha256": "6d6b59b9fff4c8f63fe40f0ba1201942557fc793182b810255c61c92c8c40206",
+      "SHA256": "6d6b59b9fff4c8f63fe40f0ba1201942557fc793182b810255c61c92c8c40206",
       "Bytes": 2826858
     },
     {
       "Path": "Element/Rest/Configuration/Source",
       "Kind": "Directory",
-      "Sha256": "c192bf87dd14060666973052d195693d1626313058fb18dc7ced8214cac34a8b",
+      "SHA256": "c192bf87dd14060666973052d195693d1626313058fb18dc7ced8214cac34a8b",
       "Bytes": 2826410
     },
     {
       "Path": "Element/Common/Configuration/Source",
       "Kind": "Directory",
-      "Sha256": "d42e78cb53dc698133051859a17616b22ec7dfd2c607ecdcd321101023e64ba6",
+      "SHA256": "d42e78cb53dc698133051859a17616b22ec7dfd2c607ecdcd321101023e64ba6",
       "Bytes": 1427499
     },
     {
       "Path": "Element/Cocoon/Source",
       "Kind": "Directory",
-      "Sha256": "ad7845dad7ddb8a63e32d7ef5c2bd771613ef69fb80eac45fcbca5fc23da437f",
+      "SHA256": "ad7845dad7ddb8a63e32d7ef5c2bd771613ef69fb80eac45fcbca5fc23da437f",
       "Bytes": 1841839
     }
   ],
@@ -92,28 +92,28 @@
     {
       "Path": "Element/Mountain/permissions/default.toml",
       "Kind": "File",
-      "Sha256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
+      "SHA256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
       "Bytes": 4471,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Mountain/capabilities/default.json",
       "Kind": "File",
-      "Sha256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
+      "SHA256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
       "Bytes": 554,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Mountain/Configuration/Generated/Tauri/Security.rs",
       "Kind": "File",
-      "Sha256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
+      "SHA256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
       "Bytes": 5709,
       "Policy": "CheckedIn"
     },
     {
       "Path": "Element/Mountain/Configuration/Generated/Tauri/Manifest.json",
       "Kind": "File",
-      "Sha256": "a0d3c19c7ad036286635b2031575b4ea4cc1ed70ba5f39b8ba3fa52a0c7de868",
+      "SHA256": "a0d3c19c7ad036286635b2031575b4ea4cc1ed70ba5f39b8ba3fa52a0c7de868",
       "Bytes": 1476,
       "Policy": "CheckedIn"
     }
@@ -129,17 +129,17 @@
         {
           "Bytes": 4471,
           "Path": "Element/Mountain/permissions/default.toml",
-          "Sha256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159"
+          "SHA256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159"
         },
         {
           "Bytes": 554,
           "Path": "Element/Mountain/capabilities/default.json",
-          "Sha256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8"
+          "SHA256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8"
         },
         {
           "Bytes": 5709,
           "Path": "Element/Mountain/Configuration/Generated/Tauri/Security.rs",
-          "Sha256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675"
+          "SHA256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675"
         }
       ],
       "Capabilities": [

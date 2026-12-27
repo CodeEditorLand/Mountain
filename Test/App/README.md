@@ -14,7 +14,7 @@ stop or reload the app themselves.
 | `ReplClient.ps1`               | PowerShell wrapper for the same DebugREPL wire contract.                                                                                                                                           |
 | `LaunchOnSecondMonitor.ps1`    | No-focus launcher: starts a packaged `Mountain.exe` hidden, moves its window to DISPLAY2 and shows it with `SW_SHOWNOACTIVATE`; optionally passes `DebugREPL=1`, `DebugREPLPort`, `CdpPort`.         |
 | `MoveWindowToSecondMonitor.ps1`| Moves an already-running Mountain window to the non-primary display without activating it.                                                                                                          |
-| `TauriIpcTransport.test.mjs`   | Node built-in behavior test for the vendored Tauri `ipc-protocol.js` transport lifecycle (healthy/unloading/failing/HTTPS). Mountain owns runtime IPC; static script checks stay in `Maintain Tools TauriScripts`. |
+| `TauriIPCTransport.test.mjs`   | Node built-in behavior test for the vendored Tauri `ipc-protocol.js` transport lifecycle (healthy/unloading/failing/HTTPS). Mountain owns runtime IPC; static script checks stay in `Maintain Tools TauriScripts`. |
 
 ## Gates (all default off)
 
@@ -48,8 +48,8 @@ Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9229 --quick`
 runs the functional smoke. The native Rust test programs (including
 `ReplSmoke`, `FeatureGates`, `RouteSmoke`, `FirstLaunch`) are driven by
 `Element/Mountain/Test/Run.ps1` (`pnpm Test:Mountain -- -List`). The Tauri IPC
-transport behavior test needs no package: `pnpm Test:Mountain:Ipc`
-(`node --test Element/Mountain/Test/App/TauriIpcTransport.test.mjs`).
+transport behavior test needs no package: `pnpm Test:Mountain:IPC`
+(`node --test Element/Mountain/Test/App/TauriIPCTransport.test.mjs`).
 
 ## Provenance
 

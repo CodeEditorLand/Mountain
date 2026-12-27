@@ -12,31 +12,31 @@
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
       "Kind": "File",
-      "Sha256": "78b5ab428d0bdfac81a7ff87fc4d3702a7d11149698febbb4ff28630831b33cd",
+      "SHA256": "78b5ab428d0bdfac81a7ff87fc4d3702a7d11149698febbb4ff28630831b33cd",
       "Bytes": 749469
     },
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
       "Kind": "Glob",
-      "Sha256": "0465e2d481617a8fc1ad21052de9d6780f22e67fe94b9ca65b103247d7440e3c",
+      "SHA256": "0465e2d481617a8fc1ad21052de9d6780f22e67fe94b9ca65b103247d7440e3c",
       "Bytes": 988683
     },
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
       "Kind": "Glob",
-      "Sha256": "47e04c7a27991e3e618375775332286479fda18724f8a59c4c9274733ffc46b8",
+      "SHA256": "47e04c7a27991e3e618375775332286479fda18724f8a59c4c9274733ffc46b8",
       "Bytes": 788742
     },
     {
       "Path": "Substrate/Reactor/Source/Conformance.rs",
       "Kind": "File",
-      "Sha256": "f54a297671ecaa1a3479257182134b2103a490ae03f08032533c29f1ddc9bb15",
+      "SHA256": "f54a297671ecaa1a3479257182134b2103a490ae03f08032533c29f1ddc9bb15",
       "Bytes": 3023
     },
     {
       "Path": "Substrate/Reactor/Source/Conformance/*.rs",
       "Kind": "Glob",
-      "Sha256": "853119394a3073bdf0a6bbb3a89ad97829d534fde15dce77cc9bf882a90e0ea5",
+      "SHA256": "853119394a3073bdf0a6bbb3a89ad97829d534fde15dce77cc9bf882a90e0ea5",
       "Bytes": 15014
     }
   ],
@@ -44,17 +44,17 @@
   "Findings": [],
   "Invariants": [
     {
-      "Id": "ManifestSchema",
+      "ID": "ManifestSchema",
       "Ok": true,
       "Detail": "schemaVersion=1 generator=Mountain::IPC::ReactorConformance::Report::Export"
     },
     {
-      "Id": "ManifestConsistent",
+      "ID": "ManifestConsistent",
       "Ok": true,
       "Detail": "problems=0 certificates=2327 exactCertificates=305 exactSurfaces=305 families=61"
     },
     {
-      "Id": "ExactRequiresBehavioural",
+      "ID": "ExactRequiresBehavioural",
       "Ok": true,
       "Detail": "behavioural=305 structural=2022 exact=305"
     }
