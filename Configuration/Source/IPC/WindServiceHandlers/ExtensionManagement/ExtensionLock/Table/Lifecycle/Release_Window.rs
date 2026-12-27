@@ -4,6 +4,7 @@
 /// to the next waiter in line; empty entries are removed.
 pub fn Fn(
 	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::Struct>,
+
 	WindowID:&str,
 ) {
 	let Keys:Vec<String> = Entries.keys().cloned().collect();

@@ -20,8 +20,7 @@ pub struct Struct {
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
 	#[cfg(not(feature = "ReactorDiagnostics"))]
-	pub DiagnosticsMap:
-		Arc<
+	pub DiagnosticsMap: Arc<
 		BBTreeMap<
 			String,
 			bbtree::unsync::BBTreeMap<String, Vec<MarkerDataDTO>>,

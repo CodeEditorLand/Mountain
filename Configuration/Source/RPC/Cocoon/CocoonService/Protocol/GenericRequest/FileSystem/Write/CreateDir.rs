@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   creates the directory named by `path` (object), a bare string, or the
-//!   first positional URI through `Environment::CreateDirectory`, honouring
-//!   the `recursive` option (default `true`).
+//!   first positional URI through `Environment::CreateDirectory`, honouring the
+//!   `recursive` option (default `true`).
 //! - A path with a non-`file` URI scheme is forwarded to the extension-host
 //!   provider through `Bridge::CreateDirectory::Fn` with the same `Recursive`;
 //!   an unregistered scheme returns `-32000` and `"fs.createDir: No file system
@@ -24,7 +24,9 @@
 /// Create a directory tree at the request's path.
 pub async fn Fn(
 	RequestID:u64,
+
 	Params:Value,
+
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);

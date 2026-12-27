@@ -906,6 +906,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 /// by the manifest's identifier casing.
 fn ResolveScannedExtension(
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+
 	ID:&str,
 ) -> Option<(String, ExtensionDescriptionStateDTO)> {
 	match Scanned
@@ -914,11 +915,13 @@ fn ResolveScannedExtension(
 	{
 		Some(Found) => Some(Found),
 
-		None => Scanned
-			.ScannedExtensions
-			.range_cloned::<String, _>(..)
-			.into_iter()
-			.find(|(Key, _)| Key.eq_ignore_ascii_case(ID)),
+		None => {
+			Scanned
+				.ScannedExtensions
+				.range_cloned::<String, _>(..)
+				.into_iter()
+				.find(|(Key, _)| Key.eq_ignore_ascii_case(ID))
+		},
 	}
 }
 
@@ -1009,7 +1012,6 @@ use super::super::{
 #[cfg(all(test, not(feature = "ReactorExtensionState")))]
 mod Test {
 	use super::ResolveScannedExtension;
-
 	use crate::ApplicationState::{
 		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 		State::ExtensionState::ScannedExtensions::Struct as ScannedExtensions,

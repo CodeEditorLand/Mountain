@@ -23,17 +23,16 @@
 //!   activation-race commands as silent no-ops.
 //! - Void workbench commands not registered natively are forwarded
 //!   fire-and-forget to Sky's `ICommandService` over `sky://command/execute`:
-//!   the `workbench.*` / `editor.action.*` /
-//!   `vscode.{diff,preview,openFolder}` prefixes plus `_setContext`.
+//!   the `workbench.*` / `editor.action.*` / `vscode.{diff,preview,openFolder}`
+//!   prefixes plus `_setContext`.
 //! - Result-returning renderer API commands (`_execute*`,
 //!   `_provideDocument[Range]SemanticTokens[Legend]`,
 //!   `_resolveNotebookContentProvider`, `_listExtensionPromptFiles`,
 //!   `_revealTestInExplorer`, `testing.startContinuousRunFromExtension`,
 //!   `testing.stopContinuousRunFromExtension` and `inlineChat.start`) are
-//!   routed through the awaited UI relay
-//!   (`CommandRelay::ExecuteAwait`, compiled only under
-//!   `Capability/CommandRelay`) and return the renderer's reply verbatim
-//!   instead of a fire-and-forget `null`.
+//!   routed through the awaited UI relay (`CommandRelay::ExecuteAwait`,
+//!   compiled only under `Capability/CommandRelay`) and return the renderer's
+//!   reply verbatim instead of a fire-and-forget `null`.
 //! - `MUST` retry once after lazy activation: send `$activateByEvent`
 //!   `onCommand:<ID>` to `cocoon-main`, yield 20 ms, then re-read the registry.
 //! - Refuses unknown command ids when no no-op fallback or contributing

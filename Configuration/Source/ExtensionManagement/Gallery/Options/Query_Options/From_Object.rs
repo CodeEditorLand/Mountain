@@ -42,10 +42,8 @@ impl Struct {
 			}
 		}
 
-		if let Some(Compatible) = Object
-			.get("compatible")
-			.and_then(Value::as_bool)
-			.or_else(|| {
+		if let Some(Compatible) =
+			Object.get("compatible").and_then(Value::as_bool).or_else(|| {
 				Properties
 					.and_then(|Properties| Properties.get("compatible"))
 					.and_then(Value::as_bool)

@@ -4,13 +4,13 @@
 //!
 //! - `Fn(<Params>) -> Value`: normalizes the generic `applyEdit` parameters
 //!   into the payload Sky's `sky://workspace/applyEdit` handler consumes.
-//!   - A Relay positional argument list `[edit, metadata?]` unwraps to
-//!     `edit`; metadata is ignored.
+//!   - A Relay positional argument list `[edit, metadata?]` unwraps to `edit`;
+//!     metadata is ignored.
 //!   - A raw array whose elements are already edit entries is preserved.
 //!   - A `{ edit: <WorkspaceEdit> }` wrapper unwraps to its inner edit.
 //!   - A legacy single-resource `{ uri|resource, edits|textEdits: [...] }`
-//!     object wraps its text edits into Sky's entry shape
-//!     `{ edits: [{ resource, edits }] }`.
+//!     object wraps its text edits into Sky's entry shape `{ edits: [{
+//!     resource, edits }] }`.
 //!   - A standard WorkspaceEdit object (`edits`/`_edits`/`fileEdits`) passes
 //!     through unchanged.
 //!
@@ -80,14 +80,14 @@ fn NormalizeObject(Value:Value) -> Value {
 		return Value::Object(Map);
 	}
 
-	let ResourceKey = match (Map.contains_key("uri"), Map.contains_key("resource"))
-	{
-		(true, _) => Some("uri"),
+	let ResourceKey =
+		match (Map.contains_key("uri"), Map.contains_key("resource")) {
+			(true, _) => Some("uri"),
 
-		(false, true) => Some("resource"),
+			(false, true) => Some("resource"),
 
-		(false, false) => None,
-	};
+			(false, false) => None,
+		};
 
 	if let Some(ResourceKey) = ResourceKey {
 		let Edits = Map
@@ -95,13 +95,11 @@ fn NormalizeObject(Value:Value) -> Value {
 			.or_else(|| Map.get("textEdits"))
 			.and_then(Value::as_array);
 
-		let SingleResource = Edits.is_some_and(|Items| {
-			Items.iter().all(|Each| !IsEntry(Each))
-		});
+		let SingleResource =
+			Edits.is_some_and(|Items| Items.iter().all(|Each| !IsEntry(Each)));
 
 		if SingleResource {
-			let Resource =
-				Map.get(ResourceKey).cloned().unwrap_or(Value::Null);
+			let Resource = Map.get(ResourceKey).cloned().unwrap_or(Value::Null);
 
 			let Edits = Map
 				.get("edits")
@@ -110,7 +108,9 @@ fn NormalizeObject(Value:Value) -> Value {
 				.unwrap_or_else(|| json!([]));
 
 			Map.remove("uri");
+
 			Map.remove("resource");
+
 			Map.remove("textEdits");
 
 			Map.insert(

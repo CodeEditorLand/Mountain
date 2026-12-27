@@ -5,13 +5,11 @@ pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, PriorityState>> {
 	PriorityStates.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
-use std::{
-	sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	},
+use std::sync::{
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
 };
 
 use bbtree::unsync::BBTreeMap;

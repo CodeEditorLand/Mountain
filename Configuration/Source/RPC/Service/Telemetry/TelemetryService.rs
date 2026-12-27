@@ -15,9 +15,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not open an OTLP connection or send HTTP itself: delivery is owned
-//!   by the `Diagnostics::Emit` / `Console::Telemetry` pipe and still depends
-//!   on the `Telemetry` feature, debug assertions, and the build-time
+//! - Does not open an OTLP connection or send HTTP itself: delivery is owned by
+//!   the `Diagnostics::Emit` / `Console::Telemetry` pipe and still depends on
+//!   the `Telemetry` feature, debug assertions, and the build-time
 //!   `Capture`/`OTLP` constants.
 //! - `RecordMetric` remains local logging only: Mountain has no OTLP metrics
 //!   emitter.

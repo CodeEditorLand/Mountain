@@ -1,7 +1,18 @@
-//! # CreateEffectForRequest::SCM::Transport::SkyRequest: SCM Sky UI request
+//! # CreateEffectForRequest::SCM::Transport::SkyRequest: SCM Sky UI mirror emit
 
-/// Sends one SCM UI request and returns its reply, falling back to `null` when
-/// Sky does not answer.
+/// Emits one SCM UI mirror event without waiting for a Sky reply.
+///
+/// The ext host awaits the SCM main-thread RPCs (`$registerSourceControl`,
+/// `$updateSourceControl`, `$updateGroup`, ...). Their authoritative state is
+/// Mountain's provider mirror, updated before this helper is called; Sky only
+/// mirrors it into the workbench. Blocking the RPC on a Sky round-trip made
+/// every SCM registration during startup reject with
+/// `Relay:Timeout:ExtHostRPC/MainThreadSCMShape/...:5000ms`: the renderer
+/// installs its `sky://scm/*` listeners only after workbench services are
+/// ready, which is later than the ext host's eager git activation. Sky replays
+/// the SCM state from Mountain once its listeners are installed
+/// (`sky:replay-events`), so this live update is best-effort and must not gate
+/// the ext-host response.
 pub(in super::super) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -9,25 +20,16 @@ pub(in super::super) async fn Fn(
 
 	Payload:Value,
 ) -> Value {
-	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
-		Environment,
+	use tauri::Emitter;
 
-		Channel,
-
-		Payload,
-	)
-	.await
-	{
-		Ok(Result) => Result,
+	match Environment.ApplicationHandle.emit(Channel, Payload) {
+		Ok(()) => Value::Null,
 
 		Err(Error) => {
 			dev_log!(
 				"scm",
-
-				"warn: [SCM] {} did not answer ({:?}); returning null",
-
+				"warn: [SCM] {} emit failed ({:?}); continuing",
 				Channel,
-
 				Error
 			);
 

@@ -209,9 +209,7 @@ fn Fn() {
 	}
 
 	Contains_All(
-		&Read(
-			"Configuration/Source/RPC/Service/Commands/CommandValidation.rs",
-		),
+		&Read("Configuration/Source/RPC/Service/Commands/CommandValidation.rs"),
 		"CommandValidation.rs",
 		&[
 			"## Limits",

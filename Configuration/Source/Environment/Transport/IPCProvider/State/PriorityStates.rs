@@ -4,13 +4,11 @@
 pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, PriorityState>>> =
 	OnceLock::new();
 
-use std::{
-	sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	},
+use std::sync::{
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
 };
 
 use bbtree::unsync::BBTreeMap;

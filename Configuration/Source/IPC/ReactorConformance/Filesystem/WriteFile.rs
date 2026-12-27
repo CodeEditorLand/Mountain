@@ -127,7 +127,7 @@ async fn Write_Case(
 	let Fast_Path = Sub.join(format!("shape-{Index}-fast.bin"));
 
 	let Fast_Args =
-		vec![json!(Fast_Path.to_string_lossy().into_owned()), Content];
+		vec![json!(Fast_Path.to_string_lossy().into_owned()), Content.clone()];
 
 	let Direct = FileWriteNative(vec![
 		json!(Direct_Path.to_string_lossy().into_owned()),

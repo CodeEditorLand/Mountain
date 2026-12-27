@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Borrows the handle's root; it does not canonicalize or check that the
-//!   path exists.
+//! - Borrows the handle's root; it does not canonicalize or check that the path
+//!   exists.
 
 impl Struct {
 	/// Returns the workspace root this handle was constructed with.

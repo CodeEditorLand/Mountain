@@ -204,15 +204,36 @@ pub fn Fn<R:Runtime>(
 				let URI = WatchResourceURI(&Resource);
 
 				if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&URI) {
-					let Registration = Registry::Lookup::Lookup::Fn(&Scheme)
-						.ok_or_else(|| {
-							format!(
-								"watch: {}",
+					// Built-in/virtual schemes such as `vscode:` (the JSON
+					// language client watches `vscode://schemas/...`) have no
+					// extension FileSystemProvider registered in Mountain.
+					// VS Code's MainThreadFileSystemEventService logs a
+					// warning and does not reject `$watch` for a scheme the
+					// file service cannot handle; the watcher simply never
+					// fires. Rejecting here surfaced as
+					// `Relay:Remote:-32000:watch: No file system provider
+					// registered for scheme 'vscode'` in the extension host
+					// log, so treat an unregistered scheme as an accepted
+					// no-op (and leave `unwatch` to the idempotent unknown
+					// handle path below).
+					let Registration =
+						match Registry::Lookup::Lookup::Fn(&Scheme) {
+							Some(Registration) => Registration,
+
+							None => {
+								crate::dev_log!(
+								"filewatcher",
+
+								"warn: [FileWatcher] watch skipped: {}",
+
 								Registry::Lookup::UnsupportedSchemeMessage::Fn(
 									&Scheme
 								)
-							)
-						})?;
+							);
+
+								return Ok(json!(null));
+							},
+						};
 
 					let Session = SessionText
 						.parse::<f64>()

@@ -6,9 +6,7 @@ impl Default for Struct {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
 		Self {
-			PendingUserInterfaceRequest:Arc::new(Mutex::new(
-				BBTreeMap::new(),
-			)),
+			PendingUserInterfaceRequest:Arc::new(Mutex::new(BBTreeMap::new())),
 		}
 	}
 }

@@ -19,11 +19,9 @@
 //! - Broadcast receivers that fall behind observe `Lagged`; the counters and
 //!   ledger remain cumulative.
 
-use std::{
-	sync::{
-		Mutex,
-		atomic::{AtomicU64, Ordering},
-	},
+use std::sync::{
+	Mutex,
+	atomic::{AtomicU64, Ordering},
 };
 
 use bbtree::unsync::BBTreeMap;

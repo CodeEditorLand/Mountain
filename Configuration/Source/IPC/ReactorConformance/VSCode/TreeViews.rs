@@ -633,10 +633,12 @@ pub fn Fn() -> Suite {
 						std::sync::atomic::AtomicBool::new(false),
 					);
 
+					let UpdateRan = std::sync::Arc::clone(&Ran);
+
 					assert!(
 						!State
 							.Update("workbench.view.missing", move |_, View| {
-								std::sync::Arc::clone(&Ran).store(
+								UpdateRan.store(
 									true,
 									std::sync::atomic::Ordering::SeqCst,
 								);

@@ -78,10 +78,9 @@
 //!   non-cryptographic hash and the session id is not persisted.
 //! - `OpenExternal` reads only `allowTunneling` from `Options` (default
 //!   `false`; other option fields are ignored) and waits for the OS opener;
-//!   `AsExternalURI` only rewrites
-//!   loopback hosts and ports (it does not map a remote authority to a
-//!   different external host) and does not close an on-demand tunnel when the
-//!   URI is no longer used.
+//!   `AsExternalURI` only rewrites loopback hosts and ports (it does not map a
+//!   remote authority to a different external host) and does not close an
+//!   on-demand tunnel when the URI is no longer used.
 //! - The `OnDidChange*` methods record listener handles in the reserved
 //!   `SubscriptionProvider` registry (bookkeeping only, no delivery); no
 //!   dedicated Sky channel exists for environment changes.
@@ -253,25 +252,27 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			.unwrap_or(false);
 
 		let Target = match AllowTunneling {
-			true => match Common::Environment::Values::Trait::AsExternalURI(
-				self,
-				URI.clone(),
-			)
-			.await
-			{
-				Ok(Resolved) => Resolved,
+			true => {
+				match Common::Environment::Values::Trait::AsExternalURI(
+					self,
+					URI.clone(),
+				)
+				.await
+				{
+					Ok(Resolved) => Resolved,
 
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-						"warn: [EnvironmentProvider] OpenExternal tunnel \
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [EnvironmentProvider] OpenExternal tunnel \
 						 resolution failed for '{}': {}; opening the original URI",
-						URI,
-						Error
-					);
+							URI,
+							Error
+						);
 
-					URI
-				},
+						URI
+					},
+				}
 			},
 
 			false => URI,
@@ -389,5 +390,4 @@ pub use Configuration::*;
 pub use Identity::*;
 
 use super::{MountainEnvironment, SubscriptionProvider};
-use crate::Environment::Terminal;
-use crate::dev_log;
+use crate::{Environment::Terminal, dev_log};

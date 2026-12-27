@@ -16,7 +16,9 @@ impl Struct {
 		Self {
 			app_handle,
 
-			cancel_registry:Arc::new(Mutex::new(bbtree::unsync::BBTreeSet::new())),
+			cancel_registry:Arc::new(Mutex::new(
+				bbtree::unsync::BBTreeSet::new(),
+			)),
 
 			inflight_count:Arc::new(std::sync::atomic::AtomicUsize::new(0)),
 
@@ -30,7 +32,9 @@ impl Struct {
 
 			permission_manager:Arc::new(PermissionManager::with_defaults()),
 
-			settled_registry:Arc::new(Mutex::new(bbtree::unsync::BBTreeSet::new())),
+			settled_registry:Arc::new(Mutex::new(
+				bbtree::unsync::BBTreeSet::new(),
+			)),
 		}
 	}
 }

@@ -25,6 +25,9 @@ pub mod Bootstrap;
 /// Generated command catalogue and route table from `Knowledge.redb`.
 pub mod Registry;
 
+/// Retained `setContext` keys replayed to the renderer on boot/reload.
+pub mod ContextKeys;
+
 /// The composition seam: the `Relay` type for this build.
 pub mod Composition;
 

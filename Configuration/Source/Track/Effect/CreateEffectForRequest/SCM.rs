@@ -28,6 +28,13 @@
 //!   `sky://scm/unregister` or `sky://scm/command` via
 //!   `SendUserInterfaceRequest`; the diff aliases MUST forward the parameters
 //!   to `sky://editor/diff` and return `null` when the request fails.
+//! - Provider-scoped `sky://scm/command` payloads (`registerGroups`,
+//!   `spliceResourceStates`, `updateGroup`, `updateGroupLabel`,
+//!   `unregisterGroup`, `updateSourceControl` and the input-box setters) are
+//!   retained per provider handle in `Replay` so `sky:replay-events` can
+//!   re-emit the exact live sequence after a renderer reload;
+//!   `registerSourceControl` and `unregisterSourceControl` clear the provider's
+//!   retained log.
 //! - `$scm:setInputBoxValue` / `$scm:setInputBoxPlaceholder` also persist the
 //!   value/placeholder on the Mountain provider through `StoreInputBoxValue` /
 //!   `StoreInputBoxPlaceholder` before forwarding to Sky, so
@@ -91,3 +98,7 @@ pub mod Transport;
 /// SCM URI helpers.
 #[path = "SCM/URI.rs"]
 pub mod URI;
+
+/// Retained SCM UI commands for boot-time replay.
+#[path = "SCM/Replay.rs"]
+pub mod Replay;

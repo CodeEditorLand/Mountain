@@ -14,8 +14,8 @@ use super::Command::Command;
 ///
 /// The set starts as the snapshot handed over at spawn time. Afterwards this
 /// actor is the only writer: every command mutates the owned set, publishes a
-/// new immutable `Arc<BBTreeSet<String>>` snapshot to the shared `Latest` before
-/// replying, so readers observe immutable snapshots and never block on a
+/// new immutable `Arc<BBTreeSet<String>>` snapshot to the shared `Latest`
+/// before replying, so readers observe immutable snapshots and never block on a
 /// mutex.
 pub struct WorkingCopyReactor {
 	/// The dirty-URI set owned by this actor.

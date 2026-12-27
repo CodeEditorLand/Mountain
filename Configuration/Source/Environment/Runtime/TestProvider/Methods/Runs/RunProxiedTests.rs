@@ -284,13 +284,10 @@ impl MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			self.ApplicationState
-				.TestProviderState
-				.read()
-				.Handle
-				.clone()
-				.RemoveRun(RunIdentifier)
-				.await;
+			let ProviderState =
+				self.ApplicationState.TestProviderState.read().Handle.clone();
+
+			ProviderState.RemoveRun(RunIdentifier).await;
 		};
 
 		let _ = self.PublishTestRunResults(RunIdentifier).await;

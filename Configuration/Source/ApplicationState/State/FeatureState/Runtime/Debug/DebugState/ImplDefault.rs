@@ -53,15 +53,12 @@ impl Default for Struct {
 	}
 }
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	},
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
 };
 
-use bbtree::BBTreeMap;
-use bbtree::unsync::BBTreeMap as LocalBBTreeMap;
+use bbtree::{BBTreeMap, unsync::BBTreeMap as LocalBBTreeMap};
 use parking_lot::Mutex;
 
 use crate::{

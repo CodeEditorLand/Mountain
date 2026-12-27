@@ -12,6 +12,29 @@ impl Executor::Trait for MountainEnvironment {
 
 		Argument:Value,
 	) -> Result<Value, Error_Common::Enum> {
+		// Retain extension-set context keys so `sky:replay-events` can restore
+		// them after a renderer reload. Extensions call `setContext` (mapped
+		// by the ext host to `_setContext`); Mountain's native `setContext`
+		// handler and the forwarded `_setContext` branch below both relay the
+		// call to Sky fire-and-forget, so without retention the fresh
+		// renderer's context-key service never learns keys such as
+		// `git.state` again (the SCM view then stays on its "Scanning folder
+		// for Git repositories..." welcome content).
+		if CommandIdentifier == "_setContext"
+			|| CommandIdentifier == "setContext"
+		{
+			if let Value::Array(Items) = &Argument {
+				if let Some(Key) = Items.first().and_then(Value::as_str) {
+					if !Key.is_empty() {
+						crate::Command::ContextKeys::Record(
+							Key,
+							Items.get(1).unwrap_or(&Value::Null),
+						);
+					}
+				}
+			}
+		}
+
 		let HandlerInfoOption = self
 			.ApplicationState
 			.Extension
@@ -234,11 +257,11 @@ impl Executor::Trait for MountainEnvironment {
 					);
 				}
 
-				// Result-returning renderer API commands (`vscode.execute*Provider`,
-				// semantic-token/notebook/prompt providers and the
-				// test/inline-chat commands) must return Sky's reply to the
-				// caller. Route them through the awaited UI relay before the
-				// fire-and-forget emit below.
+				// Result-returning renderer API commands
+				// (`vscode.execute*Provider`, semantic-token/notebook/prompt
+				// providers and the test/inline-chat commands) must return
+				// Sky's reply to the caller. Route them through the awaited UI
+				// relay before the fire-and-forget emit below.
 				#[Rail::when("Capability/CommandRelay")]
 				{
 					if IsAwaitedRendererCommand(&CommandIdentifier) {
@@ -711,15 +734,19 @@ fn IsAwaitedRendererCommand(CommandIdentifier:&str) -> bool {
 #[Rail::when("Capability/CommandRelay")]
 async fn RelayRendererCommand(
 	CommandIdentifier:&str,
+
 	Argument:Value,
+
 	Relay:&dyn CommandRelay,
 ) -> Result<Value, Error_Common::Enum> {
 	Relay
 		.ExecuteAwait(CommandIdentifier, RelayArguments(Argument))
 		.await
-		.map_err(|Reason| Error_Common::Enum::CommandExecution {
-			CommandIdentifier:CommandIdentifier.to_string(),
-			Reason,
+		.map_err(|Reason| {
+			Error_Common::Enum::CommandExecution {
+				CommandIdentifier:CommandIdentifier.to_string(),
+				Reason,
+			}
 		})
 }
 
@@ -1243,11 +1270,10 @@ mod RendererCommandRoutingTest {
 #[Rail::when("Capability/CommandRelay")]
 #[cfg(test)]
 mod RelayRendererCommandTest {
-	use super::RelayRendererCommand;
-
 	use async_trait::async_trait;
 	use serde_json::{Value, json};
 
+	use super::RelayRendererCommand;
 	use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
 
 	struct StubRelay;
@@ -1260,15 +1286,14 @@ mod RelayRendererCommandTest {
 
 		async fn ExecuteAwait(
 			&self,
+
 			ID:&str,
+
 			Args:Value,
 		) -> Result<Value, String> {
 			assert_eq!(ID, "_executeHoverProvider");
 
-			assert_eq!(
-				Args,
-				json!([{ "uri": "file:///a.rs" }, { "line": 1 }])
-			);
+			assert_eq!(Args, json!([{ "uri": "file:///a.rs" }, { "line": 1 }]));
 
 			Ok(json!([{ "contents": ["hover"] }]))
 		}

@@ -12,6 +12,12 @@
 //!   `IsBuiltin` to zero values.
 //! - `MUST` serialise `Name`, `Version` and `Publisher` even when empty because
 //!   the renderer reads them unconditionally.
+//! - `MUST` carry the manifest's `enabledApiProposals` array on every
+//!   description and serialise it as an array even when the manifest declares
+//!   none: the extension host's proposed-API gate reads `enabledApiProposals`
+//!   on each `extensions.allExtensions` entry, and a missing key makes
+//!   built-ins such as `vscode.git` fail activation with `CANNOT use API
+//!   proposal`.
 //! - Discovery and installation metadata (`TargetPlatform`, `PreRelease`,
 //!   `Pinned`, `IsApplicationScoped`, `IsMachineScoped`, `IsWorkspaceScoped`,
 //!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherID`,
@@ -79,6 +85,17 @@ pub struct Struct {
 	/// Engine compatibility requirements: { vscode: string }
 	#[serde(default)]
 	pub Engines:Value,
+
+	/// API proposals the extension may use, copied verbatim from package.json
+	/// `enabledApiProposals`. Cocoon's extension host checks
+	/// `extension.enabledApiProposals.includes(proposal)` in
+	/// `checkProposedApiEnabled`; omitting the key made `vscode.git`,
+	/// `vscode.configuration-editing` and `vscode.json-language-features`
+	/// reach the host with no proposals and fail activation. Always serialised
+	/// (empty array when the manifest declares none) so every description has
+	/// the stable `string[]` shape the host expects.
+	#[serde(default)]
+	pub EnabledApiProposals:Vec<String>,
 
 	// --- Entry Points ---
 	/// Main entry point path (Node.js runtime)

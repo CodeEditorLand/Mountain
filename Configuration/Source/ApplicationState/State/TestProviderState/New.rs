@@ -4,10 +4,7 @@
 impl Struct {
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
-		Self {
-			ActiveRuns:BBTreeMap::new(),
-			Controllers:BBTreeMap::new(),
-		}
+		Self { ActiveRuns:BBTreeMap::new(), Controllers:BBTreeMap::new() }
 	}
 }
 

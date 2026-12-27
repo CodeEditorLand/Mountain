@@ -164,6 +164,11 @@ pub fn Fn<R:Runtime>(
 
 				let RootURIStr = super::URI::RootURIString::Fn(&RootURI);
 
+				// A fresh registration starts a new retained command log for
+				// this handle; drop anything left from an earlier provider
+				// instance before replaying future groups/resources.
+				super::Replay::Forget(Handle);
+
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
@@ -204,6 +209,8 @@ pub fn Fn<R:Runtime>(
 					run_time.Environment.Require();
 
 				let _ = provider.DisposeSourceControl(Handle).await;
+
+				super::Replay::Forget(Handle);
 
 				let Result = super::Transport::SkyRequest::Fn(
 					&run_time.Environment,

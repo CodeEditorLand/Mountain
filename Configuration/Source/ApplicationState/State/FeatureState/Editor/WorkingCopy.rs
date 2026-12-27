@@ -12,8 +12,8 @@
 //!   wrote, so no URI can be reported dirty without having been marked.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorDocuments")`): the dirty set is behind
-//!     `Arc<parking_lot::Mutex<bbtree::unsync::BBTreeSet<String>>>`;
-//!     `SetDirty` is synchronous.
+//!     `Arc<parking_lot::Mutex<bbtree::unsync::BBTreeSet<String>>>`; `SetDirty`
+//!     is synchronous.
 //!   - `ReactorDocuments`: the dirty set is owned by its own typed working-copy
 //!     reactor (`Reactor::WorkingCopyReactor::WorkingCopyReactor`) reached
 //!     through a cheaply cloneable handle (`Reactor::Handle::Handle`). Reads

@@ -860,7 +860,6 @@ mod Test;
 use std::collections::HashMap;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::{
 	Diagnostic,
 	Diagnostic::{

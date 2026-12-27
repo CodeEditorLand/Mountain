@@ -13,9 +13,7 @@ pub(crate) struct Struct {
 	pub(crate) InlineLists:bbtree::unsync::BBTreeMap<(u32, u64), InlineList>,
 }
 
-use std::{
-	sync::{LazyLock, Mutex},
-};
+use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;

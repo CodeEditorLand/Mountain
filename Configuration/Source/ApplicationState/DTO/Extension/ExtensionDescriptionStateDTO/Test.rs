@@ -2,3 +2,6 @@
 
 #[cfg(test)]
 mod MetadataFieldsDefaultFromMinimalManifest;
+
+#[cfg(test)]
+mod EnabledApiProposalsRoundTrip;

@@ -20,7 +20,8 @@ use super::Command::Command;
 /// `Latest`.
 pub struct UIStateReactor {
 	/// Pending request senders owned by this actor.
-	Pending:BBTreeMap<String, oneshot::Sender<Result<Value, Error_Common::Enum>>>,
+	Pending:
+		BBTreeMap<String, oneshot::Sender<Result<Value, Error_Common::Enum>>>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
 	Snapshot:Latest<Arc<BBTreeSet<String>>>,

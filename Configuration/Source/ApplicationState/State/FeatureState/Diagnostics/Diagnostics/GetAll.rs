@@ -8,9 +8,7 @@ impl Struct {
 	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
 		self.DiagnosticsMap
 			.range_cloned::<String, _>(..)
-			.map(|(Owner, Resources)| {
-				(Owner, Resources.into_iter().collect())
-			})
+			.map(|(Owner, Resources)| (Owner, Resources.into_iter().collect()))
 			.collect()
 	}
 }

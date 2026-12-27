@@ -6,9 +6,9 @@
 fn reads_envelope_options() {
 	let Options = Query_Options::Struct::From_Args(&[json!({
 		"properties": {
-			"productVersion": "1.96.0",
 			"compatible": true,
-			"preRelease": false
+			"preRelease": false,
+			"productVersion": "1.96.0"
 		}
 	})]);
 
@@ -19,8 +19,8 @@ fn reads_envelope_options() {
 	assert!(!Options.IncludePreRelease);
 
 	let Overridden = Query_Options::Struct::From_Args(&[json!({
-		"properties": { "compatible": true },
-		"compatible": false
+		"compatible": false,
+		"properties": { "compatible": true }
 	})]);
 
 	assert!(!Overridden.Compatible);

@@ -169,11 +169,9 @@ pub mod SetResolvedConfiguration;
 
 pub mod GetResolvedConfiguration;
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	},
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
 };
 
 use bbtree::BBTreeMap;

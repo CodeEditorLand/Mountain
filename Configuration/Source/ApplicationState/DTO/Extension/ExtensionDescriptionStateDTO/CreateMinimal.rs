@@ -35,6 +35,8 @@ impl Struct {
 
 			DisplayName:None,
 
+			EnabledApiProposals:Vec::new(),
+
 			Engines:serde_json::json!({ "vscode": "*" }),
 
 			ExtensionDependencies:None,

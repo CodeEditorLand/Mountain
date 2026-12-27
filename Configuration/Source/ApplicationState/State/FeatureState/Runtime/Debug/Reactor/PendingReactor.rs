@@ -45,8 +45,7 @@ impl PendingReactor {
 	/// Publishes a new immutable snapshot of the pending ids and next
 	/// sequence.
 	fn Publish(&self) {
-		let Ids:BBTreeSet<u64> =
-			self.Pending.keys().copied().collect();
+		let Ids:BBTreeSet<u64> = self.Pending.keys().copied().collect();
 
 		self.Snapshot.publish(Arc::new(PendingSnapshot {
 			PendingDapRequests:Ids,

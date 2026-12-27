@@ -8,7 +8,6 @@
 //! shard command instead of under a shared map lock.
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Reactor::{
 	Actor::{Outbox, Reactor as ReactorActor},
 	ByteRing,

@@ -109,6 +109,7 @@ fn Reserved(Character:char) -> Option<&'static str> {
 fn Hex(Nibble:u8) -> char {
 	({
 		let Eliminated:&[u8; 16] = b"0123456789ABCDEF";
+
 		Eliminated
 	})[(Nibble & 0x0F) as usize] as char
 }

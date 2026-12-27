@@ -4,12 +4,11 @@
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   normalizes `Params` through `PayloadOf::Fn` into the WorkspaceEdit payload
-//!   Sky's `sky://workspace/applyEdit` handler consumes, awaits that
-//!   round-trip through
-//!   `Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest`,
-//!   and replies `{ "success": <applied> }` where `<applied>` is the
-//!   renderer's boolean result (`false` when Sky refuses the edit or returns a
-//!   non-boolean reply).
+//!   Sky's `sky://workspace/applyEdit` handler consumes, awaits that round-trip
+//!   through `Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest`,
+//!   and replies `{ "success": <applied> }` where `<applied>` is the renderer's
+//!   boolean result (`false` when Sky refuses the edit or returns a non-boolean
+//!   reply).
 //! - `MUST` await the renderer reply: an awaited extension `applyEdit` must not
 //!   resolve before Sky reports whether the edit was applied (mechanism:
 //!   `SendUserInterfaceRequest::Fn` + `.await`).
@@ -18,10 +17,10 @@
 //!
 //! ## Limits
 //!
-//! - Payload normalization covers the Relay positional shape
-//!   `[edit, metadata?]`, a WorkspaceEdit object (`edits`/`_edits`/
-//!   `fileEdits`), a `{ edit }` wrapper and the legacy single-resource
-//!   `{ uri|resource, edits|textEdits }` shape; `metadata` is not forwarded.
+//! - Payload normalization covers the Relay positional shape `[edit,
+//!   metadata?]`, a WorkspaceEdit object (`edits`/`_edits`/ `fileEdits`), a `{
+//!   edit }` wrapper and the legacy single-resource `{ uri|resource,
+//!   edits|textEdits }` shape; `metadata` is not forwarded.
 //! - Waits up to the `SendUserInterfaceRequest` 300-second timeout; a renderer
 //!   that never answers becomes a relay failure, not a success.
 //! - Does not apply edits itself and does not verify which file operations Sky
@@ -42,7 +41,9 @@ pub async fn Fn(
 
 	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 		Environment,
+
 		"sky://workspace/applyEdit",
+
 		Payload,
 	)
 	.await
@@ -52,6 +53,7 @@ pub async fn Fn(
 
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
+
 				&json!({ "success": Applied }),
 			)
 		},
@@ -59,7 +61,9 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
+
 				-32000,
+
 				format!("editor.applyEdits: {}", Error),
 			)
 		},

@@ -7,7 +7,6 @@ use ::Reactor::{
 	Latest,
 };
 use serde_json::{Value, json};
-
 use bbtree::unsync::BBTreeMap;
 
 use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};

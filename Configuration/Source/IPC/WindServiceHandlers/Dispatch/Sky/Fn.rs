@@ -5,6 +5,11 @@
 ///
 /// Always returns `Ok`; emit failures are ignored and not reported as `Err`.
 ///
+/// Replays tree views, SCM providers, retained provider-scoped
+/// `sky://scm/command` payloads (groups/resources/provider features), legacy
+/// SCM groups/resource updates, retained `setContext` keys, extension
+/// commands, terminals, output channels, diagnostics and status bar entries.
+///
 /// ## Limits
 ///
 /// - Emits whose `.is_ok()` result increments a returned replay count stay
@@ -26,6 +31,10 @@ pub async fn Fn(
 	let mut SCMGroupCount:usize = 0;
 
 	let mut SCMResourceUpdateCount:usize = 0;
+
+	let mut SCMCommandCount:usize = 0;
+
+	let mut ContextKeyCount:usize = 0;
 
 	let mut CommandCount:usize = 0;
 
@@ -178,6 +187,24 @@ pub async fn Fn(
 	for Payload in SCMProviderPayloads {
 		if ApplicationHandle.emit("sky://scm/register", Payload).is_ok() {
 			SCMCount += 1;
+		}
+	}
+
+	// ── SCM UI commands (groups, resources, provider features) ────────────
+	// The main-thread SCM RPCs (`$scm:registerGroups`,
+	// `$scm:spliceResourceStates`, `$scm:updateSourceControl`, ...) only emit
+	// `sky://scm/command`; they do not populate the legacy group/resource
+	// marker maps below. Replay the retained commands verbatim after provider
+	// registration so a freshly loaded renderer rebuilds the same groups,
+	// resource rows and input-box/provider features. Sky queues these until
+	// `__CEL_SERVICES__.SCM` exists, so the replay may arrive before the
+	// workbench has finished booting.
+	let SCMCommandPayloads:Vec<Value> =
+		crate::Track::Effect::CreateEffectForRequest::SCM::Replay::Snapshot();
+
+	for Payload in SCMCommandPayloads {
+		if ApplicationHandle.emit("sky://scm/command", Payload).is_ok() {
+			SCMCommandCount += 1;
 		}
 	}
 
@@ -339,6 +366,32 @@ pub async fn Fn(
 	for Payload in SCMResourcePayloads {
 		if ApplicationHandle.emit("sky://scm/updateGroup", Payload).is_ok() {
 			SCMResourceUpdateCount += 1;
+		}
+	}
+
+	// ── Context keys (extension `setContext`) ─────────────────────────────
+	// Extensions set when-clause state through `setContext`/`_setContext`,
+	// which Mountain relays to the workbench as a fire-and-forget
+	// `sky://command/execute` (`_setContext`). The renderer's context key
+	// service is rebuilt on reload, so replay the retained keys once the
+	// bridge is installed; otherwise keys such as `git.state` stay unset and
+	// the SCM view keeps showing its "Scanning folder for Git repositories..."
+	// welcome content even though the extension host already scanned the
+	// repository.
+	let ContextKeyPayloads = crate::Command::ContextKeys::Snapshot();
+
+	for (Key, ContextValue) in ContextKeyPayloads {
+		if ApplicationHandle
+			.emit(
+				"sky://command/execute",
+				serde_json::json!({
+					"args": [Key, ContextValue],
+					"id": "_setContext",
+				}),
+			)
+			.is_ok()
+		{
+			ContextKeyCount += 1;
 		}
 	}
 
@@ -576,13 +629,16 @@ pub async fn Fn(
 	dev_log!(
 		"sky-emit",
 		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} \
-		 scm-resource-updates={} commands={} terminals={} terminal-bytes={} \
+		 scm-resource-updates={} scm-commands={} context-keys={} commands={} \
+		 terminals={} terminal-bytes={} \
 		 output-channels={} output-bytes={} diagnostics-owners={} \
 		 diagnostics-uris={} statusbar={}",
 		TreeViewCount,
 		SCMCount,
 		SCMGroupCount,
 		SCMResourceUpdateCount,
+		SCMCommandCount,
+		ContextKeyCount,
 		CommandCount,
 		TerminalCount,
 		TerminalDataBytes,
@@ -595,10 +651,12 @@ pub async fn Fn(
 
 	Ok(serde_json::json!({
 		"commands": CommandCount,
+		"contextKeys": ContextKeyCount,
 		"diagnosticsOwners": DiagnosticsOwnerCount,
 		"diagnosticsUris": DiagnosticsURICount,
 		"outputChannels": OutputChannelCount,
 		"outputReplayBytes": OutputReplayBytes,
+		"scmCommands": SCMCommandCount,
 		"scmGroups": SCMGroupCount,
 		"scmProviders": SCMCount,
 		"scmResourceUpdates": SCMResourceUpdateCount,

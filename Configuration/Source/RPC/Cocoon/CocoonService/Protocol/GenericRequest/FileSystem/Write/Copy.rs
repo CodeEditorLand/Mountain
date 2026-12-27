@@ -22,8 +22,8 @@
 //!
 //! - Accepts `from`/`to` as aliases for `source`/`target` in the object shape.
 //! - A missing source or target becomes `""` and fails in the provider.
-//! - Local copies go through `Environment::Copy`, so `overwrite: false`
-//!   refuses an existing target instead of replacing it.
+//! - Local copies go through `Environment::Copy`, so `overwrite: false` refuses
+//!   an existing target instead of replacing it.
 
 /// Copy the source path to the target path.
 pub async fn Fn(
@@ -55,11 +55,8 @@ pub async fn Fn(
 		false => Target_Raw,
 	};
 
-	let Overwrite = super::super::ProviderForward::Flag::Fn(
-		&Params,
-		"overwrite",
-		true,
-	);
+	let Overwrite =
+		super::super::ProviderForward::Flag::Fn(&Params, "overwrite", true);
 
 	let SourceScheme = Registry::Lookup::SchemeOf::Fn(&Source_Raw);
 

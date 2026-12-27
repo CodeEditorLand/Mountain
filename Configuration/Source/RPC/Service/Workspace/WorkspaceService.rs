@@ -13,8 +13,8 @@
 //!
 //! - Does not perform file or workspace operations: file operations live
 //!   elsewhere.
-//! - The root is only exposed through `Root::Fn`; no handler currently
-//!   consumes this handle.
+//! - The root is only exposed through `Root::Fn`; no handler currently consumes
+//!   this handle.
 
 /// File-and-workspace RPC service handle.
 pub struct Struct {
