@@ -25,13 +25,13 @@ pub enum Change {
 	/// `$resolveCustomTextEditorNavigation` returned a controller or nothing.
 	NavigationResolved(bool),
 
-	/// `$captureCustomTextEditorViewState` completed for `stateId`.
+	/// `$captureCustomTextEditorViewState` completed for `stateID`.
 	ViewStateCaptured(u32),
 
-	/// `$restoreCustomTextEditorViewState` completed for `stateId`.
+	/// `$restoreCustomTextEditorViewState` completed for `stateID`.
 	ViewStateRestored(u32),
 
-	/// `$releaseCustomTextEditorViewState` completed for `stateId`.
+	/// `$releaseCustomTextEditorViewState` completed for `stateID`.
 	ViewStateReleased(u32),
 
 	/// `$disposeCustomTextEditorNavigation` completed for the handle.

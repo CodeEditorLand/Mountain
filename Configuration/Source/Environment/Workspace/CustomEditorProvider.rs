@@ -60,7 +60,7 @@
 //!   `edits` array is empty and Sky's text-edit handler ignores it. The dirty
 //!   flag, edit id/label, outline, selection and phase are carried in the event
 //!   payload for Sky observers: `InstallWebView`'s custom-editor working-copy
-//!   model consumes `phase`/`editId`/`label`/`dirty` (pushing undo/redo
+//!   model consumes `phase`/`editID`/`label`/`dirty` (pushing undo/redo
 //!   elements and updating the workbench dirty indicator), while the webview
 //!   content itself is updated by the extension through the existing webview
 //!   message/HTML channels.

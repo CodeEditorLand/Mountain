@@ -70,7 +70,7 @@ fn Fn() {
 		&[
 			"\"startAISettingsSearch\"",
 			"\"cancel\"",
-			"\"searchId\"",
+			"\"searchID\"",
 			"CancelSettingsSearch::Fn",
 			"IsSettingsSearchCancelled::Fn",
 			"CancelledSettingsSearches",
@@ -183,7 +183,7 @@ fn Fn() {
 			"isCancellationRequested",
 			"onCancellationRequested",
 			"cancel: true",
-			"searchId: SearchID",
+			"searchID: SearchID",
 			"startAISettingsSearch",
 		],
 	);

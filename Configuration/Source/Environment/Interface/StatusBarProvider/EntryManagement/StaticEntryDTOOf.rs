@@ -6,7 +6,7 @@ pub(crate) fn Fn(entry:&Struct) -> Value {
 		"accessibilityInformation": entry.AccessibilityInformation.clone(),
 		"alignLeft": entry.IsAlignedLeft,
 		"command": CommandIDOf::Fn(&entry.Command),
-		"entryId": entry.EntryIdentifier.clone(),
+		"entryID": entry.EntryIdentifier.clone(),
 		"name": entry.Name.clone().unwrap_or_default(),
 		"priority": entry.Priority,
 		"text": entry.Text.clone(),

@@ -177,7 +177,7 @@ pub fn Fn<R:Runtime>(
 						"sky://command/register",
 						json!({
 							"commands": [{
-								"commandId": CommandID,
+								"commandID": CommandID,
 								"id": CommandID,
 								"kind": "command",
 							}],
@@ -207,7 +207,7 @@ pub fn Fn<R:Runtime>(
 					Value::Object(Object) => {
 						Object
 							.get("id")
-							.or_else(|| Object.get("commandId"))
+							.or_else(|| Object.get("commandID"))
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string()
@@ -231,7 +231,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://command/unregister",
 						json!({
-							"commandId": CommandID,
+							"commandID": CommandID,
 							"id": CommandID,
 						}),
 					);
@@ -288,7 +288,7 @@ mod Test {
 	fn RegisteredCommandIDsOf_Reads_Object_List_And_Positional_Strings() {
 		assert_eq!(
 			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!({
-				"commands": [{ "id": "a" }, { "commandId": "b" }],
+				"commands": [{ "id": "a" }, { "commandID": "b" }],
 			})),
 			vec!["a".to_string(), "b".to_string()]
 		);

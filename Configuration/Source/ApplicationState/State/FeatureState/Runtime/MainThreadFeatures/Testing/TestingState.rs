@@ -8,13 +8,13 @@ pub struct Struct {
 	/// Test id -> test item snapshot.
 	pub Items:Registry,
 
-	/// Run id -> `{ controllerId, profileId, status, results, tasks, ... }`.
+	/// Run id -> `{ controllerID, profileId, status, results, tasks, ... }`.
 	pub Runs:Registry,
 
-	/// `controllerId/profileId` -> published run profile.
+	/// `controllerID/profileId` -> published run profile.
 	pub Profiles:Registry,
 
-	/// `controllerId/profileId` -> run configuration.
+	/// `controllerID/profileId` -> run configuration.
 	pub RunConfigs:Registry,
 
 	/// Run id -> array of output entries.

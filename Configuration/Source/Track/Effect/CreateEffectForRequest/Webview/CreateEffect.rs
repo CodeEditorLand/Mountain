@@ -222,7 +222,7 @@ pub fn Fn<R:Runtime>(
 
 					"webview.customEditor.undo" => {
 						let EditID = Parameters
-							.get("editId")
+							.get("editID")
 							.and_then(Value::as_u64)
 							.unwrap_or(0)
 							.min(u64::from(u32::MAX))
@@ -247,7 +247,7 @@ pub fn Fn<R:Runtime>(
 
 					"webview.customEditor.redo" => {
 						let EditID = Parameters
-							.get("editId")
+							.get("editID")
 							.and_then(Value::as_u64)
 							.unwrap_or(0)
 							.min(u64::from(u32::MAX))
@@ -283,7 +283,7 @@ pub fn Fn<R:Runtime>(
 
 					"webview.customEditor.disposeEdits" => {
 						let EditIDs = Parameters
-							.get("editIds")
+							.get("editIDs")
 							.and_then(Value::as_array)
 							.map(|Items| {
 								Items
@@ -423,7 +423,7 @@ pub fn Fn<R:Runtime>(
 					},
 
 					"webview.customEditor.captureViewState" => {
-						let StateID = NumberAt(&Parameters, "stateId", 1);
+						let StateID = NumberAt(&Parameters, "stateID", 1);
 
 						run_time
 							.Environment
@@ -436,7 +436,7 @@ pub fn Fn<R:Runtime>(
 					},
 
 					"webview.customEditor.restoreViewState" => {
-						let StateID = NumberAt(&Parameters, "stateId", 1);
+						let StateID = NumberAt(&Parameters, "stateID", 1);
 
 						run_time
 							.Environment
@@ -449,7 +449,7 @@ pub fn Fn<R:Runtime>(
 					},
 
 					"webview.customEditor.releaseViewState" => {
-						let StateID = NumberAt(&Parameters, "stateId", 1);
+						let StateID = NumberAt(&Parameters, "stateID", 1);
 
 						run_time
 							.Environment
@@ -781,7 +781,7 @@ pub fn Fn<R:Runtime>(
 					"dispose" => {
 						(
 							"sky://webview/dispose".to_string(),
-							json!({ "panelId": First, "handle": First }),
+							json!({ "panelID": First, "handle": First }),
 						)
 					},
 
@@ -925,7 +925,7 @@ pub fn Fn<R:Runtime>(
 				let Handle = super::Params::Field::Fn(&Parameters, "handle", 0);
 
 				let Payload = json!({
-					"panelId": Handle,
+					"panelID": Handle,
 					"handle": Handle,
 				});
 
@@ -1713,7 +1713,7 @@ mod Test {
 	fn NumberAt_And_FlagAt_Read_Named_And_Positional_Values() {
 		let Named = json!({
 			"preserveFocus": true,
-			"stateId": 7,
+			"stateID": 7,
 			"symbol": 3,
 			"version": 2,
 		});
@@ -1722,22 +1722,22 @@ mod Test {
 
 		assert_eq!(NumberAt(&Named, "symbol", 2), 3);
 
-		assert_eq!(NumberAt(&Named, "stateId", 1), 7);
+		assert_eq!(NumberAt(&Named, "stateID", 1), 7);
 
 		assert!(FlagAt(&Named, "preserveFocus", 3));
 
 		let Positional = json!(["handle", 5, 4, true]);
 
-		assert_eq!(NumberAt(&Positional, "stateId", 1), 5);
+		assert_eq!(NumberAt(&Positional, "stateID", 1), 5);
 
 		assert_eq!(NumberAt(&Positional, "symbol", 2), 4);
 
 		assert!(FlagAt(&Positional, "preserveFocus", 3));
 
-		assert_eq!(NumberAt(&json!({ "stateId": -1 }), "stateId", 1), 0);
+		assert_eq!(NumberAt(&json!({ "stateID": -1 }), "stateID", 1), 0);
 
 		assert_eq!(
-			NumberAt(&json!({ "stateId": 4294967296u64 }), "stateId", 1),
+			NumberAt(&json!({ "stateID": 4294967296u64 }), "stateID", 1),
 			u32::MAX
 		);
 

@@ -35,7 +35,7 @@ where
 				"groupId": GroupID,
 				"label": GroupDTO.Label,
 				"scmHandle": *ProviderHandle,
-				"scmId": SCMID,
+				"scmID": SCMID,
 			}));
 		}
 

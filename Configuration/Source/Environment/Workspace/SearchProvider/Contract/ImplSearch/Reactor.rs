@@ -13,9 +13,9 @@
 //!   final `FinishPage` returns retained files in ascending `resource` order
 //!   and applies `skip(offset).take(max_results)`, giving exact parity with the
 //!   default full-collect + stable sort + slice.
-//! - Progress: with a non-empty `clientId`, a 200 ms task claims only retained
+//! - Progress: with a non-empty `clientID`, a 200 ms task claims only retained
 //!   files not yet emitted, clones each claimed file once under the lock, then
-//!   serializes and emits `sky://search/progress` (`{ clientId, files }`)
+//!   serializes and emits `sky://search/progress` (`{ clientID, files }`)
 //!   outside the lock. The final flush after the walk only claims files still
 //!   retained in the top-K.
 //! - Admission: one process-wide `SearchLane` permit is acquired before
@@ -192,7 +192,7 @@ impl Search::Trait for MountainEnvironment {
 
 		let WalkMatcher = Matcher.clone();
 
-		// Progressive results: when the caller supplied a `clientId`, a
+		// Progressive results: when the caller supplied a `clientID`, a
 		// task claims newly retained top-K files every 200 ms and emits them
 		// on `sky://search/progress`. Serialization and emission happen after
 		// the collection lock is released.
@@ -541,7 +541,7 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 	{
 		if let Err(Error) = Handle.emit(
 			"sky://search/progress",
-			json!({ "clientId": ClientID, "files": Files }),
+			json!({ "clientID": ClientID, "files": Files }),
 		) {
 			Degradation::Diagnostics::Shared().RecordProgressEmitFailed(
 				ClientID,
@@ -563,7 +563,7 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			Handle,
 			"sky://search/progress",
-			json!({ "clientId": ClientID, "files": Files }),
+			json!({ "clientID": ClientID, "files": Files }),
 		);
 	}
 }

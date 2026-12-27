@@ -13,8 +13,8 @@
 //!   controller into `ApplicationState.TestProviderState.Controllers` (and drop
 //!   its active runs on unregister) so `Testing::Trait::RunTests` can resolve
 //!   controllers created through the ext-host path.
-//! - `addTestsToRun` / `applyTestRunUpdates` accept `id` / `extId` / `testID`
-//!   item keys and stamp `controllerId` from the run when the item does not
+//! - `addTestsToRun` / `applyTestRunUpdates` accept `id` / `extID` / `testID`
+//!   item keys and stamp `controllerID` from the run when the item does not
 //!   carry one.
 //! - `MUST` fan the lifecycle out to Sky: `registerTestController` emits
 //!   `sky://tests/controller-created`; `runTests`/`startedExtensionTestRun`
@@ -152,7 +152,7 @@ pub fn Fn<R:Runtime>(
 						ControllerID.clone(),
 						json!({
 							"capabilities": Capabilities,
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"label": Label,
 						}),
 					)
@@ -227,7 +227,7 @@ pub fn Fn<R:Runtime>(
 					"sky://tests/controller-created",
 					json!({
 						"capabilities": Capabilities,
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"label": Label,
 					}),
 				);
@@ -297,7 +297,7 @@ pub fn Fn<R:Runtime>(
 								&run_time.Environment.ApplicationHandle,
 								"sky://tests/profile-removed",
 								json!({
-									"controllerId": ControllerID,
+									"controllerID": ControllerID,
 									"profileId": ProfileID,
 								}),
 							);
@@ -316,7 +316,7 @@ pub fn Fn<R:Runtime>(
 						.Items
 						.Get(&Key)
 						.and_then(|Item| {
-							Item.get("controllerId")
+							Item.get("controllerID")
 								.and_then(Value::as_str)
 								.map(|Text| Text == ControllerID.as_str())
 						})
@@ -334,7 +334,7 @@ pub fn Fn<R:Runtime>(
 						.Runs
 						.Get(&Key)
 						.and_then(|Run| {
-							Run.get("controllerId")
+							Run.get("controllerID")
 								.and_then(Value::as_str)
 								.map(|Text| Text == ControllerID.as_str())
 						})
@@ -417,7 +417,7 @@ pub fn Fn<R:Runtime>(
 						State.Controllers,
 						Insert(
 							ControllerID.clone(),
-							json!({ "controllerId": ControllerID }),
+							json!({ "controllerID": ControllerID }),
 						)
 					);
 				}
@@ -443,7 +443,7 @@ pub fn Fn<R:Runtime>(
 				let Profile = ValueAt(&Parameters, 0);
 
 				let ControllerID = Profile
-					.get("controllerId")
+					.get("controllerID")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
@@ -502,7 +502,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile-removed",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"profileId": ProfileIDValue,
 						}),
 					);
@@ -557,7 +557,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile-updated",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"profileId": ProfileIDValue,
 							"update": Update,
 						}),
@@ -604,7 +604,7 @@ pub fn Fn<R:Runtime>(
 
 				for TargetRequest in Targets {
 					let ControllerID = TargetRequest
-						.get("controllerId")
+						.get("controllerID")
 						.and_then(Value::as_str)
 						.unwrap_or("")
 						.to_string();
@@ -643,7 +643,7 @@ pub fn Fn<R:Runtime>(
 						Insert(
 							RunID.clone(),
 							json!({
-								"controllerId": ControllerID,
+								"controllerID": ControllerID,
 								"exclude": Exclude,
 								"group": Group,
 								"include": TestIDs,
@@ -664,7 +664,7 @@ pub fn Fn<R:Runtime>(
 						"sky://tests/run-started",
 						json!({
 							"continuous": false,
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"exclude": Exclude,
 							"group": Group,
 							"id": RunID,
@@ -686,7 +686,7 @@ pub fn Fn<R:Runtime>(
 					// `Feature.MainThread.Testing.Runs` record and flow back to
 					// Sky through `sky://tests/run-updated`.
 					let HostRequest = json!({
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"exclude": Exclude,
 						"include": TestIDs,
 						"profileId": ProfileID,
@@ -799,7 +799,7 @@ pub fn Fn<R:Runtime>(
 
 							ErrorUpdates.push(json!({
 								"tests": [{
-									"extId": TestID,
+									"extID": TestID,
 									"label": Label,
 									"range": null,
 									"tags": [],
@@ -822,7 +822,7 @@ pub fn Fn<R:Runtime>(
 							&run_time.Environment.ApplicationHandle,
 							"sky://tests/run-updated",
 							json!({
-								"controllerId": ControllerID,
+								"controllerID": ControllerID,
 								"runId": RunID,
 								"updates": ErrorUpdates,
 							}),
@@ -862,7 +862,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-ended",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"results": Results,
 							"runId": RunID,
 							"status": Status,
@@ -893,7 +893,7 @@ pub fn Fn<R:Runtime>(
 				let DTO = ValueAt(&Parameters, 0);
 
 				let ControllerID = DTO
-					.get("controllerId")
+					.get("controllerID")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
@@ -947,7 +947,7 @@ pub fn Fn<R:Runtime>(
 						RunID.clone(),
 						json!({
 							"continuous": Continuous,
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"exclude": Exclude,
 							"include": Include,
 							"phase": "RunStarted",
@@ -968,7 +968,7 @@ pub fn Fn<R:Runtime>(
 					"sky://tests/run-started",
 					json!({
 						"continuous": Continuous,
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"exclude": Exclude,
 						"id": RunID,
 						"include": Include,
@@ -1001,7 +1001,7 @@ pub fn Fn<R:Runtime>(
 				};
 
 				let ControllerID = Run
-					.get("controllerId")
+					.get("controllerID")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
@@ -1032,7 +1032,7 @@ pub fn Fn<R:Runtime>(
 					&run_time.Environment.ApplicationHandle,
 					"sky://tests/run-ended",
 					json!({
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"results": Results,
 						"runId": RunID,
 						"status": Status,
@@ -1220,7 +1220,7 @@ pub fn Fn<R:Runtime>(
 									&run_time.Environment.ApplicationHandle,
 									"sky://tests/result",
 									json!({
-										"controllerId": ControllerID,
+										"controllerID": ControllerID,
 										"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
 										"message": Update.get("message").cloned().unwrap_or(Value::Null),
 										"runId": RunID,
@@ -1254,7 +1254,7 @@ pub fn Fn<R:Runtime>(
 								for Test in Tests {
 									let TestID = Test
 										.get("id")
-										.or_else(|| Test.get("extId"))
+										.or_else(|| Test.get("extID"))
 										.or_else(|| Test.get("testID"))
 										.and_then(Value::as_str)
 										.unwrap_or("")
@@ -1267,7 +1267,7 @@ pub fn Fn<R:Runtime>(
 											Stored.as_object_mut()
 										{
 											Object.insert(
-												"controllerId".to_string(),
+												"controllerID".to_string(),
 												json!(ControllerID),
 											);
 										}
@@ -1306,7 +1306,7 @@ pub fn Fn<R:Runtime>(
 					&run_time.Environment.ApplicationHandle,
 					"sky://tests/run-updated",
 					json!({
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"runId": RunID,
 						"updates": Updates,
 					}),
@@ -1352,14 +1352,14 @@ pub fn Fn<R:Runtime>(
 					let ControllerID = State
 						.Runs
 						.Get(&RunID)
-						.and_then(|Run| Run.get("controllerId").cloned())
+						.and_then(|Run| Run.get("controllerID").cloned())
 						.unwrap_or(Value::Null);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"runId": RunID,
 							"updates": [Update],
 						}),
@@ -1400,14 +1400,14 @@ pub fn Fn<R:Runtime>(
 					let ControllerID = State
 						.Runs
 						.Get(&RunID)
-						.and_then(|Run| Run.get("controllerId").cloned())
+						.and_then(|Run| Run.get("controllerID").cloned())
 						.unwrap_or(Value::Null);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/coverage",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"coverage": Coverage,
 							"runId": RunID,
 							"taskId": TaskID,
@@ -1452,14 +1452,14 @@ pub fn Fn<R:Runtime>(
 					let ControllerID = State
 						.Runs
 						.Get(&RunID)
-						.and_then(|Run| Run.get("controllerId").cloned())
+						.and_then(|Run| Run.get("controllerID").cloned())
 						.unwrap_or(Value::Null);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"runId": RunID,
 							"updates": [Update],
 						}),
@@ -1522,14 +1522,14 @@ pub fn Fn<R:Runtime>(
 					let ControllerID = State
 						.Runs
 						.Get(&RunID)
-						.and_then(|Run| Run.get("controllerId").cloned())
+						.and_then(|Run| Run.get("controllerID").cloned())
 						.unwrap_or(Value::Null);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/result",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"duration": Duration,
 							"runId": RunID,
 							"state": TestStateValue,
@@ -1543,7 +1543,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"runId": RunID,
 							"updates": [{
 								"duration": Duration,
@@ -1588,7 +1588,7 @@ pub fn Fn<R:Runtime>(
 						.Runs
 						.Get(&RunID)
 						.and_then(|Run| {
-							Run.get("controllerId")
+							Run.get("controllerID")
 								.and_then(Value::as_str)
 								.map(str::to_string)
 						})
@@ -1600,7 +1600,7 @@ pub fn Fn<R:Runtime>(
 				for Test in &Items {
 					let TestID = Test
 						.get("id")
-						.or_else(|| Test.get("extId"))
+						.or_else(|| Test.get("extID"))
 						.or_else(|| Test.get("testID"))
 						.and_then(Value::as_str)
 						.unwrap_or("")
@@ -1612,7 +1612,7 @@ pub fn Fn<R:Runtime>(
 						if !ControllerID.is_empty() {
 							if let Some(Object) = Stored.as_object_mut() {
 								Object
-									.entry("controllerId".to_string())
+									.entry("controllerID".to_string())
 									.or_insert_with(|| json!(ControllerID));
 							}
 						}
@@ -1629,7 +1629,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-updated",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"runId": RunID,
 							"updates": [{
 								"tests": Items,
@@ -1712,7 +1712,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/diff",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"diff": Diff,
 						}),
 					);
@@ -1751,7 +1751,7 @@ pub fn Fn<R:Runtime>(
 					};
 
 					let TestID = Item
-						.get("extId")
+						.get("extID")
 						.or_else(|| Item.get("id"))
 						.or_else(|| Item.get("testID"))
 						.and_then(Value::as_str)
@@ -1784,7 +1784,7 @@ pub fn Fn<R:Runtime>(
 									.get("error")
 									.cloned()
 									.unwrap_or(Value::Null),
-								"extId": TestID,
+								"extID": TestID,
 								"label": Label,
 								"range": Item
 									.get("range")
@@ -2056,7 +2056,7 @@ pub fn Fn<R:Runtime>(
 					};
 
 					let ControllerID = Run
-						.get("controllerId")
+						.get("controllerID")
 						.and_then(Value::as_str)
 						.unwrap_or("")
 						.to_string();
@@ -2099,7 +2099,7 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/run-ended",
 						json!({
-							"controllerId": ControllerID,
+							"controllerID": ControllerID,
 							"results": Results,
 							"runId": RunKey,
 							"status": "cancelled",

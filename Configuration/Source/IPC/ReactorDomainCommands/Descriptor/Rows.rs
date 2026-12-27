@@ -725,7 +725,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[
 			ArgSpec::Struct {
-				name:"commandId",
+				name:"commandID",
 				source:ArgSource::Enum::Positional(0),
 				kind:ArgKind::Enum::String,
 				required:true,
@@ -801,7 +801,7 @@ pub const ROWS:&[Row::Struct] = &[
 		channel:Common::IPC::Channel::Enum::KeybindingLookup,
 
 		args:&[ArgSpec::Struct {
-			name:"commandId",
+			name:"commandID",
 			source:ArgSource::Enum::Positional(0),
 			kind:ArgKind::Enum::String,
 			required:true,
@@ -821,7 +821,7 @@ pub const ROWS:&[Row::Struct] = &[
 		channel:Common::IPC::Channel::Enum::KeybindingRemove,
 
 		args:&[ArgSpec::Struct {
-			name:"commandId",
+			name:"commandID",
 			source:ArgSource::Enum::Positional(0),
 			kind:ArgKind::Enum::String,
 			required:true,
@@ -2885,7 +2885,7 @@ pub const ROWS:&[Row::Struct] = &[
 		channel:Common::IPC::Channel::Enum::ThemesSet,
 
 		args:&[ArgSpec::Struct {
-			name:"themeId",
+			name:"themeID",
 			source:ArgSource::Enum::Positional(0),
 			kind:ArgKind::Enum::String,
 			required:true,

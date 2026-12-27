@@ -10,16 +10,16 @@
 //!   handler's own `"commands:execute requires string command_id as first
 //!   argument"` error) and carry every post-id positional argument verbatim in
 //!   `arguments`.
-//! - `themes:set` reads the required string `themeId` at position 0 (missing or
-//!   non-string -> `"themes:set requires themeId as first argument"`).
-//! - `keybinding:add` reads the required string `commandId` at position 0
-//!   (missing or non-string -> `"keybinding:add requires commandId"`), the
+//! - `themes:set` reads the required string `themeID` at position 0 (missing or
+//!   non-string -> `"themes:set requires themeID as first argument"`).
+//! - `keybinding:add` reads the required string `commandID` at position 0
+//!   (missing or non-string -> `"keybinding:add requires commandID"`), the
 //!   required string `keybinding` at position 1 (missing or non-string ->
 //!   `"keybinding:add requires keybinding"`) and the optional string `when` at
 //!   position 2 (`None` when absent or not a string, matching `Texted`).
 //! - `keybinding:remove` and `keybinding:lookup` read the required string
-//!   `commandId` at position 0 (missing or non-string -> `"keybinding:remove
-//!   requires commandId"` / `"keybinding:lookup requires commandId"`).
+//!   `commandID` at position 0 (missing or non-string -> `"keybinding:remove
+//!   requires commandID"` / `"keybinding:lookup requires commandID"`).
 //! - `keybinding:getAll` takes no arguments and ignores extras.
 //! - `keybinding:resolve` reads the required string key expression at position
 //!   0 (missing or non-string -> `"keybinding:resolve requires a key
@@ -254,7 +254,7 @@ pub fn Decode(
 				command_id:RequiredText(
 					Arguments,
 					0,
-					"keybinding:add requires commandId",
+					"keybinding:add requires commandID",
 				)?,
 
 				keybinding:RequiredText(
@@ -291,7 +291,7 @@ pub fn Decode(
 				command_id:RequiredText(
 					Arguments,
 					0,
-					"keybinding:lookup requires commandId",
+					"keybinding:lookup requires commandID",
 				)?,
 			})
 		},
@@ -301,7 +301,7 @@ pub fn Decode(
 				command_id:RequiredText(
 					Arguments,
 					0,
-					"keybinding:remove requires commandId",
+					"keybinding:remove requires commandID",
 				)?,
 			})
 		},
@@ -497,7 +497,7 @@ pub fn Decode(
 				theme_id:RequiredText(
 					Arguments,
 					0,
-					"themes:set requires themeId as first argument",
+					"themes:set requires themeID as first argument",
 				)?,
 			})
 		},

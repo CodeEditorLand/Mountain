@@ -136,7 +136,7 @@ impl Search::Trait for MountainEnvironment {
 
 		let WalkMatcher = Matcher.clone();
 
-		// Progressive results: when the caller supplied a `clientId`, a
+		// Progressive results: when the caller supplied a `clientID`, a
 		// task snapshots the matches every 200 ms and emits only the
 		// files that appeared since the previous tick on
 		// `sky://search/progress`, so the search view fills in while the
@@ -183,7 +183,7 @@ impl Search::Trait for MountainEnvironment {
 							let _ = crate::IPC::SkyEmit::LogSkyEmit(
 								&Handle,
 								"sky://search/progress",
-								json!({ "clientId": ClientID, "files": Batch }),
+								json!({ "clientID": ClientID, "files": Batch }),
 							);
 						}
 
@@ -209,7 +209,7 @@ impl Search::Trait for MountainEnvironment {
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&Handle,
 							"sky://search/progress",
-							json!({ "clientId": ClientID, "files": Batch }),
+							json!({ "clientID": ClientID, "files": Batch }),
 						);
 					}
 				}))

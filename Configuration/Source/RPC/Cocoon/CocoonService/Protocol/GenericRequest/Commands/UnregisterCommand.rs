@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   unregisters `commandId` or `id` (object) or the first positional argument
+//!   unregisters `commandID` or `id` (object) or the first positional argument
 //!   (MainThread `$unregisterCommand(id)`), using `extensionId` when present
 //!   and `"cocoon-main"` otherwise, and returns `{"success": true}` on success.
 //! - Refuses a provider error: returns `FileSystem::Err::Fn` with code `-32000`
@@ -33,10 +33,10 @@ pub async fn Fn(
 		false => ExtensionID,
 	};
 
-	// Cocoon's Relay sends `{ commandId, id }`; accept either field so an
+	// Cocoon's Relay sends `{ commandID, id }`; accept either field so an
 	// `id`-only object shape does not silently unregister the empty id.
 	let CommandID = {
-		let Named = super::super::Parameters::Text::Fn(&Params, "commandId", 0);
+		let Named = super::super::Parameters::Text::Fn(&Params, "commandID", 0);
 
 		if Named.is_empty() {
 			super::super::Parameters::Text::Fn(&Params, "id", 0)

@@ -52,7 +52,7 @@ pub fn Fn<R:Runtime>(
 
 				// Require a non-empty id so a missing id cannot silently
 				// target the wrong entry.
-				let id = IDOf::Fn(&Parameters, &["id", "entryId", "handle"]);
+				let id = IDOf::Fn(&Parameters, &["id", "entryID", "entryId", "handle"]);
 
 				if id.is_empty() {
 					return Err(
@@ -95,7 +95,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let id = IDOf::Fn(&Parameters, &["id", "entryId", "handle"]);
+				let id = IDOf::Fn(&Parameters, &["id", "entryID", "entryId", "handle"]);
 
 				if id.is_empty() {
 					return Err(
@@ -118,7 +118,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let id = IDOf::Fn(&Parameters, &["id", "messageId"]);
+				let id = IDOf::Fn(&Parameters, &["id", "messageID"]);
 
 				let text = match &Parameters {
 					Value::Object(Object) => {
@@ -152,7 +152,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let id = IDOf::Fn(&Parameters, &["id", "messageId"]);
+				let id = IDOf::Fn(&Parameters, &["id", "messageID"]);
 
 				if id.is_empty() {
 					return Err(
@@ -262,7 +262,7 @@ mod Test {
 	#[test]
 	fn IDOf_Reads_Named_Aliases_And_Positional() {
 		assert_eq!(
-			IDOf::Fn(&json!({ "messageId": "m-1" }), &["id", "messageId"]),
+			IDOf::Fn(&json!({ "messageID": "m-1" }), &["id", "messageID"]),
 			"m-1"
 		);
 

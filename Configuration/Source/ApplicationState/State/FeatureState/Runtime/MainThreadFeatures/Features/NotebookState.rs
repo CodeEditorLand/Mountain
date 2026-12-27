@@ -51,7 +51,7 @@ pub struct Struct {
 	/// Monotonic untitled-notebook id counter.
 	pub NextDocumentID:IDCounter,
 
-	/// Controller id -> `{ controllerId, notebookType, label }`.
+	/// Controller id -> `{ controllerID, notebookType, label }`.
 	pub Controllers:Registry,
 
 	/// Renderer id -> renderer registration.

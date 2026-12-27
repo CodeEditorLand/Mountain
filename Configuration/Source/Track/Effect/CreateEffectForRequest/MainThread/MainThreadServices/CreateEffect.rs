@@ -3555,7 +3555,7 @@ pub fn Fn<R:Runtime>(
 				// document update is an `sky://editor/apply-text-edits` event
 				// with the dirty/edit/outline/selection metadata and an empty
 				// `edits` array; Sky's custom-editor working-copy model
-				// consumes phase/editId/label/dirty, while the webview content
+				// consumes phase/editID/label/dirty, while the webview content
 				// itself is pushed by the extension over the existing webview
 				// channels.
 				let ApplicationHandle = &run_time.Environment.ApplicationHandle;
@@ -3572,7 +3572,7 @@ pub fn Fn<R:Runtime>(
 							"viewType",
 						));
 
-						let EditID = CustomEditorIntAt(&Parameters, 2, "editId")
+						let EditID = CustomEditorIntAt(&Parameters, 2, "editID")
 							.max(0) as u32;
 
 						let Label = KeyText(&CustomEditorParameterAt(

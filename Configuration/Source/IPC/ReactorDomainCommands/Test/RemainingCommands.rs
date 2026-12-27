@@ -553,13 +553,13 @@ fn Fn() {
 		for Arguments in [Vec::new(), vec![json!(7)], vec![json!(null)]] {
 			assert_eq!(
 				Remaining::Decode(Wire::Themes_Set, &Arguments),
-				Err("themes:set requires themeId as first argument".to_string())
+				Err("themes:set requires themeID as first argument".to_string())
 			);
 		}
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Add, &[]),
-			Err("keybinding:add requires commandId".to_string())
+			Err("keybinding:add requires commandID".to_string())
 		);
 
 		assert_eq!(
@@ -581,12 +581,12 @@ fn Fn() {
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Remove, &[]),
-			Err("keybinding:remove requires commandId".to_string())
+			Err("keybinding:remove requires commandID".to_string())
 		);
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Lookup, &[json!(7)]),
-			Err("keybinding:lookup requires commandId".to_string())
+			Err("keybinding:lookup requires commandID".to_string())
 		);
 
 		assert_eq!(

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Method>, <Params>, <Environment>)`: strips the `statusBar.` prefix
 //!   and emits `sky://statusbar/<channel>` to `main` with `Params` unchanged
-//!   except that a missing `id` is filled from `itemId`, `handle` or `entryId`.
+//!   except that a missing `id` is filled from `itemId`, `handle` or `entryID`.
 //!   Known suffixes: `update`, `create`, `dispose`, `disposeEntry`/
 //!   `dispose-entry`, `setEntry`/`set-entry`, `setMessage`/`set-message` and
 //!   `disposeMessage`/`dispose-message` (camelCase maps to the kebab channel).
@@ -52,7 +52,7 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 			let Fallback = Object
 				.get("itemId")
 				.or_else(|| Object.get("handle"))
-				.or_else(|| Object.get("entryId"))
+				.or_else(|| Object.get("entryID"))
 				.cloned();
 
 			if let Some(ID) = Fallback {

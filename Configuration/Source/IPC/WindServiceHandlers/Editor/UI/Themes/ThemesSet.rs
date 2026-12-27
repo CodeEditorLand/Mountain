@@ -4,13 +4,13 @@
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
 //!   `themes:set`; writes `workbench.colorTheme` for the user target, emits Sky
-//!   `ThemeChange` (`sky://theme/change`) with `{ themeId }`, notifies Cocoon
+//!   `ThemeChange` (`sky://theme/change`) with `{ themeID }`, notifies Cocoon
 //!   `$acceptActiveColorTheme` with `{ id, kind }` and returns `null`.
 //! - `MUST` map the theme id to kind `1` Light, `2` Dark, `3` HighContrast or
 //!   `4` HighContrastLight (mechanism: substring checks on the lowercased id,
 //!   defaulting to 2).
 //! - Refuses a missing or non-string theme id by returning `"themes:set
-//!   requires themeId as first argument"` (mechanism: `Option`/`ok_or`).
+//!   requires themeID as first argument"` (mechanism: `Option`/`ok_or`).
 //! - Refuses an update failure by returning `"themes:set failed: <error>"`
 //!   (mechanism: `M!`/`Context` and `Result`).
 //!
@@ -32,7 +32,7 @@
 ///
 /// # Errors
 ///
-/// Returns `themes:set requires themeId as first argument` when argument 0 is
+/// Returns `themes:set requires themeID as first argument` when argument 0 is
 /// missing or not a string, and `themes:set failed: <error>` when the
 /// configuration update fails.
 pub async fn Fn(
@@ -43,7 +43,7 @@ pub async fn Fn(
 	let ThemeID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or("themes:set requires themeId as first argument".to_string())?
+		.ok_or("themes:set requires themeID as first argument".to_string())?
 		.to_string();
 
 	M!(RunTime
@@ -65,7 +65,7 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&RunTime.Environment.ApplicationHandle,
 		SkyEvent::Enum::ThemeChange.AsStr(),
-		json!({ "themeId": ThemeID }),
+		json!({ "themeID": ThemeID }),
 	);
 
 	// Dual-emit to Cocoon so `vscode.window.onDidChangeActiveColorTheme`

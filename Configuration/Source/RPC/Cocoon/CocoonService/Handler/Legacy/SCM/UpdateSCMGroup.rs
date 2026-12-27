@@ -14,7 +14,7 @@
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
 //!   `sky://scm/updateGroup` with `{groupId, providerId, resourceStates,
-//!   scmId}` where `scmId` is `Request.provider_id` and each resource state is
+//!   scmID}` where `scmID` is `Request.provider_id` and each resource state is
 //!   `{decorations, uri}` (`uri` empty when absent), then replies `Empty`.
 //! - Refuses nothing: emission errors are ignored (mechanism: `let _ =`) and
 //!   `Empty` is returned.
@@ -64,7 +64,7 @@ pub async fn Fn(
 			"groupId": Request.group_id,
 			"providerId": Request.provider_id,
 			"resourceStates": ResourceStates,
-			"scmId": Request.provider_id,
+			"scmID": Request.provider_id,
 		}),
 	);
 

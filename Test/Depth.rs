@@ -92,7 +92,7 @@
 //!   replied/matched` provider state; `Track/.../Workspace.rs` stores/removes
 //!   `CanonicalURIProviders`/`EditSessionIdentityProviders`; `WindowProvider`
 //!   emits `sky://quickpick/hide`/`sky://input-box/hide`;
-//!   `MainThreadLanguageModels.rs` cancels a settings search by `searchId`;
+//!   `MainThreadLanguageModels.rs` cancels a settings search by `searchID`;
 //!   `WebviewProvider.rs` stores and emits the forwarded serializer options;
 //!   `TerminalProvider.rs`/`Terminal.rs` inject the shell-integration scripts
 //!   and `VSCODE_NONCE`, and `OrphanProvider::Clear_On_Reconnect` clears the

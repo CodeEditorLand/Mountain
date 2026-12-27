@@ -27,9 +27,9 @@ fn Fn() {
 	assert_eq!(
 		Parsed(
 			&Command_Tile::Effect::Resolve::Fn(
-				r#"{"commandId":"workbench.action.files.save","arguments":{"path":"a.ts"}}"#
+				r#"{"commandID":"workbench.action.files.save","arguments":{"path":"a.ts"}}"#
 			)
-			.expect("object commandId")
+			.expect("object commandID")
 		),
 		Expected
 	);

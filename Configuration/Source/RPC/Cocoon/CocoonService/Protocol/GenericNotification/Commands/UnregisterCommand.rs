@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Params, Environment)`: reads `extensionId` and `commandId` from
+//! - `Fn(Params, Environment)`: reads `extensionId` and `commandID` from
 //!   `Params` (the sidecar defaults to `"cocoon-main"` when absent) and calls
 //!   `Environment.UnregisterCommand`.
-//! - `MUST` default a missing or non-string `commandId` to the empty string and
+//! - `MUST` default a missing or non-string `commandID` to the empty string and
 //!   a missing or empty `extensionId` to `"cocoon-main"` (mechanism: `Texted` +
 //!   `Or("")` + `SideCarOf`).
 //!
@@ -18,7 +18,7 @@
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let SideCar = super::SideCarOf::Fn(&Params);
 
-	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
+	let CommandID = M!(Params |> Key("commandID") |> Texted |> Or("") |> Genic);
 
 	match Environment.UnregisterCommand(SideCar, CommandID.clone()).await {
 		Ok(()) => {},

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   delegates `commandId`/`arguments` extraction to the
+//!   delegates `commandID`/`arguments` extraction to the
 //!   `VSCodeAPI/commands/executeCommand` tile
 //!   (`VSCodeAPI::commands::executeCommand::Effect::Resolve::Fn(&
 //!   params_json)`), runs the named command, and returns its value.
@@ -19,10 +19,10 @@
 //!
 //! ## Limits
 //!
-//! - A missing `commandId` defaults to `""` (tile `Resolve` returns the empty
+//! - A missing `commandID` defaults to `""` (tile `Resolve` returns the empty
 //!   string for an absent/non-string id).
 
-/// Execute a registered command by `commandId` and wrap its value in `result`.
+/// Execute a registered command by `commandID` and wrap its value in `result`.
 pub async fn Fn(
 	RequestID:u64,
 

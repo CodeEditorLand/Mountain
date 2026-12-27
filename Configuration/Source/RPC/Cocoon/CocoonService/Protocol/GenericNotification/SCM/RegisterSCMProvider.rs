@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: reads `id` / `scmId` / `scm_id`; returns
+//! - `Fn(<Params>, <Environment>)`: reads `id` / `scmID` / `scm_id`; returns
 //!   without any side effect when it is empty. Otherwise resolves the handle
 //!   from `handle` / `scmHandle` / `scm_handle` or the `SCMID`-derived hash,
 //!   carries the optional `parentHandle`, `iconPath` and `inputBoxDocumentUri`
 //!   (`inputBoxDocumentURI` alias) fields, stores the provider metadata in
 //!   `Markers`, awaits `CreateSourceControl`, and emits `sky://scm/register`
 //!   with `{extensionId, handle, iconPath, inputBoxDocumentUri, label,
-//!   parentHandle, rootUri, scmId}`.
+//!   parentHandle, rootUri, scmID}`.
 //! - `MUST` preserve a wire handle verbatim (mechanism:
 //!   `Option::unwrap_or_else`).
 //!
@@ -24,7 +24,7 @@
 
 /// Register an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let SCMID = TextField(&Params, &["id", "scmId", "scm_id"]);
+	let SCMID = TextField(&Params, &["id", "scmID", "scmId", "scm_id"]);
 
 	if SCMID.is_empty() {
 		dev_log!(
@@ -139,13 +139,13 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			"label": &Label,
 			"parentHandle": ParentHandle,
 			"rootUri": &RootURIString,
-			"scmId": &SCMID,
+			"scmID": &SCMID,
 		}),
 	);
 
 	dev_log!(
 		"grpc",
-		"[SCM] register provider scmId={} label={} ext={} handle={}",
+		"[SCM] register provider scmID={} label={} ext={} handle={}",
 		SCMID,
 		Label,
 		ExtensionID,

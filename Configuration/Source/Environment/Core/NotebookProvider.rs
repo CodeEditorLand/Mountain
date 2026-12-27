@@ -352,7 +352,7 @@ impl Notebook::Trait for MountainEnvironment {
 			Insert(
 				ControllerID.clone(),
 				json!({
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"label": Label,
 					"notebookType": NotebookType,
 				}),

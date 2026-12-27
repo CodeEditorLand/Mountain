@@ -10,7 +10,7 @@
 //!   `setBadge`, `resolveDropFileData` and `logResolveTreeNodeFailure`; returns
 //!   `None` otherwise. The last two also accept their bare Relay spellings
 //!   (`resolveDropFileData`, `logResolveTreeNodeFailure`).
-//!   `$tree:resolveDropFileData` forwards `(destinationViewId, requestId,
+//!   `$tree:resolveDropFileData` forwards `(destinationViewId, requestID,
 //!   dataItemId)` to Sky on `sky://tree-view/resolveDropFileData` through
 //!   `SendUserInterfaceRequest` and returns Sky's reply (`{ buffer: base64 }`
 //!   or `null`).
@@ -288,7 +288,7 @@ pub fn Fn<R:Runtime>(
 
 		// Cocoon's Relay maps `MainThreadTreeViewsShape/$resolveDropFileData`
 		// here with the positional arguments
-		// `[destinationViewId, requestId, dataItemId]`. Forward them to Sky,
+		// `[destinationViewId, requestID, dataItemId]`. Forward them to Sky,
 		// which retains the workbench `asFile()` entries for the drop request
 		// and answers `{ buffer: base64 }` or `null`; Cocoon revives the base64
 		// payload into a vanilla `VSBuffer` for the ext host.
@@ -305,7 +305,7 @@ pub fn Fn<R:Runtime>(
 								.unwrap_or("")
 								.to_string(),
 							Parameters
-								.get("requestId")
+								.get("requestID")
 								.cloned()
 								.unwrap_or(Value::Null),
 							Parameters
@@ -323,7 +323,7 @@ pub fn Fn<R:Runtime>(
 
 				let Payload = json!({
 					"destinationViewId": DestinationViewID,
-					"requestId": RequestID,
+					"requestID": RequestID,
 					"dataItemId": DataItemID,
 				});
 

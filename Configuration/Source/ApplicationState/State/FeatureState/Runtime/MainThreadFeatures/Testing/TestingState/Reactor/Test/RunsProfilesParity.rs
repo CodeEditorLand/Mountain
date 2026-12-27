@@ -17,7 +17,7 @@ fn Fn() {
 			.Insert(
 				"controller-1".to_string(),
 
-				json!({ "capabilities": 0, "controllerId": "controller-1", "label": "Unit" }),
+				json!({ "capabilities": 0, "controllerID": "controller-1", "label": "Unit" }),
 			)
 			.await;
 
@@ -30,7 +30,7 @@ fn Fn() {
 				.await,
 
 			Some(json!({
-				"controllerId": "controller-1",
+				"controllerID": "controller-1",
 				"label": "Unit Updated",
 				"capabilities": 0,
 			}))
@@ -57,7 +57,7 @@ fn Fn() {
 			.Insert(
 				"test-1".to_string(),
 
-				json!({ "controllerId": "controller-1", "id": "test-1", "label": "works" }),
+				json!({ "controllerID": "controller-1", "id": "test-1", "label": "works" }),
 			)
 			.await;
 
@@ -69,7 +69,7 @@ fn Fn() {
 			.Insert(
 				"controller-1/default".to_string(),
 
-				json!({ "controllerId": "controller-1", "isDefault": true, "profileId": "default" }),
+				json!({ "controllerID": "controller-1", "isDefault": true, "profileId": "default" }),
 			)
 			.await;
 
@@ -78,7 +78,7 @@ fn Fn() {
 			.Insert(
 				"controller-1/default".to_string(),
 
-				json!({ "controllerId": "controller-1", "profileId": "default", "runOption": 0 }),
+				json!({ "controllerID": "controller-1", "profileId": "default", "runOption": 0 }),
 			)
 			.await;
 
@@ -89,7 +89,7 @@ fn Fn() {
 				.await,
 
 			Some(json!({
-				"controllerId": "controller-1",
+				"controllerID": "controller-1",
 				"profileId": "default",
 				"isDefault": false,
 			}))
@@ -102,7 +102,7 @@ fn Fn() {
 				.await,
 
 			Some(json!({
-				"controllerId": "controller-1",
+				"controllerID": "controller-1",
 				"profileId": "default",
 				"runOption": 1,
 			}))
@@ -123,7 +123,7 @@ fn Fn() {
 				RunID.clone(),
 
 				json!({
-					"controllerId": "controller-1",
+					"controllerID": "controller-1",
 					"profileId": "default",
 					"results": {},
 					"runId": RunID,
@@ -236,7 +236,7 @@ fn Fn() {
 		assert_eq!(
 			State.Items.Remove("test-1").await,
 
-			Some(json!({ "id": "test-1", "controllerId": "controller-1", "label": "works" }))
+			Some(json!({ "id": "test-1", "controllerID": "controller-1", "label": "works" }))
 		);
 
 		assert_eq!(State.Items.Remove("test-1").await, None);

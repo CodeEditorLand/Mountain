@@ -9,7 +9,7 @@
 //! - `MUST` replace any existing dynamic entry for the same command id
 //!   (mechanism: `KeybindingState::AddKeybinding` retain-then-push).
 //! - Refuses a missing or non-string command id by returning `"keybinding:add
-//!   requires commandId"` (mechanism: `M!`/`Require`).
+//!   requires commandID"` (mechanism: `M!`/`Require`).
 //! - Refuses a missing or non-string key expression by returning
 //!   `"keybinding:add requires keybinding"` (mechanism: `M!`/`Require`).
 //!
@@ -23,7 +23,7 @@
 ///
 /// # Errors
 ///
-/// Returns `keybinding:add requires commandId` when argument 0 is missing or
+/// Returns `keybinding:add requires commandID` when argument 0 is missing or
 /// not a string, and `keybinding:add requires keybinding` when argument 1 is
 /// missing or not a string.
 pub async fn Fn(
@@ -35,7 +35,7 @@ pub async fn Fn(
 		Arguments
 			|> First
 			|> Texted
-			|> Require("keybinding:add requires commandId")
+			|> Require("keybinding:add requires commandID")
 	)?
 	.to_owned();
 

@@ -98,7 +98,7 @@
 //!   `startAISettingsSearch` through `DispatchFrontendCommand` when the
 //!   workbench settings editor searches; it forwards the workbench cancellation
 //!   token as a second `startAISettingsSearch` dispatch with `{ cancel: true,
-//!   searchId }`, which
+//!   searchID }`, which
 //!   `MainThread::Families::MainThreadLanguageModels::SettingsSearch::StartAISettingsSearch::Fn`
 //!   links to the in-flight `$startSearch` request through Vine's cancellable
 //!   send.

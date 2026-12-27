@@ -14,12 +14,12 @@
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: registers a
 //!   `ProviderType::Enum::SourceControl` provider for `Request.scm_id` (handle
-//!   is the 31-multiplier hash of `scm_id`, selector `[{"scmId": <scm_id>}]`,
-//!   options `{"scmId": <scm_id>}`, sidecar `"cocoon-main"`), then calls
+//!   is the 31-multiplier hash of `scm_id`, selector `[{"scmID": <scm_id>}]`,
+//!   options `{"scmID": <scm_id>}`, sidecar `"cocoon-main"`), then calls
 //!   `Environment.CreateSourceControl` with `{extensionId, handle, id, label,
 //!   rootUri: null}` and replies `Empty`.
 //! - Refuses `CreateSourceControl` failures by logging a warning and emitting
-//!   `sky://scm/register` with `{extensionId, scmId}` (mechanism: `match` on
+//!   `sky://scm/register` with `{extensionId, scmID}` (mechanism: `match` on
 //!   the `Result`); still returns `Empty`.
 //!
 //! ## Limits
@@ -56,11 +56,11 @@ pub async fn Fn(
 
 		Handle,
 
-		Options:Some(json!({ "scmId": Request.scm_id })),
+		Options:Some(json!({ "scmID": Request.scm_id })),
 
 		ProviderType:ProviderType::Enum::SourceControl,
 
-		Selector:json!([{ "scmId": Request.scm_id }]),
+		Selector:json!([{ "scmID": Request.scm_id }]),
 
 		SideCarIdentifier:"cocoon-main".to_string(),
 	};
@@ -106,7 +106,7 @@ pub async fn Fn(
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&Service.Environment.ApplicationHandle,
 				"sky://scm/register",
-				json!({ "extensionId": Request.extension_id, "scmId": Request.scm_id }),
+				json!({ "extensionId": Request.extension_id, "scmID": Request.scm_id }),
 			);
 		},
 	}

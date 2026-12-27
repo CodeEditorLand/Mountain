@@ -9,7 +9,7 @@ impl CustomEditorDocumentState {
 			"dirty": self.Dirty,
 			"edits": self.Edits.iter().map(|Edit| json!({
 				"at": Edit.At,
-				"editId": Edit.EditID,
+				"editID": Edit.EditID,
 				"label": Edit.Label,
 			})).collect::<Vec<Value>>(),
 			"handle": self.Handle,

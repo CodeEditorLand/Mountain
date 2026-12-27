@@ -13,7 +13,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
-//!   `sky://webview/dispose` with `{panelId: Request.handle}` and returns
+//!   `sky://webview/dispose` with `{panelID: Request.handle}` and returns
 //!   `Empty`.
 //!
 //! ## Limits
@@ -41,7 +41,7 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://webview/dispose",
-		json!({ "panelId": Request.handle }),
+		json!({ "panelID": Request.handle }),
 	);
 
 	Ok(Response::new(Empty {}))

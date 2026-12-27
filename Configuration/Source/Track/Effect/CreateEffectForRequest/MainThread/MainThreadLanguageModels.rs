@@ -127,7 +127,7 @@
 //!   streams results back through the existing `handleSearchResult` effect into
 //!   `SettingsSearchResults`. State machine: ProviderRegistered ->
 //!   SearchStarted -> ResultsStreamed, or SearchStarted -> Cancelled (during or
-//!   between provider calls) when a `searchId` is cancelled. Sky's
+//!   between provider calls) when a `searchID` is cancelled. Sky's
 //!   `InstallSearch` bridge wraps the workbench `IAiSettingsSearchService`
 //!   (exposed as `__CEL_SERVICES__.AISettingsSearch` by Rest's
 //!   `CELExposeAccessor`): it registers one bridge settings-search provider per
@@ -136,7 +136,7 @@
 //!   dispatches `startAISettingsSearch` through `DispatchFrontendCommand` when
 //!   the workbench starts a search, and feeds `sky://aiSettingsSearch/result`
 //!   payloads back into `IAiSettingsSearchService.handleSearchResult`. The
-//!   effect accepts an optional `searchId`, and a `{ cancel: true, searchId }`
+//!   effect accepts an optional `searchID`, and a `{ cancel: true, searchID }`
 //!   dispatch on the same effect records the id in a process-wide cancellation
 //!   set so `SettingsSearch::StartAISettingsSearch::Fn` stops before the next
 //!   provider. The cancel dispatch also wakes a per-search `watch` signal that

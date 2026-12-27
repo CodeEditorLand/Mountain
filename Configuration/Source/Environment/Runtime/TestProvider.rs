@@ -83,7 +83,7 @@
 //!   `ExtHostTesting$disposeRun` for every removed run id; `DisposeTestRun`
 //!   sends the notification and marks a retained record `phase: "RunDisposed"`.
 //!   `MainThreadTesting.unregisterTestController` disposes each removed run.
-//! - `DefaultRunProfiles` builds `{ controllerId: [profileId, ...] }` from the
+//! - `DefaultRunProfiles` builds `{ controllerID: [profileId, ...] }` from the
 //!   published profiles marked `isDefault` and `PublishDefaultRunProfiles`
 //!   sends it as `ExtHostTesting$setDefaultRunProfiles` after profile
 //!   publish/update/remove and controller unregistration, so the extension
@@ -97,7 +97,7 @@
 //!   eligible for a later publish.
 //! - `UpdateTestItems(<ControllerID>, <Items>) -> Result<(),
 //!   Error_Common::Enum>`: validates the controller, stores each item in
-//!   `Feature.MainThread.Testing.Items` keyed by test id with a `controllerId`
+//!   `Feature.MainThread.Testing.Items` keyed by test id with a `controllerID`
 //!   field, and emits `TestPayload` with `{ kind: "testItemsUpdated", ... }`.
 //! - `GetTestResults() -> Result<Value, Error_Common::Enum>`: returns `{ runs,
 //!   results, providerRuns }` from `Feature.MainThread.Testing.Runs` plus the
@@ -109,12 +109,12 @@
 //!   `TestControllerNotFound`.
 //! - `RefreshTestController(<ControllerID>) -> Result<(), Error_Common::Enum>`:
 //!   validates the controller, reverse-calls Cocoon `test.refreshTests` with `{
-//!   controllerId }` (30 s timeout; the existing Cocoon reverse route maps it
+//!   controllerID }` (30 s timeout; the existing Cocoon reverse route maps it
 //!   to `ExtHostTesting.$refreshTests`) for a sidecar-backed controller,
 //!   records the reverse state (`refreshStatus` `refreshing -> completed |
 //!   failed`, `refreshRequestedAt`, `lastRefreshedAt`, `refreshCount`,
 //!   `lastRefreshError`) on the MainThread testing controller entry, and emits
-//!   `TestPayload` with `{ kind: "refreshTestController", controllerId, status
+//!   `TestPayload` with `{ kind: "refreshTestController", controllerID, status
 //!   }`. A sidecar-less native controller has no runner to refresh: the
 //!   controller entry is marked `refreshStatus: "unsupported"` and the payload
 //!   carries `status: "unsupported"` plus a reason; a failed reverse call emits

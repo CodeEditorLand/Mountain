@@ -59,7 +59,7 @@ pub(crate) struct Struct {
 
 	/// Land-internal: caller-chosen correlation id echoed on the
 	/// `sky://search/progress` events this search emits.
-	#[serde(default, rename = "clientId")]
+	#[serde(default, rename = "clientID")]
 	pub(crate) client_id:Option<String>,
 
 	/// Explicit folder roots (`file://` URIs) to search instead of the

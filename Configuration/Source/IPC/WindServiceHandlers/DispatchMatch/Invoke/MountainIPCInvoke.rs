@@ -3205,7 +3205,7 @@ pub async fn Fn(
 						Arguments
 							.first()
 							.and_then(|Item| {
-								Item.get("notebookUri").cloned()
+								Item.get("notebookURI").or_else(|| Item.get("notebookUri")).cloned()
 							})
 					})
 					.unwrap_or(Value::Null);
@@ -3290,7 +3290,7 @@ pub async fn Fn(
 				let ControllerID = if Direct.is_empty() {
 					Arguments
 						.first()
-						.and_then(|Item| Item.get("controllerId"))
+						.and_then(|Item| Item.get("controllerID"))
 						.and_then(Value::as_str)
 						.unwrap_or("")
 						.to_string()
@@ -3300,7 +3300,7 @@ pub async fn Fn(
 
 				if ControllerID.is_empty() {
 					Err(
-						"sky:test:refresh requires a controllerId".to_string()
+						"sky:test:refresh requires a controllerID".to_string()
 					)
 				} else {
 					match Common::Testing::Trait::RefreshTestController(
@@ -4198,7 +4198,7 @@ pub async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Language_Cancel_Request => {
 				let RequestID = M!(Arguments
 					|> First
-					|> Child("requestId")
+					|> Child("requestID")
 					|> Texted
 					|> Default);
 

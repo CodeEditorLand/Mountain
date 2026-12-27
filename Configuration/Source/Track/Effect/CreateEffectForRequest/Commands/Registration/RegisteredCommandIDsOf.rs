@@ -4,8 +4,8 @@
 //!
 //! - `Fn(&Value) -> Vec<String>`: reads the command ids from a
 //!   `$registerCommand` payload: an object (or the first element of an array
-//!   when it is an object) carrying `commands: [{ id | commandId }]` or a
-//!   single `id`/`commandId`, or a positional string list.
+//!   when it is an object) carrying `commands: [{ id | commandID }]` or a
+//!   single `id`/`commandID`, or a positional string list.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,7 @@
 
 /// Reads the command ids from a `$registerCommand` payload: an object (or the
 /// first element of an array when it is an object) carrying `commands:
-/// [{ id | commandId }]` or a single `id`/`commandId`, or a positional string
+/// [{ id | commandID }]` or a single `id`/`commandID`, or a positional string
 /// list.
 pub(crate) fn Fn(Parameters:&Value) -> Vec<String> {
 	let Object = match Parameters {
@@ -46,7 +46,7 @@ pub(crate) fn Fn(Parameters:&Value) -> Vec<String> {
 				.filter_map(|Entry| {
 					Entry
 						.get("id")
-						.or_else(|| Entry.get("commandId"))
+						.or_else(|| Entry.get("commandID"))
 						.and_then(Value::as_str)
 						.map(str::to_string)
 				})
@@ -56,7 +56,7 @@ pub(crate) fn Fn(Parameters:&Value) -> Vec<String> {
 		None => {
 			Object
 				.get("id")
-				.or_else(|| Object.get("commandId"))
+				.or_else(|| Object.get("commandID"))
 				.and_then(Value::as_str)
 				.map(|ID| vec![ID.to_string()])
 				.unwrap_or_default()

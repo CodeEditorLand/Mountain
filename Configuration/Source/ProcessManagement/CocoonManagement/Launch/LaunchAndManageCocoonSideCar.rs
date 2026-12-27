@@ -434,7 +434,7 @@ pub(crate) async fn Fn(
 				// The ext host's static status-bar map starts empty; upstream
 				// `mainThreadStatusBar.ts` replays every existing entry once at
 				// startup. Do the same here (and across the handshake window so
-				// an early batch is not lost); the map is keyed by `entryId`,
+				// an early batch is not lost); the map is keyed by `entryID`,
 				// so repeating the batch is idempotent.
 				crate::Environment::StatusBarProvider::EntryManagement::ReplayStatusBarEntries::Fn(
 					&StatusBarEnvironment,

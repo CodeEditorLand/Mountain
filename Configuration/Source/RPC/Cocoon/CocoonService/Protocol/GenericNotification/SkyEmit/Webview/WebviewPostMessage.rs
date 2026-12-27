@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: emits `sky://webview/message` to `main`
-//!   with `{ method, panelId, params }` and the canonical
+//!   with `{ method, panelID, params }` and the canonical
 //!   `sky://webview/post-message` with `{ handle, message, buffers }` so Sky's
 //!   webview bridge revives the base64 buffers and posts into the iframe.
-//! - `MUST` default missing `panelId` or `method` to `""` and missing `params`
+//! - `MUST` default missing `panelID` or `method` to `""` and missing `params`
 //!   to `null` (mechanism: `Or`/`Null`).
-//! - `MUST` read the handle from `panelId` or `handle` and the message from
+//! - `MUST` read the handle from `panelID` or `handle` and the message from
 //!   `params` or `message` so both producer shapes reach the iframe.
 //! - `MUST` forward the `buffers`/`transfer`/`arrayBuffers` list (top-level or
 //!   inside `params`) as `buffers`, defaulting to `[]` when absent.
@@ -21,7 +21,7 @@
 
 /// Post a method call into a webview panel via `sky://webview/message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
+	let PanelID = M!(Params |> Key("panelID") |> Texted |> Or("") |> Genic);
 
 	let Handle = match PanelID.is_empty() {
 		true => M!(Params |> Key("handle") |> Texted |> Or("") |> Genic),
@@ -71,7 +71,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({
 			"buffers": Buffers.clone(),
 			"method": Method,
-			"panelId": PanelID,
+			"panelID": PanelID,
 			"params": ParamsValue,
 		}),
 	) {

@@ -71,7 +71,7 @@ impl Testing::Trait for MountainEnvironment {
 					ControllerID.clone(),
 					json!({
 						"capabilities": 0,
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"label": Label,
 					}),
 				)
@@ -97,7 +97,7 @@ impl Testing::Trait for MountainEnvironment {
 			SkyEvent::Enum::TestsControllerCreated.AsStr(),
 			json!({
 				"capabilities": 0,
-				"controllerId": ControllerID,
+				"controllerID": ControllerID,
 				"label": Label,
 			}),
 		);
@@ -276,7 +276,7 @@ impl Testing::Trait for MountainEnvironment {
 				RunIdentifier.clone(),
 				json!({
 					"continuous": Continuous,
-					"controllerId": ControllerIdentifier,
+					"controllerID": ControllerIdentifier,
 					"exclude": Exclude,
 					"group": Group,
 					"include": Include,
@@ -296,7 +296,7 @@ impl Testing::Trait for MountainEnvironment {
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
 			json!({
 				"continuous": Continuous,
-				"controllerId": ControllerIdentifier,
+				"controllerID": ControllerIdentifier,
 				"exclude": Exclude,
 				"id": RunIdentifier,
 				"include": Include,
@@ -437,7 +437,7 @@ impl Testing::Trait for MountainEnvironment {
 					&self.ApplicationHandle,
 					SkyEvent::Enum::TestsRunEnded.AsStr(),
 					json!({
-						"controllerId": ControllerIdentifier,
+						"controllerID": ControllerIdentifier,
 						"reason": Reason,
 						"results": {},
 						"runId": RunIdentifier,
@@ -558,7 +558,7 @@ impl Testing::Trait for MountainEnvironment {
 			Insert(
 				RunKey.clone(),
 				json!({
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"exclude": Request.get("exclude").cloned().unwrap_or_else(|| json!([])),
 					"include": Request.get("include").cloned().unwrap_or(Value::Null),
 					"isDebug": IsDebug,
@@ -579,7 +579,7 @@ impl Testing::Trait for MountainEnvironment {
 		if let Err(Error) = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
 			json!({
-				"controllerId": ControllerID,
+				"controllerID": ControllerID,
 				"isDebug": IsDebug,
 				"profileId": ProfileID,
 				"runId": RunKey,
@@ -611,7 +611,7 @@ impl Testing::Trait for MountainEnvironment {
 		};
 
 		let ControllerID = Run
-			.get("controllerId")
+			.get("controllerID")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -645,7 +645,7 @@ impl Testing::Trait for MountainEnvironment {
 		let EmitResult = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
 			json!({
-				"controllerId": ControllerID,
+				"controllerID": ControllerID,
 				"results": Results,
 				"runId": RunKey,
 				"status": Status,
@@ -704,7 +704,7 @@ impl Testing::Trait for MountainEnvironment {
 		};
 
 		let ControllerID = Run
-			.get("controllerId")
+			.get("controllerID")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -758,7 +758,7 @@ impl Testing::Trait for MountainEnvironment {
 
 			Updates.push(json!({
 				"tests": [{
-					"extId": TestID,
+					"extID": TestID,
 					"label": Label,
 					"range": null,
 					"tags": [],
@@ -778,7 +778,7 @@ impl Testing::Trait for MountainEnvironment {
 				.emit(
 					SkyEvent::Enum::TestsResult.AsStr(),
 					json!({
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"duration": Record.get("duration").cloned().unwrap_or(Value::Null),
 						"message": Record.get("message").cloned().unwrap_or(Value::Null),
 						"runId": RunKey,
@@ -803,7 +803,7 @@ impl Testing::Trait for MountainEnvironment {
 				&self.ApplicationHandle,
 				"sky://tests/run-updated",
 				json!({
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"runId": RunKey,
 					"updates": Updates,
 				}),
@@ -837,7 +837,7 @@ impl Testing::Trait for MountainEnvironment {
 			let mut Stored = Item.clone();
 
 			if let Some(Object) = Stored.as_object_mut() {
-				Object.insert("controllerId".to_string(), json!(ControllerID));
+				Object.insert("controllerID".to_string(), json!(ControllerID));
 			}
 
 			crate::MainThreadWrite!(State.Items, Insert(TestID, Stored));
@@ -849,7 +849,7 @@ impl Testing::Trait for MountainEnvironment {
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
 				json!({
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"count": Count,
 					"kind": "testItemsUpdated",
 				}),
@@ -882,7 +882,7 @@ impl Testing::Trait for MountainEnvironment {
 			};
 
 			let ControllerID = Run
-				.get("controllerId")
+				.get("controllerID")
 				.and_then(Value::as_str)
 				.unwrap_or("")
 				.to_string();
@@ -895,7 +895,7 @@ impl Testing::Trait for MountainEnvironment {
 
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
-							"controllerId".to_string(),
+							"controllerID".to_string(),
 							json!(ControllerID),
 						);
 
@@ -928,7 +928,7 @@ impl Testing::Trait for MountainEnvironment {
 							.collect();
 
 						json!({
-							"controllerId": Run.ControllerIdentifier,
+							"controllerID": Run.ControllerIdentifier,
 							"results": Results,
 							"runId": RunID,
 							"status": Run.Status,
@@ -978,7 +978,7 @@ impl Testing::Trait for MountainEnvironment {
 			};
 
 			if Stored
-				.get("controllerId")
+				.get("controllerID")
 				.and_then(Value::as_str)
 				.map(|Owner| Owner == ControllerID.as_str())
 				.unwrap_or(false)
@@ -1084,7 +1084,7 @@ impl Testing::Trait for MountainEnvironment {
 				.emit(
 					SkyEvent::Enum::TestPayload.AsStr(),
 					json!({
-						"controllerId": ControllerID,
+						"controllerID": ControllerID,
 						"kind": "refreshTestController",
 						"reason": "native test controller has no runner to refresh",
 						"status": "unsupported",
@@ -1105,7 +1105,7 @@ impl Testing::Trait for MountainEnvironment {
 		if let Err(Error) = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar.unwrap_or_default(),
 			"test.refreshTests".to_string(),
-			json!({ "controllerId": ControllerID }),
+			json!({ "controllerID": ControllerID }),
 			30_000,
 		)
 		.await
@@ -1143,7 +1143,7 @@ impl Testing::Trait for MountainEnvironment {
 				&self.ApplicationHandle,
 				SkyEvent::Enum::TestPayload.AsStr(),
 				json!({
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"error": Description,
 					"kind": "refreshTestController",
 					"status": "failed",
@@ -1187,7 +1187,7 @@ impl Testing::Trait for MountainEnvironment {
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
 				json!({
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"kind": "refreshTestController",
 					"status": "completed",
 				}),
@@ -1234,7 +1234,7 @@ impl Testing::Trait for MountainEnvironment {
 						"passed" | "failed" | "skipped" | "errored"
 					),
 				ControllerID:Run
-					.get("controllerId")
+					.get("controllerID")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),

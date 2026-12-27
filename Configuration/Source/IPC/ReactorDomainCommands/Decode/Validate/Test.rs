@@ -196,19 +196,19 @@ fn Remaining_Manual_Error(Wire:&str, Spec:&ArgSpec::Struct) -> Option<String> {
 
 		("decorations:set", 0) => "decorations:set requires uri",
 
-		("keybinding:add", 0) => "keybinding:add requires commandId",
+		("keybinding:add", 0) => "keybinding:add requires commandID",
 
 		("keybinding:add", 1) => "keybinding:add requires keybinding",
 
-		("keybinding:lookup", 0) => "keybinding:lookup requires commandId",
+		("keybinding:lookup", 0) => "keybinding:lookup requires commandID",
 
-		("keybinding:remove", 0) => "keybinding:remove requires commandId",
+		("keybinding:remove", 0) => "keybinding:remove requires commandID",
 
 		("keybinding:resolve", 0) => {
 			"keybinding:resolve requires a key expression"
 		},
 
-		("themes:set", 0) => "themes:set requires themeId as first argument",
+		("themes:set", 0) => "themes:set requires themeID as first argument",
 
 		_ => return None,
 	};
@@ -694,7 +694,7 @@ fn Structured_Codec_Error_For_Missing_Or_Invalid_Declared_Argument() {
 
 	assert_eq!(
 		Decode_Fn("themes:set", &[json!(7)]),
-		Err("themes:set requires themeId as first argument".to_string())
+		Err("themes:set requires themeID as first argument".to_string())
 	);
 }
 

@@ -47,9 +47,9 @@ fn Fn() {
 		&[
 			"\"sky://editor/tab-close\"",
 			"\"sky://editor/tab-group-close\"",
-			"\"tabIds\": Requested",
+			"\"tabIDs\": Requested",
 			"\"tabs\": CloseEntries",
-			"\"groupIds\": Requested",
+			"\"groupIDs\": Requested",
 			"\"groups\": CloseGroups",
 			"\"preserveFocus\": PreserveFocus",
 		],

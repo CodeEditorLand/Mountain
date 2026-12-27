@@ -50,7 +50,7 @@ impl MountainEnvironment {
 		// `include`/`exclude` from `TestRunRequest`, so normalize the provider
 		// request into that shape while keeping the run id stable.
 		let HostRequest = json!({
-			"controllerId": ControllerIdentifier,
+			"controllerID": ControllerIdentifier,
 			"exclude": TestRunRequest
 			.get("exclude")
 			.or_else(|| TestRunRequest.get("excludeExtIds"))
@@ -153,7 +153,7 @@ impl MountainEnvironment {
 
 								Updates.push(json!({
 									"tests": [{
-										"extId": Result.TestIdentifier,
+										"extID": Result.TestIdentifier,
 										"label": Label,
 										"range": null,
 										"tags": [],
@@ -174,7 +174,7 @@ impl MountainEnvironment {
 								&self.ApplicationHandle,
 								"sky://tests/run-updated",
 								json!({
-									"controllerId": ControllerIdentifier,
+									"controllerID": ControllerIdentifier,
 									"runId": RunIdentifier,
 									"updates": Updates,
 								}),
@@ -220,7 +220,7 @@ impl MountainEnvironment {
 
 			(
 				Run.as_ref()
-					.and_then(|Each| Each.get("controllerId"))
+					.and_then(|Each| Each.get("controllerID"))
 					.and_then(Value::as_str)
 					.unwrap_or(ControllerIdentifier)
 					.to_string(),
@@ -264,7 +264,7 @@ impl MountainEnvironment {
 			&self.ApplicationHandle,
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
 			json!({
-				"controllerId": Controller,
+				"controllerID": Controller,
 				"results": Results,
 				"runId": RunIdentifier,
 				"status": StatusName,

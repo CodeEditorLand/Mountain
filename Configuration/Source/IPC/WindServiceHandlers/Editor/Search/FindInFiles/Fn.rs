@@ -42,7 +42,7 @@ pub async fn Fn(
 
 				// Positional wire shape (Wind's Effect SearchService):
 				// [pattern, isRegex, isCaseSensitive, isWordMatch, include,
-				// exclude, maxResults]; slots 8 and 9 carry optional clientId
+				// exclude, maxResults]; slots 8 and 9 carry optional clientID
 				// and offset. include/exclude accept both a single glob
 				// string and a string[].
 				let mut Options = serde_json::Map::new();
@@ -156,7 +156,7 @@ pub async fn Fn(
 
 			match ClientID {
 				Some(Client) if !Client.is_empty() => {
-					Object.insert("clientId".to_string(), json!(Client));
+					Object.insert("clientID".to_string(), json!(Client));
 				},
 
 				_ => {},

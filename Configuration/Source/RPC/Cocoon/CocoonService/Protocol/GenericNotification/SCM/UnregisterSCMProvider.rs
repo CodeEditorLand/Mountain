@@ -2,19 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Params>, <Environment>)`: reads `scmId` / `scm_id` and the explicit
+//! - `Fn(<Params>, <Environment>)`: reads `scmID` / `scm_id` and the explicit
 //!   `handle`; skips when both are absent. Otherwise resolves the handle (the
 //!   explicit value or the `SCMID`-derived hash), removes the provider
 //!   registration, disposes the SCM provider state, emits
-//!   `sky://scm/unregister` with `{ scmId }` and logs.
-//! - `MUST` skip a missing handle and empty `scmId` without unregistering or
+//!   `sky://scm/unregister` with `{ scmID }` and logs.
+//! - `MUST` skip a missing handle and empty `scmID` without unregistering or
 //!   emitting (mechanism: `if SCMID.is_empty() && DirectHandle.is_none()`).
 //!
 //! ## Limits
 //!
 //! - Does not verify that the handle names an SCM provider; an explicit handle
-//!   is accepted even when `scmId` is empty, and the event carries an empty
-//!   `scmId`.
+//!   is accepted even when `scmID` is empty, and the event carries an empty
+//!   `scmID`.
 //! - A `DisposeSourceControl` failure is logged and the renderer event still
 //!   fires.
 //! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
@@ -23,7 +23,7 @@
 
 /// Unregister an SCM provider from legacy notification parameters.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let SCMID = TextField(&Params, &["scmId", "scm_id"]);
+	let SCMID = TextField(&Params, &["scmID", "scmId", "scm_id"]);
 
 	let DirectHandle =
 		OptionalNumberField(&Params, &["handle"]).map(|Handle| Handle as u32);
@@ -31,7 +31,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if SCMID.is_empty() && DirectHandle.is_none() {
 		dev_log!(
 			"provider-register",
-			"[ProviderUnregister] scm skip: missing handle / scmId"
+			"[ProviderUnregister] scm skip: missing handle / scmID"
 		);
 
 		return;
@@ -67,7 +67,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
 		"sky://scm/unregister",
-		json!({ "scmId": SCMID }),
+		json!({ "scmID": SCMID }),
 	);
 
 	dev_log!(

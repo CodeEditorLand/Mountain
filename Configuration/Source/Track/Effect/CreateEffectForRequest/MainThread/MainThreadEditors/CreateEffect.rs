@@ -768,7 +768,7 @@ pub fn Fn<R:Runtime>(
 							"sky://editor/tab-close",
 							json!({
 								"preserveFocus": PreserveFocus,
-								"tabIds": Requested,
+								"tabIDs": Requested,
 								"tabs": CloseEntries,
 							}),
 						) {
@@ -974,7 +974,7 @@ pub fn Fn<R:Runtime>(
 							"main",
 							"sky://editor/tab-group-close",
 							json!({
-								"groupIds": Requested,
+								"groupIDs": Requested,
 								"groups": CloseGroups,
 								"preserveFocus": PreserveFocus,
 							}),

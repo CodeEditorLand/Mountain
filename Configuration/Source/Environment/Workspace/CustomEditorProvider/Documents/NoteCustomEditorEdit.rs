@@ -49,7 +49,7 @@ pub fn Fn(
 		"sky://editor/apply-text-edits",
 		json!({
 			"dirty": State.Dirty,
-			"editId": EditID,
+			"editID": EditID,
 			"edits": [],
 			"label": Label,
 			"phase": State.Phase.AsStr(),

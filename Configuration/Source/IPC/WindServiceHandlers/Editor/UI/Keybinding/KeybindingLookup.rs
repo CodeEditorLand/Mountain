@@ -6,7 +6,7 @@
 //!   `keybinding:lookup`; returns the stored key expression string for the
 //!   command id in argument 0, or `null` when none is registered.
 //! - Refuses a missing or non-string command id by returning
-//!   `"keybinding:lookup requires commandId"` (mechanism: `Option`/`ok_or`).
+//!   `"keybinding:lookup requires commandID"` (mechanism: `Option`/`ok_or`).
 //!
 //! ## Limits
 //!
@@ -21,7 +21,7 @@
 ///
 /// # Errors
 ///
-/// Returns `keybinding:lookup requires commandId` when argument 0 is missing
+/// Returns `keybinding:lookup requires commandID` when argument 0 is missing
 /// or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -37,7 +37,7 @@ pub async fn Fn(
 			Arguments
 				.first()
 				.and_then(|V| V.as_str())
-				.ok_or("keybinding:lookup requires commandId".to_string())?,
+				.ok_or("keybinding:lookup requires commandID".to_string())?,
 		);
 
 	Ok(Binding.map(|B| json!(B)).unwrap_or(Value::Null))

@@ -38,7 +38,7 @@
 //!   terminal status.
 //! - Disposed kernels are removed together with their messages and source
 //!   actions by `MainThreadNotebooks::CreateEffect::Fn`, which also drops cell
-//!   and notebook executions whose `controllerId` matches the removed kernel.
+//!   and notebook executions whose `controllerID` matches the removed kernel.
 //! - Closed notebook documents are evicted by
 //!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` (Sky's
 //!   `sky:notebook:closed` IPC arm), which removes the document, its editors

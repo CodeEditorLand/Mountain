@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   registers the command named by `commandId` or `id` (object) or the first
+//!   registers the command named by `commandID` or `id` (object) or the first
 //!   positional argument (MainThread `$registerCommand(id)`), using
 //!   `extensionId` when present and `"cocoon-main"` otherwise, and replies `{
 //!   "success": true }`.
@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - A missing `commandId`/`id` defaults to `""`.
+//! - A missing `commandID`/`id` defaults to `""`.
 //! - A positional second argument is treated as the sidecar identifier.
 //! - A successful registration does not verify that the command was not already
 //!   registered.
@@ -26,10 +26,10 @@ pub async fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
 	// Cocoon's Relay normalizes `$registerCommand(id)` to `{ id }`, while the
-	// legacy object shape carries `commandId`. Accept both (and the first
+	// legacy object shape carries `commandID`. Accept both (and the first
 	// positional element for the MainThread array shape).
 	let CommandID = {
-		let Named = super::super::Parameters::Text::Fn(&Params, "commandId", 0);
+		let Named = super::super::Parameters::Text::Fn(&Params, "commandID", 0);
 
 		if Named.is_empty() {
 			super::super::Parameters::Text::Fn(&Params, "id", 0)

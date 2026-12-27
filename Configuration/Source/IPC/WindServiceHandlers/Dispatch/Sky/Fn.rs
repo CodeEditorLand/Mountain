@@ -144,7 +144,7 @@ pub async fn Fn(
 					"label": DTO.Label,
 					"parentHandle": DTO.ParentHandle,
 					"rootUri": RootURIStr,
-					"scmId": SCMID,
+					"scmID": SCMID,
 				}));
 
 				std::ops::ControlFlow::Continue(())
@@ -181,7 +181,7 @@ pub async fn Fn(
 						"label": DTO.Label,
 						"parentHandle": DTO.ParentHandle,
 						"rootUri": RootURIStr,
-						"scmId": SCMID,
+						"scmID": SCMID,
 					}));
 				}
 			},
@@ -417,7 +417,7 @@ pub async fn Fn(
 		.CommandRegistry
 		.scan::<String, ()>(.., |CommandID, Handler| {
 			Batch.push(serde_json::json!({
-				"commandId": CommandID,
+				"commandID": CommandID,
 				"id": CommandID,
 				"kind": (match Handler {
 				CommandHandler::Native(_) => {

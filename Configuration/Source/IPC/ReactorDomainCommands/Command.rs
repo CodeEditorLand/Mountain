@@ -124,7 +124,7 @@
 //!   non-string id reproduces the handler's `"commands:execute requires string
 //!   command_id as first argument"` error.
 //! - `ThemesSet { theme_id }` carries the decoded string theme id; a missing or
-//!   non-string id reproduces `"themes:set requires themeId as first
+//!   non-string id reproduces `"themes:set requires themeID as first
 //!   argument"`.
 //! - `KeybindingAdd { command_id, keybinding, when }` carries the decoded
 //!   strings and the optional when clause (`None` when absent or not a string);

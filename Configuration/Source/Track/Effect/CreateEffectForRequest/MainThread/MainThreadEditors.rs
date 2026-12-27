@@ -39,12 +39,12 @@
 //!   the emit result, `MainThreadEditorInsetsShape.postMessage` returns whether
 //!   the inset exists, `getDiffInformation` returns the stored diff array (or
 //!   `[]`), and every other notification returns `null`.
-//! - `closeTab(tabIds, preserveFocus?)` removes each known tab from
+//! - `closeTab(tabIDs, preserveFocus?)` removes each known tab from
 //!   `Editors.Tabs` and its group's `tabs`, reindexes the remaining tabs in
 //!   that group, moves the group's `activeTab` when the removed tab was active,
 //!   sends `$acceptTabOperation` close (`{ kind: 1, groupId, index, tabDTO }`)
 //!   to Cocoon so the ext host drops the tab and fires `onDidChangeTabs`, and
-//!   emits `sky://editor/tab-close` (`{ preserveFocus, tabIds, tabs: [{ id,
+//!   emits `sky://editor/tab-close` (`{ preserveFocus, tabIDs, tabs: [{ id,
 //!   groupId, index, uri }] }`) so Sky closes the live workbench tabs through
 //!   `IEditorGroupsService` (`group.closeEditors([editor], { preserveFocus })`,
 //!   falling back to `IEditorService.closeEditors`). State machine: `TabClosed`
@@ -52,12 +52,12 @@
 //!   snapshot either agrees with the mirror or re-opens the tab when the close
 //!   was vetoed or Sky could not close it. Returns true when at least one tab
 //!   was removed from the mirror.
-//! - `closeGroup(groupIds, preserveFocus?)` removes every tab of each known
+//! - `closeGroup(groupIDs, preserveFocus?)` removes every tab of each known
 //!   group from `Editors.Tabs` (highest index first, so each emitted close
 //!   index still addresses the tab present in the ext-host model), sends one
 //!   `$acceptTabOperation` close per tab, clears the group's `tabs` and
 //!   `activeTab`, and emits `sky://editor/tab-group-close` (`{ preserveFocus,
-//!   groupIds, groups: [{ id, index }] }`) so Sky closes all editors in the
+//!   groupIDs, groups: [{ id, index }] }`) so Sky closes all editors in the
 //!   group (`group.closeAllEditors()`, then `EditorGroups.removeGroup(group)`
 //!   when the group is empty). The group record stays in the mirror until Sky's
 //!   next snapshot reports the workbench group removal (the structural

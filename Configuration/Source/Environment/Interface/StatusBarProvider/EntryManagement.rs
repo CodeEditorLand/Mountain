@@ -14,7 +14,7 @@
 //!   exist (matching `mainThreadStatusBar.ts`'s startup `getEntries()` replay).
 //!   Called once when the Cocoon sidecar connects, then retried across the
 //!   ext-host handshake window by the caller (accepting the same rows is
-//!   idempotent because the ext-host map is keyed by `entryId`).
+//!   idempotent because the ext-host map is keyed by `entryID`).
 //! - `DisposeStatusBarEntryImpl(<Env>, <EntryID>) -> Result<(),
 //!   Error_Common::Enum>`: removes the entry and emits `StatusBarDisposeEntry`.
 //! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
@@ -27,7 +27,7 @@
 //! - `DisposeStatusBarEntryImpl` ignores the removal result and emits even for
 //!   an unknown entry.
 //! - The `$acceptStaticEntries` send is best-effort (a failed send is ignored)
-//!   and is repeated on overwrite; the ext-host map is keyed by `entryId`, so a
+//!   and is repeated on overwrite; the ext-host map is keyed by `entryID`, so a
 //!   repeat updates the same row. Dispose does not remove the ext-host row
 //!   because this ext-host protocol exposes no static-entry removal method
 //!   (upstream `mainThreadStatusBar.ts` ignores `removed` events for the same

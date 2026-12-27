@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Params>, <Environment>)`: emits `sky://webview/dispose` to `main`
-//!   with `{ handle, panelId }`.
-//! - `MUST` default a missing `panelId` to `""` (mechanism: `Or`) and mirror it
-//!   into `handle` so Sky's `panelId ?? handle` lookup always finds it.
+//!   with `{ handle, panelID }`.
+//! - `MUST` default a missing `panelID` to `""` (mechanism: `Or`) and mirror it
+//!   into `handle` so Sky's `panelID ?? handle` lookup always finds it.
 //!
 //! ## Limits
 //!
@@ -15,12 +15,12 @@
 
 /// Tear down a webview panel by emitting `sky://webview/dispose`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-	let PanelID = M!(Params |> Key("panelId") |> Texted |> Or("") |> Genic);
+	let PanelID = M!(Params |> Key("panelID") |> Texted |> Or("") |> Genic);
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://webview/dispose",
-		json!({ "handle": PanelID, "panelId": PanelID }),
+		json!({ "handle": PanelID, "panelID": PanelID }),
 	) {
 		crate::dev_log!(
 			"sky-emit",

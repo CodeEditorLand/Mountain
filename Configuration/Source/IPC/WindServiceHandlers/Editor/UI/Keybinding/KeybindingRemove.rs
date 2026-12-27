@@ -6,7 +6,7 @@
 //!   `keybinding:remove`; removes every dynamic entry whose command id equals
 //!   argument 0 and returns `null`.
 //! - Refuses a missing or non-string command id by returning
-//!   `"keybinding:remove requires commandId"` (mechanism: `Option`/`ok_or`).
+//!   `"keybinding:remove requires commandID"` (mechanism: `Option`/`ok_or`).
 //!
 //! ## Limits
 //!
@@ -18,7 +18,7 @@
 ///
 /// # Errors
 ///
-/// Returns `keybinding:remove requires commandId` when argument 0 is missing
+/// Returns `keybinding:remove requires commandID` when argument 0 is missing
 /// or not a string.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
@@ -28,7 +28,7 @@ pub async fn Fn(
 	let CommandID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
-		.ok_or("keybinding:remove requires commandId".to_string())?;
+		.ok_or("keybinding:remove requires commandID".to_string())?;
 
 	// Under `ReactorKeybindings` the state writer is async (it awaits the
 	// keybinding actor's reply); default mode keeps the original synchronous

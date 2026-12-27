@@ -77,7 +77,7 @@
 //!   `runEndTime`/`lastRunSuccess`/`error` into the cell's `executionSummary`
 //!   and emits a kind 12 raw event.
 //! - `removeKernel` removes the kernel, its messages and source actions and
-//!   drops cell/notebook executions whose `controllerId` equals the removed
+//!   drops cell/notebook executions whose `controllerID` equals the removed
 //!   kernel's `id`.
 //! - `MUST` mirror kernel lifecycle to Sky through
 //!   `sky://notebook/kernel-registered` (`addKernel`, payload `{ handle,

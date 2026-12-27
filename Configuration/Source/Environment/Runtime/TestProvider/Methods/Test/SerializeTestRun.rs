@@ -10,7 +10,7 @@ impl MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let ControllerID = Run
-			.get("controllerId")
+			.get("controllerID")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string();
@@ -174,7 +174,7 @@ impl MountainEnvironment {
 					.unwrap_or(Value::Null);
 
 				json!({
-					"ctrlId": ControllerID,
+					"ctrlID": ControllerID,
 					"hasCoverage": CoveredTasks.contains(TaskID.as_str()),
 					"id": TaskID,
 					"name": Stored
@@ -258,7 +258,7 @@ impl MountainEnvironment {
 							.get("error")
 							.cloned()
 							.unwrap_or(Value::Null),
-						"extId": TestID,
+						"extID": TestID,
 						"label": Label,
 						"range": StoredItem
 							.get("range")
@@ -301,7 +301,7 @@ impl MountainEnvironment {
 					.cloned()
 					.unwrap_or_else(|| json!(true)),
 				"targets": [{
-					"controllerId": ControllerID,
+					"controllerID": ControllerID,
 					"excludeExtIds": Exclude,
 					"profileId": Run
 						.get("profileId")

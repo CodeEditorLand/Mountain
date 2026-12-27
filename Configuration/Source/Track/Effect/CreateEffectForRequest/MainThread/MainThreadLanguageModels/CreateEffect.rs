@@ -1831,7 +1831,7 @@ pub fn Fn<R:Runtime>(
 				let SearchID = match &Parameters {
 					Value::Object(Object) => {
 						Object
-							.get("searchId")
+							.get("searchID")
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string()
@@ -1841,7 +1841,7 @@ pub fn Fn<R:Runtime>(
 				};
 
 				// Cancellation: Sky reuses the existing
-				// `startAISettingsSearch` effect with `{ cancel: true, searchId
+				// `startAISettingsSearch` effect with `{ cancel: true, searchID
 				// }` so no new Track claim is needed. The marker is consulted
 				// by `StartAISettingsSearch` before each provider call.
 				let CancelRequested = match &Parameters {
@@ -1860,7 +1860,7 @@ pub fn Fn<R:Runtime>(
 
 					return Ok(json!({
 						"cancelled": true,
-						"searchId": SearchID,
+						"searchID": SearchID,
 					}));
 				}
 
@@ -1923,7 +1923,7 @@ pub fn Fn<R:Runtime>(
 						json!({
 							"providers": Started.clone(),
 							"query": Query.clone(),
-							"searchId": SearchID.clone(),
+							"searchID": SearchID.clone(),
 						}),
 					) {
 					crate::dev_log!(
@@ -1936,7 +1936,7 @@ pub fn Fn<R:Runtime>(
 				Ok(json!({
 					"providers": Started,
 					"query": Query,
-					"searchId": SearchID,
+					"searchID": SearchID,
 				}))
 			})
 		},
