@@ -1,8 +1,10 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Select_Compatible_Body: Select_Compatible_Body
 
 /// Returns `Body` when its primary version passes the options' filters,
-/// otherwise fetches the newest accepted version from `allVersions`. `None`
-/// means the registry has no accepted version for this identifier.
+/// otherwise looks up the newest accepted version in the paged registry
+/// history and, when that history is unavailable, fetches candidates from the
+/// body's `allVersions` window. `None` means the registry has no accepted
+/// version for this identifier.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	Body:Value,
 
@@ -18,12 +20,28 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		return Some(Body);
 	}
 
-	let Primary_Version = Primary_Candidate::Fn(&Body).map(|Each| Each.Version);
+	let Primary = Primary_Candidate::Fn(&Body);
 
-	if let Some(Primary) = Primary_Candidate::Fn(&Body) {
-		if Candidate_Accepted::Fn(&Primary, Options) {
+	let Primary_Version = Primary.as_ref().map(|Each| Each.Version.clone());
+
+	if let Some(Primary) = &Primary {
+		if Candidate_Accepted::Fn(Primary, Options) {
 			return Some(Body);
 		}
+	}
+
+	// The detail body's `allVersions` map only lists the newest 100 versions
+	// and its URL-string rows carry no engine or pre-release flag. Ask the
+	// paged registry history first: each row carries `preRelease`, `engines`,
+	// `files` and `targetPlatform`, so the newest accepted version (for
+	// example rust-analyzer's compatible 0.4.x pre-release, or its older
+	// 0.3.x stable release) is found without up to 100 detail requests. When
+	// the registry does not serve that history, the `allVersions` window
+	// below remains the fallback.
+	if let Some(Row) =
+		Registry_Version_Rows::Fn(Publisher, Name, Preferred, Options).await
+	{
+		return Some(Row);
 	}
 
 	let mut Candidates:Vec<Version_Candidate::Struct> =
@@ -77,7 +95,7 @@ use serde_json::{Map, Value, json};
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
 	Platform::Version::Compare_Version,
-	Transport::Fetch_Version_Body,
+	Transport::{Fetch_Version_Body, Registry_Version_Rows},
 	Version::Candidate::{
 		Candidate_Accepted,
 		Primary_Candidate,

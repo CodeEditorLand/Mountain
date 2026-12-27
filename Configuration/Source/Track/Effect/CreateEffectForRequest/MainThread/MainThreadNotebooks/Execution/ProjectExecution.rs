@@ -263,10 +263,7 @@ pub(in super::super) async fn Fn(
 		})
 	);
 
-	RawEventsSink
-		.lock()
-		.unwrap_or_else(Hosted::Poison::Recover::Fn)
-		.clone()
+	RawEventsSink.lock().unwrap_or_else(Hosted::Poison::Recover::Fn).clone()
 }
 
 use serde_json::{Value, json};

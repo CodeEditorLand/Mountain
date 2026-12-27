@@ -45,6 +45,10 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		Rows.push(Version_Row::Fn(
 			Primary,
 			Platform,
+			Primary_Candidate_Value
+				.as_ref()
+				.map(|Each| Each.PreRelease)
+				.unwrap_or(false),
 			Download,
 			&Primary_Engine,
 			&Primary_Signature,
@@ -63,6 +67,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			Rows.push(Version_Row::Fn(
 				&Candidate.Version,
 				&Candidate.TargetPlatform,
+				Candidate.PreRelease,
 				&Candidate.Download,
 				&Engine_String::Fn(&Candidate.Engines),
 				&Candidate.Signature,

@@ -3,10 +3,8 @@
 impl Struct {
 	/// Sets a window's visibility, reporting whether the label existed.
 	pub fn SetVisible(&self, Label:&str, Visible:bool) -> bool {
-		let mut Guard = self
-			.Windows
-			.lock()
-			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+		let mut Guard =
+			self.Windows.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 		match Guard.get_mut(Label) {
 			Some(Window) => {

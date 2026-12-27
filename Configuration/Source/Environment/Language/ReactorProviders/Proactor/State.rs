@@ -149,7 +149,7 @@ impl State {
 	) -> Option<(Target, String)> {
 		self.surfaces
 			.lock()
-			.unwrap_or_else(|poisoned| poisoned.into_inner())
+			.unwrap_or_else(Hosted::Poison::Recover::Fn)
 			.get(&key)
 			.cloned()
 	}
@@ -356,7 +356,7 @@ impl Proactor for ProviderProactor {
 		self.state
 			.surfaces
 			.lock()
-			.unwrap_or_else(|poisoned| poisoned.into_inner())
+			.unwrap_or_else(Hosted::Poison::Recover::Fn)
 			.remove(&key);
 
 		out.push(event);

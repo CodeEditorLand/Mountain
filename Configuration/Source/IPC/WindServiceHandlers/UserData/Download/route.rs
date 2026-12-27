@@ -67,6 +67,8 @@ pub(crate) async fn Fn(
 
 	let Bytes = match reqwest::Client::builder()
 		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
+		.connect_timeout(Duration::from_secs(10))
+		.timeout(Duration::from_secs(120))
 		.build()
 	{
 		Ok(Client) => {
@@ -127,5 +129,7 @@ pub(crate) async fn Fn(
 		},
 	}
 }
+
+use std::time::Duration;
 
 use serde_json::Value;

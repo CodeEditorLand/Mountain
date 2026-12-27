@@ -8,6 +8,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 ) -> Result<String, String> {
 	let Client = reqwest::Client::builder()
 		.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
+		.connect_timeout(Duration::from_secs(10))
+		.timeout(Duration::from_secs(30))
 		.build()
 		.map_err(|Error| {
 			format!("extensionGallery:{Method}: client build failed: {Error}")
@@ -29,6 +31,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		format!("extensionGallery:{Method}: asset unreadable: {Error}")
 	})
 }
+
+use std::time::Duration;
 
 use serde_json::{Value, json};
 

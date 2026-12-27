@@ -5,33 +5,27 @@
 pub(crate) fn Fn(Entries:&serde_json::Map<String, Value>) {
 	let Target = Keys_Path::Fn();
 
-	let Text = match serde_json::to_string_pretty(&Value::Object(Entries.clone()))
-	{
-		Ok(Text) => Text,
+	let Text =
+		match serde_json::to_string_pretty(&Value::Object(Entries.clone())) {
+			Ok(Text) => Text,
 
-		Err(Error) => {
-			dev_log!(
-				"storage-verbose",
+			Err(Error) => {
+				dev_log!(
+					"storage-verbose",
+					"warn: [SecretProvider] failed to serialize {}: {}",
+					Target.display(),
+					Error
+				);
 
-				"warn: [SecretProvider] failed to serialize {}: {}",
-
-				Target.display(),
-
-				Error
-			);
-
-			return;
-		},
-	};
+				return;
+			},
+		};
 
 	if let Err(Error) = Hosted::File::WriteAtomic::Fn(&Target, &Text) {
 		dev_log!(
 			"storage-verbose",
-
 			"warn: [SecretProvider] failed to write {}: {}",
-
 			Target.display(),
-
 			Error
 		);
 	}

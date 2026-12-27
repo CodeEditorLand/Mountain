@@ -37,6 +37,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 				Rows.push(Version_Row::Fn(
 					&Each.Version,
 					&Each.TargetPlatform,
+					Each.PreRelease,
 					&Each.Download,
 					&Engine_String::Fn(&Each.Engines),
 					&Each.Signature,

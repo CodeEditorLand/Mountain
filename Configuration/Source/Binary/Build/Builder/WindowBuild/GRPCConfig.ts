@@ -8,9 +8,14 @@
  *
  * - Compiled by `Build.rs` `Scripts()` into
  *   `OUT_DIR/Binary/Build/Builder/WindowBuild/GRPCConfig.js`; `WindowBuild.rs`
- *   binds `__LAND_GRPC_ENDPOINT__`, `__LAND_GRPC_TOKEN__` and
- *   `__LAND_GRPC_SHELL__` to JSON literals through `Script::Bind` and installs
- *   the result as the main window's `initialization_script`.
+ *   substitutes the expression-only placeholders
+ *   `__LAND_GRPC_ENDPOINT_VALUE__`, `__LAND_GRPC_TOKEN_VALUE__` and
+ *   `__LAND_GRPC_SHELL_VALUE__` with JSON literals and installs the result as
+ *   the main window's `initialization_script`.
+ * - The `*_VALUE__` names are deliberately distinct from the
+ *   `window.__LAND_GRPC_*__` property names so the substitution is a plain
+ *   textual replace with no runtime parser (OXC `Script::Bind` removed from
+ *   this release path).
  * - Sets the loopback endpoint, the per-session auth token and the route shell
  *   before any page script runs, so Sky's `LoadgRPCRendererClient` can build
  *   `CreategRPCChannelClient({ Endpoint, Token, Shell })`.
@@ -20,8 +25,8 @@
  * - Depends on the webview `window` global.
  */
 
-window.__LAND_GRPC_ENDPOINT__ = __LAND_GRPC_ENDPOINT__;
+window.__LAND_GRPC_ENDPOINT__ = __LAND_GRPC_ENDPOINT_VALUE__;
 
-window.__LAND_GRPC_TOKEN__ = __LAND_GRPC_TOKEN__;
+window.__LAND_GRPC_TOKEN__ = __LAND_GRPC_TOKEN_VALUE__;
 
-window.__LAND_GRPC_SHELL__ = __LAND_GRPC_SHELL__;
+window.__LAND_GRPC_SHELL__ = __LAND_GRPC_SHELL_VALUE__;

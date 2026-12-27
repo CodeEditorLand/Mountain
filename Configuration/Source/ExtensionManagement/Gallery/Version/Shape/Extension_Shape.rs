@@ -31,6 +31,31 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	let Target = M!(Texted(Entry, "targetPlatform", "universal"));
 
+	// Open VSX marks a version as pre-release with a `preRelease` boolean that
+	// is independent of the version string (rust-analyzer's 0.4.3168 carries
+	// no semver `-pre` suffix). Surface it on the extension and on the primary
+	// version row so the workbench offers the pre-release channel and applies
+	// its pre-release filter correctly.
+	let PreRelease =
+		Entry.get("preRelease").and_then(Value::as_bool).unwrap_or(false)
+			|| Versions
+				.first()
+				.and_then(|Row| Row.get("isPreReleaseVersion"))
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
+
+	let Has_PreRelease = PreRelease
+		|| Versions.iter().any(|Row| {
+			Row.get("isPreReleaseVersion").and_then(Value::as_bool)
+				== Some(true)
+		});
+
+	let Has_Release = !PreRelease
+		|| Versions.iter().any(|Row| {
+			Row.get("isPreReleaseVersion").and_then(Value::as_bool)
+				== Some(false)
+		});
+
 	json!({
 		"categories": Categories,
 		"description": Description,
@@ -40,11 +65,14 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		|> Child("vscode")
 		|> Texted
 		|> Or("")),
+		"hasPreReleaseVersion": Has_PreRelease,
+		"hasReleaseVersion": Has_Release,
 		"iconUrl": Icon,
 		"identifier": { "id": format!("{Namespace}.{Name}") },
 		"installCount": M!(Numbered(Entry, "downloadCount", 0)),
 		"lastUpdated": Updated,
 		"name": Name,
+		"preRelease": PreRelease,
 		"publishedDate": Updated,
 		"publisher": {
 			"displayName": Namespace,

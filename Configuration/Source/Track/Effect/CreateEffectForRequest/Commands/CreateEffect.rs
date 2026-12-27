@@ -77,15 +77,23 @@ pub fn Fn<R:Runtime>(
 				//
 				// Off by default because every executeCommand from the
 				// extension host adds an extra Vine notification roundtrip.
-				// Flip `TierCommandEventBroadcast=On` to enable.
-				let BroadcastEnabled = std::env::var(
-					"TierCommandEventBroadcast",
-				)
-				.unwrap_or_else(|_| {
-					env!("TierCommandEventBroadcast", "Off").to_string()
-				});
+				// Flip `TierCommandEventBroadcast=On` to enable. The
+				// runtime environment wins over the compile-time fallback,
+				// and the decision is cached once per process: this arm is
+				// entered for every extension-host `Command.Execute`.
+				static BroadcastEnabled:std::sync::LazyLock<bool> =
+					std::sync::LazyLock::new(|| {
+						let Value = std::env::var("TierCommandEventBroadcast")
+							.unwrap_or_else(|_| {
+								option_env!("TierCommandEventBroadcast")
+									.unwrap_or("Off")
+									.to_string()
+							});
 
-				if BroadcastEnabled == "On" {
+						Value == "On"
+					});
+
+				if *BroadcastEnabled {
 					#[cfg(feature = "ReactorBestEffort")]
 					{
 						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(

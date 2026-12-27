@@ -125,8 +125,9 @@ pub fn Fn(
 	// the DNS diagnostic commands keep answering.
 	#[cfg(feature = "MistDNS")]
 	{
-		let MistDNSSetting = std::env::var("MistDNS")
-			.unwrap_or_else(|_| env!("MistDNS", "Disabled").to_string());
+		let MistDNSSetting = std::env::var("MistDNS").unwrap_or_else(|_| {
+			option_env!("MistDNS").unwrap_or("Disabled").to_string()
+		});
 
 		if !Mist::Function::Enabled_Value::Fn(&MistDNSSetting) {
 			app.manage(DNSPort::Struct(0));
@@ -242,7 +243,9 @@ pub fn Fn(
 	#[cfg(feature = "MistWebSocket")]
 	{
 		let TierWebSocketSetting = std::env::var("TierWebSocket")
-			.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string());
+			.unwrap_or_else(|_| {
+				option_env!("TierWebSocket").unwrap_or("Disabled").to_string()
+			});
 
 		if TierWebSocketSetting == "Mist"
 			&& crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route)

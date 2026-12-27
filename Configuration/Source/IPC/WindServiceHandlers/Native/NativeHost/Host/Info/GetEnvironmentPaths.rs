@@ -85,7 +85,13 @@ pub async fn Fn(
 
 	let SessionLogWindowDir = SessionLogRoot.join("window1");
 
-	let _ = std::fs::create_dir_all(&SessionLogWindowDir);
+	if let Err(Error) = std::fs::create_dir_all(&SessionLogWindowDir) {
+		dev_log!(
+			"config",
+			"warn: getEnvironmentPaths: cannot create log directory {}: {Error}",
+			SessionLogWindowDir.display()
+		);
+	}
 
 	dev_log!(
 		"config",

@@ -6,10 +6,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	Base:&str,
 	Kind:&str,
 ) -> String {
-	let Stamp = SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Each| Each.as_nanos())
-		.unwrap_or(0);
+	let Stamp = Hosted::Time::Now_Nanos::Fn();
 
 	format!(
 		".{Base}.{Kind}-{}-{Stamp}-{}",

@@ -101,8 +101,7 @@ pub fn Fn() -> String {
 		"route": super::super::Gates::Route(),
 		"uptime_ms": super::super::super::super::Config::Booted::Fn().elapsed().as_millis() as u64,
 		"watches": super::super::super::Buffer::Fn()
-		.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
+		.lock().unwrap_or_else(Hosted::Poison::Recover::Fn)
 		.len(),
 		"windows": { "count": (match super::HandleOf() {
 		Ok(Handle) => {

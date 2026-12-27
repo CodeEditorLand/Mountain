@@ -639,7 +639,21 @@ pub(crate) async fn Fn(
 				{
 					Ok(URI) => Some(Ok(URI)),
 
-					Err(Why) => Some(Err(Why)),
+					Err(Why) => {
+						dev_log!(
+							"extensions",
+							"extensions:download {} @ {} failed: {}",
+							Identifier,
+							match Version.is_empty() {
+								true => "latest",
+
+								false => Version.as_str(),
+							},
+							Why
+						);
+
+						Some(Err(Why))
+					},
 				}
 			},
 
@@ -948,7 +962,15 @@ pub(crate) async fn Fn(
 				match super::super::Envelope::Install_From_Gallery::Fn(&Extension, &ApplicationHandle, &RunTime).await {
 					Ok(Local) => Some(Ok(Local)),
 
-					Err(Why) => Some(Err(Why)),
+					Err(Why) => {
+						dev_log!(
+							"extensions",
+							"extensions:installFromGallery failed: {}",
+							Why
+						);
+
+						Some(Err(Why))
+					},
 				}
 			},
 
@@ -986,13 +1008,30 @@ pub(crate) async fn Fn(
 							"local": Local,
 						})),
 
-						Err(Why) => Results.push(json!({
-							"identifier": { "id": Identifier },
-							"operation": 2,
-							"profileLocation": ProfileLocation,
-							"source": Extension,
-							"error": Why,
-						})),
+						Err(Why) => {
+							dev_log!(
+								"extensions",
+								"extensions:installGalleryExtensions failed for {}: {}",
+								Identifier,
+								Why
+							);
+
+							// The workbench channel carries JSON, so a bare
+							// string would reach `toExtensionManagementError`
+							// without a `.message` and the prompt would log
+							// `undefined`. Keep the message in an Error-shaped
+							// object the workbench can wrap and display.
+							Results.push(json!({
+								"identifier": { "id": Identifier },
+								"operation": 2,
+								"profileLocation": ProfileLocation,
+								"source": Extension,
+								"error": {
+									"name": "ExtensionManagementError",
+									"message": Why,
+								},
+							}));
+						},
 					}
 				}
 

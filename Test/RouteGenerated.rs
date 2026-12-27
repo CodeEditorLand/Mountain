@@ -45,6 +45,9 @@
 //!   enumerates the full 4x6x5x9 grid with Water's compile rule and asserts
 //!   Mountain accepts the 120 generated valid combinations and refuses the 960
 //!   invalid ones.
+//! - `Invalid_Grid_Combinations_Report_A_Field_Diagnostic`: every refused grid
+//!   combination returns `Invalid_Route: <Field>=<value>: <reason>` naming one
+//!   of `Shell`, `Workbench`, `ExtensionHost`, `Transport` or `Compile`.
 //! - `Generated_gRPC_Combinations_Require_RouteCocoon`: every generated
 //!   `VineGRPC`/`VineGRPCWeb` combination (12 + 24) requires the `RouteCocoon`
 //!   feature.

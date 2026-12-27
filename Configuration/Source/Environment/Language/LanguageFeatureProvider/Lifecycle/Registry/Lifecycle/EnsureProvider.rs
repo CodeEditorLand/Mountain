@@ -2,9 +2,8 @@
 
 /// Ensures a provider entry exists without clearing sessions.
 pub(crate) fn Fn(Handle:u32, Kind:Kind) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	// A handle reused for a different provider kind (an RPC-boundary
 	// re-registration) replaces the stale entry and its sessions/lists.

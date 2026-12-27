@@ -11,23 +11,19 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Preferred:&str,
 ) -> Option<Value> {
-	let Client = Client::Fn().ok()?;
-
 	let Generic = format!(
 		"{}/{Publisher}/{Name}/{Version}",
 		Common::Probe::Gallery::Service
 	);
 
-	let mut Response = Client.get(&Generic).send().await.ok()?;
+	let mut Response = Send_With_Retry::Fn(&Generic).await.ok()?;
 
 	if !Response.status().is_success() && Preferred != "universal" {
-		if let Ok(Retry) = Client
-			.get(&format!(
-				"{}/{Publisher}/{Name}/{Preferred}/{Version}",
-				Common::Probe::Gallery::Service
-			))
-			.send()
-			.await
+		if let Ok(Retry) = Send_With_Retry::Fn(&format!(
+			"{}/{Publisher}/{Name}/{Preferred}/{Version}",
+			Common::Probe::Gallery::Service
+		))
+		.await
 		{
 			if Retry.status().is_success() {
 				Response = Retry;
@@ -54,4 +50,4 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::Transport::Client;
+use crate::ExtensionManagement::Gallery::Transport::Send_With_Retry;

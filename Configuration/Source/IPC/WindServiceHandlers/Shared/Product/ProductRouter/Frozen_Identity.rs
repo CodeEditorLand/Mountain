@@ -1,9 +1,16 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Frozen_Identity::Fn: Frozen_Identity
 
+/// The build profile's product flavor, read from the process environment once.
+/// `ProductFlavor` is fixed at launch; `Identity_Overlay` resolves a dozen
+/// identity fields per product-configuration request, so a per-field env read
+/// and allocation is pure waste.
+static Product_Flavor:LazyLock<String> =
+	LazyLock::new(|| std::env::var("ProductFlavor").unwrap_or_default());
+
 /// The frozen product identity value for `Field`, preferring the row that
 /// matches the `ProductFlavor` environment value.
 pub(super) fn Fn(Field:&str) -> Option<String> {
-	let Variant = std::env::var("ProductFlavor").unwrap_or_default();
+	let Variant = Product_Flavor.as_str();
 
 	let mut Fallback:Option<&'static str> = None;
 
@@ -25,5 +32,7 @@ pub(super) fn Fn(Field:&str) -> Option<String> {
 
 	Fallback.map(super::Unquote::Fn)
 }
+
+use std::sync::LazyLock;
 
 use serde_json::{Map, Value, json};

@@ -43,10 +43,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 					let StartMs = StartupTimeMilliseconds.load(Ordering::Relaxed);
 
 					if StartMs > 0 {
-						let NowMs = std::time::SystemTime::now()
-							.duration_since(std::time::UNIX_EPOCH)
-							.map(|D| D.as_millis() as u64)
-							.unwrap_or(0);
+						let NowMs = Hosted::Time::Now_Millis::Fn();
 
 						let ElapsedMs = NowMs.saturating_sub(StartMs);
 

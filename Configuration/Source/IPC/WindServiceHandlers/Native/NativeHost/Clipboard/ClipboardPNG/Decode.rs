@@ -1,8 +1,17 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Decode::Fn: PNG decoder
 
+/// Largest accepted width or height; rejects decompression bombs before any
+/// allocation scales with the declared dimensions.
+const MAX_DIMENSION:usize = 16_384;
+
+/// Largest accepted decoded RGBA output in bytes (64 MiB).
+const MAX_OUTPUT_BYTES:usize = 64 * 1024 * 1024;
+
 /// Decode an 8-bit non-interlaced PNG (grey, RGB or RGBA) into RGBA8 pixels:
-/// `(width, height, rgba)`. Answers `None` for any other shape or a corrupt
-/// stream.
+/// `(width, height, rgba)`. Answers `None` for any other shape, a dimension
+/// over `MAX_DIMENSION`, an output over `MAX_OUTPUT_BYTES`, a corrupt stream
+/// or one that yields fewer decompressed bytes than the expected scanlines.
+/// Decompression is bounded to the expected scanline byte count.
 pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 	let Chunks = Read_Chunks(PNG)?;
 
@@ -30,7 +39,13 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let Color_Type = Header.Data[9];
 
-	if Bit_Depth != 8 || Header.Data[12] != 0 || Width == 0 || Height == 0 {
+	if Bit_Depth != 8
+		|| Header.Data[12] != 0
+		|| Width == 0
+		|| Height == 0
+		|| Width > MAX_DIMENSION
+		|| Height > MAX_DIMENSION
+	{
 		return None;
 	}
 
@@ -56,15 +71,29 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let mut Raw:Vec<u8> = Vec::new();
 
-	let mut Decoder = flate2::read::ZlibDecoder::new(Compressed.as_slice());
+	let Stride = Width.checked_mul(Channels)?;
 
-	if std::io::Read::read_to_end(&mut Decoder, &mut Raw).is_err() {
+	let Row_Bytes = Stride.checked_add(1)?;
+
+	let Expected = Height.checked_mul(Row_Bytes)?;
+
+	let Output_Bytes = Width.checked_mul(Height)?.checked_mul(4)?;
+
+	if Output_Bytes > MAX_OUTPUT_BYTES {
 		return None;
 	}
 
-	let Stride = Width * Channels;
+	let Decoder = flate2::read::ZlibDecoder::new(Compressed.as_slice());
 
-	if Raw.len() < Height * (Stride + 1) {
+	// Bound decompression to the bytes the declared dimensions need so a
+	// small compressed stream cannot expand without limit.
+	let mut Limited = std::io::Read::take(Decoder, Expected as u64);
+
+	if std::io::Read::read_to_end(&mut Limited, &mut Raw).is_err() {
+		return None;
+	}
+
+	if Raw.len() < Expected {
 		return None;
 	}
 
@@ -72,10 +101,10 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let mut Current:Vec<u8> = vec![0u8; Stride];
 
-	let mut Out:Vec<u8> = Vec::with_capacity(Width * Height * 4);
+	let mut Out:Vec<u8> = Vec::with_capacity(Output_Bytes);
 
 	for Y in 0..Height {
-		let Row_Start = Y * (Stride + 1);
+		let Row_Start = Y * Row_Bytes;
 
 		let Filter = Raw[Row_Start];
 

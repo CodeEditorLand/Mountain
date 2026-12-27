@@ -147,12 +147,14 @@ fn ParseFloatValue(Value_:Option<&Value>) -> Option<f64> {
 
 		Some(Value::String(Text)) => JsNumber::ParseFloat(Text),
 
-		Some(Other) => match Other {
-			Value::Array(_) | Value::Object(_) => {
-				JsNumber::ParseFloat(&ValueToComparableString::Fn(Other))
-			},
+		Some(Other) => {
+			match Other {
+				Value::Array(_) | Value::Object(_) => {
+					JsNumber::ParseFloat(&ValueToComparableString::Fn(Other))
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		_ => None,

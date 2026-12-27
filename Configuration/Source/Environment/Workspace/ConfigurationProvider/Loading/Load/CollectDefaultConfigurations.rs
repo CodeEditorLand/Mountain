@@ -30,23 +30,21 @@ pub(crate) fn Fn(
 ) -> Result<Value, Error_Common::Enum> {
 	let mut default_config = Map::new();
 
-	let Extensions:std::collections::HashMap<String, crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct> = application_state
-		.Extension
-		.ScannedExtensions
-		.ScannedExtensions
-		.range_cloned::<String, _>(..)
-		.collect();
-
-	for Extension in Extensions.values() {
+	// Walk the scanned extension table by reference. The previous
+	// `range_cloned` copied every `ExtensionDescriptionStateDTO` (including
+	// each extension's full `contributes` JSON tree) into a temporary
+	// `HashMap` on every merge, and the boot path merges twice. The defaults
+	// only need `contributes.configuration`, so borrow it in place instead.
+	let mut Collect = |Extension: &crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct| {
 		let contributes = M!(Let_Some(&Extension.Contributes, contributes, {
-			continue;
+			return;
 		}));
 
 		let configuration = M!(Let_Some(
 			M!(contributes |> Key("configuration")),
 			configuration,
 			{
-				continue;
+				return;
 			}
 		));
 
@@ -79,6 +77,27 @@ pub(crate) fn Fn(
 				);
 			}
 		}
+	};
+
+	#[cfg(not(feature = "ReactorExtensionState"))]
+	{
+		for Extension in application_state
+			.Extension
+			.ScannedExtensions
+			.ScannedExtensions
+			.values()
+		{
+			Collect(Extension);
+		}
+	}
+
+	#[cfg(feature = "ReactorExtensionState")]
+	{
+		application_state.Extension.ScannedExtensions.Read(|Map| {
+			for Extension in Map.values() {
+				Collect(Extension.as_ref());
+			}
+		});
 	}
 
 	Ok(Value::Object(default_config))

@@ -25,6 +25,44 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
+	let Subject = Args
+		.first()
+		.map(|Each| {
+			Each.get("identifier")
+				.and_then(|Identifier| Identifier.get("id"))
+				.and_then(Value::as_str)
+				.map(str::to_string)
+				.or_else(|| {
+					Each.get("id").and_then(Value::as_str).map(str::to_string)
+				})
+				.or_else(|| Each.as_str().map(str::to_string))
+				.unwrap_or_default()
+		})
+		.unwrap_or_default();
+
+	let Outcome = Run(ApplicationHandle, Runtime, Args).await;
+
+	if let Err(Error) = &Outcome {
+		dev_log!(
+			"extensions",
+			"extensions:install failed for '{}': {}",
+			Subject,
+			Error
+		);
+	}
+
+	Outcome
+}
+
+/// Installs a local VSIX or a gallery identifier's VSIX; `Fn` logs every
+/// failure with the extension identifier before returning it to the caller.
+async fn Run(
+	ApplicationHandle:AppHandle,
+
+	Runtime:Arc<ApplicationRunTime>,
+
+	Args:Vec<Value>,
+) -> Result<Value, String> {
 	let OTELStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
@@ -38,68 +76,69 @@ pub async fn Fn(
 			.is_some_and(|Extension| Extension.eq_ignore_ascii_case("vsix"))
 	});
 
-	let (VSIXPath, RequestedPlatform) = match LocalVSIX {
-		Some(Path) => (Path, None),
+	let (VSIXPath, RequestedPlatform):(std::path::PathBuf, Option<&str>) =
+		match LocalVSIX {
+			Some(Path) => (Path, None),
 
-		None => {
-			let (Identifier, Version, TargetPlatform) =
-				match Gallery_Target(&Args) {
-					Some(Target) => Target,
+			None => {
+				let (Identifier, Version, TargetPlatform) =
+					match Gallery_Target(&Args) {
+						Some(Target) => Target,
 
-					None => {
-						match VSIXPathFromArgs(&Args) {
-							None => {
-								dev_log!(
-									"extensions",
-									"extensions:install no-op: Arguments[0] missing or \
+						None => {
+							match VSIXPathFromArgs(&Args) {
+								None => {
+									dev_log!(
+										"extensions",
+										"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
-								);
+									);
 
-								otel_span!(
-									"extensions:install:noop-missing-arg",
-									OTELStart
-								);
-							},
+									otel_span!(
+										"extensions:install:noop-missing-arg",
+										OTELStart
+									);
+								},
 
-							Some(Path) => {
-								dev_log!(
-									"extensions",
-									"extensions:install no-op: {} is not a .vsix",
-									Path.display()
-								);
+								Some(Path) => {
+									dev_log!(
+										"extensions",
+										"extensions:install no-op: {} is not a .vsix",
+										Path.display()
+									);
 
-								otel_span!(
-									"extensions:install:noop-not-vsix",
-									OTELStart
-								);
-							},
-						}
+									otel_span!(
+										"extensions:install:noop-not-vsix",
+										OTELStart
+									);
+								},
+							}
 
-						return Store::Foundation::Discard::Ack::Fn(
-							Store::Foundation::Discard::Reason::Struct::New(
-								"Extension:ExtensionInstall",
-							),
-						);
+							return Store::Foundation::Discard::Ack::Fn(
+								Store::Foundation::Discard::Reason::Struct::New(
+									"Extension:ExtensionInstall",
+								),
+							);
+						},
+					};
+
+				dev_log!(
+					"extensions",
+					"extensions:install gallery: {} @ {} (targetPlatform={})",
+					Identifier,
+					match Version.is_empty() {
+						true => "latest",
+
+						false => Version.as_str(),
 					},
-				};
+					match TargetPlatform.is_empty() {
+						true => "host",
 
-			dev_log!(
-				"extensions",
-				"extensions:install gallery: {} @ {} (targetPlatform={})",
-				Identifier,
-				match Version.is_empty() {
-					true => "latest",
+						false => TargetPlatform.as_str(),
+					},
+				);
 
-					false => Version.as_str(),
-				},
-				match TargetPlatform.is_empty() {
-					true => "host",
-
-					false => TargetPlatform.as_str(),
-				},
-			);
-
-			let URI =
+				let URI =
 				crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
 					&Identifier,
 
@@ -111,20 +150,22 @@ pub async fn Fn(
 				)
 				.await?;
 
-			(
-				VSIXPathFromArgs(&[URI]).ok_or_else(|| {
-					String::from(
-						"extensions:install: gallery download returned no VSIX path",
-					)
-				})?,
-				match TargetPlatform.trim().to_lowercase().as_str() {
-					"" | "universal" | "undefined" | "unknown" => None,
-
-					_ => Some(TargetPlatform),
-				},
-			)
-		},
-	};
+				// `Download_With_Options` names the cached file after the
+				// platform it actually selected (`...@win32-x64.vsix`, or no
+				// suffix for a universal asset). Let `InstallVSIX_WithPlatform`
+				// derive the install platform from that file name instead of
+				// stamping the requested platform: a universal fallback for a
+				// host-platform request must stay a universal install.
+				(
+					VSIXPathFromArgs(&[URI]).ok_or_else(|| {
+						String::from(
+							"extensions:install: gallery download returned no VSIX path",
+						)
+					})?,
+					None,
+				)
+			},
+		};
 
 	if let Some(Expected) = &ExpectedChecksum {
 		VSIXInstaller::Verify::Verify_SHA256::Fn(&VSIXPath, Expected).map_err(

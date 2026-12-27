@@ -112,27 +112,25 @@ pub(crate) async fn Fn(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
-	let InitialStateScript = crate::Script::Bind(
-		Script!("Environment/Interface/WebviewProvider/InitialState"),
-		&json!({
-			"__LAND_INITIAL_STATE__": {
-				"CachedHTML": CachedHTML.clone().unwrap_or_default(),
-				"Handle": handle,
-				"Theme": ThemeKind,
-				"Title": title_clone,
-				"ViewType": view_type
-			}
-		}),
-	)
-	.unwrap_or_else(|Error| {
-		dev_log!(
-			"extensions",
-			"warn: [WebviewProvider] initial state script: {}",
-			Error
-		);
-
-		String::new()
+	// Precompiled template + textual JSON substitution: avoid the OXC
+	// parse/bind/emit pipeline (`Script::Bind`) on every webview-panel
+	// creation. `__LAND_INITIAL_STATE__` appears only in expression position
+	// in InitialState.ts; the assigned `window.__WEBVIEW_INITIAL_STATE__`
+	// property has a different name and stays untouched.
+	let InitialState = json!({
+		"CachedHTML": CachedHTML.clone().unwrap_or_default(),
+		"Handle": handle,
+		"Theme": ThemeKind,
+		"Title": title_clone,
+		"ViewType": view_type
 	});
+
+	let InitialStateScript =
+		Script!("Environment/Interface/WebviewProvider/InitialState").replace(
+			"__LAND_INITIAL_STATE__",
+			&serde_json::to_string(&InitialState)
+				.unwrap_or_else(|_| String::from("null")),
+		);
 
 	let WebviewWindow = WebviewNative::Configure::Fn(
 		WebviewWindowBuilder::new(

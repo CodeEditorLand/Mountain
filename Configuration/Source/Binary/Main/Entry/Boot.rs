@@ -36,13 +36,8 @@ pub fn Fn() {
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including keyring init and env loading.
 	{
-		super::StartupTime::Const.store(
-			std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|D| D.as_millis() as u64)
-				.unwrap_or(0),
-			Ordering::Relaxed,
-		);
+		super::StartupTime::Const
+			.store(Hosted::Time::Now_Millis::Fn(), Ordering::Relaxed);
 	}
 
 	// Single-instance gate: claim the per-user lockfile as primary, or hand

@@ -1,4 +1,14 @@
 //! # Build::Scripts: compile every source script into OUT_DIR
+//!
+//! ## Contract
+//!
+//! - `Fn() -> Result<(), Box<dyn Error>>`: runs the one script tree lane
+//!   (`Reactor` when `ReactorBuild` is enabled, otherwise `Walk`), then
+//!   pre-binds the build-known boolean of the webview offline event script into
+//!   `OfflineScript.true.js` and `OfflineScript.false.js` through
+//!   `Syntactic::TypeScript::Bind::Fn`.
+//! - `MUST` fail when the compiled offline script is absent, so a missing
+//!   build-time output is never silently papered over.
 
 /// Compile every TypeScript script under `Configuration/Source` into
 /// `OUT_DIR/<relative>.js`.
@@ -29,6 +39,27 @@ pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 	#[cfg(not(feature = "ReactorBuild"))]
 	{
 		super::Walk::Fn(&Source, &Target)?;
+	}
+
+	// Pre-bind the build-known offline flag once at build time: the runtime
+	// then selects an embedded string instead of parsing and re-emitting OXC
+	// output on every lifecycle change.
+	let Offline = Target
+		.join("Environment")
+		.join("Interface")
+		.join("WebviewProvider")
+		.join("Runtime")
+		.join("OfflineScript.js");
+
+	let Compiled = std::fs::read_to_string(&Offline)?;
+
+	for (Suffix, Value) in [("true", true), ("false", false)] {
+		let Bound = Syntactic::TypeScript::Bind::Fn(
+			&Compiled,
+			&serde_json::json!({ "__LAND_OFFLINE__": Value }),
+		)?;
+
+		std::fs::write(Offline.with_extension(format!("{Suffix}.js")), Bound)?;
 	}
 
 	Ok(())

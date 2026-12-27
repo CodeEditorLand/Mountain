@@ -2,11 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `LogSkyEmit(Handle, Channel, Payload) -> Result<(), String>`: serialises
-//!   `Payload` to JSON, emits it on `Channel` through the renderer transport
-//!   port (`Transport::RendererAdapter::Operations::EmitOn::Fn`) and logs an
-//!   ok/fail line under the `sky-emit` tag.
+//! - `LogSkyEmit(Handle, Channel, Payload) -> Result<(), String>`: emits
+//!   `Payload` on `Channel` through the renderer transport port
+//!   (`Transport::RendererAdapter::Operations::EmitOn::Fn`) and logs an ok/fail
+//!   line under the `sky-emit` tag.
 //! - `MUST` return the transport error text unchanged.
+//! - `Payload` is any `Serialize` value. The port emits it directly through the
+//!   Tauri handle when no transport is installed (one serialization pass, no
+//!   intermediate `serde_json::Value`); a payload that already is a `Value` is
+//!   forwarded without a deep clone.
 //! - `PayloadBytes::Fn` measures the serialised size only when the `trace`
 //!   feature, `debug_assertions` and the `sky-emit` tag all hold; otherwise it
 //!   returns `0` without serialising.
@@ -17,8 +21,9 @@
 //!
 //! - Log lines are subject to `dev_log!` gating and are not emitted in release
 //!   builds.
-//! - The payload is serialised to a JSON `Value` once at the port boundary; the
-//!   transport then emits that value (the Tauri wire form is unchanged).
+//! - With an installed renderer transport (`EmitOn` routes to it) the payload
+//!   is converted to a JSON `Value` once for the transport port; without one
+//!   the payload is serialised directly to the Tauri wire.
 //! - `bytes=0` means "not measured" or a failed/empty measurement; the value
 //!   cannot distinguish them.
 //! - The measurement is a second serialisation of the payload when compiled and
@@ -30,7 +35,7 @@
 ///
 /// # Errors
 /// Returns the error produced by the renderer transport unchanged.
-pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
+pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize>(
 	Handle:&AppHandle<R>,
 
 	Channel:&str,
@@ -38,14 +43,11 @@ pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize + Clone>(
 	Payload:P,
 ) -> Result<(), String> {
 	EmitMeasured::Fn(Channel, Payload, |Channel, Payload| {
-		EmitOn::Fn(
-			Handle,
-			Channel,
-			serde_json::to_value(&Payload)
-				.map_err(|Error| Error.to_string())?,
-		)
+		EmitOn::Fn(Handle, Channel, Payload)
 	})
 }
+
+pub mod Coalesce;
 
 pub mod EmitMeasured;
 

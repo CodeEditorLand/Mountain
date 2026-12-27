@@ -45,7 +45,7 @@ static GAPS:OnceLock<Mutex<GapRing>> = OnceLock::new();
 fn Ring() -> MutexGuard<'static, GapRing> {
 	GAPS.get_or_init(|| Mutex::new(GapRing::new(CAPACITY)))
 		.lock()
-		.unwrap_or_else(|poisoned| poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
 
 /// Clip a command name to `COMMAND_LIMIT` bytes on a character boundary.

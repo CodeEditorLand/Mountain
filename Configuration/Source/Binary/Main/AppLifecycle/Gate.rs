@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `IsLandDisabled() -> bool`: returns `true` when the `Disable` env var
-//!   equals `true` (case-insensitive; matches the single-word env surface in
-//!   `.env.Land.Diagnostics`). When enabled, Mountain skips:
+//! - `IsLandDisabled() -> bool`: returns `true` when the `Disable` env var is a
+//!   truthy token (`Hosted::Text::Truthy`: `1`, `true`, `yes`, `on`, `enabled`,
+//!   trimmed and ASCII case-insensitive). When enabled, Mountain skips:
 //!   - `WindowEvent::CloseRequested` intercept (Cmd+W routes natively)
 //!   - Cocoon + Air sidecar spawn
 //!
@@ -18,10 +18,8 @@
 //! Because: the disable switch must be reversible without a rebuild.
 
 /// Master "disable Land customisations" gate. Returns `true` when the
-/// `Disable` env var equals `true` (case-insensitive; matches the single-word
-/// env surface in `.env.Land.Diagnostics`).
+/// `Disable` env var is truthy (`Hosted::Text::Truthy`).
 pub fn IsLandDisabled() -> bool {
 	std::env::var(Common::Probe::Diagnostics::Disable::Variable_Disable::Const)
-		.map(|Value| Value.eq_ignore_ascii_case("true"))
-		.unwrap_or(false)
+		.is_ok_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }

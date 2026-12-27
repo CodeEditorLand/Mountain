@@ -21,6 +21,13 @@
 //!   router: `Server::accept_http1(true)` plus `gRPCWebLayer` rewrite the
 //!   request to gRPC, add CORS/preflight headers and append the gRPC-Web
 //!   trailer frame; `application/grpc-web-text` is refused with 415.
+//! - `MUST` bound HTTP/2 concurrency on the router: advertise
+//!   `SETTINGS_MAX_CONCURRENT_STREAMS` (128), cap per-connection request
+//!   concurrency (128), raise h2's pending/local reset-stream ceilings (1024
+//!   each) so ordinary cancellations do not escalate into an
+//!   `ENHANCE_YOUR_CALM` GOAWAY, enable adaptive flow-control windows, and keep
+//!   the loopback HTTP/2 session alive with 15 s keepalive pings (10 s
+//!   timeout).
 //! - `RendererService` is mounted on the same authenticated router; it is the
 //!   generic `Vine.RendererService` surface (`Call`/`Notify`/`Cancel`/
 //!   `OpenStream`/`Watch`) that the `VineGRPC`/`VineGRPCWeb` routes call
@@ -170,7 +177,26 @@ pub fn Fn(
 	// server accepts HTTP/1.1 with this flag; `gRPCWebLayer` rewrites the
 	// gRPC-Web request to gRPC, adds CORS headers and emits the gRPC-Web
 	// trailer frame. Native HTTP/2 clients are unchanged.
-	let mut Builder = Builder.accept_http1(true);
+	//
+	// HTTP/2 flow control for the shared loopback Relay session. Tonic leaves
+	// `SETTINGS_MAX_CONCURRENT_STREAMS` unlimited by default, so a burst of
+	// thousands of tiny SCM/decoration requests opened that many concurrent
+	// streams on one connection until nghttp2 reset them with
+	// `NGHTTP2_ENHANCE_YOUR_CALM`. Advertising a stream ceiling makes HTTP/2
+	// itself the backpressure signal (clients queue streams instead of the
+	// server resetting them), and raising the reset-stream ceilings above h2's
+	// 20-stream default stops ordinary request cancellations from escalating
+	// into a GOAWAY with `ENHANCE_YOUR_CALM`. Adaptive windows keep large
+	// payloads fast without pre-allocating a fixed per-stream window.
+	let mut Builder = Builder
+		.accept_http1(true)
+		.max_concurrent_streams(Some(128))
+		.concurrency_limit_per_connection(128)
+		.http2_max_pending_accept_reset_streams(Some(1024))
+		.http2_max_local_error_reset_streams(Some(1024))
+		.http2_adaptive_window(Some(true))
+		.http2_keepalive_interval(Some(std::time::Duration::from_secs(15)))
+		.http2_keepalive_timeout(Some(std::time::Duration::from_secs(10)));
 
 	dev_log!(
 		"grpc",

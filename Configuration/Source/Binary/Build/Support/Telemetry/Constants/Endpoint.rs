@@ -7,7 +7,9 @@
 //!   `Land/Container/Compose.yaml`.
 //! - `HydrateRuntimeEnvironment::Fn` copies it to the runtime `Pipe`
 //!   environment variable when that variable is unset.
-//! - Refuses a runtime override (mechanism: `env!`).
+//! - Refuses a runtime override (mechanism: `option_env!`); a build that did
+//!   not set `Pipe` falls back to the resolved default
+//!   `http://127.0.0.1:4318`.
 //!
 //! ## Limits
 //!
@@ -16,4 +18,8 @@
 //! - No validation of the URL scheme or reachability.
 
 /// OTLP collector endpoint from the compile-time `Pipe` environment variable.
-pub const Const:&str = env!("Pipe");
+pub const Const:&str = match option_env!("Pipe") {
+	Some(Value) => Value,
+
+	None => "http://127.0.0.1:4318",
+};

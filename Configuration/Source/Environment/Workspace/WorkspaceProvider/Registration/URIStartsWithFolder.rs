@@ -14,7 +14,11 @@ pub(crate) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
 	let Prefix = format!("{}/", Folder.as_str().trim_end_matches('/'));
 
 	if Hosted::Path::Ignore_Case::Const {
-		Hosted::Text::Starts_Ignore_Ascii_Case::Fn(Candidate.as_str(), &Prefix)
+		let CandidateCmp = Hosted::Path::Fold_Case::Fn(Candidate.as_str());
+
+		let PrefixCmp = Hosted::Path::Fold_Case::Fn(&Prefix);
+
+		CandidateCmp.starts_with(&*PrefixCmp)
 	} else {
 		Candidate.as_str().starts_with(&Prefix)
 	}

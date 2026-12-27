@@ -2,9 +2,8 @@
 
 /// Removes a provider and every session and inline list it owns.
 pub(crate) fn Fn(Handle:u32) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	Registry.Providers.remove(&Handle);
 

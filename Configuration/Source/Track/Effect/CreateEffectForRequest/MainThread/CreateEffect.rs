@@ -296,12 +296,23 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				let Response =
-					reqwest::get(Source.as_str()).await.map_err(|Error| {
-						format!("download: request failed: {}", Error)
-					})?;
+				let Response = tokio::time::timeout(
+					Duration::from_secs(30),
+					reqwest::get(Source.as_str()),
+				)
+				.await
+				.map_err(|_| "download: request timed out".to_string())?
+				.map_err(|Error| {
+					format!("download: request failed: {}", Error)
+				})?;
 
-				let Bytes = Response.bytes().await.map_err(|Error| {
+				let Bytes = tokio::time::timeout(
+					Duration::from_secs(30),
+					Response.bytes(),
+				)
+				.await
+				.map_err(|_| "download: body read timed out".to_string())?
+				.map_err(|Error| {
 					format!("download: body read failed: {}", Error)
 				})?;
 
@@ -440,6 +451,8 @@ pub fn Fn<R:Runtime>(
 		_ => None,
 	}
 }
+
+use std::time::Duration;
 
 use serde_json::{Value, json};
 use tauri::Runtime;

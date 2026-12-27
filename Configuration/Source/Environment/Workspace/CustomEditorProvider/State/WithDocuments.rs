@@ -4,9 +4,8 @@
 pub(crate) fn Fn<R>(
 	F:impl FnOnce(&mut BBTreeMap<String, CustomEditorDocumentState>) -> R,
 ) -> R {
-	let mut Guard = DocumentRegistry()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard =
+		DocumentRegistry().lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	F(&mut Guard)
 }

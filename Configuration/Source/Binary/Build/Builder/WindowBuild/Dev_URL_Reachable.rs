@@ -13,7 +13,12 @@
 //! - Host resolution is delegated to the OS resolver and can still block on a
 //!   slow DNS server.
 
-/// Returns `true` when `URL`'s host accepts a TCP connection within 250 ms.
+/// Returns `true` when `URL`'s host accepts a TCP connection within 50 ms.
+///
+/// A listening loopback server accepts in well under a millisecond, so 50 ms
+/// still recognizes a live dev server. A closed port on Windows retries the
+/// SYN for ~2 s, so the shorter bound caps the main-thread stall paid before
+/// window creation on every static debug launch without a dev server.
 pub(super) fn Fn(URL:&str) -> bool {
 	let Ok(Parsed) = URL.parse::<tauri::Url>() else {
 		return false;
@@ -36,7 +41,7 @@ pub(super) fn Fn(URL:&str) -> bool {
 	};
 
 	Addrs.into_iter().any(|Addr| {
-		TcpStream::connect_timeout(&Addr, Duration::from_millis(250)).is_ok()
+		TcpStream::connect_timeout(&Addr, Duration::from_millis(50)).is_ok()
 	})
 }
 

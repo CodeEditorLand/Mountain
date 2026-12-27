@@ -28,7 +28,7 @@ impl StorageWriteDebouncer {
 					let mut Guard = Debouncer
 						.Pending
 						.lock()
-						.unwrap_or_else(|e| e.into_inner());
+						.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 					// Clear the flag AFTER taking the data so a concurrent
 					// Queue() call can't sneak in between store(false) and

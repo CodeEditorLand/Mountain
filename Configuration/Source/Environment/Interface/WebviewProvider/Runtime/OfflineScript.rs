@@ -1,25 +1,24 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::OfflineScript: fn
+//!
+//! The offline content-script event has two build-time bound variants: the
+//! build script (`Build/Scripts.rs`) binds `__LAND_OFFLINE__` through the
+//! shared `Syntactic::TypeScript::Bind` pass once, so the runtime only selects
+//! the embedded string.
 
 /// Content-script event evaluated when offline mode changes.
 pub(crate) fn Fn(Offline:bool) -> String {
-	crate::Script::Bind(
-		Script!("Environment/Interface/WebviewProvider/Runtime/OfflineScript"),
-		&json!({ "__LAND_OFFLINE__": Offline }),
-	)
-	.unwrap_or_else(|Error| {
-		dev_log!("lifecycle", "warn: offline script: {}", Error);
+	match Offline {
+		true => Bound_True.to_string(),
 
-		String::new()
-	})
+		false => Bound_False.to_string(),
+	}
 }
 
-use serde_json::{Value, json};
+/// The pre-bound `__LAND_OFFLINE__ = true` event script.
+const Bound_True:&str =
+	Script!("Environment/Interface/WebviewProvider/Runtime/OfflineScript.true");
 
-use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-use crate::{
-	ApplicationState::State::FeatureState::Surface::Webviews::{
-		WebviewRuntime::Struct as WebviewRuntime,
-		WebviewState::Struct as WebviewState,
-	},
-	dev_log,
-};
+/// The pre-bound `__LAND_OFFLINE__ = false` event script.
+const Bound_False:&str = Script!(
+	"Environment/Interface/WebviewProvider/Runtime/OfflineScript.false"
+);

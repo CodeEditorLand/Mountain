@@ -35,7 +35,9 @@ pub(super) fn Read(At:&Path, Target:&Path) -> BTreeMap<String, Entry> {
 			continue;
 		};
 
-		if !Is_Digest(Unit) || !Is_Digest(Output) {
+		if !Hosted::Digest::Is_Canonical::Fn(Unit)
+			|| !Hosted::Digest::Is_Canonical::Fn(Output)
+		{
 			continue;
 		}
 
@@ -133,9 +135,6 @@ pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
 
 	Some(Out)
 }
-
-/// A 64-character lower-case hex SHA-256.
-fn Is_Digest(Value:&str) -> bool { Hosted::Digest::Is_Canonical::Fn(Value) }
 
 use std::{
 	collections::BTreeMap,

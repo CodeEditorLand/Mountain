@@ -7,6 +7,8 @@
 //!   download temp files.
 //! - `Fetch_Version_Body::Fn`: fetches one explicit version's detail body.
 //! - `Select_Compatible_Body::Fn`: selects the newest accepted version body.
+//! - `Send_With_Retry::Fn`: bounded retry for gallery GET requests.
+//! - `Registry_Version_Rows::Fn`: paged full version history lookup.
 //!
 //! ## Limits
 //!
@@ -26,3 +28,9 @@ pub mod Fetch_Version_Body;
 
 /// Selects the newest accepted version body.
 pub mod Select_Compatible_Body;
+
+/// Sends one gallery GET with bounded retry.
+pub mod Send_With_Retry;
+
+/// Finds an accepted version row in the paged registry history.
+pub mod Registry_Version_Rows;

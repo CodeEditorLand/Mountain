@@ -96,6 +96,14 @@ DebugREPL = ["ResearchPreview"]
 # `ResearchPreview=1`, `DebugREPL=1` or `Trace=research`/`all`.
 ResearchPreview = []
 ExtensionHostCocoon = []
+# Opt-in registration of the `tauri-plugin-fs` IPC commands. Land's native
+# dialogs use `tauri_plugin_dialog`'s Rust-side `DialogExt` (which keeps the
+# dialog plugin state) and the frontend never invokes `plugin:fs|*`; plugin
+# commands are ACL-denied without a capability anyway. `tauri-plugin-fs`
+# stays a dependency because `tauri-plugin-dialog` depends on it for
+# `FilePath`/scope types. Enable this feature only if a frontend fs consumer
+# is introduced.
+PluginFs = []
 # Opt-in DNS server gate: compiles Mist's Hickory-backed `editor.land`
 # server into the app. Off by default; the server still refuses to start
 # unless `MistDNS=Enabled` is set in the runtime environment.
@@ -339,12 +347,22 @@ tauri = { workspace = true, features = [
 	# `Route::Dev_URL`), so a static debug build uses the embedded frontend;
 	# Maintain Build passes the per-host `frontendDist` through `--config`.
 	"custom-protocol",
-	"devtools",
 	"image-png",
-	"rustls-tls",
 	"tray-icon",
 	"wry",
 ], default-features = false }
+# Land DCE: `devtools` and `rustls-tls` are intentionally NOT enabled here.
+# - `devtools`: debug profiles keep Tauri/Wry DevTools through
+#   `any(debug_assertions, feature = "devtools")`; release profiles never call
+#   `open_devtools` (`AppLifecycle/Window.rs` gates it on debug_assertions).
+#   Native WebView2 DevTools via `Inspect=1` is set directly on
+#   ICoreWebView2Settings by `WebviewNative::Harden`, independent of this
+#   Cargo feature.
+# - `rustls-tls`: Tauri's reqwest is mobile-only; desktop TLS is Mountain's
+#   own reqwest/rustls.
+# `dynamic-acl` and `global-api` are off through the feature-free workspace
+# `tauri` entry (root Cargo.toml). `compression`, `common-controls-v6`,
+# `custom-protocol`, `image-png`, `tray-icon` and `wry` are required.
 tauri-plugin-dialog = { workspace = true }
 tauri-plugin-fs = { workspace = true }
 tauri-plugin-localhost = { workspace = true }
@@ -364,12 +382,9 @@ zip = { workspace = true }
 [build-dependencies]
 Hosted = { workspace = true }
 Maintain = { workspace = true }
+Rest = { workspace = true }
+serde_json = { workspace = true }
 Syntactic = { workspace = true }
-oxc_allocator = { workspace = true }
-oxc_codegen = { workspace = true }
-oxc_semantic = { workspace = true }
-oxc_span = { workspace = true }
-oxc_transformer = { workspace = true }
 tauri-build = { workspace = true, features = [] }
 
 [dev-dependencies]

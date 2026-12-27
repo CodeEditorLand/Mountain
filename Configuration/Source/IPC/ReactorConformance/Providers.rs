@@ -1365,7 +1365,7 @@ mod Active {
 										Box::pin(async move {
 											Calls.fetch_add(1, Ordering::SeqCst);
 
-											*Seen.lock().expect("seen lock") =
+											*Seen.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) =
 												Some(Invocation);
 
 											Ok(json!({ "hover":[] }))
@@ -1392,7 +1392,7 @@ mod Active {
 
 							let Recorded = Seen
 								.lock()
-								.expect("seen lock")
+								.unwrap_or_else(Hosted::Poison::Recover::Fn)
 								.clone()
 								.expect("invocation recorded");
 
@@ -2466,7 +2466,7 @@ mod Active {
 										Box::pin(async move {
 											Calls.fetch_add(1, Ordering::SeqCst);
 
-											*Seen.lock().expect("seen lock") =
+											*Seen.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) =
 												Some(Invocation);
 
 											Ok(json!({ "accounts":[] }))
@@ -2502,7 +2502,7 @@ mod Active {
 
 							let Recorded = Seen
 								.lock()
-								.expect("seen lock")
+								.unwrap_or_else(Hosted::Poison::Recover::Fn)
 								.clone()
 								.expect("protocol invocation recorded");
 

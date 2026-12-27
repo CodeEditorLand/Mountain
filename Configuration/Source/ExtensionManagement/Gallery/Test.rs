@@ -22,3 +22,9 @@ mod PrefersRequestedPlatformThenUniversal;
 
 #[cfg(test)]
 mod ReadsEnvelopeOptions;
+
+#[cfg(test)]
+mod SelectsPlatformAssetThenUniversalFallback;
+
+#[cfg(test)]
+mod CarriesPreReleaseFlags;

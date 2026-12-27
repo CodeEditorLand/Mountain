@@ -3,9 +3,8 @@
 /// Records one or more `ItemProvided` sessions from a provide reply and returns
 /// the number of sessions recorded.
 pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	if !Registry.Providers.contains_key(&Handle) {
 		dev_log!(

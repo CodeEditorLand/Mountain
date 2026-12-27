@@ -4,10 +4,7 @@
 impl Struct {
 	/// Marks an execution as ended while keeping its state readable.
 	pub fn Finish(&self, id:u64, exit_code:Option<i64>) {
-		let EndedAt = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Duration| Duration.as_millis() as u64)
-			.unwrap_or(0);
+		let EndedAt = Hosted::Time::Now_Millis::Fn();
 
 		let Changed = self
 			.ActiveExecutions

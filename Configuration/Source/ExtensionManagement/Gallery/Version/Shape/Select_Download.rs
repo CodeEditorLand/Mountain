@@ -38,6 +38,19 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.filter(|Each| Is_Safe_Segment::Fn(*Each))
 		.unwrap_or("universal");
 
+	// `files.download` on a platform-specific body belongs to that body's
+	// platform. Never hand back another OS/arch build when the caller asked
+	// for a concrete platform and the body has no `downloads` entry for it.
+	if Preferred != "universal"
+		&& !matches!(Platform, "universal" | "undefined")
+		&& Platform != Preferred
+	{
+		return Err(format!(
+			"gallery: registry asset is for target platform `{Platform}`, \
+			 not the requested `{Preferred}`"
+		));
+	}
+
 	Ok((URL.to_string(), Platform.to_string()))
 }
 

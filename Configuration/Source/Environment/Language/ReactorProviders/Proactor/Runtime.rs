@@ -106,7 +106,7 @@ impl Pending {
 			self.state
 				.surfaces
 				.lock()
-				.unwrap_or_else(|poisoned| poisoned.into_inner())
+				.unwrap_or_else(Hosted::Poison::Recover::Fn)
 				.remove(&self.key);
 		}
 
@@ -288,7 +288,7 @@ impl Runtime {
 				self.state
 					.surfaces
 					.lock()
-					.unwrap_or_else(|poisoned| poisoned.into_inner())
+					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.insert(key, (Target::Kind(kind), method));
 
 				Ok(Pending {
@@ -454,7 +454,7 @@ impl Runtime {
 				self.state
 					.surfaces
 					.lock()
-					.unwrap_or_else(|poisoned| poisoned.into_inner())
+					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.insert(key, (target, method));
 
 				Ok(Pending {

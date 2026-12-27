@@ -5,6 +5,8 @@
 //! - `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle` and
 //!   `EffectClaims`: each one `include!`s its generated table from
 //!   `Configuration/Generated/Rest/`.
+//! - `TauriSecurity`: `include!`s the generated Tauri ACL/CSP table from
+//!   `Configuration/Generated/Tauri/Security.rs`.
 //! - `Walk::Fn::<Table>(Visit)` and `Find::Fn::<Table>(Key, Key_Of)`: generic
 //!   wrappers over `FactTable::Contract`.
 //! - `MUST NOT` edit the included files by hand: `Build.rs` regenerates them
@@ -34,6 +36,9 @@ pub mod Lifecycle;
 
 #[path = "Tables/TauriConfig.rs"]
 pub mod TauriConfig;
+
+#[path = "Tables/TauriSecurity.rs"]
+pub mod TauriSecurity;
 
 #[path = "Tables/Walk.rs"]
 pub mod Walk;

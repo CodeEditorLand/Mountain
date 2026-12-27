@@ -3,9 +3,8 @@
 /// Marks an inline-completion list `Released` and removes it together with its
 /// session entry.
 pub(crate) fn Fn(Handle:u32, Pid:u64) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	if let Some(mut List) = Registry.InlineLists.remove(&(Handle, Pid)) {
 		List.Phase = Phase::Released;

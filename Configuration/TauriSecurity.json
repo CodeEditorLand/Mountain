@@ -1,0 +1,33 @@
+{
+	"$comment": "Shared descriptor for Mountain's Tauri capability generation and validation. The generator derives each capability's permissions from actual webview Tauri API usage (webviewSources) plus appPermissions; commands come from the generate_handler! registrations in commandSources. Run `node Script/GenerateTauriSurface.mjs` after changing this file.",
+	"capabilities": {
+		"default": {
+			"schema": "../gen/schemas/desktop-schema.json",
+			"windows": ["*"],
+			"remote": {
+				"urls": [
+					"http://localhost:*",
+					"http://localhost:*/*",
+					"http://127.0.0.1:*",
+					"http://127.0.0.1:*/*",
+					"https://localhost:*",
+					"https://localhost:*/*",
+					"https://127.0.0.1:*",
+					"https://127.0.0.1:*/*"
+				]
+			},
+			"appPermissions": ["default"]
+		}
+	},
+	"commandSources": [
+		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs"
+	],
+	"webviewSources": [
+		"Element/Sky/Source",
+		"Element/Wind/Source",
+		"Element/Rest/Configuration/Source",
+		"Element/Common/Configuration/Source",
+		"Element/Cocoon/Source"
+	],
+	"mimeTable": "Substrate/Hosted/Source/MIME/FromExtension.rs"
+}

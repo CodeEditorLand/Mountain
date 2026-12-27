@@ -6,6 +6,8 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	TargetPlatform:&str,
 
+	PreRelease:bool,
+
 	Download:&str,
 
 	Engine:&str,
@@ -42,6 +44,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		"engine": Engine,
 		"fallbackAssetUri": Download,
 		"files": Files,
+		"isPreReleaseVersion": PreRelease,
 		"properties": [],
 		"targetPlatform": TargetPlatform,
 		"version": Version,

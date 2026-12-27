@@ -36,7 +36,7 @@ pub(crate) async fn Fn(
 				let rt = Sync
 					.real_time_updates
 					.lock()
-					.unwrap_or_else(|e| e.into_inner());
+					.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 				rt.Subscribers.get(&update.Target).cloned()
 			}

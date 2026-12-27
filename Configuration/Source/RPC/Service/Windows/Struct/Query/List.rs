@@ -5,7 +5,7 @@ impl Struct {
 	pub fn List(&self) -> Vec<WindowRecord::Struct> {
 		self.Windows
 			.lock()
-			.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+			.unwrap_or_else(Hosted::Poison::Recover::Fn)
 			.values()
 			.cloned()
 			.collect()

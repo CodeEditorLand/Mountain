@@ -3,10 +3,8 @@
 impl Struct {
 	/// Inserts or replaces one window record.
 	pub fn Upsert(&self, Record:WindowRecord::Struct) {
-		let mut Guard = self
-			.Windows
-			.lock()
-			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+		let mut Guard =
+			self.Windows.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 		let _ = Guard.insert(Record.Label.clone(), Record);
 	}

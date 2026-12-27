@@ -3,9 +3,8 @@
 /// Records an inline-completion list under `(handle, pid)` with the request id
 /// that produced it.
 pub(crate) fn Fn(Handle:u32, Pid:u64, RequestID:Option<String>) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	if !Registry.Providers.contains_key(&Handle) {
 		Registry.Providers.insert(

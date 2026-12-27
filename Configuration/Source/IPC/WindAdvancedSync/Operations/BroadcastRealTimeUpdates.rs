@@ -35,7 +35,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 				if Sync
 					.real_time_updates
 					.lock()
-					.unwrap_or_else(|e| e.into_inner())
+					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.Subscribers
 					.is_empty()
 				{

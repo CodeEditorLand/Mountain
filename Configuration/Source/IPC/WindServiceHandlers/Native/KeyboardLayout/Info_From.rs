@@ -124,7 +124,8 @@ pub fn Fn(InputSource:&str, Lang:&str) -> Value {
 			Other => Other.to_string(),
 		};
 
-		let Model = if cfg!(target_os = "macos") { "mac" } else { "pc105" };
+		let Model =
+			if Hosted::Platform::Is_MacOS::Const { "mac" } else { "pc105" };
 
 		(Model.to_string(), Layout)
 	};
@@ -137,9 +138,9 @@ pub fn Fn(InputSource:&str, Lang:&str) -> Value {
 			"rules": "",
 			"variant": "",
 		},
-		"keyboardMapping": Mapping_For((if cfg!(target_os = "windows") {
+		"keyboardMapping": Mapping_For((if Hosted::Platform::Is_Windows::Const {
 		"windows"
-	} else if cfg!(target_os = "macos") {
+	} else if Hosted::Platform::Is_MacOS::Const {
 		"macos"
 	} else {
 		"linux"

@@ -31,7 +31,7 @@ pub fn Fn() -> String {
 	// through `std::env::temp_dir()`. The real userdata base is installed in
 	// `Base::Const` by `Binary::Main::AppLifecycle::Dirs`; this is only the
 	// pre-setup/test fallback.
-	if cfg!(target_os = "windows") {
+	if Hosted::Platform::Is_Windows::Const {
 		return std::env::temp_dir()
 			.join(Common::Probe::Root::Root::AppName::Const)
 			.to_string_lossy()

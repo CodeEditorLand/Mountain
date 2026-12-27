@@ -18,13 +18,7 @@ pub(crate) fn Fn() {
 	super::super::State::CocoonWSSecretCell::Const.get_or_init(|| {
 		let Bytes:[u8; 32] = rand::random();
 
-		// Generate 32 random bytes as hex string.
-		use std::fmt::Write;
-
-		Bytes.iter().fold(String::new(), |mut S, B| {
-			write!(S, "{:02x}", B).ok();
-
-			S
-		})
+		// Generate 32 random bytes as hex string through the shared encoder.
+		Hosted::Hex::Fn(&Bytes)
 	});
 }

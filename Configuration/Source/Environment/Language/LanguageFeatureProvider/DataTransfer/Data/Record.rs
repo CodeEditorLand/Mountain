@@ -7,9 +7,8 @@ pub(crate) fn Fn(RequestID:u64, DataTransfer:&Value) {
 		return;
 	};
 
-	let mut Registry = FileDataRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		FileDataRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	for Entry in Items {
 		// ExtHost `DataTransferDTO.items` is `[[mime, item], ...]`; accept a

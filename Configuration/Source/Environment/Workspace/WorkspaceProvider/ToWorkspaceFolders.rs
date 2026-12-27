@@ -305,19 +305,13 @@ fn ParseAbsoluteURI(Text:&str) -> Option<Url> {
 		URI.set_path(&NewPath);
 
 		if URI.path() != NewPath {
-			let mut Rebuilt = format!("{}:{NewPath}", URI.scheme());
-
-			if let Some(Query) = URI.query() {
-				Rebuilt.push('?');
-
-				Rebuilt.push_str(Query);
-			}
-
-			if let Some(Fragment) = URI.fragment() {
-				Rebuilt.push('#');
-
-				Rebuilt.push_str(Fragment);
-			}
+			let Rebuilt = Hosted::URL::Build_Reference::Fn(
+				URI.scheme(),
+				"",
+				&NewPath,
+				URI.query().unwrap_or(""),
+				URI.fragment().unwrap_or(""),
+			);
 
 			URI = Url::parse(&Rebuilt).ok()?;
 		}

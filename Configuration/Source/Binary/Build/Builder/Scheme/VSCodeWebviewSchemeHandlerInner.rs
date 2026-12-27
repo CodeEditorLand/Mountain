@@ -6,8 +6,13 @@
 //!   authority, query and fragment, rejects an empty path or one containing
 //!   `..`, then serves
 //!   `Static/Application/vs/workbench/contrib/webview/browser/pre/<Path>` from
-//!   the embedded asset resolver or the `ApplicationRoot` filesystem fallback
-//!   with MIME and CORS/COEP/CORP headers.
+//!   the decompressed embedded-asset cache, the embedded asset resolver, or the
+//!   `ApplicationRoot` filesystem fallback with MIME and CORS/COEP/CORP
+//!   headers.
+//! - The `pre/` shell files are requested for every webview created; their
+//!   decompressed bytes are cached per resolved path (`Embedded_Cache`) when
+//!   `Dev_Active::Fn()` is false, so only the first webview pays the brotli
+//!   decompression. The decompressed `Asset.bytes` are moved, not copied twice.
 //! - Refuses a missing scheme prefix or path component with `400`, an empty or
 //!   traversal path with `404`, and an unresolved asset with a `404` error
 //!   response (mechanism: `BuildErrorResponse`).
@@ -18,6 +23,8 @@
 //!   `pre/`; any non-empty path without `..` is looked up.
 //! - Response-build failure returns a plain `500` response without COEP/CORP
 //!   headers.
+//! - The filesystem fallback reads directly and treats `NotFound` as a miss: no
+//!   separate `exists()`/`is_file()` stat pair runs before `read`.
 
 /// Resolves one `vscode-webview://` request to a `pre/` shell asset response.
 pub(crate) fn Fn<R:tauri::Runtime>(
@@ -82,36 +89,66 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		ResolvedPath
 	);
 
-	// Try the embedded asset resolver first (release / packaged builds
-	// where `Sky/Target/Static/Application/` is bundled into Mountain's
-	// binary). Falls through to the filesystem fallback below for
-	// debug-electron-bundled, where assets ship next to Mountain.
-	match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
-		Some(Asset) => {
-			let MIME = MIMEFromExtension::Fn(&ResolvedPath);
+	// Try the decompressed-asset cache, then the embedded asset resolver
+	// (release / packaged builds where `Sky/Target/Static/Application/` is
+	// bundled into Mountain's binary). Falls through to the filesystem
+	// fallback below for debug-electron-bundled, where assets ship next to
+	// Mountain.
+	//
+	// Every webview creation requests the `pre/` shell again; caching the
+	// decompressed bytes turns the repeat cost from a brotli decompression
+	// into one copy into the response body. A live dev session bypasses the
+	// cache (`Dev_Active::Fn`) so fresh files are read.
+	let Embedded:Option<std::sync::Arc<[u8]>> =
+		match super::Embedded_Cache::Get(&ResolvedPath) {
+			Some(Cached) => Some(Cached),
 
-			dev_log!(
-				"scheme-assets",
-				"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
-				ResolvedPath,
-				MIME,
-				Asset.bytes.len()
-			);
+			None => {
+				match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
+					Some(Asset) => {
+						if super::VSCodeFileSchemeHandlerInner::Dev_Active::Fn()
+						{
+							Some(std::sync::Arc::<[u8]>::from(Asset.bytes))
+						} else {
+							let Shared:std::sync::Arc<[u8]> =
+								std::sync::Arc::from(Asset.bytes);
 
-			return Builder::new()
-				.status(200)
-				.header("Content-Type", MIME)
-				.header("Access-Control-Allow-Origin", "*")
-				.header("Cross-Origin-Embedder-Policy", "require-corp")
-				.header("Cross-Origin-Resource-Policy", "cross-origin")
-				.header("Cache-Control", "no-cache")
-				.body(Asset.bytes.to_vec())
-				.unwrap_or_else(|_| {
-					BuildErrorResponse::Fn(500, "Failed to build response")
-				});
-		},
+							super::Embedded_Cache::Insert(
+								&ResolvedPath,
+								Shared.clone(),
+							);
 
-		None => {},
+							Some(Shared)
+						}
+					},
+
+					None => None,
+				}
+			},
+		};
+
+	if let Some(Bytes) = Embedded {
+		let MIME = MIMEFromExtension::Fn(&ResolvedPath);
+
+		dev_log!(
+			"scheme-assets",
+			"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
+			ResolvedPath,
+			MIME,
+			Bytes.len()
+		);
+
+		return Builder::new()
+			.status(200)
+			.header("Content-Type", MIME)
+			.header("Access-Control-Allow-Origin", "*")
+			.header("Cross-Origin-Embedder-Policy", "require-corp")
+			.header("Cross-Origin-Resource-Policy", "cross-origin")
+			.header("Cache-Control", "no-cache")
+			.body(Bytes.to_vec())
+			.unwrap_or_else(|_| {
+				BuildErrorResponse::Fn(500, "Failed to build response")
+			});
 	}
 
 	// Filesystem fallback for dev mode. `ApplicationRoot` is set by
@@ -126,60 +163,54 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			let FilesystemPath =
 				std::path::Path::new(&Root).join(&ResolvedPath);
 
-			if FilesystemPath.exists() && FilesystemPath.is_file() {
-				match std::fs::read(&FilesystemPath) {
-					Ok(Bytes) => {
-						let MIME = MIMEFromExtension::Fn(&ResolvedPath);
+			// The read itself is the existence probe: a missing file is a
+			// `NotFound` miss, not a separate `exists()`/`is_file()` stat pair.
+			match std::fs::read(&FilesystemPath) {
+				Ok(Bytes) => {
+					let MIME = MIMEFromExtension::Fn(&ResolvedPath);
 
-						dev_log!(
-							"scheme-assets",
+					dev_log!(
+						"scheme-assets",
 
-							"[LandFix:VSCodeWebview] serve filesystem {} ({}, \
-							 {} bytes)",
-							FilesystemPath.display(),
+						"[LandFix:VSCodeWebview] serve filesystem {} ({}, \
+						 {} bytes)",
+						FilesystemPath.display(),
 
-							MIME,
+						MIME,
 
-							Bytes.len()
-						);
+						Bytes.len()
+					);
 
-						return Builder::new()
-							.status(200)
-							.header("Content-Type", MIME)
-							.header("Access-Control-Allow-Origin", "*")
-							.header(
-								"Cross-Origin-Embedder-Policy",
+					return Builder::new()
+						.status(200)
+						.header("Content-Type", MIME)
+						.header("Access-Control-Allow-Origin", "*")
+						.header("Cross-Origin-Embedder-Policy", "require-corp")
+						.header("Cross-Origin-Resource-Policy", "cross-origin")
+						.header("Cache-Control", "no-cache")
+						.body(Bytes)
+						.unwrap_or_else(|_| {
+							BuildErrorResponse::Fn(
+								500,
 
-								"require-corp",
+								"Failed to build response",
 							)
-							.header(
-								"Cross-Origin-Resource-Policy",
+						});
+				},
 
-								"cross-origin",
-							)
-							.header("Cache-Control", "no-cache")
-							.body(Bytes)
-							.unwrap_or_else(|_| {
-								BuildErrorResponse::Fn(
-									500,
+				Err(Error)
+					if Error.kind() == std::io::ErrorKind::NotFound => {},
 
-									"Failed to build response",
-								)
-							});
-					},
+				Err(Error) => {
+					dev_log!(
+						"lifecycle",
 
-					Err(Error) => {
-						dev_log!(
-							"lifecycle",
+						"warn: [LandFix:VSCodeWebview] Failed to read {}: {}",
+						FilesystemPath.display(),
 
-							"warn: [LandFix:VSCodeWebview] Failed to read {}: \
-							 {}",
-							FilesystemPath.display(),
-
-							Error
-						);
-					},
-				}
+						Error
+					);
+				},
 			}
 		},
 

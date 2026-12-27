@@ -2,12 +2,7 @@
 
 /// Seconds since the Unix epoch; kept for callers that need a clock reading
 /// without pulling `SystemTime` into their module.
-pub fn Fn() -> u64 {
-	SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Each| Each.as_secs())
-		.unwrap_or(0)
-}
+pub fn Fn() -> u64 { Hosted::Time::Now_Seconds::Fn() }
 
 use std::{
 	cmp::Ordering,

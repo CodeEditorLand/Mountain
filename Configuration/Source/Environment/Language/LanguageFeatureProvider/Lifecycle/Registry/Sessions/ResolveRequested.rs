@@ -3,9 +3,8 @@
 /// Moves a session to `ResolveRequested`; returns `false` only when the
 /// provider handle is not registered or its kind differs.
 pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) -> bool {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	let Some(Provider) = Registry.Providers.get(&Handle) else {
 		dev_log!(

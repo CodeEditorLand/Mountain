@@ -44,6 +44,22 @@
 //!   Cargo tracking that read. The hash changes whenever the effective config
 //!   changes, forcing Cargo to recompile Mountain instead of copying a binary
 //!   that embedded the previous `tauri.conf.json` (R24 ordering).
+//! - `MUST` emit `cargo:rustc-env=<Key>=<value>` and
+//!   `cargo:rerun-if-env-changed=<Key>` for the compile-time constants the
+//!   runtime reads through `option_env!`: `TierShim` (default `None`), `Trace`
+//!   (default empty), `Emit` (default `false`), `Pipe` (default
+//!   `http://127.0.0.1:4318`) and `Capture` (default `false`). The value is
+//!   the resolved build environment when present, otherwise the same default
+//!   the `option_env!` consumer falls back to.
+//! - `MUST` also bake every other `option_env!` key Mountain's sources read
+//!   (`Bundle`, `Compiler`, `MistDNS`, `NetworkCocoonPort`,
+//!   `NetworkMountainPort`, `Pack`, `Profile`, `TierAuth`,
+//!   `TierCommandEventBroadcast`, `TierDebug`, `TierEncryption`,
+//!   `TierFileSystem`, `TierLanguageFeatures`, `TierModel`, `TierNativeHost`,
+//!   `TierOutputChannel`, `TierSCM`, `TierSearch`, `TierStorage`, `TierTasks`,
+//!   `TierTerminal`, `TierTreeView`, `TierWebSocket`) when the resolved build
+//!   environment sets it, and watch it with `cargo:rerun-if-env-changed`; an
+//!   absent key stays unset so the consumer's `option_env!` fallback applies.
 //! - `MUST` emit `cargo:rustc-env=LAND_BUILD_ROUTE=<preset>` from the build's
 //!   `LandPreset` env (default `Sidecar`; the legacy `Electron` preset maps to
 //!   `Sidecar` so the Tauri app keeps its window) so the packaged app opens the
@@ -114,6 +130,62 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let ServerEntry = Maintain::Build::Resolution::Host::Server_Entry::Fn();
 
 	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
+
+	// The compile-time constants the runtime reads through `option_env!`:
+	// bake the resolved build environment (`.env.Land*`, profile env, CLI
+	// overrides) into the crate so a build behaves as the tier it declared
+	// instead of silently falling back to the option_env default. Each key is
+	// watched so a changed resolved value reruns this script.
+	for (Key, Default) in [
+		("TierShim", "None"),
+		("Trace", ""),
+		("Emit", "false"),
+		("Pipe", "http://127.0.0.1:4318"),
+		("Capture", "false"),
+	] {
+		let Value = std::env::var(Key).unwrap_or_else(|_| Default.to_string());
+
+		println!("cargo:rustc-env={Key}={Value}");
+
+		println!("cargo:rerun-if-env-changed={Key}");
+	}
+
+	// Every other `option_env!` key Mountain's sources read (derived from the
+	// `option_env!("<Key>")` call sites): when the resolved build environment
+	// sets it, bake it so the compile-time constant matches the tier the build
+	// declared; when absent, leave the rustc-env unset so the consumer's own
+	// `option_env!` fallback applies. The key is watched either way.
+	for Key in [
+		"Bundle",
+		"Compiler",
+		"MistDNS",
+		"NetworkCocoonPort",
+		"NetworkMountainPort",
+		"Pack",
+		"Profile",
+		"TierAuth",
+		"TierCommandEventBroadcast",
+		"TierDebug",
+		"TierEncryption",
+		"TierFileSystem",
+		"TierLanguageFeatures",
+		"TierModel",
+		"TierNativeHost",
+		"TierOutputChannel",
+		"TierSCM",
+		"TierSearch",
+		"TierStorage",
+		"TierTasks",
+		"TierTerminal",
+		"TierTreeView",
+		"TierWebSocket",
+	] {
+		if let Ok(Value) = std::env::var(Key) {
+			println!("cargo:rustc-env={Key}={Value}");
+		}
+
+		println!("cargo:rerun-if-env-changed={Key}");
+	}
 
 	Scripts::Fn()?;
 

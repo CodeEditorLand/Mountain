@@ -82,10 +82,9 @@ pub async fn Fn(
 		}
 	}
 
-	let Response =
-		Client::Fn()?.get(Endpoint).send().await.map_err(|Error| {
-			format!("gallery: search request failed: {Error}")
-		})?;
+	let Response = Send_With_Retry::Fn(Endpoint.as_str())
+		.await
+		.map_err(|Error| format!("gallery: search request failed: {Error}"))?;
 
 	if !Response.status().is_success() {
 		return Err(format!("gallery: search answered {}", Response.status()));
@@ -155,6 +154,6 @@ use crate::ExtensionManagement::Gallery::{
 		Normalize_SortOrder,
 		Sort_Value,
 	},
-	Transport::Client,
+	Transport::Send_With_Retry,
 	Version::Shape::To_Extension,
 };

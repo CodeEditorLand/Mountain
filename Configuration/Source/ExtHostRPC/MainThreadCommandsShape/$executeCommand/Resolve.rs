@@ -16,9 +16,14 @@
 ///
 /// Returns `Invalid_Args:` when `Args` is not valid JSON (the value is not
 /// used, but a malformed call still refuses).
+///
+/// Validation deserialises `serde::de::IgnoredAny` instead of building a
+/// `serde_json::Value`: the same syntax, recursion-limit and number-range
+/// checks run, but no `Value` tree or string keys are allocated for an
+/// argument payload whose contents are never read.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Args:&str) -> Result<String, String> {
-	serde_json::from_str::<serde_json::Value>(Args)
+	serde_json::from_str::<serde::de::IgnoredAny>(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	Ok(crate::RPC::Family::Resolve::Fn(

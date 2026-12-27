@@ -429,7 +429,10 @@ pub fn Fn() -> Suite {
 					Scope::Global,
 					Some("test.change"),
 					move |Event| {
-						Captured.lock().expect("events").push(Event.clone());
+						Captured
+							.lock()
+							.unwrap_or_else(Hosted::Poison::Recover::Fn)
+							.push(Event.clone());
 					},
 				);
 
@@ -449,7 +452,8 @@ pub fn Fn() -> Suite {
 						.await;
 				});
 
-				let Captured = Events.lock().expect("events");
+				let Captured =
+					Events.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 				assert_eq!(Captured.len(), 2);
 

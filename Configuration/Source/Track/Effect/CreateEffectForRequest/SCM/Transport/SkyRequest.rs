@@ -20,9 +20,16 @@ pub(in super::super) async fn Fn(
 
 	Payload:Value,
 ) -> Value {
-	use tauri::Emitter;
-
-	match Environment.ApplicationHandle.emit(Channel, Payload) {
+	// Route through the single renderer emit entry (`EmitOn`) rather than
+	// `AppHandle::emit` directly: it installs the renderer transport seam and
+	// coalesces high-volume SCM commands over a short bounded window, so a
+	// decoration burst becomes a handful of Tauri emits instead of one
+	// webview script eval per command.
+	match crate::Transport::RendererAdapter::Operations::EmitOn::Fn(
+		&Environment.ApplicationHandle,
+		Channel,
+		Payload,
+	) {
 		Ok(()) => Value::Null,
 
 		Err(Error) => {

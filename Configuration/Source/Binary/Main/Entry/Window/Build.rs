@@ -30,7 +30,8 @@ pub fn Fn(
 	// ---------------------------------------------------------------------
 	// [Boot] [Tauri] Builder setup (using TauriBuild module)
 	// ---------------------------------------------------------------------
-	let mut Builder = TauriBuild().plugin(LoggingPluginFn(log_level));
+	let mut Builder =
+		WithFsPlugin(TauriBuild().plugin(LoggingPluginFn(log_level)));
 
 	if crate::Route::Branch::Predicate::Uses_Localhost::Fn(&Prepared.Route) {
 		Builder = Builder.plugin(LocalhostPluginFn(Prepared.ServerPort));
@@ -206,7 +207,6 @@ pub fn Fn(
 			});
 		})
 		.plugin(tauri_plugin_dialog::init())
-		.plugin(tauri_plugin_fs::init())
 		.invoke_handler(tauri::generate_handler![
 			crate::Binary::Host::Tray::SwitchTrayIcon::SwitchTrayIcon,
 
@@ -471,6 +471,29 @@ pub fn Fn(
 }
 
 use tauri::App;
+
+/// Registers `tauri-plugin-fs` only when the `PluginFs` feature is on.
+///
+/// Land's dialogs use `tauri_plugin_dialog`'s Rust-side `DialogExt`; no
+/// frontend code invokes `plugin:fs|*`, and without a capability those
+/// plugin commands are ACL-denied regardless. Leaving the plugin
+/// unregistered lets LTO drop its invoke dispatcher and command wrappers
+/// from the release binary. `tauri-plugin-fs` itself stays linked through
+/// `tauri-plugin-dialog` for `FilePath`/scope types.
+#[cfg(feature = "PluginFs")]
+fn WithFsPlugin<R:tauri::Runtime>(
+	Builder:tauri::Builder<R>,
+) -> tauri::Builder<R> {
+	Builder.plugin(tauri_plugin_fs::init())
+}
+
+/// No-op when `PluginFs` is off (the default).
+#[cfg(not(feature = "PluginFs"))]
+fn WithFsPlugin<R:tauri::Runtime>(
+	Builder:tauri::Builder<R>,
+) -> tauri::Builder<R> {
+	Builder
+}
 
 use crate::{
 	Binary::{

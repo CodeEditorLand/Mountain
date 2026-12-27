@@ -29,7 +29,7 @@
 		},
 		"trayIcon": null,
 		"windows": [],
-		"withGlobalTauri": true
+		"withGlobalTauri": false
 	},
 	"build": {
 		"beforeBuildCommand": "pnpm run prepublishOnly --filter=@codeeditorland/sky",

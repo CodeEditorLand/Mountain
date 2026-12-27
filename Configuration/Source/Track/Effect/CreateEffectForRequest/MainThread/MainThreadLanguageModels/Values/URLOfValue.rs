@@ -17,38 +17,24 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let mut Text = format!(
-				"{}://",
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file")
+			let Scheme =
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
+
+			let Query =
+				Object.get("query").and_then(Value::as_str).unwrap_or("");
+
+			let Fragment =
+				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
+
+			let Joined = if !Path.starts_with('/') && !Path.is_empty() {
+				format!("/{Path}")
+			} else {
+				Path.to_string()
+			};
+
+			let Text = Hosted::URL::Build::Fn(
+				Scheme, Authority, &Joined, Query, Fragment,
 			);
-
-			if !Authority.is_empty() {
-				Text.push_str(Authority);
-			}
-
-			if !Path.starts_with('/') && !Path.is_empty() {
-				Text.push('/');
-			}
-
-			Text.push_str(Path);
-
-			if let Some(Query) = Object.get("query").and_then(Value::as_str) {
-				if !Query.is_empty() {
-					Text.push('?');
-
-					Text.push_str(Query);
-				}
-			}
-
-			if let Some(Fragment) =
-				Object.get("fragment").and_then(Value::as_str)
-			{
-				if !Fragment.is_empty() {
-					Text.push('#');
-
-					Text.push_str(Fragment);
-				}
-			}
 
 			Url::parse(&Text).ok()
 		},

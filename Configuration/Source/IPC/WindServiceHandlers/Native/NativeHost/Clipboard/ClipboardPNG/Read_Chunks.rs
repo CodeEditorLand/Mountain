@@ -11,7 +11,7 @@ pub(super) fn Fn(PNG:&[u8]) -> Option<Vec<Chunk_View>> {
 
 	let mut At = 8usize;
 
-	while At + 12 <= PNG.len() {
+	while PNG.len().saturating_sub(At) >= 12 {
 		let Length = u32::from_be_bytes([
 			PNG[At],
 			PNG[At + 1],
@@ -25,13 +25,15 @@ pub(super) fn Fn(PNG:&[u8]) -> Option<Vec<Chunk_View>> {
 
 		let End = Start.checked_add(Length)?;
 
-		if End + 4 > PNG.len() {
+		let After = End.checked_add(4)?;
+
+		if After > PNG.len() {
 			return None;
 		}
 
 		Out.push(Chunk_View { Data:PNG[Start..End].to_vec(), Kind });
 
-		At = End + 4;
+		At = After;
 	}
 
 	Some(Out)

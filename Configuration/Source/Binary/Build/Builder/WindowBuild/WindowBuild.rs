@@ -128,7 +128,15 @@ pub fn Fn(
 	// fallback when it is actually reachable. Otherwise the route resolves to
 	// the embedded localhost frontend instead of an ERR_CONNECTION_REFUSED
 	// page.
-	let ConfiguredDevURL = if cfg!(debug_assertions) {
+	// The reachability probe below blocks the main thread for its whole
+	// timeout when no dev server is listening (a refused Windows loopback
+	// connect retries for ~2 s), so only run it when its result can be used:
+	// an explicit `LandDevURL` already wins over the implicit `build.devUrl`.
+	let ExplicitDevURL = crate::Route::URL::Dev_URL::Fn();
+
+	let ConfiguredDevURL = if cfg!(debug_assertions)
+		&& ExplicitDevURL.is_empty()
+	{
 		match Application.config().build.dev_url.as_ref() {
 			Some(URL) if super::Dev_URL_Reachable::Fn(URL.as_str()) => {
 				URL.to_string()
@@ -149,9 +157,7 @@ pub fn Fn(
 		String::new()
 	};
 
-	if crate::Route::URL::Dev_URL::Fn().is_empty()
-		&& !ConfiguredDevURL.trim().is_empty()
-	{
+	if ExplicitDevURL.is_empty() && !ConfiguredDevURL.trim().is_empty() {
 		crate::Route::URL::Set_Dev_URL::Fn(ConfiguredDevURL.trim());
 	}
 
@@ -423,31 +429,47 @@ pub fn Fn(
 		crate::Route::Dimension::Transport::Enum::Enum::VineGRPC
 			| crate::Route::Dimension::Transport::Enum::Enum::VineGRPCWeb
 	) {
-		let GRPCConfig = crate::Script::Bind(
-			Script!("Binary/Build/Builder/WindowBuild/GRPCConfig"),
-			&serde_json::json!({
-				"__LAND_GRPC_ENDPOINT__": format!(
-					"{}://127.0.0.1:{}",
+		// Precompiled template + textual JSON substitution: this is a release
+		// path executed once per main-window build, so it must not pull the
+		// OXC parse/bind/emit pipeline (`Script::Bind`) into the runtime link.
+		// The `*_VALUE__` placeholders appear only in expression position in
+		// GRPCConfig.ts; the `window.__LAND_GRPC_*__` property names are
+		// distinct and stay untouched.
+		let GRPCEndpoint = format!(
+			"{}://127.0.0.1:{}",
 
-					if Vine::Security::TLS::TLSEnabled::Fn() {
-						"https"
-					} else {
-						"http"
-					},
+			if Vine::Security::TLS::TLSEnabled::Fn() {
+				"https"
+			} else {
+				"http"
+			},
 
-					Vine::Policy::Endpoint::MountainPort::Const
-				),
-				"__LAND_GRPC_SHELL__": crate::Route::Dimension::Shell::As_Str::Fn(
-					Route.Shell
-				),
-				"__LAND_GRPC_TOKEN__": Vine::Security::Token::SessionToken::Fn(),
-			}),
-		)
-		.unwrap_or_else(|Error| {
-			log::error!("[WindowBuild] gRPC config script: {}", Error);
+			Vine::Policy::Endpoint::MountainPort::Const
+		);
 
-			String::new()
-		});
+		let GRPCShell = crate::Route::Dimension::Shell::As_Str::Fn(Route.Shell);
+
+		let GRPCToken = Vine::Security::Token::SessionToken::Fn();
+
+		let GRPCConfig = Script!("Binary/Build/Builder/WindowBuild/GRPCConfig")
+			.replace(
+				"__LAND_GRPC_ENDPOINT_VALUE__",
+
+				&serde_json::to_string(&GRPCEndpoint)
+					.unwrap_or_else(|_| String::from("null")),
+			)
+			.replace(
+				"__LAND_GRPC_SHELL_VALUE__",
+
+				&serde_json::to_string(&GRPCShell)
+					.unwrap_or_else(|_| String::from("null")),
+			)
+			.replace(
+				"__LAND_GRPC_TOKEN_VALUE__",
+
+				&serde_json::to_string(&GRPCToken)
+					.unwrap_or_else(|_| String::from("null")),
+			);
 
 		WindowBuilder = WindowBuilder.initialization_script(GRPCConfig);
 	}

@@ -3,6 +3,10 @@
 //! Router for the URI entry points, `land://` router and asset resolvers; each
 //! child owns one handler module.
 
+/// Decompressed embedded-asset cache shared by the asset resolvers.
+#[path = "Embedded_Cache.rs"]
+pub mod Embedded_Cache;
+
 /// Public scheme entry points and URI parsing.
 #[path = "Entry.rs"]
 pub mod Entry;

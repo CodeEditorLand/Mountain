@@ -26,6 +26,11 @@
 //!   when `HOME` is unset.
 //! - `MUST NOT` pass `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket`
 //!   is `Disabled` or the picked port is `0`.
+//! - `MUST` enable Node's persistent module compile cache for the Cocoon child
+//!   (`NODE_COMPILE_CACHE` under the app cache directory) so the extension host
+//!   and every extension entry point reuse their V8 code cache across launches.
+//!   `COCOON_COMPILE_CACHE` overrides the directory;
+//!   `LAND_COCOON_COMPILE_CACHE` set to `0` or `false` disables the cache.
 //! - The forwarded `Trace`/`Record` key spellings come from
 //!   `Common::Probe::Diagnostics::Trace`; the allowlist never re-types them.
 //!
@@ -171,9 +176,9 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 	// overrides; the compile-time value baked from `.env.Land` is the
 	// fallback.
 
-	if std::env::var("TierWebSocket")
-		.unwrap_or_else(|_| env!("TierWebSocket", "Disabled").to_string())
-		!= "Disabled"
+	if std::env::var("TierWebSocket").unwrap_or_else(|_| {
+		option_env!("TierWebSocket").unwrap_or("Disabled").to_string()
+	}) != "Disabled"
 	{
 		super::super::WebSocket::InitializeWsConfig::Fn();
 
@@ -258,6 +263,32 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 		}
 	}
 
+	// Node's persistent module compile cache: the extension host is an
+	// unbundled ESM tree (thousands of files) plus large extension entry
+	// points such as `vscode.git`, so every cold launch re-compiles the same
+	// JavaScript. `NODE_COMPILE_CACHE` lets Node store the V8 code cache under
+	// a stable per-user directory and reuse it on the next launch. Entries are
+	// keyed by source content and Node flags, so rebuilding Rest or an
+	// extension invalidates only the changed modules. The directory lives in
+	// the app cache dir (overridable, or disable with
+	// `LAND_COCOON_COMPILE_CACHE=0|false`) and is inherited by any Node child
+	// the extension host spawns.
+	let CompileCacheDisabled = matches!(
+		std::env::var("LAND_COCOON_COMPILE_CACHE").as_deref(),
+		Ok("0") | Ok("false")
+	);
+
+	if !CompileCacheDisabled {
+		if let Some(CacheDirectory) = CompileCacheDirectory(ApplicationHandle) {
+			if std::fs::create_dir_all(&CacheDirectory).is_ok() {
+				Environment.insert(
+					"NODE_COMPILE_CACHE".into(),
+					CacheDirectory.to_string_lossy().into_owned(),
+				);
+			}
+		}
+	}
+
 	Environment
 }
 
@@ -323,6 +354,27 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 			.is_file()
 		})
 		.map(NativePath)
+}
+
+/// Returns the directory handed to Node as `NODE_COMPILE_CACHE`.
+///
+/// An explicit non-empty `COCOON_COMPILE_CACHE` wins; otherwise the cache sits
+/// beside the other per-user Tauri caches (`app_cache_dir`, falling back to
+/// `app_data_dir`) so clearing the app cache clears it too.
+fn CompileCacheDirectory(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
+	if let Ok(Explicit) = std::env::var("COCOON_COMPILE_CACHE") {
+		if !Explicit.is_empty() {
+			return Some(PathBuf::from(Explicit));
+		}
+	}
+
+	let Paths = ApplicationHandle.path();
+
+	Paths
+		.app_cache_dir()
+		.or_else(|_| Paths.app_data_dir())
+		.ok()
+		.map(|Directory| Directory.join("CocoonCompileCache"))
 }
 
 /// Strips the Windows extended-length prefix (`\\?\D:\...` ->

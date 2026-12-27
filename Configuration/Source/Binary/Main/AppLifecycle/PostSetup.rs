@@ -5,10 +5,10 @@
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
 //!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
 //!   configuration pass 1 in parallel with extension scan, then configuration
-//!   re-merge in parallel with Vine gRPC start, then Cocoon and Air sidecars
-//!   (skipped when `Gate::IsLandDisabled()` or the route forbids them), then
-//!   advances the lifecycle phase to Ready and schedules the 8 s / 15 s
-//!   Restored/Eventually fallbacks.
+//!   re-merge in parallel with Vine gRPC start and the Air sidecar, then the
+//!   Cocoon sidecar (skipped when `Gate::IsLandDisabled()` or the route forbids
+//!   them), then advances the lifecycle phase to Ready and schedules the 8 s /
+//!   15 s Restored/Eventually fallbacks.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //!
 //! ## Limits
@@ -100,9 +100,11 @@ pub fn Fn(
 			}
 		);
 
-		// Stage 2: configuration re-merge ∥ Vine gRPC server start. The
-		// re-merge needs the finished extension scan (stage 1); Vine only
-		// binds its listeners and needs neither configuration nor scan.
+		// Stage 2: configuration re-merge ∥ Vine gRPC server start ∥ Air
+		// sidecar. The re-merge needs the finished extension scan (stage 1);
+		// Vine only binds its listeners and needs neither configuration nor
+		// scan. Air only needs Vine's listening pool (started in this stage),
+		// so it runs here instead of waiting behind the re-merge in stage 3.
 		tokio::join!(
 			async {
 				// [Config] [Re-merge] - now that ScannedExtensions is
@@ -154,55 +156,17 @@ pub fn Fn(
 						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
 					);
 				}
-			}
-		);
-
-		// Stage 3: Cocoon ∥ Air. Both sidecars connect back to the Vine
-		// pool started in stage 2; Cocoon additionally consumes the
-		// finished extension scan (stage 1) for its init payload. They
-		// have no dependency on each other.
-		tokio::join!(
-			async {
-				// [Cocoon] [Sidecar] - skipped when Disable=true so the
-				// workbench loads without an extension host. Useful for
-				// bisecting whether typing-input regressions originate in
-				// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
-				if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(
-					&PostSetupRoute,
-				) {
-					dev_log!(
-						"cocoon",
-						"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
-						crate::Route::Dimension::ExtensionHost::As_Str::Fn(
-							PostSetupRoute.ExtensionHost
-						)
-					);
-				} else if Gate::IsLandDisabled() {
-					dev_log!(
-						"cocoon",
-						"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
-						 (workbench will run without extensions)"
-					);
-				} else {
-					#[cfg(feature = "Telemetry")]
-					let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
-
-					let _ = CocoonStartFn(
-						&PostSetupAppHandle,
-						&PostSetupEnvironment,
-					)
-					.await;
-
-					otel_span!("lifecycle:cocoon:start", CocoonStart);
-				}
 			},
 			async {
 				// [Air] [Sidecar] - daemon for updates / downloads / signing /
-				// indexing / system monitoring. Spawn parallel to Cocoon; both
-				// are sidecars in the Vine pool. AirStart returns Ok(()) even
-				// on spawn failure (graceful degradation - workbench works
-				// without Air, just without those background capabilities).
-				// Skipped under `Disable=true` for parity with Cocoon.
+				// indexing / system monitoring. Air connects through the Vine
+				// pool, not through configuration or the extension scan, so it
+				// overlaps the configuration re-merge instead of waiting for
+				// the re-merge to finish before it starts. AirStart returns
+				// Ok(()) even on spawn failure (graceful degradation - the
+				// workbench works without Air, just without those background
+				// capabilities). Skipped under `Disable=true` for parity with
+				// Cocoon.
 				if Gate::IsLandDisabled() {
 					dev_log!(
 						"grpc",
@@ -220,6 +184,40 @@ pub fn Fn(
 				}
 			}
 		);
+
+		// Stage 3: Cocoon. It connects to the Vine pool started in stage 2 and
+		// consumes the finished extension scan (stage 1) plus the re-merged
+		// configuration (stage 2) for its init payload, so it starts only
+		// after both stages have completed.
+		//
+		// [Cocoon] [Sidecar] - skipped when Disable=true so the
+		// workbench loads without an extension host. Useful for
+		// bisecting whether typing-input regressions originate in
+		// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
+		if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute)
+		{
+			dev_log!(
+				"cocoon",
+				"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+				crate::Route::Dimension::ExtensionHost::As_Str::Fn(
+					PostSetupRoute.ExtensionHost
+				)
+			);
+		} else if Gate::IsLandDisabled() {
+			dev_log!(
+				"cocoon",
+				"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
+				 (workbench will run without extensions)"
+			);
+		} else {
+			#[cfg(feature = "Telemetry")]
+			let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
+
+			let _ =
+				CocoonStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
+
+			otel_span!("lifecycle:cocoon:start", CocoonStart);
+		}
 
 		// [Lifecycle] [Phase] Advance Starting → Ready now that the gRPC
 		// server + Cocoon sidecar + extension scan have all finished. Wind's

@@ -4,7 +4,7 @@
 pub(crate) fn Fn(Handle:u32, Pid:u64) -> Option<String> {
 	LifecycleRegistry
 		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 		.InlineLists
 		.get(&(Handle, Pid))
 		.and_then(|List| List.RequestID.clone())

@@ -20,15 +20,9 @@ impl Struct {
 			std::process::id()
 		);
 
-		let mut hasher = sha2::Sha256::new();
-
-		hasher.update(session_data.as_bytes());
-
-		// Convert to hex string and take first 16 characters. sha2 0.11
-		// dropped the `LowerHex` impl from `Digest::finalize()`'s output
-		// (now `hybrid_array::Array`); `hex::encode` produces the same
-		// lowercase-hex string the old `format!("{:x}", ...)` emitted.
-		let hex_string = hex::encode(hasher.finalize());
+		// Hash the session material through the shared digest owner, then keep
+		// the first 16 lowercase hex characters.
+		let hex_string = Hosted::Digest::Bytes::Fn(session_data.as_bytes());
 
 		let session_id = hex_string.chars().take(16).collect::<String>();
 

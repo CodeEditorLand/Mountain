@@ -3,10 +3,8 @@
 impl Struct {
 	/// Returns the first focused window, if any.
 	pub fn Focused(&self) -> Option<WindowRecord::Struct> {
-		let Guard = self
-			.Windows
-			.lock()
-			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+		let Guard =
+			self.Windows.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 		Guard.values().find(|Window| Window.Focused).cloned()
 	}

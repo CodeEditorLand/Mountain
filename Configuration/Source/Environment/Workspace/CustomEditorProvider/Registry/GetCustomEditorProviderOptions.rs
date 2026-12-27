@@ -4,7 +4,7 @@
 pub fn Fn(ViewType:&str) -> Option<Value> {
 	let Guard = ProviderOptionsRegistry()
 		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+		.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	Guard.get_cloned(ViewType)
 }

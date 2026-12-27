@@ -15,6 +15,8 @@ pub async fn Fn() -> Result<Value, String> {
 
 			super::super::Contract::Current_Version::Fn()
 		))
+		.connect_timeout(Duration::from_secs(10))
+		.timeout(Duration::from_secs(30))
 		.build()) |> Context("update: client build failed"))?
 	.get(super::super::Contract::Feed::Const)
 	.send()
@@ -69,6 +71,7 @@ pub async fn Fn() -> Result<Value, String> {
 use std::{
 	cmp::Ordering,
 	path::{Path, PathBuf},
+	time::Duration,
 };
 
 use serde_json::Value;

@@ -41,8 +41,7 @@ pub async fn Fn(
 		|> Map(|All| {
 			All.iter()
 				.filter(|Rule| {
-					Rule.get("key")
-						.and_then(|V| V.as_str())
+					Hosted::JSON::Field::Str::Fn(*Rule, "key")
 						.map(|Key| {
 							deserialize::Key::NormalizeKeyExpression::Fn(Key)
 

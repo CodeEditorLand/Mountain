@@ -74,7 +74,7 @@ fn Lock() -> MutexGuard<'static, State> {
 	ATTRIBUTES
 		.get_or_init(|| Mutex::new(State::New()))
 		.lock()
-		.unwrap_or_else(|poisoned| poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
 
 /// Record the latest structured attributes for one command.

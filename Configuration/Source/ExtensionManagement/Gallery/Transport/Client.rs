@@ -12,6 +12,8 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn()
 	let _ = Shared.set(
 		reqwest::Client::builder()
 			.user_agent(format!("Land/{}", env!("CARGO_PKG_VERSION")))
+			.connect_timeout(Duration::from_secs(10))
+			.timeout(Duration::from_secs(300))
 			.build()
 			.map_err(|Error| {
 				format!("gallery: client build failed: {Error}")
@@ -30,7 +32,7 @@ use std::{
 		OnceLock,
 		atomic::{AtomicU64, Ordering as AtomicOrdering},
 	},
-	time::{SystemTime, UNIX_EPOCH},
+	time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 use serde_json::{Map, Value, json};

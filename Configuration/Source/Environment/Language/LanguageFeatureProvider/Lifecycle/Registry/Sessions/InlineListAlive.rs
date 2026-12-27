@@ -2,9 +2,8 @@
 
 /// Returns whether an inline-completion list is still alive.
 pub(crate) fn Fn(Handle:u32, Pid:u64) -> bool {
-	let Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	Registry.InlineLists.contains_key(&(Handle, Pid))
 }

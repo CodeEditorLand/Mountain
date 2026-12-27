@@ -115,7 +115,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			Hasher.update(&Buffer[..Read]);
 		}
 
-		let ActualSHA256 = hex::encode(Hasher.finalize());
+		let ActualSHA256 = Hosted::Hex::Fn(&Hasher.finalize());
 
 		if Total != Entry.Size
 			|| !ActualSHA256.eq_ignore_ascii_case(&Entry.SHA256)

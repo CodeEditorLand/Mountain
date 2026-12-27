@@ -7,33 +7,27 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 ) {
 	let Target = Path::Fn();
 
-	let Text = match serde_json::to_string_pretty(&Value::Object(Entries.clone()))
-	{
-		Ok(Text) => Text,
+	let Text =
+		match serde_json::to_string_pretty(&Value::Object(Entries.clone())) {
+			Ok(Text) => Text,
 
-		Err(Error) => {
-			dev_log!(
-				"extensions",
+			Err(Error) => {
+				dev_log!(
+					"extensions",
+					"warn: [ExtensionMetadata] failed to serialize {}: {}",
+					Target.display(),
+					Error
+				);
 
-				"warn: [ExtensionMetadata] failed to serialize {}: {}",
-
-				Target.display(),
-
-				Error
-			);
-
-			return;
-		},
-	};
+				return;
+			},
+		};
 
 	if let Err(Error) = Hosted::File::WriteAtomic::Fn(&Target, &Text) {
 		dev_log!(
 			"extensions",
-
 			"warn: [ExtensionMetadata] failed to write {}: {}",
-
 			Target.display(),
-
 			Error
 		);
 	}

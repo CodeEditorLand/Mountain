@@ -4,7 +4,7 @@
 pub(crate) fn Fn<R>(F:impl FnOnce(&mut BBTreeMap<String, Value>) -> R) -> R {
 	let mut Guard = ProviderOptionsRegistry()
 		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+		.unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	F(&mut Guard)
 }

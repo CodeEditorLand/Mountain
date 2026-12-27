@@ -185,9 +185,9 @@ pub fn Fn(
 
 		SignerCertificateValid:Signer.CertificateValid,
 
-		ManifestSHA256:hex::encode(Sha256::digest(&ManifestBytes)),
+		ManifestSHA256:Hosted::Digest::Bytes::Fn(&ManifestBytes),
 
-		PackageSHA256:hex::encode(Sha256::digest(&PackageBytes)),
+		PackageSHA256:Hosted::Digest::Bytes::Fn(&PackageBytes),
 
 		VerifiedEntries,
 
@@ -201,7 +201,6 @@ use std::{
 	path::Path,
 };
 
-use sha2::{Digest as _, Sha256};
 use zip::ZipArchive;
 
 use crate::ExtensionManagement::VSIXInstaller::{

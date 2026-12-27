@@ -2,9 +2,8 @@
 
 /// Records a provider registration and clears stale sessions for the handle.
 pub(crate) fn Fn(Handle:u32, Kind:Kind) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	Registry.Sessions.retain(|(SessionHandle, ..), _| *SessionHandle != Handle);
 

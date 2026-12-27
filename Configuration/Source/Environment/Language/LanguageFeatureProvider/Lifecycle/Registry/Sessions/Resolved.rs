@@ -2,9 +2,8 @@
 
 /// Marks a session `Resolved`.
 pub(crate) fn Fn(Handle:u32, Kind:Kind, SessionID:Option<u64>) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	let Some(SessionID) = SessionID else {
 		return;

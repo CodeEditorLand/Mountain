@@ -769,9 +769,9 @@ pub async fn Fn(
 					.or_else(|_| std::env::var("USERPROFILE"))
 					.unwrap_or_default();
 
-				let Platform = if cfg!(target_os = "macos") {
+				let Platform = if Hosted::Platform::Is_MacOS::Const {
 					1
-				} else if cfg!(target_os = "windows") {
+				} else if Hosted::Platform::Is_Windows::Const {
 					3
 				} else {
 					2

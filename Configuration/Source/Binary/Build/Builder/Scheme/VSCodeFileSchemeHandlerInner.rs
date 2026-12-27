@@ -7,6 +7,13 @@
 //!   for absolute OS paths, the embedded asset resolver, or the
 //!   `ApplicationRoot` filesystem fallback, with MIME and CORS/COEP/CORP
 //!   headers.
+//! - Embedded assets are looked up in `Embedded_Cache` first: the decompressed
+//!   bytes `asset_resolver().get()` returns are immutable for the process
+//!   lifetime, so a repeat request copies the cached bytes into the response
+//!   body instead of brotli-decompressing the asset again. The cache is only
+//!   written when `Dev_Active::Fn()` is false (a live dev session keeps reading
+//!   fresh files), and the decompressed `Asset.bytes` are moved, never copied
+//!   twice.
 //! - When `LandDevURL` is set and non-empty, paths under `Static/Application/`
 //!   served by the `ApplicationRoot` fallback are read fresh with
 //!   `std::fs::read` (bypassing `Cache::AssetMemoryMap::LoadOrInsert`) and sent
@@ -22,7 +29,10 @@
 //!
 //! - Does not reject `..` segments or enforce a containment boundary for
 //!   resolved paths.
-//! - Embedded-asset ETags are memoized by path and ignore later byte changes.
+//! - Embedded-asset ETags are derived from compile-time metadata and the byte
+//!   length only (`EmbeddedETag`); they are valid for the process lifetime.
+//! - The decompressed-asset cache is bounded (96 MiB, 16 MiB per asset, 4096
+//!   entries) and is skipped while a live dev URL is active.
 //! - Brotli is served only when the cached entry exposes a `.br` sibling.
 //!
 //! Implementation detail: `NormalizePath`, `Dev_Active`, `CacheControlFor`,
@@ -170,19 +180,16 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			CleanPath.trim_start_matches("Static/Application/")
 		);
 
-		let Body = crate::Script::Bind(
-			Script!("Binary/Build/Builder/Scheme/CSSShim"),
-			&serde_json::json!({ "__LAND_CSS_URL__": LocalPath }),
-		)
-		.unwrap_or_else(|Error| {
-			dev_log!(
-				"scheme-assets",
-				"[LandFix:VSCodeFile] css-shim bind failed: {}",
-				Error
-			);
-
-			String::new()
-		});
+		// Hot path: runs for every `vscode-file://` CSS request. The shim is
+		// precompiled by `Script!` at build time; substitute the single
+		// expression placeholder with a JSON string literal directly instead
+		// of running the OXC parse/bind/emit pipeline (`Script::Bind`) per
+		// request.
+		let Body = Script!("Binary/Build/Builder/Scheme/CSSShim").replace(
+			"__LAND_CSS_URL__",
+			&serde_json::to_string(&LocalPath)
+				.unwrap_or_else(|_| String::from("\"\"")),
+		);
 
 		dev_log!(
 			"scheme-assets",
@@ -331,55 +338,83 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// In production: embedded in the binary via asset_resolver
 	// In debug: fall back to filesystem read from Sky/Target
 
-	match AppHandle.asset_resolver().get(CleanPath.clone()) {
-		Some(Asset) => {
-			let MIME = MIMEFromExtension::Fn(&CleanPath);
+	// `asset_resolver().get()` brotli-decompresses the embedded asset on every
+	// call (`tauri` is built with `compression`). The decompressed bytes are
+	// immutable for the process lifetime unless a live dev URL is active, so
+	// `Embedded_Cache` keeps them and a repeat request pays one copy into the
+	// response body instead of another decompression.
+	let Embedded:Option<std::sync::Arc<[u8]>> =
+		match super::Embedded_Cache::Get(&CleanPath) {
+			Some(Cached) => Some(Cached),
 
-			let CacheControl = CacheControlFor::Fn(&CleanPath);
+			None => {
+				match AppHandle.asset_resolver().get(CleanPath.clone()) {
+					Some(Asset) => {
+						if Dev_Active::Fn() {
+							Some(std::sync::Arc::<[u8]>::from(Asset.bytes))
+						} else {
+							let Shared:std::sync::Arc<[u8]> =
+								std::sync::Arc::from(Asset.bytes);
 
-			let ETag = EmbeddedETag::Fn(&CleanPath, &Asset.bytes);
+							super::Embedded_Cache::Insert(
+								&CleanPath,
+								Shared.clone(),
+							);
 
-			if IfNoneMatchSatisfied::Fn(Request, &ETag) {
-				dev_log!(
-					"scheme-assets",
-					"[SchemeAssets] serve source=embedded path={} 304",
-					CleanPath
-				);
+							Some(Shared)
+						}
+					},
 
-				return BuildNotModified::Fn(&ETag, CacheControl);
-			}
+					None => None,
+				}
+			},
+		};
 
-			dev_log!(
-				"lifecycle",
-				"[LandFix:VSCodeFile] Serving (embedded) {} ({}, {} bytes)",
-				CleanPath,
-				MIME,
-				Asset.bytes.len()
-			);
+	if let Some(Bytes) = Embedded {
+		let MIME = MIMEFromExtension::Fn(&CleanPath);
 
+		let CacheControl = CacheControlFor::Fn(&CleanPath);
+
+		let ETag = EmbeddedETag::Fn(&CleanPath, Bytes.len());
+
+		if IfNoneMatchSatisfied::Fn(Request, &ETag) {
 			dev_log!(
 				"scheme-assets",
-				"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
-				CleanPath,
-				MIME,
-				Asset.bytes.len()
+				"[SchemeAssets] serve source=embedded path={} 304",
+				CleanPath
 			);
 
-			return Builder::new()
-				.status(200)
-				.header("Content-Type", MIME)
-				.header("Access-Control-Allow-Origin", "*")
-				.header("Cross-Origin-Resource-Policy", "cross-origin")
-				.header("Cross-Origin-Embedder-Policy", "require-corp")
-				.header("ETag", ETag.as_str())
-				.header("Cache-Control", CacheControl)
-				.body(Asset.bytes.to_vec())
-				.unwrap_or_else(|_| {
-					BuildErrorResponse::Fn(500, "Failed to build response")
-				});
-		},
+			return BuildNotModified::Fn(&ETag, CacheControl);
+		}
 
-		None => {},
+		dev_log!(
+			"lifecycle",
+			"[LandFix:VSCodeFile] Serving (embedded) {} ({}, {} bytes)",
+			CleanPath,
+			MIME,
+			Bytes.len()
+		);
+
+		dev_log!(
+			"scheme-assets",
+			"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
+			CleanPath,
+			MIME,
+			Bytes.len()
+		);
+
+		return Builder::new()
+			.status(200)
+			.header("Content-Type", MIME)
+			.header("Access-Control-Allow-Origin", "*")
+			.header("Cross-Origin-Resource-Policy", "cross-origin")
+			.header("Cross-Origin-Embedder-Policy", "require-corp")
+			.header("ETag", ETag.as_str())
+			.header("Cache-Control", CacheControl)
+			.body(Bytes.to_vec())
+			.unwrap_or_else(|_| {
+				BuildErrorResponse::Fn(500, "Failed to build response")
+			});
 	}
 
 	// Fallback: read from filesystem (dev mode where assets aren't embedded)

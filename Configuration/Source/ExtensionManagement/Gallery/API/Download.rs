@@ -8,6 +8,7 @@
 //! - `Is_SHA256_Hex::Fn`: whether text is a 64-char hex digest.
 //! - `Expected_SHA256::Fn`: published SHA-256 digest from metadata.
 //! - `SHA256_Hex::Fn`: lowercase hex SHA-256 of bytes.
+//! - `Published_SHA256::Fn`: published digest inline or from `files.sha256`.
 //!
 //! ## Limits
 //!
@@ -30,3 +31,6 @@ pub mod Expected_SHA256;
 
 /// Lowercase hex SHA-256 of bytes.
 pub mod SHA256_Hex;
+
+/// Published digest inline or fetched from the registry's digest URL.
+pub mod Published_SHA256;

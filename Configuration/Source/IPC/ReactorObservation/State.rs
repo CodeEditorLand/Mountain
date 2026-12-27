@@ -123,7 +123,7 @@ fn FailureGaps() -> MutexGuard<'static, GapRing> {
 	FAILURE_GAPS
 		.get_or_init(|| Mutex::new(GapRing::new(FAILURE_CAPACITY)))
 		.lock()
-		.unwrap_or_else(|poisoned| poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
 
 /// Lock the failure ring, initializing it once and recovering poisoning.
@@ -131,7 +131,7 @@ fn Failures() -> MutexGuard<'static, FailureRing> {
 	FAILURES
 		.get_or_init(|| Mutex::new(FailureRing::new(FAILURE_CAPACITY)))
 		.lock()
-		.unwrap_or_else(|poisoned| poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
 
 /// Lock the local ledger, initializing it once and recovering poisoning.
@@ -140,7 +140,7 @@ fn LocalLedger() -> MutexGuard<'static, Ledger> {
 	LOCAL_LEDGER
 		.get_or_init(|| Mutex::new(Ledger::new(LEDGER_CAPACITY)))
 		.lock()
-		.unwrap_or_else(|poisoned| poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
 
 /// Stable implementation id for a coverage decision, mirroring

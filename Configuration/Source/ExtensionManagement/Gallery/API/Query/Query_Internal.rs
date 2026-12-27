@@ -59,10 +59,20 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			},
 		};
 
-		let mut Response =
-			Client::Fn()?.get(Endpoint).send().await.map_err(|Error| {
-				format!("gallery: query '{Trimmed}' failed: {Error}")
-			})?;
+		let mut Response = match Send_With_Retry::Fn(&Endpoint).await {
+			Ok(Response) => Response,
+
+			Err(Error) => {
+				dev_log!(
+					"extensions",
+					"gallery: query '{}' failed: {}",
+					Trimmed,
+					Error
+				);
+
+				continue;
+			},
+		};
 
 		if !Response.status().is_success() && Preferred != "universal" {
 			let PlatformEndpoint = match Requested_Version.is_empty() {
@@ -81,8 +91,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				},
 			};
 
-			if let Ok(Retry) = Client::Fn()?.get(&PlatformEndpoint).send().await
-			{
+			if let Ok(Retry) = Send_With_Retry::Fn(&PlatformEndpoint).await {
 				if Retry.status().is_success() {
 					Response = Retry;
 				}
@@ -90,6 +99,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		}
 
 		if !Response.status().is_success() {
+			dev_log!(
+				"extensions",
+				"gallery: query '{}' answered {} at {}",
+				Trimmed,
+				Response.status(),
+				Endpoint
+			);
+
 			continue;
 		}
 
@@ -147,9 +164,12 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::{
-	Options::Query_Options,
-	Platform::Target::{Is_Safe_Segment, Preferred_Platform},
-	Transport::{Client, Select_Compatible_Body},
-	Version::Shape::{Detail_Extension, Select_Download},
+use crate::{
+	ExtensionManagement::Gallery::{
+		Options::Query_Options,
+		Platform::Target::{Is_Safe_Segment, Preferred_Platform},
+		Transport::{Select_Compatible_Body, Send_With_Retry},
+		Version::Shape::{Detail_Extension, Select_Download},
+	},
+	dev_log,
 };

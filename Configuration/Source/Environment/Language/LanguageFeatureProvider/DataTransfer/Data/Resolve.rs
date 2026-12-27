@@ -2,9 +2,8 @@
 
 /// Returns the bytes recorded for `(RequestID, DataID)`.
 pub(crate) fn Fn(RequestID:u64, DataID:&str) -> Option<Vec<u8>> {
-	let Registry = FileDataRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let Registry =
+		FileDataRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	Registry.get(&(RequestID, DataID.to_string())).cloned()
 }

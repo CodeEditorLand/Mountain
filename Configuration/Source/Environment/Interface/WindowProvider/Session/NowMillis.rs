@@ -1,12 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::NowMillis: fn
 
 /// Current wall-clock time in milliseconds since the Unix epoch.
-pub(crate) fn Fn() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}
+pub(crate) fn Fn() -> u64 { Hosted::Time::Now_Millis::Fn() }
 
 use std::collections::BTreeMap;
 

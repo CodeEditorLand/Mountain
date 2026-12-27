@@ -96,10 +96,8 @@ impl Token {
 	/// Remember the attributes the coverage fallback recorded for this
 	/// invocation.
 	fn Remember(&self, Attributes:SpanAttributes) {
-		let mut Observed = self
-			.observed
-			.lock()
-			.unwrap_or_else(|poisoned| poisoned.into_inner());
+		let mut Observed =
+			self.observed.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 		*Observed = Some(Attributes);
 	}
@@ -164,7 +162,7 @@ fn Receipts() -> MutexGuard<'static, Pending> {
 			Mutex::new(Pending { receipts:VecDeque::new(), evicted:0 })
 		})
 		.lock()
-		.unwrap_or_else(|poisoned| poisoned.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
 
 /// Publish one handled-invocation receipt for the current caller task when

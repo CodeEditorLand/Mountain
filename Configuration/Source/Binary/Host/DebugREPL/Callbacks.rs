@@ -33,7 +33,7 @@ pub fn Register() -> u64 {
 	let (Lock, _) = Store();
 
 	Lock.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
 		.insert(Id, Slot::Waiting);
 
 	Id

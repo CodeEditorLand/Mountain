@@ -36,6 +36,10 @@
 //! - Refuses a missing bundle with `FileSystemNotFound` and spawn failures with
 //!   `IPCError` naming the resolved Node path and source (mechanism:
 //!   `Result`/`map_err`).
+//! - Writes `CocoonInitData.json` as compact JSON on the Tokio filesystem
+//!   driver: pretty-printing the ~0.9 MB payload doubled its size and
+//!   indentation work, and the synchronous write blocked a runtime worker while
+//!   Cocoon was waiting to spawn.
 //!
 //! ## Limits
 //!
@@ -127,12 +131,18 @@ pub(crate) async fn Fn(
 
 			let File = Directory.join("CocoonInitData.json");
 
-			let Written = serde_json::to_vec_pretty(&InitData)
-				.map_err(|Error| Error.to_string())
-				.and_then(|Bytes| {
-					std::fs::write(&File, Bytes)
-						.map_err(|Error| Error.to_string())
-				});
+			// Compact JSON: Cocoon parses this file with `JSON.parse`, so
+			// indentation is pure overhead on both sides (the pretty form was
+			// ~886 KB / 22k lines for the bundled extension catalog; compact is
+			// ~542 KB). The write goes through Tokio's filesystem driver so the
+			// runtime worker is free while the bytes land on disk.
+			let Written = match serde_json::to_vec(&InitData) {
+				Ok(Bytes) => tokio::fs::write(&File, Bytes)
+					.await
+					.map_err(|Error| Error.to_string()),
+
+				Err(Error) => Err(Error.to_string()),
+			};
 
 			match Written {
 				Ok(()) => {

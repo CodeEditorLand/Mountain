@@ -55,7 +55,7 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 				Booted::Fn().elapsed().as_millis(),
 				Buffer::Fn()
 					.lock()
-					.unwrap_or_else(|Each| Each.into_inner())
+					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.len(),
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
@@ -69,7 +69,7 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		"where" => {
 			let Back = Buffer::Fn()
 				.lock()
-				.unwrap_or_else(|Each| Each.into_inner())
+				.unwrap_or_else(Hosted::Poison::Recover::Fn)
 				.back()
 				.cloned()
 				.unwrap_or_default();

@@ -43,7 +43,12 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<Struct, String> {
 				},
 
 				None => {
-					Preset::Fn(Default_Route::Const).expect("default preset")
+					Preset::Fn(Default_Route::Const).ok_or_else(|| {
+						format!(
+							"Invalid_Route: default preset {} is unknown",
+							Default_Route::Const
+						)
+					})?
 				},
 			}
 		},

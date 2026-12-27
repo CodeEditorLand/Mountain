@@ -812,7 +812,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				Box::new(move |EntryResult| {
 					if ResultsArc
 						.lock()
-						.unwrap_or_else(|e| e.into_inner())
+						.unwrap_or_else(Hosted::Poison::Recover::Fn)
 						.len()
 						>= Cap
 					{

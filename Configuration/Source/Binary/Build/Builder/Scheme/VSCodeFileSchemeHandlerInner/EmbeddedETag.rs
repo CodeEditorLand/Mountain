@@ -2,42 +2,30 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<CleanPath>, <Bytes>) -> String`: returns a memoized weak ETag
-//!   `W/"<hash>-<len>"` for embedded asset bytes.
+//! - `Fn(<CleanPath>, <Length>) -> String`: returns the weak ETag
+//!   `W/"land-<version>-<length>"` for embedded asset bytes of `Length` bytes.
 //!
 //! ## Limits
 //!
-//! - Memoization is keyed only by path and does not invalidate when the bytes
-//!   change.
+//! - The tag is derived from compile-time metadata (`CARGO_PKG_VERSION`) and
+//!   the asset's byte length only; it does not hash or read the bytes.
+//! - Embedded bytes are immutable for the lifetime of the process (they are
+//!   compiled into the binary), so the tag never needs to change within a
+//!   process; a rebuilt binary starts a new process with new bytes.
+//! - Two assets of equal length share the tag; validators are per-URL, so this
+//!   is not a collision. `Cache-Control: no-store` means a compliant client
+//!   does not reuse the tag across requests anyway.
 
-/// Weak ETag for embedded (asset_resolver) bytes. Embedded assets have no
-/// mtime, so hash the content once per path and memoize the tag; the format
-/// matches the mmap-cache `W/"<a>-<b>"` shape. Memoization is keyed only by
-/// path and does not invalidate when the bytes change.
-pub(super) fn Fn(CleanPath:&str, Bytes:&[u8]) -> String {
-	static Tags:OnceLock<BBTreeMap<String, String>> = OnceLock::new();
+/// Compile-time tag prefix shared by every embedded asset ETag.
+const TAG:&str = concat!("land-", env!("CARGO_PKG_VERSION"));
 
-	let Map = Tags.get_or_init(|| BBTreeMap::new());
-
-	match Map.read(CleanPath, |_, Tag| Tag.clone()) {
-		Some(Existing) => {
-			return Existing;
-		},
-
-		None => {},
-	}
-
-	let mut Hash = std::collections::hash_map::DefaultHasher::new();
-
-	Hash.write(Bytes);
-
-	let Tag = format!("W/\"{:x}-{:x}\"", Hash.finish(), Bytes.len());
-
-	let _ = Map.insert(CleanPath.to_string(), Tag.clone());
-
-	use std::{hash::Hasher, sync::OnceLock};
-
-	use bbtree::BBTreeMap;
-
-	Tag
+/// Weak ETag for embedded (asset_resolver) bytes: compile-time tag + length.
+///
+/// Embedded assets have no mtime. The former implementation hashed the bytes
+/// with `DefaultHasher` on first request and memoized `W/"<hash>-<len>"` in a
+/// process-wide `BBTreeMap`; that spent O(bytes) CPU and map memory to produce
+/// a validator that `Cache-Control: no-store` responses never reuse. The
+/// length-derived weak tag is O(1) to build and needs no memoization.
+pub(super) fn Fn(_CleanPath:&str, Length:usize) -> String {
+	format!("W/\"{TAG}-{Length:x}\"")
 }

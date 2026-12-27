@@ -3,9 +3,8 @@
 /// Removes every provider, session and inline list whose handle is no longer
 /// present in the live provider registration map.
 pub(crate) fn Fn(IsRegistered:impl Fn(u32) -> bool) {
-	let mut Registry = LifecycleRegistry
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Registry =
+		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	Registry.Providers.retain(|Handle, _| IsRegistered(*Handle));
 

@@ -1,12 +1,7 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Validation::NowMilliseconds: leaf
 
 /// Current wall-clock time in unix milliseconds, saturating at 0.
-pub(crate) fn Fn() -> u64 {
-	SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}
+pub(crate) fn Fn() -> u64 { Hosted::Time::Now_Millis::Fn() }
 
 use std::{
 	collections::{HashMap, HashSet},

@@ -725,9 +725,9 @@ pub async fn Fn(
 		},
 
 		Command::Enum::LocalPtyGetBackendOS => {
-			Ok(json!(if cfg!(target_os = "macos") {
+			Ok(json!(if Hosted::Platform::Is_MacOS::Const {
 				1
-			} else if cfg!(target_os = "windows") {
+			} else if Hosted::Platform::Is_Windows::Const {
 				3
 			} else {
 				2
