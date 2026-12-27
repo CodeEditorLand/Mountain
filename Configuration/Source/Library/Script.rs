@@ -28,11 +28,7 @@ macro_rules! Script {
 }
 
 /// Bind JSON values into the placeholder identifiers of one compiled script.
-pub fn Bind(
-	Source:&str,
-
-	Values:&serde_json::Value,
-) -> Result<String, String> {
+pub fn Bind(Source:&str, Values:&serde_json::Value) -> Result<String, String> {
 	let Some(Object) = Values.as_object() else {
 		return Err(String::from("script bindings must be a JSON object"));
 	};
@@ -50,10 +46,7 @@ pub fn Bind(
 		let Messages:Vec<String> =
 			Parsed.diagnostics.iter().map(|Each| Each.to_string()).collect();
 
-		return Err(format!(
-			"script does not parse: {}",
-			Messages.join("; ")
-		));
+		return Err(format!("script does not parse: {}", Messages.join("; ")));
 	}
 
 	let mut Program = Parsed.program;
@@ -72,7 +65,7 @@ pub fn Bind(
 	let mut Binder =
 		Binder { Allocator:&Allocator, Values:&Serialized, Error:None };
 
-	oxc_ast_visit::VisitMut::visit_program(&mut Binder, &mut Program);
+	Binder.visit_program(&mut Program);
 
 	if let Some(Error) = Binder.Error {
 		return Err(Error);
@@ -93,46 +86,49 @@ struct Binder<'a> {
 	Error:Option<String>,
 }
 
+use oxc_ast_visit::VisitMut;
+
 impl<'a> oxc_ast_visit::VisitMut<'a> for Binder<'a> {
 	fn visit_expression(&mut self, It:&mut oxc_ast::ast::Expression<'a>) {
-		let Replacement =
-			if let oxc_ast::ast::Expression::Identifier(Identifier) = &*It {
-				let Name = Identifier.name.as_str();
-
-				self.Values
-					.iter()
-					.find(|(Key, _)| Key.as_str() == Name)
-					.map(|(_, Json)| {
-						oxc_parser::Parser::new(
-							self.Allocator,
-							Json.as_str(),
-							oxc_span::SourceType::mjs(),
-						)
-						.parse_expression()
-						.map_err(|Error| {
-							format!(
-								"value for `{Name}` is not a JavaScript expression: {Error}"
-							)
-						})
-					})
-			} else {
-				None
-			};
-
-		match Replacement {
-			Some(Ok(Value)) => {
-				*It = Value;
-
-				return;
+		let Name = match &*It {
+			oxc_ast::ast::Expression::Identifier(Identifier) => {
+				Some(Identifier.name.as_str())
 			},
 
-			Some(Err(Error)) => {
-				self.Error = Some(Error);
+			_ => None,
+		};
+
+		if let Some(Name) = Name {
+			let Values = self.Values;
+
+			let Json = Values
+				.iter()
+				.find(|(Key, _)| Key.as_str() == Name)
+				.map(|(_, Json)| Json.as_str());
+
+			if let Some(Json) = Json {
+				let Allocator = self.Allocator;
+
+				match oxc_parser::Parser::new(
+					Allocator,
+					Json,
+					oxc_span::SourceType::mjs(),
+				)
+				.parse_expression()
+				{
+					Ok(Value) => {
+						*It = Value;
+					},
+
+					Err(Error) => {
+						self.Error = Some(format!(
+							"value for `{Name}` is not a JavaScript expression: {Error}"
+						));
+					},
+				}
 
 				return;
-			},
-
-			None => {},
+			}
 		}
 
 		oxc_ast_visit::walk_mut::walk_expression(self, It);

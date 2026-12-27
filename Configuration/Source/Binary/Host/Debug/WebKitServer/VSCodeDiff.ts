@@ -8,8 +8,9 @@
  *
  * - Compiled by `Build.rs` `Scripts()` into
  *   `OUT_DIR/Binary/Debug/WebKitServer/VSCodeDiff.js`; `WebKitServer.rs`
- *   includes that output for the `POST /vscode/diff` route and replaces
- *   `__LAND_LEFT__`, `__LAND_RIGHT__` and `__LAND_TITLE__` with JSON literals.
+ *   includes that output for the `POST /vscode/diff` route and binds
+ *   `__LAND_LEFT__`, `__LAND_RIGHT__` and `__LAND_TITLE__` to JSON literals
+ *   through `Script::Bind`.
  * - Runs `vscode.diff` through the workbench command service with the parsed
  *   left and right URIs and the given title.
  *

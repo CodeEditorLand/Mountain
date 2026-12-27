@@ -9,7 +9,8 @@
  * - Compiled by `Build.rs` `Scripts()` into
  *   `OUT_DIR/Environment/WebviewProvider/InitialState.js`; `Lifecycle.rs`
  *   includes that output as the webview window's `initialization_script` and
- *   replaces `__LAND_INITIAL_STATE__` with the JSON state literal.
+ *   binds `__LAND_INITIAL_STATE__` to the JSON state literal through
+ *   `Script::Bind`.
  * - Assigns `{ Handle, ViewType, Title }` to
  *   `window.__WEBVIEW_INITIAL_STATE__` before the webview page loads.
  *

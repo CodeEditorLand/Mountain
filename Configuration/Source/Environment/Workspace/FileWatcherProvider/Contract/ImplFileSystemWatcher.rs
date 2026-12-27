@@ -146,27 +146,28 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				// but whose contents the editor never surfaces to the user. See
 				// `FileWatcherIgnore.rs` for the full list and override hook
 				// (`WatchIgnore` env var).
-				let matched_paths:Vec<PathBuf> =
-					event
-						.paths
-						.into_iter()
-						.filter(|path| {
-							// VS Code glob patterns are written with `/`;
-							// normalize Windows `\` separators so the compiled
-							// regex matches on every platform.
-							let PathString =
-								Hosted::Path::Slash::Fn(&path.to_string_lossy());
+				let matched_paths:Vec<PathBuf> = event
+					.paths
+					.into_iter()
+					.filter(|path| {
+						// VS Code glob patterns are written with `/`;
+						// normalize Windows `\` separators so the compiled
+						// regex matches on every platform.
+						let PathString =
+							Hosted::Path::Slash::Fn(&path.to_string_lossy());
 
-							if super::super::super::super::FileWatcherIgnore::Fn::Fn(&PathString) {
+						if super::super::super::super::FileWatcherIgnore::Fn::Fn(
+							&PathString,
+						) {
 							return false;
 						}
 
-							match &pattern_for_callback {
-								Some(re) => re.is_match(&PathString),
-								None => true,
-							}
-						})
-						.collect();
+						match &pattern_for_callback {
+							Some(re) => re.is_match(&PathString),
+							None => true,
+						}
+					})
+					.collect();
 
 				if matched_paths.is_empty() {
 					return;

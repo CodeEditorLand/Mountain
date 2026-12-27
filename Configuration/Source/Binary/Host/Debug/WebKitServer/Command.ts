@@ -8,8 +8,9 @@
  *
  * - Compiled by `Build.rs` `Scripts()` into
  *   `OUT_DIR/Binary/Debug/WebKitServer/Command.js`; `WebKitServer.rs` includes
- *   that output for the `POST /command` route and replaces
- *   `__LAND_COMMAND_ARGS__` and `__LAND_COMMAND_ID__` with JSON literals.
+ *   that output for the `POST /command` route and binds
+ *   `__LAND_COMMAND_ARGS__` and `__LAND_COMMAND_ID__` to JSON literals through
+ *   `Script::Bind`.
  * - Resolves the workbench command service and runs
  *   `executeCommand(id, ...args)`, returning `{ ok, result }` or
  *   `{ ok: false, error }` as JSON.

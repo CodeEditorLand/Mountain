@@ -182,22 +182,26 @@ pub(super) fn Fn(
 				},
 
 				"iframe" => {
-					let wrapped =
-						Script!("Binary/Host/Debug/WebKitServer/IFrameExecute")
-							.replace(
-								"__LAND_IFRAME_SELECTOR__",
-								&json!(format!(
-									"iframe#{}",
-									parsed_body["iframeId"]
-										.as_str()
-										.unwrap_or("")
-								))
-								.to_string(),
-							)
-							.replace(
-								"__LAND_IFRAME_JS__",
-								&json!(js).to_string(),
+					let wrapped = match crate::Script::Bind(
+						Script!("Binary/Host/Debug/WebKitServer/IFrameExecute"),
+						&json!({
+							"__LAND_IFRAME_SELECTOR__": format!(
+								"iframe#{}",
+								parsed_body["iframeId"].as_str().unwrap_or("")
+							),
+							"__LAND_IFRAME_JS__": js,
+						}),
+					) {
+						Ok(Text) => Text,
+
+						Err(Error) => {
+							return SendJSON::Fn(
+								stream,
+								500,
+								&json!({"error": Error}),
 							);
+						},
+					};
 
 					match EvalJS::Fn(window_opt, &wrapped) {
 						Ok(v) => (200, json!({"result": v})),
@@ -251,13 +255,25 @@ pub(super) fn Fn(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let js = Script!("Binary/Host/Debug/WebKitServer/Command")
-				.replace(
-					"__LAND_COMMAND_ARGS__",
-					&M!(parsed_body |> Key("args") |> Clone |> Or(json!([])))
-						.to_string(),
-				)
-				.replace("__LAND_COMMAND_ID__", &json!(id).to_string());
+			let Args = match parsed_body.get("args") {
+				Some(Value::Null) | None => json!([]),
+
+				Some(Value) => Value.clone(),
+			};
+
+			let js = match crate::Script::Bind(
+				Script!("Binary/Host/Debug/WebKitServer/Command"),
+				&json!({
+					"__LAND_COMMAND_ARGS__": Args,
+					"__LAND_COMMAND_ID__": id,
+				}),
+			) {
+				Ok(Text) => Text,
+
+				Err(Error) => {
+					return SendJSON::Fn(stream, 500, &json!({"error": Error}));
+				},
+			};
 
 			match EvalJS::Fn(window_opt, &js) {
 				Ok(v) => (200, v),
@@ -277,14 +293,24 @@ pub(super) fn Fn(
 			if left.is_empty() || right.is_empty() {
 				(400, json!({"error":"left and right required"}))
 			} else {
-				let js = Script!("Binary/Host/Debug/WebKitServer/VSCodeDiff")
-					.replace("__LAND_LEFT__", &json!(left).to_string())
-					.replace("__LAND_RIGHT__", &json!(right).to_string())
-					.replace(
-						"__LAND_TITLE__",
-						&json!(parsed_body["title"].as_str().unwrap_or("Diff"))
-							.to_string(),
-					);
+				let js = match crate::Script::Bind(
+					Script!("Binary/Host/Debug/WebKitServer/VSCodeDiff"),
+					&json!({
+						"__LAND_LEFT__": left,
+						"__LAND_RIGHT__": right,
+						"__LAND_TITLE__": parsed_body["title"].as_str().unwrap_or("Diff"),
+					}),
+				) {
+					Ok(Text) => Text,
+
+					Err(Error) => {
+						return SendJSON::Fn(
+							stream,
+							500,
+							&json!({"error": Error}),
+						);
+					},
+				};
 
 				match EvalJS::Fn(window_opt, &js) {
 					Ok(v) => (200, v),

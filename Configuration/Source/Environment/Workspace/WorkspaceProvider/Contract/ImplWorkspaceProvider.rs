@@ -1057,7 +1057,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						}
 					},
 
-					Err(_) => Hosted::Path::Slash::Fn(&FilePath.to_string_lossy()),
+					Err(_) => {
+						Hosted::Path::Slash::Fn(&FilePath.to_string_lossy())
+					},
 				}
 			},
 

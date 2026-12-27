@@ -112,6 +112,28 @@ pub(crate) async fn Fn(
 				"http://localhost:15536/Mountain/WebviewHost".to_string()
 			});
 
+	let InitialStateScript = crate::Script::Bind(
+		Script!("Environment/Interface/WebviewProvider/InitialState"),
+		&json!({
+			"__LAND_INITIAL_STATE__": {
+				"CachedHTML": CachedHTML.clone().unwrap_or_default(),
+				"Handle": handle,
+				"Theme": ThemeKind,
+				"Title": title_clone,
+				"ViewType": view_type
+			}
+		}),
+	)
+	.unwrap_or_else(|Error| {
+		dev_log!(
+			"extensions",
+			"warn: [WebviewProvider] initial state script: {}",
+			Error
+		);
+
+		String::new()
+	});
+
 	let WebviewWindow = WebviewNative::Configure::Fn(
 		WebviewWindowBuilder::new(
 			&env.ApplicationHandle,
@@ -131,20 +153,7 @@ pub(crate) async fn Fn(
 				URL,
 			)
 		})
-		.initialization_script(
-			&Script!("Environment/Interface/WebviewProvider/InitialState")
-				.replace(
-					"__LAND_INITIAL_STATE__",
-					&json!({
-						"CachedHTML": CachedHTML.clone().unwrap_or_default(),
-						"Handle": handle,
-						"Theme": ThemeKind,
-						"Title": title_clone,
-						"ViewType": view_type
-					})
-					.to_string(),
-				),
-		),
+		.initialization_script(&InitialStateScript),
 	)
 	.build()
 	.map_err(|error| {

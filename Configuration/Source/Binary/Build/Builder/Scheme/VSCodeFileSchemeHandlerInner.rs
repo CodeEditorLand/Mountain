@@ -170,8 +170,19 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			CleanPath.trim_start_matches("Static/Application/")
 		);
 
-		let Body = Script!("Binary/Build/Builder/Scheme/CSSShim")
-			.replace("__LAND_CSS_URL__", &format!("{:?}", LocalPath));
+		let Body = crate::Script::Bind(
+			Script!("Binary/Build/Builder/Scheme/CSSShim"),
+			&serde_json::json!({ "__LAND_CSS_URL__": LocalPath }),
+		)
+		.unwrap_or_else(|Error| {
+			dev_log!(
+				"scheme-assets",
+				"[LandFix:VSCodeFile] css-shim bind failed: {}",
+				Error
+			);
+
+			String::new()
+		});
 
 		dev_log!(
 			"scheme-assets",

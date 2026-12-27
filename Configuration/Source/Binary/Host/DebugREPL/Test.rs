@@ -512,6 +512,11 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 	)
 	.expect("script builds");
 
+	// `Script::Bind` emits the minified OXC codegen form; compare without
+	// insignificant whitespace.
+	let Compact:String =
+		Script.chars().filter(|Each| !Each.is_whitespace()).collect();
+
 	assert!(Script.contains("__CEL_WORKBENCH__"));
 
 	assert!(Script.contains("__CEL_SERVICES__"));
@@ -524,17 +529,17 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 
 	assert!(Script.contains("await H.executeCommand("));
 
-	assert!(Script.contains("unavailable: true"));
+	assert!(Compact.contains("unavailable:true"));
 
 	// The command result is serialised separately from the envelope so a
 	// circular/BigInt result becomes serialized:false instead of an eval error.
 	assert!(Script.contains("JSON.stringify(R)"));
 
-	assert!(Script.contains("serialized = false"));
+	assert!(Compact.contains("serialized=false"));
 
 	assert!(Script.contains("non-serializable result: "));
 
-	assert!(Script.contains("serialized: serialized, note: note"));
+	assert!(Compact.contains("serialized:serialized,note:note"));
 
 	assert!(!Script.contains('\n'));
 }
@@ -944,13 +949,16 @@ fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
 	)
 	.expect("script builds");
 
-	assert!(Script.contains("var id=42;"));
+	let Compact:String =
+		Script.chars().filter(|Each| !Each.is_whitespace()).collect();
+
+	assert!(Compact.contains("varid=42;"));
 
 	assert!(Script.contains("http://127.0.0.1:5051/__repl__/result/"));
 
 	assert!(Script.contains("await compile("));
 
-	assert!(Script.contains("(async function(){}).constructor"));
+	assert!(Compact.contains("(asyncfunction(){}).constructor"));
 
 	assert!(Script.contains("await Promise.resolve(\\\"hi\\\\n\\\"); 1 + 1"));
 
