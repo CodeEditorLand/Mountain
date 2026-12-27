@@ -191,7 +191,7 @@ function parseState(reply) {
 // CDP client (Node 24 global WebSocket/fetch)
 // ---------------------------------------------------------------------------
 class Cdp {
-  constructor(port, timeoutMs) { this.port = port; this.timeoutMs = timeoutMs; this.ws = null; this.nextId = 0; this.pending = new Map(); this.events = []; this.consoleErrors = []; this.consoleWarnings = []; this.attached = false; this.target = null; }
+  constructor(port, timeoutMs) { this.port = port; this.timeoutMs = timeoutMs; this.ws = null; this.nextID = 0; this.pending = new Map(); this.events = []; this.consoleErrors = []; this.consoleWarnings = []; this.attached = false; this.target = null; }
   async connect() {
     const res = await fetch(`http://127.0.0.1:${this.port}/json/list`, { signal: AbortSignal.timeout(4000) });
     const targets = await res.json();
@@ -243,7 +243,7 @@ class Cdp {
   send(method, params = {}, timeoutMs = this.timeoutMs) {
     return new Promise((resolve, reject) => {
       if (!this.ws || this.ws.readyState !== 1) { reject(new Error(`CDP socket not open for ${method}`)); return; }
-      const id = ++this.nextId;
+      const id = ++this.nextID;
       const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`CDP timeout after ${timeoutMs}ms for ${method}`)); }, timeoutMs);
       this.pending.set(id, { resolve, reject, timer });
       try { this.ws.send(JSON.stringify({ id, method, params })); } catch (e) { clearTimeout(timer); this.pending.delete(id); reject(e); }
@@ -338,7 +338,7 @@ async function pfCodiconProbe() {
     codicons: document.querySelectorAll('.codicon').length,
     links: [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href).filter(h => /codicon/i.test(h)),
     perf: performance.getEntriesByType('resource').map(e => ({ name: e.name, initiatorType: e.initiatorType, transferSize: e.transferSize || 0, decodedBodySize: e.decodedBodySize || 0, responseStatus: e.responseStatus || 0 })).filter(e => /codicon/i.test(e.name)),
-    faceRules: [], glyph: null, ttfUrl: null, cssUrl: null, ttfFetch: null, cssFetch: null,
+    faceRules: [], glyph: null, ttfURL: null, cssURL: null, ttfFetch: null, cssFetch: null,
   };
   for (const s of [...document.styleSheets]) {
     try {
@@ -346,7 +346,7 @@ async function pfCodiconProbe() {
         if (rule.constructor && rule.constructor.name === 'CSSFontFaceRule' && /codicon/i.test(rule.cssText || '')) {
           out.faceRules.push({ href: s.href || null, cssText: String(rule.cssText).slice(0, 300) });
           const m = /url\(\s*["']?([^"')]+codicon\.ttf[^"')]*)["']?\s*\)/i.exec(rule.cssText || '');
-          if (m && !out.faceTtfUrl) { try { out.faceTtfUrl = new URL(m[1], location.href).href; } catch (e) { /* ignore */ } }
+          if (m && !out.faceTTFURL) { try { out.faceTTFURL = new URL(m[1], location.href).href; } catch (e) { /* ignore */ } }
         }
       }
     } catch (e) { /* cross-origin stylesheet */ }
@@ -359,9 +359,9 @@ async function pfCodiconProbe() {
     }
   }
   const perfTtf = out.perf.find(e => /codicon\.ttf(\?|$)/i.test(e.name));
-  const linkCss = out.links.find(h => /codicon\.css(\?|$)/i.test(h));
-  out.ttfUrl = (perfTtf && perfTtf.name) || out.faceTtfUrl || (linkCss ? linkCss.replace(/codicon\.css(\?.*)?$/i, 'codicon.ttf') : null) || new URL('/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf', location.href).href;
-  out.cssUrl = linkCss || out.ttfUrl.replace(/codicon\.ttf(\?.*)?$/i, 'codicon.css');
+  const linkCSS = out.links.find(h => /codicon\.css(\?|$)/i.test(h));
+  out.ttfURL = (perfTtf && perfTtf.name) || out.faceTTFURL || (linkCSS ? linkCSS.replace(/codicon\.css(\?.*)?$/i, 'codicon.ttf') : null) || new URL('/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf', location.href).href;
+  out.cssURL = linkCSS || out.ttfURL.replace(/codicon\.ttf(\?.*)?$/i, 'codicon.css');
   async function probe(url) {
     try {
       const res = await Promise.race([fetch(url, { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('fetch timeout')), 4000))]);
@@ -369,8 +369,8 @@ async function pfCodiconProbe() {
       return { url, ok: res.ok, status: res.status, bytes: buf.byteLength, contentType: res.headers.get('content-type') };
     } catch (e) { return { url, error: String(e.message || e) }; }
   }
-  out.ttfFetch = await probe(out.ttfUrl);
-  out.cssFetch = await probe(out.cssUrl);
+  out.ttfFetch = await probe(out.ttfURL);
+  out.cssFetch = await probe(out.cssURL);
   return out;
 }
 function pfQuickState() {
@@ -542,7 +542,7 @@ function pfPanelState() {
     tabs: [...document.querySelectorAll('.part.panel .composite-bar .action-item')].map(e => ({ label: e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30), active: /active|checked/.test(String(e.className)) || e.getAttribute('aria-selected') === 'true' })),
   };
 }
-function pfLspState() {
+function pfLSPState() {
   const lang = globalThis.__CEL_SERVICES__?.EditorService?.activeTextEditorControl?.getModel?.()?.getLanguageId?.() ?? null;
   const hovers = [...document.querySelectorAll('.monaco-hover')].map(h => { const b = h.getBoundingClientRect(); const cs = getComputedStyle(h); return { display: cs.display, visibility: cs.visibility, w: Math.round(b.width), h: Math.round(b.height), text: (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 260) }; });
   const suggests = [...document.querySelectorAll('.suggest-widget')].map(w => { const b = w.getBoundingClientRect(); const cs = getComputedStyle(w); const rowEls = [...w.querySelectorAll('.monaco-list-row')].filter(r => r.offsetParent !== null); const labels = rowEls.map(r => (r.querySelector('.label-name')?.textContent || r.getAttribute('aria-label') || r.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean).slice(0, 8); const visible = cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 0 && b.height > 0; return { visible, display: cs.display, w: Math.round(b.width), h: Math.round(b.height), rows: rowEls.length, labels, text: (w.querySelector('.monaco-list')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160) }; });
@@ -598,7 +598,7 @@ function pfSidebarTitle() {
 const repl = new Repl(opts.port);
 let cdp = null;
 const S = {
-  replPid: null, scratchDir: null, tempFiles: new Set(), trackedURIs: new Map(), // uri -> basename
+  replPID: null, scratchDir: null, tempFiles: new Set(), trackedURIs: new Map(), // uri -> basename
   createdTerminalIDs: new Set(), createdTerminalPIDs: new Set(), panelVisibleBefore: null, initialSidebar: null,
   alertTitle: null, settingsOpened: false, dialogScript: null, scratchLabel: null, readyState: null, gates: null,
 };
@@ -639,10 +639,10 @@ async function poll(fn, ok, timeoutMs = 5000, intervalMs = 200) {
   }
 }
 function normText(t) { return String(t ?? '').replace(/\r\n/g, '\n'); }
-function basenameOfUri(uri) { try { return decodeURIComponent(String(uri).replace(/^file:\/\/\//i, '').replace(/\\/g, '/').split('/').filter(Boolean).pop() || ''); } catch { return ''; } }
+function basenameOfURI(uri) { try { return decodeURIComponent(String(uri).replace(/^file:\/\/\//i, '').replace(/\\/g, '/').split('/').filter(Boolean).pop() || ''); } catch { return ''; } }
 function uriPath(uri) { try { return fileURLToPath(String(uri)); } catch { return ''; } }
 function samePath(a, b) { return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase(); }
-function isPidAlive(pid) { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
+function isPIDAlive(pid) { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 async function keyChord(key, code, vk, modifiers = 0) {
   if (!cdp) throw new Error('CDP not connected');
   await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers });
@@ -676,7 +676,7 @@ async function ensureMenusClosed() {
 async function editorState() { return cdp.evalFn(pfEditorState); }
 async function waitForActiveFile(filePath, timeoutMs = 6000) {
   const base = path.basename(filePath).toLowerCase();
-  return poll(async () => { const st = await editorState(); return { uri: st.uri, base: st.uri ? basenameOfUri(st.uri).toLowerCase() : '', lang: st.lang, title: st.title, lines: st.lines, dirty: st.dirty }; }, v => v.base === base, timeoutMs, 200);
+  return poll(async () => { const st = await editorState(); return { uri: st.uri, base: st.uri ? basenameOfURI(st.uri).toLowerCase() : '', lang: st.lang, title: st.title, lines: st.lines, dirty: st.dirty }; }, v => v.base === base, timeoutMs, 200);
 }
 async function openFileViaCommand(filePath, track = true) {
   const uri = pathToFileURL(filePath).href;
@@ -690,7 +690,7 @@ async function closeEditorFile(filePath) {
   const base = path.basename(filePath).toLowerCase();
   for (let attempt = 0; attempt < 2; attempt++) {
     const st = await editorState();
-    const cur = st.uri ? basenameOfUri(st.uri).toLowerCase() : '';
+    const cur = st.uri ? basenameOfURI(st.uri).toLowerCase() : '';
     if (cur === base) {
       if (st.dirty === true) { try { await repl.ui('workbench.action.files.revert', undefined, 8000); } catch {} await sleep(250); }
       await closeActiveViaCommand();
@@ -698,7 +698,7 @@ async function closeEditorFile(filePath) {
       const uri = pathToFileURL(filePath).href;
       try { await repl.ui('vscode.open', [uri], 10000); await sleep(300); } catch {}
       const st2 = await editorState();
-      if (st2.uri && basenameOfUri(st2.uri).toLowerCase() === base) { if (st2.dirty === true) { try { await repl.ui('workbench.action.files.revert', undefined, 8000); } catch {} await sleep(250); } await closeActiveViaCommand(); }
+      if (st2.uri && basenameOfURI(st2.uri).toLowerCase() === base) { if (st2.dirty === true) { try { await repl.ui('workbench.action.files.revert', undefined, 8000); } catch {} await sleep(250); } await closeActiveViaCommand(); }
     }
     const tabs = await cdp.evalFn(pfEditorTabs);
     if (!tabs.some(t => String(t.label || '').toLowerCase() === base)) return true;
@@ -752,10 +752,10 @@ function terminalBuffer(instanceId) {
 // Native dialog helper (temporary PowerShell + Win32 BM_CLICK)
 // ---------------------------------------------------------------------------
 const DIALOG_PS1 = String.raw`param(
-    [Parameter(Mandatory=$true)][int]$ProcessId,
+    [Parameter(Mandatory=$true)][int]$ProcessID,
     [string]$Title = '',
     [ValidateSet('list','click','close')][string]$Action = 'list',
-    [int]$ButtonId = 1
+    [int]$ButtonID = 1
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @"
@@ -788,7 +788,7 @@ public static class LandSmokeDialog {
 }
 "@
 $dialogs = @()
-foreach ($h in [LandSmokeDialog]::TopLevel([uint32]$ProcessId)) {
+foreach ($h in [LandSmokeDialog]::TopLevel([uint32]$ProcessID)) {
     $cls = [LandSmokeDialog]::Cls($h)
     $txt = [LandSmokeDialog]::Text($h)
     if ($cls -eq '#32770' -and ($Title -eq '' -or $txt -eq $Title -or $txt -like "*$Title*")) {
@@ -810,15 +810,15 @@ if ($Action -eq 'close') {
     exit 0
 }
 $btn = $d.buttons | Where-Object { $_.text -match '^(OK|&OK|Yes|&Yes)$' } | Select-Object -First 1
-if (-not $btn) { $btn = $d.buttons | Where-Object { $_.id -eq $ButtonId } | Select-Object -First 1 }
+if (-not $btn) { $btn = $d.buttons | Where-Object { $_.id -eq $ButtonID } | Select-Object -First 1 }
 if (-not $btn) { [pscustomobject]@{ clicked = $false; closed = $false; reason = 'no matching button'; buttons = $d.buttons } | ConvertTo-Json -Depth 5 -Compress; exit 1 }
 $posted = [LandSmokeDialog]::PostMessage([IntPtr]$btn.hwnd, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
-[pscustomobject]@{ clicked = [bool]$posted; dialog = $d.title; hwnd = $d.hwnd; button = $btn.text; buttonId = $btn.id; buttonHwnd = $btn.hwnd; method = 'BM_CLICK' } | ConvertTo-Json -Compress
+[pscustomobject]@{ clicked = [bool]$posted; dialog = $d.title; hwnd = $d.hwnd; button = $btn.text; buttonID = $btn.id; buttonHwnd = $btn.hwnd; method = 'BM_CLICK' } | ConvertTo-Json -Compress
 `;
-function dialogHelper(action, title, buttonId = 1) {
-  if (!isWin || !S.replPid) return { available: false };
+function dialogHelper(action, title, buttonID = 1) {
+  if (!isWin || !S.replPID) return { available: false };
   if (!S.dialogScript) { S.dialogScript = path.join(os.tmpdir(), `land-smoke-dialog-${process.pid}.ps1`); fs.writeFileSync(S.dialogScript, DIALOG_PS1, 'utf8'); }
-  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', S.dialogScript, '-ProcessId', String(S.replPid), '-Title', String(title || ''), '-Action', action, '-ButtonId', String(buttonId)], { encoding: 'utf8', timeout: 20000, windowsHide: true });
+  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', S.dialogScript, '-ProcessID', String(S.replPID), '-Title', String(title || ''), '-Action', action, '-ButtonID', String(buttonID)], { encoding: 'utf8', timeout: 20000, windowsHide: true });
   const out = String(r.stdout || '').replace(/^\uFEFF/, '').trim();
   let json = null; try { json = out ? JSON.parse(out) : null; } catch { json = null; }
   return { available: true, status: r.status, json, raw: json ? undefined : out.slice(0, 400), stderr: String(r.stderr || '').slice(0, 300) || undefined };
@@ -833,7 +833,7 @@ const SCRATCH_FILES = ['README.md', 'package.json', 'tsconfig.json', 'src/index.
 defineCheck('boot.repl', 'boot', 'Rust REPL ping/state: ready=true and expected PID', async () => {
   const pong = await repl.send('ping', 5000);
   const st = parseState(await repl.send('state', 8000));
-  return { pass: pong === 'ok pong' && st.ready === true && st.pid === S.replPid, evidence: { pong, state: st }, dependsOn: ['Mountain compiled with DebugREPL feature', 'launched with DebugREPL=1 and DebugREPLPort'] };
+  return { pass: pong === 'ok pong' && st.ready === true && st.pid === S.replPID, evidence: { pong, state: st }, dependsOn: ['Mountain compiled with DebugREPL feature', 'launched with DebugREPL=1 and DebugREPLPort'] };
 }, { quick: true, owner: 'Mountain DebugREPL' });
 
 defineCheck('boot.workbench', 'boot', 'Workbench DOM mounted and document complete', async () => {
@@ -845,7 +845,7 @@ defineCheck('boot.workbench', 'boot', 'Workbench DOM mounted and document comple
 defineCheck('state.snapshots', 'state', 'REPL snapshots app/workspace/dto/window/gates parse and agree on PID/readiness', async () => {
   const [app, workspace, dto, win, gates] = await Promise.all(['app', 'workspace', 'dto', 'window', 'gates'].map(f => repl.snap(f, 12000)));
   const okAll = app.ok && workspace.ok && dto.ok && win.ok && gates.ok;
-  const pass = okAll && app.json.pid === S.replPid && app.json.ready.handle === true && app.json.ready.runtime === true && gates.json.compiled.DebugREPL === true && gates.json.repl.bound_port === opts.port && Array.isArray(win.json.windows) && win.json.windows.length >= 1;
+  const pass = okAll && app.json.pid === S.replPID && app.json.ready.handle === true && app.json.ready.runtime === true && gates.json.compiled.DebugREPL === true && gates.json.repl.bound_port === opts.port && Array.isArray(win.json.windows) && win.json.windows.length >= 1;
   S.gates = gates.ok ? gates.json : null;
   return { pass, evidence: {
     app: app.ok ? { pid: app.json.pid, uptime_ms: app.json.uptime_ms, lifecycle_phase: app.json.lifecycle_phase, route: app.json.route, ready: app.json.ready, workspace: app.json.workspace, documents: app.json.documents, extensions: app.json.extensions, commands: app.json.commands, windows: app.json.windows } : app,
@@ -870,7 +870,7 @@ defineCheck('workspace.files', 'workspace', 'Scratch folder on disk contains the
   if (!S.scratchDir) throw new Error('scratch dir unknown');
   const files = SCRATCH_FILES.map(f => ({ file: f, exists: fs.existsSync(path.join(S.scratchDir, f)), bytes: fs.existsSync(path.join(S.scratchDir, f)) ? fs.statSync(path.join(S.scratchDir, f)).size : 0 }));
   const top = fs.readdirSync(S.scratchDir, { withFileTypes: true }).map(e => e.name).sort();
-  return { pass: files.every(f => f.exists), evidence: { scratchDir: S.scratchDir, files, topLevel: top.slice(0, 30), tasksJson: fs.existsSync(path.join(S.scratchDir, '.vscode', 'tasks.json')) } };
+  return { pass: files.every(f => f.exists), evidence: { scratchDir: S.scratchDir, files, topLevel: top.slice(0, 30), tasksJSON: fs.existsSync(path.join(S.scratchDir, '.vscode', 'tasks.json')) } };
 }, { quick: true, owner: 'scratch workspace fixture' });
 
 defineCheck('commands.catalog', 'commands', 'Workbench command registry exposes the expected command ids', async () => {
@@ -932,7 +932,7 @@ defineCheck('icons.codicon', 'icons', 'Codicon font loaded, codicon DOM rendered
   const i = ic.json; const faces = (i.font?.faces || []).filter(f => /codicon/i.test(f.family || ''));
   const snapAssets = i.assets || [];
   const snapTtf = snapAssets.find(a => /codicon\.ttf/i.test(a.url || '') || /codicon\.ttf/i.test(a.name || ''));
-  const snapCss = snapAssets.filter(a => /codicon.*\.css/i.test(a.url || a.name || ''));
+  const snapCSS = snapAssets.filter(a => /codicon.*\.css/i.test(a.url || a.name || ''));
   // The `icons` snapshot's assets list comes from performance resource entries. Builds that inject the
   // @font-face rule inline (no <link href> for codicon.css) can have an empty assets list even though the
   // font is loaded and rendered. Probe the live page instead: stylesheet links, performance entries,
@@ -946,14 +946,14 @@ defineCheck('icons.codicon', 'icons', 'Codicon font loaded, codicon DOM rendered
   const glyphOk = !!page?.glyph && /codicon/i.test(page.glyph.fontFamily || '') && !!page.glyph.content && page.glyph.content !== 'none';
   const baseOk = i.source === 'webview' && i.font?.check === true && faces.some(f => f.status === 'loaded') && (i.dom?.codicon_elements || 0) > 0 && (i.dom?.samples || []).some(s => /codicon/i.test(s.font_family || '')) && (!page || page.check === true);
   const pass = baseOk && ttfVerifiedBy.length > 0 && (!page || glyphOk);
-  const cssOk = snapCss.length > 0 || (page && ((page.links || []).some(h => /codicon\.css/i.test(h)) || !!page.cssFetch?.ok));
+  const cssOk = snapCSS.length > 0 || (page && ((page.links || []).some(h => /codicon\.css/i.test(h)) || !!page.cssFetch?.ok));
   return { pass, evidence: {
     source: i.source, font: i.font,
     pageCheck: page ? { check: page.check, loaded: page.loaded, codicons: page.codicons } : null,
     codiconElements: i.dom?.codicon_elements, distinctClasses: i.dom?.distinct_classes, sample: (i.dom?.samples || []).slice(0, 2),
     glyph: page?.glyph || null, glyphOk,
     ttfVerifiedBy, ttf: page?.ttfFetch || perfTtf || snapTtf || null,
-    snapshotAssets: snapAssets, css: snapCss, cssOk,
+    snapshotAssets: snapAssets, css: snapCSS, cssOk,
     cssFetch: page?.cssFetch || null, stylesheetLinks: page?.links || [], performanceCodiconEntries: page?.perf || [], faceRules: page?.faceRules || [],
     extensionIconsCount: (i.extension_icons || []).length,
   } };
@@ -1200,14 +1200,14 @@ defineCheck('explorer.open-file', 'editor', 'Clicking README.md in Explorer open
   const w = await waitForActiveFile(readme, 6000); const st = await editorState();
   const disk = fs.readFileSync(readme, 'utf8');
   const viewText = await cdp.evalFn(() => [...document.querySelectorAll('.editor-group-container .view-lines')].map(e => e.textContent).join('').replace(/\u00a0/g, ' ').slice(0, 400));
-  const pass = w.ok && !!st.uri && basenameOfUri(st.uri).toLowerCase() === 'readme.md' && normText(st.text) === normText(disk) && viewText.length > 20;
+  const pass = w.ok && !!st.uri && basenameOfURI(st.uri).toLowerCase() === 'readme.md' && normText(st.text) === normText(disk) && viewText.length > 20;
   return { pass, evidence: { clicked: row, waited: w, model: { uri: st.uri, lang: st.lang, lines: st.lines, chars: (st.text || '').length, matchesDisk: normText(st.text) === normText(disk) }, domViewText: viewText.slice(0, 120) } };
 }, { owner: 'Explorer / editor service' });
 
 defineCheck('quickopen.open-file', 'editor', 'Quick Open (workbench.action.quickOpen) filters and opens README.md', async () => {
   await ensureQuickClosed(); await ensureMenusClosed();
-  const readme = path.join(S.scratchDir, 'README.md'); const readmeUri = pathToFileURL(readme).href;
-  S.trackedURIs.set(readmeUri, 'README.md');
+  const readme = path.join(S.scratchDir, 'README.md'); const readmeURI = pathToFileURL(readme).href;
+  S.trackedURIs.set(readmeURI, 'README.md');
   const open = await repl.ui('workbench.action.quickOpen', undefined, 10000);
   const vis = await poll(() => quickState(), q => q.visible, 4000, 200);
   if (!vis.ok) return { pass: false, evidence: { openReply: open, quick: vis.value } };
@@ -1215,7 +1215,7 @@ defineCheck('quickopen.open-file', 'editor', 'Quick Open (workbench.action.quick
   const list = await poll(() => quickState(), q => q.count > 0, 4000, 200);
   const clicked = await clickQuickRow('README.md');
   const w = await waitForActiveFile(readme, 6000); const st = await editorState();
-  const pass = !!clicked && w.ok && !!st.uri && basenameOfUri(st.uri).toLowerCase() === 'readme.md' && (st.lines || 0) > 5;
+  const pass = !!clicked && w.ok && !!st.uri && basenameOfURI(st.uri).toLowerCase() === 'readme.md' && (st.lines || 0) > 5;
   const q = await quickState(); if (q.visible) { await pressEscape(); await sleep(250); }
   return { pass, evidence: { openReply: open, quickAfterOpen: vis.value, filtered: list.value, clicked, waited: w, model: { uri: st.uri, lang: st.lang, lines: st.lines } } };
 }, { owner: 'Quick Open / editor service' });
@@ -1224,7 +1224,7 @@ defineCheck('commands.open-file', 'editor', 'vscode.open via REPL `ui` opens src
   const ts = path.join(S.scratchDir, 'src', 'index.ts');
   const r = await openFileViaCommand(ts, true);
   const disk = fs.readFileSync(ts, 'utf8'); const st = r.state;
-  const pass = r.reply.ok && r.waited.ok && !!st.uri && basenameOfUri(st.uri).toLowerCase() === 'index.ts' && normText(st.text) === normText(disk);
+  const pass = r.reply.ok && r.waited.ok && !!st.uri && basenameOfURI(st.uri).toLowerCase() === 'index.ts' && normText(st.text) === normText(disk);
   return { pass, evidence: { reply: r.reply, waited: r.waited, model: { uri: st.uri, lang: st.lang, lines: st.lines, chars: (st.text || '').length, matchesDisk: normText(st.text) === normText(disk) }, diskLines: normText(disk).split('\n').length } };
 }, { owner: 'editor service / REPL ui' });
 
@@ -1312,7 +1312,7 @@ defineCheck('editor.typing-undo-save', 'editor', 'Typing, undo, and save work on
     const st = await editorState();
     undone = { ok: !!mono.ok && normText(st.text) === normText(baseline), value: { textMatchesBaseline: normText(st.text) === normText(baseline), dirty: st.dirty, chars: (st.text || '').length, tail: normText(st.text).slice(-60) } };
     undoPath = mono.ok ? ('monaco-' + mono.path) : (undoPath + '+monaco-failed');
-    undoReply = { replUiUndoAttempts: undoCount, monoUndo: mono };
+    undoReply = { replUIUndoAttempts: undoCount, monoUndo: mono };
   }
   const undoOk = undone.ok;
   const typed2 = await typeMarkerRobust(marker2);
@@ -1355,7 +1355,7 @@ defineCheck('repl.ui-settings-result', 'repl', 'REPL `ui workbench.action.openSe
   // Re-run with a harmless filter; the editor is closed again by cleanup.
   const reply = await repl.ui('workbench.action.openSettings', ['@id:editor.fontSize'], 15000);
   await sleep(500); await closeSettingsEditor();
-  return { pass: reply.ok === true, evidence: { reply }, dependsOn: ['REPL ui result serialization / openSettings command return value'], owner: 'Mountain DebugREPL Forms/Ui.rs or settings command result' };
+  return { pass: reply.ok === true, evidence: { reply }, dependsOn: ['REPL ui result serialization / openSettings command return value'], owner: 'Mountain DebugREPL Forms/UI.rs or settings command result' };
 }, { owner: 'Mountain DebugREPL / settings command' });
 
 defineCheck('lsp.language-ids', 'lsp', 'Opened TS/JS/JSON files get their language ids (typescript/javascript/json)', async () => {
@@ -1374,7 +1374,7 @@ defineCheck('lsp.hover', 'lsp', 'Hover on src/index.ts shows TypeScript type inf
   const ts = path.join(S.scratchDir, 'src', 'index.ts'); await openFileViaCommand(ts, true);
   const setup = await cdp.evalFn(pfSetCursor, 11, 10); await sleep(300);
   const reply = await repl.ui('editor.action.showHover', undefined, 12000);
-  const r = await poll(async () => cdp.evalFn(pfLspState), v => v.hoverVisible, 6000, 350);
+  const r = await poll(async () => cdp.evalFn(pfLSPState), v => v.hoverVisible, 6000, 350);
   await pressEscape(); await sleep(250);
   const v = r.value || {};
   return { pass: setup.ok && reply.ok && r.ok, evidence: { setup, reply, hoverVisible: !!v.hoverVisible, hovers: v.hovers || [], activeElement: v.activeElement }, dependsOn: ['TypeScript language service via built-in extensions / Cocoon LSP'], owner: 'LSP / built-in extensions' };
@@ -1384,7 +1384,7 @@ defineCheck('lsp.completion', 'lsp', 'Trigger Suggest on src/index.ts offers com
   const ts = path.join(S.scratchDir, 'src', 'index.ts'); await openFileViaCommand(ts, true);
   const setup = await cdp.evalFn(pfSetCursor, 11, 10); await sleep(300);
   const reply = await repl.ui('editor.action.triggerSuggest', undefined, 12000);
-  const r = await poll(async () => cdp.evalFn(pfLspState), v => v.suggestVisible, 6000, 350);
+  const r = await poll(async () => cdp.evalFn(pfLSPState), v => v.suggestVisible, 6000, 350);
   const v = r.value || {};
   // Word-based suggestions can surface identifiers from other/closed models even when no language service is active
   // (observed: a leftover LAND_SMOKE_SAVED_* marker). A real LSP completion requires the language id to be typescript
@@ -1444,11 +1444,11 @@ defineCheck('terminal.kill-reaps', 'terminal', 'Killing the smoke terminal remov
   const killReply = await repl.ui('workbench.action.terminal.kill', undefined, 12000);
   await sleep(2000);
   const after = await terminalInstances(); const stillInstance = after.some(i => ids.includes(i.id));
-  const leakedPIDs = []; for (const pid of S.createdTerminalPIDs) if (isPidAlive(pid)) leakedPIDs.push(pid);
+  const leakedPIDs = []; for (const pid of S.createdTerminalPIDs) if (isPIDAlive(pid)) leakedPIDs.push(pid);
   const forced = [];
   for (const pid of leakedPIDs) { try { process.kill(pid); forced.push(pid); } catch (e) { /* ignore */ } }
   await sleep(500);
-  const stillAlive = leakedPIDs.filter(pid => isPidAlive(pid));
+  const stillAlive = leakedPIDs.filter(pid => isPIDAlive(pid));
   return { pass: killReply.ok && !stillInstance && leakedPIDs.length === 0, evidence: { killReply, instanceBefore: ours, instancesAfter: after, leakedPIDs, forcedKilledPIDs: forced, stillAliveAfterForce: stillAlive }, dependsOn: ['terminal dispose must terminate the spawned pty process'], owner: 'terminal / localPty process lifecycle' };
 }, { owner: 'terminal / localPty process lifecycle' });
 
@@ -1584,7 +1584,7 @@ defineCheck('alert.native', 'dialogs', 'Native alert via REPL `alert` appears an
   const pass = !!dlg && !!click && click.json && click.json.clicked === true && gone.ok && !!finalRec && finalRec.status === 'answered' && finalRec.response === 0;
   if (!gone.ok) { dialogHelper('close', title); await sleep(600); S.alertTitle = null; }
   else S.alertTitle = null;
-  return { pass, evidence: { alertId: rec.id, title, dialog: dlg, click, ledgerRecord: finalRec, dialogGone: gone.ok }, dependsOn: ['Mountain NativeHost ShowMessageBox + DebugREPL alert ledger'], owner: 'Mountain native dialogs / REPL alert' };
+  return { pass, evidence: { alertID: rec.id, title, dialog: dlg, click, ledgerRecord: finalRec, dialogGone: gone.ok }, dependsOn: ['Mountain NativeHost ShowMessageBox + DebugREPL alert ledger'], owner: 'Mountain native dialogs / REPL alert' };
 }, { owner: 'Mountain native dialogs / REPL alert' });
 
 defineCheck('console.errors', 'console', 'No error-level console entries/exceptions were observed during the run', async () => {
@@ -1635,9 +1635,9 @@ async function cleanup() {
         await sleep(800);
       } catch (e) { result.error = String(e.message || e); }
     }
-    for (const pid of pids) if (isPidAlive(pid)) { result.leakedPIDs.push(pid); try { process.kill(pid); result.forcedKilledPIDs.push(pid); } catch (e) { result.forceError = String(e.message || e); } }
+    for (const pid of pids) if (isPIDAlive(pid)) { result.leakedPIDs.push(pid); try { process.kill(pid); result.forcedKilledPIDs.push(pid); } catch (e) { result.forceError = String(e.message || e); } }
     await sleep(400);
-    result.stillAlive = pids.filter(pid => isPidAlive(pid));
+    result.stillAlive = pids.filter(pid => isPIDAlive(pid));
     try { result.instancesAfter = await terminalInstances(); } catch { /* ignore */ }
     // Close the panel only if it was hidden before this run and no terminal instances remain.
     if (S.panelVisibleBefore === false) {
@@ -1647,7 +1647,7 @@ async function cleanup() {
   });
   // 4. Ensure no alert dialog from this suite remains.
   await step('alert-dialog', async () => {
-    if (!isWin || !S.replPid) return { skipped: 'not windows / no pid' };
+    if (!isWin || !S.replPID) return { skipped: 'not windows / no pid' };
     const title = S.alertTitle || `Land Smoke ${STAMP}`;
     let found = await listDialogs(title);
     if (!found.dialogs.length) return { dialogs: [] };
@@ -1678,14 +1678,14 @@ async function cleanup() {
   await step('residual', async () => {
     const residual = {};
     residual.tempFilesRemaining = [...S.tempFiles].filter(f => fs.existsSync(f)).map(f => path.basename(f));
-    residual.leakedPIDsAlive = [...S.createdTerminalPIDs].filter(pid => isPidAlive(pid));
+    residual.leakedPIDsAlive = [...S.createdTerminalPIDs].filter(pid => isPIDAlive(pid));
     residual.dialogScriptRemaining = !!(S.dialogScript && fs.existsSync(S.dialogScript));
     if (cdp && cdp.attached) {
       try { residual.overlays = await cdp.evalFn(pfVisibleOverlays); } catch (e) { residual.overlaysError = String(e.message || e); }
       try { residual.tabs = await cdp.evalFn(pfEditorTabs); residual.ourTabsRemaining = residual.tabs.filter(t => [...S.trackedURIs.values()].includes(String(t.label || '')) || /^\.land-smoke-/.test(String(t.label || ''))).map(t => t.label); } catch (e) { residual.tabsError = String(e.message || e); }
       try { residual.settingsEditorOpen = await cdp.evalFn(() => !!document.querySelector('.settings-editor')); } catch { /* ignore */ }
     }
-    if (isWin && S.replPid) { try { residual.dialogsRemaining = (await listDialogs(`Land Smoke ${STAMP}`)).dialogs.length; } catch { /* ignore */ } }
+    if (isWin && S.replPID) { try { residual.dialogsRemaining = (await listDialogs(`Land Smoke ${STAMP}`)).dialogs.length; } catch { /* ignore */ } }
     try { const list = await terminalInstances(); residual.ourTerminalsRemaining = list.filter(i => S.createdTerminalIDs.has(i.id)).map(i => i.id); } catch { /* ignore */ }
     return residual;
   });
@@ -1701,7 +1701,7 @@ async function main() {
   const readyDeadline = Date.now() + Math.max(opts.timeout, 5000);
   let lastState = null, lastErr = null, ready = false;
   while (Date.now() < readyDeadline) {
-    try { const raw = await repl.send('state', 4000); const st = parseState(raw); lastState = st; lastErr = null; if (st.ready === true) { ready = true; S.replPid = st.pid; S.readyState = st; break; } } catch (e) { lastErr = String(e.message || e); }
+    try { const raw = await repl.send('state', 4000); const st = parseState(raw); lastState = st; lastErr = null; if (st.ready === true) { ready = true; S.replPID = st.pid; S.readyState = st; break; } } catch (e) { lastErr = String(e.message || e); }
     await sleep(300);
   }
   if (!ready) {
@@ -1719,7 +1719,7 @@ async function main() {
   if (opts.scratch) S.scratchDir = path.resolve(opts.scratch);
   if (!S.scratchDir) { try { const ws = await repl.snap('workspace', 10000); if (ws.ok && ws.json.folders?.[0]) { const p = uriPath(ws.json.folders[0].uri); if (p && fs.existsSync(p)) S.scratchDir = path.resolve(p); } } catch { /* ignore */ } }
   if (!S.scratchDir) S.scratchDir = path.resolve(process.env.LAND_SMOKE_SCRATCH || path.join(os.tmpdir(), 'land-functional-smoke-scratch'));
-  log(`functional-smoke: REPL 127.0.0.1:${opts.port} pid=${S.replPid} ready=true; CDP ${cdp ? '127.0.0.1:' + opts.cdpPort : 'unavailable (' + S.cdpError + ')'}; scratch=${S.scratchDir}; mode=${opts.quick ? 'quick' : 'full'}; timeout=${opts.timeout}ms`);
+  log(`functional-smoke: REPL 127.0.0.1:${opts.port} pid=${S.replPID} ready=true; CDP ${cdp ? '127.0.0.1:' + opts.cdpPort : 'unavailable (' + S.cdpError + ')'}; scratch=${S.scratchDir}; mode=${opts.quick ? 'quick' : 'full'}; timeout=${opts.timeout}ms`);
   // Select checks.
   let selected = checks;
   if (opts.only && opts.only.length) selected = checks.filter(c => opts.only.some(tok => c.id === tok || c.id.startsWith(tok) || c.area === tok));
@@ -1749,7 +1749,7 @@ async function main() {
   const finishedAt = new Date().toISOString();
   const report = {
     tool: 'functional-smoke.mjs', schema: 1, startedAt, finishedAt, durationMs: Date.parse(finishedAt) - Date.parse(startedAt), mode: opts.quick ? 'quick' : 'full', options: { port: opts.port, cdpPort: opts.cdpPort, timeoutMs: opts.timeout, noAlert: opts.noAlert },
-    target: { repl: { port: opts.port, pid: S.replPid, ready: true, state: S.readyState }, cdp: cdp ? { port: opts.cdpPort, target: S.cdpTarget } : { unavailable: S.cdpError || 'not connected' }, scratchDir: S.scratchDir, gates: S.gates ? { compiledTrue: Object.keys(S.gates.compiled || {}).filter(k => S.gates.compiled[k]), runtime: S.gates.runtime, build: S.gates.build } : null },
+    target: { repl: { port: opts.port, pid: S.replPID, ready: true, state: S.readyState }, cdp: cdp ? { port: opts.cdpPort, target: S.cdpTarget } : { unavailable: S.cdpError || 'not connected' }, scratchDir: S.scratchDir, gates: S.gates ? { compiledTrue: Object.keys(S.gates.compiled || {}).filter(k => S.gates.compiled[k]), runtime: S.gates.runtime, build: S.gates.build } : null },
     counts, failures: results.filter(r => r.status === 'FAIL').map(r => ({ id: r.id, area: r.area, title: r.title, owner: r.owner, dependsOn: r.dependsOn, error: r.error, note: r.note })), warnings: results.filter(r => r.status === 'WARN').map(r => ({ id: r.id, note: r.note })), skips: results.filter(r => r.status === 'SKIP').map(r => ({ id: r.id, note: r.note })),
     console: cdp ? { errorCount: cdp.consoleErrors.length, errors: cdp.consoleErrors.slice(0, 20), warningCount: cdp.consoleWarnings.length, warnings: cdp.consoleWarnings.slice(0, 10) } : null,
     cleanup: cleanupInfo, results,
@@ -1757,7 +1757,7 @@ async function main() {
   if (opts.JSON) process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   else {
     log('\n=== functional-smoke summary ===');
-    log(`target: REPL 127.0.0.1:${opts.port} pid=${S.replPid}; CDP ${cdp ? '127.0.0.1:' + opts.cdpPort : 'unavailable'}; scratch=${S.scratchDir}; mode=${opts.quick ? 'quick' : 'full'}`);
+    log(`target: REPL 127.0.0.1:${opts.port} pid=${S.replPID}; CDP ${cdp ? '127.0.0.1:' + opts.cdpPort : 'unavailable'}; scratch=${S.scratchDir}; mode=${opts.quick ? 'quick' : 'full'}`);
     log(`checks: ${counts.total} total, ${counts.pass} PASS, ${counts.fail} FAIL, ${counts.warn} WARN, ${counts.skip} SKIP`);
     if (counts.fail) { log('failures:'); for (const r of results.filter(x => x.status === 'FAIL')) log(`  - ${r.id}: ${r.title}${r.owner ? ' [owner: ' + r.owner + ']' : ''}`); }
     if (counts.warn) { log('warnings:'); for (const r of results.filter(x => x.status === 'WARN')) log(`  - ${r.id}: ${r.note || ''}`); }
