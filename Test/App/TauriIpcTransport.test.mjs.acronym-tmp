@@ -1,5 +1,5 @@
 /**
- * # Element/Mountain/Test/App/TauriIpcTransport.test.mjs: Mountain-owned
+ * # Element/Mountain/Test/App/TauriIPCTransport.test.mjs: Mountain-owned
  * runtime behavior test for the vendored Tauri `ipc-protocol.js` transport.
  *
  * Minimal JS runtime harness for the vendored Tauri `ipc-protocol.js`.
@@ -9,8 +9,8 @@
  * `Maintain Tools TauriScripts` (Tools::TauriScripts). This test stays in
  * JavaScript because it genuinely executes the substituted script and observes
  * its transport lifecycle. It is an opt-in Node built-in test (no build, no
- * WebView, no Mountain launch): run `node --test Element/Mountain/Test/App/TauriIpcTransport.test.mjs`
- * or `pnpm Test:Mountain:Ipc`.
+ * WebView, no Mountain launch): run `node --test Element/Mountain/Test/App/TauriIPCTransport.test.mjs`
+ * or `pnpm Test:Mountain:IPC`.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
