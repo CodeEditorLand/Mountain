@@ -18,7 +18,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Vec<Value> {
-	let Primary = Meta.get("version").and_then(Value::as_str).unwrap_or("");
+	let Primary = M!(Texted(Meta, "version", ""));
 
 	let mut Rows:Vec<Value> = Vec::new();
 
@@ -77,9 +77,8 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	// a newer version exists in `allVersions`.
 	if !Primary.is_empty() {
 		if let Some(Index) = Rows.iter().position(|Row| {
-			Row.get("version").and_then(Value::as_str) == Some(Primary)
-				&& Row.get("targetPlatform").and_then(Value::as_str)
-					== Some(Platform)
+			M!(Row |> Key("version") |> Texted) == Some(Primary)
+				&& M!(Row |> Key("targetPlatform") |> Texted) == Some(Platform)
 		}) {
 			let Primary_Row = Rows.remove(Index);
 

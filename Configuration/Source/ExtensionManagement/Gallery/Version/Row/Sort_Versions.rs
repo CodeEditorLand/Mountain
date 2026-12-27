@@ -8,19 +8,13 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Preferred:&str,
 ) {
 	Rows.sort_by(|Left, Right| {
-		let Left_Platform = Left
-			.get("targetPlatform")
-			.and_then(Value::as_str)
-			.unwrap_or("universal");
+		let Left_Platform = M!(Texted(Left, "targetPlatform", "universal"));
 
-		let Right_Platform = Right
-			.get("targetPlatform")
-			.and_then(Value::as_str)
-			.unwrap_or("universal");
+		let Right_Platform = M!(Texted(Right, "targetPlatform", "universal"));
 
 		Compare_Version::Fn(
-			Right.get("version").and_then(Value::as_str).unwrap_or(""),
-			Left.get("version").and_then(Value::as_str).unwrap_or(""),
+			M!(Texted(Right, "version", "")),
+			M!(Texted(Left, "version", "")),
 		)
 		.then_with(|| {
 			Platform_Rank::Fn(Left_Platform, Preferred)
@@ -34,8 +28,8 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Rows.retain(|Row| {
 		Seen.insert(format!(
 			"{}@{}",
-			Row.get("version").and_then(Value::as_str).unwrap_or(""),
-			Row.get("targetPlatform").and_then(Value::as_str).unwrap_or("")
+			M!(Texted(Row, "version", "")),
+			M!(Texted(Row, "targetPlatform", ""))
 		))
 	});
 }

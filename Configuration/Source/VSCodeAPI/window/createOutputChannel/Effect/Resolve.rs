@@ -11,11 +11,11 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 
 	Ok(json!({ "event":EVENT, "payload":{ "name":(match &Parsed {
 		Value::Array(Items) => {
-			Items.first().and_then(Value::as_str).unwrap_or("").to_string()
+			M!(Items |> First |> Texted |> Or("") |> Genic)
 		},
 
 		Value::Object(Map) => {
-			Map.get("name").and_then(Value::as_str).unwrap_or("").to_string()
+			M!(Owned(Map, "name", ""))
 		},
 
 		_ => String::new(),

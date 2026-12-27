@@ -53,13 +53,8 @@ pub mod RegisterLinux;
 
 /// Registers the OS URI schemes when `RegisterProtocol` is explicitly enabled.
 pub fn Fn() {
-	if !matches!(
-		crate::LandFixTier::Resolve("RegisterProtocol")
-			.unwrap_or_default()
-			.trim()
-			.to_ascii_lowercase()
-			.as_str(),
-		"1" | "true" | "on" | "enabled" | "yes"
+	if !Hosted::Text::Truthy::Fn(
+		&crate::LandFixTier::Resolve("RegisterProtocol").unwrap_or_default(),
 	) {
 		return;
 	}

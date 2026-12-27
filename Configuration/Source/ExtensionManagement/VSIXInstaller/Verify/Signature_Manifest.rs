@@ -79,7 +79,7 @@ fn Digest_Hex(
 		)));
 	}
 
-	Ok(hex::encode(Decoded))
+	Ok(Hosted::Hex::Fn(&Decoded))
 }
 
 /// Parses and validates `.signature.manifest` bytes.

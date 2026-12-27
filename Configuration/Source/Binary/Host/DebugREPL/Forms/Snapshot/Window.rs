@@ -60,9 +60,7 @@ pub fn Fn() -> String {
 	}
 
 	Windows.sort_by(|A, B| {
-		A.get("label")
-			.and_then(Value::as_str)
-			.cmp(&B.get("label").and_then(Value::as_str))
+		M!(A |> Key("label") |> Texted).cmp(&M!(B |> Key("label") |> Texted))
 	});
 
 	Reply::Ok(json!({

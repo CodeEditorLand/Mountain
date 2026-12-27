@@ -18,23 +18,20 @@
 
 /// Decodes an eval result envelope into `(value, undefined)` or an error text.
 pub fn Decode(Payload:&Value) -> Result<(Value, bool), String> {
-	match Payload.get("ok").and_then(Value::as_bool) {
+	match M!(Payload |> Key("ok") |> Flagged) {
 		Some(true) => {
 			Ok((
-				Payload.get("value").cloned().unwrap_or(Value::Null),
-				Payload
-					.get("undefined")
-					.and_then(Value::as_bool)
-					.unwrap_or(false),
+				M!(Valued(Payload, "value")),
+				M!(Flagged(Payload, "undefined", false)),
 			))
 		},
 
 		_ => {
-			Err(Payload
-				.get("error")
-				.and_then(Value::as_str)
-				.unwrap_or("eval failed (the page posted no error text)")
-				.to_string())
+			Err(M!(Owned(
+				Payload,
+				"error",
+				"eval failed (the page posted no error text)"
+			)))
 		},
 	}
 }

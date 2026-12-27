@@ -97,7 +97,7 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 		// that and fall through to the HOME fallback below.
 
 		if std::env::var("Walk")
-			.map(|Value| matches!(Value.as_str(), "1" | "true" | "yes" | "on"))
+			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(true)
 			&& let Ok(Cwd) = std::env::current_dir()
 		{

@@ -35,29 +35,25 @@ pub async fn Fn() -> Result<Value, String> {
 		.await
 		.map_err(|Error| format!("update: release body unreadable: {Error}"))?;
 
-	let Tag = Body
-		.get("tag_name")
-		.and_then(Value::as_str)
+	let Tag = M!(Body |> Key("tag_name") |> Texted)
 		.ok_or_else(|| String::from("update: release body has no tag_name"))?;
 
-	let URL = Body.get("html_url").and_then(Value::as_str).unwrap_or("");
+	let URL = M!(Texted(Body, "html_url", ""));
 
-	let Published =
-		Body.get("published_at").and_then(Value::as_str).unwrap_or("");
+	let Published = M!(Texted(Body, "published_at", ""));
 
-	let Assets:Vec<Value> = Body
-		.get("assets")
-		.and_then(Value::as_array)
+	let Assets:Vec<Value> = M!(Body |> Key("assets") |> Listed)
 		.map(|List| {
 			List.iter()
 				.filter_map(|Each| {
-					let Name = Each.get("name")?.as_str()?;
+					let Name = M!(Each |> Key("name") |> Texted)?;
 
-					let URL = Each.get("browser_download_url")?.as_str()?;
+					let URL =
+						M!(Each |> Key("browser_download_url") |> Texted)?;
 
 					Some(serde_json::json!({
 						"name": Name,
-						"size": Each.get("size").and_then(Value::as_u64).unwrap_or(0),
+						"size": M!(Numbered(Each, "size", 0)),
 						"url": URL,
 					}))
 				})

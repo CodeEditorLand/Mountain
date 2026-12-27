@@ -10,26 +10,23 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 		Value::Object(Object) => {
 			for Key in ["href", "external", "value"] {
-				if let Some(Text) = Object.get(Key).and_then(Value::as_str) {
+				if let Some(Text) = M!(Object |> Key(Key) |> Texted) {
 					if !Text.is_empty() {
 						return Some(Text.to_string());
 					}
 				}
 			}
 
-			let Authority =
-				Object.get("authority").and_then(Value::as_str).unwrap_or("");
+			let Authority = M!(Texted(Object, "authority", ""));
 
-			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = M!(Texted(Object, "path", ""));
 
-			let Query =
-				Object.get("query").and_then(Value::as_str).unwrap_or("");
+			let Query = M!(Texted(Object, "query", ""));
 
-			let Fragment =
-				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
+			let Fragment = M!(Texted(Object, "fragment", ""));
 
 			let mut Text =
-				format!("{}:", Object.get("scheme").and_then(Value::as_str)?);
+				format!("{}:", M!(Object |> Key("scheme") |> Texted)?);
 
 			if !Authority.is_empty() {
 				Text.push_str("//");

@@ -76,12 +76,9 @@ pub async fn Fn(
 	let Parsed:Value =
 		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
-	let Message =
-		Parsed.get("message").and_then(Value::as_str).unwrap_or("").to_string();
+	let Message = M!(Owned(Parsed, "message", ""));
 
-	let Item:Option<Value> = Parsed
-		.get("items")
-		.cloned()
+	let Item:Option<Value> = M!(Parsed |> Key("items") |> Clone)
 		.filter(|Value| Value.as_array().is_some_and(|Item| !Item.is_empty()));
 
 	match Environment

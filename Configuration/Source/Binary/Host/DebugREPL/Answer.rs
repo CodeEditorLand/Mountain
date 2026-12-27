@@ -95,8 +95,7 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 				},
 			};
 
-			let Buf =
-				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
+			let Buf = M!(Locked(Buffer::Fn()));
 
 			let From = Buf.len().saturating_sub(Count);
 
@@ -107,8 +106,7 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		},
 
 		"watch" => {
-			let Buf =
-				Buffer::Fn().lock().unwrap_or_else(|Each| Each.into_inner());
+			let Buf = M!(Locked(Buffer::Fn()));
 
 			let Lines:Vec<&str> = Buf.iter().map(String::as_str).collect();
 

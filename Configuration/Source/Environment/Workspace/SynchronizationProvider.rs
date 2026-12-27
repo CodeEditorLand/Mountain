@@ -191,7 +191,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			});
 		}
 
-		let UpdatedAt = Envelope.get("updatedAt").and_then(Value::as_f64);
+		let UpdatedAt = M!(Option_Float(Envelope, "updatedAt"));
 
 		if !UpdatedAt.is_some_and(|Stamp| Stamp.is_finite() && Stamp >= 0.0) {
 			return Err(Error_Common::Enum::IPCError {

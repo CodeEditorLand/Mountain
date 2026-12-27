@@ -27,12 +27,11 @@ pub fn Fn(Components:&Value) -> String { Fn_With(Components, false) }
 
 /// Computes `fsPath`, optionally keeping the drive letter case.
 pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
-	let Scheme = Components.get("scheme").and_then(Value::as_str).unwrap_or("");
+	let Scheme = M!(Texted(Components, "scheme", ""));
 
-	let Authority =
-		Components.get("authority").and_then(Value::as_str).unwrap_or("");
+	let Authority = M!(Texted(Components, "authority", ""));
 
-	let Path = Components.get("path").and_then(Value::as_str).unwrap_or("");
+	let Path = M!(Texted(Components, "path", ""));
 
 	let mut Value_:String;
 

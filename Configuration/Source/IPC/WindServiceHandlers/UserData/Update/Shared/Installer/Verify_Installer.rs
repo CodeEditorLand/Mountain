@@ -65,7 +65,7 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 			)
 		})?;
 
-		let Actual = hex::encode(sha2::Sha256::digest(&Bytes));
+		let Actual = Hosted::Digest::Bytes::Fn(&Bytes);
 
 		if Expected.is_empty() || Actual != Expected {
 			return Err(format!(

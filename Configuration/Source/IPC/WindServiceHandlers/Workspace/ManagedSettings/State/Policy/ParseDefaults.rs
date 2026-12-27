@@ -21,19 +21,10 @@ pub(super) fn Fn(Text:&str, Kind:Kind::Enum) -> Option<Value> {
 	use serde_json::json;
 
 	match Kind {
-		Kind::Enum::Boolean => {
-			match Trimmed.trim_matches('"') {
-				"1" | "true" | "TRUE" | "YES" | "yes" => {
-					Some(Value::Bool(true))
-				},
-
-				"0" | "false" | "FALSE" | "NO" | "no" => {
-					Some(Value::Bool(false))
-				},
-
-				_ => None,
-			}
-		},
+		Kind::Enum::Boolean => Hosted::Text::Flag::Parse(
+			Trimmed.trim_matches('"'),
+		)
+		.map(Value::Bool),
 
 		Kind::Enum::Number => {
 			match Trimmed.parse::<i64>() {

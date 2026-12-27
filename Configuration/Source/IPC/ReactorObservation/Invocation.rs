@@ -87,7 +87,7 @@ impl Token {
 
 	/// Attributes the coverage fallback recorded for this invocation, if any.
 	pub fn ObservedAttributes(&self) -> Option<SpanAttributes> {
-		*self.observed.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+		*M!(Locked(self.observed))
 	}
 
 	/// Mark this invocation handled by the coverage fallback.

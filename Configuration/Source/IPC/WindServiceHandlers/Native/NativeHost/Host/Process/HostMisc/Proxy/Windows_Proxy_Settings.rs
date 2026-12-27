@@ -91,10 +91,7 @@ pub(crate) fn Settings_From_Rows(
 						&& Hex.chars().all(|C| C.is_ascii_hexdigit())
 						&& u64::from_str_radix(Hex, 16).unwrap_or(0) != 0
 				} else {
-					matches!(
-						Data.to_ascii_lowercase().as_str(),
-						"1" | "true" | "yes" | "on"
-					)
+					Hosted::Text::Truthy::Fn(Data)
 				}
 			},
 

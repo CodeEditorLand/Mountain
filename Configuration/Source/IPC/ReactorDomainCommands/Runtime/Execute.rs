@@ -1683,7 +1683,9 @@ fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
 	match url::Url::from_file_path(Path) {
 		Ok(URL) => json!(URL.as_str()),
 
-		Err(_) => json!(format!("file://{}", Path.replace('\\', "/"))),
+		Err(_) => {
+			json!(Hosted::URL::File::Fn(&Hosted::Path::Slash::Fn(Path)))
+		},
 	}
 }
 

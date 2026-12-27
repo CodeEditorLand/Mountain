@@ -26,50 +26,43 @@ pub fn Fn(
 		return;
 	};
 
-	if let Some(Flag) = Fields.get("pinned").and_then(Value::as_bool) {
+	if let Some(Flag) = M!(Fields |> Key("pinned") |> Flagged) {
 		Description.Pinned = Flag;
 	}
 
-	if let Some(Flag) = Fields.get("preRelease").and_then(Value::as_bool) {
+	if let Some(Flag) = M!(Fields |> Key("preRelease") |> Flagged) {
 		Description.PreRelease = Flag;
 	}
 
-	if let Some(Flag) =
-		Fields.get("isApplicationScoped").and_then(Value::as_bool)
-	{
+	if let Some(Flag) = M!(Fields |> Key("isApplicationScoped") |> Flagged) {
 		Description.IsApplicationScoped = Flag;
 	}
 
-	if let Some(Flag) = Fields.get("isMachineScoped").and_then(Value::as_bool) {
+	if let Some(Flag) = M!(Fields |> Key("isMachineScoped") |> Flagged) {
 		Description.IsMachineScoped = Flag;
 	}
 
-	if let Some(Flag) = Fields.get("isWorkspaceScoped").and_then(Value::as_bool)
-	{
+	if let Some(Flag) = M!(Fields |> Key("isWorkspaceScoped") |> Flagged) {
 		Description.IsWorkspaceScoped = Flag;
 	}
 
-	if let Some(Flag) =
-		Fields.get("hasPreReleaseVersion").and_then(Value::as_bool)
-	{
+	if let Some(Flag) = M!(Fields |> Key("hasPreReleaseVersion") |> Flagged) {
 		Description.HasPreReleaseVersion = Flag;
 	}
 
-	if let Some(Text) = Fields.get("publisherId").and_then(Value::as_str) {
+	if let Some(Text) = M!(Fields |> Key("publisherId") |> Texted) {
 		Description.PublisherID = Some(Text.to_string());
 	}
 
-	if let Some(Text) = Fields.get("uuid").and_then(Value::as_str) {
+	if let Some(Text) = M!(Fields |> Key("uuid") |> Texted) {
 		Description.UUID = Some(Text.to_string());
 	}
 
-	if let Some(Number) =
-		Fields.get("installedTimestamp").and_then(Value::as_u64)
-	{
+	if let Some(Number) = M!(Fields |> Key("installedTimestamp") |> Numbered) {
 		Description.InstalledTimestamp = Some(Number);
 	}
 
-	if let Some(Text) = Fields.get("source").and_then(Value::as_str) {
+	if let Some(Text) = M!(Fields |> Key("source") |> Texted) {
 		Description.Source = Some(Text.to_string());
 	}
 

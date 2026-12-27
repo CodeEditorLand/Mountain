@@ -227,8 +227,7 @@ pub(crate) fn StoreRecord(
 
 	Kind:&str,
 ) -> u64 {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	Record(&mut Guard, Owner, Uri, Markers, Truncated, Kind, NowMillis())
 }
@@ -243,8 +242,7 @@ pub(crate) fn StoreQuery(
 
 	Limit:usize,
 ) -> Vec<Entry> {
-	let Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let Guard = M!(Locked(Shared()));
 
 	Query(&Guard, Owners, Uri, SinceSequence, Limit)
 }
@@ -252,8 +250,7 @@ pub(crate) fn StoreQuery(
 /// Clears the process-wide history and resets its sequence counter.
 #[allow(dead_code)]
 pub(crate) fn StoreClear() {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Entries.clear();
 

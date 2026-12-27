@@ -44,15 +44,14 @@ pub async fn Fn(
 	let Parsed:Value =
 		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
-	let CommandID =
-		Parsed.get("command").and_then(Value::as_str).unwrap_or("").to_string();
+	let CommandID = M!(Owned(Parsed, "command", ""));
 
 	// The tile normalizes both shapes to `args`: for the MainThread positional
 	// form it is the full second element (the argument array), and for the
 	// legacy object form it is the whole `arguments` value. Forward it
 	// unchanged; taking only the first element here truncated multi-argument
 	// calls such as `setContext`.
-	let Argument = Parsed.get("args").cloned().unwrap_or(Value::Null);
+	let Argument = M!(Valued(Parsed, "args"));
 
 	match Environment.ExecuteCommand(CommandID, Argument).await {
 		Ok(V) => {

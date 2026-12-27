@@ -83,12 +83,8 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 			},
 
 			("REG_SZ", Kind::Enum::Boolean) => {
-				match Data.trim() {
-					"1" | "true" | "TRUE" => return Some(json!(true)),
-
-					"0" | "false" | "FALSE" => return Some(json!(false)),
-
-					_ => {},
+				if let Some(Flag) = Hosted::Text::Flag::Parse(Data.trim()) {
+					return Some(json!(Flag));
 				}
 			},
 

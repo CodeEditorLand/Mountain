@@ -358,6 +358,7 @@ x509-parser = { workspace = true }
 zip = { workspace = true }
 
 [build-dependencies]
+Hosted = { workspace = true }
 Maintain = { workspace = true }
 Syntactic = { workspace = true }
 oxc_allocator = { workspace = true }

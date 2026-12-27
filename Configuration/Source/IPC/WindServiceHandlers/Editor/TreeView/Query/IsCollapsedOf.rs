@@ -3,11 +3,11 @@
 /// Reads a tree item's collapsed state from `isCollapsed` or the vanilla
 /// `collapsibleState` (1 = collapsed).
 pub(super) fn Fn(Item:&Value) -> bool {
-	if let Some(Collapsed) = Item.get("isCollapsed").and_then(Value::as_bool) {
+	if let Some(Collapsed) = M!(Item |> Key("isCollapsed") |> Flagged) {
 		return Collapsed;
 	}
 
-	Item.get("collapsibleState").and_then(Value::as_u64) == Some(1)
+	M!(Item |> Key("collapsibleState") |> Numbered) == Some(1)
 }
 
 use serde_json::Value;

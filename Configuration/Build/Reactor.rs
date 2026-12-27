@@ -137,7 +137,7 @@ pub(super) fn Fn(
 	let Write_Elapsed = Write_Started.elapsed();
 
 	if std::env::var("LAND_BUILD_TRACE").ok().as_deref() == Some("1") {
-		eprintln!(
+		Hosted::BestEffort_Stderr!(
 			"land-build-reactor: units={} fresh={} transpiled={} written={} removed={} workers={} transpile_ms={} write_ms={} total_ms={}",
 			Units.len(),
 			Units.len() - Stale.len(),

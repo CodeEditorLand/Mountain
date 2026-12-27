@@ -37,9 +37,7 @@ impl FailureRing {
 	}
 
 	/// Lock the ring, recovering a poisoned guard.
-	fn lock(&self) -> MutexGuard<'_, Ring<Failure>> {
-		self.inner.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
-	}
+	fn lock(&self) -> MutexGuard<'_, Ring<Failure>> { M!(Locked(self.inner)) }
 
 	/// Fixed maximum number of retained failure records.
 	pub fn capacity(&self) -> usize { self.lock().capacity() }

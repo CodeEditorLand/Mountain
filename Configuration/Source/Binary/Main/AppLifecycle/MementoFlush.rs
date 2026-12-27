@@ -27,8 +27,7 @@
 pub fn Fn(app_state:&Arc<ApplicationState>) {
 	let Guard = Register(app_state);
 
-	let mut Slot =
-		Registration.lock().unwrap_or_else(|Error| Error.into_inner());
+	let mut Slot = M!(Locked(Registration));
 
 	*Slot = Some(Guard);
 

@@ -35,16 +35,12 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let mut Skipped:Vec<Value> = Vec::new();
 
 	for Entry in {
-		let Eliminated:Vec<Value> = Arguments
-			.get(1)
-			.and_then(Value::as_array)
-			.cloned()
-			.unwrap_or_default();
+		let Eliminated:Vec<Value> =
+			M!(Arguments |> Key(1) |> Listed |> Clone |> Default);
 
 		Eliminated
 	} {
-		let Path =
-			Entry.get("path").and_then(Value::as_str).unwrap_or("").to_string();
+		let Path = M!(Owned(Entry, "path", ""));
 
 		if Path.is_empty() {
 			continue;

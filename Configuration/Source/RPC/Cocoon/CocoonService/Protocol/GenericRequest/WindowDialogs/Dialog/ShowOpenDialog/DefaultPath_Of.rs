@@ -2,7 +2,7 @@
 
 /// Converts the ext-host `defaultUri`/DTO `defaultPath` into a path string.
 pub(crate) fn Fn(Options:&Value) -> Option<String> {
-	if let Some(Path) = Options.get("defaultPath").and_then(Value::as_str) {
+	if let Some(Path) = M!(Options |> Key("defaultPath") |> Texted) {
 		if !Path.is_empty() {
 			return Some(Path.to_string());
 		}
@@ -29,13 +29,13 @@ pub(crate) fn Fn(Options:&Value) -> Option<String> {
 
 	let Map = Raw.as_object()?;
 
-	if let Some(FSPath) = Map.get("fsPath").and_then(Value::as_str) {
+	if let Some(FSPath) = M!(Map |> Key("fsPath") |> Texted) {
 		if !FSPath.is_empty() {
 			return Some(FSPath.to_string());
 		}
 	}
 
-	let Path = Map.get("path").and_then(Value::as_str)?;
+	let Path = M!(Map |> Key("path") |> Texted)?;
 
 	if Path.is_empty() {
 		return None;
@@ -49,7 +49,7 @@ pub(crate) fn Fn(Options:&Value) -> Option<String> {
 		_ => Path,
 	};
 
-	match Map.get("scheme").and_then(Value::as_str) {
+	match M!(Map |> Key("scheme") |> Texted) {
 		Some("file") | None => Some(Normalized.to_string()),
 
 		Some(Scheme) => Some(format!("{}:{}", Scheme, Normalized)),

@@ -15,17 +15,17 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		},
 
 		Value::Object(Map) => {
-			Map.get("options").cloned().unwrap_or_else(|| json!({}))
+			M!(Map |> Key("options") |> Clone).unwrap_or_else(|| json!({}))
 		},
 
 		_ => json!({}),
 	};
 
 	Ok(json!({
-		"cancellable":Options.get("cancellable").and_then(Value::as_bool).unwrap_or(false),
-		"location":Options.get("location").cloned().unwrap_or(json!("notification")),
+		"cancellable":M!(Flagged(Options, "cancellable", false)),
+		"location":M!(Options |> Key("location") |> Clone |> Or(json!("notification"))),
 		"provider":PROVIDER,
-		"title":Options.get("title").and_then(Value::as_str).unwrap_or("").to_string(),
+		"title":M!(Owned(Options, "title", "")),
 	})
 	.to_string())
 }

@@ -69,7 +69,7 @@ pub fn Fn(window:&WebviewWindow<Wry>) {
 	}
 
 	if DebugServer::CocoonEnabled(mode) {
-		eprintln!(
+		Hosted::BestEffort_Stderr!(
 			"[WebkitDebug] Cocoon layer requested (port {}). Cocoon must \
 			 start its own listener.",
 			DebugServer::CocoonPort()

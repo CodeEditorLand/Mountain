@@ -4,7 +4,7 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 
 	*Enabled.get_or_init(|| {
 		match std::env::var(Diagnostics::Trace::Variable_Record::Const) {
-			Ok(Value) => matches!(Value.as_str(), "1" | "true" | "yes" | "on"),
+			Ok(Value) => Hosted::Text::Truthy::Fn(&Value),
 			Err(_) => {
 				cfg!(debug_assertions)
 					&& std::env::var(Diagnostics::Trace::Variable_Trace::Const)

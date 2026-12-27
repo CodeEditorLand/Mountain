@@ -5,8 +5,7 @@ impl StorageWriteDebouncer {
 	/// task, if it is still running, finds an empty slot and writes nothing.
 	pub(crate) async fn FlushNow(&self) {
 		let Item = {
-			let mut Guard =
-				self.Pending.lock().unwrap_or_else(|Error| Error.into_inner());
+			let mut Guard = M!(Locked(self.Pending));
 
 			self.FlushScheduled.store(false, Ordering::Release);
 

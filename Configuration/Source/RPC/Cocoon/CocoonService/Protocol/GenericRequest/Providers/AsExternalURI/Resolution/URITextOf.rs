@@ -20,30 +20,26 @@ pub(super) fn Fn(Value:&Value) -> String {
 			}
 
 			for Key in ["external", "value"] {
-				if let Some(Text) = Map.get(Key).and_then(Value::as_str) {
+				if let Some(Text) = M!(Map |> Key(Key) |> Texted) {
 					if !Text.is_empty() {
 						return Text.to_string();
 					}
 				}
 			}
 
-			let Some(Scheme) = Map
-				.get("scheme")
-				.and_then(Value::as_str)
+			let Some(Scheme) = M!(Map |> Key("scheme") |> Texted)
 				.filter(|Each| !Each.is_empty())
 			else {
 				return String::new();
 			};
 
-			let Authority =
-				Map.get("authority").and_then(Value::as_str).unwrap_or("");
+			let Authority = M!(Texted(Map, "authority", ""));
 
-			let Path = Map.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = M!(Texted(Map, "path", ""));
 
-			let Query = Map.get("query").and_then(Value::as_str).unwrap_or("");
+			let Query = M!(Texted(Map, "query", ""));
 
-			let Fragment =
-				Map.get("fragment").and_then(Value::as_str).unwrap_or("");
+			let Fragment = M!(Texted(Map, "fragment", ""));
 
 			let mut Text = format!("{}:", Scheme);
 

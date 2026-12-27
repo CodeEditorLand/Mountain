@@ -7,7 +7,7 @@ pub(super) fn Fn(Arguments:&[Value], Name:&str, Position:usize) -> String {
 		Some(Value::String(Text)) => Text,
 
 		Some(Value::Object(Map)) => {
-			Map.get("value").and_then(Value::as_str).unwrap_or("").to_string()
+			M!(Owned(Map, "value", ""))
 		},
 
 		Some(Value::Number(Number)) => Number.to_string(),

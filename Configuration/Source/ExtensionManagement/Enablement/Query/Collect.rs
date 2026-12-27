@@ -17,7 +17,7 @@ pub(in crate::ExtensionManagement::Enablement) fn Fn(
 
 		Value::Array(Items) => {
 			for Item in Items {
-				match Item.get("id").and_then(|Each| Each.as_str()) {
+				match M!(Item |> Key("id") |> Texted) {
 					Some(ID) => Out.push(ID.to_lowercase()),
 
 					None => {

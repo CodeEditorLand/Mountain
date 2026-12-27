@@ -44,15 +44,11 @@ fn Shared() -> &'static Mutex<State> {
 }
 
 /// Current cache generation; bumps on every `Invalidate`.
-pub(crate) fn Generation() -> u64 {
-	Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner()).Generation
-}
+pub(crate) fn Generation() -> u64 { M!(Locked(Shared())).Generation }
 
 /// Returns the cached value for `Key`, if present.
 pub(crate) fn Get(Key:u64) -> Option<Value> {
-	Shared()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+	M!(Locked(Shared()))
 		.Entries
 		.iter()
 		.find(|(Stored, _)| *Stored == Key)
@@ -62,8 +58,7 @@ pub(crate) fn Get(Key:u64) -> Option<Value> {
 /// Stores `Cached` under `Key`, replacing an existing entry or evicting the
 /// oldest entry when the cache is full.
 pub(crate) fn Put(Key:u64, Cached:Value) {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	if let Some(Existing) =
 		Guard.Entries.iter_mut().find(|(Stored, _)| *Stored == Key)
@@ -82,8 +77,7 @@ pub(crate) fn Put(Key:u64, Cached:Value) {
 
 /// Drops every cached entry and bumps the generation.
 pub(crate) fn Invalidate() {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Entries.clear();
 

@@ -81,22 +81,18 @@ impl Progress::Trait for MountainEnvironment {
 		if Known {
 			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-update",
-
 				json!({
 					"id": Handle.to_string(),
-					"increment": Report.get("increment").and_then(Value::as_f64).unwrap_or(0.0),
+					"increment": M!(Float(Report, "increment", 0.0)),
 					"message": Message,
 				}),
 			) {
 				crate::dev_log!(
 					"progress",
-
 					"warn: [Progress] sky://notification/progress-update \
 					 emit failed handle={}: {}",
 					Handle,
-
 					Error
 				);
 			}

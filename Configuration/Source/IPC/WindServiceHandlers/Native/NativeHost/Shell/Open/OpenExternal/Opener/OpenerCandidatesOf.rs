@@ -23,7 +23,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 			continue;
 		};
 
-		let Kind = Entry.get("kind").and_then(Value::as_str).unwrap_or("");
+		let Kind = M!(Texted(Entry, "kind", ""));
 
 		if Kind == "uriHandler" {
 			continue;
@@ -44,27 +44,26 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 			continue;
 		}
 
-		let OpenerID = Entry
-			.get("id")
-			.and_then(Value::as_str)
-			.map(str::to_owned)
-			.filter(|ID| !ID.is_empty())
-			.unwrap_or_else(|| Key.clone());
+		let OpenerID = M!(Entry
+			|> Key("id")
+			|> Texted
+			|> Map(str::to_owned))
+		.filter(|ID| !ID.is_empty())
+		.unwrap_or_else(|| Key.clone());
 
 		if Candidates.iter().any(|Each| Each.OpenerID == OpenerID) {
 			continue;
 		}
 
-		let RegisteredAt =
-			Entry.get("registeredAt").and_then(Value::as_u64).unwrap_or(0);
+		let RegisteredAt = M!(Numbered(Entry, "registeredAt", 0));
 
 		Candidates.push(OpenerCandidate::Struct {
 			OpenerID,
 
-			ExtensionID:Entry
-				.get("extensionId")
-				.map(ExtensionIDOf::Fn)
-				.unwrap_or_default(),
+			ExtensionID:M!(Entry
+				|> Key("extensionId")
+				|> Map(ExtensionIDOf::Fn))
+			.unwrap_or_default(),
 
 			RegisteredAt,
 		});

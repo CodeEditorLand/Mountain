@@ -3,8 +3,7 @@
 /// Converts a DAP `Source` into the URI string returned by
 /// `debug:asDebugSourceUri`.
 pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
-	let SourceReference =
-		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
+	let SourceReference = M!(Numbered(Source, "sourceReference", 0));
 
 	if SourceReference > 0 {
 		return json!(format!(
@@ -18,10 +17,8 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 		));
 	}
 
-	let Some(Path) = Source
-		.get("path")
-		.and_then(Value::as_str)
-		.filter(|Text| !Text.is_empty())
+	let Some(Path) =
+		M!(Source |> Key("path") |> Texted).filter(|Text| !Text.is_empty())
 	else {
 		return Value::Null;
 	};
@@ -33,7 +30,9 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 	match url::Url::from_file_path(Path) {
 		Ok(URL) => json!(URL.as_str()),
 
-		Err(_) => json!(format!("file://{}", Path.replace('\\', "/"))),
+		Err(_) => {
+			json!(Hosted::URL::File::Fn(&Hosted::Path::Slash::Fn(Path)))
+		},
 	}
 }
 

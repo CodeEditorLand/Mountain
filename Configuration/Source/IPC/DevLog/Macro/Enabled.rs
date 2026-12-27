@@ -45,7 +45,7 @@ macro_rules! dev_log {
 
 									let Tail = format!("  (x{})", PrevCount);
 
-									let _ = ::std::io::Write::write_fmt(&mut ::std::io::stderr(), ::std::format_args!("{}\n", Tail));
+									::Hosted::BestEffort_Stderr!("{}\n", Tail);
 
 									$crate::IPC::DevLog::Sink::WriteToFile::Fn(&Tail);
 								}
@@ -66,7 +66,7 @@ macro_rules! dev_log {
 
 					let Formatted = format!("[DEV:{}] {}", TagUpper, Aliased);
 
-					let _ = ::std::io::Write::write_fmt(&mut ::std::io::stderr(), ::std::format_args!("{}\n", Formatted));
+					::Hosted::BestEffort_Stderr!("{}\n", Formatted);
 
 					$crate::IPC::DevLog::Sink::WriteToFile::Fn(&Formatted);
 				}
@@ -74,7 +74,7 @@ macro_rules! dev_log {
 
 				let Formatted = format!("[DEV:{}] {}", TagUpper, RawMessage);
 
-				let _ = ::std::io::Write::write_fmt(&mut ::std::io::stderr(), ::std::format_args!("{}\n", Formatted));
+				::Hosted::BestEffort_Stderr!("{}\n", Formatted);
 
 				$crate::IPC::DevLog::Sink::WriteToFile::Fn(&Formatted);
 			}

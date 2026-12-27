@@ -7,24 +7,22 @@ pub fn Fn(Options:&Value) -> Option<String> {
 		Value::String(URI) if !URI.is_empty() => Some(URI.clone()),
 
 		Value::Object(Object) => {
-			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
+			let Scheme = M!(Object |> Key("scheme") |> Texted)?;
 
 			if Scheme.is_empty() {
 				return None;
 			}
 
-			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
+			let Path = M!(Texted(Object, "path", ""));
 
-			let Query =
-				Object.get("query").and_then(Value::as_str).unwrap_or("");
+			let Query = M!(Texted(Object, "query", ""));
 
-			let Fragment =
-				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
+			let Fragment = M!(Texted(Object, "fragment", ""));
 
 			let mut URI = format!(
 				"{}://{}{}",
 				Scheme,
-				Object.get("authority").and_then(Value::as_str).unwrap_or(""),
+				M!(Texted(Object, "authority", "")),
 				Path
 			);
 

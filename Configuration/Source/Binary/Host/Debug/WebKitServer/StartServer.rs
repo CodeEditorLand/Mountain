@@ -16,12 +16,16 @@ pub(super) fn Fn() {
 	let port = DebugServer::MountainPort();
 
 	let listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", port)), l, e, {
-		eprintln!("[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}", port, e);
+		Hosted::BestEffort_Stderr!(
+			"[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}",
+			port,
+			e
+		);
 
 		return;
 	}));
 
-	eprintln!(
+	Hosted::BestEffort_Stderr!(
 		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \
 		 (mode={:?})",
 		port,
@@ -36,7 +40,10 @@ pub(super) fn Fn() {
 				std::thread::spawn(move || {
 					match HandleConnection::Fn(&window_opt, &mut stream) {
 						Err(e) => {
-							eprintln!("[WebkitDebug] Connection error: {}", e);
+							Hosted::BestEffort_Stderr!(
+								"[WebkitDebug] Connection error: {}",
+								e
+							);
 						},
 
 						Ok(_) => {},
@@ -44,7 +51,9 @@ pub(super) fn Fn() {
 				});
 			},
 
-			Err(e) => eprintln!("[WebkitDebug] Accept error: {}", e),
+			Err(e) => {
+				Hosted::BestEffort_Stderr!("[WebkitDebug] Accept error: {}", e)
+			},
 		}
 	}
 }

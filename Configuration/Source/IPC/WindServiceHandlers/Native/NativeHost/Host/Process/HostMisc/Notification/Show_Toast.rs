@@ -5,14 +5,11 @@
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Options = Arguments.first().cloned().unwrap_or(Value::Null);
 
-	let ID =
-		Options.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+	let ID = M!(Owned(Options, "id", ""));
 
-	let Title =
-		Options.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+	let Title = M!(Owned(Options, "title", ""));
 
-	let Body =
-		Options.get("body").and_then(Value::as_str).unwrap_or("").to_string();
+	let Body = M!(Owned(Options, "body", ""));
 
 	// macOS, Windows and Linux: an empty title is acknowledged without invoking
 	// the notification helper, so no banner is shown for an empty toast.

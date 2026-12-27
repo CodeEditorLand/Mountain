@@ -75,7 +75,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 
 	let (Lock, _) = Store();
 
-	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
+	let mut Guard = M!(Locked(Lock));
 
 	if Guard.len() >= Capacity {
 		Guard.pop_front();
@@ -100,7 +100,7 @@ pub fn Begin(Message:String, Title:String, Kind:String) -> u64 {
 pub fn Finish(Id:u64, Outcome:Result<Value, String>) {
 	let (Lock, Signal) = Store();
 
-	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
+	let mut Guard = M!(Locked(Lock));
 
 	if let Some(Entry) = Guard.iter_mut().find(|Each| Each.Id == Id) {
 		match Outcome {
@@ -133,7 +133,7 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
 	let Deadline =
 		std::time::Instant::now() + std::time::Duration::from_millis(Millis);
 
-	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
+	let mut Guard = M!(Locked(Lock));
 
 	loop {
 		let Current = Guard.iter().find(|Each| Each.Id == Id).cloned();
@@ -164,29 +164,21 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Record> {
 pub fn Find(Id:u64) -> Option<Record> {
 	let (Lock, _) = Store();
 
-	Lock.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.iter()
-		.find(|Each| Each.Id == Id)
-		.cloned()
+	M!(Locked(Lock)).iter().find(|Each| Each.Id == Id).cloned()
 }
 
 /// Returns every alert record, oldest first.
 pub fn List() -> Vec<Record> {
 	let (Lock, _) = Store();
 
-	Lock.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.iter()
-		.cloned()
-		.collect()
+	M!(Locked(Lock)).iter().cloned().collect()
 }
 
 /// Returns the most recent alert record, if any.
 pub fn Last() -> Option<Record> {
 	let (Lock, _) = Store();
 
-	Lock.lock().unwrap_or_else(|Each| Each.into_inner()).back().cloned()
+	M!(Locked(Lock)).back().cloned()
 }
 
 /// The ledger storage and its completion signal.

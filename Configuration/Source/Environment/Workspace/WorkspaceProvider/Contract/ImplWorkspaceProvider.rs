@@ -960,7 +960,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 							"uri": (match Url::from_file_path(&path) {
 					Ok(U) => U.to_string(),
 
-					Err(_) => format!("file://{}", path.to_string_lossy()),
+					Err(_) => {
+						Hosted::URL::File::Fn(&path.to_string_lossy())
+					},
 				}),
 							"viewColumn": null,
 						}),

@@ -223,24 +223,15 @@ fn Shared() -> &'static Mutex<RegistryState> {
 }
 
 /// Returns a clone of every registered suppression rule.
-pub(crate) fn All() -> Vec<Rule> {
-	Shared()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner())
-		.Rules
-		.clone()
-}
+pub(crate) fn All() -> Vec<Rule> { M!(Locked(Shared())).Rules.clone() }
 
 /// Monotonic revision of the registered rules; bumps on every change.
-pub(crate) fn Revision() -> u64 {
-	Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner()).Revision
-}
+pub(crate) fn Revision() -> u64 { M!(Locked(Shared())).Revision }
 
 /// Replaces the registered rules with `Rules` and returns the new count.
 #[allow(dead_code)]
 pub(crate) fn Replace(Rules:Vec<Rule>) -> usize {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules = Rules;
 
@@ -252,8 +243,7 @@ pub(crate) fn Replace(Rules:Vec<Rule>) -> usize {
 /// Appends one registered rule and returns the new count.
 #[allow(dead_code)]
 pub(crate) fn Add(Rule:Rule) -> usize {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules.push(Rule);
 
@@ -265,8 +255,7 @@ pub(crate) fn Add(Rule:Rule) -> usize {
 /// Removes every registered rule.
 #[allow(dead_code)]
 pub(crate) fn Clear() {
-	let mut Guard =
-		Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules.clear();
 

@@ -43,7 +43,7 @@ pub fn Register() -> u64 {
 pub fn Complete(Id:u64, Outcome:Result<(Value, bool), String>) {
 	let (Lock, Signal) = Store();
 
-	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
+	let mut Guard = M!(Locked(Lock));
 
 	if let Some(Entry) = Guard.get_mut(&Id) {
 		if matches!(Entry, Slot::Waiting) {
@@ -58,7 +58,7 @@ pub fn Complete(Id:u64, Outcome:Result<(Value, bool), String>) {
 pub fn Cancel(Id:u64) {
 	let (Lock, _) = Store();
 
-	Lock.lock().unwrap_or_else(|Each| Each.into_inner()).remove(&Id);
+	M!(Locked(Lock)).remove(&Id);
 }
 
 /// Waits for slot `Id` to complete, removing it either way.
@@ -68,7 +68,7 @@ pub fn Wait(Id:u64, Millis:u64) -> Option<Result<(Value, bool), String>> {
 	let Deadline =
 		std::time::Instant::now() + std::time::Duration::from_millis(Millis);
 
-	let mut Guard = Lock.lock().unwrap_or_else(|Each| Each.into_inner());
+	let mut Guard = M!(Locked(Lock));
 
 	loop {
 		match Guard.get(&Id) {

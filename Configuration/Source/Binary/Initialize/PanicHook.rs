@@ -62,10 +62,7 @@ pub fn Install() {
 			Message
 		);
 
-		let _ = std::io::Write::write_fmt(
-			&mut std::io::stderr(),
-			format_args!("{}\n", Line),
-		);
+		Hosted::BestEffort_Stderr!("{}\n", Line);
 
 		crate::IPC::DevLog::Sink::WriteToFile::Fn(&Line);
 
@@ -78,10 +75,7 @@ pub fn Install() {
 					Backtrace::force_capture()
 				);
 
-				let _ = std::io::Write::write_fmt(
-					&mut std::io::stderr(),
-					format_args!("{}\n", Text),
-				);
+				Hosted::BestEffort_Stderr!("{}\n", Text);
 
 				crate::IPC::DevLog::Sink::WriteToFile::Fn(&Text);
 

@@ -54,7 +54,8 @@ pub async fn Fn(
 				// Parse the `when` clause once per rule; the parsed
 				// expression feeds both evaluation and specificity.
 				.filter_map(|Rule| {
-					let Clause = Rule.get("when").and_then(|V| V.as_str());
+					let Clause =
+						Hosted::JSON::Field::Str::Fn(Rule, "when");
 
 					let Expression =
 						Clause.and_then(|Clause| deserialize::Parse::Fn(Clause).ok());

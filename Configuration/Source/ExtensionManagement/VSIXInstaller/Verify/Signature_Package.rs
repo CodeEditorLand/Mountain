@@ -58,7 +58,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		)));
 	}
 
-	let ActualPackageSHA256 = hex::encode(Sha256::digest(PackageBytes));
+	let ActualPackageSHA256 = Hosted::Digest::Bytes::Fn(PackageBytes);
 
 	if !ActualPackageSHA256.eq_ignore_ascii_case(&Manifest.PackageSHA256) {
 		return Err(InstallError::Enum::SignaturePackageMismatch(format!(

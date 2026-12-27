@@ -49,8 +49,7 @@ pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 		Ok(_) => {
 			match serde_json::from_str::<serde_json::Value>(Response.trim()) {
 				Ok(Value)
-					if Value.get("ok").and_then(serde_json::Value::as_bool)
-						== Some(true) =>
+					if M!(Value |> Key("ok") |> Flagged) == Some(true) =>
 				{
 					Ok(())
 				},

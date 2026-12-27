@@ -16,20 +16,15 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 				match Row {
 					Value::Object(_) => {
-						let Version = Row
-							.get("version")
-							.and_then(Value::as_str)
-							.unwrap_or(Key.as_str());
+						let Version = M!(Texted(Row, "version", Key.as_str()));
 
 						Push_Candidate::Fn(&mut Out, Version, Row);
 					},
 
 					Value::Array(Rows) => {
 						for Each in Rows {
-							let Version = Each
-								.get("version")
-								.and_then(Value::as_str)
-								.unwrap_or(Key.as_str());
+							let Version =
+								M!(Texted(Each, "version", Key.as_str()));
 
 							Push_Candidate::Fn(&mut Out, Version, Each);
 						}
@@ -50,9 +45,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 		Some(Value::Array(All)) => {
 			for Row in All {
-				if let Some(Version) =
-					Row.get("version").and_then(Value::as_str)
-				{
+				if let Some(Version) = M!(Row |> Key("version") |> Texted) {
 					Push_Candidate::Fn(&mut Out, Version, Row);
 				}
 			}
@@ -62,7 +55,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	}
 
 	if Out.is_empty() {
-		if let Some(Version) = Entry.get("version").and_then(Value::as_str) {
+		if let Some(Version) = M!(Entry |> Key("version") |> Texted) {
 			Push_Candidate::Fn(&mut Out, Version, Entry);
 		}
 	}

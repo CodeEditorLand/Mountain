@@ -11,50 +11,38 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Versions:Vec<Value>,
 ) -> Value {
-	let Icon = Entry
-		.get("files")
-		.and_then(|Files| Files.get("icon"))
-		.and_then(Value::as_str)
-		.unwrap_or("");
+	let Icon = M!(Entry
+		|> Key("files")
+		|> Child("icon")
+		|> Texted
+		|> Or(""));
 
-	let Display =
-		Entry.get("displayName").and_then(Value::as_str).unwrap_or(Name);
+	let Display = M!(Texted(Entry, "displayName", Name));
 
-	let Description =
-		Entry.get("description").and_then(Value::as_str).unwrap_or("");
+	let Description = M!(Texted(Entry, "description", ""));
 
-	let Categories = Entry
-		.get("categories")
-		.and_then(Value::as_array)
-		.cloned()
-		.unwrap_or_default();
+	let Categories =
+		M!(Entry |> Key("categories") |> Listed |> Clone |> Default);
 
-	let Tags = Entry
-		.get("tags")
-		.and_then(Value::as_array)
-		.cloned()
-		.unwrap_or_default();
+	let Tags = M!(Entry |> Key("tags") |> Listed |> Clone |> Default);
 
 	let Updated =
 		Timestamp_Ms::Fn(Entry.get("timestamp").unwrap_or(&Value::Null));
 
-	let Target = Entry
-		.get("targetPlatform")
-		.and_then(Value::as_str)
-		.unwrap_or("universal");
+	let Target = M!(Texted(Entry, "targetPlatform", "universal"));
 
 	json!({
 		"categories": Categories,
 		"description": Description,
 		"displayName": Display,
-		"engine": Entry
-		.get("engines")
-		.and_then(|Engines| Engines.get("vscode"))
-		.and_then(Value::as_str)
-		.unwrap_or(""),
+		"engine": M!(Entry
+		|> Key("engines")
+		|> Child("vscode")
+		|> Texted
+		|> Or("")),
 		"iconUrl": Icon,
 		"identifier": { "id": format!("{Namespace}.{Name}") },
-		"installCount": Entry.get("downloadCount").and_then(Value::as_u64).unwrap_or(0),
+		"installCount": M!(Numbered(Entry, "downloadCount", 0)),
 		"lastUpdated": Updated,
 		"name": Name,
 		"publishedDate": Updated,
@@ -63,7 +51,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			"publisherName": Namespace,
 		},
 		"publisherDisplayName": Namespace,
-		"rating": Entry.get("averageRating").and_then(Value::as_f64).unwrap_or(0.0),
+		"rating": M!(Float(Entry, "averageRating", 0.0)),
 		"shortDescription": Description,
 		"state": 0,
 		"tags": Tags,

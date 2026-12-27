@@ -108,26 +108,19 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 /// preserving its options and applying neutral defaults for absent or
 /// malformed fields.
 fn RestorePayload(Entry:&Value, Handle:String, ViewType:String) -> Value {
-	let Active = Entry.get("active").and_then(Value::as_bool).unwrap_or(false);
+	let Active = M!(Flagged(Entry, "active", false));
 
-	let PanelOptions = Entry
-		.get("panelOptions")
-		.cloned()
+	let PanelOptions = M!(Entry |> Key("panelOptions") |> Clone)
 		.filter(Value::is_object)
 		.unwrap_or_else(|| json!({}));
 
-	let Title =
-		Entry.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+	let Title = M!(Owned(Entry, "title", ""));
 
-	let WebviewOptions = Entry
-		.get("webviewOptions")
-		.cloned()
+	let WebviewOptions = M!(Entry |> Key("webviewOptions") |> Clone)
 		.filter(Value::is_object)
 		.unwrap_or_else(|| json!({}));
 
-	let Position = Entry
-		.get("position")
-		.cloned()
+	let Position = M!(Entry |> Key("position") |> Clone)
 		.filter(|Each| !Each.is_null())
 		.unwrap_or_else(|| json!(0));
 
