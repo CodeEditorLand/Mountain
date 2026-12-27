@@ -26,7 +26,7 @@
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The URI of the document resource being edited.
-	#[serde(rename = "uri", with = "URLSerializationHelper")]
+	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
 	pub URI:Url,
 
 	/// The view type of the custom editor responsible for this document.

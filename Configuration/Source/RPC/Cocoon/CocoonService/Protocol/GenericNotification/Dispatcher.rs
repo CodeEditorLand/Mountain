@@ -306,7 +306,14 @@ pub async fn Fn(
 			}
 
 			#[cfg(not(feature = "ReactorRpc"))]
-			let _ = Outcome;
+			if let Err(Error) = Outcome {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonService] notification '{}' failed: {}",
+					Method,
+					Error
+				);
+			}
 		},
 
 		"deleteSecret" => {
@@ -328,7 +335,14 @@ pub async fn Fn(
 			}
 
 			#[cfg(not(feature = "ReactorRpc"))]
-			let _ = Outcome;
+			if let Err(Error) = Outcome {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonService] notification '{}' failed: {}",
+					Method,
+					Error
+				);
+			}
 		},
 
 		// ---- File system (fire-and-forget write) ----
@@ -378,7 +392,14 @@ pub async fn Fn(
 			}
 
 			#[cfg(not(feature = "ReactorRpc"))]
-			let _ = Outcome;
+			if let Err(Error) = Outcome {
+				dev_log!(
+					"cocoon",
+					"warn: [CocoonService] notification '{}' failed: {}",
+					Method,
+					Error
+				);
+			}
 		},
 
 		_ => {

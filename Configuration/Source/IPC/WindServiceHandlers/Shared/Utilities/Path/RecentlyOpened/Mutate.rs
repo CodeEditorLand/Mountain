@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Ignores read, parse, create-directory, serialise and write failures; it
-//!   returns nothing and reports nothing.
+//! - Ignores read and parse failures; create-directory, serialise and write
+//!   failures are logged at warn and the function returns nothing.
 //! - A concurrent writer can be overwritten; there is no locking.
 
 /// Reads, mutates and writes back `RecentlyOpened.json`.
@@ -37,7 +37,14 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 
 	match Path.parent() {
 		Some(Parent) => {
-			let _ = std::fs::create_dir_all(Parent);
+			if let Err(Error) = std::fs::create_dir_all(Parent) {
+				dev_log!(
+					"workspace",
+					"warn: [RecentlyOpened] create_dir_all failed for {}: {}",
+					Parent.display(),
+					Error
+				);
+			}
 		},
 
 		None => {},
@@ -45,11 +52,26 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 
 	match serde_json::to_vec_pretty(&Value::Object(Parsed)) {
 		Ok(Serialised) => {
-			let _ = std::fs::write(&Path, Serialised);
+			if let Err(Error) = std::fs::write(&Path, Serialised) {
+				dev_log!(
+					"workspace",
+					"warn: [RecentlyOpened] write failed for {}: {}",
+					Path.display(),
+					Error
+				);
+			}
 		},
 
-		Err(_) => {},
+		Err(Error) => {
+			dev_log!(
+				"workspace",
+				"warn: [RecentlyOpened] serialize failed: {}",
+				Error
+			);
+		},
 	}
 }
 
 use serde_json::{Value, json};
+
+use crate::dev_log;

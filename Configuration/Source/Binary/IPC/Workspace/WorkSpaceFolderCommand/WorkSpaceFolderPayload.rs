@@ -17,6 +17,7 @@ pub mod ImplFrom;
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// Directory URL (`file://...`) for the folder.
+	#[serde(rename = "uri", alias = "uRI")]
 	pub URI:String,
 
 	/// Display name (last path component, or the raw input as fallback).
@@ -27,3 +28,6 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
+#[cfg(test)]
+mod Test;

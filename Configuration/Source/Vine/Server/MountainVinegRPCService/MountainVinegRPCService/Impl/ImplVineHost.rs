@@ -158,12 +158,22 @@ impl Vine::Host::VineHost::Trait for Struct {
 		let RunTime = self.RunTime.clone();
 
 		tauri::async_runtime::spawn(async move {
-			let _ = crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
-				RunTime,
+			if let Err(Error) =
+				crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
+					RunTime,
 
-				vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
-			)
-			.await;
+					vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
+				)
+				.await
+			{
+				crate::dev_log!(
+					"terminal",
+					"warn: [Vine] SpawnSendTextToTerminal failed for terminal \
+					 {}: {}",
+					TerminalID,
+					Error
+				);
+			}
 		});
 	}
 
@@ -171,13 +181,22 @@ impl Vine::Host::VineHost::Trait for Struct {
 		let RunTime = self.RunTime.clone();
 
 		tauri::async_runtime::spawn(async move {
-			let _ =
+			if let Err(Error) =
 				crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
 					RunTime,
 
 					vec![serde_json::json!(TerminalID)],
 				)
-				.await;
+				.await
+			{
+				crate::dev_log!(
+					"terminal",
+					"warn: [Vine] SpawnDisposeTerminal failed for terminal {}: \
+					 {}",
+					TerminalID,
+					Error
+				);
+			}
 		});
 	}
 

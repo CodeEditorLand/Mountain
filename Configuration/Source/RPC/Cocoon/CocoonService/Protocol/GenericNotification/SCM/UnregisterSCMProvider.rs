@@ -15,7 +15,7 @@
 //! - Does not verify that the handle names an SCM provider; an explicit handle
 //!   is accepted even when `scmId` is empty, and the event carries an empty
 //!   `scmId`.
-//! - A `DisposeSourceControl` failure is ignored; the renderer event still
+//! - A `DisposeSourceControl` failure is logged and the renderer event still
 //!   fires.
 //! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
 //!   outcome and counts it with a bounded failed-emit gap under
@@ -54,7 +54,15 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.UnregisterProvider(Handle)
 		.await;
 
-	let _ = Environment.DisposeSourceControl(Handle).await;
+	if let Err(Error) = Environment.DisposeSourceControl(Handle).await {
+		dev_log!(
+			"provider-register",
+			"warn: [ProviderUnregister] scm DisposeSourceControl failed for \
+			 handle {}: {:?}",
+			Handle,
+			Error
+		);
+	}
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,

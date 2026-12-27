@@ -59,7 +59,14 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 
 	match Path.parent() {
 		Some(Parent) => {
-			let _ = std::fs::create_dir_all(Parent);
+			if let Err(Error) = std::fs::create_dir_all(Parent) {
+				dev_log!(
+					"workspace",
+					"warn: [RecentlyOpened] create_dir_all failed for {}: {}",
+					Parent.display(),
+					Error
+				);
+			}
 		},
 
 		None => {},
@@ -67,10 +74,23 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 
 	match serde_json::to_vec_pretty(&serde_json::Value::Object(Current)) {
 		Ok(Serialised) => {
-			let _ = std::fs::write(&Path, Serialised);
+			if let Err(Error) = std::fs::write(&Path, Serialised) {
+				dev_log!(
+					"workspace",
+					"warn: [RecentlyOpened] write failed for {}: {}",
+					Path.display(),
+					Error
+				);
+			}
 		},
 
-		Err(_) => {},
+		Err(Error) => {
+			dev_log!(
+				"workspace",
+				"warn: [RecentlyOpened] serialize failed: {}",
+				Error
+			);
+		},
 	}
 }
 

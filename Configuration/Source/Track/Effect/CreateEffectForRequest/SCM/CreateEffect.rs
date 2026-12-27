@@ -67,9 +67,18 @@ pub fn Fn<R:Runtime>(
 				let Update = ValAt(&Parameters, 1);
 
 				if Update.is_object() {
-					let _ = provider
+					if let Err(Error) = provider
 						.UpdateSourceControl(Handle, Update.clone())
-						.await;
+						.await
+					{
+						dev_log!(
+							"scm",
+							"warn: [SCM] UpdateSourceControl failed for \
+							 handle {}: {:?}",
+							Handle,
+							Error
+						);
+					}
 				}
 
 				let Result = super::Transport::Command::Fn(
@@ -217,7 +226,16 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let _ = provider.DisposeSourceControl(Handle).await;
+				if let Err(Error) = provider.DisposeSourceControl(Handle).await
+				{
+					dev_log!(
+						"scm",
+						"warn: [SCM] DisposeSourceControl failed for handle \
+						 {}: {:?}",
+						Handle,
+						Error
+					);
+				}
 
 				super::Replay::Forget(Handle);
 

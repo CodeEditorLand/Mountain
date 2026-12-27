@@ -63,7 +63,8 @@ pub struct Struct {
 	#[serde(
 		default,
 		skip_serializing_if = "String::is_empty",
-		rename = "html"
+		rename = "html",
+		alias = "hTML"
 	)]
 	pub HTML:String,
 }

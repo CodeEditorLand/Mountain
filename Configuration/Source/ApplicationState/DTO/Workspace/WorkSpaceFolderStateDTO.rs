@@ -29,7 +29,7 @@
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The URI of the folder.
-	#[serde(rename = "uri", with = "URLSerializationHelper")]
+	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
 	pub URI:Url,
 
 	/// The display name of the folder.

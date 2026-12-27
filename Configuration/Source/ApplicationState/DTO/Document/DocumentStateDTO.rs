@@ -43,7 +43,7 @@
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	/// The unique resource identifier for this document.
-	#[serde(rename = "uri", with = "URLSerializationHelper")]
+	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
 	pub URI:Url,
 
 	/// The VS Code language identifier (e.g., "rust", "typescript").
@@ -57,7 +57,7 @@ pub struct Struct {
 	pub Lines:Vec<String>,
 
 	/// The detected end-of-line sequence (e.g., `\n` or `\r\n`).
-	#[serde(rename = "eol")]
+	#[serde(rename = "eol", alias = "eOL")]
 	pub EOL:String,
 
 	/// A flag indicating if the in-memory version has unsaved changes.

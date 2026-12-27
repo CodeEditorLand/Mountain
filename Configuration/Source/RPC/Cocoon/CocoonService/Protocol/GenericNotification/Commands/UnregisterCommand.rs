@@ -11,22 +11,31 @@
 //!
 //! ## Limits
 //!
-//! - Does not report unregister failures: the awaited result is discarded (`let
-//!   _ =`).
+//! - Does not propagate unregister failures: errors are logged at warn and the
+//!   function returns `()`.
 
-/// Unregisters a command from notification parameters, discarding the result.
+/// Unregisters a command from notification parameters, logging any failure.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let SideCar = super::SideCarOf::Fn(&Params);
 
-	let _ = Environment
-		.UnregisterCommand(
-			SideCar,
-			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
-		)
-		.await;
+	let CommandID = M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic);
+
+	match Environment.UnregisterCommand(SideCar, CommandID.clone()).await {
+		Ok(()) => {},
+
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] notification: unregisterCommand '{}' \
+				 failed: {:?}",
+				CommandID,
+				Error
+			)
+		},
+	}
 }
 
 use serde_json::Value;
 use Common::Command::{Executor, Executor::Trait as _};
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

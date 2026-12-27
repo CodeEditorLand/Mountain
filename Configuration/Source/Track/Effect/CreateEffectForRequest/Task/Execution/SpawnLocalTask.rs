@@ -95,7 +95,15 @@ async fn MatchAndPublish(
 	for (Owner, Entries) in
 		super::TaskProblemDiagnostics::Entries(BaseDir, &AllProblems, &Affected)
 	{
-		let _ = Diagnostics.SetDiagnostics(Owner, Entries).await;
+		if let Err(Error) = Diagnostics.SetDiagnostics(Owner, Entries).await {
+			crate::dev_log!(
+				"tasks",
+				"warn: [Task] publishing problem diagnostics for '{}' failed: \
+				 {:?}",
+				Owner,
+				Error
+			);
+		}
 	}
 }
 

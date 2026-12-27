@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not report provider failures: the spawned task discards the `Result`.
+//! - Does not propagate provider failures: the spawned task logs them at warn.
 //! - A missing or non-array `entries` is forwarded and rejected by the provider
 //!   (the renderer receives no diagnostics for that call).
 
@@ -26,7 +26,14 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Environment = Environment.clone();
 
 	tauri::async_runtime::spawn(async move {
-		let _ = Environment.SetDiagnostics(Owner, Entries).await;
+		if let Err(Error) = Environment.SetDiagnostics(Owner, Entries).await {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonService] markers.change SetDiagnostics failed: \
+				 {:?}",
+				Error
+			);
+		}
 
 		use Common::{Diagnostic, Diagnostic::Manager::Trait as _};
 	});
@@ -34,4 +41,4 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 use serde_json::Value;
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

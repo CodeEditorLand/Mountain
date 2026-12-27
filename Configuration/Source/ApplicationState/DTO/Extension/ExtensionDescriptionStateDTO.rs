@@ -108,7 +108,12 @@ pub struct Struct {
 
 	// --- Type & Flags ---
 	/// Module type: commonjs or esm
-	#[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+	#[serde(
+		rename = "type",
+		alias = "moduleType",
+		default,
+		skip_serializing_if = "Option::is_none"
+	)]
 	pub ModuleType:Option<String>,
 
 	/// Whether this is a built-in extension (not in package.json, set by
@@ -268,11 +273,16 @@ pub struct Struct {
 
 	/// Marketplace publisher id when known.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
-	#[serde(rename = "publisherId")]
+	#[serde(rename = "publisherId", alias = "publisherID")]
 	pub PublisherID:Option<String>,
 
 	/// Canonical extension UUID when known.
-	#[serde(default, skip_serializing_if = "Option::is_none", rename = "uuid")]
+	#[serde(
+		default,
+		skip_serializing_if = "Option::is_none",
+		rename = "uuid",
+		alias = "uUID"
+	)]
 	pub UUID:Option<String>,
 
 	/// Manifest validation results (`[[severity, message], ...]`) when known.

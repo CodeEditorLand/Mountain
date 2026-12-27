@@ -14,8 +14,10 @@
 //! - `setValue(shared, extensionId, value)` replaces the scope's memento state
 //!   and sends `ExtHostStorage$acceptValue` (`{ shared, key: extensionId,
 //!   value: <raw JSON text> }`) to Cocoon so the ext host's memento cache and
-//!   `onDidChangeStorage` listeners observe the write. A failed notification is
-//!   logged and does not fail the write.
+//!   `onDidChangeStorage` listeners observe the write. A failed write is
+//!   returned as an error and the acceptance notification is not sent, so the
+//!   ext host never observes an unpersisted value; a failed notification after
+//!   a successful write is logged and does not fail the write.
 //! - Refuses a method outside those three by returning `None` (mechanism:
 //!   `match` in `Matches::Fn` and `CreateEffect::Fn`).
 //! - Refuses a failed bulk read by returning `[]` (mechanism: `match` on
@@ -100,7 +102,15 @@ pub fn Fn<R:Runtime>(
 							None => Ok(json!([])),
 						}
 					},
-					Err(_) => Ok(json!([])),
+					Err(Error) => {
+						dev_log!(
+							"storage",
+							"warn: [Storage] Storage.GetItems failed: {:?}",
+							Error
+						);
+
+						Ok(json!([]))
+					},
 				}
 			})
 		},
@@ -147,11 +157,11 @@ pub fn Fn<R:Runtime>(
 
 				let value = Parameters.get(2).cloned().unwrap_or(json!({}));
 
-				let _ = M!(provider
+				M!(provider
 					.SetAllStorage(shared, value.clone())
 					.await
 					.map(|_| json!(null))
-					|> Text);
+					|> Text)?;
 
 				let RawState = match &value {
 					Value::String(Text) => Text.clone(),
@@ -236,10 +246,13 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::Runtime;
 
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::{
-		Flag::BoolAt::Fn as BoolAt,
-		Text::StringAt::Fn as StringAt,
+use crate::{
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::{
+			Flag::BoolAt::Fn as BoolAt,
+			Text::StringAt::Fn as StringAt,
+		},
+		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
-	MappedEffectType::MappedEffect::Type as MappedEffect,
+	dev_log,
 };
