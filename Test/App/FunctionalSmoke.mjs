@@ -598,8 +598,8 @@ function pfSidebarTitle() {
 const repl = new Repl(opts.port);
 let cdp = null;
 const S = {
-  replPid: null, scratchDir: null, tempFiles: new Set(), trackedUris: new Map(), // uri -> basename
-  createdTerminalIds: new Set(), createdTerminalPids: new Set(), panelVisibleBefore: null, initialSidebar: null,
+  replPid: null, scratchDir: null, tempFiles: new Set(), trackedURIs: new Map(), // uri -> basename
+  createdTerminalIDs: new Set(), createdTerminalPIDs: new Set(), panelVisibleBefore: null, initialSidebar: null,
   alertTitle: null, settingsOpened: false, dialogScript: null, scratchLabel: null, readyState: null, gates: null,
 };
 const checks = [];
@@ -680,7 +680,7 @@ async function waitForActiveFile(filePath, timeoutMs = 6000) {
 }
 async function openFileViaCommand(filePath, track = true) {
   const uri = pathToFileURL(filePath).href;
-  if (track) S.trackedUris.set(uri, path.basename(filePath));
+  if (track) S.trackedURIs.set(uri, path.basename(filePath));
   const reply = await repl.ui('vscode.open', [uri], 15000);
   const waited = await waitForActiveFile(filePath, 6000);
   return { uri, reply, waited, state: await editorState() };
@@ -899,7 +899,7 @@ defineCheck('extensions.builtin-count', 'extensions', 'Scanned built-in extensio
   if (!ex.ok) throw new Error('extensions snapshot failed: ' + JSON.stringify(ex.error));
   const ids = Object.keys(ex.json.scanned || {}); const builtin = ids.filter(id => ex.json.scanned[id]?.isBuiltin);
   const scan = (ex.json.scan_paths || []).map(p => ({ path: p, exists: fs.existsSync(p), entries: fs.existsSync(p) ? fs.readdirSync(p).slice(0, 20) : [] }));
-  return { pass: ex.json.count > 0 && builtin.length > 0, evidence: { count: ex.json.count, scannedIds: ids.length, builtinCount: builtin.length, builtinSample: builtin.slice(0, 15), scanPaths: scan, registeredCommandsCount: (ex.json.registered_commands || []).length, extensionIcons: (ex.json.extension_icons || []).length }, dependsOn: ['built-in extension directories/resources packaged under the Full package', 'Mountain extension scan'], owner: 'built-in extensions / packaging' };
+  return { pass: ex.json.count > 0 && builtin.length > 0, evidence: { count: ex.json.count, scannedIDs: ids.length, builtinCount: builtin.length, builtinSample: builtin.slice(0, 15), scanPaths: scan, registeredCommandsCount: (ex.json.registered_commands || []).length, extensionIcons: (ex.json.extension_icons || []).length }, dependsOn: ['built-in extension directories/resources packaged under the Full package', 'Mountain extension scan'], owner: 'built-in extensions / packaging' };
 }, { quick: true, owner: 'built-in extensions / packaging' });
 
 defineCheck('extensions.user-discovery', 'extensions', 'User extension dir ~/.fcd/extensions is scanned and its extensions discovered', async () => {
@@ -1195,7 +1195,7 @@ defineCheck('explorer.open-file', 'editor', 'Clicking README.md in Explorer open
   // its label carries the workspace-folder scope class `scratch-name-dir-icon` (and aria-level=1).
   const row = rows.find(x => x.name === 'README.md' && /scratch-name-dir-icon/.test(x.labelClass || '')) || rows.find(x => x.name === 'README.md' && x.ariaLevel === '1') || rows.find(x => /README\.md/i.test(x.name) && !/benchmarks-name-dir-icon|tests-name-dir-icon|land-name-dir-icon|docs-name-dir-icon/.test(x.labelClass || ''));
   if (!row) return { pass: false, evidence: { rows: rows.map(x => x.name).slice(0, 20) }, note: 'README.md row not found in Explorer' };
-  S.trackedUris.set(pathToFileURL(readme).href, 'README.md');
+  S.trackedURIs.set(pathToFileURL(readme).href, 'README.md');
   await clickAt(row.x, row.y);
   const w = await waitForActiveFile(readme, 6000); const st = await editorState();
   const disk = fs.readFileSync(readme, 'utf8');
@@ -1207,7 +1207,7 @@ defineCheck('explorer.open-file', 'editor', 'Clicking README.md in Explorer open
 defineCheck('quickopen.open-file', 'editor', 'Quick Open (workbench.action.quickOpen) filters and opens README.md', async () => {
   await ensureQuickClosed(); await ensureMenusClosed();
   const readme = path.join(S.scratchDir, 'README.md'); const readmeUri = pathToFileURL(readme).href;
-  S.trackedUris.set(readmeUri, 'README.md');
+  S.trackedURIs.set(readmeUri, 'README.md');
   const open = await repl.ui('workbench.action.quickOpen', undefined, 10000);
   const vis = await poll(() => quickState(), q => q.visible, 4000, 200);
   if (!vis.ok) return { pass: false, evidence: { openReply: open, quick: vis.value } };
@@ -1276,7 +1276,7 @@ defineCheck('editor.keyboard-input', 'editor', 'Real CDP keyboard input (EditCon
   const pass = focus.focused && attempt.ok;
   let cleaned = false;
   try { await repl.ui('workbench.action.files.revert', undefined, 8000); await sleep(300); await closeActiveViaCommand(); await sleep(200); const tabs = await cdp.evalFn(pfEditorTabs); cleaned = !tabs.some(t => String(t.label || '') === path.basename(file)); } catch { /* leave to final cleanup */ }
-  if (cleaned) { try { fs.rmSync(file, { force: true }); } catch { /* ignore */ } S.tempFiles.delete(file); S.trackedUris.delete(pathToFileURL(file).href); }
+  if (cleaned) { try { fs.rmSync(file, { force: true }); } catch { /* ignore */ } S.tempFiles.delete(file); S.trackedURIs.delete(pathToFileURL(file).href); }
   return { pass, evidence: {
     focus, marker, inputMethod: attempt.method, modelUpdated: attempt.ok, sendErr: attempt.sendErr,
     before: attempt.before,
@@ -1390,9 +1390,9 @@ defineCheck('lsp.completion', 'lsp', 'Trigger Suggest on src/index.ts offers com
   // (observed: a leftover LAND_SMOKE_SAVED_* marker). A real LSP completion requires the language id to be typescript
   // and at least one suggestion label that is not one of this suite's temp markers.
   const labels = v.suggestLabels || [];
-  const realLsp = r.ok && v.lang === 'typescript' && labels.length > 0 && !labels.every(l => /LAND_SMOKE/i.test(l));
+  const realLSP = r.ok && v.lang === 'typescript' && labels.length > 0 && !labels.every(l => /LAND_SMOKE/i.test(l));
   await pressEscape(); await sleep(250);
-  return { pass: setup.ok && reply.ok && realLsp, evidence: { setup, reply, lang: v.lang ?? null, suggestVisible: !!v.suggestVisible, suggestLabels: labels, suggests: v.suggests || [], realLsp, activeElement: v.activeElement }, dependsOn: ['TypeScript language service via built-in extensions / Cocoon LSP'], owner: 'LSP / built-in extensions' };
+  return { pass: setup.ok && reply.ok && realLSP, evidence: { setup, reply, lang: v.lang ?? null, suggestVisible: !!v.suggestVisible, suggestLabels: labels, suggests: v.suggests || [], realLSP, activeElement: v.activeElement }, dependsOn: ['TypeScript language service via built-in extensions / Cocoon LSP'], owner: 'LSP / built-in extensions' };
 }, { owner: 'LSP / built-in extensions' });
 
 defineCheck('lsp.diagnostics', 'lsp', 'TypeScript and JSON syntax/type errors produce diagnostics', async () => {
@@ -1428,7 +1428,7 @@ defineCheck('terminal.create-output', 'terminal', 'Integrated terminal creates a
   const created = await repl.ui('workbench.action.terminal.new', undefined, 20000);
   const inst = await poll(terminalInstances, list => list.length > before.length && list.some(i => i.pid), 9000, 350);
   const list = inst.value || []; const ours = list.find(i => !before.some(b => b.id === i.id)) || null;
-  if (ours) { S.createdTerminalIds.add(ours.id); if (ours.pid) S.createdTerminalPids.add(ours.pid); }
+  if (ours) { S.createdTerminalIDs.add(ours.id); if (ours.pid) S.createdTerminalPIDs.add(ours.pid); }
   const dom0 = await cdp.evalFn(pfTerminalDom);
   let sendReply = null;
   if (ours) sendReply = await repl.ui('workbench.action.terminal.sendSequence', [{ text: `echo ${marker}\r` }], 15000);
@@ -1439,17 +1439,17 @@ defineCheck('terminal.create-output', 'terminal', 'Integrated terminal creates a
 }, { owner: 'terminal / Sky-Mountain pty bridge' });
 
 defineCheck('terminal.kill-reaps', 'terminal', 'Killing the smoke terminal removes the instance and reaps its pty process', async () => {
-  const ids = [...S.createdTerminalIds]; if (ids.length === 0) return { skip: true, note: 'no terminal was created by the previous check' };
+  const ids = [...S.createdTerminalIDs]; if (ids.length === 0) return { skip: true, note: 'no terminal was created by the previous check' };
   const before = await terminalInstances(); const ours = before.find(i => ids.includes(i.id)) || null;
   const killReply = await repl.ui('workbench.action.terminal.kill', undefined, 12000);
   await sleep(2000);
   const after = await terminalInstances(); const stillInstance = after.some(i => ids.includes(i.id));
-  const leakedPids = []; for (const pid of S.createdTerminalPids) if (isPidAlive(pid)) leakedPids.push(pid);
+  const leakedPIDs = []; for (const pid of S.createdTerminalPIDs) if (isPidAlive(pid)) leakedPIDs.push(pid);
   const forced = [];
-  for (const pid of leakedPids) { try { process.kill(pid); forced.push(pid); } catch (e) { /* ignore */ } }
+  for (const pid of leakedPIDs) { try { process.kill(pid); forced.push(pid); } catch (e) { /* ignore */ } }
   await sleep(500);
-  const stillAlive = leakedPids.filter(pid => isPidAlive(pid));
-  return { pass: killReply.ok && !stillInstance && leakedPids.length === 0, evidence: { killReply, instanceBefore: ours, instancesAfter: after, leakedPids, forcedKilledPids: forced, stillAliveAfterForce: stillAlive }, dependsOn: ['terminal dispose must terminate the spawned pty process'], owner: 'terminal / localPty process lifecycle' };
+  const stillAlive = leakedPIDs.filter(pid => isPidAlive(pid));
+  return { pass: killReply.ok && !stillInstance && leakedPIDs.length === 0, evidence: { killReply, instanceBefore: ours, instancesAfter: after, leakedPIDs, forcedKilledPIDs: forced, stillAliveAfterForce: stillAlive }, dependsOn: ['terminal dispose must terminate the spawned pty process'], owner: 'terminal / localPty process lifecycle' };
 }, { owner: 'terminal / localPty process lifecycle' });
 
 defineCheck('tasks.list', 'tasks', 'TaskService.getWorkspaceTasks resolves with the scratch .vscode/tasks.json tasks', async () => {
@@ -1518,7 +1518,7 @@ defineCheck('tasks.run-scratch', 'tasks', 'Scratch: run JS tests task executes a
   const reply = await repl.ui('workbench.action.tasks.runTask', ['Scratch: run JS tests'], 15000);
   const inst = await poll(terminalInstances, list => list.some(i => !before.some(b => b.id === i.id)), 8000, 350);
   const ours = (inst.value || []).find(i => !before.some(b => b.id === i.id)) || null;
-  if (ours) { S.createdTerminalIds.add(ours.id); if (ours.pid) S.createdTerminalPids.add(ours.pid); }
+  if (ours) { S.createdTerminalIDs.add(ours.id); if (ours.pid) S.createdTerminalPIDs.add(ours.pid); }
   const seen = ours ? await poll(async () => { const buf = await terminalBuffer(ours.id); const dom = await cdp.evalFn(pfTerminalDom); const text = JSON.stringify(buf) + ' ' + JSON.stringify(dom); return { buffer: buf.buffer, domRows: (dom.rows || []).slice(-8), passed: /All selected tests passed|PASS: JavaScript tests|pass \d+|tests \d+|# pass|✔|ok \d+/i.test(text) }; }, v => v.passed, 15000, 600) : { ok: false, value: null };
   const pass = reply.ok && !!ours && seen.ok;
   return { pass, evidence: { reply, instance: ours, output: seen.value || null }, dependsOn: ['task execution + task terminal + output'], owner: 'tasks agent / task execution' };
@@ -1615,7 +1615,7 @@ async function cleanup() {
   await step('close-tracked-editors', async () => {
     if (!cdp || !cdp.attached) return { skipped: 'cdp unavailable' };
     const closed = []; const failed = [];
-    for (const [uri, base] of [...S.trackedUris.entries()].sort((a, b) => (a[1] === 'README.md' ? 1 : 0) - (b[1] === 'README.md' ? 1 : 0))) {
+    for (const [uri, base] of [...S.trackedURIs.entries()].sort((a, b) => (a[1] === 'README.md' ? 1 : 0) - (b[1] === 'README.md' ? 1 : 0))) {
       const p = uriPath(uri); if (!p) continue;
       let ok = false; try { ok = await closeEditorFile(p); } catch (e) { failed.push({ base, error: String(e.message || e) }); continue; }
       closed.push({ base, ok }); if (!ok) failed.push({ base });
@@ -1625,7 +1625,7 @@ async function cleanup() {
   });
   // 3. Kill terminals created by this suite and reap leaked pty processes.
   await step('terminals', async () => {
-    const created = [...S.createdTerminalIds]; const pids = [...S.createdTerminalPids]; const result = { createdIds: created, pids, killedInstances: [], leakedPids: [], forcedKilledPids: [] };
+    const created = [...S.createdTerminalIDs]; const pids = [...S.createdTerminalPIDs]; const result = { createdIDs: created, pids, killedInstances: [], leakedPIDs: [], forcedKilledPIDs: [] };
     if (created.length > 0) {
       try {
         const list = await terminalInstances();
@@ -1635,7 +1635,7 @@ async function cleanup() {
         await sleep(800);
       } catch (e) { result.error = String(e.message || e); }
     }
-    for (const pid of pids) if (isPidAlive(pid)) { result.leakedPids.push(pid); try { process.kill(pid); result.forcedKilledPids.push(pid); } catch (e) { result.forceError = String(e.message || e); } }
+    for (const pid of pids) if (isPidAlive(pid)) { result.leakedPIDs.push(pid); try { process.kill(pid); result.forcedKilledPIDs.push(pid); } catch (e) { result.forceError = String(e.message || e); } }
     await sleep(400);
     result.stillAlive = pids.filter(pid => isPidAlive(pid));
     try { result.instancesAfter = await terminalInstances(); } catch { /* ignore */ }
@@ -1678,15 +1678,15 @@ async function cleanup() {
   await step('residual', async () => {
     const residual = {};
     residual.tempFilesRemaining = [...S.tempFiles].filter(f => fs.existsSync(f)).map(f => path.basename(f));
-    residual.leakedPidsAlive = [...S.createdTerminalPids].filter(pid => isPidAlive(pid));
+    residual.leakedPIDsAlive = [...S.createdTerminalPIDs].filter(pid => isPidAlive(pid));
     residual.dialogScriptRemaining = !!(S.dialogScript && fs.existsSync(S.dialogScript));
     if (cdp && cdp.attached) {
       try { residual.overlays = await cdp.evalFn(pfVisibleOverlays); } catch (e) { residual.overlaysError = String(e.message || e); }
-      try { residual.tabs = await cdp.evalFn(pfEditorTabs); residual.ourTabsRemaining = residual.tabs.filter(t => [...S.trackedUris.values()].includes(String(t.label || '')) || /^\.land-smoke-/.test(String(t.label || ''))).map(t => t.label); } catch (e) { residual.tabsError = String(e.message || e); }
+      try { residual.tabs = await cdp.evalFn(pfEditorTabs); residual.ourTabsRemaining = residual.tabs.filter(t => [...S.trackedURIs.values()].includes(String(t.label || '')) || /^\.land-smoke-/.test(String(t.label || ''))).map(t => t.label); } catch (e) { residual.tabsError = String(e.message || e); }
       try { residual.settingsEditorOpen = await cdp.evalFn(() => !!document.querySelector('.settings-editor')); } catch { /* ignore */ }
     }
     if (isWin && S.replPid) { try { residual.dialogsRemaining = (await listDialogs(`Land Smoke ${STAMP}`)).dialogs.length; } catch { /* ignore */ } }
-    try { const list = await terminalInstances(); residual.ourTerminalsRemaining = list.filter(i => S.createdTerminalIds.has(i.id)).map(i => i.id); } catch { /* ignore */ }
+    try { const list = await terminalInstances(); residual.ourTerminalsRemaining = list.filter(i => S.createdTerminalIDs.has(i.id)).map(i => i.id); } catch { /* ignore */ }
     return residual;
   });
   return info;
@@ -1734,7 +1734,7 @@ async function main() {
     const overlays = res.overlays || {};
     const residualProblems = [];
     if ((res.tempFilesRemaining || []).length) residualProblems.push('temp files remain: ' + res.tempFilesRemaining.join(','));
-    if ((res.leakedPidsAlive || []).length) residualProblems.push('terminal pids alive: ' + res.leakedPidsAlive.join(','));
+    if ((res.leakedPIDsAlive || []).length) residualProblems.push('terminal pids alive: ' + res.leakedPIDsAlive.join(','));
     if ((res.ourTabsRemaining || []).length) residualProblems.push('our editor tabs remain: ' + res.ourTabsRemaining.join(','));
     if (res.dialogScriptRemaining) residualProblems.push('dialog helper script remains');
     if (res.overlays && (overlays.quickInput || overlays.menus > 0 || overlays.find > 0 || overlays.suggest > 0)) residualProblems.push('overlay remains: ' + JSON.stringify(overlays));

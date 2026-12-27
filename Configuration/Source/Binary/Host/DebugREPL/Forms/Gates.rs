@@ -107,7 +107,7 @@ Reported!(
 	"ReactorParity",
 	"ReactorSchema",
 	"ReactorConformance",
-	"ReactorRpc",
+	"ReactorRPC",
 	"ReactorProviders",
 	"ReactorLifecycle",
 	"ReactorTestProvider",

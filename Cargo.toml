@@ -183,7 +183,7 @@ ReactorBestEffort = ["dep:Reactor"]
 ReactorParity = ["dep:Reactor"]
 ReactorSchema = ["dep:Reactor"]
 ReactorConformance = ["dep:Reactor"]
-ReactorRpc = ["dep:Reactor"]
+ReactorRPC = ["dep:Reactor"]
 ReactorProviders = ["dep:Reactor"]
 ReactorLifecycle = ["dep:Reactor"]
 ReactorTestProvider = ["dep:Reactor"]
@@ -242,7 +242,7 @@ ReactorBackend = [
 	"ReactorParity",
 	"ReactorSchema",
 	"ReactorConformance",
-	"ReactorRpc",
+	"ReactorRPC",
 	"ReactorProviders",
 	"ReactorLifecycle",
 	"ReactorTestProvider",
