@@ -1,19 +1,16 @@
 # Mountain packaged-app test harness (`Element/Mountain/Test/App`)
 
-Mountain owns the test programs that drive a **built and launched** Mountain
-package: the packaged-app functional smoke over the Rust DebugREPL + WebView2
-CDP, the DebugREPL line clients, and the no-focus launch/window helpers. They
-are explicit opt-in programs: no build, package lifecycle hook, default
-`Maintain Build` or `cargo test` invokes them, and they never build, launch,
-stop or reload the app themselves.
+Mountain owns the portable test programs that drive a **built and launched**
+Mountain package: the packaged-app functional smoke over the Rust DebugREPL +
+WebView2 CDP and the DebugREPL line clients. They are explicit opt-in programs:
+no build, package lifecycle hook, default `Maintain Build` or `cargo test`
+invokes them, and they never build, launch, stop or reload the app themselves.
 
 | File                           | Role                                                                                                                                                                                               |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FunctionalSmoke.mjs`          | Repeatable REPL + CDP functional smoke battery for a live Full+REPL debug package (boot, workbench, commands, workspace config, extensions, icons, theme, keybindings, editor, LSP, search, terminal, tasks, notifications, console errors, cleanup). |
 | `ReplClient.mjs`               | Line client for Mountain's in-process Rust DebugREPL over loopback TCP (`ping`, `state`, `call`, `eval`, `ui`, snapshots, `gates`, ...).                                                           |
 | `ReplClient.ps1`               | PowerShell wrapper for the same DebugREPL wire contract.                                                                                                                                           |
-| `LaunchOnSecondMonitor.ps1`    | No-focus launcher: starts a packaged `Mountain.exe` hidden, moves its window to DISPLAY2 and shows it with `SW_SHOWNOACTIVATE`; optionally passes `DebugREPL=1`, `DebugREPLPort`, `CdpPort`.         |
-| `MoveWindowToSecondMonitor.ps1`| Moves an already-running Mountain window to the non-primary display without activating it.                                                                                                          |
 | `TauriIPCTransport.test.mjs`   | Node built-in behavior test for the vendored Tauri `ipc-protocol.js` transport lifecycle (healthy/unloading/failing/HTTPS). Mountain owns runtime IPC; static script checks stay in `Maintain Tools TauriScripts`. |
 
 ## Gates (all default off)
@@ -25,16 +22,22 @@ stop or reload the app themselves.
 - **CDP** requires the WebView2 remote-debugging endpoint (`CdpPort`, default
   9229). The functional smoke talks to an app that is already running; it does
   not launch one.
-- The launcher must be used instead of `Start-Process`/foreground activation so
-  the user's desktop focus is never taken. Close only the process you launched.
+- The functional smoke does not launch the app. On Windows, a host-local
+  no-focus launcher kept outside Land in the external CodeEditorLand
+  `.notes/machine-specific/` workspace can start it hidden on a secondary
+  display instead of `Start-Process`/foreground activation, so the user's
+  desktop focus is never taken. Close only the process you launched.
 
 ## Running after a package exists
 
 ```powershell
-# 1. Launch hidden on the second monitor with DebugREPL + CDP (no focus change).
-pwsh -NoProfile -File Element/Mountain/Test/App/LaunchOnSecondMonitor.ps1 `
-  -ExePath C:\Users\Nikola\Developer\Application\CodeEditorLand\.notes\built\win-x64\Mountain\Full\debug-bundled\app\Mountain.exe `
-  -CdpPort 9229 -Environment @{ DebugREPL = '1'; DebugREPLPort = '5052' }
+# 1. Start a packaged debug build with DebugREPL + CDP enabled. The
+#    machine-specific no-focus/second-monitor launchers are not part of Land;
+#    they live in the external CodeEditorLand .notes/machine-specific/ folder.
+#    From a Land checkout next to that folder, for example:
+#    pwsh -NoProfile -File ..\.notes\machine-specific\LaunchOnSecondMonitor.ps1 `
+#      -ExePath <package>\app\Mountain.exe -CdpPort 9229 `
+#      -Environment @{ DebugREPL = '1'; DebugREPLPort = '5052' }
 
 # 2. Probe the DebugREPL.
 node Element/Mountain/Test/App/ReplClient.mjs --port 5052 ping state
@@ -43,6 +46,10 @@ node Element/Mountain/Test/App/ReplClient.mjs --port 5052 ping state
 node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --quick
 node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --json
 ```
+
+`FunctionalSmoke.mjs` resolves its scratch workspace from `--scratch <path>`,
+the live REPL workspace folder, or `LAND_SMOKE_SCRATCH`, falling back to
+`<os.tmpdir()>/land-functional-smoke-scratch`.
 
 Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9229 --quick`
 runs the functional smoke. The native Rust test programs (including
@@ -53,15 +60,21 @@ transport behavior test needs no package: `pnpm Test:Mountain:IPC`
 
 ## Provenance
 
-These programs were folded in from the external `land-app-testing` skill
-scripts (`functional-smoke.mjs`, `repl-client.mjs/.ps1`,
-`launch-on-second-monitor.ps1`, `move-window-to-second-monitor.ps1`) so that
+The portable programs here were folded in from the external `land-app-testing`
+skill scripts (`functional-smoke.mjs`, `repl-client.mjs/.ps1`) so that
 Mountain owns its packaged-app test harness inside the Element. The skill copy
 is now a consumer/reference; the copies here are the repository-owned
 programs. They are standalone Node/PowerShell programs (Node built-ins only)
 that speak the DebugREPL wire protocol and raw CDP directly; the shared
 `Script/Test` lane engine runs staged upstream suites and never launches the
 app, so there is no duplicated lane logic here.
+
+The no-focus/second-monitor launch helpers were briefly folded in the same
+way, but they encode one Windows desktop's monitor layout and personal focus
+policy. They were moved out of Land on 2026-12-27 to the external
+`CodeEditorLand/.notes/machine-specific/` workspace
+(`LaunchOnSecondMonitor.ps1`, `MoveWindowToSecondMonitor.ps1`); the skill
+compatibility copies under `~/.dsh/skills/land-app-testing/scripts/` remain.
 
 The legacy REPL-driven upstream test runner (`run-upstream-tests.mjs` in the
 skill) is superseded by the Rest-owned `Element/Rest/Test/Upstream/Run.mjs`

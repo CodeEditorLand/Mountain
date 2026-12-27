@@ -480,8 +480,9 @@ pub fn Fn(
 	#[cfg(debug_assertions)]
 	if Dev {
 		// Automated debug launches (CDP test agents) must not steal focus or
-		// flash on the user's primary monitor. The test launcher places the
-		// window on the second monitor and shows it with SW_SHOWNOACTIVATE.
+		// flash on the user's primary monitor. An external test launcher may
+		// place the window on a secondary display and show it with
+		// SW_SHOWNOACTIVATE.
 		let Automated = std::env::var("CdpPort")
 			.map(|Value| !Value.is_empty() && Value != "0")
 			.unwrap_or(false);

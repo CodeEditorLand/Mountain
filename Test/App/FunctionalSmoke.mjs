@@ -34,7 +34,9 @@
 //   --no-alert         skip the native alert dialog check
 //   --only <list>      comma-separated check ids/prefixes or areas to run
 //   --list             list checks and exit
-//   --scratch <path>   scratch workspace root (default: folder[0] from REPL workspace)
+//   --scratch <path>   scratch workspace root (default: folder[0] from REPL
+//                      workspace; fallback: LAND_SMOKE_SCRATCH or
+//                      <os.tmpdir()>/land-functional-smoke-scratch)
 //   --help, -h         this help
 //
 // Exit codes: 0 no FAIL, 1 at least one FAIL, 2 REPL/CDP unreachable or not ready, 3 usage.
@@ -1716,7 +1718,7 @@ async function main() {
   // Resolve scratch dir from REPL workspace when not passed explicitly.
   if (opts.scratch) S.scratchDir = path.resolve(opts.scratch);
   if (!S.scratchDir) { try { const ws = await repl.snap('workspace', 10000); if (ws.ok && ws.json.folders?.[0]) { const p = uriPath(ws.json.folders[0].uri); if (p && fs.existsSync(p)) S.scratchDir = path.resolve(p); } } catch { /* ignore */ } }
-  if (!S.scratchDir) S.scratchDir = path.resolve('D:/Developer/Application/CodeEditorLand/.notes/scratch');
+  if (!S.scratchDir) S.scratchDir = path.resolve(process.env.LAND_SMOKE_SCRATCH || path.join(os.tmpdir(), 'land-functional-smoke-scratch'));
   log(`functional-smoke: REPL 127.0.0.1:${opts.port} pid=${S.replPid} ready=true; CDP ${cdp ? '127.0.0.1:' + opts.cdpPort : 'unavailable (' + S.cdpError + ')'}; scratch=${S.scratchDir}; mode=${opts.quick ? 'quick' : 'full'}; timeout=${opts.timeout}ms`);
   // Select checks.
   let selected = checks;
