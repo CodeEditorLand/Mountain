@@ -6,7 +6,7 @@
 /// Covered roots:
 ///
 /// - `${Lodge}` (explicit override, if set).
-/// - `$HOME/.fcd/**` - the canonical namespace for user-installed extensions,
+/// - `$HOME/.fiddee/**` - the canonical namespace for user-installed extensions,
 ///   agent plugins, global storage, and any other FIDDEE-owned state that lives
 ///   outside the VS Code-style profile tree. Resolved through the
 ///   `Utilities::FiddeeRoot` atom.
@@ -78,7 +78,7 @@ pub(crate) fn Fn(PathToCheck:&Path) -> bool {
 			// Legacy alias - pre-rename installs still hold extensions and
 			// recently-opened state under `~/.land`. Reads stay allow-listed
 			// so existing data remains visible until the user reinstalls or
-			// migrates to `~/.fcd`.
+			// migrates to `~/.fiddee`.
 			let LandRoot = Home.join(Common::Probe::Root::Root::Legacy::Const);
 
 			if Candidate.starts_with(&LandRoot)

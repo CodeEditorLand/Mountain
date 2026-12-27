@@ -8,7 +8,7 @@
 /// (accessible via `@installed`). Previously this classifier was
 /// hardcoded to `true` for every scan path, so user-installed VSIXes
 /// showed up under Built-in and `@installed` was empty.
-/// The canonical user extension root on macOS/Linux is `~/.fcd/extensions`
+/// The canonical user extension root on macOS/Linux is `~/.fiddee/extensions`
 /// (VS Code's equivalent is `~/.vscode/extensions`). We also honour a
 /// `Lodge` override in case callers remap it.
 /// Everything else - the Mountain build's own `Resources/extensions`,
@@ -39,7 +39,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 		Err(_) => {},
 	}
 
-	// `${HOME}/.fcd/extensions` is the default user-scope root - used by
+	// `${HOME}/.fiddee/extensions` is the default user-scope root - used by
 	// `VSIXInstaller::InstallVSIX` for local VSIX drops and by the scan
 	// path list in `ScanPathConfigure`. Resolved through the
 	// `Utilities::FiddeeRoot` atom so the dotfile name lives in one place.

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(Extension) -> Result<Value, String>`: zips the directory at
-//!   `Extension["location"]` into `~/.fcd/cache/extensions/<name>.zip` and
+//!   `Extension["location"]` into `~/.fiddee/cache/extensions/<name>.zip` and
 //!   answers its `file://` URI component.
 //! - `Directory_To_VSIX::Fn(Source) -> Result<Value, String>`: packages an
 //!   unpacked extension directory under `extension/` into
-//!   `~/.fcd/cache/extensions/<name>.vsix` and answers its `file://` URI.
+//!   `~/.fiddee/cache/extensions/<name>.vsix` and answers its `file://` URI.
 //! - `MUST` fail rather than return a truncated archive on a read or write
 //!   error (mechanism: `Result`).
 //! - Refuses a missing or non-directory location and a missing `package.json`

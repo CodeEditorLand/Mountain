@@ -17,7 +17,7 @@
 ///    workspace folder. That's the sandbox boundary that keeps extensions from
 ///    rifling through `$HOME` via `vscode.workspace.fs`.
 ///
-/// Without tier 1, the scanner's read of `~/.fcd/extensions` is
+/// Without tier 1, the scanner's read of `~/.fiddee/extensions` is
 /// rejected as "Path is outside of the registered workspace folders", so
 /// user-installed VSIXes never reach the Extensions sidebar even though
 /// they are present on disk.

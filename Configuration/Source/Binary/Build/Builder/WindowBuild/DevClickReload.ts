@@ -8,8 +8,8 @@
  *
  * - Compiled by `Build.rs` `Scripts()` into
  *   `OUT_DIR/Binary/Build/WindowBuild/DevClickReload.js`; `WindowBuild.rs`
- *   includes that output as an `initialization_script` when `LandDevURL` is
- *   set.
+ *   includes that output as an `initialization_script` in debug builds when
+ *   `LandDevURL` is set.
  * - If the workbench never mounted, the first click or key press reloads the
  *   page once (debounced at 2 s) so a navigation that beat the dev server
  *   recovers.

@@ -9,7 +9,7 @@
 //!
 //! - Pure path composition: does not check that the file or directory exists.
 //!
-//! Because: `FiddeeRoot` is the single owner of the `~/.fcd` leaf.
+//! Because: `FiddeeRoot` is the single owner of the `~/.fiddee` leaf.
 
 /// Returns `<FiddeeRoot>/workspaces/RecentlyOpened.json`.
 pub fn Fn() -> std::path::PathBuf {

@@ -75,9 +75,14 @@ pub fn Fn(
 			}
 		})
 		.register_asynchronous_uri_scheme_protocol("fcd", |_ctx, request, responder| {
-			// Implemented: delegate to synchronous scheme handler
-
-			responder.respond(crate::Binary::Build::Builder::Scheme::Entry::LandSchemeHandler::Fn(&request));
+			// The land:// router forwards uncached requests to a loopback HTTP
+			// service, so it must never run on the WebView2 UI thread: a cache
+			// miss would stall the event loop for the whole upstream round-trip.
+			// Tauri's bounded blocking pool answers through the responder and
+			// re-posts to the UI thread, like the vscode-* schemes below.
+			tauri::async_runtime::spawn_blocking(move || {
+				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::LandSchemeHandler::Fn(&request));
+			});
 		})
 		.register_asynchronous_uri_scheme_protocol("vscode-file", |ctx, request, responder| {
 			// VS Code Electron workbench uses vscode-file:// to load assets.

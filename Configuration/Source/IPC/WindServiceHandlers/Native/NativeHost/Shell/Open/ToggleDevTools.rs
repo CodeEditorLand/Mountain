@@ -12,6 +12,8 @@
 //!
 //! - Requires the Tauri `devtools` feature to have an effect.
 //! - Does not report whether the inspector was open or the toggle succeeded.
+//! - No-op when `DevTools_Allowed::Fn()` is false (release without `Inspect`),
+//!   so this IPC route cannot bypass the webview's DevTools gate.
 
 /// Toggles the devtools for the `main` window.
 ///
@@ -29,10 +31,12 @@ pub async fn Fn(
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
-			if Window.is_devtools_open() {
-				Window.close_devtools();
-			} else {
-				Window.open_devtools();
+			if WebviewNative::DevTools_Allowed::Fn() {
+				if Window.is_devtools_open() {
+					Window.close_devtools();
+				} else {
+					Window.open_devtools();
+				}
 			}
 		},
 
@@ -49,4 +53,4 @@ pub async fn Fn(
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::dev_log;
+use crate::{Binary::Build::Support::WebviewNative, dev_log};

@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Directory_To_VSIX::Fn: package an unpacked extension as VSIX
 
 /// Packages an unpacked extension directory as a `.vsix` (entries under
-/// `extension/`) under `~/.fcd/cache/extensions/<name>.vsix` and answers its
+/// `extension/`) under `~/.fiddee/cache/extensions/<name>.vsix` and answers its
 /// file URI; the result installs through the same `VSIXInstaller` path as a
 /// downloaded VSIX.
 ///

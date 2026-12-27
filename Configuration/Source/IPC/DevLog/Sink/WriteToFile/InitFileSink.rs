@@ -8,9 +8,12 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 		let Directory = ResolveLogDirectory();
 
 		if create_dir_all(&Directory).is_err() {
-			eprintln!(
-				"[DEV:LOG] Failed to create log directory {}",
-				Directory.display()
+			let _ = std::io::Write::write_fmt(
+				&mut std::io::stderr(),
+				format_args!(
+					"[DEV:LOG] Failed to create log directory {}\n",
+					Directory.display()
+				),
 			);
 
 			return Mutex::new(None);
@@ -35,15 +38,21 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 
 				let _ = Writer.flush();
 
-				eprintln!("[DEV:LOG] File sink → {}", Path.display());
+				let _ = std::io::Write::write_fmt(
+					&mut std::io::stderr(),
+					format_args!("[DEV:LOG] File sink → {}\n", Path.display()),
+				);
 
 				Mutex::new(Some(Writer))
 			},
 			Err(Error) => {
-				eprintln!(
-					"[DEV:LOG] Failed to open {}: {}",
-					Path.display(),
-					Error
+				let _ = std::io::Write::write_fmt(
+					&mut std::io::stderr(),
+					format_args!(
+						"[DEV:LOG] Failed to open {}: {}\n",
+						Path.display(),
+						Error
+					),
 				);
 
 				Mutex::new(None)

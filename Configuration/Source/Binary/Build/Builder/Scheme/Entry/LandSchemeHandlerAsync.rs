@@ -2,16 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Context>, <Request>, <Responder>)`: spawns a thread that calls
-//!   `Entry::LandSchemeHandler::Fn` and answers through `responder`.
+//! - `Fn(<Context>, <Request>, <Responder>)`: hands
+//!   `Entry::LandSchemeHandler::Fn` to Tauri's bounded blocking pool and
+//!   answers through `responder`.
 //!
 //! ## Limits
 //!
-//! - Spawns one OS thread per request; the context is ignored.
+//! - Shares the async runtime's blocking pool with every other blocking task
+//!   instead of sizing itself to the request rate; the context is ignored.
 
 /// Handles `land://` custom protocol requests asynchronously.
 ///
-/// Spawns a thread that calls `LandSchemeHandler` and sends the response
+/// Runs `LandSchemeHandler` on Tauri's blocking pool and sends the response
 /// through `responder`.
 ///
 /// # Examples
@@ -32,8 +34,11 @@ pub fn Fn<R:tauri::Runtime>(
 
 	responder:tauri::UriSchemeResponder,
 ) {
-	// Spawn a new thread to handle the request asynchronously
-	std::thread::spawn(move || {
+	// A per-request OS thread is unbounded and pays ~100µs of spawn cost for
+	// every asset; the shared blocking pool reuses workers and is bounded.
+	// The handler does synchronous (possibly loopback HTTP) work, so it must
+	// not run on the UI thread that invokes this callback.
+	tauri::async_runtime::spawn_blocking(move || {
 		responder.respond(super::LandSchemeHandler::Fn(&request));
 	});
 }

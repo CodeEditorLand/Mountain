@@ -12,7 +12,7 @@
 //! - `Platform_Asset(&[Value]) -> Option<(String, String)>`: returns the
 //!   lowercased name and URL of the first asset whose name contains a token for
 //!   this OS and architecture.
-//! - `Cache_Directory() -> PathBuf`: `~/.fcd/cache/updates`.
+//! - `Cache_Directory() -> PathBuf`: `~/.fiddee/cache/updates`.
 //! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
 //!   whole and writes it into the cache, returning the file path.
 //! - `Cached_Installer() -> Option<PathBuf>`: the cached installer with the

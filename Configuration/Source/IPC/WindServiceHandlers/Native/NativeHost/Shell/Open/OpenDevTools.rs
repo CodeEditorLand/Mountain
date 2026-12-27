@@ -12,6 +12,8 @@
 //!
 //! - Requires the Tauri `devtools` feature to have an effect.
 //! - Does not report whether the inspector opened; `_Arguments` is ignored.
+//! - No-op when `DevTools_Allowed::Fn()` is false (release without `Inspect`),
+//!   so this IPC route cannot bypass the webview's DevTools gate.
 
 /// Opens the WebKit inspector for the `main` window.
 ///
@@ -29,7 +31,9 @@ pub async fn Fn(
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
-			Window.open_devtools();
+			if WebviewNative::DevTools_Allowed::Fn() {
+				Window.open_devtools();
+			}
 		},
 
 		None => {},
@@ -45,4 +49,4 @@ pub async fn Fn(
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::dev_log;
+use crate::{Binary::Build::Support::WebviewNative, dev_log};

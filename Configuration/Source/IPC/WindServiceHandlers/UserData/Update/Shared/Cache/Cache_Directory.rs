@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Cache::Cache_Directory::Fn: Cache_Directory
 
-/// Where downloaded installers are kept: `~/.fcd/cache/updates`.
+/// Where downloaded installers are kept: `~/.fiddee/cache/updates`.
 pub fn Fn() -> PathBuf {
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("cache")

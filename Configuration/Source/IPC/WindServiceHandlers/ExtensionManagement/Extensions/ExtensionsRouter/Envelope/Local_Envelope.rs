@@ -89,10 +89,10 @@ mod tests {
 		let Result = Fn(
 			"dbaeumer.vscode-eslint",
 			std::path::Path::new(
-				"C:/Users/Nikola/.fcd/extensions/dbaeumer.vscode-eslint-3.0.34",
+				"C:/Users/Nikola/.fiddee/extensions/dbaeumer.vscode-eslint-3.0.34",
 			),
 			json!({
-				"extensionLocation": "file:///C:/Users/Nikola/.fcd/extensions/dbaeumer.vscode-eslint-3.0.34",
+				"extensionLocation": "file:///C:/Users/Nikola/.fiddee/extensions/dbaeumer.vscode-eslint-3.0.34",
 				"name": "vscode-eslint",
 				"publisher": "dbaeumer",
 				"version": "3.0.34"

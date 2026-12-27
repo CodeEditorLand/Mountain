@@ -6,7 +6,10 @@
 pub fn Fn(Tag:&str, Message:&str) {
 	let Formatted = format!("[DEV:{}] {}", Tag.to_uppercase(), Message);
 
-	eprintln!("{}", Formatted);
+	let _ = std::io::Write::write_fmt(
+		&mut std::io::stderr(),
+		format_args!("{}\n", Formatted),
+	);
 
 	WriteToFile::Fn(&Formatted);
 }

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> PathBuf`: returns `$HOME/.fcd`, falling back to
-//!   `$USERPROFILE/.fcd` and then to the relative path `.fcd`.
-//! - `Name::Const: &str` is the single spelling of the leaf `.fcd`; every
+//! - `Fn() -> PathBuf`: returns `$HOME/.fiddee`, falling back to
+//!   `$USERPROFILE/.fiddee` and then to the relative path `.fiddee`.
+//! - `Name::Const: &str` is the single spelling of the leaf `.fiddee`; every
 //!   user-scope path joins it rather than hard-coding the name.
 //!
 //! ## Limits
@@ -18,7 +18,7 @@ pub mod Name {
 	//!
 	//! ## Contract
 	//!
-	//! - `Const: &str` is the leaf directory name `.fcd` that every user-scope
+	//! - `Const: &str` is the leaf directory name `.fiddee` that every user-scope
 	//!   path hangs off.
 	//!
 	//! ## Limits
@@ -26,12 +26,12 @@ pub mod Name {
 	//! - Nothing at this level: one constant; `Fn` joins it to the home
 	//!   directory.
 
-	/// The leaf directory name `.fcd`.
-	pub const Const:&str = ".fcd";
+	/// The leaf directory name `.fiddee`.
+	pub const Const:&str = ".fiddee";
 }
 
-/// Returns `$HOME/.fcd` (or `$USERPROFILE/.fcd`), falling back to a relative
-/// `.fcd` when no home variable resolves.
+/// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a relative
+/// `.fiddee` when no home variable resolves.
 pub fn Fn() -> PathBuf {
 	match dirs::home_dir() {
 		Some(Home) => {

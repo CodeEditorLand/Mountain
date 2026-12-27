@@ -11,23 +11,23 @@
 //!   `build.devUrl` fallback is published only when that URL accepts a TCP
 //!   connection, so a static debug build with no dev server loads the embedded
 //!   frontend instead of an unreachable dev URL; an explicit `LandDevURL` still
-//!   wins unconditionally. Installs the diagnostic and Cmd+Z/Cmd+Y
-//!   initialization scripts, applies the macOS overlay titlebar or
-//!   Windows/Linux borderless decoration, and enables devtools hooks when
-//!   `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`)
-//!   or `DebugServer`
-//!   (`Common::Probe::DebugServer::Constants::Variable::Const`) is set in debug
-//!   builds. On Windows, WebView2 remote debugging (CDP) is enabled by
-//!   `CdpPort` (`1`/`true` = 9222, a numeric port, `0` disables); debug builds
-//!   default to 9222 and release builds leave it off unless requested. With
-//!   `LandDevURL` set (the live dev server path) the window is created visible
-//!   and focused (`visible(!Dev)`, `focused(Dev)`), built incognito
-//!   (`incognito(Dev)` - non-persistent `WKWebsiteDataStore`, no WebView HTTP
-//!   cache across dev launches), shown + focused right after build, and the
-//!   first click or key press reloads the page once if the workbench never
-//!   mounted (the dev server may still have been starting when the webview
-//!   navigated); otherwise it is hidden-until-ready and `AppLifecycle` reveals
-//!   it on phase 3 / the 3 s safety timer.
+//!   wins unconditionally. Installs the Tauri IPC diagnostic script in debug
+//!   builds and the Cmd+Z/Cmd+Y guard on macOS, applies the macOS overlay
+//!   titlebar or Windows/Linux borderless decoration, and enables devtools
+//!   hooks when `Inspect`
+//!   (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`) or
+//!   `DebugServer` (`Common::Probe::DebugServer::Constants::Variable::Const`)
+//!   is set in debug builds. On Windows, WebView2 remote debugging (CDP) is
+//!   enabled by `CdpPort` (`1`/`true` = 9222, a numeric port, `0` disables);
+//!   debug builds default to 9222 and release builds leave it off unless
+//!   requested. With `LandDevURL` set (the live dev server path) the window is
+//!   created visible and focused (`visible(!Dev)`, `focused(Dev)`), built
+//!   incognito (`incognito(Dev)` - non-persistent `WKWebsiteDataStore`, no
+//!   WebView HTTP cache across dev launches), shown + focused right after
+//!   build, and the first click or key press reloads the page once if the
+//!   workbench never mounted (the dev server may still have been starting when
+//!   the webview navigated); otherwise it is hidden-until-ready and
+//!   `AppLifecycle` reveals it on phase 3 / the 3 s safety timer.
 //! - Installs the WebView2 permission policy: debug builds allow every
 //!   permission by default so a local run never blocks on a prompt
 //!   (`LandTrustAllPermissions=0` restores the narrow policy); the narrow
@@ -42,6 +42,14 @@
 //!   and re-applies the DevTools gate through the live `ICoreWebView2Settings`.
 //!   Debug builds keep DevTools enabled for CDP and `Inspect=1`; release builds
 //!   disable `AreDevToolsEnabled` unless `Inspect` is set.
+//! - Keeps workbench timers and renderer priority at full speed while the
+//!   window is minimized, occluded or hidden to the tray:
+//!   `background_throttling(BackgroundThrottlingPolicy::Disabled)` maps to
+//!   `WKInactiveSchedulingPolicy::None` on macOS 14+ and, through the vendored
+//!   Wry, to `--disable-background-timer-throttling`,
+//!   `--disable-backgrounding-occluded-windows` and
+//!   `--disable-renderer-backgrounding` on Windows. Linux WebKitGTK ignores the
+//!   policy.
 //! - On `Transport=VineGRPC|VineGRPCWeb` routes, installs an
 //!   `initialization_script` that sets `window.__LAND_GRPC_ENDPOINT__`
 //!   (`http(s)://127.0.0.1:<MountainPort>`, `https` when
@@ -82,8 +90,11 @@
 ///   in debug builds or when `Inspect` is truthy.
 /// - Windows: `WebviewNative::Harden::Fn` disables WebView2 default context
 ///   menus, status bar and zoom control after build.
-/// - Debug builds: `DebugServer` installs an on-page-load console capture
-///   script.
+/// - Debug builds: installs `TauriDiag`; `DebugServer` installs an on-page-load
+///   console capture script. The dev-only `DevClickReload` script, HTTPS
+///   certificate bypass and CDP no-focus check are compiled out of release
+///   builds. `UndoRedo` is installed on macOS only (WKWebView's native
+///   responder-chain undo).
 ///
 /// # Errors
 ///
@@ -164,22 +175,6 @@ pub fn Fn(
 	// `.monaco-workbench` is attached and the first frame is ready. A 3 s
 	// safety timer in `AppLifecycle` guarantees the window appears even if
 	// Sky crashes before signalling phase 3.
-	// Diagnostic initialization script. Runs at `document_start`, BEFORE any
-	// page <script> tag executes. Captures the state of Tauri's IPC bridge
-	// at the earliest possible point so a missing injection (forked Tauri
-	// runtime, mis-scoped capability, race condition) is detectable from
-	// the captured DevTools console + `window.__MOUNTAIN_TAURI_DIAG`
-	// snapshot - without depending on the rest of the bundle loading.
-
-	// Capture-phase keydown listener that fires BEFORE WKWebView dispatches
-	// undo:/redo: via doCommandBySelector:. Even without a native menu entry
-	// WKWebView binds Cmd+Z to NSUndoManager through its internal responder
-	// chain. preventDefault() at the capture phase stops that dispatch so
-	// Monaco's own keydown handler handles the undo stack exclusively.
-	// Cmd+Y (redo) is included for completeness. Monaco's handlers still fire
-	// and process the keystroke normally - only the native NSUndoManager path
-	// is blocked.
-
 	let mut WindowBuilder = WebviewWindowBuilder::new(
 		Application,
 		"main",
@@ -234,10 +229,6 @@ pub fn Fn(
 			}
 		}
 	})
-	.initialization_script(Script!(
-		"Binary/Build/Builder/WindowBuild/TauriDiag"
-	))
-	.initialization_script(Script!("Binary/Build/Builder/WindowBuild/UndoRedo"))
 	.browser_extensions_enabled(false)
 	// Dev path: a non-persistent WKWebsiteDataStore keeps the
 	// WebView HTTP cache and website data out of the process
@@ -262,7 +253,43 @@ pub fn Fn(
 	.inner_size(1400.0, 900.0)
 	.shadow(true)
 	.visible(!Dev)
-	.focused(Dev);
+	.focused(Dev)
+	// Terminals, tasks, file watchers and the extension host keep running in
+	// this webview while the window is minimized, occluded or hidden to the
+	// tray; browser throttling would clamp their timers to roughly 1 Hz.
+	.background_throttling(
+		tauri::utils::config::BackgroundThrottlingPolicy::Disabled,
+	);
+
+	// Diagnostic Tauri IPC bridge capture. Runs at `document_start`, BEFORE
+	// any page <script> tag executes, so a missing injection (forked Tauri
+	// runtime, mis-scoped capability, race condition) is detectable from the
+	// captured DevTools console + `window.__MOUNTAIN_TAURI_DIAG` snapshot
+	// without depending on the rest of the bundle loading. Diagnostic-only:
+	// debug builds only, so the release product carries no diagnostic global
+	// or script.
+	#[cfg(debug_assertions)]
+	{
+		WindowBuilder = WindowBuilder.initialization_script(Script!(
+			"Binary/Build/Builder/WindowBuild/TauriDiag"
+		));
+	}
+
+	// Capture-phase keydown listener that fires BEFORE WKWebView dispatches
+	// undo:/redo: via doCommandBySelector:. Even without a native menu entry
+	// WKWebView binds Cmd+Z to NSUndoManager through its internal responder
+	// chain. preventDefault() at the capture phase stops that dispatch so
+	// Monaco's own keydown handler handles the undo stack exclusively.
+	// Cmd+Y (redo) is included for completeness. Monaco's handlers still fire
+	// and process the keystroke normally - only the native NSUndoManager path
+	// is blocked. Platform-only: WKWebView is the only backend with the
+	// native responder-chain undo, so non-macOS builds omit the script.
+	#[cfg(target_os = "macos")]
+	{
+		WindowBuilder = WindowBuilder.initialization_script(Script!(
+			"Binary/Build/Builder/WindowBuild/UndoRedo"
+		));
+	}
 
 	// Native shell policy: VS Code owns every accelerator and context menu.
 	// Wry defaults to WebView2's browser accelerator keys enabled, so
@@ -287,6 +314,7 @@ pub fn Fn(
 		// The Rest live provider is HTTPS with a loopback self-signed
 		// certificate. Allow the local certificate in dev so `pnpm tauri dev`
 		// works without a shell-level env override.
+		#[cfg(debug_assertions)]
 		if Dev && DevURL.trim().to_ascii_lowercase().starts_with("https://") {
 			Args.push_str(
 				" --autoplay-policy=no-user-gesture-required --ignore-certificate-errors",
@@ -379,6 +407,7 @@ pub fn Fn(
 	// Dev path: if the webview navigated before the dev server answered the
 	// page can stay blank; the first click or key press reloads it once
 	// (debounced) when the workbench never mounted.
+	#[cfg(debug_assertions)]
 	if Dev {
 		WindowBuilder = WindowBuilder.initialization_script(Script!(
 			"Binary/Build/Builder/WindowBuild/DevClickReload"
@@ -413,6 +442,7 @@ pub fn Fn(
 	// live controller. No-op on non-Windows targets.
 	WebviewNative::Harden::Fn(&Window);
 
+	#[cfg(debug_assertions)]
 	if Dev {
 		// Automated debug launches (CDP test agents) must not steal focus or
 		// flash on the user's primary monitor. The test launcher places the

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> Result<Value, String>`: handles wire method `update:applyUpdate`;
-//!   selects the highest-version installer in `~/.fcd/cache/updates/` (newest
+//!   selects the highest-version installer in `~/.fiddee/cache/updates/` (newest
 //!   modification time breaks ties), refuses one whose parsed version is not
 //!   newer than the running build, verifies it and opens it with the platform
 //!   opener, returning `{ applied: true, packagePath }`.

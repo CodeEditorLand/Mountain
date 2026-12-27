@@ -18,7 +18,7 @@ pub async fn Fn(
 ) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
-	// bundle; the `~/.fcd/extensions` root is user-space.
+	// bundle; the `~/.fiddee/extensions` root is user-space.
 	let IsUserPath = IsUserExtensionScanPath::Fn(&DirectoryPath);
 
 	let RunTime =
@@ -232,7 +232,7 @@ pub async fn Fn(
 							// Built-in extensions ship in the Mountain/Sky/VS
 							// Code bundle; user
 							// extensions live under
-							// `~/.fcd/extensions` (written by
+							// `~/.fiddee/extensions` (written by
 							// `VSIXInstaller::InstallVSIX`). Hardcoding `true`
 							// here (the previous behaviour) made every VSIX
 							// install appear under **Built-in** in the
@@ -257,7 +257,7 @@ pub async fn Fn(
 
 							// Boot-time exec-bit heal for user-scope
 							// extensions. Runs only
-							// against `~/.fcd/extensions/<id>/` (built-in
+							// against `~/.fiddee/extensions/<id>/` (built-in
 							// trees ship with correct modes from the bundle).
 							// Walks
 							// `bin/`, `server/`, `tools/`, etc., promotes 0o644

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(ApplicationHandle: AppHandle) -> Result<Value, String>`: handles wire
 //!   method `update:quitAndInstall`; selects the highest-version installer in
-//!   `~/.fcd/cache/updates/`, refuses a non-newer version, verifies and opens
+//!   `~/.fiddee/cache/updates/`, refuses a non-newer version, verifies and opens
 //!   it with the platform opener, requests `AppHandle::exit(0)` and returns `{
 //!   applied: true, quitting: true, packagePath }`.
 //! - `MUST NOT` open a path outside the update cache: returns `"update: <path>

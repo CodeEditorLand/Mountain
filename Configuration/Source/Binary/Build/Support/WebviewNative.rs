@@ -7,8 +7,11 @@
 //!   disables browser accelerator keys (`browser_accelerator_keys(false)` ->
 //!   WebView2 `ICoreWebView2Settings3::AreBrowserAcceleratorKeysEnabled`),
 //!   native zoom hotkeys (`zoom_hotkeys_enabled(false)` ->
-//!   `IsZoomControlEnabled`/`IsPinchZoomEnabled`), and gates DevTools
-//!   (`devtools(<DevTools_Allowed>)` -> `AreDevToolsEnabled`).
+//!   `IsZoomControlEnabled`/`IsPinchZoomEnabled`), disables WebView2's browser
+//!   form-fill (`general_autofill_enabled(false)` ->
+//!   `SetIsGeneralAutofillEnabled(false)`; the vendored Wry also turns password
+//!   autosave off), and gates DevTools (`devtools(<DevTools_Allowed>)` ->
+//!   `AreDevToolsEnabled`).
 //! - `Harden::Fn(<WebviewWindow>)`: on Windows reaches the live WebView2
 //!   controller through `with_webview` and applies the settings Tauri's builder
 //!   does not expose: `SetAreDefaultContextMenusEnabled(false)`,

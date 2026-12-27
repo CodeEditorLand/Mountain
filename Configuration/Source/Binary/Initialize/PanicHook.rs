@@ -3,9 +3,14 @@
 //! ## Contract
 //!
 //! - `Install()`: replaces the panic hook with one that writes the panic
-//!   message, source location and thread name to stderr and to the Mountain dev
-//!   log (`IPC::DevLog::Sink::WriteToFile`), appends a captured backtrace when
+//!   message, source location and thread name to stderr (best-effort), to
+//!   `<app-data>/logs/Mountain.panic.log` (or the temp fallback when app data
+//!   is unresolved) and to the Mountain dev log
+//!   (`IPC::DevLog::Sink::WriteToFile`), appends a captured backtrace when
 //!   `RUST_BACKTRACE` is set and non-`0`, then delegates to the previous hook.
+//! - The dedicated panic log is independent of the `log` crate and the dev-log
+//!   feature gates, so a panic raised while logging to a closed stdout/stderr
+//!   pipe is still recorded before `panic = "abort"` terminates the process.
 //! - `MUST` preserve default abort/unwind behaviour: the previous hook is
 //!   always called last.
 //!
@@ -57,9 +62,14 @@ pub fn Install() {
 			Message
 		);
 
-		eprintln!("{}", Line);
+		let _ = std::io::Write::write_fmt(
+			&mut std::io::stderr(),
+			format_args!("{}\n", Line),
+		);
 
 		crate::IPC::DevLog::Sink::WriteToFile::Fn(&Line);
+
+		Persist(&Line);
 
 		match env::var("RUST_BACKTRACE") {
 			Ok(Value) if Value != "0" => {
@@ -68,9 +78,14 @@ pub fn Install() {
 					Backtrace::force_capture()
 				);
 
-				eprintln!("{}", Text);
+				let _ = std::io::Write::write_fmt(
+					&mut std::io::stderr(),
+					format_args!("{}\n", Text),
+				);
 
 				crate::IPC::DevLog::Sink::WriteToFile::Fn(&Text);
+
+				Persist(&Text);
 			},
 
 			_ => {},
@@ -78,6 +93,39 @@ pub fn Install() {
 
 		Previous(Info);
 	}));
+}
+
+/// Appends one panic record to the dedicated panic log, ignoring I/O errors.
+///
+/// This path deliberately bypasses the `log` crate, the dev-log mutex and the
+/// panic hook's stderr writes: a panic raised by the logger while stdout and
+/// stderr are closed must still leave a durable record.
+fn Persist(Line:&str) {
+	let Directory = match crate::IPC::DevLog::Path::AppDataPrefix::Fn() {
+		Some(Prefix) => std::path::PathBuf::from(Prefix).join("logs"),
+
+		None => std::env::temp_dir().join("land-editor-logs"),
+	};
+
+	let _ = std::fs::create_dir_all(&Directory);
+
+	let Ok(mut File) = std::fs::OpenOptions::new()
+		.create(true)
+		.append(true)
+		.open(Directory.join("Mountain.panic.log"))
+	else {
+		return;
+	};
+
+	use std::io::Write as _;
+
+	let _ = File.write_all(Line.as_bytes());
+
+	if !Line.ends_with('\n') {
+		let _ = File.write_all(b"\n");
+	}
+
+	let _ = File.flush();
 }
 
 use std::{backtrace::Backtrace, env, panic, thread};

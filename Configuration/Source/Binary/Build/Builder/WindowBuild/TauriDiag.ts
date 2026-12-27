@@ -8,7 +8,8 @@
  *
  * - Compiled by `Build.rs` `Scripts()` into
  *   `OUT_DIR/Binary/Build/WindowBuild/TauriDiag.js`; `WindowBuild.rs` includes
- *   that output as the first `initialization_script` of the main window.
+ *   that output as the first `initialization_script` of the main window in
+ *   debug builds only (diagnostic-only, not embedded in release builds).
  * - Runs at `document_start`, before any page `<script>`, and captures the
  *   Tauri IPC bridge state into `window.__MOUNTAIN_TAURI_DIAG` at
  *   initialization, `DOMContentLoaded` and `load`.

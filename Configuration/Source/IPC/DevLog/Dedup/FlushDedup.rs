@@ -26,7 +26,10 @@ pub fn Fn() {
 	if State.Count > 1 {
 		let Tail = format!("  (x{})", State.Count);
 
-		eprintln!("{}", Tail);
+		let _ = std::io::Write::write_fmt(
+			&mut std::io::stderr(),
+			format_args!("{}\n", Tail),
+		);
 
 		WriteToFile::Fn(&Tail);
 	}

@@ -29,7 +29,12 @@ pub async fn Fn(
 				})?),
 			)
 			.title("Land")
-			.inner_size(1280.0, 800.0),
+			.inner_size(1280.0, 800.0)
+			// Auxiliary windows load the same workbench: keep its timers and
+			// renderer at full speed when the window is not in the foreground.
+			.background_throttling(
+				tauri::utils::config::BackgroundThrottlingPolicy::Disabled,
+			),
 		)
 		.build()
 		.map_err(|Error| {

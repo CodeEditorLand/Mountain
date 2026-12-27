@@ -5,7 +5,7 @@
 //! - `Fn() -> Result<Value, String>`: handles wire method
 //!   `update:downloadUpdate`; reads `Latest_Release`, selects the asset for
 //!   this machine with `Platform_Asset` and downloads it with `Download_Asset`
-//!   into `~/.fcd/cache/updates/`.
+//!   into `~/.fiddee/cache/updates/`.
 //! - `MUST NOT` download when the release tag does not sort `Greater` than
 //!   `Current_Version`; answers `{ notAvailable: true, type: "idle",
 //!   updateType: 1 }` (mechanism: `Compare_Version` + `matches!`).
