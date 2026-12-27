@@ -172,14 +172,23 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				let _ = provider
+				if let Err(Error) = provider
 					.CreateSourceControl(json!({
 						"handle": Handle,
 						"id": ID,
 						"label": Label,
 						"rootUri": RootURIStr,
 					}))
-					.await;
+					.await
+				{
+					dev_log!(
+						"scm",
+						"warn: [SCM] CreateSourceControl failed for handle \
+						 {}: {:?}",
+						Handle,
+						Error
+					);
+				}
 
 				let Result = super::Transport::SkyRequest::Fn(
 					&run_time.Environment,
