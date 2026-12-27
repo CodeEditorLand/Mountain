@@ -54,12 +54,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	#[cfg(feature = "RouteCocoon")]
 	{
-		if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
-			&Environment.ApplicationHandle,
-			Channel.clone(),
-			Text.clone(),
+		// Unified core: every flavor compiles the coalescer; only routes that
+		// use the Vine server offer their line to it.
+		if crate::Route::Branch::Predicate::Uses_Vine_Server::Fn(
+			&crate::Route::Resolution::Active::Fn(),
 		) {
-			return;
+			if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+				&Environment.ApplicationHandle,
+				Channel.clone(),
+				Text.clone(),
+			) {
+				return;
+			}
 		}
 	}
 
@@ -114,12 +120,16 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	#[cfg(feature = "RouteCocoon")]
 	{
-		if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
-			&Environment.ApplicationHandle,
-			Channel.clone(),
-			Text.clone(),
+		if crate::Route::Branch::Predicate::Uses_Vine_Server::Fn(
+			&crate::Route::Resolution::Active::Fn(),
 		) {
-			return;
+			if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
+				&Environment.ApplicationHandle,
+				Channel.clone(),
+				Text.clone(),
+			) {
+				return;
+			}
 		}
 	}
 

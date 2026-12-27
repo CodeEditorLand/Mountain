@@ -4,7 +4,7 @@
 //
 // ## Contract
 //
-// - `ScmMethods::Const`: the bare MainThread SCM protocol methods (`$`
+// - `SCMMethods::Const`: the bare MainThread SCM protocol methods (`$`
 //   stripped) of the `MainThreadSCM` and `MainThreadQuickDiff` channels in
 //   `Element/Rest/Generated/Fact/vscode-protocol.json`, sorted and unique.
 // - `LanguageFeatureChannels::Const`: the `"language:*"` channels routed by
@@ -19,7 +19,7 @@
 //   run; `Keys.certificate.json` records the input and output digests.
 
 /// Bare MainThread SCM method names normalised to the `$scm:` wire family.
-pub mod ScmMethods {
+pub mod SCMMethods {
 	/// Bare MainThread SCM method names normalised to the `$scm:` wire family.
 	pub const Const:&[&str] = &[
 		"createSourceControlDiffInformation",

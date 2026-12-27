@@ -3,23 +3,30 @@
 //! ## Contract
 //!
 //! - `EmitSpan::Fn(Name, StartNano, Attributes)`: emits one completed span
-//!   through the host-neutral `Console::Telemetry::Span_Gated` pipe (tier
-//!   `mountain`) when `Gate::TelemetryEnabled::Fn(Name)` holds and the Mountain
-//!   build constants allow emission.
+//!   through the host-neutral
+//!   `Console::Telemetry::Emit::Traces::Span_Gated::Fn` pipe (tier `mountain`)
+//!   when `Gate::TelemetryEnabled::Fn(Name)` holds and the Mountain build
+//!   constants allow emission.
 //! - `EmitEvent::Fn(Name, Attributes)`: emits a zero-duration span (a point
-//!   event) through `Console::Telemetry::Event_Gated`, with the same gates.
+//!   event) through `Console::Telemetry::Emit::Events::Event_Gated::Fn`, with
+//!   the same gates.
+//! - `EmitMetric::Fn(Name, Count, Sum, Attributes)`: emits one OTLP sum data
+//!   point through `Console::Telemetry::Emit::Metrics::Metric_Gated::Fn`, with
+//!   the same gates; an empty name is refused.
 //! - `MUST NOT` own the observation pipe: emission goes through
 //!   `Substrate/Console`'s neutral `Telemetry` API.
 //!
 //! ## Limits
 //!
-//! - `Telemetry` spans are refused in release builds by `EmissionAllowed::Fn`
-//!   regardless of the runtime gate.
+//! - `Telemetry` spans, events and metrics are refused in release builds by
+//!   `EmissionAllowed::Fn` regardless of the runtime gate.
 //! - Event spans have zero duration (`start == end`) because the OTLP emission
 //!   path carries only start/end nanoseconds.
 //! - Nothing at this level: declaration file; the children own emission.
 
 pub mod EmitEvent;
+
+pub mod EmitMetric;
 
 pub mod EmitSpan;
 

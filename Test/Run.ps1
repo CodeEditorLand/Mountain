@@ -83,17 +83,17 @@ $ErrorActionPreference = 'Stop'
 
 # `Element/Mountain/Test` -> Land root (three levels up).
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$CargoToml = Join-Path $RepoRoot 'Element\Mountain\Cargo.toml'
+$CargoTOML = Join-Path $RepoRoot 'Element\Mountain\Cargo.toml'
 
-if (-not (Test-Path -LiteralPath $CargoToml)) {
-	throw "Mountain test driver: Cargo.toml not found at $CargoToml"
+if (-not (Test-Path -LiteralPath $CargoTOML)) {
+	throw "Mountain test driver: Cargo.toml not found at $CargoTOML"
 }
 
 # The single target list is Cargo.toml's `[[test]] name = "..."` declarations;
 # this driver never keeps a second copy.
 $Declared = [System.Collections.Generic.List[string]]::new()
 $InTest = $false
-foreach ($Line in Get-Content -LiteralPath $CargoToml) {
+foreach ($Line in Get-Content -LiteralPath $CargoTOML) {
 	if ($Line -match '^\s*\[\[test\]\]') {
 		$InTest = $true
 		continue

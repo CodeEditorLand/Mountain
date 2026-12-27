@@ -28,7 +28,8 @@
 //! Because: the opener is detached so the handler can answer `{ applied: true
 //! }` before the app is replaced.
 
-/// Verifies and opens the selected cached installer.
+/// Verifies and opens the selected cached installer, emitting one
+/// `update:apply` OTel span around the work.
 ///
 /// # Errors
 ///
@@ -36,6 +37,17 @@
 /// installer is not newer, verification fails, or the platform opener rejects
 /// it.
 pub async fn Fn() -> Result<Value, String> {
+	#[cfg(feature = "Telemetry")]
+	let Started = crate::Diagnostics::NowNano::Fn();
+
+	let Result = Run().await;
+
+	crate::otel_span!("update:apply", Started, &[("update.stage", "apply")]);
+
+	Result
+}
+
+async fn Run() -> Result<Value, String> {
 	Ok(json!({
 		"applied": true,
 		"packagePath": Open_Installer()?.to_string_lossy(),

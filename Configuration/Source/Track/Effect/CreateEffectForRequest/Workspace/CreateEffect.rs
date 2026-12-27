@@ -375,6 +375,26 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let URIVal = URIFromParams(&Parameters);
 
+				// Upstream routes notebook saves to
+				// `ExtHostNotebookDocumentSaveParticipant.$participateInSave`
+				// (`onWillSaveNotebookDocument`) and text saves to
+				// `ExtHostDocumentSaveParticipant.$participateInSave`
+				// (`onWillSaveTextDocument`). Classify the saved URI against
+				// Mountain's open notebook documents so Cocoon's
+				// `document.willSave` route reaches the right participant.
+				let NotebookKey = KeyText(&URIVal);
+
+				let IsNotebook = !NotebookKey.is_empty()
+					&& run_time
+						.Environment
+						.ApplicationState
+						.Feature
+						.MainThread
+						.Notebooks
+						.Documents
+						.Get(&NotebookKey)
+						.is_some();
+
 				let SaveAs = Parameters
 					.get("saveAs")
 					.and_then(Value::as_bool)
@@ -401,6 +421,7 @@ pub fn Fn<R:Runtime>(
 				let WillSavePayload = serde_json::json!({
 					"uri": URIVal,
 					"reason": 1, // TextDocumentSaveReason.Manual
+					"notebook": IsNotebook,
 				});
 
 				match tokio::time::timeout(
@@ -811,13 +832,16 @@ use tauri::Runtime;
 use crate::{
 	RunTime::ApplicationRunTime::Struct,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Shape::{
-				ArrayUnwrap::Fn as ArrayUnwrap,
-				StripFileURI::Fn as StripFileURI,
-				URIFromParams::Fn as URIFromParams,
+		CreateEffectForRequest::{
+			MainThread::Utilities::KeyText::Fn as KeyText,
+			Utilities::Params::{
+				Shape::{
+					ArrayUnwrap::Fn as ArrayUnwrap,
+					StripFileURI::Fn as StripFileURI,
+					URIFromParams::Fn as URIFromParams,
+				},
+				Text::StringAt::Fn as StringAt,
 			},
-			Text::StringAt::Fn as StringAt,
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},

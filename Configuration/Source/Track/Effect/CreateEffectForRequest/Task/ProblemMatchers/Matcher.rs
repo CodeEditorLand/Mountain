@@ -12,17 +12,22 @@
 //! - `ResolveWith(&Value, &str, &Contributions::Struct) -> Option<Struct>`: the
 //!   same resolution with extension-contributed named matchers and patterns
 //!   available; `Resolve` is `ResolveWith` over an empty contribution table.
-//! - `ToJSON(&self) -> Value`: `{ owner, name, source, severity, patterns,
-//!   background }` stored as the resolved definition (`background` is `null`
-//!   for a matcher without a watching monitor).
+//! - `ToJSON(&self) -> Value`: `{ applyTo, owner, name, source, severity,
+//!   fileLocation, patterns, background }` stored as the resolved definition
+//!   (`background` is `null` for a matcher without a watching monitor).
+//! - `FileLocation` and `ApplyTo` parse the matcher's `fileLocation` and
+//!   `applyTo` settings (defaults `autoDetect` and `allDocuments`) and inherit
+//!   them from `base` when the inline object defines neither.
 //!
 //! ## Limits
 //!
 //! - Unknown named matchers/patterns, invalid regexps and a missing `pattern`
 //!   return `None` (skipped with a warning by `ResolveAll`).
 //! - Base chains are bounded to eight levels.
-//! - `applyTo` and `fileLocation` are not modelled; `background`/`watching`
-//!   monitors are inherited from `base` when the inline object defines none.
+//! - An unrecognized `fileLocation`/`applyTo` text falls back to the inherited
+//!   value or the default instead of rejecting the matcher. `background`/
+//!   `watching` monitors are inherited from `base` when the inline object
+//!   defines none.
 
 /// A resolved problem matcher definition.
 #[derive(Clone)]
@@ -52,6 +57,14 @@ struct Struct
 	/// Optional background/watching phase monitor.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Watching:
 		Option<super::Watching::Struct>,
+
+	/// Captured file path resolution mode (`fileLocation`).
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) FileLocation:
+		super::FileLocation::Enum,
+
+	/// Marker publication scope (`applyTo`).
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) ApplyTo:
+		super::ApplyTo::Enum,
 }
 
 impl Struct {
@@ -176,11 +189,34 @@ impl Struct {
 						Base.as_ref().and_then(|Base| Base.Watching.clone())
 					});
 
+				let FileLocation = Map
+					.get("fileLocation")
+					.and_then(Value::as_str)
+					.and_then(super::FileLocation::Enum::FromText)
+					.or_else(|| Base.as_ref().map(|Base| Base.FileLocation))
+					.unwrap_or_default();
+
+				let ApplyTo = Map
+					.get("applyTo")
+					.and_then(Value::as_str)
+					.and_then(super::ApplyTo::Enum::FromText)
+					.or_else(|| Base.as_ref().map(|Base| Base.ApplyTo))
+					.unwrap_or_default();
+
 				if Patterns.is_empty() {
 					return None;
 				}
 
-				Some(Self { Name, Owner, Patterns, Severity, Source, Watching })
+				Some(Self {
+					ApplyTo,
+					FileLocation,
+					Name,
+					Owner,
+					Patterns,
+					Severity,
+					Source,
+					Watching,
+				})
 			},
 
 			_ => None,
@@ -253,7 +289,9 @@ impl Struct {
 		&self,
 	) -> Value {
 		json!({
+			"applyTo": self.ApplyTo.AsText(),
 			"background": self.Watching.as_ref().map(super::Watching::Struct::ToJSON),
+			"fileLocation": self.FileLocation.AsText(),
 			"name": self.Name,
 			"owner": self.Owner,
 			"patterns": self.Patterns.iter().map(super::Pattern::Struct::ToJSON).collect::<Vec<_>>(),

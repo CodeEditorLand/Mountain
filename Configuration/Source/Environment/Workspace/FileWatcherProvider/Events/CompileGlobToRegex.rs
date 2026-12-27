@@ -4,7 +4,8 @@
 /// watcher can apply the caller's filter before paying for an IPC hop. A
 /// small subset of the glob grammar is supported (`**`, `*`, `?`, `[...]`,
 /// `{...,...}` alternation) - exactly what TypeScript-language-features and
-/// the other ship-time extensions rely on.
+/// the other ship-time extensions rely on. Compilation goes through the shared
+/// bounded `Hosted::Regex::Compile::Fn`.
 pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
 	let mut Regex = Hosted::Text::Builder::Struct::New();
 
@@ -88,7 +89,7 @@ pub(crate) fn Fn(Pattern:&str) -> Option<regex::Regex> {
 
 	let Regex = Regex.Finish();
 
-	regex::Regex::new(&Regex).ok()
+	Hosted::Regex::Compile::Fn(&Regex).ok()
 }
 
 use std::{

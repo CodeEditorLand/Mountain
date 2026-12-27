@@ -2,14 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Names() -> Vec<&'static str>`: compiled Cargo features among the declared
-//!   list, in declaration order; the single source for `state`'s `features=`
-//!   field and the `gates.compiled` object. The list covers every Cargo feature
-//!   declared in `Element/Mountain/Cargo.toml`, including every `Reactor*`
-//!   gate: all 44 `Reactor*` leaves (among them `ReactorBuild`, which gates
-//!   only build-script behavior and has no runtime dependency) and the
-//!   `ReactorBackend` umbrella. The optional `Reactor` dependency is not a
-//!   feature (`dep:Reactor` suppresses its implicit feature).
+//! - `Features: &[&str]`: the generated `FeatureCore` report order
+//!   (`Generated_FeatureCore::REPORT_ORDER`, written by `Maintain FeatureCore`),
+//!   covering every Mountain Cargo feature exactly once in the legacy
+//!   `state.features=` order (DebugREPL first, then the remaining gates, then
+//!   the `Reactor*` family in declaration order, then appended core gates).
+//!   There is no hand-maintained feature list in this form.
+//! - `Compiled(Name) -> bool`: delegates to the generated
+//!   `Generated_FeatureCore::Compiled` gate map (the same single generated
+//!   source); a feature not in the map reports `false`.
+//! - `Names() -> Vec<&'static str>`: compiled Cargo features among `Features`,
+//!   in report order; the single source for `state`'s `features=` field and the
+//!   `gates.compiled` object.
 //! - `Route() -> String`: the route preset named by `LandRoute` (trimmed,
 //!   whitespace replaced by `_`), or `default` when unset/empty.
 //! - `Fn() -> String`: answers `ok {"compiled":{...},"runtime":{...},
@@ -20,8 +24,9 @@
 //!
 //! - `runtime` reads only the fixed allow-list `EnvFlags`; unrelated
 //!   environment variables (secrets, tokens) are never read or echoed.
-//! - Compiled values come from `cfg!(feature = "...")`; the list must name only
-//!   features declared in `Element/Mountain/Cargo.toml` (all do) so
+//! - Compiled values come from the generated `cfg!(feature = "...")` match;
+//!   `REPORT_ORDER` names only features declared in
+//!   `Element/Mountain/Cargo.toml` (validated by the FeatureCore registry) so
 //!   `unexpected_cfgs` stays quiet.
 //! - A build with no `Reactor*` feature compiled still lists every `Reactor*`
 //!   key in `gates.compiled` as `false` and omits them from `Names()` /
@@ -29,102 +34,17 @@
 //! - `Route` reports the requested preset, not the resolved route record; the
 //!   resolved route is logged by `Prelude` at setup.
 
-/// Declares the reported feature allow-list and its `Compiled` match from one
-/// literal list, so a reported name can never drift from its
-/// `cfg!(feature = "...")` check.
-macro_rules! Reported {
+/// Every Cargo feature this build reports on, in the generated report order
+/// (`Maintain FeatureCore` → `Generated_FeatureCore::REPORT_ORDER`). The order
+/// preserves the legacy `state.features=` wire order; no hand-maintained list.
+pub(in crate::Binary::Host::DebugREPL) const Features:&[&str] =
+	crate::Generated_FeatureCore::REPORT_ORDER;
 
-	($($Name:literal),* $(,)?) => {
-		/// Every Cargo feature this build reports on.
-		pub(in crate::Binary::Host::DebugREPL) const Features:&[&str] =
-			&[$($Name),*];
-
-		/// Whether the named Cargo feature was compiled into this build.
-		pub(in crate::Binary::Host::DebugREPL) fn Compiled(
-			Name:&str,
-		) -> bool {
-			match Name {
-				$($Name => cfg!(feature = $Name),)*
-
-				_ => false,
-			}
-		}
-	};
+/// Whether the named Cargo feature was compiled into this build, from the
+/// generated `FeatureCore` gate map.
+pub(in crate::Binary::Host::DebugREPL) fn Compiled(Name:&str) -> bool {
+	crate::Generated_FeatureCore::Compiled(Name)
 }
-
-Reported!(
-	"DebugREPL",
-	"ResearchPreview",
-	"Debug",
-	"DevLog",
-	"Telemetry",
-	"trace",
-	"Test",
-	"terminals",
-	"ExtensionHostCocoon",
-	"AirIntegration",
-	"RouteServer",
-	"RouteWindow",
-	"RouteEmbedded",
-	"RouteIPC",
-	"RouteCocoon",
-	"Water_Generated",
-	"Water_Override",
-	"MistDNS",
-	"MistWebSocket",
-	"cocoon",
-	"grove",
-	// Reactor migration gates, in `Element/Mountain/Cargo.toml` declaration
-	// order. `ReactorBackend` is the umbrella; `ReactorBuild` is the
-	// build-script-only gate.
-	"ReactorIPC",
-	"ReactorTerminal",
-	"ReactorConfiguration",
-	"ReactorCommands",
-	"ReactorRegistry",
-	"ReactorWorkspaceState",
-	"ReactorOutput",
-	"ReactorExtensionLock",
-	"ReactorDocuments",
-	"ReactorUIState",
-	"ReactorDiagnostics",
-	"ReactorKeybindings",
-	"ReactorDecorations",
-	"ReactorRuntime",
-	"ReactorSessions",
-	"ReactorLanes",
-	"ReactorSearch",
-	"ReactorTerminalFanout",
-	"ReactorTauriFanout",
-	"ReactorTasks",
-	"ReactorNavigation",
-	"ReactorDebug",
-	"ReactorTerminalState",
-	"ReactorWindSync",
-	"ReactorCapabilities",
-	"ReactorCoverage",
-	"ReactorBestEffort",
-	"ReactorParity",
-	"ReactorSchema",
-	"ReactorConformance",
-	"ReactorRPC",
-	"ReactorProviders",
-	"ReactorLifecycle",
-	"ReactorTestProvider",
-	"ReactorSurfaceState",
-	"ReactorCodecs",
-	"ReactorObservation",
-	"ReactorExtensionState",
-	"ReactorMainThread",
-	"ReactorExtensionMetadata",
-	"ReactorMementos",
-	"ReactorDomainCommands",
-	"ReactorSCMReplay",
-	"ReactorNotificationProgress",
-	"ReactorGitProcess",
-	"ReactorBuild",
-	"ReactorBackend",
-);
 
 /// Runtime environment flags reported by `gates` (fixed allow-list).
 const EnvFlags:&[&str] = &[

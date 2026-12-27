@@ -2,30 +2,45 @@
 //!
 //! ## Contract
 //!
-//! - `URIOf(BaseDir, File) -> Option<String>`: resolves a captured problem file
-//!   path to a canonical `file://` URL: an already-absolute path is used
-//!   verbatim, a relative path is joined onto `BaseDir` (the task's cwd) or the
-//!   process current directory, and a `file://` string passes through.
-//! - `Entries(BaseDir, Problems, AffectedURIs) -> Vec<(Owner, Value)>`: groups
-//!   the engine's problems by diagnostics owner and resolved URI, keeps only
-//!   URIs in `AffectedURIs`, de-duplicates identical markers per owner/URI and
-//!   returns `(owner, [[uri, markers], ...])` pairs ready for
+//! - `URIOf(BaseDir, File, Location) -> Option<String>`: resolves a captured
+//!   problem file path to a canonical `file://` URL according to the owning
+//!   matcher's `fileLocation`: `autoDetect` uses an absolute path verbatim and
+//!   joins a relative path onto `BaseDir` (the task's cwd) or the process
+//!   current directory, `absolute` uses the path verbatim, `relative` always
+//!   joins onto `BaseDir`, `search` resolves like `autoDetect`, and a
+//!   `file://` string passes through unchanged.
+//! - `Entries(BaseDir, Problems, AffectedURIs, IsOpen) ->
+//!   Vec<(Owner, Value)>`: groups the engine's problems by diagnostics owner
+//!   and resolved URI, keeps only URIs in `AffectedURIs` that satisfy each
+//!   problem's `applyTo` scope (`allDocuments`, `openDocuments`,
+//!   `closedDocuments` against `IsOpen`), de-duplicates identical markers per
+//!   owner/URI and returns `(owner, [[uri, markers], ...])` pairs ready for
 //!   `Diagnostic::Manager::Trait::SetDiagnostics`.
+//! - `Removal(BaseDir, Removed, Owner, File, Location, Scope, IsOpen) ->
+//!   Option<(Owner, Value)>`: builds the empty-marker `SetDiagnostics` payload
+//!   that clears the diagnostics of the markers removed by a watching
+//!   transition (the captured file's URI, or every URI of the removed markers
+//!   when no file was captured), filtered by the same `applyTo` scope.
 //! - Marker fields match `MarkerDataDTO`'s camelCase shape: numeric `severity`
 //!   (`8`/`4`/`2`), 1-based start/end line and column, `message`, optional
 //!   `source` and `code`.
 //!
 //! ## Limits
 //!
-//! - Path resolution is lexical: `fileLocation` (`absolute`/`relative`/
-//!   `autoDetect`/`search`) and `applyTo` are not modelled, so a captured path
-//!   that is not absolute is resolved against the task cwd regardless of the
-//!   matcher's `fileLocation` setting.
-//! - Does not call the provider; the caller publishes the pairs and owns marker
-//!   cleanup for previous runs/background phases.
+//! - Path resolution is lexical: `fileLocation: "search"` resolves like
+//!   `autoDetect` (no workspace file search). `applyTo` is evaluated against
+//!   the caller's open-document snapshot at publication time.
+//! - Does not call the provider; the caller publishes the pairs and drains the
+//!   engine's watching transitions to clear markers of previous runs and
+//!   background phases.
 
-/// Resolves a captured problem file path to a canonical `file://` URL.
-pub(super) fn URIOf(BaseDir:Option<&Path>, File:&str) -> Option<String> {
+/// Resolves a captured problem file path to a canonical `file://` URL using
+/// the owning matcher's `fileLocation`.
+pub(super) fn URIOf(
+	BaseDir:Option<&Path>,
+	File:&str,
+	FileLocation:super::super::ProblemMatchers::FileLocation::Enum,
+) -> Option<String> {
 	let Text = File.trim();
 
 	if Text.is_empty() {
@@ -38,9 +53,11 @@ pub(super) fn URIOf(BaseDir:Option<&Path>, File:&str) -> Option<String> {
 
 	let Raw = Path::new(Text);
 
-	let Absolute = if Raw.is_absolute() {
-		Raw.to_path_buf()
-	} else {
+	let Resolve = |Join:bool| -> Option<std::path::PathBuf> {
+		if !Join {
+			return Some(Raw.to_path_buf());
+		}
+
 		let Base = match BaseDir {
 			Some(Base) => Base.to_path_buf(),
 
@@ -49,12 +66,28 @@ pub(super) fn URIOf(BaseDir:Option<&Path>, File:&str) -> Option<String> {
 
 		let Joined = Base.join(Raw);
 
-		if Joined.is_absolute() {
+		Some(if Joined.is_absolute() {
 			Joined
 		} else {
 			std::env::current_dir().ok()?.join(Joined)
-		}
+		})
 	};
+
+	use super::super::ProblemMatchers::FileLocation::Enum as Location;
+
+	let mut Absolute = match FileLocation {
+		Location::Absolute => Resolve(false)?,
+
+		Location::Relative => Resolve(true)?,
+
+		Location::AutoDetect | Location::Search => {
+			Resolve(!Raw.is_absolute())?
+		},
+	};
+
+	if !Absolute.is_absolute() {
+		Absolute = std::env::current_dir().ok()?.join(Absolute);
+	}
 
 	Some(crate::VSCode::base::common::uri::URI::file::URL::Fn(&Absolute))
 }
@@ -66,6 +99,8 @@ pub(super) fn Entries(
 	Problems:&[super::super::ProblemMatchers::Problem::Struct],
 
 	AffectedURIs:&BBTreeSet<String>,
+
+	IsOpen:&dyn Fn(&str) -> bool,
 ) -> Vec<(String, Value)> {
 	let mut Owners:BBTreeMap<String, BBTreeMap<String, Vec<Value>>> =
 		BBTreeMap::new();
@@ -74,11 +109,16 @@ pub(super) fn Entries(
 		BBTreeMap::new();
 
 	for Problem in Problems {
-		let Some(URI) = URIOf(BaseDir, &Problem.File) else {
+		let Some(URI) = URIOf(BaseDir, &Problem.File, Problem.FileLocation)
+		else {
 			continue;
 		};
 
 		if !AffectedURIs.contains(&URI) {
+			continue;
+		}
+
+		if !Problem.ApplyTo.Allows(&URI, IsOpen) {
 			continue;
 		}
 
@@ -122,6 +162,57 @@ pub(super) fn Entries(
 		.collect()
 }
 
+/// Builds the empty-marker payload clearing the diagnostics of the markers
+/// removed by one watching transition.
+pub(super) fn Removal(
+	BaseDir:Option<&Path>,
+
+	Removed:&[super::super::ProblemMatchers::Problem::Struct],
+
+	Owner:&str,
+
+	File:Option<&str>,
+
+	Location:super::super::ProblemMatchers::FileLocation::Enum,
+
+	Scope:super::super::ProblemMatchers::ApplyTo::Enum,
+
+	IsOpen:&dyn Fn(&str) -> bool,
+) -> Option<(String, Value)> {
+	let mut URIs:BBTreeSet<String> = BBTreeSet::new();
+
+	for Problem in Removed {
+		if Problem.Owner != Owner {
+			continue;
+		}
+
+		if let Some(URI) = URIOf(BaseDir, &Problem.File, Problem.FileLocation) {
+			if Problem.ApplyTo.Allows(&URI, IsOpen) {
+				URIs.insert(URI);
+			}
+		}
+	}
+
+	if let Some(File) = File {
+		if let Some(URI) = URIOf(BaseDir, File, Location) {
+			if Scope.Allows(&URI, IsOpen) {
+				URIs.insert(URI);
+			}
+		}
+	}
+
+	if URIs.is_empty() {
+		return None;
+	}
+
+	Some((
+		Owner.to_string(),
+		Value::Array(
+			URIs.into_iter().map(|URI| json!([URI, []])).collect(),
+		),
+	))
+}
+
 /// Converts one problem marker to the `MarkerDataDTO` JSON shape.
 fn MarkerOf(Problem:&super::super::ProblemMatchers::Problem::Struct) -> Value {
 	json!({
@@ -147,7 +238,12 @@ mod Test {
 
 		let File = Absolute.to_string_lossy().to_string();
 
-		let URI = URIOf(None, &File).expect("absolute path resolves");
+		let URI = URIOf(
+			None,
+			&File,
+			super::super::super::ProblemMatchers::FileLocation::Enum::AutoDetect,
+		)
+		.expect("absolute path resolves");
 
 		let Problems =
 			vec![super::super::super::ProblemMatchers::Problem::Struct {
@@ -171,13 +267,24 @@ mod Test {
 					super::super::super::ProblemMatchers::Severity::Enum::Error,
 
 				Source:Some("probe".to_string()),
+
+				FileLocation:
+					super::super::super::ProblemMatchers::FileLocation::Enum::AutoDetect,
+
+				ApplyTo:
+					super::super::super::ProblemMatchers::ApplyTo::Enum::AllDocuments,
 			}];
 
 		let mut Affected = BBTreeSet::new();
 
 		Affected.insert(URI.clone());
 
-		let Published = Entries(None, &Problems, &Affected);
+		let Published = Entries(
+			None,
+			&Problems,
+			&Affected,
+			&|_| false,
+		);
 
 		assert_eq!(Published.len(), 1);
 
@@ -195,7 +302,94 @@ mod Test {
 
 		assert_eq!(Array[0][1][0]["message"], json!("boom"));
 
-		assert!(Entries(None, &Problems, &BBTreeSet::new()).is_empty());
+		assert!(Entries(
+			None,
+			&Problems,
+			&BBTreeSet::new(),
+			&|_| false,
+		)
+		.is_empty());
+
+		// `openDocuments` publishes only when the URI is open; `closedDocuments`
+		// publishes only when it is not.
+		let mut OpenOnly = Problems.clone();
+		OpenOnly[0].ApplyTo =
+			super::super::super::ProblemMatchers::ApplyTo::Enum::OpenDocuments;
+		assert!(Entries(
+			None,
+			&OpenOnly,
+			&Affected,
+			&|_| false,
+		)
+		.is_empty());
+
+		assert_eq!(
+			Entries(
+				None,
+				&OpenOnly,
+				&Affected,
+				&|Candidate| Candidate == URI,
+			)
+			.len(),
+			1
+		);
+
+		let mut ClosedOnly = Problems.clone();
+		ClosedOnly[0].ApplyTo =
+			super::super::super::ProblemMatchers::ApplyTo::Enum::ClosedDocuments;
+		assert!(Entries(
+			None,
+			&ClosedOnly,
+			&Affected,
+			&|Candidate| Candidate == URI,
+		)
+		.is_empty());
+
+		// `relative` joins a relative captured path onto the base directory;
+		// `absolute` keeps an absolute path verbatim.
+		let Workspace = std::env::temp_dir().join("land-task-workspace");
+
+		let Relative = URIOf(
+			Some(&Workspace),
+			"src/main.rs",
+			super::super::super::ProblemMatchers::FileLocation::Enum::Relative,
+		)
+		.expect("relative path resolves");
+
+		assert!(Relative.to_ascii_lowercase().contains("/land-task-workspace/src/main.rs"));
+
+		let Other = std::env::temp_dir().join("land-task-other").join("main.rs");
+
+		let Absolute = URIOf(
+			Some(&Workspace),
+			&Other.to_string_lossy(),
+			super::super::super::ProblemMatchers::FileLocation::Enum::Absolute,
+		)
+		.expect("absolute path resolves");
+
+		assert!(Absolute.to_ascii_lowercase().contains("/land-task-other/main.rs"));
+
+		// A removal payload clears every removed marker URI and honours scope.
+		let RemovalPayload = Removal(
+			None,
+			&Problems,
+			"probe",
+			None,
+			super::super::super::ProblemMatchers::FileLocation::Enum::AutoDetect,
+			super::super::super::ProblemMatchers::ApplyTo::Enum::AllDocuments,
+			&|_| false,
+		)
+		.expect("removal payload");
+
+		assert_eq!(RemovalPayload.0, "probe");
+
+		let RemovalArray = RemovalPayload.1.as_array().unwrap();
+
+		assert_eq!(RemovalArray.len(), 1);
+
+		assert_eq!(RemovalArray[0][0], json!(URI));
+
+		assert!(RemovalArray[0][1].as_array().unwrap().is_empty());
 	}
 
 	use super::*;

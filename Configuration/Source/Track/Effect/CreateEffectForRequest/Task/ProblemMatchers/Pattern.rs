@@ -8,8 +8,9 @@
 //!   `FileOnly`).
 //! - `Compile(&Value, bool) -> Option<Struct>`: parses a pattern object
 //!   (`regexp` string or `{ regexp, flags }`; `column`/`character` and
-//!   `endColumn`/`endCharacter` aliases) and compiles it with the Rust `regex`
-//!   crate. `Defaults` applies VS Code's single-line default group indices;
+//!   `endColumn`/`endCharacter` aliases) and compiles it through the shared
+//!   bounded `Hosted::Regex::Compile::With_Options::Fn` with the `i`, `m` and
+//!   `s` flags. `Defaults` applies VS Code's single-line default group indices;
 //!   multi-line and named patterns pass `false`.
 //! - `Match(&self, &str) -> Option<Captures>` and `Fill(&self, &mut
 //!   Data::Struct, &Captures)`: regex execution and VS Code's first-wins field
@@ -113,12 +114,15 @@ impl Struct {
 			return None;
 		}
 
-		let Regexp = regex::RegexBuilder::new(&Source)
-			.case_insensitive(Flags.contains('i'))
-			.multi_line(Flags.contains('m'))
-			.dot_matches_new_line(Flags.contains('s'))
-			.build()
-			.ok()?;
+		let Regexp = Hosted::Regex::Compile::With_Options::Fn(
+			&Source,
+			&Hosted::Regex::Compile::Options::Struct::New(
+				Flags.contains('i'),
+				Flags.contains('m'),
+				Flags.contains('s'),
+			),
+		)
+		.ok()?;
 
 		let Index = |Key:&str| {
 			Map.get(Key).and_then(Value::as_u64).map(|Group| Group as usize)

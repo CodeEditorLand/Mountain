@@ -26,6 +26,17 @@
 //!   are the resolved definitions stored at spawn and `problems` are the
 //!   emitted markers in output order. A watching matcher's reported definition
 //!   additionally carries its current `active` phase flag.
+//! - `DrainWatching() -> Vec<Watching::Struct>`: returns and clears the
+//!   begin/end watching transitions recorded since the last drain, carrying the
+//!   matcher owner, the optional captured `file` group and the matcher's
+//!   `fileLocation` so the task publisher can clean the previously published
+//!   markers for that file (or for every marker of the owner when no file was
+//!   captured).
+//! - `ClearProblems(Owner, Option<File>) -> Vec<Problem::Struct>`: removes the
+//!   emitted problems matching the owner and optional captured file, recomputes
+//!   `HasErrors` and returns the removed markers so the publisher can clear
+//!   their diagnostics. Used by the watching cleanup path; problems for other
+//!   owners/files stay in the report.
 //!
 //! ## Limits
 //!
@@ -39,7 +50,8 @@
 //!   immediately.
 //! - Watching `active` drives line consumption and reporting only; problem
 //!   patterns are still scanned while a watching matcher is inactive, and the
-//!   begin/end pattern's captured `file` group is not used for marker cleanup.
+//!   engine does not publish or clean diagnostics itself. The task publisher
+//!   drains transitions and clears markers after every output line.
 
 use serde_json::{Value, json};
 
@@ -56,6 +68,8 @@ struct Struct
 	Problems:Vec<Problem::Struct>,
 
 	HasErrors:bool,
+
+	Transitions:Vec<super::Watching::Struct>,
 }
 
 #[derive(Clone, Default)]
@@ -89,7 +103,13 @@ impl Struct {
 			})
 			.collect();
 
-		Self { HasErrors:false, Matchers, Problems:Vec::new(), States }
+		Self {
+			HasErrors:false,
+			Matchers,
+			Problems:Vec::new(),
+			States,
+			Transitions:Vec::new(),
+		}
 	}
 
 	/// Returns the resolved matcher definitions.
@@ -112,6 +132,42 @@ impl Struct {
 		&self,
 	) -> bool {
 		self.HasErrors
+	}
+
+	/// Returns and clears the watching phase transitions recorded since the
+	/// last drain.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn DrainWatching(
+		&mut self,
+	) -> Vec<super::Watching::Struct> {
+		std::mem::take(&mut self.Transitions)
+	}
+
+	/// Removes the emitted problems matching `Owner` and optional captured
+	/// `File`, recomputes `HasErrors` and returns the removed markers.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn ClearProblems(
+		&mut self,
+
+		Owner:&str,
+
+		File:Option<&str>,
+	) -> Vec<Problem::Struct> {
+		let mut Removed = Vec::new();
+
+		self.Problems.retain(|Problem| {
+			let Matches = Problem.Owner == Owner
+				&& File.map_or(true, |Name| Problem.File.as_str() == Name);
+
+			if Matches {
+				Removed.push(Problem.clone());
+			}
+
+			!Matches
+		});
+
+		self.HasErrors =
+			self.Problems.iter().any(|Problem| Problem.Severity == Severity::Enum::Error);
+
+		Removed
 	}
 
 	/// Feeds one output line through every matcher.
@@ -248,6 +304,14 @@ impl Struct {
 
 			State.WatchingActive = true;
 
+			self.Transitions.push(super::Watching::Struct {
+				Kind:super::Watching::Kind::Begin,
+				Owner:Matcher.Owner.clone(),
+				File:Watching.Begins.CaptureFile(Line),
+				FileLocation:Matcher.FileLocation,
+				ApplyTo:Matcher.ApplyTo,
+			});
+
 			Began = true;
 		}
 
@@ -275,6 +339,14 @@ impl Struct {
 			}
 
 			State.WatchingActive = false;
+
+			self.Transitions.push(super::Watching::Struct {
+				Kind:super::Watching::Kind::End,
+				Owner:Matcher.Owner.clone(),
+				File:Watching.Ends.CaptureFile(Line),
+				FileLocation:Matcher.FileLocation,
+				ApplyTo:Matcher.ApplyTo,
+			});
 
 			Ended = true;
 		}
@@ -382,6 +454,8 @@ fn BuildProblem(
 		Owner:Matcher.Owner.clone(),
 		Severity,
 		Source:Matcher.Source.clone(),
+		FileLocation:Matcher.FileLocation,
+		ApplyTo:Matcher.ApplyTo,
 	})
 }
 

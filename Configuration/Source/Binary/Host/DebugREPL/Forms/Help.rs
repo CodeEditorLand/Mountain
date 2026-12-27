@@ -14,7 +14,8 @@
 //!
 //! - The catalog is static text; it never probes whether a form's backend is
 //!   currently ready (`call`/`eval` may still answer `not_ready`).
-//! - Aliases (`features`, `configuration`) resolve to their canonical entry.
+//! - Aliases (`features`, `capabilities`, `configuration`) resolve to their
+//!   canonical entry.
 
 /// The static form catalog: `(form, usage, summary)`.
 pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
@@ -85,6 +86,13 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 			"gates",
 			"gates | features",
 			"Compiled Cargo features, runtime env flags and build info.",
+		),
+		(
+			"availability",
+			"availability | capabilities",
+			"Runtime feature availability: selected profile, per-feature state \
+			 (Native/Reactor/Legacy/Echo/UpstreamShim/Extension/Cocoon/\
+			 Unavailable/Degraded), capabilities, fallbacks and warnings.",
 		),
 		(
 			"app",
@@ -188,6 +196,7 @@ pub fn Fn(Request:&Request::Struct) -> String {
 			match Catalog.iter().find(|(Form, ..)| {
 				*Form == Key
 					|| (*Form == "gates" && Key == "features")
+					|| (*Form == "availability" && Key == "capabilities")
 					|| (*Form == "config" && Key == "configuration")
 			}) {
 				Some((Form, Usage, Summary)) => {

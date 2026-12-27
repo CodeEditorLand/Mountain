@@ -246,6 +246,16 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	crate::LandFixTier::LogResolvedTiers();
 
 	// -------------------------------------------------------------------------
+	// [Boot] [Feature] Runtime feature availability summary and warnings
+	//
+	// Reads the generated FeatureCore manifest and compiled gates: logs one
+	// summary line plus one warning per degraded/unavailable feature, and
+	// emits the `mountain:feature:availability` OTel event (Telemetry builds).
+	// Observation only: never changes feature selection or dispatch.
+	// -------------------------------------------------------------------------
+	crate::FeatureAvailability::Summary::Fn();
+
+	// -------------------------------------------------------------------------
 	// [Boot] [Profile] Self-report
 	//
 	// Diagnostic only: `Profile`, `Pack`, `Bundle` and `Compiler` are NOT baked
@@ -380,9 +390,9 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		// the parser and answers `--help` and `--version` itself.
 		// ---------------------------------------------------------------------
 		// Split raw argv before clap sees it: positional file paths and
-		// `scheme://` URIs are deep-link targets, not CLI verbs. The remaining
-		// arguments (program name, `Open`, flags and their values) go to the
-		// unchanged clap parser.
+		// `scheme://` URIs are deep-link targets, not CLI verbs. The
+		// remaining arguments (program name, `Open`, flags and their
+		// values) go to the unchanged clap parser.
 		let RawArgs:Vec<std::ffi::OsString> = std::env::args_os().collect();
 
 		let Split = crate::Binary::Host::DeepLink::Parse::Split::Fn(&RawArgs);
@@ -413,8 +423,8 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 		// ---------------------------------------------------------------------
 		// [Boot] [Route] Resolve the build-organization route record. An
-		// invalid combination is refused naming the field before any service
-		// starts.
+		// invalid combination is refused naming the field before any
+		// service starts.
 		// ---------------------------------------------------------------------
 		let Route = match crate::Route::Resolution::Resolve::Fn() {
 			Ok(Route) => Route,
@@ -429,6 +439,11 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 				std::process::exit(2);
 			},
 		};
+
+		// Publish the boot route so the unified core's runtime branch
+		// predicates read the same record the build-organization route
+		// uses.
+		crate::Route::Resolution::Active::Set(&Route);
 
 		dev_log!(
 			"lifecycle",

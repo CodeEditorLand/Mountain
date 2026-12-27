@@ -30,7 +30,7 @@ pub struct Limits {
 impl Default for Limits {
 	fn default() -> Self {
 		Self {
-			MaxRetained:super::super::MaxRetained,
+			MaxRetained:super::MaxRetained,
 
 			MaxProviders:256,
 

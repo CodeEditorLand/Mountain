@@ -67,6 +67,23 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				.ok_or("No active document URI found in state".to_string())?
 		})));
 
+		// Classify the saved URI against Mountain's open notebook documents so
+		// Cocoon's `document.willSave` route reaches the upstream
+		// `ExtHostNotebookDocumentSaveParticipant` for notebooks and
+		// `ExtHostDocumentSaveParticipant` for text documents.
+		let NotebookKey = crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::KeyText::Fn(&URIVal);
+
+		let IsNotebook = !NotebookKey.is_empty()
+			&& RunTime
+				.Environment
+				.ApplicationState
+				.Feature
+				.MainThread
+				.Notebooks
+				.Documents
+				.Get(&NotebookKey)
+				.is_some();
+
 		// Give extensions their onWillSaveTextDocument window, bounded so a
 		// hung extension host can't block the user's save gesture.
 		match tokio::time::timeout(
@@ -74,7 +91,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
 				"document.willSave".to_string(),
-				json!({ "reason": 1, "uri": URIVal }),
+				json!({ "notebook": IsNotebook, "reason": 1, "uri": URIVal }),
 			),
 		)
 		.await

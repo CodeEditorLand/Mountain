@@ -14,6 +14,8 @@
 //! - `Fn_With(<Components>, KeepDriveLetterCasing) -> String`: keeps the drive
 //!   letter case when `KeepDriveLetterCasing` is true (`uriToFsPath(uri,
 //!   true)`, used by `URI.joinPath`), otherwise matches `Fn`.
+//! - Delegates the single Windows drive/case/separator implementation to
+//!   `Hosted::URL::Fs_Path::{Fn, Fn_With}`.
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/fsPath` (upstream
 //!   counterpart: `vs/base/common/uri.ts` `URI#fsPath`, `uriToFsPath`).
 //!
@@ -33,37 +35,7 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 
 	let Path = M!(Texted(Components, "path", ""));
 
-	let mut Value_:String;
-
-	if !Authority.is_empty()
-		&& Path.encode_utf16().count() > 1
-		&& Scheme == "file"
-	{
-		Value_ = format!("//{}{}", Authority, Path);
-	} else {
-		if Hosted::Path::Drive_End::Fn(&Path).is_some() {
-			if KeepDriveLetterCasing {
-				Value_ = Hosted::Path::Strip_Drive_Root::Fn(&Path).to_string();
-			} else {
-				let Bytes = Path.as_bytes();
-
-				Value_ = format!(
-					"{}{}",
-					(Bytes[1] as char).to_ascii_lowercase(),
-					&Path[2..]
-				);
-			}
-		} else {
-			Value_ = Path.to_string();
-		}
-	}
-
-	#[cfg(windows)]
-	{
-		Value_ = Hosted::Path::Native::Fn(&Value_).into_owned();
-	}
-
-	Value_
+	Hosted::URL::Fs_Path::Fn_With(&Scheme, &Authority, &Path, KeepDriveLetterCasing)
 }
 
 /// Surface id constant.

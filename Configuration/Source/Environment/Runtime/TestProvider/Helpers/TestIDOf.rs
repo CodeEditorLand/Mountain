@@ -2,15 +2,42 @@
 
 /// Reads a test id from an item or result record.
 pub(crate) fn Fn(Record:&Value, Fallback:&str) -> String {
-	Record
-		.get("id")
-		.or_else(|| Record.get("extID"))
-		.or_else(|| Record.get("testID"))
-		.or_else(|| Record.get("testID"))
-		.and_then(Value::as_str)
-		.filter(|Each| !Each.is_empty())
-		.map(str::to_string)
-		.unwrap_or_else(|| Fallback.to_string())
+	for Key in
+		["id", "ID", "extId", "extID", "testId", "testID", "TestIdentifier"]
+	{
+		let Some(Field) = Record.get(Key) else {
+			continue;
+		};
+
+		let Text = match Field {
+			Value::String(Text) => Text.clone(),
+
+			Value::Number(Number) => Number.to_string(),
+
+			Value::Object(Object) => {
+				Object
+					.get("id")
+					.map(|Each| {
+						match Each {
+							Value::String(Text) => Text.clone(),
+
+							Value::Number(Number) => Number.to_string(),
+
+							_ => String::new(),
+						}
+					})
+					.unwrap_or_default()
+			},
+
+			_ => String::new(),
+		};
+
+		if !Text.is_empty() {
+			return Text;
+		}
+	}
+
+	Fallback.to_string()
 }
 
 use std::sync::Arc;

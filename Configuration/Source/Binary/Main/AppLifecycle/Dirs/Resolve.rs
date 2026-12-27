@@ -22,6 +22,21 @@ pub fn Fn(
 	app_state:&Arc<ApplicationState>,
 ) -> tauri::async_runtime::JoinHandle<()> {
 	// -------------------------------------------------------------------------
+	// Unified core: every flavor compiles the window, server and embedded
+	// capabilities, so the runtime route adapter decides which userdata
+	// directories this flavor creates. The route predicates mirror the former
+	// per-preset compile selection exactly.
+	// -------------------------------------------------------------------------
+	let Active_Route = crate::Route::Resolution::Active::Fn();
+
+	let Opens_Window =
+		crate::Route::Branch::Predicate::Opens_Window::Fn(&Active_Route);
+
+	let Ensures_Application_Directories = Opens_Window
+		|| crate::Route::Branch::Predicate::Server_Branch::Fn(&Active_Route)
+		|| crate::Route::Branch::Predicate::Embedded_Branch::Fn(&Active_Route);
+
+	// -------------------------------------------------------------------------
 	// [Backend] [Dirs] Ensure userdata directories exist
 	//
 	// The cheap, order-sensitive pieces stay synchronous (path-root statics
@@ -39,7 +54,6 @@ pub fn Fn(
 	// (`<app_data_dir>/logs/<session stamp>`): the workbench writes and
 	// stats under it, so the created `window1` dir must live there, not in
 	// Tauri's `app_log_dir()`. Only the window route creates `window1`.
-	#[cfg(feature = "RouteWindow")]
 	let LogDir = AppDataDir
 		.join("logs")
 		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
@@ -137,29 +151,22 @@ pub fn Fn(
 				.collect();
 
 		// Log directories - VS Code stats {logsPath}/window1/output_{ts}
-		#[cfg(feature = "RouteWindow")]
-		Dirs.push(LogDir.join("window1"));
+		if Opens_Window {
+			Dirs.push(LogDir.join("window1"));
+		}
 
 		// System extensions directory - VS Code scans
 		// appRoot/../extensions which resolves to
 		// /Static/Application/extensions (mapped to Sky Target).
-		#[cfg(any(
-			feature = "RouteWindow",
-			feature = "RouteServer",
-			feature = "RouteEmbedded"
-		))]
-		Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
+		if Ensures_Application_Directories {
+			Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
+		}
 
 		// Agent directories VS Code probes for (create to avoid stat
 		// errors). The paths come from Rest's `promptLocations` fact,
 		// reflected into `Generated/Rest/AgentDirectories.rs` by the build;
 		// the policy and toggles live in `Common::Agent::Directory`.
-		#[cfg(any(
-			feature = "RouteWindow",
-			feature = "RouteServer",
-			feature = "RouteEmbedded"
-		))]
-		{
+		if Ensures_Application_Directories {
 			for Entry in crate::AgentDirectories::Creatable() {
 				Dirs.push(HomeDir.join(Entry.Path));
 			}

@@ -163,7 +163,7 @@ pub enum LedgerKind {
 	CancelRequested { Token:u64 },
 
 	/// Cancellation by wire operation id matched `Matched` invocations.
-	CancelById { Matched:usize, QueuedCancelled:usize },
+	CancelByID { Matched:usize, QueuedCancelled:usize },
 
 	/// Duplicate actor token refused.
 	DuplicateToken,

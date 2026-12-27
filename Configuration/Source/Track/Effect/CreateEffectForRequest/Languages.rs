@@ -4,19 +4,21 @@
 //!
 //! - `Matches::Fn(&str) -> bool`: true for `Languages.GetAll`, the
 //!   language-configuration / language-status methods
-//!   `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
-//!   `removeLanguageStatus`, and the tokenization queries
-//!   `computeFullSyntaxHighlighting` and `tokensAtPosition`.
+//!   `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus` and
+//!   `removeLanguageStatus`. The tokenization queries
+//!   `computeFullSyntaxHighlighting` and `tokensAtPosition` are retired from
+//!   Mountain's claims so the upstream `MainThreadLanguages` original serves
+//!   the vanilla ext-host RPC path.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect that merges contributed languages from all
 //!   scanned extensions into one list.
 //! - `MUST` merge `aliases`, `extensions`, `filenames`, `filenamePatterns` and
 //!   `mimetypes` as de-duplicated arrays and keep the first non-null
 //!   `configuration`.
-//! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
-//!   `removeLanguageStatus` and `computeFullSyntaxHighlighting` delegate to the
-//!   matching `LanguageFeature::Registry::Trait` method on the run-time
-//!   environment; provider errors propagate as effect error strings.
+//! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus` and
+//!   `removeLanguageStatus` delegate to the matching
+//!   `LanguageFeature::Registry::Trait` method on the run-time environment;
+//!   provider errors propagate as effect error strings.
 //! - `setLanguageConfiguration` also mirrors the configuration's `wordPattern`
 //!   (`{ pattern, flags }` from the ext host `IRegExpDTO`) to the ext host
 //!   through `MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn`

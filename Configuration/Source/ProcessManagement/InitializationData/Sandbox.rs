@@ -20,3 +20,6 @@ pub mod SandboxLanguage;
 
 /// Builds the `nls.availableLanguages` label map.
 pub mod SandboxAvailableLanguages;
+
+/// Resolves the screen-reader accessibility-support signal for the sandbox.
+pub mod SandboxAccessibilitySupport;

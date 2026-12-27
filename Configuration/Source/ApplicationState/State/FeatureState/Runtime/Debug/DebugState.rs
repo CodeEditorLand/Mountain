@@ -169,6 +169,8 @@ pub mod SetResolvedConfiguration;
 
 pub mod GetResolvedConfiguration;
 
+pub mod MaxRetainedConsoleLines;
+
 use std::sync::{
 	Arc,
 	atomic::{AtomicU64, Ordering},

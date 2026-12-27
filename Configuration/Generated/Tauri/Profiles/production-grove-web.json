@@ -1,0 +1,27 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "land-profile-production-grove-web",
+	"windows": [
+		"*"
+	],
+	"remote": {
+		"urls": [
+			"http://localhost:*",
+			"http://localhost:*/*",
+			"http://127.0.0.1:*",
+			"http://127.0.0.1:*/*",
+			"https://localhost:*",
+			"https://localhost:*/*",
+			"https://127.0.0.1:*",
+			"https://127.0.0.1:*/*"
+		]
+	},
+	"permissions": [
+		"allow-mountain-commands-production-grove-web",
+		"core:event:allow-emit",
+		"core:event:allow-listen",
+		"core:event:allow-unlisten",
+		"core:window:allow-internal-toggle-maximize",
+		"core:window:allow-start-dragging"
+	]
+}

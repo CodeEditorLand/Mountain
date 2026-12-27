@@ -20,10 +20,22 @@
 //! - `productVersion` strips leading `v` characters from the tag; a release
 //!   body without `tag` compares as the empty tag.
 
-/// Returns the workbench update state for the running version.
+/// Returns the workbench update state for the running version, emitting one
+/// `update:check` OTel span around the work.
 ///
 /// Never returns `Err`; a feed failure is reported in the `error` field.
 pub async fn Fn() -> Result<Value, String> {
+	#[cfg(feature = "Telemetry")]
+	let Started = crate::Diagnostics::NowNano::Fn();
+
+	let Result = Run().await;
+
+	crate::otel_span!("update:check", Started, &[("update.stage", "check")]);
+
+	Result
+}
+
+async fn Run() -> Result<Value, String> {
 	let Current = Current_Version();
 
 	match Latest_Release().await {

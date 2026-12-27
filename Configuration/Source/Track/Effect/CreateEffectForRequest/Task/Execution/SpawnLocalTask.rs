@@ -20,6 +20,17 @@
 //!   the affected file URIs into `(owner, entries)` pairs and
 //!   `Diagnostic::Manager::Trait::SetDiagnostics` writes them to diagnostics
 //!   state and emits `sky://diagnostics/changed` (the Problems panel channel).
+//! - Watching phase transitions drained from the engine clear previously
+//!   published markers: a begin/end transition clears the markers of its
+//!   captured `file` group (or every marker of its owner when no file was
+//!   captured), and the cleared markers are removed from the run report.
+//!   Matchers with `activeOnStart` clear their owner's previous diagnostics
+//!   when the task spawns, matching VS Code's `WatchingProblemCollector`.
+//! - Captured paths resolve according to each matcher's `fileLocation`
+//!   (`autoDetect`, `absolute`, `relative`, `search`) and markers publish only
+//!   when the matcher's `applyTo` scope (`allDocuments`, `openDocuments`,
+//!   `closedDocuments`) admits the resolved URI against the open-document
+//!   snapshot at publication time.
 //!
 //! ## Limits
 //!
@@ -29,11 +40,10 @@
 //!   matcher notifications and no extra completion/state fields.
 //! - Captured file paths are reported verbatim in the task result (not resolved
 //!   against the workspace); streaming diagnostics resolve relative paths
-//!   against the task's cwd only. Watching phases are tracked by the engine,
-//!   but published markers are not cleaned when a watching phase begins/ends or
-//!   a new run starts. Unknown/invalid definitions are logged and skipped.
-//!   Provider/custom tasks still get no matcher engine or matcher notifications
-//!   from Mountain.
+//!   against the task's cwd only. `fileLocation: "search"` resolves like
+//!   `autoDetect` (no workspace file search). Unknown/invalid definitions are
+//!   logged and skipped. Provider/custom tasks still get no matcher engine or
+//!   matcher notifications from Mountain.
 //! - stdout and stderr are scanned in arrival order (interleaving between the
 //!   two pipes is not deterministic). When matchers are declared, the end
 //!   report waits up to 500 ms for both reader tasks to drain so buffered lines
@@ -47,40 +57,118 @@ async fn MatchAndPublish(
 
 	BaseDir:Option<&std::path::Path>,
 
-	Engine:&Arc<Mutex<super::super::ProblemMatchers::Engine::Struct>>,
+	Environment:&Arc<
+		crate::Environment::MountainEnvironment::MountainEnvironment,
+	>,
 
-	PublishedCount:&Arc<AtomicUsize>,
+	Engine:&Arc<Mutex<super::super::ProblemMatchers::Engine::Struct>>,
 
 	Line:&str,
 ) {
-	let Publish = match Engine.lock() {
+	let (Cleanups, NewProblems, AllProblems) = match Engine.lock() {
 		Ok(mut Matcher) => {
+			let Before = Matcher.Problems().len();
+
 			Matcher.PushLine(Line);
+
+			let Emitted = Matcher.Problems().len() - Before;
+
+			let Transitions = Matcher.DrainWatching();
+
+			let mut Cleanups = Vec::new();
+
+			for Transition in Transitions {
+				let Removed = Matcher.ClearProblems(
+					&Transition.Owner,
+					Transition.File.as_deref(),
+				);
+
+				Cleanups.push((Transition, Removed));
+			}
 
 			let Problems = Matcher.Problems();
 
-			let Previous = PublishedCount.load(AtomicOrdering::Acquire);
-
-			if Problems.len() > Previous {
-				PublishedCount.store(Problems.len(), AtomicOrdering::Release);
-
-				Some((Problems[Previous..].to_vec(), Problems.to_vec()))
+			let New = if Emitted == 0 {
+				Vec::new()
 			} else {
-				None
-			}
+				Problems[Problems.len() - Emitted..].to_vec()
+			};
+
+			(Cleanups, New, Problems.to_vec())
 		},
 
-		Err(_) => None,
+		Err(_) => return,
 	};
 
-	let Some((NewProblems, AllProblems)) = Publish else {
+	let Some(Diagnostics) = Diagnostics.as_ref() else {
 		return;
 	};
+
+	let IsOpen = |URI:&str| {
+		Environment
+			.ApplicationState
+			.Feature
+			.Documents
+			.Contains(URI)
+	};
+
+	for (Transition, Removed) in Cleanups {
+		// A begin without a captured file clears every previously published
+		// marker of the owner (VS Code records all owner resources to clean).
+		if Transition.Kind
+			== super::super::ProblemMatchers::Watching::Kind::Begin
+			&& Transition.File.is_none()
+		{
+			M!(Diagnostics.ClearDiagnostics(Transition.Owner.clone()).await |> Best_Effort(|Error| crate::dev_log!(
+				"tasks",
+
+				"warn: [Task] clearing watching problem diagnostics for '{}' \
+				 failed: {:?}",
+				Transition.Owner,
+
+				Error
+			)));
+
+			continue;
+		}
+
+		let Some((Owner, Entries)) =
+			super::TaskProblemDiagnostics::Removal(
+				BaseDir,
+				&Removed,
+				&Transition.Owner,
+				Transition.File.as_deref(),
+				Transition.FileLocation,
+				Transition.ApplyTo,
+				&IsOpen,
+			)
+		else {
+			continue;
+		};
+
+		M!(Diagnostics.SetDiagnostics(Owner.clone(), Entries).await |> Best_Effort(|Error| crate::dev_log!(
+			"tasks",
+
+			"warn: [Task] clearing watching problem diagnostics for '{}' \
+			 failed: {:?}",
+			Owner,
+
+			Error
+		)));
+	}
+
+	if NewProblems.is_empty() {
+		return;
+	}
 
 	let Affected:bbtree::unsync::BBTreeSet<String> = NewProblems
 		.iter()
 		.filter_map(|Problem| {
-			super::TaskProblemDiagnostics::URIOf(BaseDir, &Problem.File)
+			super::TaskProblemDiagnostics::URIOf(
+				BaseDir,
+				&Problem.File,
+				Problem.FileLocation,
+			)
 		})
 		.collect();
 
@@ -88,12 +176,13 @@ async fn MatchAndPublish(
 		return;
 	}
 
-	let Some(Diagnostics) = Diagnostics.as_ref() else {
-		return;
-	};
-
 	for (Owner, Entries) in
-		super::TaskProblemDiagnostics::Entries(BaseDir, &AllProblems, &Affected)
+		super::TaskProblemDiagnostics::Entries(
+			BaseDir,
+			&AllProblems,
+			&Affected,
+			&IsOpen,
+		)
 	{
 		M!(Diagnostics.SetDiagnostics(Owner.clone(), Entries).await |> Best_Effort(|Error| crate::dev_log!(
 			"tasks",
@@ -298,8 +387,38 @@ pub(super) async fn Fn(
 			None
 		};
 
-	// Number of problems already published by either reader task.
-	let PublishedCount = Arc::new(AtomicUsize::new(0));
+	// Matchers that start active clear their owner's previous diagnostics at
+	// spawn, matching VS Code's `WatchingProblemCollector.aboutToStart`.
+	if let Some(Diagnostics) = Diagnostics.as_ref() {
+		let Owners:Vec<String> = Engine
+			.lock()
+			.map(|Guard| {
+				Guard
+					.Matchers()
+					.iter()
+					.filter(|Matcher| {
+						Matcher
+							.Watching
+							.as_ref()
+							.is_some_and(|Watching| Watching.ActiveOnStart)
+					})
+					.map(|Matcher| Matcher.Owner.clone())
+					.collect()
+			})
+			.unwrap_or_default();
+
+		for Owner in Owners {
+			M!(Diagnostics.ClearDiagnostics(Owner.clone()).await |> Best_Effort(|Error| crate::dev_log!(
+				"tasks",
+
+				"warn: [Task] clearing previous problem diagnostics for '{}' \
+				 failed: {:?}",
+				Owner,
+
+				Error
+			)));
+		}
+	}
 
 	// Reader tasks: one line per append keeps the channel payload small and
 	// preserves line boundaries for problem matchers and the output panel. Each
@@ -313,7 +432,7 @@ pub(super) async fn Fn(
 
 		let StdoutDiagnostics = Diagnostics.clone();
 
-		let StdoutPublished = Arc::clone(&PublishedCount);
+		let StdoutEnvironment = RunTime.Environment.clone();
 
 		let StdoutBaseDir = BaseDir.clone();
 
@@ -328,8 +447,8 @@ pub(super) async fn Fn(
 				MatchAndPublish(
 					&StdoutDiagnostics,
 					StdoutBaseDir.as_deref(),
+					&StdoutEnvironment,
 					&StdoutEngine,
-					&StdoutPublished,
 					&Line,
 				)
 				.await;
@@ -348,7 +467,7 @@ pub(super) async fn Fn(
 
 		let StderrDiagnostics = Diagnostics.clone();
 
-		let StderrPublished = Arc::clone(&PublishedCount);
+		let StderrEnvironment = RunTime.Environment.clone();
 
 		let StderrBaseDir = BaseDir.clone();
 
@@ -363,8 +482,8 @@ pub(super) async fn Fn(
 				MatchAndPublish(
 					&StderrDiagnostics,
 					StderrBaseDir.as_deref(),
+					&StderrEnvironment,
 					&StderrEngine,
-					&StderrPublished,
 					&Line,
 				)
 				.await;
@@ -753,7 +872,6 @@ use std::{
 	sync::{
 		Arc,
 		Mutex,
-		atomic::{AtomicUsize, Ordering as AtomicOrdering},
 	},
 };
 

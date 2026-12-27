@@ -68,7 +68,7 @@ pub async fn Fn(
 				dev_log!(
 					"vfs",
 					"warn: [TextfileWrite] $acceptModelSaved notify failed: \
-					 {:?}",
+					 {}",
 					Error
 				);
 			},
@@ -77,16 +77,11 @@ pub async fn Fn(
 		}
 	});
 
-	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::Struct::New("Model:TextfileWrite"),
-	)
+	Ok(Value::Null)
 }
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
-};
+use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

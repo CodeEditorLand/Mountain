@@ -95,7 +95,11 @@ impl MountainEnvironment {
 				OutputIndex.entry(TaskID).or_default().push(json!({
 					"location": Entry.get("location").cloned().unwrap_or(Value::Null),
 					"output": Entry.get("output").cloned().unwrap_or(Value::Null),
-					"testID": Entry.get("testID").cloned().unwrap_or(Value::Null),
+					"testID": Entry
+						.get("testID")
+						.or_else(|| Entry.get("testId"))
+						.cloned()
+						.unwrap_or(Value::Null),
 				}));
 			}
 		}
@@ -121,6 +125,7 @@ impl MountainEnvironment {
 
 				let TestID = Entry
 					.get("testID")
+					.or_else(|| Entry.get("testId"))
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string();
@@ -174,7 +179,7 @@ impl MountainEnvironment {
 					.unwrap_or(Value::Null);
 
 				json!({
-					"ctrlID": ControllerID,
+					"ctrlId": ControllerID,
 					"hasCoverage": CoveredTasks.contains(TaskID.as_str()),
 					"id": TaskID,
 					"name": Stored
@@ -258,7 +263,7 @@ impl MountainEnvironment {
 							.get("error")
 							.cloned()
 							.unwrap_or(Value::Null),
-						"extID": TestID,
+						"extId": TestID,
 						"label": Label,
 						"range": StoredItem
 							.get("range")
@@ -294,20 +299,37 @@ impl MountainEnvironment {
 			let Exclude =
 				Run.get("exclude").cloned().unwrap_or_else(|| json!([]));
 
+			let ProfileValue = Run
+				.get("profileId")
+				.or_else(|| Run.get("profileID"))
+				.cloned()
+				.unwrap_or(Value::Null);
+
+			let ProfileNumber = ProfileValue
+				.as_u64()
+				.or_else(|| {
+					ProfileValue
+						.as_str()
+						.and_then(|Text| Text.parse::<u64>().ok())
+				})
+				.map(Value::from)
+				.unwrap_or(ProfileValue);
+
 			json!({
+				"continuous": Run
+					.get("continuous")
+					.cloned()
+					.unwrap_or_else(|| json!(false)),
 				"exclude": Exclude,
+				"group": Run.get("group").cloned().unwrap_or_else(|| json!(2)),
 				"preserveFocus": Run
 					.get("preserveFocus")
 					.cloned()
 					.unwrap_or_else(|| json!(true)),
 				"targets": [{
-					"controllerID": ControllerID,
-					"excludeExtIds": Exclude,
-					"profileId": Run
-						.get("profileId")
-						.cloned()
-						.unwrap_or_else(|| json!("")),
-					"testIDs": Include,
+					"controllerId": ControllerID,
+					"profileId": ProfileNumber,
+					"testIds": Include,
 				}],
 			})
 		});

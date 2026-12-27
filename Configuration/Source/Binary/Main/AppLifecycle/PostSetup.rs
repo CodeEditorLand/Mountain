@@ -35,6 +35,16 @@ pub fn Fn(
 	tauri::async_runtime::spawn(async move {
 		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
 
+		// Unified core: `RouteCocoon` is compiled in every flavor, so the
+		// runtime route adapter decides whether this flavor starts the Vine
+		// server. Only routes whose extension host is Cocoon or whose
+		// transport is Vine gRPC use it (the previous per-preset compile
+		// selection had the same effect).
+		let Uses_Vine_Server =
+			crate::Route::Branch::Predicate::Uses_Vine_Server::Fn(
+				&PostSetupRoute,
+			);
+
 		#[cfg(feature = "Telemetry")]
 		let PostSetupStart = crate::IPC::DevLog::NowNano::Fn();
 
@@ -136,22 +146,30 @@ pub fn Fn(
 				// [Vine] [gRPC]
 				#[cfg(feature = "RouteCocoon")]
 				{
-					#[cfg(feature = "Telemetry")]
-					let VineStart = crate::IPC::DevLog::NowNano::Fn();
+					if Uses_Vine_Server {
+						#[cfg(feature = "Telemetry")]
+						let VineStart = crate::IPC::DevLog::NowNano::Fn();
 
-					let _ = VineStartFn(
-						PostSetupAppHandle.clone(),
-						"127.0.0.1:50051".to_string(),
-						"127.0.0.1:50052".to_string(),
-					)
-					.await;
+						let _ = VineStartFn(
+							PostSetupAppHandle.clone(),
+							"127.0.0.1:50051".to_string(),
+							"127.0.0.1:50052".to_string(),
+						)
+						.await;
 
-					otel_span!("lifecycle:vine:start", VineStart);
+						otel_span!("lifecycle:vine:start", VineStart);
+					} else {
+						dev_log!(
+							"lifecycle",
+							"[Vine] [gRPC] skipped (route does not use the Vine server)"
+						);
+					}
 				}
 
 				#[cfg(not(feature = "RouteCocoon"))]
 				{
 					let _ = &PostSetupAppHandle;
+					let _ = Uses_Vine_Server;
 
 					dev_log!(
 						"lifecycle",

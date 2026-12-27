@@ -776,18 +776,6 @@ impl Registry::Trait for MountainEnvironment {
 		self.MatchImpl(SelectorDTO, URI, LanguageID).await
 	}
 
-	/// Computes full-document syntax highlighting for `Source` (trait override
-	/// of the `NotImplemented` default).
-	async fn ComputeFullSyntaxHighlighting(
-		&self,
-
-		Source:String,
-
-		LanguageID:String,
-	) -> Result<SyntaxHighlighting::Struct, Error_Common::Enum> {
-		self.ComputeFullSyntaxHighlightingImpl(Source, LanguageID).await
-	}
-
 	/// Creates a language status item and returns its handle (trait override
 	/// of the `NotImplemented` default).
 	async fn CreateLanguageStatusItem(
@@ -873,7 +861,6 @@ use Common::{
 			Location,
 			Position,
 			ProviderType,
-			SyntaxHighlighting,
 			TextEdit,
 		},
 		Registry,

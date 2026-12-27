@@ -45,9 +45,12 @@
 //!
 //! - `Download_Asset` refuses a non-success HTTP status before writing the
 //!   body.
-//! - `Download_Asset` does not compare the body length with the release asset's
-//!   `size`, so a truncated non-empty download is only caught by the optional
-//!   `.sha256` sidecar check in `Verify_Installer`.
+//! - `Download_Asset` itself does not compare the body length with the release
+//!   asset's `size`; `DownloadUpdate` performs that comparison on the returned
+//!   file and removes a mismatched download.
+//! - `DownloadUpdate` fetches a release's optional `<asset>.sha256` sidecar
+//!   asset into the cache beside the installer so `Verify_Installer` can check
+//!   it at apply time; a release without that asset is only size-checked.
 //! - `Platform_Asset` matches by substring and takes the first hit; it does not
 //!   verify that the asset is a runnable installer.
 //! - `Cached_Installer` parses versions from file names; a release asset whose

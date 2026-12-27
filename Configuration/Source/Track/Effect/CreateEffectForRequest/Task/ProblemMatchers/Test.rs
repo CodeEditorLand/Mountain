@@ -908,3 +908,216 @@ fn BuiltinTscWatchTracksBackgroundPhase() {
 
 	assert_eq!(Engine.Report()["matchers"][0]["active"], true);
 }
+
+/// `fileLocation` and `applyTo` parse from the matcher object, inherit from
+/// `base`, appear in the resolved definition report and ride on emitted
+/// problems; unknown values fall back to the default.
+#[test]
+fn ParsesFileLocationAndApplyTo() {
+	use super::{ApplyTo, FileLocation};
+
+	let Matchers = ResolveAll(
+		&[json!({
+			"applyTo": "openDocuments",
+			"fileLocation": "relative",
+			"owner": "scoped",
+			"pattern": {
+				"column": 3,
+				"file": 1,
+				"line": 2,
+				"message": 4,
+				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
+			}
+		})],
+		"workspace",
+	);
+
+	assert_eq!(Matchers.len(), 1);
+
+	assert_eq!(Matchers[0].FileLocation, FileLocation::Enum::Relative);
+
+	assert_eq!(Matchers[0].ApplyTo, ApplyTo::Enum::OpenDocuments);
+
+	let Report = Matchers[0].ToJSON();
+
+	assert_eq!(Report["fileLocation"], "relative");
+
+	assert_eq!(Report["applyTo"], "openDocuments");
+
+	let mut Engine = Engine::New(Matchers);
+
+	Engine.PushLine("src/a.ts:3:1: scoped problem");
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	assert_eq!(
+		Engine.Problems()[0].FileLocation,
+		FileLocation::Enum::Relative
+	);
+
+	assert_eq!(Engine.Problems()[0].ApplyTo, ApplyTo::Enum::OpenDocuments);
+
+	// `base` inheritance carries both settings; an inline override wins.
+	let Inherited = ResolveAll(
+		&[json!({
+			"base": "scoped",
+			"applyTo": "closedDocuments",
+			"owner": "inherited-scope"
+		})],
+		"workspace",
+	);
+
+	// `scoped` is not a built-in name; use an inline base object through the
+	// contributed matcher table instead.
+	assert!(Inherited.is_empty());
+
+	let Contributions = Contributions::FromContributes(&[json!({
+		"problemMatchers": [{
+			"name": "scoped-base",
+			"applyTo": "openDocuments",
+			"fileLocation": "absolute",
+			"pattern": {
+				"column": 3,
+				"file": 1,
+				"line": 2,
+				"message": 4,
+				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
+			}
+		}]
+	})]);
+
+	let Inherited = ResolveAllWith(
+		&[json!({
+			"base": "scoped-base",
+			"applyTo": "closedDocuments",
+			"owner": "inherited-scope"
+		})],
+		"workspace",
+		&Contributions,
+	);
+
+	assert_eq!(Inherited.len(), 1);
+
+	assert_eq!(Inherited[0].FileLocation, FileLocation::Enum::Absolute);
+
+	assert_eq!(Inherited[0].ApplyTo, ApplyTo::Enum::ClosedDocuments);
+
+	// Unknown spellings fall back to the defaults.
+	let Defaults = ResolveAll(
+		&[json!({
+			"applyTo": "everything",
+			"fileLocation": "somewhere",
+			"owner": "defaults",
+			"pattern": {
+				"file": 1,
+				"line": 2,
+				"message": 3,
+				"regexp": r"^(.+):(\d+): (.+)$"
+			}
+		})],
+		"workspace",
+	);
+
+	assert_eq!(Defaults[0].FileLocation, FileLocation::Enum::AutoDetect);
+
+	assert_eq!(Defaults[0].ApplyTo, ApplyTo::Enum::AllDocuments);
+
+	assert_eq!(FileLocation::Enum::FromText("search"), Some(FileLocation::Enum::Search));
+
+	assert_eq!(FileLocation::Enum::FromText("AutoDetect"), None);
+
+	assert_eq!(ApplyTo::Enum::FromText("openDocuments"), Some(ApplyTo::Enum::OpenDocuments));
+
+	assert_eq!(ApplyTo::Enum::FromText("ALL"), None);
+}
+
+/// Watching begin/end transitions capture the `file` group and owner, and
+/// `ClearProblems` removes only the affected markers and recomputes
+/// `HasErrors`.
+#[test]
+fn WatchingTransitionsCaptureFilesAndClearProblems() {
+	let Matchers = ResolveAll(
+		&[json!({
+			"background": {
+				"activeOnStart": false,
+				"beginsPattern": { "regexp": "^BEGIN(?: (\\S+))?$", "file": 1 },
+				"endsPattern": { "regexp": "^END(?: (\\S+))?$", "file": 1 }
+			},
+			"fileLocation": "relative",
+			"owner": "watch-clean",
+			"pattern": {
+				"column": 3,
+				"file": 1,
+				"line": 2,
+				"message": 4,
+				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
+			}
+		})],
+		"workspace",
+	);
+
+	let mut Engine = Engine::New(Matchers);
+
+	Engine.PushLine("BEGIN src/a.ts");
+
+	let Begins = Engine.DrainWatching();
+
+	assert_eq!(Begins.len(), 1);
+
+	assert_eq!(Begins[0].Kind, super::Watching::Kind::Begin);
+
+	assert_eq!(Begins[0].Owner, "watch-clean");
+
+	assert_eq!(Begins[0].File.as_deref(), Some("src/a.ts"));
+
+	assert!(Engine.DrainWatching().is_empty());
+
+	Engine.PushLine("src/a.ts:1:2: first error");
+
+	Engine.PushLine("src/b.ts:2:3: second error");
+
+	assert_eq!(Engine.Problems().len(), 2);
+
+	// An end transition with a captured file reports it and clears only that
+	// file's markers.
+	Engine.PushLine("END src/a.ts");
+
+	let Ends = Engine.DrainWatching();
+
+	assert_eq!(Ends.len(), 1);
+
+	assert_eq!(Ends[0].Kind, super::Watching::Kind::End);
+
+	assert_eq!(Ends[0].File.as_deref(), Some("src/a.ts"));
+
+	assert_eq!(Ends[0].FileLocation, super::FileLocation::Enum::Relative);
+
+	let Removed = Engine.ClearProblems("watch-clean", Some("src/a.ts"));
+
+	assert_eq!(Removed.len(), 1);
+
+	assert_eq!(Removed[0].File, "src/a.ts");
+
+	assert_eq!(Engine.Problems().len(), 1);
+
+	assert_eq!(Engine.Problems()[0].File, "src/b.ts");
+
+	assert!(Engine.HasErrors());
+
+	// Without a captured file the whole owner's markers are removed.
+	Engine.PushLine("BEGIN");
+
+	let Begins = Engine.DrainWatching();
+
+	assert_eq!(Begins.len(), 1);
+
+	assert_eq!(Begins[0].File, None);
+
+	let Removed = Engine.ClearProblems("watch-clean", None);
+
+	assert_eq!(Removed.len(), 1);
+
+	assert!(Engine.Problems().is_empty());
+
+	assert!(!Engine.HasErrors());
+}

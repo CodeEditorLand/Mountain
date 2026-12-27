@@ -46,19 +46,29 @@
 //!   not scanned as a problem candidate, matching VS Code's
 //!   `WatchingProblemCollector`. `Report()` adds `active` to each watching
 //!   matcher's stored definition.
+//! - `Watching::Transition`: one begin/end phase transition emitted by the
+//!   engine (owner, kind and the optional captured `file` group).
+//!   `Engine::DrainWatching()` returns the transitions accumulated since the
+//!   last drain so the task publisher can clean previously published markers
+//!   for the captured file (or every marker of the owner when no file was
+//!   captured), matching VS Code's `WatchingProblemCollector`. `ClearProblems`
+//!   removes the cleaned markers from the engine's accumulated report.
+//! - `FileLocation::Enum` and `ApplyTo::Enum`: the matcher `fileLocation` and
+//!   `applyTo` settings are parsed from the matcher object (inherited from
+//!   `base`), carried on each emitted problem and serialized in the resolved
+//!   definition report. The diagnostics publisher resolves captured paths
+//!   according to `fileLocation` and filters publication by `applyTo`.
 //!
 //! ## Limits
 //!
-//! - `applyTo` and `fileLocation` are stored only implicitly: captured file
-//!   text is reported verbatim and is not resolved against the workspace or
-//!   filtered by open/closed documents.
 //! - Extension-contributed named matchers/patterns resolve only when the caller
 //!   supplies the scanned manifests' `contributes` values; this module does not
 //!   read extension directories itself.
-//! - A watching matcher's active phase drives line consumption and the reported
-//!   `active` flag only; it does not gate problem scanning while inactive,
-//!   clean previously published markers, or use the begin/end pattern's `file`
-//!   capture.
+//! - A watching matcher's inactive phase still scans problem patterns; only the
+//!   begin/end transition lines are consumed. Marker cleanup is performed by
+//!   the caller draining `Engine::DrainWatching()` and publishing empty marker
+//!   lists; the engine itself never touches diagnostics.
+//! - `fileLocation: "search"` resolves like `autoDetect` (no workspace search).
 //! - JavaScript-only regex features unsupported by the Rust `regex` crate
 //!   (backreferences, look-around) make that pattern invalid and the matcher is
 //!   skipped with a warning.
@@ -103,6 +113,14 @@ pub mod Contributions;
 /// Background/watching matcher phase definitions.
 #[path = "ProblemMatchers/Watching.rs"]
 pub mod Watching;
+
+/// Captured file path resolution mode.
+#[path = "ProblemMatchers/FileLocation.rs"]
+pub mod FileLocation;
+
+/// Marker publication scope.
+#[path = "ProblemMatchers/ApplyTo.rs"]
+pub mod ApplyTo;
 
 /// Matcher-list resolver.
 #[path = "ProblemMatchers/ResolveAll.rs"]

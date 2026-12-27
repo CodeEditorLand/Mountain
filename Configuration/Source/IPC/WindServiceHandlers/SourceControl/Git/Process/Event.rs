@@ -53,7 +53,7 @@ pub enum Event {
 	CancelRequested { Token:u64, Generation:u64, PID:Option<u32> },
 
 	/// A wire operation id cancellation was processed.
-	CancelById { OperationID:String, Matched:usize, QueuedCancelled:usize },
+	CancelByID { OperationID:String, Matched:usize, QueuedCancelled:usize },
 
 	/// A completion or PID report did not match a tracked token/generation.
 	StaleCompletion { Token:u64, Generation:u64 },

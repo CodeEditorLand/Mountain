@@ -9,7 +9,8 @@
 //!   `RecordMetric` and `RecordSpan` log the payload through the `telemetry`
 //!   dev-log tag when enabled and are a silent no-op when disabled. With the
 //!   `Telemetry` feature, `RecordEvent` and `RecordSpan` also forward to the
-//!   `Diagnostics::Emit` OTLP emitters.
+//!   `Diagnostics::Emit` OTLP emitters. With the `Telemetry` feature,
+//!   `RecordMetric` forwards to `Diagnostics::Emit::EmitMetric`.
 //! - Refuses to emit when the gate is closed (mechanism: early return on
 //!   `Enabled`).
 //!
@@ -19,8 +20,6 @@
 //!   the `Diagnostics::Emit` / `Console::Telemetry` pipe and still depends on
 //!   the `Telemetry` feature, debug assertions, and the build-time
 //!   `Capture`/`OTLP` constants.
-//! - `RecordMetric` remains local logging only: Mountain has no OTLP metrics
-//!   emitter.
 //! - `RecordSpan` uses the emission time as the OTLP end timestamp; the DTO's
 //!   `end_time` is carried as a span attribute.
 //! - A later change to `Capture`/`Emit` is not observed: the gate is cached on

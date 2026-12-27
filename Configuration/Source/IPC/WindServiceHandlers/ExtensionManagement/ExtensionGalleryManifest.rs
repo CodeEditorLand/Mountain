@@ -47,6 +47,62 @@ mod Test {
 		assert!(Route("extensionGalleryManifest:unknown", &[]).is_none());
 	}
 
+	/// The authored product document (the single source of truth for every
+	/// build's `product.json`) declares the Open VSX gallery the workbench and
+	/// the Mountain gallery client read. Without it the renderer reports
+	/// `extensions.hasGallery = false` and `Product_Gallery::Fn` answers
+	/// `None`; the gallery root must stay the one owned by
+	/// `Common::Probe::Gallery::Service()` (which reads this same document).
+	#[test]
+	fn product_json_declares_the_open_vsx_gallery() {
+		let Path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+			.join("../Sky/Public/product.json");
+
+		let Text =
+			std::fs::read_to_string(&Path).expect("product.json is readable");
+
+		let Product:serde_json::Value =
+			serde_json::from_str(&Text).expect("product.json parses");
+
+		let Gallery = Product
+			.get("extensionsGallery")
+			.expect("product.json declares extensionsGallery");
+
+		// The Common probe embeds the same authored document at compile time;
+		// every Mountain gallery endpoint is built from these three functions,
+		// so the product document and the probe can never drift into two URLs.
+		let Service = Common::Probe::Gallery::Service();
+
+		assert!(!Service.is_empty(), "product.json declares a gallery root");
+
+		assert_eq!(
+			Gallery.get("serviceUrl").and_then(serde_json::Value::as_str),
+			Some(Service)
+		);
+
+		assert_eq!(
+			Gallery.get("itemUrl").and_then(serde_json::Value::as_str),
+			Some(Common::Probe::Gallery::Item_URL())
+		);
+
+		assert_eq!(
+			Gallery
+				.get("resourceUrlTemplate")
+				.and_then(serde_json::Value::as_str),
+			Some(Common::Probe::Gallery::Resource_URL_Template())
+		);
+
+		assert!(
+			!Common::Probe::Gallery::Item_URL().is_empty(),
+			"product.json declares a gallery item template"
+		);
+
+		assert!(
+			!Common::Probe::Gallery::Resource_URL_Template().is_empty(),
+			"product.json declares a gallery resource template"
+		);
+	}
+
 	use serde_json::json;
 
 	use super::{

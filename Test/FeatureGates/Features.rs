@@ -17,3 +17,6 @@ pub mod Reactor_Features_Gate_Code_Or_Are_Build_Only;
 
 #[path = "Features/Reactor_Modules_Are_Declared_Behind_Their_Features.rs"]
 pub mod Reactor_Modules_Are_Declared_Behind_Their_Features;
+
+#[path = "Features/Reactor_Features_Have_A_NonReactor_Fallback_Or_Are_Additive.rs"]
+pub mod Reactor_Features_Have_A_NonReactor_Fallback_Or_Are_Additive;

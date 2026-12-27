@@ -31,6 +31,16 @@ impl Struct {
 			"output": Output,
 		}));
 
+		// Keep the per-session buffer bounded: evict the oldest lines beyond
+		// the retention cap after every append.
+		let Max = super::MaxRetainedConsoleLines::Value;
+
+		if Lines.len() > Max {
+			let Excess = Lines.len() - Max;
+
+			Lines.drain(0..Excess);
+		}
+
 		let Snapshot = serde_json::json!({
 			"lines": Lines,
 			"sessionId": SessionID,

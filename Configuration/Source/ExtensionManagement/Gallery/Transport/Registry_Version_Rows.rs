@@ -157,7 +157,7 @@ fn Page_URL(
 ) -> Option<String> {
 	let mut Url = url::Url::parse(&format!(
 		"{}/-/query",
-		Common::Probe::Gallery::Service
+		Common::Probe::Gallery::Service()
 	))
 	.ok()?;
 

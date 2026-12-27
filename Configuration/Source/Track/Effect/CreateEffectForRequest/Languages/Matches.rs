@@ -4,9 +4,9 @@
 //!
 //! - `Fn(&str) -> bool`: true for `Languages.GetAll`, the
 //!   language-configuration / language-status methods
-//!   `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
-//!   `removeLanguageStatus`, and the tokenization queries
-//!   `computeFullSyntaxHighlighting` and `tokensAtPosition`.
+//!   `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus` and
+//!   `removeLanguageStatus`. Tokenization queries are upstream-owned and are
+//!   not claimed by this domain.
 //!
 //! ## Limits
 //!

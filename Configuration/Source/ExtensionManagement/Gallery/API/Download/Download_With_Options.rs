@@ -52,14 +52,14 @@ pub async fn Fn(
 		true => {
 			format!(
 				"{}/{Publisher}/{Name}/latest",
-				Common::Probe::Gallery::Service
+				Common::Probe::Gallery::Service()
 			)
 		},
 
 		false => {
 			format!(
 				"{}/{Publisher}/{Name}/{Requested_Version}",
-				Common::Probe::Gallery::Service
+				Common::Probe::Gallery::Service()
 			)
 		},
 	};
@@ -92,14 +92,14 @@ pub async fn Fn(
 			true => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Platform}/latest",
-					Common::Probe::Gallery::Service
+					Common::Probe::Gallery::Service()
 				)
 			},
 
 			false => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Platform}/{Requested_Version}",
-					Common::Probe::Gallery::Service
+					Common::Probe::Gallery::Service()
 				)
 			},
 		};

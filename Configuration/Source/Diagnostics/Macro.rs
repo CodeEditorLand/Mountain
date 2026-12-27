@@ -11,12 +11,14 @@
 //!   feature is compiled in and `Gate::ResearchPreviewEnabled::Fn()` holds;
 //!   otherwise it compiles out to `()`.
 //! - `otel_span!(Name, StartNano[, Attributes])`: emits one completed span
-//!   through the host-neutral `Console::Telemetry::Span_Gated` pipe (tier
-//!   `mountain`) only when the `Telemetry` Cargo feature is compiled in,
+//!   through the host-neutral
+//!   `Console::Telemetry::Emit::Traces::Span_Gated::Fn` pipe (tier `mountain`)
+//!   only when the `Telemetry` Cargo feature is compiled in,
 //!   `Gate::TelemetryEnabled::Fn(Name)` holds and the Mountain build constants
 //!   allow emission.
 //! - `otel_event!(Name[, Attributes])`: emits a zero-duration span (a point
-//!   event) through `Console::Telemetry::Event_Gated`, with the same gates.
+//!   event) through `Console::Telemetry::Emit::Events::Event_Gated::Fn`, with
+//!   the same gates.
 //! - `MUST` keep the existing span naming conventions: `lifecycle:*`,
 //!   `extensions:*`, dotted IPC names (`webview.postMessage`), and the
 //!   standardized `mountain:<subsystem>:<verb>` names for parity probes.

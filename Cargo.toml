@@ -68,6 +68,10 @@ path = "Configuration/Source/Main.rs"
 
 [features]
 default = [
+	# Unified feature core: every route profile and both plans (non-Reactor
+	# and Reactor) compile the same capability set; flavor routing comes from
+	# the generated profile/flavor/shell/transport adapters at runtime.
+	"FeatureCore",
 	"ExtensionHostCocoon",
 	"AirIntegration",
 	"terminals",
@@ -119,7 +123,7 @@ MistWebSocket = ["Mist/WebSocket"]
 # of the aggregate `Security.rs` table. Default off: default builds keep the
 # aggregate table unchanged. The embedded Tauri ACL becomes profile-exact only
 # when the build driver also runs with `LAND_TAURI_PROFILE_ACL=1`.
-TauriProfileAcl = []
+TauriProfileACL = []
 
 # Route-branch compilation gates (see `default`), selected by generated profile
 # aliases and Maintain Build as real Cargo features:
@@ -133,6 +137,20 @@ RouteEmbedded = []
 RouteIPC = []
 RouteServer = []
 RouteWindow = []
+
+# Unified feature core compiled by every route profile and both plans. The five
+# route capabilities are always compiled; the generated profile descriptor and
+# the runtime `Route::Branch::Predicate` / `Route::Resolution::Active` adapters
+# decide which branch executes for the active flavor. A flavor never omits a
+# core capability at compile time; `ReactorBackend` adds the Reactor plan on
+# top of the same core.
+FeatureCore = [
+	"RouteServer",
+	"RouteWindow",
+	"RouteEmbedded",
+	"RouteIPC",
+	"RouteCocoon",
+]
 
 # Feature flags for conditional compilation
 terminals = []
@@ -195,20 +213,18 @@ ReactorMainThread = ["dep:Reactor"]
 ReactorExtensionMetadata = ["dep:Reactor"]
 ReactorMementos = ["dep:Reactor"]
 ReactorDomainCommands = ["dep:Reactor"]
-# Opt-in single-owner retained SCM replay log (`SCMReplayActor`). Not yet a
-# `ReactorBackend` member: add it to the umbrella only after its tests pass on
-# resume (see `.notes/build-matrix/inspections/scm-notification-actors.md`).
+# Single-owner retained SCM replay log (`SCMReplayActor`). Promoted into the
+# `ReactorBackend` umbrella so every `-reactor` profile compiles the actor; the
+# legacy `Lazy<Mutex<BTreeMap<..>>>` stays the non-Reactor implementation.
+# Evidence: `.notes/build-matrix/inspections/scm-notification-actors.md`.
 ReactorSCMReplay = ["dep:Reactor"]
-# Opt-in single-owner notification/progress state actor with coalescing,
-# dedup, lazy expiry, cancellation and bounded history. Not yet a
-# `ReactorBackend` member for the same reason.
+# Single-owner notification/progress state actor with coalescing, dedup, lazy
+# expiry, cancellation and bounded history. Promoted into `ReactorBackend`.
 ReactorNotificationProgress = ["dep:Reactor"]
-# Opt-in single-owner git subprocess lifecycle actor (`GitProcessActor`):
-# tracked invocations/PIDs, per-invocation generations with stale completion
-# rejection, bounded concurrency + FIFO queue, cancellation/kill hand-off and
-# one total deadline. Not yet a `ReactorBackend` member: add it to the umbrella
-# only after its focused tests pass on resume (see
-# `.notes/build-matrix/inspections/git-scm-watch-actor.md`).
+# Single-owner git subprocess lifecycle actor (`GitProcessActor`): tracked
+# invocations/PIDs, per-invocation generations with stale completion rejection,
+# bounded concurrency + FIFO queue, cancellation/kill hand-off and one total
+# deadline. Promoted into `ReactorBackend`.
 ReactorGitProcess = ["dep:Reactor"]
 ReactorBuild = []
 ReactorBackend = [
@@ -404,6 +420,13 @@ serde_json = { workspace = true }
 Syntactic = { workspace = true }
 tauri-build = { workspace = true, features = [] }
 
+# Windows: `SystemParametersInfoW(SPI_GETSCREENREADER)` is the screen-reader
+# probe Electron's `app.accessibilitySupportEnabled` exposes; the sandbox
+# payload forwards it as `accessibilitySupport` (see
+# `InitializationData/Sandbox/SandboxAccessibilitySupport.rs`).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101.0", features = ["Win32_UI_WindowsAndMessaging"] }
+
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
@@ -464,6 +487,10 @@ path = "Test/ReplSmoke.rs"
 [[test]]
 name = "Route"
 path = "Test/Route.rs"
+
+[[test]]
+name = "RouteCoreParity"
+path = "Test/RouteCoreParity.rs"
 
 [[test]]
 name = "RouteGenerated"

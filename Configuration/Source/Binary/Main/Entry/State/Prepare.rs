@@ -22,8 +22,8 @@ pub async fn Fn(
 	// ---------------------------------------------------------------------
 	// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 	// Constants so spawned children (Cocoon Node, Sky webview)
-	// see the same OTLP config Mountain itself was built with -
-	// even when the user invokes the bare binary without sourcing
+	// see the same OTLP config Mountain itself was built with - even
+	// when the user invokes the bare binary without sourcing
 	// `.env.Land.Telemetry`. Idempotent + debug-only.
 	// ---------------------------------------------------------------------
 	crate::Binary::Build::Support::Telemetry::HydrateRuntimeEnvironment::Fn();

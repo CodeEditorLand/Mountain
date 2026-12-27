@@ -21,7 +21,7 @@
 //! - `Generated_Transport`: generated transport manifest rows over
 //!   `Configuration/Generated/Transport/Manifest.rs`.
 //! - `Generated_Fact_Keys`: key tables derived from parsed VS Code facts over
-//!   `Configuration/Generated/Fact/Keys.rs` (`ScmMethods::Const` and
+//!   `Configuration/Generated/Fact/Keys.rs` (`SCMMethods::Const` and
 //!   `LanguageFeatureChannels::Const`), written by `Maintain FactKeys`; the
 //!   bridge modules re-export the constants instead of holding literals.
 //! - `Generated_DTO`: generated DTO aliases over
@@ -87,6 +87,12 @@ pub mod Assembly;
 /// `ResearchPreview!`, `otel_span!` and `otel_event!`.
 #[macro_use]
 pub mod Diagnostics;
+
+/// Runtime feature availability over the generated `FeatureCore` manifest:
+/// typed availability state, profile selection, bounded fallback ledger, OTel
+/// fallback/degradation counters and spans, startup summary and DebugREPL
+/// `availability` form support.
+pub mod FeatureAvailability;
 
 /// Centralized, thread-safe application state managed by Tauri.
 #[macro_use]
@@ -253,6 +259,17 @@ pub mod Generated;
 /// `LibraryMountain::Generated_Transport::*`.
 #[path = "../Generated/Transport/Manifest.rs"]
 pub mod Generated_Transport;
+
+/// Generated unified feature-core manifest
+/// (`Configuration/Generated/FeatureCore/Manifest.rs`, written by
+/// `Maintain FeatureCore`): the canonical per-profile `FeatureSnapshot` rows
+/// (`PROFILES`), the feature and capability registries (`FEATURES`,
+/// `CAPABILITIES`) and the generated `Compiled` Cargo-gate map. Wired at the
+/// crate root so the runtime availability consumer reads
+/// `LibraryMountain::Generated_FeatureCore::*`; no second capability table
+/// exists in Mountain.
+#[path = "../Generated/FeatureCore/Manifest.rs"]
+pub mod Generated_FeatureCore;
 
 /// Generated fact-derived key tables (`Configuration/Generated/Fact/Keys.rs`,
 /// written by `Maintain FactKeys`): the SCM protocol methods and the

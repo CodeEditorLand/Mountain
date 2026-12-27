@@ -57,7 +57,7 @@ pub async fn Fn(
 	let mut Endpoint = M!((url::Url::parse(&format!(
 		"{}/-/search",
 
-		Common::Probe::Gallery::Service
+		Common::Probe::Gallery::Service()
 	))) |> Context("gallery: invalid search URL"))?;
 
 	{

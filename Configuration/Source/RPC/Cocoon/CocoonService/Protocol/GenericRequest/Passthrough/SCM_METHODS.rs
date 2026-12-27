@@ -7,7 +7,7 @@
 //!   parsed protocol fact (`MainThreadSCM` + `MainThreadQuickDiff`) by
 //!   `Maintain FactKeys`; the table lives in
 //!   `Configuration/Generated/Fact/Keys.rs` as
-//!   `Generated_Fact_Keys::ScmMethods::Const`.
+//!   `Generated_Fact_Keys::SCMMethods::Const`.
 //! - `MUST NOT` be edited by hand: change the upstream protocol or the fact
 //!   scan and run `Maintain FactKeys`.
 //!
@@ -17,4 +17,4 @@
 //!   `Keys.certificate.json` records the input and output digests.
 
 /// Bare MainThread SCM method names normalised to the `$scm:` wire names.
-pub(super) use crate::Generated_Fact_Keys::ScmMethods::Const;
+pub(super) use crate::Generated_Fact_Keys::SCMMethods::Const;

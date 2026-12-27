@@ -47,14 +47,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			true => {
 				format!(
 					"{}/{Publisher}/{Name}",
-					Common::Probe::Gallery::Service
+					Common::Probe::Gallery::Service()
 				)
 			},
 
 			false => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Version}",
-					Common::Probe::Gallery::Service
+					Common::Probe::Gallery::Service()
 				)
 			},
 		};
@@ -79,14 +79,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				true => {
 					format!(
 						"{}/{Publisher}/{Name}/{Preferred}/latest",
-						Common::Probe::Gallery::Service
+						Common::Probe::Gallery::Service()
 					)
 				},
 
 				false => {
 					format!(
 						"{}/{Publisher}/{Name}/{Preferred}/{Requested_Version}",
-						Common::Probe::Gallery::Service
+						Common::Probe::Gallery::Service()
 					)
 				},
 			};

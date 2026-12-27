@@ -23,7 +23,8 @@ impl MountainEnvironment {
 			}
 
 			let ControllerID = Profile
-				.get("controllerID")
+				.get("controllerId")
+				.or_else(|| Profile.get("controllerID"))
 				.and_then(Value::as_str)
 				.map(str::to_string)
 				.or_else(|| {
@@ -32,28 +33,37 @@ impl MountainEnvironment {
 				})
 				.unwrap_or_default();
 
-			let ProfileID = Profile
+			let ProfileIDValue = Profile
 				.get("profileId")
-				.and_then(Value::as_str)
-				.map(str::to_string)
-				.or_else(|| {
-					Key.split_once('/').map(|(_, Profile)| Profile.to_string())
-				})
-				.unwrap_or_default();
+				.or_else(|| Profile.get("profileID"))
+				.cloned()
+				.unwrap_or_else(|| {
+					Key.split_once('/')
+						.map(|(_, Profile)| json!(Profile))
+						.unwrap_or(Value::Null)
+				});
+
+			let ProfileID = TaskIDOf(&ProfileIDValue);
 
 			if ControllerID.is_empty() || ProfileID.is_empty() {
 				continue;
 			}
 
+			// Upstream `$setDefaultRunProfiles` maps controller ids to numeric
+			// profile ids. Preserve the numeric form when the profile carries
+			// one; fall back to the stored text for legacy string-only records.
+			let ProfileIDValue = ProfileIDValue
+				.as_u64()
+				.map(Value::from)
+				.or_else(|| ProfileID.parse::<u64>().ok().map(Value::from))
+				.unwrap_or_else(|| json!(ProfileID));
+
 			if let Value::Array(List) = Profiles
 				.entry(ControllerID)
 				.or_insert_with(|| Value::Array(Vec::new()))
 			{
-				if !List
-					.iter()
-					.any(|Each| Each.as_str() == Some(ProfileID.as_str()))
-				{
-					List.push(json!(ProfileID));
+				if !List.iter().any(|Each| Each == &ProfileIDValue) {
+					List.push(ProfileIDValue);
 				}
 			}
 		}
@@ -75,9 +85,12 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
-use super::super::super::super::super::super::MountainEnvironment::{
-	MountainEnvironment,
-	SubscriptionProvider,
+use super::super::super::super::{
+	super::super::MountainEnvironment::{
+		MountainEnvironment,
+		SubscriptionProvider,
+	},
+	Helpers::TaskIDOf::Fn as TaskIDOf,
 };
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

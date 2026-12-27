@@ -1,8 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Asset::Asset_URL::Fn: Asset_URL
 
 /// The gallery asset URL for one `publisher.name` identifier, version and
-/// asset path. Uses `extensionsGallery.resourceUrlTemplate` when product.json
-/// names one, else the Open VSX file endpoint layout.
+/// asset path. Uses `extensionsGallery.resourceUrlTemplate` from the product
+/// document when it names one, else the template the Common gallery probe read
+/// from the same authored `product.json` (`Resource_URL_Template`, or the
+/// service root plus the registry file layout when even that is absent).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Identifier:&str,
 
@@ -47,10 +49,16 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 				.map(str::to_string)
 		})
 		.unwrap_or_else(|| {
-			format!(
-				"{}/{{publisher}}/{{name}}/{{version}}/file/{{path}}",
-				Common::Probe::Gallery::Service
-			)
+			let Template = Common::Probe::Gallery::Resource_URL_Template();
+
+			if Template.is_empty() {
+				format!(
+					"{}/{{publisher}}/{{name}}/{{version}}/file/{{path}}",
+					Common::Probe::Gallery::Service()
+				)
+			} else {
+				Template.to_string()
+			}
 		});
 
 	Ok(Template

@@ -14,6 +14,11 @@ impl Struct {
 		let Removed = self.DebugSessions.remove(SessionID);
 
 		if Removed.is_some() {
+			// The session's console buffer is owned by the session lifecycle;
+			// drop it together with the session so closed sessions do not leak
+			// their retained lines.
+			let _ = self.DebugConsoles.remove(SessionID);
+
 			{
 				let mut Guard = self.ActiveDebugSessionID.lock();
 

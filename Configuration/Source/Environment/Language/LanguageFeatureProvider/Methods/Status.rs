@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status: category router
 
-pub mod ComputeFullSyntaxHighlightingImpl;
-
 pub mod CreateLanguageStatusItemImpl;
 
 pub mod DisposeLanguageStatusItemImpl;

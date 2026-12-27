@@ -28,7 +28,7 @@
 /// Returns an error string when the actor is closed or overloaded, when
 /// spawning or waiting fails, or when the total deadline expires.
 #[cfg(feature = "ReactorGitProcess")]
-pub async fn Fn(
+async fn Run_Reactor(
 	OperationID:&str,
 
 	Args:&[String],
@@ -51,7 +51,7 @@ pub async fn Fn(
 /// Returns an error string when spawning or waiting fails or when the 30 s
 /// timeout expires.
 #[cfg(not(feature = "ReactorGitProcess"))]
-pub async fn Fn(
+async fn Run_Legacy(
 	OperationID:&str,
 
 	Args:&[String],
@@ -178,3 +178,29 @@ use super::{
 };
 #[cfg(not(feature = "ReactorGitProcess"))]
 use crate::dev_log;
+
+/// Runs `git` with `<Args>` in `<CWD>` and returns `(exit_code, stdout,
+/// stderr)`.
+///
+/// One public export for the ARRT handler extractor: the Reactor process actor
+/// path and the legacy direct-spawn path are cfg-exclusive private helpers, so
+/// both plans answer the same `git:shared:runGit` wire with a single handler
+/// row instead of two cfg-gated `pub fn Fn` definitions.
+///
+/// # Errors
+///
+/// Returns an error string when spawning or waiting fails, when the actor is
+/// closed or overloaded, or when the 30 s timeout expires.
+pub async fn Fn(
+	OperationID:&str,
+
+	Args:&[String],
+
+	CWD:Option<&str>,
+) -> Result<(i32, String, String), String> {
+	#[cfg(feature = "ReactorGitProcess")]
+	return Run_Reactor(OperationID, Args, CWD).await;
+
+	#[cfg(not(feature = "ReactorGitProcess"))]
+	return Run_Legacy(OperationID, Args, CWD).await;
+}

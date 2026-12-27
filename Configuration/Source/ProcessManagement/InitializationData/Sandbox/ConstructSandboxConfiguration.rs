@@ -6,7 +6,8 @@
 //!   Error_Common::Enum>`: builds the `ISandboxConfiguration` payload for Sky
 //!   (host paths, platform/arch mapping, versions, machine/session ids, user
 //!   env, storage paths, profiles, product configuration, `appLanguage` from
-//!   `GetLanguage`/`locale`, `appUriScheme` from `ProductURLProtocol`).
+//!   `GetLanguage`/`locale`, `appUriScheme` from `ProductURLProtocol`,
+//!   `accessibilitySupport` from `SandboxAccessibilitySupport`).
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -372,7 +373,7 @@ pub async fn Fn(
 		"devDeviceId": "",
 		"isPortable": false,
 		"autoDetectHighContrast": true,
-		"accessibilitySupport": false,
+		"accessibilitySupport": super::SandboxAccessibilitySupport::Fn(),
 		"isInitialStartup": false,
 	}))
 }

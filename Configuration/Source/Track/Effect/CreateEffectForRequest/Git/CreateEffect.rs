@@ -9,6 +9,11 @@
 //!   `stdout` and `stderr` as JSON.
 //! - Refuses any other method by returning `None` (mechanism: exact equality
 //!   and `match`).
+//! - With the opt-in `ReactorGitProcess` Cargo feature the subprocess runs
+//!   through `Git::Process::Execute` (`GitProcessActor`) under the same 30 s
+//!   deadline, with the actor's spawn, overload and timeout errors mapped back
+//!   to the `$gitExec` error strings. Without the feature the direct spawn
+//!   below is unchanged.
 //!
 //! ## Limits
 //!
@@ -16,6 +21,10 @@
 //!   `exitCode`.
 //! - Decodes stdout and stderr lossily as UTF-8 and does not accept binary
 //!   output.
+//! - Under `ReactorGitProcess` concurrent `$gitExec` calls share the process
+//!   actor's concurrency bound (8 running, 64 queued by default), so a burst
+//!   beyond that is refused with a mapped `$gitExec failed to run git: ...`
+//!   error instead of spawning without bound.
 
 /// Builds the `$gitExec` effect, or returns `None` for a method this module
 /// does not handle.
@@ -93,32 +102,58 @@ pub fn Fn<R:Runtime>(
 
 				let StartAt = std::time::Instant::now();
 
-				let OutputResult = tokio::time::timeout(
-					Duration::from_secs(30),
-					crate::ProcessManagement::HiddenCommand::Tokio("git")
-						.args(&Args)
-						.current_dir(&CWD)
-						.output(),
-				)
-				.await
-				.map_err(|_| {
-					format!(
-						"$gitExec timed out after 30s: args={:?} cwd={}",
-						Args,
-						CWD.display()
+				#[cfg(not(feature = "ReactorGitProcess"))]
+				let (ExitCode, Stdout, Stderr) = {
+					let OutputResult = tokio::time::timeout(
+						Duration::from_secs(30),
+						crate::ProcessManagement::HiddenCommand::Tokio("git")
+							.args(&Args)
+							.current_dir(&CWD)
+							.output(),
 					)
-				})?
-				.map_err(|Error| {
-					format!("$gitExec failed to spawn git: {}", Error)
-				})?;
+					.await
+					.map_err(|_| {
+						format!(
+							"$gitExec timed out after 30s: args={:?} cwd={}",
+							Args,
+							CWD.display()
+						)
+					})?
+					.map_err(|Error| {
+						format!("$gitExec failed to spawn git: {}", Error)
+					})?;
 
-				let ExitCode = OutputResult.status.code().unwrap_or(-1);
+					let ExitCode = OutputResult.status.code().unwrap_or(-1);
 
-				let Stdout =
-					String::from_utf8_lossy(&OutputResult.stdout).to_string();
+					let Stdout = String::from_utf8_lossy(&OutputResult.stdout)
+						.to_string();
 
-				let Stderr =
-					String::from_utf8_lossy(&OutputResult.stderr).to_string();
+					let Stderr = String::from_utf8_lossy(&OutputResult.stderr)
+						.to_string();
+
+					(ExitCode, Stdout, Stderr)
+				};
+
+				#[cfg(feature = "ReactorGitProcess")]
+				let (ExitCode, Stdout, Stderr) = {
+					let WorkingDirectory = CWD.to_string_lossy().to_string();
+
+					match crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Execute(
+						"effect:$gitExec",
+						&Args,
+						Some(WorkingDirectory.as_str()),
+					)
+					.await
+					{
+						Ok((ExitCode, Stdout, Stderr)) => {
+							(ExitCode, Stdout, Stderr)
+						},
+
+						Err(Error) => {
+							return Err(MapProcessError(Error, &Args, &CWD));
+						},
+					}
+				};
 
 				dev_log!(
 					"grpc",
@@ -141,6 +176,76 @@ pub fn Fn<R:Runtime>(
 	}
 }
 
+/// Maps a `Git::Process::Execute` error string back to the `$gitExec` error
+/// contract: the actor's total-deadline error becomes the legacy timeout
+/// message, its spawn error becomes the legacy spawn message, and every other
+/// actor refusal (overload, closed port, wait failure) is reported as a
+/// `$gitExec` run failure that names the actor error.
+#[cfg(feature = "ReactorGitProcess")]
+fn MapProcessError(
+	Error:String,
+	Args:&[String],
+	CWD:&std::path::Path,
+) -> String {
+	if Error.starts_with("git exec timed out") {
+		return format!(
+			"$gitExec timed out after 30s: args={:?} cwd={}",
+			Args,
+			CWD.display()
+		);
+	}
+
+	if let Some(Detail) = Error.strip_prefix("git spawn failed: ") {
+		return format!("$gitExec failed to spawn git: {}", Detail);
+	}
+
+	format!("$gitExec failed to run git: {}", Error)
+}
+
+#[cfg(all(test, feature = "ReactorGitProcess"))]
+mod Tests {
+	use super::MapProcessError;
+
+	/// Actor errors map onto the exact legacy `$gitExec` strings, and other
+	/// actor refusals stay visible instead of being collapsed into a spawn or
+	/// timeout message.
+	#[test]
+	fn MapsActorErrorsToLegacyGitExecMessages() {
+		let Args = vec!["status".to_string()];
+
+		let CWD = std::path::Path::new("C:/repo");
+
+		assert_eq!(
+			MapProcessError(
+				"git exec timed out after 30s: git status".to_string(),
+				&Args,
+				CWD
+			),
+			"$gitExec timed out after 30s: args=[\"status\"] cwd=C:/repo"
+		);
+
+		assert_eq!(
+			MapProcessError(
+				"git spawn failed: program not found".to_string(),
+				&Args,
+				CWD
+			),
+			"$gitExec failed to spawn git: program not found"
+		);
+
+		assert_eq!(
+			MapProcessError(
+				"git process overloaded: 8 in flight, 64 queued".to_string(),
+				&Args,
+				CWD
+			),
+			"$gitExec failed to run git: git process overloaded: 8 in \
+			 flight, 64 queued"
+		);
+	}
+}
+
+#[cfg(not(feature = "ReactorGitProcess"))]
 use std::time::Duration;
 
 use serde_json::{Value, json};

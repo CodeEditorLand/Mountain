@@ -18,6 +18,7 @@
 //!     (`C:/win/path` -> `/C:/win/path`), matching VS Code's `URI#path`;
 //!     lowercasing happens only in `fsPath`/`toString` consumers (`ToPath`,
 //!     `DriveForm`).
+//! - Delegates the single implementation to `Hosted::URL::Split_File_Path::Fn`.
 //!
 //! ## Limits
 //!
@@ -29,42 +30,5 @@
 
 /// Splits a filesystem path into `(authority, path)` in decoded URI form.
 pub(super) fn Fn(Text:&str) -> (String, String) {
-	#[cfg(windows)]
-	let Normalized = Hosted::Path::Slash::Fn(Text);
-
-	#[cfg(not(windows))]
-	let Normalized = Text.to_string();
-
-	let mut Rest = Normalized.as_str();
-
-	let mut Authority = "";
-
-	// A leading `//` introduces a UNC authority; VS Code searches for the next
-	// `/` starting at index 2.
-	if let Some(After_Slashes) = Rest.strip_prefix("//") {
-		match After_Slashes.find('/') {
-			Some(Index) => {
-				Authority = &After_Slashes[..Index];
-
-				Rest = &After_Slashes[Index..];
-			},
-
-			None => {
-				Authority = After_Slashes;
-
-				Rest = "/";
-			},
-		}
-	}
-
-	// `_referenceResolution('file', path)`: always a leading slash.
-	let Path = if Rest.is_empty() {
-		"/".to_string()
-	} else if Rest.starts_with('/') {
-		Rest.to_string()
-	} else {
-		format!("/{Rest}")
-	};
-
-	(Authority.to_string(), Path)
+	Hosted::URL::Split_File_Path::Fn(Text)
 }

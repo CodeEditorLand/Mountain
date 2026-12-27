@@ -4,8 +4,8 @@
   "Domain": "Maintain.AssetTables",
   "Generator": "Maintain AssetTables",
   "Version": "asset-tables/1",
-  "Input": "800c637c5170ceac4bb93e1f0ace4bfd51b017099c02e95d19b0d9851508ef20",
-  "Key": "800c637c5170ceac4bb93e1f0ace4bfd51b017099c02e95d19b0d9851508ef20",
+  "Input": "b47cd3e5081fc8e2276c6808242e3e5a738a2e990bc1fcc121875d5a75cd462e",
+  "Key": "b47cd3e5081fc8e2276c6808242e3e5a738a2e990bc1fcc121875d5a75cd462e",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -18,8 +18,8 @@
     {
       "Path": "Element/Rest/Generated/Fact/contributions.json",
       "Kind": "File",
-      "SHA256": "84c43dfcbd3ed01e5983d123d2c846d8a9a23f84a2734659dabfea1a7c88eaa2",
-      "Bytes": 8077752
+      "SHA256": "b7d0b2a776da031a60b58f9324ddb2e4db0f392dd18b1c09e9dd5675076d49e4",
+      "Bytes": 8085878
     },
     {
       "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-abyss/package.nls.json",
@@ -143,11 +143,11 @@
   "Policy": "CheckedIn",
   "Metadata": {
     "Counts": {
-      "AssetRequest": 13,
-      "Cacheable": 12,
       "MIME": 24,
+      "Themes": 24,
       "ThemeExtensions": 13,
-      "Themes": 24
+      "Cacheable": 12,
+      "AssetRequest": 13
     },
     "Digest": "01bae7bf91cf93a774792ae2b01b8faea36aa4ff173d5def1720053b46275699",
     "Findings": 0,

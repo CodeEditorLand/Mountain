@@ -4,7 +4,8 @@
 //!
 //! - `Fn(<Request>) -> String`: dispatches the structured forms `help`, `call`,
 //!   `alert`, `alerts`, `last-alert`, `eval`, `ui`, `gates` / `features`,
-//!   `app`, `window`, `workspace`, `dto`, `extensions`, `icons`, `config` /
+//!   `availability` / `capabilities`, `app`, `window`, `workspace`, `dto`,
+//!   `extensions`, `icons`, `config` /
 //!   `configuration` and `commands`; an unknown form returns `refused: unknown
 //!   form \`<form>\``.
 //! - Every structured form answers `ok <compact JSON>` or `err <compact JSON>`
@@ -50,6 +51,10 @@ pub mod UI;
 #[path = "Forms/Gates.rs"]
 pub mod Gates;
 
+/// `availability` / `capabilities` runtime feature availability, fallbacks and warnings.
+#[path = "Forms/FeatureAvailability.rs"]
+pub mod FeatureAvailability;
+
 /// `app`, `window`, `workspace`, `dto`, `extensions`, `icons`, `config`,
 /// `commands` JSON snapshots.
 #[path = "Forms/Snapshot.rs"]
@@ -73,6 +78,8 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		"ui" => UI::Fn(Request),
 
 		"gates" | "features" => Gates::Fn(),
+
+		"availability" | "capabilities" => FeatureAvailability::Fn(),
 
 		"app" => Snapshot::App::Fn(),
 

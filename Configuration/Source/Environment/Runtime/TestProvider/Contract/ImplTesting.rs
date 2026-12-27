@@ -544,11 +544,8 @@ impl Testing::Trait for MountainEnvironment {
 			.get("profileId")
 			.or_else(|| Request.get("profileID"))
 			.or_else(|| Request.get("profile"))
-			.and_then(|Each| {
-				Each.as_str().or_else(|| Each.get("id").and_then(Value::as_str))
-			})
-			.unwrap_or("")
-			.to_string();
+			.map(TaskIDOf)
+			.unwrap_or_default();
 
 		let IsDebug =
 			Request.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
@@ -1333,6 +1330,7 @@ use super::super::{
 		ResolveProfileIdentifier::Fn as ResolveProfileIdentifier,
 		ResultStateName::Fn as ResultStateName,
 		RunStatusFromResults::Fn as RunStatusFromResults,
+		TaskIDOf::Fn as TaskIDOf,
 		TestIDOf::Fn as TestIDOf,
 		TestItemOf::Fn as TestItemOf,
 		TestRunKey::Fn as TestRunKey,

@@ -102,11 +102,28 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 				let app_handle_clone = app_handle.clone();
 
+				// Unified core: every flavor compiles the server lifecycle.
+				// Mirror `Window`'s `Needs_Server`: `Workbench=Server` always
+				// launches the vanilla server, and `Workbench=RemoteWeb` launches
+				// it when no `LandRemoteURL` is set. Stopping when no server was
+				// started is a no-op (`ServerManagement::Lifecycle::Stop`).
+				#[cfg(feature = "RouteServer")]
+				let Stop_Server = {
+					let Active_Route = crate::Route::Resolution::Active::Fn();
+
+					crate::Route::Branch::Predicate::Server_Branch::Fn(
+						&Active_Route,
+					) || Active_Route.Workbench
+						== crate::Route::Dimension::Workbench::Enum::Enum::RemoteWeb
+				};
+
 				tokio::spawn(async move {
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Stopping vanilla server...");
 
 					#[cfg(feature = "RouteServer")]
-					crate::ProcessManagement::ServerManagement::Lifecycle::Stop::Fn();
+					if Stop_Server {
+						crate::ProcessManagement::ServerManagement::Lifecycle::Stop::Fn();
+					}
 
 					#[cfg(not(feature = "RouteServer"))]
 					dev_log!(

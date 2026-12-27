@@ -14,9 +14,8 @@ pub(crate) fn Fn(Value:&Value) -> String {
 				.or_else(|| Object.get("value"))
 				.or_else(|| Object.get("path"))
 				.or_else(|| Object.get("id"))
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string()
+				.map(Fn)
+				.unwrap_or_default()
 		},
 
 		_ => String::new(),

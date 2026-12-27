@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Commands(Static_Commands, Live_Acl) -> Drift`: compares the generated
+//! - `Commands(Static_Commands, Live_ACL) -> Drift`: compares the generated
 //!   `ALLOWED_COMMANDS` table with the application command wire names in the
 //!   resolved Tauri ACL embedded in the binary for the active feature/profile.
 //! - `Csp(Generated, Live) -> Vec<String>`: compares the generated `CSP`
@@ -25,11 +25,11 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct Drift {
 	/// Commands the generated static allowlist allows but Tauri's embedded ACL
 	/// does not. Tauri rejects these before dispatch.
-	pub Missing_From_Acl:Vec<String>,
+	pub Missing_From_ACL:Vec<String>,
 
 	/// Application commands Tauri's embedded ACL allows but the generated
 	/// static allowlist omits. The Mountain invoke gate rejects these.
-	pub Extra_In_Acl:Vec<String>,
+	pub Extra_In_ACL:Vec<String>,
 
 	/// Feature-gated handlers compiled into this build whose wire name is not
 	/// in the generated static allowlist.
@@ -43,8 +43,8 @@ pub struct Drift {
 impl Drift {
 	/// Whether the generated table and the live security state agree.
 	pub fn Is_Clean(&self) -> bool {
-		self.Missing_From_Acl.is_empty()
-			&& self.Extra_In_Acl.is_empty()
+		self.Missing_From_ACL.is_empty()
+			&& self.Extra_In_ACL.is_empty()
 			&& self.Missing_Feature_Commands.is_empty()
 			&& self.Csp_Mismatches.is_empty()
 	}
@@ -55,8 +55,8 @@ impl Drift {
 			"generated Tauri security table drifted from the embedded ACL/CSP: \
 			 static-only commands [{}]; acl-only commands [{}]; missing active \
 			 feature commands [{}]; csp [{}]",
-			Bounded(&self.Missing_From_Acl),
-			Bounded(&self.Extra_In_Acl),
+			Bounded(&self.Missing_From_ACL),
+			Bounded(&self.Extra_In_ACL),
 			Bounded(&self.Missing_Feature_Commands),
 			Bounded(&self.Csp_Mismatches)
 		)
@@ -85,18 +85,18 @@ fn Bounded(Items:&[String]) -> String {
 /// application command wire names. Both sides are treated as sets; the live
 /// list is expected in ascending order
 /// (`RuntimeAuthority::app_command_allowlist`).
-pub fn Commands(Static_Commands:&[&str], Live_Acl:&[String]) -> Drift {
+pub fn Commands(Static_Commands:&[&str], Live_ACL:&[String]) -> Drift {
 	let Static:BTreeSet<&str> = Static_Commands.iter().copied().collect();
 
-	let Live:BTreeSet<&str> = Live_Acl.iter().map(String::as_str).collect();
+	let Live:BTreeSet<&str> = Live_ACL.iter().map(String::as_str).collect();
 
 	Drift {
-		Missing_From_Acl:Static
+		Missing_From_ACL:Static
 			.difference(&Live)
 			.map(|Each| (*Each).to_string())
 			.collect(),
 
-		Extra_In_Acl:Live
+		Extra_In_ACL:Live
 			.difference(&Static)
 			.map(|Each| (*Each).to_string())
 			.collect(),

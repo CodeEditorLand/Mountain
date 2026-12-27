@@ -63,7 +63,10 @@
 //!   from the other fields.
 //! - Active session, stack item, console buffers and configuration caches are
 //!   process-local and are not persisted across restarts.
-//! - Debug console buffers grow with every recorded line and are not evicted.
+//! - Debug console buffers retain at most
+//!   `DebugState::MaxRetainedConsoleLines::Value` (10,000) lines per session;
+//!   the oldest lines are evicted after every append and the buffer is dropped
+//!   when its session is unregistered.
 
 pub mod DebugConfigurationProviderRegistration;
 

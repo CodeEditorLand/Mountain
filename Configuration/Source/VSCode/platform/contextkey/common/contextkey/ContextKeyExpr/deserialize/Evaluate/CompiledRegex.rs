@@ -4,20 +4,11 @@
 ///
 /// Flags are the normalized subset of `i` (case-insensitive), `m` (multiline)
 /// and `s` (dot matches newline) kept by the tokenizer; they become inline
-/// Rust-regex flags. An invalid pattern yields `None`.
+/// Rust-regex flags. Compilation and caching delegate to the shared bounded
+/// `Hosted::Regex::Cache::Fn` (least-recently-used, 256 entries, bounded
+/// compiled-program/DFA/nesting limits), replacing the previous unbounded
+/// local map. An invalid pattern yields `None`.
 pub(super) fn Fn(Pattern:&str, Flags:&str) -> Option<regex::Regex> {
-	static Compiled:LazyLock<
-		RwLock<bbtree::unsync::BBTreeMap<(String, String), regex::Regex>>,
-	> = LazyLock::new(|| RwLock::new(bbtree::unsync::BBTreeMap::new()));
-
-	let Key = (Pattern.to_string(), Flags.to_string());
-
-	if let Some(Expression) =
-		Compiled.read().ok().and_then(|Cache| Cache.get(&Key).cloned())
-	{
-		return Some(Expression);
-	}
-
 	let mut Active = String::new();
 
 	for Flag in Flags.chars() {
@@ -32,13 +23,7 @@ pub(super) fn Fn(Pattern:&str, Flags:&str) -> Option<regex::Regex> {
 		format!("(?{}){}", Active, Pattern)
 	};
 
-	let Expression = regex::Regex::new(&Source).ok()?;
-
-	if let Ok(mut Cache) = Compiled.write() {
-		Cache.insert(Key, Expression.clone());
-	}
-
-	Some(Expression)
+	Hosted::Regex::Cache::Fn(&Source)
+		.ok()
+		.map(|Compiled| (*Compiled).clone())
 }
-
-use std::sync::{LazyLock, RwLock};

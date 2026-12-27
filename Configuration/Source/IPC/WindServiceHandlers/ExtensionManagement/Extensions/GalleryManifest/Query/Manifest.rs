@@ -56,20 +56,48 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	let TargetPlatform =
 		super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(
-		std::path::Path::new(&crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&Gallery::API::Download::Download_With_Options::Fn(
+	let Options = Gallery::Options::Query_Options::Struct::From_Args(Arguments);
+
+	// Opt-in `ReactorExtensionState` + `LAND_EXTENSION_INSTALL_PROACTOR`:
+	// single-flight the VSIX download that backs the manifest read through the
+	// bounded proactor; otherwise keep the direct download unchanged. The
+	// archive read itself stays in this handler.
+	#[cfg(feature = "ReactorExtensionState")]
+	let VSIX = if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled()
+	{
+		crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
+			&Identifier,
+			&Version,
+			&TargetPlatform,
+			&Options,
+		)
+		.await?
+	} else {
+		Gallery::API::Download::Download_With_Options::Fn(
+			&Identifier,
+			&Version,
+			&TargetPlatform,
+			&Options,
+		)
+		.await?
+	};
+
+	#[cfg(not(feature = "ReactorExtensionState"))]
+	let VSIX = Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
-
 		&Version,
-
 		&TargetPlatform,
-
-		&Gallery::Options::Query_Options::Struct::From_Args(Arguments),
+		&Options,
 	)
-	.await?)
-			.map_err(|Error| {
-				format!("extensionGallery:getManifest: VSIX path: {Error}")
-			})?),
+	.await?;
+
+	let VSIXPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&VSIX)
+		.map_err(|Error| {
+			format!("extensionGallery:getManifest: VSIX path: {Error}")
+		})?;
+
+	crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(
+		std::path::Path::new(&VSIXPath),
 	)
 	.map_err(|Error| format!("extensionGallery:getManifest: {Error}"))
 }

@@ -893,3 +893,108 @@ fn incomplete_and_unicode_inputs_are_covered() {
 		}
 	}
 }
+
+/// Reuse-first retirement regression: the hand-written grammar engine and the
+/// 26 grammar language mappings stay removed, while every pre-existing lexer
+/// language remains mapped. The static assertions also prove Mountain no longer
+/// overrides `ComputeFullSyntaxHighlighting` or claims the tokenization effects
+/// (the upstream `MainThreadLanguages` original serves them).
+#[test]
+fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
+	let Manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Syntax = Manifest.join(
+		"Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting",
+	);
+
+	assert!(!Syntax.join("Grammar.rs").exists());
+	assert!(!Syntax.join("Grammar").exists());
+
+	let Provider = Manifest.join(
+		"Configuration/Source/Environment/Language/LanguageFeatureProvider",
+	);
+
+	assert!(!Provider
+		.join("Methods/Status/ComputeFullSyntaxHighlightingImpl.rs")
+		.exists());
+
+	let Registry = std::fs::read_to_string(
+		Provider.join("Contract/ImplRegistry.rs"),
+	)
+	.expect("read language registry impl");
+
+	assert!(!Registry.contains("fn ComputeFullSyntaxHighlighting("));
+
+	let Effect = std::fs::read_to_string(Manifest.join(
+		"Configuration/Source/Track/Effect/CreateEffectForRequest/Languages/CreateEffect.rs",
+	))
+	.expect("read Languages effect");
+
+	assert!(!Effect.contains("\"computeFullSyntaxHighlighting\" =>"));
+	assert!(!Effect.contains("\"tokensAtPosition\" =>"));
+
+	// The pre-existing lexer language set is intact; grammar-only ids are no
+	// longer mapped by this module.
+	for ID in [
+		"rust",
+		"javascript",
+		"typescript",
+		"json",
+		"jsonc",
+		"python",
+		"c",
+		"cpp",
+		"csharp",
+		"java",
+		"go",
+		"shellscript",
+		"yaml",
+		"toml",
+		"css",
+		"scss",
+		"less",
+		"html",
+		"xml",
+		"markdown",
+		"sql",
+	] {
+		assert!(
+			LanguageOf(ID).is_some(),
+			"pre-existing lexer language {ID} must remain mapped"
+		);
+	}
+
+	for ID in [
+		"lua",
+		"ruby",
+		"php",
+		"perl",
+		"powershell",
+		"dart",
+		"swift",
+		"groovy",
+		"clojure",
+		"fsharp",
+		"vb",
+		"r",
+		"julia",
+		"latex",
+		"diff",
+		"dockerfile",
+		"makefile",
+		"ini",
+		"properties",
+		"bat",
+		"hlsl",
+		"shaderlab",
+		"handlebars",
+		"pug",
+		"coffeescript",
+		"objective-c",
+	] {
+		assert!(
+			LanguageOf(ID).is_none(),
+			"retired grammar language {ID} must not be mapped"
+		);
+	}
+}

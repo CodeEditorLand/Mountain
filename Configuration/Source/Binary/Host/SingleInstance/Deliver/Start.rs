@@ -1,20 +1,19 @@
-//! # LibraryMountain::Binary::Host::SingleInstance::Deliver::Start: background flusher
+//! # LibraryMountain::Binary::Host::SingleInstance::Deliver::Start: readiness-gated flusher
 //!
 //! ## Contract
 //!
-//! - `Fn(<AppHandle>, <ApplicationState>)`: starts the single background
-//!   flusher once. While idle it polls every 200 ms; it waits until lifecycle
-//!   phase `3` (Restored) before emitting queued targets through
-//!   `DeepLink::Route::Fn` in batches, and shows/focuses the `main` window when
-//!   focus was requested and the phase is Restored.
+//! - `Fn(<AppHandle>, <ApplicationState>)`: starts the background flusher once
+//!   (`Started` swap). The flusher shows/focuses the `main` window when focus
+//!   was requested and the lifecycle phase has reached `3` (Restored), and
+//!   emits queued targets through `DeepLink::Route::Fn` after waiting until
+//!   Restored; it drains queued targets in batches.
 //!
 //! ## Limits
 //!
-//! - Polling (200 ms idle, 100 ms while waiting); failed emits are logged and
-//!   skipped; no deduplication.
+//! - Polls the queue every 200 ms while idle; a failed emit is logged and the
+//!   next target is tried.
 
-/// Starts the single background flusher. Waits for lifecycle phase `3`
-/// (Restored) before emitting; drains queued targets in batches.
+/// Starts the background delivery flusher once.
 pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 	if Started.swap(true, Ordering::SeqCst) {
 		return;

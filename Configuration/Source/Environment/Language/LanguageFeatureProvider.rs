@@ -44,10 +44,12 @@
 //!   edits use the workbench-only `ExtHostCodeMapper.$mapCode` callback with
 //!   its own request shape and handle registry); `Match` scores a selector
 //!   through `ProviderRegistrationDTO::MatchesSelector` (1/0);
-//!   `ComputeFullSyntaxHighlighting` delegates to the built-in deterministic
-//!   pure-Rust lexer in `SyntaxHighlighting` (see that module for the exact
-//!   supported language ids, scopes, colour map and bounds); unknown or
-//!   plaintext language ids fall back to one default-foreground token.
+//!   `ComputeFullSyntaxHighlighting` is no longer overridden by Mountain: the
+//!   native override/claim was retired so the upstream vanilla extension-host
+//!   RPC path reaches the workbench `MainThreadLanguages` original (TextMate
+//!   tokenizer + theme colour map). The pre-existing pure-Rust lexer in
+//!   `SyntaxHighlighting` remains only as a legacy module and is not wired to
+//!   the language-feature effect.
 //! - `CreateLanguageStatusItem`/`UpdateLanguageStatusItem`/
 //!   `DisposeLanguageStatusItem`/`GetLanguageStatusItems` manage the
 //!   `MainThread.Services.LanguageStatusItems` registry (handles minted from
@@ -124,13 +126,12 @@
 //!   `$releaseHover` and Mountain forwards `language:releaseHover`, but the
 //!   workbench's hover provider has no per-hover dispose (upstream's
 //!   `FinalizationRegistry` hook is commented out), so Sky never sends it.
-//! - `ComputeFullSyntaxHighlighting` is lexer-based, not a TextMate grammar
-//!   engine: no `.tmLanguage` grammar, `syntect`, `tree-sitter` or `onig`
-//!   engine is linked. `SyntaxHighlighting` documents the supported language
-//!   ids, the TextMate-style scopes and scope-to-colour mapping, the
-//!   single-line/non-nesting Markdown and JSX/TSX limits, and the byte/token/
-//!   template-nesting bounds; unknown ids and sources over the byte bound still
-//!   return one default-foreground token.
+//! - `ComputeFullSyntaxHighlighting` is owned upstream by
+//!   `vs/workbench/api/browser/mainThreadLanguages.ts` (`ITextMateTokenizationService`
+//!   + `vscode-textmate`); Mountain no longer claims the
+//!   `computeFullSyntaxHighlighting`/`tokensAtPosition` effects. The retained
+//!   `SyntaxHighlighting` lexer module is not a TextMate engine and is not
+//!   called by production language-feature paths.
 //! - Semantic-token re-encoding starts from the canonical legend in
 //!   `Metadata::CanonicalTokenTypes::Const`/`CanonicalTokenModifiers` and
 //!   appends the provider's custom token types/modifiers to the reply's
@@ -179,6 +180,7 @@ pub(crate) mod Metadata;
 
 /// Built-in deterministic lexer-based syntax highlighting for
 /// `ComputeFullSyntaxHighlighting`.
+#[allow(dead_code)]
 pub(crate) mod SyntaxHighlighting;
 
 pub mod Contract;

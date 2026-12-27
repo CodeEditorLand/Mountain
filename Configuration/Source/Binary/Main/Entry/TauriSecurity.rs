@@ -31,13 +31,13 @@
 pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 	use crate::Tables::TauriSecurity;
 
-	let Live_Acl = Handle.acl_app_commands();
+	let Live_ACL = Handle.acl_app_commands();
 
 	let Static_Commands = TauriSecurity::Active_Allowed_Commands();
 
 	let Static_Csp = TauriSecurity::Active_Csp();
 
-	let mut Drift = TauriSecurity::Verify::Commands(Static_Commands, &Live_Acl);
+	let mut Drift = TauriSecurity::Verify::Commands(Static_Commands, &Live_ACL);
 
 	Drift.Missing_Feature_Commands = Active_Gated_Commands()
 		.into_iter()

@@ -32,7 +32,7 @@
 //!   startup drift check reports that difference instead of hiding it.
 //! - `ALLOWED_COMMANDS` lists `#[cfg(feature = ...)]`-gated handlers
 //!   unconditionally (an inert allow entry when the feature is off). The opt-in
-//!   `TauriProfileAcl` Cargo feature (default off) selects the compiled
+//!   `TauriProfileACL` Cargo feature (default off) selects the compiled
 //!   `LandBundleProfile` row of the generated per-profile table
 //!   (`Configuration/Generated/Tauri/SecurityProfiles.rs`) instead, so the
 //!   static gate, permission lookup and startup drift check use that profile's
@@ -48,35 +48,35 @@ include!("../../../Generated/Tauri/Security.rs");
 /// `SecuritySurface` rows, one `ProfileSecurity` row per resolved Land
 /// profile, and `For_Profile`/`Row_For_Profile` lookups.
 ///
-/// Only compiled under the opt-in `TauriProfileAcl` feature, so the default
+/// Only compiled under the opt-in `TauriProfileACL` feature, so the default
 /// build does not depend on the generated profile table existing.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 pub mod Profiles {
 	include!("../../../Generated/Tauri/SecurityProfiles.rs");
 }
 
 /// The profile name the build script baked from `LandBundleProfile`.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 fn Active_Profile_Name() -> Option<&'static str> {
 	option_env!("LandBundleProfile")
 }
 
 /// The generated row of the compiled profile, when the opt-in
-/// `TauriProfileAcl` feature is enabled and `LandBundleProfile` names one.
-#[cfg(feature = "TauriProfileAcl")]
+/// `TauriProfileACL` feature is enabled and `LandBundleProfile` names one.
+#[cfg(feature = "TauriProfileACL")]
 fn Active_Profile_Row() -> Option<&'static Profiles::ProfileSecurity> {
 	Active_Profile_Name().and_then(Profiles::Row_For_Profile)
 }
 
 /// The profile-exact surface selected for this build under
-/// `TauriProfileAcl`; `None` when the aggregate table applies.
-#[cfg(feature = "TauriProfileAcl")]
+/// `TauriProfileACL`; `None` when the aggregate table applies.
+#[cfg(feature = "TauriProfileACL")]
 pub fn Active_Surface() -> Option<&'static Profiles::SecuritySurface> {
 	Active_Profile_Row().and_then(|Row| Profiles::SURFACES.get(Row.Surface))
 }
 
 /// The capability identifier of the active surface.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 pub fn Active_Capability_Identifier() -> &'static str {
 	Active_Profile_Row()
 		.map(|Row| Row.CapabilityIdentifier)
@@ -84,12 +84,12 @@ pub fn Active_Capability_Identifier() -> &'static str {
 }
 
 /// The capability identifier of the active surface.
-#[cfg(not(feature = "TauriProfileAcl"))]
+#[cfg(not(feature = "TauriProfileACL"))]
 pub fn Active_Capability_Identifier() -> &'static str { CAPABILITY_IDENTIFIER }
 
 /// The allow-list the static invoke gate enforces: the profile-exact surface
-/// under `TauriProfileAcl`, the aggregate `ALLOWED_COMMANDS` otherwise.
-#[cfg(feature = "TauriProfileAcl")]
+/// under `TauriProfileACL`, the aggregate `ALLOWED_COMMANDS` otherwise.
+#[cfg(feature = "TauriProfileACL")]
 pub fn Active_Allowed_Commands() -> &'static [&'static str] {
 	Active_Surface()
 		.map(|Surface| Surface.AllowedCommands)
@@ -97,28 +97,28 @@ pub fn Active_Allowed_Commands() -> &'static [&'static str] {
 }
 
 /// The allow-list the static invoke gate enforces: the profile-exact surface
-/// under `TauriProfileAcl`, the aggregate `ALLOWED_COMMANDS` otherwise.
-#[cfg(not(feature = "TauriProfileAcl"))]
+/// under `TauriProfileACL`, the aggregate `ALLOWED_COMMANDS` otherwise.
+#[cfg(not(feature = "TauriProfileACL"))]
 pub fn Active_Allowed_Commands() -> &'static [&'static str] { ALLOWED_COMMANDS }
 
 /// The permissions granted by the active surface.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 pub fn Active_Permissions() -> &'static [&'static str] {
 	Active_Surface().map(|Surface| Surface.Permissions).unwrap_or(PERMISSIONS)
 }
 
 /// The permissions granted by the active surface.
-#[cfg(not(feature = "TauriProfileAcl"))]
+#[cfg(not(feature = "TauriProfileACL"))]
 pub fn Active_Permissions() -> &'static [&'static str] { PERMISSIONS }
 
 /// The CSP directives of the active surface.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 pub fn Active_Csp() -> &'static [(&'static str, &'static str)] {
 	Active_Surface().map(|Surface| Surface.Csp).unwrap_or(CSP)
 }
 
 /// The CSP directives of the active surface.
-#[cfg(not(feature = "TauriProfileAcl"))]
+#[cfg(not(feature = "TauriProfileACL"))]
 pub fn Active_Csp() -> &'static [(&'static str, &'static str)] { CSP }
 
 /// Whether every adjacent pair in `Table` is strictly ascending by byte order,
@@ -187,7 +187,7 @@ const fn Csp_Names_Are_Non_Empty(Table:&[(&str, &str)]) -> bool {
 }
 
 /// Whether every generated profile surface is non-empty, sorted and unique.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 const fn Profile_Surfaces_Are_Well_Formed() -> bool {
 	let mut Index = 0usize;
 
@@ -228,9 +228,9 @@ const _:() = {
 	assert!(Csp_Names_Are_Non_Empty(CSP));
 };
 
-// Under the opt-in `TauriProfileAcl` feature the generated profile table is
+// Under the opt-in `TauriProfileACL` feature the generated profile table is
 // also proven non-empty and well-formed at compile time, in every profile.
-#[cfg(feature = "TauriProfileAcl")]
+#[cfg(feature = "TauriProfileACL")]
 const _:() = {
 	assert!(!Profiles::PROFILES.is_empty());
 	assert!(!Profiles::SURFACES.is_empty());

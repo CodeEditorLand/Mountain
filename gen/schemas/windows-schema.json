@@ -2007,10 +2007,586 @@
           "markdownDescription": "Allow every Mountain app-defined Tauri command from any window served by the localhost plugin.\n#### This default permission set includes:\n\n- `allow-mountain-commands`"
         },
         {
-          "description": "Aggregate allow-list for every #[tauri::command] in Mountain. See Configuration/Source/Binary/Main/Entry/Window.rs `invoke_handler` block for the source of truth.",
+          "description": "Aggregate allow-list for every #[tauri::command] registered by Mountain; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
           "type": "string",
           "const": "allow-mountain-commands",
-          "markdownDescription": "Aggregate allow-list for every #[tauri::command] in Mountain. See Configuration/Source/Binary/Main/Entry/Window.rs `invoke_handler` block for the source of truth."
+          "markdownDescription": "Aggregate allow-list for every #[tauri::command] registered by Mountain; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `bundler-preparation` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-bundler-preparation",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `bundler-preparation` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `bundler-preparation-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-bundler-preparation-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `bundler-preparation-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-browser-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-browser-bundled",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-browser-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-browser-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-browser-bundled-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-browser-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-bundled",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled-all` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-bundled-all",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled-all` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled-all-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-bundled-all-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled-all-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-bundled-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-electron",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-electron-bundled",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-electron-bundled-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-electron-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-electron-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-embedded` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-embedded",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-embedded` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-embedded-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-embedded-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-embedded-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-grove",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-grove-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove-web` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-grove-web",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove-web` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove-web-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-grove-web-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-grove-web-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-headless` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-headless",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-headless` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-headless-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-headless-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-headless-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-ipc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-ipc",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-ipc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-ipc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-ipc-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-ipc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-minimal` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-minimal",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-minimal` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-minimal-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-minimal-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-minimal-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-mountain` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-mountain",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-mountain` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-mountain-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-mountain-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-mountain-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-remote` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-remote",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-remote` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-remote-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-remote-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-remote-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-server",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server-node` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-server-node",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server-node` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server-node-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-server-node-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server-node-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-server-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-server-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sessions-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-sessions-bundled",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sessions-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sessions-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-sessions-bundled-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sessions-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sidecar` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-sidecar",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sidecar` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-sidecar-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sky` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-sky",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sky` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sky-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-sky-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-sky-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-static` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-static",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-static` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-static-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-static-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-static-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-vine-grpc",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-vine-grpc-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc-web` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-vine-grpc-web",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc-web` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc-web-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-vine-grpc-web-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-vine-grpc-web-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-workbench-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-workbench-bundled",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-workbench-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-workbench-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-workbench-bundled-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-workbench-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-worker` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-worker",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-worker` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-worker-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-debug-worker-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `debug-worker-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `oxc-bundle` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-oxc-bundle",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `oxc-bundle` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `oxc-bundle-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-oxc-bundle-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `oxc-bundle-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-bundled",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-bundled` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-bundled-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-bundled-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-embedded` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-embedded",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-embedded` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-embedded-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-embedded-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-embedded-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-grove",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-grove-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove-web` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-grove-web",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove-web` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove-web-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-grove-web-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-grove-web-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-headless` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-headless",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-headless` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-headless-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-headless-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-headless-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-ipc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-ipc",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-ipc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-ipc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-ipc-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-ipc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-minimal` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-minimal",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-minimal` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-minimal-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-minimal-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-minimal-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-remote` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-remote",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-remote` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-remote-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-remote-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-remote-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-server",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server-node` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-server-node",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server-node` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server-node-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-server-node-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server-node-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-server-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-server-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sidecar` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-sidecar",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sidecar` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-sidecar-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sky` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-sky",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sky` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sky-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-sky-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-sky-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-worker` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-worker",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-worker` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-worker-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-production-worker-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `production-worker-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-embedded` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-embedded",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-embedded` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-embedded-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-embedded-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-embedded-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-ipc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-ipc",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-ipc` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-ipc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-ipc-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-ipc-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-minimal` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-minimal",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-minimal` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-minimal-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-minimal-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-minimal-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-server` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-server",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-server` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-server-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-server-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-server-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-sidecar` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-sidecar",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-sidecar` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-release-sidecar-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `release-sidecar-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-swc-bundle",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-swc-bundle-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `swc-bundle-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `web-browser` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-web-browser",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `web-browser` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
+        },
+        {
+          "description": "Profile-exact allow-list for #[tauri::command] handlers active under the `web-browser-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs.",
+          "type": "string",
+          "const": "allow-mountain-commands-web-browser-reactor",
+          "markdownDescription": "Profile-exact allow-list for #[tauri::command] handlers active under the `web-browser-reactor` Mountain feature set; generated from Configuration/Source/Binary/Main/Entry/Window/Build.rs."
         },
         {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",

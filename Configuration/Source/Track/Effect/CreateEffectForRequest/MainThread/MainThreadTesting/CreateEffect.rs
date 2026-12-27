@@ -442,31 +442,58 @@ pub fn Fn<R:Runtime>(
 
 				let Profile = ValueAt(&Parameters, 0);
 
-				let ControllerID = Profile
-					.get("controllerID")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let ControllerID =
+					ReadTextField(&Profile, &["controllerId", "controllerID"]);
 
-				let ProfileID = Profile
+				let ProfileIDValue = Profile
 					.get("profileId")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+					.or_else(|| Profile.get("profileID"))
+					.cloned()
+					.unwrap_or(Value::Null);
+
+				let ProfileID = KeyText(&ProfileIDValue);
 
 				if !ControllerID.is_empty() && !ProfileID.is_empty() {
+					// Upstream `ITestRunProfile` uses
+					// `controllerId`/`profileId` (numeric). Keep both spellings
+					// in the stored record so the workbench, ext host and
+					// legacy provider consumers resolve the same profile.
+					let mut StoredProfile = Profile.clone();
+
+					if let Some(Object) = StoredProfile.as_object_mut() {
+						Object.insert(
+							"controllerId".to_string(),
+							json!(ControllerID.clone()),
+						);
+
+						Object.insert(
+							"controllerID".to_string(),
+							json!(ControllerID.clone()),
+						);
+
+						Object.insert(
+							"profileId".to_string(),
+							ProfileIDValue.clone(),
+						);
+
+						Object.insert(
+							"profileID".to_string(),
+							ProfileIDValue.clone(),
+						);
+					}
+
 					crate::MainThreadWrite!(
 						State.Profiles,
 						Insert(
 							format!("{}/{}", ControllerID, ProfileID),
-							Profile.clone(),
+							StoredProfile.clone(),
 						)
 					);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile",
-						json!({ "profile": Profile }),
+						json!({ "profile": StoredProfile }),
 					);
 
 					run_time.Environment.PublishDefaultRunProfiles().await;
@@ -502,7 +529,9 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile-removed",
 						json!({
+							"controllerId": ControllerID,
 							"controllerID": ControllerID,
+							"profileID": ProfileIDValue,
 							"profileId": ProfileIDValue,
 						}),
 					);
@@ -557,7 +586,9 @@ pub fn Fn<R:Runtime>(
 						&run_time.Environment.ApplicationHandle,
 						"sky://tests/profile-updated",
 						json!({
+							"controllerId": ControllerID,
 							"controllerID": ControllerID,
+							"profileID": ProfileIDValue,
 							"profileId": ProfileIDValue,
 							"update": Update,
 						}),
@@ -603,17 +634,15 @@ pub fn Fn<R:Runtime>(
 				let mut FirstRunID = Value::Null;
 
 				for TargetRequest in Targets {
-					let ControllerID = TargetRequest
-						.get("controllerID")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string();
+					let ControllerID = ReadTextField(
+						&TargetRequest,
+						&["controllerId", "controllerID"],
+					);
 
-					let mut ProfileID = TargetRequest
-						.get("profileId")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string();
+					let mut ProfileID = ReadTextField(
+						&TargetRequest,
+						&["profileId", "profileID"],
+					);
 
 					if ProfileID.is_empty() {
 						let Prefix = format!("{}/", ControllerID);
@@ -629,7 +658,9 @@ pub fn Fn<R:Runtime>(
 					}
 
 					let TestIDs = TargetRequest
-						.get("testIDs")
+						.get("testIds")
+						.or_else(|| TargetRequest.get("testIDs"))
+						.or_else(|| TargetRequest.get("include"))
 						.cloned()
 						.unwrap_or_else(|| json!([]));
 
@@ -892,11 +923,8 @@ pub fn Fn<R:Runtime>(
 
 				let DTO = ValueAt(&Parameters, 0);
 
-				let ControllerID = DTO
-					.get("controllerID")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+				let ControllerID =
+					ReadTextField(&DTO, &["controllerId", "controllerID"]);
 
 				#[cfg(not(feature = "ReactorMainThread"))]
 				let RunID = DTO
@@ -918,9 +946,13 @@ pub fn Fn<R:Runtime>(
 
 				let ProfileID = DTO
 					.pointer("/profile/id")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
+					.map(KeyText)
+					.or_else(|| {
+						DTO.get("profileId")
+							.or_else(|| DTO.get("profileID"))
+							.map(KeyText)
+					})
+					.unwrap_or_default();
 
 				let Continuous = DTO
 					.get("continuous")
@@ -1166,19 +1198,29 @@ pub fn Fn<R:Runtime>(
 					.or_else(|| Raw.as_array().cloned())
 					.unwrap_or_default();
 
+				let mut NormalizedUpdates:Vec<Value> =
+					Vec::with_capacity(Updates.len());
+
 				for Update in &Updates {
 					let UpdateType = Update
 						.get("type")
 						.and_then(Value::as_str)
 						.unwrap_or("");
 
+					let mut Normalized = Update.clone();
+
 					match UpdateType {
 						"state" => {
-							let TestID = Update
-								.get("testID")
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string();
+							// Upstream `TestRunUpdate` spells this `testId`;
+							// legacy Mountain producers used `testID`. Accept
+							// both and emit the normalized record.
+							let TestID = ReadTextField(
+								Update,
+								&["testId", "testID", "id"],
+							);
+
+							let TaskID =
+								ReadTextField(Update, &["taskId", "taskID"]);
 
 							let TestState = Update
 								.get("state")
@@ -1190,7 +1232,7 @@ pub fn Fn<R:Runtime>(
 									"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
 									"message": Update.get("message").cloned().unwrap_or(Value::Null),
 									"state": TestState,
-									"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
+									"taskId": TaskID,
 									"testID": TestID,
 								});
 
@@ -1216,6 +1258,19 @@ pub fn Fn<R:Runtime>(
 									},)
 								);
 
+								if let Some(Object) = Normalized.as_object_mut()
+								{
+									Object.insert(
+										"taskId".to_string(),
+										json!(TaskID.clone()),
+									);
+
+									Object.insert(
+										"testID".to_string(),
+										json!(TestID.clone()),
+									);
+								}
+
 								let _ = crate::IPC::SkyEmit::LogSkyEmit(
 									&run_time.Environment.ApplicationHandle,
 									"sky://tests/result",
@@ -1226,7 +1281,7 @@ pub fn Fn<R:Runtime>(
 										"runId": RunID,
 										"state": TestState,
 										"stateName": StateName(TestState),
-										"taskId": Update.get("taskId").cloned().unwrap_or(Value::Null),
+										"taskId": TaskID,
 										"testID": TestID,
 									}),
 								);
@@ -1234,31 +1289,37 @@ pub fn Fn<R:Runtime>(
 						},
 
 						"output" => {
+							NormalizeTestUpdate(&mut Normalized, Update);
+
 							crate::MainThreadWrite!(
 								State.Outputs,
-								Append(RunID.clone(), Update.clone())
+								Append(RunID.clone(), Normalized.clone())
 							);
 						},
 
 						"messages" => {
+							NormalizeTestUpdate(&mut Normalized, Update);
+
 							crate::MainThreadWrite!(
 								State.Messages,
-								Append(RunID.clone(), Update.clone())
+								Append(RunID.clone(), Normalized.clone())
 							);
 						},
 
 						"tests" => {
+							let mut NormalizedTests:Vec<Value> = Vec::new();
+
 							if let Some(Tests) =
 								Update.get("tests").and_then(Value::as_array)
 							{
 								for Test in Tests {
-									let TestID = Test
-										.get("id")
-										.or_else(|| Test.get("extID"))
-										.or_else(|| Test.get("testID"))
-										.and_then(Value::as_str)
-										.unwrap_or("")
-										.to_string();
+									// Upstream `ITestItem.Serialized` spells
+									// the id `extId`; accept the legacy aliases
+									// too.
+									let TestID = ReadTextField(
+										Test,
+										&["extId", "extID", "id", "testID"],
+									);
 
 									if !TestID.is_empty() {
 										let mut Stored = Test.clone();
@@ -1270,14 +1331,33 @@ pub fn Fn<R:Runtime>(
 												"controllerID".to_string(),
 												json!(ControllerID),
 											);
+
+											Object.insert(
+												"extId".to_string(),
+												json!(TestID),
+											);
+
+											Object.insert(
+												"extID".to_string(),
+												json!(TestID),
+											);
 										}
 
 										crate::MainThreadWrite!(
 											State.Items,
-											Insert(TestID, Stored)
+											Insert(TestID, Stored.clone())
 										);
+
+										NormalizedTests.push(Stored);
 									}
 								}
+							}
+
+							if let Some(Object) = Normalized.as_object_mut() {
+								Object.insert(
+									"tests".to_string(),
+									Value::Array(NormalizedTests),
+								);
 							}
 						},
 
@@ -1300,6 +1380,8 @@ pub fn Fn<R:Runtime>(
 
 						_ => {},
 					}
+
+					NormalizedUpdates.push(Normalized);
 				}
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
@@ -1308,7 +1390,7 @@ pub fn Fn<R:Runtime>(
 					json!({
 						"controllerID": ControllerID,
 						"runId": RunID,
-						"updates": Updates,
+						"updates": NormalizedUpdates,
 					}),
 				);
 
@@ -1597,30 +1679,35 @@ pub fn Fn<R:Runtime>(
 					ControllerID
 				};
 
+				let mut StoredItems:Vec<Value> = Vec::new();
+
 				for Test in &Items {
-					let TestID = Test
-						.get("id")
-						.or_else(|| Test.get("extID"))
-						.or_else(|| Test.get("testID"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string();
+					let TestID = ReadTextField(
+						Test,
+						&["extId", "extID", "id", "testID"],
+					);
 
 					if !TestID.is_empty() {
 						let mut Stored = Test.clone();
 
-						if !ControllerID.is_empty() {
-							if let Some(Object) = Stored.as_object_mut() {
+						if let Some(Object) = Stored.as_object_mut() {
+							if !ControllerID.is_empty() {
 								Object
 									.entry("controllerID".to_string())
 									.or_insert_with(|| json!(ControllerID));
 							}
+
+							Object.insert("extId".to_string(), json!(TestID));
+
+							Object.insert("extID".to_string(), json!(TestID));
 						}
 
 						crate::MainThreadWrite!(
 							State.Items,
-							Insert(TestID, Stored)
+							Insert(TestID, Stored.clone())
 						);
+
+						StoredItems.push(Stored);
 					}
 				}
 
@@ -1632,7 +1719,7 @@ pub fn Fn<R:Runtime>(
 							"controllerID": ControllerID,
 							"runId": RunID,
 							"updates": [{
-								"tests": Items,
+								"tests": StoredItems,
 								"type": "tests",
 							}],
 						}),
@@ -1750,13 +1837,13 @@ pub fn Fn<R:Runtime>(
 						continue;
 					};
 
-					let TestID = Item
-						.get("extID")
-						.or_else(|| Item.get("id"))
-						.or_else(|| Item.get("testID"))
-						.and_then(Value::as_str)
-						.unwrap_or(Key.as_str())
-						.to_string();
+					let TestID = ReadTextField(
+						Item,
+						&["extId", "extID", "id", "testID"],
+					);
+
+					let TestID =
+						if TestID.is_empty() { Key.clone() } else { TestID };
 
 					let Label = Item
 						.get("label")
@@ -1784,6 +1871,7 @@ pub fn Fn<R:Runtime>(
 									.get("error")
 									.cloned()
 									.unwrap_or(Value::Null),
+								"extId": TestID,
 								"extID": TestID,
 								"label": Label,
 								"range": Item
@@ -2152,6 +2240,40 @@ pub fn Fn<R:Runtime>(
 		},
 
 		_ => None,
+	}
+}
+
+/// Reads the first non-empty text-ish field from `Value` using `Keys`.
+fn ReadTextField(Value:&Value, Keys:&[&str]) -> String {
+	for Key in Keys {
+		if let Some(Field) = Value.get(*Key) {
+			let Text = KeyText(Field);
+
+			if !Text.is_empty() {
+				return Text;
+			}
+		}
+	}
+
+	String::new()
+}
+
+/// Normalizes `testId`/`testID` and `taskId`/`taskID` on one run update.
+fn NormalizeTestUpdate(Normalized:&mut Value, Update:&Value) {
+	let TestID = ReadTextField(Update, &["testId", "testID", "id"]);
+
+	let TaskID = ReadTextField(Update, &["taskId", "taskID"]);
+
+	if let Some(Object) = Normalized.as_object_mut() {
+		if !TestID.is_empty() {
+			Object.insert("testId".to_string(), json!(TestID.clone()));
+
+			Object.insert("testID".to_string(), json!(TestID));
+		}
+
+		if !TaskID.is_empty() {
+			Object.insert("taskId".to_string(), json!(TaskID));
+		}
 	}
 }
 

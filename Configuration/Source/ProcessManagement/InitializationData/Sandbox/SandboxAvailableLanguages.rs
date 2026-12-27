@@ -3,15 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(<State>) -> Value`: builds the `nls.availableLanguages` label map:
-//!   English plus the resolved language when it is not English.
+//!   English, the resolved language when it is not English, and every locale
+//!   a registered localization bundle advertises
+//!   (`LocalizationProvider::RegisteredLocales::Fn`), one entry per locale id.
 //!
 //! ## Limits
 //!
 //! - Labels come from `LocalizationProvider::LocaleLabel::Fn`; unknown locales
 //!   label as themselves.
 
-/// Builds the `nls.availableLanguages` label map: English plus the resolved
-/// language when it is not English.
+/// Builds the `nls.availableLanguages` label map: English, the resolved
+/// language when it is not English, and every locale a registered bundle
+/// advertises.
 pub(crate) fn Fn(State:&ApplicationState) -> Value {
 	let Language = super::SandboxLanguage::Fn(State);
 
@@ -19,11 +22,23 @@ pub(crate) fn Fn(State:&ApplicationState) -> Value {
 
 	Languages.insert("en".to_string(), json!("English"));
 
-	if Language != "en" {
+	let mut IDs = vec![Language.clone()];
+
+	IDs.extend(
+		crate::Environment::LocalizationProvider::RegisteredLocales::Fn(
+			&State.Feature.MainThread.Services,
+		),
+	);
+
+	for ID in IDs {
+		if ID.is_empty() || ID == "en" || Languages.contains_key(&ID) {
+			continue;
+		}
+
 		Languages.insert(
-			Language.clone(),
+			ID.clone(),
 			json!(crate::Environment::LocalizationProvider::LocaleLabel::Fn(
-				&Language
+				&ID
 			)),
 		);
 	}

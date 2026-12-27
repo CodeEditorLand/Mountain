@@ -202,7 +202,7 @@ async fn Queue_Is_Bounded_Fifo_And_Promoted_On_Completion() {
 /// Cancelling by wire operation id signals the running worker, returns its
 /// PID and makes cancellation win over the worker's own exit report.
 #[tokio::test]
-async fn Cancel_Running_Signals_Worker_Returns_Pid_And_Wins() {
+async fn Cancel_Running_Signals_Worker_Returns_PID_And_Wins() {
 	let Handle = Handle::With_Limits(Limits::default());
 
 	let (Generation, Cancel) = Admit(&Handle, 1, "git:cancel:run").await;

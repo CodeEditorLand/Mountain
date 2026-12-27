@@ -501,3 +501,10 @@ async fn HandleFacadeOwnsStateAndReplies() {
 		State.Snapshot().await.expect("snapshot reply").Commands.is_empty()
 	);
 }
+
+/// The actor's default bounds reuse the legacy per-provider ceiling, so the
+/// non-Reactor retained log and the Reactor actor evict at the same count.
+#[test]
+fn DefaultLimitsMatchLegacyRetainedCeiling() {
+	assert_eq!(Limits::default().MaxRetained, super::MaxRetained);
+}

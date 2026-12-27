@@ -24,15 +24,14 @@
 
 /// Applies a snippet regex transform to `Value`.
 pub fn Fn(Value:&str, Regex:&str, Format:&str, Options:&str) -> String {
-	let mut Builder = regex::RegexBuilder::new(Regex);
-
-	Builder.case_insensitive(Options.contains('i'));
-
-	Builder.multi_line(Options.contains('m'));
-
-	Builder.dot_matches_new_line(Options.contains('s'));
-
-	let Ok(Compiled) = Builder.build() else {
+	let Ok(Compiled) = Hosted::Regex::Compile::With_Options::Fn(
+		Regex,
+		&Hosted::Regex::Compile::Options::Struct::New(
+			Options.contains('i'),
+			Options.contains('m'),
+			Options.contains('s'),
+		),
+	) else {
 		return Value.to_string();
 	};
 

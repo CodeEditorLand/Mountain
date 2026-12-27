@@ -5,14 +5,15 @@
 //! - `Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
 //!   builds the effect that merges contributed languages from all scanned
 //!   extensions into one list, and handles the language-configuration /
-//!   language-status / tokenization methods.
+//!   language-status methods. Tokenization queries are upstream-owned and not
+//!   claimed here.
 //! - `MUST` merge `aliases`, `extensions`, `filenames`, `filenamePatterns` and
 //!   `mimetypes` as de-duplicated arrays and keep the first non-null
 //!   `configuration`.
-//! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus`,
-//!   `removeLanguageStatus` and `computeFullSyntaxHighlighting` delegate to the
-//!   matching `LanguageFeature::Registry::Trait` method on the run-time
-//!   environment; provider errors propagate as effect error strings.
+//! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus` and
+//!   `removeLanguageStatus` delegate to the matching
+//!   `LanguageFeature::Registry::Trait` method on the run-time environment;
+//!   provider errors propagate as effect error strings.
 //! - `setLanguageConfiguration` mirrors `wordPattern` to the ext host through
 //!   `MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn`.
 //!
@@ -345,32 +346,6 @@ pub fn Fn<R:Runtime>(
 
 				Ok(json!(null))
 			})
-		},
-
-		// MainThreadLanguagesShape.$computeFullSyntaxHighlighting(source,
-		// languageId): delegate to the trait method, which returns the
-		// whole-source default token list and colour map.
-		"computeFullSyntaxHighlighting" => {
-			effect!(run_time, {
-				let (Source, LanguageID) =
-					super::Parameters::SourceAndLanguageOf::Fn(&Parameters);
-
-				let Highlighting = run_time
-					.Environment
-					.ComputeFullSyntaxHighlighting(Source, LanguageID)
-					.await
-					.map_err(|Error| Error.to_string())?;
-
-				serde_json::to_value(Highlighting)
-					.map_err(|Error| Error.to_string())
-			})
-		},
-
-		// MainThreadLanguagesShape.$tokensAtPosition(resource, position):
-		// no tokenizer is available to classify the token, so the optional
-		// result is `undefined` (`null` on the wire).
-		"tokensAtPosition" => {
-			effect!(_run_time, { Ok(json!(null)) })
 		},
 
 		_ => None,

@@ -13,7 +13,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 ) -> Option<Value> {
 	let Generic = format!(
 		"{}/{Publisher}/{Name}/{Version}",
-		Common::Probe::Gallery::Service
+		Common::Probe::Gallery::Service()
 	);
 
 	let mut Response = Send_With_Retry::Fn(&Generic).await.ok()?;
@@ -21,7 +21,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	if !Response.status().is_success() && Preferred != "universal" {
 		if let Ok(Retry) = Send_With_Retry::Fn(&format!(
 			"{}/{Publisher}/{Name}/{Preferred}/{Version}",
-			Common::Probe::Gallery::Service
+			Common::Probe::Gallery::Service()
 		))
 		.await
 		{

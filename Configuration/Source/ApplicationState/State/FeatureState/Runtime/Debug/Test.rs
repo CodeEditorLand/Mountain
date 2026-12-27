@@ -2,3 +2,6 @@
 
 #[cfg(test)]
 mod ResolvesPendingDAPRequestsBySequence;
+
+#[cfg(test)]
+mod RetainsBoundedConsoleLines;

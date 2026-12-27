@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one matched problem marker (`owner`, `source`, `file`, `line`,
-//!   `column`, `endLine`, `endColumn`, `message`, `severity`, `code`).
+//!   `column`, `endLine`, `endColumn`, `message`, `severity`, `code`,
+//!   `fileLocation`, `applyTo`).
 //! - `ToJSON(&self) -> Value`: wire shape `{ owner, source, file, line, column,
 //!   endLine, endColumn, message, severity, markerSeverity, code }` where
 //!   `severity` is `error`/`warning`/`info` and `markerSeverity` is
@@ -11,7 +12,9 @@
 //!
 //! ## Limits
 //!
-//! - Holds no document URI; `file` is the captured path text.
+//! - Holds no document URI; `file` is the captured path text and
+//!   `fileLocation`/`applyTo` are the owning matcher's resolution and
+//!   publication settings consumed by the diagnostics publisher.
 
 /// One matched problem marker.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,6 +60,14 @@ struct Struct
 	/// Optional problem code.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Code:
 		Option<String>,
+
+	/// Captured file path resolution mode of the owning matcher.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) FileLocation:
+		super::FileLocation::Enum,
+
+	/// Marker publication scope of the owning matcher.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) ApplyTo:
+		super::ApplyTo::Enum,
 }
 
 impl Struct {

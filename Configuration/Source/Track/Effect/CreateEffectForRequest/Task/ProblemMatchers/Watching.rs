@@ -12,13 +12,19 @@
 //!   pairs always start inactive). A partial or invalid monitor returns `None`
 //!   so the caller can keep the base matcher's watching state.
 //! - `Pattern::Match(&str) -> bool`: whether a line matches the pattern.
+//! - `Pattern::CaptureFile(&str) -> Option<String>`: extracts the captured file
+//!   path from the pattern's `file` capture group, when it participated in the
+//!   match.
 //! - `Struct::ToJSON(&self) -> Value`: `{ activeOnStart, beginsPattern,
 //!   endsPattern }` with each pattern's `regexp` source and `file` index.
+//! - `Transition::Struct`: one begin/end phase transition (`Kind`, `Owner`,
+//!   optional captured `File`, and the owning matcher's `FileLocation`) for
+//!   marker cleanup by the task publisher.
 //!
 //! ## Limits
 //!
-//! - The `file` capture is recorded for parity with VS Code's schema but not
-//!   used for marker cleanup: captured file paths are not resolved here.
+//! - Captured file paths are returned as raw text; resolving them to document
+//!   URIs belongs to the diagnostics publisher.
 //! - Regexp flags are not supported in watching patterns (VS Code compiles them
 //!   with `new RegExp(value)` without flags too).
 
@@ -64,7 +70,7 @@ impl Pattern {
 			return None;
 		}
 
-		let Regexp = regex::Regex::new(&Source).ok()?;
+		let Regexp = Hosted::Regex::Compile::Fn(&Source).ok()?;
 
 		Some(Self { File:Some(File.unwrap_or(1)), Regexp, Source })
 	}
@@ -76,6 +82,22 @@ impl Pattern {
 		Line:&str,
 	) -> bool {
 		self.Regexp.is_match(Line)
+	}
+
+	/// Extracts the captured file path from the `file` capture group.
+	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn CaptureFile(
+		&self,
+
+		Line:&str,
+	) -> Option<String> {
+		let Group = self.File?;
+
+		let Captures = self.Regexp.captures(Line)?;
+
+		Captures
+			.get(Group)
+			.map(|Matched| Matched.as_str().trim().to_string())
+			.filter(|Text| !Text.is_empty())
 	}
 
 	/// Serializes the pattern definition.
@@ -156,6 +178,35 @@ impl Struct {
 			"endsPattern": self.Ends.ToJSON(),
 		})
 	}
+}
+
+/// Which way a watching matcher transitioned on one output line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+	/// Inactive -> active (`beginsPattern` matched).
+	Begin,
+
+	/// Active -> inactive (`endsPattern` matched).
+	End,
+}
+
+/// One watching phase transition emitted by the engine.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Struct {
+	/// Direction of the transition.
+	pub Kind:Kind,
+
+	/// Matcher owner whose published markers are affected.
+	pub Owner:String,
+
+	/// Captured `file` group of the begin/end pattern, when present.
+	pub File:Option<String>,
+
+	/// Resolution mode of the owning matcher.
+	pub FileLocation:super::FileLocation::Enum,
+
+	/// Publication scope of the owning matcher.
+	pub ApplyTo:super::ApplyTo::Enum,
 }
 
 use regex::Regex;

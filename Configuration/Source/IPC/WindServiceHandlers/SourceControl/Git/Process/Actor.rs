@@ -863,7 +863,7 @@ impl Reactor for GitProcessActor {
 					self.Note(
 						None,
 						0,
-						LedgerKind::CancelById { Matched, QueuedCancelled },
+						LedgerKind::CancelByID { Matched, QueuedCancelled },
 					);
 				}
 
@@ -874,7 +874,7 @@ impl Reactor for GitProcessActor {
 						Pending.send(BeginOutcome::Cancelled { Queued:true });
 				}
 
-				out.push(Event::CancelById {
+				out.push(Event::CancelByID {
 					OperationID,
 
 					Matched,

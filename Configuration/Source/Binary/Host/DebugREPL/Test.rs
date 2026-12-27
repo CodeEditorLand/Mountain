@@ -253,6 +253,7 @@ fn Help_Catalog_Lists_Every_Structured_Form() {
 		"eval",
 		"ui",
 		"gates",
+		"availability",
 		"app",
 		"window",
 		"workspace",
@@ -302,6 +303,59 @@ fn Gates_Reports_Compiled_Features_And_Allow_Listed_Runtime_Flags() {
 
 	// `features` is an alias of `gates`.
 	assert_eq!(Answer::Fn("features"), Answer::Fn("gates"));
+}
+
+#[test]
+fn Availability_Reports_Runtime_States_Fallbacks_And_Counts() {
+	let Value = Structured(&Answer::Fn("availability"));
+
+	assert_eq!(Value["schema"], "land.feature-availability/1");
+
+	assert!(Value["profile"].is_object());
+
+	assert!(Value["profile"]["name"].is_string());
+
+	assert!(Value["profile"]["selected_by"].is_string());
+
+	assert!(Value["features"].is_array());
+
+	assert!(Value["capabilities"].is_array());
+
+	assert!(Value["fallbacks"].is_array());
+
+	assert!(Value["observed_fallbacks"].is_array());
+
+	assert!(Value["warnings"].is_array());
+
+	assert!(Value["counts"]["features"].is_u64());
+
+	assert!(Value["counts"]["observed_fallbacks"].is_u64());
+
+	// Every feature row carries the typed availability vocabulary.
+	for Each in Value["features"].as_array().expect("features") {
+		let State = Each["state"].as_str().expect("state string");
+
+		assert!(
+			Common::Domain::FeatureAvailability::Availability::Availability::Parse(
+				State
+			)
+			.is_some(),
+			"unknown availability state `{State}`"
+		);
+	}
+
+	// `capabilities` is an alias of `availability`.
+	assert_eq!(Answer::Fn("capabilities"), Answer::Fn("availability"));
+
+	assert_eq!(
+		Structured(&Answer::Fn("help availability"))["form"],
+		"availability"
+	);
+
+	assert_eq!(
+		Structured(&Answer::Fn("help capabilities"))["form"],
+		"availability"
+	);
 }
 
 #[test]

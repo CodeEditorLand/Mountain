@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::SaveDynamicKeybindings: leaf
 
 /// Write the user-level (`Source: None`) dynamic entries to `path` atomically
-/// through a sibling temporary file.
+/// through `Hosted::File::WriteAtomic` (unique sibling temporary + rename).
 ///
 /// Returns the write error so the caller can log it; the in-memory state has
 /// already been updated.
@@ -13,18 +13,9 @@ pub(crate) async fn Fn(
 	let UserEntries:Vec<&KeybindingEntry> =
 		Entries.iter().filter(|Entry| Entry.Source.is_none()).collect();
 
-	let Body =
-		M!((serde_json::to_vec_pretty(&UserEntries)) |> Context("serialize"))?;
+	let Body = M!((serde_json::to_string_pretty(&UserEntries)) |> Context("serialize"))?;
 
-	let Temp = Path.with_extension("json.tmp");
-
-	tokio::fs::write(&Temp, &Body)
-		.await
-		.map_err(|Error| format!("write {}: {}", Temp.display(), Error))?;
-
-	tokio::fs::rename(&Temp, Path)
-		.await
-		.map_err(|Error| format!("rename {}: {}", Path.display(), Error))?;
+	Hosted::File::WriteAtomic::Fn(Path, &Body)?;
 
 	Ok(())
 }

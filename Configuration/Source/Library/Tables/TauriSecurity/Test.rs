@@ -81,8 +81,8 @@ fn CommandsCleanWhenStaticAndLiveAgree() {
 	let Drift = Verify::Commands(&Static, &Live);
 
 	assert!(Drift.Is_Clean());
-	assert!(Drift.Missing_From_Acl.is_empty());
-	assert!(Drift.Extra_In_Acl.is_empty());
+	assert!(Drift.Missing_From_ACL.is_empty());
+	assert!(Drift.Extra_In_ACL.is_empty());
 }
 
 /// Static-only commands are reported as missing from the ACL; ACL-only
@@ -95,8 +95,8 @@ fn CommandsReportMissingAndExtra() {
 	let Drift = Verify::Commands(&Static, &Live);
 
 	assert!(!Drift.Is_Clean());
-	assert_eq!(Drift.Missing_From_Acl, vec!["Alpha".to_string()]);
-	assert_eq!(Drift.Extra_In_Acl, vec!["Beta".to_string()]);
+	assert_eq!(Drift.Missing_From_ACL, vec!["Alpha".to_string()]);
+	assert_eq!(Drift.Extra_In_ACL, vec!["Beta".to_string()]);
 }
 
 /// CSP comparison reports value mismatches and directives present on only one
@@ -140,8 +140,8 @@ fn DriftSummaryIsBounded() {
 	let Many = (0..20).map(|Index| format!("Command{Index}")).collect();
 
 	let Drift = Verify::Drift {
-		Missing_From_Acl:Many,
-		Extra_In_Acl:vec!["Extra".to_string()],
+		Missing_From_ACL:Many,
+		Extra_In_ACL:vec!["Extra".to_string()],
 		Missing_Feature_Commands:vec!["DebugREPLResult".to_string()],
 		Csp_Mismatches:vec!["script-src: differs".to_string()],
 	};

@@ -18,6 +18,44 @@ pub async fn Fn(
 		return Ok(false);
 	}
 
+	if State.Documents.Get(&Key).is_none() {
+		return Ok(false);
+	}
+
+	// Give extensions their `onWillSaveNotebookDocument` window before the
+	// document is serialized, bounded so a hung extension host cannot block
+	// the save. Cocoon's `document.willSave` route sends `notebook: true`
+	// payloads to the upstream `ExtHostNotebookDocumentSaveParticipant`.
+	match tokio::time::timeout(
+		std::time::Duration::from_millis(1500),
+		crate::Vine::Client::Dispatch::SendNotification::Fn(
+			"cocoon-main".to_string(),
+			"document.willSave".to_string(),
+			json!({ "notebook": true, "reason": 1, "uri": URI }),
+		),
+	)
+	.await
+	{
+		Err(_) => {
+			dev_log!(
+				"ipc",
+				"warn: [trySaveNotebook] document.willSave timed out after 1500 ms"
+			);
+		},
+
+		Ok(Err(Error)) => {
+			dev_log!(
+				"ipc",
+				"warn: [trySaveNotebook] document.willSave failed: {}",
+				Error
+			);
+		},
+
+		Ok(Ok(())) => {},
+	}
+
+	// Listeners may have applied edits through `$tryApplyWorkspaceEdit`; read
+	// the document again so the serializer sees the post-willSave state.
 	let Some(Document) = State.Documents.Get(&Key) else {
 		return Ok(false);
 	};
