@@ -104,17 +104,17 @@ pub fn Fn<R:Runtime>(
 				});
 
 				M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
-						&run_time.Environment,
+					&run_time.Environment,
 
-						UnificationState,
-					)
-					.await |> Best_Effort(|Error| dev_log!(
-						"language-features",
+					UnificationState,
+				)
+				.await |> Best_Effort(|Error| dev_log!(
+					"language-features",
 
-						"warn: [emitInlineCompletionsChange] acceptInlineCompletionsUnificationState \
-						 failed: {}",
-						Error
-					)));
+					"warn: [emitInlineCompletionsChange] acceptInlineCompletionsUnificationState \
+					 failed: {}",
+					Error
+				)));
 
 				Ok(json!(null))
 			})

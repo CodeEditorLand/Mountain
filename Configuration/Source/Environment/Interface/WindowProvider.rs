@@ -1142,17 +1142,17 @@ impl Window::Trait for MountainEnvironment {
 				);
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"ExtHostBrowsers$onDidChangeActiveBrowserTab"
-							.to_string(),
-						json!({ "browserId": Next.clone() }),
-					)
-					.await |> Best_Effort(|Error| crate::dev_log!(
-						"cocoon",
-						"warn: [WindowProvider] \
-						 onDidChangeActiveBrowserTab failed: {:?}",
-						Error
-					)));
+					"cocoon-main".to_string(),
+					"ExtHostBrowsers$onDidChangeActiveBrowserTab"
+						.to_string(),
+					json!({ "browserId": Next.clone() }),
+				)
+				.await |> Best_Effort(|Error| crate::dev_log!(
+					"cocoon",
+					"warn: [WindowProvider] \
+					 onDidChangeActiveBrowserTab failed: {:?}",
+					Error
+				)));
 			}
 		}
 

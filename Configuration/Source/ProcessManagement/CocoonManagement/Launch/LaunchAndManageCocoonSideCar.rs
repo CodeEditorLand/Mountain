@@ -310,15 +310,15 @@ pub(crate) async fn Fn(
 				);
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
-						TelemetryInit.clone(),
-					)
-					.await |> Best_Effort(|Error| dev_log!(
-						"cocoon",
-						"warn: [CocoonManagement] telemetry level init failed: {:?}",
-						Error
-					)));
+					"cocoon-main".to_string(),
+					"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
+					TelemetryInit.clone(),
+				)
+				.await |> Best_Effort(|Error| dev_log!(
+					"cocoon",
+					"warn: [CocoonManagement] telemetry level init failed: {:?}",
+					Error
+				)));
 
 				// Like the language ids below, the level is resent across the
 				// handshake window so a dropped early notification cannot leave
@@ -333,17 +333,17 @@ pub(crate) async fn Fn(
 						.await;
 
 						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-								"ExtHostTelemetry$initializeTelemetryLevel"
-									.to_string(),
-								RetryTelemetry.clone(),
-							)
-							.await |> Best_Effort(|Error| dev_log!(
-								"cocoon",
-								"warn: [CocoonManagement] telemetry level \
-								 init retry failed: {:?}",
-								Error
-							)));
+							"cocoon-main".to_string(),
+							"ExtHostTelemetry$initializeTelemetryLevel"
+								.to_string(),
+							RetryTelemetry.clone(),
+						)
+						.await |> Best_Effort(|Error| dev_log!(
+							"cocoon",
+							"warn: [CocoonManagement] telemetry level \
+							 init retry failed: {:?}",
+							Error
+						)));
 					}
 				});
 

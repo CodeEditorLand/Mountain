@@ -32,13 +32,13 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			let EventName = format!("sky://debug/{}", Suffix);
 
 			M!(Environment
-				.ApplicationHandle
-				.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| crate::dev_log!(
-					"sky-emit",
-					"[SkyEmit] fail target=main channel={} error={}",
-					&EventName,
-					Error
-				)));
+			.ApplicationHandle
+			.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| crate::dev_log!(
+				"sky-emit",
+				"[SkyEmit] fail target=main channel={} error={}",
+				&EventName,
+				Error
+			)));
 		},
 
 		"session.stopped" => {
@@ -90,20 +90,20 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 		tauri::async_runtime::spawn(async move {
 			M!(Environment
-				.SendNotificationToSideCar(
-					"cocoon-main".to_string(),
-					"$onDidChangeBreakpoints".to_string(),
-					json!({
-						"added": Added,
-						"changed": [],
-						"removed": Removed,
-					}),
-				)
-				.await |> Best_Effort(|Error| crate::dev_log!(
-					"ipc",
-					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-					Error
-				)));
+			.SendNotificationToSideCar(
+				"cocoon-main".to_string(),
+				"$onDidChangeBreakpoints".to_string(),
+				json!({
+					"added": Added,
+					"changed": [],
+					"removed": Removed,
+				}),
+			)
+			.await |> Best_Effort(|Error| crate::dev_log!(
+				"ipc",
+				"warn: [SkyEmit] Cocoon notification failed: {:?}",
+				Error
+			)));
 		});
 	}
 }

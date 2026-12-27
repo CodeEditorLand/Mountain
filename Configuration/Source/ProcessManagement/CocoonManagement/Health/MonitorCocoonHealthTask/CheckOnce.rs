@@ -144,11 +144,11 @@ pub(crate) async fn Fn(
 					match state_guard.RestartTx {
 						Some(ref Tx) => {
 							M!(Tx.try_send(BackoffSecs) |> Best_Effort(|Error| dev_log!(
-									"cocoon",
-									"warn: [CocoonHealth] Failed to schedule \
-									 restart: {:?}",
-									Error
-								)));
+								"cocoon",
+								"warn: [CocoonHealth] Failed to schedule \
+								 restart: {:?}",
+								Error
+							)));
 						},
 
 						None => {},

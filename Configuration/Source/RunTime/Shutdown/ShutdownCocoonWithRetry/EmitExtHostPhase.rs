@@ -27,11 +27,11 @@ pub(super) fn Fn<R:tauri::Runtime>(
 	});
 
 	M!(ApplicationHandle
-		.emit(SkyEvent::Enum::ExtHostDebugClose.AsStr(), Payload) |> Best_Effort(|Error| dev_log!(
-			"lifecycle",
-			"warn: [ApplicationRunTime] ext-host lifecycle emit failed: {}",
-			Error
-		)));
+	.emit(SkyEvent::Enum::ExtHostDebugClose.AsStr(), Payload) |> Best_Effort(|Error| dev_log!(
+		"lifecycle",
+		"warn: [ApplicationRunTime] ext-host lifecycle emit failed: {}",
+		Error
+	)));
 }
 
 use Common::IPC::SkyEvent;

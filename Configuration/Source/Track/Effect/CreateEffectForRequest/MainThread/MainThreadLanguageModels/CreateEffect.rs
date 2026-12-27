@@ -292,17 +292,17 @@ pub fn Fn<R:Runtime>(
 					)))]
 					{
 						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-								AcceptWire.to_string(),
-								AcceptPayload,
-							)
-							.await |> Best_Effort(|Error| crate::dev_log!(
-								"cocoon",
-								"warn: [MainThreadLanguageModels] {} \
-								 notification failed: {:?}",
-								AcceptWire,
-								Error
-							)));
+							"cocoon-main".to_string(),
+							AcceptWire.to_string(),
+							AcceptPayload,
+						)
+						.await |> Best_Effort(|Error| crate::dev_log!(
+							"cocoon",
+							"warn: [MainThreadLanguageModels] {} \
+							 notification failed: {:?}",
+							AcceptWire,
+							Error
+						)));
 					}
 				}
 
@@ -407,17 +407,17 @@ pub fn Fn<R:Runtime>(
 					)))]
 					{
 						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-								DoneWire.to_string(),
-								DonePayload,
-							)
-							.await |> Best_Effort(|Error| crate::dev_log!(
-								"cocoon",
-								"warn: [MainThreadLanguageModels] {} \
-								 notification failed: {:?}",
-								DoneWire,
-								Error
-							)));
+							"cocoon-main".to_string(),
+							DoneWire.to_string(),
+							DonePayload,
+						)
+						.await |> Best_Effort(|Error| crate::dev_log!(
+							"cocoon",
+							"warn: [MainThreadLanguageModels] {} \
+							 notification failed: {:?}",
+							DoneWire,
+							Error
+						)));
 					}
 				}
 
@@ -509,17 +509,17 @@ pub fn Fn<R:Runtime>(
 					)))]
 					{
 						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-								CancelWire.to_string(),
-								CancelPayload,
-							)
-							.await |> Best_Effort(|Error| crate::dev_log!(
-								"cocoon",
-								"warn: [MainThreadLanguageModels] {} \
-								 notification failed: {:?}",
-								CancelWire,
-								Error
-							)));
+							"cocoon-main".to_string(),
+							CancelWire.to_string(),
+							CancelPayload,
+						)
+						.await |> Best_Effort(|Error| crate::dev_log!(
+							"cocoon",
+							"warn: [MainThreadLanguageModels] {} \
+							 notification failed: {:?}",
+							CancelWire,
+							Error
+						)));
 					}
 				}
 

@@ -1009,17 +1009,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			)))]
 			{
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$acceptTerminalClosed".to_string(),
-						ClosedPayload,
-					)
-					.await |> Best_Effort(|Error| dev_log!(
-						"terminal",
-						"warn: [TerminalProvider] $acceptTerminalClosed notify \
-						 failed for ID {}: {:?}",
-						TermIDForExit,
-						Error
-					)));
+					"cocoon-main".to_string(),
+					"$acceptTerminalClosed".to_string(),
+					ClosedPayload,
+				)
+				.await |> Best_Effort(|Error| dev_log!(
+					"terminal",
+					"warn: [TerminalProvider] $acceptTerminalClosed notify \
+					 failed for ID {}: {:?}",
+					TermIDForExit,
+					Error
+				)));
 			}
 		});
 

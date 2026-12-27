@@ -74,19 +74,19 @@ impl MountainEnvironment {
 
 		if Capabilities.SupportsNavigation {
 			M!(self
-				.ResolveCustomTextEditorNavigation(
-					ViewType.clone(),
-					ResourceURI.clone(),
-					WebviewPanelHandle.clone(),
-				)
-				.await |> Best_Effort(|Error| dev_log!(
-					"extensions",
-					"warn: [CustomEditorProvider] navigation resolve failed \
-					 for '{}' at '{}': {:?}",
-					ViewType,
-					Resource,
-					Error
-				)));
+			.ResolveCustomTextEditorNavigation(
+				ViewType.clone(),
+				ResourceURI.clone(),
+				WebviewPanelHandle.clone(),
+			)
+			.await |> Best_Effort(|Error| dev_log!(
+				"extensions",
+				"warn: [CustomEditorProvider] navigation resolve failed \
+				 for '{}' at '{}': {:?}",
+				ViewType,
+				Resource,
+				Error
+			)));
 		}
 
 		if Capabilities.SupportsOutline {
@@ -100,19 +100,19 @@ impl MountainEnvironment {
 
 			let _ = tokio::spawn(async move {
 				M!(Environment
-					.ResolveCustomEditorOutline(
-						OutlineViewType,
-						OutlineResource,
-						OutlineHandle,
-					)
-					.await |> Best_Effort(|Error| dev_log!(
-						"extensions",
-						"warn: [CustomEditorProvider] outline resolve failed \
-						 for '{}' at '{}': {:?}",
-						ViewType,
-						Resource,
-						Error
-					)));
+				.ResolveCustomEditorOutline(
+					OutlineViewType,
+					OutlineResource,
+					OutlineHandle,
+				)
+				.await |> Best_Effort(|Error| dev_log!(
+					"extensions",
+					"warn: [CustomEditorProvider] outline resolve failed \
+					 for '{}' at '{}': {:?}",
+					ViewType,
+					Resource,
+					Error
+				)));
 			});
 		}
 

@@ -159,17 +159,17 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		tauri::async_runtime::spawn(async move {
 			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
-					RunTime,
+				RunTime,
 
-					vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
-				)
-				.await |> Best_Effort(|Error| crate::dev_log!(
-					"terminal",
-					"warn: [Vine] SpawnSendTextToTerminal failed for terminal \
-					 {}: {}",
-					TerminalID,
-					Error
-				)));
+				vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
+			)
+			.await |> Best_Effort(|Error| crate::dev_log!(
+				"terminal",
+				"warn: [Vine] SpawnSendTextToTerminal failed for terminal \
+				 {}: {}",
+				TerminalID,
+				Error
+			)));
 		});
 	}
 
@@ -178,17 +178,17 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		tauri::async_runtime::spawn(async move {
 			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
-					RunTime,
+				RunTime,
 
-					vec![serde_json::json!(TerminalID)],
-				)
-				.await |> Best_Effort(|Error| crate::dev_log!(
-					"terminal",
-					"warn: [Vine] SpawnDisposeTerminal failed for terminal {}: \
-					 {}",
-					TerminalID,
-					Error
-				)));
+				vec![serde_json::json!(TerminalID)],
+			)
+			.await |> Best_Effort(|Error| crate::dev_log!(
+				"terminal",
+				"warn: [Vine] SpawnDisposeTerminal failed for terminal {}: \
+				 {}",
+				TerminalID,
+				Error
+			)));
 		});
 	}
 

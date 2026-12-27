@@ -409,12 +409,12 @@ pub(crate) async fn Fn(
 				.await;
 
 			M!(AdapterRegistration |> Best_Effort(|RegisterError| dev_log!(
-					"exthost",
-					"warn: [DebugProvider] Failed to record ext-host debug \
-					 adapter handle for session '{}': {}",
-					SessionID,
-					RegisterError
-				)));
+				"exthost",
+				"warn: [DebugProvider] Failed to record ext-host debug \
+				 adapter handle for session '{}': {}",
+				SessionID,
+				RegisterError
+			)));
 
 			match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 				&IPCProvider,

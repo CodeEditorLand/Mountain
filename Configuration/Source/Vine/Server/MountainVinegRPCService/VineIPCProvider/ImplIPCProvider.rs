@@ -83,14 +83,14 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 
 			tauri::async_runtime::spawn(async move {
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-						Channel, Method, Payload,
-					)
-					.await |> Best_Effort(|Error| crate::dev_log!(
-						"ipc",
-						"warn: [VineIPCProvider] direct notification \
-						 failed: {:?}",
-						Error
-					)));
+					Channel, Method, Payload,
+				)
+				.await |> Best_Effort(|Error| crate::dev_log!(
+					"ipc",
+					"warn: [VineIPCProvider] direct notification \
+					 failed: {:?}",
+					Error
+				)));
 			});
 		}
 	}

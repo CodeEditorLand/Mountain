@@ -46,16 +46,16 @@ impl MountainEnvironment {
 		)))]
 		{
 			M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					Wire.to_string(),
-					Payload,
-				)
-				.await |> Best_Effort(|Error| dev_log!(
-					"languages",
-					"warn: [LanguageFeatureProvider] {} notify failed: {:?}",
-					Wire,
-					Error
-				)));
+				"cocoon-main".to_string(),
+				Wire.to_string(),
+				Payload,
+			)
+			.await |> Best_Effort(|Error| dev_log!(
+				"languages",
+				"warn: [LanguageFeatureProvider] {} notify failed: {:?}",
+				Wire,
+				Error
+			)));
 		}
 	}
 }

@@ -240,17 +240,17 @@ pub fn Fn<R:Runtime>(
 						}]);
 
 						M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn(
-								&run_time.Environment,
+							&run_time.Environment,
 
-								Definitions,
-							)
-							.await |> Best_Effort(|Error| dev_log!(
-								"language-features",
+							Definitions,
+						)
+						.await |> Best_Effort(|Error| dev_log!(
+							"language-features",
 
-								"warn: [setLanguageConfiguration] setWordDefinitions failed: {}",
+							"warn: [setLanguageConfiguration] setWordDefinitions failed: {}",
 
-								Error
-							)));
+							Error
+						)));
 					}
 				}
 

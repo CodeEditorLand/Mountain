@@ -66,10 +66,10 @@ pub(crate) async fn Fn(
 
 			if IsRelay {
 				M!(&Outcome |> Best_Effort(|Error| dev_log!(
-						"exthost",
-						"warn: debug:startDebugging effect failed: {}",
-						Error
-					)));
+					"exthost",
+					"warn: debug:startDebugging effect failed: {}",
+					Error
+				)));
 
 				Some(
 					super::ForwardToCocoon::Fn("debug", command, Arguments)
@@ -130,10 +130,10 @@ pub(crate) async fn Fn(
 
 			if IsRelay {
 				M!(&Outcome |> Best_Effort(|Error| dev_log!(
-						"exthost",
-						"warn: debug:stopDebugging effect failed: {}",
-						Error
-					)));
+					"exthost",
+					"warn: debug:stopDebugging effect failed: {}",
+					Error
+				)));
 
 				Some(
 					super::ForwardToCocoon::Fn("debug", command, Arguments)

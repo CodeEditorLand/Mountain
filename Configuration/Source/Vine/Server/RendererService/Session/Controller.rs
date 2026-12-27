@@ -153,12 +153,12 @@ impl Struct {
 	fn Reap(&mut self) {
 		while let Some(Result_) = self.Tasks.try_join_next() {
 			M!(Result_ |> Best_Effort(|Error| dev_log!(
-					"grpc",
-					"warn: [RendererService] channel_id={} session task \
-					 ended abnormally: {}",
-					self.Connection.ChannelID,
-					Error
-				)));
+				"grpc",
+				"warn: [RendererService] channel_id={} session task \
+				 ended abnormally: {}",
+				self.Connection.ChannelID,
+				Error
+			)));
 		}
 	}
 

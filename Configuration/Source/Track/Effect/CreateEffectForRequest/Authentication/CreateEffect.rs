@@ -618,12 +618,12 @@ pub fn Fn<R:Runtime>(
 				};
 
 				M!(Stored |> Best_Effort(|Error| dev_log!(
-						"ipc",
-						"warn: [promptForResourceClientSecret] secret store \
-						 failed for '{}': {}",
-						Key,
-						Error
-					)));
+					"ipc",
+					"warn: [promptForResourceClientSecret] secret store \
+					 failed for '{}': {}",
+					Key,
+					Error
+				)));
 
 				Ok(json!(Secret))
 			})
@@ -907,20 +907,20 @@ pub fn Fn<R:Runtime>(
 				.await?;
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$onDidChangeDynamicAuthProviderTokens".to_string(),
-						json!({
-							"authProviderId": ProviderID,
-							"clientId": ClientID,
-							"tokens": Items,
-						}),
-					)
-					.await |> Best_Effort(|Error| dev_log!(
-						"ipc",
-						"warn: [setSessionsForDynamicAuthProvider] Cocoon \
-						 token-change notification failed ({:?})",
-						Error
-					)));
+					"cocoon-main".to_string(),
+					"$onDidChangeDynamicAuthProviderTokens".to_string(),
+					json!({
+						"authProviderId": ProviderID,
+						"clientId": ClientID,
+						"tokens": Items,
+					}),
+				)
+				.await |> Best_Effort(|Error| dev_log!(
+					"ipc",
+					"warn: [setSessionsForDynamicAuthProvider] Cocoon \
+					 token-change notification failed ({:?})",
+					Error
+				)));
 
 				Ok(json!(null))
 			})

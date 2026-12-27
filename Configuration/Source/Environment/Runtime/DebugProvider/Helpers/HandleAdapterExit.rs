@@ -41,23 +41,23 @@ pub(crate) async fn Fn(
 	}
 
 	M!(IPCProvider
-		.SendNotificationToSideCar(
-			Entry.SideCarIdentifier.clone(),
-			format!(
-				"{}$acceptDebugSessionTerminated",
-				Target::Enum::ExtHostDebugService.GetTargetPrefix()
-			),
-			json!([{
-				"id": SessionID,
-				"type": Entry.DebugType,
-			}]),
-		)
-		.await |> Best_Effort(|Error| dev_log!(
-			"exthost",
-			"warn: [DebugProvider] adapter exit notification failed for '{}': {:?}",
-			SessionID,
-			Error
-		)));
+	.SendNotificationToSideCar(
+		Entry.SideCarIdentifier.clone(),
+		format!(
+			"{}$acceptDebugSessionTerminated",
+			Target::Enum::ExtHostDebugService.GetTargetPrefix()
+		),
+		json!([{
+			"id": SessionID,
+			"type": Entry.DebugType,
+		}]),
+	)
+	.await |> Best_Effort(|Error| dev_log!(
+		"exthost",
+		"warn: [DebugProvider] adapter exit notification failed for '{}': {:?}",
+		SessionID,
+		Error
+	)));
 }
 
 use std::sync::Arc;

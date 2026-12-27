@@ -55,12 +55,12 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.await;
 
 	M!(Environment.DisposeSourceControl(Handle).await |> Best_Effort(|Error| dev_log!(
-			"provider-register",
-			"warn: [ProviderUnregister] scm DisposeSourceControl failed for \
-			 handle {}: {:?}",
-			Handle,
-			Error
-		)));
+		"provider-register",
+		"warn: [ProviderUnregister] scm DisposeSourceControl failed for \
+		 handle {}: {:?}",
+		Handle,
+		Error
+	)));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,

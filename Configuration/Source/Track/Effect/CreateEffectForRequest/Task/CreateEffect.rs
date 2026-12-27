@@ -212,31 +212,31 @@ pub fn Fn<R:Runtime>(
 							Target::Enum::ExtHostTaskService.GetTargetPrefix();
 
 						M!(IPCProvider
-							.SendNotificationToSideCar(
-								"cocoon-main".to_string(),
-								format!("{}$onDidEndTaskProcess", Prefix),
-								json!([{
-									"exitCode": ExitCode,
-									"id": super::Commands::TaskEventID::Fn(TaskID),
-								}]),
-							)
-							.await |> Best_Effort(|Error| crate::dev_log!(
-								"ipc",
-								"warn: [SkyEmit] Cocoon notification failed: {:?}",
-								Error
-							)));
+						.SendNotificationToSideCar(
+							"cocoon-main".to_string(),
+							format!("{}$onDidEndTaskProcess", Prefix),
+							json!([{
+								"exitCode": ExitCode,
+								"id": super::Commands::TaskEventID::Fn(TaskID),
+							}]),
+						)
+						.await |> Best_Effort(|Error| crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						)));
 
 						M!(IPCProvider
-							.SendNotificationToSideCar(
-								"cocoon-main".to_string(),
-								format!("{}$onDidEndTask", Prefix),
-								json!([{ "id": super::Commands::TaskEventID::Fn(TaskID) }]),
-							)
-							.await |> Best_Effort(|Error| crate::dev_log!(
-								"ipc",
-								"warn: [SkyEmit] Cocoon notification failed: {:?}",
-								Error
-							)));
+						.SendNotificationToSideCar(
+							"cocoon-main".to_string(),
+							format!("{}$onDidEndTask", Prefix),
+							json!([{ "id": super::Commands::TaskEventID::Fn(TaskID) }]),
+						)
+						.await |> Best_Effort(|Error| crate::dev_log!(
+							"ipc",
+							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Error
+						)));
 					}
 				}
 

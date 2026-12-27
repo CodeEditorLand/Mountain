@@ -77,11 +77,11 @@ pub async fn Fn(
 		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 	M!(std::fs::create_dir_all(&LogsPath) |> Best_Effort(|Error| dev_log!(
-			"cocoon",
-			"warn: [InitializationData] Failed to create logs directory {}: {}",
-			LogsPath.display(),
-			Error
-		)));
+		"cocoon",
+		"warn: [InitializationData] Failed to create logs directory {}: {}",
+		LogsPath.display(),
+		Error
+	)));
 
 	let Platform = match env::consts::OS {
 		"windows" => "win32",

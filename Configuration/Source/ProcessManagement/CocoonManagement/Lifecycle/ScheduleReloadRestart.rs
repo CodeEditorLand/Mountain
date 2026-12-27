@@ -28,10 +28,10 @@ pub async fn Fn() {
 
 	if let Some(Tx) = state.RestartTx.as_ref() {
 		M!(Tx.try_send(1) |> Best_Effort(|Error| dev_log!(
-				"cocoon",
-				"warn: [CocoonManagement] failed to queue reload restart: {:?}",
-				Error
-			)));
+			"cocoon",
+			"warn: [CocoonManagement] failed to queue reload restart: {:?}",
+			Error
+		)));
 	}
 }
 

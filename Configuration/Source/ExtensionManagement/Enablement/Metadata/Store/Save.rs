@@ -30,11 +30,11 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 			let _ = fs::remove_file(&Temp);
 
 			M!(fs::write(&Target, &Text) |> Best_Effort(|Error| dev_log!(
-					"extensions",
-					"warn: [ExtensionMetadata] failed to write {}: {}",
-					Target.display(),
-					Error
-				)));
+				"extensions",
+				"warn: [ExtensionMetadata] failed to write {}: {}",
+				Target.display(),
+				Error
+			)));
 		}
 	}
 }
