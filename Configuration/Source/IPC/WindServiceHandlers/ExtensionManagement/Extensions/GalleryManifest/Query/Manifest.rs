@@ -13,7 +13,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 			crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 				First,
 			) {
-			if Path.to_lowercase().ends_with(".vsix")
+			if Hosted::Text::Ends_Ignore_Ascii_Case::Fn(&Path, ".vsix")
 
 				|| std::path::Path::new(&Path).is_file()
 

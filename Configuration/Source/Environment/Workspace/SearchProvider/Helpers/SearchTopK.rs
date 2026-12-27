@@ -97,10 +97,9 @@ impl<V> Struct<V> {
 				return None;
 			}
 
-			let (EvictedKey, Evicted) = self
-				.Entries
-				.pop_last()
-				.expect("len >= capacity > 0 implies a last entry");
+			let Some((EvictedKey, Evicted)) = self.Entries.pop_last() else {
+				return None;
+			};
 
 			self.Entries.insert(Key, Retained { Claimed:false, Value });
 

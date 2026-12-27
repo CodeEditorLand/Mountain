@@ -17,7 +17,14 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		.ok_or_else(|| String::from("createZipFile requires a zipPath"))?;
 
 	if let Some(Parent) = Target.parent() {
-		let _ = std::fs::create_dir_all(Parent);
+		if !Parent.as_os_str().is_empty() {
+			std::fs::create_dir_all(Parent).map_err(|Error| {
+				format!(
+					"createZipFile: creating {} failed: {Error}",
+					Parent.display()
+				)
+			})?;
+		}
 	}
 
 	let mut Writer = zip::ZipWriter::new(

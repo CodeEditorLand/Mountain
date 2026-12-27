@@ -2,15 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> Option<&'static str>`: resolves the correct `Content-Type`
-//!   for a request URL by its file extension; `None` for unknown extensions.
+//! - `Fn(&str) -> Option<&'static str>`: resolves the `Content-Type` for a
+//!   request URL by the final path segment's extension through
+//!   `Hosted::MIME::FromURL`; `None` for unknown extensions.
+//! - The extension table is `Hosted::MIME`; this plugin owns only the decision
+//!   to leave unknown assets to the upstream plugin's MIME fallback.
 //!
 //! ## Limits
 //!
-//! - Static extension table only; unknown extensions fall back to the plugin's
-//!   own MIME fallback.
+//! - Static shared table only; query and fragment are ignored before matching.
+//! - Unknown extensions return `None` so the plugin's own fallback still
+//!   applies.
 
-/// Resolve the correct `Content-Type` for a request URL by its file extension.
+/// Resolve the `Content-Type` for a request URL by its file extension.
 ///
 /// The localhost plugin's asset resolver sometimes reports `text/html` for
 /// disk-served `.js` / `.css` assets, which breaks module loading in the
@@ -29,38 +33,7 @@
 /// `/Static/Application/extensions/...` follow the same path.
 ///
 /// Returns `None` for unknown extensions so the plugin's `asset.mime_type`
-/// fallback still applies (images, WASM, etc.).
+/// fallback still applies.
 pub(super) fn Fn(URL:&str) -> Option<&'static str> {
-	// Strip query string / fragment before extension match.
-	let Path = URL.split(['?', '#']).next().unwrap_or(URL);
-
-	let Extension = Path.rsplit('.').next()?.to_ascii_lowercase();
-
-	match Extension.as_str() {
-		"js" | "mjs" | "cjs" => Some("application/javascript; charset=utf-8"),
-
-		"css" => Some("text/css; charset=utf-8"),
-
-		"json" | "map" => Some("application/json; charset=utf-8"),
-
-		"html" | "htm" => Some("text/html; charset=utf-8"),
-
-		"svg" => Some("image/svg+xml"),
-
-		"wasm" => Some("application/wasm"),
-
-		"txt" => Some("text/plain; charset=utf-8"),
-
-		"ttf" => Some("font/ttf"),
-
-		"otf" => Some("font/otf"),
-
-		"woff" => Some("font/woff"),
-
-		"woff2" => Some("font/woff2"),
-
-		"eot" => Some("application/vnd.ms-fontobject"),
-
-		_ => None,
-	}
+	Hosted::MIME::FromURL::Fn(URL)
 }

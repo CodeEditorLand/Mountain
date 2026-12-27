@@ -105,7 +105,7 @@ pub(crate) fn Fn(Patterns:&str, Host:&str, Port:Option<u16>) -> bool {
 		}
 
 		if Pattern_Host.contains('*') || Pattern_Host.contains('?') {
-			if Glob_Matches(Pattern_Host, &Host) {
+			if Hosted::Glob::Match::Fn(Pattern_Host, &Host) {
 				return true;
 			}
 
@@ -190,49 +190,6 @@ fn Ipv4(Text:&str) -> Option<u32> {
 	}
 
 	Some(Value_)
-}
-
-/// Iterative glob match supporting `*` (any run) and `?` (one character).
-fn Glob_Matches(Pattern:&str, Text:&str) -> bool {
-	let Pattern:Vec<char> = Pattern.chars().collect();
-
-	let Text:Vec<char> = Text.chars().collect();
-
-	let (mut Pattern_Index, mut Text_Index) = (0usize, 0usize);
-
-	let (mut Star, mut Mark) = (usize::MAX, 0usize);
-
-	while Text_Index < Text.len() {
-		if Pattern_Index < Pattern.len()
-			&& (Pattern[Pattern_Index] == '?'
-				|| Pattern[Pattern_Index] == Text[Text_Index])
-		{
-			Pattern_Index += 1;
-
-			Text_Index += 1;
-		} else if Pattern_Index < Pattern.len() && Pattern[Pattern_Index] == '*'
-		{
-			Star = Pattern_Index;
-
-			Mark = Text_Index;
-
-			Pattern_Index += 1;
-		} else if Star != usize::MAX {
-			Pattern_Index = Star + 1;
-
-			Mark += 1;
-
-			Text_Index = Mark;
-		} else {
-			return false;
-		}
-	}
-
-	while Pattern_Index < Pattern.len() && Pattern[Pattern_Index] == '*' {
-		Pattern_Index += 1;
-	}
-
-	Pattern_Index == Pattern.len()
 }
 
 #[cfg(test)]

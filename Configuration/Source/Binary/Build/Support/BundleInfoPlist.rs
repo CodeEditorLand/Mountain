@@ -29,28 +29,9 @@
 //!   detects an existing declaration with a literal
 //!   `<key>CFBundleURLTypes</key>` search.
 
-/// Escapes the five XML predefined entities in `Value`.
-pub fn Xml_Escape(Value:&str) -> String {
-	let mut Escaped = String::with_capacity(Value.len());
-
-	for Character in Value.chars() {
-		match Character {
-			'&' => Escaped.push_str("&amp;"),
-
-			'<' => Escaped.push_str("&lt;"),
-
-			'>' => Escaped.push_str("&gt;"),
-
-			'"' => Escaped.push_str("&quot;"),
-
-			'\'' => Escaped.push_str("&apos;"),
-
-			_ => Escaped.push(Character),
-		}
-	}
-
-	Escaped
-}
+/// Escapes the five XML predefined entities in `Value` through
+/// `Hosted::Escape::XML`, the one XML escaper shared by every Element.
+pub fn Xml_Escape(Value:&str) -> String { Hosted::Escape::XML::Fn(Value) }
 
 /// Whether `Value` is a valid RFC 3986 URI scheme name.
 fn Is_Scheme(Value:&str) -> bool {

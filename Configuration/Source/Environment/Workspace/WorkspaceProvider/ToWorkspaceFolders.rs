@@ -107,18 +107,11 @@ pub fn Fn(
 /// Returns the index just past a `/X:` Windows drive prefix on a `file` URI
 /// path, when the prefix is the whole path or is followed by `/`.
 fn WindowsDriveEnd(Path:&str) -> Option<usize> {
+	let End = Hosted::Path::Drive_End::Fn(Path)?;
+
 	let Bytes = Path.as_bytes();
 
-	if Bytes.len() >= 3
-		&& Bytes[0] == b'/'
-		&& Bytes[1].is_ascii_alphabetic()
-		&& Bytes[2] == b':'
-		&& (Bytes.len() == 3 || Bytes[3] == b'/')
-	{
-		Some(3)
-	} else {
-		None
-	}
+	if Bytes.len() == End || Bytes[End] == b'/' { Some(End) } else { None }
 }
 
 /// Mirrors `extUri.dirname`: the parent URI of `URI`, preserving scheme,
@@ -249,11 +242,7 @@ fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
 /// Mirrors `extpath.toPosixPath`: converts a Windows path into a POSIX path
 /// and roots drive-letter paths.
 fn ToPosixPath(Path:&str) -> String {
-	let mut Path = if Path.contains('/') {
-		Path.to_string()
-	} else {
-		Hosted::Path::Slash::Fn(Path)
-	};
+	let mut Path = Hosted::Path::Slash::Fn(Path);
 
 	let Bytes = Path.as_bytes();
 
@@ -339,7 +328,7 @@ fn ParseAbsoluteURI(Text:&str) -> Option<Url> {
 
 /// Mirrors `extUriBiasedIgnorePathCase.ignorePathCasing`.
 fn IgnorePathCasing(URI:&Url) -> bool {
-	if URI.scheme() == "file" { !cfg!(target_os = "linux") } else { true }
+	if URI.scheme() == "file" { Hosted::Path::Ignore_Case::Const } else { true }
 }
 
 /// Mirrors `extUri.getComparisonKey(uri)` for the biased-ignore-path-case
@@ -357,7 +346,8 @@ fn ComparisonKey(URI:&Url) -> String {
 /// Mirrors `extUri.basenameOrAuthority`: the decoded last path segment, or the
 /// authority when that segment is empty.
 fn BasenameOrAuthority(URI:&Url) -> String {
-	let Decoded = PercentDecode(URI.path());
+	let Decoded =
+		crate::VSCode::base::common::uri::URI::percentDecode::Fn(URI.path());
 
 	let Trimmed = Decoded.trim_end_matches('/');
 
@@ -368,49 +358,6 @@ fn BasenameOrAuthority(URI:&Url) -> String {
 	};
 
 	if Base.is_empty() { URI.authority().to_string() } else { Base.to_string() }
-}
-
-/// Percent-decodes a URI path (invalid escapes stay literal, invalid UTF-8 is
-/// replaced).
-fn PercentDecode(Text:&str) -> String {
-	let Bytes = Text.as_bytes();
-
-	let mut Output:Vec<u8> = Vec::with_capacity(Bytes.len());
-
-	let mut Index = 0;
-
-	while Index < Bytes.len() {
-		if Bytes[Index] == b'%' && Index + 2 < Bytes.len() {
-			if let (Some(High), Some(Low)) =
-				(HexDigit(Bytes[Index + 1]), HexDigit(Bytes[Index + 2]))
-			{
-				Output.push(High << 4 | Low);
-
-				Index += 3;
-
-				continue;
-			}
-		}
-
-		Output.push(Bytes[Index]);
-
-		Index += 1;
-	}
-
-	String::from_utf8_lossy(&Output).into_owned()
-}
-
-/// Decodes one hexadecimal ASCII digit.
-fn HexDigit(Byte:u8) -> Option<u8> {
-	match Byte {
-		b'0'..=b'9' => Some(Byte - b'0'),
-
-		b'a'..=b'f' => Some(Byte - b'a' + 10),
-
-		b'A'..=b'F' => Some(Byte - b'A' + 10),
-
-		_ => None,
-	}
 }
 
 #[cfg(test)]

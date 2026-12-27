@@ -11,12 +11,9 @@ pub(crate) fn Fn(Root:&std::path::Path, Path:&std::path::Path) -> bool {
 
 	let PathText = NormalizedPathText(Path);
 
-	let (RootCmp, PathCmp) =
-		if cfg!(any(target_os = "windows", target_os = "macos")) {
-			(RootText.to_lowercase(), PathText.to_lowercase())
-		} else {
-			(RootText, PathText)
-		};
+	let RootCmp = Hosted::Path::Fold_Case::Fn(&RootText);
+
+	let PathCmp = Hosted::Path::Fold_Case::Fn(&PathText);
 
 	let RootTrimmed = RootCmp.trim_end_matches('/');
 
@@ -24,7 +21,7 @@ pub(crate) fn Fn(Root:&std::path::Path, Path:&std::path::Path) -> bool {
 		return PathCmp.starts_with('/');
 	}
 
-	if PathCmp == RootTrimmed {
+	if &*PathCmp == RootTrimmed {
 		return true;
 	}
 

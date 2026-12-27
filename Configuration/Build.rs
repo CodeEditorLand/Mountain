@@ -12,8 +12,14 @@
 //!   map and parse are the shared `Syntactic::TypeScript::SourceType::Fn::Fn` /
 //!   `Syntactic::TypeScript::Parse::Fn::Fn` boundary (`.cts` stays TypeScript
 //!   CommonJS so a fragment keeps top-level `return`).
-//! - `Build/Walk.rs` (`Walk::Fn(<Root>, <Dir>, <Target>)`): descends the
-//!   `Configuration/Source` tree and compiles each `.ts`/`.cts` through
+//! - `Build/Discover.rs` (`Discover::Fn(<Root>)` / `Discover::Watch(&Tree)`):
+//!   the one walk of the `Configuration/Source` script tree. Both transpile
+//!   lanes read it, and it emits `cargo:rerun-if-changed` for every walked
+//!   directory as well as every `.ts`/`.cts` file, so a newly added or removed
+//!   script reruns this build script instead of leaving a stale or missing
+//!   `OUT_DIR` module.
+//! - `Build/Walk.rs` (`Walk::Fn(<Source>, <Target>)`): the default lane; takes
+//!   the shared discovery and compiles each `.ts`/`.cts` through
 //!   `Build/Transpile.rs` (`Transpile::Fn(<File>)`), writing the JavaScript
 //!   under `OUT_DIR`.
 //! - `ReactorBuild` (opt-in, off by default): `Build/Reactor.rs`
@@ -55,6 +61,9 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(non_snake_case)]
+
+#[path = "Build/Discover.rs"]
+mod Discover;
 
 #[path = "Build/Scripts.rs"]
 mod Scripts;

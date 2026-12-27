@@ -257,11 +257,16 @@ pub(in super::super) async fn Fn(
 
 			Document.insert("version".to_string(), json!(Version));
 
-			*RawEventsForUpdate.lock().expect("raw events lock") = RawEvents;
+			*RawEventsForUpdate
+				.lock()
+				.unwrap_or_else(Hosted::Poison::Recover::Fn) = RawEvents;
 		})
 	);
 
-	RawEventsSink.lock().expect("raw events lock").clone()
+	RawEventsSink
+		.lock()
+		.unwrap_or_else(Hosted::Poison::Recover::Fn)
+		.clone()
 }
 
 use serde_json::{Value, json};

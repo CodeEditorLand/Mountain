@@ -37,29 +37,9 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let mut Text = format!("{}:", Scheme);
-
-				if !Authority.is_empty() || Scheme == "file" {
-					Text.push_str("//");
-				}
-
-				Text.push_str(Authority);
-
-				Text.push_str(Path);
-
-				if !Query.is_empty() {
-					Text.push('?');
-
-					Text.push_str(Query);
-				}
-
-				if !Fragment.is_empty() {
-					Text.push('#');
-
-					Text.push_str(Fragment);
-				}
-
-				return Text;
+				return Hosted::URL::Build_Reference::Fn(
+					Scheme, Authority, Path, Query, Fragment,
+				);
 			}
 
 			Object.get("path").and_then(Value::as_str).unwrap_or("").to_string()

@@ -11,16 +11,9 @@ pub(super) fn Fn(Path:&str) -> String {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Trimmed = if Resolved.len() >= 3
-			&& Resolved.starts_with('/')
-			&& Resolved.as_bytes().get(2) == Some(&b':')
-		{
-			Resolved[1..].to_string()
-		} else {
-			Resolved
-		};
+		let Trimmed = Hosted::Path::Strip_Drive_Root::Fn(&Resolved);
 
-		Trimmed.replace('/', "\\")
+		Hosted::Path::Native::Fn(Trimmed).into_owned()
 	}
 
 	#[cfg(not(target_os = "windows"))]

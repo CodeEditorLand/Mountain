@@ -1,9 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::API::Download::Is_SHA256_Hex: Is_SHA256_Hex
 
-/// Whether `Text` is a 64-character hexadecimal SHA-256 digest.
+/// Whether `Text` is a 64-character hexadecimal SHA-256 digest, delegated to
+/// `Hosted::Digest::Is_Valid` (either letter case).
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> bool {
-	Text.len() == 64
-		&& Text.chars().all(|Character| Character.is_ascii_hexdigit())
+	Hosted::Digest::Is_Valid::Fn(Text)
 }
 
 use std::{

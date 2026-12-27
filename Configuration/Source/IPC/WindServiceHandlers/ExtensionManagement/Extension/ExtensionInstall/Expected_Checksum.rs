@@ -8,9 +8,7 @@ pub(super) fn Fn(Args:&[Value]) -> Option<String> {
 		if let Some(Text) = First.get(Key).and_then(Value::as_str) {
 			let Text = Text.trim();
 
-			if Text.len() == 64
-				&& Text.chars().all(|Character| Character.is_ascii_hexdigit())
-			{
+			if Hosted::Digest::Is_Valid::Fn(Text) {
 				return Some(Text.to_string());
 			}
 		}

@@ -51,7 +51,7 @@ pub fn Fn(Explicit:Vec<PathBuf>) -> Vec<PathBuf> {
 	if Collected.is_empty() {
 		match std::env::var("Open") {
 			Ok(EnvironmentValue) => {
-				let Separator = if cfg!(windows) { ';' } else { ':' };
+				let Separator = Hosted::Platform::Path_List_Separator::Const;
 
 				for Piece in EnvironmentValue.split(Separator) {
 					let Piece = Piece.trim();

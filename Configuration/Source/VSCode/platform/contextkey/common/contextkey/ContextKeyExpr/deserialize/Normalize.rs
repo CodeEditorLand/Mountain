@@ -104,7 +104,9 @@ pub(crate) fn NormalizeAnd(
 	}
 
 	if Expr.len() == 1 {
-		return Expr.pop().unwrap();
+		if let Some(Only) = Expr.pop() {
+			return Only;
+		}
 	}
 
 	Expr.sort_by(|Left, Right| Compare::Cmp(Left, Right).cmp(&0));
@@ -113,7 +115,9 @@ pub(crate) fn NormalizeAnd(
 	let mut Expr = Dedup(Expr);
 
 	if Expr.len() == 1 {
-		return Expr.pop().unwrap();
+		if let Some(Only) = Expr.pop() {
+			return Only;
+		}
 	}
 
 	// Distribute any OR expression: `(a || b) && c` -> `a && c || b && c`.
@@ -130,10 +134,16 @@ pub(crate) fn NormalizeAnd(
 		let LastParts = match Expr.remove(OrIndex) {
 			WhenExpression::Or(Parts) => Parts,
 
-			_ => unreachable!(),
+			Other => {
+				Expr.push(Other);
+
+				break;
+			},
 		};
 
-		let SecondToLast = Expr.pop().unwrap();
+		let Some(SecondToLast) = Expr.pop() else {
+			break;
+		};
 
 		let ResultElement = NormalizeOr(
 			{
@@ -162,7 +172,9 @@ pub(crate) fn NormalizeAnd(
 	}
 
 	if Expr.len() == 1 {
-		return Expr.pop().unwrap();
+		if let Some(Only) = Expr.pop() {
+			return Only;
+		}
 	}
 
 	// A distributed OR that collapsed into a single AND must not stay nested.
@@ -192,7 +204,9 @@ pub(crate) fn NormalizeAnd(
 		}
 
 		if Expr.len() == 1 {
-			return Expr.pop().unwrap();
+			if let Some(Only) = Expr.pop() {
+				return Only;
+			}
 		}
 	}
 
@@ -232,13 +246,17 @@ pub(crate) fn NormalizeOr(
 	Expr.sort_by(|Left, Right| Compare::Cmp(Left, Right).cmp(&0));
 
 	if Expr.len() == 1 {
-		return Expr.pop().unwrap();
+		if let Some(Only) = Expr.pop() {
+			return Only;
+		}
 	}
 
 	let mut Expr = Dedup(Expr);
 
 	if Expr.len() == 1 {
-		return Expr.pop().unwrap();
+		if let Some(Only) = Expr.pop() {
+			return Only;
+		}
 	}
 
 	if ExtraRedundantCheck {
@@ -251,7 +269,9 @@ pub(crate) fn NormalizeOr(
 		}
 
 		if Expr.len() == 1 {
-			return Expr.pop().unwrap();
+			if let Some(Only) = Expr.pop() {
+				return Only;
+			}
 		}
 	}
 

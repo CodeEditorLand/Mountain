@@ -1,43 +1,36 @@
 //! # Build::Walk: compile every TypeScript script under one directory
+//!
+//! ## Contract
+//!
+//! - `Fn(Source, Target) -> Result<(), Box<dyn Error>>`: take the one script
+//!   tree from `Build::Discover` (sorted by relative path), emit
+//!   `cargo:rerun-if-changed` for every walked directory and script, and
+//!   transpile each `.ts`/`.cts` into `Target/<relative>.js`.
+//! - `MUST` share discovery and watch emission with the `ReactorBuild` lane
+//!   (mechanism: `Build::Discover::{Fn,Watch}`); neither lane keeps its own
+//!   walk or its own watch list.
+//! - `MUST NOT` watch only files: a new or removed script must rerun the build
+//!   script (mechanism: `Discover::Watch` includes every visited directory).
 
-/// Compile every `.ts`/`.cts` under one directory, descending into
-/// subdirectories.
+/// Compile every discovered `.ts`/`.cts` into `Target`, watching directories
+/// and files.
 pub(super) fn Fn(
-	Root:&Path,
-
-	Dir:&Path,
+	Source:&Path,
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	for Each in std::fs::read_dir(Dir)? {
-		let Each = Each?;
+	let Tree = super::Discover::Fn(Source)?;
 
-		let Path = Each.path();
+	super::Discover::Watch(&Tree);
 
-		if Path.is_dir() {
-			Fn(Root, &Path, Target)?;
-
-			continue;
-		}
-
-		let Extension = Path.extension().and_then(|Each| Each.to_str());
-
-		// `.ts` is a module script; `.cts` is a fragment placed inside a
-		// function body, where a top-level `return` is valid in CommonJS but
-		// rejected in an ECMAScript module.
-		if Extension != Some("ts") && Extension != Some("cts") {
-			continue;
-		}
-
-		let Out = Target.join(Path.strip_prefix(Root)?).with_extension("js");
+	for Each in &Tree.Files {
+		let Out = Target.join(&Each.Relative).with_extension("js");
 
 		if let Some(Parent) = Out.parent() {
 			std::fs::create_dir_all(Parent)?;
 		}
 
-		println!("cargo:rerun-if-changed={}", Path.display());
-
-		std::fs::write(&Out, Transpile::Fn(&Path)?)?;
+		std::fs::write(&Out, Transpile::Fn(&Each.Path)?)?;
 	}
 
 	Ok(())

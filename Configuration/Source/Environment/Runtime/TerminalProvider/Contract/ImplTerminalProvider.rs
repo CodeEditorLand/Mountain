@@ -325,7 +325,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// reprint the prompt on a new line instead of in place, which the
 		// user sees as two prompts on terminal startup. Give the shell a
 		// capable terminal type on Unix.
-		if !cfg!(windows) {
+		if !Hosted::Platform::Is_Windows::Const {
 			MergedEnvironment.insert("TERM".into(), "xterm-256color".into());
 		}
 

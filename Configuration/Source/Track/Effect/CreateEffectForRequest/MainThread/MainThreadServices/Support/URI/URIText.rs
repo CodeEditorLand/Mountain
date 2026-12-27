@@ -14,6 +14,11 @@ pub(crate) fn Fn(Value:&Value) -> String {
 			}
 
 			if let Some(Scheme) = Object.get("scheme").and_then(Value::as_str) {
+				let Authority = Object
+					.get("authority")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
 				let Path =
 					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
@@ -25,29 +30,9 @@ pub(crate) fn Fn(Value:&Value) -> String {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let mut Text = format!(
-					"{}://{}{}",
-					Scheme,
-					Object
-						.get("authority")
-						.and_then(Value::as_str)
-						.unwrap_or(""),
-					Path
+				return Hosted::URL::Build::Fn(
+					Scheme, Authority, Path, Query, Fragment,
 				);
-
-				if !Query.is_empty() {
-					Text.push('?');
-
-					Text.push_str(Query);
-				}
-
-				if !Fragment.is_empty() {
-					Text.push('#');
-
-					Text.push_str(Fragment);
-				}
-
-				return Text;
 			}
 
 			Object

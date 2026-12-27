@@ -34,29 +34,9 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 			let Fragment =
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-			let mut URI = if Authority.is_empty() {
-				match Scheme {
-					"file" => format!("file://{}", Path),
-
-					_ => format!("{}:{}", Scheme, Path),
-				}
-			} else {
-				format!("{}://{}{}", Scheme, Authority, Path)
-			};
-
-			if !Query.is_empty() {
-				URI.push('?');
-
-				URI.push_str(Query);
-			}
-
-			if !Fragment.is_empty() {
-				URI.push('#');
-
-				URI.push_str(Fragment);
-			}
-
-			Some(URI)
+			Some(Hosted::URL::Build_Reference::Fn(
+				Scheme, Authority, Path, Query, Fragment,
+			))
 		},
 
 		_ => None,

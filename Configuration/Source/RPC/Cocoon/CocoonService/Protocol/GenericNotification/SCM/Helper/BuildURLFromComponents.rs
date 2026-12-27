@@ -19,26 +19,10 @@ pub(in super::super) fn Fn(
 	let Fragment =
 		Components.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-	let mut URL = format!(
-		"{}://{}{}",
-		Scheme,
-		Components.get("authority").and_then(Value::as_str).unwrap_or(""),
-		Path
-	);
+	let Authority =
+		Components.get("authority").and_then(Value::as_str).unwrap_or("");
 
-	if !Query.is_empty() {
-		URL.push('?');
-
-		URL.push_str(Query);
-	}
-
-	if !Fragment.is_empty() {
-		URL.push('#');
-
-		URL.push_str(Fragment);
-	}
-
-	Some(URL)
+	Some(Hosted::URL::Build::Fn(Scheme, Authority, Path, Query, Fragment))
 }
 
 use serde_json::Value;

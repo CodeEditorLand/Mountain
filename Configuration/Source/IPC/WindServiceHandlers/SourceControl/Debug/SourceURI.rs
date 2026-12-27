@@ -27,13 +27,12 @@ pub(super) fn Fn(Source:&Value, SessionID:&str) -> Value {
 		return json!(Path);
 	}
 
-	match url::Url::from_file_path(Path) {
-		Ok(URL) => json!(URL.as_str()),
-
-		Err(_) => {
-			json!(Hosted::URL::File::Fn(&Hosted::Path::Slash::Fn(Path)))
-		},
-	}
+	json!(
+		Hosted::URL::Try_From_Path::Fn(std::path::Path::new(Path))
+			.unwrap_or_else(|| {
+				Hosted::URL::File::Fn(&Hosted::Path::Slash::Fn(Path))
+			})
+	)
 }
 
 use serde_json::{Value, json};

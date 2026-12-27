@@ -16,13 +16,17 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 
 	let Candidates:&[&str] = match Key.as_str() {
 		"powershell" | "powershell core" | "pwsh" | "pwsh.exe" => {
-			if cfg!(windows) { &["pwsh", "powershell"] } else { &["pwsh"] }
+			if Hosted::Platform::Is_Windows::Const {
+				&["pwsh", "powershell"]
+			} else {
+				&["pwsh"]
+			}
 		},
 
 		"windows powershell" | "powershell.exe" => &["powershell"],
 
 		"git bash" => {
-			if cfg!(windows) {
+			if Hosted::Platform::Is_Windows::Const {
 				if let Some(Found) = GitBashPath() {
 					return Some(Found);
 				}

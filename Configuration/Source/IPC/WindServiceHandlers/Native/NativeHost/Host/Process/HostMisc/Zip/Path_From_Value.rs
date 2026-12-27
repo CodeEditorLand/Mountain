@@ -27,12 +27,10 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			{
 				let Text = Raw.as_str();
 
-				if Text.len() >= 3
-					&& Text.starts_with('/')
-					&& Text.as_bytes()[1].is_ascii_alphabetic()
-					&& Text.as_bytes()[2] == b':'
-				{
-					return Some(PathBuf::from(&Text[1..]));
+				let Stripped = Hosted::Path::Strip_Drive_Root::Fn(Text);
+
+				if Stripped.len() != Text.len() {
+					return Some(PathBuf::from(Stripped));
 				}
 			}
 

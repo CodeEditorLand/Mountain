@@ -1,32 +1,39 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::Save_Key_Index: fn
 
-/// Writes the persisted key index atomically, best-effort.
+/// Writes the persisted key index atomically; a failure is logged and never
+/// replaces the persisted index with an empty object.
 pub(crate) fn Fn(Entries:&serde_json::Map<String, Value>) {
 	let Target = Keys_Path::Fn();
 
-	if let Some(Parent) = Target.parent() {
-		let _ = std::fs::create_dir_all(Parent);
-	}
+	let Text = match serde_json::to_string_pretty(&Value::Object(Entries.clone()))
+	{
+		Ok(Text) => Text,
 
-	let Text = serde_json::to_string_pretty(&Value::Object(Entries.clone()))
-		.unwrap_or_else(|_| "{}".to_string());
+		Err(Error) => {
+			dev_log!(
+				"storage-verbose",
 
-	let Temp = Target.with_extension("json.tmp");
+				"warn: [SecretProvider] failed to serialize {}: {}",
 
-	if std::fs::write(&Temp, &Text).is_err() {
-		let _ = std::fs::write(&Target, &Text);
+				Target.display(),
 
-		return;
-	}
+				Error
+			);
 
-	if std::fs::rename(&Temp, &Target).is_err() {
-		let _ = std::fs::remove_file(&Target);
+			return;
+		},
+	};
 
-		if std::fs::rename(&Temp, &Target).is_err() {
-			let _ = std::fs::remove_file(&Temp);
+	if let Err(Error) = Hosted::File::WriteAtomic::Fn(&Target, &Text) {
+		dev_log!(
+			"storage-verbose",
 
-			let _ = std::fs::write(&Target, &Text);
-		}
+			"warn: [SecretProvider] failed to write {}: {}",
+
+			Target.display(),
+
+			Error
+		);
 	}
 }
 

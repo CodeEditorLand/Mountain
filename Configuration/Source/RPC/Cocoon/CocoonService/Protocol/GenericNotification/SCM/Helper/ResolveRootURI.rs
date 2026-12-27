@@ -19,7 +19,7 @@ pub(in super::super) fn Fn(RootURI:&Value) -> String {
 						.get("path")
 						.and_then(Value::as_str)
 						.filter(|Path| Path.starts_with('/'))
-						.map(|Path| format!("file://{}", Path))
+						.map(Hosted::URL::File::Fn)
 				})
 				.unwrap_or_else(|| "file:///".to_string())
 		},

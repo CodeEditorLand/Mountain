@@ -215,15 +215,23 @@ pub async fn Fn(
 		};
 
 		if let Err(Second) = tokio::fs::rename(&Temp, &Target).await {
+			let mut Rollback:Option<String> = None;
+
 			if Had_Previous {
-				let _ = tokio::fs::rename(&Backup, &Target).await;
+				if let Err(Error) = tokio::fs::rename(&Backup, &Target).await {
+					Rollback = Some(format!(
+						"; restoring backup {} failed: {Error}",
+						Backup.display()
+					));
+				}
 			}
 
 			let _ = tokio::fs::remove_file(&Temp).await;
 
 			return Err(format!(
-				"gallery: writing {} failed: {First}; retry: {Second}",
-				Target.display()
+				"gallery: writing {} failed: {First}; retry: {Second}{}",
+				Target.display(),
+				Rollback.unwrap_or_default()
 			));
 		}
 

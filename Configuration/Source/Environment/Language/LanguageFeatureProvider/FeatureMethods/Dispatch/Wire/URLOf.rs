@@ -31,29 +31,12 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let mut Text = format!(
-					"{}://{}{}",
-					Object
-						.get("scheme")
-						.and_then(Value::as_str)
-						.unwrap_or("file"),
-					Authority,
-					Path
-				);
+				let Scheme = Object
+					.get("scheme")
+					.and_then(Value::as_str)
+					.unwrap_or("file");
 
-				if !Query.is_empty() {
-					Text.push('?');
-
-					Text.push_str(Query);
-				}
-
-				if !Fragment.is_empty() {
-					Text.push('#');
-
-					Text.push_str(Fragment);
-				}
-
-				Text
+				Hosted::URL::Build::Fn(Scheme, Authority, Path, Query, Fragment)
 			}
 		},
 

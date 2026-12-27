@@ -1,15 +1,12 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Platform::XML_Escape::Fn: XML_Escape
 
-/// Escapes text for an XML text node.
+/// Escapes text for an XML text node through `Hosted::Escape::XML`, the one
+/// XML predefined-entity escaper shared by every Element.
 #[cfg(windows)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Text:&str,
 ) -> String {
-	Text.replace('&', "&amp;")
-		.replace('<', "&lt;")
-		.replace('>', "&gt;")
-		.replace('"', "&quot;")
-		.replace('\'', "&apos;")
+	Hosted::Escape::XML::Fn(Text)
 }
 
 use std::{

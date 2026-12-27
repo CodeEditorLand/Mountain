@@ -138,8 +138,13 @@ pub(crate) async fn Fn(
 					state_guard.LastRestartTime =
 						Some(tokio::time::Instant::now());
 
-					// Backoff: 1, 2, 4, 8, 16 seconds.
-					let BackoffSecs = 1u64 << RestartCount.min(4);
+					// Backoff: 1, 2, 4, 8, 16 seconds, via the shared bounded
+					// doubling in `Hosted::Backoff::Millis`.
+					let BackoffSecs = Hosted::Backoff::Millis::Fn(
+						RestartCount,
+						1_000,
+						16_000,
+					) / 1_000;
 
 					match state_guard.RestartTx {
 						Some(ref Tx) => {

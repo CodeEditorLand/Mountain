@@ -9,7 +9,7 @@
 /// On Windows matching is ASCII case-insensitive, mirroring the
 /// case-insensitive filesystem the watcher observes.
 pub(crate) fn Fn(Path:&str, Needle:&str) -> bool {
-	let IgnoreCase = cfg!(windows);
+	let IgnoreCase = Hosted::Platform::Is_Windows::Const;
 
 	let Composite = |Path:&str, Needle:&str| -> bool {
 		// Composite needle - look for it as a substring with at

@@ -28,7 +28,7 @@ pub(in super::super) async fn Fn(
 	let URI_Text = if URI.starts_with("file://") {
 		URI.to_string()
 	} else if URI.starts_with('/') {
-		format!("file://{}", URI)
+		Hosted::URL::File::Fn(URI)
 	} else {
 		format!("file:///{}", URI)
 	};

@@ -23,16 +23,21 @@
 
 /// Returns whether `Domain` is `editor.land` or a subdomain of it.
 fn In_Editor_Land(Domain:&str) -> bool {
-	let Lower = Domain.trim().trim_end_matches('.').to_ascii_lowercase();
+	let Trimmed = Domain.trim().trim_end_matches('.');
 
-	Lower == "editor.land" || Lower.ends_with(".editor.land")
+	Trimmed.eq_ignore_ascii_case("editor.land")
+		|| Hosted::Text::Ends_Ignore_Ascii_Case::Fn(Trimmed, ".editor.land")
 }
 
 /// Returns whether `Domain` is `update.editor.land` or a subdomain of it.
 fn In_Update_Editor_Land(Domain:&str) -> bool {
-	let Lower = Domain.trim().trim_end_matches('.').to_ascii_lowercase();
+	let Trimmed = Domain.trim().trim_end_matches('.');
 
-	Lower == "update.editor.land" || Lower.ends_with(".update.editor.land")
+	Trimmed.eq_ignore_ascii_case("update.editor.land")
+		|| Hosted::Text::Ends_Ignore_Ascii_Case::Fn(
+			Trimmed,
+			".update.editor.land",
+		)
 }
 
 /// Builds the diagnostic answer for `Domain` (no server-port check).

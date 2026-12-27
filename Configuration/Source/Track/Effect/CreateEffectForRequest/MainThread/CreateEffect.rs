@@ -311,7 +311,15 @@ pub fn Fn<R:Runtime>(
 					);
 
 				if let Some(Parent) = Path.parent() {
-					let _ = tokio::fs::create_dir_all(Parent).await;
+					tokio::fs::create_dir_all(Parent).await.map_err(
+						|Error| {
+							format!(
+								"download: create directory {} failed: {}",
+								Parent.display(),
+								Error
+							)
+						},
+					)?;
 				}
 
 				tokio::fs::write(&Path, &Bytes).await.map_err(|Error| {

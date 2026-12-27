@@ -135,12 +135,7 @@ pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
 }
 
 /// A 64-character lower-case hex SHA-256.
-fn Is_Digest(Value:&str) -> bool {
-	Value.len() == 64
-		&& Value
-			.bytes()
-			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
-}
+fn Is_Digest(Value:&str) -> bool { Hosted::Digest::Is_Canonical::Fn(Value) }
 
 use std::{
 	collections::BTreeMap,

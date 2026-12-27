@@ -41,35 +41,15 @@ pub(super) fn Fn(Value:&Value) -> String {
 
 			let Fragment = M!(Texted(Map, "fragment", ""));
 
-			let mut Text = format!("{}:", Scheme);
+			let Joined = if !Authority.is_empty() && !Path.starts_with('/') {
+				format!("/{Path}")
+			} else {
+				Path.to_string()
+			};
 
-			if !Authority.is_empty() {
-				Text.push_str("//");
-
-				Text.push_str(Authority);
-			}
-
-			if !Path.is_empty() {
-				if !Authority.is_empty() && !Path.starts_with('/') {
-					Text.push('/');
-				}
-
-				Text.push_str(Path);
-			}
-
-			if !Query.is_empty() {
-				Text.push('?');
-
-				Text.push_str(Query);
-			}
-
-			if !Fragment.is_empty() {
-				Text.push('#');
-
-				Text.push_str(Fragment);
-			}
-
-			Text
+			Hosted::URL::Build_Reference::Fn(
+				Scheme, Authority, &Joined, Query, Fragment,
+			)
 		},
 
 		_ => String::new(),

@@ -25,36 +25,17 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 			let Fragment = M!(Texted(Object, "fragment", ""));
 
-			let mut Text =
-				format!("{}:", M!(Object |> Key("scheme") |> Texted)?);
+			let Scheme = M!(Object |> Key("scheme") |> Texted)?;
 
-			if !Authority.is_empty() {
-				Text.push_str("//");
+			let Joined = if !Authority.is_empty() && !Path.starts_with('/') {
+				format!("/{Path}")
+			} else {
+				Path.to_string()
+			};
 
-				Text.push_str(Authority);
-			}
-
-			if !Path.is_empty() {
-				if !Authority.is_empty() && !Path.starts_with('/') {
-					Text.push('/');
-				}
-
-				Text.push_str(Path);
-			}
-
-			if !Query.is_empty() {
-				Text.push('?');
-
-				Text.push_str(Query);
-			}
-
-			if !Fragment.is_empty() {
-				Text.push('#');
-
-				Text.push_str(Fragment);
-			}
-
-			Some(Text)
+			Some(Hosted::URL::Build_Reference::Fn(
+				Scheme, Authority, &Joined, Query, Fragment,
+			))
 		},
 
 		_ => None,

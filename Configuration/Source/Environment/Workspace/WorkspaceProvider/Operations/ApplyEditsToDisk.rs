@@ -16,7 +16,8 @@ pub(crate) async fn Fn(
 	let RawPath:PathBuf = if URIString.starts_with("file://") {
 		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(URIString)
 	} else if URIString.starts_with('/')
-		|| (cfg!(windows) && Path::new(URIString).is_absolute())
+		|| (Hosted::Platform::Is_Windows::Const
+			&& Path::new(URIString).is_absolute())
 	{
 		PathBuf::from(URIString)
 	} else {

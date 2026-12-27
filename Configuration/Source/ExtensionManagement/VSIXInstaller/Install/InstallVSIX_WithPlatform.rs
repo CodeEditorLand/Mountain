@@ -140,7 +140,14 @@ pub fn Fn(
 
 	if let Err(Error) = fs::rename(&Staging, &InstalledAt) {
 		if let Some(BackupPath) = &Backup {
-			let _ = fs::rename(BackupPath, &InstalledAt);
+			if let Err(Rollback) = fs::rename(BackupPath, &InstalledAt) {
+				dev_log!(
+					"extensions",
+					"error: [VSIXInstaller] restoring backup {} failed: \
+					 {Rollback}",
+					BackupPath.display()
+				);
+			}
 		}
 
 		let _ = fs::remove_dir_all(&Staging);
@@ -157,7 +164,14 @@ pub fn Fn(
 			let _ = fs::remove_dir_all(&InstalledAt);
 
 			if let Some(BackupPath) = &Backup {
-				let _ = fs::rename(BackupPath, &InstalledAt);
+				if let Err(Rollback) = fs::rename(BackupPath, &InstalledAt) {
+					dev_log!(
+						"extensions",
+						"error: [VSIXInstaller] restoring backup {} failed: \
+						 {Rollback}",
+						BackupPath.display()
+					);
+				}
 			}
 
 			return Err(Error);

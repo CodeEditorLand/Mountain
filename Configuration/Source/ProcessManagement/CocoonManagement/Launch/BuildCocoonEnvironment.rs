@@ -124,7 +124,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 
 	let SocketName = format!("land-exthost-{}-{}", SessionStamp, SessionPrefix);
 
-	let SocketPath = if cfg!(windows) {
+	let SocketPath = if Hosted::Platform::Is_Windows::Const {
 		format!("\\\\.\\pipe\\{}", SocketName)
 	} else {
 		std::env::temp_dir()

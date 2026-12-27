@@ -33,7 +33,9 @@ pub async fn Fn(
 	let ExpectedChecksum = Expected_Checksum(&Args);
 
 	let LocalVSIX = VSIXPathFromArgs(&Args).filter(|Path| {
-		Path.extension().and_then(|Value| Value.to_str()) == Some("vsix")
+		Path.extension()
+			.and_then(|Value| Value.to_str())
+			.is_some_and(|Extension| Extension.eq_ignore_ascii_case("vsix"))
 	});
 
 	let (VSIXPath, RequestedPlatform) = match LocalVSIX {

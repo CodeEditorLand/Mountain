@@ -11,18 +11,16 @@
 pub(crate) fn Fn(Text:&str) -> Option<String> {
 	#[cfg(windows)]
 	{
-		let Bytes = Text.as_bytes();
+		if Hosted::Path::Drive_End::Fn(Text).is_some() {
+			let Stripped = Hosted::Path::Strip_Drive_Root::Fn(Text);
 
-		if Bytes.len() >= 3
-			&& Bytes[0] == b'/'
-			&& Bytes[1].is_ascii_alphabetic()
-			&& Bytes[2] == b':'
-		{
-			let mut Native = String::with_capacity(Text.len() - 1);
+			let mut Native = String::with_capacity(Stripped.len());
 
-			Native.push((Bytes[1] as char).to_ascii_lowercase());
+			Native.push((Stripped.as_bytes()[0] as char).to_ascii_lowercase());
 
-			Native.push_str(&Text[2..].replace('/', "\\"));
+			let Tail = Hosted::Path::Native::Fn(&Stripped[1..]);
+
+			Native.push_str(&Tail);
 
 			return Some(Native);
 		}

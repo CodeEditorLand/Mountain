@@ -2,16 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source, Target) -> Result<(), Box<dyn Error>>`: discover every
-//!   `.ts`/`.cts` unit under `Source`, digest each unit from its bytes, the
-//!   extension, the format version and the transpiler source, and compare it
-//!   with the manifest under `Target/land-build-reactor/manifest.tsv`.
+//! - `Fn(Source, Target) -> Result<(), Box<dyn Error>>`: take the one script
+//!   tree from `Build::Discover` (shared with the default `Walk` lane), digest
+//!   each `.ts`/`.cts` unit from its bytes, the extension, the format version
+//!   and the transpiler source, and compare it with the manifest under
+//!   `Target/land-build-reactor/manifest.tsv`.
 //! - Fresh units (same unit digest and an output whose bytes still hash to the
 //!   recorded output digest) are skipped. Stale units run on a bounded worker
 //!   lane (`available_parallelism` clamped to `1..=16`), and their outputs are
 //!   written atomically only when the bytes differ.
-//! - `MUST` emit `cargo:rerun-if-changed` for every discovered source, sorted
-//!   by relative path, whether fresh or stale.
+//! - `MUST` emit `cargo:rerun-if-changed` for every walked directory and every
+//!   discovered source, sorted by relative path, whether fresh or stale
+//!   (mechanism: `Discover::Watch`).
 //! - `MUST` remove outputs tracked by the previous manifest whose source is
 //!   gone, and drop them from the new manifest.
 //! - `MUST` leave outputs and the manifest untouched when any unit fails.
@@ -34,15 +36,17 @@ pub(super) fn Fn(
 
 	let Manifest_At = Manifest::Path(Target);
 
-	let Units = Discover(Source, Target)?;
+	let Tree = super::Discover::Fn(Source)?;
+
+	super::Discover::Watch(&Tree);
+
+	let Units = Discover(&Tree, Target)?;
 
 	let Previous = Manifest::Read(&Manifest_At, Target);
 
 	let mut Stale:Vec<usize> = Vec::new();
 
 	for (Index, Each) in Units.iter().enumerate() {
-		println!("cargo:rerun-if-changed={}", Each.Path.display());
-
 		if let Some(Entry) = Previous.get(&Each.Rel) {
 			if Entry.Unit == Each.Digest {
 				if let Ok(Bytes) = std::fs::read(&Each.Out) {
@@ -168,21 +172,20 @@ struct Unit {
 	Digest:String,
 }
 
-/// Discover every `.ts`/`.cts` under `Root`, read it once, digest it and sort
-/// units by their forward-slash relative path.
+/// Build one unit per discovered script, reading each source once and
+/// digesting it; the shared `Build::Discover` tree already sorted the files by
+/// their forward-slash relative path.
 fn Discover(
-	Root:&Path,
+	Tree:&super::Discover::Tree,
 
 	Target:&Path,
 ) -> Result<Vec<Unit>, Box<dyn std::error::Error>> {
-	let mut Paths = Vec::new();
+	let mut Units = Vec::with_capacity(Tree.Files.len());
 
-	Collect(Root, &mut Paths)?;
+	for Each in &Tree.Files {
+		let Path = &Each.Path;
 
-	let mut Units = Vec::with_capacity(Paths.len());
-
-	for Path in Paths {
-		let Relative = Path.strip_prefix(Root)?;
+		let Relative = &Each.Relative;
 
 		let Rel = Relative
 			.components()
@@ -196,7 +199,7 @@ fn Discover(
 			.unwrap_or("")
 			.to_string();
 
-		let Text = std::fs::read_to_string(&Path)?;
+		let Text = std::fs::read_to_string(Path)?;
 
 		let Digest = Digest::Unit(&Extension, Text.as_bytes());
 
@@ -205,15 +208,13 @@ fn Discover(
 
 			Out:Target.join(Relative).with_extension("js"),
 
-			Path,
+			Path:Path.clone(),
 
 			Text,
 
 			Digest,
 		});
 	}
-
-	Units.sort_by(|A, B| A.Rel.cmp(&B.Rel));
 
 	// Two sources that differ only in extension (`.ts`/`.cts`) map to the same
 	// `.js` output. Refuse the ambiguity instead of letting write order pick a
@@ -231,29 +232,6 @@ fn Discover(
 	}
 
 	Ok(Units)
-}
-
-/// Collect `.ts`/`.cts` files under `Dir`, descending into subdirectories.
-fn Collect(Dir:&Path, Into:&mut Vec<PathBuf>) -> std::io::Result<()> {
-	for Each in std::fs::read_dir(Dir)? {
-		let Each = Each?;
-
-		let Path = Each.path();
-
-		if Path.is_dir() {
-			Collect(&Path, Into)?;
-
-			continue;
-		}
-
-		let Extension = Path.extension().and_then(|Each| Each.to_str());
-
-		if Extension == Some("ts") || Extension == Some("cts") {
-			Into.push(Path);
-		}
-	}
-
-	Ok(())
 }
 
 #[path = "Reactor/Digest.rs"]

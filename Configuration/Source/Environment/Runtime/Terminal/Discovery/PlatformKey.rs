@@ -2,9 +2,9 @@
 
 /// Returns the terminal platform key used by the platform-suffixed settings.
 pub fn Fn() -> &'static str {
-	if cfg!(windows) {
+	if Hosted::Platform::Is_Windows::Const {
 		"windows"
-	} else if cfg!(target_os = "macos") {
+	} else if Hosted::Platform::Is_MacOS::Const {
 		"osx"
 	} else {
 		"linux"

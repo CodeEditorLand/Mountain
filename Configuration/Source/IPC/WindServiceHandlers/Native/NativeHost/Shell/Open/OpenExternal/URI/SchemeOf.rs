@@ -4,5 +4,5 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	URI:&str,
 ) -> String {
-	URI.splitn(2, ':').next().unwrap_or("").trim().to_lowercase()
+	Hosted::URL::Scheme::Fn(URI).unwrap_or_default()
 }

@@ -13,7 +13,7 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 
 			if let Some(Text) = Object.get("path").and_then(Value::as_str) {
 				if Text.starts_with('/') {
-					return format!("file://{}", Text);
+					return Hosted::URL::File::Fn(Text);
 				}
 			}
 
@@ -21,6 +21,11 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("");
 
 			if !Scheme.is_empty() {
+				let Authority = Object
+					.get("authority")
+					.and_then(Value::as_str)
+					.unwrap_or("");
+
 				let Path =
 					Object.get("path").and_then(Value::as_str).unwrap_or("");
 
@@ -32,29 +37,9 @@ pub(in super::super) fn Fn(Raw:&Value) -> String {
 					.and_then(Value::as_str)
 					.unwrap_or("");
 
-				let mut URL = format!(
-					"{}://{}{}",
-					Scheme,
-					Object
-						.get("authority")
-						.and_then(Value::as_str)
-						.unwrap_or(""),
-					Path
+				return Hosted::URL::Build::Fn(
+					Scheme, Authority, Path, Query, Fragment,
 				);
-
-				if !Query.is_empty() {
-					URL.push('?');
-
-					URL.push_str(Query);
-				}
-
-				if !Fragment.is_empty() {
-					URL.push('#');
-
-					URL.push_str(Fragment);
-				}
-
-				return URL;
 			}
 
 			"file:///".to_string()

@@ -13,8 +13,8 @@ pub(crate) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
 
 	let Prefix = format!("{}/", Folder.as_str().trim_end_matches('/'));
 
-	if cfg!(windows) {
-		Candidate.as_str().to_lowercase().starts_with(&Prefix.to_lowercase())
+	if Hosted::Path::Ignore_Case::Const {
+		Hosted::Text::Starts_Ignore_Ascii_Case::Fn(Candidate.as_str(), &Prefix)
 	} else {
 		Candidate.as_str().starts_with(&Prefix)
 	}

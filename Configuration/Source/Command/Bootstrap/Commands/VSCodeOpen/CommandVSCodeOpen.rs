@@ -141,7 +141,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 												// `file:` check below opens it
 												// in the editor instead of the
 												// platform opener.
-												if cfg!(windows)
+												if Hosted::Platform::Is_Windows::Const
 													&& std::path::Path::new(
 														FSPath,
 													)

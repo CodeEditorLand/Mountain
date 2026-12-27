@@ -18,6 +18,11 @@ pub(crate) fn Fn(Stored:&Value) -> Value {
 							.and_then(Value::as_str)
 							.map(str::to_string)
 							.or_else(|| {
+								let Scheme = URI
+									.get("scheme")
+									.and_then(Value::as_str)
+									.unwrap_or("file");
+
 								let Authority = URI
 									.get("authority")
 									.and_then(Value::as_str)
@@ -28,36 +33,19 @@ pub(crate) fn Fn(Stored:&Value) -> Value {
 									.and_then(Value::as_str)
 									.unwrap_or("");
 
-								let mut Built = format!(
-									"{}://{}{}",
-									URI.get("scheme")
-										.and_then(Value::as_str)
-										.unwrap_or("file"),
-									Authority,
-									Path
-								);
+								let Query = URI
+									.get("query")
+									.and_then(Value::as_str)
+									.unwrap_or("");
 
-								if let Some(Query) =
-									URI.get("query").and_then(Value::as_str)
-								{
-									if !Query.is_empty() {
-										Built.push('?');
+								let Fragment = URI
+									.get("fragment")
+									.and_then(Value::as_str)
+									.unwrap_or("");
 
-										Built.push_str(Query);
-									}
-								}
-
-								if let Some(Fragment) =
-									URI.get("fragment").and_then(Value::as_str)
-								{
-									if !Fragment.is_empty() {
-										Built.push('#');
-
-										Built.push_str(Fragment);
-									}
-								}
-
-								Some(Built)
+								Some(Hosted::URL::Build::Fn(
+									Scheme, Authority, Path, Query, Fragment,
+								))
 							})
 							.unwrap_or_default()
 					),

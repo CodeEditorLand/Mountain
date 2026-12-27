@@ -19,26 +19,11 @@ pub fn Fn(Options:&Value) -> Option<String> {
 
 			let Fragment = M!(Texted(Object, "fragment", ""));
 
-			let mut URI = format!(
-				"{}://{}{}",
-				Scheme,
-				M!(Texted(Object, "authority", "")),
-				Path
-			);
+			let Authority = M!(Texted(Object, "authority", ""));
 
-			if !Query.is_empty() {
-				URI.push('?');
-
-				URI.push_str(Query);
-			}
-
-			if !Fragment.is_empty() {
-				URI.push('#');
-
-				URI.push_str(Fragment);
-			}
-
-			Some(URI)
+			Some(Hosted::URL::Build::Fn(
+				Scheme, Authority, Path, Query, Fragment,
+			))
 		},
 
 		_ => None,

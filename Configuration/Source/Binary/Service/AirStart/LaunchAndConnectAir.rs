@@ -26,7 +26,8 @@ pub(super) async fn Fn(
 
 	// Rust binaries carry the platform's executable suffix; a literal `Air`
 	// never exists on Windows (only `Air.exe` does).
-	let AirName = if cfg!(windows) { "Air.exe" } else { "Air" };
+	let AirName =
+		if Hosted::Platform::Is_Windows::Const { "Air.exe" } else { "Air" };
 
 	// Try the Tauri sidecar resolver first (release / bundled - SignBundle.sh
 	// copies Air into Contents/Resources). Dev fallbacks: explicit

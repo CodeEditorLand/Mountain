@@ -41,16 +41,12 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 	{
 		Value_ = format!("//{}{}", Authority, Path);
 	} else {
-		let Bytes = Path.as_bytes();
-
-		if Bytes.len() >= 3
-			&& Bytes[0] == b'/'
-			&& Bytes[1].is_ascii_alphabetic()
-			&& Bytes[2] == b':'
-		{
+		if Hosted::Path::Drive_End::Fn(&Path).is_some() {
 			if KeepDriveLetterCasing {
-				Value_ = Path[1..].to_string();
+				Value_ = Hosted::Path::Strip_Drive_Root::Fn(&Path).to_string();
 			} else {
+				let Bytes = Path.as_bytes();
+
 				Value_ = format!(
 					"{}{}",
 					(Bytes[1] as char).to_ascii_lowercase(),
@@ -64,7 +60,7 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 
 	#[cfg(windows)]
 	{
-		Value_ = Value_.replace('/', "\\");
+		Value_ = Hosted::Path::Native::Fn(&Value_).into_owned();
 	}
 
 	Value_

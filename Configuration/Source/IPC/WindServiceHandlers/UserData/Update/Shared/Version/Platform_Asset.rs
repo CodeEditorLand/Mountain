@@ -6,7 +6,7 @@
 ///
 /// The returned name is lowercased; matching is a substring test.
 pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
-	let OS = match std::env::consts::OS {
+	let OS = match Hosted::Platform::Os::Const {
 		"macos" => ["macos", "darwin", "osx", "apple"],
 
 		"windows" => ["windows", "win", "msi", "exe"],
@@ -14,7 +14,7 @@ pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
 		_ => ["linux", "deb", "appimage", "rpm"],
 	};
 
-	let Arch:&[&str] = match std::env::consts::ARCH {
+	let Arch:&[&str] = match Hosted::Platform::Arch::Const {
 		"aarch64" => &["aarch64", "arm64"],
 
 		"x86_64" => &["x86_64", "x64", "amd64"],

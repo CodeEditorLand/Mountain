@@ -17,7 +17,7 @@ pub fn Fn(Name:&str) -> Option<String> {
 	let Paths = std::env::var_os("PATH")?;
 
 	for Directory in std::env::split_paths(&Paths) {
-		if cfg!(windows) {
+		if Hosted::Platform::Is_Windows::Const {
 			let Extensions = WindowsExecutableExtensions();
 
 			let Lower = Name.to_lowercase();

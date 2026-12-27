@@ -11,7 +11,9 @@
 /// With the opt-in `ReactorBuild` feature the phase runs through the typed
 /// incremental lane in `Build/Reactor.rs` (per-unit digests, content-addressed
 /// manifest under `OUT_DIR/land-build-reactor`, bounded parallel transpile,
-/// atomic write-if-changed); without it the original `Walk` path is unchanged.
+/// atomic write-if-changed); without it the default `Walk` lane runs. Both
+/// lanes take the one script tree from `Build::Discover`, which also emits the
+/// directory and file `cargo:rerun-if-changed` triggers.
 pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
@@ -26,7 +28,7 @@ pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 
 	#[cfg(not(feature = "ReactorBuild"))]
 	{
-		super::Walk::Fn(&Source, &Source, &Target)?;
+		super::Walk::Fn(&Source, &Target)?;
 	}
 
 	Ok(())

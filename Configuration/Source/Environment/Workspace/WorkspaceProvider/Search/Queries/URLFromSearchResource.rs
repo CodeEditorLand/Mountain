@@ -22,32 +22,18 @@ pub(crate) fn Fn(Resource:&Value) -> Option<Url> {
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let mut Text = format!(
-				"{}://{}{}",
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"),
-				Authority,
-				Path
+			let Scheme =
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
+
+			let Query =
+				Object.get("query").and_then(Value::as_str).unwrap_or("");
+
+			let Fragment =
+				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
+
+			let Text = Hosted::URL::Build::Fn(
+				Scheme, Authority, Path, Query, Fragment,
 			);
-
-			if let Some(Query) = Object
-				.get("query")
-				.and_then(Value::as_str)
-				.filter(|Text| !Text.is_empty())
-			{
-				Text.push('?');
-
-				Text.push_str(Query);
-			}
-
-			if let Some(Fragment) = Object
-				.get("fragment")
-				.and_then(Value::as_str)
-				.filter(|Text| !Text.is_empty())
-			{
-				Text.push('#');
-
-				Text.push_str(Fragment);
-			}
 
 			Url::parse(&Text).ok()
 		},

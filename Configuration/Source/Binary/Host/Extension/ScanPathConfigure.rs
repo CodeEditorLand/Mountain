@@ -469,7 +469,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// semicolon on Windows (matches PATHEXT), colon elsewhere.
 	match std::env::var(ExtensionScan::Environment::ExtendEnvKey::Const) {
 		Ok(Extras) => {
-			let Separator = if cfg!(target_os = "windows") { ';' } else { ':' };
+			let Separator = Hosted::Platform::Path_List_Separator::Const;
 
 			for Candidate in Extras.split(Separator) {
 				let Trimmed = Candidate.trim();
