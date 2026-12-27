@@ -397,19 +397,16 @@ impl Keybinding::Trait for MountainEnvironment {
 		if !DynamicMalformed
 			&& (!LiveUserCommands.is_empty() || DynamicKeybindingsPath.exists())
 		{
-			if let Err(Error) = SaveDynamicKeybindings(
+			M!(SaveDynamicKeybindings(
 				&DynamicKeybindingsPath,
 				&InMemoryEntries,
 			)
-			.await
-			{
-				dev_log!(
+			.await |> Best_Effort(|Error| dev_log!(
 					"keybinding",
 					"warn: [KeybindingProvider] failed to persist dynamic \
 					 keybindings: {}",
 					Error
-				);
-			}
+				)));
 		}
 
 		Ok(Resolved)
@@ -495,19 +492,16 @@ impl Keybinding::Trait for MountainEnvironment {
 			})?
 			.join(DynamicKeybindingsFile);
 
-		if let Err(Error) = SaveDynamicKeybindings(
+		M!(SaveDynamicKeybindings(
 			&DynamicKeybindingsPath,
 			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
 		)
-		.await
-		{
-			dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 				"keybinding",
 				"warn: [KeybindingProvider] failed to persist dynamic \
 				 keybindings: {}",
 				Error
-			);
-		}
+			)));
 
 		Ok(())
 	}
@@ -562,19 +556,16 @@ impl Keybinding::Trait for MountainEnvironment {
 			})?
 			.join(DynamicKeybindingsFile);
 
-		if let Err(Error) = SaveDynamicKeybindings(
+		M!(SaveDynamicKeybindings(
 			&DynamicKeybindingsPath,
 			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
 		)
-		.await
-		{
-			dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 				"keybinding",
 				"warn: [KeybindingProvider] failed to persist dynamic \
 				 keybindings: {}",
 				Error
-			);
-		}
+			)));
 
 		Ok(())
 	}

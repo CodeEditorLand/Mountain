@@ -8,14 +8,12 @@ pub(crate) fn Fn(
 
 	Payload:Value,
 ) {
-	if let Err(Error) = ApplicationHandle.emit(Channel, Payload) {
-		dev_log!(
+	M!(ApplicationHandle.emit(Channel, Payload) |> Best_Effort(|Error| dev_log!(
 			"extensions",
 			"warn: [CustomEditorProvider] emit {} failed: {}",
 			Channel,
 			Error
-		);
-	}
+		)));
 }
 
 use std::sync::{Arc, Mutex, OnceLock};

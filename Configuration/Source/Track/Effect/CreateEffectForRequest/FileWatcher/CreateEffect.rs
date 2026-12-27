@@ -269,14 +269,13 @@ pub fn Fn<R:Runtime>(
 					let NumericSession = NextProviderWatchSession
 						.fetch_add(1, Ordering::Relaxed);
 
-					Bridge::Watch::Watch::Fn(
+					M!((Bridge::Watch::Watch::Fn(
 						&Registration,
 						Registry::Components::Components::Fn(&URI),
 						NumericSession,
 						Options,
 					)
-					.await
-					.map_err(|Message| format!("watch: {}", Message))?;
+					.await) |> Context("watch"))?;
 
 					if let Ok(mut Guard) = ProviderWatchMap().lock() {
 						Guard.insert(
@@ -363,14 +362,11 @@ pub fn Fn<R:Runtime>(
 						if let Some(Registration) =
 							Registry::Lookup::Lookup::Fn(&Watch.Scheme)
 						{
-							Bridge::Watch::Unwatch::Fn(
+							M!((Bridge::Watch::Unwatch::Fn(
 								&Registration,
 								Watch.NumericSession,
 							)
-							.await
-							.map_err(
-								|Message| format!("unwatch: {}", Message),
-							)?;
+							.await) |> Context("unwatch"))?;
 						}
 
 						return Ok(json!(null));

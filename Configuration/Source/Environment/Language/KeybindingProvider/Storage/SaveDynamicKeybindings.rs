@@ -13,8 +13,8 @@ pub(crate) async fn Fn(
 	let UserEntries:Vec<&KeybindingEntry> =
 		Entries.iter().filter(|Entry| Entry.Source.is_none()).collect();
 
-	let Body = serde_json::to_vec_pretty(&UserEntries)
-		.map_err(|Error| format!("serialize: {}", Error))?;
+	let Body =
+		M!((serde_json::to_vec_pretty(&UserEntries)) |> Context("serialize"))?;
 
 	let Temp = Path.with_extension("json.tmp");
 

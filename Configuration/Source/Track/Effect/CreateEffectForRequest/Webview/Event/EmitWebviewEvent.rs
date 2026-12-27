@@ -2,16 +2,12 @@
 
 /// Emits one webview Sky event, logging (but not propagating) an emit failure.
 pub fn Fn(run_time:&Arc<ApplicationRunTime>, EventName:&str, Payload:Value) {
-	if let Err(Error) =
-		LogSkyEmit(&run_time.Environment.ApplicationHandle, EventName, &Payload)
-	{
-		dev_log!(
+	M!(LogSkyEmit(&run_time.Environment.ApplicationHandle, EventName, &Payload) |> Best_Effort(|Error| dev_log!(
 			"ipc",
 			"warn: [WebviewEffect] emit {} failed: {}",
 			EventName,
 			Error
-		);
-	}
+		)));
 }
 
 use std::sync::Arc;

@@ -67,18 +67,15 @@ pub fn Fn<R:Runtime>(
 				let Update = ValAt(&Parameters, 1);
 
 				if Update.is_object() {
-					if let Err(Error) = provider
+					M!(provider
 						.UpdateSourceControl(Handle, Update.clone())
-						.await
-					{
-						dev_log!(
+						.await |> Best_Effort(|Error| dev_log!(
 							"scm",
 							"warn: [SCM] UpdateSourceControl failed for \
 							 handle {}: {:?}",
 							Handle,
 							Error
-						);
-					}
+						)));
 				}
 
 				let Result = super::Transport::Command::Fn(
@@ -181,23 +178,20 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				if let Err(Error) = provider
+				M!(provider
 					.CreateSourceControl(json!({
 						"handle": Handle,
 						"id": ID,
 						"label": Label,
 						"rootUri": RootURIStr,
 					}))
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"scm",
 						"warn: [SCM] CreateSourceControl failed for handle \
 						 {}: {:?}",
 						Handle,
 						Error
-					);
-				}
+					)));
 
 				let Result = super::Transport::SkyRequest::Fn(
 					&run_time.Environment,
@@ -226,16 +220,13 @@ pub fn Fn<R:Runtime>(
 				let provider:Arc<dyn SourceControlManagement::Provider::Trait> =
 					run_time.Environment.Require();
 
-				if let Err(Error) = provider.DisposeSourceControl(Handle).await
-				{
-					dev_log!(
+				M!(provider.DisposeSourceControl(Handle).await |> Best_Effort(|Error| dev_log!(
 						"scm",
 						"warn: [SCM] DisposeSourceControl failed for handle \
 						 {}: {:?}",
 						Handle,
 						Error
-					);
-				}
+					)));
 
 				super::Replay::Forget(Handle);
 

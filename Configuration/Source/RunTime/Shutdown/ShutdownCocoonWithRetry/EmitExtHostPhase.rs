@@ -26,15 +26,12 @@ pub(super) fn Fn<R:tauri::Runtime>(
 		"sidecar": SideCarIdentifier::Const,
 	});
 
-	if let Err(Error) = ApplicationHandle
-		.emit(SkyEvent::Enum::ExtHostDebugClose.AsStr(), Payload)
-	{
-		dev_log!(
+	M!(ApplicationHandle
+		.emit(SkyEvent::Enum::ExtHostDebugClose.AsStr(), Payload) |> Best_Effort(|Error| dev_log!(
 			"lifecycle",
 			"warn: [ApplicationRunTime] ext-host lifecycle emit failed: {}",
 			Error
-		);
-	}
+		)));
 }
 
 use Common::IPC::SkyEvent;

@@ -14,47 +14,39 @@
 
 /// Installs the Show/Hide/Quit menu and handlers on an existing tray icon.
 pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
-	let ShowItem = MenuItem::with_id(
+	let ShowItem = M!((MenuItem::with_id(
 		AppHandle,
 		MenuShowID::Const,
 		"Show Land",
 		true,
 		None::<&str>,
-	)
-	.map_err(|Error| format!("tray show item: {}", Error))?;
+	)) |> Context("tray show item"))?;
 
-	let HideItem = MenuItem::with_id(
+	let HideItem = M!((MenuItem::with_id(
 		AppHandle,
 		MenuHideID::Const,
 		"Hide Land",
 		true,
 		None::<&str>,
-	)
-	.map_err(|Error| format!("tray hide item: {}", Error))?;
+	)) |> Context("tray hide item"))?;
 
-	let QuitItem = MenuItem::with_id(
+	let QuitItem = M!((MenuItem::with_id(
 		AppHandle,
 		MenuQuitID::Const,
 		"Quit Land",
 		true,
 		None::<&str>,
-	)
-	.map_err(|Error| format!("tray quit item: {}", Error))?;
+	)) |> Context("tray quit item"))?;
 
-	let Separator = PredefinedMenuItem::separator(AppHandle)
-		.map_err(|Error| format!("tray separator: {}", Error))?;
+	let Separator = M!((PredefinedMenuItem::separator(AppHandle)) |> Context("tray separator"))?;
 
-	Tray.set_menu(Some(
-		Menu::with_items(
+	Tray.set_menu(Some(M!((Menu::with_items(
 			AppHandle,
 			&[&ShowItem, &HideItem, &Separator, &QuitItem],
-		)
-		.map_err(|Error| format!("tray menu: {}", Error))?,
-	))
-	.map_err(|Error| format!("tray set_menu: {}", Error))?;
+		)) |> Context("tray menu"))?))
+		.map_err(|Error| format!("tray set_menu: {}", Error))?;
 
-	Tray.set_tooltip(Some("Land"))
-		.map_err(|Error| format!("tray set_tooltip: {}", Error))?;
+	M!((Tray.set_tooltip(Some("Land"))) |> Context("tray set_tooltip"))?;
 
 	Tray.on_menu_event(|AppHandle, Event| {
 		match Event.id.as_ref() {

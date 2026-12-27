@@ -103,22 +103,18 @@ pub fn Fn<R:Runtime>(
 					"modelUnification": false,
 				});
 
-				if let Err(Error) =
-					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
+				M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
 						&run_time.Environment,
 
 						UnificationState,
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"language-features",
 
 						"warn: [emitInlineCompletionsChange] acceptInlineCompletionsUnificationState \
 						 failed: {}",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(null))
 			})

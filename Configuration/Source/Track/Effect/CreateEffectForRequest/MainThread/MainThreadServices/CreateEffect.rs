@@ -182,22 +182,18 @@ pub fn Fn<R:Runtime>(
 						Insert("features".to_string(), Features)
 					);
 
-					if let Err(Error) =
-						crate::Vine::Client::Dispatch::SendNotification::Fn(
+					M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 							"ExtHostTunnelService$registerCandidateFinder"
 								.to_string(),
 							json!({ "enable": true }),
 						)
-						.await
-					{
-						dev_log!(
+						.await |> Best_Effort(|Error| dev_log!(
 							"cocoon",
 							"warn: [MainThreadServices] \
 							 registerCandidateFinder failed: {:?}",
 							Error
-						);
-					}
+						)));
 				} else {
 					crate::MainThreadWrite!(
 						State.TunnelProvider,
@@ -223,22 +219,18 @@ pub fn Fn<R:Runtime>(
 					Insert("remote".to_string(), ValueAt(&Parameters, 0))
 				);
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostTunnelService$registerCandidateFinder"
 							.to_string(),
 						json!({ "enable": true }),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] registerCandidateFinder \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(null))
 			})
@@ -292,21 +284,17 @@ pub fn Fn<R:Runtime>(
 					Insert(Key, Tunnel.clone())
 				);
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostTunnelService$onDidTunnelsChange".to_string(),
 						json!({}),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] onDidTunnelsChange \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!({
 					"localAddress": Tunnel.get("localAddress").cloned().unwrap_or(Value::Null),
@@ -342,37 +330,29 @@ pub fn Fn<R:Runtime>(
 					crate::MainThreadWrite!(State.Tunnels, Remove(&Text));
 				}
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostTunnelService$closeTunnel".to_string(),
 						json!({ "remote": Remote, "silent": false }),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] closeTunnel callback \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostTunnelService$onDidTunnelsChange".to_string(),
 						json!({}),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] onDidTunnelsChange \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(null))
 			})
@@ -1777,8 +1757,7 @@ pub fn Fn<R:Runtime>(
 				// through `ExtHostComments$createCommentThreadTemplate`.
 				if IsTemplate {
 					if let Ok(Controller) = ControllerHandle.parse::<u32>() {
-						if let Err(Error) =
-							crate::Environment::CommentsProvider::Emit::SendCreateCommentThreadTemplate::Fn(
+						M!(crate::Environment::CommentsProvider::Emit::SendCreateCommentThreadTemplate::Fn(
 								&run_time.Environment,
 
 								Controller,
@@ -1789,16 +1768,13 @@ pub fn Fn<R:Runtime>(
 
 								ValueAt(&Parameters, 8),
 							)
-							.await
-						{
-							dev_log!(
+							.await |> Best_Effort(|Error| dev_log!(
 								"cocoon",
 
 								"warn: [MainThreadServices] \
 								 createCommentThreadTemplate failed: {}",
 								Error
-							);
-						}
+							)));
 					}
 				}
 
@@ -1870,8 +1846,7 @@ pub fn Fn<R:Runtime>(
 							ControllerHandle.parse::<u32>(),
 							ThreadHandle.parse::<u32>(),
 						) {
-							if let Err(Error) =
-								crate::Environment::CommentsProvider::Emit::SendUpdateCommentThreadTemplate::Fn(
+							M!(crate::Environment::CommentsProvider::Emit::SendUpdateCommentThreadTemplate::Fn(
 									&run_time.Environment,
 
 									Controller,
@@ -1880,16 +1855,13 @@ pub fn Fn<R:Runtime>(
 
 									Range,
 								)
-								.await
-							{
-								dev_log!(
+								.await |> Best_Effort(|Error| dev_log!(
 									"cocoon",
 
 									"warn: [MainThreadServices] \
 									 updateCommentThreadTemplate failed: {}",
 									Error
-								);
-							}
+								)));
 						}
 					}
 				}
@@ -1909,8 +1881,7 @@ pub fn Fn<R:Runtime>(
 						ControllerHandle.parse::<u32>(),
 						ThreadHandle.parse::<u32>(),
 					) {
-						if let Err(Error) =
-							crate::Environment::CommentsProvider::Emit::SendUpdateCommentThread::Fn(
+						M!(crate::Environment::CommentsProvider::Emit::SendUpdateCommentThread::Fn(
 								&run_time.Environment,
 
 								Controller,
@@ -1919,16 +1890,13 @@ pub fn Fn<R:Runtime>(
 
 								Changes.clone(),
 							)
-							.await
-						{
-							dev_log!(
+							.await |> Best_Effort(|Error| dev_log!(
 								"cocoon",
 
 								"warn: [MainThreadServices] updateCommentThread \
 								 callback failed: {}",
 								Error
-							);
-						}
+							)));
 					}
 				}
 
@@ -1966,24 +1934,20 @@ pub fn Fn<R:Runtime>(
 					ControllerHandle.parse::<u32>(),
 					ThreadHandle.parse::<u32>(),
 				) {
-					if let Err(Error) =
-						crate::Environment::CommentsProvider::Emit::SendDeleteCommentThread::Fn(
+					M!(crate::Environment::CommentsProvider::Emit::SendDeleteCommentThread::Fn(
 							&run_time.Environment,
 
 							Controller,
 
 							Thread,
 						)
-						.await
-					{
-						dev_log!(
+						.await |> Best_Effort(|Error| dev_log!(
 							"cocoon",
 
 							"warn: [MainThreadServices] deleteCommentThread \
 							 callback failed: {}",
 							Error
-						);
-					}
+						)));
 				}
 
 				EmitCommentsChanged(
@@ -2044,24 +2008,20 @@ pub fn Fn<R:Runtime>(
 							}
 						}
 
-						if let Err(Error) =
-							crate::Environment::CommentsProvider::Emit::SendSetActiveComment::Fn(
+						M!(crate::Environment::CommentsProvider::Emit::SendSetActiveComment::Fn(
 								&run_time.Environment,
 
 								Controller,
 
 								Info,
 							)
-							.await
-						{
-							dev_log!(
+							.await |> Best_Effort(|Error| dev_log!(
 								"cocoon",
 
 								"warn: [MainThreadServices] setActiveComment \
 								 callback failed: {}",
 								Error
-							);
-						}
+							)));
 					}
 				}
 
@@ -2328,19 +2288,16 @@ pub fn Fn<R:Runtime>(
 
 				for Key in Disposed {
 					if let Ok(Handle) = Key.parse::<u32>() {
-						if let Err(Error) = SendLinkPresentationDispose(
+						M!(SendLinkPresentationDispose(
 							&run_time.Environment,
 							Handle,
 						)
-						.await
-						{
-							dev_log!(
+						.await |> Best_Effort(|Error| dev_log!(
 								"cocoon",
 								"warn: [MainThreadServices] disposeLinkPresentationWatcher \
 								 failed: {}",
 								Error
-							);
-						}
+							)));
 					}
 				}
 
@@ -2419,20 +2376,17 @@ pub fn Fn<R:Runtime>(
 								)
 							);
 
-							if let Err(Error) = SendLinkPresentationAccept(
+							M!(SendLinkPresentationAccept(
 								&run_time.Environment,
 								Handle,
 								Presentation,
 							)
-							.await
-							{
-								dev_log!(
+							.await |> Best_Effort(|Error| dev_log!(
 									"cocoon",
 									"warn: [MainThreadServices] acceptLinkPresentation \
 									 failed: {}",
 									Error
-								);
-							}
+								)));
 						},
 
 						Err(Error) => {
@@ -2502,19 +2456,16 @@ pub fn Fn<R:Runtime>(
 				);
 
 				if let Ok(Handle) = KeyAt(&Parameters, 0).parse::<u32>() {
-					if let Err(Error) = SendLinkPresentationDispose(
+					M!(SendLinkPresentationDispose(
 						&run_time.Environment,
 						Handle,
 					)
-					.await
-					{
-						dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 							"cocoon",
 							"warn: [MainThreadServices] disposeLinkPresentationWatcher \
 							 failed: {}",
 							Error
-						);
-					}
+						)));
 				}
 
 				Ok(json!(null))
@@ -2547,20 +2498,17 @@ pub fn Fn<R:Runtime>(
 				);
 
 				if let Ok(Handle) = Handle.parse::<u32>() {
-					if let Err(Error) = SendLinkPresentationAccept(
+					M!(SendLinkPresentationAccept(
 						&run_time.Environment,
 						Handle,
 						ValueAt(&Parameters, 1),
 					)
-					.await
-					{
-						dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 							"cocoon",
 							"warn: [MainThreadServices] acceptLinkPresentation \
 							 failed: {}",
 							Error
-						);
-					}
+						)));
 				}
 
 				Ok(json!(null))
@@ -2946,38 +2894,30 @@ pub fn Fn<R:Runtime>(
 					Insert(ID.clone(), Tab.clone())
 				);
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
 						json!({ "dto": Tab }),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] onDidOpenBrowserTab \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostBrowsers$onDidChangeActiveBrowserTab"
 							.to_string(),
 						json!({ "browserId": ID }),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] \
 						 onDidChangeActiveBrowserTab failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				Ok(Tab)
 			})
@@ -2996,21 +2936,17 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.BrowserTabs, Remove(&BrowserID));
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),
 						json!({ "browserId": BrowserID }),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] onDidCloseBrowserTab \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(null))
 			})
@@ -3059,21 +2995,17 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.CDPSessions, Remove(&SessionID));
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostBrowsers$onCDPSessionClosed".to_string(),
 						json!({ "sessionId": SessionID }),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [MainThreadServices] onCDPSessionClosed \
 						 failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(null))
 			})

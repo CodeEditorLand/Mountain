@@ -44,15 +44,11 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 		match std::fs::remove_file(&Target) {
 			Ok(()) => {
-				if let Err(Error) =
-					super::super::Windows::Remove_From_User_Path(&Directory)
-				{
-					dev_log!(
+				M!(super::super::Windows::Remove_From_User_Path(&Directory) |> Best_Effort(|Error| dev_log!(
 						"shell-cmd",
 						"warn: uninstallShellCommand: {}",
 						Error
-					);
-				}
+					)));
 
 				dev_log!("shell-cmd", "uninstallShellCommand: removed");
 

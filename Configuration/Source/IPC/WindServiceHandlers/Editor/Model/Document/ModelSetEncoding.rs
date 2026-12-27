@@ -48,8 +48,7 @@ pub async fn Fn(
 	Ok(json!({
 		"changed": RunTime
 		.Environment
-		.SetDocumentEncoding(&url::Url::parse(&URI)
-		.map_err(|Error| format!("model:setEncoding invalid uri: {}", Error))?, &Encoding)
+		.SetDocumentEncoding(&M!((url::Url::parse(&URI)) |> Context("model:setEncoding invalid uri"))?, &Encoding)
 		.await
 		.map_err(|Error| format!("model:setEncoding failed: {}", Error))?,
 		"encoding": Encoding,

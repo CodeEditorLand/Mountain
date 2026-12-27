@@ -223,15 +223,13 @@ pub fn Fn<R:Runtime>(
 							)
 							.await;
 
-						if let Err(Error) = CapabilityResult {
-							dev_log!(
+						M!(CapabilityResult |> Best_Effort(|Error| dev_log!(
 								"debug",
 								"warn: [registerDebugConfigurationProvider] \
 								 capability record failed for '{}': {}",
 								debug_type,
 								Error
-							);
-						}
+							)));
 
 						Ok(json!(null))
 					},
@@ -1066,7 +1064,7 @@ pub fn Fn<R:Runtime>(
 					let IPCProvider:Arc<dyn Common::IPC::Provider::Trait> =
 						run_time.Environment.Require();
 
-					if let Err(Error) = IPCProvider
+					M!(IPCProvider
 						.SendNotificationToSideCar(
 							Sidecar,
 							format!(
@@ -1077,14 +1075,11 @@ pub fn Fn<R:Runtime>(
 							),
 							json!([DTO, Name]),
 						)
-						.await
-					{
-						crate::dev_log!(
+						.await |> Best_Effort(|Error| crate::dev_log!(
 							"ipc",
 							"warn: [SkyEmit] Cocoon notification failed: {:?}",
 							Error
-						);
-					}
+						)));
 				}
 
 				Ok(json!(null))

@@ -99,11 +99,10 @@ pub fn Fn<R:Runtime>(
 
 				let MessagesRaw = ValueAt(&Parameters, 3);
 
-				super::Values::VerifyChatBinaryParts::Fn(
+				M!((super::Values::VerifyChatBinaryParts::Fn(
 					&MessagesRaw,
 					"messages",
-				)
-				.map_err(|Error| format!("tryStartChatRequest: {}", Error))?;
+				)) |> Context("tryStartChatRequest"))?;
 
 				let Messages = super::Values::ArrayOf::Fn(&MessagesRaw);
 
@@ -196,11 +195,10 @@ pub fn Fn<R:Runtime>(
 
 				let ChunkRaw = ValueAt(&Parameters, 1);
 
-				super::Values::VerifyChatBinaryParts::Fn(
+				M!((super::Values::VerifyChatBinaryParts::Fn(
 					&ChunkRaw,
 					"responsePart",
-				)
-				.map_err(|Error| format!("reportResponsePart: {}", Error))?;
+				)) |> Context("reportResponsePart"))?;
 
 				let Parts = super::Values::ArrayOf::Fn(&ChunkRaw);
 
@@ -293,22 +291,18 @@ pub fn Fn<R:Runtime>(
 						feature = "ReactorBestEffort"
 					)))]
 					{
-						if let Err(Error) =
-							crate::Vine::Client::Dispatch::SendNotification::Fn(
+						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 								AcceptWire.to_string(),
 								AcceptPayload,
 							)
-							.await
-						{
-							crate::dev_log!(
+							.await |> Best_Effort(|Error| crate::dev_log!(
 								"cocoon",
 								"warn: [MainThreadLanguageModels] {} \
 								 notification failed: {:?}",
 								AcceptWire,
 								Error
-							);
-						}
+							)));
 					}
 				}
 
@@ -412,22 +406,18 @@ pub fn Fn<R:Runtime>(
 						feature = "ReactorBestEffort"
 					)))]
 					{
-						if let Err(Error) =
-							crate::Vine::Client::Dispatch::SendNotification::Fn(
+						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 								DoneWire.to_string(),
 								DonePayload,
 							)
-							.await
-						{
-							crate::dev_log!(
+							.await |> Best_Effort(|Error| crate::dev_log!(
 								"cocoon",
 								"warn: [MainThreadLanguageModels] {} \
 								 notification failed: {:?}",
 								DoneWire,
 								Error
-							);
-						}
+							)));
 					}
 				}
 
@@ -518,22 +508,18 @@ pub fn Fn<R:Runtime>(
 						feature = "ReactorBestEffort"
 					)))]
 					{
-						if let Err(Error) =
-							crate::Vine::Client::Dispatch::SendNotification::Fn(
+						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 								CancelWire.to_string(),
 								CancelPayload,
 							)
-							.await
-						{
-							crate::dev_log!(
+							.await |> Best_Effort(|Error| crate::dev_log!(
 								"cocoon",
 								"warn: [MainThreadLanguageModels] {} \
 								 notification failed: {:?}",
 								CancelWire,
 								Error
-							);
-						}
+							)));
 					}
 				}
 

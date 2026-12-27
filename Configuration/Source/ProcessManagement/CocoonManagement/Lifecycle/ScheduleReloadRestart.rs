@@ -27,13 +27,11 @@ pub async fn Fn() {
 	state.LastRestartTime = Some(tokio::time::Instant::now());
 
 	if let Some(Tx) = state.RestartTx.as_ref() {
-		if let Err(Error) = Tx.try_send(1) {
-			dev_log!(
+		M!(Tx.try_send(1) |> Best_Effort(|Error| dev_log!(
 				"cocoon",
 				"warn: [CocoonManagement] failed to queue reload restart: {:?}",
 				Error
-			);
-		}
+			)));
 	}
 }
 

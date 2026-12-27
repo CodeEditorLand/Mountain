@@ -95,17 +95,13 @@ async fn MatchAndPublish(
 	for (Owner, Entries) in
 		super::TaskProblemDiagnostics::Entries(BaseDir, &AllProblems, &Affected)
 	{
-		if let Err(Error) =
-			Diagnostics.SetDiagnostics(Owner.clone(), Entries).await
-		{
-			crate::dev_log!(
+		M!(Diagnostics.SetDiagnostics(Owner.clone(), Entries).await |> Best_Effort(|Error| crate::dev_log!(
 				"tasks",
 				"warn: [Task] publishing problem diagnostics for '{}' failed: \
 				 {:?}",
 				Owner,
 				Error
-			);
-		}
+			)));
 	}
 }
 
@@ -494,20 +490,17 @@ pub(super) async fn Fn(
 	}
 
 	if HasProblemMatchers {
-		if let Err(Error) = IPCProvider
+		M!(IPCProvider
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
 				format!("{}$onDidStartTaskProblemMatchers", TaskPrefix),
 				json!([{ "execution": ExecutionDTO.clone() }]),
 			)
-			.await
-		{
-			crate::dev_log!(
+			.await |> Best_Effort(|Error| crate::dev_log!(
 				"ipc",
 				"warn: [SkyEmit] Cocoon notification failed: {:?}",
 				Error
-			);
-		}
+			)));
 	}
 
 	let MonitorEnvironment = RunTime.Environment.clone();
@@ -673,7 +666,7 @@ pub(super) async fn Fn(
 
 		let EndPrefix = Target::Enum::ExtHostTaskService.GetTargetPrefix();
 
-		if let Err(Error) = MonitorIPC
+		M!(MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
 				format!("{}$onDidEndTaskProcess", EndPrefix),
@@ -682,32 +675,26 @@ pub(super) async fn Fn(
 					"id": super::super::Commands::TaskEventID::Fn(TaskID),
 				}]),
 			)
-			.await
-		{
-			crate::dev_log!(
+			.await |> Best_Effort(|Error| crate::dev_log!(
 				"ipc",
 				"warn: [SkyEmit] Cocoon notification failed: {:?}",
 				Error
-			);
-		}
+			)));
 
-		if let Err(Error) = MonitorIPC
+		M!(MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
 				format!("{}$onDidEndTask", EndPrefix),
 				json!([{ "id": super::super::Commands::TaskEventID::Fn(TaskID) }]),
 			)
-			.await
-		{
-			crate::dev_log!(
+			.await |> Best_Effort(|Error| crate::dev_log!(
 				"ipc",
 				"warn: [SkyEmit] Cocoon notification failed: {:?}",
 				Error
-			);
-		}
+			)));
 
 		if HasProblemMatchers {
-			if let Err(Error) = MonitorIPC
+			M!(MonitorIPC
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
 					format!("{}$onDidEndTaskProblemMatchers", EndPrefix),
@@ -716,14 +703,11 @@ pub(super) async fn Fn(
 						"hasErrors": HasErrors,
 					}]),
 				)
-				.await
-			{
-				crate::dev_log!(
+				.await |> Best_Effort(|Error| crate::dev_log!(
 					"ipc",
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
 					Error
-				);
-			}
+				)));
 		}
 	});
 

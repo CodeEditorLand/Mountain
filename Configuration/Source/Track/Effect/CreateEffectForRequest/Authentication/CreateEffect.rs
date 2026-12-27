@@ -617,15 +617,13 @@ pub fn Fn<R:Runtime>(
 						.await
 				};
 
-				if let Err(Error) = Stored {
-					dev_log!(
+				M!(Stored |> Best_Effort(|Error| dev_log!(
 						"ipc",
 						"warn: [promptForResourceClientSecret] secret store \
 						 failed for '{}': {}",
 						Key,
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(Secret))
 			})
@@ -908,8 +906,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await?;
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"$onDidChangeDynamicAuthProviderTokens".to_string(),
 						json!({
@@ -918,15 +915,12 @@ pub fn Fn<R:Runtime>(
 							"tokens": Items,
 						}),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"ipc",
 						"warn: [setSessionsForDynamicAuthProvider] Cocoon \
 						 token-change notification failed ({:?})",
 						Error
-					);
-				}
+					)));
 
 				Ok(json!(null))
 			})

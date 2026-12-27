@@ -266,7 +266,7 @@ pub fn Fn<R:Runtime>(
 				if !Scheme.is_empty() {
 					let ActivationEvent = format!("onFileSystem:{}", Scheme);
 
-					if let Err(Error) = run_time
+					M!(run_time
 						.Environment
 						.SendRequestToSideCar(
 							"cocoon-main".to_string(),
@@ -274,14 +274,11 @@ pub fn Fn<R:Runtime>(
 							json!({ "activationEvent": ActivationEvent }),
 							15000,
 						)
-						.await
-					{
-						crate::dev_log!(
+						.await |> Best_Effort(|Error| crate::dev_log!(
 							"ipc",
 							"warn: [SkyEmit] Cocoon request failed: {:?}",
 							Error
-						);
-					}
+						)));
 				}
 
 				dev_log!(

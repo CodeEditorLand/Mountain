@@ -143,14 +143,12 @@ pub(crate) async fn Fn(
 
 					match state_guard.RestartTx {
 						Some(ref Tx) => {
-							if let Err(Error) = Tx.try_send(BackoffSecs) {
-								dev_log!(
+							M!(Tx.try_send(BackoffSecs) |> Best_Effort(|Error| dev_log!(
 									"cocoon",
 									"warn: [CocoonHealth] Failed to schedule \
 									 restart: {:?}",
 									Error
-								);
-							}
+								)));
 						},
 
 						None => {},

@@ -40,7 +40,7 @@ pub(crate) async fn Fn(
 		);
 	}
 
-	if let Err(Error) = IPCProvider
+	M!(IPCProvider
 		.SendNotificationToSideCar(
 			Entry.SideCarIdentifier.clone(),
 			format!(
@@ -52,15 +52,12 @@ pub(crate) async fn Fn(
 				"type": Entry.DebugType,
 			}]),
 		)
-		.await
-	{
-		dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 			"exthost",
 			"warn: [DebugProvider] adapter exit notification failed for '{}': {:?}",
 			SessionID,
 			Error
-		);
-	}
+		)));
 }
 
 use std::sync::Arc;

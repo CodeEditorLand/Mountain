@@ -51,18 +51,16 @@ pub fn Fn(
 		.cloned()
 		.unwrap_or(Value::Null) });
 
-	if let Err(Error) = LogSkyEmit(
+	M!(LogSkyEmit(
 		&Environment.ApplicationHandle,
 		SkyEvent::Enum::DecorationsChanged.AsStr(),
 		Payload,
-	) {
-		dev_log!(
+	) |> Best_Effort(|Error| dev_log!(
 			"cocoon",
 			"[CocoonService] decorations changed emit failed handle={} error={}",
 			Handle,
 			Error
-		);
-	}
+		)));
 
 	super::super::FileSystem::Ok::Fn(RequestID, &json!({ "success": true }))
 }

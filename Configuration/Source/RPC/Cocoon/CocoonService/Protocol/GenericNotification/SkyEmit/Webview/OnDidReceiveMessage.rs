@@ -44,18 +44,16 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		_ => json!([]),
 	};
 
-	if let Err(Error) = Environment.ApplicationHandle.emit_to(
+	M!(Environment.ApplicationHandle.emit_to(
 		"main",
 		SkyEvent::Enum::WebviewPostMessage.AsStr(),
 		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
-	) {
-		crate::dev_log!(
+	) |> Best_Effort(|Error| crate::dev_log!(
 			"sky-emit",
 			"[SkyEmit] fail target=main channel={} error={}",
 			SkyEvent::Enum::WebviewPostMessage.AsStr(),
 			Error
-		);
-	}
+		)));
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};

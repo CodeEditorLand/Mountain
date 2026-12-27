@@ -36,8 +36,7 @@ pub async fn Fn(
 	Ok(json!({
 		"reverted": RunTime
 		.Environment
-		.RevertDocument(&url::Url::parse(&URI)
-		.map_err(|Error| format!("model:revert invalid uri: {}", Error))?)
+		.RevertDocument(&M!((url::Url::parse(&URI)) |> Context("model:revert invalid uri"))?)
 		.await
 		.map_err(|Error| format!("model:revert failed: {}", Error))?,
 		"uri": URI,

@@ -26,14 +26,12 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let Environment = Environment.clone();
 
 	tauri::async_runtime::spawn(async move {
-		if let Err(Error) = Environment.SetDiagnostics(Owner, Entries).await {
-			dev_log!(
+		M!(Environment.SetDiagnostics(Owner, Entries).await |> Best_Effort(|Error| dev_log!(
 				"cocoon",
 				"warn: [CocoonService] markers.change SetDiagnostics failed: \
 				 {:?}",
 				Error
-			);
-		}
+			)));
 
 		use Common::{Diagnostic, Diagnostic::Manager::Trait as _};
 	});

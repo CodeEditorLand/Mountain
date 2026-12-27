@@ -50,21 +50,18 @@ pub(crate) async fn Fn(ProviderID:&str, Added:Vec<Value>, Removed:Vec<Value>) {
 		feature = "ReactorBestEffort"
 	)))]
 	{
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$onDidChangeAuthenticationSessions".to_string(),
 			Payload,
 		)
-		.await
-		{
-			crate::dev_log!(
+		.await |> Best_Effort(|Error| crate::dev_log!(
 				"ipc",
 				"warn: [AuthenticationProvider] session-change notification \
 				 failed for '{}': {:?}",
 				ProviderID,
 				Error
-			);
-		}
+			)));
 	}
 }
 

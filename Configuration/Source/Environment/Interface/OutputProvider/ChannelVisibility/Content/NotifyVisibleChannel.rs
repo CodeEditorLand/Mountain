@@ -14,7 +14,7 @@ pub(crate) async fn Fn(
 		None => Value::Null,
 	};
 
-	if let Err(Error) = IPCProvider
+	M!(IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			format!(
@@ -23,15 +23,12 @@ pub(crate) async fn Fn(
 			),
 			json!([Channel]),
 		)
-		.await
-	{
-		dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 			"output",
 			"warn: [OutputProvider] $setVisibleChannel notification failed: \
 			 {:?}",
 			Error
-		);
-	}
+		)));
 }
 
 use std::sync::Arc;

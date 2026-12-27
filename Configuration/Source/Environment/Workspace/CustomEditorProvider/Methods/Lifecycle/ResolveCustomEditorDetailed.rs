@@ -73,23 +73,20 @@ impl MountainEnvironment {
 		let Capabilities = ProviderCapabilitiesOf(&ViewType);
 
 		if Capabilities.SupportsNavigation {
-			if let Err(Error) = self
+			M!(self
 				.ResolveCustomTextEditorNavigation(
 					ViewType.clone(),
 					ResourceURI.clone(),
 					WebviewPanelHandle.clone(),
 				)
-				.await
-			{
-				dev_log!(
+				.await |> Best_Effort(|Error| dev_log!(
 					"extensions",
 					"warn: [CustomEditorProvider] navigation resolve failed \
 					 for '{}' at '{}': {:?}",
 					ViewType,
 					Resource,
 					Error
-				);
-			}
+				)));
 		}
 
 		if Capabilities.SupportsOutline {
@@ -102,23 +99,20 @@ impl MountainEnvironment {
 			let OutlineHandle = WebviewPanelHandle.clone();
 
 			let _ = tokio::spawn(async move {
-				if let Err(Error) = Environment
+				M!(Environment
 					.ResolveCustomEditorOutline(
 						OutlineViewType,
 						OutlineResource,
 						OutlineHandle,
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"extensions",
 						"warn: [CustomEditorProvider] outline resolve failed \
 						 for '{}' at '{}': {:?}",
 						ViewType,
 						Resource,
 						Error
-					);
-				}
+					)));
 			});
 		}
 

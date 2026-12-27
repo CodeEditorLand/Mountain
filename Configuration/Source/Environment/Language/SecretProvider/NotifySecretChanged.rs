@@ -50,22 +50,19 @@ pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
 		feature = "ReactorBestEffort"
 	)))]
 	{
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$onDidChangePassword".to_string(),
 			Payload,
 		)
-		.await
-		{
-			crate::dev_log!(
+		.await |> Best_Effort(|Error| crate::dev_log!(
 				"storage-verbose",
 				"warn: [SecretProvider] $onDidChangePassword notify failed for \
 				 ext '{}' key '{}': {:?}",
 				ExtensionIdentifier,
 				Key,
 				Error
-			);
-		}
+			)));
 	}
 }
 

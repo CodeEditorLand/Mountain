@@ -63,16 +63,12 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 
 	let EventName = format!("sky://statusbar/{}", ChannelSuffix);
 
-	if let Err(Error) =
-		Environment.ApplicationHandle.emit_to("main", &EventName, &Params)
-	{
-		crate::dev_log!(
+	M!(Environment.ApplicationHandle.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| crate::dev_log!(
 			"sky-emit",
 			"[SkyEmit] fail target=main channel={} error={}",
 			&EventName,
 			Error
-		);
-	}
+		)));
 }
 
 use serde_json::Value;

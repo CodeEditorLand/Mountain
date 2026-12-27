@@ -44,21 +44,18 @@ pub(crate) async fn Fn(Entries:Vec<Value>) {
 		feature = "ReactorBestEffort"
 	)))]
 	{
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			Wire.to_string(),
 			Payload,
 		)
-		.await
-		{
-			crate::dev_log!(
+		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
 				"warn: [MainThreadLanguageModels] {} notification failed: \
 				 {:?}",
 				Wire,
 				Error
-			);
-		}
+			)));
 	}
 }
 

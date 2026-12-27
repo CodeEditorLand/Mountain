@@ -43,8 +43,7 @@ pub async fn Fn(
 	Ok(json!({
 		"changed": RunTime
 		.Environment
-		.SetDocumentReadonly(&url::Url::parse(&URI)
-		.map_err(|Error| format!("model:setReadonly invalid uri: {}", Error))?, IsReadonly)
+		.SetDocumentReadonly(&M!((url::Url::parse(&URI)) |> Context("model:setReadonly invalid uri"))?, IsReadonly)
 		.await
 		.map_err(|Error| format!("model:setReadonly failed: {}", Error))?,
 		"readonly": IsReadonly,

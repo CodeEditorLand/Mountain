@@ -115,8 +115,7 @@ pub(crate) async fn Fn(
 				.app_data_dir()
 				.unwrap_or_else(|_| std::env::temp_dir());
 
-			if let Err(Error) = std::fs::create_dir_all(&Directory) {
-				dev_log!(
+			M!(std::fs::create_dir_all(&Directory) |> Best_Effort(|Error| dev_log!(
 					"cocoon",
 
 					"warn: [CocoonManagement] failed to create init data \
@@ -124,8 +123,7 @@ pub(crate) async fn Fn(
 					Directory.display(),
 
 					Error
-				);
-			}
+				)));
 
 			let File = Directory.join("CocoonInitData.json");
 
@@ -311,20 +309,16 @@ pub(crate) async fn Fn(
 					CocoonAddress
 				);
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
 						TelemetryInit.clone(),
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
 						"warn: [CocoonManagement] telemetry level init failed: {:?}",
 						Error
-					);
-				}
+					)));
 
 				// Like the language ids below, the level is resent across the
 				// handshake window so a dropped early notification cannot leave
@@ -338,22 +332,18 @@ pub(crate) async fn Fn(
 						))
 						.await;
 
-						if let Err(Error) =
-							crate::Vine::Client::Dispatch::SendNotification::Fn(
+						M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 								"ExtHostTelemetry$initializeTelemetryLevel"
 									.to_string(),
 								RetryTelemetry.clone(),
 							)
-							.await
-						{
-							dev_log!(
+							.await |> Best_Effort(|Error| dev_log!(
 								"cocoon",
 								"warn: [CocoonManagement] telemetry level \
 								 init retry failed: {:?}",
 								Error
-							);
-						}
+							)));
 					}
 				});
 

@@ -18,21 +18,18 @@ pub(crate) async fn Fn(
 
 	Payload:Value,
 ) {
-	if let Err(Error) = Provider
+	M!(Provider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
 			Method.to_string(),
 			Payload,
 		)
-		.await
-	{
-		dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 			"terminal",
 			"warn: [TerminalProvider] {} notify failed: {}",
 			Method,
 			Error
-		);
-	}
+		)));
 }
 
 use std::{

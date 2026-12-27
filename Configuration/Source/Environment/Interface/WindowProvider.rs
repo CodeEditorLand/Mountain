@@ -1069,7 +1069,7 @@ impl Window::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(State.BrowserTabs, Insert(ID.clone(), Stored));
 
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
 			json!({
@@ -1081,29 +1081,23 @@ impl Window::Trait for MountainEnvironment {
 				},
 			}),
 		)
-		.await
-		{
-			crate::dev_log!(
+		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
 				"warn: [WindowProvider] onDidOpenBrowserTab failed: {:?}",
 				Error
-			);
-		}
+			)));
 
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostBrowsers$onDidChangeActiveBrowserTab".to_string(),
 			json!({ "browserId": ID.clone() }),
 		)
-		.await
-		{
-			crate::dev_log!(
+		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
 				"warn: [WindowProvider] onDidChangeActiveBrowserTab failed: \
 				 {:?}",
 				Error
-			);
-		}
+			)));
 
 		Ok(Window::DTO::Session::BrowserTab::Struct {
 			ID,
@@ -1147,38 +1141,31 @@ impl Window::Trait for MountainEnvironment {
 					})
 				);
 
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
 						"ExtHostBrowsers$onDidChangeActiveBrowserTab"
 							.to_string(),
 						json!({ "browserId": Next.clone() }),
 					)
-					.await
-				{
-					crate::dev_log!(
+					.await |> Best_Effort(|Error| crate::dev_log!(
 						"cocoon",
 						"warn: [WindowProvider] \
 						 onDidChangeActiveBrowserTab failed: {:?}",
 						Error
-					);
-				}
+					)));
 			}
 		}
 
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),
 			json!({ "browserId": BrowserID }),
 		)
-		.await
-		{
-			crate::dev_log!(
+		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
 				"warn: [WindowProvider] onDidCloseBrowserTab failed: {:?}",
 				Error
-			);
-		}
+			)));
 
 		Ok(())
 	}

@@ -9,9 +9,8 @@
 pub fn Fn(Reply:&Value) -> Result<Vec<u8>, String> {
 	match Reply {
 		Value::String(Text) => {
-			STANDARD
-				.decode(Text)
-				.map_err(|Error| format!("invalid base64 reply: {}", Error))
+			M!((STANDARD
+				.decode(Text)) |> Context("invalid base64 reply"))
 		},
 
 		Value::Array(Items) => {

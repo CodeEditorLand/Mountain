@@ -78,11 +78,10 @@ pub fn Fn(app:&App) -> Result<(), String> {
 				String::from("tray icon: no embedded app icon")
 			})?;
 
-			TrayIconBuilder::with_id(TrayID::Const)
+			M!((TrayIconBuilder::with_id(TrayID::Const)
 				.icon(Icon)
 				.tooltip("Land")
-				.build(AppHandle)
-				.map_err(|Error| format!("tray build: {}", Error))?
+				.build(AppHandle)) |> Context("tray build"))?
 		},
 	};
 

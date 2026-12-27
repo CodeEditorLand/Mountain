@@ -43,7 +43,7 @@ pub async fn Fn(
 		.ok_or("Missing configuration value".to_string())?
 		.clone();
 
-	{
+	M!(({
 		let Eliminated:Arc<dyn Configuration::Provider::Trait> =
 			RunTime.Environment.Require();
 
@@ -56,8 +56,7 @@ pub async fn Fn(
 		Overrides::Struct::default(),
 		None,
 	)
-	.await
-	.map_err(|Error| format!("Failed to update configuration: {}", Error))?;
+	.await) |> Context("Failed to update configuration"))?;
 
 	dev_log!("config", "updated: {}", key);
 

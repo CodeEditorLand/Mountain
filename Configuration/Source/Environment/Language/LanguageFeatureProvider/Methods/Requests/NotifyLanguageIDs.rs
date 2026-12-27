@@ -45,21 +45,17 @@ impl MountainEnvironment {
 			feature = "ReactorBestEffort"
 		)))]
 		{
-			if let Err(Error) =
-				crate::Vine::Client::Dispatch::SendNotification::Fn(
+			M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
 					Wire.to_string(),
 					Payload,
 				)
-				.await
-			{
-				dev_log!(
+				.await |> Best_Effort(|Error| dev_log!(
 					"languages",
 					"warn: [LanguageFeatureProvider] {} notify failed: {:?}",
 					Wire,
 					Error
-				);
-			}
+				)));
 		}
 	}
 }

@@ -87,17 +87,14 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			// Clear the cache so panels aren't re-restored on the NEXT
 			// reload if the user didn't have them open this session.
-			if let Err(Error) = Environment
+			M!(Environment
 				.UpdateStorageValue(true, PanelStateKey.to_string(), None)
-				.await
-			{
-				dev_log!(
+				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
 					"warn: [CocoonManagement] failed to clear webview panel \
 					 cache: {:?}",
 					Error
-				);
-			}
+				)));
 		},
 
 		_ => {},

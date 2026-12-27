@@ -4,16 +4,13 @@ pub(in crate::IPC::ChannelServer) fn Fn(
 
 	Frame:Vec<u8>,
 ) {
-	if let Err(Error) = Transport
-		.Emit(Frame_Event, serde_json::json!(ChannelFrame { frame:Frame }))
-	{
-		dev_log!(
+	M!(Transport
+		.Emit(Frame_Event, serde_json::json!(ChannelFrame { frame:Frame })) |> Best_Effort(|Error| dev_log!(
 			"channel",
 			"warn: [ChannelServer] Failed to emit {}: {}",
 			Frame_Event,
 			Error
-		);
-	}
+		)));
 }
 
 use std::sync::Arc;

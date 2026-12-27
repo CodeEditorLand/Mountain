@@ -468,28 +468,24 @@ pub(crate) async fn Fn(
 	// `ExtHostLanguages.$acceptSyntaxHighlightingThemeChanged`; `themes:set`
 	// separately sends `$acceptActiveColorTheme` for the active theme kind.
 	if key == "workbench.colorTheme" {
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
 			"$acceptSyntaxHighlightingThemeChanged".to_string(),
 			json!({}),
 		)
-		.await
-		{
-			dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 				"config",
 				"warn: [ConfigurationProvider] \
 				 $acceptSyntaxHighlightingThemeChanged notify failed: {:?}",
 				Error
-			);
-		}
+			)));
 	}
 
 	// The ext-host inline-completions unification state reflects the
 	// `chat.extensionUnification.enabled` setting (vanilla also consults
 	// experiment assignments, which Mountain does not have).
 	if key == "chat.extensionUnification.enabled" {
-		if let Err(Error) =
-			crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
+		M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
 				Environment,
 
 				json!({
@@ -499,16 +495,13 @@ pub(crate) async fn Fn(
 			"modelUnification": false,
 		}),
 			)
-			.await
-		{
-			dev_log!(
+			.await |> Best_Effort(|Error| dev_log!(
 				"config",
 
 				"warn: [ConfigurationProvider] \
 				 acceptInlineCompletionsUnificationState failed: {}",
 				Error
-			);
-		}
+			)));
 	}
 
 	Ok(())

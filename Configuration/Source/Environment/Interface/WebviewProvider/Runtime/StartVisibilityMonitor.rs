@@ -59,19 +59,17 @@ pub(crate) fn Fn(
 				}
 			});
 
-			if let Err(Error) = Window.eval(if Paused {
+			M!(Window.eval(if Paused {
 				PauseScript::Fn()
 			} else {
 				ResumeScript::Fn()
-			}) {
-				dev_log!(
+			}) |> Best_Effort(|Error| dev_log!(
 					"extensions",
 					"warn: [WebviewProvider] pause/resume eval failed for {}: \
 					 {}",
 					HandleForTask,
 					Error
-				);
-			}
+				)));
 		}
 	});
 
@@ -146,19 +144,17 @@ pub(crate) async fn Fn(
 				})
 				.await;
 
-			if let Err(Error) = Window.eval(if Paused {
+			M!(Window.eval(if Paused {
 				PauseScript::Fn()
 			} else {
 				ResumeScript::Fn()
-			}) {
-				dev_log!(
+			}) |> Best_Effort(|Error| dev_log!(
 					"extensions",
 					"warn: [WebviewProvider] pause/resume eval failed for {}: \
 					 {}",
 					HandleForTask,
 					Error
-				);
-			}
+				)));
 		}
 	});
 

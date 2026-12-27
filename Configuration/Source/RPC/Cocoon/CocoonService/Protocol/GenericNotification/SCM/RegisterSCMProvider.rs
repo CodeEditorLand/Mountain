@@ -91,22 +91,19 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.InsertProvider(u64::from(Handle), ProviderDTO)
 		.await;
 
-	if let Err(Error) = Environment
+	M!(Environment
 		.CreateSourceControl(json!({
 			"handle": Handle,
 			"id": &SCMID,
 			"label": &Label,
 			"rootUri": &RootURIString,
 		}))
-		.await
-	{
-		dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 			"cocoon",
 			"warn: [CocoonService] register_scm_provider CreateSourceControl \
 			 failed: {}",
 			Error
-		);
-	}
+		)));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,

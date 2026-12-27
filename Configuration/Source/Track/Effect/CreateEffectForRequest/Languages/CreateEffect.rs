@@ -239,22 +239,18 @@ pub fn Fn<R:Runtime>(
 							"regexSource": Source,
 						}]);
 
-						if let Err(Error) =
-							crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn(
+						M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn(
 								&run_time.Environment,
 
 								Definitions,
 							)
-							.await
-						{
-							dev_log!(
+							.await |> Best_Effort(|Error| dev_log!(
 								"language-features",
 
 								"warn: [setLanguageConfiguration] setWordDefinitions failed: {}",
 
 								Error
-							);
-						}
+							)));
 					}
 				}
 

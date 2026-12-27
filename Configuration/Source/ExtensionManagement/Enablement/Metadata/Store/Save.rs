@@ -29,14 +29,12 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 		if fs::rename(&Temp, &Target).is_err() {
 			let _ = fs::remove_file(&Temp);
 
-			if let Err(Error) = fs::write(&Target, &Text) {
-				dev_log!(
+			M!(fs::write(&Target, &Text) |> Best_Effort(|Error| dev_log!(
 					"extensions",
 					"warn: [ExtensionMetadata] failed to write {}: {}",
 					Target.display(),
 					Error
-				);
-			}
+				)));
 		}
 	}
 }

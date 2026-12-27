@@ -3134,21 +3134,18 @@ pub async fn Fn(
 				};
 
 				if !URIValue.is_null() {
-					if let Err(Error) = crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::CloseNotebook::Fn(
+					M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::CloseNotebook::Fn(
 						&RunTime,
 
 						json!([{ "uri": URIValue }]),
 					)
-					.await
-					{
-						dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 							"ipc",
 
 							"warn: sky:notebook:closed effect failed: {}",
 
 							Error
-						);
-					}
+						)));
 				}
 
 				Ok(json!(null))

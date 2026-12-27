@@ -36,7 +36,7 @@ impl Struct {
 			},
 		};
 
-		if let Err(ErrorString) = DispatchRendererMethod::Fn(
+		M!(DispatchRendererMethod::Fn(
 			{
 				let Eliminated:&dyn RendererTransport = self.Transport.as_ref();
 
@@ -46,15 +46,12 @@ impl Struct {
 			ParametersValue,
 			None,
 		)
-		.await
-		{
-			dev_log!(
+		.await |> Best_Effort(|ErrorString| dev_log!(
 				"grpc",
 				"warn: [RendererService] Notification '{}' failed: {}",
 				MethodName,
 				ErrorString
-			);
-		}
+			)));
 	}
 }
 

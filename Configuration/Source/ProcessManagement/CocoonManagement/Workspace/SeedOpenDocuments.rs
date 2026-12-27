@@ -60,21 +60,17 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			{
-				if let Err(Error) =
-					crate::Vine::Client::Dispatch::SendNotification::Fn(
+				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						SideCarID.to_string(),
 						"$acceptModelAdded".to_string(),
 						Parameters,
 					)
-					.await
-				{
-					dev_log!(
+					.await |> Best_Effort(|Error| dev_log!(
 						"exthost",
 						"warn: [CocoonManagement] $acceptModelAdded seed \
 						 failed: {}",
 						Error
-					);
-				}
+					)));
 			}
 		}
 	}

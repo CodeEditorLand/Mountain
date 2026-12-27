@@ -65,13 +65,11 @@ pub(crate) async fn Fn(
 			};
 
 			if IsRelay {
-				if let Err(Error) = &Outcome {
-					dev_log!(
+				M!(&Outcome |> Best_Effort(|Error| dev_log!(
 						"exthost",
 						"warn: debug:startDebugging effect failed: {}",
 						Error
-					);
-				}
+					)));
 
 				Some(
 					super::ForwardToCocoon::Fn("debug", command, Arguments)
@@ -131,13 +129,11 @@ pub(crate) async fn Fn(
 			};
 
 			if IsRelay {
-				if let Err(Error) = &Outcome {
-					dev_log!(
+				M!(&Outcome |> Best_Effort(|Error| dev_log!(
 						"exthost",
 						"warn: debug:stopDebugging effect failed: {}",
 						Error
-					);
-				}
+					)));
 
 				Some(
 					super::ForwardToCocoon::Fn("debug", command, Arguments)

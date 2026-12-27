@@ -37,19 +37,16 @@ pub fn Fn(ToAdd:Vec<Value>, ToRemove:Vec<Value>, LanguageIDs:Vec<String>) {
 		// Push the refreshed language registry before activating: an extension
 		// that calls `vscode.languages.getLanguages()` during activation must
 		// see the installed/removed languages.
-		if let Err(Error) = crate::Vine::Client::Dispatch::SendNotification::Fn(
+		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			crate::Relay::Target::Const.to_string(),
 			"$acceptLanguageIds".to_string(),
 			json!({ "ids": LanguageIDs }),
 		)
-		.await
-		{
-			dev_log!(
+		.await |> Best_Effort(|Error| dev_log!(
 				"languages",
 				"warn: $acceptLanguageIds failed (non-fatal): {}",
 				Error
-			);
-		}
+			)));
 
 		// Only `onStartupFinished` is fired post-delta - the one event
 		// guaranteed to be already satisfied by the time user

@@ -31,17 +31,14 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		| "sessionEnd" | "start" | "stop" | "register" | "stopped" => {
 			let EventName = format!("sky://debug/{}", Suffix);
 
-			if let Err(Error) = Environment
+			M!(Environment
 				.ApplicationHandle
-				.emit_to("main", &EventName, &Params)
-			{
-				crate::dev_log!(
+				.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| crate::dev_log!(
 					"sky-emit",
 					"[SkyEmit] fail target=main channel={} error={}",
 					&EventName,
 					Error
-				);
-			}
+				)));
 		},
 
 		"session.stopped" => {
@@ -92,7 +89,7 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		let Environment = Environment.clone();
 
 		tauri::async_runtime::spawn(async move {
-			if let Err(Error) = Environment
+			M!(Environment
 				.SendNotificationToSideCar(
 					"cocoon-main".to_string(),
 					"$onDidChangeBreakpoints".to_string(),
@@ -102,14 +99,11 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 						"removed": Removed,
 					}),
 				)
-				.await
-			{
-				crate::dev_log!(
+				.await |> Best_Effort(|Error| crate::dev_log!(
 					"ipc",
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
 					Error
-				);
-			}
+				)));
 		});
 	}
 }
