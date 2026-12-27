@@ -9,13 +9,12 @@
 /// unreachable, answers a non-success status, or returns a body without
 /// `tag_name`.
 pub async fn Fn() -> Result<Value, String> {
-	let Response = reqwest::Client::builder()
+	let Response = M!((reqwest::Client::builder()
 		.user_agent(format!(
 			"Land/{}",
 			super::super::Contract::Current_Version::Fn()
 		))
-		.build()
-		.map_err(|Error| format!("update: client build failed: {Error}"))?
+		.build()) |> Context("update: client build failed"))?
 		.get(super::super::Contract::Feed::Const)
 		.send()
 		.await
@@ -30,10 +29,9 @@ pub async fn Fn() -> Result<Value, String> {
 		));
 	}
 
-	let Body:Value = Response
+	let Body:Value = M!((Response
 		.json()
-		.await
-		.map_err(|Error| format!("update: release body unreadable: {Error}"))?;
+		.await) |> Context("update: release body unreadable"))?;
 
 	let Tag = M!(Body |> Key("tag_name") |> Texted)
 		.ok_or_else(|| String::from("update: release body has no tag_name"))?;

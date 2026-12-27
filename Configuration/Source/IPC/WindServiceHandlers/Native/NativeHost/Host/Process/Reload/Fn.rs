@@ -80,9 +80,8 @@ pub async fn Fn(
 
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
-			Window
-				.eval("location.reload()")
-				.map_err(|E| format!("reload eval failed: {E}"))?;
+			M!((Window
+				.eval("location.reload()")) |> Context("reload eval failed"))?;
 		},
 
 		None => {},

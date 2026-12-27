@@ -142,11 +142,10 @@ pub async fn Fn(
 		));
 	}
 
-	let Bytes = Client::Fn()?
+	let Bytes = M!((Client::Fn()?
 		.get(&DownloadURL)
 		.send()
-		.await
-		.map_err(|Error| format!("gallery: download request failed: {Error}"))?
+		.await) |> Context("gallery: download request failed"))?
 		.bytes()
 		.await
 		.map_err(|Error| {
@@ -169,9 +168,8 @@ pub async fn Fn(
 			.join("cache")
 			.join("extensions");
 
-	tokio::fs::create_dir_all(&Directory)
-		.await
-		.map_err(|Error| format!("gallery: cache directory failed: {Error}"))?;
+	M!((tokio::fs::create_dir_all(&Directory)
+		.await) |> Context("gallery: cache directory failed"))?;
 
 	let Suffix = match Platform.as_str() {
 		"universal" | "" | "undefined" => String::new(),

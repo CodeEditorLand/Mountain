@@ -24,13 +24,12 @@ pub async fn Fn(Name:&str, URL:&str) -> Result<PathBuf, String> {
 
 	let Target = Directory.join(&SafeName);
 
-	let Response = reqwest::Client::builder()
+	let Response = M!((reqwest::Client::builder()
 		.user_agent(format!(
 			"Land/{}",
 			super::super::Contract::Current_Version::Fn()
 		))
-		.build()
-		.map_err(|Error| format!("update: client build failed: {Error}"))?
+		.build()) |> Context("update: client build failed"))?
 		.get(URL)
 		.send()
 		.await

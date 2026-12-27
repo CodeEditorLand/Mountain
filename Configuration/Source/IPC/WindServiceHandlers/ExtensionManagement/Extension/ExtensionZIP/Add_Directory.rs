@@ -22,8 +22,7 @@ pub(super) fn Fn(
 				Directory.display()
 			)
 		})?
-		.collect::<Result<Vec<_>, _>>()
-		.map_err(|Error| format!("extensions:zip: entry failed: {Error}"))?;
+		.collect::<Result<Vec<_>, _>>M!((()) |> Context("extensions:zip: entry failed"))?;
 
 	Entries.sort_by_key(|Entry| Entry.file_name());
 

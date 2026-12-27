@@ -84,7 +84,7 @@ pub async fn Fn(
 		Pattern
 	);
 
-	RunTime
+	M!((RunTime
 		.Environment
 		.RegisterWatcher(
 			Handle.clone(),
@@ -92,8 +92,7 @@ pub async fn Fn(
 			IsRecursive,
 			Pattern,
 		)
-		.await
-		.map_err(|E| format!("file:watch: {E}"))?;
+		.await) |> Context("file:watch"))?;
 
 	Ok(json!(Handle))
 }

@@ -92,8 +92,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	Summary.Research_Files = Research;
 
 	Summary.Research_Deps = super::Scan::Deps_Of::Fn(
-		&std::fs::read_to_string(MountainRoot.join("Cargo.toml"))
-			.map_err(|Error| format!("boundary: Cargo.toml: {Error}"))?,
+		&M!((std::fs::read_to_string(MountainRoot.join("Cargo.toml"))) |> Context("boundary: Cargo.toml"))?,
 	);
 
 	for Name in ["Classification.json", "RouteState.json"] {
@@ -102,10 +101,9 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		}
 	}
 
-	let Surfaces = std::fs::read_to_string(
+	let Surfaces = M!((std::fs::read_to_string(
 		Configuration.join("Generated").join("Water").join("Surfaces.rs"),
-	)
-	.map_err(|Error| format!("boundary: Surfaces.rs: {Error}"))?;
+	)) |> Context("boundary: Surfaces.rs"))?;
 
 	Summary.Generated_Rows = Surfaces.matches("Provider: \"").count();
 
@@ -220,8 +218,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		.count();
 
 	Summary.Plane_Declared =
-		std::fs::read_to_string(MountainRoot.join("README.md"))
-			.map_err(|Error| format!("boundary: README.md: {Error}"))?
+		M!((std::fs::read_to_string(MountainRoot.join("README.md"))) |> Context("boundary: README.md"))?
 			.contains("Product plane");
 
 	let Classified = Gate::Route_Classified::Fn(WaterDir)?;

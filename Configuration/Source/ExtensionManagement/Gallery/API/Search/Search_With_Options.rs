@@ -54,11 +54,10 @@ pub async fn Fn(
 		Effective_SortOrder = "asc";
 	}
 
-	let mut Endpoint = url::Url::parse(&format!(
+	let mut Endpoint = M!((url::Url::parse(&format!(
 		"{}/-/search",
 		Common::Probe::Gallery::Service
-	))
-	.map_err(|Error| format!("gallery: invalid search URL: {Error}"))?;
+	))) |> Context("gallery: invalid search URL"))?;
 
 	{
 		let mut Pairs = Endpoint.query_pairs_mut();
@@ -91,10 +90,9 @@ pub async fn Fn(
 		return Err(format!("gallery: search answered {}", Response.status()));
 	}
 
-	let Body:Value = Response
+	let Body:Value = M!((Response
 		.json()
-		.await
-		.map_err(|Error| format!("gallery: search body unreadable: {Error}"))?;
+		.await) |> Context("gallery: search body unreadable"))?;
 
 	let Entries = Body
 		.get("extensions")

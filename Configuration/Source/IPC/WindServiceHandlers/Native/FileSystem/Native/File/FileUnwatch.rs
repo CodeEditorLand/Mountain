@@ -71,11 +71,10 @@ pub async fn Fn(
 
 	dev_log!("filewatcher", "file:unwatch handle={}", Token);
 
-	RunTime
+	M!((RunTime
 		.Environment
 		.UnregisterWatcher(Token)
-		.await
-		.map_err(|E| format!("file:unwatch: {E}"))?;
+		.await) |> Context("file:unwatch"))?;
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

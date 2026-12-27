@@ -38,10 +38,9 @@ pub async fn Fn(
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let content_bytes = decode_content(
+	let content_bytes = M!((decode_content(
 		Arguments.get(1).ok_or("Missing file content".to_string())?,
-	)
-	.map_err(|error| format!("Failed to write binary file: {error}"))?;
+	)) |> Context("Failed to write binary file"))?;
 
 	let content_len = content_bytes.len();
 

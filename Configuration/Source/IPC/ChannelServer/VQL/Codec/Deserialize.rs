@@ -24,8 +24,7 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 			*Pos += Length;
 
 			Ok(Value::String(
-				std::str::from_utf8(Slice)
-					.map_err(|Error| format!("vql: invalid utf8: {Error}"))?
+				M!((std::str::from_utf8(Slice)) |> Context("vql: invalid utf8"))?
 					.to_string(),
 			))
 		},
@@ -69,9 +68,7 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 			Ok(Value::Object({
 				let Eliminated:serde_json::Value =
-					serde_json::from_str(std::str::from_utf8(Slice).map_err(
-						|Error| format!("vql: invalid object utf8: {Error}"),
-					)?)
+					serde_json::from_str(M!((std::str::from_utf8(Slice)) |> Context("vql: invalid object utf8"))?)
 					.map_err(|Error| {
 						format!("vql: invalid object json: {Error}")
 					})?;

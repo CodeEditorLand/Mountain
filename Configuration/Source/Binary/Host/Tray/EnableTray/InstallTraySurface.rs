@@ -40,11 +40,10 @@ pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
 
 	let Separator = M!((PredefinedMenuItem::separator(AppHandle)) |> Context("tray separator"))?;
 
-	Tray.set_menu(Some(M!((Menu::with_items(
+	M!((Tray.set_menu(Some(M!((Menu::with_items(
 			AppHandle,
 			&[&ShowItem, &HideItem, &Separator, &QuitItem],
-		)) |> Context("tray menu"))?))
-		.map_err(|Error| format!("tray set_menu: {}", Error))?;
+		)) |> Context("tray menu"))?))) |> Context("tray set_menu"))?;
 
 	M!((Tray.set_tooltip(Some("Land"))) |> Context("tray set_tooltip"))?;
 

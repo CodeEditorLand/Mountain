@@ -44,9 +44,8 @@ pub fn Fn(
 
 	State.SetZoomLevel(Level)?;
 
-	Window
-		.set_zoom(1.2f64.powf(Level))
-		.map_err(|Error| format!("window:setZoom: {Error}"))?;
+	M!((Window
+		.set_zoom(1.2f64.powf(Level))) |> Context("window:setZoom"))?;
 
 	RunTime.Environment.ApplicationState.Workspace.SetWindowState(State);
 
@@ -84,9 +83,8 @@ pub async fn Fn(
 
 	State.SetZoomLevel(Level)?;
 
-	Window
-		.set_zoom(1.2f64.powf(Level))
-		.map_err(|Error| format!("window:setZoom: {Error}"))?;
+	M!((Window
+		.set_zoom(1.2f64.powf(Level))) |> Context("window:setZoom"))?;
 
 	RunTime.Environment.ApplicationState.Workspace.SetWindowState(State).await;
 

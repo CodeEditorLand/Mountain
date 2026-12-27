@@ -10,8 +10,7 @@
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Path = ArgString(Arguments, 0);
 
-	let Disks = sysinfo::Disks::new_with_refreshed_list()
-		.map_err(|Error| format!("disks: {Error}"))?;
+	let Disks = M!((sysinfo::Disks::new_with_refreshed_list()) |> Context("disks"))?;
 
 	let mut Best:Option<(usize, u64)> = None;
 

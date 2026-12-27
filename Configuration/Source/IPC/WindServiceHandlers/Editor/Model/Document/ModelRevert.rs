@@ -34,11 +34,10 @@ pub async fn Fn(
 		.to_owned();
 
 	Ok(json!({
-		"reverted": RunTime
+		"reverted": M!((RunTime
 		.Environment
 		.RevertDocument(&M!((url::Url::parse(&URI)) |> Context("model:revert invalid uri"))?)
-		.await
-		.map_err(|Error| format!("model:revert failed: {}", Error))?,
+		.await) |> Context("model:revert failed"))?,
 		"uri": URI,
 	}))
 }

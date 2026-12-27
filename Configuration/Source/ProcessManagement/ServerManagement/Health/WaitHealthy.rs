@@ -18,10 +18,9 @@
 /// Returns the last request error or `health timeout after <n>s` when the
 /// server never answers.
 pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
-	let Client = reqwest::Client::builder()
+	let Client = M!((reqwest::Client::builder()
 		.timeout(Duration::from_millis(1000))
-		.build()
-		.map_err(|Error| format!("http client: {Error}"))?;
+		.build()) |> Context("http client"))?;
 
 	let Deadline = Instant::now() + Timeout;
 
