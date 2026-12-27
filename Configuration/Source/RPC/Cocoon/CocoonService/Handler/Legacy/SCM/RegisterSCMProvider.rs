@@ -13,9 +13,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: registers a
-//!   `ProviderType::Enum::SourceControl` provider for `Request.scm_id` (handle
-//!   is the 31-multiplier hash of `scm_id`, selector `[{"scmID": <scm_id>}]`,
-//!   options `{"scmID": <scm_id>}`, sidecar `"cocoon-main"`), then calls
+//!   `ProviderType::Enum::SourceControl` provider for `Request.scmid` (handle
+//!   is the 31-multiplier hash of `scmid`, selector `[{"scmID": <scmid>}]`,
+//!   options `{"scmID": <scmid>}`, sidecar `"cocoon-main"`), then calls
 //!   `Environment.CreateSourceControl` with `{extensionId, handle, id, label,
 //!   rootUri: null}` and replies `Empty`.
 //! - Refuses `CreateSourceControl` failures by logging a warning and emitting
@@ -26,7 +26,7 @@
 //!
 //! - Does not report trait or emission failure to the caller; gRPC always sees
 //!   `Ok(Empty)`.
-//! - Does not validate `Request.scm_id`; an empty id hashes to handle 0.
+//! - Does not validate `Request.scmid`; an empty id hashes to handle 0.
 //! - Does not deduplicate providers.
 //! - The renderer emit goes through `IPC::SkyEmit::LogSkyEmit`, which logs the
 //!   outcome and counts it with a bounded failed-emit gap under
@@ -42,11 +42,11 @@ pub async fn Fn(
 	dev_log!(
 		"cocoon",
 		"[CocoonService] Registering SCM provider: {}",
-		Request.scm_id
+		Request.scmid
 	);
 
 	let Handle = Request
-		.scm_id
+		.scmid
 		.as_bytes()
 		.iter()
 		.fold(0u32, |Acc, B| Acc.wrapping_mul(31).wrapping_add(*B as u32));
@@ -56,11 +56,11 @@ pub async fn Fn(
 
 		Handle,
 
-		Options:Some(json!({ "scmID": Request.scm_id })),
+		Options:Some(json!({ "scmID": Request.scmid })),
 
 		ProviderType:ProviderType::Enum::SourceControl,
 
-		Selector:json!([{ "scmID": Request.scm_id }]),
+		Selector:json!([{ "scmID": Request.scmid }]),
 
 		SideCarIdentifier:"cocoon-main".to_string(),
 	};
@@ -87,8 +87,8 @@ pub async fn Fn(
 		.CreateSourceControl(json!({
 			"extensionId": Request.extension_id,
 			"handle": Handle,
-			"id": Request.scm_id,
-			"label": Request.scm_id,
+			"id": Request.scmid,
+			"label": Request.scmid,
 			"rootUri": null,
 		}))
 		.await
@@ -106,7 +106,7 @@ pub async fn Fn(
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&Service.Environment.ApplicationHandle,
 				"sky://scm/register",
-				json!({ "extensionId": Request.extension_id, "scmID": Request.scm_id }),
+				json!({ "extensionId": Request.extension_id, "scmID": Request.scmid }),
 			);
 		},
 	}
