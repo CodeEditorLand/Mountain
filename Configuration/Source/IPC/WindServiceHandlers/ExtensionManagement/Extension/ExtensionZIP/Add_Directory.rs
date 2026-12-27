@@ -15,14 +15,14 @@ pub(super) fn Fn(
 ) -> Result<(), String> {
 	// `read_dir` yields filesystem order; sort by name so the archive's entry
 	// order is deterministic across filesystems and platforms.
-	let mut Entries:Vec<std::fs::DirEntry> = std::fs::read_dir(Directory)
+	let mut Entries:Vec<std::fs::DirEntry> = M!((std::fs::read_dir(Directory)
 		.map_err(|Error| {
 			format!(
 				"extensions:zip: reading {} failed: {Error}",
 				Directory.display()
 			)
 		})?
-		.collect::<Result<Vec<_>, _>>M!((()) |> Context("extensions:zip: entry failed"))?;
+		.collect::<Result<Vec<_>, _>>()) |> Context("extensions:zip: entry failed"))?;
 
 	Entries.sort_by_key(|Entry| Entry.file_name());
 
