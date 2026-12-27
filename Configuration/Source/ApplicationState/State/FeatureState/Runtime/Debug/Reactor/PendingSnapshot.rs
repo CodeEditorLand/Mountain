@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingSnapshot: PendingSnapshot
 
-use std::collections::HashSet;
+use bbtree::unsync::BBTreeSet;
 
 /// Immutable snapshot of the pending DAP request ids and the next sequence.
 ///
@@ -10,7 +10,7 @@ use std::collections::HashSet;
 #[derive(Clone, Debug)]
 pub struct PendingSnapshot {
 	/// Pending awaited DAP responses keyed by request `seq`.
-	pub PendingDapRequests:HashSet<u64>,
+	pub PendingDapRequests:BBTreeSet<u64>,
 
 	/// Next DAP request sequence that `NextSequence` will allocate.
 	pub NextDapSeq:u64,

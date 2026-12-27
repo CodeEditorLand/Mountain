@@ -158,7 +158,7 @@
 //!   waiter fallback; AI settings-search cancellation reaches the in-flight
 //!   `$startSearch` request; `MainThreadNotebooks` handles unknown-document
 //!   `createExecution` and `editType` 3 `executionSummary`; the native explorer
-//!   provider is gone; and the placeholder RPC modules are marked legacy.
+//!   provider is gone; and the removed placeholder RPC modules stay absent.
 //!
 //! ## Limits
 //!

@@ -17,11 +17,11 @@
 
 /// Returns the process-wide per-run problem-matcher results map.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn()
--> &'static Mutex<HashMap<u64, Value>> {
+-> &'static Mutex<bbtree::unsync::BBTreeMap<u64, Value>> {
 	super::TaskProblemResultsStorage::Static
-		.get_or_init(|| Mutex::new(HashMap::new()))
+		.get_or_init(|| Mutex::new(bbtree::unsync::BBTreeMap::new()))
 }
 
-use std::{collections::HashMap, sync::Mutex};
+use std::sync::Mutex;
 
 use serde_json::Value;

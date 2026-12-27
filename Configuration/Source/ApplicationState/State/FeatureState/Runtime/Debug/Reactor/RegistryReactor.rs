@@ -1,12 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistryReactor: RegistryReactor
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
 use serde_json::Value;
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	RegistryCommand::RegistryCommand,
@@ -27,21 +29,21 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 pub struct RegistryReactor {
 	/// Latest debug configuration provider per debug type.
 	DebugConfigurationProviders:
-		BTreeMap<String, DebugConfigurationProviderRegistration>,
+		BBTreeMap<String, DebugConfigurationProviderRegistration>,
 
 	/// Ordered configuration provider lists per debug type.
 	DebugConfigurationProviderLists:
-		BTreeMap<String, Vec<DebugConfigurationProviderRegistration>>,
+		BBTreeMap<String, Vec<DebugConfigurationProviderRegistration>>,
 
 	/// Debug adapter descriptor factories keyed by debug type.
 	DebugAdapterDescriptorFactories:
-		BTreeMap<String, DebugAdapterDescriptorFactoryRegistration>,
+		BBTreeMap<String, DebugAdapterDescriptorFactoryRegistration>,
 
 	/// Provided configuration caches keyed by debug type.
-	ProvidedConfigurations:BTreeMap<String, Value>,
+	ProvidedConfigurations:BBTreeMap<String, Value>,
 
 	/// Resolved configuration caches keyed by debug type.
-	ResolvedConfigurations:BTreeMap<String, Value>,
+	ResolvedConfigurations:BBTreeMap<String, Value>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
 	Snapshot:Latest<Arc<RegistrySnapshot>>,

@@ -1,18 +1,18 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Cache: leaf
 
 /// Returns the process-wide cache map.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Entry>> {
-	static Store:OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Entry>> {
+	static Store:OnceLock<Mutex<BBTreeMap<String, Entry>>> = OnceLock::new();
 
-	Store.get_or_init(|| Mutex::new(HashMap::new()))
+	Store.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 use std::{
-	collections::HashMap,
 	sync::{Mutex, OnceLock},
 	time::Instant,
 };
 
+use bbtree::unsync::BBTreeMap;
 use super::{
 	super::Operations::{
 		Clear::Fn as Clear,

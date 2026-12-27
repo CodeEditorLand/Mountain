@@ -17,7 +17,9 @@
 //! - Values are `Arc`-shared so a new snapshot shares every unchanged entry
 //!   with previous snapshots.
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::{
 	DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
@@ -31,16 +33,16 @@ use crate::ApplicationState::{
 #[derive(Clone, Default)]
 pub struct Struct {
 	/// Active webviews organized by id.
-	pub ActiveWebviews:BTreeMap<String, Arc<WebviewStateDTO>>,
+	pub ActiveWebviews:BBTreeMap<String, Arc<WebviewStateDTO>>,
 
 	/// Webview view providers keyed by view id.
-	pub ViewProviders:BTreeMap<String, Arc<WebviewProviderRegistration>>,
+	pub ViewProviders:BBTreeMap<String, Arc<WebviewProviderRegistration>>,
 
 	/// Webview panel serializers keyed by view type.
-	pub Serializers:BTreeMap<String, Arc<WebviewProviderRegistration>>,
+	pub Serializers:BBTreeMap<String, Arc<WebviewProviderRegistration>>,
 
 	/// Per-panel runtime state keyed by handle.
-	pub Runtime:BTreeMap<String, Arc<WebviewRuntime>>,
+	pub Runtime:BBTreeMap<String, Arc<WebviewRuntime>>,
 }
 
 impl Struct {

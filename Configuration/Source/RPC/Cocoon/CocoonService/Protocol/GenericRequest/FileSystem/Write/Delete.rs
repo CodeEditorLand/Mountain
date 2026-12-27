@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: removes `path`
-//!   (object), a bare string, or the first positional URI with `remove_dir_all`
-//!   when it is a directory, otherwise `remove_file`.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   removes `path` (object), a bare string, or the first positional URI
+//!   through `Environment::Delete`, honouring the `recursive` (default `true`)
+//!   and `useTrash` (default `false`) options.
 //! - A path with a non-`file` URI scheme is forwarded to the extension-host
 //!   provider through `Bridge::Delete::Fn` with `{recursive, useTrash}` (both
 //!   default to `true`/`false`, matching the local recursive delete); an
@@ -16,14 +17,22 @@
 //!
 //! ## Limits
 //!
-//! - Checks `is_dir` before deleting; a path that changes type in between is
-//!   handled by the chosen call and may fail.
 //! - A missing `path` defaults to `""` (mechanism: `Parameters::Path::Fn`).
 //! - Does not distinguish a missing path from another I/O error.
 
 /// Delete a file, or a directory tree, at the request's path.
-pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn Fn(
+	RequestID:u64,
+	Params:Value,
+	Environment:&MountainEnvironment,
+) -> Response<GenericResponse> {
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);
+
+	let Recursive =
+		super::super::ProviderForward::Flag::Fn(&Params, "recursive", true);
+
+	let UseTrash =
+		super::super::ProviderForward::Flag::Fn(&Params, "useTrash", false);
 
 	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&Raw) {
 		let Registration = match Bridge::RegistrationFor::Fn(&Scheme) {
@@ -37,12 +46,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 				);
 			},
 		};
-
-		let Recursive =
-			super::super::ProviderForward::Flag::Fn(&Params, "recursive", true);
-
-		let UseTrash =
-			super::super::ProviderForward::Flag::Fn(&Params, "useTrash", false);
 
 		return match Bridge::Delete::Fn(
 			&Registration,
@@ -65,11 +68,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	let Path = crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Raw);
 
-	match match Path.is_dir() {
-		true => tokio::fs::remove_dir_all(&Path).await,
-
-		false => tokio::fs::remove_file(&Path).await,
-	} {
+	match Environment.Delete(&Path, Recursive, UseTrash).await {
 		Ok(()) => super::super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
@@ -84,6 +83,10 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 use serde_json::Value;
 use tonic::Response;
+use Common::FileSystem::Writer::Trait as _;
 use Vine::Generated::GenericResponse;
 
-use crate::Environment::FileSystemProvider::{Bridge, Registry};
+use crate::Environment::{
+	FileSystemProvider::{Bridge, Registry},
+	MountainEnvironment::MountainEnvironment,
+};

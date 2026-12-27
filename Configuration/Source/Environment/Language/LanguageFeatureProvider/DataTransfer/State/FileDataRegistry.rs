@@ -1,11 +1,10 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::State::FileDataRegistry: leaf
 
 /// The process-local paste/drop file-data cache.
-pub(crate) static Const:LazyLock<Mutex<BTreeMap<FileKey, Vec<u8>>>> =
-	LazyLock::new(|| Mutex::new(BTreeMap::new()));
+pub(crate) static Const:LazyLock<Mutex<bbtree::unsync::BBTreeMap<FileKey, Vec<u8>>>> =
+	LazyLock::new(|| Mutex::new(bbtree::unsync::BBTreeMap::new()));
 
 use std::{
-	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
 

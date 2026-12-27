@@ -10,8 +10,10 @@
 //! - Does not lock or mutate the map; callers own locking.
 
 /// Returns the process-wide running-task map, creating it on first use.
-pub(super) fn Fn() -> &'static Mutex<HashMap<u64, u32>> {
-	super::RunningTasks::Static.get_or_init(|| Mutex::new(HashMap::new()))
+pub(super) fn Fn() -> &'static Mutex<bbtree::unsync::BBTreeMap<u64, u32>> {
+	super::RunningTasks::Static.get_or_init(|| {
+		Mutex::new(bbtree::unsync::BBTreeMap::new())
+	})
 }
 
-use std::{collections::HashMap, sync::Mutex};
+use std::sync::Mutex;

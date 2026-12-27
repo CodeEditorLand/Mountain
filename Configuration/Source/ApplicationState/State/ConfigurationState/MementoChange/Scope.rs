@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoChange::Scope: memento scope
 
 /// Memento storage scope that owns a key.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Enum {
 	/// Global (application-wide) memento storage.
 	Global,

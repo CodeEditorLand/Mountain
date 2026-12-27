@@ -9,10 +9,10 @@
 //!   resources and marker lists with previous snapshots.
 
 /// Immutable diagnostics snapshot keyed by owner then resource URI.
-pub type Type = std::collections::BTreeMap<
+pub type Type = bbtree::unsync::BBTreeMap<
 	String,
 	std::sync::Arc<
-		std::collections::HashMap<String, std::sync::Arc<Vec<MarkerDataDTO>>>,
+		bbtree::unsync::BBTreeMap<String, std::sync::Arc<Vec<MarkerDataDTO>>>,
 	>,
 >;
 

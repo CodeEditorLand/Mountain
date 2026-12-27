@@ -1,11 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::TypeKeyReactor: TypeKeyReactor
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+use bbtree::unsync::BBTreeSet;
 
 use super::{TypeKeyCommand::Command, TypeKeySnapshot::Type as SnapshotSet};
 
@@ -17,7 +18,7 @@ use super::{TypeKeyCommand::Command, TypeKeySnapshot::Type as SnapshotSet};
 /// that awaits the reply can immediately observe it.
 pub struct TypeKeyReactor {
 	/// The known type keys owned by this actor.
-	KnownTypeKeys:HashSet<String>,
+	KnownTypeKeys:BBTreeSet<String>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
 	Snapshot:Latest<Arc<SnapshotSet>>,

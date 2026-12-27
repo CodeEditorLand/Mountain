@@ -143,14 +143,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		id:String,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		match self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions
-			.read(&id, |_, Extension| Extension.clone())
-		{
-			Some(extension_dto) => {
+		match ResolveScannedExtension(
+			&self.ApplicationState.Extension.ScannedExtensions,
+			&id,
+		) {
+			Some((_, extension_dto)) => {
 				// Convert ExtensionDescriptionStateDTO back to JSON Value
 				let mut extension_value = serde_json::Map::new();
 
@@ -346,30 +343,13 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		ExtensionID:String,
 	) -> Result<Option<Value>, Error_Common::Enum> {
-		let Extension = match self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions
-			.read(&ExtensionID, |_, Extension| Extension.clone())
-		{
-			Some(Extension) => Extension,
+		let (ResolvedID, Extension) = match ResolveScannedExtension(
+			&self.ApplicationState.Extension.ScannedExtensions,
+			&ExtensionID,
+		) {
+			Some(Found) => Found,
 
-			None => {
-				match self
-					.ApplicationState
-					.Extension
-					.ScannedExtensions
-					.ScannedExtensions
-					.range_cloned::<String, _>(..)
-					.into_iter()
-					.find(|(Key, _)| Key.eq_ignore_ascii_case(&ExtensionID))
-				{
-					Some((_, Extension)) => Extension,
-
-					None => return Ok(None),
-				}
-			},
+			None => return Ok(None),
 		};
 
 		let mut Manifest =
@@ -405,7 +385,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		if let Some(Metadata) =
 			crate::ExtensionManagement::Enablement::Metadata::Record::Get::Fn(
-				&ExtensionID,
+				&ResolvedID,
 			) {
 			if let (Some(Target), Some(Source)) =
 				(Manifest.as_object_mut(), Metadata.as_object())
@@ -416,7 +396,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			}
 		}
 
-		if let Some(Metadata) = ExtensionMetadata::Get(&ExtensionID) {
+		if let Some(Metadata) = ExtensionMetadata::Get(&ResolvedID) {
 			if let (Some(Target), Some(Source)) =
 				(Manifest.as_object_mut(), Metadata.as_object())
 			{
@@ -444,21 +424,21 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		ExtensionID:String,
 	) -> Result<Value, Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions
-			.read(&ExtensionID, |_, _| true)
-			.unwrap_or(false)
-		{
-			return Err(Error_Common::Enum::FeatureNotAvailable {
-				FeatureName:format!(
-					"ExtensionManagement::ActivateExtension('{}')",
-					ExtensionID
-				),
-			});
-		}
+		let ExtensionID = match ResolveScannedExtension(
+			&self.ApplicationState.Extension.ScannedExtensions,
+			&ExtensionID,
+		) {
+			Some((ResolvedID, _)) => ResolvedID,
+
+			None => {
+				return Err(Error_Common::Enum::FeatureNotAvailable {
+					FeatureName:format!(
+						"ExtensionManagement::ActivateExtension('{}')",
+						ExtensionID
+					),
+				});
+			},
+		};
 
 		let Registry =
 			&self.ApplicationState.Feature.MainThread.Services.Extensions;
@@ -672,21 +652,21 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		ExtensionID:String,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions
-			.read(&ExtensionID, |_, _| true)
-			.unwrap_or(false)
-		{
-			return Err(Error_Common::Enum::FeatureNotAvailable {
-				FeatureName:format!(
-					"ExtensionManagement::DeactivateExtension('{}')",
-					ExtensionID
-				),
-			});
-		}
+		let ExtensionID = match ResolveScannedExtension(
+			&self.ApplicationState.Extension.ScannedExtensions,
+			&ExtensionID,
+		) {
+			Some((ResolvedID, _)) => ResolvedID,
+
+			None => {
+				return Err(Error_Common::Enum::FeatureNotAvailable {
+					FeatureName:format!(
+						"ExtensionManagement::DeactivateExtension('{}')",
+						ExtensionID
+					),
+				});
+			},
+		};
 
 		let Registry =
 			&self.ApplicationState.Feature.MainThread.Services.Extensions;
@@ -862,21 +842,21 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 
 		Enabled:bool,
 	) -> Result<(), Error_Common::Enum> {
-		if !self
-			.ApplicationState
-			.Extension
-			.ScannedExtensions
-			.ScannedExtensions
-			.read(&ExtensionID, |_, _| true)
-			.unwrap_or(false)
-		{
-			return Err(Error_Common::Enum::FeatureNotAvailable {
-				FeatureName:format!(
-					"ExtensionManagement::SetExtensionEnabled('{}')",
-					ExtensionID
-				),
-			});
-		}
+		let ExtensionID = match ResolveScannedExtension(
+			&self.ApplicationState.Extension.ScannedExtensions,
+			&ExtensionID,
+		) {
+			Some((ResolvedID, _)) => ResolvedID,
+
+			None => {
+				return Err(Error_Common::Enum::FeatureNotAvailable {
+					FeatureName:format!(
+						"ExtensionManagement::SetExtensionEnabled('{}')",
+						ExtensionID
+					),
+				});
+			},
+		};
 
 		let Lower = ExtensionID.to_lowercase();
 
@@ -917,6 +897,28 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 		let _ = ExtensionMetadata::Merge(&ExtensionID, &Metadata).await;
 
 		Ok(())
+	}
+}
+
+/// Resolves `ID` to the scanned extension entry, preferring an exact map key
+/// and falling back to an ASCII-case-insensitive match. VS Code treats
+/// extension identifiers as case-insensitive, while the scanner keys entries
+/// by the manifest's identifier casing.
+fn ResolveScannedExtension(
+	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+	ID:&str,
+) -> Option<(String, ExtensionDescriptionStateDTO)> {
+	match Scanned
+		.ScannedExtensions
+		.read(ID, |Key, Extension| (Key.clone(), Extension.clone()))
+	{
+		Some(Found) => Some(Found),
+
+		None => Scanned
+			.ScannedExtensions
+			.range_cloned::<String, _>(..)
+			.into_iter()
+			.find(|(Key, _)| Key.eq_ignore_ascii_case(ID)),
 	}
 }
 
@@ -1003,3 +1005,47 @@ use super::super::{
 	Helpers::ActivationNowMillis::Fn as ActivationNowMillis,
 	Types::MountainEnvironment::Struct as MountainEnvironment,
 };
+
+#[cfg(all(test, not(feature = "ReactorExtensionState")))]
+mod Test {
+	use super::ResolveScannedExtension;
+
+	use crate::ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
+		State::ExtensionState::ScannedExtensions::Struct as ScannedExtensions,
+	};
+
+	fn Extension(Identifier:&str) -> ExtensionDescriptionStateDTO {
+		serde_json::from_value(serde_json::json!({
+			"identifier": { "value": Identifier },
+			"name": "Test",
+			"publisher": "acme",
+			"version": "1.0.0",
+		}))
+		.expect("extension DTO")
+	}
+
+	#[test]
+	fn resolve_scanned_extension_matches_identifier_case_insensitively() {
+		let State = ScannedExtensions::default();
+
+		State.AddOrUpdate(
+			"Acme.MixedCase".to_string(),
+			Extension("Acme.MixedCase"),
+		);
+
+		assert_eq!(
+			ResolveScannedExtension(&State, "acme.mixedcase")
+				.map(|(Key, _)| Key),
+			Some("Acme.MixedCase".to_string())
+		);
+
+		assert_eq!(
+			ResolveScannedExtension(&State, "Acme.MixedCase")
+				.map(|(Key, _)| Key),
+			Some("Acme.MixedCase".to_string())
+		);
+
+		assert!(ResolveScannedExtension(&State, "acme.missing").is_none());
+	}
+}

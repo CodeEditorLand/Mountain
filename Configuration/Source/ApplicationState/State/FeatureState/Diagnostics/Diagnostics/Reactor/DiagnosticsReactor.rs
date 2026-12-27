@@ -1,11 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Reactor::DiagnosticsReactor: DiagnosticsReactor
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+use bbtree::unsync::BBTreeMap;
 
 use super::{Command::Command, Snapshot::Type as SnapshotMap};
 use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
@@ -50,7 +51,7 @@ impl Reactor for DiagnosticsReactor {
 				self.Map.insert(
 					owner,
 					Arc::new({
-						let Eliminated:HashMap<
+						let Eliminated:BBTreeMap<
 							String,
 							Arc<Vec<MarkerDataDTO>>,
 						> = diagnostics
@@ -81,7 +82,7 @@ impl Reactor for DiagnosticsReactor {
 				Arc::make_mut(
 					self.Map
 						.entry(owner)
-						.or_insert_with(|| Arc::new(HashMap::new())),
+						.or_insert_with(|| Arc::new(BBTreeMap::new())),
 				)
 				.insert(resource, Arc::new(markers));
 

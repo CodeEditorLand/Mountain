@@ -205,17 +205,25 @@ pub async fn Fn(
 	let Response = Ok(match Route {
 		Enum::FSReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
 
-		Enum::FSWriteFile => FileSystem::WriteFile::Fn(RequestID, Params).await,
+		Enum::FSWriteFile => {
+			FileSystem::WriteFile::Fn(RequestID, Params, Environment).await
+		},
 
 		Enum::FSStat => FileSystem::Stat::Fn(RequestID, Params).await,
 
 		Enum::FSReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
 
-		Enum::FSCreateDir => FileSystem::CreateDir::Fn(RequestID, Params).await,
+		Enum::FSCreateDir => {
+			FileSystem::CreateDir::Fn(RequestID, Params, Environment).await
+		},
 
-		Enum::FSDelete => FileSystem::Delete::Fn(RequestID, Params).await,
+		Enum::FSDelete => {
+			FileSystem::Delete::Fn(RequestID, Params, Environment).await
+		},
 
-		Enum::FSRename => FileSystem::Rename::Fn(RequestID, Params).await,
+		Enum::FSRename => {
+			FileSystem::Rename::Fn(RequestID, Params, Environment).await
+		},
 
 		Enum::CommandsExecute => {
 			Commands::Execute::Fn(RequestID, Params, Environment).await
@@ -334,7 +342,7 @@ pub async fn Fn(
 		},
 
 		Enum::ApplyEdit => {
-			WindowDialogs::ApplyEdit::Fn(RequestID, Params, Environment)
+			WindowDialogs::ApplyEdit::Fn(RequestID, Params, Environment).await
 		},
 
 		Enum::GetSecret => {
@@ -366,7 +374,7 @@ pub async fn Fn(
 		},
 
 		Enum::WriteFileURI => {
-			FileSystem::WriteFileURI::Fn(RequestID, Params).await
+			FileSystem::WriteFileURI::Fn(RequestID, Params, Environment).await
 		},
 
 		Enum::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,

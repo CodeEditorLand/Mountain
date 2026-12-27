@@ -1,12 +1,11 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityTable: leaf
 
 /// Returns the priority-state table, initialising it on first use.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, PriorityState>> {
-	PriorityStates.get_or_init(|| Mutex::new(HashMap::new()))
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, PriorityState>> {
+	PriorityStates.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		Mutex,
@@ -15,6 +14,7 @@ use std::{
 	},
 };
 
+use bbtree::unsync::BBTreeMap;
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;

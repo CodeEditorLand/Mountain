@@ -7,15 +7,22 @@
 //!   `Common::Telemetry::Allowed::OTLP::Fn()`, `ImplDefault` delegates to
 //!   `new`, `Enabled` reports whether the gate is open, and `RecordEvent`,
 //!   `RecordMetric` and `RecordSpan` log the payload through the `telemetry`
-//!   dev-log tag when enabled and are a silent no-op when disabled.
+//!   dev-log tag when enabled and are a silent no-op when disabled. With the
+//!   `Telemetry` feature, `RecordEvent` and `RecordSpan` also forward to the
+//!   `Diagnostics::Emit` OTLP emitters.
 //! - Refuses to emit when the gate is closed (mechanism: early return on
 //!   `Enabled`).
 //!
 //! ## Limits
 //!
-//! - Does not open an OTLP connection or send HTTP: the gate is evaluated at
-//!   construction, and an open gate currently means honest local logging, not
-//!   collector delivery.
+//! - Does not open an OTLP connection or send HTTP itself: delivery is owned
+//!   by the `Diagnostics::Emit` / `Console::Telemetry` pipe and still depends
+//!   on the `Telemetry` feature, debug assertions, and the build-time
+//!   `Capture`/`OTLP` constants.
+//! - `RecordMetric` remains local logging only: Mountain has no OTLP metrics
+//!   emitter.
+//! - `RecordSpan` uses the emission time as the OTLP end timestamp; the DTO's
+//!   `end_time` is carried as a span attribute.
 //! - A later change to `Capture`/`Emit` is not observed: the gate is cached on
 //!   the handle.
 //! - Does not validate metric names, counts, sums or span identifiers.

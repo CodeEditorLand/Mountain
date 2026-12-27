@@ -6,7 +6,12 @@ impl Struct {
 	pub fn GetAll(
 		&self,
 	) -> HashMap<String, HashMap<String, Vec<MarkerDataDTO>>> {
-		self.DiagnosticsMap.range_cloned::<String, _>(..).collect()
+		self.DiagnosticsMap
+			.range_cloned::<String, _>(..)
+			.map(|(Owner, Resources)| {
+				(Owner, Resources.into_iter().collect())
+			})
+			.collect()
 	}
 }
 

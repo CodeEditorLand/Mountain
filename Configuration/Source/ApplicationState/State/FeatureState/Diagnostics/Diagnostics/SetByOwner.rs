@@ -10,7 +10,9 @@ impl Struct {
 
 		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
 	) {
-		let _ = self.DiagnosticsMap.insert(owner, diagnostics);
+		let _ = self
+			.DiagnosticsMap
+			.insert(owner, diagnostics.into_iter().collect());
 
 		dev_log!(
 			"extensions",

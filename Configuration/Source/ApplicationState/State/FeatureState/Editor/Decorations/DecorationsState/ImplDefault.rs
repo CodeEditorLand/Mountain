@@ -12,7 +12,7 @@ impl Default for Struct {
 			Entries:Arc::new(BBTreeMap::new()),
 
 			KnownTypeKeys:Arc::new(
-				Mutex::new(std::collections::HashSet::new()),
+				Mutex::new(bbtree::unsync::BBTreeSet::new()),
 			),
 		}
 	}

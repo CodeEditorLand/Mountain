@@ -13,25 +13,25 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 
 	Ordered.sort_by_key(|(Handle, _)| *Handle);
 
-	let mut CompletionTriggers = BTreeSet::new();
+	let mut CompletionTriggers = BBTreeSet::new();
 
-	let mut SignatureTriggers = BTreeSet::new();
+	let mut SignatureTriggers = BBTreeSet::new();
 
-	let mut SignatureRetriggers = BTreeSet::new();
+	let mut SignatureRetriggers = BBTreeSet::new();
 
-	let mut OnTypeTriggers = BTreeSet::new();
+	let mut OnTypeTriggers = BBTreeSet::new();
 
-	let mut DropMIMETypes = BTreeSet::new();
+	let mut DropMIMETypes = BBTreeSet::new();
 
-	let mut DropKinds = BTreeSet::new();
+	let mut DropKinds = BBTreeSet::new();
 
-	let mut PasteMIMETypes = BTreeSet::new();
+	let mut PasteMIMETypes = BBTreeSet::new();
 
-	let mut CopyMIMETypes = BTreeSet::new();
+	let mut CopyMIMETypes = BBTreeSet::new();
 
-	let mut PasteKinds = BTreeSet::new();
+	let mut PasteKinds = BBTreeSet::new();
 
-	let mut CodeActionKinds = BTreeSet::new();
+	let mut CodeActionKinds = BBTreeSet::new();
 
 	let mut Entries = Vec::new();
 
@@ -260,8 +260,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	})
 }
 
-use std::collections::BTreeSet;
-
+use bbtree::unsync::BBTreeSet;
 use serde_json::{Value, json};
 use Common::LanguageFeature::DTO::ProviderType;
 

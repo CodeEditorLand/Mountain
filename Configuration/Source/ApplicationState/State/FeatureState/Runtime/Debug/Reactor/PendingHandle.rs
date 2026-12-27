@@ -1,12 +1,13 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingHandle: Handle
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
 use serde_json::Value;
+use bbtree::unsync::BBTreeSet;
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -44,7 +45,7 @@ impl Handle {
 	pub fn new() -> Self {
 		Self {
 			Snapshot:Latest::new(Arc::new(PendingSnapshot {
-				PendingDapRequests:HashSet::new(),
+				PendingDapRequests:BBTreeSet::new(),
 
 				NextDapSeq:1,
 			})),

@@ -4,11 +4,12 @@
 //!
 //! - `Struct`: serializable trace-span DTO carrying `trace_id`, `span_id`,
 //!   optional `parent_span_id`, `name`, `start_time` and optional `end_time`.
+//!   Timestamps are Unix-epoch nanoseconds, matching OTLP.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
 //! ## Limits
 //!
-//! - Does not define timestamp units or validate identifier formats.
+//! - Does not validate identifier formats.
 //! - Does not compute duration or enforce `end_time >= start_time`.
 
 /// OTEL trace span: models a single span with trace ID, span ID, parent, name,
@@ -27,10 +28,11 @@ pub struct Struct {
 	/// Span name.
 	pub name:String,
 
-	/// Span start timestamp.
+	/// Span start timestamp in Unix-epoch nanoseconds.
 	pub start_time:i64,
 
-	/// Span end timestamp, absent while the span is open.
+	/// Span end timestamp in Unix-epoch nanoseconds, absent while the span is
+	/// open.
 	pub end_time:Option<i64>,
 }
 

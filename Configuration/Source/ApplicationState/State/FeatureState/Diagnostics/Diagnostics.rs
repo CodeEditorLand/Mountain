@@ -21,7 +21,12 @@ pub struct Struct {
 	/// Structure: owner -> resource URI -> list of markers
 	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub DiagnosticsMap:
-		Arc<BBTreeMap<String, HashMap<String, Vec<MarkerDataDTO>>>>,
+		Arc<
+		BBTreeMap<
+			String,
+			bbtree::unsync::BBTreeMap<String, Vec<MarkerDataDTO>>,
+		>,
+	>,
 
 	/// Diagnostics map organized by owner and resource URI.
 	///
@@ -53,7 +58,7 @@ pub mod ClearAll;
 #[cfg(feature = "ReactorDiagnostics")]
 pub mod Reactor;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

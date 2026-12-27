@@ -17,7 +17,12 @@ pub struct Struct {
 	/// Pending awaited DAP responses keyed by request `seq`; resolved when a
 	/// DAP `response` message with that `request_seq` arrives.
 	pub PendingDapRequests: Arc<
-		Mutex<HashMap<u64, tokio::sync::oneshot::Sender<serde_json::Value>>>,
+		Mutex<
+			bbtree::unsync::BBTreeMap<
+				u64,
+				tokio::sync::oneshot::Sender<serde_json::Value>,
+			>,
+		>,
 	>,
 
 	/// Monotonic DAP request sequence counter.
@@ -165,7 +170,6 @@ pub mod SetResolvedConfiguration;
 pub mod GetResolvedConfiguration;
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},

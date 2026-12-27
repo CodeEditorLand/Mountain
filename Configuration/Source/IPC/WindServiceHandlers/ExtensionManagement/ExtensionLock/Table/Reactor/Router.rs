@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::Router: extension-actor registry reactor
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use ::Reactor::Actor::{Outbox, Reactor as ReactorActor, ReactorHandle, spawn};
 use tokio::sync::oneshot;
@@ -45,7 +45,7 @@ pub(crate) enum RouterCommand {
 #[derive(Default)]
 pub(crate) struct RouterReactor {
 	/// One lazily spawned lock reactor per extension id ever seen.
-	Actors:HashMap<String, ReactorHandle<LockCommand>>,
+	Actors:BBTreeMap<String, ReactorHandle<LockCommand>>,
 }
 
 impl RouterReactor {

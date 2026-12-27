@@ -7,7 +7,7 @@
 //! the append-versus-`localPty:start` decision is made atomically inside one
 //! shard command instead of under a shared map lock.
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor as ReactorActor},
@@ -62,13 +62,13 @@ pub(crate) enum ReplayEvent {}
 pub(crate) struct ReplayShard {
 	capacity:usize,
 
-	terminals:HashMap<u64, TerminalReplay>,
+	terminals:BBTreeMap<u64, TerminalReplay>,
 }
 
 impl ReplayShard {
 	/// Creates an empty shard whose rings keep at most `capacity` bytes each.
 	pub(crate) fn new(capacity:usize) -> Self {
-		Self { capacity, terminals:HashMap::new() }
+		Self { capacity, terminals:BBTreeMap::new() }
 	}
 
 	fn terminal_or_insert(

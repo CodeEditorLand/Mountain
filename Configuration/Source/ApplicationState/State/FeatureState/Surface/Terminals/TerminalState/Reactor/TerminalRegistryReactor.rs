@@ -1,11 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Reactor::TerminalRegistryReactor: TerminalRegistryReactor
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Command::Command,
@@ -26,10 +27,10 @@ use crate::ApplicationState::{
 /// synchronous readers never block on a mutex.
 pub struct TerminalRegistryReactor {
 	/// Active terminals owned by this actor.
-	ActiveTerminals:BTreeMap<u64, Arc<TerminalStateDTO>>,
+	ActiveTerminals:BBTreeMap<u64, Arc<TerminalStateDTO>>,
 
 	/// Revived old-id to new-id map owned by this actor.
-	RevivedIDMap:BTreeMap<u64, u64>,
+	RevivedIDMap:BBTreeMap<u64, u64>,
 
 	/// Session-wide auto-reply rules owned by this actor.
 	AutoReplies:Vec<AutoReplyRule>,

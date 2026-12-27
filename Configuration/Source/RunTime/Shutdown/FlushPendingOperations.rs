@@ -29,7 +29,9 @@ impl ApplicationRunTime {
 			.lock();
 
 		#[cfg(not(feature = "ReactorUIState"))]
-		for (_RequestIdentifier, Sender) in PendingRequestsGuard.drain() {
+		for (_RequestIdentifier, Sender) in
+			std::mem::take(&mut *PendingRequestsGuard)
+		{
 			let _ = Sender.send(Err(Error_Common::Enum::Unknown {
 				Description:"Application shutting down".to_string(),
 			}));

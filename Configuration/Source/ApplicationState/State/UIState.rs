@@ -60,7 +60,7 @@ pub struct Struct {
 	#[cfg(not(feature = "ReactorUIState"))]
 	pub PendingUserInterfaceRequest: Arc<
 		Mutex<
-			HashMap<
+			bbtree::unsync::BBTreeMap<
 				String,
 				tokio::sync::oneshot::Sender<
 					Result<serde_json::Value, Error_Common::Enum>,
@@ -100,7 +100,7 @@ pub mod Reactor;
 mod Test;
 
 #[cfg(not(feature = "ReactorUIState"))]
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;

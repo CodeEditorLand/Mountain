@@ -8,7 +8,9 @@ impl Default for Struct {
 			"[WorkingCopyState] Initializing default working-copy state..."
 		);
 
-		Self { DirtyURIs:Arc::new(Mutex::new(HashSet::new())) }
+		Self {
+			DirtyURIs:Arc::new(Mutex::new(bbtree::unsync::BBTreeSet::new())),
+		}
 	}
 }
 
@@ -27,7 +29,7 @@ impl Default for Struct {
 	}
 }
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use parking_lot::Mutex;
 

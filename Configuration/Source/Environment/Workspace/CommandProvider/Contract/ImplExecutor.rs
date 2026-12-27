@@ -234,25 +234,39 @@ impl Executor::Trait for MountainEnvironment {
 					);
 				}
 
-				// Workbench renderer-side commands that VS Code's browser-side
-				// `CommandsRegistry` handles. Forward via Tauri event to Sky so
-				// the workbench's own command service can execute them.
-				// `workbench.action.*`, `editor.action.*`, and friends fall
-				// here when they're not already in Mountain's
-				// native registry. Return null (void)
-				// immediately - callers never await a meaningful
-				// result from renderer commands. The event is caught by Sky's
+				// Result-returning renderer API commands (`vscode.execute*Provider`,
+				// semantic-token/notebook/prompt providers and the
+				// test/inline-chat commands) must return Sky's reply to the
+				// caller. Route them through the awaited UI relay before the
+				// fire-and-forget emit below.
+				#[Rail::when("Capability/CommandRelay")]
+				{
+					if IsAwaitedRendererCommand(&CommandIdentifier) {
+						let Relay =
+							crate::Command::Relay::SkyCommandRelay::Struct::New(
+								self.ApplicationHandle.clone(),
+							);
+
+						return RelayRendererCommand(
+							&CommandIdentifier,
+							Argument,
+							&Relay,
+						)
+						.await;
+					}
+				}
+
+				// Void workbench renderer-side commands that VS Code's
+				// browser-side `CommandsRegistry` handles. Forward via Tauri
+				// event to Sky so the workbench's own command service can
+				// execute them. `workbench.action.*`, `editor.action.*`,
+				// `_setContext` and friends fall here when they're not already
+				// in Mountain's native registry. Return null (void) immediately
+				// - callers never await a meaningful result from these
+				// renderer commands. The event is caught by Sky's
 				// `InstallCommands.ts` bridge.
 
-				if CommandIdentifier.starts_with("workbench.action.")
-					|| CommandIdentifier.starts_with("workbench.debug.")
-					|| CommandIdentifier.starts_with("workbench.scm.")
-					|| CommandIdentifier.starts_with("workbench.view.")
-					|| CommandIdentifier.starts_with("editor.action.")
-					|| CommandIdentifier.starts_with("vscode.diff")
-					|| CommandIdentifier.starts_with("vscode.preview")
-					|| CommandIdentifier.starts_with("vscode.openFolder")
-				{
+				if IsRendererForwardedCommand(&CommandIdentifier) {
 					// Re-use Sky's existing `sky://command/execute` channel so
 					// the workbench's own `ICommandService.executeCommand` runs
 					// the command in the renderer. Shape matches what
@@ -655,6 +669,58 @@ impl Executor::Trait for MountainEnvironment {
 			.into_keys()
 			.collect())
 	}
+}
+
+/// Whether `CommandIdentifier` is a void command registered by VS Code's
+/// renderer-side `CommandsRegistry` and should be forwarded fire-and-forget to
+/// Sky's workbench command service over `sky://command/execute`.
+fn IsRendererForwardedCommand(CommandIdentifier:&str) -> bool {
+	CommandIdentifier.starts_with("workbench.action.")
+		|| CommandIdentifier.starts_with("workbench.debug.")
+		|| CommandIdentifier.starts_with("workbench.scm.")
+		|| CommandIdentifier.starts_with("workbench.view.")
+		|| CommandIdentifier.starts_with("editor.action.")
+		|| CommandIdentifier.starts_with("vscode.diff")
+		|| CommandIdentifier.starts_with("vscode.preview")
+		|| CommandIdentifier.starts_with("vscode.openFolder")
+		|| CommandIdentifier == "_setContext"
+}
+
+/// Whether `CommandIdentifier` is a renderer-registered command whose reply
+/// carries data or completion the caller awaits, so it must go through the
+/// awaited UI relay and return the renderer's result verbatim.
+fn IsAwaitedRendererCommand(CommandIdentifier:&str) -> bool {
+	CommandIdentifier.starts_with("_execute")
+		|| matches!(
+			CommandIdentifier,
+			"_provideDocumentSemanticTokens"
+				| "_provideDocumentSemanticTokensLegend"
+				| "_provideDocumentRangeSemanticTokens"
+				| "_provideDocumentRangeSemanticTokensLegend"
+				| "_resolveNotebookContentProvider"
+				| "_listExtensionPromptFiles"
+				| "_revealTestInExplorer"
+				| "testing.startContinuousRunFromExtension"
+				| "testing.stopContinuousRunFromExtension"
+				| "inlineChat.start"
+		)
+}
+
+/// Runs one result-returning renderer command through the awaited UI relay and
+/// returns the renderer's reply verbatim (never a fire-and-forget `null`).
+#[Rail::when("Capability/CommandRelay")]
+async fn RelayRendererCommand(
+	CommandIdentifier:&str,
+	Argument:Value,
+	Relay:&dyn CommandRelay,
+) -> Result<Value, Error_Common::Enum> {
+	Relay
+		.ExecuteAwait(CommandIdentifier, RelayArguments(Argument))
+		.await
+		.map_err(|Reason| Error_Common::Enum::CommandExecution {
+			CommandIdentifier:CommandIdentifier.to_string(),
+			Reason,
+		})
 }
 
 use std::{future::Future, pin::Pin, sync::Arc};
@@ -1103,5 +1169,125 @@ mod Test {
 		assert_eq!(Snapshot.last_gaps.len(), Diagnostics::GAP_CAPACITY);
 
 		assert_eq!(Snapshot.gaps_evicted, Extra);
+	}
+}
+
+#[cfg(test)]
+mod RendererCommandRoutingTest {
+	use super::{IsAwaitedRendererCommand, IsRendererForwardedCommand};
+
+	/// Void renderer commands stay on the fire-and-forget allowlist; commands
+	/// that return data or completion (`vscode.execute*Provider`,
+	/// semantic-token/notebook/prompt providers, test/inline-chat) must be
+	/// routed through the awaited relay instead, and unrelated ids stay out of
+	/// both.
+	#[test]
+	fn renderer_command_allowlists_split_void_and_result_commands() {
+		for Command in [
+			"_setContext",
+			"workbench.action.files.save",
+			"editor.action.formatDocument",
+		] {
+			assert!(
+				IsRendererForwardedCommand(Command),
+				"{Command} must be forwarded fire-and-forget"
+			);
+
+			assert!(
+				!IsAwaitedRendererCommand(Command),
+				"{Command} must not await a renderer reply"
+			);
+		}
+
+		for Command in [
+			"_executeHoverProvider",
+			"_executeDefinitionProvider",
+			"_executeCompletionItemProvider",
+			"_executeCodeActionProvider",
+			"_executeDocumentSymbolProvider",
+			"_provideDocumentSemanticTokens",
+			"_provideDocumentSemanticTokensLegend",
+			"_provideDocumentRangeSemanticTokens",
+			"_provideDocumentRangeSemanticTokensLegend",
+			"_resolveNotebookContentProvider",
+			"_listExtensionPromptFiles",
+			"_revealTestInExplorer",
+			"testing.startContinuousRunFromExtension",
+			"testing.stopContinuousRunFromExtension",
+			"inlineChat.start",
+		] {
+			assert!(
+				IsAwaitedRendererCommand(Command),
+				"{Command} must await the renderer reply"
+			);
+
+			assert!(
+				!IsRendererForwardedCommand(Command),
+				"{Command} must not be forwarded fire-and-forget"
+			);
+		}
+
+		for Command in [
+			"",
+			"unknown.command",
+			"getTelemetrySenderObject",
+			"_typescript.configurePlugin",
+		] {
+			assert!(!IsRendererForwardedCommand(Command));
+
+			assert!(!IsAwaitedRendererCommand(Command));
+		}
+	}
+}
+
+#[Rail::when("Capability/CommandRelay")]
+#[cfg(test)]
+mod RelayRendererCommandTest {
+	use super::RelayRendererCommand;
+
+	use async_trait::async_trait;
+	use serde_json::{Value, json};
+
+	use crate::Command::Relay::CommandRelay::Trait as CommandRelay;
+
+	struct StubRelay;
+
+	#[async_trait]
+	impl CommandRelay for StubRelay {
+		fn Execute(&self, _ID:&str, _Args:Value) -> Result<(), String> {
+			Ok(())
+		}
+
+		async fn ExecuteAwait(
+			&self,
+			ID:&str,
+			Args:Value,
+		) -> Result<Value, String> {
+			assert_eq!(ID, "_executeHoverProvider");
+
+			assert_eq!(
+				Args,
+				json!([{ "uri": "file:///a.rs" }, { "line": 1 }])
+			);
+
+			Ok(json!([{ "contents": ["hover"] }]))
+		}
+	}
+
+	/// A result-returning `_execute*` call must return the renderer's reply,
+	/// not the fire-and-forget `null`.
+	#[tokio::test]
+	async fn execute_provider_returns_renderer_reply_instead_of_null() {
+		let Reply = RelayRendererCommand(
+			"_executeHoverProvider",
+			json!([{ "uri": "file:///a.rs" }, { "line": 1 }]),
+			&StubRelay,
+		)
+		.await
+		.expect("relay reply");
+
+		assert_eq!(Reply, json!([{ "contents": ["hover"] }]));
+
+		assert!(!Reply.is_null());
 	}
 }

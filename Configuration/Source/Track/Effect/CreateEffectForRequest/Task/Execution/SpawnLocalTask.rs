@@ -77,7 +77,7 @@ async fn MatchAndPublish(
 		return;
 	};
 
-	let Affected:HashSet<String> = NewProblems
+	let Affected:bbtree::unsync::BBTreeSet<String> = NewProblems
 		.iter()
 		.filter_map(|Problem| {
 			super::TaskProblemDiagnostics::URIOf(BaseDir, &Problem.File)
@@ -736,7 +736,6 @@ pub(super) async fn Fn(
 }
 
 use std::{
-	collections::HashSet,
 	path::PathBuf,
 	process::Stdio,
 	sync::{

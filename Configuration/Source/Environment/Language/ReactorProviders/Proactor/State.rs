@@ -20,13 +20,13 @@
 //!   ledger remain cumulative.
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Mutex,
 		atomic::{AtomicU64, Ordering},
 	},
 };
 
+use bbtree::unsync::BBTreeMap;
 use Common::LanguageFeature::DTO::ProviderType;
 use Reactor::{
 	Actor::{Outbox, Proactor},
@@ -107,7 +107,7 @@ pub(crate) struct State {
 	pub completions:broadcast::Sender<CompletionEvent>,
 
 	/// Live operation surface map keyed by generational request key.
-	pub surfaces:Mutex<HashMap<RequestKey, (Target, String)>>,
+	pub surfaces:Mutex<BBTreeMap<RequestKey, (Target, String)>>,
 }
 
 impl State {
@@ -139,7 +139,7 @@ impl State {
 
 			completions,
 
-			surfaces:Mutex::new(HashMap::new()),
+			surfaces:Mutex::new(BBTreeMap::new()),
 		}
 	}
 

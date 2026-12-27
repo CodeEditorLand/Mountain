@@ -6,7 +6,9 @@ impl Default for Struct {
 		dev_log!("window", "[UIState] Initializing default UI state...");
 
 		Self {
-			PendingUserInterfaceRequest:Arc::new(Mutex::new(HashMap::new())),
+			PendingUserInterfaceRequest:Arc::new(Mutex::new(
+				BBTreeMap::new(),
+			)),
 		}
 	}
 }
@@ -26,8 +28,10 @@ impl Default for Struct {
 }
 
 #[cfg(not(feature = "ReactorUIState"))]
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+#[cfg(not(feature = "ReactorUIState"))]
+use bbtree::unsync::BBTreeMap;
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
 #[cfg(not(feature = "ReactorUIState"))]

@@ -147,7 +147,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let mut ChangedURIKeys = Vec::new();
 
-		let mut SeenURIs:HashSet<String> = HashSet::new();
+		let mut SeenURIs:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut TruncatedURIKeys:Vec<String> = Vec::new();
 
@@ -234,7 +234,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 					{
 						let _ = DiagnosticsMap.update_or_insert(
 							Owner.clone(),
-							HashMap::new(),
+							BBTreeMap::new(),
 							|_, OwnerMap, _| {
 								OwnerMap.insert(URIKey.clone(), Markers);
 							},
@@ -576,7 +576,8 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			}
 		}
 
-		let mut ResultMap:HashMap<String, Vec<MarkerDataDTO>> = HashMap::new();
+		let mut ResultMap:BBTreeMap<String, Vec<MarkerDataDTO>> =
+			BBTreeMap::new();
 
 		let mut SuppressedCount = 0usize;
 
@@ -856,7 +857,9 @@ pub mod Cache;
 #[cfg(test)]
 mod Test;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use Common::{
 	Diagnostic,

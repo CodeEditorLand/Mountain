@@ -4,7 +4,10 @@
 impl Struct {
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
-		Self { ActiveRuns:HashMap::new(), Controllers:HashMap::new() }
+		Self {
+			ActiveRuns:BBTreeMap::new(),
+			Controllers:BBTreeMap::new(),
+		}
 	}
 }
 
@@ -23,7 +26,7 @@ impl Struct {
 }
 
 #[cfg(not(feature = "ReactorTestProvider"))]
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::TestProviderState::Struct;
 #[cfg(not(feature = "ReactorTestProvider"))]

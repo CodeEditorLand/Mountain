@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Params, Environment)`: reads `extensionId` and `commandId` from
-//!   `Params` (defaulting to the empty string) and calls
+//!   `Params` (the sidecar defaults to `"cocoon-main"` when absent) and calls
 //!   `Environment.UnregisterCommand`.
-//! - `MUST` default a missing or non-string `extensionId` / `commandId` to the
-//!   empty string (mechanism: `Texted` + `Or("")`).
+//! - `MUST` default a missing or non-string `commandId` to the empty string and
+//!   a missing or empty `extensionId` to `"cocoon-main"` (mechanism: `Texted` +
+//!   `Or("")` + `SideCarOf`).
 //!
 //! ## Limits
 //!
@@ -15,9 +16,11 @@
 
 /// Unregisters a command from notification parameters, discarding the result.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+	let SideCar = super::SideCarOf::Fn(&Params);
+
 	let _ = Environment
 		.UnregisterCommand(
-			M!(Params |> Key("extensionId") |> Texted |> Or("") |> Genic),
+			SideCar,
 			M!(Params |> Key("commandId") |> Texted |> Or("") |> Genic),
 		)
 		.await;

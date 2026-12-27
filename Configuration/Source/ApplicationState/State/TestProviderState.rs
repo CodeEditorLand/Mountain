@@ -25,11 +25,12 @@
 pub struct Struct {
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
 	#[cfg(not(feature = "ReactorTestProvider"))]
-	pub Controllers:HashMap<String, TestControllerState::Struct>,
+	pub Controllers:
+		bbtree::unsync::BBTreeMap<String, TestControllerState::Struct>,
 
 	/// Active test runs, keyed by `RunIdentifier`.
 	#[cfg(not(feature = "ReactorTestProvider"))]
-	pub ActiveRuns:HashMap<String, TestRun::Struct>,
+	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::Struct>,
 
 	/// `ReactorTestProvider` mode: handle to the typed test-provider reactor,
 	/// which solely owns the controllers and active runs after start.
@@ -46,7 +47,7 @@ pub mod ImplDefault;
 pub mod Reactor;
 
 #[cfg(not(feature = "ReactorTestProvider"))]
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 #[cfg(not(feature = "ReactorTestProvider"))]
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

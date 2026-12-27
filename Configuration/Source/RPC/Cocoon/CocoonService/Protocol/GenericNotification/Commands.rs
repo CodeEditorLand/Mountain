@@ -16,3 +16,6 @@ pub mod RegisterCommand;
 
 /// Handles the `unregisterCommand` notification.
 pub mod UnregisterCommand;
+
+/// Resolves the sidecar that owns a command notification.
+pub mod SideCarOf;

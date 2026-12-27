@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RequestID>, <Params>) -> Response<GenericResponse>`: renames the
-//!   `from` path to `to` (object) or the first positional URI to the second
-//!   positional URI and replies `null`.
+//! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
+//!   renames the `from` path to `to` (object) or the first positional URI to
+//!   the second positional URI, honouring the `overwrite` option (default
+//!   `true`), and replies `null`.
 //! - Same-scheme non-`file` URIs are forwarded to the extension-host provider
 //!   through `Bridge::Rename::Fn`; an unregistered scheme returns `-32000` and
 //!   `"fs.rename: No file system provider registered for scheme '<scheme>'"`,
@@ -18,12 +19,16 @@
 //!
 //! - A missing `from` or `to` defaults to `""` (mechanism:
 //!   `Parameters::URI_Field::Fn`).
-//! - Overwrite behaviour follows the platform's `rename`; an existing
-//!   destination is not refused on every platform.
+//! - Local renames go through `Environment::Rename`, so `overwrite: false`
+//!   refuses an existing destination; the provider receives the same option.
 //! - Does not create missing parent directories.
 
 /// Rename the `from` path to `to`.
-pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
+pub async fn Fn(
+	RequestID:u64,
+	Params:Value,
+	Environment:&MountainEnvironment,
+) -> Response<GenericResponse> {
 	let SourceRaw = super::super::super::Parameters::At::Fn(&Params, "from", 0)
 		.or_else(|| {
 			super::super::super::Parameters::At::Fn(&Params, "source", 0)
@@ -86,6 +91,12 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	let TargetScheme = Registry::Lookup::SchemeOf::Fn(&TargetText);
 
+	let Overwrite = super::super::ProviderForward::Flag::Fn(
+		&Params,
+		"overwrite",
+		true,
+	);
+
 	match (SourceScheme, TargetScheme) {
 		(Some(SourceScheme), Some(TargetScheme))
 			if SourceScheme == TargetScheme =>
@@ -102,12 +113,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 					);
 				},
 			};
-
-			let Overwrite = super::super::ProviderForward::Flag::Fn(
-				&Params,
-				"overwrite",
-				true,
-			);
 
 			return match Bridge::Rename::Fn(
 				&Registration,
@@ -180,7 +185,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let To =
 		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&TargetText);
 
-	match tokio::fs::rename(&From, &To).await {
+	match Environment.Rename(&From, &To, Overwrite).await {
 		Ok(()) => super::super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {
@@ -195,6 +200,10 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 use serde_json::Value;
 use tonic::Response;
+use Common::FileSystem::Writer::Trait as _;
 use Vine::Generated::GenericResponse;
 
-use crate::Environment::FileSystemProvider::{Bridge, Registry};
+use crate::Environment::{
+	FileSystemProvider::{Bridge, Registry},
+	MountainEnvironment::MountainEnvironment,
+};

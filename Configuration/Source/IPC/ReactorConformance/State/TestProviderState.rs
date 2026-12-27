@@ -23,7 +23,9 @@ use super::Unsupported;
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorTestProvider")]
 	{
-		use std::{collections::HashMap, sync::Arc, time::Instant};
+		use std::{sync::Arc, time::Instant};
+
+		use bbtree::unsync::BBTreeMap;
 
 		use crate::{
 			ApplicationState::State::TestProviderState::Struct as TestProviderState,
@@ -84,7 +86,7 @@ pub fn Fn() -> Suite {
 
 				StartedAt:Instant::now(),
 
-				Results:HashMap::new(),
+				Results:BBTreeMap::new(),
 			}
 		};
 

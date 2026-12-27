@@ -40,8 +40,9 @@
 //!
 //! - Without `ReactorRpc`, does not propagate handler failures: command, secret
 //!   and file-write results are discarded or logged.
-//! - Does not validate `writeFile` paths or decode percent-encoded URIs: it
-//!   strips `file://` and writes the remaining path directly.
+//! - `writeFile` decodes `file:` URIs and delegates to
+//!   `Environment::WriteFile`, honouring `create`/`overwrite` (both default
+//!   `true`); non-`file` schemes are not bridged on this fire-and-forget path.
 //! - Does not accept base64 text for `writeFile` content: only a JSON byte
 //!   array is decoded, and a missing or invalid value becomes empty.
 //! - Does not report malformed parameter JSON as an error.
@@ -332,26 +333,38 @@ pub async fn Fn(
 
 		// ---- File system (fire-and-forget write) ----
 		"writeFile" => {
-			let URI = M!(
-				Params
-					|> Key("uri")
-					|> Map(|V| {
-						let Raw = V
-							.get("value")
-							.and_then(|W| W.as_str())
-							.or_else(|| V.as_str())
-							.unwrap_or("");
+			let Raw = Params
+				.get("uri")
+				.and_then(|V| {
+					V.get("value")
+						.and_then(Value::as_str)
+						.or_else(|| V.as_str())
+				})
+				.unwrap_or("");
 
-						crate::VSCode::base::common::uri::URI::file::ToPath::Fn(Raw)
-							.to_string_lossy()
-							.into_owned()
-					})
-					|> Default
-			);
+			let Path =
+				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(Raw);
+
+			let Create =
+				crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::ProviderForward::Flag::Fn(
+					&Params,
+					"create",
+					true,
+				);
+
+			let Overwrite =
+				crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::ProviderForward::Flag::Fn(
+					&Params,
+					"overwrite",
+					true,
+				);
 
 			let Content:Vec<u8> = M!(Bytes(Params, "content"));
 
-			let Outcome = tokio::fs::write(&URI, &Content).await;
+			let Outcome = Service
+				.Environment
+				.WriteFile(&Path, Content, Create, Overwrite)
+				.await;
 
 			#[cfg(feature = "ReactorRpc")]
 			{
@@ -383,6 +396,7 @@ pub async fn Fn(
 
 use serde_json::Value;
 use tonic::{Request, Response, Status};
+use Common::FileSystem::Writer::Trait as _;
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SCM, SkyEmit, TerminalResize};

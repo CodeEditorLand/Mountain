@@ -30,11 +30,11 @@ struct Struct
 {
 	/// Named matcher definitions keyed without the leading `$`.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Matchers:
-		BTreeMap<String, Value>,
+		bbtree::unsync::BBTreeMap<String, Value>,
 
 	/// Named pattern definitions keyed without the leading `$`.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Patterns:
-		BTreeMap<String, Value>,
+		bbtree::unsync::BBTreeMap<String, Value>,
 }
 
 impl Struct {
@@ -122,7 +122,5 @@ impl Struct {
 		self.Patterns.get(Name.strip_prefix('$').unwrap_or(Name)).cloned()
 	}
 }
-
-use std::collections::BTreeMap;
 
 use serde_json::Value;

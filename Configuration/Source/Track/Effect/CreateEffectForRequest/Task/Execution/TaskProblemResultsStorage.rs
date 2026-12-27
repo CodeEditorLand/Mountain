@@ -11,11 +11,8 @@
 //! - Storage only; `TaskProblemResults::Fn` initializes and returns it.
 
 /// Per-run task problem-matcher results: run id -> result snapshot.
-pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) static Static:OnceLock<Mutex<HashMap<u64, Value>>> = OnceLock::new();
+pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) static Static:OnceLock<Mutex<bbtree::unsync::BBTreeMap<u64, Value>>> = OnceLock::new();
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;

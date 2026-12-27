@@ -201,13 +201,24 @@ fn Fn() {
 		"Configuration/Source/RPC/Legacy/SCM.rs",
 		"Configuration/Source/RPC/Legacy/Processes.rs",
 		"Configuration/Source/RPC/Legacy/Debug.rs",
-		"Configuration/Source/RPC/Service/Commands/CommandValidation.rs",
 	] {
 		assert!(
-			Read(File).contains("Legacy/unreachable"),
-			"{File}: placeholder RPC module is marked legacy"
+			!Root().join(File).exists(),
+			"{File}: removed placeholder RPC module stays absent"
 		);
 	}
+
+	Contains_All(
+		&Read(
+			"Configuration/Source/RPC/Service/Commands/CommandValidation.rs",
+		),
+		"CommandValidation.rs",
+		&[
+			"## Limits",
+			"delegating to the canonical",
+			"ValidateCommandParameters::Fn",
+		],
+	);
 }
 
 use std::path::PathBuf;

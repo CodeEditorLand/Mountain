@@ -65,13 +65,13 @@ pub(super) fn Entries(
 
 	Problems:&[super::super::ProblemMatchers::Problem::Struct],
 
-	AffectedURIs:&HashSet<String>,
+	AffectedURIs:&BBTreeSet<String>,
 ) -> Vec<(String, Value)> {
-	let mut Owners:BTreeMap<String, BTreeMap<String, Vec<Value>>> =
-		BTreeMap::new();
+	let mut Owners:BBTreeMap<String, BBTreeMap<String, Vec<Value>>> =
+		BBTreeMap::new();
 
-	let mut Seen:BTreeMap<String, BTreeMap<String, HashSet<String>>> =
-		BTreeMap::new();
+	let mut Seen:BBTreeMap<String, BBTreeMap<String, BBTreeSet<String>>> =
+		BBTreeMap::new();
 
 	for Problem in Problems {
 		let Some(URI) = URIOf(BaseDir, &Problem.File) else {
@@ -173,7 +173,7 @@ mod Test {
 				Source:Some("probe".to_string()),
 			}];
 
-		let mut Affected = HashSet::new();
+		let mut Affected = BBTreeSet::new();
 
 		Affected.insert(URI.clone());
 
@@ -195,15 +195,13 @@ mod Test {
 
 		assert_eq!(Array[0][1][0]["message"], json!("boom"));
 
-		assert!(Entries(None, &Problems, &HashSet::new()).is_empty());
+		assert!(Entries(None, &Problems, &BBTreeSet::new()).is_empty());
 	}
 
 	use super::*;
 }
 
-use std::{
-	collections::{BTreeMap, HashSet},
-	path::Path,
-};
+use std::path::Path;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Value, json};

@@ -11,6 +11,6 @@
 
 /// Immutable output channels snapshot keyed by channel id.
 pub type Type =
-	std::collections::BTreeMap<String, std::sync::Arc<OutputChannelStateDTO>>;
+	bbtree::unsync::BBTreeMap<String, std::sync::Arc<OutputChannelStateDTO>>;
 
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO;

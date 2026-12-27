@@ -62,7 +62,9 @@
 //!   manifest, but the relay kind has no derived feature surface or Water
 //!   method surface.
 
-use std::{collections::BTreeMap, sync::OnceLock};
+use std::sync::OnceLock;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use Reactor::{
@@ -147,7 +149,7 @@ impl Catalog {
 
 	/// Build a fresh catalog from the compiled fact tables.
 	pub fn Build() -> Self {
-		let mut kinds:BTreeMap<u8, KindBuilder> = BTreeMap::new();
+		let mut kinds:BBTreeMap<u8, KindBuilder> = BBTreeMap::new();
 
 		for &(wire, kind) in
 			crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::MainRegistration::Const
@@ -210,7 +212,7 @@ impl Catalog {
 
 		let apis = Collect_Apis(&descriptors, &all_protocols);
 
-		let referenced_protocols:std::collections::BTreeSet<String> =
+		let referenced_protocols:BBTreeSet<String> =
 			apis.iter().filter_map(|api| api.protocol.clone()).collect();
 
 		let (water_invocations, water_registrations) = Water_Counts();
@@ -533,7 +535,7 @@ fn Collect_Apis(
 ) -> Vec<ApiDescriptor> {
 	use crate::IPC::ReactorSchema::Facts;
 
-	let mut rows:BTreeMap<String, (String, String, String)> = BTreeMap::new();
+	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
 	for row in Facts::Rows(Facts::VSCODE_API) {
 		let key = Facts::Text(&row, "Key");

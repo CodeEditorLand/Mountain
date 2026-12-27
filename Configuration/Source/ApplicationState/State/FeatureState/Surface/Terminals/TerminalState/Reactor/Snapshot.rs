@@ -20,7 +20,9 @@
 //!   cloning a DTO copies its owned fields (`PendingOutput` included) while its
 //!   runtime handles stay shared through `Arc`.
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO,
@@ -31,10 +33,10 @@ use crate::ApplicationState::{
 #[derive(Clone)]
 pub struct Struct {
 	/// Active terminals organized by id.
-	pub ActiveTerminals:BTreeMap<u64, Arc<TerminalStateDTO>>,
+	pub ActiveTerminals:BBTreeMap<u64, Arc<TerminalStateDTO>>,
 
 	/// Map from old (pre-reload) terminal id to newly assigned id.
-	pub RevivedIDMap:BTreeMap<u64, u64>,
+	pub RevivedIDMap:BBTreeMap<u64, u64>,
 
 	/// Auto-reply rules installed via `localPty:installAutoReply`.
 	pub AutoReplies:Vec<AutoReplyRule>,
@@ -48,9 +50,9 @@ impl Struct {
 	/// starting at 1, matching `TerminalState::default()`.
 	pub fn new() -> Self {
 		Self {
-			ActiveTerminals:BTreeMap::new(),
+			ActiveTerminals:BBTreeMap::new(),
 
-			RevivedIDMap:BTreeMap::new(),
+			RevivedIDMap:BBTreeMap::new(),
 
 			AutoReplies:Vec::new(),
 

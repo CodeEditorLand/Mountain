@@ -2,7 +2,7 @@
 
 /// Drop an extension's entry once nothing holds or waits for it.
 pub fn Fn(
-	Entries:&mut HashMap<String, ExtensionState::Struct>,
+	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::Struct>,
 
 	ExtensionID:&str,
 ) {
@@ -14,7 +14,5 @@ pub fn Fn(
 		Entries.remove(ExtensionID);
 	}
 }
-
-use std::collections::HashMap;
 
 use super::super::Contract::ExtensionState;

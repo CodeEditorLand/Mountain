@@ -56,6 +56,9 @@
 //! - Custom protocol registration is navigation-policy state only: Tauri
 //!   registers URI-scheme handlers on the app `Builder` before windows exist,
 //!   so a panel cannot install a runtime protocol handler here.
+//! - `RegisterWebviewCustomProtocol` accepts its opaque `Options` value but
+//!   does not validate or store it: the panel's navigation allow-list records
+//!   only the scheme, and no caller currently supplies an option schema.
 //! - Screenshot/thumbnail capture and its options are explicitly not
 //!   implemented: Tauri 2.13's `WebviewWindow` exposes no screenshot API, so no
 //!   screenshot option is accepted and `GetWebviewRuntime` reports

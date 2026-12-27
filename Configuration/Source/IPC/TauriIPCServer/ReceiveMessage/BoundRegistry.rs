@@ -4,7 +4,7 @@
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 	Name:&str,
 
-	Guard:&mut HashSet<(String, String)>,
+	Guard:&mut bbtree::unsync::BBTreeSet<(String, String)>,
 ) {
 	if Guard.len() >= RegistryLimit {
 		dev_log!(
@@ -18,8 +18,6 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 		Guard.clear();
 	}
 }
-
-use std::collections::HashSet;
 
 use tauri::Manager;
 

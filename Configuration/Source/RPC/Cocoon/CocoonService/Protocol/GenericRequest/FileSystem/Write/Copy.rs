@@ -5,7 +5,7 @@
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
 //!   copies `source` to `target` (object) or the first positional URI to the
 //!   second positional URI (MainThread `$copy(resource, target, opts)`),
-//!   overwriting an existing target, and replies `null`.
+//!   honouring the `overwrite` option (default `true`), and replies `null`.
 //! - Same-scheme non-`file` URIs are forwarded to the extension-host provider
 //!   through `Bridge::Copy::Fn`; an unregistered scheme returns `-32000` and
 //!   `"copy: No file system provider registered for scheme '<scheme>'"`, a
@@ -22,7 +22,8 @@
 //!
 //! - Accepts `from`/`to` as aliases for `source`/`target` in the object shape.
 //! - A missing source or target becomes `""` and fails in the provider.
-//! - The MainThread overwrite option is ignored; the copy always overwrites.
+//! - Local copies go through `Environment::Copy`, so `overwrite: false`
+//!   refuses an existing target instead of replacing it.
 
 /// Copy the source path to the target path.
 pub async fn Fn(
@@ -54,6 +55,12 @@ pub async fn Fn(
 		false => Target_Raw,
 	};
 
+	let Overwrite = super::super::ProviderForward::Flag::Fn(
+		&Params,
+		"overwrite",
+		true,
+	);
+
 	let SourceScheme = Registry::Lookup::SchemeOf::Fn(&Source_Raw);
 
 	let TargetScheme = Registry::Lookup::SchemeOf::Fn(&Target_Raw);
@@ -72,12 +79,6 @@ pub async fn Fn(
 					);
 				},
 			};
-
-			let Overwrite = super::super::ProviderForward::Flag::Fn(
-				&Params,
-				"overwrite",
-				true,
-			);
 
 			let SourceRaw =
 				super::super::super::Parameters::At::Fn(&Params, "source", 0)
@@ -158,7 +159,7 @@ pub async fn Fn(
 	let Target =
 		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Target_Raw);
 
-	match Environment.Copy(&Source, &Target, true).await {
+	match Environment.Copy(&Source, &Target, Overwrite).await {
 		Ok(()) => super::super::Ok::Fn(RequestID, &Value::Null),
 
 		Err(Error) => {

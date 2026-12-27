@@ -1,14 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Reactor::UIStateReactor: UIStateReactor
 
-use std::{
-	collections::{HashMap, HashSet},
-	sync::Arc,
-};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use tokio::sync::oneshot;
 use Common::Error::Common as Error_Common;
@@ -22,22 +20,22 @@ use super::Command::Command;
 /// `Latest`.
 pub struct UIStateReactor {
 	/// Pending request senders owned by this actor.
-	Pending:HashMap<String, oneshot::Sender<Result<Value, Error_Common::Enum>>>,
+	Pending:BBTreeMap<String, oneshot::Sender<Result<Value, Error_Common::Enum>>>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<HashSet<String>>>,
+	Snapshot:Latest<Arc<BBTreeSet<String>>>,
 }
 
 impl UIStateReactor {
 	/// Creates a reactor with an empty pending map publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Snapshot:Latest<Arc<HashSet<String>>>) -> Self {
-		Self { Pending:HashMap::new(), Snapshot }
+	pub fn new(Snapshot:Latest<Arc<BBTreeSet<String>>>) -> Self {
+		Self { Pending:BBTreeMap::new(), Snapshot }
 	}
 
 	/// Publishes a new immutable snapshot of the pending request ids.
 	fn Publish(&self) {
-		let Ids:HashSet<String> = self.Pending.keys().cloned().collect();
+		let Ids:BBTreeSet<String> = self.Pending.keys().cloned().collect();
 
 		self.Snapshot.publish(Arc::new(Ids));
 	}

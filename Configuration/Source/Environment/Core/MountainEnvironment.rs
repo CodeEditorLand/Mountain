@@ -27,6 +27,10 @@
 //! - `GetExtensions() -> Result<Vec<Value>, Error_Common::Enum>` /
 //!   `GetExtension(<ID>) -> Result<Option<Value>, Error_Common::Enum>`: read
 //!   the scanned map; `GetExtension` rebuilds the JSON object field by field.
+//!   `GetExtension`, `GetExtensionManifest`, `ActivateExtension`,
+//!   `DeactivateExtension` and `SetExtensionEnabled` resolve `<ID>` against
+//!   the scanned keys ASCII-case-insensitively (exact key first) and use the
+//!   scanned identifier for metadata and extension-service registry entries.
 //! - `GetAllExtensions(<IncludeDisabled>)`: serializes each scanned DTO,
 //!   shallow-merges persisted `Enablement::Metadata` and process-local metadata
 //!   overrides, and omits an extension that is in

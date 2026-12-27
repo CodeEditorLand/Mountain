@@ -16,12 +16,11 @@
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot {
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
-	pub Controllers:HashMap<String, TestControllerState::Struct>,
+	pub Controllers:
+		bbtree::unsync::BBTreeMap<String, TestControllerState::Struct>,
 
 	/// Active test runs, keyed by `RunIdentifier`.
-	pub ActiveRuns:HashMap<String, TestRun::Struct>,
+	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::Struct>,
 }
-
-use std::collections::HashMap;
 
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

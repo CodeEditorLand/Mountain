@@ -31,9 +31,7 @@ pub struct Struct {
 	pub StartedAt:std::time::Instant,
 
 	/// Per-test outcomes keyed by test identifier.
-	pub Results:HashMap<String, TestResult::Struct>,
+	pub Results:bbtree::unsync::BBTreeMap<String, TestResult::Struct>,
 }
-
-use std::collections::HashMap;
 
 use crate::Environment::TestProvider::{TestResult, TestRunStatus};

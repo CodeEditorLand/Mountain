@@ -1,8 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistrySnapshot: RegistrySnapshot
 
-use std::collections::BTreeMap;
-
 use serde_json::Value;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 	DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
@@ -19,20 +19,20 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 pub struct RegistrySnapshot {
 	/// Latest debug configuration provider per debug type.
 	pub DebugConfigurationProviders:
-		BTreeMap<String, DebugConfigurationProviderRegistration>,
+		BBTreeMap<String, DebugConfigurationProviderRegistration>,
 
 	/// Every configuration provider registered per debug type, in
 	/// registration order.
 	pub DebugConfigurationProviderLists:
-		BTreeMap<String, Vec<DebugConfigurationProviderRegistration>>,
+		BBTreeMap<String, Vec<DebugConfigurationProviderRegistration>>,
 
 	/// Debug adapter descriptor factories keyed by debug type.
 	pub DebugAdapterDescriptorFactories:
-		BTreeMap<String, DebugAdapterDescriptorFactoryRegistration>,
+		BBTreeMap<String, DebugAdapterDescriptorFactoryRegistration>,
 
 	/// Last configurations provided per debug type (stored as JSON arrays).
-	pub ProvidedConfigurations:BTreeMap<String, Value>,
+	pub ProvidedConfigurations:BBTreeMap<String, Value>,
 
 	/// Last resolved configuration per debug type.
-	pub ResolvedConfigurations:BTreeMap<String, Value>,
+	pub ResolvedConfigurations:BBTreeMap<String, Value>,
 }

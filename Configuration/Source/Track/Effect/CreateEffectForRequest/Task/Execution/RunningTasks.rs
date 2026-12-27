@@ -10,9 +10,7 @@
 //! - Storage only; `RunningTaskMap::Fn` initializes and returns it.
 
 /// Live Mountain-spawned task processes: run id → OS pid.
-pub(super) static Static:OnceLock<Mutex<HashMap<u64, u32>>> = OnceLock::new();
+pub(super) static Static:OnceLock<Mutex<bbtree::unsync::BBTreeMap<u64, u32>>> =
+	OnceLock::new();
 
-use std::{
-	collections::HashMap,
-	sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};

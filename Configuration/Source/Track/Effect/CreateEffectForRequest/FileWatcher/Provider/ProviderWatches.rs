@@ -3,7 +3,7 @@
 /// Ext-host session -> provider watch entry, keyed by the `f64` bit pattern so
 /// distinct random sessions never collide textually.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) static Static:OnceLock<
-	Mutex<std::collections::HashMap<String, ProviderWatch>>,
+	Mutex<bbtree::unsync::BBTreeMap<String, ProviderWatch>>,
 
 > = OnceLock::new();
 

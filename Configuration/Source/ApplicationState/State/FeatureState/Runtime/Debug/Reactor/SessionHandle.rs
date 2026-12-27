@@ -1,12 +1,13 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionHandle: Handle
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
 use serde_json::{Value, json};
+use bbtree::unsync::BBTreeMap;
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -50,17 +51,17 @@ impl Handle {
 	pub fn new() -> Self {
 		Self {
 			Snapshot:Latest::new(Arc::new(SessionSnapshot {
-				DebugSessions:BTreeMap::new(),
+				DebugSessions:BBTreeMap::new(),
 
-				DebugAdapterHandles:BTreeMap::new(),
+				DebugAdapterHandles:BBTreeMap::new(),
 
-				Breakpoints:BTreeMap::new(),
+				Breakpoints:BBTreeMap::new(),
 
 				ActiveDebugSessionID:None,
 
 				ActiveStackItem:None,
 
-				DebugConsoles:BTreeMap::new(),
+				DebugConsoles:BBTreeMap::new(),
 			})),
 
 			Actor:Arc::new(OnceCell::new()),

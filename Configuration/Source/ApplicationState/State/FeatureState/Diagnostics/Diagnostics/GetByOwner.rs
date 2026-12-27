@@ -8,10 +8,16 @@ impl Struct {
 
 		owner:&str,
 	) -> HashMap<String, Vec<MarkerDataDTO>> {
-		M!(self
-			.DiagnosticsMap
-			.read(owner, |_, Resources| Resources.clone())
-			|> Default)
+		self.DiagnosticsMap
+			.read(owner, |_, Resources| {
+				Resources
+					.iter()
+					.map(|(Resource, Markers)| {
+						(Resource.clone(), Markers.clone())
+					})
+					.collect()
+			})
+			.unwrap_or_default()
 	}
 }
 

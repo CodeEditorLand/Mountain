@@ -1,12 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionReactor: SessionReactor
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
 use serde_json::{Value, json};
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
@@ -22,13 +24,13 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// snapshots without a mutex.
 pub struct SessionReactor {
 	/// Active debug sessions indexed by session id.
-	DebugSessions:BTreeMap<String, DebugSessionEntry>,
+	DebugSessions:BBTreeMap<String, DebugSessionEntry>,
 
 	/// Ext-host debug adapter handles keyed by session id.
-	DebugAdapterHandles:BTreeMap<String, u32>,
+	DebugAdapterHandles:BBTreeMap<String, u32>,
 
 	/// Breakpoints keyed by breakpoint id.
-	Breakpoints:BTreeMap<String, BreakpointEntry>,
+	Breakpoints:BBTreeMap<String, BreakpointEntry>,
 
 	/// Focused debug session id.
 	ActiveDebugSessionID:Option<String>,
@@ -37,7 +39,7 @@ pub struct SessionReactor {
 	ActiveStackItem:Option<Value>,
 
 	/// Per-session debug console snapshots keyed by session id.
-	DebugConsoles:BTreeMap<String, Value>,
+	DebugConsoles:BBTreeMap<String, Value>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
 	Snapshot:Latest<Arc<SessionSnapshot>>,

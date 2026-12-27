@@ -51,11 +51,15 @@ pub struct Struct {
 	/// caller-supplied id collision in one channel cannot suppress a
 	/// completion in another. Arc-backed so clones of the managed server share
 	/// one registry.
-	pub(crate) cancel_registry:Arc<Mutex<HashSet<(String, String)>>>,
+	pub(crate) cancel_registry:Arc<
+		Mutex<bbtree::unsync::BBTreeSet<(String, String)>>,
+	>,
 
 	/// Per-server settled tombstones, keyed by (channel, correlation id);
 	/// Arc-backed like `cancel_registry`.
-	pub(crate) settled_registry:Arc<Mutex<HashSet<(String, String)>>>,
+	pub(crate) settled_registry:Arc<
+		Mutex<bbtree::unsync::BBTreeSet<(String, String)>>,
+	>,
 
 	/// Correlation id to admitted request, shared with `IPC::Cancellation`:
 	/// `mountain_ipc_invoke` inserts at admission and removes on return,
@@ -76,7 +80,6 @@ pub struct Struct {
 }
 
 use std::{
-	collections::HashSet,
 	io::{Read, Write},
 	sync::{
 		Arc,

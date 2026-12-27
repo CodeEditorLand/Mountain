@@ -1,17 +1,18 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::State: leaf
 
 /// Returns the process-wide per-sidecar queue map.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Entry>> {
-	static Queues:OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
+pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Entry>> {
+	static Queues:OnceLock<Mutex<BBTreeMap<String, Entry>>> = OnceLock::new();
 
-	Queues.get_or_init(|| Mutex::new(HashMap::new()))
+	Queues.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
 use std::{
-	collections::{HashMap, VecDeque},
+	collections::VecDeque,
 	sync::{Mutex, OnceLock},
 };
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use Vine::Client;
 

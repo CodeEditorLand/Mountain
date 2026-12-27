@@ -2,7 +2,10 @@
 
 /// Releases every lock and waiter owned by one window. A held lock is handed
 /// to the next waiter in line; empty entries are removed.
-pub fn Fn(Entries:&mut HashMap<String, ExtensionState::Struct>, WindowID:&str) {
+pub fn Fn(
+	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::Struct>,
+	WindowID:&str,
+) {
 	let Keys:Vec<String> = Entries.keys().cloned().collect();
 
 	for Key in Keys {
@@ -24,7 +27,5 @@ pub fn Fn(Entries:&mut HashMap<String, ExtensionState::Struct>, WindowID:&str) {
 	Entries
 		.retain(|_, State| State.Held.is_some() || !State.Waiters.is_empty());
 }
-
-use std::collections::HashMap;
 
 use super::super::Contract::ExtensionState;

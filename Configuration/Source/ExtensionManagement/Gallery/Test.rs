@@ -19,3 +19,6 @@ mod ComparesVersionsInSemverOrder;
 
 #[cfg(test)]
 mod PrefersRequestedPlatformThenUniversal;
+
+#[cfg(test)]
+mod ReadsEnvelopeOptions;

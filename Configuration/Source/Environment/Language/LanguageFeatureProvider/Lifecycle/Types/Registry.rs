@@ -4,17 +4,16 @@
 #[derive(Default)]
 pub(crate) struct Struct {
 	/// Registered providers by handle.
-	pub(crate) Providers:BTreeMap<u32, Provider>,
+	pub(crate) Providers:bbtree::unsync::BBTreeMap<u32, Provider>,
 
 	/// Sessions by `(handle, kind, sessionId)`.
-	pub(crate) Sessions:BTreeMap<(u32, Kind, u64), Session>,
+	pub(crate) Sessions:bbtree::unsync::BBTreeMap<(u32, Kind, u64), Session>,
 
 	/// Inline-completion lists by `(handle, pid)`.
-	pub(crate) InlineLists:BTreeMap<(u32, u64), InlineList>,
+	pub(crate) InlineLists:bbtree::unsync::BBTreeMap<(u32, u64), InlineList>,
 }
 
 use std::{
-	collections::BTreeMap,
 	sync::{LazyLock, Mutex},
 };
 

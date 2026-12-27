@@ -1,11 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::Reactor::Handle: Handle
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+use bbtree::unsync::BBTreeSet;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, WorkingCopyReactor::WorkingCopyReactor};
@@ -18,11 +19,11 @@ pub(super) const CommandCapacity:usize = 64;
 /// Clones share the latest-value snapshot, the lazily started actor handle and
 /// the async write-ordering gate. The dirty set is never behind a blocking
 /// mutex: the actor owns the set once started and readers borrow the latest
-/// immutable `Arc<HashSet<String>>` snapshot.
+/// immutable `Arc<BBTreeSet<String>>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
 	/// Latest immutable snapshot of the dirty-URI set.
-	Snapshot:Latest<Arc<HashSet<String>>>,
+	Snapshot:Latest<Arc<BBTreeSet<String>>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
@@ -41,7 +42,7 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(HashSet::new())),
+			Snapshot:Latest::new(Arc::new(BBTreeSet::new())),
 
 			Actor:Arc::new(OnceCell::new()),
 
@@ -50,7 +51,7 @@ impl Handle {
 	}
 
 	/// Returns a cheap `Arc` clone of the latest immutable snapshot.
-	pub fn Snapshot(&self) -> Arc<HashSet<String>> {
+	pub fn Snapshot(&self) -> Arc<BBTreeSet<String>> {
 		let Snapshot = self.Snapshot.borrow();
 
 		Arc::clone(&*Snapshot)
@@ -60,7 +61,7 @@ impl Handle {
 	pub fn contains(&self, uri:&str) -> bool {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Set:&HashSet<String> = &**Snapshot;
+		let Set:&BBTreeSet<String> = &**Snapshot;
 
 		Set.contains(uri)
 	}
@@ -68,7 +69,7 @@ impl Handle {
 	/// Number of entries in the latest snapshot.
 	pub fn len(&self) -> usize {
 		{
-			let Eliminated:&HashSet<String> = &**self.Snapshot.borrow();
+			let Eliminated:&BBTreeSet<String> = &**self.Snapshot.borrow();
 
 			Eliminated
 		}
@@ -78,7 +79,7 @@ impl Handle {
 	/// Whether the latest snapshot is empty.
 	pub fn is_empty(&self) -> bool {
 		{
-			let Eliminated:&HashSet<String> = &**self.Snapshot.borrow();
+			let Eliminated:&BBTreeSet<String> = &**self.Snapshot.borrow();
 
 			Eliminated
 		}

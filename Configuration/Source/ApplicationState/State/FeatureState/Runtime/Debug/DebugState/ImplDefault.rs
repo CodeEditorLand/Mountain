@@ -26,7 +26,7 @@ impl Default for Struct {
 
 			NextDapSeq:Arc::new(AtomicU64::new(1)),
 
-			PendingDapRequests:Arc::new(Mutex::new(HashMap::new())),
+			PendingDapRequests:Arc::new(Mutex::new(LocalBBTreeMap::new())),
 
 			ProvidedConfigurations:Arc::new(BBTreeMap::new()),
 
@@ -54,7 +54,6 @@ impl Default for Struct {
 }
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
@@ -62,6 +61,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap as LocalBBTreeMap;
 use parking_lot::Mutex;
 
 use crate::{

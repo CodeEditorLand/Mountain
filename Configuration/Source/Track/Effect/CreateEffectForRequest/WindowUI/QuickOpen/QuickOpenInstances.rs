@@ -11,10 +11,10 @@
 //!   and live for the process otherwise.
 
 /// Per-instance QuickOpen state keyed by the instance id Cocoon allocates.
-pub static Static:Lazy<Mutex<HashMap<u64, Value>>> =
-	Lazy::new(|| Mutex::new(HashMap::new()));
+pub static Static:Lazy<Mutex<bbtree::unsync::BBTreeMap<u64, Value>>> =
+	Lazy::new(|| Mutex::new(bbtree::unsync::BBTreeMap::new()));
 
-use std::{collections::HashMap, sync::Mutex};
+use std::sync::Mutex;
 
 use once_cell::sync::Lazy;
 use serde_json::Value;

@@ -6,6 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+use bbtree::unsync::BBTreeMap;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -63,8 +64,8 @@ impl Handle {
 	pub fn new() -> Self {
 		Self {
 			Snapshot:Latest::new(Arc::new(Snapshot {
-				Controllers:HashMap::new(),
-				ActiveRuns:HashMap::new(),
+				Controllers:BBTreeMap::new(),
+				ActiveRuns:BBTreeMap::new(),
 			})),
 
 			Actor:Arc::new(OnceCell::new()),
@@ -110,7 +111,7 @@ impl Handle {
 
 	/// Returns a cloned map of every registered controller.
 	pub fn Controllers(&self) -> HashMap<String, TestControllerState::Struct> {
-		self.Snapshot.borrow().Controllers.clone()
+		self.Snapshot.borrow().Controllers.clone().into_iter().collect()
 	}
 
 	/// Returns the active run for `RunIdentifier`, if present.
@@ -120,7 +121,7 @@ impl Handle {
 
 	/// Returns a cloned map of every active run.
 	pub fn ActiveRuns(&self) -> HashMap<String, TestRun::Struct> {
-		self.Snapshot.borrow().ActiveRuns.clone()
+		self.Snapshot.borrow().ActiveRuns.clone().into_iter().collect()
 	}
 
 	/// Inserts or replaces a test controller through the owning actor.

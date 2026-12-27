@@ -1,11 +1,10 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupRequests: leaf
 
 /// Process-wide in-flight deduplication table.
-pub(crate) static Const:OnceLock<Mutex<HashMap<String, DedupEntry>>> =
+pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, DedupEntry>>> =
 	OnceLock::new();
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		Mutex,
@@ -14,6 +13,7 @@ use std::{
 	},
 };
 
+use bbtree::unsync::BBTreeMap;
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
 use async_trait::async_trait;
 use serde_json::Value;

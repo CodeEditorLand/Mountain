@@ -192,7 +192,7 @@ fn Fn() {
 				ControllerIdentifier:"alpha".to_string(),
 				Status:TestRunStatus::Enum::Queued,
 				StartedAt:Instant::now(),
-				Results:HashMap::new(),
+				Results:BBTreeMap::new(),
 			}),
 			TestRunStatus::Enum::Passed
 		);
@@ -203,7 +203,7 @@ fn Fn() {
 				ControllerIdentifier:"alpha".to_string(),
 				Status:TestRunStatus::Enum::Queued,
 				StartedAt:Instant::now(),
-				Results:HashMap::from([(
+				Results:BBTreeMap::from([(
 					"test-ok".to_string(),
 					ResultRecord("test-ok", TestRunStatus::Enum::Passed),
 				)]),
@@ -251,7 +251,9 @@ fn DeriveRunStatus(Run:&TestRun::Struct) -> TestRunStatus::Enum {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc, time::Instant};
+use std::{sync::Arc, time::Instant};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::State::TestProviderState::Reactor::{

@@ -41,7 +41,7 @@
 //!   every registration API mapping so drift is visible.
 //! - Without `Water_Generated` only manifest reverse methods are available.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	Catalog::Normalize,
@@ -175,13 +175,13 @@ fn Word_Matches(left:&str, right:&str) -> bool {
 /// Build every `ExtHost*` protocol descriptor from the Rest `Proxies` table,
 /// the transport manifest reverse routes and the Water RPC method table.
 pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
-	let mut manifest_targets_by_shape:BTreeMap<String, BTreeSet<String>> =
-		BTreeMap::new();
+	let mut manifest_targets_by_shape:BBTreeMap<String, BBTreeSet<String>> =
+		BBTreeMap::new();
 
-	let mut manifest_methods:BTreeMap<
+	let mut manifest_methods:BBTreeMap<
 		String,
-		BTreeMap<String, ProtocolMethod>,
-	> = BTreeMap::new();
+		BBTreeMap<String, ProtocolMethod>,
+	> = BBTreeMap::new();
 
 	for entry in crate::Generated_Transport::Entries() {
 		if !entry.ID.starts_with("Reverse/") {
@@ -226,8 +226,8 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 			.or_insert(ProtocolMethod { name, wire, request });
 	}
 
-	let mut proxy_targets_by_shape:BTreeMap<String, BTreeSet<String>> =
-		BTreeMap::new();
+	let mut proxy_targets_by_shape:BBTreeMap<String, BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for &(target, shape, ..) in Proxies::ALL {
 		if !target.starts_with("ExtHost") || target.contains('|') {
@@ -240,7 +240,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 			.insert(target.to_string());
 	}
 
-	let shapes:BTreeSet<String> = proxy_targets_by_shape
+	let shapes:BBTreeSet<String> = proxy_targets_by_shape
 		.keys()
 		.chain(manifest_targets_by_shape.keys())
 		.cloned()
@@ -263,7 +263,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 			continue;
 		};
 
-		let mut methods:BTreeMap<String, ProtocolMethod> =
+		let mut methods:BBTreeMap<String, ProtocolMethod> =
 			manifest_methods.get(&target).cloned().unwrap_or_default();
 
 		#[cfg(feature = "Water_Generated")]

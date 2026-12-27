@@ -1,12 +1,13 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingReactor: PendingReactor
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
 use serde_json::Value;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use tokio::sync::oneshot;
 
 use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
@@ -18,7 +19,7 @@ use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
 /// published snapshot carries only pending ids and the next sequence.
 pub struct PendingReactor {
 	/// Pending awaited DAP responses keyed by request `seq`.
-	Pending:HashMap<u64, oneshot::Sender<Value>>,
+	Pending:BBTreeMap<u64, oneshot::Sender<Value>>,
 
 	/// Next DAP request sequence to allocate.
 	NextSeq:u64,
@@ -38,13 +39,13 @@ impl PendingReactor {
 
 		Snapshot:Latest<Arc<PendingSnapshot>>,
 	) -> Self {
-		Self { Pending:HashMap::new(), NextSeq:Initial.NextDapSeq, Snapshot }
+		Self { Pending:BBTreeMap::new(), NextSeq:Initial.NextDapSeq, Snapshot }
 	}
 
 	/// Publishes a new immutable snapshot of the pending ids and next
 	/// sequence.
 	fn Publish(&self) {
-		let Ids:std::collections::HashSet<u64> =
+		let Ids:BBTreeSet<u64> =
 			self.Pending.keys().copied().collect();
 
 		self.Snapshot.publish(Arc::new(PendingSnapshot {

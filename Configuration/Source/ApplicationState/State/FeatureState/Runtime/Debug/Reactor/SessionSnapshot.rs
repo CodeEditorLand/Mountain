@@ -1,8 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionSnapshot: SessionSnapshot
 
-use std::collections::BTreeMap;
-
 use serde_json::Value;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 	BreakpointEntry::Struct as BreakpointEntry,
@@ -16,13 +16,13 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 #[derive(Clone)]
 pub struct SessionSnapshot {
 	/// Active debug sessions indexed by session id.
-	pub DebugSessions:BTreeMap<String, DebugSessionEntry>,
+	pub DebugSessions:BBTreeMap<String, DebugSessionEntry>,
 
 	/// Numeric ext-host debug adapter handles keyed by session id.
-	pub DebugAdapterHandles:BTreeMap<String, u32>,
+	pub DebugAdapterHandles:BBTreeMap<String, u32>,
 
 	/// Breakpoints keyed by breakpoint id, in key order.
-	pub Breakpoints:BTreeMap<String, BreakpointEntry>,
+	pub Breakpoints:BBTreeMap<String, BreakpointEntry>,
 
 	/// Focused debug session id, or `None` when no session is focused.
 	pub ActiveDebugSessionID:Option<String>,
@@ -31,5 +31,5 @@ pub struct SessionSnapshot {
 	pub ActiveStackItem:Option<Value>,
 
 	/// Per-session debug console snapshots keyed by session id.
-	pub DebugConsoles:BTreeMap<String, Value>,
+	pub DebugConsoles:BBTreeMap<String, Value>,
 }

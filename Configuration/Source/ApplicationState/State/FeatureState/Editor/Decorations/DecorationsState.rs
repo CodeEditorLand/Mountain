@@ -22,7 +22,7 @@ pub struct Struct {
 	/// `setTextEditorDecorations` can auto-register unknown types instead
 	/// of silently dropping their decorations.
 	#[cfg(not(feature = "ReactorDecorations"))]
-	KnownTypeKeys:Arc<Mutex<std::collections::HashSet<String>>>,
+	KnownTypeKeys:Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>,
 
 	/// Tracks which decoration type keys have been registered, owned by the
 	/// type-key reactor in `ReactorDecorations` mode.
@@ -48,7 +48,7 @@ pub mod RegisterTypeKey;
 #[cfg(feature = "ReactorDecorations")]
 pub mod Reactor;
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;

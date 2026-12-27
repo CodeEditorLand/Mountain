@@ -47,7 +47,11 @@
 //! - `GetRemoteName`: `$VSCODE_REMOTE_NAME`; `None` when not remote.
 //! - `GetUIKind`: `Desktop`; `GetLogLevel`: `$RUST_LOG` parsed into the
 //!   `LogLevel` enum, defaulting to `Info`.
-//! - `OpenExternal`: opens `URI` through the `open` crate and returns `true`.
+//! - `OpenExternal`: opens `URI` through the `open` crate and returns `true`;
+//!   when `Options` carries `allowTunneling: true` the URI is first resolved
+//!   through `AsExternalURI`, so a remote loopback URI opens its tunnel local
+//!   address instead of the remote-only port; a tunnel-resolution failure is
+//!   logged and the original URI is opened.
 //! - `AsExternalURI`: delegates to
 //!   `GenericRequest::Providers::AsExternalURI::ResolveWithTunnel`: a loopback
 //!   URI is rewritten to an existing tunnel entry's local address, a remote
@@ -72,7 +76,9 @@
 //!
 //! - Machine and session identifiers are process-local; the machine id is a
 //!   non-cryptographic hash and the session id is not persisted.
-//! - `OpenExternal` waits for the OS opener; `AsExternalURI` only rewrites
+//! - `OpenExternal` reads only `allowTunneling` from `Options` (default
+//!   `false`; other option fields are ignored) and waits for the OS opener;
+//!   `AsExternalURI` only rewrites
 //!   loopback hosts and ports (it does not map a remote authority to a
 //!   different external host) and does not close an on-demand tunnel when the
 //!   URI is no longer used.
@@ -237,9 +243,41 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<bool, Error_Common::Enum> {
-		let _ = Options;
+		let AllowTunneling = Options
+			.as_ref()
+			.and_then(|Each| {
+				Each.get("allowTunneling")
+					.or_else(|| Each.get("AllowTunneling"))
+			})
+			.and_then(Value::as_bool)
+			.unwrap_or(false);
 
-		open::that(URI.as_str()).map_err(|Error| {
+		let Target = match AllowTunneling {
+			true => match Common::Environment::Values::Trait::AsExternalURI(
+				self,
+				URI.clone(),
+			)
+			.await
+			{
+				Ok(Resolved) => Resolved,
+
+				Err(Error) => {
+					dev_log!(
+						"lifecycle",
+						"warn: [EnvironmentProvider] OpenExternal tunnel \
+						 resolution failed for '{}': {}; opening the original URI",
+						URI,
+						Error
+					);
+
+					URI
+				},
+			},
+
+			false => URI,
+		};
+
+		open::that(Target.as_str()).map_err(|Error| {
 			Error_Common::Enum::ExternalServiceError {
 				ServiceName:"open".to_string(),
 				Description:Error.to_string(),
@@ -352,3 +390,4 @@ pub use Identity::*;
 
 use super::{MountainEnvironment, SubscriptionProvider};
 use crate::Environment::Terminal;
+use crate::dev_log;

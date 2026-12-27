@@ -38,6 +38,8 @@ use std::{
 use parking_lot::{Mutex, RwLock};
 use serde_json::Value;
 
+use bbtree::unsync::BBTreeMap;
+
 use super::{
 	Event::Struct as Event,
 	FlushHook,
@@ -81,16 +83,16 @@ pub struct Struct {
 	NextId:AtomicU64,
 
 	/// Value-change listeners keyed by subscription identifier.
-	ValueListeners:RwLock<HashMap<u64, ValueListener>>,
+	ValueListeners:RwLock<BBTreeMap<u64, ValueListener>>,
 
 	/// Target-change listeners keyed by subscription identifier.
-	TargetListeners:RwLock<HashMap<u64, TargetListener>>,
+	TargetListeners:RwLock<BBTreeMap<u64, TargetListener>>,
 
 	/// Storage-target metadata per scope and memento key.
-	Targets:RwLock<HashMap<Scope, HashMap<String, Target>>>,
+	Targets:RwLock<BBTreeMap<Scope, BBTreeMap<String, Target>>>,
 
 	/// Persistence flush hooks keyed by registration identifier.
-	FlushHooks:RwLock<HashMap<u64, FlushHook::Type>>,
+	FlushHooks:RwLock<BBTreeMap<u64, FlushHook::Type>>,
 
 	/// Serializes read-modify-write mutations of the default-mode memento maps
 	/// so the old value recorded in a change event is the value the write
@@ -104,13 +106,13 @@ impl Struct {
 		Self {
 			NextId:AtomicU64::new(0),
 
-			ValueListeners:RwLock::new(HashMap::new()),
+			ValueListeners:RwLock::new(BBTreeMap::new()),
 
-			TargetListeners:RwLock::new(HashMap::new()),
+			TargetListeners:RwLock::new(BBTreeMap::new()),
 
-			Targets:RwLock::new(HashMap::new()),
+			Targets:RwLock::new(BBTreeMap::new()),
 
-			FlushHooks:RwLock::new(HashMap::new()),
+			FlushHooks:RwLock::new(BBTreeMap::new()),
 
 			MutationGate:Mutex::new(()),
 		}
@@ -286,7 +288,7 @@ impl Struct {
 
 		Scope:Scope,
 
-		NewTargets:HashMap<String, Target>,
+		NewTargets:BBTreeMap<String, Target>,
 	) {
 		let mut Targets = self.Targets.write();
 
@@ -449,13 +451,13 @@ impl Struct {
 
 		External:bool,
 	) {
-		let NewTargets:HashMap<String, Target> = New
+		let NewTargets:BBTreeMap<String, Target> = New
 			.get(TargetKey::Const)
 			.map(ParseTargetMarkers)
 			.unwrap_or_default();
 
 		let TargetsChanged = {
-			let Eliminated:HashMap<String, Target> =
+			let Eliminated:BBTreeMap<String, Target> =
 				self.Targets.read().get(&Scope).cloned().unwrap_or_default();
 
 			Eliminated
@@ -559,7 +561,7 @@ impl Struct {
 /// Parses a VS Code `TARGET_KEY` marker value (JSON string or already-parsed
 /// JSON value) into key-to-target metadata. Invalid JSON or markers yield an
 /// empty map, matching VS Code's graceful `loadKeyTargets` fallback.
-fn ParseTargetMarkers(Marker:&Value) -> HashMap<String, Target> {
+fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
 	let Parsed:Option<Value> = match Marker {
 		Value::String(Raw) => serde_json::from_str::<Value>(Raw).ok(),
 
@@ -567,10 +569,10 @@ fn ParseTargetMarkers(Marker:&Value) -> HashMap<String, Target> {
 	};
 
 	let Some(Value::Object(Object)) = Parsed else {
-		return HashMap::new();
+		return BBTreeMap::new();
 	};
 
-	let mut Targets = HashMap::new();
+	let mut Targets = BBTreeMap::new();
 
 	for (Key, MarkerValue) in Object {
 		if let Some(Target) = MarkerValue

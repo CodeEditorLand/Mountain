@@ -14,7 +14,7 @@ impl Struct {
 	) {
 		let _ = self.DiagnosticsMap.update_or_insert(
 			owner,
-			HashMap::new(),
+			bbtree::unsync::BBTreeMap::new(),
 			|_, Resources, _| {
 				Resources.insert(resource, markers);
 			},

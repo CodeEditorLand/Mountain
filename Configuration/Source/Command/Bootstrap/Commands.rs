@@ -30,7 +30,7 @@ pub mod CommandFormatDocument;
 /// Saves the active document through Sky's save request.
 pub mod CommandSaveDocument;
 
-/// No-op for VS Code's built-in `setContext` command.
+/// Relays VS Code's built-in `setContext` command to the workbench.
 pub mod CommandSetContext;
 
 /// Reloads the webview window.

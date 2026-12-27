@@ -1,11 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Reactor::Handle: Handle
 
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+use bbtree::unsync::BBTreeSet;
 use serde_json::Value;
 use tokio::sync::{OnceCell, oneshot};
 use Common::Error::Common as Error_Common;
@@ -24,7 +25,7 @@ pub(super) const CommandCapacity:usize = 64;
 #[derive(Clone)]
 pub struct Handle {
 	/// Latest immutable snapshot of the pending request ids.
-	Snapshot:Latest<Arc<HashSet<String>>>,
+	Snapshot:Latest<Arc<BBTreeSet<String>>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
@@ -39,7 +40,7 @@ impl Handle {
 	/// starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(HashSet::new())),
+			Snapshot:Latest::new(Arc::new(BBTreeSet::new())),
 
 			Actor:Arc::new(OnceCell::new()),
 		}
@@ -49,18 +50,18 @@ impl Handle {
 	///
 	/// No mutex is taken and the snapshot is not cloned; the closure borrows
 	/// it directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&HashSet<String>) -> R) -> R {
+	pub fn Read<R>(&self, Access:impl FnOnce(&BBTreeSet<String>) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&HashSet<String> = &*Snapshot;
+			let Eliminated:&BBTreeSet<String> = &*Snapshot;
 
 			Eliminated
 		})
 	}
 
 	/// Returns a cheap `Arc` clone of the latest id snapshot.
-	pub fn Snapshot(&self) -> Arc<HashSet<String>> {
+	pub fn Snapshot(&self) -> Arc<BBTreeSet<String>> {
 		let Snapshot = self.Snapshot.borrow();
 
 		Arc::clone(&*Snapshot)
