@@ -10,7 +10,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 	assert_eq!(Parsed.PackageSize, 343);
 
-	assert_eq!(Parsed.PackageSHA256, hex::encode(Sha256::digest(b"package")));
+	assert_eq!(Parsed.PackageSHA256, Hosted::Digest::Bytes::Fn(b"package"));
 
 	assert_eq!(Parsed.Entries.len(), 2);
 
@@ -26,7 +26,7 @@ fn signature_manifest_parses_real_shape_and_rejects_malformed() {
 
 	assert_eq!(
 		Parsed.Entries[1].SHA256,
-		hex::encode(Sha256::digest(b"{\"publisher\":\"land-test\"}"))
+		Hosted::Digest::Bytes::Fn(b"{\"publisher\":\"land-test\"}")
 	);
 
 	// Empty and non-JSON input.

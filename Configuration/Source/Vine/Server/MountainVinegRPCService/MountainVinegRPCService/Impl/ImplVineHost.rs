@@ -239,11 +239,17 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 			Handle,
 
+			IconPath:None,
+
 			Identifier:SCMID.to_string(),
 
 			InputBox:None,
 
+			InputBoxDocumentURI:None,
+
 			Label:Label.to_string(),
+
+			ParentHandle:None,
 
 			RootURI:None,
 		};

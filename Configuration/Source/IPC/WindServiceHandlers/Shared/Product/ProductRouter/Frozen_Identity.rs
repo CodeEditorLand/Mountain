@@ -1,11 +1,15 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Frozen_Identity::Fn: Frozen_Identity
 
-/// The build profile's product flavor, read from the process environment once.
-/// `ProductFlavor` is fixed at launch; `Identity_Overlay` resolves a dozen
-/// identity fields per product-configuration request, so a per-field env read
-/// and allocation is pure waste.
-static Product_Flavor:LazyLock<String> =
-	LazyLock::new(|| std::env::var("ProductFlavor").unwrap_or_default());
+/// The build profile's product flavor, resolved once: a runtime `ProductFlavor`
+/// override wins, else the resolved profile/overlay value baked into the
+/// generated Environment table, else empty. `Identity_Overlay` resolves a
+/// dozen identity fields per product-configuration request, so a per-field
+/// read and allocation is pure waste.
+static Product_Flavor:LazyLock<String> = LazyLock::new(|| {
+	crate::LandFixTier::Resolve("ProductFlavor")
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or_default()
+});
 
 /// The frozen product identity value for `Field`, preferring the row that
 /// matches the `ProductFlavor` environment value.

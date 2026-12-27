@@ -2,16 +2,15 @@
 
 /// Returns the known language ids from one scanned-extension collection: the
 /// builtin baseline plus every `contributes.languages[].id`, sorted and
-/// deduplicated.
+/// deduplicated. Reads the borrowed scanned-extension snapshot through `scan`
+/// (no extension description is cloned).
 pub(crate) fn Fn(
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
 ) -> Vec<String> {
 	let mut Languages:Vec<String> =
 		BuiltinLanguageIDs.iter().map(|Text| (*Text).to_string()).collect();
 
-	for (_, Extension) in
-		Scanned.ScannedExtensions.range_cloned::<String, _>(..)
-	{
+	let _ = Scanned.ScannedExtensions.scan::<String, ()>(.., |_, Extension| {
 		if let Some(Contributed) = Extension
 			.Contributes
 			.as_ref()
@@ -24,7 +23,9 @@ pub(crate) fn Fn(
 				}
 			}
 		}
-	}
+
+		std::ops::ControlFlow::Continue(())
+	});
 
 	Languages.sort();
 
@@ -33,29 +34,6 @@ pub(crate) fn Fn(
 	Languages
 }
 
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	LanguageFeature::{
-		DTO::{
-			CompletionContext,
-			CompletionList,
-			HoverResult,
-			LanguageStatusItem,
-			Location,
-			Position,
-			ProviderType,
-			SyntaxHighlighting,
-			TextEdit,
-		},
-		Registry,
-		Registry::Trait as _,
-	},
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::Emitter;
-use url::Url;
+use serde_json::Value;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 use super::BuiltinLanguageIDs::Const as BuiltinLanguageIDs;

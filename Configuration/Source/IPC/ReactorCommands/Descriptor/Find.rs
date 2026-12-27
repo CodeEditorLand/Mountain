@@ -7,8 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - A table that drifts out of sorted order makes lookups miss; the
-//!   `DescriptorsMatchChannels` test asserts strict ascending order.
+//! - Strict ascending wire order, `wire == channel.AsStr()` and the lane
+//!   derivation from `channel.Priority()` are const-evaluated in `All.rs`, so a
+//!   drifting row fails compilation instead of silently missing a binary-search
+//!   lookup. `DescriptorsMatchChannels` still pins the remaining metadata
+//!   (target, capability, contract, context).
 
 /// Finds the descriptor for a wire method string, or `None` when unsupported.
 pub fn Fn(Wire:&str) -> Option<&'static CommandDescriptor::Struct> {

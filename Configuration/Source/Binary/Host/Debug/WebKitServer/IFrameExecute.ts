@@ -7,10 +7,11 @@
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebKitServer/IFrameExecute.js`; `WebKitServer.rs`
- *   includes that output for the `POST /execute` iframe target and binds
- *   `__LAND_IFRAME_SELECTOR__` and `__LAND_IFRAME_JS__` to JSON literals
- *   through `Script::Bind`.
+ *   `OUT_DIR/Binary/Host/Debug/WebKitServer/IFrameExecute.js`; `WebKitServer.rs`
+ *   includes that output for the `POST /execute` iframe target and replaces
+ *   the single payload expression placeholder with the JSON
+ *   object `{ __LAND_IFRAME_SELECTOR__, __LAND_IFRAME_JS__ }`. No runtime
+ *   parser or token binder is involved.
  * - Looks up the iframe, evaluates the supplied JS in its `contentWindow`,
  *   and returns the JSON-stringified result or a JSON-stringified error.
  *
@@ -20,14 +21,16 @@
  *   returned as `{"error": String(e)}`.
  */
 
-(function () {
-	const ifr = document.querySelector(__LAND_IFRAME_SELECTOR__);
+((__LAND_BIND__) => {
+	const ifr = document.querySelector(__LAND_BIND__.__LAND_IFRAME_SELECTOR__);
 
 	if (!ifr) return JSON.stringify({ error: "iframe not found" });
 
 	try {
-		return JSON.stringify(ifr.contentWindow.eval(__LAND_IFRAME_JS__));
+		return JSON.stringify(
+			ifr.contentWindow.eval(__LAND_BIND__.__LAND_IFRAME_JS__),
+		);
 	} catch (e) {
 		return JSON.stringify({ error: String(e) });
 	}
-})();
+})(__LAND_BIND_PAYLOAD__);

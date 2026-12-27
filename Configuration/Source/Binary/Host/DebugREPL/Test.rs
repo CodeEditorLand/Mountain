@@ -512,8 +512,9 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 	)
 	.expect("script builds");
 
-	// The build emits the compact OXC codegen form and `Script::Bind` only
-	// splices literals; compare without insignificant whitespace.
+	// The build emits the compact OXC codegen form; the debug script is a
+	// payload template and `Forms::Ui::Script` only replaces its one
+	// expression placeholder. Compare without insignificant whitespace.
 	let Compact:String =
 		Script.chars().filter(|Each| !Each.is_whitespace()).collect();
 
@@ -952,11 +953,17 @@ fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
 	let Compact:String =
 		Script.chars().filter(|Each| !Each.is_whitespace()).collect();
 
-	assert!(Compact.contains("varid=42;"));
+	assert!(Compact.contains("__LAND_BIND__.__LAND_ID__"));
+
+	assert!(Compact.contains("__LAND_BIND__.__LAND_URL__"));
+
+	assert!(Script.contains("\"__LAND_ID__\":42"));
 
 	assert!(Script.contains("http://127.0.0.1:5051/__repl__/result/"));
 
 	assert!(Script.contains("await compile("));
+
+	assert!(Compact.contains("__LAND_BIND__.__LAND_JS__"));
 
 	assert!(Compact.contains("(asyncfunction(){}).constructor"));
 
@@ -974,6 +981,8 @@ fn Eval_Script_Embeds_The_Js_Literal_And_Callback_Url() {
 	assert!(Script.contains("result is not JSON-serializable"));
 
 	assert!(!Script.contains('\n'));
+
+	assert!(!Script.contains("__LAND_BIND_PAYLOAD__"));
 }
 
 #[test]

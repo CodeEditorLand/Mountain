@@ -125,8 +125,11 @@ fn Fn() {
 						u64::from(Index),
 						Provider::Struct {
 							Handle:Index,
+							IconPath:None,
 							Identifier:"git".to_string(),
+							InputBoxDocumentURI:None,
 							Label:format!("Provider {Index}"),
+							ParentHandle:None,
 							RootURI:None,
 							Count:None,
 							CommitTemplate:None,

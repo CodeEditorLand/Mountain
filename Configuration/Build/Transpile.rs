@@ -13,8 +13,9 @@
 //!   bindings. The build script depends on `Rest` (already in Mountain's build
 //!   graph through `Maintain`) instead of carrying a second OXC pipeline.
 //! - Every script embedded through `Script!` is therefore stored minified: the
-//!   runtime never parses, transforms, or re-emits a script, and the
-//!   placeholder binding in `Library::Script::Bind` is a token splice.
+//!   runtime never parses, transforms, or re-emits a script. Scripts that need
+//!   runtime request values are templates whose single `__LAND_BIND_PAYLOAD__`
+//!   expression placeholder the caller replaces with a JSON object literal.
 //!
 //! ## Limits
 //!

@@ -8,7 +8,9 @@
 //!   required capability id, fallback policy and routing contract.
 //! - `All::Fn()` is the static descriptor table sorted by wire;
 //!   `Find::Fn(wire)` binary-searches it and returns the descriptor for a wire
-//!   method string or `None` when unsupported.
+//!   method string or `None` when unsupported. The table's strict ascending
+//!   order, `wire == channel.AsStr()` agreement and lane derivation from
+//!   `channel.Priority()` are asserted by const evaluation in `All.rs`.
 //!
 //! ## Limits
 //!

@@ -184,7 +184,10 @@ pub fn Fn<R:Runtime>(
 				.CreateSourceControl(json!({
 					"handle": Handle,
 					"id": ID,
+					"iconPath": &IconPath,
+					"inputBoxDocumentUri": &InputBoxDocumentURI,
 					"label": Label,
+					"parentHandle": &ParentHandle,
 					"rootUri": RootURIStr,
 				}))
 				.await |> Best_Effort(|Error| dev_log!(

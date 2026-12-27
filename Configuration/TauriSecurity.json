@@ -1,5 +1,5 @@
 {
-	"$comment": "Shared descriptor for Mountain's Tauri capability generation and validation. The generator derives each capability's permissions from actual webview Tauri API usage (webviewSources) plus appPermissions; commands come from the generate_handler! registrations in commandSources. Run `node Script/GenerateTauriSurface.mjs` after changing this file.",
+	"$comment": "Shared descriptor for Mountain's Tauri capability generation and validation. The generator derives each capability's permissions from actual webview Tauri API usage (webviewSources) plus appPermissions; commands come from the generate_handler! registrations in commandSources. Run `cargo run -q -p Maintain -- Tools TauriSurface Generate` after changing this file.",
 	"capabilities": {
 		"default": {
 			"schema": "../gen/schemas/desktop-schema.json",

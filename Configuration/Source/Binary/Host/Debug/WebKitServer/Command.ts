@@ -7,10 +7,11 @@
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Debug/WebKitServer/Command.js`; `WebKitServer.rs` includes
- *   that output for the `POST /command` route and binds
- *   `__LAND_COMMAND_ARGS__` and `__LAND_COMMAND_ID__` to JSON literals through
- *   `Script::Bind`.
+ *   `OUT_DIR/Binary/Host/Debug/WebKitServer/Command.js`; `WebKitServer.rs`
+ *   includes that output for the `POST /command` route and replaces the
+ *   single payload expression placeholder with the JSON
+ *   object `{ __LAND_COMMAND_ARGS__, __LAND_COMMAND_ID__ }`. No runtime
+ *   parser or token binder is involved.
  * - Resolves the workbench command service and runs
  *   `executeCommand(id, ...args)`, returning `{ ok, result }` or
  *   `{ ok: false, error }` as JSON.
@@ -21,7 +22,7 @@
  *   is reachable.
  */
 
-(async function () {
+(async (__LAND_BIND__) => {
 	try {
 		const cs =
 			require("vs/platform/commands/common/commands").CommandsRegistry;
@@ -45,11 +46,11 @@
 			ok: true,
 			result:
 				(await cmdSvc.executeCommand(
-					__LAND_COMMAND_ID__,
-					...__LAND_COMMAND_ARGS__,
+					__LAND_BIND__.__LAND_COMMAND_ID__,
+					...__LAND_BIND__.__LAND_COMMAND_ARGS__,
 				)) ?? null,
 		});
 	} catch (e) {
 		return JSON.stringify({ error: String(e?.stack || e), ok: false });
 	}
-})();
+})(__LAND_BIND_PAYLOAD__);

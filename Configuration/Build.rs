@@ -150,11 +150,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		println!("cargo:rerun-if-env-changed={Key}");
 	}
 
-	// Every other `option_env!` key Mountain's sources read (derived from the
-	// `option_env!("<Key>")` call sites): when the resolved build environment
-	// sets it, bake it so the compile-time constant matches the tier the build
-	// declared; when absent, leave the rustc-env unset so the consumer's own
-	// `option_env!` fallback applies. The key is watched either way.
+	// Build-profile keys the runtime resolves through the generated
+	// `Environment` table (`LandFixTier::Resolve`) rather than through an
+	// `option_env!` occurrence. They are not found by the `option_env!` scan
+	// below, so watch them explicitly: a changed resolved value must rerun
+	// this script and regenerate `Configuration/Generated/Rest/Environment.rs`
+	// with the new profile/overlay value. Without this watch a plain
+	// `TierCommandEventBroadcast=On cargo build` (no feature change) would
+	// reuse a cached script output and keep the previous baked value.
+	const RESOLVED_PROFILE_KEYS:&[&str] = &[
+		"ProductFlavor",
+		"TierIPC",
+		"TierWebSocket",
+		"TierCommandEventBroadcast",
+		"MistDNS",
+	];
+
+	for Key in RESOLVED_PROFILE_KEYS {
+		println!("cargo:rerun-if-env-changed={Key}");
+	}
+
+	// Every other `option_env!` key Mountain's sources read is discovered by
+	// scanning the call sites under `Configuration/Source`, so a new
+	// compile-time constant is baked the moment a source reads it: when the
+	// resolved build environment sets the key, bake it so the constant matches
+	// the tier the build declared; when absent, leave the rustc-env unset so
+	// the consumer's own `option_env!` fallback applies. The key is watched
+	// either way.
+	//
+	// The five constants above own their defaults and are skipped here.
 	//
 	// `Profile`, `Pack`, `Bundle` and `Compiler` are deliberately NOT baked:
 	// their only consumer is the diagnostic `[LandFix:Profile]` startup banner
@@ -162,28 +186,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// environment instead. Baking them fingerprinted Mountain for a log line
 	// and split artifact reuse between variants that differ only in `Pack`
 	// (`debug-bundled` vs `debug-bundled-all`).
-	for Key in [
-		"MistDNS",
-		"NetworkCocoonPort",
-		"NetworkMountainPort",
-		"TierAuth",
-		"TierCommandEventBroadcast",
-		"TierDebug",
-		"TierEncryption",
-		"TierFileSystem",
-		"TierLanguageFeatures",
-		"TierModel",
-		"TierNativeHost",
-		"TierOutputChannel",
-		"TierSCM",
-		"TierSearch",
-		"TierStorage",
-		"TierTasks",
-		"TierTerminal",
-		"TierTreeView",
-		"TierWebSocket",
-	] {
-		if let Ok(Value) = std::env::var(Key) {
+	const OWNED:&[&str] = &["TierShim", "Trace", "Emit", "Pipe", "Capture"];
+	const DIAGNOSTIC:&[&str] = &["Bundle", "Compiler", "Pack", "Profile"];
+
+	for Key in Option_Env_Keys(&Root.join("Configuration/Source")) {
+		if OWNED.contains(&Key.as_str()) || DIAGNOSTIC.contains(&Key.as_str()) {
+			continue;
+		}
+
+		if let Ok(Value) = std::env::var(&Key) {
 			println!("cargo:rustc-env={Key}={Value}");
 		}
 
@@ -237,3 +248,89 @@ use std::{
 	hash::{Hash as _, Hasher as _},
 	path::Path,
 };
+
+/// Every `option_env!("<Key>")` key read by a Rust source under `At`, sorted
+/// and deduplicated. A plain scan keeps the build script free of a regex
+/// dependency; a `option_env!` mentioned in a doc comment is harmless because
+/// a key is only baked when the build environment actually sets it.
+fn Option_Env_Keys(At:&Path) -> Vec<String> {
+	let mut Out = std::collections::BTreeSet::new();
+
+	let mut Pending = vec![At.to_path_buf()];
+
+	while let Some(Dir) = Pending.pop() {
+		let Ok(Entries) = std::fs::read_dir(&Dir) else {
+			continue;
+		};
+
+		for Entry in Entries.flatten() {
+			let Path = Entry.path();
+
+			if Path.is_dir() {
+				Pending.push(Path);
+
+				continue;
+			}
+
+			if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+				continue;
+			}
+
+			let Ok(Text) = std::fs::read_to_string(&Path) else {
+				continue;
+			};
+
+			let Bytes = Text.as_bytes();
+
+			let Needle = b"option_env!";
+
+			let mut From = 0;
+
+			while let Some(At) = Find(&Bytes[From..], Needle) {
+				let mut Index = From + At + Needle.len();
+
+				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
+				{
+					Index += 1;
+				}
+
+				if Index < Bytes.len() && Bytes[Index] == b'(' {
+					Index += 1;
+				}
+
+				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
+				{
+					Index += 1;
+				}
+
+				if Index < Bytes.len() && Bytes[Index] == b'"' {
+					let Start = Index + 1;
+
+					let mut End = Start;
+
+					while End < Bytes.len() && Bytes[End] != b'"' {
+						End += 1;
+					}
+
+					if End > Start {
+						if let Ok(Key) = std::str::from_utf8(&Bytes[Start..End])
+						{
+							Out.insert(Key.to_string());
+						}
+					}
+
+					From = End;
+				} else {
+					From = Index;
+				}
+			}
+		}
+	}
+
+	Out.into_iter().collect()
+}
+
+/// First occurrence of `Needle` in `Haystack`.
+fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
+	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
+}

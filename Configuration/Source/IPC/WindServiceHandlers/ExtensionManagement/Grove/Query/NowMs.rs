@@ -13,5 +13,3 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn()
 -> u64 {
 	Hosted::Time::Now_Millis::Fn()
 }
-
-use std::time::{SystemTime, UNIX_EPOCH};

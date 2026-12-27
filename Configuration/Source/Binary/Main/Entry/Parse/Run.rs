@@ -259,10 +259,12 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			"lifecycle",
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
-			std::env::var("Profile").unwrap_or_else(|_| String::from("unknown")),
+			std::env::var("Profile")
+				.unwrap_or_else(|_| String::from("unknown")),
 			std::env::var("Pack").unwrap_or_else(|_| String::from("Unknown")),
 			std::env::var("Bundle").unwrap_or_default(),
-			std::env::var("Compiler").unwrap_or_else(|_| String::from("default"))
+			std::env::var("Compiler")
+				.unwrap_or_else(|_| String::from("default"))
 		);
 	}
 

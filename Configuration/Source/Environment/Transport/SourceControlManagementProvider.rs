@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `CreateSourceControl(<Data>) -> Result<u32, Error_Common::Enum>`: honours
-//!   a caller-supplied `Handle` (else allocates one), stores the provider and
-//!   an empty group map, emits `SCMProviderAdded`, and returns the handle.
+//!   a caller-supplied `Handle` (else allocates one), stores the provider
+//!   (including optional `ParentHandle`, `IconPath` and `InputBoxDocumentURI`
+//!   from the `DTO::Create` wire shape), stores an empty group map, emits
+//!   `SCMProviderAdded`, and returns the handle.
 //! - `UpdateSourceControl(<Handle>, <Data>)`: patches count, input-box value
 //!   and placeholder (creating the input box when one does not exist yet),
 //!   commit template and accept-input command, then emits `SCMProviderChanged`;
@@ -149,11 +151,17 @@ impl SourceControlManagement::Provider::Trait for MountainEnvironment {
 
 			Handle,
 
+			IconPath:ProviderData.IconPath,
+
 			Identifier:ProviderData.ID.clone(),
 
 			InputBox:None,
 
+			InputBoxDocumentURI:ProviderData.InputBoxDocumentURI,
+
 			Label:ProviderData.Label,
+
+			ParentHandle:ProviderData.ParentHandle,
 
 			RootURI:Some(
 				json!({ "external": ProviderData.RootURI.to_string() }),

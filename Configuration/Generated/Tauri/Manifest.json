@@ -1,0 +1,57 @@
+{
+  "Schema": "land.tauri-surface.manifest/1",
+  "Descriptor": "Element/Mountain/Configuration/TauriSecurity.json",
+  "RegisteredCommands": 111,
+  "UniqueWireNames": 111,
+  "GatedCommands": [
+    "DebugREPLResult",
+    "dns_get_forward_allowlist",
+    "dns_get_health_status",
+    "dns_get_server_info",
+    "dns_get_zone_info",
+    "dns_health_check",
+    "dns_resolve",
+    "dns_test_resolution"
+  ],
+  "RequiredPermissions": [
+    "core:event:allow-emit",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-start-dragging"
+  ],
+  "Capabilities": [
+    "default"
+  ],
+  "CspDirectives": [
+    "block-all-mixed-content",
+    "connect-src",
+    "default-src",
+    "font-src",
+    "frame-src",
+    "img-src",
+    "manifest-src",
+    "media-src",
+    "script-src",
+    "style-src",
+    "trusted-types"
+  ],
+  "MimeRows": 24,
+  "Artifacts": [
+    {
+      "Path": "Element/Mountain/permissions/default.toml",
+      "Sha256": "945d701538e9eb2b1b988415980a229e69bf3668cd3e965191adc4697dac2159",
+      "Bytes": 4471
+    },
+    {
+      "Path": "Element/Mountain/capabilities/default.json",
+      "Sha256": "212489bb726eb5d56266d95992fe38c43e32cf252236f71fb0a333e8a12d1ab8",
+      "Bytes": 554
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Tauri/Security.rs",
+      "Sha256": "57b9dae25c150d37a679bca033db1a0258b206b0146dd98a148d92bce2a64675",
+      "Bytes": 5709
+    }
+  ]
+}

@@ -416,7 +416,16 @@ pub fn Fn<R:Runtime>(
 				let Message =
 					M!(Payload |> Key("message") |> Texted |> Or("") |> Genic);
 
-				let Level = M!(Payload |> Key("level") |> Texted |> Or("info") |> Genic);
+				// `severity` is the canonical spelling on every other
+				// notification path; `level` is the legacy `Window.ShowMessage`
+				// field. Accept both so a `severity`-only caller does not fall
+				// back to `"info"`.
+				let Level = Payload
+					.get("severity")
+					.or_else(|| Payload.get("level"))
+					.and_then(Value::as_str)
+					.unwrap_or("info")
+					.to_string();
 
 				let Items = M!(Payload
 					|> Key("items")

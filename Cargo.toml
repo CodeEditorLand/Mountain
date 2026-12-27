@@ -292,7 +292,6 @@ globset = { workspace = true }
 grep-matcher = { workspace = true }
 grep-regex = { workspace = true }
 grep-searcher = { workspace = true }
-hex = { workspace = true }
 hostname = { workspace = true }
 http = { workspace = true }
 http-body = { version = "1.1.0" }

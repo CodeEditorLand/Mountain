@@ -27,9 +27,9 @@
 //!   report `Unsupported` on other platforms. Lone UTF-16 surrogates from the
 //!   upstream minimal-encoding table cannot be represented in Rust `str` and
 //!   are omitted.
-//! - The diagnostic entries in `VSCode::FileSystemGaps` are excluded from this
-//!   parity suite; this suite asserts the realised VS Code expectations
-//!   directly.
+//! - `VSCode::FileSystemGaps` is the historical diagnostic inventory and is
+//!   excluded from this parity suite; its entries delegate to the checks here
+//!   and this suite asserts the realised VS Code expectations directly.
 //! - The file-service checks assert observable filesystem side effects and
 //!   coarse success/error outcomes, not every metadata field; full wire-shape
 //!   parity belongs to `FileSystem::Differential`.

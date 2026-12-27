@@ -81,9 +81,9 @@ fn verifies_signed_fixture_and_reports_tampering() {
 		Report.SignerIssuer
 	);
 
-	assert_eq!(Report.PackageSHA256, hex::encode(Sha256::digest(&Vsix)));
+	assert_eq!(Report.PackageSHA256, Hosted::Digest::Bytes::Fn(&Vsix));
 
-	assert_eq!(Report.ManifestSHA256, hex::encode(Sha256::digest(&Manifest)));
+	assert_eq!(Report.ManifestSHA256, Hosted::Digest::Bytes::Fn(&Manifest));
 
 	// Strict entry point: integrity verified, signer not anchored -> untrusted.
 	assert!(matches!(
@@ -318,7 +318,6 @@ fn verifies_signed_attributes_fixture() {
 use std::io::Write;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use sha2::{Digest as _, Sha256};
 
 use crate::ExtensionManagement::VSIXInstaller::{
 	Contract::{InstallError, SignatureReport},

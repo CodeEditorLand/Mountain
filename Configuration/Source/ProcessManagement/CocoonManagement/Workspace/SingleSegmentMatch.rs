@@ -6,8 +6,9 @@
 //!   characters (including none), `?` matches exactly one character, and `\`
 //!   escapes the following `*`, `?` or `\` so it is matched literally. Patterns
 //!   without `*`, `?` or `\` compare literally.
-//! - Refuses a pattern that cannot consume the whole segment by returning
-//!   `false` (mechanism: anchored backtracking over `*`).
+//! - Delegates the anchored whole-segment match to
+//!   `Hosted::Glob::Match_Escaped::Fn`; refuses a pattern that cannot consume
+//!   the whole segment with `false`.
 //!
 //! ## Limits
 //!
@@ -17,91 +18,7 @@
 
 /// Matches one path segment against a glob pattern.
 pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
-	if Pattern == "*" {
-		return true;
-	}
-
-	if !Pattern.contains('*')
-		&& !Pattern.contains('?')
-		&& !Pattern.contains('\\')
-	{
-		return Pattern == Segment;
-	}
-
-	// Anchored wildcard match with `*` backtracking. Operates on characters so
-	// `?` consumes exactly one Unicode scalar value, not one UTF-8 byte.
-	let PatternChars:Vec<char> = Pattern.chars().collect();
-
-	let SegmentChars:Vec<char> = Segment.chars().collect();
-
-	let (mut PatternIndex, mut SegmentIndex) = (0usize, 0usize);
-
-	// Pattern index after the most recent `*` and the segment position that
-	// star is currently assumed to end at. A mismatch resumes from here with
-	// the star consuming one more character.
-	let mut StarPatternIndex:Option<usize> = None;
-
-	let mut StarSegmentIndex = 0usize;
-
-	while SegmentIndex < SegmentChars.len() {
-		if PatternIndex < PatternChars.len() {
-			let Token = PatternChars[PatternIndex];
-
-			if Token == '\\' && PatternIndex + 1 < PatternChars.len() {
-				if SegmentChars[SegmentIndex] == PatternChars[PatternIndex + 1]
-				{
-					PatternIndex += 2;
-
-					SegmentIndex += 1;
-
-					continue;
-				}
-			} else if Token == '?' {
-				PatternIndex += 1;
-
-				SegmentIndex += 1;
-
-				continue;
-			} else if Token == '*' {
-				// Collapse consecutive stars; they are one wildcard.
-				while PatternIndex < PatternChars.len()
-					&& PatternChars[PatternIndex] == '*'
-				{
-					PatternIndex += 1;
-				}
-
-				StarPatternIndex = Some(PatternIndex);
-
-				StarSegmentIndex = SegmentIndex;
-
-				continue;
-			} else if Token == SegmentChars[SegmentIndex] {
-				PatternIndex += 1;
-
-				SegmentIndex += 1;
-
-				continue;
-			}
-		}
-
-		let Some(StarPattern) = StarPatternIndex else {
-			return false;
-		};
-
-		StarSegmentIndex += 1;
-
-		SegmentIndex = StarSegmentIndex;
-
-		PatternIndex = StarPattern;
-	}
-
-	// The segment is consumed; only trailing stars may remain in the pattern.
-	while PatternIndex < PatternChars.len() && PatternChars[PatternIndex] == '*'
-	{
-		PatternIndex += 1;
-	}
-
-	PatternIndex == PatternChars.len()
+	Hosted::Glob::Match_Escaped::Fn(Pattern, Segment)
 }
 
 /// Proves literal, `*`, `?`, escape and Unicode single-character matching.

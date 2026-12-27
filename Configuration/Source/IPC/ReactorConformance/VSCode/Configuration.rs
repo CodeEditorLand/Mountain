@@ -26,7 +26,9 @@
 //! - The helpers are compiled unconditionally, so this suite has no feature
 //!   gate. The earlier null-intermediate, overwrite=false and mergeChanges
 //!   divergences are covered as parity checks here; `VSCode::ConfigurationGaps`
-//!   remains available as a diagnostics suite and is excluded from the report.
+//!   keeps its historical entry names as a diagnostics suite that delegates
+//!   each entry to the real check in this suite, and is excluded from the
+//!   report.
 
 use Reactor::Conformance::{Check, Suite};
 use serde_json::{Map, Value, json};

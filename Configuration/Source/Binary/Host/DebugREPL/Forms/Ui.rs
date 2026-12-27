@@ -138,16 +138,13 @@ pub fn Parse(
 
 /// Builds the JS expression that runs one workbench command.
 pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
-	crate::Script::Bind(
-		Script!("Binary/Host/DebugREPL/Forms/Ui"),
-		&serde_json::json!({
-			"__LAND_ARGS__": Args,
-			"__LAND_COMMAND__": Command,
-		}),
-	)
-	.map_err(|Error| {
-		Failure::New("serialize", format!("could not build ui script: {Error}"))
-	})
+	let Payload = serde_json::json!({
+		"__LAND_ARGS__": Args,
+		"__LAND_COMMAND__": Command,
+	});
+
+	Ok(Script!("Binary/Host/DebugREPL/Forms/Ui")
+		.replace("__LAND_BIND_PAYLOAD__", &Payload.to_string()))
 }
 
 /// Maps one eval envelope from `Script` to the `ui` wire reply.

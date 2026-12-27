@@ -136,7 +136,8 @@
 //!
 //! ## Limits
 //!
-//! - Built once on first access and immutable afterwards.
+//! - A `static` slice evaluated at compile time; no runtime initialization or
+//!   allocation.
 //! - Rows MUST stay sorted by `wire`; `DescriptorsMatchChannels` asserts strict
 //!   ascending order and a duplicate wire would break lookup.
 //! - `terminal:layoutInfo` is only the storage key read and written by
@@ -180,10 +181,7 @@
 //!   default dispatcher.
 
 /// The descriptor-backed non-file command rows, sorted by wire.
-pub fn Fn() -> &'static [CommandDescriptor::Struct] {
-	static DESCRIPTORS:LazyLock<Vec<CommandDescriptor::Struct>> = LazyLock::new(
-		|| {
-			vec![
+const ROWS:&[CommandDescriptor::Struct] = &[
 				CommandDescriptor::Struct {
 					wire:Store::Foundation::Vocabulary::IPC::Commands_Execute,
 
@@ -203,9 +201,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"command result JSON (the executed command's return value)",
 
-					lane:Common::IPC::Channel::Enum::CommandsExecute
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::CommandsExecute),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -240,9 +236,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"command result JSON (the executed command's return value)",
 
-					lane:Common::IPC::Channel::Enum::CommandsExecuteCommand
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::CommandsExecuteCommand),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -269,9 +263,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of registered command identifiers",
 
-					lane:Common::IPC::Channel::Enum::CommandsGetAll
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::CommandsGetAll),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -298,9 +290,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of registered command identifiers",
 
-					lane:Common::IPC::Channel::Enum::CommandsGetCommands
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::CommandsGetCommands),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -335,9 +325,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"JSON configuration value (whole configuration when key is absent/null)",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationGet
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationGet),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -372,9 +360,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"JSON configuration value (whole configuration when key is absent/null)",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationGetValue
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationGetValue),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -420,9 +406,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ value, defaultValue, userValue, workspaceValue, workspaceFolderValue, memoryValue }",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationInspect
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationInspect),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -457,9 +441,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"JSON configuration value (whole configuration when key is absent/null)",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationLookup
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationLookup),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -486,9 +468,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationOnDidChange
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationOnDidChange),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -534,9 +514,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationUpdate
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationUpdate),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -582,9 +560,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::ConfigurationUpdateValue
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ConfigurationUpdateValue),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -621,9 +597,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null (or the empty-list acknowledgement when no breakpoint is given)",
 
-					lane:Common::IPC::Channel::Enum::DebugAddBreakpoints
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DebugAddBreakpoints),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -663,9 +637,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string file: URI, debug:sourceReference URI or null",
 
-					lane:Common::IPC::Channel::Enum::DebugAsDebugSourceURI
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DebugAsDebugSourceURI),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -692,9 +664,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"JSON array of stored breakpoints",
 
-					lane:Common::IPC::Channel::Enum::DebugGetBreakpoints
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DebugGetBreakpoints),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -731,9 +701,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null (or the empty-list acknowledgement when no breakpoint is given)",
 
-					lane:Common::IPC::Channel::Enum::DebugRemoveBreakpoints
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DebugRemoveBreakpoints),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -768,9 +736,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::DecorationsClear
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DecorationsClear),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -805,9 +771,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"object mapping cached decoration URI to its decoration JSON",
 
-					lane:Common::IPC::Channel::Enum::DecorationsGetMany
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DecorationsGetMany),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -853,9 +817,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::DecorationsSet
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::DecorationsSet),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -890,9 +852,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string",
 
-					lane:Common::IPC::Channel::Enum::EnvironmentGet
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::EnvironmentGet),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -927,9 +887,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::GitCancel
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitCancel),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -993,9 +951,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::GitCheckout
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitCheckout),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1059,7 +1015,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::GitClone.Priority().into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitClone),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1105,7 +1061,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ exitCode, stdout, stderr }",
 
-					lane:Common::IPC::Channel::Enum::GitExec.Priority().into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitExec),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1151,7 +1107,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::GitFetch.Priority().into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitFetch),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1178,9 +1134,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"boolean",
 
-					lane:Common::IPC::Channel::Enum::GitIsAvailable
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitIsAvailable),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1226,7 +1180,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"boolean (whether HEAD changed)",
 
-					lane:Common::IPC::Channel::Enum::GitPull.Priority().into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitPull),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1281,7 +1235,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"true",
 
-					lane:Common::IPC::Channel::Enum::GitPush.Priority().into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitPush),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1336,9 +1290,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number (commit count)",
 
-					lane:Common::IPC::Channel::Enum::GitRevListCount
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitRevListCount),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1384,9 +1336,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string (resolved commit hash)",
 
-					lane:Common::IPC::Channel::Enum::GitRevParse
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::GitRevParse),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1441,9 +1391,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::KeybindingAdd
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::KeybindingAdd),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1489,9 +1437,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"boolean",
 
-					lane:Common::IPC::Channel::Enum::KeybindingEvaluateWhen
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::KeybindingEvaluateWhen),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1518,9 +1464,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array of dynamic keybinding entries [{ CommandID, Keybinding, When, Source? }]",
 
-					lane:Common::IPC::Channel::Enum::KeybindingGetAll
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::KeybindingGetAll),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1555,9 +1499,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string (stored key expression) or null",
 
-					lane:Common::IPC::Channel::Enum::KeybindingLookup
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::KeybindingLookup),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1592,9 +1534,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::KeybindingRemove
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::KeybindingRemove),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1640,9 +1580,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"winning keybinding rule JSON or null",
 
-					lane:Common::IPC::Channel::Enum::KeybindingResolve
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::KeybindingResolve),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1669,9 +1607,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYAcceptDetachInstanceReply
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYAcceptDetachInstanceReply),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1698,9 +1634,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYAcknowledgeDataEvent
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYAcknowledgeDataEvent),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1732,9 +1666,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ id, pid } or null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYAttachToProcess
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYAttachToProcess),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1768,9 +1700,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYClearBuffer
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYClearBuffer),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1804,9 +1734,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number (bare positive terminal id)",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYCreateProcess
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYCreateProcess),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1838,9 +1766,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYDetachFromProcess
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYDetachFromProcess),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1874,9 +1800,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYDispose
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYDispose),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1908,9 +1832,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1937,9 +1859,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number: 1 = macOS, 2 = Linux, 3 = Windows",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetBackendOS
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetBackendOS),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -1973,9 +1893,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string current working directory (live lsof on Unix, recorded cwd fallback) or null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetCwd
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetCwd),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2002,9 +1920,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string (default shell path)",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetDefaultSystemShell
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetDefaultSystemShell),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2031,9 +1947,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"object mapping environment variable names to values",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetEnvironment
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetEnvironment),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2067,9 +1981,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string recorded working directory or null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetInitialCwd
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetInitialCwd),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2096,9 +2008,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array (always [])",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetLatency
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetLatency),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2125,9 +2035,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array (always [])",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetPerformanceMarks
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetPerformanceMarks),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2154,9 +2062,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array of ITerminalProfile { profileName, path, args, env, icon, isDefault }",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetProfiles
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetProfiles),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2196,9 +2102,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number (new terminal id)",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetRevivedPTYNewID
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetRevivedPTYNewID),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2225,9 +2129,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"stored terminal layout JSON, or null when absent/unreadable",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetTerminalLayoutInfo
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetTerminalLayoutInfo),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2254,9 +2156,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYGetWSLPath
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYGetWSLPath),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2296,9 +2196,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYInput
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYInput),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2344,9 +2242,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYInstallAutoReply
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYInstallAutoReply),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2373,9 +2269,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array of IProcessDetails",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYListProcesses
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYListProcesses),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2402,9 +2296,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYOrphanQuestionReply
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYOrphanQuestionReply),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2444,9 +2336,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYProcessBinary
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYProcessBinary),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2473,9 +2363,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYReduceConnectionGraceTime
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYReduceConnectionGraceTime),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2515,9 +2403,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string cwd (property 0), number pid (property 1) or null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYRefreshProperty
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYRefreshProperty),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2544,9 +2430,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYRequestDetachInstance
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYRequestDetachInstance),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2592,9 +2476,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYResize
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYResize),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2634,9 +2516,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2676,9 +2556,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSendSignal
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSendSignal),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2705,9 +2583,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array of ISerializedTerminalState",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSerializeTerminalState
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSerializeTerminalState),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2739,9 +2615,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetActive
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetActive),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2781,9 +2655,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetCwd
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetCwd),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2815,9 +2687,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetInteracted
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetInteracted),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2844,9 +2714,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetNextCommandID
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetNextCommandID),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2873,9 +2741,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetParentWindow
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetParentWindow),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2907,9 +2773,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2943,9 +2807,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetTerminalLayoutInfo
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetTerminalLayoutInfo),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -2972,9 +2834,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSetUnicodeVersion
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSetUnicodeVersion),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3006,9 +2866,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3040,9 +2898,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYShellExecutionStart
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYShellExecutionStart),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3076,9 +2932,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYShutdown
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYShutdown),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3105,9 +2959,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYShutdownAll
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYShutdownAll),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3141,9 +2993,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"provider terminal response JSON { id, name, pid }",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYSpawn
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYSpawn),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3175,9 +3025,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYStart
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYStart),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3204,9 +3052,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYUninstallAllAutoReplies
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYUninstallAllAutoReplies),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3233,9 +3079,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYUpdateIcon
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYUpdateIcon),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3281,9 +3125,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYUpdateProperty
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYUpdateProperty),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3310,9 +3152,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYUpdateTitle
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYUpdateTitle),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3352,9 +3192,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::LocalPTYWrite
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::LocalPTYWrite),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3391,9 +3229,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::NotificationEndProgress
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::NotificationEndProgress),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3448,9 +3284,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"minted notification id string",
 
-					lane:Common::IPC::Channel::Enum::NotificationShow
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::NotificationShow),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3496,9 +3330,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"minted progress id string",
 
-					lane:Common::IPC::Channel::Enum::NotificationShowProgress
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::NotificationShowProgress),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3553,9 +3385,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::NotificationUpdateProgress
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::NotificationUpdateProgress),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3601,9 +3431,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::OutputAppendLine
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::OutputAppendLine),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3640,9 +3468,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::OutputClear
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::OutputClear),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3679,9 +3505,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ channelName: string }",
 
-					lane:Common::IPC::Channel::Enum::OutputCreate
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::OutputCreate),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3718,9 +3542,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::OutputDispose
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::OutputDispose),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3766,9 +3588,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::OutputReplace
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::OutputReplace),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3805,9 +3625,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::OutputShow
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::OutputShow),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3834,9 +3652,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string: \"x64\" | \"arm64\" | \"ia32\"",
 
-					lane:Common::IPC::Channel::Enum::ProcessGetArch
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProcessGetArch),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3863,9 +3679,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"single-entry os.cpus() array [{ model, speed, times: { user, nice, sys, idle, irq } }]",
 
-					lane:Common::IPC::Channel::Enum::ProcessGetCPUInfo
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProcessGetCPUInfo),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3892,9 +3706,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string (current executable path, empty when unavailable)",
 
-					lane:Common::IPC::Channel::Enum::ProcessGetExecPath
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProcessGetExecPath),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3921,9 +3733,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ workingSetSize, peakWorkingSetSize, privateBytes, sharedBytes } in kilobytes",
 
-					lane:Common::IPC::Channel::Enum::ProcessGetMemoryInfo
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProcessGetMemoryInfo),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3950,9 +3760,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number (current process id)",
 
-					lane:Common::IPC::Channel::Enum::ProcessGetPid
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProcessGetPid),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -3979,9 +3787,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string: \"win32\" | \"darwin\" | \"linux\"",
 
-					lane:Common::IPC::Channel::Enum::ProcessGetPlatform
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProcessGetPlatform),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4036,9 +3842,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"minted progress id string",
 
-					lane:Common::IPC::Channel::Enum::ProgressBegin
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProgressBegin),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4075,9 +3879,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::ProgressEnd
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ProgressEnd),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4104,9 +3906,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"JSON array of registered SCM providers",
 
-					lane:Common::IPC::Channel::Enum::SCMGetSourceControls
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SCMGetSourceControls),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4143,9 +3943,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::SCMSetActiveProvider
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SCMSetActiveProvider),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4180,9 +3978,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::SearchCancel
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchCancel),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4209,9 +4005,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::SearchClearCache
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchClearCache),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4246,9 +4040,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of matching URIs",
 
-					lane:Common::IPC::Channel::Enum::SearchFileSearch
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchFileSearch),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4283,9 +4075,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of matching URIs",
 
-					lane:Common::IPC::Channel::Enum::SearchFindFiles
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchFindFiles),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4320,9 +4110,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"search result JSON (provider shape), or [] when cancelled",
 
-					lane:Common::IPC::Channel::Enum::SearchFindInFiles
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchFindInFiles),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4349,9 +4137,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::SearchOnDidChangeResult
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchOnDidChangeResult),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4386,9 +4172,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of matching URIs",
 
-					lane:Common::IPC::Channel::Enum::SearchSearchFile
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchSearchFile),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4423,9 +4207,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"search result JSON (provider shape), or [] when cancelled",
 
-					lane:Common::IPC::Channel::Enum::SearchSearchText
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchSearchText),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4460,9 +4242,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"search result JSON (provider shape), or [] when cancelled",
 
-					lane:Common::IPC::Channel::Enum::SearchTextSearch
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::SearchTextSearch),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4489,9 +4269,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageClose
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageClose),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4526,9 +4304,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageDelete
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageDelete),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4563,9 +4339,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"JSON value or null when the key is missing",
 
-					lane:Common::IPC::Channel::Enum::StorageGet
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageGet),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4600,9 +4374,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array of [key, value] tuples",
 
-					lane:Common::IPC::Channel::Enum::StorageGetItems
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageGetItems),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4637,9 +4409,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"boolean",
 
-					lane:Common::IPC::Channel::Enum::StorageIsUsed
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageIsUsed),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4666,9 +4436,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of global storage keys",
 
-					lane:Common::IPC::Channel::Enum::StorageKeys
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageKeys),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4703,9 +4471,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageLogStorage
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageLogStorage),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4740,9 +4506,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageOnDidChangeItems
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageOnDidChangeItems),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4769,9 +4533,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageOptimize
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageOptimize),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4817,9 +4579,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageSet
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageSet),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4854,9 +4614,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::StorageUpdateItems
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::StorageUpdateItems),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4891,9 +4649,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"task execution JSON (local spawn result or provider response)",
 
-					lane:Common::IPC::Channel::Enum::TasksExecuteTask
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TasksExecuteTask),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4928,9 +4684,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"stored task execution JSON, or null",
 
-					lane:Common::IPC::Channel::Enum::TasksGetTaskExecution
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TasksGetTaskExecution),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -4965,9 +4719,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"task[] from the registered task providers (stable `_id` per task)",
 
-					lane:Common::IPC::Channel::Enum::TasksGetTasks
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TasksGetTasks),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5001,9 +4753,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"provider terminal response JSON",
 
-					lane:Common::IPC::Channel::Enum::TerminalCreate
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TerminalCreate),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5037,9 +4787,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::TerminalDispose
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TerminalDispose),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5073,9 +4821,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::TerminalHide
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TerminalHide),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5115,9 +4861,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::TerminalSendText
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TerminalSendText),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5157,9 +4901,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::TerminalShow
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::TerminalShow),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5186,9 +4928,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ id, kind, label, semanticHighlighting, type }",
 
-					lane:Common::IPC::Channel::Enum::ThemesGetActive
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ThemesGetActive),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5215,9 +4955,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"array of built-in theme entries [{ id, label, kind }]",
 
-					lane:Common::IPC::Channel::Enum::ThemesList
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ThemesList),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5252,9 +4990,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::ThemesSet
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::ThemesSet),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5281,9 +5017,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number (always 1)",
 
-					lane:Common::IPC::Channel::Enum::WindowGetActiveWindowCount
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WindowGetActiveWindowCount),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5320,9 +5054,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WindowSetTitle
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WindowSetTitle),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5349,9 +5081,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"merged workbench configuration JSON",
 
-					lane:Common::IPC::Channel::Enum::WorkbenchGetConfiguration
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkbenchGetConfiguration),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5378,9 +5108,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of dirty working-copy URIs",
 
-					lane:Common::IPC::Channel::Enum::WorkingCopyGetAllDirty
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkingCopyGetAllDirty),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5407,9 +5135,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"number of dirty working copies",
 
-					lane:Common::IPC::Channel::Enum::WorkingCopyGetDirtyCount
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkingCopyGetDirtyCount),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5446,9 +5172,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"boolean (true when the URI is marked dirty)",
 
-					lane:Common::IPC::Channel::Enum::WorkingCopyIsDirty
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkingCopyIsDirty),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5494,9 +5218,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkingCopySetDirty
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkingCopySetDirty),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5542,9 +5264,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesAddFolder
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesAddFolder),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5576,9 +5296,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5624,9 +5342,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesAddWorkSpaceFolders
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesAddWorkSpaceFolders),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5653,9 +5369,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5682,9 +5396,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ configPath, id }",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5716,9 +5428,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5750,9 +5460,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5779,9 +5487,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string[] of dirty working-copy URIs",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetDirtyWorkSpaces
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetDirtyWorkSpaces),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5808,9 +5514,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"[ { index, name, uri }, ... ]",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetFolders
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetFolders),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5837,9 +5541,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string or null when there is no folder",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetName
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetName),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5866,9 +5568,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ \"files\": array, \"workspaces\": array }",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetRecentlyOpened
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetRecentlyOpened),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5895,9 +5595,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"string label of the first workspace folder (empty string when none)",
 
-					lane:Common::IPC::Channel::Enum::WorkspacesGetWorkSpaceName
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkspacesGetWorkSpaceName),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5924,9 +5622,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"[ { index, name, uri }, ... ]",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpace
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetWorkSpace),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5953,9 +5649,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"[ { index, name, uri }, ... ]",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceFolders
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceFolders),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -5982,9 +5676,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"{ id, configPath, uri } or null when there is no folder",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceIdentifier
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceIdentifier),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -6019,9 +5711,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesRemoveFolder
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesRemoveFolder),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -6053,9 +5743,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -6090,9 +5778,7 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					result_layout:"null",
 
-					lane:Common::IPC::Channel::Enum::WorkSpacesRemoveWorkSpaceFolders
-						.Priority()
-						.into(),
+					lane:Lane::Enum::From_Priority(Common::IPC::Channel::Enum::WorkSpacesRemoveWorkSpaceFolders),
 
 					cancel:CancelPolicy::Enum::None,
 
@@ -6108,14 +5794,113 @@ pub fn Fn() -> &'static [CommandDescriptor::Struct] {
 
 					contract:Contract::Request(),
 				},
-			]
-		},
-	);
+];
 
-	DESCRIPTORS.as_slice()
+/// Whether `Left` is byte-wise less than `Right`, the same order as
+/// `str::cmp` for UTF-8 text.
+const fn Bytes_Less(Left:&str, Right:&str) -> bool {
+	let Left = Left.as_bytes();
+
+	let Right = Right.as_bytes();
+
+	let Shared = match Left.len() < Right.len() {
+		true => Left.len(),
+
+		false => Right.len(),
+	};
+
+	let mut Index = 0;
+
+	while Index < Shared {
+		if Left[Index] != Right[Index] {
+			return Left[Index] < Right[Index];
+		}
+
+		Index += 1;
+	}
+
+	Left.len() < Right.len()
 }
 
-use std::sync::LazyLock;
+/// Whether `Left` and `Right` are byte-identical.
+const fn Bytes_Equal(Left:&str, Right:&str) -> bool {
+	let Left = Left.as_bytes();
+
+	let Right = Right.as_bytes();
+
+	if Left.len() != Right.len() {
+		return false;
+	}
+
+	let mut Index = 0;
+
+	while Index < Left.len() {
+		if Left[Index] != Right[Index] {
+			return false;
+		}
+
+		Index += 1;
+	}
+
+	true
+}
+
+/// Whether both lanes are the same variant.
+const fn Same_Lane(Left:Lane::Enum, Right:Lane::Enum) -> bool {
+	matches!(
+		(Left, Right),
+		(Lane::Enum::High, Lane::Enum::High)
+			| (Lane::Enum::Normal, Lane::Enum::Normal)
+			| (Lane::Enum::Low, Lane::Enum::Low)
+	)
+}
+
+/// Compile-time invariants of the static descriptor table.
+///
+/// - `wire` equals the `Common::IPC::Channel` wire of the row's `channel`
+///   variant, so a descriptor cannot name a different wire than the channel it
+///   is derived from.
+/// - `lane` equals `Lane::From_Priority(channel.Priority())`, so a row cannot
+///   hard-code a lane that drifts from the Echo scheduler priority.
+/// - Rows are in strict ascending `wire` order, so `Find::Fn`'s binary search
+///   is sound (strict order also rules out duplicate wires).
+const fn Valid(Descriptors:&[CommandDescriptor::Struct]) -> bool {
+	let mut Index = 0;
+
+	while Index < Descriptors.len() {
+		let Row = &Descriptors[Index];
+
+		if !Bytes_Equal(Row.wire, Row.channel.AsStr()) {
+			return false;
+		}
+
+		if !Same_Lane(
+			Row.lane,
+			Lane::Enum::From_Priority(Row.channel.Priority()),
+		) {
+			return false;
+		}
+
+		if Index > 0 && !Bytes_Less(Descriptors[Index - 1].wire, Row.wire) {
+			return false;
+		}
+
+		Index += 1;
+	}
+
+	true
+}
+
+/// The table invariants are checked by const evaluation: a mis-sorted row, a
+/// wire/channel mismatch or a hard-coded lane is a compile error, not a test
+/// failure.
+const _:() = assert!(Valid(ROWS));
+
+/// The static descriptor slice returned by `Fn()`.
+pub static DESCRIPTORS:&[CommandDescriptor::Struct] = ROWS;
+
+/// The descriptor table, sorted by wire.
+pub fn Fn() -> &'static [CommandDescriptor::Struct] { DESCRIPTORS }
 
 use Reactor::{
 	Capability::{Capability, Fallback},
@@ -6129,5 +5914,6 @@ use super::{
 	CancelPolicy,
 	CommandDescriptor,
 	Context,
+	Lane,
 	ResultKind,
 };

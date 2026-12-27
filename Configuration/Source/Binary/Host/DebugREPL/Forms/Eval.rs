@@ -56,20 +56,14 @@ pub const DefaultTimeout:u64 = 5000;
 
 /// Builds the WebView script for one eval request.
 pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
-	crate::Script::Bind(
-		Script!("Binary/Host/DebugREPL/Forms/Eval"),
-		&serde_json::json!({
-			"__LAND_ID__": Id,
-			"__LAND_JS__": Js,
-			"__LAND_URL__": format!("http://127.0.0.1:{Port}/__repl__/result/"),
-		}),
-	)
-	.map_err(|Error| {
-		Failure::New(
-			"serialize",
-			format!("could not build eval script: {Error}"),
-		)
-	})
+	let Payload = serde_json::json!({
+		"__LAND_ID__": Id,
+		"__LAND_JS__": Js,
+		"__LAND_URL__": format!("http://127.0.0.1:{Port}/__repl__/result/"),
+	});
+
+	Ok(Script!("Binary/Host/DebugREPL/Forms/Eval")
+		.replace("__LAND_BIND_PAYLOAD__", &Payload.to_string()))
 }
 
 /// Registers a callback slot, injects the relay script into the live WebView

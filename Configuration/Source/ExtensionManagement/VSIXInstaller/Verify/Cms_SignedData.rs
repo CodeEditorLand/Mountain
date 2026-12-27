@@ -348,7 +348,7 @@ pub fn Fn(
 	} else {
 		return Err(InstallError::Enum::SignatureUnsupported(format!(
 			"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
-			hex::encode(DigestOID.Content)
+			Hosted::Hex::Fn(DigestOID.Content)
 		)));
 	};
 
@@ -388,7 +388,7 @@ pub fn Fn(
 	{
 		return Err(InstallError::Enum::SignatureUnsupported(format!(
 			"CMS signature algorithm OID 0x{} (only RSA PKCS#1 v1.5 is verified)",
-			hex::encode(SignatureOID.Content)
+			Hosted::Hex::Fn(SignatureOID.Content)
 		)));
 	}
 

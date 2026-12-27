@@ -139,7 +139,10 @@ pub async fn Fn(
 				Payloads.push(serde_json::json!({
 					"extensionId": "",
 					"handle": *Handle,
+					"iconPath": &DTO.IconPath,
+					"inputBoxDocumentUri": &DTO.InputBoxDocumentURI,
 					"label": DTO.Label,
+					"parentHandle": DTO.ParentHandle,
 					"rootUri": RootURIStr,
 					"scmId": SCMID,
 				}));
@@ -173,7 +176,10 @@ pub async fn Fn(
 					Payloads.push(serde_json::json!({
 						"extensionId": "",
 						"handle": *Handle,
+						"iconPath": &DTO.IconPath,
+						"inputBoxDocumentUri": &DTO.InputBoxDocumentURI,
 						"label": DTO.Label,
+						"parentHandle": DTO.ParentHandle,
 						"rootUri": RootURIStr,
 						"scmId": SCMID,
 					}));

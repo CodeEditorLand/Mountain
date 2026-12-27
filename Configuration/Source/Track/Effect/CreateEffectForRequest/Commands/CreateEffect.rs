@@ -83,14 +83,9 @@ pub fn Fn<R:Runtime>(
 				// entered for every extension-host `Command.Execute`.
 				static BroadcastEnabled:std::sync::LazyLock<bool> =
 					std::sync::LazyLock::new(|| {
-						let Value = std::env::var("TierCommandEventBroadcast")
-							.unwrap_or_else(|_| {
-								option_env!("TierCommandEventBroadcast")
-									.unwrap_or("Off")
-									.to_string()
-							});
-
-						Value == "On"
+						crate::LandFixTier::Resolve("TierCommandEventBroadcast")
+							.as_deref()
+							== Some("On")
 					});
 
 				if *BroadcastEnabled {

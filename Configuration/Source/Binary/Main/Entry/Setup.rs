@@ -125,9 +125,13 @@ pub fn Fn(
 	// the DNS diagnostic commands keep answering.
 	#[cfg(feature = "MistDNS")]
 	{
-		let MistDNSSetting = std::env::var("MistDNS").unwrap_or_else(|_| {
-			option_env!("MistDNS").unwrap_or("Disabled").to_string()
-		});
+		// Resolved through the generated Environment snapshot: a runtime
+		// override still wins for dev, then the value baked from the resolved
+		// profile/overlay env (`.env.Land*` + build overrides), then the
+		// default. A raw `env::var` here ignored the resolved env when the
+		// packaged binary was launched without re-exporting the build vars.
+		let MistDNSSetting = crate::LandFixTier::Resolve("MistDNS")
+			.unwrap_or_else(|| String::from("Disabled"));
 
 		if !Mist::Function::Enabled_Value::Fn(&MistDNSSetting) {
 			app.manage(DNSPort::Struct(0));
@@ -242,10 +246,12 @@ pub fn Fn(
 	// WebSocket without per-method registration.
 	#[cfg(feature = "MistWebSocket")]
 	{
-		let TierWebSocketSetting = std::env::var("TierWebSocket")
-			.unwrap_or_else(|_| {
-				option_env!("TierWebSocket").unwrap_or("Disabled").to_string()
-			});
+		// Runtime env wins for dev overrides; the fallback is the resolved
+		// profile/overlay value baked into the generated Environment table,
+		// not a bare `option_env!` that only exists when build.rs happened to
+		// bake it.
+		let TierWebSocketSetting = crate::LandFixTier::Resolve("TierWebSocket")
+			.unwrap_or_else(|| String::from("Disabled"));
 
 		if TierWebSocketSetting == "Mist"
 			&& crate::Route::Branch::Predicate::Uses_Shims::Fn(&Route)

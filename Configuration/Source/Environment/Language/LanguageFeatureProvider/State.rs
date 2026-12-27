@@ -2,6 +2,8 @@
 
 pub mod BuiltinLanguageIDs;
 
+pub mod LanguageIDForPath;
+
 pub mod LanguageIDsOf;
 
 pub mod TaskLocal;

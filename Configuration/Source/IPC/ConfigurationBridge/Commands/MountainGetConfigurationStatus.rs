@@ -39,7 +39,6 @@ use Common::{
 };
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
-use sha2::Digest;
 
 use crate::{
 	IPC::{

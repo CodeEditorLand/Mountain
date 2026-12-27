@@ -26,7 +26,7 @@ pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
 	let PatternSegments:Vec<&str> = Pattern.split('/').collect();
 
 	Entries.iter().any(|E| {
-		super::SegmentMatch::Fn(
+		Hosted::Glob::Match_Segments::Fn(
 			&PatternSegments,
 			&E.split('/').collect::<Vec<_>>(),
 		)

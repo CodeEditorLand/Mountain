@@ -5,6 +5,12 @@
 //! - `VSCode::GapSuites()` returns the four diagnostic suites in fixed order:
 //!   `VSCode::FileSystemGaps`, `VSCode::ConfigurationGaps`,
 //!   `VSCode::WorkspaceGaps` and `VSCode::StorageGaps`.
+//! - The Filesystem gap inventory keeps its seven entries and surfaces and
+//!   re-emits the real `VSCode::FileSystem` oracle checks, so every entry
+//!   passes exactly when the corresponding URI parse/file check passes.
+//! - The Configuration gap inventory keeps its three entries and surfaces and
+//!   re-emits the real `VSCode::Configuration` oracle checks, so every entry
+//!   passes exactly when the corresponding configuration helper check passes.
 //! - The Workspace gap inventory keeps its two entries and surfaces and
 //!   re-emits the real `VSCode::Workspace` oracle checks, so both entries pass
 //!   exactly when the real checks pass.
@@ -16,11 +22,59 @@
 //!
 //! ## Limits
 //!
-//! - The Filesystem and Configuration gap inventories are intentionally
-//!   diagnostic divergences; this test does not assert their verdicts beyond
-//!   suite identity.
+//! - No gap inventory holds an assertion of its own any more; every entry is a
+//!   delegation row. This test asserts the delegated verdicts so a regression
+//!   in a real check is visible through the gap inventory as well.
 
 use Reactor::Conformance::Suite;
+
+/// Check names and surfaces of the Filesystem gap inventory, in fixed order.
+const FILESYSTEM:[(&str, &str); 7] = [
+	(
+		"VSCode::FileSystem::URI.percentDecode/malformed-utf8-escape-preserved",
+		"VSCode::FileSystem::URI.percentDecode",
+	),
+	(
+		"VSCode::FileSystem::URI.parse/query-component",
+		"VSCode::FileSystem::URI.parse",
+	),
+	(
+		"VSCode::FileSystem::URI.parse/authority-without-slashes",
+		"VSCode::FileSystem::URI.parse",
+	),
+	(
+		"VSCode::FileSystem::URI.parse/fragment-in-file-uri",
+		"VSCode::FileSystem::URI.parse",
+	),
+	(
+		"VSCode::FileSystem::URI.file/relative-path-leading-slash",
+		"VSCode::FileSystem::URI.file",
+	),
+	(
+		"VSCode::FileSystem::URI.file/uppercase-drive-lowercased",
+		"VSCode::FileSystem::URI.file",
+	),
+	(
+		"VSCode::FileSystem::URI.file/path-is-not-parsed-as-uri",
+		"VSCode::FileSystem::URI.file",
+	),
+];
+
+/// Check names and surfaces of the Configuration gap inventory, in fixed order.
+const CONFIGURATION:[(&str, &str); 3] = [
+	(
+		"VSCode::Configuration::NormalizeSettingsTree/null-intermediate-ignores-dotted-child",
+		"VSCode::Configuration::NormalizeSettingsTree",
+	),
+	(
+		"VSCode::Configuration::MergeValues/merge-without-overwrite",
+		"VSCode::Configuration::MergeValues",
+	),
+	(
+		"VSCode::Configuration::MergeChanges/mergeChanges/merge-change-sets",
+		"VSCode::Configuration::MergeChanges",
+	),
+];
 
 /// Check names and surfaces of the Workspace gap inventory, in fixed order.
 const WORKSPACE:[(&str, &str); 2] = [
@@ -81,6 +135,32 @@ fn Fn() {
 			"VSCode::StorageGaps",
 		]
 	);
+
+	let FileSystem = &Suites[0];
+
+	Assert_Entries(FileSystem, &FILESYSTEM, "VSCode::FileSystem");
+
+	for Check in FileSystem.checks() {
+		assert!(
+			Check.is_passed(),
+			"filesystem gap entry {} did not observe a passing real oracle: {:?}",
+			Check.name,
+			Check.verdict
+		);
+	}
+
+	let Configuration = &Suites[1];
+
+	Assert_Entries(Configuration, &CONFIGURATION, "VSCode::Configuration");
+
+	for Check in Configuration.checks() {
+		assert!(
+			Check.is_passed(),
+			"configuration gap entry {} did not observe a passing real oracle: {:?}",
+			Check.name,
+			Check.verdict
+		);
+	}
 
 	let Workspace = &Suites[2];
 

@@ -1,7 +1,11 @@
-//! # LibraryMountain::IPC::ReactorDomainCommands::Descriptor::Lane::FromPriority: map a channel priority lane
+//! # Descriptor::Lane::FromPriority: map a channel priority lane at compile time
 
-impl From<Common::IPC::Channel::Priority::Enum> for super::Enum {
-	fn from(Priority:Common::IPC::Channel::Priority::Enum) -> Self {
+impl super::Enum {
+	/// Map a channel priority lane one-to-one. `const` so `All::DESCRIPTORS` is
+	/// a `static` slice rather than a lazily built `Vec`.
+	pub const fn From_Priority(
+		Priority:Common::IPC::Channel::Priority::Enum,
+	) -> Self {
 		match Priority {
 			Common::IPC::Channel::Priority::Enum::High => Self::High,
 
@@ -9,5 +13,11 @@ impl From<Common::IPC::Channel::Priority::Enum> for super::Enum {
 
 			Common::IPC::Channel::Priority::Enum::Low => Self::Low,
 		}
+	}
+}
+
+impl From<Common::IPC::Channel::Priority::Enum> for super::Enum {
+	fn from(Priority:Common::IPC::Channel::Priority::Enum) -> Self {
+		Self::From_Priority(Priority)
 	}
 }

@@ -1,24 +1,45 @@
 {
-  "Generator": "Script/DeriveKeys.mjs",
-  "Schema": "Land.FactKeys/1",
+  "Schema": "Land.Certificate/1",
+  "Machine": "land-derivation/1",
+  "Domain": "Maintain.FactKeys",
+  "Generator": "Maintain FactKeys",
+  "Version": "1",
+  "Input": "618843364752765d94067b85a248c5412462c4fce8c0ce41da534c552a8a2456",
+  "Key": "618843364752765d94067b85a248c5412462c4fce8c0ce41da534c552a8a2456",
+  "Dependencies": [],
+  "Stages": [],
   "Inputs": [
     {
       "Path": "Element/Rest/Generated/Fact/vscode-protocol.json",
-      "SHA256": "38a1cdc44ad55b8cd7d8139ecd4cbf2ae1fc9bfd1096674ad744a178d0b370de"
+      "Kind": "File",
+      "Sha256": "38a1cdc44ad55b8cd7d8139ecd4cbf2ae1fc9bfd1096674ad744a178d0b370de",
+      "Bytes": 2600983
     },
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
-      "SHA256": "79cd41e121d4a1730fa96fcc774741e9fc254181234b7a09e9610f4ffbb9c825"
+      "Kind": "File",
+      "Sha256": "79cd41e121d4a1730fa96fcc774741e9fc254181234b7a09e9610f4ffbb9c825",
+      "Bytes": 32112
     }
   ],
   "Outputs": [
     {
       "Path": "Element/Mountain/Configuration/Generated/Fact/Keys.rs",
-      "SHA256": "f08d8ff47357ec51d9a3b951e21bd08457a4e0d50291c9b4523c5e39c895e24f"
+      "Kind": "File",
+      "Sha256": "0e96b9a93aac84452a4fa332c266c0aedcfeda6a142d5f7719fc8d05b3c84702",
+      "Bytes": 4537,
+      "Policy": "CheckedIn"
     }
   ],
-  "Counts": {
-    "ScmMethods": 21,
-    "LanguageFeatureChannels": 71
+  "Findings": [],
+  "Invariants": [],
+  "Regen": "cargo run -q -p Maintain -- FactKeys",
+  "Policy": "CheckedIn",
+  "Metadata": {
+    "Counts": {
+      "LanguageFeatureChannels": 71,
+      "ScmMethods": 21
+    },
+    "OutputSchema": "Land.FactKeys/1"
   }
 }

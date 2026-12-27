@@ -22,8 +22,8 @@
 //!   `Configuration/Generated/Transport/Manifest.rs`.
 //! - `Generated_Fact_Keys`: key tables derived from parsed VS Code facts over
 //!   `Configuration/Generated/Fact/Keys.rs` (`ScmMethods::Const` and
-//!   `LanguageFeatureChannels::Const`), written by `node Script/DeriveKeys.mjs`;
-//!   the bridge modules re-export the constants instead of holding literals.
+//!   `LanguageFeatureChannels::Const`), written by `Maintain FactKeys`; the
+//!   bridge modules re-export the constants instead of holding literals.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
 //! - `Override` (`Water_Override`): the authored override tree over
@@ -255,10 +255,11 @@ pub mod Generated;
 pub mod Generated_Transport;
 
 /// Generated fact-derived key tables (`Configuration/Generated/Fact/Keys.rs`,
-/// written by `node Script/DeriveKeys.mjs`): the SCM protocol methods and the
+/// written by `Maintain FactKeys`): the SCM protocol methods and the
 /// language-feature bridge's owned channels. Wired at the crate root so the
-/// tables are compiled and reachable as `LibraryMountain::Generated_Fact_Keys::*`;
-/// `Keys.certificate.json` records the input and output digests.
+/// tables are compiled and reachable as
+/// `LibraryMountain::Generated_Fact_Keys::*`; `Keys.certificate.json` records
+/// the input and output digests.
 #[path = "../Generated/Fact/Keys.rs"]
 pub mod Generated_Fact_Keys;
 

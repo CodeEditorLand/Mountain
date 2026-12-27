@@ -208,12 +208,7 @@ fn Shared() -> &'static Mutex<State> {
 	SharedHistory.get_or_init(|| Mutex::new(State::default()))
 }
 
-fn NowMillis() -> u64 {
-	std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Duration| Duration.as_millis() as u64)
-		.unwrap_or(0)
-}
+fn NowMillis() -> u64 { Hosted::Time::Now_Millis::Fn() }
 
 /// Records one provider-driven snapshot in the process-wide history.
 pub(crate) fn StoreRecord(

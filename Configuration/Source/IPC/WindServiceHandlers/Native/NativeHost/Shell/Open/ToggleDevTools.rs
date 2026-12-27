@@ -10,7 +10,12 @@
 //!
 //! ## Limits
 //!
-//! - Requires the Tauri `devtools` feature to have an effect.
+//! - Debug builds use Tauri's `is_devtools_open` / `close_devtools` /
+//!   `open_devtools` (available through `debug_assertions`). Release builds
+//!   open WebView2 DevTools directly on Windows via `WebviewNative::Open`
+//!   (Tauri's `devtools` Cargo feature is off; Wry's Windows `is_devtools_open`
+//!   is always false and `close_devtools` is a no-op) and are a no-op on other
+//!   targets.
 //! - Does not report whether the inspector was open or the toggle succeeded.
 //! - No-op when `DevTools_Allowed::Fn()` is false (release without `Inspect`),
 //!   so this IPC route cannot bypass the webview's DevTools gate.
@@ -32,10 +37,18 @@ pub async fn Fn(
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
 			if WebviewNative::DevTools_Allowed::Fn() {
-				if Window.is_devtools_open() {
-					Window.close_devtools();
-				} else {
-					Window.open_devtools();
+				#[cfg(debug_assertions)]
+				{
+					if Window.is_devtools_open() {
+						Window.close_devtools();
+					} else {
+						Window.open_devtools();
+					}
+				}
+
+				#[cfg(not(debug_assertions))]
+				{
+					WebviewNative::Open::Fn(&Window);
 				}
 			}
 		},

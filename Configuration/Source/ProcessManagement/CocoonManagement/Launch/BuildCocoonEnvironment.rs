@@ -171,14 +171,18 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 	);
 
 	// WebSocket transport config. Only pass port and secret to Cocoon when
-	// TierWebSocket is not Disabled; otherwise Cocoon starts the WS server
-	// and Sky tries to connect, causing CSP errors. Runtime env wins for dev
-	// overrides; the compile-time value baked from `.env.Land` is the
-	// fallback.
+	// the transport is actually compiled in (`MistWebSocket`, selected by the
+	// build publisher from the same resolved `TierWebSocket` tier) and the
+	// resolved tier is not Disabled; otherwise Cocoon starts a WS server that
+	// nothing serves, and Sky tries to connect, causing CSP errors. Runtime
+	// env wins for dev overrides; the fallback is the resolved
+	// profile/overlay value baked into the generated Environment table.
 
-	if std::env::var("TierWebSocket").unwrap_or_else(|_| {
-		option_env!("TierWebSocket").unwrap_or("Disabled").to_string()
-	}) != "Disabled"
+	if cfg!(feature = "MistWebSocket")
+		&& crate::LandFixTier::Resolve("TierWebSocket")
+			.as_deref()
+			.unwrap_or("Disabled")
+			!= "Disabled"
 	{
 		super::super::WebSocket::InitializeWsConfig::Fn();
 

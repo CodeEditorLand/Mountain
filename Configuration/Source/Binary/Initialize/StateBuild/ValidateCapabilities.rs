@@ -5,6 +5,12 @@
 //! - `Fn(<Environment>) -> Result<(), String>`: checks that the app data
 //!   directory is resolvable, creatable and writable via a probe file; every
 //!   failure is logged as a warning and returns `Ok(())`.
+//! - Also validates the compiled generated Tauri security table
+//!   (`Tables::TauriSecurity`: capability identifier, permissions, allowed
+//!   commands, CSP directives): non-empty, `ALLOWED_COMMANDS` strictly
+//!   ascending (the invariant a binary-search allowlist relies on), and every
+//!   CSP directive name non-empty. Failures are logged as warnings; this is an
+//!   in-memory check with no I/O.
 //!
 //! ## Limits
 //!
@@ -16,6 +22,39 @@
 /// error to the caller, so a restricted sandbox or a permissions issue does
 /// not prevent the application from starting. Always returns `Ok(())`.
 pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
+	// Generated Tauri ACL/CSP facts compiled into the binary. Validate their
+	// shape here so a malformed regeneration is reported instead of silently
+	// producing an empty or unsorted capability view. `Tables::TauriSecurity`
+	// also carries compile-time non-empty assertions for every profile.
+	let Tauri_Security_Valid =
+		!crate::Tables::TauriSecurity::CAPABILITY_IDENTIFIER.is_empty()
+			&& !crate::Tables::TauriSecurity::PERMISSIONS.is_empty()
+			&& !crate::Tables::TauriSecurity::ALLOWED_COMMANDS.is_empty()
+			&& !crate::Tables::TauriSecurity::CSP.is_empty()
+			&& crate::Tables::TauriSecurity::ALLOWED_COMMANDS
+				.windows(2)
+				.all(|Pair| Pair[0] < Pair[1])
+			&& crate::Tables::TauriSecurity::CSP
+				.iter()
+				.all(|(Name, _)| !Name.is_empty());
+
+	if !Tauri_Security_Valid {
+		dev_log!(
+			"lifecycle",
+			"warn: [StateBuild] Generated Tauri security table failed validation"
+		);
+	} else {
+		dev_log!(
+			"lifecycle",
+			"[StateBuild] Tauri security table: capability={} permissions={} \
+			 commands={} csp_directives={}",
+			crate::Tables::TauriSecurity::CAPABILITY_IDENTIFIER,
+			crate::Tables::TauriSecurity::PERMISSIONS.len(),
+			crate::Tables::TauriSecurity::ALLOWED_COMMANDS.len(),
+			crate::Tables::TauriSecurity::CSP.len()
+		);
+	}
+
 	// Verify the app data directory is accessible.
 
 	let DataPath = match Environment.ApplicationHandle.path().app_data_dir() {

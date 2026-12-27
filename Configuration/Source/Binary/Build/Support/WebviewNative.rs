@@ -20,8 +20,11 @@
 //!   no-op. Failures are logged, never fatal.
 //! - `DevTools_Allowed::Fn() -> bool`: `true` in debug builds (preserves CDP
 //!   and the `Inspect=1` auto-open path) or when `Inspect` is truthy; release
-//!   builds without `Inspect` disable `AreDevToolsEnabled` even though Tauri's
-//!   `devtools` feature is compiled in.
+//!   builds without `Inspect` disable `AreDevToolsEnabled`. Land does not
+//!   enable Tauri's `devtools` Cargo feature: debug builds get Tauri's
+//!   `open_devtools()` through `debug_assertions`, and release builds open the
+//!   WebView2 inspector directly on the native controller through `Open::Fn`
+//!   (see `WebviewNative/Open.rs`).
 //! - `MUST` be applied to every `WebviewWindowBuilder::new` site so native
 //!   Print/Reload/Find/View Source/Inspect commands never intercept VS Code
 //!   workbench shortcuts or replace its DOM context menus.
@@ -50,3 +53,7 @@ pub mod Harden;
 
 /// Whether DevTools may be enabled for the webview.
 pub mod DevTools_Allowed;
+
+/// Opens the webview inspector (Tauri in debug builds, native WebView2 on
+/// release Windows) without requiring Tauri's `devtools` Cargo feature.
+pub mod Open;

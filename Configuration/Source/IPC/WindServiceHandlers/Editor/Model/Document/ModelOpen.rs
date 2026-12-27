@@ -3,11 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
-//!   `model:open`; reads the file from disk, derives the language id from the
-//!   extension, increments or starts the version, registers a
-//!   `DocumentStateDTO` in `Documents`, sets the active document URI, notifies
-//!   Cocoon `window.didChangeActiveTextEditor`, and returns `{ uri, content,
-//!   version, languageId }`.
+//!   `model:open`; reads the file from disk, resolves the language id with the
+//!   shared `State::LanguageIDForPath::Fn` resolver (scanned extension
+//!   `contributes.languages` associations, then the built-in VS Code tables),
+//!   increments or starts the version, registers a `DocumentStateDTO` in
+//!   `Documents`, sets the active document URI, notifies Cocoon
+//!   `window.didChangeActiveTextEditor`, and returns `{ uri, content, version,
+//!   languageId }`.
 //! - Sets `IsReadonly` from the on-disk read-only permission bit (a failed stat
 //!   is treated as writable).
 //! - `MUST` strip a literal `file://` prefix for the disk read and use the
@@ -30,8 +32,10 @@
 //! - Stored `Lines` come from `str::lines()` while the returned `content` is
 //!   the verbatim file read, so a trailing newline is not represented in
 //!   `Lines`.
-//! - The language id is a fixed extension table with `plaintext` fallback; it
-//!   does not consult installed language extensions.
+//! - Language association is path-based only (`contributes.languages[].
+//!   filenames`/`.extensions` from the scanned extension snapshot); content
+//!   shebangs, `filenamePatterns` globs and user `files.associations` are not
+//!   consulted. Unknown paths fall back to `plaintext`.
 
 /// Opens a text model from disk and returns its snapshot.
 ///
@@ -64,34 +68,11 @@ pub async fn Fn(
 			format!("model:open read failed for {}: {}", FilePath, Error)
 		})?;
 
-	let LanguageID = M!(
-		std::path::Path::new(&FilePath)
-			|> Extension
-			|> Map(|Ext| {
-				Compositional::Lookup! {
-					Match: Ext,
-					Rows: {
-						"rs" => "rust",
-						"ts" | "tsx" => "typescript",
-						"js" | "jsx" | "mjs" | "cjs" => "javascript",
-						"json" | "jsonc" => "json",
-						"toml" => "toml",
-						"yaml" | "yml" => "yaml",
-						"md" => "markdown",
-						"html" | "htm" => "html",
-						"css" | "scss" | "less" => "css",
-						"sh" | "bash" | "zsh" => "shellscript",
-						"py" => "python",
-						"go" => "go",
-						"c" | "h" => "c",
-						"cpp" | "cc" | "cxx" | "hpp" => "cpp",
-					},
-					Fallback: "plaintext",
-				}
-			})
-			|> Or("plaintext")
-	)
-	.to_owned();
+	let LanguageID =
+		crate::Environment::Language::LanguageFeatureProvider::State::LanguageIDForPath::Fn(
+			&RunTime.Environment.ApplicationState.Extension.ScannedExtensions,
+			std::path::Path::new(&FilePath),
+		);
 
 	let Version = RunTime
 		.Environment

@@ -9,11 +9,23 @@
 //!   logged without code changes.
 //! - Refuses a missing runtime override by falling back to the baked value
 //!   (mechanism: `unwrap_or_else`).
+//! - `Resolve(<Key>)` is the canonical resolver for Mountain build-profile keys
+//!   (`ProductFlavor`, `TierIPC`, `TierWebSocket`, `TierCommandEventBroadcast`,
+//!   `MistDNS`, the `Product*` identity keys, ...): the runtime environment
+//!   wins for dev overrides, then the generated snapshot of the resolved
+//!   profile/overlay environment baked by the build, then `None`. Runtime
+//!   consumers MUST use this instead of `std::env::var`, which ignores the
+//!   resolved env whenever the packaged binary is launched without re-exporting
+//!   the build variables. `Gate::Check::Surface::Build_Env_Read_Check` ratchets
+//!   the remaining direct reads.
 //!
 //! ## Limits
 //!
 //! - Logs only; does not validate tier values or fail when a key is missing.
 //! - `Expand` leaves unknown `$Key` and `${Key}` references unexpanded.
+//! - A runtime override is dev-only: it cannot change which Cargo features the
+//!   build selected (`TierWebSocket=Mist` requires the compiled `MistWebSocket`
+//!   feature, which the build publisher derives from the resolved env).
 //!
 //! Because: `Binary::Main::Entry::Boot::Fn` calls `LogResolvedTiers` before the
 //! Tokio runtime spawns tasks, and the banner must agree with Cocoon's and

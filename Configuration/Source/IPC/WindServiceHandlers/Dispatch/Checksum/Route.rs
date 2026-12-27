@@ -15,4 +15,3 @@ pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 }
 
 use serde_json::Value;
-use sha2::{Digest as _, Sha256};

@@ -1,7 +1,7 @@
 # Mountain app-level Tauri command permissions.
 #
 # GENERATED FILE - do not edit by hand. Regenerate with:
-#   node Script/GenerateTauriSurface.mjs
+#   cargo run -q -p Maintain -- Tools TauriSurface Generate
 #
 # Source of truth: the `generate_handler![...]` block in
 # `Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs`.

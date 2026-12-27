@@ -4610,14 +4610,16 @@ pub async fn Fn(
 
 				use std::{str::FromStr, sync::OnceLock};
 
-				// Deferral is read from the process `TierIPC` environment
-				// variable once and cached; absent means `Mountain`. This runs
-				// per unknown command and env lookup is a syscall.
+				// Deferral is resolved once and cached: a runtime `TierIPC`
+				// override wins, else the value baked from the resolved
+				// profile/overlay env into the generated Environment table,
+				// else `Mountain`. This runs per unknown command and env
+				// lookup is a syscall.
 				static TierIPCCache:OnceLock<String> = OnceLock::new();
 
 				let TierIPC:&str = TierIPCCache.get_or_init(|| {
-					std::env::var("TierIPC")
-						.unwrap_or_else(|_| "Mountain".into())
+					crate::LandFixTier::Resolve("TierIPC")
+						.unwrap_or_else(|| "Mountain".into())
 				});
 
 				let ShouldDefer =

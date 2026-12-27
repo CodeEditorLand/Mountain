@@ -193,9 +193,15 @@ pub async fn Fn(
 		))
 	}
 
-	let Frozen = |Field:&str| -> Option<String> {
-		let Variant = M!(env::var("ProductFlavor") |> Default);
+	// The product flavor is a build-profile fact: a runtime override wins,
+	// else the value baked from the resolved profile/overlay env. Reading the
+	// raw process env here ignored the resolved variant whenever the packaged
+	// binary was launched without re-exporting `ProductFlavor`.
+	let Variant:String = crate::LandFixTier::Resolve("ProductFlavor")
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or_default();
 
+	let Frozen = |Field:&str| -> Option<String> {
 		let mut Fallback:Option<&'static str> = None;
 
 		for (_, Row_Variant, Kind, _, Row_Key, Raw, ..) in

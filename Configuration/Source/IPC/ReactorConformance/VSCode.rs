@@ -203,16 +203,13 @@
 //!   `editor/common/core/text/positionToOffsetImpl.ts`: line starts after every
 //!   `\n`, CRLF line text ending before `\r`, trailing terminators and UTF-16
 //!   columns mapped to UTF-8 byte offsets. No reactor feature is required.
-//! - `GapSuites()` builds separate gap-inventory suites for VS Code behaviours
-//!   that Mountain currently does not implement or that diverge from the
-//!   vendored oracle. They use `Verdict::Failed` for an implemented path that
-//!   disagrees with VS Code and `Verdict::Gap` for a documented missing
-//!   capability. Entries whose behaviour is now realized in `Suites()` (the
-//!   workspace-folder and storage gap inventories) delegate to the real oracle
-//!   check and re-emit its verdict, so no entry is a hard-coded pass.
+//! - `GapSuites()` builds the historical gap-inventory suites (filesystem,
+//!   configuration, workspace, storage). Every entry now delegates to the real
+//!   oracle check in `Suites()` that realizes the behaviour and re-emits its
+//!   verdict, so no entry is a hard-coded pass and no assertion is duplicated.
 //!   `Suites()` deliberately excludes them so registering `Suites()` in the
 //!   report keeps the report's zero-failure, zero-gap invariant; register
-//!   `GapSuites()` separately when the gaps should be visible in the report.
+//!   `GapSuites()` separately when the gap inventory should be visible.
 //! - Every check runs in isolation; a panic becomes `Failed` with the panic
 //!   message. Filesystem fixtures live in a fresh unique `Runtime::TempDir`
 //!   removed when the suite finishes; storage checks use fresh

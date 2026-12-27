@@ -7,11 +7,13 @@
  * ## Contract
  *
  * - Compiled by `Build.rs` `Scripts()` into
- *   `OUT_DIR/Binary/Host/DebugREPL/Forms/Ui.js`; `Ui.rs` binds
- *   `__LAND_COMMAND__` and `__LAND_ARGS__` to JSON literals through
- *   `Script::Bind`.
+ *   `OUT_DIR/Binary/Host/DebugREPL/Forms/Ui.js`; `Ui.rs` replaces the single
+ *   payload expression placeholder with the JSON object
+ *   `{ __LAND_COMMAND__, __LAND_ARGS__ }`. No runtime parser or token binder
+ *   is involved.
  * - Resolves the live workbench command service and awaits
- *   `executeCommand(__LAND_COMMAND__, ...__LAND_ARGS__)`: the workbench
+ *   `executeCommand(__LAND_BIND__.__LAND_COMMAND__, ...__LAND_BIND__.__LAND_ARGS__)`:
+ *   the workbench
  *   service first, then the services facade.
  * - The command result is JSON-stringified separately from the envelope, so a
  *   circular / BigInt / function result becomes
@@ -23,7 +25,7 @@
  * - The command runs in the renderer with its normal UI side effects.
  */
 
-(async () => {
+(async (__LAND_BIND__) => {
 	var W = globalThis.__CEL_WORKBENCH__;
 
 	var S = globalThis.__CEL_SERVICES__;
@@ -54,7 +56,10 @@
 		};
 	}
 
-	var R = await H.executeCommand(__LAND_COMMAND__, ...__LAND_ARGS__);
+	var R = await H.executeCommand(
+		__LAND_BIND__.__LAND_COMMAND__,
+		...__LAND_BIND__.__LAND_ARGS__,
+	);
 
 	var payload = null;
 
@@ -85,4 +90,4 @@
 		serialized: serialized,
 		via: via,
 	};
-})();
+})(__LAND_BIND_PAYLOAD__);

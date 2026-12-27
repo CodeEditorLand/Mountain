@@ -4,9 +4,10 @@
 /// accepts the document's language.
 ///
 /// The language id is read from `OpenDocuments` when the document is open,
-/// otherwise inferred from the URI extension, defaulting to `plaintext`.
-/// Returns `Ok(None)` when no provider matches; the function has no error
-/// path today.
+/// otherwise resolved with the shared `State::LanguageIDForPath::Fn` resolver
+/// (scanned extension `contributes.languages` associations, then the built-in
+/// VS Code tables), defaulting to `plaintext` for unknown paths. Returns
+/// `Ok(None)` when no provider matches; the function has no error path today.
 pub(crate) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
@@ -39,33 +40,18 @@ pub(crate) async fn Fn(
 			Document.LanguageIdentifier.clone()
 		})
 		.unwrap_or_else(|| {
-			// Document not yet opened via model:open - infer from file
-			// extension.
-			document_uri
-				.path()
-				.split('.')
-				.next_back()
-				.map(|Ext| {
-					Compositional::Lookup! {
-						Match: Ext,
-						Rows: {
-							"rs" => "rust",
-							"ts" | "tsx" => "typescript",
-							"js" | "jsx" | "mjs" | "cjs" => "javascript",
-							"json" | "jsonc" => "json",
-							"toml" => "toml",
-							"yaml" | "yml" => "yaml",
-							"md" => "markdown",
-							"py" => "python",
-							"go" => "go",
-							"c" | "h" => "c",
-							"cpp" | "cc" | "cxx" | "hpp" => "cpp",
-						},
-						Fallback: Ext,
-					}
-				})
-				.unwrap_or("plaintext")
-				.to_string()
+			// Document not yet opened via model:open - resolve from the scanned
+			// extension language associations and built-in VS Code tables.
+			// `to_file_path` decodes percent escapes for `file:` URIs; other
+			// schemes fall back to the URL path.
+			let FilePath = document_uri.to_file_path().unwrap_or_else(|_| {
+				std::path::PathBuf::from(document_uri.path())
+			});
+
+			LanguageIDForPath(
+				&Environment.ApplicationState.Extension.ScannedExtensions,
+				&FilePath,
+			)
 		});
 
 	for Provider in &Providers {
@@ -132,7 +118,10 @@ use url::Url;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
-	Environment::LanguageFeatureProvider::Lifecycle,
+	Environment::{
+		Language::LanguageFeatureProvider::State::LanguageIDForPath::Fn as LanguageIDForPath,
+		LanguageFeatureProvider::Lifecycle,
+	},
 	dev_log,
 };
 use super::{

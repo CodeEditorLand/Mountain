@@ -13,8 +13,11 @@ fn Fn() {
 		let MakeProvider = |Handle:u32, Label:&str| {
 			Provider::Struct {
 				Handle,
+				IconPath:None,
 				Identifier:"git".to_string(),
+				InputBoxDocumentURI:None,
 				Label:Label.to_string(),
+				ParentHandle:None,
 				RootURI:None,
 				Count:None,
 				CommitTemplate:None,
