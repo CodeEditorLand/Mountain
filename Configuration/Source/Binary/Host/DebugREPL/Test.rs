@@ -512,8 +512,8 @@ fn Ui_Parses_Plain_And_Json_Requests_And_Builds_The_Command_Script() {
 	)
 	.expect("script builds");
 
-	// `Script::Bind` emits the minified OXC codegen form; compare without
-	// insignificant whitespace.
+	// The build emits the compact OXC codegen form and `Script::Bind` only
+	// splices literals; compare without insignificant whitespace.
 	let Compact:String =
 		Script.chars().filter(|Each| !Each.is_whitespace()).collect();
 

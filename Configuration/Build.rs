@@ -155,14 +155,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// sets it, bake it so the compile-time constant matches the tier the build
 	// declared; when absent, leave the rustc-env unset so the consumer's own
 	// `option_env!` fallback applies. The key is watched either way.
+	//
+	// `Profile`, `Pack`, `Bundle` and `Compiler` are deliberately NOT baked:
+	// their only consumer is the diagnostic `[LandFix:Profile]` startup banner
+	// in `Binary/Main/Entry/Parse/Run.rs`, which now reads the runtime
+	// environment instead. Baking them fingerprinted Mountain for a log line
+	// and split artifact reuse between variants that differ only in `Pack`
+	// (`debug-bundled` vs `debug-bundled-all`).
 	for Key in [
-		"Bundle",
-		"Compiler",
 		"MistDNS",
 		"NetworkCocoonPort",
 		"NetworkMountainPort",
-		"Pack",
-		"Profile",
 		"TierAuth",
 		"TierCommandEventBroadcast",
 		"TierDebug",

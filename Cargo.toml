@@ -267,7 +267,6 @@ Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Rail = { workspace = true }
 Store = { workspace = true }
-Syntactic = { workspace = true }
 
 Air = { workspace = true, optional = true }
 Echo = { workspace = true }
@@ -305,9 +304,6 @@ log = { workspace = true }
 notify = { workspace = true }
 once_cell = { workspace = true }
 open = { workspace = true }
-# The compiled `Script!` payloads bind JSON literals through the shared
-# `Syntactic::TypeScript::Bind` pass; OXC is reached through that substrate
-# rather than declared a second time here.
 parking_lot = { workspace = true }
 pem = { workspace = true }
 portable-pty = { workspace = true }

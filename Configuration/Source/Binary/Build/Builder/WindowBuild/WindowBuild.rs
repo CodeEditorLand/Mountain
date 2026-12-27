@@ -437,13 +437,11 @@ pub fn Fn(
 		// distinct and stay untouched.
 		let GRPCEndpoint = format!(
 			"{}://127.0.0.1:{}",
-
 			if Vine::Security::TLS::TLSEnabled::Fn() {
 				"https"
 			} else {
 				"http"
 			},
-
 			Vine::Policy::Endpoint::MountainPort::Const
 		);
 
@@ -454,19 +452,16 @@ pub fn Fn(
 		let GRPCConfig = Script!("Binary/Build/Builder/WindowBuild/GRPCConfig")
 			.replace(
 				"__LAND_GRPC_ENDPOINT_VALUE__",
-
 				&serde_json::to_string(&GRPCEndpoint)
 					.unwrap_or_else(|_| String::from("null")),
 			)
 			.replace(
 				"__LAND_GRPC_SHELL_VALUE__",
-
 				&serde_json::to_string(&GRPCShell)
 					.unwrap_or_else(|_| String::from("null")),
 			)
 			.replace(
 				"__LAND_GRPC_TOKEN_VALUE__",
-
 				&serde_json::to_string(&GRPCToken)
 					.unwrap_or_else(|_| String::from("null")),
 			);

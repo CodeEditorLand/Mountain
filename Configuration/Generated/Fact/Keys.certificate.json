@@ -1,0 +1,24 @@
+{
+  "Generator": "Script/DeriveKeys.mjs",
+  "Schema": "Land.FactKeys/1",
+  "Inputs": [
+    {
+      "Path": "Element/Rest/Generated/Fact/vscode-protocol.json",
+      "SHA256": "38a1cdc44ad55b8cd7d8139ecd4cbf2ae1fc9bfd1096674ad744a178d0b370de"
+    },
+    {
+      "Path": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
+      "SHA256": "79cd41e121d4a1730fa96fcc774741e9fc254181234b7a09e9610f4ffbb9c825"
+    }
+  ],
+  "Outputs": [
+    {
+      "Path": "Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+      "SHA256": "f08d8ff47357ec51d9a3b951e21bd08457a4e0d50291c9b4523c5e39c895e24f"
+    }
+  ],
+  "Counts": {
+    "ScmMethods": 21,
+    "LanguageFeatureChannels": 71
+  }
+}

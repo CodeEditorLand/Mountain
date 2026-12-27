@@ -20,20 +20,13 @@
 
 /// Returns the version reported by `NodePath --version`, or `None` on failure.
 pub fn Fn(NodePath:&Path) -> Option<String> {
-	static Versions:OnceLock<Mutex<HashMap<PathBuf, Option<String>>>> =
-		OnceLock::new();
+	// One cell per path: concurrent first callers block on the same
+	// `OnceLock::get_or_init` and only one of them spawns `node --version`.
+	static Versions:OnceLock<
+		Mutex<HashMap<PathBuf, Arc<OnceLock<Option<String>>>>>,
+	> = OnceLock::new();
 
-	let Cache = || Versions.get_or_init(|| Mutex::new(HashMap::new()));
-
-	let Key = NodePath.to_path_buf();
-
-	if let Ok(Guard) = Cache().lock() {
-		if let Some(Cached) = Guard.get(&Key) {
-			return Cached.clone();
-		}
-	}
-
-	let Queried = (|| -> Option<String> {
+	let Query = || -> Option<String> {
 		let Output = crate::ProcessManagement::HiddenCommand::Std(NodePath)
 			.arg("--version")
 			.output()
@@ -47,17 +40,26 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 			String::from_utf8(Output.stdout).ok()?.trim().to_string();
 
 		if Reported.is_empty() { None } else { Some(Reported) }
-	})();
+	};
 
-	if let Ok(mut Guard) = Cache().lock() {
-		Guard.insert(Key, Queried.clone());
-	}
+	let Key = NodePath.to_path_buf();
 
-	Queried
+	let Cell = match Versions.get_or_init(|| Mutex::new(HashMap::new())).lock()
+	{
+		Ok(mut Guard) => {
+			Arc::clone(
+				Guard.entry(Key).or_insert_with(|| Arc::new(OnceLock::new())),
+			)
+		},
+
+		Err(_) => return Query(),
+	};
+
+	Cell.get_or_init(Query).clone()
 }
 
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
-	sync::{Mutex, OnceLock},
+	sync::{Arc, Mutex, OnceLock},
 };

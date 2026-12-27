@@ -5,10 +5,11 @@
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
 //!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
 //!   configuration pass 1 in parallel with extension scan, then configuration
-//!   re-merge in parallel with Vine gRPC start and the Air sidecar, then the
-//!   Cocoon sidecar (skipped when `Gate::IsLandDisabled()` or the route forbids
-//!   them), then advances the lifecycle phase to Ready and schedules the 8 s /
-//!   15 s Restored/Eventually fallbacks.
+//!   re-merge in parallel with Vine gRPC start, which hands off the Air sidecar
+//!   as a detached task, then the Cocoon sidecar (skipped when
+//!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
+//!   lifecycle phase to Ready and schedules the 8 s / 15 s Restored/Eventually
+//!   fallbacks.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //!
 //! ## Limits
@@ -100,11 +101,12 @@ pub fn Fn(
 			}
 		);
 
-		// Stage 2: configuration re-merge ∥ Vine gRPC server start ∥ Air
-		// sidecar. The re-merge needs the finished extension scan (stage 1);
-		// Vine only binds its listeners and needs neither configuration nor
-		// scan. Air only needs Vine's listening pool (started in this stage),
-		// so it runs here instead of waiting behind the re-merge in stage 3.
+		// Stage 2: configuration re-merge ∥ Vine gRPC server start. The
+		// re-merge needs the finished extension scan (stage 1); Vine only
+		// binds its listeners and needs neither configuration nor scan. As soon
+		// as Vine is listening, the Air sidecar is handed off as a detached
+		// task: Air needs only Vine, so it starts while the re-merge tail and
+		// Cocoon run, and it is never a barrier that delays Cocoon.
 		tokio::join!(
 			async {
 				// [Config] [Re-merge] - now that ScannedExtensions is
@@ -156,13 +158,13 @@ pub fn Fn(
 						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
 					);
 				}
-			},
-			async {
+
 				// [Air] [Sidecar] - daemon for updates / downloads / signing /
 				// indexing / system monitoring. Air connects through the Vine
-				// pool, not through configuration or the extension scan, so it
-				// overlaps the configuration re-merge instead of waiting for
-				// the re-merge to finish before it starts. AirStart returns
+				// pool just started above and has no dependency on the
+				// configuration re-merge or the extension scan. Spawn it as a
+				// detached task so it starts before the re-merge tail finishes
+				// without joining the Cocoon start barrier. AirStart returns
 				// Ok(()) even on spawn failure (graceful degradation - the
 				// workbench works without Air, just without those background
 				// capabilities). Skipped under `Disable=true` for parity with
@@ -173,14 +175,19 @@ pub fn Fn(
 						"[Air] [Start] Disable=true: Air spawn SKIPPED"
 					);
 				} else {
-					#[cfg(feature = "Telemetry")]
-					let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
+					let AirAppHandle = PostSetupAppHandle.clone();
 
-					let _ =
-						AirStartFn(&PostSetupAppHandle, &PostSetupEnvironment)
-							.await;
+					let AirEnvironment = PostSetupEnvironment.clone();
 
-					otel_span!("lifecycle:air:start", AirStartT0);
+					tauri::async_runtime::spawn(async move {
+						#[cfg(feature = "Telemetry")]
+						let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
+
+						let _ =
+							AirStartFn(&AirAppHandle, &AirEnvironment).await;
+
+						otel_span!("lifecycle:air:start", AirStartT0);
+					});
 				}
 			}
 		);

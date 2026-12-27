@@ -248,20 +248,21 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// -------------------------------------------------------------------------
 	// [Boot] [Profile] Self-report
 	//
-	// The build may bake `Profile`, `Pack`, `Bundle` and `Compiler` into the
-	// binary via `cargo:rustc-env`; runtime env lookups do not survive
-	// launching the binary from Finder / another shell. `option_env!` falls
-	// back to defaults when the build ran outside that script.
+	// Diagnostic only: `Profile`, `Pack`, `Bundle` and `Compiler` are NOT baked
+	// into the binary (`Configuration/Build.rs` leaves them out of the
+	// `cargo:rustc-env` list so builds differing only in those keys share one
+	// Mountain artifact). Read the runtime environment the launcher passed,
+	// with the same defaults as before when it did not pass them.
 	// -------------------------------------------------------------------------
 	{
 		dev_log!(
 			"lifecycle",
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
-			option_env!("Profile").unwrap_or("unknown"),
-			option_env!("Pack").unwrap_or("Unknown"),
-			option_env!("Bundle").unwrap_or(""),
-			option_env!("Compiler").unwrap_or("default")
+			std::env::var("Profile").unwrap_or_else(|_| String::from("unknown")),
+			std::env::var("Pack").unwrap_or_else(|_| String::from("Unknown")),
+			std::env::var("Bundle").unwrap_or_default(),
+			std::env::var("Compiler").unwrap_or_else(|_| String::from("default"))
 		);
 	}
 

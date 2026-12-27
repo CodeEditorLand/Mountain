@@ -8,8 +8,8 @@
 //!   `ProcessManagement`, `FileSystem`, `ExtensionManagement`, `Command`,
 //!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`,
 //!   `Tile`, `TileSet`, `Route`, `Boundary`, `Relay`, `VSCode`, `Tables`,
-//!   `Generated`, `Generated_Transport`, `Generated_DTO`, `Override`,
-//!   `VSCodeAPI` and `ExtHostRPC`; owns `main`.
+//!   `Generated`, `Generated_Transport`, `Generated_Fact_Keys`,
+//!   `Generated_DTO`, `Override`, `VSCodeAPI` and `ExtHostRPC`; owns `main`.
 //! - `Script` (`Script!`): includes one compiled script from
 //!   `OUT_DIR/<Path>.js` (the build's esbuild output).
 //! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
@@ -20,6 +20,10 @@
 //!   (`Configuration/Generated/Water/`), declared over the generated files.
 //! - `Generated_Transport`: generated transport manifest rows over
 //!   `Configuration/Generated/Transport/Manifest.rs`.
+//! - `Generated_Fact_Keys`: key tables derived from parsed VS Code facts over
+//!   `Configuration/Generated/Fact/Keys.rs` (`ScmMethods::Const` and
+//!   `LanguageFeatureChannels::Const`), written by `node Script/DeriveKeys.mjs`;
+//!   the bridge modules re-export the constants instead of holding literals.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
 //! - `Override` (`Water_Override`): the authored override tree over
@@ -249,6 +253,14 @@ pub mod Generated;
 /// `LibraryMountain::Generated_Transport::*`.
 #[path = "../Generated/Transport/Manifest.rs"]
 pub mod Generated_Transport;
+
+/// Generated fact-derived key tables (`Configuration/Generated/Fact/Keys.rs`,
+/// written by `node Script/DeriveKeys.mjs`): the SCM protocol methods and the
+/// language-feature bridge's owned channels. Wired at the crate root so the
+/// tables are compiled and reachable as `LibraryMountain::Generated_Fact_Keys::*`;
+/// `Keys.certificate.json` records the input and output digests.
+#[path = "../Generated/Fact/Keys.rs"]
+pub mod Generated_Fact_Keys;
 
 /// Generated DTO aliases (`Configuration/Generated/DTO/`, written by
 /// `Maintain Codegen DTO`): one module per Common DTO family, each holding

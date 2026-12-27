@@ -8,9 +8,13 @@
 //!   one shared single-file TypeScript transpiler `Rest::Transpile::Fn`
 //!   (`Syntactic::TypeScript::Parse` boundary, OXC semantic pass with enum
 //!   evaluation, TypeScript transform, codegen with annotation/legal comments
-//!   preserved and module syntax kept as written). The build script depends on
-//!   `Rest` (already in Mountain's build graph through `Maintain`) instead of
-//!   carrying a second OXC pipeline.
+//!   preserved and module syntax kept as written), then compacts the emitted
+//!   JavaScript once through `Syntactic::TypeScript::Bind::Fn` with no
+//!   bindings. The build script depends on `Rest` (already in Mountain's build
+//!   graph through `Maintain`) instead of carrying a second OXC pipeline.
+//! - Every script embedded through `Script!` is therefore stored minified: the
+//!   runtime never parses, transforms, or re-emits a script, and the
+//!   placeholder binding in `Library::Script::Bind` is a token splice.
 //!
 //! ## Limits
 //!
@@ -26,8 +30,8 @@ pub(super) fn Fn(File:&Path) -> Result<String, Box<dyn std::error::Error>> {
 }
 
 /// Compile one TypeScript script already read into memory with the shared OXC
-/// pipeline. `File` supplies the path and extension used by the shared
-/// source-type map and diagnostics.
+/// pipeline and store its compact form. `File` supplies the path and
+/// extension used by the shared source-type map and diagnostics.
 pub(super) fn Source(
 	Text:&str,
 
@@ -35,7 +39,15 @@ pub(super) fn Source(
 ) -> Result<String, Box<dyn std::error::Error>> {
 	let FilePath = File.display().to_string();
 
-	Rest::Transpile::Fn(Text, &FilePath, None).map_err(Into::into)
+	let Compiled = Rest::Transpile::Fn(Text, &FilePath, None)?;
+
+	// `Bind` with an empty object is the shared parse-and-minify emit; the
+	// placeholders stay as identifiers for the parser-free runtime splice.
+	let Compact =
+		Syntactic::TypeScript::Bind::Fn(&Compiled, &serde_json::json!({}))
+			.map_err(|Why| format!("Cannot compact {FilePath}: {Why}"))?;
+
+	Ok(Compact)
 }
 
 use std::path::Path;
