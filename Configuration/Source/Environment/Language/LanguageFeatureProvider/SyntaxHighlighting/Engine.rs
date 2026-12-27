@@ -88,7 +88,7 @@ pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
 
 		Language::HTML => Markup::Fn(Source, true, Sink),
 
-		Language::Xml => Markup::Fn(Source, false, Sink),
+		Language::XML => Markup::Fn(Source, false, Sink),
 
 		Language::Markdown => Markdown::Fn(Source, Sink),
 	}

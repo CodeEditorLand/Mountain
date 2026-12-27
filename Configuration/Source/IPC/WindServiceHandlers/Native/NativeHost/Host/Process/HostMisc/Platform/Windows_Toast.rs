@@ -15,7 +15,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	);
 
 	let Script = format!(
-		"$ErrorActionPreference='Stop'; [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null; [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] > $null; $XmlText = @'\n{XML}\n'@\n$Xml = New-Object Windows.Data.Xml.Dom.XmlDocument; $Xml.LoadXml($XmlText); $Toast = [Windows.UI.Notifications.ToastNotification]::new($Xml); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('fiddee.editor.binary').Show($Toast)"
+		"$ErrorActionPreference='Stop'; [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null; [Windows.Data.XML.Dom.XmlDocument, Windows.Data.XML.Dom.XmlDocument, ContentType=WindowsRuntime] > $null; $XmlText = @'\n{XML}\n'@\n$XML = New-Object Windows.Data.XML.Dom.XmlDocument; $XML.LoadXml($XmlText); $Toast = [Windows.UI.Notifications.ToastNotification]::new($XML); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('fiddee.editor.binary').Show($Toast)"
 	);
 
 	// `-EncodedCommand` takes UTF-16LE base64, so neither the title nor the

@@ -135,7 +135,7 @@ pub fn Decode(
 	Arguments:&[Value],
 ) -> Result<Option<Command::Enum>, String> {
 	Ok(match Wire {
-		Ipc::Commands_Execute => {
+		IPC::Commands_Execute => {
 			Some(Command::Enum::CommandsExecute {
 				command_id:RequiredText(
 					Arguments,
@@ -147,7 +147,7 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Commands_Execute_Command => {
+		IPC::Commands_Execute_Command => {
 			Some(Command::Enum::CommandsExecuteCommand {
 				command_id:RequiredText(
 					Arguments,
@@ -159,7 +159,7 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Debug_As_Debug_Source_URI => {
+		IPC::Debug_As_Debug_Source_URI => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 			let SessionID = Arguments
@@ -185,7 +185,7 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Decorations_Clear => {
+		IPC::Decorations_Clear => {
 			Some(Command::Enum::DecorationsClear {
 				uri:RequiredText(
 					Arguments,
@@ -195,11 +195,11 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Decorations_Get_Many => {
+		IPC::Decorations_Get_Many => {
 			Some(Command::Enum::DecorationsGetMany { uris:URIs(Arguments) })
 		},
 
-		Ipc::Decorations_Set => {
+		IPC::Decorations_Set => {
 			Some(Command::Enum::DecorationsSet {
 				uri:RequiredText(Arguments, 0, "decorations:set requires uri")?,
 
@@ -207,49 +207,49 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Git_Cancel => {
+		IPC::Git_Cancel => {
 			Some(Command::Enum::GitCancel { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Checkout => {
+		IPC::Git_Checkout => {
 			Some(Command::Enum::GitCheckout { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Clone => {
+		IPC::Git_Clone => {
 			Some(Command::Enum::GitClone { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Exec => {
+		IPC::Git_Exec => {
 			Some(Command::Enum::GitExec { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Fetch => {
+		IPC::Git_Fetch => {
 			Some(Command::Enum::GitFetch { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Is_Available => {
+		IPC::Git_Is_Available => {
 			Some(Command::Enum::GitIsAvailable { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Pull => {
+		IPC::Git_Pull => {
 			Some(Command::Enum::GitPull { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Push => {
+		IPC::Git_Push => {
 			Some(Command::Enum::GitPush { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Git_Rev_List_Count => {
+		IPC::Git_Rev_List_Count => {
 			Some(Command::Enum::GitRevListCount {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
-		Ipc::Git_Rev_Parse => {
+		IPC::Git_Rev_Parse => {
 			Some(Command::Enum::GitRevParse { arguments:Arguments.to_vec() })
 		},
 
-		Ipc::Keybinding_Add => {
+		IPC::Keybinding_Add => {
 			Some(Command::Enum::KeybindingAdd {
 				command_id:RequiredText(
 					Arguments,
@@ -270,7 +270,7 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Keybinding_Evaluate_When => {
+		IPC::Keybinding_Evaluate_When => {
 			Some(Command::Enum::KeybindingEvaluateWhen {
 				clause:Arguments
 					.first()
@@ -284,9 +284,9 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Keybinding_Get_All => Some(Command::Enum::KeybindingGetAll),
+		IPC::Keybinding_Get_All => Some(Command::Enum::KeybindingGetAll),
 
-		Ipc::Keybinding_Lookup => {
+		IPC::Keybinding_Lookup => {
 			Some(Command::Enum::KeybindingLookup {
 				command_id:RequiredText(
 					Arguments,
@@ -296,7 +296,7 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Keybinding_Remove => {
+		IPC::Keybinding_Remove => {
 			Some(Command::Enum::KeybindingRemove {
 				command_id:RequiredText(
 					Arguments,
@@ -306,7 +306,7 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Keybinding_Resolve => {
+		IPC::Keybinding_Resolve => {
 			Some(Command::Enum::KeybindingResolve {
 				key_expression:RequiredText(
 					Arguments,
@@ -322,61 +322,61 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Local_PTY_Attach_To_Process => {
+		IPC::Local_PTY_Attach_To_Process => {
 			Some(Command::Enum::LocalPTYAttachToProcess {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
-		Ipc::Local_PTY_Accept_Detach_Instance_Reply => {
+		IPC::Local_PTY_Accept_Detach_Instance_Reply => {
 			Some(Command::Enum::LocalPTYAcceptDetachInstanceReply)
 		},
 
-		Ipc::Local_PTY_Clear_Buffer => {
+		IPC::Local_PTY_Clear_Buffer => {
 			Some(Command::Enum::LocalPTYClearBuffer {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Detach_From_Process => {
+		IPC::Local_PTY_Detach_From_Process => {
 			Some(Command::Enum::LocalPTYDetachFromProcess {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
-		Ipc::Local_PTY_Free_Port_Kill_Process => {
+		IPC::Local_PTY_Free_Port_Kill_Process => {
 			Some(Command::Enum::LocalPTYFreePortKillProcess {
 				port:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Get_CWD => {
+		IPC::Local_PTY_Get_CWD => {
 			Some(Command::Enum::LocalPTYGetCWD {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Get_Initial_CWD => {
+		IPC::Local_PTY_Get_Initial_CWD => {
 			Some(Command::Enum::LocalPTYGetInitialCWD {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Get_Revived_PTY_New_ID => {
+		IPC::Local_PTY_Get_Revived_PTY_New_ID => {
 			Some(Command::Enum::LocalPTYGetRevivedPTYNewID {
 				old_id:U64At(Arguments, 1),
 			})
 		},
 
-		Ipc::Local_PTY_Get_WSL_Path => Some(Command::Enum::LocalPTYGetWslPath),
+		IPC::Local_PTY_Get_WSL_Path => Some(Command::Enum::LocalPTYGetWslPath),
 
-		Ipc::Local_PTY_Install_Auto_Reply => {
+		IPC::Local_PTY_Install_Auto_Reply => {
 			Some(Command::Enum::LocalPTYInstallAutoReply {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
-		Ipc::Local_PTY_Refresh_Property => {
+		IPC::Local_PTY_Refresh_Property => {
 			Some(Command::Enum::LocalPTYRefreshProperty {
 				terminal_id:U64At(Arguments, 0),
 
@@ -384,17 +384,17 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Local_PTY_Request_Detach_Instance => {
+		IPC::Local_PTY_Request_Detach_Instance => {
 			Some(Command::Enum::LocalPTYRequestDetachInstance)
 		},
 
-		Ipc::Local_PTY_Revive_Terminal_Processes => {
+		IPC::Local_PTY_Revive_Terminal_Processes => {
 			Some(Command::Enum::LocalPTYReviveTerminalProcesses {
 				arguments:Arguments.to_vec(),
 			})
 		},
 
-		Ipc::Local_PTY_Send_Signal => {
+		IPC::Local_PTY_Send_Signal => {
 			Some(Command::Enum::LocalPTYSendSignal {
 				terminal_id:U64At(Arguments, 0),
 
@@ -402,13 +402,13 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Local_PTY_Set_Active => {
+		IPC::Local_PTY_Set_Active => {
 			Some(Command::Enum::LocalPTYSetActive {
 				terminal_id:SignedAt(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Set_CWD => {
+		IPC::Local_PTY_Set_CWD => {
 			Some(Command::Enum::LocalPTYSetCWD {
 				terminal_id:SignedOrZero(Arguments, 0),
 
@@ -416,55 +416,55 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Local_PTY_Set_Interacted => {
+		IPC::Local_PTY_Set_Interacted => {
 			Some(Command::Enum::LocalPTYSetInteracted {
 				payload:FirstOrNull(Arguments),
 			})
 		},
 
-		Ipc::Local_PTY_Set_Next_Command_ID => {
+		IPC::Local_PTY_Set_Next_Command_ID => {
 			Some(Command::Enum::LocalPTYSetNextCommandID)
 		},
 
-		Ipc::Local_PTY_Set_Parent_Window => {
+		IPC::Local_PTY_Set_Parent_Window => {
 			Some(Command::Enum::LocalPTYSetParentWindow)
 		},
 
-		Ipc::Local_PTY_Set_Shell_Integration_Active => {
+		IPC::Local_PTY_Set_Shell_Integration_Active => {
 			Some(Command::Enum::LocalPTYSetShellIntegrationActive {
 				terminal_id:SignedOrZero(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Set_Unicode_Version => {
+		IPC::Local_PTY_Set_Unicode_Version => {
 			Some(Command::Enum::LocalPTYSetUnicodeVersion)
 		},
 
-		Ipc::Local_PTY_Shell_Execution_End => {
+		IPC::Local_PTY_Shell_Execution_End => {
 			Some(Command::Enum::LocalPTYShellExecutionEnd {
 				payload:FirstOrNull(Arguments),
 			})
 		},
 
-		Ipc::Local_PTY_Shell_Execution_Start => {
+		IPC::Local_PTY_Shell_Execution_Start => {
 			Some(Command::Enum::LocalPTYShellExecutionStart {
 				payload:FirstOrNull(Arguments),
 			})
 		},
 
-		Ipc::Local_PTY_Shutdown_All => Some(Command::Enum::LocalPTYShutdownAll),
+		IPC::Local_PTY_Shutdown_All => Some(Command::Enum::LocalPTYShutdownAll),
 
-		Ipc::Local_PTY_Start => {
+		IPC::Local_PTY_Start => {
 			Some(Command::Enum::LocalPTYStart {
 				terminal_id:U64At(Arguments, 0),
 			})
 		},
 
-		Ipc::Local_PTY_Uninstall_All_Auto_Replies => {
+		IPC::Local_PTY_Uninstall_All_Auto_Replies => {
 			Some(Command::Enum::LocalPTYUninstallAllAutoReplies)
 		},
 
-		Ipc::Local_PTY_Update_Property => {
+		IPC::Local_PTY_Update_Property => {
 			Some(Command::Enum::LocalPTYUpdateProperty {
 				terminal_id:U64At(Arguments, 0),
 
@@ -474,25 +474,25 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Tasks_Execute_Task => {
+		IPC::Tasks_Execute_Task => {
 			Some(Command::Enum::TasksExecuteTask {
 				task:Arguments.first().cloned().unwrap_or(Value::Null),
 			})
 		},
 
-		Ipc::Tasks_Get_Task_Execution => {
+		IPC::Tasks_Get_Task_Execution => {
 			Some(Command::Enum::TasksGetTaskExecution {
 				request:Arguments.first().cloned().unwrap_or(Value::Null),
 			})
 		},
 
-		Ipc::Tasks_Get_Tasks => {
+		IPC::Tasks_Get_Tasks => {
 			Some(Command::Enum::TasksGetTasks {
 				filter:Arguments.first().cloned().unwrap_or(Value::Null),
 			})
 		},
 
-		Ipc::Themes_Set => {
+		IPC::Themes_Set => {
 			Some(Command::Enum::ThemesSet {
 				theme_id:RequiredText(
 					Arguments,
@@ -502,33 +502,33 @@ pub fn Decode(
 			})
 		},
 
-		Ipc::Workspaces_Add_Recently_Opened => {
+		IPC::Workspaces_Add_Recently_Opened => {
 			Some(Command::Enum::WorkspacesAddRecentlyOpened {
 				entries:EntriesAt(Arguments),
 			})
 		},
 
-		Ipc::Workspaces_Clear_Recently_Opened => {
+		IPC::Workspaces_Clear_Recently_Opened => {
 			Some(Command::Enum::WorkspacesClearRecentlyOpened)
 		},
 
-		Ipc::Workspaces_Create_Untitled_Workspace => {
+		IPC::Workspaces_Create_Untitled_Workspace => {
 			Some(Command::Enum::WorkspacesCreateUntitledWorkspace)
 		},
 
-		Ipc::Workspaces_Delete_Untitled_Workspace => {
+		IPC::Workspaces_Delete_Untitled_Workspace => {
 			Some(Command::Enum::WorkspacesDeleteUntitledWorkspace {
 				target:FirstOrNull(Arguments),
 			})
 		},
 
-		Ipc::Workspaces_Enter_Workspace => {
+		IPC::Workspaces_Enter_Workspace => {
 			Some(Command::Enum::WorkspacesEnterWorkspace {
 				target:FirstOrNull(Arguments),
 			})
 		},
 
-		Ipc::Workspaces_Remove_Recently_Opened => {
+		IPC::Workspaces_Remove_Recently_Opened => {
 			Some(Command::Enum::WorkspacesRemoveRecentlyOpened {
 				uri:TextAt(Arguments, 0),
 			})
@@ -621,6 +621,6 @@ fn URIs(Arguments:&[Value]) -> Vec<String> {
 }
 
 use serde_json::{Value, json};
-use Store::Foundation::Vocabulary::IPC as Ipc;
+use Store::Foundation::Vocabulary::IPC as IPC;
 
 use super::Command;

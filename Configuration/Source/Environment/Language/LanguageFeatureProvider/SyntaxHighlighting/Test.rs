@@ -193,7 +193,7 @@ fn language_ids_normalize_and_alias() {
 
 	assert_eq!(LanguageOf("yml"), Some(Language::YAML));
 
-	assert_eq!(LanguageOf("svg"), Some(Language::Xml));
+	assert_eq!(LanguageOf("svg"), Some(Language::XML));
 
 	assert_eq!(LanguageOf("scss"), Some(Language::Scss));
 
@@ -239,9 +239,9 @@ fn language_ids_normalize_and_alias() {
 
 	assert_eq!(LanguageOf("h"), Some(Language::C));
 
-	assert_eq!(LanguageOf("xsl"), Some(Language::Xml));
+	assert_eq!(LanguageOf("xsl"), Some(Language::XML));
 
-	assert_eq!(LanguageOf("plist"), Some(Language::Xml));
+	assert_eq!(LanguageOf("plist"), Some(Language::XML));
 
 	assert_eq!(LanguageOf("latex"), None);
 }

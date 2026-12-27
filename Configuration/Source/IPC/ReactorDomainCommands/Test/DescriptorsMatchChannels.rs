@@ -616,24 +616,24 @@ fn Fn() {
 
 	assert!(!SendSignal.args[1].required);
 
-	let SourceUri =
+	let SourceURI =
 		ByWire(Store::Foundation::Vocabulary::IPC::Debug_As_Debug_Source_URI);
 
-	assert_eq!(SourceUri.args.len(), 2);
+	assert_eq!(SourceURI.args.len(), 2);
 
-	assert_eq!(SourceUri.args[0].name, "source");
+	assert_eq!(SourceURI.args[0].name, "source");
 
-	assert_eq!(SourceUri.args[0].kind, ArgKind::Enum::JSON);
+	assert_eq!(SourceURI.args[0].kind, ArgKind::Enum::JSON);
 
-	assert!(!SourceUri.args[0].required);
+	assert!(!SourceURI.args[0].required);
 
-	assert_eq!(SourceUri.args[1].name, "session");
+	assert_eq!(SourceURI.args[1].name, "session");
 
-	assert_eq!(SourceUri.args[1].source, ArgSource::Enum::Positional(1));
+	assert_eq!(SourceURI.args[1].source, ArgSource::Enum::Positional(1));
 
-	assert_eq!(SourceUri.args[1].kind, ArgKind::Enum::JSON);
+	assert_eq!(SourceURI.args[1].kind, ArgKind::Enum::JSON);
 
-	assert!(!SourceUri.args[1].required);
+	assert!(!SourceURI.args[1].required);
 
 	// Application-handle-only output, notification, progress and window rows.
 	for Wire in [

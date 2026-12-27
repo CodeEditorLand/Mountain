@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Xml_Escape(Value) -> String`: escapes `&`, `<`, `>`, `"` and `'` for XML
+//! - `XML_Escape(Value) -> String`: escapes `&`, `<`, `>`, `"` and `'` for XML
 //!   text and attribute values.
 //! - `URL_Types(Schemes) -> String`: returns the `<key>CFBundleURLTypes</key>`
 //!   plist fragment declaring one `CFBundleURLSchemes` array entry for every
@@ -31,7 +31,7 @@
 
 /// Escapes the five XML predefined entities in `Value` through
 /// `Hosted::Escape::XML`, the one XML escaper shared by every Element.
-pub fn Xml_Escape(Value:&str) -> String { Hosted::Escape::XML::Fn(Value) }
+pub fn XML_Escape(Value:&str) -> String { Hosted::Escape::XML::Fn(Value) }
 
 /// Whether `Value` is a valid RFC 3986 URI scheme name.
 fn Is_Scheme(Value:&str) -> bool {
@@ -78,7 +78,7 @@ pub fn URL_Types(Schemes:&[String]) -> String {
 	for Scheme in &Schemes {
 		Fragment.push_str("\t\t\t\t<string>");
 
-		Fragment.push_str(&Xml_Escape(Scheme));
+		Fragment.push_str(&XML_Escape(Scheme));
 
 		Fragment.push_str("</string>\n");
 	}
@@ -128,7 +128,7 @@ pub fn Configured() -> String {
 
 #[cfg(test)]
 mod Test {
-	use super::{Configured, Merge_Into, URL_Types, Xml_Escape};
+	use super::{Configured, Merge_Into, URL_Types, XML_Escape};
 
 	fn Schemes(Values:&[&str]) -> Vec<String> {
 		Values.iter().map(|Value| Value.to_string()).collect()
@@ -137,9 +137,9 @@ mod Test {
 	const Plist:&str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleIdentifier</key>\n\t<string>dev.land.editor</string>\n</dict>\n</plist>\n";
 
 	#[test]
-	fn Xml_Escape_Escapes_Markup() {
+	fn XML_Escape_Escapes_Markup() {
 		assert_eq!(
-			Xml_Escape("a&b<c>d\"e'f"),
+			XML_Escape("a&b<c>d\"e'f"),
 			"a&amp;b&lt;c&gt;d&quot;e&apos;f"
 		);
 	}

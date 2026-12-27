@@ -73,7 +73,7 @@ pub enum Language {
 	HTML,
 
 	/// XML (including SVG, XSLT, plist).
-	Xml,
+	XML,
 
 	/// Markdown.
 	Markdown,
@@ -130,7 +130,7 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 
 		"html" => Some(Language::HTML),
 
-		"xml" | "xsl" => Some(Language::Xml),
+		"xml" | "xsl" => Some(Language::XML),
 
 		"markdown" => Some(Language::Markdown),
 
