@@ -120,7 +120,7 @@ pub struct CancelOutcome {
 	pub Matched:usize,
 
 	/// PIDs the caller must terminate (Unix `SIGTERM` / Windows `taskkill`).
-	pub Pids:Vec<u32>,
+	pub PIDs:Vec<u32>,
 
 	/// Queued invocations removed before they started.
 	pub QueuedCancelled:usize,

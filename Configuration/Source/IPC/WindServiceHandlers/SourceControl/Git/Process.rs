@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Execute(OperationID, Args, Cwd) -> Result<(i32, String, String),
+//! - `Execute(OperationID, Args, CWD) -> Result<(i32, String, String),
 //!   String>`: runs one `git` invocation through the process-wide
 //!   `GitProcessActor` handle and returns the legacy `(exit_code, stdout,
 //!   stderr)` shape (or the legacy error strings). `RunGit::Fn` delegates here
@@ -99,9 +99,9 @@ pub async fn Execute(
 
 	Args:&[String],
 
-	Cwd:Option<&str>,
+	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
-	Global().Execute(OperationID, Args, Cwd).await
+	Global().Execute(OperationID, Args, CWD).await
 }
 
 /// Cancels every tracked invocation sharing `OperationID`.

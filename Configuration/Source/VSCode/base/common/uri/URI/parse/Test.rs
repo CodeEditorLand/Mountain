@@ -128,11 +128,11 @@ fn ExistingFileUriExpectationsStillHold() {
 
 	assert_eq!(Malformed["path"], json!("/%.txt"));
 
-	let Malformed_Utf8 = Fn("file://some/%A0.txt");
+	let Malformed_UTF8 = Fn("file://some/%A0.txt");
 
-	assert_eq!(Malformed_Utf8["authority"], json!("some"));
+	assert_eq!(Malformed_UTF8["authority"], json!("some"));
 
-	assert_eq!(Malformed_Utf8["path"], json!("/%A0.txt"));
+	assert_eq!(Malformed_UTF8["path"], json!("/%A0.txt"));
 }
 
 /// Encoded delimiters stay inside their component; decoded `?`/`#` do not

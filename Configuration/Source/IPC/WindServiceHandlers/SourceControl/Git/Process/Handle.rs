@@ -64,7 +64,7 @@ use super::{
 	Status::Status,
 };
 use crate::{
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCwd::Fn as ResolveCwd,
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCWD::Fn as ResolveCWD,
 	dev_log,
 };
 
@@ -285,13 +285,13 @@ impl Handle {
 
 		Args:&[String],
 
-		Cwd:Option<&str>,
+		CWD:Option<&str>,
 	) -> Result<(i32, String, String), String> {
 		dev_log!(
 			"git",
 			"[Git] exec-begin op={} cwd={} Arguments=[{}]",
 			OperationID,
-			Cwd.unwrap_or("<inherit>"),
+			CWD.unwrap_or("<inherit>"),
 			Args.join(" ")
 		);
 
@@ -309,7 +309,7 @@ impl Handle {
 
 				OperationID:OperationID.to_string(),
 
-				Repo:Cwd.map(str::to_string),
+				Repo:CWD.map(str::to_string),
 
 				Reply,
 			})
@@ -414,7 +414,7 @@ impl Handle {
 
 				Args:Args.to_vec(),
 
-				Cwd:Cwd.map(str::to_string),
+				CWD:CWD.map(str::to_string),
 
 				Deadline,
 
@@ -478,7 +478,7 @@ struct Worker {
 	Args:Vec<String>,
 
 	/// Working directory text, resolved inside the worker.
-	Cwd:Option<String>,
+	CWD:Option<String>,
 
 	/// Absolute deadline shared with admission.
 	Deadline:tokio::time::Instant,
@@ -503,16 +503,16 @@ impl Worker {
 			Generation,
 			OperationID,
 			Args,
-			Cwd,
+			CWD,
 			Deadline,
 			Timeout,
 			mut CancelRx,
 			Done,
 		} = self;
 
-		let WorkingDir = Cwd
+		let WorkingDir = CWD
 			.as_deref()
-			.map(ResolveCwd)
+			.map(ResolveCWD)
 			.unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
 
 		let mut Spawn = crate::ProcessManagement::HiddenCommand::Tokio("git");

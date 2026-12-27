@@ -8,7 +8,7 @@
 //! - `MUST` expose one registry to every `Git` child so `RegisterPID`,
 //!   `TakePID` and `ClearPID` observe the same entries.
 //! - `MUST` declare the children `AsStringArray`, `ClearPID`, `RegisterPID`,
-//!   `ResolveCwd`, `RunGit`, `RunningProcesses` and `TakePID`.
+//!   `ResolveCWD`, `RunGit`, `RunningProcesses` and `TakePID`.
 //!
 //! ## Limits
 //!
@@ -37,7 +37,7 @@ pub mod ClearPID;
 
 pub mod RegisterPID;
 
-pub mod ResolveCwd;
+pub mod ResolveCWD;
 
 pub mod RunGit;
 

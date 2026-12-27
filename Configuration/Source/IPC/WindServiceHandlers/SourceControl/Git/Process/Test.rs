@@ -217,7 +217,7 @@ async fn Cancel_Running_Signals_Worker_Returns_Pid_And_Wins() {
 
 	assert_eq!(Outcome.Matched, 1);
 
-	assert_eq!(Outcome.Pids, vec![777]);
+	assert_eq!(Outcome.PIDs, vec![777]);
 
 	assert_eq!(Outcome.QueuedCancelled, 0);
 
@@ -240,7 +240,7 @@ async fn Cancel_Running_Signals_Worker_Returns_Pid_And_Wins() {
 
 	assert_eq!(Again.AlreadyCancelling, 1);
 
-	assert_eq!(Again.Pids, vec![777]);
+	assert_eq!(Again.PIDs, vec![777]);
 
 	// Even if the killed child reports a non-zero exit, cancellation wins.
 	assert_eq!(
@@ -286,7 +286,7 @@ async fn Cancel_Queued_Replies_Cancelled_And_Frees_Queue() {
 
 	assert_eq!(Outcome.QueuedCancelled, 1);
 
-	assert!(Outcome.Pids.is_empty());
+	assert!(Outcome.PIDs.is_empty());
 
 	match Pending.await {
 		Ok(BeginOutcome::Cancelled { Queued }) => assert!(Queued),
@@ -497,7 +497,7 @@ async fn Duplicate_Operation_IDs_Track_Distinct_Generations() {
 
 	assert_eq!(Outcome.Matched, 2);
 
-	assert_eq!(Outcome.Pids, vec![11, 22]);
+	assert_eq!(Outcome.PIDs, vec![11, 22]);
 
 	assert!(FirstCancel.await.is_ok());
 

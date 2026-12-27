@@ -45,7 +45,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			Some(
 				crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Outcome::CancelOutcome {
 					Matched,
-					Pids,
+					PIDs,
 					QueuedCancelled,
 					AlreadyCancelling,
 				},
@@ -57,10 +57,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					Matched,
 					QueuedCancelled,
 					AlreadyCancelling,
-					Pids
+					PIDs
 				);
 
-				for PID in Pids {
+				for PID in PIDs {
 					KillPID(PID);
 				}
 			},

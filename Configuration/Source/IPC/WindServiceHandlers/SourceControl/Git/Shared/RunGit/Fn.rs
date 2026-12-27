@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(OperationID, Args, Cwd) -> Result<(i32, String, String), String>`:
-//!   runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
+//! - `Fn(OperationID, Args, CWD) -> Result<(i32, String, String), String>`:
+//!   runs `git` with `<Args>` in `<CWD>` and returns `(exit_code, stdout,
 //!   stderr)`.
 //! - With the opt-in `ReactorGitProcess` Cargo feature the invocation is
 //!   admitted, bounded, tracked and cancelled by `Git::Process::Execute`
@@ -20,7 +20,7 @@
 //!   queue wait and execution; cancellation returns the killed-process exit
 //!   code `-1` with empty streams.
 
-/// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
+/// Runs `git` with `<Args>` in `<CWD>` and returns `(exit_code, stdout,
 /// stderr)` through the process actor.
 ///
 /// # Errors
@@ -33,17 +33,17 @@ pub async fn Fn(
 
 	Args:&[String],
 
-	Cwd:Option<&str>,
+	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
 	crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Execute(
 		OperationID,
 		Args,
-		Cwd,
+		CWD,
 	)
 	.await
 }
 
-/// Runs `git` with `<Args>` in `<Cwd>` and returns `(exit_code, stdout,
+/// Runs `git` with `<Args>` in `<CWD>` and returns `(exit_code, stdout,
 /// stderr)`.
 ///
 /// # Errors
@@ -56,18 +56,18 @@ pub async fn Fn(
 
 	Args:&[String],
 
-	Cwd:Option<&str>,
+	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
 	dev_log!(
 		"git",
 		"[Git] exec-begin op={} cwd={} Arguments=[{}]",
 		OperationID,
-		Cwd.unwrap_or("<inherit>"),
+		CWD.unwrap_or("<inherit>"),
 		Args.join(" ")
 	);
 
-	let WorkingDir = M!(Cwd
-		.map(ResolveCwd)
+	let WorkingDir = M!(CWD
+		.map(ResolveCWD)
 		|> Or(M!(std::env::current_dir() |> Default)));
 
 	let mut Spawn = crate::ProcessManagement::HiddenCommand::Tokio("git");
@@ -171,7 +171,7 @@ use super::{
 	super::{
 		ClearPID::Fn as ClearPID,
 		RegisterPID::Fn as RegisterPID,
-		ResolveCwd::Fn as ResolveCwd,
+		ResolveCWD::Fn as ResolveCWD,
 		TakePID::Fn as TakePID,
 	},
 	GitExecTimeout::Const as GitExecTimeout,

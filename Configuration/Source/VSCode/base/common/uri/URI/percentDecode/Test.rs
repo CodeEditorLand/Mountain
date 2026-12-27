@@ -35,7 +35,7 @@ fn ValidEscapesDecode() {
 
 /// Malformed UTF-8 escapes stay literal instead of becoming U+FFFD.
 #[test]
-fn MalformedUtf8EscapesStayLiteral() {
+fn MalformedUTF8EscapesStayLiteral() {
 	assert_eq!(Fn("/some/%A0.txt"), "/some/%A0.txt");
 
 	assert_eq!(Fn("file://some/%A0.txt"), "file://some/%A0.txt");

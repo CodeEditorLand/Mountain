@@ -796,7 +796,7 @@ impl Reactor for GitProcessActor {
 
 				Matches.sort_unstable_by_key(|(Arrival, _)| *Arrival);
 
-				let mut Pids:Vec<u32> = Vec::new();
+				let mut PIDs:Vec<u32> = Vec::new();
 
 				let mut Matched = 0usize;
 
@@ -836,7 +836,7 @@ impl Reactor for GitProcessActor {
 								self.Request_Cancel_Running(Token, out)
 							{
 								if let Some(PID) = PID {
-									Pids.push(PID);
+									PIDs.push(PID);
 								}
 							}
 						},
@@ -849,7 +849,7 @@ impl Reactor for GitProcessActor {
 							if let Some(PID) =
 								self.Entries.get(&Token).and_then(|E| E.PID)
 							{
-								Pids.push(PID);
+								PIDs.push(PID);
 							}
 						},
 
@@ -885,7 +885,7 @@ impl Reactor for GitProcessActor {
 				let _ = Reply.send(CancelOutcome {
 					Matched,
 
-					Pids,
+					PIDs,
 
 					QueuedCancelled,
 

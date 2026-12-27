@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(OperationID: &str, Args: &[String], Cwd: Option<&str>) ->
+//! - `Fn::Fn(OperationID: &str, Args: &[String], CWD: Option<&str>) ->
 //!   Result<(i32, String, String), String>`: spawns `git` with `<Args>` in
-//!   `<Cwd>` (or the current directory), registers the PID, binds the current
+//!   `<CWD>` (or the current directory), registers the PID, binds the current
 //!   cancellation target to `State::Target::Enum::Git`, awaits output under the
 //!   30 s `GitExecTimeout::Const`, clears the PID, and returns `(exit_code,
 //!   stdout, stderr)`; the exit code is `-1` when the child is signalled.

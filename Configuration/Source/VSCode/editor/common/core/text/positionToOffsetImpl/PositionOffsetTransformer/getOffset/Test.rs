@@ -113,7 +113,7 @@ fn TrailingTerminators() {
 
 /// Columns are UTF-16 code units while the returned offsets are UTF-8 bytes.
 #[test]
-fn Utf16ColumnsToByteOffsets() {
+fn UTF16ColumnsToByteOffsets() {
 	let Source = "😀x\r\nz";
 
 	let Offsets = ComputeLineOffsets::Fn(Source);
