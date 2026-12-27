@@ -225,9 +225,11 @@ pub fn Fn<R:Runtime>(
 
 						M!(CapabilityResult |> Best_Effort(|Error| dev_log!(
 							"debug",
+
 							"warn: [registerDebugConfigurationProvider] \
 							 capability record failed for '{}': {}",
 							debug_type,
+
 							Error
 						)));
 
@@ -1067,17 +1069,21 @@ pub fn Fn<R:Runtime>(
 					M!(IPCProvider
 					.SendNotificationToSideCar(
 						Sidecar,
+
 						format!(
 							"{}$acceptDebugSessionNameChanged",
 
 							Common::IPC::DTO::Target::Enum::ExtHostDebugService
 								.GetTargetPrefix()
 						),
+
 						json!([DTO, Name]),
 					)
 					.await |> Best_Effort(|Error| crate::dev_log!(
 						"ipc",
+
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 						Error
 					)));
 				}

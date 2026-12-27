@@ -270,13 +270,18 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.SendRequestToSideCar(
 						"cocoon-main".to_string(),
+
 						"$activateByEvent".to_string(),
+
 						json!({ "activationEvent": ActivationEvent }),
+
 						15000,
 					)
 					.await |> Best_Effort(|Error| crate::dev_log!(
 						"ipc",
+
 						"warn: [SkyEmit] Cocoon request failed: {:?}",
+
 						Error
 					)));
 				}

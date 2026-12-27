@@ -31,8 +31,11 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 
 			M!(fs::write(&Target, &Text) |> Best_Effort(|Error| dev_log!(
 				"extensions",
+
 				"warn: [ExtensionMetadata] failed to write {}: {}",
+
 				Target.display(),
+
 				Error
 			)));
 		}

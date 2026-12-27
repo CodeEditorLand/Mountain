@@ -53,12 +53,17 @@ pub fn Fn(
 
 	M!(LogSkyEmit(
 		&Environment.ApplicationHandle,
+
 		SkyEvent::Enum::DecorationsChanged.AsStr(),
+
 		Payload,
 	) |> Best_Effort(|Error| dev_log!(
 			"cocoon",
+
 			"[CocoonService] decorations changed emit failed handle={} error={}",
+
 			Handle,
+
 			Error
 		)));
 

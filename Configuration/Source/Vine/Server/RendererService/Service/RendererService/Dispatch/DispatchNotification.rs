@@ -42,14 +42,20 @@ impl Struct {
 
 				Eliminated
 			},
+
 			MethodName.clone(),
+
 			ParametersValue,
+
 			None,
 		)
 		.await |> Best_Effort(|ErrorString| dev_log!(
 				"grpc",
+
 				"warn: [RendererService] Notification '{}' failed: {}",
+
 				MethodName,
+
 				ErrorString
 			)));
 	}

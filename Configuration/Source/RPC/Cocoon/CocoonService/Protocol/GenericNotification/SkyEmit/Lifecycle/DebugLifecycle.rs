@@ -35,8 +35,11 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			.ApplicationHandle
 			.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| crate::dev_log!(
 				"sky-emit",
+
 				"[SkyEmit] fail target=main channel={} error={}",
+
 				&EventName,
+
 				Error
 			)));
 		},
@@ -92,7 +95,9 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			M!(Environment
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
+
 				"$onDidChangeBreakpoints".to_string(),
+
 				json!({
 					"added": Added,
 					"changed": [],
@@ -101,7 +106,9 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			)
 			.await |> Best_Effort(|Error| crate::dev_log!(
 				"ipc",
+
 				"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 				Error
 			)));
 		});

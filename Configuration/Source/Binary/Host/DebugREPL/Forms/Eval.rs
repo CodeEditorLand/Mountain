@@ -60,8 +60,8 @@ pub fn Script(Id:u64, Port:u16, Js:&str) -> Result<String, Failure> {
 		Script!("Binary/Host/DebugREPL/Forms/Eval"),
 		&serde_json::json!({
 			"__LAND_ID__": Id,
-			"__LAND_URL__": format!("http://127.0.0.1:{Port}/__repl__/result/"),
 			"__LAND_JS__": Js,
+			"__LAND_URL__": format!("http://127.0.0.1:{Port}/__repl__/result/"),
 		}),
 	)
 	.map_err(|Error| {

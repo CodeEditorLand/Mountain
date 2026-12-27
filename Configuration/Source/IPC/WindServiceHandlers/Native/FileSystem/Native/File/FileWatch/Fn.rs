@@ -88,8 +88,11 @@ pub async fn Fn(
 		.Environment
 		.RegisterWatcher(
 			Handle.clone(),
+
 			PathBuf::from(&Path),
+
 			IsRecursive,
+
 			Pattern,
 		)
 		.await) |> Context("file:watch"))?;

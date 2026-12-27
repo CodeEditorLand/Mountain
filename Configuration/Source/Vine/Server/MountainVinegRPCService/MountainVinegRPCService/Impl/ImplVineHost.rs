@@ -165,9 +165,11 @@ impl Vine::Host::VineHost::Trait for Struct {
 			)
 			.await |> Best_Effort(|Error| crate::dev_log!(
 				"terminal",
+
 				"warn: [Vine] SpawnSendTextToTerminal failed for terminal \
 				 {}: {}",
 				TerminalID,
+
 				Error
 			)));
 		});
@@ -184,9 +186,11 @@ impl Vine::Host::VineHost::Trait for Struct {
 			)
 			.await |> Best_Effort(|Error| crate::dev_log!(
 				"terminal",
+
 				"warn: [Vine] SpawnDisposeTerminal failed for terminal {}: \
 				 {}",
 				TerminalID,
+
 				Error
 			)));
 		});

@@ -141,8 +141,8 @@ pub fn Script(Command:&str, Args:&[Value]) -> Result<String, Failure> {
 	crate::Script::Bind(
 		Script!("Binary/Host/DebugREPL/Forms/Ui"),
 		&serde_json::json!({
-			"__LAND_COMMAND__": Command,
 			"__LAND_ARGS__": Args,
+			"__LAND_COMMAND__": Command,
 		}),
 	)
 	.map_err(|Error| {

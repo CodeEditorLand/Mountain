@@ -5,12 +5,16 @@
 pub async fn Fn(Environment:&MountainEnvironment) {
 	M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"ExtHostTelemetry$onDidChangeTelemetryLevel".to_string(),
+
 		TelemetryLevelPayload::Fn(Environment),
 	)
 	.await |> Best_Effort(|Error| crate::dev_log!(
 			"config",
+
 			"warn: [EnvironmentProvider] telemetry level notify failed: {:?}",
+
 			Error
 		)));
 }

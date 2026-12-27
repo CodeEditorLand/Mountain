@@ -8,7 +8,9 @@ use super::Struct;
 fn UriFieldUsesCamelCaseWireName() {
 	let Payload = Struct {
 		URI:"file:///workspace".to_string(),
+
 		Name:"workspace".to_string(),
+
 		Index:0,
 	};
 
@@ -26,9 +28,9 @@ fn UriFieldUsesCamelCaseWireName() {
 	assert!(Json.get("uRI").is_none());
 
 	let Legacy:Struct = serde_json::from_value(serde_json::json!({
-		"uRI": "file:///workspace",
-		"name": "workspace",
 		"index": 0,
+		"name": "workspace",
+		"uRI": "file:///workspace",
 	}))
 	.expect("legacy spelling");
 

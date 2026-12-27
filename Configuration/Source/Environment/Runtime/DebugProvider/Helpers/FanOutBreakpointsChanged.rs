@@ -19,10 +19,13 @@ pub(crate) async fn Fn(
 	// `emit` path and a failed emit is logged rather than silently discarded.
 	M!(Environment.ApplicationHandle.emit(
 		Common::IPC::SkyEvent::Enum::DebugBreakpointsChanged.AsStr(),
+
 		Delta.clone(),
 	) |> Best_Effort(|Error| dev_log!(
 			"debug",
+
 			"warn: [DebugProvider] breakpointsChanged Sky emit failed: {}",
+
 			Error
 		)));
 

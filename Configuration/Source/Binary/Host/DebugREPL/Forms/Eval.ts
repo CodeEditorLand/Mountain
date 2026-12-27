@@ -31,10 +31,10 @@
 	function fetchSend(b) {
 		try {
 			fetch(url, {
+				body: b,
+				headers: { "Content-Type": "text/plain;charset=UTF-8" },
 				method: "POST",
 				mode: "cors",
-				headers: { "Content-Type": "text/plain;charset=UTF-8" },
-				body: b,
 			}).catch(function (e) {});
 		} catch (e) {}
 	}
@@ -68,13 +68,13 @@
 			b = JSON.stringify(o);
 		} catch (e) {
 			b = JSON.stringify({
-				ok: false,
 				error: "result is not JSON-serializable: " + e,
+				ok: false,
 			});
 		}
 
 		if (b === undefined) {
-			b = JSON.stringify({ ok: true, value: null, undefined: true });
+			b = JSON.stringify({ ok: true, undefined: true, value: null });
 		}
 
 		var p;
@@ -82,7 +82,7 @@
 		try {
 			p = JSON.parse(b);
 		} catch (e) {
-			p = { ok: false, error: "result is not JSON-serializable" };
+			p = { error: "result is not JSON-serializable", ok: false };
 
 			b = JSON.stringify(p);
 		}
@@ -91,7 +91,9 @@
 
 		if (inv) {
 			try {
-				Promise.resolve(inv("DebugREPLResult", { id: id, payload: p })).then(
+				Promise.resolve(
+					inv("DebugREPLResult", { id: id, payload: p }),
+				).then(
 					function () {},
 
 					function () {
@@ -110,11 +112,11 @@
 		var u =
 			v === undefined || typeof v === "function" || typeof v === "symbol";
 
-		send({ ok: true, value: u ? null : v, undefined: u });
+		send({ ok: true, undefined: u, value: u ? null : v });
 	}
 
 	function compile(src) {
-		var AF = (async function () {}).constructor;
+		var AF = async function () {}.constructor;
 
 		try {
 			return new AF("return (" + src + "\n);");
@@ -141,7 +143,7 @@
 				m = "unprintable exception";
 			}
 
-			send({ ok: false, error: m });
+			send({ error: m, ok: false });
 		}
 	})();
 })();

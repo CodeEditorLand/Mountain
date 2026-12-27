@@ -78,8 +78,11 @@ pub async fn Fn(
 
 	M!(std::fs::create_dir_all(&LogsPath) |> Best_Effort(|Error| dev_log!(
 		"cocoon",
+
 		"warn: [InitializationData] Failed to create logs directory {}: {}",
+
 		LogsPath.display(),
+
 		Error
 	)));
 

@@ -87,6 +87,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 				)
 				.await |> Best_Effort(|Error| crate::dev_log!(
 					"ipc",
+
 					"warn: [VineIPCProvider] direct notification \
 					 failed: {:?}",
 					Error

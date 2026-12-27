@@ -51,9 +51,13 @@ pub async fn Fn(
 	}
 	.UpdateConfigurationValue(
 		key.to_string(),
+
 		value,
+
 		Target::Enum::User,
+
 		Overrides::Struct::default(),
+
 		None,
 	)
 	.await) |> Context("Failed to update configuration"))?;

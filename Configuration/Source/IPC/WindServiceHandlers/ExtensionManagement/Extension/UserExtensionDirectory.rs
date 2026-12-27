@@ -5,8 +5,8 @@
 //! - `Fn() -> PathBuf`: resolves the user-scope extension install directory:
 //!   `$Lodge` (expanding a leading `~/` against `$HOME`) when set, otherwise
 //!   `Utilities::Path::FiddeeRoot()/extensions` (`$HOME/.fiddee/extensions`).
-//! - `MUST` always return a path, falling back to a relative `.fiddee/extensions`
-//!   when no home directory is available.
+//! - `MUST` always return a path, falling back to a relative
+//!   `.fiddee/extensions` when no home directory is available.
 //!
 //! ## Limits
 //!

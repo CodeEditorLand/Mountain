@@ -44,6 +44,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 
 	M!((tokio::fs::write(
 		&FilePath,
+
 		include_str!("CreateUntitledWorkSpace/Empty.code-workspace"),
 	)
 	.await) |> Context("workspaces:createUntitledWorkspace write"))?;

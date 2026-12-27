@@ -17,14 +17,18 @@ pub(crate) async fn Fn(
 	M!(IPCProvider
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
+
 		format!(
 			"{}$setVisibleChannel",
+
 			Target::Enum::ExtHostOutputService.GetTargetPrefix()
 		),
+
 		json!([Channel]),
 	)
 	.await |> Best_Effort(|Error| dev_log!(
 		"output",
+
 		"warn: [OutputProvider] $setVisibleChannel notification failed: \
 		 {:?}",
 		Error

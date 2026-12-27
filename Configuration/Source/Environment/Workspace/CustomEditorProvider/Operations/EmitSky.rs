@@ -10,8 +10,11 @@ pub(crate) fn Fn(
 ) {
 	M!(ApplicationHandle.emit(Channel, Payload) |> Best_Effort(|Error| dev_log!(
 		"extensions",
+
 		"warn: [CustomEditorProvider] emit {} failed: {}",
+
 		Channel,
+
 		Error
 	)));
 }

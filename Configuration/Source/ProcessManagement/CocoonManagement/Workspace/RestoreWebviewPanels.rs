@@ -91,6 +91,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 			.UpdateStorageValue(true, PanelStateKey.to_string(), None)
 			.await |> Best_Effort(|Error| dev_log!(
 				"cocoon",
+
 				"warn: [CocoonManagement] failed to clear webview panel \
 				 cache: {:?}",
 				Error

@@ -39,8 +39,11 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 		Some(Parent) => {
 			M!(std::fs::create_dir_all(Parent) |> Best_Effort(|Error| dev_log!(
 				"workspace",
+
 				"warn: [RecentlyOpened] create_dir_all failed for {}: {}",
+
 				Parent.display(),
+
 				Error
 			)));
 		},
@@ -52,8 +55,11 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 		Ok(Serialised) => {
 			M!(std::fs::write(&Path, Serialised) |> Best_Effort(|Error| dev_log!(
 				"workspace",
+
 				"warn: [RecentlyOpened] write failed for {}: {}",
+
 				Path.display(),
+
 				Error
 			)));
 		},

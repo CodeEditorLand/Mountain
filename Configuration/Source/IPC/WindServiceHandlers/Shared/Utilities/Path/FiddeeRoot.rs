@@ -18,8 +18,8 @@ pub mod Name {
 	//!
 	//! ## Contract
 	//!
-	//! - `Const: &str` is the leaf directory name `.fiddee` that every user-scope
-	//!   path hangs off.
+	//! - `Const: &str` is the leaf directory name `.fiddee` that every
+	//!   user-scope path hangs off.
 	//!
 	//! ## Limits
 	//!
@@ -30,8 +30,8 @@ pub mod Name {
 	pub const Const:&str = ".fiddee";
 }
 
-/// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a relative
-/// `.fiddee` when no home variable resolves.
+/// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a
+/// relative `.fiddee` when no home variable resolves.
 pub fn Fn() -> PathBuf {
 	match dirs::home_dir() {
 		Some(Home) => {

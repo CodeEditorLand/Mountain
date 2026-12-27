@@ -61,8 +61,11 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 		Some(Parent) => {
 			M!(std::fs::create_dir_all(Parent) |> Best_Effort(|Error| dev_log!(
 				"workspace",
+
 				"warn: [RecentlyOpened] create_dir_all failed for {}: {}",
+
 				Parent.display(),
+
 				Error
 			)));
 		},
@@ -74,8 +77,11 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 		Ok(Serialised) => {
 			M!(std::fs::write(&Path, Serialised) |> Best_Effort(|Error| dev_log!(
 				"workspace",
+
 				"warn: [RecentlyOpened] write failed for {}: {}",
+
 				Path.display(),
+
 				Error
 			)));
 		},

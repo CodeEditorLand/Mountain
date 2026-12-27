@@ -184,12 +184,15 @@ pub fn Fn<R:Runtime>(
 
 					M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"ExtHostTunnelService$registerCandidateFinder"
 							.to_string(),
+
 						json!({ "enable": true }),
 					)
 					.await |> Best_Effort(|Error| dev_log!(
 						"cocoon",
+
 						"warn: [MainThreadServices] \
 						 registerCandidateFinder failed: {:?}",
 						Error
@@ -221,12 +224,15 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostTunnelService$registerCandidateFinder"
 						.to_string(),
+
 					json!({ "enable": true }),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] registerCandidateFinder \
 					 failed: {:?}",
 					Error
@@ -286,11 +292,14 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostTunnelService$onDidTunnelsChange".to_string(),
+
 					json!({}),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] onDidTunnelsChange \
 					 failed: {:?}",
 					Error
@@ -332,11 +341,14 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostTunnelService$closeTunnel".to_string(),
+
 					json!({ "remote": Remote, "silent": false }),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] closeTunnel callback \
 					 failed: {:?}",
 					Error
@@ -344,11 +356,14 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostTunnelService$onDidTunnelsChange".to_string(),
+
 					json!({}),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] onDidTunnelsChange \
 					 failed: {:?}",
 					Error
@@ -2290,10 +2305,12 @@ pub fn Fn<R:Runtime>(
 					if let Ok(Handle) = Key.parse::<u32>() {
 						M!(SendLinkPresentationDispose(
 							&run_time.Environment,
+
 							Handle,
 						)
 						.await |> Best_Effort(|Error| dev_log!(
 								"cocoon",
+
 								"warn: [MainThreadServices] disposeLinkPresentationWatcher \
 								 failed: {}",
 								Error
@@ -2378,11 +2395,14 @@ pub fn Fn<R:Runtime>(
 
 							M!(SendLinkPresentationAccept(
 								&run_time.Environment,
+
 								Handle,
+
 								Presentation,
 							)
 							.await |> Best_Effort(|Error| dev_log!(
 									"cocoon",
+
 									"warn: [MainThreadServices] acceptLinkPresentation \
 									 failed: {}",
 									Error
@@ -2458,10 +2478,12 @@ pub fn Fn<R:Runtime>(
 				if let Ok(Handle) = KeyAt(&Parameters, 0).parse::<u32>() {
 					M!(SendLinkPresentationDispose(
 						&run_time.Environment,
+
 						Handle,
 					)
 					.await |> Best_Effort(|Error| dev_log!(
 							"cocoon",
+
 							"warn: [MainThreadServices] disposeLinkPresentationWatcher \
 							 failed: {}",
 							Error
@@ -2500,11 +2522,14 @@ pub fn Fn<R:Runtime>(
 				if let Ok(Handle) = Handle.parse::<u32>() {
 					M!(SendLinkPresentationAccept(
 						&run_time.Environment,
+
 						Handle,
+
 						ValueAt(&Parameters, 1),
 					)
 					.await |> Best_Effort(|Error| dev_log!(
 							"cocoon",
+
 							"warn: [MainThreadServices] acceptLinkPresentation \
 							 failed: {}",
 							Error
@@ -2896,11 +2921,14 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
+
 					json!({ "dto": Tab }),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] onDidOpenBrowserTab \
 					 failed: {:?}",
 					Error
@@ -2908,12 +2936,15 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostBrowsers$onDidChangeActiveBrowserTab"
 						.to_string(),
+
 					json!({ "browserId": ID }),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] \
 					 onDidChangeActiveBrowserTab failed: {:?}",
 					Error
@@ -2938,11 +2969,14 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),
+
 					json!({ "browserId": BrowserID }),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] onDidCloseBrowserTab \
 					 failed: {:?}",
 					Error
@@ -2997,11 +3031,14 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostBrowsers$onCDPSessionClosed".to_string(),
+
 					json!({ "sessionId": SessionID }),
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"cocoon",
+
 					"warn: [MainThreadServices] onCDPSessionClosed \
 					 failed: {:?}",
 					Error

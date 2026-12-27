@@ -43,13 +43,16 @@ pub async fn Fn(AppState:&ApplicationState) {
 	if !GlobalPath.as_os_str().is_empty() {
 		M!(MementoSaver::Fn(
 			&GlobalPath,
+
 			&AppState.Configuration.GetGlobalMemento(),
 		)
 		.await |> Best_Effort(|Error| dev_log!(
 				"storage",
+
 				"error: [MementoFlush] Failed to persist global memento to \
 				 '{}': {}",
 				GlobalPath.display(),
+
 				Error
 			)));
 	}
@@ -61,13 +64,16 @@ pub async fn Fn(AppState:&ApplicationState) {
 	{
 		M!(MementoSaver::Fn(
 			&WorkSpacePath,
+
 			&AppState.Configuration.GetWorkSpaceMemento(),
 		)
 		.await |> Best_Effort(|Error| dev_log!(
 				"storage",
+
 				"error: [MementoFlush] Failed to persist workspace memento to \
 				 '{}': {}",
 				WorkSpacePath.display(),
+
 				Error
 			)));
 	}

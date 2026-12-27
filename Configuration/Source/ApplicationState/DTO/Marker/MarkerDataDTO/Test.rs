@@ -8,11 +8,17 @@ use super::Struct;
 fn ModelVersionIdFieldUsesCamelCaseWireName() {
 	let Marker = Struct {
 		Severity:8,
+
 		Message:"message".to_string(),
+
 		StartLineNumber:1,
+
 		StartColumn:1,
+
 		EndLineNumber:1,
+
 		EndColumn:2,
+
 		ModelVersionID:Some(7),
 		..Default::default()
 	};
@@ -24,13 +30,13 @@ fn ModelVersionIdFieldUsesCamelCaseWireName() {
 	assert!(Json.get("modelVersionID").is_none());
 
 	let Legacy:Struct = serde_json::from_value(serde_json::json!({
-		"severity": 8,
-		"message": "message",
-		"startLineNumber": 1,
-		"startColumn": 1,
-		"endLineNumber": 1,
 		"endColumn": 2,
+		"endLineNumber": 1,
+		"message": "message",
 		"modelVersionID": 7,
+		"severity": 8,
+		"startColumn": 1,
+		"startLineNumber": 1,
 	}))
 	.expect("legacy spelling");
 

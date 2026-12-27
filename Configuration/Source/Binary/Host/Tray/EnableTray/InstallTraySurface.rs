@@ -16,25 +16,37 @@
 pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
 	let ShowItem = M!((MenuItem::with_id(
 		AppHandle,
+
 		MenuShowID::Const,
+
 		"Show Land",
+
 		true,
+
 		None::<&str>,
 	)) |> Context("tray show item"))?;
 
 	let HideItem = M!((MenuItem::with_id(
 		AppHandle,
+
 		MenuHideID::Const,
+
 		"Hide Land",
+
 		true,
+
 		None::<&str>,
 	)) |> Context("tray hide item"))?;
 
 	let QuitItem = M!((MenuItem::with_id(
 		AppHandle,
+
 		MenuQuitID::Const,
+
 		"Quit Land",
+
 		true,
+
 		None::<&str>,
 	)) |> Context("tray quit item"))?;
 
@@ -42,6 +54,7 @@ pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
 
 	M!((Tray.set_menu(Some(M!((Menu::with_items(
 			AppHandle,
+
 			&[&ShowItem, &HideItem, &Separator, &QuitItem],
 		)) |> Context("tray menu"))?))) |> Context("tray set_menu"))?;
 

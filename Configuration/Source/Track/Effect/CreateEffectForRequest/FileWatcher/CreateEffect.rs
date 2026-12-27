@@ -271,8 +271,11 @@ pub fn Fn<R:Runtime>(
 
 					M!((Bridge::Watch::Watch::Fn(
 						&Registration,
+
 						Registry::Components::Components::Fn(&URI),
+
 						NumericSession,
+
 						Options,
 					)
 					.await) |> Context("watch"))?;
@@ -364,6 +367,7 @@ pub fn Fn<R:Runtime>(
 						{
 							M!((Bridge::Watch::Unwatch::Fn(
 								&Registration,
+
 								Watch.NumericSession,
 							)
 							.await) |> Context("unwatch"))?;

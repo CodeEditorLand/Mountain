@@ -76,15 +76,20 @@ impl MountainEnvironment {
 			M!(self
 			.ResolveCustomTextEditorNavigation(
 				ViewType.clone(),
+
 				ResourceURI.clone(),
+
 				WebviewPanelHandle.clone(),
 			)
 			.await |> Best_Effort(|Error| dev_log!(
 				"extensions",
+
 				"warn: [CustomEditorProvider] navigation resolve failed \
 				 for '{}' at '{}': {:?}",
 				ViewType,
+
 				Resource,
+
 				Error
 			)));
 		}
@@ -102,15 +107,20 @@ impl MountainEnvironment {
 				M!(Environment
 				.ResolveCustomEditorOutline(
 					OutlineViewType,
+
 					OutlineResource,
+
 					OutlineHandle,
 				)
 				.await |> Best_Effort(|Error| dev_log!(
 					"extensions",
+
 					"warn: [CustomEditorProvider] outline resolve failed \
 					 for '{}' at '{}': {:?}",
 					ViewType,
+
 					Resource,
+
 					Error
 				)));
 			});

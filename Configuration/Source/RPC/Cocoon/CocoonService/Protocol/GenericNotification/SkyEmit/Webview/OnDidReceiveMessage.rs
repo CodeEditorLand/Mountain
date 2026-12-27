@@ -46,12 +46,17 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	M!(Environment.ApplicationHandle.emit_to(
 		"main",
+
 		SkyEvent::Enum::WebviewPostMessage.AsStr(),
+
 		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
 	) |> Best_Effort(|Error| crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			SkyEvent::Enum::WebviewPostMessage.AsStr(),
+
 			Error
 		)));
 }

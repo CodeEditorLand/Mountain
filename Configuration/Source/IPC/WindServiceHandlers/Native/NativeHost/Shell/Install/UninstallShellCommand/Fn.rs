@@ -46,7 +46,9 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 			Ok(()) => {
 				M!(super::super::Windows::Remove_From_User_Path(&Directory) |> Best_Effort(|Error| dev_log!(
 					"shell-cmd",
+
 					"warn: uninstallShellCommand: {}",
+
 					Error
 				)));
 

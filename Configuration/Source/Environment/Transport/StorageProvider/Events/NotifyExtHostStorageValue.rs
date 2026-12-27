@@ -21,7 +21,9 @@ pub(crate) async fn Fn(
 
 	M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
+
 		"ExtHostStorage$acceptValue".to_string(),
+
 		json!({
 			"key": Key,
 			"shared": true,
@@ -34,7 +36,9 @@ pub(crate) async fn Fn(
 	)
 	.await |> Best_Effort(|Error| dev_log!(
 			"storage",
+
 			"warn: [StorageProvider] ExtHostStorage$acceptValue failed: {:?}",
+
 			Error
 		)));
 }

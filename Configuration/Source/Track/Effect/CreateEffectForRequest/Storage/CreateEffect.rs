@@ -177,12 +177,16 @@ pub fn Fn<R:Runtime>(
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostStorage$acceptValue".to_string(),
+
 					Payload,
 				)
 				.await |> Best_Effort(|Error| crate::dev_log!(
 					"storage",
+
 					"warn: [Storage] ExtHostStorage$acceptValue failed: {:?}",
+
 					Error
 				)));
 

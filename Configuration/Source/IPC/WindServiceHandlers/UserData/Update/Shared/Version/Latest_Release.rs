@@ -12,6 +12,7 @@ pub async fn Fn() -> Result<Value, String> {
 	let Response = M!((reqwest::Client::builder()
 		.user_agent(format!(
 			"Land/{}",
+
 			super::super::Contract::Current_Version::Fn()
 		))
 		.build()) |> Context("update: client build failed"))?

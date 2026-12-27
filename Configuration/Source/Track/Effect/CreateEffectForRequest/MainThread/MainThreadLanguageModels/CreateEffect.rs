@@ -101,6 +101,7 @@ pub fn Fn<R:Runtime>(
 
 				M!((super::Values::VerifyChatBinaryParts::Fn(
 					&MessagesRaw,
+
 					"messages",
 				)) |> Context("tryStartChatRequest"))?;
 
@@ -197,6 +198,7 @@ pub fn Fn<R:Runtime>(
 
 				M!((super::Values::VerifyChatBinaryParts::Fn(
 					&ChunkRaw,
+
 					"responsePart",
 				)) |> Context("reportResponsePart"))?;
 

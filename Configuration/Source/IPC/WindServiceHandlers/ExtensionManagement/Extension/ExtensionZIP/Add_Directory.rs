@@ -19,6 +19,7 @@ pub(super) fn Fn(
 		.map_err(|Error| {
 			format!(
 				"extensions:zip: reading {} failed: {Error}",
+
 				Directory.display()
 			)
 		})?

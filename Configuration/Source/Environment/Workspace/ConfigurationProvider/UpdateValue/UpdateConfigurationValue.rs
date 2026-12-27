@@ -470,11 +470,14 @@ pub(crate) async fn Fn(
 	if key == "workbench.colorTheme" {
 		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptSyntaxHighlightingThemeChanged".to_string(),
+
 			json!({}),
 		)
 		.await |> Best_Effort(|Error| dev_log!(
 				"config",
+
 				"warn: [ConfigurationProvider] \
 				 $acceptSyntaxHighlightingThemeChanged notify failed: {:?}",
 				Error

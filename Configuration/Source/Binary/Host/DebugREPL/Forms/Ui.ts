@@ -49,9 +49,8 @@
 	if (!H) {
 		return {
 			ok: false,
+			reason: "no workbench command service: neither __CEL_WORKBENCH__.commands.executeCommand nor __CEL_SERVICES__.Commands.executeCommand is present (workbench not booted yet, or this route has no workbench)",
 			unavailable: true,
-			reason:
-				"no workbench command service: neither __CEL_WORKBENCH__.commands.executeCommand nor __CEL_SERVICES__.Commands.executeCommand is present (workbench not booted yet, or this route has no workbench)",
 		};
 	}
 
@@ -80,10 +79,10 @@
 	}
 
 	return {
+		note: note,
 		ok: true,
-		via: via,
 		result: payload,
 		serialized: serialized,
-		note: note,
+		via: via,
 	};
 })();

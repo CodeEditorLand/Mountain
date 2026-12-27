@@ -428,17 +428,19 @@ pub fn Fn(
 			&serde_json::json!({
 				"__LAND_GRPC_ENDPOINT__": format!(
 					"{}://127.0.0.1:{}",
+
 					if Vine::Security::TLS::TLSEnabled::Fn() {
 						"https"
 					} else {
 						"http"
 					},
+
 					Vine::Policy::Endpoint::MountainPort::Const
 				),
-				"__LAND_GRPC_TOKEN__": Vine::Security::Token::SessionToken::Fn(),
 				"__LAND_GRPC_SHELL__": crate::Route::Dimension::Shell::As_Str::Fn(
 					Route.Shell
 				),
+				"__LAND_GRPC_TOKEN__": Vine::Security::Token::SessionToken::Fn(),
 			}),
 		)
 		.unwrap_or_else(|Error| {

@@ -97,9 +97,11 @@ async fn MatchAndPublish(
 	{
 		M!(Diagnostics.SetDiagnostics(Owner.clone(), Entries).await |> Best_Effort(|Error| crate::dev_log!(
 			"tasks",
+
 			"warn: [Task] publishing problem diagnostics for '{}' failed: \
 			 {:?}",
 			Owner,
+
 			Error
 		)));
 	}
@@ -493,12 +495,16 @@ pub(super) async fn Fn(
 		M!(IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
+
 			format!("{}$onDidStartTaskProblemMatchers", TaskPrefix),
+
 			json!([{ "execution": ExecutionDTO.clone() }]),
 		)
 		.await |> Best_Effort(|Error| crate::dev_log!(
 			"ipc",
+
 			"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 			Error
 		)));
 	}
@@ -669,7 +675,9 @@ pub(super) async fn Fn(
 		M!(MonitorIPC
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
+
 			format!("{}$onDidEndTaskProcess", EndPrefix),
+
 			json!([{
 				"exitCode": ExitCode,
 				"id": super::super::Commands::TaskEventID::Fn(TaskID),
@@ -677,19 +685,25 @@ pub(super) async fn Fn(
 		)
 		.await |> Best_Effort(|Error| crate::dev_log!(
 			"ipc",
+
 			"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 			Error
 		)));
 
 		M!(MonitorIPC
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
+
 			format!("{}$onDidEndTask", EndPrefix),
+
 			json!([{ "id": super::super::Commands::TaskEventID::Fn(TaskID) }]),
 		)
 		.await |> Best_Effort(|Error| crate::dev_log!(
 			"ipc",
+
 			"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 			Error
 		)));
 
@@ -697,7 +711,9 @@ pub(super) async fn Fn(
 			M!(MonitorIPC
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
+
 				format!("{}$onDidEndTaskProblemMatchers", EndPrefix),
+
 				json!([{
 					"execution": MonitorExecution,
 					"hasErrors": HasErrors,
@@ -705,7 +721,9 @@ pub(super) async fn Fn(
 			)
 			.await |> Best_Effort(|Error| crate::dev_log!(
 				"ipc",
+
 				"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 				Error
 			)));
 		}

@@ -410,9 +410,11 @@ pub(crate) async fn Fn(
 
 			M!(AdapterRegistration |> Best_Effort(|RegisterError| dev_log!(
 				"exthost",
+
 				"warn: [DebugProvider] Failed to record ext-host debug \
 				 adapter handle for session '{}': {}",
 				SessionID,
+
 				RegisterError
 			)));
 

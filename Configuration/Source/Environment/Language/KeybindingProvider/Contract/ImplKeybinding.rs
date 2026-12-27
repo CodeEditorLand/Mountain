@@ -399,10 +399,12 @@ impl Keybinding::Trait for MountainEnvironment {
 		{
 			M!(SaveDynamicKeybindings(
 				&DynamicKeybindingsPath,
+
 				&InMemoryEntries,
 			)
 			.await |> Best_Effort(|Error| dev_log!(
 					"keybinding",
+
 					"warn: [KeybindingProvider] failed to persist dynamic \
 					 keybindings: {}",
 					Error
@@ -494,10 +496,12 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		M!(SaveDynamicKeybindings(
 			&DynamicKeybindingsPath,
+
 			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
 		)
 		.await |> Best_Effort(|Error| dev_log!(
 				"keybinding",
+
 				"warn: [KeybindingProvider] failed to persist dynamic \
 				 keybindings: {}",
 				Error
@@ -558,10 +562,12 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		M!(SaveDynamicKeybindings(
 			&DynamicKeybindingsPath,
+
 			&self.ApplicationState.Feature.Keybindings.GetAllKeybindings(),
 		)
 		.await |> Best_Effort(|Error| dev_log!(
 				"keybinding",
+
 				"warn: [KeybindingProvider] failed to persist dynamic \
 				 keybindings: {}",
 				Error

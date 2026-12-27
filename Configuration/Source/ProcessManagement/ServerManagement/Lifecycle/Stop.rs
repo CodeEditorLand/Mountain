@@ -17,7 +17,9 @@ pub fn Fn() {
 	if let Some(Child) = State.Child.as_mut() {
 		M!(Child.start_kill() |> Best_Effort(|Error| dev_log!(
 			"lifecycle",
+
 			"warn: [ServerManagement] Failed to kill vanilla server: {}",
+
 			Error
 		)));
 	}

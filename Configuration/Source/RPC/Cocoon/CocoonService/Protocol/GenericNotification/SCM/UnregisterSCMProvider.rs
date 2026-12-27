@@ -56,9 +56,11 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	M!(Environment.DisposeSourceControl(Handle).await |> Best_Effort(|Error| dev_log!(
 		"provider-register",
+
 		"warn: [ProviderUnregister] scm DisposeSourceControl failed for \
 		 handle {}: {:?}",
 		Handle,
+
 		Error
 	)));
 

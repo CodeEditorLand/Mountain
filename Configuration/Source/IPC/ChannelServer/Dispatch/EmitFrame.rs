@@ -7,8 +7,11 @@ pub(in crate::IPC::ChannelServer) fn Fn(
 	M!(Transport
 	.Emit(Frame_Event, serde_json::json!(ChannelFrame { frame:Frame })) |> Best_Effort(|Error| dev_log!(
 		"channel",
+
 		"warn: [ChannelServer] Failed to emit {}: {}",
+
 		Frame_Event,
+
 		Error
 	)));
 }

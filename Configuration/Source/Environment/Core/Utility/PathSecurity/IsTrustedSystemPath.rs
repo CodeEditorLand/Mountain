@@ -6,10 +6,10 @@
 /// Covered roots:
 ///
 /// - `${Lodge}` (explicit override, if set).
-/// - `$HOME/.fiddee/**` - the canonical namespace for user-installed extensions,
-///   agent plugins, global storage, and any other FIDDEE-owned state that lives
-///   outside the VS Code-style profile tree. Resolved through the
-///   `Utilities::FiddeeRoot` atom.
+/// - `$HOME/.fiddee/**` - the canonical namespace for user-installed
+///   extensions, agent plugins, global storage, and any other FIDDEE-owned
+///   state that lives outside the VS Code-style profile tree. Resolved through
+///   the `Utilities::FiddeeRoot` atom.
 /// - `$HOME/.land/**` (`Common::Probe::Root::Root::Legacy::Const`) - legacy
 ///   alias kept for forward-compat reads of pre-rename install trees so
 ///   existing user data stays reachable until the next install migrates it.

@@ -1071,7 +1071,9 @@ impl Window::Trait for MountainEnvironment {
 
 		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"ExtHostBrowsers$onDidOpenBrowserTab".to_string(),
+
 			json!({
 				"dto": {
 					"favicon": Value::Null,
@@ -1083,17 +1085,22 @@ impl Window::Trait for MountainEnvironment {
 		)
 		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
+
 				"warn: [WindowProvider] onDidOpenBrowserTab failed: {:?}",
+
 				Error
 			)));
 
 		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"ExtHostBrowsers$onDidChangeActiveBrowserTab".to_string(),
+
 			json!({ "browserId": ID.clone() }),
 		)
 		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
+
 				"warn: [WindowProvider] onDidChangeActiveBrowserTab failed: \
 				 {:?}",
 				Error
@@ -1143,12 +1150,15 @@ impl Window::Trait for MountainEnvironment {
 
 				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"ExtHostBrowsers$onDidChangeActiveBrowserTab"
 						.to_string(),
+
 					json!({ "browserId": Next.clone() }),
 				)
 				.await |> Best_Effort(|Error| crate::dev_log!(
 					"cocoon",
+
 					"warn: [WindowProvider] \
 					 onDidChangeActiveBrowserTab failed: {:?}",
 					Error
@@ -1158,12 +1168,16 @@ impl Window::Trait for MountainEnvironment {
 
 		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"ExtHostBrowsers$onDidCloseBrowserTab".to_string(),
+
 			json!({ "browserId": BrowserID }),
 		)
 		.await |> Best_Effort(|Error| crate::dev_log!(
 				"cocoon",
+
 				"warn: [WindowProvider] onDidCloseBrowserTab failed: {:?}",
+
 				Error
 			)));
 

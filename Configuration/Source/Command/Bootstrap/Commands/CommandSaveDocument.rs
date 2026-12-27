@@ -123,12 +123,16 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 		M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"$acceptModelSaved".to_string(),
+
 			json!({ "uri": URIVal }),
 		)
 		.await |> Best_Effort(|Error| dev_log!(
 				"commands",
+
 				"warn: [Save Document] $acceptModelSaved notify failed: {}",
+
 				Error
 			)));
 
