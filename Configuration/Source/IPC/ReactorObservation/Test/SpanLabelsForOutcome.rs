@@ -172,9 +172,11 @@ async fn FallbackLabelsMatchRecordedObservation() {
 
 	let OwnedCommand = Command.to_string();
 
+	let Scoped = Token.clone();
+
 	assert!(
 		tokio::spawn(async move {
-			Invocation::Scope(Token.clone(), async move {
+			Invocation::Scope(Scoped, async move {
 				Record::Fallback(
 					&OwnedCommand,
 					Decision::DiscardAck,

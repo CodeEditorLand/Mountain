@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(<ApplicationState>, <PathToCheck>) -> Result<(), Error_Common::Enum>`:
-//!   allows trusted system paths, refuses an untrusted workspace, allows any
-//!   path when no workspace folder is registered, and otherwise requires the
-//!   path to be a descendant of a registered folder (raw or canonical
-//!   comparison).
+//!   allows trusted system paths and registered extension scan roots, refuses
+//!   an untrusted workspace, allows any path when no workspace folder is
+//!   registered, and otherwise requires the path to be a descendant of a
+//!   registered folder (raw or canonical comparison).
 //! - Refuses an empty path, an untrusted workspace, or a path outside the
 //!   registered folders with `Error_Common::Enum::FileSystemPermissionDenied`
 //!   (mechanism: `Result`/`match`).
@@ -28,6 +28,9 @@ pub mod Fn;
 
 /// IsTrustedSystemPath.
 pub mod IsTrustedSystemPath;
+
+/// IsRegisteredExtensionScanPath.
+pub mod IsRegisteredExtensionScanPath;
 
 /// ContainsLandEditorSegment.
 pub mod ContainsLandEditorSegment;

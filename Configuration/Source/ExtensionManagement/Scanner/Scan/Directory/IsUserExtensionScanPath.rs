@@ -22,9 +22,18 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 		DirectoryPath.to_path_buf()
 	));
 
-	// `${Lodge}` explicit override takes priority.
-	match std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const) {
-		Ok(Override) => {
+	// `${Lodge}` explicit override takes priority; the CLI `--extensions-dir`
+	// flag maps onto the same user-scope root and wins over the environment.
+	let LodgeOverride = crate::CLI::LaunchOverrides::Get()
+		.ExtensionsDir
+		.as_ref()
+		.map(|Path| Path.to_string_lossy().into_owned())
+		.or_else(|| {
+			std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).ok()
+		});
+
+	match LodgeOverride {
+		Some(Override) => {
 			if !Override.is_empty() {
 				let OverridePath = std::path::PathBuf::from(&Override);
 
@@ -36,7 +45,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	// `${HOME}/.fiddee/extensions` is the default user-scope root - used by

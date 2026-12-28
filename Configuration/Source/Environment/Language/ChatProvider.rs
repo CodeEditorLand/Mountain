@@ -49,12 +49,18 @@
 //!
 //! ## Limits
 //!
-//! - Intentional divergence: there is no `sky://chat/*` channel and no Sky chat
-//!   bridge, so registration state is not forwarded to the renderer; the
-//!   workbench chat UI reads its own services and `MainThreadChat.rs` owns the
-//!   live ext-host path through Cocoon reverse routes
-//!   (`ExtHostChatAgents2$*`/`ExtHostChatProvider$*`). Adding a channel needs a
-//!   live Sky listener; none exists because Sky has no chat UI consumer.
+//! - `MainThreadChat` agent registrations (`registerAgent`/`updateAgent`/
+//!   `unregisterAgent`) are forwarded to the renderer over
+//!   `sky://chat/agent-registered`/`agent-updated`/`agent-unregistered` (plus
+//!   `sky://chat/progress`/`anchor-resolve`/`progress-complete`), consumed by
+//!   Sky's `InstallChatAgents` bridge which registers the upstream `IChatAgent`
+//!   implementation on the workbench `IChatAgentService` (`ChatAgentService` in
+//!   `__CEL_SERVICES__`) and forwards invoke, progress, follow-up, title,
+//!   summary and cancellation through Cocoon's `ExtHostChatAgents2$*` reverse
+//!   routes. `sky:chat:agents` returns the stored registrations for a
+//!   late-attached bridge. `MainThreadChat.rs` owns the live ext-host path; the
+//!   renderer still has no model backend, so an extension participant appears
+//!   and responds only through its own handler.
 //! - Resource getters return only what is stored in the `Chat.*` resource
 //!   registries; Mountain contributes no built-in agents, instructions, skills,
 //!   slash commands, hooks or plugins. The MainThread chat family now pulls
@@ -73,6 +79,16 @@
 //! - The `OnDid*` overrides record listener handles in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; the MainThread chat handler owns the live ext-host path.
+//! - Honest no-provider state: Land ships no chat model backend, no agent host
+//!   and no Copilot provider extension (`extensions/copilot` stays in Rest's
+//!   `Exclude/Family.rs` `BuiltIn` exclusions), and the Sky product carries no
+//!   `defaultChatAgent` entry. The upstream workbench therefore hides the chat
+//!   view unless an installed extension contributes a chat participant
+//!   (`ChatContextKeys.Setup.hidden` / `panelParticipantRegistered`). Mountain
+//!   contributes no built-in agents, models, instructions, skills, slash
+//!   commands, hooks or plugins and never fabricates a provider or credentials;
+//!   with no extension registrations the resource getters return empty lists
+//!   and the chat status/agent registries stay empty.
 
 #[async_trait]
 impl Chat::Trait for MountainEnvironment {

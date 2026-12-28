@@ -88,6 +88,10 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 	let EnvironmentArgument =
 		Arguments.get(5).and_then(Value::as_object).cloned();
 
+	let ColumnsArgument = Arguments.get(2).and_then(Value::as_u64);
+
+	let RowsArgument = Arguments.get(3).and_then(Value::as_u64);
+
 	let Some(Value::Object(Options)) = Arguments.get_mut(0) else {
 		return;
 	};
@@ -104,35 +108,29 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 		}
 	}
 
+	if !Options.contains_key("cols") {
+		if let Some(Columns) = ColumnsArgument {
+			Options.insert("cols".to_string(), Value::from(Columns));
+		}
+	}
+
+	if !Options.contains_key("rows") {
+		if let Some(Rows) = RowsArgument {
+			Options.insert("rows".to_string(), Value::from(Rows));
+		}
+	}
+
 	let mut MergedEnvironment = serde_json::Map::new();
 
 	if let Some(Base) = EnvironmentArgument {
 		for (Key, Raw) in Base {
-			MergedEnvironment.insert(
-				Key,
-				match Raw {
-					Value::String(Text) => Value::String(Text),
-
-					Value::Null => Value::Null,
-
-					Other => Value::String(Other.to_string()),
-				},
-			);
+			InsertEnvironmentEntry(&mut MergedEnvironment, Key, Raw);
 		}
 	}
 
 	if let Some(Value::Object(Local)) = Options.get("env").cloned() {
 		for (Key, Raw) in Local {
-			MergedEnvironment.insert(
-				Key,
-				match Raw {
-					Value::String(Text) => Value::String(Text),
-
-					Value::Null => Value::Null,
-
-					Other => Value::String(Other.to_string()),
-				},
-			);
+			InsertEnvironmentEntry(&mut MergedEnvironment, Key, Raw);
 		}
 	}
 
@@ -143,6 +141,32 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 	Options.insert("waitForStart".to_string(), Value::Bool(true));
 }
 
+/// Normalizes one environment value and stores it under `Key`. On Windows
+/// environment names are case-insensitive, so an existing entry that differs
+/// only by ASCII case (`Path` vs `PATH`) is removed first; otherwise both
+/// spellings would survive into `Options.env` and reach the PTY spawn as two
+/// conflicting values for one variable.
+fn InsertEnvironmentEntry(
+	Environment:&mut serde_json::Map<String, Value>,
+	Key:String,
+	Raw:Value,
+) {
+	if Hosted::Platform::Is_Windows::Const {
+		Environment.retain(|Existing, _| !Existing.eq_ignore_ascii_case(&Key));
+	}
+
+	Environment.insert(
+		Key,
+		match Raw {
+			Value::String(Text) => Value::String(Text),
+
+			Value::Null => Value::Null,
+
+			Other => Value::String(Other.to_string()),
+		},
+	);
+}
+
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -151,3 +175,90 @@ use crate::{
 	IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn as TerminalCreate,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 };
+
+#[cfg(test)]
+mod NormalizeCreateArgumentsTests {
+	use serde_json::{Value, json};
+
+	use super::NormalizeCreateArguments;
+
+	fn PathKeyCount(Environment:&serde_json::Map<String, Value>) -> usize {
+		Environment
+			.keys()
+			.filter(|Key| Key.eq_ignore_ascii_case("path"))
+			.count()
+	}
+
+	#[test]
+	fn NormalizeCreateArgumentsCollapsesCaseVariantEnvironmentKeysOnWindows() {
+		let mut Arguments = vec![
+			json!({ "shellPath": "powershell.exe" }),
+			json!(""),
+			json!(80),
+			json!(24),
+			json!(1),
+			json!({
+				"PATH": "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem",
+				"Path": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0;C:\\Windows\\System32",
+				"TERM_PROGRAM": "vscode"
+			}),
+		];
+
+		NormalizeCreateArguments(&mut Arguments);
+
+		let Environment = Arguments[0]
+			.get("env")
+			.and_then(Value::as_object)
+			.expect("normalized env");
+
+		if Hosted::Platform::Is_Windows::Const {
+			assert_eq!(PathKeyCount(Environment), 1);
+
+			assert_eq!(Environment.len(), 2);
+
+			assert_eq!(
+				Environment.get("TERM_PROGRAM").and_then(Value::as_str),
+				Some("vscode")
+			);
+		} else {
+			assert_eq!(PathKeyCount(Environment), 2);
+
+			assert_eq!(Environment.len(), 3);
+		}
+	}
+
+	#[test]
+	fn NormalizeCreateArgumentsAppliesLaunchEnvironmentCaseInsensitivelyOnWindows() {
+		let mut Arguments = vec![
+			json!({
+				"shellPath": "powershell.exe",
+				"env": { "PATH": "C:\\override" }
+			}),
+			json!(""),
+			json!(80),
+			json!(24),
+			json!(1),
+			json!({ "Path": "C:\\inherited" }),
+		];
+
+		NormalizeCreateArguments(&mut Arguments);
+
+		let Environment = Arguments[0]
+			.get("env")
+			.and_then(Value::as_object)
+			.expect("normalized env");
+
+		if Hosted::Platform::Is_Windows::Const {
+			assert_eq!(PathKeyCount(Environment), 1);
+
+			assert_eq!(
+				Environment.get("PATH").and_then(Value::as_str),
+				Some("C:\\override")
+			);
+
+			assert_eq!(Environment.get("Path"), None);
+		} else {
+			assert_eq!(PathKeyCount(Environment), 2);
+		}
+	}
+}

@@ -1107,7 +1107,24 @@ pub async fn Fn(
 				FileWriteFd(Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Write | Store::Foundation::Vocabulary::IPC::File_Write_File => FileWriteNative(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File_Write | Store::Foundation::Vocabulary::IPC::File_Write_File => {
+				// Direct settings.json saves from the workbench editor update the
+				// file without going through UpdateConfigurationValue; reload and
+				// notify extensions when the user settings file changed.
+				let Target = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				let Previous = CaptureSavedConfiguration(&RunTime.Environment, &Target).await;
+
+				let Outcome = FileWriteNative(Arguments).await;
+
+				if Outcome.is_ok() {
+					if let Some(PreviousText) = Previous {
+						NotifySavedConfiguration(&RunTime.Environment, &PreviousText, &Target).await;
+					}
+				}
+
+				Outcome
+			},
 
 			Store::Foundation::Vocabulary::IPC::File_Stat => FileStatNative(Arguments).await,
 
@@ -1122,13 +1139,37 @@ pub async fn Fn(
 			},
 
 			Store::Foundation::Vocabulary::IPC::File_Move | Store::Foundation::Vocabulary::IPC::File_Rename => {
-				FileRenameNative(RunTime.clone(), Arguments).await
+				let Target = Arguments.get(1).cloned().unwrap_or(Value::Null);
+
+				let Previous = CaptureSavedConfiguration(&RunTime.Environment, &Target).await;
+
+				let Outcome = FileRenameNative(RunTime.clone(), Arguments).await;
+
+				if Outcome.is_ok() {
+					if let Some(PreviousText) = Previous {
+						NotifySavedConfiguration(&RunTime.Environment, &PreviousText, &Target).await;
+					}
+				}
+
+				Outcome
 			},
 
 			// `file:renameFileAtomic` - overwrite-aware atomic rename used by
 			// the workbench's disk file-system provider client.
 			"file:renameFileAtomic" => {
-				FileRenameAtomic(RunTime.clone(), Arguments).await
+				let Target = Arguments.get(1).cloned().unwrap_or(Value::Null);
+
+				let Previous = CaptureSavedConfiguration(&RunTime.Environment, &Target).await;
+
+				let Outcome = FileRenameAtomic(RunTime.clone(), Arguments).await;
+
+				if Outcome.is_ok() {
+					if let Some(PreviousText) = Previous {
+						NotifySavedConfiguration(&RunTime.Environment, &PreviousText, &Target).await;
+					}
+				}
+
+				Outcome
 			},
 
 			Store::Foundation::Vocabulary::IPC::File_Mkdir => {
@@ -2435,9 +2476,52 @@ pub async fn Fn(
 			// =====================================================================
 			Store::Foundation::Vocabulary::IPC::File_Realpath => FileRealpath(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Open => FileOpenFd(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File_Open => {
+				// Buffered saves (file:open -> file:write numeric fd ->
+				// file:close) bypass the whole-file write hooks below. Capture
+				// the previous user settings text before the descriptor is
+				// created (create:true truncates) and remember it for
+				// file:close, where NotifySavedConfiguration diffs the file now
+				// on disk and notifies Sky/Cocoon once.
+				let Target = Arguments.first().cloned().unwrap_or(Value::Null);
 
-			Store::Foundation::Vocabulary::IPC::File_Close => FileCloseFd(Arguments).await,
+				let Previous =
+					CaptureSavedConfiguration(&RunTime.Environment, &Target).await;
+
+				let Outcome = FileOpenFd(Arguments).await;
+
+				if let (Some(PreviousText), Ok(FdValue)) = (Previous, &Outcome) {
+					if let Some(Fd) = FdValue.as_u64() {
+						RecordPendingFdConfigurationSave(
+							Fd,
+							PreviousText,
+							Target,
+						);
+					}
+				}
+
+				Outcome
+			},
+
+			Store::Foundation::Vocabulary::IPC::File_Close => {
+				let Fd =
+					Arguments.first().and_then(Value::as_u64).unwrap_or(0);
+
+				let Outcome = FileCloseFd(Arguments).await;
+
+				if let Some((PreviousText, Target)) =
+					TakePendingFdConfigurationSave(Fd)
+				{
+					NotifySavedConfiguration(
+						&RunTime.Environment,
+						&PreviousText,
+						&Target,
+					)
+					.await;
+				}
+
+				Outcome
+			},
 
 			Store::Foundation::Vocabulary::IPC::File_Clone_File => {
 				FileCloneNative(RunTime.clone(), Arguments).await
@@ -3116,6 +3200,32 @@ pub async fn Fn(
 					&RunTime.Environment,
 				),
 			),
+
+			// `sky:chat:agents` - Sky's `InstallChatAgents` bridge asks for the
+			// current `MainThread.Chat.Agents` registrations on install (and
+			// after a renderer reload) so a participant registered before the
+			// `sky://chat/agent-registered` listener attached still appears on
+			// the workbench `IChatAgentService`. Each row is the stored agent
+			// entry `{ handle, extensionId, id, metadata, dynamicProps }`.
+			"sky:chat:agents" => {
+				let Agents = &RunTime
+					.Environment
+					.ApplicationState
+					.Feature
+					.MainThread
+					.Chat
+					.Agents;
+
+				let mut Rows = Vec::new();
+
+				for Key in Agents.Keys() {
+					if let Some(Entry) = Agents.Get(&Key) {
+						Rows.push(Entry);
+					}
+				}
+
+				Ok(json!({ "agents": Rows }))
+			},
 
 			// `sky:notebook:closed` - Sky closed a notebook editor. Run the
 			// MainThreadNotebooks close effect so the document, its editors
@@ -4913,6 +5023,15 @@ use FileSystem::{
 			FileWatch::Fn::Fn as FileWatch,
 			FileWriteNative::Fn as FileWriteNative,
 		},
+	},
+};
+
+use crate::Environment::Workspace::ConfigurationProvider::UpdateValue::{
+	CaptureSavedConfiguration::Fn as CaptureSavedConfiguration,
+	NotifySavedConfiguration::Fn as NotifySavedConfiguration,
+	PendingFdConfigurationSave::{
+		Record as RecordPendingFdConfigurationSave,
+		Take as TakePendingFdConfigurationSave,
 	},
 };
 

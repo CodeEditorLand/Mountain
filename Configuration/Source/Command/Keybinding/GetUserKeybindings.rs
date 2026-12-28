@@ -32,13 +32,14 @@ pub async fn GetUserKeybindings(
 ) -> Result<Value, String> {
 	dev_log!("keybinding", "getting user keybindings for UI");
 
-	Ok(
-		json!({ "keybindings": (match ApplicationHandle.state::<Arc<Runtime>>().inner().clone().Run(ReadFile(M!(ApplicationHandle
-		.path()
-		.app_config_dir()
+	let ConfigDirectory = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(&ApplicationHandle)
+		.map_err(|Error| format!("Cannot find app config dir: {}", Error))?;
 
-		|> Context("Cannot find app config dir"))?
-	.join(Common::Profile::Layout::File::KeybindingsFile::Const))).await {
+	let KeybindingsFile = ConfigDirectory
+		.join(Common::Profile::Layout::File::KeybindingsFile::Const);
+
+	Ok(
+		json!({ "keybindings": (match ApplicationHandle.state::<Arc<Runtime>>().inner().clone().Run(ReadFile(KeybindingsFile)).await {
 		Ok(Content) => {
 			match serde_json::from_slice::<Value>(&Content) {
 				Ok(Value::Array(Rules)) => Rules,

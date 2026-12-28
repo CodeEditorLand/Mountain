@@ -178,7 +178,7 @@ pub fn Fn_With(Components:&Value, SkipEncoding:bool) -> String {
 
 /// Reads a string field from the payload, defaulting to the empty string.
 fn Field(Components:&Value, Name:&str) -> String {
-	Components.get(Name).and_then(Value::as_str).unwrap_or("").to_string()
+	Hosted::JSON::Field::Str::Fn(Components, Name).unwrap_or("").to_string()
 }
 
 /// Component encoder (`encodeURIComponentFast` / `encodeURIComponentMinimal`).

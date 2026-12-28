@@ -16,8 +16,10 @@
 //!   <Token>) -> Result<Option<Value>, Error_Common::Enum>`: forwards the raw
 //!   `$provideCompletionItems` call with the same `[tagged URI, one-based
 //!   position, context, token]` arguments as
-//!   `ProviderLookup::Lookup::ProvideRawValue::Fn` and returns the reply
-//!   recorded/annotated as above.
+//!   `ProviderLookup::Lookup::ProvideRawValue::Fn` across every matching
+//!   completion provider in ascending handle order, skipping null and item-less
+//!   replies, and returns the first reply with items (or the first non-null
+//!   empty reply) recorded/annotated as above.
 //! - `Fn(<Environment>, <ProviderKind>, <Method>, <Handle>, <IDArgs>) ->
 //!   Result<Option<Value>, Error_Common::Enum>`: validates that `<Handle>` is a
 //!   registered provider of `<ProviderKind>`, moves the session `ItemProvided

@@ -58,13 +58,14 @@
 //!   `window.__LAND_GRPC_SHELL__` before any page script runs, so Sky's
 //!   `LoadgRPCRendererClient` can construct `CreategRPCChannelClient({
 //!   Endpoint, Token, Shell })`.
-//! - `FolderQuery::Fn() -> String`: returns `folder=<encoded>` for the
-//!   boot-resolved initial workspace (CLI `--Folder` / `Open` env / recent list
-//!   / CWD / HOME) when the path resolves to a directory, else `""`;
+//! - `FolderQuery::Fn() -> String`: returns `workspace=<encoded file: URI>` for
+//!   a boot-resolved `.code-workspace` file, else `folder=<encoded>` for the
+//!   boot-resolved initial folder (CLI `--Folder` / `Open` env / recent list /
+//!   CWD / HOME) when the path resolves to a directory, else `""`;
 //!   `Route::URL::Initial_URL::Fn` turns it into the route-specific URL, and
 //!   the `Embedded` branch appends it to `WebviewUrl::App` as a query-only
-//!   reference (`?folder=...`) so the asset protocol boots straight into the
-//!   restored workspace instead of an empty window.
+//!   reference (`?workspace=...` or `?folder=...`) so the asset protocol boots
+//!   straight into the restored workspace instead of an empty window.
 //! - Refuses a missing or malformed recent-folder record by falling back to
 //!   plain `index.html` (mechanism: `match`/early return); propagates URL parse
 //!   and window build errors (mechanism: `Result`).
@@ -74,7 +75,8 @@
 //! - Does not show the window in the hidden-until-ready path, open DevTools
 //!   automatically, or wait for the frontend ready signal; `AppLifecycle` owns
 //!   those steps (the `LandDevURL` dev path shows + focuses the window here).
-//! - `FolderQuery` reads only the first resolvable workspace entry.
+//! - `FolderQuery` reads only the first resolvable single-folder entry; a
+//!   multi-root workspace is carried as its `.code-workspace` file URI.
 //!
 //! Implementation detail: `FolderQuery` is used only by `WindowBuild::Fn`.
 

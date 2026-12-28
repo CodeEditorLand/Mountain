@@ -19,6 +19,17 @@
 //!
 //! - Does not connect to any tunnel service or hold credentials.
 //! - Arguments are ignored.
+//! - The disconnected state is the honest unavailable state, not a placeholder
+//!   for a proprietary service: Land ships no tunnel service, no
+//!   `code-tunnel`/`code-tunnel-insiders` CLI binary and no GitHub credentials,
+//!   so no remote tunnel can be started from this channel. `tunnel-forwarding`
+//!   is staged as a built-in extension, but it only provides the extension-side
+//!   tunnel provider (via the proposed `tunnelFactory` API and a GitHub
+//!   session); the local port-forwarding bridge that consumes an extension
+//!   provider is `Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts`
+//!   together with `MainThreadServices`' `setTunnelProvider` event
+//!   (`sky://tunnel/provider-changed`) and Cocoon's `tunnel.forwardPort` route.
+//!   None of those paths invent a remote tunnel.
 
 /// Dispatches one `remoteTunnel:*` command, or `None` when unknown.
 pub fn Route(

@@ -1,11 +1,17 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveLanguage: fn
 
-/// Resolves the UI language: an explicit configured `locale` wins, then
-/// `VSCODE_NLS_CONFIG` (`resolvedLanguage`, `userLocale`, `locale`), then
-/// `VSLANG`, `LC_ALL`, `LC_MESSAGES` and `LANG` (POSIX precedence); every
-/// candidate is normalized through `NormalizeLanguage`, and the fallback is
-/// `en`.
+/// Resolves the UI language: the CLI `--locale` override wins, then an
+/// explicit configured `locale`, then `VSCODE_NLS_CONFIG`
+/// (`resolvedLanguage`, `userLocale`, `locale`), then `VSLANG`, `LC_ALL`,
+/// `LC_MESSAGES` and `LANG` (POSIX precedence); every candidate is normalized
+/// through `NormalizeLanguage`, and the fallback is `en`.
 pub fn Fn(Configured:Option<&str>) -> String {
+	if let Some(Locale) = crate::CLI::LaunchOverrides::Get().Locale.as_deref() {
+		if !Locale.trim().is_empty() {
+			return NormalizeLanguage::Fn(Locale);
+		}
+	}
+
 	if let Some(Locale) = Configured {
 		if !Locale.trim().is_empty() {
 			return NormalizeLanguage::Fn(Locale);

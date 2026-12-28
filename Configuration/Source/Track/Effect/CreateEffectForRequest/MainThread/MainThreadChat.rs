@@ -20,6 +20,19 @@
 //!   events, and removing a session content provider drops its options.
 //! - `MUST` answer every notification with `null`;
 //!   `executeChatContextItemCommand` records the invocation and returns `null`.
+//! - `MUST` forward chat agent registration state and progress to the renderer
+//!   over `sky://chat/*` (consumed by Sky's `InstallChatAgents` bridge, which
+//!   registers the upstream `IChatAgent` implementation on the workbench
+//!   `IChatAgentService`): `registerAgent` emits `sky://chat/agent-registered`
+//!   (`{ handle, extensionId, id, metadata, dynamicProps }`), `updateAgent`
+//!   emits `sky://chat/agent-updated` (`{ handle, id, metadata }` merged),
+//!   `unregisterAgent` emits `sky://chat/agent-unregistered` (`{ handle }`),
+//!   `handleProgressChunk` emits `sky://chat/progress` (`{ requestId, chunks
+//!   }`), `handleAnchorResolve` emits `sky://chat/anchor-resolve` (`{
+//!   requestId, handle, anchor }`) and `handleProgressComplete` emits
+//!   `sky://chat/progress-complete`. The emit is best-effort and never fails
+//!   the MainThread call; `sky:chat:agents` returns the stored agents for a
+//!   late-attached bridge.
 //! - `MUST` pull prompt-file provider resources from the extension host:
 //!   `registerPromptFileProvider` and `onDidChangePromptFiles` reverse-call
 //!   Cocoon `ExtHostChatProvider$providePromptFiles`
@@ -39,12 +52,14 @@
 //!
 //! ## Limits
 //!
-//! - Intentional divergence: no `sky://chat/*` channel exists, so state is not
-//!   forwarded to the renderer; the workbench chat UI reads from its own
-//!   services and the ext-host callbacks above travel through the Cocoon
-//!   reverse routes (`ExtHostChatAgents2$*`/`ExtHostChatProvider$*`). Adding a
-//!   channel requires a live Sky listener; none exists until a chat bridge is
-//!   built.
+//! - The `sky://chat/*` channels only mirror registrations and progress; the
+//!   renderer's `IChatAgentService` is populated by Sky's `InstallChatAgents`,
+//!   which forwards `invoke`/follow-up/title/summary requests and cancellation
+//!   to Cocoon's `ExtHostChatAgents2` routes. The other MainThread chat
+//!   callbacks above still travel through the Cocoon reverse routes
+//!   (`ExtHostChatAgents2$*`/`ExtHostChatProvider$*`). An emit failure is
+//!   logged and dropped, so a renderer that has no Sky bridge sees no chat UI
+//!   but Mountain keeps the registration state.
 //! - `provideCustomAgents`/`provideHooks`/`provideInstructions`/
 //!   `providePlugins`/ `provideSkills`/`provideSlashCommands` return the
 //!   resources stored in the matching `Chat.*` registry and merge any resource
@@ -73,6 +88,10 @@ pub mod Matches;
 /// Chat family effect constructor.
 #[path = "MainThreadChat/CreateEffect.rs"]
 pub mod CreateEffect;
+
+/// Renderer chat event emit helper (`sky://chat/*`).
+#[path = "MainThreadChat/EmitChatEvent.rs"]
+pub mod EmitChatEvent;
 
 /// Chat resource registry helpers (key reader, `provide*` payload merge).
 #[path = "MainThreadChat/Resources.rs"]

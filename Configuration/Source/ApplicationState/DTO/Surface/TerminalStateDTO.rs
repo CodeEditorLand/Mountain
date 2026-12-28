@@ -110,6 +110,40 @@ pub struct Struct {
 	/// them atomically without depending on the shared replay-buffer map.
 	#[serde(skip)]
 	pub PendingOutput:Vec<u8>,
+
+	/// Last terminal dimensions reported by `localPty:createProcess` or
+	/// `localPty:resize`. Replay entries and revived PTYs use these instead of
+	/// an arbitrary default so restored output wraps exactly as it did live.
+	#[serde(default = "DefaultColumns")]
+	pub Columns:u16,
+
+	/// Last terminal row count (see `Columns`).
+	#[serde(default = "DefaultRows")]
+	pub Rows:u16,
+
+	/// Per-terminal shell-integration nonce injected into `VSCODE_NONCE`.
+	#[serde(skip)]
+	pub ShellIntegrationNonce:String,
+
+	/// Serialized normal-buffer output captured before an application restart,
+	/// prepended to live reattach replays for this revived terminal.
+	#[serde(skip)]
+	pub ReplaySeed:Option<Vec<u8>>,
+
+	/// Original terminal id when this terminal was revived from persisted
+	/// state; layout expansion resolves old layout ids through it.
+	#[serde(default)]
+	pub RestoredFromID:u64,
+}
+
+/// Default terminal width when a launch carries no dimensions.
+pub(crate) fn DefaultColumns() -> u16 {
+	80
+}
+
+/// Default terminal height when a launch carries no dimensions.
+pub(crate) fn DefaultRows() -> u16 {
+	24
 }
 
 pub mod PTYMasterHandle;

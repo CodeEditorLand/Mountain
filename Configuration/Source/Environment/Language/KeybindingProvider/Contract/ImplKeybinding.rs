@@ -16,10 +16,9 @@ impl Keybinding::Trait for MountainEnvironment {
 
 		let Keybindings = &self.ApplicationState.Feature.Keybindings;
 
-		let UserKeybindingsPath = self
-			.ApplicationHandle
-			.path()
-			.app_config_dir()
+		let UserKeybindingsPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+			&self.ApplicationHandle,
+		)
 			.map_err(|Error| {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
@@ -30,10 +29,9 @@ impl Keybinding::Trait for MountainEnvironment {
 			})?
 			.join(Common::Profile::Layout::File::KeybindingsFile::Const);
 
-		let DynamicKeybindingsPath = self
-			.ApplicationHandle
-			.path()
-			.app_config_dir()
+		let DynamicKeybindingsPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+			&self.ApplicationHandle,
+		)
 			.map_err(|Error| {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
@@ -480,10 +478,9 @@ impl Keybinding::Trait for MountainEnvironment {
 			)
 			.await;
 
-		let DynamicKeybindingsPath = self
-			.ApplicationHandle
-			.path()
-			.app_config_dir()
+		let DynamicKeybindingsPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+			&self.ApplicationHandle,
+		)
 			.map_err(|Error| {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
@@ -546,10 +543,9 @@ impl Keybinding::Trait for MountainEnvironment {
 			.RemoveKeybinding(&Command)
 			.await;
 
-		let DynamicKeybindingsPath = self
-			.ApplicationHandle
-			.path()
-			.app_config_dir()
+		let DynamicKeybindingsPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+			&self.ApplicationHandle,
+		)
 			.map_err(|Error| {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(

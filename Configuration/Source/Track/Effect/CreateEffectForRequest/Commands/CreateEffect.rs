@@ -172,16 +172,9 @@ pub fn Fn<R:Runtime>(
 						.map(|_| json!(null))
 						|> Text)?;
 
-					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					super::Registration::EmitRegisteredCommand::Fn(
 						&run_time.Environment.ApplicationHandle,
-						"sky://command/register",
-						json!({
-							"commands": [{
-								"commandID": CommandID,
-								"id": CommandID,
-								"kind": "command",
-							}],
-						}),
+						&CommandID,
 					);
 				}
 
@@ -227,13 +220,9 @@ pub fn Fn<R:Runtime>(
 						.map(|_| json!(null))
 						|> Text)?;
 
-					let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					super::Registration::EmitUnregisteredCommand::Fn(
 						&run_time.Environment.ApplicationHandle,
-						"sky://command/unregister",
-						json!({
-							"commandID": CommandID,
-							"id": CommandID,
-						}),
+						&CommandID,
 					);
 				}
 
@@ -251,28 +240,39 @@ pub fn Fn<R:Runtime>(
 					return Ok(json!(null));
 				}
 
-				match crate::Vine::Client::Dispatch::SendRequest::Fn(
-					"cocoon-main",
-					"$activateByEvent".to_string(),
-					json!({
-						"activationEvent": format!("onCommand:{}", CommandID),
-					}),
-					30_000,
-				)
-				.await
-				{
-					Err(Error) => {
-						dev_log!(
-							"commands",
-							"warn: [fireCommandActivationEvent] activation \
-							 failed for '{}': {}",
-							CommandID,
-							Error
-						);
-					},
+				// Upstream `ExtHostCommands` calls
+				// `$fireCommandActivationEvent` fire-and-forget and does not
+				// await activation. Awaiting the Cocoon round-trip here made
+				// the Mountain gRPC handler hold the relay response for up to
+				// 30 s while the extension host was busy activating (the
+				// TypeScript extension's command registrations), which starved
+				// `initializeExtensionStorage` behind it and failed TS/JS
+				// activation at the 5 s relay timeout. Spawn the activation
+				// request and answer immediately.
+				tokio::spawn(async move {
+					match crate::Vine::Client::Dispatch::SendRequest::Fn(
+						"cocoon-main",
+						"$activateByEvent".to_string(),
+						json!({
+							"activationEvent": format!("onCommand:{}", CommandID),
+						}),
+						30_000,
+					)
+					.await
+					{
+						Err(Error) => {
+							dev_log!(
+								"commands",
+								"warn: [fireCommandActivationEvent] \
+								 activation failed for '{}': {}",
+								CommandID,
+								Error
+							);
+						},
 
-					Ok(_) => {},
-				}
+						Ok(_) => {},
+					}
+				});
 
 				Ok(json!(null))
 			})

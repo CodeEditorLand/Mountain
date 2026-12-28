@@ -31,9 +31,11 @@ use crate::IPC::ReactorObservation::{Invocation, Record, Snapshot};
 async fn SimulateNative(Command:&str) {
 	let Token = Invocation::Token::New(Command);
 
+	let Scoped = Token.clone();
+
 	assert!(
 		tokio::spawn(async move {
-			Invocation::Scope(Token.clone(), async {}).await;
+			Invocation::Scope(Scoped, async {}).await;
 		})
 		.await
 		.is_ok(),
@@ -60,9 +62,11 @@ async fn SimulateFallback(
 
 	let OwnedCommand = Command.to_string();
 
+	let Scoped = Token.clone();
+
 	assert!(
 		tokio::spawn(async move {
-			Invocation::Scope(Token.clone(), async move {
+			Invocation::Scope(Scoped, async move {
 				Record::Fallback(&OwnedCommand, Decision, false, Succeeded);
 
 				Invocation::Mark(&OwnedCommand);
@@ -328,9 +332,11 @@ async fn ConcurrentCallsAreRecordedOnce() {
 
 			let Fallback = Index % 2 == 0;
 
+			let Scoped = Token.clone();
+
 			assert!(
 				tokio::spawn(async move {
-					Invocation::Scope(Token.clone(), async move {
+					Invocation::Scope(Scoped, async move {
 						#[cfg(feature = "ReactorCoverage")]
 						{
 							if Fallback {

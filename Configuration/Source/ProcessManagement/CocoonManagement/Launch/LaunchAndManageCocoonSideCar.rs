@@ -114,9 +114,10 @@ pub(crate) async fn Fn(
 	.await
 	{
 		Ok(InitData) => {
-			let Directory = ApplicationHandle
-				.path()
-				.app_data_dir()
+			let Directory =
+				crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+					&ApplicationHandle,
+				)
 				.unwrap_or_else(|_| std::env::temp_dir());
 
 			M!(std::fs::create_dir_all(&Directory) |> Best_Effort(|Error| dev_log!(

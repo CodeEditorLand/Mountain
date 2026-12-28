@@ -23,6 +23,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		|> Flagged
 		|> Default);
 
+	let Append = M!(Arguments
+		|> Key(1)
+		|> Child("append")
+		|> Flagged
+		|> Default);
+
+	let Truncate = super::ShouldTruncate::Fn(Create, Append, Truncate);
+
 	let F = if Create {
 		let mut OpenOpts = tokio::fs::OpenOptions::new();
 
@@ -47,7 +55,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let _ = super::super::Query::GetFdTable::Fn().Files.insert(Fd, F);
 
-	dev_log!("vfs", "file:open fd={} path={} create={}", Fd, Path, Create);
+	dev_log!(
+		"vfs",
+		"file:open fd={} path={} create={} append={} truncate={}",
+		Fd,
+		Path,
+		Create,
+		Append,
+		Truncate
+	);
 
 	Ok(json!(Fd))
 }

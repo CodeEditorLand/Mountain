@@ -19,7 +19,10 @@
 //!     `updateAccount` → `Err`;
 //!   - `userDataSyncStoreManagement:_getInitialData` → `null`;
 //!     `switch`/`getPreviousUserDataSyncStore` → `Err`;
-//!   - `userDataAutoSync:triggerSync`/`turnOn` → `Err`; `turnOff` → ack;
+//!   - `userDataAutoSync:triggerSync` → ack `null` (upstream's auto-sync
+//!     service resolves a trigger as a no-op when auto-sync is disabled or no
+//!     account exists, so a provider-less host schedules nothing and changes no
+//!     state); `turnOn` → `Err`; `turnOff` → ack;
 //!   - `userDataSyncMachines:getMachines` → `[]`; `addCurrentMachine`/
 //!     `removeCurrentMachine`/`renameMachine`/`setEnablements` → `Err`;
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
@@ -30,6 +33,9 @@
 //! - `MUST NOT` acknowledge a state-changing sync operation as success: a
 //!   provider-less host answers `Err` so the workbench surfaces a failure
 //!   instead of showing sync as enabled, merged or reset (mechanism: `Refuse`).
+//!   `triggerSync` is not a state change: upstream's `UserDataAutoSyncService`
+//!   resolves it immediately when auto-sync is disabled or no account exists,
+//!   so acknowledging it as a no-op neither enables sync nor claims data moved.
 //!
 //! ## Limits
 //!
@@ -106,7 +112,12 @@ pub fn Route(
 			Refuse("getPreviousUserDataSyncStore")
 		},
 
-		"userDataAutoSync:triggerSync" => Refuse("triggerSync"),
+		// Upstream's `UserDataAutoSyncService.triggerSync` returns immediately
+		// when auto-sync is not enabled or no account exists (no sync task is
+		// scheduled and no status/conflict event fires). Resolve as that same
+		// disabled no-op instead of rejecting fire-and-forget workbench
+		// triggers (`userDataSyncTrigger`, focus/open events) during boot.
+		"userDataAutoSync:triggerSync" => Some(Ok(Value::Null)),
 
 		"userDataAutoSync:turnOn" => Refuse("turnOn"),
 
@@ -253,7 +264,6 @@ mod Test {
 			"userDataSyncAccount:updateAccount",
 			"userDataSyncStoreManagement:switch",
 			"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
-			"userDataAutoSync:triggerSync",
 			"userDataAutoSync:turnOn",
 			"userDataSyncMachines:addCurrentMachine",
 			"userDataSyncMachines:removeCurrentMachine",
@@ -272,6 +282,22 @@ mod Test {
 				"{Command} refusal must name the missing provider: {Error}"
 			);
 		}
+	}
+
+	/// Auto-sync triggers are the same disabled no-op upstream resolves when
+	/// auto-sync is off or no account exists; they never claim a sync ran.
+	#[test]
+	fn UserDataAutoSync_Trigger_Is_Noop_When_Disabled() {
+		assert_eq!(
+			Route("userDataAutoSync:triggerSync", &[json!(["settingsEditor"])])
+				.expect("trigger arm")
+				.unwrap(),
+			Value::Null
+		);
+
+		assert!(
+			Route("userDataAutoSync:turnOn", &[]).expect("turnOn arm").is_err()
+		);
 	}
 
 	/// Turning sync off or stopping it is an idempotent no-op when nothing

@@ -187,6 +187,8 @@ pub mod Registration;
 
 pub mod Search;
 
+pub mod ParseWorkspaceFile;
+
 pub mod ToWorkspaceFolders;
 
 pub mod Trust;

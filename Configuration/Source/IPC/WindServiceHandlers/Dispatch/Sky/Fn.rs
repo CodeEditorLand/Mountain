@@ -478,6 +478,16 @@ pub async fn Fn(
 		crate::Environment::Runtime::TerminalProvider::Output::Fn::Fn().await;
 
 	for (TerminalID, Bytes) in BufferedTerminalOutput {
+		// Native terminals receive their history through the workbench's
+		// `localPty` channel: `localPty:start` emits pending output on first
+		// start and `sky://terminal/replay` on live reattach / revival.
+		// Re-sending the whole buffer here would paint it twice. Only
+		// extension custom-PTY terminals (which have no LocalPty in the
+		// workbench) need this raw data replay.
+		if !crate::Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal::Fn(TerminalID) {
+			continue;
+		}
+
 		TerminalDataBytes += Bytes.len();
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(

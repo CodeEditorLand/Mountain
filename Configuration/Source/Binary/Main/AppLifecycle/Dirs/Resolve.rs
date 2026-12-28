@@ -48,7 +48,11 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	let PathResolver = app.path();
 
-	let AppDataDir = M!(PathResolver.app_data_dir() |> Default);
+	let AppDataDir =
+		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+			app.handle(),
+		)
+		.unwrap_or_default();
 
 	// Same path InitializationData publishes as `logsPath`
 	// (`<app_data_dir>/logs/<session stamp>`): the workbench writes and
@@ -229,41 +233,50 @@ pub fn Fn(
 				Common::Domain::Profile::Layout::File::TrustSettingKey::Const;
 
 			if !Current.contains(&format!("\"{TrustKey}\"")) {
-				match serde_json::from_str::<serde_json::Value>(&Current) {
-					Ok(mut Parsed) => {
-						if !Parsed.is_object() {
-							Parsed = serde_json::json!({});
-						}
+				// Settings files are JSONC: comments and trailing commas are
+				// valid in the editor, so plain `serde_json` would reject the
+				// file and skip the trust policy injection after a saved
+				// settings edit. Strip JSONC syntax first; an empty file seeds
+				// a fresh object, while a genuinely malformed file is left
+				// untouched.
+				let Clean = crate::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC::Fn(&Current);
 
-						match Parsed.as_object_mut() {
-							Some(Obj) => {
-								Obj.insert(
-									TrustKey.to_string(),
-									serde_json::Value::Bool(false),
-								);
-							},
+				let Parsed = match serde_json::from_str::<serde_json::Value>(
+					&Clean,
+				) {
+					Ok(Parsed) => Some(Parsed),
 
-							None => {},
-						}
-
-						match serde_json::to_string_pretty(&Parsed) {
-							Ok(Serialized) => {
-								let _ =
-									std::fs::write(&SettingsPath, Serialized);
-
-								dev_log!(
-									"lifecycle",
-									"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
-									TrustKey,
-									SettingsPath.display()
-								);
-							},
-
-							Err(_) => {},
-						}
+					Err(_) if Current.trim().is_empty() => {
+						Some(serde_json::json!({}))
 					},
 
-					Err(_) => {},
+					Err(_) => None,
+				};
+
+				if let Some(mut Parsed) = Parsed {
+					if !Parsed.is_object() {
+						Parsed = serde_json::json!({});
+					}
+
+					if let Some(Obj) = Parsed.as_object_mut() {
+						Obj.insert(
+							TrustKey.to_string(),
+							serde_json::Value::Bool(false),
+						);
+					}
+
+					if let Ok(Serialized) =
+						serde_json::to_string_pretty(&Parsed)
+					{
+						let _ = std::fs::write(&SettingsPath, Serialized);
+
+						dev_log!(
+							"lifecycle",
+							"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
+							TrustKey,
+							SettingsPath.display()
+						);
+					}
 				}
 			}
 		}

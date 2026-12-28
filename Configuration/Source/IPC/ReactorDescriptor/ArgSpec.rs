@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorCommands::Descriptor::ArgSpec: one declared argument
+//! # ReactorDescriptor::ArgSpec: one declared argument
 
 /// One argument declared by a `CommandDescriptor`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -407,8 +407,16 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// per-workspace sandboxes, shared caches on CI, or running against a test
 	// extensions set without polluting the user's real profile. The default
 	// root comes from `Utilities::FiddeeRoot`.
-	match std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const) {
-		Ok(UserOverride) => {
+	let LodgeOverride = crate::CLI::LaunchOverrides::Get()
+		.ExtensionsDir
+		.as_ref()
+		.map(|Path| Path.to_string_lossy().into_owned())
+		.or_else(|| {
+			std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).ok()
+		});
+
+	match LodgeOverride {
+		Some(UserOverride) => {
 			let OverridePath = ExpandUserPath::Fn(&UserOverride);
 
 			dev_log!(
@@ -420,7 +428,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 			ScanPathsGuard.push(OverridePath);
 		},
 
-		Err(_) => {
+		None => {
 			let UserExtensionPath =
 				crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 					.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
@@ -497,8 +505,16 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// `--extensionDevelopmentPath=<dir>`. Extensions here always load
 	// regardless of enablement state; kept separate from user-scope so a
 	// broken dev extension doesn't persist into the user's profile.
-	match std::env::var(ExtensionScan::Environment::ProbeEnvKey::Const) {
-		Ok(DevExtensions) => {
+	let ProbeOverride = crate::CLI::LaunchOverrides::Get()
+		.ExtensionDevelopmentPath
+		.as_ref()
+		.map(|Path| Path.to_string_lossy().into_owned())
+		.or_else(|| {
+			std::env::var(ExtensionScan::Environment::ProbeEnvKey::Const).ok()
+		});
+
+	match ProbeOverride {
+		Some(DevExtensions) => {
 			let DevPath = ExpandUserPath::Fn(&DevExtensions);
 
 			dev_log!(
@@ -510,7 +526,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 			ScanPathsGuard.push(DevPath);
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	let ScanPaths = ScanPathsGuard.clone();

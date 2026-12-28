@@ -540,10 +540,10 @@ mod Tests {
 
 		assert_eq!(Merged["resources"].as_array().map(Vec::len), Some(2));
 
-		let Null = json!({ "handle": 3, "resources": null });
+		let Cleared = json!({ "handle": 3, "resources": null });
 
 		let Refreshed =
-			MergeDecorations(&Merged, &Null).expect("null supersedes");
+			MergeDecorations(&Merged, &Cleared).expect("null supersedes");
 
 		assert!(Refreshed["resources"].is_null());
 	}

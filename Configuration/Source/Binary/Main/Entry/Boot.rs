@@ -71,7 +71,12 @@ pub fn Fn() {
 
 	Runtime.block_on(async move {
 		let Some(Prepared) =
-			super::State::Prepare::Fn(Boot.InitialFolders, Boot.Route).await
+			super::State::Prepare::Fn(
+				Boot.InitialFolders,
+				Boot.WorkSpaceConfigurationPath,
+				Boot.Route,
+			)
+			.await
 		else {
 			return;
 		};

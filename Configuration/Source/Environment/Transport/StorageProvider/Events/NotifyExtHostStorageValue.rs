@@ -1,9 +1,10 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Events::NotifyExtHostStorageValue: leaf
 
-/// Sends `ExtHostStorage$acceptValue` to Cocoon for a global-scope key update
-/// so the extension host's memento mirror fires `onDidChangeStorage` for the
-/// extension id stored under `Key`. The raw `value` is the JSON text of the
-/// changed memento map. Send failures are logged and never fail the write.
+/// Sends `ExtHostStorage$acceptValue` to Cocoon for a watched shared extension
+/// id update so the extension host's memento mirror fires `onDidChangeStorage`
+/// for that extension id. Ordinary workbench storage keys are never broadcast.
+/// The raw `value` is the JSON text of the changed memento map. Send failures
+/// are logged and never fail the write.
 pub(crate) async fn Fn(
 	env:&MountainEnvironment,
 
@@ -15,12 +16,19 @@ pub(crate) async fn Fn(
 		return;
 	}
 
+	if !WatchExtensionStorage::Contains(
+		WatchExtensionStorage::DefaultSideCarIdentifier,
+		Key,
+	) {
+		return;
+	}
+
 	let Some(Value) = ChangedValue else {
 		return;
 	};
 
 	M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-		"cocoon-main".to_string(),
+		WatchExtensionStorage::DefaultSideCarIdentifier.to_string(),
 
 		"ExtHostStorage$acceptValue".to_string(),
 
@@ -74,4 +82,5 @@ use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+use crate::Environment::Transport::StorageProvider::WatchExtensionStorage;
 use crate::dev_log;

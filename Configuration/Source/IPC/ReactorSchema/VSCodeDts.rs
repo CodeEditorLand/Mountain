@@ -34,7 +34,7 @@ use super::{
 /// Register every `vscode-dts.json` surface pair into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 	let Ok(Document) =
-		serde_json::from_str::<serde_json::Value>(Facts::VSCODE_DTS)
+		serde_json::from_str::<serde_json::Value>(Facts::VSCodeDTS)
 	else {
 		return;
 	};

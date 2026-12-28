@@ -48,10 +48,9 @@ pub(crate) async fn InspectConfigurationValue(
 ) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
-	let user_settings_path = Environment
-		.ApplicationHandle
-		.path()
-		.app_config_dir()
+	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+		&Environment.ApplicationHandle,
+	)
 		.map(|p| p.join("settings.json"))
 		.ok();
 

@@ -374,10 +374,16 @@ fn CompileCacheDirectory(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 
 	let Paths = ApplicationHandle.path();
 
+	let ProfileRoot =
+		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+			ApplicationHandle,
+		)
+		.ok();
+
 	Paths
 		.app_cache_dir()
-		.or_else(|_| Paths.app_data_dir())
 		.ok()
+		.or(ProfileRoot)
 		.map(|Directory| Directory.join("CocoonCompileCache"))
 }
 

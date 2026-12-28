@@ -4,8 +4,8 @@
   "Domain": "Maintain.CommandWire",
   "Generator": "Maintain CommandWire",
   "Version": "command-wire/1",
-  "Input": "b01e7335a9d8a936beaea30152656b7573b64d018da92349a5d84139ad1c9edd",
-  "Key": "b01e7335a9d8a936beaea30152656b7573b64d018da92349a5d84139ad1c9edd",
+  "Input": "efdf25279fc6ed157786596a89c0bd898d88537f561efc1ae178c7434a1192ff",
+  "Key": "efdf25279fc6ed157786596a89c0bd898d88537f561efc1ae178c7434a1192ff",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -48,8 +48,8 @@
     {
       "Path": "Substrate/Store/Source/Foundation/Vocabulary.rs",
       "Kind": "File",
-      "SHA256": "63f0435e697d3026f6f3c301fde156765b3d974df86984b2ef91a3a426d1990c",
-      "Bytes": 109544
+      "SHA256": "ca2b110ce3257600006b60bbe753d0821469df666b575614274a35d64bb3a4c3",
+      "Bytes": 109972
     }
   ],
   "Outputs": [

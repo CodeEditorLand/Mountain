@@ -19423,27 +19423,14 @@
       "unsupported": 0
     },
     {
-      "checks": 1,
+      "checks": 2,
       "exact": false,
       "failed": 0,
       "family": "Routing",
       "fidelity": "Unverified",
       "gaps": 0,
       "oracle": "Structural",
-      "passed": 1,
-      "suite": "Routing::Policy",
-      "surface": "Terminal.GetProcessID",
-      "unsupported": 0
-    },
-    {
-      "checks": 1,
-      "exact": false,
-      "failed": 0,
-      "family": "Routing",
-      "fidelity": "Unverified",
-      "gaps": 0,
-      "oracle": "Structural",
-      "passed": 1,
+      "passed": 2,
       "suite": "Routing::Policy",
       "surface": "Terminal.GetProcessID",
       "unsupported": 0
@@ -20840,14 +20827,14 @@
       "unsupported": 0
     },
     {
-      "checks": 3,
+      "checks": 5,
       "exact": true,
       "failed": 0,
       "family": "VSCode::LanguageDetection",
       "fidelity": "Exact",
       "gaps": 0,
       "oracle": "Behavioural",
-      "passed": 3,
+      "passed": 5,
       "suite": "VSCode::LanguageDetection",
       "surface": "VSCode::LanguageDetection::getLanguageId",
       "unsupported": 0
@@ -21776,14 +21763,14 @@
       "unsupported": 0
     },
     {
-      "checks": 1,
+      "checks": 2,
       "exact": false,
       "failed": 0,
       "family": "Routing",
       "fidelity": "Unverified",
       "gaps": 0,
       "oracle": "Structural",
-      "passed": 1,
+      "passed": 2,
       "suite": "Routing::Policy",
       "surface": "Window.RevealRange",
       "unsupported": 0
@@ -21854,14 +21841,14 @@
       "unsupported": 0
     },
     {
-      "checks": 1,
+      "checks": 2,
       "exact": false,
       "failed": 0,
       "family": "Routing",
       "fidelity": "Unverified",
       "gaps": 0,
       "oracle": "Structural",
-      "passed": 1,
+      "passed": 2,
       "suite": "Routing::Policy",
       "surface": "Window.ShowTextDocument",
       "unsupported": 0
@@ -22566,19 +22553,6 @@
       "passed": 1,
       "suite": "Routing::Policy",
       "surface": "computeEmbeddings",
-      "unsupported": 0
-    },
-    {
-      "checks": 1,
-      "exact": false,
-      "failed": 0,
-      "family": "Routing",
-      "fidelity": "Unverified",
-      "gaps": 0,
-      "oracle": "Structural",
-      "passed": 1,
-      "suite": "Routing::Policy",
-      "surface": "computeFullSyntaxHighlighting",
       "unsupported": 0
     },
     {
@@ -28480,19 +28454,6 @@
       "oracle": "Structural",
       "passed": 1,
       "suite": "Routing::Policy",
-      "surface": "tokensAtPosition",
-      "unsupported": 0
-    },
-    {
-      "checks": 1,
-      "exact": false,
-      "failed": 0,
-      "family": "Routing",
-      "fidelity": "Unverified",
-      "gaps": 0,
-      "oracle": "Structural",
-      "passed": 1,
-      "suite": "Routing::Policy",
       "surface": "transferActiveChatSession",
       "unsupported": 0
     },
@@ -30183,32 +30144,6 @@
       "oracle": "Structural",
       "passed": 1,
       "suite": "Routing::Policy",
-      "surface": "window.revealRange",
-      "unsupported": 0
-    },
-    {
-      "checks": 1,
-      "exact": false,
-      "failed": 0,
-      "family": "Routing",
-      "fidelity": "Unverified",
-      "gaps": 0,
-      "oracle": "Structural",
-      "passed": 1,
-      "suite": "Routing::Policy",
-      "surface": "window.showTextDocument",
-      "unsupported": 0
-    },
-    {
-      "checks": 1,
-      "exact": false,
-      "failed": 0,
-      "family": "Routing",
-      "fidelity": "Unverified",
-      "gaps": 0,
-      "oracle": "Structural",
-      "passed": 1,
-      "suite": "Routing::Policy",
       "surface": "withProgress",
       "unsupported": 0
     },
@@ -30253,7 +30188,7 @@
     }
   ],
   "counts": {
-    "certificates": 2327,
+    "certificates": 2322,
     "exactCertificates": 305,
     "exactSurfaces": 305,
     "families": 61
@@ -30589,8 +30524,8 @@
     "OutputChannels",
     "ProviderRegistration",
     "Providers",
-    "Routing",
     "RPC",
+    "Routing",
     "ScannedExtensions",
     "ServiceState",
     "Tasks",

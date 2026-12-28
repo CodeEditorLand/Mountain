@@ -101,10 +101,11 @@ impl Struct {
 		};
 
 		Ok(Self {
+			Columns:M!(OptionsValue |> Key("cols") |> Numbered |> Map(|N| N.min(u16::MAX as u64) as u16) |> Default).max(1),
 			CurrentWorkingDirectory:M!(OptionsValue
-			|> Key("cwd")
-			|> Texted
-			|> Map(PathBuf::from)),
+				|> Key("cwd")
+				|> Texted
+				|> Map(PathBuf::from)),
 			EnvironmentVariables,
 			Identifier,
 			IsPTY:true,
@@ -116,8 +117,12 @@ impl Struct {
 			PendingOutput:Vec::new(),
 			ProcessKiller:None,
 			ProcessWaitHandle:None,
+			ReplaySeed:None,
 			ReaderTaskHandle:None,
+			RestoredFromID:0,
+			Rows:M!(OptionsValue |> Key("rows") |> Numbered |> Map(|N| N.min(u16::MAX as u64) as u16) |> Default).max(1),
 			ShellArguments,
+			ShellIntegrationNonce:String::new(),
 			ShellPath,
 			ShellType:None,
 			Title:String::new(),

@@ -144,10 +144,39 @@ pub(crate) async fn route(
 					RunTime.Environment.Require();
 
 				let result = match Store
-					.GetStorageValue(true, Store::Foundation::Vocabulary::IPC::Terminal_Layout_Info)
+					.GetStorageValue(false, Store::Foundation::Vocabulary::IPC::Terminal_Layout_Info)
 					.await
 				{
-					Ok(Some(Stored)) => Ok(Stored),
+					Ok(Some(Stored)) => {
+						let WorkspaceID = RunTime
+							.Environment
+							.ApplicationState
+							.GetWorkSpaceIdentifier()
+							.unwrap_or_default();
+
+						let WorkspaceName = RunTime
+							.Environment
+							.ApplicationState
+							.Workspace
+							.GetWorkSpaceFolders()
+							.first()
+							.map(|Folder| Folder.Name.clone())
+							.unwrap_or_default();
+
+						let Terminals = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.GetAll();
+
+						Ok(ExpandTerminalLayout(
+							&Stored,
+							&Terminals,
+							&WorkspaceID,
+							&WorkspaceName,
+						))
+					},
 
 					Ok(None) => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")),
 
@@ -179,7 +208,7 @@ pub(crate) async fn route(
 
 				let _ = Store
 					.UpdateStorageValue(
-						true,
+						false,
 
 						Store::Foundation::Vocabulary::IPC::Terminal_Layout_Info.to_string(),
 
@@ -219,31 +248,30 @@ pub(crate) async fn route(
 
 				Entries.sort_by_key(|T| T.Identifier);
 
+				let WorkspaceID = RunTime
+					.Environment
+					.ApplicationState
+					.GetWorkSpaceIdentifier()
+					.unwrap_or_default();
+
+				let WorkspaceName = RunTime
+					.Environment
+					.ApplicationState
+					.Workspace
+					.GetWorkSpaceFolders()
+					.first()
+					.map(|Folder| Folder.Name.clone())
+					.unwrap_or_default();
+
 				let Processes:Vec<Value> = Entries
 					.into_iter()
 					.map(|T| {
-						json!({
-							"id": T.Identifier,
-							"title": if T.Title.is_empty() { T.Name.clone() } else { T.Title.clone() },
-							"titleSource": 0,
-							"pid": T.OSProcessIdentifier.unwrap_or(0),
-							"cwd": T.GetWorkingDirectory(),
-							"workspaceId": "",
-							"workspaceName": "",
-							"isOrphan": false,
-							"icon": Value::Null,
-							"color": Value::Null,
-							"fixedDimensions": Value::Null,
-							"environmentVariableCollections": Value::Null,
-							"shellLaunchConfig": {
-								"executable": T.ShellPath,
-								"args": T.ShellArguments,
-							},
-							"hasChildProcesses": false,
-							"type": Value::Null,
-							"hideFromUser": false,
-							"isFeatureTerminal": false,
-						})
+						TerminalProcessDetails(
+							T,
+							false,
+							&WorkspaceID,
+							&WorkspaceName,
+						)
 					})
 					.collect();
 
@@ -335,6 +363,29 @@ pub(crate) async fn route(
 				let StartID = ArgU64(&Arguments, 0);
 
 				if StartID > 0 {
+					// Read the pre-start flags before any cfg branch mutates
+					// them. `WasStarted` distinguishes a live reattach (window
+					// reload or detach/attach) from a first launch; `Seed` is
+					// history restored from a previous application session.
+					let WasStarted = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ReadTerminal(StartID, |Terminal| Terminal.PTYStarted)
+						.unwrap_or(false);
+
+					let Seed = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ReadTerminal(StartID, |Terminal| {
+							Terminal.ReplaySeed.clone()
+						})
+						.flatten()
+						.unwrap_or_default();
+
 					// Mark the terminal started and snapshot its buffered output
 					// under the same state lock the reader task uses to append
 					// output and read this flag. In default mode that makes the
@@ -457,9 +508,65 @@ pub(crate) async fn route(
 						json!({ "id": StartID, "name": StartName, "pid": StartPID }),
 					);
 
-					if !Replay.is_empty() {
+					// A live attachment (`WasStarted`) and a revived terminal
+					// both restore history through VS Code's replay channel:
+					// `BasePty.handleReplay` writes the entries to xterm and
+					// fires `onProcessReplayComplete`, which TerminalService
+					// awaits before marking the pty host ready. For a live
+					// attachment the shard's `Start` intentionally returns no
+					// bytes, so snapshot the bounded output buffer here.
+					if WasStarted || !Seed.is_empty() {
+						#[cfg(not(feature = "ReactorTerminal"))]
+						let LiveReplay = if WasStarted {
+							crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(StartID)
+						} else {
+							Replay
+						};
+
+						#[cfg(feature = "ReactorTerminal")]
+						let LiveReplay = if WasStarted {
+							crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(StartID).await
+						} else {
+							Replay
+						};
+
+						if let Some(Terminal) = RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.ReadTerminal(StartID, Clone::clone)
+						{
+							let mut Combined = Seed;
+
+							Combined.extend_from_slice(&LiveReplay);
+
+							let ReplayEvent = TerminalReplayEvent(
+								&Terminal,
+								&Combined,
+							);
+
+							let _ = crate::IPC::SkyEmit::LogSkyEmit(
+								&ApplicationHandle,
+
+								Common::IPC::SkyEvent::Enum::TerminalReplay.AsStr(),
+
+								json!({
+									"id": StartID,
+									"event": ReplayEvent,
+								}),
+							);
+						}
+					} else if !Replay.is_empty() {
+						// First-start replay (and any reattach that reaches
+						// this branch with `WasStarted == false`) must use the
+						// same repaint-stripped copy as TerminalReplay:
+						// ConPTY repaint blocks in raw PTY output corrupt a
+						// restored xterm. Live chunks stay unsanitized.
+						let ReplayData = StripRepaintBlocks(&Replay);
+
 						let DataString =
-							String::from_utf8_lossy(&Replay).to_string();
+							String::from_utf8_lossy(&ReplayData).to_string();
 
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&ApplicationHandle,
@@ -713,7 +820,7 @@ pub(crate) async fn route(
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Serialize_Terminal_State => {
 				dev_log!("terminal", "localPty:serializeTerminalState");
 
-				Some(SerializeTerminalState(RunTime.clone()).await)
+				Some(SerializeTerminalState(RunTime.clone(), Arguments).await)
 			},
 
 			// `ILocalPTYService.reviveTerminalProcesses` - respawn shells from
@@ -912,8 +1019,49 @@ pub(crate) async fn route(
 
 			// Remaining `localPty:*` - no Mountain-side state needed.
 			Store::Foundation::Vocabulary::IPC::Local_PTY_Orphan_Question_Reply
-			| Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Title
 			| Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Icon => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter"))),
+
+			// `ILocalPTYService.updateTitle(id, title, titleSource)` - the
+			// workbench's rendered tab title (for example the `${process}`
+			// template resolving to `powershell`). Persist it on the terminal
+			// so `listProcesses` reports the same title the tab shows; the
+			// Attach to Session picker matches its label against that name.
+			Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Title => {
+				let TermID = ArgU64(&Arguments, 0);
+
+				let TitleValue = ArgString(&Arguments, 1);
+
+				if TermID > 0 && !TitleValue.is_empty() {
+					if let Some(mut Updated) = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ReadTerminal(TermID, Clone::clone)
+					{
+						Updated.Title = TitleValue;
+
+						#[cfg(not(feature = "ReactorTerminalState"))]
+						RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.AddOrUpdate(TermID, Updated);
+
+						#[cfg(feature = "ReactorTerminalState")]
+						RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.AddOrUpdate(TermID, Updated)
+							.await;
+					}
+				}
+
+				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Terminal:TerminalRouter")))
+			},
 
 			// `ILocalPTYService.installAutoReply` - store an auto-reply rule
 			// so the PTY reader can respond automatically to matching output
@@ -1155,11 +1303,15 @@ use crate::{
 					LocalPTYResize::Fn as LocalPTYResize,
 				},
 				Session::{
+					ExpandTerminalLayout::Fn as ExpandTerminalLayout,
 					ReviveTerminalProcesses::Fn as ReviveTerminalProcesses,
 					SerializeTerminalState::Fn as SerializeTerminalState,
+					StripRepaintBlocks::Fn as StripRepaintBlocks,
 					TerminalCreate::Fn as TerminalCreate,
 					TerminalDispose::Fn as TerminalDispose,
 					TerminalHide::Fn as TerminalHide,
+					TerminalProcessDetails::Fn as TerminalProcessDetails,
+					TerminalReplayEvent::Fn as TerminalReplayEvent,
 					TerminalSendText::Fn as TerminalSendText,
 					TerminalShow::Fn as TerminalShow,
 				},

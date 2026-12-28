@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - `Base` holds the `OnceLock<String>` userdata base; `Get` reads it with a
-//!   platform fallback, `Set` writes it once, and `Initialized` holds the
-//!   `AtomicBool` flag that `Ensure` swaps to run the first-access scaffolding
-//!   once.
+//!   platform fallback, `Set` writes it once, `Resolve` resolves the profile
+//!   root with `--user-data-dir`/`USER_DATA_PATH` precedence, and
+//!   `ResolveConfiguration` resolves the user settings/keybindings root.
+//!   `Initialized` holds the `AtomicBool` flag that `Ensure` swaps to run the
+//!   first-access scaffolding once.
 //!
 //! ## Limits
 //!
@@ -23,6 +25,12 @@ pub mod Ensure;
 
 /// Returns the userdata base directory.
 pub mod Get;
+
+/// Resolves the effective profile root for this launch.
+pub mod Resolve;
+
+/// Resolves the effective user configuration root for this launch.
+pub mod ResolveConfiguration;
 
 /// The first-access scaffolding flag.
 pub mod Initialized;

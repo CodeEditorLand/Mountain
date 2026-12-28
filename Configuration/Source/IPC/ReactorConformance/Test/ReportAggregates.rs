@@ -153,6 +153,22 @@ fn Fn() {
 		);
 	}
 
+	let Folded_Pairs:BTreeSet<(String, String)> = Certificates
+		.iter()
+		.map(|Certificate| {
+			(
+				Certificate.surface.to_ascii_lowercase(),
+				Certificate.family.to_ascii_lowercase(),
+			)
+		})
+		.collect();
+
+	assert_eq!(
+		Folded_Pairs.len(),
+		Certificates.len(),
+		"one canonical certificate per ASCII case-insensitive (surface, family) group"
+	);
+
 	assert_eq!(First.certificates(), Certificates);
 
 	let FileSystem_Certificates = First.certificates_for_family("FileSystem");
@@ -548,7 +564,9 @@ fn Fn() {
 
 			let Surface_Certificates:Vec<_> = Certificates
 				.iter()
-				.filter(|Certificate| Certificate.surface == Entry.surface)
+				.filter(|Certificate| {
+					Certificate.surface.eq_ignore_ascii_case(Entry.surface)
+				})
 				.collect();
 
 			assert!(

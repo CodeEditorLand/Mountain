@@ -24,9 +24,10 @@
 /// resolved, the `.untitled-workspaces` directory cannot be created, or the
 /// workspace file cannot be written.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-	let PathResolver = ApplicationHandle.path();
-
-	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
+	let AppDataDir = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		&ApplicationHandle,
+	)
+	.map_err(|E| {
 		format!("workspaces:createUntitledWorkspace app_data_dir: {}", E)
 	})?;
 

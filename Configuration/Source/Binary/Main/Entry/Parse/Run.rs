@@ -384,7 +384,8 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		);
 	}
 
-	let (InitialFolders, Route) = Runtime.block_on(async {
+	let (InitialFolders, WorkSpaceConfigurationPath, Route) =
+		Runtime.block_on(async {
 		// ---------------------------------------------------------------------
 		// [Boot] [Args] Parse the PascalCase verb surface: `CLI::Root` owns
 		// the parser and answers `--help` and `--version` itself.
@@ -397,13 +398,47 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 		let Split = crate::Binary::Host::DeepLink::Parse::Split::Fn(&RawArgs);
 
-		crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Split.Targets);
+		// A positional `.code-workspace` argument opens multi-root workspace
+		// mode at boot instead of being delivered later as a text document.
+		// Other positional targets keep their existing deep-link routing.
+		let mut PositionalWorkspace:Option<std::path::PathBuf> = None;
+
+		let mut Targets = Split.Targets;
+
+		Targets.retain(|Target| {
+			if let crate::Binary::Host::DeepLink::Parse::Target::Enum::Path(
+				Path,
+			) = Target
+			{
+				if PositionalWorkspace.is_none()
+					&& crate::Binary::Initialize::CLIParse::IsWorkspaceFile::Fn(
+						Path,
+					)
+				{
+					PositionalWorkspace = Some(Path.clone());
+
+					return false;
+				}
+			}
+
+			true
+		});
+
+		crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
 
 		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse_from(
 			Split.CLIArgs,
 		);
 
-		let (_InitialFolders, _WorkSpaceConfigurationPath) =
+		let (
+			InitialFolders,
+			WorkSpaceConfigurationPath,
+			UserDataDir,
+			ExtensionsDir,
+			ExtensionDevelopmentPath,
+			Locale,
+			DisableExtensions,
+		) =
 			match match crate::CLI::Run::Fn(Parsed.Verb) {
 				Ok(Each) => Each,
 
@@ -418,8 +453,36 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 				crate::CLI::Run::Outcome::Enum::Launch {
 					Folder,
 					Workspace,
-				} => (Folder, Workspace),
+					UserDataDir,
+					ExtensionsDir,
+					ExtensionDevelopmentPath,
+					Locale,
+					DisableExtensions,
+				} => (
+					Folder,
+					Workspace,
+					UserDataDir,
+					ExtensionsDir,
+					ExtensionDevelopmentPath,
+					Locale,
+					DisableExtensions,
+				),
 			};
+
+		let WorkSpaceConfigurationPath =
+			WorkSpaceConfigurationPath.or(PositionalWorkspace);
+
+		// Publish the parsed launch overrides before state building or Tauri
+		// setup resolves any profile/extension/locale path. Environment-only
+		// launches leave every field unset and fall back to the existing
+		// environment keys in each consumer.
+		crate::CLI::LaunchOverrides::Set(crate::CLI::LaunchOverrides::Struct {
+			UserDataDir,
+			ExtensionsDir,
+			ExtensionDevelopmentPath,
+			Locale,
+			DisableExtensions,
+		});
 
 		// ---------------------------------------------------------------------
 		// [Boot] [Route] Resolve the build-organization route record. An
@@ -457,10 +520,15 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
 		);
 
-		(_InitialFolders, Route)
+		(InitialFolders, WorkSpaceConfigurationPath, Route)
 	});
 
-	Some(super::Outcome::Struct { Runtime, InitialFolders, Route })
+	Some(super::Outcome::Struct {
+		Runtime,
+		InitialFolders,
+		WorkSpaceConfigurationPath,
+		Route,
+	})
 }
 
 use crate::dev_log;

@@ -18,7 +18,9 @@
 //!   listener handle in `SubscriptionProvider` under
 //!   `workspace.onDidChangeConfiguration`.
 //! - `MUST` expose `Loading` publicly for external callers such as
-//!   `ConfigurationInitialize`; the other helpers stay private.
+//!   `ConfigurationInitialize`; `UpdateValue` is crate-visible for the native
+//!   file router's saved-settings notification and the other helpers stay
+//!   private.
 //! - `MUST` propagate helper errors as `Error_Common::Enum`.
 //!
 //! ## Limits
@@ -38,7 +40,7 @@
 mod GetValue;
 
 /// File writes and re-merge for `UpdateConfigurationValue`.
-mod UpdateValue;
+pub(crate) mod UpdateValue;
 
 /// Per-scope introspection for `InspectConfigurationValue`.
 mod InspectValue;

@@ -3,10 +3,12 @@
 #[test]
 fn Fn() {
 	assert_eq!(
-		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Fn(
+		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::With_Smoke_Test_Driver(
 			8129,
 
 			std::path::Path::new("/tmp/land-server"),
+
+			false,
 		),
 
 		vec![
@@ -36,6 +38,49 @@ fn Fn() {
 		),
 		"http://127.0.0.1:8129/"
 	);
+
+	// Opt-in smoke-test driver: truthy values append the upstream flag after
+	// the fixed server arguments; falsy values leave the default list alone.
+	for Truthy in ["1", "true", "TRUE", "on", "yes", " Yes ", "enabled"] {
+		assert!(
+			LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Is_Enabled(
+				Truthy
+			),
+			"{Truthy} opts into the smoke-test driver"
+		);
+	}
+
+	for Falsy in ["", "0", "false", "off", "no", "smoke"] {
+		assert!(
+			!LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Is_Enabled(
+				Falsy
+			),
+			"{Falsy} must not opt into the smoke-test driver"
+		);
+	}
+
+	let mut Smoke = LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Fn(
+		8129,
+		std::path::Path::new("/tmp/land-server"),
+	);
+
+	// Ambient environment must not be assumed clean: strip any flag the test
+	// process environment added, then compare the explicit choice.
+	Smoke.retain(|Each| Each != "--enable-smoke-test-driver");
+
+	let mut Explicit =
+		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::With_Smoke_Test_Driver(
+			8129,
+			std::path::Path::new("/tmp/land-server"),
+			true,
+		);
+
+	assert_eq!(
+		Explicit.pop(),
+		Some(String::from("--enable-smoke-test-driver"))
+	);
+
+	assert_eq!(Explicit, Smoke);
 }
 
 use LibraryMountain::Route::{

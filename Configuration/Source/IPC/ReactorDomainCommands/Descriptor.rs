@@ -29,13 +29,14 @@
 
 pub mod All;
 
-pub mod ArgKind;
-
-pub mod ArgSource;
-
-pub mod ArgSpec;
-
-pub mod CancelPolicy;
+pub use crate::IPC::ReactorDescriptor::{
+	ArgKind,
+	ArgSource,
+	ArgSpec,
+	CancelPolicy,
+	Lane,
+	ResultKind,
+};
 
 pub mod CommandDescriptor;
 
@@ -44,10 +45,6 @@ pub mod Context;
 pub mod Expand;
 
 pub mod Find;
-
-pub mod Lane;
-
-pub mod ResultKind;
 
 pub mod Row;
 

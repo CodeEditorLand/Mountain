@@ -159,6 +159,21 @@ fn Fn() {
 		"certificates must be sorted by surface then family"
 	);
 
+	// One canonical group per (surface, family), ASCII case-insensitive: no
+	// two certificate rows may differ only in surface or family letter case.
+	let Folded_Pairs:BTreeSet<(String, String)> = Pairs
+		.iter()
+		.map(|(Surface, Family)| {
+			(Surface.to_ascii_lowercase(), Family.to_ascii_lowercase())
+		})
+		.collect();
+
+	assert_eq!(
+		Folded_Pairs.len(),
+		Pairs.len(),
+		"certificates must have one canonical group per ASCII case-insensitive (surface, family)"
+	);
+
 	// Exact surfaces are exactly the actual Exact surfaces, sorted unique.
 	let Exact_Surfaces:Vec<String> = Manifest["exactSurfaces"]
 		.as_array()

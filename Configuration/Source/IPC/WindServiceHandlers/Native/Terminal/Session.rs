@@ -15,9 +15,17 @@
 /// acknowledge.
 pub mod PTYMisc;
 
+pub mod ExpandTerminalLayout;
+
 pub mod ReviveTerminalProcesses;
 
 pub mod SerializeTerminalState;
+
+pub mod StripRepaintBlocks;
+
+pub mod TerminalProcessDetails;
+
+pub mod TerminalReplayEvent;
 
 pub mod TerminalCreate;
 
@@ -28,3 +36,6 @@ pub mod TerminalHide;
 pub mod TerminalSendText;
 
 pub mod TerminalShow;
+
+#[cfg(test)]
+pub mod Test;

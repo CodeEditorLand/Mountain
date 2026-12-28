@@ -4,59 +4,44 @@
   "Domain": "Maintain.Conformance",
   "Generator": "Maintain Conformance",
   "Version": "conformance/1",
-  "Input": "044e3d9823577680d603eff2fbb182e144e32fc634cfa8d2e3823e6931d7e692",
-  "Key": "044e3d9823577680d603eff2fbb182e144e32fc634cfa8d2e3823e6931d7e692",
+  "Input": "04c88be6833c14b8bad7518b1761ca0e0e990151995966073424ab80483c7653",
+  "Key": "04c88be6833c14b8bad7518b1761ca0e0e990151995966073424ab80483c7653",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
       "Kind": "File",
-      "SHA256": "3a100cbf964734cb8fadeb23439ca67539f00ee35ed43947d8f3cc8c2c4081d0",
-      "Bytes": 749469
+      "SHA256": "bb1884c8b1bbac503fd2c7f63ab82cbc2f1a9cd3ccc3c4536725a33b916e53cd",
+      "Bytes": 747982
     },
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
       "Kind": "Glob",
-      "SHA256": "8ca2a805b79c92423faee6234282b3f12d57ecd6fc882b962ff9bdee8e5aade5",
-      "Bytes": 992002
+      "SHA256": "7bbf5e273df175273b68a8ecbadb6e43e49ba72b743dcb69c84811dd4b6f2ffe",
+      "Bytes": 993620
     },
     {
       "Path": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
       "Kind": "Glob",
-      "SHA256": "a9e6f6b537f829532faa759ce11adbcad40097093e63cf5722e6e1389237bc46",
-      "Bytes": 792061
+      "SHA256": "09a120c0afeef6561aabc1ef20c11585fc8c47089174d726a30d97c66373bb80",
+      "Bytes": 793679
     },
     {
       "Path": "Substrate/Reactor/Source/Conformance.rs",
       "Kind": "File",
-      "SHA256": "f54a297671ecaa1a3479257182134b2103a490ae03f08032533c29f1ddc9bb15",
-      "Bytes": 3023
+      "SHA256": "51ab7fa2172866da122cea20ea86fa088c98cf6fd184e7242d7cc208b8625cb8",
+      "Bytes": 3248
     },
     {
       "Path": "Substrate/Reactor/Source/Conformance/*.rs",
       "Kind": "Glob",
-      "SHA256": "853119394a3073bdf0a6bbb3a89ad97829d534fde15dce77cc9bf882a90e0ea5",
-      "Bytes": 15014
+      "SHA256": "037f2777f2dd21f27da17c1a5baf49a664140920a46d7414661128158cec35d0",
+      "Bytes": 16411
     }
   ],
   "Outputs": [],
-  "Findings": [
-    {
-      "Domain": "Maintain.Conformance",
-      "Severity": "Error",
-      "Code": "conformance-manifest",
-      "Message": "certificates[1495] (Terminal.GetProcessID / Routing): duplicate (surface, family) certificate row",
-      "Subject": null
-    },
-    {
-      "Domain": "Maintain.Conformance",
-      "Severity": "Error",
-      "Code": "conformance-manifest",
-      "Message": "families: recorded 61 entries, derived 61 sorted unique families from the certificate rows",
-      "Subject": null
-    }
-  ],
+  "Findings": [],
   "Invariants": [
     {
       "ID": "ManifestSchema",
@@ -65,13 +50,13 @@
     },
     {
       "ID": "ManifestConsistent",
-      "Ok": false,
-      "Detail": "problems=2 certificates=2327 exactCertificates=305 exactSurfaces=305 families=61"
+      "Ok": true,
+      "Detail": "problems=0 certificates=2322 exactCertificates=305 exactSurfaces=305 families=61"
     },
     {
       "ID": "ExactRequiresBehavioural",
       "Ok": true,
-      "Detail": "behavioural=305 structural=2022 exact=305"
+      "Detail": "behavioural=305 structural=2017 exact=305"
     }
   ],
   "Regen": "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance",
@@ -79,7 +64,7 @@
   "Metadata": {
     "BehaviouralCertificates": 305,
     "BehaviouralSuitesExecuted": false,
-    "Certificates": 2327,
+    "Certificates": 2322,
     "Checks": 2645,
     "Evidence": "RecordedManifestOnly",
     "ExactCertificates": 305,
@@ -87,15 +72,15 @@
     "Failed": 0,
     "Families": 61,
     "Gaps": 0,
-    "ManifestBytes": 749469,
-    "ManifestDigest": "3a100cbf964734cb8fadeb23439ca67539f00ee35ed43947d8f3cc8c2c4081d0",
+    "ManifestBytes": 747982,
+    "ManifestDigest": "bb1884c8b1bbac503fd2c7f63ab82cbc2f1a9cd3ccc3c4536725a33b916e53cd",
     "ManifestGenerator": "Mountain::IPC::ReactorConformance::Report::Export",
     "ManifestRefresh": "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
     "Passed": 2645,
     "RecordedReportExact": true,
     "RecordedReportFidelity": "Exact",
     "SchemaVersion": 1,
-    "StructuralCertificates": 2022,
+    "StructuralCertificates": 2017,
     "Suites": 61,
     "Unsupported": 0
   }

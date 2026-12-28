@@ -8,6 +8,11 @@
 //!   and hydrates the DTOs into a map keyed by extension id.
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
 //!   built-in paths under `ScanPaths`.
+//! - `MUST` skip cached non-builtin entries whose recorded absolute path is
+//!   not inside any current `ScanPaths` root: the pre-baked manifest also
+//!   records the build machine's user roots, and those must not leak into a
+//!   launch whose scan roots exclude them (for example a `Lodge` /
+//!   `--extensions-dir` isolated profile).
 //! - `MUST` carry the manifest's `enabledApiProposals` array onto every
 //!   hydrated description (an empty array when the manifest omits it or
 //!   declares `[]`) so the extension host's proposed-API gate receives the same
@@ -181,7 +186,24 @@ pub async fn Fn(
 		}
 	};
 
+	let mut SkippedUserEntries = 0usize;
+
 	for Entry in Blob.extensions {
+		// The manifest is baked at build time and includes the build machine's
+		// user roots as non-builtin rows with absolute paths. Hydrate such a
+		// row only when this launch's resolved scan roots actually contain
+		// it; otherwise a custom `Lodge`/`--extensions-dir` (which excludes
+		// the default profile root) would still see the default user
+		// extensions through the cache and Cocoon init data.
+		if !Entry.builtin
+			&& Path::new(&Entry.path).is_absolute()
+			&& !IsWithinScanRoot(Path::new(&Entry.path), ScanPaths)
+		{
+			SkippedUserEntries += 1;
+
+			continue;
+		}
+
 		let Manifest = &Entry.manifest;
 
 		let Path = Resolve(Entry.builtin, &Entry.path);
@@ -213,15 +235,21 @@ pub async fn Fn(
 			|> Or(Entry.id.split('.').next().unwrap_or("unknown")))
 		.to_string();
 
-		// Built-in when the manifest says so, or when the parent directory is
-		// named "extensions" (the live-scan shape).
+		// Built-in when the manifest says so, or for a legacy cache row whose
+		// relative path has the built-in `extensions/<dir>` shape. An absolute
+		// recorded path is a user-root row: it also sits under a directory
+		// named `extensions` (`~/.fiddee/extensions/<dir>`), so the parent-name
+		// heuristic must not reclassify it as built-in.
+		let RecordedPath = PathBuf::from(&Entry.path);
+
 		let IsBuiltin = Entry.builtin
-			|| PathBuf::from(Path)
-				.parent()
-				.and_then(|P| P.file_name())
-				.and_then(|N| N.to_str())
-				.map(|N| N == "extensions")
-				.unwrap_or(false);
+			|| (!RecordedPath.is_absolute()
+				&& RecordedPath
+					.parent()
+					.and_then(|P| P.file_name())
+					.and_then(|N| N.to_str())
+					.map(|N| N == "extensions")
+					.unwrap_or(false));
 
 		let DTO = ExtensionDescriptionStateDTO {
 			ActivationEvents:arr("activationEvents"),
@@ -326,6 +354,15 @@ pub async fn Fn(
 		Map.insert(ExtID, DTO);
 	}
 
+	if SkippedUserEntries > 0 {
+		dev_log!(
+			"extensions",
+			"[ExtensionCache] Skipped {} cached non-builtin extension(s) \
+			 outside the configured scan paths",
+			SkippedUserEntries
+		);
+	}
+
 	dev_log!(
 		"extensions",
 		"[ExtensionCache] Loaded {} extensions from {} cache ({} bytes{})",
@@ -342,6 +379,22 @@ pub async fn Fn(
 	Ok(Some(Map))
 }
 
+/// Returns true when `Candidate` is a child of one of the configured scan
+/// roots. Both sides are canonicalised when they exist so Windows verbatim
+/// prefixes (`\\?\C:\...`) and slash styles compare consistently.
+fn IsWithinScanRoot(Candidate:&Path, ScanPaths:&[PathBuf]) -> bool {
+	let ResolvedCandidate =
+		Candidate.canonicalize().unwrap_or_else(|_| Candidate.to_path_buf());
+
+	ScanPaths.iter().any(|Root| {
+		let ResolvedRoot =
+			Root.canonicalize().unwrap_or_else(|_| Root.to_path_buf());
+
+		ResolvedCandidate.starts_with(&ResolvedRoot)
+			&& ResolvedCandidate != ResolvedRoot
+	})
+}
+
 mod CachedEntry;
 
 mod CacheBlob;
@@ -351,7 +404,11 @@ mod MaxCacheAge;
 #[cfg(test)]
 mod Test;
 
-use std::{collections::HashMap, path::PathBuf, time::Duration};
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	time::Duration,
+};
 
 use Common::Error::Common as Error_Common;
 use serde::Deserialize;

@@ -22,13 +22,5 @@ pub(super) fn Fn(Text:&str) -> String {
 		return Native;
 	}
 
-	#[cfg(windows)]
-	{
-		Text.replace('/', "\\")
-	}
-
-	#[cfg(not(windows))]
-	{
-		Text.to_string()
-	}
+	Hosted::Path::Native::Fn(Text).into_owned()
 }

@@ -119,12 +119,14 @@ async fn reveal_channel_survives_a_listener_that_reenters_the_snapshot() {
 
 	let Listener = Channels.clone();
 
+	let TaskChannels = Channels.clone();
+
 	assert!(
 		tokio::time::timeout(
 			Bound,
 			tokio::spawn(async move {
 				RevealChannel_With(
-					&Channels,
+					&TaskChannels,
 					"build",
 					true,
 					|_Event, _Payload:Value| {
@@ -159,12 +161,14 @@ async fn close_channel_survives_a_listener_that_reenters_the_snapshot() {
 
 	let Listener = Channels.clone();
 
+	let TaskChannels = Channels.clone();
+
 	assert!(
 		tokio::time::timeout(
 			Bound,
 			tokio::spawn(async move {
 				CloseChannel_With(
-					&Channels,
+					&TaskChannels,
 					"build",
 					|_Event, _Payload:Value| {
 						let _ = Listener

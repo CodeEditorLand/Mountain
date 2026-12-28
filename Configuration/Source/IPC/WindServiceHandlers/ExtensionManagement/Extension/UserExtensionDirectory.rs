@@ -3,22 +3,34 @@
 //! ## Contract
 //!
 //! - `Fn() -> PathBuf`: resolves the user-scope extension install directory:
-//!   `$Lodge` (expanding a leading `~/` against `$HOME`) when set, otherwise
-//!   `Utilities::Path::FiddeeRoot()/extensions` (`$HOME/.fiddee/extensions`).
+//!   `--extensions-dir` or `$Lodge` (expanding a leading `~/` against `$HOME`)
+//!   when set, otherwise `Utilities::Path::FiddeeRoot()/extensions`
+//!   (`$HOME/.fiddee/extensions`).
 //! - `MUST` always return a path, falling back to a relative
 //!   `.fiddee/extensions` when no home directory is available.
 //!
 //! ## Limits
 //!
 //! - Does not create the directory or check that it exists.
-//! - If `$Lodge` starts with `~/` and no home directory is found, the raw value
-//!   is returned unexpanded.
-//! - Does not validate `$Lodge`; an empty value returns an empty path.
+//! - If the override starts with `~/` and no home directory is found, the raw
+//!   value is returned unexpanded.
+//! - Does not validate the override; an empty value returns an empty path.
 
 /// Returns the user-scope extension install directory.
 pub fn Fn() -> PathBuf {
-	match std::env::var("Lodge") {
-		Ok(Override) => {
+	// `--extensions-dir` wins over `Lodge`, matching `ScanPathConfigure` and
+	// `IsUserExtensionScanPath` so installs land in the root this launch
+	// scans.
+	let Override = crate::CLI::LaunchOverrides::Get()
+		.ExtensionsDir
+		.as_ref()
+		.map(|Path| Path.to_string_lossy().into_owned())
+		.or_else(|| {
+			std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).ok()
+		});
+
+	match Override {
+		Some(Override) => {
 			match Override.strip_prefix("~/") {
 				Some(Stripped) => {
 					match dirs::home_dir() {
@@ -36,12 +48,14 @@ pub fn Fn() -> PathBuf {
 			return PathBuf::from(Override);
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
-	FiddeeRoot().join("extensions")
+	FiddeeRoot().join(ExtensionScan::Path::ExtensionsDirectoryName::Const)
 }
 
 use std::path::PathBuf;
+
+use Common::Probe::ExtensionScan;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn as FiddeeRoot;

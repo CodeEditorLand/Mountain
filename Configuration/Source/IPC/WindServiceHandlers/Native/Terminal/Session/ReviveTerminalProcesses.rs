@@ -2,49 +2,49 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: respawns each `{id,
-//!   shellLaunchConfig, processDetails}` entry in the `Arguments[0]` array
-//!   through `CreateTerminal` and records old-to-new id mappings in
-//!   `RevivedIDMap` when both ids are non-zero.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: reads the
+//!   `ISerializedTerminalState[]` array from `Arguments[1]` (the upstream
+//!   `(workspaceId, state, locale)` RPC shape; `Arguments[0]` as an array is
+//!   also accepted), respawns each entry through `CreateTerminal` with the
+//!   saved executable, args, cwd, env and dimensions, and records old-to-new
+//!   id mappings in `RevivedIDMap`.
+//! - Copies the saved `replayEvent.events[0].data` into the revived terminal's
+//!   `ReplaySeed` and records `RestoredFromID`, so the next `localPty:start`
+//!   replays the persisted history before the new shell's output.
 //! - `MUST` skip entries with an empty `shellLaunchConfig.executable`.
-//! - Refuses non-array, missing or empty arguments by returning `null`
-//!   (mechanism: `match`/early return).
-//! - Refuses per-terminal create failures by logging and continuing (mechanism:
-//!   `match`).
+//! - Refuses non-array, missing or empty arguments by returning `null`.
 //!
 //! ## Limits
 //!
-//! - Never returns `Err`; failures are logged and the overall call returns
-//!   `null`.
-//! - Does not verify that a respawned shell started successfully.
+//! - Never returns `Err`; per-terminal create failures are logged and the
+//!   overall call returns `null`.
 //! - Does not remove stale `RevivedIDMap` entries; the lookup path consumes
 //!   them.
 
-/// Respawns serialized terminals and records old-to-new id mappings.
+/// Respawns serialized terminals, preserving their replay history.
 pub async fn Fn(
 	RunTime:Arc<ApplicationRunTime>,
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let States:Vec<Value> = match Arguments.first() {
-		Some(Value::Array(Array)) => Array.clone(),
+	let States:Vec<Value> = match Arguments
+		.get(1)
+		.or_else(|| Arguments.first())
+		.and_then(|Each| match Each {
+			Value::Array(Array) => Some(Array.clone()),
 
-		Some(Other) => {
+			_ => None,
+		}) {
+		Some(Array) => Array,
+
+		None => {
 			dev_log!(
 				"terminal",
 				"warn: [ReviveTerminalProcesses] unexpected argument shape: \
 				 {:?}",
-				Other
+				Arguments.first()
 			);
 
-			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"Terminal:ReviveTerminalProcesses",
-				),
-			);
-		},
-
-		None => {
 			return Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"Terminal:ReviveTerminalProcesses",
@@ -111,9 +111,39 @@ pub async fn Fn(
 			|> Map(|A| A.clone())
 			|> Default);
 
-		let Options = json!({
-			"cwd":       CWD,
-			"name":      Name,
+		let FirstEvent = State
+			.get("replayEvent")
+			.and_then(|Event| Event.get("events"))
+			.and_then(Value::as_array)
+			.and_then(|Events| Events.first());
+
+		let Columns = FirstEvent
+			.and_then(|Event| Event.get("cols"))
+			.and_then(Value::as_u64)
+			.map(|Number| Number.min(u16::MAX as u64) as u16)
+			.unwrap_or(80)
+			.max(1);
+
+		let Rows = FirstEvent
+			.and_then(|Event| Event.get("rows"))
+			.and_then(Value::as_u64)
+			.map(|Number| Number.min(u16::MAX as u64) as u16)
+			.unwrap_or(24)
+			.max(1);
+
+		let Seed = FirstEvent
+			.and_then(|Event| Event.get("data"))
+			.and_then(Value::as_str)
+			.map(|Text| Text.as_bytes().to_vec())
+			.unwrap_or_default();
+
+		let Environment = Config.get("env").cloned().unwrap_or(Value::Null);
+
+		let mut Options = json!({
+			"cols": Columns,
+			"cwd": CWD,
+			"name": Name,
+			"rows": Rows,
 			"shellArgs": ShellArgs,
 			"shellPath": Executable,
 			// Revived terminals are attached and then `localPty:start`ed by
@@ -122,11 +152,53 @@ pub async fn Fn(
 			"waitForStart": true,
 		});
 
+		if Environment.is_object() {
+			if let Some(Object) = Options.as_object_mut() {
+				Object.insert("env".to_string(), Environment);
+			}
+		}
+
 		let OldID = M!(State |> Key("id") |> Numbered |> Default);
 
 		match RunTime.Environment.CreateTerminal(Options).await {
 			Ok(Response) => {
 				let NewID = M!(Response |> Key("id") |> Numbered |> Default);
+
+				if NewID != 0 {
+					if let Some(mut Restored) = RunTime
+						.Environment
+						.ApplicationState
+						.Feature
+						.Terminals
+						.ReadTerminal(NewID, Clone::clone)
+					{
+						Restored.Columns = Columns;
+
+						Restored.Rows = Rows;
+
+						Restored.RestoredFromID = OldID;
+
+						Restored.ReplaySeed =
+							if Seed.is_empty() { None } else { Some(Seed) };
+
+						#[cfg(not(feature = "ReactorTerminalState"))]
+						RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.AddOrUpdate(NewID, Restored);
+
+						#[cfg(feature = "ReactorTerminalState")]
+						RunTime
+							.Environment
+							.ApplicationState
+							.Feature
+							.Terminals
+							.AddOrUpdate(NewID, Restored)
+							.await;
+					}
+				}
 
 				dev_log!(
 					"terminal",
@@ -136,10 +208,6 @@ pub async fn Fn(
 					NewID
 				);
 
-				// Store the old-to-new mapping so `getRevivedPtyNewID` can
-				// return it when the workbench remaps its internal `_ptys`
-				// table. The entry is consumed (popped) on first lookup to
-				// keep the map small across multiple reloads.
 				if OldID != 0 && NewID != 0 {
 					#[cfg(not(feature = "ReactorTerminalState"))]
 					let _ = RunTime

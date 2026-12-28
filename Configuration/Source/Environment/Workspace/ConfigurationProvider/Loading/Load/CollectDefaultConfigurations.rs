@@ -94,7 +94,7 @@ pub(crate) fn Fn(
 
 	#[cfg(feature = "ReactorExtensionState")]
 	{
-		application_state.Extension.ScannedExtensions.Read(|Map| {
+		application_state.Extension.ScannedExtensions.ScannedExtensions.Read(|Map| {
 			for Extension in Map.values() {
 				Collect(Extension.as_ref());
 			}

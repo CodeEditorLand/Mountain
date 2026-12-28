@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorCommands::Descriptor::CancelPolicy: cancellation posture
+//! # ReactorDescriptor::CancelPolicy: cancellation posture
 
 /// How a command participates in cooperative cancellation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -43,7 +43,7 @@ pub fn Fn(Path:&Path) -> String {
 	let LowerFilename = Filename.to_ascii_lowercase();
 
 	let LowerPath =
-		Path.to_string_lossy().replace('\\', "/").to_ascii_lowercase();
+		Hosted::Path::Slash::Fn(&Path.to_string_lossy()).to_ascii_lowercase();
 
 	let mut Selection = Resolve::Selection::New(&LowerFilename, &LowerPath);
 

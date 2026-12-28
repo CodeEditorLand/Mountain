@@ -130,7 +130,28 @@ fn Fn() {
 
 		let Certificates = Structural_Only.certificates();
 
-		assert_eq!(Certificates.len(), Case_Surfaces.len());
+		let Folded_Surfaces:BTreeSet<String> = Case_Surfaces
+			.iter()
+			.map(|Surface| Surface.to_ascii_lowercase())
+			.collect();
+
+		assert_eq!(
+			Certificates.len(),
+			Folded_Surfaces.len(),
+			"one canonical certificate per ASCII case-insensitive (surface, family) group"
+		);
+
+		let Folded_Certificates:BTreeSet<(String, String)> = Certificates
+			.iter()
+			.map(|Certificate| {
+				(
+					Certificate.surface.to_ascii_lowercase(),
+					Certificate.family.to_ascii_lowercase(),
+				)
+			})
+			.collect();
+
+		assert_eq!(Folded_Certificates.len(), Certificates.len());
 
 		for Certificate in &Certificates {
 			assert_eq!(Certificate.family, "Routing");

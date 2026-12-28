@@ -52,6 +52,9 @@ pub mod WindServiceHandlers;
 #[cfg(feature = "ReactorCommands")]
 pub mod ReactorCommands;
 
+#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
+pub mod ReactorDescriptor;
+
 /// Opt-in runtime surface coverage proactor and adaptive fallbacks.
 #[cfg(feature = "ReactorCoverage")]
 pub mod ReactorCoverage;

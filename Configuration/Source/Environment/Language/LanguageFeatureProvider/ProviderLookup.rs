@@ -7,6 +7,12 @@
 //!   registered providers, derives the language id from `OpenDocuments`
 //!   (falling back to the URI extension, then `plaintext`), and returns the
 //!   first provider of `<FeatureType>` whose selector accepts the document.
+//! - `GetMatchingProviders(<Environment>, <DocumentURI>, <FeatureType>) ->
+//!   Result<Vec<ProviderRegistrationDTO>, Error_Common::Enum>`: the same
+//!   selector match, but returns every matching provider in ascending handle
+//!   order. Completion uses it because upstream queries all completion
+//!   providers and a narrow provider registered ahead of the language's main
+//!   provider must not mask the real items.
 //! - `MUST` accept the selector shapes canonical array, `{ "language": ... }`
 //!   object and plain string, treating `*` as a wildcard, and honour the
 //!   selector's `scheme` and `pattern` filters against the document URI

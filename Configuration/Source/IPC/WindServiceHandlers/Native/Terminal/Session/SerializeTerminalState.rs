@@ -2,25 +2,41 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<RunTime>) -> Result<Value, String>`: returns one
-//!   `ISerializedTerminalState` object per active terminal with `id`,
-//!   `shellLaunchConfig`, `processDetails`, `orphanQuestionReply: false`, empty
-//!   `replayEvent` and a shared `timestamp`.
-//! - `MUST` return an empty array when no terminals are active.
+//! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: returns the JSON
+//!   string `{"version":1,"state":[ISerializedTerminalState...]}` that VS
+//!   Code's `LocalTerminalBackend.persistTerminalState` stores in workspace
+//!   storage and `_deserializeTerminalState` reads on the next session.
+//! - `Arguments[0]` is the optional list of persistent terminal ids the
+//!   workbench wants serialized; a non-array argument serializes every native
+//!   terminal.
+//! - Each entry carries `shellLaunchConfig`, full `processDetails`,
+//!   `processLaunchConfig`, `unicodeVersion`, a replay event containing the
+//!   terminal's bounded output buffer and a shared `timestamp`.
+//! - `MUST` return an empty `state` array when no matching terminals exist.
 //!
 //! ## Limits
 //!
-//! - Does not include terminal buffer contents; replay is handled separately.
-//! - Ignores the result of the active-terminal scan.
-//! - Uses one timestamp for every entry in the snapshot.
-//! - Never returns `Err`.
+//! - Replays the raw VT output buffer rather than an xterm-normalized snapshot.
+//! - Extension custom-PTY terminals have no native PTY and are skipped.
 
-/// Serializes all active terminals into `ISerializedTerminalState` objects.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+/// Serializes active native terminals into the cross-version persisted state.
+pub async fn Fn(
+	RunTime:Arc<ApplicationRunTime>,
+
+	Arguments:Vec<Value>,
+) -> Result<Value, String> {
 	let NowMs = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|D| D.as_millis() as u64)
 		.unwrap_or(0);
+
+	let RequestedIDs:Option<Vec<u64>> = match Arguments.first() {
+		Some(Value::Array(Items)) => {
+			Some(Items.iter().filter_map(Value::as_u64).collect())
+		},
+
+		_ => None,
+	};
 
 	let mut Serialized:Vec<Value> = Vec::new();
 
@@ -33,36 +49,90 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Entries.sort_by_key(|(TerminalID, _)| *TerminalID);
 
 	for (TerminalID, State) in Entries {
+		if IsExtensionTerminal(TerminalID) {
+			continue;
+		}
+
+		if let Some(IDs) = &RequestedIDs {
+			if !IDs.contains(&TerminalID) {
+				continue;
+			}
+		}
+
+		#[cfg(not(feature = "ReactorTerminal"))]
+		let Buffered = crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(TerminalID);
+
+		#[cfg(feature = "ReactorTerminal")]
+		let Buffered = crate::Environment::Runtime::TerminalProvider::Output::Fn::ForTerminal(TerminalID).await;
+
+		let ReplayBytes = match &State.ReplaySeed {
+			Some(Seed) => {
+				let mut Combined = Seed.clone();
+
+				Combined.extend_from_slice(&Buffered);
+
+				Combined
+			},
+
+			None => Buffered,
+		};
+
 		let CWD = State.GetWorkingDirectory();
+
+		let Environment = State.EnvironmentVariables.clone().unwrap_or_default();
+
+		let Nonce = State.ShellIntegrationNonce.clone();
 
 		Serialized.push(json!({
 			"id": TerminalID,
-			// False means the orphan-question dialog was NOT shown;
-			// revived terminals start fresh without a stale prompt.
-			"orphanQuestionReply": false,
-			"processDetails": {
-				"cwd":   CWD,
-				"pid":   (State.OSProcessIdentifier.unwrap_or(0) as u64),
-				"title": State.Name,
-			},
-			// Empty replay - the xterm buffer will be restored from the
-			// output replay buffer separately via `sky:replay-events`.
-			"replayEvent": { "events": [] },
 			"shellLaunchConfig": {
-				"args":       State.ShellArguments,
-				"cwd":        CWD,
-				"executable": State.ShellPath,
-				"name":       State.Name,
+				"args": State.ShellArguments.clone(),
+				"cwd": CWD,
+				"env": Environment.clone(),
+				"executable": State.ShellPath.clone(),
+				"name": State.Name.clone(),
 			},
+			"processDetails": TerminalProcessDetails(&State, false, "", ""),
+			"processLaunchConfig": {
+				"env": Environment,
+				"executableEnv": {},
+				"options": {
+					"shellIntegration": {
+						"enabled": true,
+						"suggestEnabled": false,
+						"nonce": Nonce,
+					},
+					"windowsUseConptyDll": false,
+					"environmentVariableCollections": Value::Null,
+					"workspaceFolder": Value::Null,
+					"isScreenReaderOptimized": false,
+				},
+			},
+			"unicodeVersion": "11",
+			"replayEvent": TerminalReplayEvent(&State, &ReplayBytes),
 			"timestamp": NowMs,
 		}));
 	}
 
-	Ok(Value::Array(Serialized))
+	let Serialized = serde_json::to_string(&json!({
+		"version": 1,
+		"state": Serialized,
+	}))
+	.map_err(|Error| Error.to_string())?;
+
+	Ok(Value::String(Serialized))
 }
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
+use super::{
+	TerminalProcessDetails::Fn as TerminalProcessDetails,
+	TerminalReplayEvent::Fn as TerminalReplayEvent,
+};
+
+use crate::{
+	Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal::Fn as IsExtensionTerminal,
+	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+};

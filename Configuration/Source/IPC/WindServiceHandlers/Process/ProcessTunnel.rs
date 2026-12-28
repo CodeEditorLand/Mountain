@@ -16,6 +16,15 @@
 //!
 //! - Does not open or manage a network tunnel; the tunnel id is always empty.
 //! - Arguments are ignored.
+//! - These legacy `process:*` tunnel methods are acknowledgement-only by
+//!   design. Local port forwarding through an extension tunnel provider does
+//!   not use them: the ext host calls the MainThread
+//!   `$setTunnelProvider`/`$forwardPort` protocol, which Mountain records in
+//!   `MainThread.Services.TunnelProvider` and forwards to Cocoon
+//!   (`tunnel.forwardPort` -> `ExtHostTunnelService.$forwardPort`), while Sky's
+//!   `InstallTunnelForwarding` bridge mirrors the provider state onto the
+//!   workbench `ITunnelService`. No network tunnel or SSH connection is opened
+//!   here.
 
 /// Dispatches one `process` tunnel command, or `None` when not a tunnel method.
 pub fn Route(

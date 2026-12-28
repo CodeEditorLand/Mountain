@@ -33,6 +33,26 @@ pub enum Enum {
 		/// A `.code-workspace` file to open
 		#[arg(long = "Workspace", alias = "workspace")]
 		Workspace:Option<PathBuf>,
+
+		/// VS Code-compatible profile root replacing Tauri's app-data directory
+		#[arg(long = "user-data-dir", alias = "userDataDir")]
+		UserDataDir:Option<PathBuf>,
+
+		/// VS Code-compatible user-scope extensions directory
+		#[arg(long = "extensions-dir", alias = "extensionsDir")]
+		ExtensionsDir:Option<PathBuf>,
+
+		/// VS Code-compatible development extension directory
+		#[arg(long = "extensionDevelopmentPath")]
+		ExtensionDevelopmentPath:Option<PathBuf>,
+
+		/// VS Code-compatible UI locale override
+		#[arg(long = "locale")]
+		Locale:Option<String>,
+
+		/// Disable every non-builtin extension for this launch
+		#[arg(long = "disable-extensions")]
+		DisableExtensions:bool,
 	},
 }
 

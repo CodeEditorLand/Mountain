@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorDomainCommands::Descriptor::ArgKind: decoded argument shape
+//! # ReactorDescriptor::ArgKind: decoded argument shape
 
 /// The decoded shape of one command argument.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

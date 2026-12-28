@@ -55,7 +55,7 @@
 //!     `ApplicationState.Feature.Terminals.GetAll()` sorted by id into
 //!     `IProcessDetails` JSON objects;
 //!   - `LocalPTYSerializeTerminalState` calls
-//!     `Session::SerializeTerminalState::Fn(RunTime)`;
+//!     `Session::SerializeTerminalState::Fn(RunTime, [])`;
 //!   - `StorageClose` -> `Ack::Fn` with reason `"Storage:Closed"`;
 //!   - `StorageLogStorage { payload }` and `StorageOnDidChangeItems { payload
 //!     }` -> when `context` carries an application handle, emit
@@ -946,11 +946,15 @@ pub async fn Fn(
 
 		Command::Enum::LocalPTYSerializeTerminalState => {
 
-			SerializeTerminalState(RequireRuntime(
-				&Context,
+			SerializeTerminalState(
+				RequireRuntime(
+					&Context,
 
-				Wire::Local_PTY_Serialize_Terminal_State,
-			)?).await
+					Wire::Local_PTY_Serialize_Terminal_State,
+				)?,
+				Vec::new(),
+			)
+			.await
 		},
 
 		Command::Enum::LocalPTYShutdownAll => {

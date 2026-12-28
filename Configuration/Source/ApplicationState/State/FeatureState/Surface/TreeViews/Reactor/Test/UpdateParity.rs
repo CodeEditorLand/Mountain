@@ -50,10 +50,12 @@ fn Fn() {
 		let Ran =
 			std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
 
+		let RanInUpdate = std::sync::Arc::clone(&Ran);
+
 		assert!(
 			!State
 				.Update("missing", move |_, View| {
-					std::sync::Arc::clone(&Ran)
+					RanInUpdate
 						.store(true, std::sync::atomic::Ordering::SeqCst);
 
 					View.Title = Some("Created".to_string());

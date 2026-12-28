@@ -254,7 +254,10 @@ pub async fn Fn(
 			}
 		})?;
 
-	let AppData = PathResolver.app_data_dir().map_err(|Error| {
+	let AppData = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		ApplicationHandle,
+	)
+	.map_err(|Error| {
 		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
 	})?;
 

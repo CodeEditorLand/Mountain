@@ -11,14 +11,14 @@
 //!   the extension's sync key set through
 //!   `Storage::Provider::Trait::RegisterStorageKeysToSync` and returns `null`;
 //!   a provider refusal is returned as an error string.
-//! - `setValue(shared, extensionId, value)` replaces the scope's memento state
-//!   and sends `ExtHostStorage$acceptValue` (`{ shared, key: extensionId,
-//!   value: <raw JSON text> }`) to Cocoon so the ext host's memento cache and
-//!   `onDidChangeStorage` listeners observe the write. A failed write is
-//!   returned as an error and the acceptance notification is not sent, so the
-//!   ext host never observes an unpersisted value; a failed notification after
-//!   a successful write is logged and does not fail the write.
-//! - Refuses a method outside those three by returning `None` (mechanism:
+//! - `initializeExtensionStorage(shared, extensionId)` reads only that
+//!   extension's stored Memento JSON text (or `null` when absent) and registers
+//!   the extension id as watched for shared-storage notifications.
+//! - `setValue(shared, extensionId, value)` stores the serialized Memento JSON
+//!   text under the extension id without replacing other scope entries. A
+//!   global write notifies `ExtHostStorage$acceptValue` once through the
+//!   storage-change path; a failed write is returned as an error.
+//! - Refuses a method outside those handlers by returning `None` (mechanism:
 //!   `match` in `Matches::Fn` and `CreateEffect::Fn`).
 //! - Refuses a failed bulk read by returning `[]` (mechanism: `match` on
 //!   `GetAllStorage` and on the object shape).
@@ -116,7 +116,8 @@ pub fn Fn<R:Runtime>(
 		},
 
 		// MainThreadStorageShape.$initializeExtensionStorage(shared,
-		// extensionId): returns the serialized memento state or null.
+		// extensionId): returns only the extension's serialized memento state or
+		// null, and records the extension id as a shared-storage watcher.
 		"initializeExtensionStorage" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
@@ -124,12 +125,25 @@ pub fn Fn<R:Runtime>(
 
 				let shared = BoolAt(&Parameters, 0);
 
-				match provider.GetAllStorage(shared).await {
-					Ok(State) if !State.is_null() => {
-						Ok(json!(State.to_string()))
-					},
+				let extension_id = Parameters
+					.get("extensionId")
+					.and_then(Value::as_str)
+					.map(str::to_string)
+					.unwrap_or_else(|| StringAt(&Parameters, 1));
 
-					Ok(_) => Ok(json!(null)),
+				if shared && !extension_id.is_empty() {
+					WatchExtensionStorage::Watch(
+						WatchExtensionStorage::DefaultSideCarIdentifier,
+						&extension_id,
+					);
+				}
+
+				match provider.GetStorageValue(shared, &extension_id).await {
+					Ok(Some(Value::String(Text))) => Ok(json!(Text)),
+
+					Ok(Some(Other)) => Ok(json!(Other.to_string())),
+
+					Ok(None) => Ok(json!(null)),
 
 					Err(Error) => Err(Error.to_string()),
 				}
@@ -137,11 +151,10 @@ pub fn Fn<R:Runtime>(
 		},
 
 		// MainThreadStorageShape.$setValue(shared, extensionId, value):
-		// replaces the whole memento state for the scope and broadcasts
-		// `ExtHostStorage$acceptValue` back to Cocoon so the ext host's
-		// memento cache and `onDidChangeStorage` listeners observe the write
-		// under the extension id. State machine: ValueSet -> Stored ->
-		// AcceptedByExtHost.
+		// stores only that extension's serialized memento map under its id,
+		// preserving every other storage entry. The global storage-change path
+		// emits the single `ExtHostStorage$acceptValue` notification for watched
+		// keys.
 		"setValue" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
@@ -157,40 +170,28 @@ pub fn Fn<R:Runtime>(
 
 				let value = Parameters.get(2).cloned().unwrap_or(json!({}));
 
-				M!(provider
-					.SetAllStorage(shared, value.clone())
-					.await
-					.map(|_| json!(null))
-					|> Text)?;
-
 				let RawState = match &value {
 					Value::String(Text) => Text.clone(),
 
 					_ => value.to_string(),
 				};
 
-				let Payload = json!({
-					"key": extension_id,
-					"shared": shared,
-					"value": RawState,
-				});
+				if shared && !extension_id.is_empty() {
+					WatchExtensionStorage::Watch(
+						WatchExtensionStorage::DefaultSideCarIdentifier,
+						&extension_id,
+					);
+				}
 
-				M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-
-					"ExtHostStorage$acceptValue".to_string(),
-
-					Payload,
-				)
-				.await |> Best_Effort(|Error| crate::dev_log!(
-					"storage",
-
-					"warn: [Storage] ExtHostStorage$acceptValue failed: {:?}",
-
-					Error
-				)));
-
-				Ok(json!(null))
+				M!(provider
+					.UpdateStorageValue(
+						shared,
+						extension_id,
+						Some(Value::String(RawState)),
+					)
+					.await
+					.map(|_| json!(null))
+					|> Text)
 			})
 		},
 
@@ -247,6 +248,7 @@ use serde_json::{Value, json};
 use tauri::Runtime;
 
 use crate::{
+	Environment::Transport::StorageProvider::WatchExtensionStorage,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			Flag::BoolAt::Fn as BoolAt,

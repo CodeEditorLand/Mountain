@@ -16,6 +16,10 @@ pub struct Struct {
 	/// Folders the CLI asked the editor to open.
 	pub InitialFolders:Vec<std::path::PathBuf>,
 
+	/// The `.code-workspace` file the CLI or a positional argument asked the
+	/// editor to open, or `None` for single-folder mode.
+	pub WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
+
 	/// The resolved build-organization route record.
 	pub Route:crate::Route::Record::Struct,
 }

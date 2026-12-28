@@ -7,6 +7,8 @@
 //!   positional argument (MainThread `$registerCommand(id)`), using
 //!   `extensionId` when present and `"cocoon-main"` otherwise, and replies `{
 //!   "success": true }`.
+//! - Mirrors each successful registration to Sky on `sky://command/register`
+//!   through `Registration::EmitRegisteredCommand`.
 //! - Refuses a registration failure: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and the error text (mechanism: `match`).
 //!
@@ -47,8 +49,13 @@ pub async fn Fn(
 		false => ExtensionID,
 	};
 
-	match Environment.RegisterCommand(SideCar, CommandID).await {
+	match Environment.RegisterCommand(SideCar, CommandID.clone()).await {
 		Ok(()) => {
+			crate::Track::Effect::CreateEffectForRequest::Commands::Registration::EmitRegisteredCommand::Fn(
+				&Environment.ApplicationHandle,
+				&CommandID,
+			);
+
 			super::super::FileSystem::Ok::Fn(
 				RequestID,
 				&json!({ "success": true }),

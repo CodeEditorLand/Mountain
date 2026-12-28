@@ -1,9 +1,9 @@
 //! # LibraryMountain::ExtensionManagement::Scanner::NLS::Preferred_Locales: Preferred_Locales
 
 /// The display locales to try for `package.nls.<locale>.json`, most specific
-/// first: `VSCODE_NLS_CONFIG.locale`, then `VSLANG`, `LC_ALL`, `LC_MESSAGES`
-/// and `LANG`. English is skipped because `package.nls.json` is the English
-/// default.
+/// first: the CLI `--locale` override, then `VSCODE_NLS_CONFIG.locale`, then
+/// `VSLANG`, `LC_ALL`, `LC_MESSAGES` and `LANG`. English is skipped because
+/// `package.nls.json` is the English default.
 pub(in crate::ExtensionManagement::Scanner) fn Fn() -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
@@ -38,6 +38,10 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn() -> Vec<String> {
 			}
 		}
 	};
+
+	if let Some(Locale) = crate::CLI::LaunchOverrides::Get().Locale.as_deref() {
+		Push(Locale);
+	}
 
 	if let Ok(Config) = std::env::var("VSCODE_NLS_CONFIG") {
 		if let Ok(Parsed) = serde_json::from_str::<Value>(&Config) {

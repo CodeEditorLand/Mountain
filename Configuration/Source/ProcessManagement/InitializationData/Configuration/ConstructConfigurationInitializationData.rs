@@ -29,10 +29,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	let Merged =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
-	let UserPath = Environment
-		.ApplicationHandle
-		.path()
-		.app_config_dir()
+	let UserPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+		&Environment.ApplicationHandle,
+	)
 		.map(|Directory| Directory.join("settings.json"))
 		.ok();
 

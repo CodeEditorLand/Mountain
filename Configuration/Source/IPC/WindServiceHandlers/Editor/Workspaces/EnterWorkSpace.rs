@@ -194,7 +194,9 @@ pub async fn Fn(
 							// configuration path just recorded above; a missing
 							// app-data directory skips hydration and leaves any
 							// previous path untouched.
-							match ApplicationHandle.path().app_data_dir() {
+							match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+								&ApplicationHandle,
+							) {
 								Ok(AppDataDir) => {
 									let Identifier =
 										(&RunTime.Environment.ApplicationState)

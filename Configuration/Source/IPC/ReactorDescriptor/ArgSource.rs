@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorDomainCommands::Descriptor::ArgSource: where an argument is read from
+//! # ReactorDescriptor::ArgSource: where an argument is read from
 
 /// Where an argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

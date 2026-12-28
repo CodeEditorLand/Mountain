@@ -6,7 +6,9 @@
 //!   Result<Value, String>`: returns `userDataDir`, `logsPath`
 //!   (`<userDataDir>/logs/<SessionTimestamp>`), `homeDir`, `tmpDir`,
 //!   `builtinExtensionsPath` (first existing non-user extension scan path,
-//!   lossy string) and `devLog` (`Trace` env value, owned by
+//!   lossy string), `extensionsPath` (effective user extension root resolved by
+//!   `UserExtensionDirectory`: CLI `--extensions-dir` > `Lodge` >
+//!   `<FiddeeRoot>/extensions`, lossy string) and `devLog` (`Trace` env value, owned by
 //!   `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or `null`);
 //!   creates `<logsPath>/window1` before returning.
 //! - `MUST` propagate `app_data_dir` and `home_dir` resolver failures as `Err`
@@ -63,7 +65,10 @@ pub async fn Fn(
 	// Propagate path resolver failures rather than returning empty PathBuf:
 	// an empty AppDataDir produces paths like URI.joinPath("", "extensions")
 	// that crash VS Code's boot.
-	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
+	let AppDataDir = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		&ApplicationHandle,
+	)
+	.map_err(|E| {
 		format!("nativeHost:getEnvironmentPaths app_data_dir failed: {}", E)
 	})?;
 
@@ -72,6 +77,13 @@ pub async fn Fn(
 	})?;
 
 	let TmpDir = std::env::temp_dir();
+
+	// The renderer's extension scanner must read the same user extension root
+	// Mountain scans. `UserExtensionDirectory` owns the CLI/Lodge/default
+	// precedence and leading `~/` expansion, so reuse it instead of duplicating
+	// the resolution here.
+	let UserExtensionsDirectory =
+		crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::UserExtensionDirectory::Fn();
 
 	// Logs go under {appDataDir}/logs/{sessionTimestamp}/ - same tree as all
 	// other VS Code data, not Tauri's separate app_log_dir(). VS Code requires
@@ -107,6 +119,7 @@ pub async fn Fn(
 	Ok(json!({
 		"builtinExtensionsPath": BuiltinExtensions,
 		"devLog": if DevLogEnvironmentValue.is_empty() { Value::Null } else { json!(DevLogEnvironmentValue) },
+		"extensionsPath": UserExtensionsDirectory.to_string_lossy(),
 		"homeDir": HomeDir.to_string_lossy(),
 		"logsPath": SessionLogRoot.to_string_lossy(),
 		"tmpDir": TmpDir.to_string_lossy(),

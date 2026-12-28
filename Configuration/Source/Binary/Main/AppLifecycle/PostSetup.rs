@@ -48,6 +48,19 @@ pub fn Fn(
 				&PostSetupRoute,
 			);
 
+		// Legacy Electron-compat routes (`Shell=Electron`, `Transport=ElectronIPC`)
+		// have no runnable renderer path: Mountain opens no window for them and
+		// Wind/Sky construct no `ElectronIPC` transport. State that explicitly
+		// instead of implying an Electron host was started.
+		if PostSetupRoute.Shell
+			== crate::Route::Dimension::Shell::Enum::Enum::Electron
+		{
+			dev_log!(
+				"lifecycle",
+				"warn: [Route] Shell=Electron is a legacy Electron-compat label: no Electron runtime is launched, no window is opened and no ElectronIPC renderer transport is constructed; this profile is unsupported at runtime"
+			);
+		}
+
 		#[cfg(feature = "Telemetry")]
 		let PostSetupStart = crate::IPC::DevLog::NowNano::Fn();
 

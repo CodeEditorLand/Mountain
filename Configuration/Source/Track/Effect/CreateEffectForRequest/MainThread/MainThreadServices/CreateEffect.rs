@@ -179,7 +179,7 @@ pub fn Fn<R:Runtime>(
 				if Active {
 					crate::MainThreadWrite!(
 						State.TunnelProvider,
-						Insert("features".to_string(), Features)
+						Insert("features".to_string(), Features.clone())
 					);
 
 					M!(crate::Vine::Client::Dispatch::SendNotification::Fn(
@@ -202,6 +202,40 @@ pub fn Fn<R:Runtime>(
 						State.TunnelProvider,
 						Remove("features")
 					);
+				}
+
+				// Tell the workbench renderer that the extension tunnel
+				// provider appeared or disappeared. The upstream
+				// `MainThreadTunnelService.$setTunnelProvider` lives in the
+				// renderer and normally installs the provider on the
+				// workbench `ITunnelService`; Land routes the ext-host
+				// MainThread call to Mountain instead, so Sky's
+				// `InstallTunnelForwarding` bridge mirrors this state onto
+				// the real `ITunnelService` (`Services.TunnelService`).
+				// Without this event the Ports view and forwarded-port
+				// commands never see an extension tunnel provider and
+				// `tunnel-forwarding` (or any other provider extension)
+				// appears registered to Mountain but inert in the UI.
+				{
+					use tauri::Emitter;
+
+					let Payload = json!({
+						"active": Active,
+						"features": Features,
+					});
+
+					if let Err(Error) = run_time
+						.Environment
+						.ApplicationHandle
+						.emit("sky://tunnel/provider-changed", Payload)
+					{
+						dev_log!(
+							"tunnel",
+							"warn: [MainThreadServices] sky://tunnel/\
+							 provider-changed emit failed: {}",
+							Error
+						);
+					}
 				}
 
 				Ok(json!(null))

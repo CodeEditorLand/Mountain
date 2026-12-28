@@ -17,9 +17,9 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> PathBuf {
 		}
 	}
 
-	ApplicationHandle
-		.path()
-		.app_data_dir()
+	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		ApplicationHandle,
+	)
 		.map(|Dir| Dir.join("Server"))
 		.unwrap_or_else(|_| std::env::temp_dir().join("land-server"))
 }

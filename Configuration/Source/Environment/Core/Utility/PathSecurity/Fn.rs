@@ -65,6 +65,14 @@ pub fn Fn(
 		return Ok(());
 	}
 
+	// Tier 1b: every root `ScanPathConfigure` registered is Land-owned
+	// extension state. This covers portable built-in roots and launch-custom
+	// roots (`Lodge`/`--extensions-dir`, `Probe`/`--extensionDevelopmentPath`,
+	// `Extend`) without re-resolving the launch overrides here.
+	if super::IsRegisteredExtensionScanPath::Fn(ApplicationState, PathToCheck) {
+		return Ok(());
+	}
+
 	if !ApplicationState.Workspace.GetTrustStatus() {
 		return Err(Error_Common::Enum::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),

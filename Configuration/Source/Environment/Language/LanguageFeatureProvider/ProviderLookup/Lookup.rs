@@ -2,6 +2,8 @@
 
 pub mod GetMatchingProvider;
 
+pub mod GetMatchingProviders;
+
 pub mod ProvideRawValue;
 
 pub mod ReconcileLifecycle;

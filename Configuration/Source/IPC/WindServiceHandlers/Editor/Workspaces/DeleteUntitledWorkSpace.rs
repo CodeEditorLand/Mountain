@@ -43,9 +43,10 @@ pub async fn Fn(
 		);
 	}
 
-	let PathResolver = ApplicationHandle.path();
-
-	let AppDataDir = PathResolver.app_data_dir().map_err(|E| {
+	let AppDataDir = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		&ApplicationHandle,
+	)
+	.map_err(|E| {
 		format!("workspaces:deleteUntitledWorkspace app_data_dir: {}", E)
 	})?;
 

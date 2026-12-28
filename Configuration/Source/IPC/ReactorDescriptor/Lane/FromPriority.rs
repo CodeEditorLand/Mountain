@@ -1,8 +1,8 @@
-//! # Descriptor::Lane::FromPriority: map a channel priority lane at compile time
+//! # ReactorDescriptor::Lane::FromPriority: map a channel priority lane at compile time
 
 impl super::Enum {
-	/// Map a channel priority lane one-to-one. `const` so `All::DESCRIPTORS` is
-	/// a `static` slice rather than a lazily built `Vec`.
+	/// Map a channel priority lane one-to-one. `const` so descriptor tables are
+	/// static slices rather than lazily built `Vec`s.
 	pub const fn From_Priority(
 		Priority:Common::IPC::Channel::Priority::Enum,
 	) -> Self {

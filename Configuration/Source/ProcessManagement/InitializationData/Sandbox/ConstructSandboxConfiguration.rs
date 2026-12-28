@@ -47,7 +47,10 @@ pub async fn Fn(
 		}
 	})?;
 
-	let AppDataDir = PathResolver.app_data_dir().map_err(|Error| {
+	let AppDataDir = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		&ApplicationHandle,
+	)
+	.map_err(|Error| {
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
@@ -256,6 +259,12 @@ pub async fn Fn(
 		"version": Product("version", "ProductVersion"),
 	});
 
+	let mut UserEnvironment = env::vars().collect::<HashMap<_,_>>();
+
+	if crate::CLI::LaunchOverrides::Get().DisableExtensions {
+		UserEnvironment.insert("DisableExtensions".to_string(), "1".to_string());
+	}
+
 	Ok(json!({
 		// During rapid startup/restart the "main" webview window may not
 		// exist yet; fall back to its known label instead of panicking.
@@ -272,7 +281,7 @@ pub async fn Fn(
 
 		"logLevel": log::max_level() as i32,
 
-		"userEnv": env::vars().collect::<HashMap<_,_>>(),
+		"userEnv": UserEnvironment,
 
 		// `INativeWindowConfiguration.appRoot` - plain OS filesystem path.
 		// VS Code's `AbstractNativeEnvironmentService.appRoot` returns this

@@ -59,7 +59,33 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	async fn GetWorkSpaceName(
 		&self,
 	) -> Result<Option<String>, Error_Common::Enum> {
-		self.ApplicationState.GetWorkSpaceIdentifier().map(Some)
+		// Prefer the `.code-workspace` file stem (for example `smoketest` for
+		// `smoketest.code-workspace`), matching VS Code's workspace label and
+		// the title the workbench derives from the configuration path.
+		if let Some(ConfigurationPath) =
+			self.ApplicationState.Workspace.GetConfigurationPath()
+		{
+			if let Some(Stem) =
+				ConfigurationPath.file_stem().and_then(|Stem| Stem.to_str())
+			{
+				if !Stem.is_empty() {
+					return Ok(Some(Stem.to_string()));
+				}
+			}
+		}
+
+		// Single-folder mode: the first folder's display name.
+		let Folders = self.ApplicationState.Workspace.GetWorkSpaceFolders();
+
+		if let Some(First) = Folders.first() {
+			let Name = First.GetDisplayName();
+
+			if !Name.is_empty() {
+				return Ok(Some(Name));
+			}
+		}
+
+		Ok(None)
 	}
 
 	/// Gets the path to the workspace configuration file (`.code-workspace`).

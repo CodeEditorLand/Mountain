@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorDomainCommands::Descriptor::Lane: scheduling lane for a command
+//! # ReactorDescriptor::Lane: scheduling lane for a command
 //!
 //! ## Contract
 //!

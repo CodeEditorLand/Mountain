@@ -135,8 +135,10 @@ pub fn Fn(
 				crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench),
 				match Path {
 					"electron-service" =>
-						" (Electron host owns the renderer and ElectronIPC \
-						 transport)",
+						" (legacy Electron-compat label: no Electron runtime \
+						 is launched, no window is opened and no ElectronIPC \
+						 renderer transport is constructed; unsupported at \
+						 runtime)",
 
 					"headless-service" =>
 						" (headless service: Vine gRPC/Cocoon + Air only)",

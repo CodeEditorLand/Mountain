@@ -73,6 +73,15 @@
 /// EmitSkyConfigurationChanged.
 pub mod EmitSkyConfigurationChanged;
 
+/// CaptureSavedConfiguration.
+pub mod CaptureSavedConfiguration;
+
+/// NotifySavedConfiguration.
+pub mod NotifySavedConfiguration;
+
+/// PendingFdConfigurationSave.
+pub mod PendingFdConfigurationSave;
+
 /// UpdateMemoryConfiguration.
 pub mod UpdateMemoryConfiguration;
 

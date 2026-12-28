@@ -1,13 +1,6 @@
 //! # LibraryMountain::IPC::ReactorCommands::Decode::Argument: read one declared argument
 //!
-//! ## Contract
-//!
-//! - `Fn(spec, arguments) -> Option<&Value>`: `Positional(index)` reads
-//!   `arguments.get(index)`; `Named(key)` reads `arguments.first()?.get(key)`.
-//!
-//! ## Limits
-//!
-//! - Named arguments are read from the first argument object only.
+//! Delegates to `ReactorDescriptor::Argument`, the shared argument reader.
 
 /// Reads the raw value for one declared argument, if present.
 pub fn Fn<'a>(
@@ -15,19 +8,9 @@ pub fn Fn<'a>(
 
 	Arguments:&'a [Value],
 ) -> Option<&'a Value> {
-	match Spec.source {
-		ArgSource::Enum::Positional(Index) => Arguments.get(Index),
-
-		ArgSource::Enum::Named(Key) => {
-			Arguments.first().and_then(|Argument| Argument.get(Key))
-		},
-
-		ArgSource::Enum::Field { index, key } => {
-			Arguments.get(index).and_then(|Argument| Argument.get(key))
-		},
-	}
+	crate::IPC::ReactorDescriptor::Argument::Fn(Spec, Arguments)
 }
 
 use serde_json::Value;
 
-use super::super::Descriptor::{ArgSource, ArgSpec};
+use super::super::Descriptor::ArgSpec;

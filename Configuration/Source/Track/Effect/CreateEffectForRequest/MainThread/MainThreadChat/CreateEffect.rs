@@ -19,18 +19,42 @@ pub fn Fn<R:Runtime>(
 				let Handle = KeyAt(&Parameters, 0);
 
 				if !Handle.is_empty() {
+					let ExtensionID = ValueAt(&Parameters, 1);
+					let ID = KeyAt(&Parameters, 2);
+					let Metadata = ValueAt(&Parameters, 3);
+					let DynamicProps = ValueAt(&Parameters, 4);
+
 					crate::MainThreadWrite!(
 						State.Agents,
 						Insert(
 							Handle.clone(),
 							json!({
-								"extensionId": ValueAt(&Parameters, 1),
+								"dynamicProps": DynamicProps.clone(),
+								"extensionId": ExtensionID.clone(),
 								"handle": Handle,
-								"id": KeyAt(&Parameters, 2),
-								"metadata": ValueAt(&Parameters, 3),
+								"id": ID.clone(),
+								"metadata": Metadata.clone(),
 								"registeredAt": NowMillis(),
 							}),
 						)
+					);
+
+					// Mirror the registration onto the workbench
+					// `IChatAgentService` through Sky's `InstallChatAgents`
+					// bridge: the ext host called
+					// `MainThreadChatAgents2.$registerAgent`, which upstream
+					// would route to the renderer; in Land Mountain owns the
+					// MainThread side, so it announces the registration.
+					EmitChatEvent(
+						&run_time,
+						"sky://chat/agent-registered",
+						json!({
+							"dynamicProps": DynamicProps,
+							"extensionId": ExtensionID,
+							"handle": ValueAt(&Parameters, 0),
+							"id": ID,
+							"metadata": Metadata,
+						}),
 					);
 				}
 
@@ -68,6 +92,23 @@ pub fn Fn<R:Runtime>(
 							}
 						})
 					);
+
+					// Forward the merged metadata so the renderer's agent data
+					// reflects `IChatAgentService.updateAgent`.
+					if let Some(Agent) = State.Agents.Get(&Handle) {
+						EmitChatEvent(
+							&run_time,
+							"sky://chat/agent-updated",
+							json!({
+								"handle": ValueAt(&Parameters, 0),
+								"id": Agent.get("id").cloned().unwrap_or(Value::Null),
+								"metadata": Agent
+									.get("metadata")
+									.cloned()
+									.unwrap_or_else(|| json!({})),
+							}),
+						);
+					}
 				}
 
 				Ok(json!(null))
@@ -90,6 +131,15 @@ pub fn Fn<R:Runtime>(
 				crate::MainThreadWrite!(
 					State.AgentCompletionsProviders,
 					Remove(&Handle)
+				);
+
+				// Drop the renderer registration as well so a participant that
+				// was disposed in the extension host disappears from the
+				// workbench chat UI.
+				EmitChatEvent(
+					&run_time,
+					"sky://chat/agent-unregistered",
+					json!({ "handle": ValueAt(&Parameters, 0) }),
 				);
 
 				Ok(json!(null))
@@ -1199,15 +1249,31 @@ pub fn Fn<R:Runtime>(
 				let RequestID = KeyAt(&Parameters, 0);
 
 				if !RequestID.is_empty() {
+					let ResolveID = ValueAt(&Parameters, 1);
+					let Resolved = ValueAt(&Parameters, 2);
+
 					crate::MainThreadWrite!(
 						State.DebugEvents,
 						Append(
 							format!("anchor:{}", RequestID),
 							json!({
-								"resolveId": ValueAt(&Parameters, 1),
-								"resolved": ValueAt(&Parameters, 2),
+								"resolveId": ResolveID.clone(),
+								"resolved": Resolved.clone(),
 							}),
 						)
+					);
+
+					// Let the renderer resolve the inline-reference anchor on
+					// its response model, matching upstream
+					// `MainThreadChatAgents2.$handleAnchorResolve`.
+					EmitChatEvent(
+						&run_time,
+						"sky://chat/anchor-resolve",
+						json!({
+							"anchor": Resolved,
+							"handle": ResolveID,
+							"requestId": RequestID,
+						}),
 					);
 				}
 
@@ -1227,12 +1293,27 @@ pub fn Fn<R:Runtime>(
 				let RequestID = KeyAt(&Parameters, 0);
 
 				if !RequestID.is_empty() {
+					let Chunks = ValueAt(&Parameters, 1);
+
 					crate::MainThreadWrite!(
 						State.DebugEvents,
 						Append(
 							format!("progress:{}", RequestID),
-							json!({ "chunks": ValueAt(&Parameters, 1) }),
+							json!({ "chunks": Chunks.clone() }),
 						)
+					);
+
+					// Stream the ext host's `$handleProgressChunk` chunks to
+					// the renderer so Sky's `InstallChatAgents` bridge can feed
+					// them into the pending `IChatAgentImplementation.invoke`
+					// progress callback.
+					EmitChatEvent(
+						&run_time,
+						"sky://chat/progress",
+						json!({
+							"chunks": Chunks,
+							"requestId": RequestID,
+						}),
 					);
 				}
 
@@ -1261,6 +1342,16 @@ pub fn Fn<R:Runtime>(
 								"sessionResource": ValueAt(&Parameters, 1),
 							}),
 						)
+					);
+
+					EmitChatEvent(
+						&run_time,
+						"sky://chat/progress-complete",
+						json!({
+							"kind": ValueAt(&Parameters, 2),
+							"requestId": Handle,
+							"sessionResource": ValueAt(&Parameters, 1),
+						}),
 					);
 				}
 
@@ -1399,6 +1490,7 @@ use super::{
 		NowMillis::Fn as NowMillis,
 		ValueAt::Fn as ValueAt,
 	},
+	EmitChatEvent::Fn as EmitChatEvent,
 	PromptFiles::{
 		EnsurePromptFileResources::Fn as EnsurePromptFileResources,
 		NotifyPromptFileChange::Fn as NotifyPromptFileChange,

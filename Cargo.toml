@@ -270,6 +270,9 @@ ReactorBackend = [
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
+	"ReactorSCMReplay",
+	"ReactorNotificationProgress",
+	"ReactorGitProcess",
 	"ReactorBuild",
 ]
 

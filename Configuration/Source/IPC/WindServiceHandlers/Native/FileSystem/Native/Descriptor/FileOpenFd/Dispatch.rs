@@ -12,3 +12,5 @@
 //! own.
 
 pub mod Fn;
+
+pub mod ShouldTruncate;

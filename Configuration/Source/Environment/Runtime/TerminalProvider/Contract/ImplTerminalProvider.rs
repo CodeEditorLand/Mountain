@@ -271,8 +271,14 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let PtySystem = NativePtySystem::default();
 
-		let PtyPair =
-			PtySystem.openpty(PtySize::default()).map_err(|Error| {
+		let PtyPair = PtySystem
+			.openpty(PtySize {
+				cols:TerminalState.Columns,
+				pixel_height:0,
+				pixel_width:0,
+				rows:TerminalState.Rows,
+			})
+			.map_err(|Error| {
 				Error_Common::Enum::IPCError {
 					Description:format!("Failed to open PTY: {}", Error),
 				}
@@ -297,18 +303,22 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// clean, the same way VS Code's upstream ptyService filters them
 		// before spawning shells (ptyService.ts § `getEnvironment`).
 		let mut MergedEnvironment:std::collections::HashMap<String, String> =
-			std::env::vars()
-				.filter(|(Key, _)| {
-					!Key.starts_with("VSCODE_") && !Key.starts_with("ELECTRON_")
-				})
-				.collect();
+			std::collections::HashMap::new();
+
+		for (Key, Val) in std::env::vars() {
+			if Key.starts_with("VSCODE_") || Key.starts_with("ELECTRON_") {
+				continue;
+			}
+
+			SetEnvironmentVariable(&mut MergedEnvironment, &Key, &Val);
+		}
 
 		// Terminal identity keys upstream's workbench adds before the pty
 		// host spawns the shell (`addTerminalEnvironmentKeys`). A
 		// GUI-launched Mountain inherits neither from its launcher.
-		MergedEnvironment.insert("TERM_PROGRAM".into(), "vscode".into());
+		SetEnvironmentVariable(&mut MergedEnvironment, "TERM_PROGRAM", "vscode");
 
-		MergedEnvironment.insert("COLORTERM".into(), "truecolor".into());
+		SetEnvironmentVariable(&mut MergedEnvironment, "COLORTERM", "truecolor");
 
 		// Apply every extension's registered EnvironmentVariableCollection
 		// mutations BEFORE shell integration so the integration's env
@@ -318,6 +328,28 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			&mut MergedEnvironment,
 		);
 
+		// Extension collections insert into their own map and may add a
+		// case-variant of an inherited name (`PATH` next to `Path`). Fold the
+		// map back into a single entry per variable (sorted so the outcome
+		// does not depend on HashMap iteration order) before later layers run.
+		let mut MergedEnvironment = {
+			let mut Normalized:std::collections::HashMap<String, String> =
+				std::collections::HashMap::new();
+
+			let mut ExistingNames:Vec<&str> =
+				MergedEnvironment.keys().map(String::as_str).collect();
+
+			ExistingNames.sort_unstable();
+
+			for Key in ExistingNames {
+				if let Some(Val) = MergedEnvironment.get(Key) {
+					SetEnvironmentVariable(&mut Normalized, Key, Val);
+				}
+			}
+
+			Normalized
+		};
+
 		// Match upstream's pty host (`node-pty` `name: 'xterm-256color'`):
 		// TERM in Mountain's own environment is whatever launched the app
 		// (often `dumb` from a supervisor or agent shell). A `dumb`
@@ -326,7 +358,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// user sees as two prompts on terminal startup. Give the shell a
 		// capable terminal type on Unix.
 		if !Hosted::Platform::Is_Windows::Const {
-			MergedEnvironment.insert("TERM".into(), "xterm-256color".into());
+			SetEnvironmentVariable(&mut MergedEnvironment, "TERM", "xterm-256color");
 		}
 
 		// Apply shell integration injection (OSC 633 command tracking).
@@ -353,7 +385,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		match ShellIntegration {
 			Some(Injection) => {
 				for (Key, Val) in Injection.EnvironmentVariables {
-					MergedEnvironment.insert(Key, Val);
+					SetEnvironmentVariable(&mut MergedEnvironment, &Key, &Val);
 				}
 
 				// Prepend-args come before any user-supplied args (rare but
@@ -382,8 +414,13 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			rand::random::<u64>()
 		);
 
-		MergedEnvironment
-			.insert("VSCODE_NONCE".into(), ShellIntegrationNonce.clone());
+		TerminalState.ShellIntegrationNonce = ShellIntegrationNonce.clone();
+
+		SetEnvironmentVariable(
+			&mut MergedEnvironment,
+			"VSCODE_NONCE",
+			&ShellIntegrationNonce,
+		);
 
 		// Apply per-terminal environment overrides from the launch options
 		// (`env` in VS Code's `IShellLaunchConfig`, e.g. task-provided
@@ -394,12 +431,18 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			for (Key, Value) in Variables {
 				match Value {
 					Some(Text) => {
-						MergedEnvironment
-							.insert(Key.to_string(), Text.to_string());
+						SetEnvironmentVariable(
+							&mut MergedEnvironment,
+							Key.as_str(),
+							Text.as_str(),
+						);
 					},
 
 					None => {
-						MergedEnvironment.remove(Key);
+						RemoveEnvironmentVariable(
+							&mut MergedEnvironment,
+							Key.as_str(),
+						);
 
 						Command.env_remove(Key.as_str());
 					},
@@ -408,9 +451,18 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 
 		// Apply the merged env to the child process. `portable-pty`'s
-		// CommandBuilder doesn't have `envs(IntoIterator)`, so iterate.
-		for (Key, Val) in &MergedEnvironment {
-			Command.env(Key, Val);
+		// CommandBuilder doesn't have `envs(IntoIterator)`, so iterate in a
+		// deterministic (sorted) order; names are already unique
+		// case-insensitively on Windows via SetEnvironmentVariable.
+		let mut EnvironmentNames:Vec<&str> =
+			MergedEnvironment.keys().map(String::as_str).collect();
+
+		EnvironmentNames.sort_unstable();
+
+		for Key in EnvironmentNames {
+			if let Some(Val) = MergedEnvironment.get(Key) {
+				Command.env(Key, Val);
+			}
 		}
 
 		match &TerminalState.CurrentWorkingDirectory {
@@ -1468,6 +1520,32 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			Rows
 		);
 
+		// Keep the last dimensions on the terminal state so reattach replay
+		// and cross-session revival restore output at the live size.
+		if let Some(mut Updated) = self
+			.ApplicationState
+			.Feature
+			.Terminals
+			.ReadTerminal(TerminalID, Clone::clone)
+		{
+			Updated.Columns = Columns;
+
+			Updated.Rows = Rows;
+
+			#[cfg(not(feature = "ReactorTerminalState"))]
+			self.ApplicationState
+				.Feature
+				.Terminals
+				.AddOrUpdate(TerminalID, Updated);
+
+			#[cfg(feature = "ReactorTerminalState")]
+			self.ApplicationState
+				.Feature
+				.Terminals
+				.AddOrUpdate(TerminalID, Updated)
+				.await;
+		}
+
 		Ok(())
 	}
 
@@ -1629,6 +1707,35 @@ fn HasCommandArguments(Arguments:&[String]) -> bool {
 		) || Lower.starts_with("-command:")
 			|| Lower.starts_with("-file:")
 	})
+}
+
+/// Inserts an environment variable into a process environment map. Windows
+/// variable names are case-insensitive, so an existing entry whose name
+/// differs only by ASCII case (`Path` vs `PATH`) is replaced rather than kept
+/// as a second key. Otherwise `portable-pty` (which folds names on Windows and
+/// keeps the last write) would receive two values for the same variable in
+/// unspecified order and the child's effective PATH could change per launch.
+fn SetEnvironmentVariable(
+	Environment:&mut std::collections::HashMap<String, String>,
+	Key:&str,
+	Value:&str,
+) {
+	RemoveEnvironmentVariable(Environment, Key);
+
+	Environment.insert(Key.to_string(), Value.to_string());
+}
+
+/// Removes an environment variable from a process environment map, matching
+/// names ASCII-case-insensitively on Windows.
+fn RemoveEnvironmentVariable(
+	Environment:&mut std::collections::HashMap<String, String>,
+	Key:&str,
+) {
+	if Hosted::Platform::Is_Windows::Const {
+		Environment.retain(|Existing, _| !Existing.eq_ignore_ascii_case(Key));
+	} else {
+		Environment.remove(Key);
+	}
 }
 
 /// Splits a Windows-style command line string into argv tokens, honouring
@@ -1852,5 +1959,49 @@ mod TerminalFanoutPayloadTests {
 			TerminalProcessDataPayload(42, DataString),
 			json!([42, "hello"])
 		);
+	}
+}
+
+#[cfg(test)]
+mod EnvironmentMergeTests {
+	use super::{RemoveEnvironmentVariable, SetEnvironmentVariable};
+
+	#[test]
+	fn SetEnvironmentVariableCollapsesCaseVariantsOnWindows() {
+		let mut Environment = std::collections::HashMap::new();
+
+		SetEnvironmentVariable(&mut Environment, "Path", "full");
+
+		SetEnvironmentVariable(&mut Environment, "PATH", "reduced");
+
+		if Hosted::Platform::Is_Windows::Const {
+			assert_eq!(Environment.len(), 1);
+
+			assert_eq!(
+				Environment.get("PATH").map(String::as_str),
+				Some("reduced")
+			);
+
+			assert_eq!(Environment.get("Path"), None);
+		} else {
+			assert_eq!(Environment.len(), 2);
+		}
+	}
+
+	#[test]
+	fn RemoveEnvironmentVariableMatchesEveryCaseVariantOnWindows() {
+		let mut Environment = std::collections::HashMap::new();
+
+		Environment.insert("Path".to_string(), "full".to_string());
+
+		Environment.insert("PATH".to_string(), "reduced".to_string());
+
+		RemoveEnvironmentVariable(&mut Environment, "path");
+
+		if Hosted::Platform::Is_Windows::Const {
+			assert!(Environment.is_empty());
+		} else {
+			assert_eq!(Environment.len(), 2);
+		}
 	}
 }

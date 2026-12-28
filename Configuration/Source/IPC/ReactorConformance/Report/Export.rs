@@ -4,9 +4,11 @@
 //!
 //! - `Of(Report)` renders a deterministic, pretty-printed JSON manifest from
 //!   `Report.certificates()` and the exact surfaces derived from that report.
-//!   Certificates are sorted by `(surface, family)`; exact surfaces and
-//!   families are sorted unique; equal reports therefore render byte-identical
-//!   text.
+//!   `Report::certificates()` already yields one canonical group per ASCII
+//!   case-insensitive `(surface, family)` pair, with every spelling's checks
+//!   summed into the group; certificates are sorted by `(surface, family)`;
+//!   exact surfaces and families are sorted unique; equal reports therefore
+//!   render byte-identical text.
 //! - `JSON()` renders `Of(Report::Current())`.
 //! - `Exact_Surfaces(Report)` returns the sorted unique surfaces whose fidelity
 //!   in `Report` is `Exact`.
@@ -30,10 +32,11 @@
 //!   `families`, derived from the arrays below and never hand-maintained.
 //! - `families`: sorted unique certificate families.
 //! - `exactSurfaces`: sorted unique surfaces whose fidelity is `Exact`.
-//! - `certificates`: one object per actual `(surface, family)` certificate in
-//!   ascending `(surface, family)` order with `surface`, `family`, `suite`,
-//!   `oracle`, `fidelity`, `exact`, `checks`, `passed`, `failed`, `unsupported`
-//!   and `gaps`.
+//! - `certificates`: one object per canonical `(surface, family)` certificate
+//!   (ASCII case-insensitive identity, canonical spelling = smallest raw
+//!   spelling in the group) in ascending `(surface, family)` order with
+//!   `surface`, `family`, `suite`, `oracle`, `fidelity`, `exact`, `checks`,
+//!   `passed`, `failed`, `unsupported` and `gaps`.
 //!
 //! ## Refreshing the committed manifest
 //!

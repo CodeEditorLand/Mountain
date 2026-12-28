@@ -46,7 +46,29 @@ pub async fn Fn(
 	// `Rest::Extensions` writes a single JSON blob during `Rest server`, and
 	// the build bundles it to `Target/debug/extensions.manifest.json`.
 	// Loading it avoids the disk scan and cuts ~1200 ms from boot.
-	match std::env::current_exe() {
+	//
+	// The cache is a build-time snapshot of the default built-in and user
+	// roots. It cannot describe a launch that customises the extension roots
+	// (`--extensions-dir`/`Lodge`, `--extensionDevelopmentPath`/`Probe`,
+	// `Extend`, `Ship` or `Skip`): its non-builtin rows point at the build
+	// machine's profile (or omit the custom root entirely), so hydrating it
+	// would leak the default user directory into an isolated profile and
+	// leave custom extensions out of `ScannedExtensions` - and therefore out
+	// of `CocoonInitData.json`. Skip the cache for those launches and run the
+	// live scan over exactly the roots `ScanPathConfigure` registered.
+	let UsePrebakedCache = !crate::ExtensionManagement::Scanner::Scan::Policy::HasCustomExtensionScanPath::Fn();
+
+	if !UsePrebakedCache {
+		dev_log!(
+			"extensions",
+			"[ExtensionScanner] Custom extension scan path override active; \
+			 skipping pre-baked manifest cache and scanning configured paths \
+			 live"
+		);
+	}
+
+	match UsePrebakedCache {
+		true => match std::env::current_exe() {
 		Ok(ExecutablePath) => {
 			match ExecutablePath.parent() {
 				Some(BinaryDir) => {
@@ -384,6 +406,9 @@ pub async fn Fn(
 		},
 
 		Err(_) => {},
+		},
+
+		false => {},
 	}
 
 	let ScanPaths:Vec<PathBuf> = _State.Registry.GetExtensionScanPaths();

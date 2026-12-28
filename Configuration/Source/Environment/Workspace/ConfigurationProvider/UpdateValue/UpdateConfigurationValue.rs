@@ -60,10 +60,9 @@ pub(crate) async fn Fn(
 		// settings sync is on (UserLocal stays per-machine, User syncs);
 		// Land has no sync backend, so the distinction is moot.
 		Target::Enum::UserLocal | Target::Enum::User => {
-			Environment
-				.ApplicationHandle
-				.path()
-				.app_config_dir()
+			crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
+				&Environment.ApplicationHandle,
+			)
 				.map(|p| p.join("settings.json"))
 				.map_err(|error| {
 					Error_Common::Enum::ConfigurationLoad {

@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(InitialFolders, Route) -> Option<Prepared::Struct>`: hydrates
-//!   telemetry env, initializes the Mountain telemetry tier, builds
-//!   ApplicationState::default(), seeds workspace folders from the CLI folders,
-//!   creates the shared state Arc and Echo scheduler, selects the localhost
-//!   port and builds its URL.
+//! - `Fn(InitialFolders, WorkSpaceConfigurationPath, Route) ->
+//!   Option<Prepared::Struct>`: hydrates telemetry env, initializes the
+//!   Mountain telemetry tier, builds ApplicationState::default(), resolves the
+//!   launch workspace through `CLIParse::Fn`, seeds either the parsed
+//!   `.code-workspace` folders plus configuration path or the single-folder
+//!   directory list, publishes the initial window query, creates the shared
+//!   state Arc and Echo scheduler, selects the localhost port and builds its
+//!   URL.
 //! - Refuses a missing free port by logging and returning None.
 //!
 //! ## Limits
@@ -16,6 +19,8 @@
 /// Builds state and workspace, scheduler, port and localhost URL.
 pub async fn Fn(
 	InitialFolders:Vec<std::path::PathBuf>,
+
+	WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
 
 	Route:crate::Route::Record::Struct,
 ) -> Option<super::Prepared::Struct> {
@@ -47,26 +52,87 @@ pub async fn Fn(
 	// -------------------------------------------------------------------
 	// [Boot] [Workspace] Seed initial workspace folders so every extension
 	// that calls `vscode.workspace.findFiles(...)` at activation has
-	// something to walk. Precedence: --folder flags -> positional dirs ->
-	// Open env -> RecentlyOpened -> CWD walk-up -> HOME. See
-	// CLIParse::Fn.
+	// something to walk. Precedence: --Workspace -> --Folder flags -> Open
+	// env -> RecentlyOpened -> CWD walk-up -> HOME. A `.code-workspace` file
+	// opens multi-root mode: its parsed folders seed state and its path is
+	// recorded as the workspace configuration path so the renderer and
+	// extension host receive the same workspace identity. See CLIParse::Fn.
 	// -------------------------------------------------------------------
 	{
-		let InitialFolderPaths =
-			crate::Binary::Initialize::CLIParse::Fn(InitialFolders);
+		use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
 
-		// Publish the resolved first folder for `WindowBuild`'s initial URL
-		// (`?folder=`), so every workbench route (including Embedded/Minimal)
-		// boots directly into the same workspace state was seeded with.
-		// `CLIParse` already applies CLI -> `Open` env -> recent -> CWD ->
-		// HOME, so an explicit user-opened folder still wins over the recent
-		// list.
-		#[cfg(feature = "RouteWindow")]
-		crate::Binary::Build::Builder::WindowBuild::FolderQuery::SetInitialFolder(
-			InitialFolderPaths.first().cloned(),
+		let Launch = crate::Binary::Initialize::CLIParse::Fn(
+			InitialFolders,
+			WorkSpaceConfigurationPath,
 		);
 
-		if InitialFolderPaths.is_empty() {
+		// Publish the resolved launch target for `WindowBuild`'s initial URL
+		// (`?workspace=` for multi-root, `?folder=` otherwise), so every
+		// workbench route (including Embedded/Minimal) boots directly into the
+		// same workspace state was seeded with. `CLIParse` already applies the
+		// full precedence, so explicit user input still wins over the recent
+		// list.
+		#[cfg(feature = "RouteWindow")]
+		crate::Binary::Build::Builder::WindowBuild::FolderQuery::SetInitialWorkspace(
+			Launch.WorkspaceFile.clone(),
+			Launch.Folders.first().cloned(),
+		);
+
+		if let Some(WorkspaceFile) = Launch.WorkspaceFile.as_ref() {
+			// Record the configuration file before replacing folders so the
+			// workspace identifier, memento path and extension-host init data
+			// all derive from the `.code-workspace` path.
+			#[cfg(not(feature = "ReactorWorkspaceState"))]
+			AppState.Workspace.SetConfigurationPath(Some(WorkspaceFile.clone()));
+
+			#[cfg(feature = "ReactorWorkspaceState")]
+			AppState
+				.Workspace
+				.SetConfigurationPath(Some(WorkspaceFile.clone()))
+				.await;
+
+			let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
+
+			for Folder in Launch.WorkspaceFolders.iter() {
+				match WorkSpaceFolderStateDTO::New(
+					Folder.URI.clone(),
+					Folder.Name.clone(),
+					Folder.Index,
+				) {
+					Ok(DTO) => Folders.push(DTO),
+
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [Boot] [Workspace] Failed to build \
+							 workspace folder DTO for {}: {}",
+							Folder.URI,
+							Error
+						);
+					},
+				}
+			}
+
+			if !Folders.is_empty() {
+				#[cfg(not(feature = "ReactorWorkspaceState"))]
+				AppState.Workspace.SetWorkSpaceFolders(Folders);
+
+				#[cfg(feature = "ReactorWorkspaceState")]
+				AppState.Workspace.SetWorkSpaceFolders(Folders).await;
+			}
+
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Workspace] Seeded workspace '{}' from {} with {} \
+				 folder(s).",
+				Launch
+					.WorkspaceName
+					.as_deref()
+					.unwrap_or("Workspace"),
+				WorkspaceFile.display(),
+				Launch.WorkspaceFolders.len()
+			);
+		} else if Launch.Folders.is_empty() {
 			dev_log!(
 				"lifecycle",
 				"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
@@ -74,7 +140,7 @@ pub async fn Fn(
 		} else {
 			let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
-			for (Index, Path) in InitialFolderPaths.iter().enumerate() {
+			for (Index, Path) in Launch.Folders.iter().enumerate() {
 				match WorkSpaceFolderStateDTO::New(
 					M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
 						dev_log!(
@@ -104,8 +170,6 @@ pub async fn Fn(
 				}
 			}
 
-			use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-
 			if !Folders.is_empty() {
 				// Seed state directly; Cocoon is not yet spawned at this
 				// point, so there is no sidecar to notify. The initial
@@ -121,7 +185,7 @@ pub async fn Fn(
 				dev_log!(
 					"lifecycle",
 					"[Boot] [Workspace] Seeded {} workspace folder(s).",
-					InitialFolderPaths.len()
+					Launch.Folders.len()
 				);
 			}
 		}

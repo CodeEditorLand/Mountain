@@ -73,7 +73,9 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 
 	// Verify the app data directory is accessible.
 
-	let DataPath = match Environment.ApplicationHandle.path().app_data_dir() {
+	let DataPath = match crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+		&Environment.ApplicationHandle,
+	) {
 		Ok(P) => {
 			dev_log!("lifecycle", "[StateBuild] App data dir: {}", P.display());
 

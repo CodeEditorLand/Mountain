@@ -56,12 +56,44 @@ pub async fn Fn(
 		Ok(true) => {},
 	}
 
-	let TopLevelEntries = M!(Take_Ok_Or(
-		RunTime.Run(ReadDirectory(DirectoryPath.clone())).await,
-		entries,
-		_,
-		return Ok(Vec::new())
-	));
+	let TopLevelEntries = match RunTime
+		.Run(ReadDirectory(DirectoryPath.clone()))
+		.await
+	{
+		Ok(Entries) => Entries,
+
+		Err(Error) => {
+			// The runtime read runs through `PathSecurity` and the Echo
+			// scheduler. A permission rejection (for example a packaged
+			// built-in root missing from the trusted bundle table) or an
+			// unavailable runtime must not silently turn a real extension root
+			// into zero extensions: log it and read the configured Land-owned
+			// scan root directly.
+			dev_log!(
+				"extensions",
+				"warn: [ExtensionScanner] Runtime read of directory '{}' \
+				 failed ({}); falling back to std::fs",
+				DirectoryPath.display(),
+				Error
+			);
+
+			match ReadDirectoryFromDisk(&DirectoryPath).await {
+				Ok(Entries) => Entries,
+
+				Err(FallbackError) => {
+					dev_log!(
+						"extensions",
+						"warn: [ExtensionScanner] Could not read directory \
+						 '{}': {} - skipping",
+						DirectoryPath.display(),
+						FallbackError
+					);
+
+					return Ok(Vec::new());
+				},
+			}
+		},
+	};
 
 	dev_log!(
 		"extensions",
@@ -119,8 +151,50 @@ pub async fn Fn(
 				PotentialExtensionPath.display()
 			);
 
-			match RunTime.Run(ReadFile(PackageJSONPath.clone())).await {
-				Ok(PackageJSONContent) => {
+			let PackageJSONContent = match RunTime
+				.Run(ReadFile(PackageJSONPath.clone()))
+				.await
+			{
+				Ok(Content) => Some(Content),
+
+				Err(Error) => {
+					dev_log!(
+						"extensions",
+						"warn: [ExtensionScanner] Runtime read of package.json \
+						 at '{}' failed ({}); falling back to std::fs",
+						PackageJSONPath.display(),
+						Error
+					);
+
+					match tokio::fs::read(&PackageJSONPath).await {
+						Ok(Content) => Some(Content),
+
+						Err(FallbackError) => {
+							missing_package_json += 1;
+
+							dev_log!(
+								"extensions",
+								"warn: [ExtensionScanner] Could not read \
+								 package.json at '{}': {}",
+								PackageJSONPath.display(),
+								FallbackError
+							);
+
+							dev_log!(
+								"ext-scan",
+								"[ExtScan] skip path={} \
+								 reason=no-package-json err={}",
+								PotentialExtensionPath.display(),
+								FallbackError
+							);
+
+							None
+						},
+					}
+				},
+			};
+
+			if let Some(PackageJSONContent) = PackageJSONContent {
 					// Parse to a dynamic JSON value first so we can resolve
 					// VS Code NLS placeholders (`%key%` strings referencing
 					// `package.nls.json` entries) across every typed field.
@@ -311,26 +385,6 @@ pub async fn Fn(
 							);
 						},
 					}
-				},
-
-				Err(error) => {
-					missing_package_json += 1;
-
-					dev_log!(
-						"extensions",
-						"warn: [ExtensionScanner] Could not read package.json \
-						 at '{}': {}",
-						PackageJSONPath.display(),
-						error
-					);
-
-					dev_log!(
-						"ext-scan",
-						"[ExtScan] skip path={} reason=no-package-json err={}",
-						PotentialExtensionPath.display(),
-						error
-					);
-				},
 			}
 		}
 	}
@@ -401,6 +455,43 @@ pub async fn Fn(
 	);
 
 	Ok(FoundExtensions)
+}
+
+/// Reads a configured extension root directly from disk. Used only as a
+/// fallback when the runtime effect path cannot read the Land-owned scan root.
+async fn ReadDirectoryFromDisk(
+	DirectoryPath:&std::path::Path,
+) -> std::io::Result<Vec<(String, Type::Enum)>> {
+	let mut Reader = tokio::fs::read_dir(DirectoryPath).await?;
+
+	let mut Entries = Vec::new();
+
+	while let Some(Entry) = Reader.next_entry().await? {
+		let FileType = match Entry.file_type().await {
+			Ok(FileType) => {
+				if FileType.is_symlink() {
+					Type::Enum::SymbolicLink
+				} else if FileType.is_dir() {
+					Type::Enum::Directory
+				} else if FileType.is_file() {
+					Type::Enum::File
+				} else {
+					Type::Enum::Unknown
+				}
+			},
+
+			Err(_) => Type::Enum::Unknown,
+		};
+
+		Entries.push((
+			Entry.file_name().to_string_lossy().into_owned(),
+			FileType,
+		));
+	}
+
+	Entries.sort_by(|A, B| A.0.cmp(&B.0));
+
+	Ok(Entries)
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};

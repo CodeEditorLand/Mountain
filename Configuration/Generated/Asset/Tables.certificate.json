@@ -3,9 +3,9 @@
   "Machine": "land-derivation/1",
   "Domain": "Maintain.AssetTables",
   "Generator": "Maintain AssetTables",
-  "Version": "asset-tables/1",
-  "Input": "b47cd3e5081fc8e2276c6808242e3e5a738a2e990bc1fcc121875d5a75cd462e",
-  "Key": "b47cd3e5081fc8e2276c6808242e3e5a738a2e990bc1fcc121875d5a75cd462e",
+  "Version": "asset-tables/2",
+  "Input": "2a37dbfbbf3dbede343fe639c55fbd14d4458f6410213467e82ec3d76a7e4673",
+  "Key": "2a37dbfbbf3dbede343fe639c55fbd14d4458f6410213467e82ec3d76a7e4673",
   "Dependencies": [],
   "Stages": [],
   "Inputs": [
@@ -82,12 +82,6 @@
       "Bytes": 159
     },
     {
-      "Path": "Dependency/Microsoft/Dependency/Editor/extensions/vscode-colorize-tests/package.nls.json",
-      "Kind": "Missing",
-      "SHA256": "",
-      "Bytes": 0
-    },
-    {
       "Path": "Dependency/Microsoft/Dependency/Editor/extensions/theme-modern-icons/package.nls.json",
       "Kind": "File",
       "SHA256": "446f77e81ed0c289ebfbc38a3ca230cca1acc97257c68dabd5d21aba4ed60989",
@@ -142,6 +136,9 @@
   "Regen": "cargo run -q -p Maintain -- AssetTables",
   "Policy": "CheckedIn",
   "Metadata": {
+    "AbsentOptionalInputs": [
+      "Dependency/Microsoft/Dependency/Editor/extensions/vscode-colorize-tests/package.nls.json"
+    ],
     "Counts": {
       "MIME": 24,
       "Themes": 24,

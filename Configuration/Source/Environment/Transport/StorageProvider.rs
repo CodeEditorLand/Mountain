@@ -11,10 +11,11 @@
 //!   and the encoded value (at most 10 MB), updates the map, queues a debounced
 //!   write, and emits `sky://storage/changed` with `{ scope, key, deleted,
 //!   value }`; `value` is the unsealed value for an update and `null` for a
-//!   delete. A non-deleted global-scope update also sends the ext host
-//!   `ExtHostStorage$acceptValue` (`{ shared: true, key, value }`, `value`
-//!   being the raw JSON text of the changed value) so `onDidChangeStorage`
-//!   fires for the extension memento whose id is `key`.
+//!   delete. A non-deleted global-scope update for a watched shared extension
+//!   id also sends the ext host `ExtHostStorage$acceptValue` (`{ shared: true,
+//!   key, value }`, `value` being the raw JSON text of the extension's memento
+//!   map) so `onDidChangeStorage` fires for that extension. Ordinary workbench
+//!   storage keys are not broadcast.
 //! - `GetAllStorage(<IsGlobal>) -> Result<Value, Error_Common::Enum>` /
 //!   `SetAllStorage(<IsGlobal>, <State>) -> Result<(), Error_Common::Enum>`:
 //!   read or replace the whole map (opening sealed/compressed/expiring values
@@ -138,6 +139,8 @@ pub mod Sealing;
 pub mod Sync;
 
 pub mod Validation;
+
+pub mod WatchExtensionStorage;
 
 #[cfg(test)]
 mod Test;

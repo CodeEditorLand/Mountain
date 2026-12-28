@@ -45,10 +45,12 @@ fn Fn() {
 		let Ran =
 			std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
 
+		let RanInUpdate = std::sync::Arc::clone(&Ran);
+
 		assert!(
 			!State
 				.UpdateRuntime("missing", move |Runtime| {
-					std::sync::Arc::clone(&Ran)
+					RanInUpdate
 						.store(true, std::sync::atomic::Ordering::SeqCst);
 
 					Runtime.Paused = true;

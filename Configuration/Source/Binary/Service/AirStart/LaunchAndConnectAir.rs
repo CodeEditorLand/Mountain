@@ -5,6 +5,10 @@
 //! - `Fn(ApplicationHandle, Environment) -> Result<(), String>`: resolves the
 //!   Air binary, spawns it detached, drains its output, reaps the child and
 //!   connects via Vine as air-main.
+//! - The spawn publishes `LAND_REACTOR_INDEXING=1` when this Mountain was
+//!   compiled with the `ReactorBackend` plan umbrella and `0` otherwise, so a
+//!   Reactor profile runs the Air `ReactorIndexer` when the sidecar carries
+//!   `ReactorIndexing`, while base profiles always select Air's legacy path.
 //!
 //! ## Limits
 //!
@@ -54,6 +58,15 @@ pub(super) async fn Fn(
 			Candidate.exists().then_some(Candidate)
 		})
 		.or_else(|| {
+			// The workspace build places `Air[.exe]` beside `Mountain[.exe]`
+			// in the shared `Target/<profile>` directory.
+			let ExeDir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+
+			let Candidate = ExeDir.join(AirName);
+
+			Candidate.exists().then_some(Candidate)
+		})
+		.or_else(|| {
 			// Mountain exe lives at Element/Mountain/Target/<profile>/<name>;
 			// hop to the sibling element: Element/Air/Target/<profile>/Air.
 			let ExeDir = std::env::current_exe().ok()?.parent()?.to_path_buf();
@@ -94,6 +107,15 @@ pub(super) async fn Fn(
 		crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath)
 			.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
 			.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
+			// The Air daemon is a separate binary: its `ReactorIndexing`
+			// feature compiles both paths and this runtime gate selects the
+			// single-owner actor. Mountain's ReactorBackend plan is the
+			// profile/tier authority; base profiles keep the legacy path even
+			// when a previously built Air binary carries the feature.
+			.env(
+				"LAND_REACTOR_INDEXING",
+				if cfg!(feature = "ReactorBackend") { "1" } else { "0" },
+			)
 			// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 			// `AIR_` + `grpc.bind_address`); `AirgRPCAddress` above is kept
 			// for the AirClient-side convention.

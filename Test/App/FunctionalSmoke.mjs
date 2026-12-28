@@ -748,6 +748,28 @@ function terminalBuffer(instanceId) {
   return repl.evalFn(id => { const t = globalThis.__CEL_SERVICES__.Terminal; const inst = (t.instances || []).find(i => i.instanceId === id) || t.activeInstance; if (!inst) return { none: true }; let buf = null; try { const b = inst.xterm && inst.xterm.buffer ? inst.xterm.buffer.active : null; if (b) { const lines = []; for (let k = 0; k < b.length; k++) { const s = b.getLine(k)?.translateToString(true) || ''; if (s.trim()) lines.push(s); } buf = { length: b.length, cursorX: b.cursorX, cursorY: b.cursorY, nonBlank: lines.length, lines: lines.slice(-15) }; } } catch (e) { buf = { error: String(e) }; } return { id: inst.instanceId, title: inst.title, pid: inst.processId ?? null, exitCode: inst.exitCode ?? null, buffer: buf }; }, instanceId);
 }
 
+// Normalize xterm hard-wrapped buffer rows into one logical text stream, then
+// distinguish the typed `echo <marker>` command from the executed output
+// (the marker printed again after the command). A wrapped typed echo alone
+// must not satisfy the check: shell output or an output line plus fresh prompt is required.
+function terminalMarkerEvidence(lines, marker) {
+  const bufferLines = Array.isArray(lines) ? lines.map(line => String(line ?? '')) : [];
+  const joined = bufferLines.join('');
+  const countOccurrences = (text, needle) => { let count = 0; let from = 0; while (needle && text) { const at = text.indexOf(needle, from); if (at < 0) break; count++; from = at + needle.length; } return count; };
+  const typedEcho = `echo ${marker}`;
+  const typedEchoIndex = joined.indexOf(typedEcho);
+  const typedEchoSeen = typedEchoIndex >= 0;
+  const outputIndex = typedEchoSeen ? joined.indexOf(marker, typedEchoIndex + typedEcho.length) : -1;
+  const outputAfterTypedEcho = outputIndex >= 0;
+  const markerOccurrences = countOccurrences(joined, marker);
+  const unwrappedOutputLine = bufferLines.some(line => line.trim() === marker);
+  const lastMarkerIndex = joined.lastIndexOf(marker);
+  const tailAfterOutput = lastMarkerIndex >= 0 ? joined.slice(lastMarkerIndex + marker.length) : '';
+  const freshPromptAfterOutput = /PS\s+[^>]*>\s*$/.test(tailAfterOutput);
+  const executedOutputSeen = outputAfterTypedEcho || (typedEchoSeen && markerOccurrences >= 2) || (unwrappedOutputLine && /PS\s+[^>]*>\s*$/.test(joined));
+  return { marker, typedEchoSeen, markerOccurrences, outputAfterTypedEcho, unwrappedOutputLine, freshPromptAfterOutput, executedOutputSeen, normalizedTail: joined.slice(-320) };
+}
+
 // ---------------------------------------------------------------------------
 // Native dialog helper (temporary PowerShell + Win32 BM_CLICK)
 // ---------------------------------------------------------------------------
@@ -1110,11 +1132,20 @@ defineCheck('menu.checkbox-ticks', 'menus', 'Menu checkboxes draw exactly one vi
   const toggleWordWrap = async () => {
     const opened = await openMenu('View', ['Word Wrap', 'Command Palette...', 'Explorer']);
     if (!opened) { await ensureMenusClosed(); return { ok: false, reason: 'View menu did not open for toggle' }; }
+    // Let the opened menu finish layout before measuring the item center.
+    await sleep(450);
     const rect = await cdp.evalFn(pfMenuItemCenter, 'Word Wrap');
     if (!rect) { await ensureMenusClosed(); return { ok: false, reason: 'Word Wrap item rect not found' }; }
-    await clickAt(rect.x, rect.y); await sleep(650);
+    // Human-timed press/release: a zero-delay clickAt only focuses the item and leaves the menu open.
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rect.x, y: rect.y });
+    await sleep(80);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: rect.x, y: rect.y, button: 'left', clickCount: 1 });
+    await sleep(90);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rect.x, y: rect.y, button: 'left', clickCount: 1 });
+    await sleep(450);
+    const closedAfterClick = await poll(async () => visibleMenuState(), st => st.visibleCount === 0, 2000, 120);
     const closed = await ensureMenusClosed();
-    return { ok: closed.closed === true, clicked: rect };
+    return { ok: closedAfterClick.ok && closed.closed === true, clicked: rect, closedAfterClick: closedAfterClick.ok, closedDetail: closed };
   };
   const isChecked = (state) => !!(state.wordWrap && state.wordWrap.ariaChecked === 'true');
   const setWordWrap = async (target) => {
@@ -1447,10 +1478,14 @@ defineCheck('terminal.create-output', 'terminal', 'Integrated terminal creates a
   const dom0 = await cdp.evalFn(pfTerminalDom);
   let sendReply = null;
   if (ours) sendReply = await repl.ui('workbench.action.terminal.sendSequence', [{ text: `echo ${marker}\r` }], 15000);
-  const seen = ours ? await poll(async () => { const buf = await terminalBuffer(ours.id); const dom = await cdp.evalFn(pfTerminalDom); const text = JSON.stringify(buf) + ' ' + JSON.stringify(dom); return { buffer: buf.buffer, dom, hasMarker: text.includes(marker) }; }, v => v.hasMarker, 7000, 500) : { ok: false, value: null };
+  const sent = !!(sendReply && sendReply.ok);
+  // Join hard-wrapped rows so a marker split across rows is still found, and wait
+  // for executed output (not merely the typed echo). 20 s bounded poll tolerates
+  // heavy concurrent load without weakening the assertion.
+  const seen = ours ? await poll(async () => { const buf = await terminalBuffer(ours.id); const dom = await cdp.evalFn(pfTerminalDom); const markerEvidence = terminalMarkerEvidence(buf.buffer?.lines || [], marker); return { buffer: buf.buffer, dom, markerEvidence, hasExecutedOutput: markerEvidence.executedOutputSeen }; }, v => v.hasExecutedOutput, 20000, 500) : { ok: false, value: null };
   const v = seen.value || {};
-  const pass = created.ok && inst.ok && !!ours && !!ours.pid && !!ours.title && dom0.xterms > 0 && !!seen.ok;
-  return { pass, evidence: { createdReply: created, instance: ours, sendReply, xtermDom: { xterms: dom0.xterms, wrappers: dom0.wrappers, panelClass: dom0.panelClass }, bufferBefore: dom0.rows, bufferAfter: v.buffer || null, domRowsAfter: (v.dom?.rows || []).slice(-6), ariaAfter: (v.dom?.aria || '').slice(0, 160), markerSeen: !!seen.ok }, dependsOn: ['localPty createProcess/start, TerminalRouter output flow, Sky terminal bridge'], owner: 'terminal / Sky-Mountain pty bridge' };
+  const pass = created.ok && inst.ok && !!ours && !!ours.pid && !!ours.title && dom0.xterms > 0 && sent && !!seen.ok;
+  return { pass, evidence: { createdReply: created, instance: ours, sendReply, xtermDom: { xterms: dom0.xterms, wrappers: dom0.wrappers, panelClass: dom0.panelClass }, bufferBefore: dom0.rows, bufferAfter: v.buffer || null, domRowsAfter: (v.dom?.rows || []).slice(-6), ariaAfter: (v.dom?.aria || '').slice(0, 160), markerSeen: !!seen.ok, markerEvidence: v.markerEvidence || null, markerPollMilliseconds: 20000, markerWaitedMs: seen.waitedMs ?? null }, dependsOn: ['localPty createProcess/start, TerminalRouter output flow, Sky terminal bridge'], owner: 'terminal / Sky-Mountain pty bridge' };
 }, { owner: 'terminal / Sky-Mountain pty bridge' });
 
 defineCheck('terminal.kill-reaps', 'terminal', 'Killing the smoke terminal removes the instance and reaps its pty process', async () => {

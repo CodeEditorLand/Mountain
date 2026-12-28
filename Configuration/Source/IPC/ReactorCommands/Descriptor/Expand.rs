@@ -30,6 +30,7 @@
 
 use Reactor::Capability::{Capability, Fallback};
 
+use crate::IPC::ReactorDescriptor::Validate;
 use super::{
 	ArgSource,
 	ArgSpec,
@@ -90,87 +91,6 @@ pub const fn All() -> [CommandDescriptor::Struct; ROW_COUNT] {
 	Out
 }
 
-/// Whether `Text` is non-empty.
-const fn Non_Empty(Text:&str) -> bool { Text.len() > 0 }
-
-/// Whether `Left` and `Right` are byte-identical.
-const fn Bytes_Equal(Left:&str, Right:&str) -> bool {
-	let Left = Left.as_bytes();
-
-	let Right = Right.as_bytes();
-
-	if Left.len() != Right.len() {
-		return false;
-	}
-
-	let mut Index = 0;
-
-	while Index < Left.len() {
-		if Left[Index] != Right[Index] {
-			return false;
-		}
-
-		Index += 1;
-	}
-
-	true
-}
-
-/// Whether `Left` is byte-wise less than `Right`, the same order as
-/// `str::cmp` for UTF-8 text.
-const fn Bytes_Less(Left:&str, Right:&str) -> bool {
-	let Left = Left.as_bytes();
-
-	let Right = Right.as_bytes();
-
-	let Shared = match Left.len() < Right.len() {
-		true => Left.len(),
-
-		false => Right.len(),
-	};
-
-	let mut Index = 0;
-
-	while Index < Shared {
-		if Left[Index] != Right[Index] {
-			return Left[Index] < Right[Index];
-		}
-
-		Index += 1;
-	}
-
-	Left.len() < Right.len()
-}
-
-/// Whether `Capability` equals the channel wire with `:` spelled as `.`.
-const fn Dotted_Wire_Equals(Wire:&str, Capability:&str) -> bool {
-	let Wire = Wire.as_bytes();
-
-	let Capability = Capability.as_bytes();
-
-	if Wire.len() != Capability.len() {
-		return false;
-	}
-
-	let mut Index = 0;
-
-	while Index < Wire.len() {
-		let Expected = match Wire[Index] {
-			b':' => b'.',
-
-			Other => Other,
-		};
-
-		if Expected != Capability[Index] {
-			return false;
-		}
-
-		Index += 1;
-	}
-
-	true
-}
-
 /// Whether `Capability` follows the file capability naming policy for
 /// `Channel`: exactly one canonical id per channel, the dotted wire with
 /// `file:cloneFile` → `file.clone`, `file:readFile` → `file.read` and
@@ -181,79 +101,19 @@ pub const fn Capability_Valid(
 ) -> bool {
 	match Channel {
 		Common::IPC::Channel::Enum::FileCloneFile => {
-			Bytes_Equal(Capability, "file.clone")
+			Validate::Bytes_Equal(Capability, "file.clone")
 		},
 
 		Common::IPC::Channel::Enum::FileReadFile => {
-			Bytes_Equal(Capability, "file.read")
+			Validate::Bytes_Equal(Capability, "file.read")
 		},
 
 		Common::IPC::Channel::Enum::FileWriteFile => {
-			Bytes_Equal(Capability, "file.write")
+			Validate::Bytes_Equal(Capability, "file.write")
 		},
 
-		_ => Dotted_Wire_Equals(Channel.AsStr(), Capability),
+		_ => Validate::Dotted_Wire_Equals(Channel.AsStr(), Capability),
 	}
-}
-
-/// Whether the declared argument specs satisfy the table's structural policy:
-/// non-empty unique names, positional sources numbered in declaration order,
-/// non-empty named/field keys located at the argument's own index, and no
-/// required argument after an optional one.
-pub const fn Args_Valid(Args:&[ArgSpec::Struct]) -> bool {
-	let mut Index = 0;
-
-	let mut Optional_Seen = false;
-
-	while Index < Args.len() {
-		let Argument = &Args[Index];
-
-		if !Non_Empty(Argument.name) {
-			return false;
-		}
-
-		let mut Earlier = 0;
-
-		while Earlier < Index {
-			if Bytes_Equal(Args[Earlier].name, Argument.name) {
-				return false;
-			}
-
-			Earlier += 1;
-		}
-
-		match Argument.source {
-			ArgSource::Enum::Positional(Position) => {
-				if Position != Index {
-					return false;
-				}
-			},
-
-			ArgSource::Enum::Named(Key) => {
-				if !Non_Empty(Key) {
-					return false;
-				}
-			},
-
-			ArgSource::Enum::Field { index, key } => {
-				if index != Index || !Non_Empty(key) {
-					return false;
-				}
-			},
-		}
-
-		if Argument.required {
-			if Optional_Seen {
-				return false;
-			}
-		} else {
-			Optional_Seen = true;
-		}
-
-		Index += 1;
-	}
-
-	true
 }
 
 /// Compile-time invariants of the authored source rows.
@@ -276,9 +136,9 @@ pub const fn Valid(Rows:&[Row::Struct]) -> bool {
 	while Index < Rows.len() {
 		let Source = &Rows[Index];
 
-		if !Non_Empty(Source.target)
-			|| !Non_Empty(Source.capability)
-			|| !Non_Empty(Source.result_layout)
+		if !Validate::Non_Empty(Source.target)
+			|| !Validate::Non_Empty(Source.capability)
+			|| !Validate::Non_Empty(Source.result_layout)
 		{
 			return false;
 		}
@@ -287,12 +147,12 @@ pub const fn Valid(Rows:&[Row::Struct]) -> bool {
 			return false;
 		}
 
-		if !Args_Valid(Source.args) {
+		if !Validate::Args_Valid(Source.args) {
 			return false;
 		}
 
 		if Index > 0
-			&& !Bytes_Less(
+			&& !Validate::Bytes_Less(
 				Rows[Index - 1].channel.AsStr(),
 				Source.channel.AsStr(),
 			) {

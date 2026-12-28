@@ -2,20 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> String`: returns `folder=<encoded>` for the boot-resolved initial
-//!   workspace when `SetInitialFolder` published one (CLI `--Folder`, `Open`
-//!   env, recent list, CWD walk-up or HOME, in that order, as resolved by
-//!   `Binary::Main::Entry::State::Prepare`), else for the first resolvable
-//!   entry of `RecentlyOpened.json`. Returns `""` when the path is not a
-//!   directory or no entry resolves.
-//! - `SetInitialFolder(Option<PathBuf>)`: publishes the resolved initial folder
-//!   once; later calls are ignored (mechanism: `OnceLock`).
+//! - `Fn() -> String`: returns `workspace=<encoded file: URI>` when
+//!   `SetInitialWorkspace` published a boot-resolved `.code-workspace` file,
+//!   else `folder=<encoded>` for the boot-resolved initial folder (CLI
+//!   `--Folder`, `Open` env, recent list, CWD walk-up or HOME, in that order,
+//!   as resolved by `Binary::Main::Entry::State::Prepare`), else for the first
+//!   resolvable entry of `RecentlyOpened.json`. Returns `""` when the path is
+//!   missing or no entry resolves.
+//! - `SetInitialWorkspace(Option<PathBuf>, Option<PathBuf>)`: publishes the
+//!   resolved launch workspace once: the `.code-workspace` file (multi-root) or
+//!   the first folder (single-folder); later calls are ignored (mechanism:
+//!   `OnceLock`).
 //!
 //! ## Limits
 //!
-//! - Reads only the first workspace folder; multi-root workspaces are not
-//!   encoded into the URL.
-//! - `SetInitialFolder` must run before `Fn` for explicit CLI/env folders to
+//! - Single-folder mode reads only the first workspace folder.
+//! - `SetInitialWorkspace` must run before `Fn` for explicit CLI/env input to
 //!   win over `RecentlyOpened.json`.
 
 use std::{
@@ -23,36 +25,39 @@ use std::{
 	sync::OnceLock,
 };
 
-/// The workspace folder resolved at boot (see `SetInitialFolder`).
-static InitialFolder:OnceLock<Option<PathBuf>> = OnceLock::new();
+/// The launch target resolved at boot (see `SetInitialWorkspace`).
+struct Initial {
+	/// `.code-workspace` file for multi-root mode, when launched with one.
+	WorkspaceFile:Option<PathBuf>,
 
-/// Publishes the boot-resolved initial workspace folder for `Fn`.
-///
-/// Called once by `Binary::Main::Entry::State::Prepare` with the first path
-/// returned by `CLIParse::Fn`, so the window URL agrees with the seeded
-/// workspace state and an explicit CLI `--Folder` / `Open` env entry wins over
-/// `RecentlyOpened.json`.
-pub fn SetInitialFolder(Folder:Option<PathBuf>) {
-	let _ = InitialFolder.set(Folder);
+	/// First directory for single-folder mode, when launched with one.
+	Folder:Option<PathBuf>,
 }
 
-/// Builds `folder=<encoded>` for a native directory path, or `""` when the
-/// path is not a directory.
-fn Encode(NativePath:&Path) -> String {
-	// RecentlyOpened.json stores workspace URIs with a trailing slash
-	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into
-	// the URL so the workbench-side `URI.revive({ scheme: "file",
-	// path: <param> })` produces a folder URI that matches the
-	// workbench's own `URI.from(<file>)` results - which never carry
-	// a trailing slash on the parent directory. The mismatch caused
-	// `IURIIdentityService.extUri.relativePath` to return absolute
-	// paths and breadcrumbs / quick-pick / Problems-panel labels to
-	// render absolute `/Volumes/<vol>/...` paths instead of the
-	// workspace-relative short form. Preserve a filesystem root itself.
+/// The launch workspace resolved at boot (see `SetInitialWorkspace`).
+static Launch:OnceLock<Initial> = OnceLock::new();
+
+/// Publishes the boot-resolved launch workspace for `Fn`.
+///
+/// Called once by `Binary::Main::Entry::State::Prepare` with the workspace file
+/// and first folder returned by `CLIParse::Fn`, so the window URL agrees with
+/// the seeded workspace state and an explicit CLI/`Open` env entry wins over
+/// `RecentlyOpened.json`.
+pub fn SetInitialWorkspace(
+	WorkspaceFile:Option<PathBuf>,
+
+	Folder:Option<PathBuf>,
+) {
+	let _ = Launch.set(Initial { WorkspaceFile, Folder });
+}
+
+/// Strips the Windows verbatim prefix (`\\?\`) while preserving UNC paths and
+/// drops trailing separators from non-root paths.
+fn NormalizeNativePath(NativePath:&Path) -> PathBuf {
 	let RawNative = NativePath.to_string_lossy().into_owned();
 
 	// Windows `canonicalize()` returns an extended-length path
-	// (`\\?\D:\...`). Encoding that verbatim into `?folder=` makes the
+	// (`\\?\D:\...`). Encoding that verbatim into a query makes the
 	// workbench URI parser throw `URIError: path cannot begin with two
 	// slashes`, leaving a blank window. Strip the Win32 prefix while
 	// preserving real UNC paths (`\\?\UNC\server\share` -> `\\server\share`).
@@ -73,12 +78,50 @@ fn Encode(NativePath:&Path) -> String {
 		Trimmed.to_string()
 	};
 
-	if !Path::new(&Normalised).is_dir() {
+	PathBuf::from(Normalised)
+}
+
+/// Builds `workspace=<encoded file: URI>` for a `.code-workspace` file, or
+/// `""` when the path is not a file or cannot become a `file:` URI.
+fn EncodeWorkspace(NativePath:&Path) -> String {
+	let Normalised = NormalizeNativePath(NativePath);
+
+	if !Normalised.is_file() {
+		return String::new();
+	}
+
+	match url::Url::from_file_path(&Normalised) {
+		Ok(URI) => {
+			url::form_urlencoded::Serializer::new(String::new())
+				.append_pair("workspace", URI.as_str())
+				.finish()
+		},
+
+		Err(()) => String::new(),
+	}
+}
+
+/// Builds `folder=<encoded>` for a native directory path, or `""` when the
+/// path is not a directory.
+fn Encode(NativePath:&Path) -> String {
+	// RecentlyOpened.json stores workspace URIs with a trailing slash
+	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into
+	// the URL so the workbench-side `URI.revive({ scheme: "file",
+	// path: <param> })` produces a folder URI that matches the
+	// workbench's own `URI.from(<file>)` results - which never carry
+	// a trailing slash on the parent directory. The mismatch caused
+	// `IURIIdentityService.extUri.relativePath` to return absolute
+	// paths and breadcrumbs / quick-pick / Problems-panel labels to
+	// render absolute `/Volumes/<vol>/...` paths instead of the
+	// workspace-relative short form. Preserve a filesystem root itself.
+	let Normalised = NormalizeNativePath(NativePath);
+
+	if !Normalised.is_dir() {
 		return String::new();
 	}
 
 	url::form_urlencoded::Serializer::new(String::new())
-		.append_pair("folder", &Normalised)
+		.append_pair("folder", &Normalised.to_string_lossy())
 		.finish()
 }
 
@@ -95,9 +138,14 @@ pub(super) fn Fn() -> String {
 	// walk-up -> HOME) and matches the folders seeded into ApplicationState.
 	// Reading RecentlyOpened.json here unconditionally would let the recent
 	// list override an explicit user-opened folder and disagree with state.
-	if let Some(Initial) = InitialFolder.get().and_then(|Slot| Slot.as_deref())
-	{
-		return Encode(Initial);
+	if let Some(Initial) = Launch.get() {
+		if let Some(WorkspaceFile) = Initial.WorkspaceFile.as_deref() {
+			return EncodeWorkspace(WorkspaceFile);
+		}
+
+		if let Some(Folder) = Initial.Folder.as_deref() {
+			return Encode(Folder);
+		}
 	}
 
 	let Recent =
