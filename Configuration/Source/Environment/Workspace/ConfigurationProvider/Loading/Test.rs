@@ -323,6 +323,181 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 	assert!(Root.get("editor").is_none());
 }
 
+#[test]
+fn Generated_Model_Projects_Css_Lint_And_Language_Defaults() {
+	let Defaults = CollectDefaultConfigurations().expect("generated defaults");
+
+	let Lookup = |Path:&str| -> Option<Value> {
+		Path.split('.')
+			.try_fold(&Defaults, |Node, Segment| Node.get(Segment))
+			.cloned()
+	};
+
+	assert_eq!(Lookup("css.lint.hexColorLength"), Some(Value::from("error")));
+
+	assert_eq!(Lookup("css.lint.emptyRules"), Some(Value::from("warning")));
+
+	assert_eq!(
+		Lookup("css.lint.unknownProperties"),
+		Some(Value::from("warning"))
+	);
+
+	assert_eq!(
+		Lookup("css.lint.compatibleVendorPrefixes"),
+		Some(Value::from("ignore"))
+	);
+
+	assert_eq!(Lookup("css.lint.vendorPrefix"), Some(Value::from("warning")));
+
+	assert_eq!(Lookup("css.lint.validProperties"), Some(serde_json::json!([])));
+
+	for Identifier in ["css", "scss", "less"] {
+		assert_eq!(
+			Lookup(&format!("[{Identifier}].editor.suggest.insertMode")),
+			Some(Value::from("replace")),
+			"generated configurationDefaults [{Identifier}] must seed the \
+			 language block"
+		);
+	}
+
+	assert_eq!(
+		Lookup("workbench.editorAssociations"),
+		Some(serde_json::json!({
+			"*.copilotmd": "vscode.markdown.preview.editor",
+		})),
+		"non-language configurationDefaults rows seed the setting default"
+	);
+}
+
+#[test]
+fn Default_Tree_Projects_Every_Generated_Model_Default() {
+	let Defaults = CollectDefaultConfigurations().expect("generated defaults");
+
+	let Lookup = |Path:&str| -> Option<Value> {
+		Path.split('.')
+			.try_fold(&Defaults, |Node, Segment| Node.get(Segment))
+			.cloned()
+	};
+
+	let mut Property_Default_Count = 0usize;
+
+	for Property in crate::Generated_ConfigurationModel::PROPERTIES {
+		let Some(Default_Text) = Property.Default else {
+			continue;
+		};
+
+		let Expected:Value =
+			serde_json::from_str(Default_Text).expect("generated default JSON");
+
+		assert_eq!(
+			Lookup(Property.Key),
+			Some(Expected),
+			"generated default for {} must reach the default tree",
+			Property.Key
+		);
+
+		Property_Default_Count += 1;
+	}
+
+	assert!(
+		Property_Default_Count >= 700,
+		"expected the manifest defaults from the generated model, got \
+		 {Property_Default_Count}"
+	);
+
+	let mut Default_Row_Count = 0usize;
+
+	for Row in crate::Generated_ConfigurationModel::DEFAULTS {
+		let Row_Value:Value = serde_json::from_str(Row.Value)
+			.expect("generated configurationDefaults JSON");
+
+		if !IsLanguageOverrideKey(Row.Key) {
+			assert_eq!(
+				Lookup(Row.Key),
+				Some(Row_Value),
+				"generated configurationDefaults {} from {} must seed the \
+				 setting default",
+				Row.Key,
+				Row.Extension
+			);
+
+			Default_Row_Count += 1;
+
+			continue;
+		}
+
+		let Row_Object =
+			Row_Value.as_object().expect("configurationDefaults object");
+
+		for (Key, Entry) in Row_Object {
+			assert_eq!(
+				Lookup(&format!("{}.{}", Row.Key, Key)),
+				Some(Entry.clone()),
+				"generated configurationDefaults {}/{} must seed the tree",
+				Row.Key,
+				Row.Extension
+			);
+		}
+
+		Default_Row_Count += 1;
+	}
+
+	assert_eq!(
+		Default_Row_Count,
+		crate::Generated_ConfigurationModel::DEFAULT_COUNT
+	);
+
+	assert_eq!(
+		crate::Generated_ConfigurationModel::PROPERTIES.len(),
+		crate::Generated_ConfigurationModel::PROPERTY_COUNT
+	);
+}
+
+#[test]
+fn Extensions_Settings_Keys_Come_From_Generated_Model() {
+	for Key in [
+		"extensions.autoUpdate",
+		"extensions.autoUpdateDelay",
+		"extensions.autoCheckUpdates",
+		"extensions.ignoreRecommendations",
+	] {
+		assert!(
+			crate::Generated_ConfigurationModel::PROPERTIES
+				.iter()
+				.any(|Property| Property.Key == Key),
+			"generated model must own extension setting {Key}"
+		);
+	}
+
+	let Extension_Count = crate::Generated_ConfigurationModel::PROPERTIES
+		.iter()
+		.filter(|Property| Property.Key.starts_with("extensions."))
+		.count();
+
+	assert!(
+		Extension_Count >= 17,
+		"generated model must carry every extensions.* setting; found \
+		 {Extension_Count}"
+	);
+}
+
+#[test]
+fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
+	let Walker = include_str!("Load/CollectDefaultConfigurations.rs");
+
+	assert!(Walker.contains("Generated_ConfigurationModel::PROPERTIES"));
+
+	assert!(Walker.contains("Generated_ConfigurationModel::DEFAULTS"));
+
+	assert!(!Walker.contains("ScannedExtensions"));
+
+	assert!(!Walker.contains("contributes"));
+
+	let Scanner = include_str!("../../../../ExtensionManagement/Scanner.rs");
+
+	assert!(!Scanner.contains("pub mod Configuration"));
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,

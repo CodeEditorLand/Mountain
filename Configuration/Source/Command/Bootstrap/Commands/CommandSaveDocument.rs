@@ -37,7 +37,12 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
 	Box::pin(async move {
-		dev_log!("commands", "[Native Command] Executing Save Document...");
+		Hosted::Diagnostic_Verbose!(
+			Hosted::Diagnostic::Code::MountainCommandProgress,
+			"[Native Command] Executing Save Document...";
+			"command" => "workspace.save",
+			"stage" => "start"
+		);
 
 		let ArgumentURI = match &Argument {
 			Value::String(S) if !S.is_empty() => Some(S.clone()),
@@ -97,18 +102,25 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		.await
 		{
 			Err(_) => {
-				dev_log!(
-					"commands",
-					"warn: [Save Document] document.willSave timed out after \
-					 1500 ms"
+				Hosted::Diagnostic_Log!(
+					Hosted::Diagnostic::Code::MountainCommandSaveDocumentWillSaveFailed,
+					"[Save Document] document.willSave timed out after 1500 ms";
+					"command" => "workspace.save",
+					"outcome" => "timeout",
+					"stage" => "document.willSave",
+					"timeoutMs" => 1500usize
 				);
 			},
 
 			Ok(Err(Error)) => {
-				dev_log!(
-					"commands",
-					"warn: [Save Document] document.willSave failed: {}",
-					Error
+				Hosted::Diagnostic_Log!(
+					Hosted::Diagnostic::Code::MountainCommandSaveDocumentWillSaveFailed,
+					"[Save Document] document.willSave failed: {}",
+					Error;
+					"command" => "workspace.save",
+					"error" => Error,
+					"outcome" => "error",
+					"stage" => "document.willSave"
 				);
 			},
 
@@ -132,7 +144,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				}
 			},
 			Err(Error) => {
-				dev_log!("commands", "warn: [Save Document] Sky did not answer ({:?}); ok", Error);
+				Hosted::Diagnostic_Log!(
+					Hosted::Diagnostic::Code::MountainCommandSaveDocumentSaveRequestFailed,
+					"[Save Document] Sky did not answer ({:?}); ok",
+					Error;
+					"command" => "workspace.save",
+					"error" => format!("{:?}", Error),
+					"request" => "sky://workspace/save"
+				);
 
 				URIVal.clone()
 			},
@@ -145,12 +164,18 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 			json!({ "uri": URIVal }),
 		)
-		.await |> Best_Effort(|Error| dev_log!(
-				"commands",
+		.await |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
+				Hosted::Diagnostic::Code::MountainCommandSaveDocumentAcceptModelSavedNotifyFailed,
 
-				"warn: [Save Document] $acceptModelSaved notify failed: {}",
+				"[Save Document] $acceptModelSaved notify failed: {}",
 
-				Error
+				Error;
+
+				"command" => "workspace.save",
+
+				"error" => Error,
+
+				"notification" => "$acceptModelSaved"
 			)));
 
 		Ok(SaveResult)
@@ -164,5 +189,4 @@ use tauri::{AppHandle, WebviewWindow, Wry};
 
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
 };

@@ -3,20 +3,21 @@
 //! ## Contract
 //!
 //! - `Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
-//!   handles the MainThread language-feature methods that the `MainThread`
-//!   domain delegates here: `unregister`, the `emit*` events, the file-data
-//!   resolvers and the `provide*`/`prepare*` provider calls (including
-//!   `provideNewSymbolNames` and `provideStructuralDiff`).
+//!   handles the Split MainThread language-feature methods that the
+//!   `MainThread` domain delegates here: the file-data resolvers and the
+//!   `provide*`/`prepare*` provider calls (including `provideNewSymbolNames`
+//!   and `provideStructuralDiff`). The StockRenderer-owned `$unregister` and
+//!   `$emit*` notifications are relayed only to the stock renderer and their
+//!   former arms here are deleted.
 //!
 //! ## Limits
 //!
 //! - A wire with no handler returns `None`; a provider failure resolves to
 //!   `Err(String)`.
 
-/// Builds the effect for a MainThread language-feature support method
-/// (`unregister`, the `emit*` events, the file-data resolvers, the
-/// `provide*`/`prepare*` calls), or returns `None` when the method has no
-/// handler.
+/// Builds the effect for a Split MainThread language-feature support method
+/// (the file-data resolvers and the `provide*`/`prepare*` calls), or returns
+/// `None` when the method has no handler.
 ///
 /// # Errors
 ///
@@ -36,107 +37,6 @@ pub fn Fn<R:Runtime>(
 	};
 
 	let Outcome = match MethodName {
-		// MainThreadLanguageFeaturesShape.$unregister(handle).
-		"unregister" => {
-			effect!(run_time, {
-				let Handle = match &Parameters {
-					Value::Array(_) => {
-						Parameters.get(0).and_then(Value::as_u64).unwrap_or(0)
-							as u32
-					},
-
-					Value::Object(_) => {
-						ObjVal(&Parameters, "handle").as_u64().unwrap_or(0)
-							as u32
-					},
-
-					_ => 0,
-				};
-
-				#[cfg(not(feature = "ReactorExtensionState"))]
-				run_time
-					.Environment
-					.ApplicationState
-					.Extension
-					.ProviderRegistration
-					.UnregisterProvider(Handle);
-
-				#[cfg(feature = "ReactorExtensionState")]
-				run_time
-					.Environment
-					.ApplicationState
-					.Extension
-					.ProviderRegistration
-					.UnregisterProvider(Handle)
-					.await;
-
-				Lifecycle::Registry::Lifecycle::ProviderUnregistered::Fn(
-					Handle,
-				);
-
-				Ok(json!(null))
-			})
-		},
-
-		// Inline-completions change notifications also refresh the ext host's
-		// inline-completions unification state. The state is derived from the
-		// `chat.extensionUnification.enabled` setting; Mountain has no
-		// experiment-assignment service, so the two unification flags stay
-		// false and `expAssignments` is empty.
-		"emitInlineCompletionsChange" => {
-			effect!(run_time, {
-				let ExtensionUnification = run_time
-					.Environment
-					.GetConfigurationValue(
-						Some("chat.extensionUnification.enabled".to_string()),
-						Overrides::Struct::default(),
-					)
-					.await
-					.ok()
-					.and_then(|Value_| Value_.as_bool())
-					.unwrap_or(false);
-
-				let UnificationState = json!({
-					"codeUnification": false,
-					"expAssignments": [],
-					"extensionUnification": ExtensionUnification,
-					"modelUnification": false,
-				});
-
-				M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn(
-					&run_time.Environment,
-
-					UnificationState,
-				)
-				.await |> Best_Effort(|Error| dev_log!(
-					"language-features",
-
-					"warn: [emitInlineCompletionsChange] acceptInlineCompletionsUnificationState \
-					 failed: {}",
-					Error
-				)));
-
-				Ok(json!(null))
-			})
-		},
-
-		// MainThreadLanguageFeaturesShape event notifications: the workbench
-		// has no code-lens/folding/semantic-token event registry to refresh.
-		"emitCodeLensEvent"
-		| "emitDocumentRangeSemanticTokensEvent"
-		| "emitDocumentSemanticTokensEvent"
-		| "emitFoldingRangeEvent"
-		| "emitInlayHintsEvent"
-		| "emitInlineCompletionModelInfoChange"
-		| "emitInlineCompletionProviderOptionsChange"
-		| "emitInlineValuesEvent" => {
-			effect!(run_time, {
-				let _ = run_time;
-
-				Ok(json!(null))
-			})
-		},
-
 		// MainThreadLanguageFeaturesShape file-data resolvers: answer the
 		// bytes the renderer embedded in the data-transfer DTO for the
 		// in-flight paste/drop request (`[handle, requestId, dataId]` or a
@@ -1341,7 +1241,7 @@ use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use Common::{
-	Configuration::{DTO::Overrides, Provider::Trait as _},
+	Configuration::Provider::Trait as _,
 	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 };
 use serde_json::{Value, json};
@@ -1350,16 +1250,13 @@ use tauri::Runtime;
 use crate::{
 	Environment::LanguageFeatureProvider::{
 		FeatureMethods::Dispatch::{Forward, Resolve, Wire},
-		Lifecycle,
 		ProviderLookup::Lookup::ProvideRawValue::Fn as ProvideRawValue,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::{
 		CreateEffectForRequest::Utilities::Params::{
 			Object::ObjStr::Fn as ObjStr,
-			Value::ObjVal::Fn as ObjVal,
 		},
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
-	dev_log,
 };

@@ -42,7 +42,14 @@ pub async fn Fn() -> Result<Value, String> {
 
 	let Result = Run().await;
 
-	crate::otel_span!("update:apply", Started, &[("update.stage", "apply")]);
+	crate::otel_span!(
+		Common::Generated::TelemetrySchema::Event::UpdateApply.Id(),
+		Started,
+		&[(
+			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
+			"apply"
+		)]
+	);
 
 	Result
 }

@@ -34,7 +34,12 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 				"id": "vscode.git",
 				"manifest": {
 					"activationEvents": ["*"],
-					"contributes": { "commands": [] },
+					"contributes": {
+						"commands": [{"command": "git.cmd"}],
+						"terminal": {
+							"profiles": [{"id": "extension.js-debug.debugTerminal"}]
+						}
+					},
 					"enabledApiProposals": ["workspaceFolderLocations", "extensionsAny"],
 					"main": "./out/main.js",
 					"name": "git",
@@ -101,9 +106,26 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	assert_eq!(Git.Main.as_deref(), Some("./out/main.js"));
 
-	assert_eq!(Git.ActivationEvents, Some(vec!["*".to_string()]));
+	let GitEvents = Git.ActivationEvents.as_ref().expect("normalized events");
+
+	assert!(GitEvents.iter().any(|Each| Each == "*"));
+
+	assert!(GitEvents.iter().any(|Each| Each == "onCommand:git.cmd"));
+
+	assert!(GitEvents.iter().any(|Each| {
+		Each == "onTerminalProfile:extension.js-debug.debugTerminal"
+	}));
 
 	assert!(Git.Contributes.is_some());
+
+	let Rows = Git.ContributionRows.as_ref().expect("normalized rows");
+
+	assert_eq!(
+		Rows["activationEvents"],
+		serde_json::to_value(GitEvents).expect("events json")
+	);
+
+	assert_eq!(Rows["commands"], serde_json::json!(["git.cmd"]));
 
 	// The serialised DTO - what `ConstructExtensionHostInitializationData`
 	// places in `extensions.allExtensions` - uses the camelCase key the

@@ -37,11 +37,13 @@ pub async fn RefreshTreeView(
 
 	ItemsToRefresh:Option<Vec<String>>,
 ) -> Result<Value, String> {
-	dev_log!(
-		"commands",
+	Hosted::Diagnostic_Verbose!(
+		Hosted::Diagnostic::Code::MountainCommandProgress,
 		"refreshing tree view '{}', items: {:?}",
 		ViewID,
-		ItemsToRefresh
+		ItemsToRefresh;
+		"command" => "tree-view.refresh",
+		"viewID" => &ViewID
 	);
 
 	let RunTime =
@@ -64,7 +66,14 @@ pub async fn RefreshTreeView(
 			let ErrorMessage =
 				format!("Failed to refresh tree view '{}': {}", ViewID, Error);
 
-			dev_log!("commands", "error: {}", ErrorMessage);
+			Hosted::Diagnostic_Log!(
+				Hosted::Diagnostic::Code::MountainCommandTreeViewRefreshFailed,
+				"{}",
+				ErrorMessage;
+				"command" => "tree-view.refresh",
+				"error" => &ErrorMessage,
+				"viewID" => &ViewID
+			);
 
 			Err(ErrorMessage)
 		},
@@ -81,5 +90,4 @@ use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
 };

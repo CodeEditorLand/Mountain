@@ -4,7 +4,8 @@
 //!
 //! - `Fn(AppHandle, Vec<Value>) -> Result<Value, String>`: reads `channel` from
 //!   slot 0 and `text` from slot 1 with `ArgString`, emits
-//!   `sky://output/append` with `{ channel, text }` and returns `null`.
+//!   `sky://output/append` with the generated `OutputAppendDTO` `{ channel,
+//!   value }` and returns `null`.
 //! - `MUST NOT` reject a missing or non-string argument; `ArgString` yields
 //!   `""`.
 //!
@@ -15,7 +16,7 @@
 //!   failed emit as a bounded gap under `ReactorBestEffort`.
 //! - Does not check that the channel exists.
 
-/// Emits `sky://output/append` with `{ channel, text }` from slots 0 and 1 and
+/// Emits `sky://output/append` with `{ channel, value }` from slots 0 and 1 and
 /// returns JSON `null`.
 ///
 /// Always returns `Ok`; emit failures are ignored.
@@ -31,7 +32,7 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
 		SkyEvent::Enum::OutputAppend.AsStr(),
-		json!({ "channel": ChannelName, "text": Text }),
+		OutputAppendDTO { channel:ChannelName, value:Text },
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
@@ -39,9 +40,10 @@ pub async fn Fn(
 	)
 }
 
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 use Common::IPC::SkyEvent;
 
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use tauri::AppHandle;
 

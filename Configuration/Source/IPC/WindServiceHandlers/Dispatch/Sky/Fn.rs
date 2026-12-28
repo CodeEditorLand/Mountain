@@ -521,7 +521,7 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://output/create",
-				serde_json::json!({ "id": ChannelID, "name": Name }),
+				OutputCreateDTO { id:ChannelID.clone(), name:Name },
 			)
 			.is_ok()
 		{
@@ -547,14 +547,18 @@ pub async fn Fn(
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&ApplicationHandle,
 			"sky://output/replace",
-			serde_json::json!({ "channel": ChannelID, "value": Tail }),
+			OutputReplaceDTO { channel:ChannelID.clone(), value:Tail },
 		);
 
 		if DTO.IsVisible {
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
 				"sky://output/show",
-				serde_json::json!({ "channel": ChannelID }),
+				OutputShowDTO {
+					channel:ChannelID.clone(),
+					preserve_focus:None,
+					visible:None,
+				},
 			);
 		}
 	}
@@ -686,6 +690,11 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
+use Common::Generated::Contract::CrossLanguage::{
+	OutputCreateDTO,
+	OutputReplaceDTO,
+	OutputShowDTO,
+};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 

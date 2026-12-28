@@ -29,8 +29,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		OptionalNumberField(&Params, &["handle"]).map(|Handle| Handle as u32);
 
 	if SCMID.is_empty() && DirectHandle.is_none() {
-		dev_log!(
-			"provider-register",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSCMUnregisterSkipped,
 			"[ProviderUnregister] scm skip: missing handle / scmID"
 		);
 
@@ -54,14 +54,19 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		.UnregisterProvider(Handle)
 		.await;
 
-	M!(Environment.DisposeSourceControl(Handle).await |> Best_Effort(|Error| dev_log!(
-		"provider-register",
+	M!(Environment.DisposeSourceControl(Handle).await |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
+		Hosted::Diagnostic::Code::MountainSCMDisposeFailed,
 
-		"warn: [ProviderUnregister] scm DisposeSourceControl failed for \
-		 handle {}: {:?}",
+		"[ProviderUnregister] scm DisposeSourceControl failed for handle {}: {:?}",
 		Handle,
 
-		Error
+		Error;
+
+		"error" => format!("{:?}", Error),
+
+		"handle" => Handle,
+
+		"scmID" => &SCMID
 	)));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
@@ -70,11 +75,13 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		json!({ "scmID": SCMID }),
 	);
 
-	dev_log!(
-		"provider-register",
+	Hosted::Diagnostic_Verbose!(
+		Hosted::Diagnostic::Code::MountainSCMProviderUnregistered,
 		"[ProviderUnregister] scm scm_id={} handle={}",
 		SCMID,
-		Handle
+		Handle;
+		"handle" => Handle,
+		"scmID" => &SCMID
 	);
 }
 
@@ -86,4 +93,4 @@ use super::Helper::{
 	OptionalNumberField::Fn as OptionalNumberField,
 	TextField::Fn as TextField,
 };
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::Environment::MountainEnvironment::MountainEnvironment;

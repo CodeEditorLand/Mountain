@@ -21,9 +21,9 @@
 //! - MUST route where a real backend exists: workspace edits go through
 //!   `sky://workspace/applyEdit`, progress through the progress Sky-emits,
 //!   `registerTextEditorProvider` through the Webview domain, `download`
-//!   through HTTP. Language-feature registrations and support methods delegate
-//!   to `LanguageFeatures::CreateMainThreadRegistration::Fn` and
-//!   `LanguageFeatures::CreateSupportEffect::Fn`.
+//!   through HTTP. Language-feature support methods delegate to
+//!   `LanguageFeatures::CreateSupportEffect::Fn`; StockRenderer-owned
+//!   camelCase language registrations are relayed only to the stock renderer.
 //! - MUST consult the stateful family modules before the fallback match, in
 //!   this order: `Families::MainThreadTesting`,
 //!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,

@@ -5,7 +5,7 @@
 //! - `Fn(<Params>, <Environment>)`: appends `"\n"` to `value` (falling back to
 //!   `text`), records it via `OutputAppend::RecordAppend`, then offers it to
 //!   the per-channel coalescer. `channel` falls back to `name`, then `handle`.
-//! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
+//! - `MUST` emit `sky://output/append` to `main` with `{ channel, value }` only
 //!   when the coalescer returns `false` (mechanism: early `return`).
 //!
 //! ## Limits
@@ -72,7 +72,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
-		json!({ "channel": Channel, "text": Text }),
+		OutputAppendDTO { channel:Channel, value:Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -136,7 +136,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
-		json!({ "channel": Channel, "text": Text }),
+		OutputAppendDTO { channel:Channel, value:Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -147,7 +147,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	}
 }
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Emitter;
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

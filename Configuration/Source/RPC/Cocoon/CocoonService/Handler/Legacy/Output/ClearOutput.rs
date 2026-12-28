@@ -34,14 +34,14 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://output/clear",
-		json!({ "channel": Request.channel_id }),
+		OutputClearDTO { channel:Request.channel_id },
 	);
 
 	Ok(Response::new(Empty {}))
 }
 
-use serde_json::json;
 use tonic::{Response, Status};
 use Vine::Generated::{ClearOutputRequest, Empty};
+use Common::Generated::Contract::CrossLanguage::OutputClearDTO;
 
 use crate::RPC::CocoonService::Struct;

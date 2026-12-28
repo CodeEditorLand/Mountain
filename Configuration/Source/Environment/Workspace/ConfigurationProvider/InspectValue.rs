@@ -4,10 +4,10 @@
 //!
 //! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) ->
 //!   Result<Option<InspectResult::Struct>, Error_Common::Enum>`: re-reads
-//!   extension defaults, user `settings.json`, workspace `settings.json`, the
-//!   workspaceFolder layer selected by `Overrides.Resource` and the in-memory
-//!   `Memory` layer individually (each normalized so flat dotted keys and
-//!   nested keys resolve the same), walks dot-notation keys, resolves
+//!   generated model defaults, user `settings.json`, workspace `settings.json`,
+//!   the workspaceFolder layer selected by `Overrides.Resource` and the
+//!   in-memory `Memory` layer individually (each normalized so flat dotted keys
+//!   and nested keys resolve the same), walks dot-notation keys, resolves
 //!   `[<language>]` and multi-identifier `[a][b]` block values when
 //!   `Overrides.OverrideIdentifier` is set, fills `MemoryValue`/
 //!   `MemoryLanguageValue` from the memory layer, and resolves `EffectiveValue`
@@ -61,9 +61,7 @@ pub(crate) async fn InspectConfigurationValue(
 	// `ReadAndParseConfigurationFile` normalizes dotted keys into the nested
 	// tree so inspection and `GetConfigurationValue` resolve the same key
 	// shape.
-	let default_config = super::Loading::CollectDefaultConfigurations(
-		&Environment.ApplicationState,
-	)?;
+	let default_config = super::Loading::CollectDefaultConfigurations()?;
 
 	let user_config = super::Loading::ReadAndParseConfigurationFile(
 		Environment,

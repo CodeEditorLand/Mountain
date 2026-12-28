@@ -265,10 +265,21 @@ pub async fn Fn(
 				let Embedded_Platform =
 					Platform_From_Manifest::Fn(&ManifestValue);
 
+				// One shared parser/normalizer owns identity, entries, declared
+				// and implicit activation events and the typed contribution
+				// rows; the DTO only adds location, builtin classification and
+				// install metadata.
+				let Parsed = Hosted::ExtensionManifest::Parse(
+					&EntryName,
+					&ManifestValue,
+				);
+
 				match serde_json::from_value::<ExtensionDescriptionStateDTO>(
 					ManifestValue,
 				) {
 					Ok(mut Description) => {
+						Description.ApplyManifest(&Parsed);
+
 						// Augment the description with its location on
 						// disk: the canonical DTO form is a `file://` URL
 						// string without a trailing slash, matching
@@ -278,25 +289,6 @@ pub async fn Fn(
 									&PotentialExtensionPath,
 								),
 							);
-
-						// Construct identifier from publisher.name if not
-						// set
-						if Description.Identifier == Value::Null
-							|| Description.Identifier
-								== Value::Object(Default::default())
-						{
-							let ID = if Description.Publisher.is_empty() {
-								Description.Name.clone()
-							} else {
-								format!(
-									"{}.{}",
-									Description.Publisher, Description.Name
-								)
-							};
-
-							Description.Identifier =
-								serde_json::json!({ "value": ID });
-						}
 
 						// Classify the extension by the scan path it came
 						// from.

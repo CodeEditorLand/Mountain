@@ -51,9 +51,12 @@ pub async fn Fn() -> Result<Value, String> {
 	let Result = Run().await;
 
 	crate::otel_span!(
-		"update:download",
+		Common::Generated::TelemetrySchema::Event::UpdateDownload.Id(),
 		Started,
-		&[("update.stage", "download")]
+		&[(
+			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
+			"download"
+		)]
 	);
 
 	Result

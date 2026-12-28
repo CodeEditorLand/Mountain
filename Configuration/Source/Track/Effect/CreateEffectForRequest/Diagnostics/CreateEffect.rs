@@ -10,12 +10,12 @@
 //!   owner, uris, entries }`, where `entries` is `[[uriComponents, markers],
 //!   ...]`) to Cocoon for the changed URIs, with the post-update full marker
 //!   DTOs from state (severity, 1-based range, message, source, code, tags,
-//!   relatedInformation and origin are preserved). `changeMany` (the ext-host
-//!   collection path) stamps `origin: "extHost0"` on markers that carry no
-//!   origin; the fan-out reads every owner's markers for the changed URIs and
-//!   omits markers whose origin is the reporting ext host, mirroring vanilla
-//!   `MainThreadDiagnostics`'s origin filter so the ext host's own collection
-//!   and `_generated_mirror` do not both hold the same markers.
+//!   relatedInformation and origin are preserved). This is the Mountain-native
+//!   task problem-matcher path; ext-host `$changeMany`/`$clear` are owned by the
+//!   stock renderer `MainThreadDiagnostics` and no longer reach Mountain. The
+//!   fan-out reads every owner's markers for the changed URIs and omits markers
+//!   whose origin is the reporting ext host, mirroring vanilla
+//!   `MainThreadDiagnostics`'s origin filter.
 //!   `Diagnostic.Clear` snapshots the owner's prior URIs before clearing and
 //!   sends an `entries` pair for every one of them (the remaining markers from
 //!   other owners, or an empty array when none remain), so Cocoon's
@@ -50,20 +50,14 @@ pub fn Fn<R:Runtime>(
 	let MethodName = MethodName.to_string();
 
 	match MethodName.as_str() {
-		"Diagnostic.Set" | "changeMany" => {
-			let MethodName = MethodName.clone();
-
+		"Diagnostic.Set" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
 
 				let owner = StringAt(&Parameters, 0);
 
-				let entries = match MethodName == "changeMany" {
-					true => StampExtHostOrigin::Fn(&ValAt(&Parameters, 1)),
-
-					false => ValAt(&Parameters, 1),
-				};
+				let entries = ValAt(&Parameters, 1);
 
 				let Result = M!(provider
 					.SetDiagnostics(owner.clone(), entries.clone())
@@ -109,7 +103,7 @@ pub fn Fn<R:Runtime>(
 			})
 		},
 
-		"Diagnostic.Clear" | "clear" | "MainThreadDiagnosticsShape.clear" => {
+		"Diagnostic.Clear" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Diagnostic::Manager::Trait> =
 					run_time.Environment.Require();
@@ -179,6 +173,5 @@ use crate::Track::Effect::{
 };
 use super::{
 	Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged},
-	Origin::StampExtHostOrigin,
 	URI::ChangedURIKeysOf,
 };

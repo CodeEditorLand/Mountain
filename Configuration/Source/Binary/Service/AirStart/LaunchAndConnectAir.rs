@@ -3,8 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle, Environment) -> Result<(), String>`: resolves the
-//!   Air binary, spawns it detached, drains its output, reaps the child and
+//!   Air binary, installs the shared exit hook, spawns it as an owned child
+//!   (kill-on-close Windows Job Object lease retained in the named registry
+//!   under `"air"`; Unix process group), drains its output, reaps the child and
 //!   connects via Vine as air-main.
+//! - `MUST` attach the owned lease immediately after spawn and before any IO
+//!   forwarding or await so Air and its descendants do not outlive Mountain; a
+//!   failed attachment is logged and Air keeps running in degraded mode.
 //! - The spawn publishes `LAND_REACTOR_INDEXING=1` when this Mountain was
 //!   compiled with the `ReactorBackend` plan umbrella and `0` otherwise, so a
 //!   Reactor profile runs the Air `ReactorIndexer` when the sidecar carries
@@ -100,39 +105,46 @@ pub(super) async fn Fn(
 		BinaryPath.display()
 	);
 
-	// Spawn detached so Air's lifecycle is independent of Mountain's
-	// boot path. Mountain holds no Child handle - Air manages its own
-	// shutdown via SIGTERM from the OS or its own gRPC `Shutdown` RPC.
-	let SpawnResult =
-		crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath)
-			.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
-			.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
-			// The Air daemon is a separate binary: its `ReactorIndexing`
-			// feature compiles both paths and this runtime gate selects the
-			// single-owner actor. Mountain's ReactorBackend plan is the
-			// profile/tier authority; base profiles keep the legacy path even
-			// when a previously built Air binary carries the feature.
-			.env(
-				"LAND_REACTOR_INDEXING",
-				if cfg!(feature = "ReactorBackend") { "1" } else { "0" },
-			)
-			// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
-			// `AIR_` + `grpc.bind_address`); `AirgRPCAddress` above is kept
-			// for the AirClient-side convention.
-			.env(
-				"AIR_GRPC_BIND_ADDRESS",
-				Vine::Policy::Endpoint::AirAddress::Const,
-			)
-			.env(
-				"AIR_LOG_DIR",
-				std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
-					format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
-				}),
-			)
-			.stdin(std::process::Stdio::null())
-			.stdout(std::process::Stdio::piped())
-			.stderr(std::process::Stdio::piped())
-			.spawn();
+	// Air is a Mountain-owned sidecar: the shared process lease keeps a
+	// kill-on-close Windows job (Unix process group) so Air and every
+	// descendant it spawns terminate with Mountain instead of outliving it.
+	// The child handle is still reaped by the wait task below; the lease, not
+	// the handle, is what survives a crash or forced exit.
+	Hosted::Platform::Process::Install_Exit_Hook();
+
+	let mut AirCommand =
+		crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath);
+
+	AirCommand
+		.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
+		.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
+		// The Air daemon is a separate binary: its `ReactorIndexing`
+		// feature compiles both paths and this runtime gate selects the
+		// single-owner actor. Mountain's ReactorBackend plan is the
+		// profile/tier authority; base profiles keep the legacy path even
+		// when a previously built Air binary carries the feature.
+		.env(
+			"LAND_REACTOR_INDEXING",
+			if cfg!(feature = "ReactorBackend") { "1" } else { "0" },
+		)
+		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
+		// `AIR_` + `grpc.bind_address`); `AirgRPCAddress` above is kept
+		// for the AirClient-side convention.
+		.env("AIR_GRPC_BIND_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
+		.env(
+			"AIR_LOG_DIR",
+			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
+				format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
+			}),
+		)
+		.stdin(std::process::Stdio::null())
+		.stdout(std::process::Stdio::piped())
+		.stderr(std::process::Stdio::piped());
+
+	#[cfg(unix)]
+	AirCommand.process_group(0);
+
+	let SpawnResult = AirCommand.spawn();
 
 	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
 		dev_log!(
@@ -144,11 +156,35 @@ pub(super) async fn Fn(
 		return Ok(());
 	}));
 
-	dev_log!(
-		"grpc",
-		"[AirStart] Air spawned successfully (pid={:?})",
-		Child.id()
-	);
+	let PID = Child.id().unwrap_or(0);
+
+	match Hosted::Platform::Process::Lease::Attach(
+		PID,
+		Hosted::Platform::Process::Policy::Owned,
+		std::time::Duration::from_millis(500),
+	) {
+		Ok(Air_Lease) => {
+			let _ = Hosted::Platform::Process::Registry::Hold("air", Air_Lease);
+
+			dev_log!(
+				"grpc",
+				"[AirStart] Air PID {} is owned by the shared process lease",
+				PID
+			);
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"grpc",
+				"warn: [AirStart] failed to attach a kill-on-close lease to \
+				 Air PID {}: {}",
+				PID,
+				Error
+			);
+		},
+	}
+
+	dev_log!("grpc", "[AirStart] Air spawned successfully (pid={})", PID);
 
 	// Drain Air's stdout/stderr into Mountain's dev log so the user
 	// can diagnose Air-side issues from a single log stream.
@@ -195,6 +231,11 @@ pub(super) async fn Fn(
 				dev_log!("grpc", "warn: [AirStart] Air wait error: {}", Error)
 			},
 		}
+
+		// Reap descendants that outlived Air: releasing the PID-scoped lease
+		// closes the job handle (kill-on-close) or terminates the Unix process
+		// group. A newer Air lease under the same name is left untouched.
+		let _ = Hosted::Platform::Process::Registry::Release_PID("air", PID);
 	});
 
 	// Connect via Vine. Air's gRPC server takes ~150 ms to become

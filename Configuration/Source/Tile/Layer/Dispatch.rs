@@ -30,11 +30,17 @@ pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	};
 
 	crate::otel_span!(
-		"mountain:tile:dispatch",
+		Common::Generated::TelemetrySchema::Event::MountainTileDispatch.Id(),
 		DispatchStart,
 		&[
-			("tile.surface", Surface),
-			("tile.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::TileSurface,
+				Surface
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::TileOutcome,
+				if Outcome.is_ok() { "ok" } else { "err" }
+			),
 		]
 	);
 

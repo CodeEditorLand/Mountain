@@ -2,10 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> bool`: true for `Diagnostic.Set`, `Diagnostic.Clear` and the
-//!   MainThread diagnostics methods `changeMany`, `clear` and
-//!   `MainThreadDiagnosticsShape.clear` (the shape-qualified fallback Relay
-//!   produces for the ambiguous `$clear` name).
+//! - `Fn(&str) -> bool`: reads the generated `EffectClaims` table for the
+//!   diagnostics domain.
 //!
 //! ## Limits
 //!

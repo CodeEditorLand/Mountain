@@ -12,10 +12,18 @@
 //!   `Contract::RestartWindowSeconds::Const` without a restart. Returns `true`
 //!   while a child is still running and `false` when it exited or was absent.
 //! - On an observed exit, `MUST` clear the session-scoped extension-host
-//!   registries (`Environment::Transport::StorageProvider::WatchExtensionStorage::Clear`
+//!   registries
+//!   (`Environment::Transport::StorageProvider::WatchExtensionStorage::Clear`
 //!   and `Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn`)
 //!   before any restart is scheduled, so a crashed or deliberately stopped host
 //!   cannot leave watched extension ids or sync keys behind for the next one.
+//! - On an observed exit, `MUST` release the `"cocoon"` process lease for the
+//!   observed PID (`Hosted::Platform::Process::Registry::Release_PID`): closing
+//!   the Windows kill-on-close Job Object handle terminates descendants that
+//!   outlived the direct node process, and on Unix releases the sidecar process
+//!   group. Release happens after `Record_Exit` so the exit facts are
+//!   preserved, and before any restart is scheduled. A missing child releases
+//!   nothing so an in-flight launch's freshly attached lease is never killed.
 //! - Refuses a missing child by logging once and returning `false`; check
 //!   errors are logged and recorded as `ProcessCheckError` (mechanism:
 //!   `match`).
@@ -74,6 +82,16 @@ pub(crate) async fn Fn(
 			let exit_code_num = exit_code.code().unwrap_or(-1);
 
 			Record_Exit::Fn(exit_code.code(), None);
+
+			// The direct node process is gone, but descendants it created may
+			// still be alive in the owned job/process group. Releasing the
+			// lease closes the job handle (kill-on-close) or terminates the
+			// process group so orphans do not survive a natural exit or crash.
+			if let Some(PID) = process_id {
+				let _ = Hosted::Platform::Process::Registry::Release_PID(
+					"cocoon", PID,
+				);
+			}
 
 			// The exited extension host owned every watched shared-storage
 			// extension and every registered sync key; drop them as soon as

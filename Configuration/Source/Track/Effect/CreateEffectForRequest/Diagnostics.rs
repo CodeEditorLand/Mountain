@@ -2,24 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Matches::Fn(&str) -> bool`: true for `Diagnostic.Set`, `Diagnostic.Clear`
-//!   and the MainThread diagnostics methods `changeMany`, `clear` and
-//!   `MainThreadDiagnosticsShape.clear` (the shape-qualified fallback Relay
-//!   produces for the ambiguous `$clear` name).
+//! - `Matches::Fn(&str) -> bool`: reads the generated `EffectClaims` table.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
-//!   String>>`: builds the effect for each of those methods.
+//!   String>>`: builds the Mountain-native task diagnostics effects
+//!   `Diagnostic.Set` and `Diagnostic.Clear`.
 //! - State machine: `OwnerMarkersSet` -> `MarkersChanged` -> `MarkersCleared`.
 //!   The provider owns the per-owner URI->markers map; `Diagnostic.Set` applies
 //!   the entry delta and then sends legacy `$acceptDiagnosticsChanged` (`{
 //!   owner, uris, entries }`, where `entries` is `[[uriComponents, markers],
 //!   ...]`) to Cocoon for the changed URIs, with the post-update full marker
 //!   DTOs from state (severity, 1-based range, message, source, code, tags,
-//!   relatedInformation and origin are preserved). `changeMany` (the ext-host
-//!   collection path) stamps `origin: "extHost0"` on markers that carry no
-//!   origin; the fan-out reads every owner's markers for the changed URIs and
+//!   relatedInformation and origin are preserved). The ext-host `$changeMany`
+//!   and `$clear` aliases were unreachable behind the generated StockRenderer
+//!   ownership rows (upstream `MainThreadDiagnostics` owns them) and are
+//!   deleted; the fan-out reads every owner's markers for the changed URIs and
 //!   omits markers whose origin is the reporting ext host, mirroring vanilla
-//!   `MainThreadDiagnostics`'s origin filter so the ext host's own collection
-//!   and `_generated_mirror` do not both hold the same markers.
+//!   `MainThreadDiagnostics`'s origin filter.
 //!   `Diagnostic.Clear` snapshots the owner's prior URIs before clearing and
 //!   sends an `entries` pair for every one of them (the remaining markers from
 //!   other owners, or an empty array when none remain), so Cocoon's
@@ -32,10 +30,10 @@
 //! - Refuses a method outside the list with `Matches::Fn == false` and
 //!   `CreateEffect::Fn == None` (mechanism: `match`).
 //! - `URI::ChangedURIKeysOf::Fn` and `URI::URIComponentsOf::Fn` derive changed
-//!   URI keys and tagged URI components; `Origin::ExtHostOrigin::Const` and
-//!   `Origin::StampExtHostOrigin::Fn` own the `extHost0` origin stamp;
-//!   `Mirror::MirrorPairsFor::Fn` and `Mirror::NotifyDiagnosticsChanged::Fn`
-//!   build and send the Cocoon mirror fan-out.
+//!   URI keys and tagged URI components; `Origin::ExtHostOrigin::Const` is the
+//!   ext-host origin filtered out of the mirror; `Mirror::MirrorPairsFor::Fn`
+//!   and `Mirror::NotifyDiagnosticsChanged::Fn` build and send the Cocoon
+//!   mirror fan-out for Mountain-native task diagnostics.
 //!
 //! ## Limits
 //!

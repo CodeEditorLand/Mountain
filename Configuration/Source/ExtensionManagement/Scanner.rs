@@ -16,18 +16,14 @@
 //! - `Scan::Directory::IsUserExtensionScanPath::Fn(<DirectoryPath>) -> bool`:
 //!   true only for a `Lodge` override, `<FiddeeRoot>/extensions` or legacy
 //!   `~/.land/extensions`.
-//! - `Configuration::CollectDefaultConfigurations::Fn(<State>) -> Result<Value,
-//!   Error_Common::Enum>`: merges every scanned extension's
-//!   `contributes.configuration.properties` defaults into one map, flattening
-//!   nested `properties` to dotted paths.
 //! - `MUST` return one entry per case-insensitive identifier, keeping the
 //!   highest version when a directory holds two versions of one extension, and
 //!   sort the result by identifier (mechanism: `BTreeMap` +
 //!   `Gallery::Platform::Version::Compare_Version::Fn`).
 //! - Refuses a missing directory, stat/read failure or invalid manifest by
-//!   skipping with a warning (mechanism: `Result`/`match`), and a circular
-//!   configuration reference with `Error_Common::Enum::Unknown` (mechanism:
-//!   `Result` from `Configuration::ProcessConfigurationProperties::Fn`).
+//!   skipping with a warning (mechanism: `Result`/`match`). Configuration
+//!   defaults are not collected here: the single generated
+//!   `Land.ConfigurationModel/1` model owns them.
 //!
 //! ## Limits
 //!
@@ -53,6 +49,3 @@ pub mod Scan;
 
 /// NLS bundle loading and placeholder resolution.
 pub mod NLS;
-
-/// Default configuration collection across scanned extensions.
-pub mod Configuration;

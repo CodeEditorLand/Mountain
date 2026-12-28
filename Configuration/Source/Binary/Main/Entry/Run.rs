@@ -8,8 +8,13 @@
 //!   `MainThreadServices::StartPowerMonitor::Fn`, sends
 //!   `ExtHostPower$onWillShutdown` through
 //!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime,
-//!   and starts graceful shutdown on `RunEvent::ExitRequested`; logs the final
-//!   exit line when the loop returns.
+//!   and starts graceful shutdown on `RunEvent::ExitRequested`; after the
+//!   runtime and scheduler stop it releases every owned child process lease
+//!   through `Hosted::Platform::Process::Registry::Release_All` before
+//!   `Shutdown::Exit::Fn`. `RunEvent::Exit` is the non-graceful fallback and
+//!   also releases every owned lease; the shared panic hook installed by
+//!   `Hosted::Platform::Process::Install_Exit_Hook` releases them before a
+//!   panic unwinds or aborts. Logs the final exit line when the loop returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
 //!   swap).
 //! - `MUST` emit the startup timing at most once (mechanism: `StartupLogged`
@@ -21,6 +26,10 @@
 
 /// Runs the Tauri event loop for the built application.
 pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
+	// Release owned children on panic; idempotent and safe to call after the
+	// Cocoon/Air launch sites have already installed the same hook.
+	Hosted::Platform::Process::Install_Exit_Hook();
+
 	App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
 		// Debug-only: log selected lifecycle events
 		if cfg!(debug_assertions) {
@@ -145,11 +154,41 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 					let _ = SchedulerShutdown(SchedulerHandle).await;
 
+					// Release every owned child process lease: closing the
+					// Windows kill-on-close job handles (or terminating Unix
+					// process groups) reaps Air, any Cocoon stragglers and the
+					// vanilla server before the process exits.
+					let Released = Hosted::Platform::Process::Registry::Release_All();
+
+					dev_log!(
+						"lifecycle",
+						"[Lifecycle] [Shutdown] Released {} owned child process lease(s).",
+						Released
+					);
+
 					dev_log!("lifecycle", "[Lifecycle] [Shutdown] Done. Exiting process.");
 
 					crate::Binary::Shutdown::Exit::Fn(&app_handle_clone, "ShutdownExit", 0);
 				});
 
+	},
+
+	RunEvent::Exit => {
+				// Non-graceful fallback: the event loop is exiting without
+				// (or after) the ExitRequested shutdown task. Releasing the
+				// owned leases here kills anything still held by a job or
+				// process group; on the normal path Release_All already ran
+				// and this is a zero-count no-op.
+				let Released = Hosted::Platform::Process::Registry::Release_All();
+
+				if Released > 0 {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Shutdown] Event loop exited without \
+						 graceful shutdown; released {} owned child process lease(s).",
+						Released
+					);
+				}
 	},
 
 	_ => {}}

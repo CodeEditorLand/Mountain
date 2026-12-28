@@ -13,8 +13,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<Empty>, Status>`: emits
-//!   `sky://output/append` with `{channel: Request.channel_id, text:
-//!   Request.value}` and replies `Empty`.
+//!   `sky://output/append` with the generated `OutputAppendDTO` `{channel:
+//!   Request.channel_id, value: Request.value}` and replies `Empty`.
 //! - `MUST` reply `Ok(Empty)` even when the emit fails (mechanism: `let _ =`
 //!   discards the emit result).
 //!
@@ -34,14 +34,14 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://output/append",
-		json!({ "channel": Request.channel_id, "text": Request.value }),
+		OutputAppendDTO { channel:Request.channel_id, value:Request.value },
 	);
 
 	Ok(Response::new(Empty {}))
 }
 
-use serde_json::json;
 use tonic::{Response, Status};
 use Vine::Generated::{AppendOutputRequest, Empty};
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::RPC::CocoonService::Struct;

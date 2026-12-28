@@ -3,19 +3,20 @@
 //! ## Contract
 //!
 //! - `Const`: the parallel table mapping the camelCase MainThread `$register*`
-//!   wire names to `ProviderType::Enum`; the `MainThread` domain claims these
-//!   wires and delegates here.
+//!   wire names to `ProviderType::Enum`, consumed by the language reactor
+//!   provider catalog (`ReactorProviders::Providers::Catalog`). The wires are
+//!   StockRenderer-owned, so this table is no longer a Track effect lookup.
 //!
 //! ## Limits
 //!
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
 
-/// The camelCase MainThread registration table: the wire names Relay forwards
-/// for `MainThreadLanguageFeaturesShape.$register*` methods mapped to the same
-/// provider kinds as `Registration::Const`. The `MainThread` domain claims
-/// these wires and delegates here; `Matches::Fn` deliberately does not accept
-/// them.
+/// The camelCase MainThread registration table: the wire names for
+/// `MainThreadLanguageFeaturesShape.$register*` methods mapped to the same
+/// provider kinds as `Registration::Const`. Consumed by the language reactor
+/// provider catalog; Track no longer builds registration effects for these
+/// StockRenderer-owned wires.
 pub const Const:&[(&str, ProviderType::Enum)] = &[
 	("registerCallHierarchyProvider", ProviderType::Enum::CallHierarchy),
 	("registerCodeActionSupport", ProviderType::Enum::CodeAction),

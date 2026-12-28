@@ -87,13 +87,16 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/create",
-		json!({ "id": ID, "name": Name }),
+		OutputCreateDTO { id:ID, name:Name },
 	) {
-		crate::dev_log!(
-			"sky-emit",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
 			"[SkyEmit] fail target=main channel={} error={}",
 			"sky://output/create",
-			Error
+			Error;
+			"channel" => "sky://output/create",
+			"error" => Error,
+			"target" => "main"
 		);
 	}
 }
@@ -159,19 +162,23 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/create",
-		json!({ "id": ID, "name": Name }),
+		OutputCreateDTO { id:ID, name:Name },
 	) {
-		crate::dev_log!(
-			"sky-emit",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
 			"[SkyEmit] fail target=main channel={} error={}",
 			"sky://output/create",
-			Error
+			Error;
+			"channel" => "sky://output/create",
+			"error" => Error,
+			"target" => "main"
 		);
 	}
 }
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Emitter;
+use Common::Generated::Contract::CrossLanguage::OutputCreateDTO;
 
 use crate::{
 	ApplicationState::DTO::Surface::OutputChannelStateDTO::Struct as OutputChannelStateDTO,

@@ -11,7 +11,8 @@
 //!   emits one default token).
 //! - The alias data is derived from the Rest contribution fact and the
 //!   supplemental manifest; this module owns only the lexer-target mapping from
-//!   canonical VS Code language ids to `Language`.
+//!   generated `LanguageID` constants
+//!   (`Common::Generated::IdentifierVocabulary`) to `Language`.
 //! - The set of `Some` ids is the exact supported-language contract documented
 //!   on `SyntaxHighlighting`.
 
@@ -93,49 +94,38 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 		.ok()
 		.map(|Index| Aliases[Index].Language)?;
 
-	match Canonical {
-		"rust" => Some(Language::Rust),
+	const Targets:[(&str, Language); 25] = [
+		(LanguageID::Rust.As_Str(), Language::Rust),
+		(LanguageID::Javascript.As_Str(), Language::JavaScript),
+		(LanguageID::Javascriptreact.As_Str(), Language::JavaScript),
+		(LanguageID::Typescript.As_Str(), Language::TypeScript),
+		(LanguageID::Typescriptreact.As_Str(), Language::TypeScript),
+		(LanguageID::Json.As_Str(), Language::JSON),
+		(LanguageID::Jsonl.As_Str(), Language::JSON),
+		(LanguageID::Jsonc.As_Str(), Language::JSONC),
+		(LanguageID::Python.As_Str(), Language::Python),
+		(LanguageID::C.As_Str(), Language::C),
+		(LanguageID::Cpp.As_Str(), Language::Cpp),
+		(LanguageID::Csharp.As_Str(), Language::CSharp),
+		(LanguageID::Java.As_Str(), Language::Java),
+		(LanguageID::Go.As_Str(), Language::Go),
+		(LanguageID::Shellscript.As_Str(), Language::Shell),
+		(LanguageID::Yaml.As_Str(), Language::YAML),
+		(LanguageID::Toml.As_Str(), Language::TOML),
+		(LanguageID::Css.As_Str(), Language::CSS),
+		(LanguageID::Scss.As_Str(), Language::Scss),
+		(LanguageID::Less.As_Str(), Language::Less),
+		(LanguageID::Html.As_Str(), Language::HTML),
+		(LanguageID::Xml.As_Str(), Language::XML),
+		(LanguageID::Xsl.As_Str(), Language::XML),
+		(LanguageID::Markdown.As_Str(), Language::Markdown),
+		(LanguageID::Sql.As_Str(), Language::SQL),
+	];
 
-		"javascript" | "javascriptreact" => Some(Language::JavaScript),
-
-		"typescript" | "typescriptreact" => Some(Language::TypeScript),
-
-		"json" | "jsonl" => Some(Language::JSON),
-
-		"jsonc" => Some(Language::JSONC),
-
-		"python" => Some(Language::Python),
-
-		"c" => Some(Language::C),
-
-		"cpp" => Some(Language::Cpp),
-
-		"csharp" => Some(Language::CSharp),
-
-		"java" => Some(Language::Java),
-
-		"go" => Some(Language::Go),
-
-		"shellscript" => Some(Language::Shell),
-
-		"yaml" => Some(Language::YAML),
-
-		"toml" => Some(Language::TOML),
-
-		"css" => Some(Language::CSS),
-
-		"scss" => Some(Language::Scss),
-
-		"less" => Some(Language::Less),
-
-		"html" => Some(Language::HTML),
-
-		"xml" | "xsl" => Some(Language::XML),
-
-		"markdown" => Some(Language::Markdown),
-
-		"sql" => Some(Language::SQL),
-
-		_ => None,
-	}
+	Targets
+		.iter()
+		.find(|(ID, _)| *ID == Canonical)
+		.map(|(_, Language)| *Language)
 }
+
+use Common::Generated::IdentifierVocabulary::LanguageID;

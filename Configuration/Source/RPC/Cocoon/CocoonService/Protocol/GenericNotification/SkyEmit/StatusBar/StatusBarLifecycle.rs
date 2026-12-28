@@ -36,11 +36,12 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 			"disposeMessage" | "dispose-message" => "dispose-message",
 
 			Other => {
-				dev_log!(
-					"grpc",
-					"warn: [SkyEmit::StatusBarLifecycle] unknown statusBar suffix \
-				 '{}'",
-					Other
+				Hosted::Diagnostic_Log!(
+					Hosted::Diagnostic::Code::MountainStatusBarUnknownSuffix,
+					"[SkyEmit::StatusBarLifecycle] unknown statusBar suffix '{}'",
+					Other;
+					"method" => Method,
+					"suffix" => Other
 				);
 
 				return;
@@ -63,18 +64,24 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 
 	let EventName = format!("sky://statusbar/{}", ChannelSuffix);
 
-	M!(Environment.ApplicationHandle.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| crate::dev_log!(
-		"sky-emit",
+	M!(Environment.ApplicationHandle.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
+		Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
 
 		"[SkyEmit] fail target=main channel={} error={}",
 
 		&EventName,
 
-		Error
+		Error;
+
+		"channel" => &EventName,
+
+		"error" => Error,
+
+		"target" => "main"
 	)));
 }
 
 use serde_json::Value;
 use tauri::Emitter;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::Environment::MountainEnvironment::MountainEnvironment;

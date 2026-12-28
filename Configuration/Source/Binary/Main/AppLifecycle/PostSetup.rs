@@ -129,26 +129,26 @@ pub fn Fn(
 		);
 
 		// Stage 2: configuration re-merge ∥ Vine gRPC server start. The
-		// re-merge needs the finished extension scan (stage 1); Vine only
-		// binds its listeners and needs neither configuration nor scan. As soon
-		// as Vine is listening, the Air sidecar is handed off as a detached
-		// task: Air needs only Vine, so it starts while the re-merge tail and
-		// Cocoon run, and it is never a barrier that delays Cocoon.
+		// re-merge reads defaults from the generated typed configuration model
+		// (`Generated_ConfigurationModel`, compiled into the binary) rather
+		// than walking scanned extension manifests; Vine only binds its
+		// listeners and needs neither configuration nor scan. As soon as Vine
+		// is listening, the Air sidecar is handed off as a detached task: Air
+		// needs only Vine, so it starts while the re-merge tail and Cocoon run,
+		// and it is never a barrier that delays Cocoon.
 		tokio::join!(
 			async {
-				// [Config] [Re-merge] - now that ScannedExtensions is
-				// populated, run the merge a second time so
-				// `CollectDefaultConfigurations`
-				// can walk extension manifests and seed `git.enabled = true`,
-				// `git.path = null`, `git.autoRepositoryDetection = true`, plus
-				// every other `contributes.configuration.properties[*].default`
-				// the scanned extensions declare. The first-pass merge
-				// logged "0 top-level keys"; this pass should
-				// log a much larger count. User / workspace
-				// overrides applied during the first pass are
-				// preserved because the merge order is Default → User →
-				// Workspace and the cached User/Workspace JSON
-				// files are re-read each call.
+				// [Config] [Re-merge] - run the merge a second time after the
+				// extension scan. `CollectDefaultConfigurations` seeds the
+				// default layer from the generated `Land.ConfigurationModel/1`
+				// tables (`git.enabled = true`, `git.path = null`,
+				// `git.autoRepositoryDetection = true`, plus every other
+				// generated manifest default and language-scoped
+				// `configurationDefaults` row); it never walks extension
+				// manifests at runtime. User / workspace overrides applied
+				// during the first pass are preserved because the merge order
+				// is Default → User → Workspace and the cached User/Workspace
+				// JSON files are re-read each call.
 				#[cfg(feature = "Telemetry")]
 				let ConfigRemergeStart = crate::IPC::DevLog::NowNano::Fn();
 

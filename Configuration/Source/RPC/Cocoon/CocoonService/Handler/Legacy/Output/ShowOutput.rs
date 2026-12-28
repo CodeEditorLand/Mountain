@@ -36,14 +36,18 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://output/show",
-		json!({ "channel": Request.channel_id }),
+		OutputShowDTO {
+			channel:Request.channel_id,
+			preserve_focus:None,
+			visible:None,
+		},
 	);
 
 	Ok(Response::new(Empty {}))
 }
 
-use serde_json::json;
 use tonic::{Response, Status};
 use Vine::Generated::{Empty, ShowOutputRequest};
+use Common::Generated::Contract::CrossLanguage::OutputShowDTO;
 
 use crate::RPC::CocoonService::Struct;

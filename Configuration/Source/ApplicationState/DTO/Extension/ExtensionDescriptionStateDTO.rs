@@ -149,6 +149,15 @@ pub struct Struct {
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub Contributes:Option<Value>,
 
+	/// Normalized activation and contribution rows derived once by
+	/// `Hosted::ExtensionManifest` (`Land.ExtensionManifest/1`): the normalized
+	/// activation events plus typed commands, menus, keybindings, configuration
+	/// schema, views, languages, grammars, themes and section counts. Cocoon's
+	/// InitData consumes this row instead of deriving activation events from
+	/// raw `contributes`.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub ContributionRows:Option<Value>,
+
 	// --- Discovery metadata ---
 	/// VS Code category tags ("Themes", "Programming Languages",
 	/// "Snippets", "Language Packs", "Debuggers", "Formatters",
@@ -309,6 +318,7 @@ pub struct Struct {
 }
 
 mod Support;
+pub mod ApplyManifest;
 pub mod LocationOf;
 pub mod LocationPath;
 pub mod LocationURI;

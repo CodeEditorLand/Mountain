@@ -12,44 +12,7 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 
 	Unresolved:&mut u32,
 ) {
-	match Value {
-		serde_json::Value::String(Text) => {
-			if Text.len() >= 2 && Text.starts_with('%') && Text.ends_with('%') {
-				let Key = &Text[1..Text.len() - 1];
-
-				if !Key.is_empty() && !Key.contains('%') {
-					match NLS.get(Key).and_then(|v| v.as_str()) {
-						Some(Replacement) => {
-							*Text = Replacement.to_string();
-							*Replaced += 1;
-						},
-
-						None => {
-							*Unresolved += 1;
-						},
-					}
-				}
-			}
-		},
-
-		serde_json::Value::Array(Items) => {
-			for Item in Items {
-				super::ResolveNLSPlaceholdersInner::Fn(
-					Item, NLS, Replaced, Unresolved,
-				);
-			}
-		},
-
-		serde_json::Value::Object(Map) => {
-			for (_, FieldValue) in Map {
-				super::ResolveNLSPlaceholdersInner::Fn(
-					FieldValue, NLS, Replaced, Unresolved,
-				);
-			}
-		},
-
-		_ => {},
-	}
+	Hosted::ExtensionManifest::ResolveCounted(Value, NLS, Replaced, Unresolved);
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};

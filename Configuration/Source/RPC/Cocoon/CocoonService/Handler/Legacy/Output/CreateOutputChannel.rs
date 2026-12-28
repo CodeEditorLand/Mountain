@@ -48,7 +48,7 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://output/create",
-		json!({ "id": Request.name, "name": Request.name }),
+		OutputCreateDTO { id:Request.name.clone(), name:Request.name.clone() },
 	);
 
 	Ok(Response::new(CreateOutputChannelResponse {
@@ -56,11 +56,11 @@ pub async fn Fn(
 	}))
 }
 
-use serde_json::json;
 use tonic::{Response, Status};
 use Vine::Generated::{
 	CreateOutputChannelRequest,
 	CreateOutputChannelResponse,
 };
+use Common::Generated::Contract::CrossLanguage::OutputCreateDTO;
 
 use crate::{RPC::CocoonService::Struct, dev_log};

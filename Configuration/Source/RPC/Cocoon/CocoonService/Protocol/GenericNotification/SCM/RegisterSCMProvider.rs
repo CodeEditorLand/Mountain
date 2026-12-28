@@ -27,8 +27,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let SCMID = TextField(&Params, &["id", "scmID", "scmId", "scm_id"]);
 
 	if SCMID.is_empty() {
-		dev_log!(
-			"provider-register",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSCMRegisterSkipped,
 			"[ProviderRegister] scm skip: missing scm_id"
 		);
 
@@ -120,12 +120,16 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		"parentHandle": ParentHandle,
 		"rootUri": &RootURIString,
 	}))
-	.await |> Best_Effort(|Error| dev_log!(
-		"cocoon",
+	.await |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
+		Hosted::Diagnostic::Code::MountainSCMCreateSourceControlFailed,
 
-		"warn: [CocoonService] register_scm_provider CreateSourceControl \
-		 failed: {}",
-		Error
+		"[CocoonService] register_scm_provider CreateSourceControl failed: {}",
+
+		Error;
+
+		"error" => Error,
+
+		"scmID" => &SCMID
 	)));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
@@ -143,13 +147,17 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		}),
 	);
 
-	dev_log!(
-		"grpc",
+	Hosted::Diagnostic_Verbose!(
+		Hosted::Diagnostic::Code::MountainSCMProviderRegistered,
 		"[SCM] register provider scmID={} label={} ext={} handle={}",
 		SCMID,
 		Label,
 		ExtensionID,
-		Handle
+		Handle;
+		"extension" => &ExtensionID,
+		"handle" => Handle,
+		"label" => &Label,
+		"scmID" => &SCMID
 	);
 }
 
@@ -162,4 +170,4 @@ use super::Helper::{
 	ResolveRootURI::Fn as ResolveRootURI,
 	TextField::Fn as TextField,
 };
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::Environment::MountainEnvironment::MountainEnvironment;

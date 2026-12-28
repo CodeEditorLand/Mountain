@@ -1,208 +1,109 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Launch::SweepStaleCocoon::SweepBlocking: blocking probe and kill
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Launch::SweepStaleCocoon::SweepBlocking: verified stale-owner sweep
 //!
 //! ## Contract
 //!
-//! - `Fn(<Port>)`: TCP-probes `127.0.0.1:<Port>`; when a listener answers,
-//!   resolves its PID via `lsof -nP -iTCP:<Port> -sTCP:LISTEN -t`, sends
-//!   SIGTERM, waits 500 ms, and sends SIGKILL if the PID is still alive.
-//! - `MUST` skip any resolved PID equal to Mountain's own process id.
-//! - Refuses a clean port, missing `lsof`, non-zero `lsof` exit, or no PID by
-//!   logging and returning without killing (mechanism: `Result`/`match` early
-//!   returns).
+//! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: asks
+//!   `Hosted::Platform::Process::Sweep_Listener` for every listener on `Port`,
+//!   verifies each against the resolved Node image basename, the bootstrap
+//!   script path in the command line and a creation time strictly older than
+//!   this Mountain process, and terminates only verified `Stale` owners through
+//!   the shared tree termination owner.
+//! - `MUST` refuse to sweep when the host creation time cannot be read
+//!   (`Current_Created_At() -> None`): without the creation-time bound a
+//!   listener cannot be verified as stale.
+//! - `MUST` leave every non-stale listener running and log its verdict: self,
+//!   unverified, foreign image, foreign command line or newer than this
+//!   Mountain. There is no blind port kill.
+//! - Refuses a clean port or a missing Node image name by logging and returning
+//!   without terminating anything (mechanism: `match`/early return).
 //!
 //! ## Limits
 //!
-//! - Does not guarantee the listener dies: a non-zero `kill` exit or command
-//!   failure is logged as a warning, and a failed liveness probe escalates to
-//!   SIGKILL rather than assuming the process is gone.
-//! - Does not verify a resolved PID belongs to Cocoon beyond excluding
-//!   Mountain's own PID.
+//! - Best-effort only: a failure does not abort Mountain boot; an EADDRINUSE
+//!   may still surface later from Cocoon's bootstrap.
+//! - Verification is only as strong as the readable identity: protected
+//!   processes or unreadable command lines are `Unverified` and left running.
+//! - Listener discovery is IPv4 and IPv6 on Windows and Linux `/proc` based on
+//!   Linux; other Unix platforms report no listeners (safe no-op).
 
-/// TCP-probes `Port`, resolves any listener PID via `lsof`, and kills it.
-pub(crate) fn Fn(Port:u16) {
-	// Cheap liveness probe. Timeout is aggressive - zombie ports answer
-	// immediately; a clean port is ECONNREFUSED and returns instantly.
-
-	if TcpStream::connect_timeout(
-		&SocketAddr::from(([127, 0, 0, 1], Port)),
-		Duration::from_millis(200),
-	)
-	.is_err()
-	{
+/// Sweeps a verified stale Cocoon listener on `Port` before Cocoon boots.
+pub(crate) fn Fn(Port:u16, NodeBinary:&Path, ScriptPath:&Path) {
+	let Some(Created_Before) = Hosted::Platform::Process::Current_Created_At()
+	else {
 		dev_log!(
 			"cocoon",
-			"[CocoonSweep] Port {} is clean (no prior listener).",
+			"warn: [CocoonSweep] creation-time bound is unavailable on this \
+			 platform; refusing to sweep port {} without owner verification.",
 			Port
 		);
 
 		return;
-	}
-
-	dev_log!(
-		"cocoon",
-		"[CocoonSweep] Port {} has a listener - attempting to resolve owner \
-		 via lsof.",
-		Port
-	);
-
-	// `lsof -nP -iTCP:<port> -sTCP:LISTEN -t` → one PID per line.
-	let LsofOutput = crate::ProcessManagement::HiddenCommand::Std("lsof")
-		.args(["-nP", &format!("-iTCP:{}", Port), "-sTCP:LISTEN", "-t"])
-		.output();
-
-	let Output = M!(Take_Ok(LsofOutput, O, Error, {
-		dev_log!(
-			"cocoon",
-			"warn: [CocoonSweep] lsof unavailable ({}). Skipping sweep; \
-			 Cocoon spawn may fail with EADDRINUSE.",
-			Error
-		);
-
-		return;
-	}));
-
-	if !Output.status.success() {
-		dev_log!(
-			"cocoon",
-			"warn: [CocoonSweep] lsof exited non-zero. Skipping sweep."
-		);
-
-		return;
-	}
-
-	let Stdout = String::from_utf8_lossy(&Output.stdout);
-
-	let PIDs:Vec<i32> =
-		Stdout.lines().filter_map(|L| L.trim().parse::<i32>().ok()).collect();
-
-	if PIDs.is_empty() {
-		dev_log!(
-			"cocoon",
-			"warn: [CocoonSweep] Port {} answered but lsof found no LISTEN \
-			 PID - giving up.",
-			Port
-		);
-
-		return;
-	}
-
-	// Guard against self-kill. Mountain currently binds 50051, not Cocoon's
-	// 50052, but belt-and-braces for future refactors.
-	let SelfPID = std::process::id() as i32;
-
-	use std::{
-		net::{SocketAddr, TcpStream},
-		time::Duration,
 	};
 
-	for PID in PIDs {
-		if PID == SelfPID {
-			dev_log!(
-				"cocoon",
-				"warn: [CocoonSweep] Port {} owned by Mountain itself (PID \
-				 {}); refusing to kill.",
-				Port,
-				PID
-			);
-
-			continue;
-		}
-
+	let Some(Image) = NodeBinary
+		.file_name()
+		.map(|Name| Name.to_string_lossy().into_owned())
+		.filter(|Name| !Name.is_empty())
+	else {
 		dev_log!(
 			"cocoon",
-			"[CocoonSweep] Killing stale PID {} (SIGTERM).",
-			PID
+			"warn: [CocoonSweep] resolved Node path {} has no image name; \
+			 skipping sweep.",
+			NodeBinary.display()
 		);
 
-		match crate::ProcessManagement::HiddenCommand::Std("kill")
-			.arg(PID.to_string())
-			.status()
-		{
-			Ok(Status) if Status.success() => {},
+		return;
+	};
 
-			Ok(Status) => {
-				dev_log!(
-					"cocoon",
-					"warn: [CocoonSweep] SIGTERM to PID {} exited with {}.",
-					PID,
-					Status
-				);
-			},
+	let Expected = Hosted::Platform::Process::Expected {
+		Image,
 
-			Err(Error) => {
-				dev_log!(
-					"cocoon",
-					"warn: [CocoonSweep] Failed to send SIGTERM to PID {}: {}.",
-					PID,
-					Error
-				);
-			},
-		}
+		Command_Line_Fragments:vec![ScriptPath.to_string_lossy().into_owned()],
 
-		std::thread::sleep(Duration::from_millis(500));
+		Created_Before,
+	};
 
-		// Recheck - if still alive, escalate. A liveness probe that cannot run
-		// is treated as alive so the SIGKILL attempt still happens.
+	let Report = Hosted::Platform::Process::Sweep_Listener(
+		Port,
+		&Expected,
+		Duration::from_millis(500),
+	);
 
-		let StillAlive =
-			match crate::ProcessManagement::HiddenCommand::Std("kill")
-				.args(["-0", &PID.to_string()])
-				.status()
-			{
-				Ok(Status) => Status.success(),
+	if Report.Candidates.is_empty() {
+		dev_log!(
+			"cocoon",
+			"[CocoonSweep] Port {} has no listener; nothing to sweep.",
+			Port
+		);
 
-				Err(Error) => {
-					dev_log!(
-						"cocoon",
-						"warn: [CocoonSweep] Liveness probe for PID {} failed \
-					 ({}); attempting SIGKILL anyway.",
-						PID,
-						Error
-					);
+		return;
+	}
 
-					true
-				},
-			};
-
-		if StillAlive {
+	for Candidate in &Report.Candidates {
+		if Candidate.Verdict.Is_Stale() {
 			dev_log!(
 				"cocoon",
-				"warn: [CocoonSweep] PID {} survived SIGTERM; sending SIGKILL.",
-				PID
+				"[CocoonSweep] Port {} stale Cocoon PID {} (image={}) \
+				 terminated={}.",
+				Port,
+				Candidate.PID,
+				Candidate.Image.as_deref().unwrap_or("<unknown>"),
+				Candidate.Terminated
 			);
-
-			match crate::ProcessManagement::HiddenCommand::Std("kill")
-				.args(["-9", &PID.to_string()])
-				.status()
-			{
-				Ok(Status) if Status.success() => {},
-
-				Ok(Status) => {
-					dev_log!(
-						"cocoon",
-						"warn: [CocoonSweep] SIGKILL to PID {} exited with \
-						 {}.",
-						PID,
-						Status
-					);
-				},
-
-				Err(Error) => {
-					dev_log!(
-						"cocoon",
-						"warn: [CocoonSweep] Failed to send SIGKILL to PID \
-						 {}: {}.",
-						PID,
-						Error
-					);
-				},
-			}
-
-			std::thread::sleep(Duration::from_millis(200));
+		} else {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonSweep] Port {} listener PID {} is not a verified \
+				 stale Cocoon (verdict={}, image={}); leaving it running.",
+				Port,
+				Candidate.PID,
+				Candidate.Verdict.Label(),
+				Candidate.Image.as_deref().unwrap_or("<unknown>")
+			);
 		}
-
-		dev_log!("cocoon", "[CocoonSweep] PID {} reaped.", PID);
 	}
 }
+
+use std::{path::Path, time::Duration};
 
 use crate::dev_log;

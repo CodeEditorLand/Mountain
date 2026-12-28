@@ -1457,6 +1457,109 @@ pub async fn Fn(
 					false => String::new(),
 				};
 
+				let mut Recorded = false;
+
+				// Structured envelope: another Element's diagnostic sink sent a
+				// `Render_JSON` record as the message. Reuse its stable code,
+				// fields and correlation IDs when the code is in the shared
+				// registry; unknown envelopes fall through to the legacy path.
+				if let Ok(Envelope) =
+					serde_json::from_str::<serde_json::Value>(&Message)
+				{
+					if let Some(Code) = Envelope
+						.get("code")
+						.and_then(|Value| Value.as_str())
+						.and_then(Hosted::Diagnostic::Code::From_Str)
+					{
+						let Text = Envelope
+							.get("message")
+							.and_then(|Value| Value.as_str())
+							.unwrap_or_default();
+
+						let OwnedFields:Vec<(String, String)> = Envelope
+							.get("fields")
+							.and_then(|Value| Value.as_object())
+							.map(|Map| {
+								Map.iter()
+									.map(|(Key, Value)| {
+										(
+											Key.clone(),
+
+											Value
+												.as_str()
+												.map(str::to_string)
+												.unwrap_or_else(|| {
+													Value.to_string()
+												}),
+										)
+									})
+									.collect()
+							})
+							.unwrap_or_default();
+
+						let Fields:Vec<(&str, &str)> = OwnedFields
+							.iter()
+							.map(|(Key, Value)| {
+								(Key.as_str(), Value.as_str())
+							})
+							.collect();
+
+						let Correlation = Hosted::Diagnostic::Correlation {
+							SessionID: Envelope
+								.get("sessionID")
+								.and_then(|Value| Value.as_str())
+								.map(str::to_string),
+
+							RunID: Envelope
+								.get("runID")
+								.and_then(|Value| Value.as_str())
+								.map(str::to_string),
+
+							RequestID: Envelope
+								.get("requestID")
+								.and_then(|Value| Value.as_str())
+								.map(str::to_string),
+						};
+
+						let _ = Hosted::Diagnostic::Log::Event_With_Correlation(
+							Correlation,
+							Code,
+							Text,
+							&Fields,
+						);
+
+						Recorded = true;
+					}
+				}
+
+				if !Recorded {
+					if Message.starts_with("error: ") {
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainDiagnosticLogError,
+							"{}",
+							&Message;
+							"extras" => Extras.trim(),
+							"tag" => &Tag
+						);
+					} else if Message.starts_with("warn: ") {
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainDiagnosticLogWarning,
+							"{}",
+							&Message;
+							"extras" => Extras.trim(),
+							"tag" => &Tag
+						);
+					} else {
+						Hosted::Diagnostic_Verbose!(
+							Hosted::Diagnostic::Code::MountainDiagnosticLogMessage,
+							"{}",
+							&Message;
+							"extras" => Extras.trim(),
+							"tag" => &Tag
+						);
+					}
+				}
+
 				dev_log!("diagnostic", "[{}] {}{}", Tag, Message, Extras);
 
 				Discard::Ack::Fn(Reason::New("Diagnostic:Logged"))
@@ -3255,12 +3358,16 @@ pub async fn Fn(
 
 						json!([{ "uri": URIValue }]),
 					)
-					.await |> Best_Effort(|Error| dev_log!(
-							"ipc",
+					.await |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainNotebookCloseEffectFailed,
 
-							"warn: sky:notebook:closed effect failed: {}",
+							"sky:notebook:closed effect failed: {}",
 
-							Error
+							Error;
+
+							"error" => Error,
+
+							"method" => "sky:notebook:closed"
 						)));
 				}
 
@@ -4891,11 +4998,10 @@ pub async fn Fn(
 	// Skip for high-frequency silenced calls to avoid thousands of spans
 	// per session (logger, file I/O, storage polling).
 	if !IsHighFrequencyCommand {
-		let SpanName = match Result.is_err() {
-			true => format!("land:mountain:ipc:{}:error", command),
-
-			false => format!("land:mountain:ipc:{}", command),
-		};
+		let SpanName = Common::Generated::TelemetrySchema::IpcSpanName(
+			command,
+			Result.is_err(),
+		);
 
 		// The wrapper's `Record::Invoke` runs after this function returns, so
 		// the latest retained attributes still describe the previous call.
@@ -4924,7 +5030,14 @@ pub async fn Fn(
 		otel_span!(&SpanName, OTLPStart, &Attributes);
 
 		#[cfg(not(feature = "ReactorObservation"))]
-		otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
+		otel_span!(
+			&SpanName,
+			OTLPStart,
+			&[(
+				Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+				command.as_str()
+			)]
+		);
 	}
 
 	// Paired entry/exit line per non-high-frequency invoke: `invoke: <cmd>` on
@@ -5318,11 +5431,7 @@ fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
 /// enters the name - arguments and error text never do.
 #[cfg(any(feature = "Telemetry", test))]
 fn IPCSpanName(command:&str, OutcomeOk:bool) -> String {
-	match OutcomeOk {
-		true => format!("land:mountain:ipc:{}", command),
-
-		false => format!("land:mountain:ipc:{}:error", command),
-	}
+	Common::Generated::TelemetrySchema::IpcSpanName(command, !OutcomeOk)
 }
 
 /// Emit the one OTLP span for an outcome returned by a Reactor fast path
@@ -5370,7 +5479,14 @@ fn EmitFastPathSpan(
 	);
 
 	#[cfg(not(feature = "ReactorObservation"))]
-	otel_span!(&SpanName, StartNano, &[("ipc.command", Command)]);
+	otel_span!(
+		&SpanName,
+		StartNano,
+		&[(
+			Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+			Command
+		)]
+	);
 }
 
 #[cfg(all(test, feature = "ReactorBestEffort"))]

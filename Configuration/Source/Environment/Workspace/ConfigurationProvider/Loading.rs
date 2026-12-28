@@ -42,9 +42,10 @@
 //!   `[a]` and multi-identifier `[a][b]` override blocks, resolve the language
 //!   value for a requested identifier, list every identifier that defines a
 //!   key, and test whether an override already exists.
-//! - `CollectDefaultConfigurations(<ApplicationState>) -> Result<Value,
-//!   Error_Common::Enum>`: collects extension `contributes.configuration`
-//!   defaults in both object and array shapes.
+//! - `CollectDefaultConfigurations() -> Result<Value, Error_Common::Enum>`:
+//!   projects the default tree from the generated `Land.ConfigurationModel/1`
+//!   tables (`Generated_ConfigurationModel::PROPERTIES` rows with a `Default`
+//!   and `DEFAULTS` language blocks) instead of walking extension manifests.
 //! - `ClearSettingsFileCache()`: drops every cached parse.
 //! - `MUST` never propagate read or parse failures from
 //!   `ReadAndParseConfigurationFile`; those return an empty object.
@@ -64,14 +65,16 @@
 //!
 //! - Objects merge recursively across scopes (matching vanilla
 //!   `mergeContents`); arrays and scalars are replaced by the later scope.
-//! - `ReadAndParseConfigurationFile` and `CollectDefaultConfigurations` never
-//!   return `Err`; their `Result` is always `Ok`.
+//! - `ReadAndParseConfigurationFile` never returns `Err`; its `Result` is
+//!   always `Ok`. `CollectDefaultConfigurations` returns `Err` only when a
+//!   generated model default text is not valid JSON.
 //! - Cache entries (successful parses and empty results for missing/unreadable
 //!   files) are per path and expire after 250 ms.
 //!
 //! Cohesive mechanism: ClearSettingsFileCache, ReadAndParseConfigurationFile,
-//! Fn, LoadFolderLayerForRead, CollectDefaultConfigurations and the tree
-//! helpers share the parse cache and merge state.
+//! Fn, LoadFolderLayerForRead and the tree helpers share the parse cache and
+//! merge state; CollectDefaultConfigurations projects the generated
+//! `Land.ConfigurationModel/1` defaults into that same nested tree shape.
 
 pub mod Language;
 

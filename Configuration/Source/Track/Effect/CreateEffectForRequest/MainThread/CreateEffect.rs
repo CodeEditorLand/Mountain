@@ -13,9 +13,11 @@
 //! - MUST route where a real backend exists: workspace edits go through
 //!   `sky://workspace/applyEdit`, progress through the progress Sky-emits,
 //!   `registerTextEditorProvider` through the Webview domain, `download`
-//!   through HTTP. Language-feature registrations and support methods delegate
-//!   to `LanguageFeatures::CreateMainThreadRegistration::Fn` and
-//!   `LanguageFeatures::CreateSupportEffect::Fn`.
+//!   through HTTP. Language-feature support methods (Split provider calls and
+//!   file-data resolvers) delegate to `LanguageFeatures::CreateSupportEffect::Fn`.
+//!   The camelCase `$register*Provider` registrations are StockRenderer-owned
+//!   void methods, so Cocoon relays them only to the stock renderer and their
+//!   former fallback arms here are deleted.
 //! - MUST consult the stateful family modules before the fallback match, in
 //!   this order: `Families::MainThreadTesting`,
 //!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
@@ -341,62 +343,11 @@ pub fn Fn<R:Runtime>(
 			})
 		},
 
-		// MainThreadLanguageFeaturesShape camelCase registrations delegate to
-		// the shared provider-registration effect.
-		"registerCallHierarchyProvider"
-		| "registerCodeActionSupport"
-		| "registerCodeLensSupport"
-		| "registerCompletionsProvider"
-		| "registerDeclarationSupport"
-		| "registerDefinitionSupport"
-		| "registerDocumentColorProvider"
-		| "registerDocumentFormattingSupport"
-		| "registerDocumentHighlightProvider"
-		| "registerDocumentLinkProvider"
-		| "registerDocumentOnDropEditProvider"
-		| "registerDocumentRangeSemanticTokensProvider"
-		| "registerDocumentSemanticTokensProvider"
-		| "registerDocumentSymbolProvider"
-		| "registerEvaluatableExpressionProvider"
-		| "registerFoldingRangeProvider"
-		| "registerHoverProvider"
-		| "registerImplementationSupport"
-		| "registerInlayHintsProvider"
-		| "registerInlineCompletionsSupport"
-		| "registerInlineValuesProvider"
-		| "registerLinkedEditingRangeProvider"
-		| "registerMultiDocumentHighlightProvider"
-		| "registerNavigateTypeSupport"
-		| "registerNewSymbolNamesProvider"
-		| "registerOnTypeFormattingSupport"
-		| "registerPasteEditProvider"
-		| "registerRangeFormattingSupport"
-		| "registerReferenceSupport"
-		| "registerRenameSupport"
-		| "registerSelectionRangeProvider"
-		| "registerSignatureHelpProvider"
-		| "registerStructuralDiffProvider"
-		| "registerTypeDefinitionSupport"
-		| "registerTypeHierarchyProvider" => {
-			super::super::LanguageFeatures::CreateMainThreadRegistration::Fn(
-				&Parameters,
-				MethodName,
-			)
-		},
-
-		// MainThreadLanguageFeaturesShape support methods (events, file-data
-		// resolvers, unregister and $provide*/$prepare* invocations) delegate
-		// to the language-feature support handler.
-		"emitCodeLensEvent"
-		| "emitDocumentRangeSemanticTokensEvent"
-		| "emitDocumentSemanticTokensEvent"
-		| "emitFoldingRangeEvent"
-		| "emitInlayHintsEvent"
-		| "emitInlineCompletionModelInfoChange"
-		| "emitInlineCompletionProviderOptionsChange"
-		| "emitInlineCompletionsChange"
-		| "emitInlineValuesEvent"
-		| "prepareCallHierarchy"
+		// MainThreadLanguageFeaturesShape Split support methods (file-data
+		// resolvers and $provide*/$prepare* invocations) delegate to the
+		// language-feature support handler. The StockRenderer-owned $emit*
+		// events and $unregister are relayed only to the stock renderer.
+		"prepareCallHierarchy"
 		| "prepareDocumentPaste"
 		| "prepareRename"
 		| "prepareTypeHierarchy"
@@ -441,8 +392,7 @@ pub fn Fn<R:Runtime>(
 		| "provideTypeHierarchySupertypes"
 		| "provideWorkspaceSymbols"
 		| "resolveDocumentOnDropFileData"
-		| "resolvePasteFileData"
-		| "unregister" => {
+		| "resolvePasteFileData" => {
 			super::super::LanguageFeatures::CreateSupportEffect::Fn::<R>(
 				MethodName, Parameters,
 			)

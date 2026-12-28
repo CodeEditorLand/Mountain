@@ -33,6 +33,8 @@ impl Struct {
 
 			Contributes:None,
 
+			ContributionRows:None,
+
 			Description:None,
 
 			DisplayName:None,

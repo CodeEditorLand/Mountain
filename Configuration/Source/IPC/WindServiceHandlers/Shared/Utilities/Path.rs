@@ -17,6 +17,8 @@ pub mod PathExtraction;
 
 pub mod UserdataDir;
 
+pub mod EnvironmentDescriptor;
+
 pub mod LocalhostURL;
 
 pub mod ApplicationRoot;

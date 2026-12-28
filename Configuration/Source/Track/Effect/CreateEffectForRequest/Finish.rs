@@ -23,11 +23,11 @@ pub(super) fn Fn(
 	let _ = (MethodName, Start);
 
 	crate::otel_span!(
-		"mountain:track:effect",
+		Common::Generated::TelemetrySchema::Event::MountainTrackEffect.Id(),
 		Start,
 		&[
-			("track.method", MethodName),
-			("track.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
+			(Common::Generated::TelemetrySchema::OTelAttributes::TrackMethod, MethodName),
+			(Common::Generated::TelemetrySchema::OTelAttributes::TrackOutcome, if Outcome.is_ok() { "ok" } else { "err" }),
 		]
 	);
 

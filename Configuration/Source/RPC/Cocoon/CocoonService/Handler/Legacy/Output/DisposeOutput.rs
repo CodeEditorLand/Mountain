@@ -36,14 +36,14 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://output/dispose",
-		json!({ "channel": Request.channel_id }),
+		OutputDisposeDTO { channel:Request.channel_id },
 	);
 
 	Ok(Response::new(Empty {}))
 }
 
-use serde_json::json;
 use tonic::{Response, Status};
 use Vine::Generated::{DisposeOutputRequest, Empty};
+use Common::Generated::Contract::CrossLanguage::OutputDisposeDTO;
 
 use crate::RPC::CocoonService::Struct;

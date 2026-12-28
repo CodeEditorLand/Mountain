@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - The generated `EffectClaims::Rows` table MUST equal the embedded
-//!   `effectClaims.json` fact row for row in `(Domain, Method, Kind)`.
+//! - The generated `EffectClaims::Rows` table MUST equal the typed
+//!   `Store::Upstream::EffectClaim` rows of `Target/Knowledge.redb` row for row
+//!   in `(Domain, Method, Kind)`.
 //! - Every unique effect claim `Method` resolves in the canonical schema; ids
 //!   not claimed by an earlier source are `EffectClaim` descriptors with plane
 //!   `Unknown`, namespace = first `Domain`, name = `Method`, no signature, the
@@ -25,7 +26,11 @@ use super::{
 
 #[test]
 fn Generated_Rows_Match_Embedded_Fact() {
-	let Document = Facts::Rows(Facts::EFFECT_CLAIMS);
+	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../Target/Knowledge.redb");
+
+	let Document = Store::Upstream::EffectClaim::Read(&Store)
+		.expect("the typed effect claim rows are readable");
 
 	assert!(!Document.is_empty());
 
@@ -34,11 +39,11 @@ fn Generated_Rows_Match_Embedded_Fact() {
 	for (Row, &(Domain, Method, Kind)) in
 		Document.iter().zip(crate::EffectClaims::Rows.iter())
 	{
-		assert_eq!(Facts::Text(Row, "Domain"), Domain);
+		assert_eq!(Row.Domain, Domain);
 
-		assert_eq!(Facts::Text(Row, "Method"), Method);
+		assert_eq!(Row.Method, Method);
 
-		assert_eq!(Facts::Text(Row, "Kind"), Kind);
+		assert_eq!(Row.Kind, Kind);
 	}
 }
 

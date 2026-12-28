@@ -27,7 +27,11 @@ pub async fn Fn(
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
 		SkyEvent::Enum::OutputShow.AsStr(),
-		json!({ "channel": ChannelName }),
+		OutputShowDTO {
+			channel:ChannelName,
+			preserve_focus:None,
+			visible:None,
+		},
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
@@ -35,6 +39,9 @@ pub async fn Fn(
 	)
 }
 
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
+use Common::{
+	Generated::Contract::CrossLanguage::OutputShowDTO,
+	IPC::SkyEvent,
+};
+use serde_json::Value;
 use tauri::AppHandle;

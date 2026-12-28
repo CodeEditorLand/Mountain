@@ -3,11 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn<R: Runtime>(&str, Value) -> Option<Result<MappedEffect, String>>`:
-//!   handles `$statusBar:set`, `$statusBar:dispose`, `$setStatusBarMessage` and
+//!   handles the temporary status-bar messages `$statusBar:set-message`,
+//!   `$statusBar:dispose-message`, `$setStatusBarMessage` and
 //!   `$disposeStatusBarMessage`; returns `None` otherwise.
-//! - `$statusBar:set` refuses a missing `id` and `$statusBar:dispose`,
-//!   `$setStatusBarMessage` and `$disposeStatusBarMessage` refuse a missing or
-//!   empty id (mechanism: `Require`/`filter` mapped into `Err(String)`).
+//! - Status-bar entries (`$statusBar:set`, `$statusBar:dispose`, the
+//!   `$statusBar:set-entry`/`$statusBar:update` and `$statusBar:dispose-entry`
+//!   aliases) are owned by the stock renderer `MainThreadStatusBar` and are
+//!   deliberately not handled here.
+//! - The message arms refuse a missing or empty id (mechanism:
+//!   `Require`/`filter` mapped into `Err(String)`).
 //! - `MUST` treat disposal as an explicit request: `$disposeStatusBarMessage`
 //!   is a separate matched method, not inferred from the next message.
 //!
@@ -29,96 +33,6 @@ pub fn Fn<R:Runtime>(
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
 	match MethodName {
-		"$statusBar:set" => {
-			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
-
-				// The extension host serialises this as an object with named
-				// fields, matching the shape used by the RPC
-				// layer (EntryIdentifier = id).
-				let entry = EntryFromParameters::Fn(&Parameters)?;
-
-				M!(provider
-					.SetStatusBarEntry(entry)
-					.await
-					.map(|_| json!(null))
-					|> Text)
-			})
-		},
-
-		"$statusBar:dispose" => {
-			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
-
-				// Require a non-empty id so a missing id cannot silently
-				// target the wrong entry.
-				let id = IDOf::Fn(
-					&Parameters,
-					&["id", "entryID", "entryId", "handle"],
-				);
-
-				if id.is_empty() {
-					return Err(
-						"$statusBar:dispose: missing or empty entry id"
-							.to_string(),
-					);
-				}
-
-				M!(provider
-					.DisposeStatusBarEntry(id)
-					.await
-					.map(|_| json!(null))
-					|> Text)
-			})
-		},
-
-		// MainThreadStatusBarShape.$setEntry and the canonical
-		// `$statusBar:set-entry` / `$statusBar:update` spellings. The
-		// positional argument order follows the extension protocol.
-		"$statusBar:set-entry"
-		| "$statusBar:setEntry"
-		| "$statusBar:update" => {
-			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
-
-				let entry = EntryFromParameters::Fn(&Parameters)?;
-
-				M!(provider
-					.SetStatusBarEntry(entry)
-					.await
-					.map(|_| json!(null))
-					|> Text)
-			})
-		},
-
-		// MainThreadStatusBarShape.$disposeEntry and the canonical
-		// `$statusBar:dispose-entry` spelling (the legacy `$statusBar:dispose`
-		// arm above handles the positional Cocoon shape).
-		"$statusBar:dispose-entry" | "$statusBar:disposeEntry" => {
-			effect!(run_time, {
-				let provider:Arc<dyn Trait> = run_time.Environment.Require();
-
-				let id = IDOf::Fn(
-					&Parameters,
-					&["id", "entryID", "entryId", "handle"],
-				);
-
-				if id.is_empty() {
-					return Err(
-						"$statusBar:dispose-entry: missing or empty entry \
-						 id"
-						.to_string(),
-					);
-				}
-
-				M!(provider
-					.DisposeStatusBarEntry(id)
-					.await
-					.map(|_| json!(null))
-					|> Text)
-			})
-		},
-
 		// Temporary status-bar messages from the canonical channel family.
 		"$statusBar:set-message" => {
 			effect!(run_time, {
@@ -227,45 +141,6 @@ pub fn Fn<R:Runtime>(
 #[cfg(test)]
 mod Test {
 	#[test]
-	fn EntryFromParameters_Reads_Object_And_Positional_Shapes() {
-		let Object = EntryFromParameters::Fn(&json!({
-			"alignLeft": true,
-			"command": "cmd.open",
-			"extensionId": "ext",
-			"id": "entry-1",
-			"priority": 7.0,
-			"text": "hello",
-		}))
-		.expect("object entry");
-
-		assert_eq!(Object.EntryIdentifier, "entry-1");
-
-		assert_eq!(Object.ItemIdentifier, "entry-1");
-
-		assert_eq!(Object.Text, "hello");
-
-		assert_eq!(Object.Priority, Some(7.0));
-
-		let Positional = EntryFromParameters::Fn(&json!([
-			"entry-2", "item-2", "ext", "name", "text", null, false, "cmd.run",
-			null, null, false, 1.5
-		]))
-		.expect("positional entry");
-
-		assert_eq!(Positional.EntryIdentifier, "entry-2");
-
-		assert_eq!(Positional.ItemIdentifier, "item-2");
-
-		assert_eq!(Positional.Name.as_deref(), Some("name"));
-
-		assert_eq!(Positional.IsAlignedLeft, false);
-
-		assert!(
-			EntryFromParameters::Fn(&json!({ "text": "missing id" })).is_err()
-		);
-	}
-
-	#[test]
 	fn IDOf_Reads_Named_Aliases_And_Positional() {
 		assert_eq!(
 			IDOf::Fn(&json!({ "messageID": "m-1" }), &["id", "messageID"]),
@@ -282,7 +157,7 @@ mod Test {
 	use serde_json::json;
 
 	use super::{
-		super::Parameters::{EntryFromParameters, IDOf},
+		super::Parameters::IDOf,
 		*,
 	};
 }
@@ -297,4 +172,4 @@ use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };
-use super::Parameters::{EntryFromParameters, IDOf};
+use super::Parameters::IDOf;

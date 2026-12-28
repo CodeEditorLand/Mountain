@@ -384,14 +384,14 @@ pub fn Fn<R:Runtime>(
 
 				#[cfg(not(feature = "ReactorOutput"))]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
-					json!({ "id": ID, "name": Name }),
+					json!(OutputCreateDTO { id: ID.clone(), name: Name }),
 
 					&run_time.Environment,
 				);
 
 				#[cfg(feature = "ReactorOutput")]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
-					json!({ "id": ID, "name": Name }),
+					json!(OutputCreateDTO { id: ID.clone(), name: Name }),
 
 					&run_time.Environment,
 				)
@@ -720,14 +720,14 @@ pub fn Fn<R:Runtime>(
 
 				#[cfg(not(feature = "ReactorOutput"))]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
-					json!({ "id": ID, "name": Label }),
+					json!(OutputCreateDTO { id: ID.clone(), name: Label }),
 
 					&run_time.Environment,
 				);
 
 				#[cfg(feature = "ReactorOutput")]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputCreate::Fn(
-					json!({ "id": ID, "name": Label }),
+					json!(OutputCreateDTO { id: ID.clone(), name: Label }),
 
 					&run_time.Environment,
 				)
@@ -776,10 +776,10 @@ pub fn Fn<R:Runtime>(
 								run_time.Environment.ApplicationHandle.emit_to(
 									"main",
 									"sky://output/replace",
-									json!({
-										"channel": Channel,
-										"value": Content,
-									}),
+									OutputReplaceDTO {
+										channel:Channel.clone(),
+										value:Content,
+									},
 								) {
 								crate::dev_log!(
 									"ipc",
@@ -798,7 +798,7 @@ pub fn Fn<R:Runtime>(
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
 							"sky://output/clear",
-							json!({ "channel": Channel }),
+							OutputClearDTO { channel:Channel },
 						) {
 						crate::dev_log!(
 							"ipc",
@@ -839,10 +839,11 @@ pub fn Fn<R:Runtime>(
 					run_time.Environment.ApplicationHandle.emit_to(
 						"main",
 						"sky://output/show",
-						json!({
-							"channel": Channel,
-							"preserveFocus": PreserveFocus,
-						}),
+						OutputShowDTO {
+							channel:Channel,
+							preserve_focus:Some(PreserveFocus),
+							visible:None,
+						},
 					) {
 					crate::dev_log!(
 						"ipc",
@@ -868,14 +869,14 @@ pub fn Fn<R:Runtime>(
 
 				#[cfg(not(feature = "ReactorOutput"))]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputDispose::Fn(
-					json!({ "channel": Channel }),
+					json!(OutputDisposeDTO { channel: Channel }),
 
 					&run_time.Environment,
 				);
 
 				#[cfg(feature = "ReactorOutput")]
 				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputDispose::Fn(
-					json!({ "channel": Channel }),
+					json!(OutputDisposeDTO { channel: Channel }),
 
 					&run_time.Environment,
 				)
@@ -1072,6 +1073,13 @@ use std::sync::Arc;
 
 use Common::{
 	Environment::Requires::Trait as _,
+	Generated::Contract::CrossLanguage::{
+		OutputClearDTO,
+		OutputCreateDTO,
+		OutputDisposeDTO,
+		OutputReplaceDTO,
+		OutputShowDTO,
+	},
 	StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _},
 };
 use serde_json::{Value, json};

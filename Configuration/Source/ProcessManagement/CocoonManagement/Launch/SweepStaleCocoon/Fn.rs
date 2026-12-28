@@ -2,23 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Port>)`: runs the blocking probe/kill sequence under `block_in_place`
-//!   on a multi-thread Tokio runtime, and inline otherwise.
+//! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: runs the verified stale-owner
+//!   sweep under `block_in_place` on a multi-thread Tokio runtime, and inline
+//!   otherwise.
 //!
 //! ## Limits
 //!
 //! - Best-effort only: a failure does not abort Mountain boot.
 
-/// Sweeps a stale listener on `Port` before Cocoon boots.
-pub(crate) fn Fn(Port:u16) {
+/// Sweeps a verified stale Cocoon listener on `Port` before Cocoon boots.
+pub(crate) fn Fn(Port:u16, NodeBinary:&Path, ScriptPath:&Path) {
 	match tokio::runtime::Handle::try_current() {
 		Ok(Handle)
 			if Handle.runtime_flavor()
 				== tokio::runtime::RuntimeFlavor::MultiThread =>
 		{
-			tokio::task::block_in_place(|| super::SweepBlocking::Fn(Port));
+			tokio::task::block_in_place(|| {
+				super::SweepBlocking::Fn(Port, NodeBinary, ScriptPath)
+			});
 		},
 
-		_ => super::SweepBlocking::Fn(Port),
+		_ => super::SweepBlocking::Fn(Port, NodeBinary, ScriptPath),
 	}
 }
+
+use std::path::Path;

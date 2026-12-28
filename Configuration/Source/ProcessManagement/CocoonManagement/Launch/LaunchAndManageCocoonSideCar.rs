@@ -4,10 +4,17 @@
 //!
 //! - `Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
 //!   -> Result<(), Error_Common::Enum>`: resolves the bundle, sweeps stale
-//!   Cocoon processes, resolves Node, spawns the sidecar with the built
-//!   environment and piped IO, forwards IO, stores process state, resets the
-//!   health monitor, wires the restart handler and spawns the health monitor
-//!   task.
+//!   Cocoon processes against the resolved Node image and bootstrap script
+//!   through `Hosted::Platform::Process::Sweep_Listener`, spawns the sidecar
+//!   with the built environment and piped IO, attaches it to an owned
+//!   kill-on-close process lease retained in the named registry under
+//!   `"cocoon"`, forwards IO, stores process state, resets the health monitor,
+//!   wires the restart handler and spawns the health monitor task.
+//! - `MUST` install the shared exit hook before spawning so a later panic or
+//!   exit releases every owned lease, and `MUST` attach the lease immediately
+//!   after spawn (before any IO forwarding or await) so descendants created by
+//!   the sidecar stay inside the Windows job object; a failed attachment is
+//!   logged and the hard-kill tree fallback still applies.
 //! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
 //!   a successful spawn.
 //! - `MUST` clear the extension file-system provider registry
@@ -69,6 +76,8 @@ pub(crate) async fn Fn(
 
 	Environment:Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
+	Hosted::Platform::Process::Install_Exit_Hook();
+
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
 	// A fresh extension host starts with no providers registered: drop every
@@ -101,17 +110,21 @@ pub(crate) async fn Fn(
 		 Cocoon"
 	);
 
-	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
-	// its child, leaving the stale node process holding the gRPC port. Probe
-	// the port and terminate any listener before spawning a fresh Cocoon.
-	super::SweepStaleCocoon::Fn::Fn(
-		super::super::Contract::CocoongRPCPort::Const,
-	);
-
 	// Resolve the Node binary via NodeResolver (shipped -> version managers
 	// -> homebrew -> PATH). Overridable via `Pick=/absolute/path/to/node`.
 	let ResolvedNodeBinary =
 		NodeResolver::Resolve::ResolveNodeBinary::Fn::Fn(&ApplicationHandle);
+
+	// Zombie-Cocoon sweep: a prior Mountain may have exited without killing
+	// its child, leaving the stale node process holding the gRPC port. Only a
+	// listener whose image, command line and creation time verify as an older
+	// Cocoon of this bootstrap is terminated; any other listener is reported
+	// and left running.
+	super::SweepStaleCocoon::Fn::Fn(
+		super::super::Contract::CocoongRPCPort::Const,
+		&ResolvedNodeBinary.Path,
+		&ScriptPath,
+	);
 
 	let mut CocoonEnvironment =
 		super::BuildCocoonEnvironment::Fn(&ApplicationHandle);
@@ -210,6 +223,11 @@ pub(crate) async fn Fn(
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped());
 
+	// Own process group on Unix so the shared process lease can terminate the
+	// sidecar's whole descendant tree, not only the direct node process.
+	#[cfg(unix)]
+	NodeCommand.process_group(0);
+
 	let mut ChildProcess = NodeCommand.spawn().map_err(|Error| {
 		Error_Common::Enum::IPCError {
 			Description:format!(
@@ -223,6 +241,42 @@ pub(crate) async fn Fn(
 	})?;
 
 	let ProcessID = ChildProcess.id().unwrap_or(0);
+
+	// Retain a kill-on-close process lease before forwarding IO: on Windows
+	// the job object owns node and every descendant it creates (PTY replay
+	// generators, powershell helpers); closing the job handle on release,
+	// panic or Mountain exit terminates the whole tree. On Unix the lease
+	// terminates the sidecar's process group.
+	match Hosted::Platform::Process::Lease::Attach(
+		ProcessID,
+		Hosted::Platform::Process::Policy::Owned,
+		std::time::Duration::from_millis(500),
+	) {
+		Ok(Cocoon_Lease) => {
+			let _ = Hosted::Platform::Process::Registry::Hold(
+				"cocoon",
+				Cocoon_Lease,
+			);
+
+			dev_log!(
+				"cocoon",
+				"[CocoonManagement] Cocoon PID {} is owned by the shared \
+				 process lease",
+				ProcessID
+			);
+		},
+
+		Err(Error) => {
+			dev_log!(
+				"cocoon",
+				"warn: [CocoonManagement] failed to attach a kill-on-close \
+				 lease to Cocoon PID {}: {}; hard kill falls back to tree \
+				 termination",
+				ProcessID,
+				Error
+			);
+		},
+	}
 
 	super::super::State::CocoonPID::Const
 		.store(ProcessID, std::sync::atomic::Ordering::Relaxed);

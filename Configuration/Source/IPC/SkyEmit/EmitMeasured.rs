@@ -7,8 +7,11 @@
 /// Under `ReactorBestEffort` every call is also counted as a
 /// `Reactor::BestEffort::Outcome` (`Delivered` or `Failed`); a failed emit
 /// records a bounded gap carrying the channel and error text in
-/// [`Diagnostics`]. With the feature off only the existing `dev_log!` lines
-/// remain.
+/// [`Diagnostics`]. Both the delivered trace and the delivery failure are
+/// structured diagnostic events: the trace is compile-time gated on
+/// `debug_assertions`, the failure is always counted by
+/// `Hosted::Diagnostic` and still reaches the legacy `dev_log!` output through
+/// the sink installed in `IPC::DevLog::Sink::InitEager`.
 pub(in crate::IPC::SkyEmit) fn Fn<P, E>(
 	Channel:&str,
 
@@ -26,11 +29,13 @@ where
 			#[cfg(feature = "ReactorBestEffort")]
 			Diagnostics::Shared().RecordDelivered();
 
-			dev_log!(
-				"sky-emit",
+			Hosted::Diagnostic_Verbose!(
+				Hosted::Diagnostic::Code::MountainSkyEmitDelivered,
 				"[SkyEmit] ok channel={} bytes={}",
 				Channel,
-				Bytes
+				Bytes;
+				"bytes" => Bytes,
+				"channel" => Channel
 			);
 
 			Ok(())
@@ -40,12 +45,15 @@ where
 			#[cfg(feature = "ReactorBestEffort")]
 			Diagnostics::Shared().RecordFailed(Channel, &Error);
 
-			dev_log!(
-				"sky-emit",
+			Hosted::Diagnostic_Log!(
+				Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
 				"[SkyEmit] fail channel={} bytes={} error={}",
 				Channel,
 				Bytes,
-				Error
+				Error;
+				"bytes" => Bytes,
+				"channel" => Channel,
+				"error" => Error
 			);
 
 			Err(Error)
@@ -55,7 +63,7 @@ where
 
 use serde::Serialize;
 
-use crate::{IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes, dev_log};
+use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
 
 /// Bounded accounting for the logged renderer emit wrapper under
 /// `ReactorBestEffort`.

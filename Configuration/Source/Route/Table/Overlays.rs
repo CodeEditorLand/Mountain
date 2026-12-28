@@ -1,25 +1,14 @@
 //! # LibraryMountain::Route::Table::Overlays: overlay names and implied routes
 
 /// Existing `.env.Land.*` overlays: route implication (`Some` preset) or
-/// `None` when the overlay only tunes tiers/runtime and leaves the route alone.
+/// `None` when the overlay only tunes tiers/runtime and leaves the route
+/// alone.
 ///
-/// Mirror of the Water-generated `Kind: "Overlay"` rows in
-/// `Generated::Index::Route::ROUTES` (`Route: "Unchanged"` means `None`); kept
-/// as a literal tuple table for Maintain's source parser and the
-/// `--no-default-features` fallback. `Test/RouteGenerated.rs` proves it equals
-/// the generated rows.
-pub const Const:[(&str, Option<&str>); 13] = [
-	("Bundled", Some("Bundled")),
-	("Diagnostics", None),
-	("Extensions", None),
-	("Full", None),
-	("Node", None),
-	("NodeFirst", None),
-	("PostHog", None),
-	("Production", None),
-	("Production.Node", None),
-	("Production.Shim", None),
-	("RustOnly", None),
-	("Shim", None),
-	("Telemetry", None),
-];
+/// Re-exported from the one authored owner,
+/// `Common::Domain::Route::Overlays::Const`; Mountain no longer keeps a
+/// parallel literal table. Water's
+/// `Policy::Surface::RouteRecord::Constants::Overlays` and Maintain's
+/// `Build::Resolution::Route::Parse` read the same Common rows, and
+/// `Test/RouteGenerated.rs` proves they equal the generated
+/// `Kind: "Overlay"` rows in `Generated::Index::Route::ROUTES`.
+pub use Common::Domain::Route::Overlays::Const;

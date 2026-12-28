@@ -42,7 +42,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/dispose",
-		json!({ "channel": Channel }),
+		OutputDisposeDTO { channel:Channel },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -80,7 +80,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/dispose",
-		json!({ "channel": Channel }),
+		OutputDisposeDTO { channel:Channel },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -91,7 +91,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	}
 }
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Emitter;
+use Common::Generated::Contract::CrossLanguage::OutputDisposeDTO;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

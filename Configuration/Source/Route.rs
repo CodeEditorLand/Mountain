@@ -18,16 +18,18 @@
 //!   existing build profile and `.env.Land.*` overlay is preserved as a mapping
 //!   onto a preset (tier-only overlays return `None` and keep the route
 //!   unchanged); no configuration is discarded.
-//! - Source Of Truth: the profile and overlay lookups derive their rows from
-//!   the Water-generated `Generated::Index::Route::ROUTES` table (`Kind:
-//!   "Profile"` and `Kind: "Overlay"`) when `Water_Generated` is on. The
-//!   literal `Table::Profiles::Const` and `Table::Overlays::Const` tables
-//!   remain the `--no-default-features` fallback and the tuple record
-//!   Maintain's `Build::Route::Tables` parses; `Test/RouteGenerated.rs` pins
-//!   both against the generated rows. `Table::Presets::Const` (23) stays
-//!   authored: Water emits named rows only for `R1`/`R2`/`R3`/`R42` and its
-//!   Combination grid omits `Embedded` and `RemoteWeb`, so the 23 named presets
-//!   have no generated source.
+//! - Source Of Truth: `Table::Presets::Const`, `Table::Profiles::Const` and
+//!   `Table::Overlays::Const` re-export the one authored tables in
+//!   `Common::Domain::Route`; Mountain keeps no parallel literal copy. The
+//!   profile and overlay lookups derive their rows from the Water-generated
+//!   `Generated::Index::Route::ROUTES` table (`Kind: "Profile"` and `Kind:
+//!   "Overlay"`) when `Water_Generated` is on; the Common rows are the
+//!   `--no-default-features` fallback and the tuple record Maintain's
+//!   `Build::Route::Tables` parses. `Test/RouteGenerated.rs` pins both against
+//!   the generated rows. `Presets::Const` (23) is authored in Common: Water
+//!   emits named rows only for `R1`/`R2`/`R3`/`R42` and its Combination grid
+//!   omits `Embedded` and `RemoteWeb`, so the 23 named presets have no
+//!   generated source.
 //! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::Struct, String>` /
 //!   `Resolution::From_Env::Fn()`: start from `LandRoute` (preset) or
 //!   `LandProfile` (profile mapping), default `Sidecar`, then apply
@@ -76,11 +78,11 @@
 //!   `RemoteWeb` keep `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
 //!   `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`
 //!   (Browser routes also accept `VinegRPCWeb`).
-//! - `Table::Presets::Const` stays authored: Water's generated table emits
-//!   named route rows only for `R1`/`R2`/`R3`/`R42` and its Combination grid
-//!   omits `Embedded` and `RemoteWeb`, so the 23 named presets have no
-//!   generated source. The literal `Profiles`/`Overlays` tuples also stay for
-//!   Maintain's source parser and `--no-default-features`.
+//! - `Table::Presets::Const` stays authored in Common: Water's generated table
+//!   emits named route rows only for `R1`/`R2`/`R3`/`R42` and its Combination
+//!   grid omits `Embedded` and `RemoteWeb`, so the 23 named presets have no
+//!   generated source. The literal `Profiles`/`Overlays` tuples stay in Common
+//!   for Maintain's source parser and `--no-default-features`.
 //!
 //! ## Hierarchy
 //!

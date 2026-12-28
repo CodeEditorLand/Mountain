@@ -84,7 +84,7 @@ pub async fn Fn(
 						let PathBuf = PathBuf::from(&PathStr);
 
 						let Canonical =
-							PathBuf.canonicalize().unwrap_or(PathBuf.clone());
+							Hosted::File::Canonical::Fn(&PathBuf);
 
 						match url::Url::from_directory_path(&Canonical) {
 							Ok(URI) => {

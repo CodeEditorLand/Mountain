@@ -68,12 +68,21 @@ pub async fn Fn<R:Runtime>(
 	};
 
 	crate::otel_span!(
-		"mountain:rpc:handler",
+		Common::Generated::TelemetrySchema::Event::MountainRPCHandler.Id(),
 		RPCStart,
 		&[
-			("rpc.sidecar", SideCarIdentifier),
-			("rpc.method", MethodName.as_str()),
-			("rpc.outcome", if Outcome.is_ok() { "ok" } else { "err" }),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::RPCSideCar,
+				SideCarIdentifier
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::RPCMethod,
+				MethodName.as_str()
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::RPCOutcome,
+				if Outcome.is_ok() { "ok" } else { "err" }
+			),
 		]
 	);
 

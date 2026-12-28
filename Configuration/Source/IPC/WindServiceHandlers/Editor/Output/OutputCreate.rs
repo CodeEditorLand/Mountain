@@ -38,7 +38,10 @@ pub async fn Fn(
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
 				"sky://output/create",
-				json!({ "id": ChannelName, "name": ChannelName }),
+				OutputCreateDTO {
+					id:ChannelName.clone(),
+					name:ChannelName.clone(),
+				},
 			);
 		},
 
@@ -50,5 +53,6 @@ pub async fn Fn(
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
+use Common::Generated::Contract::CrossLanguage::OutputCreateDTO;
 
 use crate::dev_log;

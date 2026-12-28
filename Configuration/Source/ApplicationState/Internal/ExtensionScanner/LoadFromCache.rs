@@ -177,7 +177,7 @@ pub async fn Fn(
 					let Resolved = Root.join(&Name);
 
 					if Resolved.exists() {
-						return M!(Resolved.canonicalize().unwrap_or(Resolved) |> Lossy);
+						return M!(Hosted::File::Canonical::Fn(&Resolved) |> Lossy);
 					}
 				}
 
@@ -210,30 +210,15 @@ pub async fn Fn(
 
 		let Path = &Path;
 
-		// Helpers scoped to each manifest to eliminate repeated extraction
-		// chains.
-		let str =
-			|k:&str| M!(Manifest |> Key(k) |> Texted |> Map(str::to_string));
-
-		let str_or = |k:&str, d:&str| {
-			M!(Manifest |> Key(k) |> Texted |> Or(d)).to_string()
-		};
-
-		let arr = |k:&str| -> Option<Vec<String>> {
-			M!(Manifest
-				|> Key(k)
-				|> Clone
-				|> Map(|V| serde_json::from_value(V).ok())
-				|> Default)
-		};
-
 		let ExtID = Entry.id.clone();
 
-		let Publisher = M!(Manifest
-			|> Key("publisher")
-			|> Texted
-			|> Or(Entry.id.split('.').next().unwrap_or("unknown")))
-		.to_string();
+		let Directory = PathBuf::from(&Entry.path)
+			.file_name()
+			.and_then(|Each| Each.to_str())
+			.unwrap_or(&ExtID)
+			.to_string();
+
+		let Parsed = Hosted::ExtensionManifest::Parse(&Directory, Manifest);
 
 		// Built-in when the manifest says so, or for a legacy cache row whose
 		// relative path has the built-in `extensions/<dir>` shape. An absolute
@@ -251,105 +236,32 @@ pub async fn Fn(
 					.map(|N| N == "extensions")
 					.unwrap_or(false));
 
-		let DTO = ExtensionDescriptionStateDTO {
-			ActivationEvents:arr("activationEvents"),
+		let mut DTO:ExtensionDescriptionStateDTO =
+			serde_json::from_value((*Manifest).clone()).unwrap_or_else(|_| {
+				serde_json::from_value::<ExtensionDescriptionStateDTO>(
+					serde_json::json!({}),
+				)
+				.expect("empty extension description defaults")
+			});
 
-			AIKey:str("aiKey"),
+		// Identity, entries, normalized activation events and contribution rows
+		// all come from the one shared parser/normalizer.
+		DTO.ApplyManifest(&Parsed);
 
-			API:str("api"),
+		DTO.Identifier = serde_json::json!({ "value": ExtID });
 
-			Browser:str("browser"),
-
-			Bugs:M!(Manifest |> Key("bugs") |> Clone),
-
-			Capabilities:M!(Manifest |> Key("capabilities") |> Clone),
-
-			Categories:arr("categories"),
-
-			Contributes:M!(Manifest |> Key("contributes") |> Clone),
-
-			Description:str("description"),
-
-			DisplayName:str("displayName"),
-
-			EnabledAPIProposals:arr("enabledApiProposals").unwrap_or_default(),
-
-			Engines:M!(Manifest
-				|> Key("engines")
-				|> Clone
-				|> Or(serde_json::json!({}))),
-
-			ExtensionDependencies:arr("extensionDependencies"),
-
-			ExtensionKind:M!(Manifest |> Key("extensionKind") |> Clone),
-
-			// file:// URI string - revive.rs parses it via parse::Fn into
-			// the {scheme, authority, path, ...} URI payload shape (which
-			// percent-decodes the path). `URL::from_file_path` also strips the
-			// Windows `\\?\` verbatim prefix that `canonicalize()` returns, so
-			// the URL is `file:///C:/...` rather than `file://///?/C:/...`.
-			ExtensionLocation:Value::String(
-				crate::VSCode::base::common::uri::URI::file::URL::Fn(
-					std::path::Path::new(Path),
-				),
+		// file:// URI string - revive.rs parses it via parse::Fn into
+		// the {scheme, authority, path, ...} URI payload shape (which
+		// percent-decodes the path). `URL::from_file_path` also strips the
+		// Windows `\\?\` verbatim prefix that `canonicalize()` returns, so
+		// the URL is `file:///C:/...` rather than `file://///?/C:/...`.
+		DTO.ExtensionLocation = Value::String(
+			crate::VSCode::base::common::uri::URI::file::URL::Fn(
+				std::path::Path::new(Path),
 			),
+		);
 
-			ExtensionPack:arr("extensionPack"),
-
-			HasPreReleaseVersion:false,
-
-			Homepage:str("homepage"),
-
-			Icon:str("icon"),
-
-			Identifier:serde_json::json!({ "value": ExtID }),
-
-			InstalledTimestamp:None,
-
-			IsApplicationScoped:false,
-
-			IsBuiltin,
-
-			IsMachineScoped:false,
-
-			IsUnderDevelopment:false,
-
-			IsWorkspaceScoped:false,
-
-			Keywords:arr("keywords"),
-
-			License:str("license"),
-
-			Main:str("main"),
-
-			ModuleType:str("type"),
-
-			Name:str_or("name", ""),
-
-			Pinned:false,
-
-			PreRelease:false,
-
-			Preview:Manifest
-				.get("preview")
-				.and_then(serde_json::Value::as_bool),
-
-			Publisher,
-
-			PublisherID:None,
-
-			Repository:M!(Manifest |> Key("repository") |> Clone),
-
-			Source:None,
-
-			TargetPlatform:None,
-
-			UUID:None,
-
-			Validations:None,
-
-			Version:str_or("version", "0.0.0"),
-		};
+		DTO.IsBuiltin = IsBuiltin;
 
 		Map.insert(ExtID, DTO);
 	}
@@ -380,15 +292,14 @@ pub async fn Fn(
 }
 
 /// Returns true when `Candidate` is a child of one of the configured scan
-/// roots. Both sides are canonicalised when they exist so Windows verbatim
-/// prefixes (`\\?\C:\...`) and slash styles compare consistently.
+/// roots. Both sides go through `Hosted::File::Canonical`, which resolves
+/// existing paths and simplifies a safe Windows verbatim prefix so slash styles
+/// and verbatim prefixes compare consistently.
 fn IsWithinScanRoot(Candidate:&Path, ScanPaths:&[PathBuf]) -> bool {
-	let ResolvedCandidate =
-		Candidate.canonicalize().unwrap_or_else(|_| Candidate.to_path_buf());
+	let ResolvedCandidate = Hosted::File::Canonical::Fn(Candidate);
 
 	ScanPaths.iter().any(|Root| {
-		let ResolvedRoot =
-			Root.canonicalize().unwrap_or_else(|_| Root.to_path_buf());
+		let ResolvedRoot = Hosted::File::Canonical::Fn(Root);
 
 		ResolvedCandidate.starts_with(&ResolvedRoot)
 			&& ResolvedCandidate != ResolvedRoot

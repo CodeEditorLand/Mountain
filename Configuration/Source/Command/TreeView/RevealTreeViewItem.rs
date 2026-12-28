@@ -38,11 +38,14 @@ pub async fn RevealTreeViewItem(
 
 	Options:Option<Value>,
 ) -> Result<Value, String> {
-	dev_log!(
-		"commands",
+	Hosted::Diagnostic_Verbose!(
+		Hosted::Diagnostic::Code::MountainCommandProgress,
 		"revealing item '{}' in view '{}'",
 		ItemHandle,
-		ViewID
+		ViewID;
+		"command" => "tree-view.reveal",
+		"itemHandle" => &ItemHandle,
+		"viewID" => &ViewID
 	);
 
 	let RunTime =
@@ -66,7 +69,14 @@ pub async fn RevealTreeViewItem(
 				ViewID, Error
 			);
 
-			dev_log!("commands", "error: {}", ErrorMessage);
+			Hosted::Diagnostic_Log!(
+				Hosted::Diagnostic::Code::MountainCommandTreeViewRevealFailed,
+				"{}",
+				ErrorMessage;
+				"command" => "tree-view.reveal",
+				"error" => &ErrorMessage,
+				"viewID" => &ViewID
+			);
 
 			Err(ErrorMessage)
 		},
@@ -83,5 +93,4 @@ use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
 };

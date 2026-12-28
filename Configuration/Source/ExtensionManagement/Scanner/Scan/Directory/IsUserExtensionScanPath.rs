@@ -15,13 +15,6 @@
 /// Sky's `Static/Application/extensions`, the VS Code submodule's
 /// `Dependency/.../extensions` - is treated as built-in.
 pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
-	let Normalised = M!(Take_Ok_Or(
-		DirectoryPath.canonicalize(),
-		Canonical,
-		_,
-		DirectoryPath.to_path_buf()
-	));
-
 	// `${Lodge}` explicit override takes priority; the CLI `--extensions-dir`
 	// flag maps onto the same user-scope root and wins over the environment.
 	let LodgeOverride = crate::CLI::LaunchOverrides::Get()
@@ -37,9 +30,10 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 			if !Override.is_empty() {
 				let OverridePath = std::path::PathBuf::from(&Override);
 
-				if Normalised
-					== OverridePath.canonicalize().unwrap_or(OverridePath)
-				{
+				if Hosted::Platform::Path_Key::Same(
+					DirectoryPath,
+					&OverridePath,
+				) {
 					return true;
 				}
 			}
@@ -53,14 +47,14 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 	// path list in `ScanPathConfigure`. Resolved through the
 	// `Utilities::FiddeeRoot` atom so the dotfile name lives in one place.
 
-	// Canonicalise the root too: `Normalised` came from `canonicalize()`, which
-	// on Windows returns a `\\?\C:\...` verbatim path; comparing it against a
-	// plain `C:\...` root never matched and misclassified user extensions as
-	// built-in.
+	// `Hosted::Platform::Path_Key::Same` resolves both sides through the shared
+	// canonical path owner (junctions, short names, drive-letter casing and
+	// Windows verbatim prefixes) before comparing, so a plain root and a
+	// canonicalised directory match.
 	let UserRoot = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
 
-	if Normalised == UserRoot.canonicalize().unwrap_or(UserRoot) {
+	if Hosted::Platform::Path_Key::Same(DirectoryPath, &UserRoot) {
 		return true;
 	}
 
@@ -77,7 +71,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 				.join(ExtensionScan::Path::LegacyUserRoot::Const)
 				.join(ExtensionScan::Path::ExtensionsDirectoryName::Const);
 
-			if Normalised == LegacyRoot.canonicalize().unwrap_or(LegacyRoot) {
+			if Hosted::Platform::Path_Key::Same(DirectoryPath, &LegacyRoot) {
 				return true;
 			}
 		},
@@ -88,7 +82,7 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 	false
 }
 
-use std::{cmp::Ordering, path::PathBuf, sync::Arc};
+use std::{cmp::Ordering, sync::Arc};
 
 use Common::{
 	Effect::RunTime::Trait as _,

@@ -76,61 +76,19 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 }
 
 /// Workbench-internal command ids that Sky's own command service owns and that
-/// Mountain mirrors as relay routes.
-fn RelayCommandIDs() -> [&'static str; 26] {
-	[
-		crate::Command::Registry::ID::_workbench_action_chat_localModel_noticeAction,
-
-		crate::Command::Registry::ID::_workbench_action_chat_localModel_readyOfferLoad,
-
-		crate::Command::Registry::ID::_workbench_action_chat_localModel_readyOfferNotNow,
-
-		crate::Command::Registry::ID::_workbench_action_openCopilotSurvey,
-
-		crate::Command::Registry::ID::_workbench_open,
-
-		crate::Command::Registry::ID::_workbench_diff,
-
-		crate::Command::Registry::ID::_workbench_openWith,
-
-		crate::Command::Registry::ID::_workbench_getRecentlyOpened,
-
-		crate::Command::Registry::ID::_workbench_getUntitledDocumentID,
-
-		crate::Command::Registry::ID::_workbench_fetchJSON,
-
-		crate::Command::Registry::ID::_workbench_changes,
-
-		crate::Command::Registry::ID::_workbench_openUserSettingsEditor,
-
-		crate::Command::Registry::ID::_workbench_openMultiDiffEditor,
-
-		crate::Command::Registry::ID::_workbench_openScmMultiDiffEditor,
-
-		crate::Command::Registry::ID::_workbench_editSessions_actions_continueEditSession,
-
-		crate::Command::Registry::ID::_workbench_editSessions_actions_continueEditSession_openLocalFolder,
-
-		crate::Command::Registry::ID::_workbench_editor_configureDefaultEditor,
-
-		crate::Command::Registry::ID::_workbench_extensions_action_cleanUpExtensionsFolder,
-
-		crate::Command::Registry::ID::_workbench_whenAccountPolicySettled,
-
-		crate::Command::Registry::ID::_workbench_action_openFolderSettings,
-
-		crate::Command::Registry::ID::_workbench_revertAllDirty,
-
-		crate::Command::Registry::ID::_workbench_addToRecentlyOpened,
-
-		crate::Command::Registry::ID::_workbench_removeFromRecentlyOpened,
-
-		crate::Command::Registry::ID::_workbench_captureSyntaxTokens,
-
-		crate::Command::Registry::ID::_workbench_colorizeTextMateTokens,
-
-		crate::Command::Registry::ID::_workbench_captureTreeSitterSyntaxTokens,
-	]
+/// Mountain mirrors as relay routes. The ids come from the generated
+/// contribution registry (`_workbench.*` rows of `CONTRIBUTION_COMMANDS`);
+/// only `_workbench.pickWorkspaceFolder` stays native in Mountain and is
+/// therefore excluded from the relay set.
+fn RelayCommandIDs() -> Vec<&'static str> {
+	crate::Command::Registry::CONTRIBUTION_WORKBENCH_COMMAND_IDS
+		.iter()
+		.copied()
+		.filter(|Command| {
+			*Command
+				!= crate::Command::Registry::ID::_workbench_pickWorkspaceFolder
+		})
+		.collect()
 }
 
 use std::sync::Arc;

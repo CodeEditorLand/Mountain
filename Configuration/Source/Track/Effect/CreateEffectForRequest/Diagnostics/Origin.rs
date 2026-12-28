@@ -1,11 +1,9 @@
-//! # CreateEffectForRequest::Diagnostics::Origin: diagnostics ext-host origin stamping
+//! # CreateEffectForRequest::Diagnostics::Origin: diagnostics ext-host origin id
 //!
 //! ## Contract
 //!
-//! - `ExtHostOrigin::Const`: the `extHost0` origin id stamped on markers
-//!   reported through the MainThread `changeMany` path.
-//! - `StampExtHostOrigin::Fn(&Value) -> Value`: stamps `origin: "extHost0"` on
-//!   every marker in `Entries` that has no origin.
+//! - `ExtHostOrigin::Const`: the `extHost0` origin id filtered out of the
+//!   Cocoon mirror fan-out so ext-host markers are not echoed back.
 //!
 //! ## Limits
 //!
@@ -18,7 +16,3 @@
 /// Ext-host marker origin id.
 #[path = "Origin/ExtHostOrigin.rs"]
 pub mod ExtHostOrigin;
-
-/// Ext-host origin stamper.
-#[path = "Origin/StampExtHostOrigin.rs"]
-pub mod StampExtHostOrigin;

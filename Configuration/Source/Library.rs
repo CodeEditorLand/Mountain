@@ -9,7 +9,8 @@
 //!   `Editor`, `Workspace`, `LandFixTier`, `Binary`, `Shim`, `Surface`, `Path`,
 //!   `Tile`, `TileSet`, `Route`, `Boundary`, `Relay`, `VSCode`, `Tables`,
 //!   `Generated`, `Generated_Transport`, `Generated_Fact_Keys`,
-//!   `Generated_DTO`, `Override`, `VSCodeAPI` and `ExtHostRPC`; owns `main`.
+//!   `Generated_ConfigurationModel`, `Generated_DTO`, `Override`, `VSCodeAPI`
+//!   and `ExtHostRPC`; owns `main`.
 //! - `Script` (`Script!`): includes one compiled script from
 //!   `OUT_DIR/<Path>.js` (the build's esbuild output).
 //! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
@@ -24,6 +25,11 @@
 //!   `Configuration/Generated/Fact/Keys.rs` (`SCMMethods::Const` and
 //!   `LanguageFeatureChannels::Const`), written by `Maintain FactKeys`; the
 //!   bridge modules re-export the constants instead of holding literals.
+//! - `Generated_ConfigurationModel`: the one typed configuration model
+//!   (`Land.ConfigurationModel/1`: `PROPERTIES`, `DEFAULTS`, `DIGEST`) over
+//!   Rest's generated `Configuration/Generated/ConfigurationModel.rs`, written
+//!   by `Rest Inspect Fact`; Mountain's configuration provider projects its
+//!   default tree from these tables instead of re-walking extension manifests.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
 //! - `Override` (`Water_Override`): the authored override tree over
@@ -297,6 +303,17 @@ pub mod Generated_Fact_LanguageAssociations;
 /// `LibraryMountain::Generated_Asset_Tables::*`.
 #[path = "../Generated/Asset/Tables.rs"]
 pub mod Generated_Asset_Tables;
+
+/// Generated configuration model
+/// (`Element/Rest/Configuration/Generated/ConfigurationModel.rs`, written by
+/// `Rest Inspect Fact`): one typed `Land.ConfigurationModel/1` projection with
+/// `PROPERTIES` (keys, types, canonical JSON defaults, scopes, descriptions,
+/// enums and declaring extension) and `DEFAULTS` (language-scoped
+/// `configurationDefaults` rows). Wired at the crate root so Mountain's
+/// configuration provider reads the single generated owner instead of walking
+/// scanned extension manifests at runtime.
+#[path = "../../../Rest/Configuration/Generated/ConfigurationModel.rs"]
+pub mod Generated_ConfigurationModel;
 
 /// Generated typed command-wire module
 /// (`Configuration/Generated/IPC/CommandWire.rs`, written by

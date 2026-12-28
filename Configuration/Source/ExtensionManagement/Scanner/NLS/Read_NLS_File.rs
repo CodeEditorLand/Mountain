@@ -31,26 +31,9 @@ pub(in crate::ExtensionManagement::Scanner) async fn Fn(
 		},
 	};
 
-	let Object = Parsed.as_object()?;
+	Parsed.as_object()?;
 
-	let mut Resolved = Map::with_capacity(Object.len());
-
-	for (Key, RawValue) in Object {
-		if let Some(Message) = match RawValue.as_str() {
-			Some(Text) => Some(Text.to_string()),
-
-			None => {
-				RawValue
-					.get("message")
-					.and_then(Value::as_str)
-					.map(str::to_string)
-			},
-		} {
-			Resolved.insert(Key.clone(), Value::String(Message));
-		}
-	}
-
-	Some(Resolved)
+	Some(Hosted::ExtensionManifest::Messages(&Parsed))
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};

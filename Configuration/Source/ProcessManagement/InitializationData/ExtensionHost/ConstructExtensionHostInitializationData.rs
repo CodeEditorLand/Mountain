@@ -23,9 +23,15 @@
 //!   so the `VSCodeAPI/env/isNewAppInstall` tile is `false`.
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
-//! - `MUST` read every default-profile path from `Common::Profile::Layout`
-//!   (mechanism: `Layout::Table::Resources::Const` and the `Layout::Storage::*`
-//!   constants).
+//! - `MUST` derive `logsLocation`, `environment.globalStorageHome` and
+//!   `environment.workspaceStorageHome` from the one typed
+//!   `LandEnvironmentDescriptor` (`EnvironmentDescriptor::Resolve`): logs from
+//!   its `logsPath` (same session path as `Mountain.dev.log` and VS Code's
+//!   window logs), storage from its `userDataDir` joined with
+//!   `Common::Profile::Layout::Storage::{GlobalStorageDir,WorkspaceStorageDir}`
+//!   (mechanism: one resolver call; no separate `app_log_dir`). The descriptor
+//!   is also emitted as `landEnvironment` so Cocoon can consume the host paths
+//!   from `LAND_INIT_DATA_FILE`.
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -94,7 +100,11 @@ pub async fn Fn(
 	// `{ allExtensions, myExtensions, activationEvents, versionId }`. Build the
 	// per-identifier activation-event map and the `myExtensions` identifier
 	// list from the scanned DTOs so the vanilla extension host can construct
-	// its registries without crashing on `allExtensions.forEach`.
+	// its registries without crashing on `allExtensions.forEach`. Each DTO
+	// already carries the normalized `Hosted::ExtensionManifest` rows:
+	// `contributionRows.activationEvents` is the declared + implicit union
+	// (including `onTerminalProfile:*`, `onCommand:*`, ...), so Cocoon never
+	// re-derives activation events from raw `contributes`.
 	let ActivationEvents:Value = {
 		let mut Map = serde_json::Map::new();
 
@@ -112,8 +122,13 @@ pub async fn Fn(
 			Map.insert(
 				Identifier.to_lowercase(),
 				Value::Array(
-					Each.get("activationEvents")
+					Each.get("contributionRows")
+						.and_then(|Rows| Rows.get("activationEvents"))
 						.and_then(Value::as_array)
+						.or_else(|| {
+							Each.get("activationEvents")
+								.and_then(Value::as_array)
+						})
 						.cloned()
 						.unwrap_or_default(),
 				),
@@ -254,16 +269,25 @@ pub async fn Fn(
 			}
 		})?;
 
-	let AppData = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+	// One typed host descriptor for every extension-host path: logs and
+	// storage come from the same resolution `GetEnvironmentPaths` serializes
+	// for Wind, so Cocoon and the renderer share one session log tree and one
+	// profile root (never a separate Tauri `app_log_dir`).
+	let ScanPaths = ApplicationState.Extension.Registry.GetExtensionScanPaths();
+
+	let EnvironmentDescriptor = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::EnvironmentDescriptor::Resolve::Fn(
 		ApplicationHandle,
+		&ScanPaths,
 	)
 	.map_err(|Error| {
-		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
+		Error_Common::Enum::ConfigurationLoad { Description:Error }
 	})?;
 
-	let LogsLocation = PathResolver.app_log_dir().map_err(|Error| {
-		Error_Common::Enum::ConfigurationLoad { Description:Error.to_string() }
-	})?;
+	let AppData =
+		std::path::PathBuf::from(&EnvironmentDescriptor.user_data_dir);
+
+	let LogsLocation =
+		std::path::PathBuf::from(&EnvironmentDescriptor.logs_path);
 
 	let WorkSpaceStorage = AppData.join(Storage::WorkspaceStorageDir::Const);
 
@@ -368,6 +392,11 @@ pub async fn Fn(
 		},
 
 		"landConfiguration": LandConfiguration,
+
+		// The typed host descriptor (same schema Wind consumes through
+		// `GetEnvironmentPaths`) so Cocoon can consume the host paths from the
+		// init-data file instead of synthesizing its own.
+		"landEnvironment": EnvironmentDescriptor,
 
 		"logLevel": ExtHostLogLevel(),
 

@@ -15,8 +15,7 @@ pub async fn Fn(
 		 configurations..."
 	);
 
-	let default_config =
-		CollectDefaultConfigurations(&Environment.ApplicationState)?;
+	let default_config = CollectDefaultConfigurations()?;
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
 		&Environment.ApplicationHandle,

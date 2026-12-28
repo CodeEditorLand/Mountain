@@ -2,8 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: takes the stored child handle; if still alive sends SIGKILL
-//!   (`start_kill`) and waits up to 2 s, then sets `IsRunning = false`.
+//! - `Fn()`: releases the `"cocoon"` process lease retained by
+//!   `Hosted::Platform::Process::Registry` (closing the Windows kill-on-close
+//!   Job Object terminates node and every descendant in the job), takes the
+//!   stored child handle and, when still alive, terminates the whole process
+//!   tree through `Hosted::Platform::Process::Terminate_Tree` as the fallback
+//!   for a lease that could not be attached, sends the direct-child kill
+//!   (`start_kill`), waits up to 2 s, clears the mirrored `CocoonPID` and sets
+//!   `IsRunning = false`.
 //! - Clears the extension file-system provider registry
 //!   (`Environment::FileSystemProvider::Registry::Lookup::Clear::Fn`): the
 //!   killed host owned every registered provider, so later provider calls fail
@@ -20,13 +26,15 @@
 //!   key, so a later session cannot inherit them.
 //! - Refuses no stored child as a no-op (mechanism: `match` on `take()`);
 //!   kill/wait failures are logged (mechanism: `dev_log!`).
+//! - `MUST` still release the lease when the direct child already exited so
+//!   descendants left in the job are terminated by the job close.
 //!
 //! ## Limits
 //!
 //! - Does not clear `StartTime`, `RestartCount`, `LastRestartTime` or
 //!   `RestartTx`.
-//! - Does not guarantee the OS has reaped the child if the 2 s wait expires.
-//! - Does not clear the mirrored `CocoonPID`.
+//! - Does not guarantee the OS has reaped the direct child if the 2 s wait
+//!   expires; the job close/process termination is still issued.
 
 /// Force-terminates the stored Cocoon child and marks it not running.
 pub(crate) async fn Fn() {
@@ -53,6 +61,18 @@ pub(crate) async fn Fn() {
 		Some(mut Child) => {
 			let PID = Child.id().unwrap_or(0);
 
+			// Release the owned lease first: on Windows closing the retained
+			// job handle kills node and every descendant still associated with
+			// the job; on Unix the lease terminates the sidecar's process
+			// group. The release is PID-scoped so a late hard kill cannot drop
+			// a newer lease for the same name. A `false` result means no lease
+			// was attached (or it was already released), so the tree helper
+			// below is the fallback.
+			let Lease_Released = PID != 0
+				&& Hosted::Platform::Process::Registry::Release_PID(
+					"cocoon", PID,
+				);
+
 			match Child.try_wait() {
 				Ok(Some(_Status)) => {
 					dev_log!(
@@ -70,6 +90,13 @@ pub(crate) async fn Fn() {
 						 $shutdown; sending SIGKILL.",
 						PID
 					);
+
+					if !Lease_Released {
+						let _ = Hosted::Platform::Process::Terminate_Tree(
+							PID,
+							std::time::Duration::from_millis(500),
+						);
+					}
 
 					match Child.start_kill() {
 						Err(Error) => {
@@ -100,12 +127,22 @@ pub(crate) async fn Fn() {
 						PID,
 						Error
 					);
+
+					if !Lease_Released {
+						let _ = Hosted::Platform::Process::Terminate_Tree(
+							PID,
+							std::time::Duration::from_millis(500),
+						);
+					}
 				},
 			}
 		},
 
 		None => {},
 	}
+
+	super::super::super::State::CocoonPID::Const
+		.store(0, std::sync::atomic::Ordering::Relaxed);
 
 	State.IsRunning = false;
 }

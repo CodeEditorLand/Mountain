@@ -5,8 +5,9 @@
 //! - `Fn(<Params>, <Environment>)`: reads `channel` (falling back to `name`,
 //!   then `handle`, then `""`) and `text` (falling back to `value`, then `""`),
 //!   clears the retained buffer, records the replacement, then emits
-//!   `sky://output/clear` and `sky://output/append` to `main` with `{ channel
-//!   }` and `{ channel, text }`.
+//!   `sky://output/clear` and `sky://output/append` to `main` with the
+//!   generated `OutputClearDTO` `{ channel }` and `OutputAppendDTO` `{ channel,
+//!   value }`.
 //! - `MUST` clear retained state before emitting the replacement append
 //!   (mechanism: sequential `update`/`RecordAppend` then `emit_to`).
 //!
@@ -59,7 +60,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/clear",
-		json!({ "channel": Channel }),
+		OutputClearDTO { channel:Channel.clone() },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -72,7 +73,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
-		json!({ "channel": Channel, "text": Text }),
+		OutputAppendDTO { channel:Channel, value:Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -126,7 +127,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/clear",
-		json!({ "channel": Channel }),
+		OutputClearDTO { channel:Channel.clone() },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -139,7 +140,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
-		json!({ "channel": Channel, "text": Text }),
+		OutputAppendDTO { channel:Channel, value:Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
@@ -150,7 +151,11 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	}
 }
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Emitter;
+use Common::Generated::Contract::CrossLanguage::{
+	OutputAppendDTO,
+	OutputClearDTO,
+};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -10,19 +10,22 @@
 //!   builds the registration effect.
 //! - `CreateSupportEffect::Fn<R:Runtime>(&str, Value) ->
 //!   Option<Result<MappedEffect, String>>`: handles the MainThread
-//!   language-feature methods that the `MainThread` domain delegates here:
-//!   `unregister`, the `emit*` events, the file-data resolvers and the
-//!   `provide*`/`prepare*` provider calls (including `provideNewSymbolNames`
-//!   and `provideStructuralDiff`).
-//! - `MainThreadRegistration::Fn` / `CreateMainThreadRegistration::Fn`: the
-//!   camelCase MainThread registration wires (`registerHoverProvider`,
-//!   `registerCompletionsProvider`, ...) map through `MainRegistration::Const`
-//!   to the same registration effect; they are claimed by the `MainThread`
-//!   domain, not by `Matches::Fn`.
+//!   Split language-feature methods that the `MainThread` domain delegates
+//!   here: the file-data resolvers and the `provide*`/`prepare*` provider
+//!   calls (including `provideNewSymbolNames` and `provideStructuralDiff`).
+//!   StockRenderer-owned `$unregister` and `$emit*` notifications are relayed
+//!   only to the stock renderer and have no Mountain arm.
+//! - The camelCase MainThread registration wires (`registerHoverProvider`,
+//!   `registerCompletionsProvider`, ...) are StockRenderer-owned void methods:
+//!   Cocoon relays them only to the stock renderer `MainThreadLanguageFeatures`
+//!   and no longer forwards them to Mountain, so the former
+//!   `MainThreadRegistration`/`CreateMainThreadRegistration` lookup and effect
+//!   are deleted.
 //! - `Registration::Const` MUST be the single declaration mapping the
 //!   snake-case notification wire names to `ProviderType::Enum`; `Lower::Track`
-//!   derives `Track::Projection` from it. `MainRegistration::Const` is the
-//!   parallel table for the camelCase MainThread wires.
+//!   derives `Track::Projection` from it. `MainRegistration::Const` remains the
+//!   parallel table for the camelCase MainThread wires, consumed by the
+//!   language reactor provider catalog.
 //! - `MainRegistration::Const` MUST map `registerNavigateTypeSupport` to
 //!   `ProviderType::Enum::WorkspaceSymbol`: that is the extHost
 //!   `registerWorkspaceSymbolProvider` wire (the workbench handler registers a
@@ -34,8 +37,8 @@
 //!   knows. It accepts both the object shape (`handle`, `language_selector`,
 //!   `extension_id`, `options`) and the positional MainThread shape (`[handle,
 //!   selector, ...]`).
-//! - Registration and `unregister` MUST mirror the provider in the resolve
-//!   lifecycle (`Lifecycle::ProviderRegistered`/`ProviderUnregistered`) so the
+//! - Registration MUST mirror the provider in the resolve
+//!   lifecycle (`Lifecycle::ProviderRegistered`) so the
 //!   resolve-capable `provide*` arms can record item sessions and
 //!   `$resolve*`/`$release*` callbacks can validate the handle.
 //! - `provide*`/`prepare*` MUST resolve the document URI and position from
@@ -91,13 +94,6 @@
 //!   store the answer in
 //!   `MainThread.Services.NewSymbolNamesTriggerSupport[<handle>]` before
 //!   forwarding the provider call; a failed probe does not fail the provide.
-//!   `emitInlineCompletionsChange` MUST push the current inline-completions
-//!   unification state (`{ codeUnification, modelUnification,
-//!   extensionUnification, expAssignments }`, with `extensionUnification` read
-//!   from `chat.extensionUnification.enabled`) through
-//!   `MainThread::Families::MainThreadServices::SendInlineCompletionsUnificationState::Fn`
-//!   (`ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState`).
-//! - `unregister` MUST remove the provider registered under the handle.
 //! - Refuses a wire with no row and no handler with `None` (mechanism: `?` on
 //!   `Support::ProviderOf::Fn` and the fall-through arm).
 //!
@@ -115,7 +111,9 @@
 //!   parameter. The typed gRPC `ProvideSemanticTokensFull` path also has no
 //!   previous-result-id field (the JSON IPC and MainThread effect paths use the
 //!   inherent `ProvideSemanticTokensFullWithPrevious` helper instead).
-//! - The `emit*` events have no Mountain backend and return `null`.
+//! - The StockRenderer-owned `$unregister` and `$emit*` notifications no
+//!   longer reach Mountain; `emitInlineCompletionsChange` unification state is
+//!   still pushed to the ext host directly from the configuration update path.
 //! - The `resolvePasteFileData`/`resolveDocumentOnDropFileData` arms answer
 //!   from `DataTransfer`'s per-request cache (`{ "buffer": <base64> }`); the
 //!   bytes are only present while the originating provide forward is in flight
@@ -125,9 +123,8 @@
 //! ## Layout
 //!
 //! - `Matches` and `CreateEffect` are the dispatcher leaf paths; `Registration`
-//!   and `MainRegistration` own the wire tables; `MainThreadRegistration`,
-//!   `CreateMainThreadRegistration` and `CreateSupportEffect` own the
-//!   MainThread-delegated wires.
+//!   and `MainRegistration` own the wire tables; `CreateSupportEffect` owns the
+//!   MainThread-delegated support wires.
 //! - Shared helpers live under the `Support` category router:
 //!   `Support::ProviderOf::Fn`, `Support::CreateProviderEffect::Fn`,
 //!   `Support::Params::*` and `Support::Shapes::*`. This router holds no
@@ -144,12 +141,6 @@ pub mod Registration;
 
 #[path = "LanguageFeatures/MainRegistration.rs"]
 pub mod MainRegistration;
-
-#[path = "LanguageFeatures/MainThreadRegistration.rs"]
-pub mod MainThreadRegistration;
-
-#[path = "LanguageFeatures/CreateMainThreadRegistration.rs"]
-pub mod CreateMainThreadRegistration;
 
 #[path = "LanguageFeatures/CreateSupportEffect.rs"]
 pub mod CreateSupportEffect;

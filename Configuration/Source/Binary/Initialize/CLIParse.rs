@@ -198,7 +198,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 				return None;
 			}
 
-			Path.canonicalize().ok().or(Some(Path))
+			Hosted::File::Canonical::Resolve(&Path).ok().or(Some(Path))
 		})
 		.collect();
 
@@ -215,9 +215,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 
 /// Reads and parses one `.code-workspace` file, normalising the stored path.
 fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::Struct)> {
-	let Canonical = NormalizePath(
-		Path.canonicalize().unwrap_or_else(|_| Path.to_path_buf()),
-	);
+	let Canonical = Hosted::File::Canonical::Fn(Path);
 
 	let Contents = match std::fs::read_to_string(&Canonical) {
 		Ok(Contents) => Contents,
@@ -246,19 +244,6 @@ fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::Struct)> {
 
 			None
 		},
-	}
-}
-
-/// Strips the Windows verbatim prefix (`\\?\`) while preserving UNC paths.
-fn NormalizePath(Path:PathBuf) -> PathBuf {
-	let Text = Path.to_string_lossy().into_owned();
-
-	if let Some(Rest) = Text.strip_prefix("\\\\?\\UNC\\") {
-		PathBuf::from(format!("\\\\{Rest}"))
-	} else if let Some(Rest) = Text.strip_prefix("\\\\?\\") {
-		PathBuf::from(Rest)
-	} else {
-		Path
 	}
 }
 

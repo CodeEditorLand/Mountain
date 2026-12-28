@@ -6,7 +6,7 @@
 //!   `Feature.OutputChannels`, then offers it to the per-channel coalescer.
 //!   `channel` falls back to `name`, then `handle`; text falls back from
 //!   `value` to `text`.
-//! - `MUST` emit `sky://output/append` to `main` with `{ channel, text }` only
+//! - `MUST` emit `sky://output/append` to `main` with `{ channel, value }` only
 //!   when the coalescer returns `false` (mechanism: `match`).
 //! - `MUST` record before coalescing so retained state exists even when the
 //!   renderer is behind.
@@ -52,8 +52,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	RecordAppend::Fn(Environment, &Channel, &Text);
 
 	// Coalesce per channel: `true` means the Vine-side buffer will flush one
-	// `sky://output/append` carrying `{channel, value}`; `false` emits
-	// `{channel, text}` inline below.
+	// `sky://output/append` carrying `{channel, value}`; `false` emits the same
+	// generated payload inline below.
 	#[cfg(feature = "RouteCocoon")]
 	{
 		// Unified core: every flavor compiles the coalescer; only routes that
@@ -76,13 +76,16 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
-		json!({ "channel": Channel, "text": Text }),
+		OutputAppendDTO { channel:Channel, value:Text },
 	) {
-		crate::dev_log!(
-			"sky-emit",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
 			"[SkyEmit] fail target=main channel={} error={}",
 			"sky://output/append",
-			Error
+			Error;
+			"channel" => "sky://output/append",
+			"error" => Error,
+			"target" => "main"
 		);
 	}
 }
@@ -140,20 +143,24 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 		"sky://output/append",
-		json!({ "channel": Channel, "text": Text }),
+		OutputAppendDTO { channel:Channel, value:Text },
 	) {
-		crate::dev_log!(
-			"sky-emit",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
 			"[SkyEmit] fail target=main channel={} error={}",
 			"sky://output/append",
-			Error
+			Error;
+			"channel" => "sky://output/append",
+			"error" => Error,
+			"target" => "main"
 		);
 	}
 }
 
 pub(super) mod RecordAppend;
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Emitter;
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

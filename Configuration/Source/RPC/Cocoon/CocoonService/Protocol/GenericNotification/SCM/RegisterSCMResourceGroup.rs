@@ -39,8 +39,8 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	};
 
 	if GroupID.is_empty() {
-		dev_log!(
-			"provider-register",
+		Hosted::Diagnostic_Log!(
+			Hosted::Diagnostic::Code::MountainSCMGroupRegisterSkipped,
 			"[ProviderRegister] scm-group skip: missing group_id"
 		);
 
@@ -54,12 +54,18 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		"resourceStates": [],
 	});
 
-	M!(Environment.UpdateSourceControlGroup(SCMHandle, GroupData).await |> Best_Effort(|Error| dev_log!(
-		"cocoon",
+	M!(Environment.UpdateSourceControlGroup(SCMHandle, GroupData).await |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
+		Hosted::Diagnostic::Code::MountainSCMUpdateGroupFailed,
 
-		"warn: [CocoonService] register_scm_resource_group failed: {}",
+		"[CocoonService] register_scm_resource_group failed: {}",
 
-		Error
+		Error;
+
+		"error" => Error,
+
+		"groupID" => &GroupID,
+
+		"scmHandle" => SCMHandle
 	)));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
@@ -73,12 +79,15 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		}),
 	);
 
-	dev_log!(
-		"grpc",
+	Hosted::Diagnostic_Verbose!(
+		Hosted::Diagnostic::Code::MountainSCMGroupRegistered,
 		"[SCM] register group scm_handle={} group_id={} label={}",
 		SCMHandle,
 		GroupID,
-		Label
+		Label;
+		"groupID" => &GroupID,
+		"label" => &Label,
+		"scmHandle" => SCMHandle
 	);
 }
 
@@ -89,4 +98,4 @@ use super::Helper::{
 	OptionalNumberField::Fn as OptionalNumberField,
 	TextField::Fn as TextField,
 };
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::Environment::MountainEnvironment::MountainEnvironment;

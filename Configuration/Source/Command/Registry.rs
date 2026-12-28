@@ -8,8 +8,13 @@
 //! - Includes `Generated/Rest/Routes.rs`: `ROUTE_DIGEST`, `ROUTES_BASE`,
 //!   `ROUTES_CommandRelay` and `Routes()` derived from `Store::Route` in
 //!   `Knowledge.redb`.
-//! - `MUST NOT` edit either included file by hand: `Build.rs` regenerates them
-//!   from `Knowledge.redb`.
+//! - Includes the Rest-derived `ContributionRegistry.rs`: typed contribution
+//!   rows (`CONTRIBUTION_COMMANDS`, menus, keybindings, when-clauses,
+//!   configurations, views, activations) from the Rest contribution facts and
+//!   the route metadata in `Knowledge.redb`.
+//! - `MUST NOT` edit these included files by hand: `Build.rs` regenerates the
+//!   command/route tables and `Rest Fact` regenerates the contribution
+//!   registry from `Knowledge.redb` and the contribution fact.
 //!
 //! ## Limits
 //!
@@ -17,8 +22,8 @@
 //!   `Knowledge.redb`; an absent store emits empty tables.
 //! - Does not check whether other Mountain source files use literal command
 //!   ids.
-//! - Includes two generated tables in one module; the generated files own the
-//!   definitions.
+//! - Includes three generated tables in one module; the generated files own
+//!   the definitions.
 //!
 //! Schema index: includes the generated command catalogue and route table;
 //! this file declares no item of its own.
@@ -26,3 +31,5 @@
 include!("../../Generated/Rest/Commands.rs");
 
 include!("../../Generated/Rest/Routes.rs");
+
+include!("../../../../Rest/Configuration/Generated/ContributionRegistry.rs");
