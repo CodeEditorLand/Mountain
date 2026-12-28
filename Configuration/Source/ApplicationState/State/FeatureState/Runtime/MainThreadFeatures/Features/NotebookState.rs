@@ -59,6 +59,9 @@ pub struct Struct {
 
 	/// Monotonic renderer-messaging handle counter.
 	pub NextMessagingID:IDCounter,
+
+	/// Typed provider-registration broker: one owner per notebook provider key.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

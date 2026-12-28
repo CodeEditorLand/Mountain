@@ -35,26 +35,45 @@ pub(crate) async fn Fn(
 	};
 
 	#[cfg(not(feature = "ReactorExtensionState"))]
-	let _ = Environment
+	let Accepted = Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
-		.LanguageProviders
-		.insert(u64::from(handle), new_registration);
+		.RegisterProvider(handle, new_registration);
 
 	#[cfg(feature = "ReactorExtensionState")]
-	Environment
+	let Accepted = Environment
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
 		.RegisterProvider(handle, new_registration)
 		.await;
 
+	if !Accepted {
+		return Err(Error_Common::Enum::ProviderRegistration {
+			ProviderType:format!("{:?}", provider_type),
+
+			Reason:"provider handle already registered by another owner"
+				.to_string(),
+		});
+	}
+
 	if let Some(Kind) =
 		Lifecycle::Types::Kind::Enum::FromProvider(provider_type)
 	{
 		Lifecycle::ProviderRegistered(handle, Kind);
 	}
+
+	// Runtime effect ledger: one ProviderRegistered effect per accepted
+	// provider handle; a duplicate handle increments the retained count and is
+	// reported as a double effect.
+	let HandleText = handle.to_string();
+
+	Common::Effect::Ledger::Record(
+		Common::Effect::Ledger::Kind::ProviderRegistered,
+		&HandleText,
+		&HandleText,
+	);
 
 	Ok(handle)
 }

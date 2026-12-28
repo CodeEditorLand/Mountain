@@ -4,6 +4,8 @@
 //!
 //! - `ExtHostOrigin::Const`: the `extHost0` origin id filtered out of the
 //!   Cocoon mirror fan-out so ext-host markers are not echoed back.
+//! - `StampExtHostOrigin::Fn`: stamps the ext-host origin on markers that
+//!   carry none, used by the ext-host `changeMany` wire.
 //!
 //! ## Limits
 //!
@@ -16,3 +18,7 @@
 /// Ext-host marker origin id.
 #[path = "Origin/ExtHostOrigin.rs"]
 pub mod ExtHostOrigin;
+
+/// Ext-host marker origin stamper.
+#[path = "Origin/StampExtHostOrigin.rs"]
+pub mod StampExtHostOrigin;

@@ -33,6 +33,9 @@ pub struct Struct {
 	/// which owns the map after start and publishes immutable snapshots.
 	#[cfg(feature = "ReactorDiagnostics")]
 	pub DiagnosticsMap:Reactor::Handle::Handle,
+
+	/// Typed provider-registration broker: one owner per diagnostics owner id.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

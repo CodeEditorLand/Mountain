@@ -40,6 +40,20 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			Command.to_string(),
 			CommandHandler::Enum::Relay(Arc::clone(Relay)),
 		);
+
+		if let Err(Cause) = crate::Environment::Core::ObjectOwnership::Register(
+			Common::Generated::ObjectOwnership::Command,
+			Command,
+			"sky:command-relay",
+		) {
+			crate::dev_log!(
+				"object-ownership",
+				"[ObjectOwnership] relay command `{}` registration refused: {} ({})",
+				Command,
+				Cause,
+				Cause.Code()
+			);
+		}
 	}
 }
 
@@ -72,6 +86,20 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 				CommandHandler::Enum::Relay(Arc::clone(Relay)),
 			)
 			.await;
+
+		if let Err(Cause) = crate::Environment::Core::ObjectOwnership::Register(
+			Common::Generated::ObjectOwnership::Command,
+			Command,
+			"sky:command-relay",
+		) {
+			crate::dev_log!(
+				"object-ownership",
+				"[ObjectOwnership] relay command `{}` registration refused: {} ({})",
+				Command,
+				Cause,
+				Cause.Code()
+			);
+		}
 	}
 }
 

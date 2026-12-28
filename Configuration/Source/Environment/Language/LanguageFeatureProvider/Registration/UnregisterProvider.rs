@@ -11,9 +11,7 @@ pub(crate) async fn Fn(
 		.ApplicationState
 		.Extension
 		.ProviderRegistration
-		.LanguageProviders
-		.remove(&u64::from(handle))
-		.is_some();
+		.UnregisterProvider(handle);
 
 	#[cfg(feature = "ReactorExtensionState")]
 	let Removed = Environment

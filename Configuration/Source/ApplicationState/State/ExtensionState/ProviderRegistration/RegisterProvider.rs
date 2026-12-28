@@ -11,7 +11,23 @@ impl Struct {
 		handle:u32,
 
 		provider:ProviderRegistrationDTO,
-	) {
+	) -> bool {
+		if let Err(Refusal) = self
+			.Registrations
+			.Replace_LanguageFeature(
+				&format!("handle:{}", handle),
+				&provider.SideCarIdentifier,
+			)
+		{
+			dev_log!(
+				"provider-register",
+				"[ProviderRegistration] Provider registration refused: {}",
+				Refusal.Message
+			);
+
+			return false;
+		}
+
 		let _ = self.LanguageProviders.insert(u64::from(handle), provider);
 
 		// Log under `provider-register` rather than `extensions` so the
@@ -21,6 +37,8 @@ impl Struct {
 			"[ProviderRegistration] Provider registered with handle: {}",
 			handle
 		);
+
+		true
 	}
 
 	/// Registers a language provider through the owning reactor.
@@ -38,7 +56,23 @@ impl Struct {
 		handle:u32,
 
 		provider:ProviderRegistrationDTO,
-	) {
+	) -> bool {
+		if let Err(Refusal) = self
+			.Registrations
+			.Replace_LanguageFeature(
+				&format!("handle:{}", handle),
+				&provider.SideCarIdentifier,
+			)
+		{
+			dev_log!(
+				"provider-register",
+				"[ProviderRegistration] Provider registration refused: {}",
+				Refusal.Message
+			);
+
+			return false;
+		}
+
 		self.LanguageProviders.RegisterProvider(handle, provider).await;
 
 		// Log under `provider-register` rather than `extensions` so the
@@ -48,6 +82,8 @@ impl Struct {
 			"[ProviderRegistration] Provider registered with handle: {}",
 			handle
 		);
+
+		true
 	}
 }
 

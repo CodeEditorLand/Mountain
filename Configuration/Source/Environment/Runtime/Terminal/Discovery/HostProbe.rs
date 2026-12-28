@@ -17,7 +17,5 @@ impl Common::Terminal::Resolve::Probe for HostProbe {
 		std::env::var(Key).ok()
 	}
 
-	fn IsFile(&self, Path:&str) -> bool {
-		std::path::Path::new(Path).is_file()
-	}
+	fn IsFile(&self, Path:&str) -> bool { std::path::Path::new(Path).is_file() }
 }

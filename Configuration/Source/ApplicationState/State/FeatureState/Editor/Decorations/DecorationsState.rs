@@ -28,6 +28,9 @@ pub struct Struct {
 	/// type-key reactor in `ReactorDecorations` mode.
 	#[cfg(feature = "ReactorDecorations")]
 	KnownTypeKeys:Reactor::TypeKeyHandle::Handle,
+
+	/// Typed provider-registration broker: one owner per decoration type key.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

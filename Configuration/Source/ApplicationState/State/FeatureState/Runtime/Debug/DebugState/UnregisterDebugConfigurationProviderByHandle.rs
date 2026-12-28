@@ -42,6 +42,10 @@ impl Struct {
 			}
 		}
 
+		let _ = self
+			.Registrations
+			.Release_Debug(&format!("configuration:{handle}"));
+
 		Removed
 	}
 }
@@ -54,6 +58,10 @@ impl Struct {
 
 		handle:u32,
 	) -> Option<DebugConfigurationProviderRegistration> {
+		let _ = self
+			.Registrations
+			.Release_Debug(&format!("configuration:{handle}"));
+
 		self.Registry.UnregisterConfigurationProviderByHandle(handle).await
 	}
 }

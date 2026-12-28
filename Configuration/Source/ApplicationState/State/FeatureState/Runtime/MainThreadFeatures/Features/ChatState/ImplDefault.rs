@@ -58,6 +58,8 @@ impl Default for Struct {
 			SlashCommands:Registry::new(),
 
 			StatusEntries:Registry::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }

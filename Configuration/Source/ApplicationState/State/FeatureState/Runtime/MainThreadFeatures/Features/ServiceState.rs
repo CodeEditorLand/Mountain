@@ -301,6 +301,10 @@ pub struct Struct {
 
 	/// AI text-search provider handle -> `{ handle, sidecar }`.
 	pub AITextSearchProviders:Registry,
+
+	/// Typed provider-registration broker: one owner per service provider key
+	/// (comments, terminal providers, chat custom providers, test follow-ups).
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

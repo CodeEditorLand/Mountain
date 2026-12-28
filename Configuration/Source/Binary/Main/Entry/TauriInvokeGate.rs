@@ -36,14 +36,16 @@ where
 	move |Invoke:tauri::ipc::Invoke<tauri::Wry>| {
 		let Policy = crate::Tables::TauriSecurity::Authorization_Policy();
 
-		let Outcome = Hosted::Authorization::Evaluate(
-			&[Hosted::Authorization::Requirement::TauriCommand(
-				Invoke.message.command(),
-			)],
-			&Policy,
-		);
+		let Requirements = [Hosted::Authorization::Requirement::TauriCommand(
+			Invoke.message.command(),
+		)];
 
-		if !Outcome.Decision.Is_Allowed() {
+		// `Permits` is allocation-free on the allowed hot path; the audit
+		// record is built only when the evaluator refuses.
+		if !Hosted::Authorization::Permits(&Requirements, &Policy) {
+			let Outcome =
+				Hosted::Authorization::Evaluate(&Requirements, &Policy);
+
 			let _ = Outcome.Audit.Record();
 
 			let Message = Rejection_Message(Invoke.message.command());

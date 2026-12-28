@@ -40,6 +40,8 @@ impl Default for Struct {
 			Serializers:Registry::new(),
 
 			Variables:Registry::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }

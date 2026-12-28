@@ -16,6 +16,10 @@ impl Struct {
 			self.DiagnosticsMap.remove(&Owner);
 		}
 
+		let _ = self.Registrations.Release_Family(
+			Common::Generated::ProviderRegistration::Family::Diagnostics,
+		);
+
 		dev_log!("extensions", "[DiagnosticsState] All diagnostics cleared");
 	}
 }
@@ -30,6 +34,10 @@ impl Struct {
 	/// `ClearAll` command's reply after the empty snapshot is published.
 	pub async fn ClearAll(&self) {
 		self.DiagnosticsMap.ClearAll().await;
+
+		let _ = self.Registrations.Release_Family(
+			Common::Generated::ProviderRegistration::Family::Diagnostics,
+		);
 
 		dev_log!("extensions", "[DiagnosticsState] All diagnostics cleared");
 	}

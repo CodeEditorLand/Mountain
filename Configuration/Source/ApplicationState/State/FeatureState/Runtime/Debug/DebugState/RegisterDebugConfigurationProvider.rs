@@ -12,6 +12,13 @@ impl Struct {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
+		if let Err(Refusal) = self.Registrations.Replace_Debug(
+			&format!("configuration:{provider_handle}"),
+			&sidecar_identifier,
+		) {
+			return Err(Refusal.Message);
+		}
+
 		let Registration = DebugConfigurationProviderRegistration {
 			HasProvideMethod:false,
 
@@ -56,6 +63,13 @@ impl Struct {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
+		if let Err(Refusal) = self.Registrations.Replace_Debug(
+			&format!("configuration:{provider_handle}"),
+			&sidecar_identifier,
+		) {
+			return Err(Refusal.Message);
+		}
+
 		self.Registry
 			.RegisterConfigurationProvider(
 				debug_type,

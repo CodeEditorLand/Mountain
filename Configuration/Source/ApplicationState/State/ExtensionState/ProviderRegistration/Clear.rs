@@ -38,6 +38,10 @@ impl Struct {
 			}
 		}
 
+		let _ = self.Registrations.Release_Family(
+			Common::Generated::ProviderRegistration::Family::LanguageFeatures,
+		);
+
 		dev_log!(
 			"extensions",
 			"[ProviderRegistration] Cleared {} providers for a fresh \
@@ -58,6 +62,10 @@ impl Struct {
 	#[cfg(feature = "ReactorExtensionState")]
 	pub async fn Clear(&self) -> usize {
 		let Removed = self.LanguageProviders.Clear().await;
+
+		let _ = self.Registrations.Release_Family(
+			Common::Generated::ProviderRegistration::Family::LanguageFeatures,
+		);
 
 		dev_log!(
 			"extensions",

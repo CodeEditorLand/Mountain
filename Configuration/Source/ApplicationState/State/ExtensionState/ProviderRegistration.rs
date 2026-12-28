@@ -71,6 +71,9 @@ pub struct Struct {
 	/// key is `u64` because a thread-shared `BBTreeMap` needs a key with an
 	/// inline key and only 64- and 128-bit integers have one).
 	pub LanguageProviders:Arc<BBTreeMap<u64, ProviderRegistrationDTO>>,
+
+	/// Typed provider-registration broker: one owner per provider handle.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 /// Language provider registration state.
@@ -84,6 +87,9 @@ pub struct Struct {
 	/// Handle to the provider registration reactor; reads mirror `BBTreeMap`
 	/// over the latest immutable snapshot and writes are typed commands.
 	pub LanguageProviders:Reactor::Handle::Handle,
+
+	/// Typed provider-registration broker: one owner per provider handle.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

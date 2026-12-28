@@ -68,7 +68,11 @@ pub const Rows: &[(&str, &str, &str)] = &[
     ("Debug", "unregisterDebugVisualizerTree", "Exact"),
     ("Debug", "unregisterDebugAdapterDescriptorFactory", "Exact"),
     ("Debug", "unregisterDebugConfigurationProvider", "Exact"),
-    ("Diagnostics", "*", "Gate"),
+    ("Diagnostics", "Diagnostic.Set", "Exact"),
+    ("Diagnostics", "changeMany", "Exact"),
+    ("Diagnostics", "Diagnostic.Clear", "Exact"),
+    ("Diagnostics", "clear", "Exact"),
+    ("Diagnostics", "MainThreadDiagnosticsShape.clear", "Exact"),
     ("Documents", "Document.Save", "Exact"),
     ("Documents", "Document.SaveAs", "Exact"),
     ("Documents", "trySaveDocument", "Exact"),
@@ -884,6 +888,15 @@ pub fn Claims(Domain: &str) -> &'static [&'static str] {
                 "unregisterDebugVisualizerTree",
                 "unregisterDebugAdapterDescriptorFactory",
                 "unregisterDebugConfigurationProvider",
+            ]
+        }
+        "Diagnostics" => {
+            &[
+                "Diagnostic.Set",
+                "changeMany",
+                "Diagnostic.Clear",
+                "clear",
+                "MainThreadDiagnosticsShape.clear",
             ]
         }
         "Documents" => {
@@ -1776,7 +1789,15 @@ pub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {
                 ("unregisterDebugConfigurationProvider", "Exact"),
             ]
         }
-        "Diagnostics" => &[("*", "Gate")],
+        "Diagnostics" => {
+            &[
+                ("Diagnostic.Set", "Exact"),
+                ("changeMany", "Exact"),
+                ("Diagnostic.Clear", "Exact"),
+                ("clear", "Exact"),
+                ("MainThreadDiagnosticsShape.clear", "Exact"),
+            ]
+        }
         "Documents" => {
             &[
                 ("Document.Save", "Exact"),

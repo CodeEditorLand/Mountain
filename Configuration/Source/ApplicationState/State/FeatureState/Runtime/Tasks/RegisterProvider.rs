@@ -4,6 +4,19 @@
 impl Struct {
 	/// Registers an extHost task provider handle and its task type.
 	pub fn RegisterProvider(&self, handle:u32, task_type:&str) {
+		if let Err(Refusal) = self.Registrations.Replace_Task(
+			u64::from(handle),
+			task_type,
+		) {
+			dev_log!(
+				"task",
+				"[TaskExecutionState] Task provider registration refused: {}",
+				Refusal.Message
+			);
+
+			return;
+		}
+
 		let _ = self.TaskProviders.insert(
 			u64::from(handle),
 			serde_json::json!({
@@ -31,6 +44,19 @@ impl Struct {
 	/// `RegisterProvider` command to the task reactor and awaits the reply
 	/// sent after the new snapshot is published.
 	pub async fn RegisterProvider(&self, handle:u32, task_type:&str) {
+		if let Err(Refusal) = self.Registrations.Replace_Task(
+			u64::from(handle),
+			task_type,
+		) {
+			dev_log!(
+				"task",
+				"[TaskExecutionState] Task provider registration refused: {}",
+				Refusal.Message
+			);
+
+			return;
+		}
+
 		self.Reactor.RegisterProvider(handle, task_type).await;
 
 		dev_log!(

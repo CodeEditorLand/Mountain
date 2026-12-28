@@ -52,10 +52,6 @@ pub mod SetWebviewHTMLImpl;
 #[path = "Configuration/SetWebviewHTMLInner.rs"]
 pub mod SetWebviewHTMLInner;
 
-/// HasContentSecurityPolicy.
-#[path = "Configuration/HasContentSecurityPolicy.rs"]
-pub mod HasContentSecurityPolicy;
-
 use std::{collections::HashMap, sync::Arc};
 
 use Common::{

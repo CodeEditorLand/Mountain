@@ -28,6 +28,13 @@ impl Struct {
 
 		provider:ProviderRegistrationDTO,
 	) {
+		let _ = self
+			.Registrations
+			.Replace_LanguageFeature(
+				&format!("handle:{}", handle),
+				&provider.SideCarIdentifier,
+			);
+
 		let Handle = self.LanguageProviders.clone();
 
 		tauri::async_runtime::spawn(async move {
@@ -40,6 +47,10 @@ impl Struct {
 	/// Use from synchronous boundaries that cannot await; async callers should
 	/// await `UnregisterProvider` so the new snapshot is visible on return.
 	pub fn UnregisterProviderDetached(&self, handle:u32) {
+		let _ = self
+			.Registrations
+			.Release_LanguageFeature(&format!("handle:{}", handle));
+
 		let Handle = self.LanguageProviders.clone();
 
 		tauri::async_runtime::spawn(async move {
@@ -52,6 +63,10 @@ impl Struct {
 	/// Use from synchronous boundaries that cannot await; async callers should
 	/// await `Clear` so the empty snapshot is visible on return.
 	pub fn ClearDetached(&self) {
+		let _ = self.Registrations.Release_Family(
+			Common::Generated::ProviderRegistration::Family::LanguageFeatures,
+		);
+
 		let Handle = self.LanguageProviders.clone();
 
 		tauri::async_runtime::spawn(async move {

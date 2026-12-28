@@ -12,6 +12,13 @@ impl Struct {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
+		if let Err(Refusal) = self.Registrations.Replace_Debug(
+			&format!("factory:{factory_handle}"),
+			&sidecar_identifier,
+		) {
+			return Err(Refusal.Message);
+		}
+
 		let _ = self.DebugAdapterDescriptorFactories.insert(
 			debug_type,
 			DebugAdapterDescriptorFactoryRegistration {
@@ -36,6 +43,13 @@ impl Struct {
 
 		sidecar_identifier:String,
 	) -> Result<(), String> {
+		if let Err(Refusal) = self.Registrations.Replace_Debug(
+			&format!("factory:{factory_handle}"),
+			&sidecar_identifier,
+		) {
+			return Err(Refusal.Message);
+		}
+
 		self.Registry
 			.RegisterAdapterDescriptorFactory(
 				debug_type,

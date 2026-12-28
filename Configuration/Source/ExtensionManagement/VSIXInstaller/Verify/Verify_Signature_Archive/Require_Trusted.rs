@@ -17,8 +17,8 @@
 //!   decision with an explicit pin list, so tests need not mutate the process
 //!   environment.
 //! - The trust decision is delegated to `Hosted::Authorization::Evaluate`
-//!   (`Requirement::TrustedSignature`); the detailed refusal message stays
-//!   here so existing `InstallError::SignatureUntrusted` text is unchanged.
+//!   (`Requirement::TrustedSignature`); the detailed refusal message stays here
+//!   so existing `InstallError::SignatureUntrusted` text is unchanged.
 //!
 //! ## Limits
 //!
@@ -66,20 +66,15 @@ pub(crate) fn With_Anchors(
 	// is trusted; everything else is refused below with the existing detail.
 	let SignatureTrust = if !Report.SignerCertificateValid {
 		Hosted::Authorization::SignatureTrust::Untrusted
-	} else if Trusted_Signer_SHA256::Matches(
-		&Report.CertificateSHA256,
-		Anchors,
-	) {
+	} else if Trusted_Signer_SHA256::Matches(&Report.CertificateSHA256, Anchors)
+	{
 		Hosted::Authorization::SignatureTrust::Trusted
 	} else {
 		Hosted::Authorization::SignatureTrust::IntegrityVerified
 	};
 
-	let Policy = Hosted::Authorization::Policy {
-		SignatureTrust,
-
-		..Default::default()
-	};
+	let Policy =
+		Hosted::Authorization::Policy { SignatureTrust, ..Default::default() };
 
 	let Outcome = Hosted::Authorization::Evaluate(
 		&[Hosted::Authorization::Requirement::TrustedSignature],

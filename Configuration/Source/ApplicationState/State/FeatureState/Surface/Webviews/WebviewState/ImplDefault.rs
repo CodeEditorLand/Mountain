@@ -16,6 +16,8 @@ impl Default for Struct {
 			ViewProviders:Arc::new(BBTreeMap::new()),
 
 			Runtime:Arc::new(BBTreeMap::new()),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }
@@ -31,7 +33,11 @@ impl Default for Struct {
 			"[WebviewState] Initializing default webview state..."
 		);
 
-		Self { Webviews:super::Reactor::Handle::Handle::new() }
+		Self {
+			Webviews:super::Reactor::Handle::Handle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 

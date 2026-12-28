@@ -16,6 +16,15 @@ pub(crate) async fn Fn(
 		entry.EntryIdentifier
 	);
 
+	// One object, one owner: record the status item id in the per-object
+	// ownership ledger (upsert policy) before the payload map is updated. A
+	// duplicate attempt is logged and counted by the helper while the payload
+	// map keeps its existing last-writer behavior.
+	crate::Environment::Core::ObjectOwnership::Upsert_Status_Item(
+		&entry.EntryIdentifier,
+		&entry.ExtensionIdentifier,
+	);
+
 	#[cfg(not(feature = "ReactorDiagnostics"))]
 	let _ = env
 		.ApplicationState

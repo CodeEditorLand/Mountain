@@ -320,6 +320,24 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<(), Error_Common::Enum> {
+		if let Err(Refusal) = self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Notebooks
+			.Registrations
+			.Replace_Notebook(
+				&format!("serializer:{}", ProviderHandle),
+				&SideCarIdentifier,
+			)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"NotebookSerializer".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Serializers,
 			Insert(
@@ -347,6 +365,24 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Label:String,
 	) -> Result<(), Error_Common::Enum> {
+		if let Err(Refusal) = self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Notebooks
+			.Registrations
+			.Replace_Notebook(
+				&format!("controller:{}", ControllerID),
+				"Mountain/Notebooks",
+			)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"NotebookController".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Controllers,
 			Insert(
@@ -370,6 +406,24 @@ impl Notebook::Trait for MountainEnvironment {
 
 		Options:Value,
 	) -> Result<(), Error_Common::Enum> {
+		if let Err(Refusal) = self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Notebooks
+			.Registrations
+			.Replace_Notebook(
+				&format!("renderer:{}", RendererID),
+				"Mountain/Notebooks",
+			)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"NotebookRenderer".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Renderers,
 			Insert(
@@ -392,6 +446,24 @@ impl Notebook::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
+		if let Err(Refusal) = self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Notebooks
+			.Registrations
+			.Replace_Notebook(
+				&format!("statusbar:{}", ProviderHandle),
+				"Mountain/Notebooks",
+			)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"NotebookCellStatusBarProvider".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -418,6 +490,24 @@ impl Notebook::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
+		if let Err(Refusal) = self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Notebooks
+			.Registrations
+			.Replace_Notebook(
+				&format!("kernel:{}", ProviderHandle),
+				"Mountain/Notebooks",
+			)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"NotebookKernelSourceActionProvider".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature

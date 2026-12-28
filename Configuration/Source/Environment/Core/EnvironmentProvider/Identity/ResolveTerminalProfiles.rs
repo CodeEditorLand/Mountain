@@ -98,26 +98,25 @@ pub async fn Fn(
 		},
 	};
 
-	let Automation = match ConfigurationLookup::Fn(
-		Environment,
-		&format!(
-			"{}{}",
-			Common::Generated::TerminalRegistry::Setting_AutomationProfile,
-			Suffix
-		),
-	)
-	.await
-	{
-		Some(Each) => Some(Each),
+	let Automation =
+		match ConfigurationLookup::Fn(
+			Environment,
+			&format!(
+				"{}{}",
+				Common::Generated::TerminalRegistry::Setting_AutomationProfile,
+				Suffix
+			),
+		)
+		.await
+		{
+			Some(Each) => Some(Each),
 
-		None => {
-			ConfigurationLookup::Fn(
+			None => ConfigurationLookup::Fn(
 				Environment,
 				Common::Generated::TerminalRegistry::Setting_AutomationProfile,
 			)
-			.await
-		},
-	};
+			.await,
+		};
 
 	let DefaultProfile = Terminal::ResolveDefaultProfile(
 		Platform,

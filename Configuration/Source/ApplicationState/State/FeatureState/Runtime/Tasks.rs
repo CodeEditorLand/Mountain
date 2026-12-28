@@ -104,6 +104,9 @@ pub struct Struct {
 
 	/// Monotonic counter used to stamp each new execution.
 	pub NextExecutionID:Arc<AtomicU64>,
+
+	/// Typed provider-registration broker: one owner per task provider handle.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 /// Registry of in-flight task executions.
@@ -118,6 +121,9 @@ pub struct Struct {
 	/// Handle to the task registry reactor; reads borrow the latest immutable
 	/// snapshot and writes are typed commands.
 	pub Reactor:Reactor::TasksHandle::TasksHandle,
+
+	/// Typed provider-registration broker: one owner per task provider handle.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod MaxRetainedExecutions;

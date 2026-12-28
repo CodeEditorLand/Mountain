@@ -31,6 +31,8 @@ impl Default for Struct {
 			ProvidedConfigurations:Arc::new(BBTreeMap::new()),
 
 			ResolvedConfigurations:Arc::new(BBTreeMap::new()),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }
@@ -49,6 +51,8 @@ impl Default for Struct {
 			Registry:super::super::Reactor::RegistryHandle::Handle::new(),
 
 			Pending:super::super::Reactor::PendingHandle::Handle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }

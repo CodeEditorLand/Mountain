@@ -8,7 +8,11 @@ impl Default for Struct {
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
-		Self { DiagnosticsMap:Arc::new(BBTreeMap::new()) }
+		Self {
+			DiagnosticsMap:Arc::new(BBTreeMap::new()),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 
@@ -23,7 +27,11 @@ impl Default for Struct {
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
-		Self { DiagnosticsMap:super::Reactor::Handle::Handle::new() }
+		Self {
+			DiagnosticsMap:super::Reactor::Handle::Handle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 

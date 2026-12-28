@@ -111,6 +111,13 @@ impl Chat::Trait for MountainEnvironment {
 			));
 		}
 
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("participant:{}", ParticipantID),
+			&SideCarIdentifier,
+			"ChatParticipant",
+		)?;
+
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Chat).Agents,
 			Insert(
@@ -148,6 +155,14 @@ impl Chat::Trait for MountainEnvironment {
 
 		ParticipantID:String,
 	) -> Result<(), Error_Common::Enum> {
+		let _ = self
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Chat
+			.Registrations
+			.Release_Chat(&format!("participant:{}", ParticipantID));
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.Agents,
 			Remove(&ParticipantID)
@@ -166,6 +181,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("sessionItem:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatSessionItemProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -203,6 +225,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("sessionContent:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatSessionContentProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -238,6 +267,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("outputRenderer:{}", ViewType),
+			&SideCarIdentifier,
+			"ChatOutputRenderer",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.OutputRenderers,
 			Insert(
@@ -267,6 +303,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("debugLog:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatDebugLogProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.DebugLogProviders,
 			Insert(
@@ -294,6 +337,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		ProviderHandle:u32,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("context:{}", ProviderHandle),
+			"cocoon-main",
+			"ChatResourceContextProvider",
+		)?;
+
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
@@ -322,6 +372,13 @@ impl Chat::Trait for MountainEnvironment {
 				"A custom-agent provider requires a non-empty id".to_string(),
 			));
 		}
+
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Services.Registrations,
+			&format!("customAgent:{}", ProviderID),
+			&SideCarIdentifier,
+			"ChatCustomAgentProvider",
+		)?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -363,6 +420,13 @@ impl Chat::Trait for MountainEnvironment {
 			));
 		}
 
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Services.Registrations,
+			&format!("instructions:{}", ProviderID),
+			&SideCarIdentifier,
+			"ChatInstructionsProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -396,6 +460,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("promptFile:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatPromptFileProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.PromptFileProviders,
 			Insert(
@@ -433,6 +504,13 @@ impl Chat::Trait for MountainEnvironment {
 				"A skill provider requires a non-empty id".to_string(),
 			));
 		}
+
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Services.Registrations,
+			&format!("skill:{}", ProviderID),
+			&SideCarIdentifier,
+			"ChatSkillProvider",
+		)?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -474,6 +552,13 @@ impl Chat::Trait for MountainEnvironment {
 			));
 		}
 
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Services.Registrations,
+			&format!("hook:{}", ProviderID),
+			&SideCarIdentifier,
+			"ChatHookProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ChatHookProviders,
 			Insert(
@@ -501,6 +586,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("participantDetection:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatParticipantDetectionProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -534,6 +626,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		Metadata:Value,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("sessionCustomization:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatSessionCustomizationProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -571,6 +670,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("sessionItemController:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatSessionItemController",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -608,6 +714,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("context:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatWorkspaceContextProvider",
+		)?;
+
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
@@ -630,6 +743,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("context:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatAttachContextProvider",
+		)?;
+
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
@@ -652,6 +772,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("context:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatExplicitContextProvider",
+		)?;
+
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
@@ -676,6 +803,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SelectorDTO:Value,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
+			&format!("context:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatTabContextProvider",
+		)?;
+
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
 			ProviderID,
@@ -709,6 +843,8 @@ impl Chat::Trait for MountainEnvironment {
 					})
 					.unwrap_or(false)
 			{
+				let _ = State.Registrations.Release_Chat(&Key);
+
 				crate::MainThreadWrite!(State.ContextProviders, Remove(&Key));
 
 				crate::MainThreadWrite!(State.ContextItems, Remove(&Key));
@@ -728,6 +864,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Services.Registrations,
+			&format!("mappedEdits:v1:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatMappedEditsProvider",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -761,6 +904,13 @@ impl Chat::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		RegisterChatProvider(
+			&self.ApplicationState.Feature.MainThread.Services.Registrations,
+			&format!("mappedEdits:v2:{}", ProviderHandle),
+			&SideCarIdentifier,
+			"ChatMappedEditsProvider2",
+		)?;
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature
@@ -1187,6 +1337,24 @@ pub mod NormalizeResourceURI;
 
 /// ParseRegistry.
 pub mod ParseRegistry;
+
+fn RegisterChatProvider(
+	Registrations:&Common::Generated::ProviderRegistration::Provider_Registration,
+
+	ID:&str,
+
+	Owner:&str,
+
+	ProviderType:&str,
+) -> Result<(), Error_Common::Enum> {
+	Registrations.Replace_Chat(ID, Owner).map(|_| ()).map_err(|Refusal| {
+		Error_Common::Enum::ProviderRegistration {
+			ProviderType:ProviderType.to_string(),
+
+			Reason:Refusal.Message,
+		}
+	})
+}
 
 use Common::{Chat, Error::Common as Error_Common};
 

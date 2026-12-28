@@ -49,15 +49,7 @@ impl Reactor for TypeKeyReactor {
 	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
 		match command {
 			Command::RegisterTypeKey { key, reply } => {
-				let Registered = match self.KnownTypeKeys.contains(&key) {
-					true => false,
-
-					false => {
-						self.KnownTypeKeys.insert(key);
-
-						true
-					},
-				};
+				let Registered = self.KnownTypeKeys.insert(key);
 
 				// Publish the immutable snapshot before acknowledging so a
 				// writer that awaits the reply can immediately observe it.

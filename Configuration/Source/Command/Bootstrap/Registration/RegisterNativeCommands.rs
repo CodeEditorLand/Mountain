@@ -61,6 +61,8 @@ pub fn Fn(
 			.Registry
 			.CommandRegistry
 			.insert(Command.to_string(), Handler);
+
+		crate::Environment::Core::ObjectOwnership::Register_Command(Command);
 	}
 
 	// Workbench-internal commands are owned by Sky's own command service.
@@ -78,6 +80,8 @@ pub fn Fn(
 			.Registry
 			.CommandRegistry
 			.insert(Command, Handler);
+
+		crate::Environment::Core::ObjectOwnership::Register_Command(&Command);
 	}
 
 	let mut CommandCount = 0usize;
@@ -139,6 +143,8 @@ pub async fn Fn(
 			.Registry
 			.RegisterCommand(Command.to_string(), Handler)
 			.await;
+
+		crate::Environment::Core::ObjectOwnership::Register_Command(Command);
 	}
 
 	// Workbench-internal commands are owned by Sky's own command service.
@@ -157,6 +163,8 @@ pub async fn Fn(
 			.Registry
 			.RegisterCommand(Command, Handler)
 			.await;
+
+		crate::Environment::Core::ObjectOwnership::Register_Command(&Command);
 	}
 
 	let CommandCount =

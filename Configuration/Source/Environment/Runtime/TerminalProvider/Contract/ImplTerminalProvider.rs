@@ -368,7 +368,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			None => {
 				Command.args(&TerminalState.ShellArguments);
-			}
+			},
 		}
 
 		// Apply the merged env to the child process. `portable-pty`'s

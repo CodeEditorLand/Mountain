@@ -10,6 +10,10 @@ impl Struct {
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.Serializers.remove(ViewType);
 
+		let _ = self
+			.Registrations
+			.Release_Webview(&format!("serializer:{ViewType}"));
+
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
@@ -33,6 +37,10 @@ impl Struct {
 		ViewType:&str,
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.Webviews.UnregisterSerializer(ViewType).await;
+
+		let _ = self
+			.Registrations
+			.Release_Webview(&format!("serializer:{ViewType}"));
 
 		if Removed.is_some() {
 			dev_log!(

@@ -18,6 +18,9 @@
 /// provider traits.
 pub mod MountainEnvironment;
 
+/// The process-wide per-object ownership ledger and its family helpers.
+pub mod ObjectOwnership;
+
 /// Declarative macro that generates `Requires<dyn T>` impl blocks
 /// for each provider trait on `MountainEnvironment`. Invoked as
 /// `impl_provider!(Command::Executor::Trait)` from the parent file.

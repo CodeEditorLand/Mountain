@@ -14,11 +14,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 	)?;
 
 	if std::env::var(Gate.Key).as_deref() == Ok(Gate.Value) {
-		dev_log!(
-			"terminal",
-			"[ShellIntegration] disabled via {}=0",
-			Gate.Key
-		);
+		dev_log!("terminal", "[ShellIntegration] disabled via {}=0", Gate.Key);
 
 		return None;
 	}
@@ -32,8 +28,8 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		ShellPath
 	);
 
-	let Integration =
-		Common::Terminal::Table::ShellOfID(&Shell).and_then(|Row| Row.Integration);
+	let Integration = Common::Terminal::Table::ShellOfID(&Shell)
+		.and_then(|Row| Row.Integration);
 
 	let Some(Integration) = Integration else {
 		dev_log!(
@@ -45,15 +41,12 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		return None;
 	};
 
-	let EnvRow = Common::Terminal::Table::EnvironmentOfSymbol(
-		"VSCodeShellIntegration",
-	)?;
+	let EnvRow =
+		Common::Terminal::Table::EnvironmentOfSymbol("VSCodeShellIntegration")?;
 
 	let IntegrationEnvironment = |Extra:Vec<(String, String)>| {
-		let mut Environment = vec![(
-			EnvRow.Key.to_string(),
-			EnvRow.Value.to_string(),
-		)];
+		let mut Environment =
+			vec![(EnvRow.Key.to_string(), EnvRow.Value.to_string())];
 
 		Environment.extend(Extra);
 

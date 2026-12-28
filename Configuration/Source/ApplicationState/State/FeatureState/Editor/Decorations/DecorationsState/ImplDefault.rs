@@ -14,6 +14,8 @@ impl Default for Struct {
 			KnownTypeKeys:Arc::new(
 				Mutex::new(bbtree::unsync::BBTreeSet::new()),
 			),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }
@@ -34,6 +36,8 @@ impl Default for Struct {
 			Entries:super::Reactor::EntryHandle::Handle::new(),
 
 			KnownTypeKeys:super::Reactor::TypeKeyHandle::Handle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }

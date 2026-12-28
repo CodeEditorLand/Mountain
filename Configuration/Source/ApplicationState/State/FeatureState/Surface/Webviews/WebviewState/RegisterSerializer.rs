@@ -10,6 +10,19 @@ impl Struct {
 
 		Registration:WebviewProviderRegistration,
 	) {
+		if let Err(Refusal) = self.Registrations.Replace_Webview(
+			&format!("serializer:{ViewType}"),
+			&Registration.Sidecar,
+		) {
+			dev_log!(
+				"extensions",
+				"[WebviewState] Panel serializer registration refused: {}",
+				Refusal.Message
+			);
+
+			return;
+		}
+
 		let _ = self.Serializers.insert(ViewType, Registration);
 
 		dev_log!("extensions", "[WebviewState] Panel serializer registered");
@@ -28,6 +41,19 @@ impl Struct {
 
 		Registration:WebviewProviderRegistration,
 	) {
+		if let Err(Refusal) = self.Registrations.Replace_Webview(
+			&format!("serializer:{ViewType}"),
+			&Registration.Sidecar,
+		) {
+			dev_log!(
+				"extensions",
+				"[WebviewState] Panel serializer registration refused: {}",
+				Refusal.Message
+			);
+
+			return;
+		}
+
 		self.Webviews.RegisterSerializer(ViewType, Registration).await;
 
 		dev_log!("extensions", "[WebviewState] Panel serializer registered");

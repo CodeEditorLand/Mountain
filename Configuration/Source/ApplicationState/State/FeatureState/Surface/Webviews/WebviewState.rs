@@ -52,6 +52,10 @@ pub struct Struct {
 	/// tables.
 	#[cfg(feature = "ReactorSurfaceState")]
 	pub Webviews:Reactor::Handle::Handle,
+
+	/// Typed provider-registration broker: one owner per view provider or
+	/// serializer key.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

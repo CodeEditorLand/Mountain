@@ -18,6 +18,8 @@ impl Default for Struct {
 			TaskProviders:Arc::new(BBTreeMap::new()),
 
 			TaskSignatures:Arc::new(BBTreeMap::new()),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }
@@ -33,7 +35,11 @@ impl Default for Struct {
 			"[TaskExecutionState] Initializing default task execution state..."
 		);
 
-		Self { Reactor:super::Reactor::TasksHandle::TasksHandle::new() }
+		Self {
+			Reactor:super::Reactor::TasksHandle::TasksHandle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 

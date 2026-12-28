@@ -10,6 +10,8 @@ impl Struct {
 
 		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
 	) {
+		let _ = self.Registrations.Replace_Diagnostic(&owner, &owner);
+
 		let _ = self
 			.DiagnosticsMap
 			.insert(owner, diagnostics.into_iter().collect());
@@ -36,6 +38,8 @@ impl Struct {
 
 		diagnostics:HashMap<String, Vec<MarkerDataDTO>>,
 	) {
+		let _ = self.Registrations.Replace_Diagnostic(&owner, &owner);
+
 		self.DiagnosticsMap.SetByOwner(owner, diagnostics).await;
 
 		dev_log!(

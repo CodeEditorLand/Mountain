@@ -16,6 +16,17 @@ pub(crate) async fn Fn(
 		entry_identifier
 	);
 
+	// The recorded owner is the entry's extension identifier when the payload
+	// entry is still present; an entry created before the ledger existed has no
+	// record and disposal is a no-op for the ledger.
+	let ExistingOwner = env
+		.ApplicationState
+		.Feature
+		.Markers
+		.GetStatusBarItems()
+		.get(&entry_identifier)
+		.map(|Entry| Entry.ExtensionIdentifier.clone());
+
 	#[cfg(not(feature = "ReactorDiagnostics"))]
 	env.ApplicationState
 		.Feature
@@ -30,6 +41,11 @@ pub(crate) async fn Fn(
 		.Handle
 		.RemoveStatusBarItem(&entry_identifier)
 		.await;
+
+	crate::Environment::Core::ObjectOwnership::Dispose_Status_Item(
+		&entry_identifier,
+		ExistingOwner.as_deref(),
+	);
 
 	env.ApplicationHandle
 		.emit(

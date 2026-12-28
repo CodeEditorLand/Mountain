@@ -189,7 +189,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 		let Capability = [Hosted::Authorization::ProfileCapability {
 			Name:"WebSocket",
 
-			Value:&WebSocketTier,
+			Value:WebSocketTier.as_str(),
 		}];
 
 		let Policy = Hosted::Authorization::Policy {
@@ -209,8 +209,7 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 			let WSPort = super::super::WebSocket::WSPort::Fn();
 
 			if WSPort > 0 {
-				Environment
-					.insert("COCOON_WS_PORT".into(), WSPort.to_string());
+				Environment.insert("COCOON_WS_PORT".into(), WSPort.to_string());
 
 				Environment.insert(
 					"COCOON_WS_SECRET".into(),

@@ -194,6 +194,8 @@ impl Default for Struct {
 			EditSessionIdentityProviders:Registry::new(),
 
 			AITextSearchProviders:Registry::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }

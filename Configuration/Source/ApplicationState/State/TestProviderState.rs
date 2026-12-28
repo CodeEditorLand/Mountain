@@ -36,6 +36,10 @@ pub struct Struct {
 	/// which solely owns the controllers and active runs after start.
 	#[cfg(feature = "ReactorTestProvider")]
 	pub Handle:Reactor::Handle::Handle,
+
+	/// Typed provider-registration broker: one owner per test controller and
+	/// follow-up provider key.
+	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod New;

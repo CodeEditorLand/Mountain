@@ -37,6 +37,20 @@ impl Testing::Trait for MountainEnvironment {
 			],
 		};
 
+		if let Err(Refusal) = self
+			.ApplicationState
+			.TestProviderState
+			.read()
+			.Registrations
+			.Register_Test(&ControllerID, "cocoon-main")
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"TestController".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let _ = {
 			let mut StateGuard =
@@ -64,19 +78,17 @@ impl Testing::Trait for MountainEnvironment {
 		let MainThreadControllers =
 			&self.ApplicationState.Feature.MainThread.Testing.Controllers;
 
-		if !MainThreadControllers.Contains(&ControllerID) {
-			crate::MainThreadWrite!(
-				MainThreadControllers,
-				Insert(
-					ControllerID.clone(),
-					json!({
-						"capabilities": 0,
-						"controllerID": ControllerID,
-						"label": Label,
-					}),
-				)
-			);
-		}
+		crate::MainThreadWrite!(
+			MainThreadControllers,
+			Insert(
+				ControllerID.clone(),
+				json!({
+					"capabilities": 0,
+					"controllerID": ControllerID,
+					"label": Label,
+				}),
+			)
+		);
 
 		self.ApplicationHandle
 			.emit(
@@ -484,6 +496,23 @@ impl Testing::Trait for MountainEnvironment {
 
 		SideCarIdentifier:String,
 	) -> Result<(), Error_Common::Enum> {
+		if let Err(Refusal) = self
+			.ApplicationState
+			.TestProviderState
+			.read()
+			.Registrations
+			.Register_Test(
+				&format!("followup:{}", ProviderHandle),
+				&SideCarIdentifier,
+			)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"TestFollowupProvider".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			self.ApplicationState
 				.Feature

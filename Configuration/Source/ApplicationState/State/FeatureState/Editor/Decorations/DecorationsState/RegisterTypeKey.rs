@@ -4,15 +4,19 @@ impl Struct {
 	/// Mark a decoration type key as registered (lazy-register).
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn RegisterTypeKey(&self, Key:&str) -> bool {
+		if self
+			.Registrations
+			.Register_Decoration(Key, "Mountain/Decorations")
+			.is_err()
+		{
+			return false;
+		}
+
 		let mut Guard = self.KnownTypeKeys.lock();
 
-		if Guard.contains(Key) {
-			false
-		} else {
-			Guard.insert(Key.to_owned());
+		let _ = Guard.insert(Key.to_owned());
 
-			true
-		}
+		true
 	}
 
 	/// Mark a decoration type key as registered (lazy-register) through the
@@ -26,6 +30,14 @@ impl Struct {
 	/// the default mode.
 	#[cfg(feature = "ReactorDecorations")]
 	pub async fn RegisterTypeKey(&self, Key:&str) -> bool {
+		if self
+			.Registrations
+			.Register_Decoration(Key, "Mountain/Decorations")
+			.is_err()
+		{
+			return false;
+		}
+
 		self.KnownTypeKeys.RegisterTypeKey(Key).await
 	}
 }

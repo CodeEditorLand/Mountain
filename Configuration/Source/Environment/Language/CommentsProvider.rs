@@ -115,6 +115,17 @@ impl Comments::Trait for MountainEnvironment {
 
 		let Handle = crate::MainThreadNext!(State.NextThreadID) as u32;
 
+		if let Err(Refusal) = State
+			.Registrations
+			.Register_Comment(&Handle.to_string(), &ID)
+		{
+			return Err(Error_Common::Enum::ProviderRegistration {
+				ProviderType:"CommentController".to_string(),
+
+				Reason:Refusal.Message,
+			});
+		}
+
 		crate::MainThreadWrite!(
 			State.CommentControllers,
 			Insert(
@@ -157,6 +168,8 @@ impl Comments::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		let HandleText = Handle.to_string();
+
+		let _ = State.Registrations.Release_Comment(&HandleText);
 
 		crate::MainThreadWrite!(State.CommentControllers, Remove(&HandleText));
 

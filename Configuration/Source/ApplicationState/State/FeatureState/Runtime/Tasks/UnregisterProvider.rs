@@ -6,6 +6,8 @@ impl Struct {
 	pub fn UnregisterProvider(&self, handle:u32) {
 		self.TaskProviders.remove(&u64::from(handle));
 
+		let _ = self.Registrations.Release_Task(u64::from(handle));
+
 		dev_log!(
 			"task",
 			"[TaskExecutionState] Task provider unregistered handle={}",
@@ -26,6 +28,8 @@ impl Struct {
 	/// a no-op.
 	pub async fn UnregisterProvider(&self, handle:u32) {
 		self.Reactor.UnregisterProvider(handle).await;
+
+		let _ = self.Registrations.Release_Task(u64::from(handle));
 
 		dev_log!(
 			"task",

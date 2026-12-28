@@ -9,7 +9,11 @@ impl Default for Struct {
 			 registration..."
 		);
 
-		Self { LanguageProviders:Arc::new(BBTreeMap::new()) }
+		Self {
+			LanguageProviders:Arc::new(BBTreeMap::new()),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 
@@ -25,7 +29,11 @@ impl Default for Struct {
 			 registration..."
 		);
 
-		Self { LanguageProviders:super::Reactor::Handle::Handle::new() }
+		Self {
+			LanguageProviders:super::Reactor::Handle::Handle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 

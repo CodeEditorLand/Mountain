@@ -6,6 +6,8 @@ impl Struct {
 	pub fn ClearByOwner(&self, owner:&str) {
 		self.DiagnosticsMap.remove(owner);
 
+		let _ = self.Registrations.Release_Diagnostic(owner);
+
 		dev_log!(
 			"extensions",
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
@@ -24,6 +26,8 @@ impl Struct {
 	/// `ClearByOwner` command's reply after the new snapshot is published.
 	pub async fn ClearByOwner(&self, owner:&str) {
 		let _ = self.DiagnosticsMap.ClearByOwner(owner).await;
+
+		let _ = self.Registrations.Release_Diagnostic(owner);
 
 		dev_log!(
 			"extensions",

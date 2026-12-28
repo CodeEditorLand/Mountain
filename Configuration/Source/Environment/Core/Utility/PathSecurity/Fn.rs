@@ -84,12 +84,13 @@ pub fn Fn(
 		..Default::default()
 	};
 
-	let Outcome = Hosted::Authorization::Evaluate(
-		&[Hosted::Authorization::Requirement::WorkspaceTrust],
-		&Policy,
-	);
+	let Requirements = [Hosted::Authorization::Requirement::WorkspaceTrust];
 
-	if !Outcome.Decision.Is_Allowed() {
+	// `Permits` is allocation-free on the trusted hot path; the audit record is
+	// built only when the evaluator refuses.
+	if !Hosted::Authorization::Permits(&Requirements, &Policy) {
+		let Outcome = Hosted::Authorization::Evaluate(&Requirements, &Policy);
+
 		let _ = Outcome.Audit.Record();
 
 		return Err(Error_Common::Enum::FileSystemPermissionDenied {

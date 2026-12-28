@@ -4,7 +4,13 @@
 impl Struct {
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
-		Self { ActiveRuns:BBTreeMap::new(), Controllers:BBTreeMap::new() }
+		Self {
+			ActiveRuns:BBTreeMap::new(),
+
+			Controllers:BBTreeMap::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
+		}
 	}
 }
 
@@ -18,6 +24,8 @@ impl Struct {
 	pub fn new() -> Self {
 		Self {
 			Handle:crate::ApplicationState::State::TestProviderState::Reactor::Handle::Handle::new(),
+
+			Registrations:Common::Generated::ProviderRegistration::Provider_Registration::New(),
 		}
 	}
 }
