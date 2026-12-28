@@ -902,10 +902,10 @@ defineCheck('extensions.builtin-count', 'extensions', 'Scanned built-in extensio
   return { pass: ex.json.count > 0 && builtin.length > 0, evidence: { count: ex.json.count, scannedIDs: ids.length, builtinCount: builtin.length, builtinSample: builtin.slice(0, 15), scanPaths: scan, registeredCommandsCount: (ex.json.registered_commands || []).length, extensionIcons: (ex.json.extension_icons || []).length }, dependsOn: ['built-in extension directories/resources packaged under the Full package', 'Mountain extension scan'], owner: 'built-in extensions / packaging' };
 }, { quick: true, owner: 'built-in extensions / packaging' });
 
-defineCheck('extensions.user-discovery', 'extensions', 'User extension dir ~/.fcd/extensions is scanned and its extensions discovered', async () => {
+defineCheck('extensions.user-discovery', 'extensions', 'User extension dir ~/.fiddee/extensions is scanned and its extensions discovered', async () => {
   const ex = await repl.snap('extensions', 15000);
   if (!ex.ok) throw new Error('extensions snapshot failed: ' + JSON.stringify(ex.error));
-  const userDir = path.join(os.homedir(), '.fcd', 'extensions');
+  const userDir = path.join(os.homedir(), '.fiddee', 'extensions');
   const listed = (ex.json.scan_paths || []).some(p => samePath(p, userDir));
   const exists = fs.existsSync(userDir);
   const entries = exists ? fs.readdirSync(userDir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name) : [];

@@ -98,7 +98,11 @@ pub struct Struct {
 	/// reach the host with no proposals and fail activation. Always serialised
 	/// (empty array when the manifest declares none) so every description has
 	/// the stable `string[]` shape the host expects.
-	#[serde(default)]
+	#[serde(
+		default,
+		rename = "enabledApiProposals",
+		alias = "enabledAPIProposals"
+	)]
 	pub EnabledAPIProposals:Vec<String>,
 
 	// --- Entry Points ---

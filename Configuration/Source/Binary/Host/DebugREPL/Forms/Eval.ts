@@ -120,7 +120,12 @@
 		var AF = async function () {}.constructor;
 
 		try {
-			return new AF("return (" + src + "\n);");
+			// An expression-form script (`(async () => { ... })();`) keeps its
+			// trailing semicolon; inside `return (...)` that is a syntax error,
+			// which would silently fall back to the statement body and yield
+			// `undefined` (relayed as null). Trim one trailing semicolon so the
+			// expression form compiles and its value is returned.
+			return new AF("return (" + src.replace(/;\s*$/, "") + "\n);");
 		} catch (e1) {
 			try {
 				return new AF(src);

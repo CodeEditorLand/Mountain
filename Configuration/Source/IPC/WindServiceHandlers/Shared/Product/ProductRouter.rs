@@ -16,8 +16,9 @@
 //!     `sysinfo::System::os_version`, falling back to `std::env::consts::OS`;
 //!   - unknown `product:*` commands return `None`.
 //! - `MUST` preserve every non-identity product.json field
-//!   (`extensionsGallery`, ...) verbatim and default
-//!   `extensionEnabledApiProposals` to `{}` when it is absent.
+//!   (`extensionsGallery`, `extensionEnabledApiProposals`, ...) verbatim and
+//!   default `extensionEnabledApiProposals` to `{}` only when it is absent or
+//!   not an object.
 //!
 //! ## Limits
 //!
@@ -42,8 +43,9 @@ pub mod Route;
 #[cfg(test)]
 mod Test {
 	/// The product configuration carries the frozen identity fields and the
-	/// proposals object; the system version is non-empty and unknown commands
-	/// are refused.
+	/// proposals object; runtime proposal grants are preserved by
+	/// `Product_Configuration::Resolve`; the system version is non-empty and
+	/// unknown commands are refused.
 	#[test]
 	fn product_route_answers_configuration_and_system_version() {
 		let Config = Route("product:getProductConfiguration", &[])
