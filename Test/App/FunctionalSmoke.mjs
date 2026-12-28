@@ -302,6 +302,25 @@ class Repl {
 			ok: false,
 		};
 	}
+	async call(method, params = [], timeoutMs = 20000) {
+		const reply = await this.send(
+			JSON.stringify({
+				form: "call",
+				method,
+				params,
+				timeout_ms: timeoutMs,
+			}),
+			timeoutMs + 5000,
+		);
+		const p = parseReply(reply);
+		if (p.ok)
+			return {
+				json: p.json ?? p.text,
+				ok: true,
+				value: p.json?.result ?? p.json?.value ?? p.json ?? p.text,
+			};
+		return { error: p.error?.error || reply, ok: false };
+	}
 	async snap(form, timeoutMs = opts.timeout) {
 		const reply = await this.send(form, timeoutMs);
 		const p = parseReply(reply);
@@ -1375,6 +1394,348 @@ function pfStatusbar() {
 		rect: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null,
 	};
 }
+function pfStatusbarContract() {
+	const bar = document.querySelector(
+		".monaco-workbench .part.statusbar, .statusbar",
+	);
+	const barRect = bar ? bar.getBoundingClientRect() : null;
+	const items = [...document.querySelectorAll(".statusbar-item")].map(
+		(e) => {
+			const r = e.getBoundingClientRect();
+			const cs = getComputedStyle(e);
+			return {
+				ariaLabel: e.getAttribute("aria-label"),
+				codicon: !!e.querySelector(".codicon"),
+				command:
+					e.getAttribute("data-command") ||
+					e.querySelector("[data-command]")?.getAttribute("data-command") ||
+					null,
+				id: e.id || null,
+				rect: [r.x, r.y, r.width, r.height].map(Math.round),
+				role: e.getAttribute("role"),
+				text: (e.textContent || "").replace(/\s+/g, " ").trim(),
+				title: e.getAttribute("title"),
+				visible:
+					cs.display !== "none" &&
+					cs.visibility !== "hidden" &&
+					r.width > 0 &&
+					r.height > 0,
+			};
+		},
+	);
+	const ids = items.map((i) => i.id).filter(Boolean);
+	const idCounts = {};
+	for (const id of ids) idCounts[id] = (idCounts[id] || 0) + 1;
+	const duplicateIds = Object.entries(idCounts)
+		.filter(([, n]) => n > 1)
+		.map(([id, count]) => ({ id, count }));
+	const missingIdItems = items
+		.filter((i) => !i.id)
+		.map((i) => ({
+			ariaLabel: i.ariaLabel,
+			text: i.text.slice(0, 60),
+		}));
+	const nonEmpty = (v) => typeof v === "string" && v.trim().length > 0;
+	const dupOf = (key) => {
+		const seen = new Map();
+		for (const it of items) {
+			const v = it[key];
+			if (!nonEmpty(v)) continue;
+			if (!seen.has(v)) seen.set(v, []);
+			seen.get(v).push(it.id || it.text.slice(0, 40));
+		}
+		return [...seen.entries()]
+			.filter(([, arr]) => arr.length > 1)
+			.map(([value, where]) => ({
+				value: value.slice(0, 120),
+				where,
+			}));
+	};
+	const prettierItems = items.filter((i) =>
+		/prettier/i.test(
+			[i.id, i.ariaLabel, i.title, i.text].filter(Boolean).join(" "),
+		),
+	);
+	return {
+		barCount: document.querySelectorAll(".statusbar").length,
+		barRect: barRect
+			? [barRect.x, barRect.y, barRect.width, barRect.height].map(
+					Math.round,
+				)
+			: null,
+		duplicateAriaLabels: dupOf("ariaLabel"),
+		duplicateIds,
+		duplicateTexts: dupOf("text"),
+		duplicateTitles: dupOf("title"),
+		exists: !!bar,
+		idCounts,
+		itemCount: items.length,
+		items,
+		missingIdItems,
+		prettierItems: prettierItems.map((i) => ({
+			ariaLabel: i.ariaLabel,
+			id: i.id,
+			rect: i.rect,
+			text: i.text.slice(0, 80),
+			title: i.title,
+			visible: i.visible,
+		})),
+		visibleItemCount: items.filter((i) => i.visible).length,
+	};
+}
+function pfInstallDuplicateIdObserver() {
+	if (globalThis.__landSmokeIdObserverInstalled)
+		return { already: true, installed: true };
+	const records = [];
+	globalThis.__landSmokeDuplicateIdRecords = records;
+	const check = (el, source) => {
+		if (!el || el.nodeType !== 1 || !el.id) return;
+		const count = [...document.querySelectorAll("[id]")].filter(
+			(e) => e.id === el.id,
+		).length;
+		if (count > 1) {
+			records.push({
+				at: Date.now(),
+				cls: String(el.className || "").slice(0, 120),
+				count,
+				id: el.id,
+				source,
+				tag: el.tagName,
+				text: (el.textContent || "")
+					.replace(/\s+/g, " ")
+					.trim()
+					.slice(0, 100),
+			});
+			if (records.length > 200) records.shift();
+		}
+	};
+	const scan = (node, source) => {
+		if (!node || node.nodeType !== 1) return;
+		if (node.id) check(node, source);
+		for (const el of node.querySelectorAll("[id]")) check(el, source);
+	};
+	const observer = new MutationObserver((mutations) => {
+		for (const m of mutations) {
+			if (m.type === "attributes" && m.target && m.target.id)
+				check(m.target, "attribute");
+			for (const n of m.addedNodes || []) scan(n, "added");
+		}
+	});
+	observer.observe(document.documentElement || document, {
+		attributeFilter: ["id"],
+		attributes: true,
+		childList: true,
+		subtree: true,
+	});
+	globalThis.__landSmokeIdObserverInstalled = true;
+	globalThis.__landSmokeIdObserver = observer;
+	scan(document.querySelector(".monaco-workbench") || document.body, "initial");
+	return { installed: true, initialRecords: records.length };
+}
+function pfDomIdSnapshot() {
+	const root = document.querySelector(".monaco-workbench");
+	const nodes = root ? [...root.querySelectorAll("[id]")] : [];
+	if (root && root.id) nodes.push(root);
+	const map = new Map();
+	for (const el of nodes) {
+		if (!el.id) continue;
+		if (!map.has(el.id)) map.set(el.id, []);
+		const r = el.getBoundingClientRect();
+		map.get(el.id).push({
+			cls: String(el.className || "").slice(0, 120),
+			rect: [r.x, r.y, r.width, r.height].map(Math.round),
+			tag: el.tagName,
+			text: (el.textContent || "")
+				.replace(/\s+/g, " ")
+				.trim()
+				.slice(0, 100),
+		});
+	}
+	const duplicates = [...map.entries()]
+		.filter(([, els]) => els.length > 1)
+		.map(([id, els]) => ({ count: els.length, els: els.slice(0, 4), id }));
+	const partIds = [...document.querySelectorAll(".monaco-workbench .part")]
+		.map((e) => e.id)
+		.filter(Boolean);
+	const partCounts = {};
+	for (const id of partIds) partCounts[id] = (partCounts[id] || 0) + 1;
+	const observerRecords = Array.isArray(
+		globalThis.__landSmokeDuplicateIdRecords,
+	)
+		? [...globalThis.__landSmokeDuplicateIdRecords]
+		: [];
+	return {
+		distinctIds: map.size,
+		duplicateCount: duplicates.length,
+		duplicatePartIds: Object.entries(partCounts)
+			.filter(([, c]) => c > 1)
+			.map(([id]) => id),
+		duplicates: duplicates.slice(0, 20),
+		observerInstalled: !!globalThis.__landSmokeIdObserverInstalled,
+		observerRecordCount: observerRecords.length,
+		observerRecords: observerRecords.slice(0, 20),
+		partCounts,
+		rootFound: !!root,
+		totalIdNodes: nodes.length,
+	};
+}
+function pfScmServiceState() {
+	const services = globalThis.__CEL_SERVICES__ || {};
+	const scm = services.SCM || services.SCMService || null;
+	const contextKeys = services.ContextKey || null;
+	const readContextKey = (key) => {
+		try {
+			if (
+				contextKeys &&
+				typeof contextKeys.getContextKeyValue === "function"
+			)
+				return contextKeys.getContextKeyValue(key);
+		} catch {}
+		try {
+			const handle = contextKeys?.getContextKey?.(key);
+			if (handle && typeof handle.get === "function") return handle.get();
+		} catch {}
+		return null;
+	};
+	const repositories = [];
+	let repositoryReadError = null;
+	try {
+		const raw = scm?.repositories;
+		if (raw && typeof raw[Symbol.iterator] === "function")
+			for (const r of raw) repositories.push(r);
+		else if (raw) for (const r of Array.from(raw)) repositories.push(r);
+	} catch (e) {
+		repositoryReadError = String(e?.message ?? e);
+	}
+	const providerIds = repositories.map(
+		(r) => r?.provider?.id ?? r?.id ?? null,
+	);
+	const rootUris = repositories.map((r) =>
+		String(r?.provider?.rootUri ?? r?.rootUri ?? ""),
+	);
+	const handles = repositories.map(
+		(r) =>
+			r?.provider?.handle ??
+			r?.provider?._handle ??
+			r?.provider?.providerHandle ??
+			r?.handle ??
+			null,
+	);
+	let providerCount = null;
+	try {
+		const pc = scm?.providerCount;
+		providerCount =
+			pc && typeof pc.get === "function"
+				? pc.get()
+				: typeof pc === "number"
+					? pc
+					: null;
+	} catch {}
+	const handleKeys = [];
+	for (const [name, value] of Object.entries(scm || {})) {
+		if (/^scm\d+$/i.test(name) && value) handleKeys.push(name);
+	}
+	for (const key of Object.keys(services)) {
+		if (/^scm\d+$/i.test(key)) handleKeys.push(key);
+	}
+	try {
+		const map = scm?._providers ?? scm?.providers ?? scm?.providerMap;
+		if (map instanceof Map) for (const k of map.keys()) handleKeys.push(String(k));
+		else if (map && typeof map === "object")
+			for (const k of Object.keys(map)) handleKeys.push(k);
+	} catch {}
+	return {
+		contextProviderCount: readContextKey("scm.providerCount") ?? null,
+		gitState: readContextKey("git.state") ?? null,
+		handleKeys: [...new Set(handleKeys)],
+		handles,
+		providerCount,
+		providerIds,
+		repositoryCount: repositories.length,
+		repositoryReadError,
+		rootUris,
+		servicePresent: !!scm,
+		viewServicePresent: !!(services.SCMView || services.SCMViewService),
+	};
+}
+function pfScmTreeState() {
+	const view = document.querySelector(".scm-view");
+	const rows = [...document.querySelectorAll(".scm-view .monaco-list-row")].map(
+		(row) => {
+			const rect = row.getBoundingClientRect();
+			const resource = row.querySelector(".resource");
+			const labelEl =
+				row.querySelector(".label-name") ||
+				resource?.querySelector(".label-name");
+			const name = (labelEl?.textContent || "").trim();
+			const tooltip =
+				row.getAttribute("data-tooltip") ||
+				resource?.getAttribute("data-tooltip") ||
+				labelEl?.getAttribute("data-tooltip") ||
+				"";
+			const aria =
+				row.getAttribute("aria-label") ||
+				resource?.getAttribute("aria-label") ||
+				"";
+			const actions = [
+				...row.querySelectorAll(".actions .action-label, .action-label"),
+			].map((a) => {
+				const b = a.getBoundingClientRect();
+				return {
+					label: (
+						a.getAttribute("title") ||
+						a.getAttribute("aria-label") ||
+						""
+					).trim(),
+					visible: b.width > 0 && b.height > 0,
+					x: Math.round(b.left + b.width / 2),
+					y: Math.round(b.top + b.height / 2),
+				};
+			});
+			const labelRect = labelEl
+				? labelEl.getBoundingClientRect()
+				: rect;
+			const text = (row.textContent || "")
+				.replace(/\s+/g, " ")
+				.trim();
+			return {
+				actions,
+				aria,
+				className: String(row.className || "").slice(0, 140),
+				groupLike:
+					/group/i.test(String(row.className || "")) ||
+					!!row.querySelector(".resource-group, .group, .scm-group") ||
+					/^(Changes|Staged Changes|Untracked Changes|Merge Changes|Incoming Changes|Outgoing Changes|Timeline|Graph)\b/.test(
+						text,
+					),
+				labelX: Math.round(labelRect.left + labelRect.width / 2),
+				labelY: Math.round(labelRect.top + labelRect.height / 2),
+				name,
+				rowId: row.id || null,
+				text: text.slice(0, 160),
+				tooltip,
+				visible: row.offsetParent !== null && rect.width > 0 && rect.height > 0,
+			};
+		},
+	);
+	const viewText = (view?.textContent || "").replace(/\s+/g, " ").trim();
+	return {
+		hasNoProvidersText: /No source control providers registered/i.test(
+			viewText,
+		),
+		hasScanningText: /Scanning folder for Git repositories/i.test(viewText),
+		resourceRows: rows.filter(
+			(r) =>
+				!r.groupLike &&
+				(r.name || r.tooltip || r.aria) &&
+				(r.className.includes("resource") || r.name),
+		),
+		rows,
+		viewPresent: !!view,
+		viewTextSample: viewText.slice(0, 300),
+		viewVisible: !!view && view.offsetParent !== null,
+	};
+}
 function pfSettingsState() {
 	const ed = document.querySelector(".settings-editor");
 	return {
@@ -1515,9 +1876,11 @@ function pfLSPState() {
 						document.activeElement.tagName,
 				)
 			: null,
+		hoverCount: visHovers.length,
 		hoverVisible: visHovers.length > 0,
 		hovers: visHovers.slice(0, 2),
 		lang,
+		suggestCount: visSuggests.length,
 		suggestLabels: visSuggests.flatMap((s) => s.labels || []).slice(0, 8),
 		suggestVisible: visSuggests.length > 0,
 		suggests: suggests.filter((s) => s.visible).slice(0, 2),
@@ -1541,12 +1904,17 @@ function pfMarkersState() {
 	} catch (e) {
 		readErr = String(e.message || e);
 	}
+	const markerKeys = markers.map(
+		(x) => `${x.line}|${x.message}|${x.severity}|${x.source}`,
+	);
 	return {
+		duplicateMarkerCount: markerKeys.length - new Set(markerKeys).size,
 		lang: m.getLanguageId(),
 		lines: m.getLineCount(),
 		markers: markers.length,
 		readErr,
 		sample: markers.slice(0, 6),
+		uniqueMarkerCount: new Set(markerKeys).size,
 		squiggles: document.querySelectorAll(
 			".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning, .monaco-editor .squiggly-info",
 		).length,
@@ -1878,6 +2246,69 @@ async function ensureMenusClosed() {
 		menus: st.menus,
 		visibleCount: st.visibleCount,
 	};
+}
+function runGit(args) {
+	const r = spawnSync("git", args, {
+		cwd: S.scratchDir,
+		encoding: "utf8",
+		timeout: 20000,
+	});
+	return {
+		stderr: String(r.stderr || "").trim(),
+		stdout: String(r.stdout || "").trim(),
+		status: r.status,
+	};
+}
+function gitStatusEntries() {
+	const r = runGit([
+		"status",
+		"--porcelain=v1",
+		"-z",
+		"--untracked-files=all",
+	]);
+	if (r.status !== 0)
+		return {
+			entries: [],
+			error: r.stderr || `git status exit ${r.status}`,
+			ok: false,
+		};
+	const parts = r.stdout.split("\0").filter((p) => p.length > 0);
+	const entries = [];
+	for (let i = 0; i < parts.length; i++) {
+		const p = parts[i];
+		if (p.length < 4) continue;
+		const xy = p.slice(0, 2);
+		const rel = p.slice(3);
+		if (xy[0] === "R" || xy[0] === "C") i++;
+		entries.push({ basename: path.basename(rel), rel, xy });
+	}
+	return { entries, ok: true };
+}
+async function replayScmSummary() {
+	try {
+		const r = await repl.call("sky:replay-events", [], 20000);
+		if (!r.ok) return { error: r.error, ok: false };
+		let v = r.value;
+		if (typeof v === "string") {
+			try {
+				v = JSON.parse(v);
+			} catch {
+				/* keep string */
+			}
+		}
+		const pick = (key) =>
+			v?.[key] ?? v?.summary?.[key] ?? v?.result?.[key] ?? NaN;
+		const scmProviders = Number(pick("scmProviders"));
+		const scmGroups = Number(pick("scmGroups"));
+		return {
+			ok: true,
+			raw: v,
+			scmGroups: Number.isFinite(scmGroups) ? scmGroups : null,
+			scmProviders: Number.isFinite(scmProviders) ? scmProviders : null,
+		};
+	} catch (e) {
+		return { error: String(e?.message || e), ok: false };
+	}
 }
 async function editorState() {
 	return cdp.evalFn(pfEditorState);
@@ -4660,13 +5091,14 @@ defineCheck(
 			],
 			evidence: {
 				activeElement: v.activeElement,
+				hoverCount: v.hoverCount ?? 0,
 				hoverVisible: !!v.hoverVisible,
 				hovers: v.hovers || [],
 				reply,
 				setup,
 			},
 			owner: "LSP / built-in extensions",
-			pass: setup.ok && reply.ok && r.ok,
+			pass: setup.ok && reply.ok && r.ok && v.hoverCount === 1,
 		};
 	},
 	{ owner: "LSP / built-in extensions" },
@@ -4697,11 +5129,14 @@ defineCheck(
 		// (observed: a leftover LAND_SMOKE_SAVED_* marker). A real LSP completion requires the language id to be typescript
 		// and at least one suggestion label that is not one of this suite's temp markers.
 		const labels = v.suggestLabels || [];
+		const uniqueLabels = [...new Set(labels)];
 		const realLSP =
 			r.ok &&
 			v.lang === "typescript" &&
 			labels.length > 0 &&
-			!labels.every((l) => /LAND_SMOKE/i.test(l));
+			!labels.every((l) => /LAND_SMOKE/i.test(l)) &&
+			v.suggestCount === 1 &&
+			uniqueLabels.length === labels.length;
 		await pressEscape();
 		await sleep(250);
 		return {
@@ -4714,9 +5149,11 @@ defineCheck(
 				realLSP,
 				reply,
 				setup,
+				suggestCount: v.suggestCount ?? 0,
 				suggestLabels: labels,
 				suggestVisible: !!v.suggestVisible,
 				suggests: v.suggests || [],
+				uniqueLabelCount: uniqueLabels.length,
 			},
 			owner: "LSP / built-in extensions",
 			pass: setup.ok && reply.ok && realLSP,
@@ -4754,6 +5191,7 @@ defineCheck(
 			);
 			const v = r.value || {};
 			out[label] = {
+				duplicateMarkerCount: v.duplicateMarkerCount ?? 0,
 				expectedLang: expected,
 				gotDiagnostics: r.ok,
 				lang: v.lang,
@@ -4761,6 +5199,7 @@ defineCheck(
 				readErr: v.readErr || null,
 				sample: v.sample || [],
 				squiggles: v.squiggles || 0,
+				uniqueMarkerCount: v.uniqueMarkerCount ?? 0,
 			};
 		}
 		return {
@@ -4769,7 +5208,11 @@ defineCheck(
 			],
 			evidence: out,
 			owner: "LSP / built-in extensions",
-			pass: out.ts.gotDiagnostics && out.json.gotDiagnostics,
+			pass:
+				out.ts.gotDiagnostics &&
+				out.json.gotDiagnostics &&
+				out.ts.duplicateMarkerCount === 0 &&
+				out.json.duplicateMarkerCount === 0,
 		};
 	},
 	{ owner: "LSP / built-in extensions" },
@@ -4837,6 +5280,397 @@ defineCheck(
 		};
 	},
 	{ owner: "Search service / Sky bridge" },
+);
+
+defineCheck(
+	"scm.provider-uniqueness",
+	"scm",
+	"SCM exposes exactly one git provider with unique handles and stable registration across settle and sky:replay-events",
+	async () => {
+		if (!S.scratchDir) throw new Error("scratch dir unknown");
+		const gitVersion = runGit(["--version"]);
+		if (gitVersion.status !== 0)
+			return {
+				note:
+					"git executable unavailable: " +
+					(gitVersion.stderr || gitVersion.status),
+				skip: true,
+			};
+		const rootCheck = runGit(["rev-parse", "--show-toplevel"]);
+		if (rootCheck.status !== 0)
+			return {
+				note:
+					"scratch workspace is not a git repository: " +
+					rootCheck.stderr,
+				skip: true,
+			};
+		await repl.ui("workbench.view.scm", undefined, 12000);
+		const waited = await poll(
+			async () => repl.evalFn(pfScmServiceState),
+			(s) =>
+				s.servicePresent &&
+				s.repositoryCount > 0 &&
+				s.providerCount !== null &&
+				s.providerCount > 0,
+			15000,
+			500,
+		);
+		const first = waited.value || (await repl.evalFn(pfScmServiceState));
+		const distinct = (arr) =>
+			[
+				...new Set(
+					(arr || []).filter(
+						(v) => v !== null && v !== undefined && v !== "",
+					),
+				),
+			];
+		const ids = distinct(first.providerIds);
+		const roots = distinct(
+			(first.rootUris || []).map((u) => String(u).toLowerCase()),
+		);
+		const handleKeys = first.handleKeys || [];
+		const problems = [];
+		if (!first.servicePresent) problems.push("scmServiceMissing");
+		if (!(first.repositoryCount === 1))
+			problems.push(`repositoryCount=${first.repositoryCount}(expected 1)`);
+		if (!(first.providerCount === 1))
+			problems.push(`providerCount=${first.providerCount}(expected 1)`);
+		if (!(first.contextProviderCount === 1))
+			problems.push(
+				`scm.providerCountContext=${first.contextProviderCount}(expected 1)`,
+			);
+		if (!(ids.length === 1))
+			problems.push(`distinctProviderIds=${ids.length}(${ids.join(",")})`);
+		if (!(roots.length === 1))
+			problems.push(`distinctRootUris=${roots.length}(${roots.join(",")})`);
+		if (!(first.providerIds || []).every((id) => id !== null))
+			problems.push("providerIdMissing");
+		if (!(first.rootUris || []).every((u) => u))
+			problems.push("providerRootUriMissing");
+		if (new Set(handleKeys).size !== handleKeys.length)
+			problems.push(`duplicateScmHandleKeys=${handleKeys.join(",")}`);
+		if (handleKeys.some((k) => !/^scm\d+$/i.test(k)))
+			problems.push(`invalidScmHandleKey=${handleKeys.join(",")}`);
+		const identity = (s) =>
+			JSON.stringify({
+				contextProviderCount: s.contextProviderCount,
+				handleKeys: [...(s.handleKeys || [])].sort(),
+				handles: s.handles,
+				providerCount: s.providerCount,
+				providerIds: s.providerIds,
+				repositoryCount: s.repositoryCount,
+				rootUris: s.rootUris,
+			});
+		await sleep(1500);
+		const second = await repl.evalFn(pfScmServiceState);
+		if (identity(second) !== identity(first))
+			problems.push("providerStateChangedAcrossSettle");
+		const replay = await replayScmSummary();
+		if (!replay.ok)
+			problems.push(
+				`replayEventsFailed:${String(replay.error).slice(0, 120)}`,
+			);
+		else if (replay.scmProviders !== 1)
+			problems.push(
+				`replayScmProviders=${replay.scmProviders}(expected 1)`,
+			);
+		await sleep(1500);
+		const third = await repl.evalFn(pfScmServiceState);
+		if (identity(third) !== identity(first))
+			problems.push("providerStateChangedAcrossReplay");
+		return {
+			dependsOn: [
+				"SCM service registration (stock MainThreadSCM + Sky InstallSCM), git extension provider, sky:replay-events",
+			],
+			evidence: {
+				distinctProviderIds: ids,
+				distinctRootUris: roots,
+				first,
+				handleKeys,
+				problems,
+				replay,
+				second,
+				third,
+			},
+			owner: "SCM service / git provider registration",
+			pass: problems.length === 0,
+		};
+	},
+	{ owner: "SCM service / git provider registration" },
+);
+
+defineCheck(
+	"scm.changes-tree",
+	"scm",
+	"Git Changes tree shows real modified/untracked rows, unique identities and working Stage/Unstage/Open actions",
+	async () => {
+		if (!S.scratchDir) throw new Error("scratch dir unknown");
+		const gitVersion = runGit(["--version"]);
+		if (gitVersion.status !== 0)
+			return {
+				note:
+					"git executable unavailable: " +
+					(gitVersion.stderr || gitVersion.status),
+				skip: true,
+			};
+		const rootCheck = runGit(["rev-parse", "--show-toplevel"]);
+		if (rootCheck.status !== 0)
+			return {
+				note:
+					"scratch workspace is not a git repository: " +
+					rootCheck.stderr,
+				skip: true,
+			};
+		const untrackedName = `.land-smoke-scm-${STAMP}-untracked.txt`;
+		const stagedName = `.land-smoke-scm-${STAMP}-staged.txt`;
+		const untrackedPath = path.join(S.scratchDir, untrackedName);
+		const stagedPath = path.join(S.scratchDir, stagedName);
+		try {
+			fs.writeFileSync(untrackedPath, `LAND_SMOKE_SCM_${STAMP}\n`, "utf8");
+			fs.writeFileSync(stagedPath, `LAND_SMOKE_SCM_STAGED_${STAMP}\n`, "utf8");
+			const add = runGit(["add", "--", stagedName]);
+			if (add.status !== 0)
+				throw new Error("git add failed: " + add.stderr);
+			const gt0 = gitStatusEntries();
+			if (!gt0.ok)
+				throw new Error("git status failed: " + gt0.error);
+			await repl.ui("workbench.view.scm", undefined, 12000);
+			const rowFor = (dom, name) =>
+				(dom.rows || []).find(
+					(r) =>
+						!r.groupLike &&
+						(r.name === name ||
+							r.aria.includes(name) ||
+							r.text.includes(name)),
+				);
+			const settle = await poll(
+				async () => cdp.evalFn(pfScmTreeState),
+				(t) =>
+					t.viewPresent &&
+					t.viewVisible &&
+					!t.hasScanningText &&
+					!!rowFor(t, untrackedName) &&
+					!!rowFor(t, stagedName),
+				20000,
+				600,
+			);
+			let tree = settle.value || (await cdp.evalFn(pfScmTreeState));
+			await sleep(1200);
+			tree = await cdp.evalFn(pfScmTreeState);
+			const problems = [];
+			if (!tree.viewPresent) problems.push("scmViewMissing");
+			if (!tree.viewVisible) problems.push("scmViewNotVisible");
+			if (tree.hasNoProvidersText) problems.push("noProvidersTextShown");
+			if (tree.hasScanningText) problems.push("scanningTextShown");
+			const uRow = rowFor(tree, untrackedName);
+			const sRow = rowFor(tree, stagedName);
+			const modifiedEntries = (gt0.entries || []).filter(
+				(e) => /^.?M/.test(e.xy) && !e.xy.includes("??"),
+			);
+			if (!uRow) problems.push(`untrackedRowMissing:${untrackedName}`);
+			else {
+				if (!/Untracked/i.test(uRow.tooltip + " " + uRow.aria))
+					problems.push(
+						`untrackedRowTypeNotUntracked:${uRow.tooltip || uRow.aria}`,
+					);
+				if (!uRow.visible) problems.push("untrackedRowNotVisible");
+			}
+			if (!sRow) problems.push(`stagedRowMissing:${stagedName}`);
+			else {
+				if (
+					!/Index Added|Index Modified|Added|Staged/i.test(
+						sRow.tooltip + " " + sRow.aria,
+					)
+				)
+					problems.push(
+						`stagedRowTypeWrong:${sRow.tooltip || sRow.aria}`,
+					);
+				if (!sRow.visible) problems.push("stagedRowNotVisible");
+			}
+			const gtNames = new Set((gt0.entries || []).map((e) => e.basename));
+			const resourceRows = tree.resourceRows || [];
+			const orphanRows = resourceRows.filter(
+				(r) => r.name && !gtNames.has(r.name),
+			);
+			if (orphanRows.length)
+				problems.push(
+					`domRowsNotInGitStatus:${orphanRows
+						.slice(0, 4)
+						.map((r) => r.name)
+						.join(",")}`,
+				);
+			for (const e of modifiedEntries) {
+				if (!rowFor(tree, e.basename))
+					problems.push(`modifiedTrackedRowMissing:${e.basename}`);
+			}
+			const rowKeys = resourceRows
+				.filter((r) => r.name)
+				.map(
+					(r) =>
+						`${r.name}|${(r.tooltip || r.aria || "").trim()}`,
+				);
+			const dupRows = rowKeys.filter(
+				(k, i) => rowKeys.indexOf(k) !== i,
+			);
+			if (dupRows.length)
+				problems.push(
+					`duplicateResourceRows:${[...new Set(dupRows)]
+						.slice(0, 4)
+						.join(",")}`,
+				);
+			const expectedMin = 2 + modifiedEntries.length;
+			if (resourceRows.length < expectedMin)
+				problems.push(
+					`resourceRowCountTooLow:${resourceRows.length}(expected>=${expectedMin})`,
+				);
+			let editorOpened = false;
+			if (uRow) {
+				S.trackedURIs.set(
+					pathToFileURL(untrackedPath).href,
+					untrackedName,
+				);
+				await clickAt(uRow.labelX, uRow.labelY);
+				const opened = await waitForActiveFile(untrackedPath, 7000);
+				editorOpened = opened.ok;
+				if (!opened.ok) problems.push(`openEditorFailed:${untrackedName}`);
+			}
+			let stageAction = null;
+			let stageMoved = false;
+			let cachedAfterStage = [];
+			if (uRow) {
+				const stageBtn = (uRow.actions || []).find(
+					(a) => a.visible && /^Stage Changes$/i.test(a.label),
+				);
+				if (!stageBtn)
+					problems.push("stageActionMissingOnUntrackedRow");
+				else {
+					stageAction = stageBtn;
+					await clickAt(stageBtn.x, stageBtn.y);
+					const staged = await poll(
+						async () => {
+							const cached = runGit([
+								"diff",
+								"--cached",
+								"--name-only",
+							]);
+							const dom = await cdp.evalFn(pfScmTreeState);
+							return {
+								cached: cached.stdout
+									.split(/\r?\n/)
+									.map((s) => s.trim())
+									.filter(Boolean),
+								dom,
+								row: rowFor(dom, untrackedName),
+							};
+						},
+						(v) =>
+							v.cached.includes(untrackedName) &&
+							!!v.row &&
+							/Index Added|Index Modified|Added|Staged/i.test(
+								(v.row.tooltip || "") +
+									" " +
+									(v.row.aria || ""),
+							) &&
+							!/Untracked/i.test(v.row.tooltip || ""),
+						12000,
+						400,
+					);
+					stageMoved = staged.ok;
+					cachedAfterStage = staged.value?.cached || [];
+					if (!stageMoved)
+						problems.push("stageActionDidNotMoveRowOrIndex");
+					tree =
+						staged.value?.dom ||
+						(await cdp.evalFn(pfScmTreeState));
+				}
+			}
+			let unstageMoved = null;
+			if (stageMoved) {
+				const stagedRow = rowFor(tree, untrackedName);
+				const unstageBtn = (stagedRow?.actions || []).find(
+					(a) => a.visible && /^Unstage Changes$/i.test(a.label),
+				);
+				if (!unstageBtn)
+					problems.push("unstageActionMissingOnStagedRow");
+				else {
+					await clickAt(unstageBtn.x, unstageBtn.y);
+					const unstaged = await poll(
+						async () => {
+							const cached = runGit([
+								"diff",
+								"--cached",
+								"--name-only",
+							]);
+							const dom = await cdp.evalFn(pfScmTreeState);
+							return {
+								cached: cached.stdout
+									.split(/\r?\n/)
+									.map((s) => s.trim())
+									.filter(Boolean),
+								row: rowFor(dom, untrackedName),
+							};
+						},
+						(v) =>
+							!v.cached.includes(untrackedName) &&
+							!!v.row &&
+							/Untracked/i.test(
+								(v.row.tooltip || "") +
+									" " +
+									(v.row.aria || ""),
+							),
+						12000,
+						400,
+					);
+					unstageMoved = unstaged.ok;
+					if (!unstageMoved)
+						problems.push(
+							"unstageActionDidNotRestoreRowOrIndex",
+						);
+				}
+			}
+			return {
+				dependsOn: [
+					"git extension (vscode.git) SCM provider, real repository working tree/index, SCM view DOM + resource actions",
+				],
+				evidence: {
+					cachedAfterStage,
+					editorOpened,
+					fixture: { stagedName, untrackedName },
+					groundTruth: gt0.entries,
+					problems,
+					resourceRows: resourceRows.map((r) => ({
+						actions: (r.actions || []).map((a) => a.label),
+						name: r.name,
+						tooltip: r.tooltip,
+					})),
+					rowCounts: {
+						resourceRows: resourceRows.length,
+						rows: tree.rows.length,
+					},
+					stageAction,
+					stageMoved,
+					treeViewText: tree.viewTextSample,
+					unstageMoved,
+				},
+				owner: "git extension / SCM changes tree",
+				pass: problems.length === 0,
+			};
+		} finally {
+			try {
+				runGit(["reset", "-q", "--", stagedName, untrackedName]);
+			} catch {}
+			try {
+				if (fs.existsSync(stagedPath)) fs.unlinkSync(stagedPath);
+			} catch {}
+			try {
+				if (fs.existsSync(untrackedPath)) fs.unlinkSync(untrackedPath);
+			} catch {}
+			try {
+				await closeEditorFile(untrackedPath);
+			} catch {}
+		}
+	},
+	{ owner: "git extension / SCM changes tree" },
 );
 
 defineCheck(
@@ -5434,6 +6268,194 @@ defineCheck(
 );
 
 defineCheck(
+	"statusbar.contract",
+	"views",
+	"Status bar items have unique ids/aria/text, all core items exactly once with semantic values, and exactly one Prettier item in default env",
+	async () => {
+		const CORE_STATUS_IDS = [
+			"status.scm.0",
+			"status.scm.1",
+			"status.problems",
+			"status.editor.selection",
+			"status.editor.indentation",
+			"status.editor.encoding",
+			"status.editor.eol",
+			"status.editor.mode",
+		];
+		const readme = path.join(S.scratchDir, "README.md");
+		await openFileViaCommand(readme, true);
+		await sleep(700);
+		const prettierExtDir = path.join(
+			os.homedir(),
+			".fiddee",
+			"extensions",
+			"esbenp.prettier-vscode",
+		);
+		const expectPrettier = fs.existsSync(prettierExtDir);
+		const waited = await poll(
+			async () => cdp.evalFn(pfStatusbarContract),
+			(s) =>
+				s.exists &&
+				CORE_STATUS_IDS.every((id) => (s.idCounts[id] || 0) >= 1) &&
+				(!expectPrettier || s.prettierItems.length >= 1),
+			14000,
+			400,
+		);
+		const s = waited.value || (await cdp.evalFn(pfStatusbarContract));
+		const problems = [];
+		if (!s.exists) problems.push("statusbarMissing");
+		if (s.barCount !== 1) problems.push(`statusbarBarCount=${s.barCount}`);
+		if (!(s.itemCount >= CORE_STATUS_IDS.length))
+			problems.push(`statusbarItemCountTooLow=${s.itemCount}`);
+		for (const m of s.missingIdItems || [])
+			problems.push(
+				`statusbarItemMissingId:${(m.ariaLabel || m.text || "").slice(0, 40)}`,
+			);
+		for (const d of s.duplicateIds || [])
+			problems.push(`duplicateStatusbarId:${d.id}=${d.count}`);
+		for (const d of s.duplicateAriaLabels || [])
+			problems.push(`duplicateStatusbarAriaLabel:${d.value}`);
+		for (const d of s.duplicateTitles || [])
+			problems.push(`duplicateStatusbarTitle:${d.value}`);
+		for (const d of s.duplicateTexts || [])
+			problems.push(`duplicateStatusbarText:${d.value}`);
+		const byId = {};
+		for (const it of s.items || [])
+			if (it.id && !byId[it.id]) byId[it.id] = it;
+		for (const id of CORE_STATUS_IDS) {
+			const n = s.idCounts[id] || 0;
+			if (n !== 1) problems.push(`coreStatusIdCount:${id}=${n}(expected 1)`);
+			const it = byId[id];
+			if (!it) continue;
+			if (!it.visible) problems.push(`coreStatusItemNotVisible:${id}`);
+			if (!(it.ariaLabel || it.title || it.text || it.codicon))
+				problems.push(`coreStatusItemEmpty:${id}`);
+		}
+		const sem = {
+			encoding: byId["status.editor.encoding"]?.text || "",
+			eol: byId["status.editor.eol"]?.text || "",
+			indentation: byId["status.editor.indentation"]?.text || "",
+			language: byId["status.editor.mode"]?.text || "",
+			problems: byId["status.problems"]?.text || "",
+			scm0: {
+				aria: byId["status.scm.0"]?.ariaLabel || "",
+				text: byId["status.scm.0"]?.text || "",
+			},
+			scm1: {
+				aria: byId["status.scm.1"]?.ariaLabel || "",
+				codicon: !!byId["status.scm.1"]?.codicon,
+				text: byId["status.scm.1"]?.text || "",
+			},
+			selection: byId["status.editor.selection"]?.text || "",
+		};
+		if (!/UTF-8/i.test(sem.encoding))
+			problems.push(`encodingText=${JSON.stringify(sem.encoding)}`);
+		if (!/^(LF|CRLF)$/i.test(sem.eol.trim()))
+			problems.push(`eolText=${JSON.stringify(sem.eol)}`);
+		if (!/Spaces?: \d+|Tab Size: \d+/i.test(sem.indentation))
+			problems.push(`indentationText=${JSON.stringify(sem.indentation)}`);
+		if (!/Markdown|Plain Text|TypeScript|JavaScript/i.test(sem.language))
+			problems.push(`languageText=${JSON.stringify(sem.language)}`);
+		if (!/^\d+\s+\d+$/.test(sem.problems.trim()))
+			problems.push(`problemsText=${JSON.stringify(sem.problems)}`);
+		if (!/Ln \d+, Col \d+/.test(sem.selection))
+			problems.push(`selectionText=${JSON.stringify(sem.selection)}`);
+		if (!(sem.scm0.aria || sem.scm0.text))
+			problems.push("scmStatusItem0Empty");
+		if (!(sem.scm1.aria || sem.scm1.text || sem.scm1.codicon))
+			problems.push("scmStatusItem1Empty");
+		const prettierCount = (s.prettierItems || []).length;
+		const expectedPrettier = expectPrettier ? 1 : 0;
+		if (prettierCount !== expectedPrettier)
+			problems.push(
+				`prettierStatusItems=${prettierCount}(expected ${expectedPrettier})`,
+			);
+		for (const p of s.prettierItems || []) {
+			if (!p.id) problems.push("prettierItemMissingId");
+			if (!p.visible) problems.push("prettierItemNotVisible");
+			if (!(p.ariaLabel || p.title || p.text))
+				problems.push("prettierItemNoLabelOrText");
+		}
+		return {
+			dependsOn: [
+				"status bar contributions (stock MainThreadStatusBar + Sky Installstatusbar + user Prettier extension)",
+			],
+			evidence: {
+				expectPrettier,
+				prettierCount,
+				prettierExtDir,
+				prettierItems: s.prettierItems,
+				problems,
+				semantics: sem,
+				snapshot: s,
+			},
+			owner: "status bar / status bar contribution registry",
+			pass: problems.length === 0,
+		};
+	},
+	{ owner: "status bar / status bar contribution registry" },
+);
+
+defineCheck(
+	"dom.unique-ids",
+	"views",
+	"Every DOM id under .monaco-workbench is unique (including ids observed during the suite) and workbench parts appear once",
+	async () => {
+		try {
+			await cdp.evalFn(pfInstallDuplicateIdObserver);
+		} catch {
+			/* reported below */
+		}
+		await sleep(800);
+		const snap = await cdp.evalFn(pfDomIdSnapshot);
+		const problems = [];
+		if (!snap.rootFound) problems.push("workbenchRootMissing");
+		if (!snap.observerInstalled) problems.push("duplicateIdObserverNotInstalled");
+		for (const d of snap.duplicates || [])
+			problems.push(`duplicateDomId:${d.id}=${d.count}`);
+		for (const id of snap.duplicatePartIds || [])
+			problems.push(`duplicateWorkbenchPartId:${id}`);
+		for (const r of snap.observerRecords || [])
+			problems.push(
+				`observedDuplicateId:${r.id}=${r.count}@${r.source}(${String(r.tag || "").toLowerCase()}:${(r.text || "").slice(0, 30)})`,
+			);
+		for (const id of [
+			"workbench.parts.activitybar",
+			"workbench.parts.editor",
+			"workbench.parts.statusbar",
+			"workbench.parts.titlebar",
+		]) {
+			if ((snap.partCounts?.[id] || 0) !== 1)
+				problems.push(
+					`workbenchPartCount:${id}=${snap.partCounts?.[id] || 0}(expected 1)`,
+				);
+		}
+		for (const [id, count] of Object.entries(snap.partCounts || {})) {
+			if (count > 1) problems.push(`workbenchPartDuplicate:${id}=${count}`);
+		}
+		return {
+			dependsOn: [
+				"DOM id uniqueness across workbench, status bar, SCM and extension views",
+			],
+			evidence: {
+				distinctIds: snap.distinctIds,
+				duplicateCount: snap.duplicateCount,
+				duplicates: snap.duplicates,
+				observerInstalled: snap.observerInstalled,
+				observerRecordCount: snap.observerRecordCount,
+				observerRecords: snap.observerRecords,
+				partCounts: snap.partCounts,
+				problems,
+				totalIdNodes: snap.totalIdNodes,
+			},
+			owner: "workbench DOM / status bar / SCM / extension view contributions",
+			pass: problems.length === 0,
+		};
+	},
+	{ owner: "workbench DOM / status bar / SCM / extension view contributions" },
+);
+
+defineCheck(
 	"alert.native",
 	"dialogs",
 	"Native alert via REPL `alert` appears and is dismissed with Win32 BM_CLICK",
@@ -5915,6 +6937,11 @@ async function main() {
 		}
 	} else S.cdpError = "CDP disabled by --cdp-port 0";
 	if (cdp) {
+		try {
+			await cdp.evalFn(pfInstallDuplicateIdObserver);
+		} catch {
+			/* dom.unique-ids reports observer installation state */
+		}
 		try {
 			S.initialSidebar = await cdp.evalFn(pfSidebarTitle);
 			const p = await cdp.evalFn(pfPanelState);
