@@ -46,18 +46,12 @@ pub(super) fn Cmd_Wrapper(ExePath:&str) -> String {
 
 /// Appends `Directory` to the user `Path` when it is not already present.
 pub(super) fn Ensure_On_User_Path(Directory:&Path) -> Result<(), String> {
-	Run_PowerShell(
-		include_str!("EnsureUserPath.ps1").trim(),
-		Directory,
-	)
+	Run_PowerShell(include_str!("EnsureUserPath.ps1").trim(), Directory)
 }
 
 /// Removes `Directory` from the user `Path` when present.
 pub(super) fn Remove_From_User_Path(Directory:&Path) -> Result<(), String> {
-	Run_PowerShell(
-		include_str!("RemoveUserPath.ps1").trim(),
-		Directory,
-	)
+	Run_PowerShell(include_str!("RemoveUserPath.ps1").trim(), Directory)
 }
 
 fn Run_PowerShell(Script:&str, Directory:&Path) -> Result<(), String> {

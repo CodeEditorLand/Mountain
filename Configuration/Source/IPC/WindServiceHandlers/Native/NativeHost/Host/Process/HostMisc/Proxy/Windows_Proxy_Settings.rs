@@ -536,9 +536,9 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 			"socks": Endpoint("socks"),
 		},
 		"staticRules": [],
+		"wpadDNS": { "state": "unsupported" },
 		// No DHCP or DNS WPAD probe runs in this host.
 		"wpadDhcp": { "state": "unsupported" },
-		"wpadDNS": { "state": "unsupported" },
 	})
 }
 

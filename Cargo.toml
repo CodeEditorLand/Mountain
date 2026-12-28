@@ -427,7 +427,7 @@ tauri-build = { workspace = true, features = [] }
 # probe Electron's `app.accessibilitySupportEnabled` exposes; the sandbox
 # payload forwards it as `accessibilitySupport` (see
 # `InitializationData/Sandbox/SandboxAccessibilitySupport.rs`).
-[target.'cfg(windows)'.dependencies]
+[target."cfg(windows)".dependencies]
 windows-sys = { version = "0.101.0", features = ["Win32_UI_WindowsAndMessaging"] }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.

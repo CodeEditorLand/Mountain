@@ -7,7 +7,8 @@
 //!   (MainThread `$unregisterCommand(id)`), using `extensionId` when present
 //!   and `"cocoon-main"` otherwise, and returns `{"success": true}` on success.
 //! - Mirrors each successful unregistration to Sky on
-//!   `sky://command/unregister` through `Registration::EmitUnregisteredCommand`.
+//!   `sky://command/unregister` through
+//!   `Registration::EmitUnregisteredCommand`.
 //! - Refuses a provider error: returns `FileSystem::Err::Fn` with code `-32000`
 //!   and the error text (mechanism: `match`).
 //!
@@ -51,6 +52,7 @@ pub async fn Fn(
 		Ok(()) => {
 			crate::Track::Effect::CreateEffectForRequest::Commands::Registration::EmitUnregisteredCommand::Fn(
 				&Environment.ApplicationHandle,
+
 				&CommandID,
 			);
 

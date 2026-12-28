@@ -29,18 +29,26 @@ pub enum Command {
 	/// Start one notification progress item.
 	Begin {
 		ID:String,
+
 		Title:String,
+
 		Cancellable:bool,
+
 		Now:u64,
+
 		Reply:oneshot::Sender<BeginOutcome>,
 	},
 
 	/// Report progress for one notification progress item.
 	Update {
 		ID:String,
+
 		Message:String,
+
 		Increment:f64,
+
 		Now:u64,
+
 		Reply:oneshot::Sender<UpdateOutcome>,
 	},
 

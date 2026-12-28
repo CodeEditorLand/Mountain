@@ -48,10 +48,11 @@ pub fn Fn(
 				&PostSetupRoute,
 			);
 
-		// Legacy Electron-compat routes (`Shell=Electron`, `Transport=ElectronIPC`)
-		// have no runnable renderer path: Mountain opens no window for them and
-		// Wind/Sky construct no `ElectronIPC` transport. State that explicitly
-		// instead of implying an Electron host was started.
+		// Legacy Electron-compat routes (`Shell=Electron`,
+		// `Transport=ElectronIPC`) have no runnable renderer path: Mountain
+		// opens no window for them and Wind/Sky construct no `ElectronIPC`
+		// transport. State that explicitly instead of implying an Electron host
+		// was started.
 		if PostSetupRoute.Shell
 			== crate::Route::Dimension::Shell::Enum::Enum::Electron
 		{
@@ -185,6 +186,7 @@ pub fn Fn(
 				#[cfg(not(feature = "RouteCocoon"))]
 				{
 					let _ = &PostSetupAppHandle;
+
 					let _ = Uses_Vine_Server;
 
 					dev_log!(
@@ -247,8 +249,11 @@ pub fn Fn(
 
 				crate::FeatureAvailability::Fallback::Observe(
 					"grove",
+
 					Common::Domain::FeatureAvailability::Availability::Availability::Unavailable,
+
 					Common::Domain::FeatureAvailability::Availability::Availability::Unavailable,
+
 					"GroveWASM extension host is experimental/unavailable: no runnable Grove host is launched",
 				);
 			}

@@ -13,6 +13,7 @@
 
 /// The workspace the boot path resolved before state and window creation.
 pub struct Struct {
+
 	/// Resolved single-folder directories; empty in workspace-file mode.
 	pub Folders:Vec<std::path::PathBuf>,
 
@@ -22,6 +23,7 @@ pub struct Struct {
 	/// Folders parsed from `WorkspaceFile`; empty in single-folder mode.
 	pub WorkspaceFolders:Vec<
 		crate::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders::Folder::Struct,
+
 	>,
 
 	/// Workspace display name parsed from the workspace file stem.

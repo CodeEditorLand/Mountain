@@ -7,8 +7,8 @@
 //!   descriptor. Fd 0 is ignored.
 //! - `Take(Fd) -> Option<(String, Value)>`: removes and returns the pending
 //!   entry; called from the `file:close` arm after the fd is closed so
-//!   `NotifySavedConfiguration` can diff the previous text against the file
-//!   now on disk and notify Sky/Cocoon once.
+//!   `NotifySavedConfiguration` can diff the previous text against the file now
+//!   on disk and notify Sky/Cocoon once.
 //! - `Discard(Fd)`: removes an entry without notifying (failed open/close
 //!   cleanup).
 //!
@@ -17,68 +17,67 @@
 //! VS Code saves text models (including the settings editor's user
 //! `settings.json`) through the buffered path `file:open` -> `file:write` with
 //! a numeric fd -> `file:close`. Mountain routes numeric-fd writes to
-//! `FileWriteFd`, which never reaches the whole-file `file:write`/`file:writeFile`
-//! arm where `CaptureSavedConfiguration`/`NotifySavedConfiguration` live. The
-//! `file:open` arm captures the previous settings text before the descriptor
-//! is created (with `create:true` possibly truncating) and records it here;
-//! the `file:close` arm takes it and notifies after all chunks were written.
+//! `FileWriteFd`, which never reaches the whole-file
+//! `file:write`/`file:writeFile` arm where `CaptureSavedConfiguration`/
+//! `NotifySavedConfiguration` live. The `file:open` arm captures the previous
+//! settings text before the descriptor is created (with `create:true` possibly
+//! truncating) and records it here; the `file:close` arm takes it and notifies
+//! after all chunks were written.
 //!
 //! ## Limits
 //!
-//! - Process-global map keyed by fd; an fd that is never closed keeps its
-//!   entry (bounded by open descriptors).
+//! - Process-global map keyed by fd; an fd that is never closed keeps its entry
+//!   (bounded by open descriptors).
 //! - Records only paths for which `CaptureSavedConfiguration` returned `Some`
 //!   (the user `settings.json`); every other open is ignored.
 
-use std::collections::BTreeMap;
-
-use std::sync::{Mutex, OnceLock};
+use std::{
+	collections::BTreeMap,
+	sync::{Mutex, OnceLock},
+};
 
 use serde_json::Value;
 
 type PendingEntry = (String, Value);
 
-static Pending: OnceLock<Mutex<BTreeMap<u64, PendingEntry>>> = OnceLock::new();
+static Pending:OnceLock<Mutex<BTreeMap<u64, PendingEntry>>> = OnceLock::new();
 
 fn Table() -> &'static Mutex<BTreeMap<u64, PendingEntry>> {
 	Pending.get_or_init(|| Mutex::new(BTreeMap::new()))
 }
 
 /// Records the previous user settings text for an open descriptor.
-pub fn Record(Fd: u64, PreviousText: String, TargetArgument: Value) {
+pub fn Record(Fd:u64, PreviousText:String, TargetArgument:Value) {
 	if Fd == 0 {
 		return;
 	}
 
-	let mut Guard = Table()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard =
+		Table().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Guard.insert(Fd, (PreviousText, TargetArgument));
 }
 
 /// Removes and returns the pending save for `Fd`.
-pub fn Take(Fd: u64) -> Option<PendingEntry> {
+pub fn Take(Fd:u64) -> Option<PendingEntry> {
 	if Fd == 0 {
 		return None;
 	}
 
-	let mut Guard = Table()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard =
+		Table().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Guard.remove(&Fd)
 }
 
 /// Drops a pending save without notifying (failed open/close cleanup).
-pub fn Discard(Fd: u64) {
+pub fn Discard(Fd:u64) {
 	if Fd == 0 {
 		return;
 	}
 
-	let mut Guard = Table()
-		.lock()
-		.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let mut Guard =
+		Table().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
 	Guard.remove(&Fd);
 }

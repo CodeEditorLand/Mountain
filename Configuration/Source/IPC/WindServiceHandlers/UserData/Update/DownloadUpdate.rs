@@ -132,8 +132,11 @@ async fn Run() -> Result<Value, String> {
 								return Ok(json!({
 									"error": format!(
 										"update: downloaded {} has {} byte(s), release declares {}",
+
 										Name,
+
 										Metadata.len(),
+
 										DeclaredSize
 									),
 									"type": "idle",
@@ -149,6 +152,7 @@ async fn Run() -> Result<Value, String> {
 								return Ok(json!({
 									"error": format!(
 										"update: downloaded {} is unreadable: {Error}",
+
 										Path.display()
 									),
 									"type": "idle",

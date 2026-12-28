@@ -572,17 +572,17 @@ mod Tests {
 	#[test]
 	fn UpdateGroupFeaturesShallowMerge() {
 		let First = json!({
+			"features": { "hideWhenEmpty": false, "label": "Changes" },
+			"groupHandle": 1,
 			"op": "updateGroup",
 			"scmHandle": 0,
-			"groupHandle": 1,
-			"features": { "label": "Changes", "hideWhenEmpty": false },
 		});
 
 		let Second = json!({
+			"features": { "hideWhenEmpty": true },
+			"groupHandle": 1,
 			"op": "updateGroup",
 			"scmHandle": 0,
-			"groupHandle": 1,
-			"features": { "hideWhenEmpty": true },
 		});
 
 		let Merged = MergeSCMCommand(&First, &Second).expect("features merge");
@@ -595,17 +595,17 @@ mod Tests {
 	#[test]
 	fn DifferentGroupsDoNotMerge() {
 		let First = json!({
-			"op": "updateGroupLabel",
-			"scmHandle": 0,
 			"groupHandle": 1,
 			"label": "Changes",
+			"op": "updateGroupLabel",
+			"scmHandle": 0,
 		});
 
 		let Second = json!({
-			"op": "updateGroupLabel",
-			"scmHandle": 0,
 			"groupHandle": 2,
 			"label": "Staged",
+			"op": "updateGroupLabel",
+			"scmHandle": 0,
 		});
 
 		assert_ne!(MergeKey(SCMChannel, &First), MergeKey(SCMChannel, &Second));
@@ -614,21 +614,21 @@ mod Tests {
 	#[test]
 	fn DiagnosticsLaterSnapshotWinsPerURI() {
 		let First = json!({
-			"owner": "eslint",
 			"URIs": ["file:///a", "file:///b"],
 			"changedURIs": [
-				{ "uri": "file:///a", "markers": [1], "truncated": false },
-				{ "uri": "file:///b", "markers": [2], "truncated": false },
+				{ "markers": [1], "truncated": false, "uri": "file:///a" },
+				{ "markers": [2], "truncated": false, "uri": "file:///b" },
 			],
+			"owner": "eslint",
 			"truncatedURIs": [],
 		});
 
 		let Second = json!({
-			"owner": "eslint",
 			"URIs": ["file:///a"],
 			"changedURIs": [
-				{ "uri": "file:///a", "markers": [], "truncated": false },
+				{ "markers": [], "truncated": false, "uri": "file:///a" },
 			],
+			"owner": "eslint",
 			"truncatedURIs": [],
 		});
 

@@ -8,9 +8,9 @@
 //!   `builtinExtensionsPath` (first existing non-user extension scan path,
 //!   lossy string), `extensionsPath` (effective user extension root resolved by
 //!   `UserExtensionDirectory`: CLI `--extensions-dir` > `Lodge` >
-//!   `<FiddeeRoot>/extensions`, lossy string) and `devLog` (`Trace` env value, owned by
-//!   `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or `null`);
-//!   creates `<logsPath>/window1` before returning.
+//!   `<FiddeeRoot>/extensions`, lossy string) and `devLog` (`Trace` env value,
+//!   owned by `Common::Probe::Diagnostics::Trace::Variable_Trace::Const`, or
+//!   `null`); creates `<logsPath>/window1` before returning.
 //! - `MUST` propagate `app_data_dir` and `home_dir` resolver failures as `Err`
 //!   rather than returning empty paths (mechanism: `Result` via
 //!   `map_err(...)?`).

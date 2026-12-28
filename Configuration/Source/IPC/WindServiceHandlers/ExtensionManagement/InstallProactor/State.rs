@@ -274,6 +274,7 @@ impl Coordinator {
 	/// stage count. Returns `None` when the flight is no longer active.
 	pub(crate) fn Remove_Active(
 		&mut self,
+
 		flight_key:&FlightKey,
 	) -> Option<Flight> {
 		let flight = self.active.remove(flight_key)?;

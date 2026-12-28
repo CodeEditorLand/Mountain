@@ -37,24 +37,33 @@ pub enum Command {
 	/// Request admission for one invocation identified by `Token`.
 	Begin {
 		Token:u64,
+
 		OperationID:String,
+
 		Repo:Option<String>,
+
 		Reply:oneshot::Sender<BeginOutcome>,
 	},
 
 	/// Record the spawned PID for `Token`/`Generation`.
 	Started {
 		Token:u64,
+
 		Generation:u64,
+
 		PID:u32,
+
 		Reply:oneshot::Sender<StartedOutcome>,
 	},
 
 	/// Report the terminal outcome for `Token`/`Generation`.
 	Complete {
 		Token:u64,
+
 		Generation:u64,
+
 		Outcome:WorkerOutcome,
+
 		Reply:oneshot::Sender<CompleteOutcome>,
 	},
 

@@ -39,7 +39,9 @@ fn Fn() {
 
 	// One expanded descriptor per authored source row.
 	assert_eq!(Descriptors.len(), Rows::ROWS.len());
+
 	assert_eq!(Descriptors.len(), Expand::ROW_COUNT);
+
 	assert_eq!(Expand::All().len(), Descriptors.len());
 
 	// Every authored row satisfies the same const-evaluated invariants the
@@ -58,17 +60,25 @@ fn Fn() {
 	}
 
 	let mut Seen_Wires = BTreeSet::new();
+
 	let mut Seen_Channels = BTreeSet::new();
+
 	let mut Seen_Capabilities = BTreeSet::new();
 
 	for (Descriptor, Source) in Descriptors.iter().zip(Rows::ROWS.iter()) {
 		// The expansion is a pure projection of the authored row.
 		assert_eq!(Descriptor.channel, Source.channel);
+
 		assert_eq!(Descriptor.args.len(), Source.args.len());
+
 		assert_eq!(Descriptor.result_layout, Source.result_layout);
+
 		assert_eq!(Descriptor.target, Source.target);
+
 		assert_eq!(Descriptor.context, Source.context);
+
 		assert_eq!(Descriptor.contract, Source.contract);
+
 		assert_eq!(
 			Descriptor.capability,
 			Reactor::Capability::Capability::new(Source.capability)
@@ -76,15 +86,19 @@ fn Fn() {
 
 		// Derived wire and lane agree with the canonical channel table.
 		assert_eq!(Descriptor.wire, Descriptor.channel.AsStr());
+
 		assert_eq!(Descriptor.wire, Source.channel.AsStr());
+
 		assert_eq!(
 			Channel::from_str(Descriptor.wire).unwrap(),
 			Descriptor.channel
 		);
+
 		assert_eq!(
 			Descriptor.lane,
 			Lane::Enum::from(Descriptor.channel.Priority())
 		);
+
 		assert_eq!(
 			Descriptor.lane,
 			Lane::Enum::From_Priority(Descriptor.channel.Priority())
@@ -92,9 +106,13 @@ fn Fn() {
 
 		// Fixed table policy is derived, never authored per row.
 		assert_eq!(Descriptor.result, ResultKind::Enum::JSON);
+
 		assert_eq!(Descriptor.cancel, CancelPolicy::Enum::None);
+
 		assert_eq!(Descriptor.feature_gate, Some(Expand::FEATURE_GATE));
+
 		assert_eq!(Descriptor.feature_gate, Some("ReactorDomainCommands"));
+
 		assert_eq!(Descriptor.fallback, Reactor::Capability::Fallback::Legacy);
 
 		// The capability id is the wire with `:` spelled as `.`, i.e.
@@ -104,6 +122,7 @@ fn Fn() {
 			Descriptor.capability.as_str(),
 			Descriptor.wire.replace(':', ".").as_str()
 		);
+
 		assert!(Expand::Capability_Valid(
 			Descriptor.channel,
 			Descriptor.capability.as_str()
@@ -112,7 +131,9 @@ fn Fn() {
 		// Authored metadata is non-empty and routing metadata stays inside its
 		// closed vocabulary.
 		assert!(!Descriptor.target.is_empty());
+
 		assert!(!Descriptor.result_layout.is_empty());
+
 		assert!(matches!(
 			Descriptor.context,
 			Context::Enum::Detached
@@ -120,6 +141,7 @@ fn Fn() {
 				| Context::Enum::ApplicationHandle
 				| Context::Enum::RuntimeAndHandle
 		));
+
 		assert!(
 			[
 				Contract::Request(),
@@ -137,16 +159,19 @@ fn Fn() {
 			"duplicate wire {}",
 			Descriptor.wire
 		);
+
 		assert!(
 			Seen_Channels.insert(Descriptor.channel.Name()),
 			"duplicate channel {}",
 			Descriptor.channel.Name()
 		);
+
 		assert!(
 			Seen_Capabilities.insert(Descriptor.capability.as_str()),
 			"duplicate capability {}",
 			Descriptor.capability.as_str()
 		);
+
 		assert!(std::ptr::eq(
 			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
 			Descriptor

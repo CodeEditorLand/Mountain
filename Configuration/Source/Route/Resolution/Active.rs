@@ -2,9 +2,7 @@
 
 /// Publishes the route resolved once at boot so runtime branch decisions read
 /// the same record as the build-organization route.
-pub fn Set(Route:&Struct) {
-	let _ = Published.set(Route.clone());
-}
+pub fn Set(Route:&Struct) { let _ = Published.set(Route.clone()); }
 
 /// Returns the published boot route, or resolves it from the environment on
 /// each call when no boot route was published (tests and direct library use).
@@ -20,11 +18,13 @@ pub fn Fn() -> Struct {
 	match super::From_Env::Fn() {
 		Ok(Route) => Route,
 
-		Err(_) => crate::Route::Lookup::Preset::Fn(
-			crate::Route::Table::Default_Route::Const,
-		)
-		.or_else(|| crate::Route::Lookup::Preset::Fn("Sidecar"))
-		.expect("the default route preset is declared"),
+		Err(_) => {
+			crate::Route::Lookup::Preset::Fn(
+				crate::Route::Table::Default_Route::Const,
+			)
+			.or_else(|| crate::Route::Lookup::Preset::Fn("Sidecar"))
+			.expect("the default route preset is declared")
+		},
 	}
 }
 

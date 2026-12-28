@@ -102,6 +102,7 @@ pub const fn Dotted_Wire_Equals(Wire:&str, Capability:&str) -> bool {
 /// `Channel`: `<namespace>.<verb>`, the channel wire with `:` spelled as `.`.
 pub const fn Capability_Valid(
 	Channel:Common::IPC::Channel::Enum,
+
 	Capability:&str,
 ) -> bool {
 	Dotted_Wire_Equals(Channel.AsStr(), Capability)

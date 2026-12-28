@@ -78,6 +78,7 @@ mod Test {
 		let (Found, URL) = super::Fn(&Assets).expect("a matching asset");
 
 		assert_eq!(Found, Name);
+
 		assert_eq!(URL, "https://example.invalid/installer");
 	}
 
@@ -101,6 +102,7 @@ mod Test {
 			super::Fn(&[Sidecar, Installer]).expect("the installer asset");
 
 		assert_eq!(Found, "Land_1.2.3_windows_x64-setup.exe");
+
 		assert_eq!(URL, "https://example.invalid/installer");
 	}
 

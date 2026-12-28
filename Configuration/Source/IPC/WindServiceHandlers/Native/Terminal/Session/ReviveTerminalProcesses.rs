@@ -6,8 +6,8 @@
 //!   `ISerializedTerminalState[]` array from `Arguments[1]` (the upstream
 //!   `(workspaceId, state, locale)` RPC shape; `Arguments[0]` as an array is
 //!   also accepted), respawns each entry through `CreateTerminal` with the
-//!   saved executable, args, cwd, env and dimensions, and records old-to-new
-//!   id mappings in `RevivedIDMap`.
+//!   saved executable, args, cwd, env and dimensions, and records old-to-new id
+//!   mappings in `RevivedIDMap`.
 //! - Copies the saved `replayEvent.events[0].data` into the revived terminal's
 //!   `ReplaySeed` and records `RestoredFromID`, so the next `localPty:start`
 //!   replays the persisted history before the new shell's output.
@@ -27,31 +27,31 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let States:Vec<Value> = match Arguments
-		.get(1)
-		.or_else(|| Arguments.first())
-		.and_then(|Each| match Each {
-			Value::Array(Array) => Some(Array.clone()),
+	let States:Vec<Value> =
+		match Arguments.get(1).or_else(|| Arguments.first()).and_then(|Each| {
+			match Each {
+				Value::Array(Array) => Some(Array.clone()),
 
-			_ => None,
+				_ => None,
+			}
 		}) {
-		Some(Array) => Array,
+			Some(Array) => Array,
 
-		None => {
-			dev_log!(
-				"terminal",
-				"warn: [ReviveTerminalProcesses] unexpected argument shape: \
+			None => {
+				dev_log!(
+					"terminal",
+					"warn: [ReviveTerminalProcesses] unexpected argument shape: \
 				 {:?}",
-				Arguments.first()
-			);
+					Arguments.first()
+				);
 
-			return Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"Terminal:ReviveTerminalProcesses",
-				),
-			);
-		},
-	};
+				return Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Terminal:ReviveTerminalProcesses",
+					),
+				);
+			},
+		};
 
 	if States.is_empty() {
 		return Store::Foundation::Discard::Ack::Fn(

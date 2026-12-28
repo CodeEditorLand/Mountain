@@ -20,8 +20,10 @@
 //! - All current callers use `DefaultSideCarIdentifier`; a future multi-sidecar
 //!   host can pass its own identifier without changing the registry.
 
-use std::collections::HashSet;
-use std::sync::{Mutex, OnceLock};
+use std::{
+	collections::HashSet,
+	sync::{Mutex, OnceLock},
+};
 
 /// Sidecar identifier of the extension host served by Mountain today.
 pub(crate) const DefaultSideCarIdentifier:&str = "cocoon-main";

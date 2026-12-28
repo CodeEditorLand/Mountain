@@ -56,44 +56,42 @@ pub async fn Fn(
 		Ok(true) => {},
 	}
 
-	let TopLevelEntries = match RunTime
-		.Run(ReadDirectory(DirectoryPath.clone()))
-		.await
-	{
-		Ok(Entries) => Entries,
+	let TopLevelEntries =
+		match RunTime.Run(ReadDirectory(DirectoryPath.clone())).await {
+			Ok(Entries) => Entries,
 
-		Err(Error) => {
-			// The runtime read runs through `PathSecurity` and the Echo
-			// scheduler. A permission rejection (for example a packaged
-			// built-in root missing from the trusted bundle table) or an
-			// unavailable runtime must not silently turn a real extension root
-			// into zero extensions: log it and read the configured Land-owned
-			// scan root directly.
-			dev_log!(
-				"extensions",
-				"warn: [ExtensionScanner] Runtime read of directory '{}' \
+			Err(Error) => {
+				// The runtime read runs through `PathSecurity` and the Echo
+				// scheduler. A permission rejection (for example a packaged
+				// built-in root missing from the trusted bundle table) or an
+				// unavailable runtime must not silently turn a real extension
+				// root into zero extensions: log it and read the configured
+				// Land-owned scan root directly.
+				dev_log!(
+					"extensions",
+					"warn: [ExtensionScanner] Runtime read of directory '{}' \
 				 failed ({}); falling back to std::fs",
-				DirectoryPath.display(),
-				Error
-			);
+					DirectoryPath.display(),
+					Error
+				);
 
-			match ReadDirectoryFromDisk(&DirectoryPath).await {
-				Ok(Entries) => Entries,
+				match ReadDirectoryFromDisk(&DirectoryPath).await {
+					Ok(Entries) => Entries,
 
-				Err(FallbackError) => {
-					dev_log!(
-						"extensions",
-						"warn: [ExtensionScanner] Could not read directory \
+					Err(FallbackError) => {
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionScanner] Could not read directory \
 						 '{}': {} - skipping",
-						DirectoryPath.display(),
-						FallbackError
-					);
+							DirectoryPath.display(),
+							FallbackError
+						);
 
-					return Ok(Vec::new());
-				},
-			}
-		},
-	};
+						return Ok(Vec::new());
+					},
+				}
+			},
+		};
 
 	dev_log!(
 		"extensions",
@@ -151,240 +149,237 @@ pub async fn Fn(
 				PotentialExtensionPath.display()
 			);
 
-			let PackageJSONContent = match RunTime
-				.Run(ReadFile(PackageJSONPath.clone()))
-				.await
-			{
-				Ok(Content) => Some(Content),
+			let PackageJSONContent =
+				match RunTime.Run(ReadFile(PackageJSONPath.clone())).await {
+					Ok(Content) => Some(Content),
 
-				Err(Error) => {
-					dev_log!(
-						"extensions",
-						"warn: [ExtensionScanner] Runtime read of package.json \
+					Err(Error) => {
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionScanner] Runtime read of package.json \
 						 at '{}' failed ({}); falling back to std::fs",
-						PackageJSONPath.display(),
-						Error
-					);
+							PackageJSONPath.display(),
+							Error
+						);
 
-					match tokio::fs::read(&PackageJSONPath).await {
-						Ok(Content) => Some(Content),
+						match tokio::fs::read(&PackageJSONPath).await {
+							Ok(Content) => Some(Content),
 
-						Err(FallbackError) => {
-							missing_package_json += 1;
-
-							dev_log!(
-								"extensions",
-								"warn: [ExtensionScanner] Could not read \
-								 package.json at '{}': {}",
-								PackageJSONPath.display(),
-								FallbackError
-							);
-
-							dev_log!(
-								"ext-scan",
-								"[ExtScan] skip path={} \
-								 reason=no-package-json err={}",
-								PotentialExtensionPath.display(),
-								FallbackError
-							);
-
-							None
-						},
-					}
-				},
-			};
-
-			if let Some(PackageJSONContent) = PackageJSONContent {
-					// Parse to a dynamic JSON value first so we can resolve
-					// VS Code NLS placeholders (`%key%` strings referencing
-					// `package.nls.json` entries) across every typed field.
-					// Without this the UI renders literal `%command.clone%`,
-					// `%displayName%`, etc. in the Command Palette and menus.
-					let mut ManifestValue:Value =
-						match serde_json::from_slice::<Value>(
-							&PackageJSONContent,
-						) {
-							Ok(v) => v,
-
-							Err(error) => {
-								parse_failures += 1;
+							Err(FallbackError) => {
+								missing_package_json += 1;
 
 								dev_log!(
 									"extensions",
-									"warn: [ExtensionScanner] Failed to parse \
-									 package.json at '{}': {}",
-									PotentialExtensionPath.display(),
-									error
+									"warn: [ExtensionScanner] Could not read \
+								 package.json at '{}': {}",
+									PackageJSONPath.display(),
+									FallbackError
 								);
 
-								continue;
+								dev_log!(
+									"ext-scan",
+									"[ExtScan] skip path={} \
+								 reason=no-package-json err={}",
+									PotentialExtensionPath.display(),
+									FallbackError
+								);
+
+								None
 							},
-						};
+						}
+					},
+				};
 
-					// Only report "no bundle" when the manifest
-					// actually contains `%placeholder%` strings that need
-					// substitution. Many shipped extensions
-					// (js-debug-companion,
-					// js-profile-table) publish English-only manifests with no
-					// placeholders - surfacing a warning there is misleading
-					// because the UI renders correctly with the raw fields.
+			if let Some(PackageJSONContent) = PackageJSONContent {
+				// Parse to a dynamic JSON value first so we can resolve
+				// VS Code NLS placeholders (`%key%` strings referencing
+				// `package.nls.json` entries) across every typed field.
+				// Without this the UI renders literal `%command.clone%`,
+				// `%displayName%`, etc. in the Command Palette and menus.
+				let mut ManifestValue:Value = match serde_json::from_slice::<
+					Value,
+				>(
+					&PackageJSONContent
+				) {
+					Ok(v) => v,
 
-					match LoadNLSBundle::Fn(
-						&RunTime,
-						&PotentialExtensionPath,
-						ManifestContainsNLSPlaceholders::Fn(&ManifestValue),
-					)
-					.await
-					{
-						Some(NLSMap) => {
-							let mut Replaced = 0u32;
+					Err(error) => {
+						parse_failures += 1;
 
-							let mut Unresolved = 0u32;
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionScanner] Failed to parse \
+									 package.json at '{}': {}",
+							PotentialExtensionPath.display(),
+							error
+						);
 
-							ResolveNLSPlaceholdersInner::Fn(
-								&mut ManifestValue,
-								&NLSMap,
-								&mut Replaced,
-								&mut Unresolved,
-							);
+						continue;
+					},
+				};
 
-							dev_log!(
-								"nls",
-								"[LandFix:NLS] {} → {} replaced, {} \
+				// Only report "no bundle" when the manifest
+				// actually contains `%placeholder%` strings that need
+				// substitution. Many shipped extensions
+				// (js-debug-companion,
+				// js-profile-table) publish English-only manifests with no
+				// placeholders - surfacing a warning there is misleading
+				// because the UI renders correctly with the raw fields.
+
+				match LoadNLSBundle::Fn(
+					&RunTime,
+					&PotentialExtensionPath,
+					ManifestContainsNLSPlaceholders::Fn(&ManifestValue),
+				)
+				.await
+				{
+					Some(NLSMap) => {
+						let mut Replaced = 0u32;
+
+						let mut Unresolved = 0u32;
+
+						ResolveNLSPlaceholdersInner::Fn(
+							&mut ManifestValue,
+							&NLSMap,
+							&mut Replaced,
+							&mut Unresolved,
+						);
+
+						dev_log!(
+							"nls",
+							"[LandFix:NLS] {} → {} replaced, {} \
 								 unresolved placeholders",
-								PotentialExtensionPath.display(),
-								Replaced,
-								Unresolved
-							);
-						},
+							PotentialExtensionPath.display(),
+							Replaced,
+							Unresolved
+						);
+					},
 
-						None => {},
-					}
+					None => {},
+				}
 
-					// VS Code stamps installation metadata into package.json
-					// under `__metadata` (`targetPlatform`,
-					// `installedTimestamp`, `size`). Capture the platform
-					// before serde consumes the manifest value.
-					let Embedded_Platform =
-						Platform_From_Manifest::Fn(&ManifestValue);
+				// VS Code stamps installation metadata into package.json
+				// under `__metadata` (`targetPlatform`,
+				// `installedTimestamp`, `size`). Capture the platform
+				// before serde consumes the manifest value.
+				let Embedded_Platform =
+					Platform_From_Manifest::Fn(&ManifestValue);
 
-					match serde_json::from_value::<ExtensionDescriptionStateDTO>(
-						ManifestValue,
-					) {
-						Ok(mut Description) => {
-							// Augment the description with its location on
-							// disk: the canonical DTO form is a `file://` URL
-							// string without a trailing slash, matching
-							// `LoadFromCache` and `VSIXInstaller`.
-							Description.ExtensionLocation = Value::String(
+				match serde_json::from_value::<ExtensionDescriptionStateDTO>(
+					ManifestValue,
+				) {
+					Ok(mut Description) => {
+						// Augment the description with its location on
+						// disk: the canonical DTO form is a `file://` URL
+						// string without a trailing slash, matching
+						// `LoadFromCache` and `VSIXInstaller`.
+						Description.ExtensionLocation = Value::String(
 								crate::VSCode::base::common::uri::URI::file::URL::Fn(
 									&PotentialExtensionPath,
 								),
 							);
 
-							// Construct identifier from publisher.name if not
-							// set
-							if Description.Identifier == Value::Null
-								|| Description.Identifier
-									== Value::Object(Default::default())
-							{
-								let ID = if Description.Publisher.is_empty() {
-									Description.Name.clone()
-								} else {
-									format!(
-										"{}.{}",
-										Description.Publisher, Description.Name
-									)
-								};
+						// Construct identifier from publisher.name if not
+						// set
+						if Description.Identifier == Value::Null
+							|| Description.Identifier
+								== Value::Object(Default::default())
+						{
+							let ID = if Description.Publisher.is_empty() {
+								Description.Name.clone()
+							} else {
+								format!(
+									"{}.{}",
+									Description.Publisher, Description.Name
+								)
+							};
 
-								Description.Identifier =
-									serde_json::json!({ "value": ID });
-							}
+							Description.Identifier =
+								serde_json::json!({ "value": ID });
+						}
 
-							// Classify the extension by the scan path it came
-							// from.
-							// Built-in extensions ship in the Mountain/Sky/VS
-							// Code bundle; user
-							// extensions live under
-							// `~/.fiddee/extensions` (written by
-							// `VSIXInstaller::InstallVSIX`). Hardcoding `true`
-							// here (the previous behaviour) made every VSIX
-							// install appear under **Built-in** in the
-							// Extensions sidebar and left `@installed` empty
-							// because the default query filters for User-scope
-							// extensions only.
-							Description.IsBuiltin = !IsUserPath;
+						// Classify the extension by the scan path it came
+						// from.
+						// Built-in extensions ship in the Mountain/Sky/VS
+						// Code bundle; user
+						// extensions live under
+						// `~/.fiddee/extensions` (written by
+						// `VSIXInstaller::InstallVSIX`). Hardcoding `true`
+						// here (the previous behaviour) made every VSIX
+						// install appear under **Built-in** in the
+						// Extensions sidebar and left `@installed` empty
+						// because the default query filters for User-scope
+						// extensions only.
+						Description.IsBuiltin = !IsUserPath;
 
-							// A platform-specific install uses VS Code's
-							// `<publisher>.<name>-<version>-<targetPlatform>`
-							// folder name (e.g. `foo.bar-1.2.3-win32-x64`). The
-							// manifest `__metadata` wins when present; the
-							// folder suffix is the fallback for VSIX payloads
-							// that do not carry the stamped metadata.
-							let Folder_Platform = Platform_From_Folder::Fn(
-								&EntryName,
-								&Description,
-							);
+						// A platform-specific install uses VS Code's
+						// `<publisher>.<name>-<version>-<targetPlatform>`
+						// folder name (e.g. `foo.bar-1.2.3-win32-x64`). The
+						// manifest `__metadata` wins when present; the
+						// folder suffix is the fallback for VSIX payloads
+						// that do not carry the stamped metadata.
+						let Folder_Platform =
+							Platform_From_Folder::Fn(&EntryName, &Description);
 
-							Description.TargetPlatform =
-								Embedded_Platform.or(Folder_Platform);
+						Description.TargetPlatform =
+							Embedded_Platform.or(Folder_Platform);
 
-							// Boot-time exec-bit heal for user-scope
-							// extensions. Runs only
-							// against `~/.fiddee/extensions/<id>/` (built-in
-							// trees ship with correct modes from the bundle).
-							// Walks
-							// `bin/`, `server/`, `tools/`, etc., promotes 0o644
-							// → 0o755 on files
-							// matching ELF / Mach-O / shebang magic.
-							// One-shot per boot - cheap (a couple stat +
-							// read(4) calls
-							// per file in those directories), and recovers
-							// extensions
-							// installed before the in-extractor exec-bit fix
-							// landed
-							// without forcing the user to reinstall.
-							#[cfg(unix)]
-							if IsUserPath {
-								crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits::Fn(&PotentialExtensionPath);
-							}
+						// Boot-time exec-bit heal for user-scope
+						// extensions. Runs only
+						// against `~/.fiddee/extensions/<id>/` (built-in
+						// trees ship with correct modes from the bundle).
+						// Walks
+						// `bin/`, `server/`, `tools/`, etc., promotes 0o644
+						// → 0o755 on files
+						// matching ELF / Mach-O / shebang magic.
+						// One-shot per boot - cheap (a couple stat +
+						// read(4) calls
+						// per file in those directories), and recovers
+						// extensions
+						// installed before the in-extractor exec-bit fix
+						// landed
+						// without forcing the user to reinstall.
+						#[cfg(unix)]
+						if IsUserPath {
+							crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits::Fn(&PotentialExtensionPath);
+						}
 
-							dev_log!(
-								"ext-scan",
-								"[ExtScan] accept path={} is_user={} \
+						dev_log!(
+							"ext-scan",
+							"[ExtScan] accept path={} is_user={} \
 								 is_builtin={} id={}",
-								PotentialExtensionPath.display(),
-								IsUserPath,
-								Description.IsBuiltin,
-								M!(Description.Identifier
+							PotentialExtensionPath.display(),
+							IsUserPath,
+							Description.IsBuiltin,
+							M!(Description.Identifier
 									|> Key("value")
 									|> Texted
 									|> Or("<unknown>"))
-							);
+						);
 
-							FoundExtensions.push(Description);
-						},
+						FoundExtensions.push(Description);
+					},
 
-						Err(error) => {
-							parse_failures += 1;
+					Err(error) => {
+						parse_failures += 1;
 
-							dev_log!(
-								"extensions",
-								"warn: [ExtensionScanner] Failed to parse \
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionScanner] Failed to parse \
 								 package.json for extension at '{}': {}",
-								PotentialExtensionPath.display(),
-								error
-							);
+							PotentialExtensionPath.display(),
+							error
+						);
 
-							dev_log!(
-								"ext-scan",
-								"[ExtScan] skip path={} reason=parse-failure \
+						dev_log!(
+							"ext-scan",
+							"[ExtScan] skip path={} reason=parse-failure \
 								 err={}",
-								PotentialExtensionPath.display(),
-								error
-							);
-						},
-					}
+							PotentialExtensionPath.display(),
+							error
+						);
+					},
+				}
 			}
 		}
 	}
@@ -483,10 +478,8 @@ async fn ReadDirectoryFromDisk(
 			Err(_) => Type::Enum::Unknown,
 		};
 
-		Entries.push((
-			Entry.file_name().to_string_lossy().into_owned(),
-			FileType,
-		));
+		Entries
+			.push((Entry.file_name().to_string_lossy().into_owned(), FileType));
 	}
 
 	Entries.sort_by(|A, B| A.0.cmp(&B.0));

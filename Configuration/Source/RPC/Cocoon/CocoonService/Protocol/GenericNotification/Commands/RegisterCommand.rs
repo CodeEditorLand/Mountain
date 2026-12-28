@@ -27,6 +27,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Ok(()) => {
 			crate::Track::Effect::CreateEffectForRequest::Commands::Registration::EmitRegisteredCommand::Fn(
 				&Environment.ApplicationHandle,
+
 				&CommandID,
 			);
 		},

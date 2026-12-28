@@ -46,6 +46,7 @@ fn Fn() {
 			LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Is_Enabled(
 				Truthy
 			),
+
 			"{Truthy} opts into the smoke-test driver"
 		);
 	}
@@ -55,12 +56,14 @@ fn Fn() {
 			!LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Is_Enabled(
 				Falsy
 			),
+
 			"{Falsy} must not opt into the smoke-test driver"
 		);
 	}
 
 	let mut Smoke = LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::Fn(
 		8129,
+
 		std::path::Path::new("/tmp/land-server"),
 	);
 
@@ -71,7 +74,9 @@ fn Fn() {
 	let mut Explicit =
 		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::With_Smoke_Test_Driver(
 			8129,
+
 			std::path::Path::new("/tmp/land-server"),
+
 			true,
 		);
 

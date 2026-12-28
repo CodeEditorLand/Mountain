@@ -29,8 +29,11 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled() {
 		return crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
 			&Identifier,
+
 			&Version,
+
 			&TargetPlatform,
+
 			&Options,
 		)
 		.await;

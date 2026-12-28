@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Features: &[&str]`: the generated `FeatureCore` report order
-//!   (`Generated_FeatureCore::REPORT_ORDER`, written by `Maintain FeatureCore`),
-//!   covering every Mountain Cargo feature exactly once in the legacy
-//!   `state.features=` order (DebugREPL first, then the remaining gates, then
-//!   the `Reactor*` family in declaration order, then appended core gates).
-//!   There is no hand-maintained feature list in this form.
+//!   (`Generated_FeatureCore::REPORT_ORDER`, written by `Maintain
+//!   FeatureCore`), covering every Mountain Cargo feature exactly once in the
+//!   legacy `state.features=` order (DebugREPL first, then the remaining gates,
+//!   then the `Reactor*` family in declaration order, then appended core
+//!   gates). There is no hand-maintained feature list in this form.
 //! - `Compiled(Name) -> bool`: delegates to the generated
 //!   `Generated_FeatureCore::Compiled` gate map (the same single generated
 //!   source); a feature not in the map reports `false`.

@@ -204,6 +204,7 @@ pub async fn Fn(
 											.unwrap_or_else(|Error| {
 												dev_log!(
 													"workspaces",
+
 													"warn: [enterWorkspace] \
 												 workspace identifier \
 												 unavailable: {}",
@@ -226,6 +227,7 @@ pub async fn Fn(
 								Err(Error) => {
 									dev_log!(
 										"workspaces",
+
 										"warn: [enterWorkspace] app data \
 										 directory unavailable; workspace \
 										 memento not hydrated: {}",

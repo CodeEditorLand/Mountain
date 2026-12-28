@@ -172,8 +172,11 @@ pub(crate) async fn route(
 
 						Ok(ExpandTerminalLayout(
 							&Stored,
+
 							&Terminals,
+
 							&WorkspaceID,
+
 							&WorkspaceName,
 						))
 					},
@@ -268,8 +271,11 @@ pub(crate) async fn route(
 					.map(|T| {
 						TerminalProcessDetails(
 							T,
+
 							false,
+
 							&WorkspaceID,
+
 							&WorkspaceName,
 						)
 					})

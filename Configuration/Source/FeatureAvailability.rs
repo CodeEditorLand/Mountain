@@ -17,12 +17,12 @@
 //!   the profile's capability values and records degraded/unavailable warnings.
 //!   Reactor and non-reactor builds both report their real state: a compiled
 //!   reactor gate reports `Reactor`, a missing reactor gate with a present
-//!   non-reactor path reports `Degraded`, a declared non-reactor state stays
-//!   as declared, and an enabled feature whose gate is not compiled reports
+//!   non-reactor path reports `Degraded`, a declared non-reactor state stays as
+//!   declared, and an enabled feature whose gate is not compiled reports
 //!   `Unavailable`.
-//! - `Fallback::Record` stores a bounded ledger of fallback/degradation
-//!   notices and emits the structured OTel counter `mountain.feature.fallback`
-//!   plus the span `mountain:feature:fallback` (gated by `Telemetry` and debug
+//! - `Fallback::Record` stores a bounded ledger of fallback/degradation notices
+//!   and emits the structured OTel counter `mountain.feature.fallback` plus the
+//!   span `mountain:feature:fallback` (gated by `Telemetry` and debug
 //!   assertions like every `otel_span!` site).
 //! - `Summary::Fn()` logs the one-line startup summary and every warning, and
 //!   emits the `mountain:feature:availability` OTel event.
@@ -34,9 +34,8 @@
 //! - Read-only observation: never alters dispatch, routing or feature
 //!   selection. Telemetry emission is compiled out without `Telemetry` plus
 //!   debug assertions; the in-memory report and DebugREPL form always work.
-//! - The report is a snapshot of the generated manifest and compiled gates;
-//!   it is not re-derived when the runtime environment changes after first
-//!   access.
+//! - The report is a snapshot of the generated manifest and compiled gates; it
+//!   is not re-derived when the runtime environment changes after first access.
 //! - Runtime dispatch fallbacks observed after boot are recorded through
 //!   `Fallback::Observe`/`Fallback::Record` into the bounded ledger (capacity
 //!   `Fallback::Capacity`), not back into `Current::Fn()`'s immutable report.

@@ -131,7 +131,7 @@ async fn Shutdown(Actor:&mut SCMReplayActor) -> ShutdownOutcome {
 }
 
 fn Label(Handle:u32, Label:&str) -> Value {
-	json!({ "op":"updateGroupLabel", "scmHandle":Handle, "groupHandle":1, "label":Label })
+	json!({ "groupHandle":1, "label":Label, "op":"updateGroupLabel", "scmHandle":Handle })
 }
 
 fn Splice(Handle:u32, Splices:Value) -> Value {

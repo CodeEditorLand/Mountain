@@ -68,81 +68,86 @@ pub async fn Fn(
 	}
 
 	match UsePrebakedCache {
-		true => match std::env::current_exe() {
-		Ok(ExecutablePath) => {
-			match ExecutablePath.parent() {
-				Some(BinaryDir) => {
-					let ScanPaths = _State.Registry.GetExtensionScanPaths();
+		true => {
+			match std::env::current_exe() {
+				Ok(ExecutablePath) => {
+					match ExecutablePath.parent() {
+						Some(BinaryDir) => {
+							let ScanPaths =
+								_State.Registry.GetExtensionScanPaths();
 
-					match super::LoadFromCache::Fn(
-						&BinaryDir.to_path_buf(),
-						&ScanPaths,
-					)
-					.await
-					{
-						Ok(Some(CachedMap)) => {
-							// Install the cached map OUTSIDE `dev_log!`: the
-							// macro only evaluates its arguments when the
-							// `extensions` trace tag is enabled (`Trace` unset
-							// disables every tag), so a `SetAll` nested in a
-							// log argument is skipped at runtime and the
-							// extension state stays empty.
-							let (CachedCount, StateCount) =
-								InstallScanned(_State, CachedMap).await;
+							match super::LoadFromCache::Fn(
+								&BinaryDir.to_path_buf(),
+								&ScanPaths,
+							)
+							.await
+							{
+								Ok(Some(CachedMap)) => {
+									// Install the cached map OUTSIDE
+									// `dev_log!`: the macro only evaluates its
+									// arguments when the `extensions` trace tag
+									// is enabled (`Trace` unset disables every
+									// tag), so a `SetAll` nested in a
+									// log argument is skipped at runtime and
+									// the extension state stays empty.
+									let (CachedCount, StateCount) =
+										InstallScanned(_State, CachedMap).await;
 
-							dev_log!(
-								"extensions",
-								"[ExtensionScanner] Cache hit: {} extensions \
+									dev_log!(
+										"extensions",
+										"[ExtensionScanner] Cache hit: {} extensions \
 								 loaded in <50ms (live scan skipped). State \
 								 has {} entries.",
-								CachedCount,
-								StateCount
-							);
+										CachedCount,
+										StateCount
+									);
 
-							// The pre-baked manifest covers every bundled
-							// extension
-							// root - enough for the workbench's first
-							// getInstalled
-							// burst and Cocoon's init payload. Unblock waiters
-							// now; the user-path
-							// supplement below merges in the background
-							// and bumps the getInstalled cache generation when
-							// it lands.
-							//
-							// Bump the generation here too: a
-							// `extensions:getInstalled` call that timed out
-							// waiting for `ScanReady` before this point
-							// cached an empty response under the old
-							// generation; without the bump it would stay
-							// empty forever.
-							BumpScanGeneration();
+									// The pre-baked manifest covers every
+									// bundled extension
+									// root - enough for the workbench's first
+									// getInstalled
+									// burst and Cocoon's init payload. Unblock
+									// waiters now; the user-path
+									// supplement below merges in the background
+									// and bumps the getInstalled cache
+									// generation when it lands.
+									//
+									// Bump the generation here too: a
+									// `extensions:getInstalled` call that timed
+									// out waiting for `ScanReady` before this
+									// point cached an empty response under the
+									// old generation; without the bump it would
+									// stay empty forever.
+									BumpScanGeneration();
 
-							_State.ScanReady.notify_waiters();
+									_State.ScanReady.notify_waiters();
 
-							// Supplementary live-scan of user-writable paths
-							// only. The derived manifest is built at build time
-							// from the tree Rest placed plus the user roots,
-							// and it covers the bundled trees - but a user who
-							// installs an extension after the build is not in
-							// it. Without this supplementary scan, the cache
-							// hit hides
-							// every VSIX-installed extension from the
-							// workbench:
-							// `extensions:scanUserExtensions` returns 0 and the
-							// `@installed` view stays empty.
-							//
-							// We re-use `Registry.GetExtensionScanPaths()` and
-							// filter
-							// through `Scanner::IsUserExtensionScanPath` so the
-							// classifier and the scan set stay coherent (Lodge
-							// override, ~/.fiddee/extensions,
-							// ~/.land/extensions).
-							// Found entries overwrite cache entries with the
-							// same ID
-							// - matches stock VS Code semantics where an
-							//   installed
-							// VSIX shadows a built-in of the same identifier.
-							let UserScanPaths:Vec<PathBuf> = _State
+									// Supplementary live-scan of user-writable
+									// paths only. The derived manifest is built
+									// at build time from the tree Rest placed
+									// plus the user roots, and it covers the
+									// bundled trees - but a user who
+									// installs an extension after the build is
+									// not in it. Without this supplementary
+									// scan, the cache hit hides
+									// every VSIX-installed extension from the
+									// workbench:
+									// `extensions:scanUserExtensions` returns 0
+									// and the `@installed` view stays empty.
+									//
+									// We re-use `Registry.
+									// GetExtensionScanPaths()` and filter
+									// through `Scanner::IsUserExtensionScanPath` so the
+									// classifier and the scan set stay coherent
+									// (Lodge override, ~/.fiddee/extensions,
+									// ~/.land/extensions).
+									// Found entries overwrite cache entries
+									// with the same ID
+									// - matches stock VS Code semantics where
+									//   an installed
+									// VSIX shadows a built-in of the same
+									// identifier.
+									let UserScanPaths:Vec<PathBuf> = _State
 								.Registry
 								.GetExtensionScanPaths()
 								.into_iter()
@@ -151,27 +156,28 @@ pub async fn Fn(
 								})
 								.collect();
 
-							match UserScanPaths.is_empty() {
-								true => return Ok(()),
+									match UserScanPaths.is_empty() {
+										true => return Ok(()),
 
-								false => {},
-							}
+										false => {},
+									}
 
-							dev_log!(
-								"extensions",
-								"[ExtensionScanner] Cache hit supplement: \
+									dev_log!(
+										"extensions",
+										"[ExtensionScanner] Cache hit supplement: \
 								 live-scanning {} user-writable path(s) in \
 								 the background",
-								UserScanPaths.len()
-							);
+										UserScanPaths.len()
+									);
 
-							let BackgroundHandle = ApplicationHandle.clone();
+									let BackgroundHandle =
+										ApplicationHandle.clone();
 
-							let ScannedExtensions =
-								_State.ScannedExtensions.clone();
+									let ScannedExtensions =
+										_State.ScannedExtensions.clone();
 
-							tauri::async_runtime::spawn(async move {
-								let UserResults =
+									tauri::async_runtime::spawn(async move {
+										let UserResults =
 									futures::future::join_all({ let Eliminated: Vec<_> = UserScanPaths
 									.into_iter()
 									.map(|Path| {
@@ -216,25 +222,26 @@ pub async fn Fn(
 									.collect(); Eliminated })
 										.await;
 
-								let mut Merged:Vec<(
-									String,
-									ExtensionDescriptionStateDTO,
-								)> = Vec::new();
+										let mut Merged:Vec<(
+											String,
+											ExtensionDescriptionStateDTO,
+										)> = Vec::new();
 
-								{
-									for Found in UserResults {
-										for Extension in Found {
-											let Identifier = M!(Extension
+										{
+											for Found in UserResults {
+												for Extension in Found {
+													let Identifier = M!(Extension
 												.Identifier
 												|> Key("value")
 												|> Texted
 												|> Map(|Each| Each.to_string())
 												|> Default);
 
-											match Identifier.is_empty() {
-												true => {},
-												false => {
-													#[cfg(not(
+													match Identifier.is_empty()
+													{
+														true => {},
+														false => {
+															#[cfg(not(
 														feature = "ReactorExtensionState"
 													))]
 													let _ =
@@ -247,58 +254,63 @@ pub async fn Fn(
 																	.clone(),
 															);
 
-													#[cfg(
-														feature = "ReactorExtensionState"
-													)]
-													ScannedExtensions
-														.AddOrUpdate(
-															Identifier.clone(),
-															Extension.clone(),
-														)
-														.await;
+															#[cfg(
+																feature = "ReactorExtensionState"
+															)]
+															ScannedExtensions
+																.AddOrUpdate(
+																	Identifier
+																		.clone(
+																		),
+																	Extension
+																		.clone(
+																		),
+																)
+																.await;
 
-													Merged.push((
-														Identifier, Extension,
-													));
-												},
+															Merged.push((
+																Identifier,
+																Extension,
+															));
+														},
+													}
+												}
 											}
 										}
-									}
-								}
 
-								dev_log!(
-									"extensions",
-									"[ExtensionScanner] Cache hit supplement: \
+										dev_log!(
+											"extensions",
+											"[ExtensionScanner] Cache hit supplement: \
 									 merged {} user extension(s) into state",
-									Merged.len()
-								);
+											Merged.len()
+										);
 
-								// Invalidate the per-TypeFilter getInstalled
-								// caches:
-								// any builtins-only response cached between the
-								// early
-								// ScanReady notify and this merge is rebuilt
-								// from the
-								// merged map on the next call.
-								BumpScanGeneration();
+										// Invalidate the per-TypeFilter
+										// getInstalled caches:
+										// any builtins-only response cached
+										// between the early
+										// ScanReady notify and this merge is
+										// rebuilt from the
+										// merged map on the next call.
+										BumpScanGeneration();
 
-								match Merged.is_empty() {
-									true => return,
-									false => {},
-								}
+										match Merged.is_empty() {
+											true => return,
+											false => {},
+										}
 
-								// Cocoon may already have fetched the
-								// builtins-only
-								// list for its extension registry;
-								// $deltaExtensions
-								// reconciles it (fire-and-forget, swallowed
-								// when
-								// Cocoon is not connected yet - the init
-								// payload /
-								// getAll it fetches later reads the merged
-								// map).
+										// Cocoon may already have fetched the
+										// builtins-only
+										// list for its extension registry;
+										// $deltaExtensions
+										// reconciles it (fire-and-forget,
+										// swallowed when
+										// Cocoon is not connected yet - the
+										// init payload /
+										// getAll it fetches later reads the
+										// merged map).
 
-								NotifyCocoonDeltaExtensions(
+										NotifyCocoonDeltaExtensions(
 									{
 										let Eliminated:Vec<Value> = Merged
 											.iter()
@@ -320,12 +332,14 @@ pub async fn Fn(
 									),
 								);
 
-								// Same event the VSIX installer emits - Sky's
-								// ExtensionChangeSubscriber refreshes the
-								// sidebar so
-								// the @installed view picks up the late merge.
-								for (Identifier, Description) in &Merged {
-									match BackgroundHandle.emit(
+										// Same event the VSIX installer emits -
+										// Sky's ExtensionChangeSubscriber
+										// refreshes the sidebar so
+										// the @installed view picks up the late
+										// merge.
+										for (Identifier, Description) in &Merged
+										{
+											match BackgroundHandle.emit(
 										"sky://extensions/installed",
 
 										json!({
@@ -347,21 +361,23 @@ pub async fn Fn(
 											)
 										},
 									}
-								}
+										}
 
-								// The stage-2 configuration re-merge ran
-								// without these
-								// extensions' contributes.configuration
-								// defaults; merge once more now that they are
-								// in the map.
-								match BackgroundHandle
-									.try_state::<Arc<ApplicationRunTime>>()
-								{
-									Some(RunTime) => {
-										let Environment =
-											RunTime.inner().Environment.clone();
+										// The stage-2 configuration re-merge
+										// ran without these
+										// extensions' contributes.configuration
+										// defaults; merge once more now that
+										// they are in the map.
+										match BackgroundHandle
+											.try_state::<Arc<ApplicationRunTime>>(
+											) {
+											Some(RunTime) => {
+												let Environment = RunTime
+													.inner()
+													.Environment
+													.clone();
 
-										match crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(&Environment).await
+												match crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(&Environment).await
 										{
 											Ok(()) => {},
 											Err(Error) => {
@@ -374,38 +390,39 @@ pub async fn Fn(
 												)
 											},
 										}
-									},
-									None => {},
-								}
-							});
+											},
+											None => {},
+										}
+									});
 
-							return Ok(());
-						},
+									return Ok(());
+								},
 
-						Ok(None) => {
-							dev_log!(
-								"extensions",
-								"[ExtensionScanner] Cache miss - falling back \
+								Ok(None) => {
+									dev_log!(
+										"extensions",
+										"[ExtensionScanner] Cache miss - falling back \
 								 to live disk scan"
-							);
+									);
+								},
+
+								Err(E) => {
+									dev_log!(
+										"extensions",
+										"warn: [ExtensionScanner] Cache load error: \
+								 {}; continuing with live scan",
+										E
+									);
+								},
+							}
 						},
 
-						Err(E) => {
-							dev_log!(
-								"extensions",
-								"warn: [ExtensionScanner] Cache load error: \
-								 {}; continuing with live scan",
-								E
-							);
-						},
+						None => {},
 					}
 				},
 
-				None => {},
+				Err(_) => {},
 			}
-		},
-
-		Err(_) => {},
 		},
 
 		false => {},

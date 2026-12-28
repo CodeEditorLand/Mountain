@@ -47,9 +47,13 @@ impl Selection {
 	pub(crate) fn New(LowerFilename:&str, LowerPath:&str) -> Self {
 		Selection {
 			LowerFilename:LowerFilename.to_string(),
+
 			LowerPath:LowerPath.to_string(),
+
 			Filename:None,
+
 			Pattern:None,
+
 			Extension:None,
 		}
 	}
@@ -127,7 +131,9 @@ pub(crate) fn Offer_Builtin(Selection:&mut Selection) {
 /// Whether a lowercased glob pattern matches the lowercased filename or path.
 pub(crate) fn Pattern_Matches(
 	Pattern:&str,
+
 	LowerFilename:&str,
+
 	LowerPath:&str,
 ) -> bool {
 	let Target = match Pattern.contains('/') {

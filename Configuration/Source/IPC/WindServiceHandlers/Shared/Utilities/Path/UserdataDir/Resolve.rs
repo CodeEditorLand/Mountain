@@ -17,11 +17,13 @@
 //! ## Limits
 //!
 //! - Does not create or validate the returned directory.
-//! - Does not read the `--user-data-dir` CLI flag itself; `CLI::LaunchOverrides`
-//!   owns the parsed value.
+//! - Does not read the `--user-data-dir` CLI flag itself;
+//!   `CLI::LaunchOverrides` owns the parsed value.
 
 /// Resolves the effective Mountain profile (user data) directory.
-pub fn Fn(ApplicationHandle:&tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+pub fn Fn(
+	ApplicationHandle:&tauri::AppHandle,
+) -> Result<std::path::PathBuf, String> {
 	if let Some(Directory) = super::Base::Const.get() {
 		return Ok(std::path::PathBuf::from(Directory));
 	}
@@ -38,10 +40,7 @@ pub fn Fn(ApplicationHandle:&tauri::AppHandle) -> Result<std::path::PathBuf, Str
 		}
 	}
 
-	ApplicationHandle
-		.path()
-		.app_data_dir()
-		.map_err(|Error| Error.to_string())
+	ApplicationHandle.path().app_data_dir().map_err(|Error| Error.to_string())
 }
 
 use tauri::Manager;

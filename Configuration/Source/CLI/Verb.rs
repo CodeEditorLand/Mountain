@@ -34,7 +34,8 @@ pub enum Enum {
 		#[arg(long = "Workspace", alias = "workspace")]
 		Workspace:Option<PathBuf>,
 
-		/// VS Code-compatible profile root replacing Tauri's app-data directory
+		/// VS Code-compatible profile root replacing Tauri's app-data
+		/// directory
 		#[arg(long = "user-data-dir", alias = "userDataDir")]
 		UserDataDir:Option<PathBuf>,
 

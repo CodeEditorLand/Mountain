@@ -140,7 +140,9 @@ pub fn Fn<R:Runtime>(
 
 					match crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Execute(
 						"effect:$gitExec",
+
 						&Args,
+
 						Some(WorkingDirectory.as_str()),
 					)
 					.await
@@ -184,7 +186,9 @@ pub fn Fn<R:Runtime>(
 #[cfg(feature = "ReactorGitProcess")]
 fn MapProcessError(
 	Error:String,
+
 	Args:&[String],
+
 	CWD:&std::path::Path,
 ) -> String {
 	if Error.starts_with("git exec timed out") {

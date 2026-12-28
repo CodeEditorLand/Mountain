@@ -25,15 +25,17 @@ pub mod Outcome;
 /// Never returns an error today; the signature keeps the dispatcher shape.
 pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 	match Verb {
-		None => Ok(Outcome::Enum::Launch {
-			Folder:Vec::new(),
-			Workspace:None,
-			UserDataDir:None,
-			ExtensionsDir:None,
-			ExtensionDevelopmentPath:None,
-			Locale:None,
-			DisableExtensions:false,
-		}),
+		None => {
+			Ok(Outcome::Enum::Launch {
+				Folder:Vec::new(),
+				Workspace:None,
+				UserDataDir:None,
+				ExtensionsDir:None,
+				ExtensionDevelopmentPath:None,
+				Locale:None,
+				DisableExtensions:false,
+			})
+		},
 
 		Some(Enum::Open {
 			Folder,

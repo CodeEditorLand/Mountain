@@ -11,9 +11,6 @@ pub fn Fn(Name:&str, Attributes:&[(&str, &str)]) {
 	}
 
 	Console::Telemetry::Emit::Events::Event_Gated::Fn(
-		Name,
-		"mountain",
-		Attributes,
-		true,
+		Name, "mountain", Attributes, true,
 	);
 }

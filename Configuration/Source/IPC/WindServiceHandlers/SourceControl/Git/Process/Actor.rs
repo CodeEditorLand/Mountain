@@ -276,11 +276,17 @@ impl GitProcessActor {
 	/// its concurrency slot. The entry must already have been removed.
 	fn Settle(
 		&mut self,
+
 		Token:u64,
+
 		Generation:u64,
+
 		State:EntryState,
+
 		PID:Option<u32>,
+
 		Outcome:WorkerOutcome,
+
 		out:&mut Outbox<Event>,
 	) -> TerminalOutcome {
 		let Terminal = if State == EntryState::Cancelling {
@@ -359,8 +365,11 @@ impl GitProcessActor {
 	/// Removes one queued invocation, replies `Cancelled` and records it.
 	fn Cancel_Queued(
 		&mut self,
+
 		Token:u64,
+
 		Generation:u64,
+
 		out:&mut Outbox<Event>,
 	) -> Option<oneshot::Sender<BeginOutcome>> {
 		self.Queue.retain(|Queued| *Queued != Token);
@@ -388,7 +397,9 @@ impl GitProcessActor {
 	/// is returned.
 	fn Request_Cancel_Running(
 		&mut self,
+
 		Token:u64,
+
 		out:&mut Outbox<Event>,
 	) -> Option<(u64, Option<u32>)> {
 		let mut Generation = 0;

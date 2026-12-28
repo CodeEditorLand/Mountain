@@ -47,14 +47,17 @@ mod Test {
 	#[test]
 	fn PayloadContainsRegisteredCommand() {
 		let Value = Payload("smoketest.getExtensionHostPidAndBlock");
+
 		assert_eq!(
 			Value["commands"][0]["commandID"],
 			"smoketest.getExtensionHostPidAndBlock"
 		);
+
 		assert_eq!(
 			Value["commands"][0]["id"],
 			"smoketest.getExtensionHostPidAndBlock"
 		);
+
 		assert_eq!(Value["commands"][0]["kind"], "command");
 	}
 }

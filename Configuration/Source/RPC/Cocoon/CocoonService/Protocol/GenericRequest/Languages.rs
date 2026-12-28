@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - Declares `ComputeFullSyntaxHighlighting` and `TokensAtPosition`, the two
-//!   `MainThreadLanguagesShape` tokenization queries Cocoon relays to
-//!   Mountain. Both forward to Sky through `SendUserInterfaceRequest` so the
-//!   upstream workbench `MainThreadLanguages` implementation tokenizes;
-//!   Mountain owns no grammar engine for them.
-//! - `ComputeFullSyntaxHighlighting::Fn` preserves the upstream
-//!   `{ tokens: [{ length, foreground, fontStyle }], colorMap }` result shape
-//!   and `TokensAtPosition::Fn` preserves `{ type, range }` (or `null` when
-//!   the upstream model lookup returns `undefined`).
+//!   `MainThreadLanguagesShape` tokenization queries Cocoon relays to Mountain.
+//!   Both forward to Sky through `SendUserInterfaceRequest` so the upstream
+//!   workbench `MainThreadLanguages` implementation tokenizes; Mountain owns no
+//!   grammar engine for them.
+//! - `ComputeFullSyntaxHighlighting::Fn` preserves the upstream `{ tokens: [{
+//!   length, foreground, fontStyle }], colorMap }` result shape and
+//!   `TokensAtPosition::Fn` preserves `{ type, range }` (or `null` when the
+//!   upstream model lookup returns `undefined`).
 //! - `MUST` await Sky's reply and turn a Sky error sentinel or relay failure
 //!   into a `-32000` error frame instead of a fabricated result (mechanism:
 //!   `SendUserInterfaceRequest` + `FileSystem::Result::Err`).

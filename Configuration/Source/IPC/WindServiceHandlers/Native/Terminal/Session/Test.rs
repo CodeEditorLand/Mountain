@@ -9,7 +9,6 @@ use super::{
 	TerminalProcessDetails::Fn as TerminalProcessDetails,
 	TerminalReplayEvent::Fn as TerminalReplayEvent,
 };
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;
 
 fn Terminal(Identifier:u64) -> TerminalStateDTO {
@@ -56,14 +55,18 @@ fn ReplayEventPreservesOrderedOutputAndDimensions() {
 		"PTY_REPLAY_SEQ:0\r\nPTY_REPLAY_SEQ:1\r\n"
 	);
 
-	assert_eq!(Event["commands"]["commands"].as_array().expect("commands").len(), 0);
+	assert_eq!(
+		Event["commands"]["commands"].as_array().expect("commands").len(),
+		0
+	);
 }
 
 #[test]
 fn ProcessDetailsCarriesLiveIdentityAndTrustNonce() {
 	let Terminal = Terminal(3);
 
-	let Details = TerminalProcessDetails(&Terminal, true, "workspace", "folder");
+	let Details =
+		TerminalProcessDetails(&Terminal, true, "workspace", "folder");
 
 	assert_eq!(Details["id"], 3);
 
@@ -91,18 +94,19 @@ fn ExpandLayoutMapsRevivedIDsAndDropsMissingTerminals() {
 	let Terminals = HashMap::from([(9, Revived)]);
 
 	let Layout = json!({
+		"background": [7],
 		"tabs": [{
-			"isActive": true,
 			"activePersistentProcessId": 7,
+			"isActive": true,
 			"terminals": [
 				{ "relativeSize": 1.0, "terminal": 7 },
 				{ "relativeSize": 0.5, "terminal": 99 }
 			]
 		}],
-		"background": [7],
 	});
 
-	let Expanded = ExpandTerminalLayout(&Layout, &Terminals, "workspace", "folder");
+	let Expanded =
+		ExpandTerminalLayout(&Layout, &Terminals, "workspace", "folder");
 
 	let Tabs = Expanded["tabs"].as_array().expect("tabs");
 
@@ -132,14 +136,15 @@ fn ExpandLayoutDropsEmptyTabsAndExpandsLiveIDs() {
 	let Terminals = HashMap::from([(4, Terminal(4))]);
 
 	let Layout = json!({
+		"background": null,
 		"tabs": [
 			{ "isActive": false, "terminals": [{ "relativeSize": 1.0, "terminal": 404 }] },
 			{ "isActive": true, "terminals": [{ "relativeSize": 1.0, "terminal": 4 }] }
 		],
-		"background": null,
 	});
 
-	let Expanded = ExpandTerminalLayout(&Layout, &Terminals, "workspace", "folder");
+	let Expanded =
+		ExpandTerminalLayout(&Layout, &Terminals, "workspace", "folder");
 
 	let Tabs = Expanded["tabs"].as_array().expect("tabs");
 
@@ -174,10 +179,7 @@ fn ReplayEventRestoresPlainCompletedOutputExactlyOnce() {
 
 	let Data = Event["events"][0]["data"].as_str().expect("data");
 
-	assert_eq!(
-		ReplaySequences(Data),
-		(0..=100).collect::<Vec<u32>>()
-	);
+	assert_eq!(ReplaySequences(Data), (0..=100).collect::<Vec<u32>>());
 }
 
 #[test]
@@ -193,22 +195,16 @@ fn ReplayEventStripsCapturedConPTYRepaintBeforeRestoring() {
 	let mut Repaint = String::from("\x1b[?25l\x1b[H");
 
 	for Sequence in 69..=99 {
-		Repaint.push_str(&format!(
-			"PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n"
-		));
+		Repaint.push_str(&format!("PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n"));
 	}
 
 	Repaint.push_str("\x1b[K\x1b[32;1H\x1b[?25h");
 
 	let Contaminated = format!("{Original}{Repaint}");
 
-	let Event =
-		TerminalReplayEvent(&Terminal, Contaminated.as_bytes());
+	let Event = TerminalReplayEvent(&Terminal, Contaminated.as_bytes());
 
 	let Data = Event["events"][0]["data"].as_str().expect("data");
 
-	assert_eq!(
-		ReplaySequences(Data),
-		(0..=99).collect::<Vec<u32>>()
-	);
+	assert_eq!(ReplaySequences(Data), (0..=99).collect::<Vec<u32>>());
 }

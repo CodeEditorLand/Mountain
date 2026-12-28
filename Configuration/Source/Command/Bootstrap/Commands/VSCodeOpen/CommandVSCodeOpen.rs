@@ -146,6 +146,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 														FSPath,
 													)
 													.is_absolute()
+
 												{
 													crate::VSCode::base::common::uri::URI::file::URL::Fn(
 														std::path::Path::new(FSPath),

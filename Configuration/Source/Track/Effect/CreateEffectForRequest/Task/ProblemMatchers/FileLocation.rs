@@ -16,7 +16,8 @@
 /// Captured file path resolution mode of one resolved matcher.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Enum {
-	/// Absolute paths pass through, relative paths resolve against the task cwd.
+	/// Absolute paths pass through, relative paths resolve against the task
+	/// cwd.
 	#[default]
 	AutoDetect,
 

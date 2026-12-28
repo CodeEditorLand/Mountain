@@ -340,6 +340,7 @@ fn Availability_Reports_Runtime_States_Fallbacks_And_Counts() {
 				State
 			)
 			.is_some(),
+
 			"unknown availability state `{State}`"
 		);
 	}

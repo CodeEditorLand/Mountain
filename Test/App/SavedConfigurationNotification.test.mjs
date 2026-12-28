@@ -19,7 +19,13 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const RepoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const RepoRoot = join(
+	dirname(fileURLToPath(import.meta.url)),
+	"..",
+	"..",
+	"..",
+	"..",
+);
 
 const Read = (Relative) => readFileSync(join(RepoRoot, Relative), "utf8");
 
@@ -34,8 +40,7 @@ const SkyLanguageFeatures =
 
 /** Mirror of NotifySavedConfiguration::KeysOf/Flatten: JSONC text -> dotted leaf values. */
 const KeysOf = (Text) => {
-	const Clean = Text
-		.replace(/\/\*[\s\S]*?\*\//g, "")
+	const Clean = Text.replace(/\/\*[\s\S]*?\*\//g, "")
 		.replace(/(^|[^:])\/\/.*$/gm, "$1")
 		.replace(/,\s*([}\]])/g, "$1");
 
@@ -43,7 +48,11 @@ const KeysOf = (Text) => {
 	const Out = new Map();
 
 	const Flatten = (Value, Prefix) => {
-		if (Value !== null && typeof Value === "object" && !Array.isArray(Value)) {
+		if (
+			Value !== null &&
+			typeof Value === "object" &&
+			!Array.isArray(Value)
+		) {
 			const Entries = Object.entries(Value);
 
 			if (Entries.length === 0 && Prefix.length > 0) {
@@ -62,7 +71,11 @@ const KeysOf = (Text) => {
 		if (Prefix.length > 0) Out.set(Prefix, JSON.stringify(Value));
 	};
 
-	if (Parsed !== null && typeof Parsed === "object" && !Array.isArray(Parsed)) {
+	if (
+		Parsed !== null &&
+		typeof Parsed === "object" &&
+		!Array.isArray(Parsed)
+	) {
 		Flatten(Parsed, "");
 	}
 
@@ -109,7 +122,10 @@ test("saved settings derive changed keys from JSONC before and after text", () =
 	);
 
 	assert.deepEqual(
-		ChangedKeys('{ "editor.wordWrap": "on" }', '{ "editor.wordWrap": "on" }'),
+		ChangedKeys(
+			'{ "editor.wordWrap": "on" }',
+			'{ "editor.wordWrap": "on" }',
+		),
 		[],
 	);
 });
@@ -117,8 +133,14 @@ test("saved settings derive changed keys from JSONC before and after text", () =
 test("Mountain captures and reloads saved user settings", () => {
 	const RouterSource = Read(Router);
 
-	assert.match(RouterSource, /CaptureSavedConfiguration::Fn as CaptureSavedConfiguration/);
-	assert.match(RouterSource, /NotifySavedConfiguration::Fn as NotifySavedConfiguration/);
+	assert.match(
+		RouterSource,
+		/CaptureSavedConfiguration::Fn as CaptureSavedConfiguration/,
+	);
+	assert.match(
+		RouterSource,
+		/NotifySavedConfiguration::Fn as NotifySavedConfiguration/,
+	);
 
 	const WriteArm = RouterSource.match(
 		/File_Write \| Store::Foundation::Vocabulary::IPC::File_Write_File => \{[\s\S]*?Outcome\s*\},/,
@@ -126,7 +148,10 @@ test("Mountain captures and reloads saved user settings", () => {
 
 	assert.ok(WriteArm, "writeFile arm must wrap the native write");
 
-	assert.match(WriteArm[0], /CaptureSavedConfiguration\(&RunTime\.Environment, &Target\)\.await/);
+	assert.match(
+		WriteArm[0],
+		/CaptureSavedConfiguration\(&RunTime\.Environment, &Target\)\.await/,
+	);
 	assert.match(WriteArm[0], /FileWriteNative\(Arguments\)\.await/);
 	assert.match(WriteArm[0], /if Outcome\.is_ok\(\)/);
 	assert.match(
@@ -142,7 +167,10 @@ test("Mountain captures and reloads saved user settings", () => {
 
 		assert.ok(Matched, "rename arm must wrap the native rename");
 
-		assert.match(Matched[0], /CaptureSavedConfiguration\(&RunTime\.Environment, &Target\)\.await/);
+		assert.match(
+			Matched[0],
+			/CaptureSavedConfiguration\(&RunTime\.Environment, &Target\)\.await/,
+		);
 		assert.match(Matched[0], /Arguments\.get\(1\)/);
 		assert.match(Matched[0], /if Outcome\.is_ok\(\)/);
 		assert.match(
@@ -161,15 +189,27 @@ test("Mountain captures and reloads saved user settings", () => {
 	assert.match(Capture, /PathExtraction::Fn::Fn/);
 	assert.match(Capture, /UserdataDir::ResolveConfiguration::Fn/);
 	assert.match(Capture, /\.join\("settings\.json"\)/);
-	assert.match(Capture, /tokio::fs::read_to_string\(&TargetPath\)\.await\.unwrap_or_default\(\)/);
+	assert.match(
+		Capture,
+		/tokio::fs::read_to_string\(&TargetPath\)\.await\.unwrap_or_default\(\)/,
+	);
 
 	const Notify = Read(`${UpdateValue}/NotifySavedConfiguration.rs`);
 
 	assert.match(Notify, /StripJSONC::Fn/);
 	assert.match(Notify, /ClearSettingsFileCache::Fn\(\)/);
-	assert.match(Notify, /Loading::Load::Fn::Fn\(\s*Environment,?\s*\)\s*\.await/);
-	assert.match(Notify, /EmitSkyConfigurationChanged::Fn\(Environment, &Keys\[0\]\)/);
-	assert.match(Notify, /SendCocoonConfigurationChanged::Fn\(\s*Environment,\s*Keys,\s*json!\(\[\]\),?\s*\)\s*\.await/);
+	assert.match(
+		Notify,
+		/Loading::Load::Fn::Fn\(\s*Environment,?\s*\)\s*\.await/,
+	);
+	assert.match(
+		Notify,
+		/EmitSkyConfigurationChanged::Fn\(Environment, &Keys\[0\]\)/,
+	);
+	assert.match(
+		Notify,
+		/SendCocoonConfigurationChanged::Fn\(\s*Environment,\s*Keys,\s*json!\(\[\]\),?\s*\)\s*\.await/,
+	);
 });
 
 test("Sky document symbol provider retries transient empty replies on a bounded backoff", () => {
@@ -183,12 +223,21 @@ test("Sky document symbol provider retries transient empty replies on a bounded 
 
 	const Provider = Source.slice(Start, End);
 
-	assert.match(Provider, /const Extended = Language\.length > 0 && Language !== "plaintext";/);
+	assert.match(
+		Provider,
+		/const Extended = Language\.length > 0 && Language !== "plaintext";/,
+	);
 	assert.match(Provider, /const RetryDelays = Extended/);
-	assert.match(Provider, /\[0, 400, 600, 800, 1000, 1200, 1500, 1800, 2000, 2500\]/);
+	assert.match(
+		Provider,
+		/\[0, 400, 600, 800, 1000, 1200, 1500, 1800, 2000, 2500\]/,
+	);
 	assert.match(Provider, /\[0, 200, 400, 600, 800, 1050\]/);
 	assert.match(Provider, /for \(const Delay of RetryDelays\)/);
-	assert.match(Provider, /if \(Token\?\.isCancellationRequested\) return \[\];/);
+	assert.match(
+		Provider,
+		/if \(Token\?\.isCancellationRequested\) return \[\];/,
+	);
 	assert.match(Provider, /language:provideDocumentSymbols/);
 	assert.match(Provider, /Symbols = ArrayOf\(Response, "symbols"\);/);
 	assert.match(Provider, /if \(Symbols\.length > 0\) return Symbols;/);
@@ -199,13 +248,19 @@ test("user settings resolution targets the User profile directory", () => {
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/UserdataDir/ResolveConfiguration.rs",
 	);
 
-	assert.match(Resolve, /Ok\(Root\.join\(Common::Profile::Layout::Storage::UserDir::Const\)\)/);
+	assert.match(
+		Resolve,
+		/Ok\(Root\.join\(Common::Profile::Layout::Storage::UserDir::Const\)\)/,
+	);
 	assert.match(Resolve, /Value\.trim\(\)\.is_empty\(\)/);
 	assert.match(Resolve, /app_config_dir\(\)/);
 
 	const Capture = Read(`${UpdateValue}/CaptureSavedConfiguration.rs`);
 
-	assert.match(Capture, /ResolveConfiguration::Fn\([\s\S]*?\.join\("settings\.json"\)/);
+	assert.match(
+		Capture,
+		/ResolveConfiguration::Fn\([\s\S]*?\.join\("settings\.json"\)/,
+	);
 });
 
 test("extension activation relays are not starved by fire-and-forget command activation", () => {
@@ -231,7 +286,10 @@ test("extension activation relays are not starved by fire-and-forget command act
 		"Element/Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts",
 	);
 
-	assert.match(Relay, /const ActivationTimeout = Options\.Timeout \?\? 30_000;/);
+	assert.match(
+		Relay,
+		/const ActivationTimeout = Options\.Timeout \?\? 30_000;/,
+	);
 	for (const Method of [
 		"initializeExtensionStorage",
 		"setValue",

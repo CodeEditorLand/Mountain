@@ -220,11 +220,17 @@ const fn Profile_Surfaces_Are_Well_Formed() -> bool {
 // Tauri security view.
 const _:() = {
 	assert!(!CAPABILITY_IDENTIFIER.is_empty());
+
 	assert!(!PERMISSIONS.is_empty());
+
 	assert!(!ALLOWED_COMMANDS.is_empty());
+
 	assert!(!CSP.is_empty());
+
 	assert!(Is_Strictly_Ascending(ALLOWED_COMMANDS));
+
 	assert!(Is_Strictly_Ascending(PERMISSIONS));
+
 	assert!(Csp_Names_Are_Non_Empty(CSP));
 };
 
@@ -233,9 +239,13 @@ const _:() = {
 #[cfg(feature = "TauriProfileACL")]
 const _:() = {
 	assert!(!Profiles::PROFILES.is_empty());
+
 	assert!(!Profiles::SURFACES.is_empty());
+
 	assert!(Profiles::PROFILE_COUNT == Profiles::PROFILES.len());
+
 	assert!(Profiles::SURFACE_COUNT == Profiles::SURFACES.len());
+
 	assert!(Profile_Surfaces_Are_Well_Formed());
 };
 

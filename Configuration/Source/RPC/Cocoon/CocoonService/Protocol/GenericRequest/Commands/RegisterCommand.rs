@@ -53,6 +53,7 @@ pub async fn Fn(
 		Ok(()) => {
 			crate::Track::Effect::CreateEffectForRequest::Commands::Registration::EmitRegisteredCommand::Fn(
 				&Environment.ApplicationHandle,
+
 				&CommandID,
 			);
 

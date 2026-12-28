@@ -7,11 +7,11 @@
 //!   `Current()` selector matched a profile from `LAND_PROFILE`/`LandProfile`/
 //!   `Profile`; `"compiled-features"` when the compiled Cargo gates were
 //!   matched against every generated `PROFILES` row through
-//!   `Common::Domain::FeatureAvailability::SelectProfile::Fn` with the
-//!   resolved `ProductFlavor` as the tie-breaking flavor hint; `"none"` when
-//!   the generated manifest is empty.
-//! - `Ambiguous` is true only for a compiled-features selection where more
-//!   than one generated profile tied for the best match.
+//!   `Common::Domain::FeatureAvailability::SelectProfile::Fn` with the resolved
+//!   `ProductFlavor` as the tie-breaking flavor hint; `"none"` when the
+//!   generated manifest is empty.
+//! - `Ambiguous` is true only for a compiled-features selection where more than
+//!   one generated profile tied for the best match.
 //!
 //! ## Limits
 //!
@@ -35,7 +35,8 @@ pub struct Selection {
 	/// `"environment"`, `"compiled-features"` or `"none"`.
 	pub Source:&'static str,
 
-	/// Whether multiple generated profiles tied for the compiled-features match.
+	/// Whether multiple generated profiles tied for the compiled-features
+	/// match.
 	pub Ambiguous:bool,
 }
 
@@ -44,7 +45,9 @@ pub fn Fn() -> Selection {
 	if let Some(Profile) = Manifest::Current() {
 		return Selection {
 			Profile:Some(Profile),
+
 			Source:"environment",
+
 			Ambiguous:false,
 		};
 	}
@@ -68,7 +71,9 @@ pub fn Fn() -> Selection {
 		Some(Selected) => {
 			Selection {
 				Profile:Manifest::PROFILES.get(Selected.Index),
+
 				Source:"compiled-features",
+
 				Ambiguous:Selected.Ambiguous,
 			}
 		},

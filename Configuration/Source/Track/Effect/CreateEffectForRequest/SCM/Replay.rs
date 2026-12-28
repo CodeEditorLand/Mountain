@@ -298,12 +298,14 @@ mod Tests {
 
 		Record(
 			Handle,
+
 			&json!({ "op": "spliceResourceStates", "scmHandle": Handle, "splices": [[0, 1]] }),
 		)
 		.await;
 
 		Record(
 			Handle,
+
 			&json!({ "op": "spliceResourceStates", "scmHandle": Handle, "splices": [[1, 0, { "resourceUri": "file:///a" }]] }),
 		)
 		.await;
@@ -333,18 +335,21 @@ mod Tests {
 
 		Record(
 			Handle,
+
 			&json!({ "op": "spliceResourceStates", "scmHandle": Handle, "splices": [[0, 0]] }),
 		)
 		.await;
 
 		Record(
 			Handle,
-			&json!({ "op": "updateGroupLabel", "scmHandle": Handle, "groupHandle": 1, "label": "Changes" }),
+
+			&json!({ "groupHandle": 1, "label": "Changes", "op": "updateGroupLabel", "scmHandle": Handle }),
 		)
 		.await;
 
 		Record(
 			Handle,
+
 			&json!({ "op": "spliceResourceStates", "scmHandle": Handle, "splices": [[0, 1]] }),
 		)
 		.await;
@@ -371,7 +376,8 @@ mod Tests {
 		for Index in 0..(MaxRetained + 128) {
 			Record(
 				Handle,
-				&json!({ "op": "updateGroupLabel", "scmHandle": Handle, "groupHandle": Index, "label": "x" }),
+
+				&json!({ "groupHandle": Index, "label": "x", "op": "updateGroupLabel", "scmHandle": Handle }),
 			)
 			.await;
 		}

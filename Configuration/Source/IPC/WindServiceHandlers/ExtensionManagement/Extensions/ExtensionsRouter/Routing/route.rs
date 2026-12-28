@@ -632,19 +632,26 @@ pub(crate) async fn Fn(
 				#[cfg(feature = "ReactorExtensionState")]
 				let Downloaded =
 					if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled()
+
 					{
 						crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
 							&Identifier,
+
 							&Version,
+
 							&TargetPlatform,
+
 							&Options,
 						)
 						.await
 					} else {
 						crate::ExtensionManagement::Gallery::API::Download::Download_With_Options::Fn(
 							&Identifier,
+
 							&Version,
+
 							&TargetPlatform,
+
 							&Options,
 						)
 						.await
@@ -669,13 +676,17 @@ pub(crate) async fn Fn(
 					Err(Why) => {
 						dev_log!(
 							"extensions",
+
 							"extensions:download {} @ {} failed: {}",
+
 							Identifier,
+
 							match Version.is_empty() {
 								true => "latest",
 
 								false => Version.as_str(),
 							},
+
 							Why
 						);
 
@@ -807,11 +818,15 @@ pub(crate) async fn Fn(
 				#[cfg(feature = "ReactorExtensionState")]
 				let Reinstall_Download =
 					if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled()
+
 					{
 						crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
 							&ExtID,
+
 							"",
+
 							"",
+
 							&crate::ExtensionManagement::Gallery::Options::Query_Options::Struct::default(),
 						)
 						.await
@@ -831,6 +846,7 @@ pub(crate) async fn Fn(
 						if let Some(Options) = Arguments
 							.get(1)
 							.filter(|Each| Each.is_object())
+
 						{
 							InstallArgs.push(Options.clone());
 						}
@@ -1023,7 +1039,9 @@ pub(crate) async fn Fn(
 					Err(Why) => {
 						dev_log!(
 							"extensions",
+
 							"extensions:installFromGallery failed: {}",
+
 							Why
 						);
 
@@ -1071,8 +1089,11 @@ pub(crate) async fn Fn(
 						Err(Why) => {
 							dev_log!(
 								"extensions",
+
 								"extensions:installGalleryExtensions failed for {}: {}",
+
 								Identifier,
+
 								Why
 							);
 
@@ -1502,14 +1523,18 @@ pub(crate) async fn Fn(
 				// the options object `ExtensionInstall` reads.
 				let Options = match Arguments.get(1) {
 					Some(Value::Object(Fields))
+
 						if Fields.contains_key("profileLocation")
+
 							|| Fields.contains_key("operation") =>
 					{
 						Value::Object(Fields.clone())
 					},
 
 					Some(Value::Object(Fields))
+
 						if Fields.contains_key("scheme")
+
 							|| Fields.contains_key("path") =>
 					{
 						json!({ "profileLocation": Value::Object(Fields.clone()) })

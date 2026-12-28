@@ -386,34 +386,38 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 	let (InitialFolders, WorkSpaceConfigurationPath, Route) =
 		Runtime.block_on(async {
-		// ---------------------------------------------------------------------
-		// [Boot] [Args] Parse the PascalCase verb surface: `CLI::Root` owns
-		// the parser and answers `--help` and `--version` itself.
-		// ---------------------------------------------------------------------
-		// Split raw argv before clap sees it: positional file paths and
-		// `scheme://` URIs are deep-link targets, not CLI verbs. The
-		// remaining arguments (program name, `Open`, flags and their
-		// values) go to the unchanged clap parser.
-		let RawArgs:Vec<std::ffi::OsString> = std::env::args_os().collect();
+			// ---------------------------------------------------------------------
+			// [Boot] [Args] Parse the PascalCase verb surface: `CLI::Root` owns
+			// the parser and answers `--help` and `--version` itself.
+			// ---------------------------------------------------------------------
+			// Split raw argv before clap sees it: positional file paths and
+			// `scheme://` URIs are deep-link targets, not CLI verbs. The
+			// remaining arguments (program name, `Open`, flags and their
+			// values) go to the unchanged clap parser.
+			let RawArgs:Vec<std::ffi::OsString> = std::env::args_os().collect();
 
-		let Split = crate::Binary::Host::DeepLink::Parse::Split::Fn(&RawArgs);
+			let Split =
+				crate::Binary::Host::DeepLink::Parse::Split::Fn(&RawArgs);
 
-		// A positional `.code-workspace` argument opens multi-root workspace
-		// mode at boot instead of being delivered later as a text document.
-		// Other positional targets keep their existing deep-link routing.
-		let mut PositionalWorkspace:Option<std::path::PathBuf> = None;
+			// A positional `.code-workspace` argument opens multi-root
+			// workspace mode at boot instead of being delivered later as a text
+			// document. Other positional targets keep their existing deep-link
+			// routing.
+			let mut PositionalWorkspace:Option<std::path::PathBuf> = None;
 
-		let mut Targets = Split.Targets;
+			let mut Targets = Split.Targets;
 
-		Targets.retain(|Target| {
-			if let crate::Binary::Host::DeepLink::Parse::Target::Enum::Path(
+			Targets.retain(|Target| {
+				if let crate::Binary::Host::DeepLink::Parse::Target::Enum::Path(
 				Path,
 			) = Target
 			{
 				if PositionalWorkspace.is_none()
+
 					&& crate::Binary::Initialize::CLIParse::IsWorkspaceFile::Fn(
 						Path,
 					)
+
 				{
 					PositionalWorkspace = Some(Path.clone());
 
@@ -421,25 +425,24 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 				}
 			}
 
-			true
-		});
+				true
+			});
 
-		crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
+			crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
 
-		let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse_from(
-			Split.CLIArgs,
-		);
+			let Parsed = <crate::CLI::Root::Struct as clap::Parser>::parse_from(
+				Split.CLIArgs,
+			);
 
-		let (
-			InitialFolders,
-			WorkSpaceConfigurationPath,
-			UserDataDir,
-			ExtensionsDir,
-			ExtensionDevelopmentPath,
-			Locale,
-			DisableExtensions,
-		) =
-			match match crate::CLI::Run::Fn(Parsed.Verb) {
+			let (
+				InitialFolders,
+				WorkSpaceConfigurationPath,
+				UserDataDir,
+				ExtensionsDir,
+				ExtensionDevelopmentPath,
+				Locale,
+				DisableExtensions,
+			) = match match crate::CLI::Run::Fn(Parsed.Verb) {
 				Ok(Each) => Each,
 
 				Err(Cause) => {
@@ -458,70 +461,74 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 					ExtensionDevelopmentPath,
 					Locale,
 					DisableExtensions,
-				} => (
-					Folder,
-					Workspace,
+				} => {
+					(
+						Folder,
+						Workspace,
+						UserDataDir,
+						ExtensionsDir,
+						ExtensionDevelopmentPath,
+						Locale,
+						DisableExtensions,
+					)
+				},
+			};
+
+			let WorkSpaceConfigurationPath =
+				WorkSpaceConfigurationPath.or(PositionalWorkspace);
+
+			// Publish the parsed launch overrides before state building or
+			// Tauri setup resolves any profile/extension/locale path.
+			// Environment-only launches leave every field unset and fall back
+			// to the existing environment keys in each consumer.
+			crate::CLI::LaunchOverrides::Set(
+				crate::CLI::LaunchOverrides::Struct {
 					UserDataDir,
 					ExtensionsDir,
 					ExtensionDevelopmentPath,
 					Locale,
 					DisableExtensions,
-				),
+				},
+			);
+
+			// ---------------------------------------------------------------------
+			// [Boot] [Route] Resolve the build-organization route record. An
+			// invalid combination is refused naming the field before any
+			// service starts.
+			// ---------------------------------------------------------------------
+			let Route = match crate::Route::Resolution::Resolve::Fn() {
+				Ok(Route) => Route,
+
+				Err(Cause) => {
+					dev_log!("lifecycle", "error: [Boot] [Route] {}", Cause);
+
+					eprintln!("{}", Cause);
+
+					crate::Binary::Host::SingleInstance::Lock::Release::Fn();
+
+					std::process::exit(2);
+				},
 			};
 
-		let WorkSpaceConfigurationPath =
-			WorkSpaceConfigurationPath.or(PositionalWorkspace);
+			// Publish the boot route so the unified core's runtime branch
+			// predicates read the same record the build-organization route
+			// uses.
+			crate::Route::Resolution::Active::Set(&Route);
 
-		// Publish the parsed launch overrides before state building or Tauri
-		// setup resolves any profile/extension/locale path. Environment-only
-		// launches leave every field unset and fall back to the existing
-		// environment keys in each consumer.
-		crate::CLI::LaunchOverrides::Set(crate::CLI::LaunchOverrides::Struct {
-			UserDataDir,
-			ExtensionsDir,
-			ExtensionDevelopmentPath,
-			Locale,
-			DisableExtensions,
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Route] {}",
+				crate::Route::Describe::Fn(&Route)
+			);
+
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Route] path={}",
+				crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
+			);
+
+			(InitialFolders, WorkSpaceConfigurationPath, Route)
 		});
-
-		// ---------------------------------------------------------------------
-		// [Boot] [Route] Resolve the build-organization route record. An
-		// invalid combination is refused naming the field before any
-		// service starts.
-		// ---------------------------------------------------------------------
-		let Route = match crate::Route::Resolution::Resolve::Fn() {
-			Ok(Route) => Route,
-
-			Err(Cause) => {
-				dev_log!("lifecycle", "error: [Boot] [Route] {}", Cause);
-
-				eprintln!("{}", Cause);
-
-				crate::Binary::Host::SingleInstance::Lock::Release::Fn();
-
-				std::process::exit(2);
-			},
-		};
-
-		// Publish the boot route so the unified core's runtime branch
-		// predicates read the same record the build-organization route
-		// uses.
-		crate::Route::Resolution::Active::Set(&Route);
-
-		dev_log!(
-			"lifecycle",
-			"[Boot] [Route] {}",
-			crate::Route::Describe::Fn(&Route)
-		);
-
-		dev_log!(
-			"lifecycle",
-			"[Boot] [Route] path={}",
-			crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
-		);
-
-		(InitialFolders, WorkSpaceConfigurationPath, Route)
-	});
 
 	Some(super::Outcome::Struct {
 		Runtime,

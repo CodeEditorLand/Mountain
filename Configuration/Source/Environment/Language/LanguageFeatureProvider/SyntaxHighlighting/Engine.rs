@@ -23,8 +23,8 @@ use Common::LanguageFeature::DTO::{
 };
 
 use super::{
-	Code,
 	CSS,
+	Code,
 	JSON,
 	Languages::{Language, LanguageOf},
 	Limits::MAX_SOURCE_BYTES,
@@ -33,8 +33,8 @@ use super::{
 	Python,
 	Shell,
 	Sink::Sink,
-	Theme,
 	TOML,
+	Theme,
 	YAML,
 };
 

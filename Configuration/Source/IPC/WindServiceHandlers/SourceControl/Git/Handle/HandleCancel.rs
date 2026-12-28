@@ -52,11 +52,17 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			) if Matched > 0 => {
 				dev_log!(
 					"git",
+
 					"[Git] cancel op={} matched={} queued={} already-cancelling={} pids={:?}",
+
 					OperationID,
+
 					Matched,
+
 					QueuedCancelled,
+
 					AlreadyCancelling,
+
 					PIDs
 				);
 
@@ -68,7 +74,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			_ => {
 				dev_log!(
 					"git",
+
 					"[Git] cancel op={} pid=<unknown>",
+
 					OperationID
 				);
 			},
@@ -122,7 +130,8 @@ fn KillPID(PID:u32) {
 	}
 }
 
+use serde_json::Value;
+
 #[cfg(not(feature = "ReactorGitProcess"))]
 use crate::IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID;
 use crate::dev_log;
-use serde_json::Value;

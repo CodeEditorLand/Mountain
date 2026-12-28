@@ -83,6 +83,7 @@
 
 				if (out.models.length) {
 					out.available = true;
+
 					out.via = "models";
 				}
 			} catch (e) {
@@ -175,11 +176,13 @@
 
 		if (!out.available && out.editors.length) {
 			out.available = true;
+
 			out.via = "editor-groups";
 		}
 
 		if (!out.available && out.active) {
 			out.available = true;
+
 			out.via = "code-editor-service";
 		}
 

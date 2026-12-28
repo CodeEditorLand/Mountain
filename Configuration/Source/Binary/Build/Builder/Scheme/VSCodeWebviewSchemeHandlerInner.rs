@@ -199,6 +199,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				},
 
 				Err(Error)
+
 					if Error.kind() == std::io::ErrorKind::NotFound => {},
 
 				Err(Error) => {
@@ -206,6 +207,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						"lifecycle",
 
 						"warn: [LandFix:VSCodeWebview] Failed to read {}: {}",
+
 						FilesystemPath.display(),
 
 						Error

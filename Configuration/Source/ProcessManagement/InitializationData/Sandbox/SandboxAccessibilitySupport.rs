@@ -53,8 +53,11 @@ fn Probe() -> bool {
 		let Succeeded = unsafe {
 			windows_sys::Win32::UI::WindowsAndMessaging::SystemParametersInfoW(
 				windows_sys::Win32::UI::WindowsAndMessaging::SPI_GETSCREENREADER,
+
 				0,
+
 				(&mut Enabled as *mut i32) as *mut core::ffi::c_void,
+
 				0,
 			)
 		};

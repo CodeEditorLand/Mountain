@@ -49,8 +49,8 @@ pub fn Fn() -> Result<Value, String> {
 				"socks": Endpoint("SOCKSProxy", "SOCKSPort", "SOCKSEnable"),
 			},
 			"staticRules": [],
-			"wpadDhcp": {},
 			"wpadDNS": {},
+			"wpadDhcp": {},
 		}))
 	}
 

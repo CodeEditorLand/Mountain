@@ -621,6 +621,6 @@ fn URIs(Arguments:&[Value]) -> Vec<String> {
 }
 
 use serde_json::{Value, json};
-use Store::Foundation::Vocabulary::IPC as IPC;
+use Store::Foundation::Vocabulary::IPC;
 
 use super::Command;

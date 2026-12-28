@@ -127,7 +127,8 @@
 //!   workbench's hover provider has no per-hover dispose (upstream's
 //!   `FinalizationRegistry` hook is commented out), so Sky never sends it.
 //! - `ComputeFullSyntaxHighlighting` is owned upstream by
-//!   `vs/workbench/api/browser/mainThreadLanguages.ts` (`ITextMateTokenizationService`
+//!   `vs/workbench/api/browser/mainThreadLanguages.ts`
+//!   (`ITextMateTokenizationService`
 //!   + `vscode-textmate`); Mountain no longer claims the
 //!   `computeFullSyntaxHighlighting`/`tokensAtPosition` effects. The retained
 //!   `SyntaxHighlighting` lexer module is not a TextMate engine and is not

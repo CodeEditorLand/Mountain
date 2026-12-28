@@ -19,6 +19,7 @@ pub enum BeginOutcome {
 	/// A new active item was created with `Generation`.
 	Started {
 		Generation:u64,
+
 		/// Whether the oldest active item was evicted to make room.
 		Evicted:bool,
 	},
@@ -56,6 +57,7 @@ pub enum EndOutcome {
 	/// The item ended; any pending coalesced update was flushed first.
 	Ended {
 		Generation:u64,
+
 		/// Whether a pending update was emitted before the end event.
 		Flushed:bool,
 	},

@@ -8,11 +8,11 @@
 //!   and hydrates the DTOs into a map keyed by extension id.
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
 //!   built-in paths under `ScanPaths`.
-//! - `MUST` skip cached non-builtin entries whose recorded absolute path is
-//!   not inside any current `ScanPaths` root: the pre-baked manifest also
-//!   records the build machine's user roots, and those must not leak into a
-//!   launch whose scan roots exclude them (for example a `Lodge` /
-//!   `--extensions-dir` isolated profile).
+//! - `MUST` skip cached non-builtin entries whose recorded absolute path is not
+//!   inside any current `ScanPaths` root: the pre-baked manifest also records
+//!   the build machine's user roots, and those must not leak into a launch
+//!   whose scan roots exclude them (for example a `Lodge` / `--extensions-dir`
+//!   isolated profile).
 //! - `MUST` carry the manifest's `enabledApiProposals` array onto every
 //!   hydrated description (an empty array when the manifest omits it or
 //!   declares `[]`) so the extension host's proposed-API gate receives the same

@@ -55,10 +55,10 @@
 //!   shared wire name is disambiguated by payload shape).
 //! - Routes `computeFullSyntaxHighlighting` and `tokensAtPosition` (with the
 //!   `$`-prefixed and `MainThreadLanguagesShape.*` aliases) to
-//!   `Languages::ComputeFullSyntaxHighlighting` and `Languages::TokensAtPosition`,
-//!   which await Sky's round-trip to the upstream workbench
-//!   `MainThreadLanguages`; they are explicit routes because the Track
-//!   `Languages` domain does not claim tokenization.
+//!   `Languages::ComputeFullSyntaxHighlighting` and
+//!   `Languages::TokensAtPosition`, which await Sky's round-trip to the
+//!   upstream workbench `MainThreadLanguages`; they are explicit routes because
+//!   the Track `Languages` domain does not claim tokenization.
 //! - Refuses a failed file-system, command, secret or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //! - Under `ReactorRPC`, every finished request is observed through
@@ -745,7 +745,8 @@ pub async fn Fn(
 		},
 
 		Enum::TokensAtPosition => {
-			Languages::TokensAtPosition::Fn(RequestID, Params, Environment).await
+			Languages::TokensAtPosition::Fn(RequestID, Params, Environment)
+				.await
 		},
 	});
 

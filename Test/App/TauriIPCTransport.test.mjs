@@ -20,13 +20,22 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 // Element/Mountain/Test/App -> Land root (four levels up).
-const RepoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const RepoRoot = join(
+	dirname(fileURLToPath(import.meta.url)),
+	"..",
+	"..",
+	"..",
+	"..",
+);
 const ScriptsDir = join(
 	RepoRoot,
 	"Dependency/Tauri/Dependency/Tauri/crates/tauri/scripts",
 );
 
-const ProcessFn = readFileSync(join(ScriptsDir, "process-ipc-message-fn.js"), "utf8");
+const ProcessFn = readFileSync(
+	join(ScriptsDir, "process-ipc-message-fn.js"),
+	"utf8",
+);
 const IPCSource = readFileSync(join(ScriptsDir, "ipc-protocol.js"), "utf8")
 	.replace("__RAW_process_ipc_message_fn__", () => ProcessFn)
 	.replace("__TEMPLATE_invoke_key__", () => JSON.stringify("invoke-key"))
@@ -216,9 +225,7 @@ test("D https uses postMessage directly for all commands", async () => {
 		Calls === 0 &&
 			E.Warnings.length === 0 &&
 			Posted.length === 2 &&
-			Posted.every(
-				(X) => X.options.customProtocolIpcBlocked === false,
-			),
+			Posted.every((X) => X.options.customProtocolIpcBlocked === false),
 	);
 });
 

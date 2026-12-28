@@ -18,35 +18,35 @@ const Land = join(Mountain, "..", "..");
 const Read = (RelativePath) => readFileSync(join(Land, RelativePath), "utf8");
 
 const Sources = {
-	CLIParse: Read(
-		"Element/Mountain/Configuration/Source/Binary/Initialize/CLIParse.rs",
-	),
 	CLIOutcome: Read(
 		"Element/Mountain/Configuration/Source/Binary/Initialize/CLIParse/Outcome.rs",
+	),
+	CLIParse: Read(
+		"Element/Mountain/Configuration/Source/Binary/Initialize/CLIParse.rs",
 	),
 	CLITest: Read(
 		"Element/Mountain/Configuration/Source/Binary/Initialize/CLIParse/Test.rs",
 	),
+	FolderQuery: Read(
+		"Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/FolderQuery.rs",
+	),
 	IsWorkspaceFile: Read(
 		"Element/Mountain/Configuration/Source/Binary/Initialize/CLIParse/IsWorkspaceFile.rs",
-	),
-	ParseWorkspaceFile: Read(
-		"Element/Mountain/Configuration/Source/Environment/Workspace/WorkspaceProvider/ParseWorkspaceFile.rs",
 	),
 	ParseRun: Read(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
 	),
+	ParseWorkspaceFile: Read(
+		"Element/Mountain/Configuration/Source/Environment/Workspace/WorkspaceProvider/ParseWorkspaceFile.rs",
+	),
 	Prepare: Read(
 		"Element/Mountain/Configuration/Source/Binary/Main/Entry/State/Prepare.rs",
 	),
-	FolderQuery: Read(
-		"Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/FolderQuery.rs",
+	WindConfiguration: Read(
+		"Element/Wind/Source/Function/Install/Function/ResolveConfiguration.ts",
 	),
 	WorkspaceName: Read(
 		"Element/Mountain/Configuration/Source/Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs",
-	),
-	WindConfiguration: Read(
-		"Element/Wind/Source/Function/Install/Function/ResolveConfiguration.ts",
 	),
 };
 
@@ -57,7 +57,10 @@ const Checks = [
 			assert.match(Sources.CLIParse, /IsWorkspaceFile::Fn/);
 			assert.match(Sources.CLIParse, /LoadWorkspace/);
 			assert.match(Sources.CLIParse, /ParseWorkspaceFile::Fn/);
-			assert.match(Sources.CLIParse, /WorkspaceFile:Some\(WorkspaceFile\)/);
+			assert.match(
+				Sources.CLIParse,
+				/WorkspaceFile:Some\(WorkspaceFile\)/,
+			);
 			assert.match(
 				Sources.CLIParse,
 				/WorkspaceFolders:Document\.Folders/,
@@ -129,9 +132,15 @@ const Checks = [
 	[
 		"Wind reads `?workspace=` and emits a multi-root `configPath` identifier",
 		() => {
-			assert.match(Sources.WindConfiguration, /SearchParams\.get\("workspace"\)/);
+			assert.match(
+				Sources.WindConfiguration,
+				/SearchParams\.get\("workspace"\)/,
+			);
 			assert.match(Sources.WindConfiguration, /configPath: WorkspaceURI/);
-			assert.match(Sources.WindConfiguration, /MultiRootWorkspace \?\? FolderWorkspace/);
+			assert.match(
+				Sources.WindConfiguration,
+				/MultiRootWorkspace \?\? FolderWorkspace/,
+			);
 			assert.match(
 				Sources.WindConfiguration,
 				/isInitialStartup: !FolderParam && !WorkspaceParam/,

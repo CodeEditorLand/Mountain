@@ -7,18 +7,20 @@
 async fn retains_bounded_console_lines_and_drops_on_unregister() {
 	use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 		DebugSessionEntry::Struct as DebugSessionEntry,
-		DebugState::{
-			MaxRetainedConsoleLines, Struct as DebugState,
-		},
+		DebugState::{MaxRetainedConsoleLines, Struct as DebugState},
 	};
 
 	let State = DebugState::default();
 
 	let Entry = DebugSessionEntry {
 		ChildPID:None,
+
 		DebugType:"node".to_string(),
+
 		SessionID:"bounded".to_string(),
+
 		SideCarIdentifier:"cocoon-main".to_string(),
+
 		StdinSender:None,
 	};
 
@@ -41,13 +43,17 @@ async fn retains_bounded_console_lines_and_drops_on_unregister() {
 		let Snapshot = State.AppendDebugConsole("bounded", "console", &Output);
 
 		#[cfg(feature = "ReactorDebug")]
-		let Snapshot = State.AppendDebugConsole("bounded", "console", &Output).await;
+		let Snapshot =
+			State.AppendDebugConsole("bounded", "console", &Output).await;
 
 		let Lines = Snapshot["lines"].as_array().expect("console lines");
 
 		assert_eq!(Lines.len(), (Index + 1).min(Max));
 
-		assert_eq!(Lines.last().unwrap()["output"], serde_json::json!(Index.to_string()));
+		assert_eq!(
+			Lines.last().unwrap()["output"],
+			serde_json::json!(Index.to_string())
+		);
 	}
 
 	let Snapshot = State.GetDebugConsole("bounded").expect("console snapshot");

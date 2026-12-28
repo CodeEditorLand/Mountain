@@ -187,6 +187,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// and split artifact reuse between variants that differ only in `Pack`
 	// (`debug-bundled` vs `debug-bundled-all`).
 	const OWNED:&[&str] = &["TierShim", "Trace", "Emit", "Pipe", "Capture"];
+
 	const DIAGNOSTIC:&[&str] = &["Bundle", "Compiler", "Pack", "Profile"];
 
 	for Key in Option_Env_Keys(&Root.join("Configuration/Source")) {

@@ -213,9 +213,11 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(Tables::COUNTS.FilenamePatterns, 26);
 
-			assert!(Tables::ALIASES.windows(2).all(|Pair| {
-				Pair[0].Alias < Pair[1].Alias
-			}));
+			assert!(
+				Tables::ALIASES
+					.windows(2)
+					.all(|Pair| { Pair[0].Alias < Pair[1].Alias })
+			);
 
 			assert!(
 				Tables::LANGUAGE_IDS

@@ -75,6 +75,7 @@ pub async fn Fn(
 		#[cfg(feature = "RouteWindow")]
 		crate::Binary::Build::Builder::WindowBuild::FolderQuery::SetInitialWorkspace(
 			Launch.WorkspaceFile.clone(),
+
 			Launch.Folders.first().cloned(),
 		);
 
@@ -83,7 +84,9 @@ pub async fn Fn(
 			// workspace identifier, memento path and extension-host init data
 			// all derive from the `.code-workspace` path.
 			#[cfg(not(feature = "ReactorWorkspaceState"))]
-			AppState.Workspace.SetConfigurationPath(Some(WorkspaceFile.clone()));
+			AppState
+				.Workspace
+				.SetConfigurationPath(Some(WorkspaceFile.clone()));
 
 			#[cfg(feature = "ReactorWorkspaceState")]
 			AppState
@@ -125,10 +128,7 @@ pub async fn Fn(
 				"lifecycle",
 				"[Boot] [Workspace] Seeded workspace '{}' from {} with {} \
 				 folder(s).",
-				Launch
-					.WorkspaceName
-					.as_deref()
-					.unwrap_or("Workspace"),
+				Launch.WorkspaceName.as_deref().unwrap_or("Workspace"),
 				WorkspaceFile.display(),
 				Launch.WorkspaceFolders.len()
 			);

@@ -19,7 +19,8 @@
 //! - Does not validate proposal names or extension identifiers; VS Code owns
 //!   that filtering when it builds its proposed-API map.
 
-/// Apply the frozen identity overlay while preserving the runtime API proposal grants.
+/// Apply the frozen identity overlay while preserving the runtime API proposal
+/// grants.
 pub(super) fn Resolve(
 	Product:Option<Value>,
 
@@ -37,9 +38,7 @@ pub(super) fn Resolve(
 		_ => Overlay,
 	};
 
-	if !Fields
-		.get("extensionEnabledApiProposals")
-		.is_some_and(Value::is_object)
+	if !Fields.get("extensionEnabledApiProposals").is_some_and(Value::is_object)
 	{
 		Fields.insert("extensionEnabledApiProposals".to_string(), json!({}));
 	}
@@ -61,12 +60,12 @@ mod Tests {
 	#[test]
 	fn preserves_runtime_extension_api_proposals() {
 		let Runtime = json!({
-			"nameShort": "stale",
-			"extensionsGallery": { "serviceUrl": "https://open-vsx.org/api" },
 			"extensionEnabledApiProposals": {
 				"vscode.git": ["workspaceFolderLocations", "workspaceTrust"],
 				"vscode.npm": ["terminalQuickFixProvider"]
-			}
+			},
+			"extensionsGallery": { "serviceUrl": "https://open-vsx.org/api" },
+			"nameShort": "stale"
 		});
 
 		let mut Overlay = Map::new();
@@ -101,12 +100,15 @@ mod Tests {
 
 		assert_eq!(Absent["extensionEnabledApiProposals"], json!({}));
 
-		let Missing = Resolve(Some(json!({ "nameShort": "FIDDEE" })), Map::new());
+		let Missing =
+			Resolve(Some(json!({ "nameShort": "FIDDEE" })), Map::new());
 
 		assert_eq!(Missing["extensionEnabledApiProposals"], json!({}));
 
 		let Invalid = Resolve(
-			Some(json!({ "extensionEnabledApiProposals": ["not", "an", "object"] })),
+			Some(
+				json!({ "extensionEnabledApiProposals": ["not", "an", "object"] }),
+			),
 			Map::new(),
 		);
 

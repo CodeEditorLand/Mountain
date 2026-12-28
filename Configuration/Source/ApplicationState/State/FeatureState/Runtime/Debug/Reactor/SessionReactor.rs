@@ -112,7 +112,8 @@ impl Reactor for SessionReactor {
 				let Removed = self.DebugSessions.remove(&session_id);
 
 				if Removed.is_some() {
-					// Drop the closed session's console buffer with the session.
+					// Drop the closed session's console buffer with the
+					// session.
 					let _ = self.DebugConsoles.remove(&session_id);
 
 					if self.ActiveDebugSessionID.as_deref()
@@ -247,7 +248,8 @@ impl Reactor for SessionReactor {
 
 				// Bound the per-session buffer: evict the oldest lines beyond
 				// the retention cap after every append.
-				let Max = super::super::DebugState::MaxRetainedConsoleLines::Value;
+				let Max =
+					super::super::DebugState::MaxRetainedConsoleLines::Value;
 
 				if Lines.len() > Max {
 					let Excess = Lines.len() - Max;

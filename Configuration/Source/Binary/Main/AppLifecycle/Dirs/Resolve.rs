@@ -241,17 +241,16 @@ pub fn Fn(
 				// untouched.
 				let Clean = crate::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC::Fn(&Current);
 
-				let Parsed = match serde_json::from_str::<serde_json::Value>(
-					&Clean,
-				) {
-					Ok(Parsed) => Some(Parsed),
+				let Parsed =
+					match serde_json::from_str::<serde_json::Value>(&Clean) {
+						Ok(Parsed) => Some(Parsed),
 
-					Err(_) if Current.trim().is_empty() => {
-						Some(serde_json::json!({}))
-					},
+						Err(_) if Current.trim().is_empty() => {
+							Some(serde_json::json!({}))
+						},
 
-					Err(_) => None,
-				};
+						Err(_) => None,
+					};
 
 				if let Some(mut Parsed) = Parsed {
 					if !Parsed.is_object() {

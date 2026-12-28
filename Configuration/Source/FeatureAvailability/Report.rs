@@ -31,12 +31,12 @@
 
 use std::collections::BTreeSet;
 
-use Common::Domain::FeatureAvailability::Availability::Availability;
-
-use Common::Domain::FeatureAvailability::Resolve;
+use Common::Domain::FeatureAvailability::{
+	Availability::Availability,
+	Resolve,
+};
 
 use super::Fallback;
-
 use crate::Generated_FeatureCore::ProfileSnapshot;
 
 /// Schema tag of the rendered availability report.
@@ -179,25 +179,38 @@ pub struct Report {
 pub fn Missing() -> Report {
 	Report {
 		Schema,
+
 		Profile:String::from("unknown"),
+
 		Base:String::new(),
+
 		Flavor:String::new(),
+
 		Shell:String::new(),
+
 		Workbench:String::new(),
+
 		ExtensionHost:String::new(),
+
 		Transport:String::new(),
+
 		Reactor:false,
+
 		CargoProfile:String::new(),
+
 		SelectedBy:"none",
+
 		Features:Vec::new(),
+
 		Capabilities:Vec::new(),
+
 		Fallbacks:Vec::new(),
-		Warnings:vec![
-			String::from(
-				"no generated feature snapshot matches this build; run \
+
+		Warnings:vec![String::from(
+			"no generated feature snapshot matches this build; run \
 				 `Maintain FeatureCore` to emit the FeatureCore manifest",
-			),
-		],
+		)],
+
 		Counts:Counts { Warnings:1, ..Counts::default() },
 	}
 }
@@ -370,9 +383,7 @@ pub fn Build_With(
 	}
 
 	for (Key, Value) in Profile.Capabilities {
-		if Capabilities
-			.iter()
-			.any(|Each| Each.Name == *Key || Each.ID == *Key)
+		if Capabilities.iter().any(|Each| Each.Name == *Key || Each.ID == *Key)
 		{
 			continue;
 		}
@@ -399,46 +410,69 @@ pub fn Build_With(
 
 		Warnings.push(format!(
 			"profile `{}`: ExtensionHost=GroveWASM is experimental/unavailable; no Grove WASM host is launched and extensions are disabled",
+
 			Profile.Name
 		));
 	}
 
 	let Counts = Counts {
 		Features:Features.len(),
+
 		Enabled:Features.iter().filter(|Each| Each.Enabled).count(),
+
 		Reactor:Features
 			.iter()
 			.filter(|Each| Each.State == Availability::Reactor)
 			.count(),
+
 		Degraded:Features
 			.iter()
 			.filter(|Each| Each.State == Availability::Degraded)
 			.count(),
+
 		Unavailable:Features
 			.iter()
 			.filter(|Each| Each.State == Availability::Unavailable)
 			.count(),
+
 		Fallbacks:Fallbacks.len(),
+
 		Warnings:Warnings.len(),
+
 		Capabilities:Capabilities.len(),
 	};
 
 	Report {
 		Schema,
+
 		Profile:Profile.Name.to_string(),
+
 		Base:Profile.Base.to_string(),
+
 		Flavor:Profile.Flavor.to_string(),
+
 		Shell:Profile.Shell.to_string(),
+
 		Workbench:Profile.Workbench.to_string(),
+
 		ExtensionHost:Profile.ExtensionHost.to_string(),
+
 		Transport:Profile.Transport.to_string(),
+
 		Reactor:Profile.Reactor,
+
 		CargoProfile:Profile.CargoProfile.to_string(),
+
 		SelectedBy,
+
 		Features,
+
 		Capabilities,
+
 		Fallbacks,
+
 		Warnings,
+
 		Counts,
 	}
 }

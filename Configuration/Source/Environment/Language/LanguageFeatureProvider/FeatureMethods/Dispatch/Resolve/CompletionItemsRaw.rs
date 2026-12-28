@@ -30,7 +30,9 @@ pub(crate) async fn Fn(
 ) -> Result<Option<Value>, Error_Common::Enum> {
 	let Matching = crate::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProviders::Fn(
 		Environment,
+
 		&document_uri,
+
 		ProviderType::Enum::Completion,
 	)
 	.await?;
@@ -39,7 +41,7 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	}
 
-	let TaggedURI = json!({ "external": document_uri.to_string(), "$mid": 1 });
+	let TaggedURI = json!({ "$mid": 1, "external": document_uri.to_string() });
 
 	let WirePosition = super::super::super::Wire::Position::Fn(&position_dto);
 

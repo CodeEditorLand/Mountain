@@ -30,13 +30,16 @@
 pub(crate) fn Fn() -> bool {
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
-	let HasExtend = match std::env::var(ExtensionScan::Environment::ExtendEnvKey::Const) {
-		Ok(Extras) => Extras
-			.split(Hosted::Platform::Path_List_Separator::Const)
-			.any(|Candidate| !Candidate.trim().is_empty()),
+	let HasExtend =
+		match std::env::var(ExtensionScan::Environment::ExtendEnvKey::Const) {
+			Ok(Extras) => {
+				Extras
+					.split(Hosted::Platform::Path_List_Separator::Const)
+					.any(|Candidate| !Candidate.trim().is_empty())
+			},
 
-		Err(_) => false,
-	};
+			Err(_) => false,
+		};
 
 	Detect(
 		Overrides.ExtensionsDir.is_some(),
@@ -54,11 +57,17 @@ pub(crate) fn Fn() -> bool {
 /// Pure decision over already-resolved override signals.
 fn Detect(
 	HasExtensionsDirectory:bool,
+
 	HasExtensionDevelopmentPath:bool,
+
 	HasLodge:bool,
+
 	HasProbe:bool,
+
 	HasExtend:bool,
+
 	HasShip:bool,
+
 	SkipBuiltins:bool,
 ) -> bool {
 	HasExtensionsDirectory

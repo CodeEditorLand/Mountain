@@ -6,9 +6,9 @@
 //!   profile, base, flavor, reactor flag, selection source, feature/enabled/
 //!   reactor/degraded/unavailable/capability/warning counts, then one
 //!   `[LandFix:Feature] warning: <text>` line per report warning.
-//! - Emits one `mountain:feature:availability` OTel event carrying the
-//!   profile, base, flavor, reactor flag and counts when `Telemetry` and
-//!   debug assertions are both on.
+//! - Emits one `mountain:feature:availability` OTel event carrying the profile,
+//!   base, flavor, reactor flag and counts when `Telemetry` and debug
+//!   assertions are both on.
 //!
 //! ## Limits
 //!
@@ -64,7 +64,10 @@ pub fn Fn() {
 				("feature.profile", Report.Profile.as_str()),
 				("feature.base", Report.Base.as_str()),
 				("feature.flavor", Report.Flavor.as_str()),
-				("feature.reactor", if Report.Reactor { "true" } else { "false" }),
+				(
+					"feature.reactor",
+					if Report.Reactor { "true" } else { "false" },
+				),
 				("feature.count", Features.as_str()),
 				("feature.reactor_count", Reactor.as_str()),
 				("feature.degraded_count", Degraded.as_str()),

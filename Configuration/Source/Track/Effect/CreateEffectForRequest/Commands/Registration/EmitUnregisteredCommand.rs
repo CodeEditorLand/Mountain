@@ -44,7 +44,9 @@ mod Test {
 	#[test]
 	fn PayloadContainsUnregisteredCommand() {
 		let Value = Payload("smoketest.getExtensionHostPidAndBlock");
+
 		assert_eq!(Value["commandID"], "smoketest.getExtensionHostPidAndBlock");
+
 		assert_eq!(Value["id"], "smoketest.getExtensionHostPidAndBlock");
 	}
 }

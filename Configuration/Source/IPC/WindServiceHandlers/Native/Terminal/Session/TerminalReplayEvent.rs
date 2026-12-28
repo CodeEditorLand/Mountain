@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<TerminalState>, <Data>) -> Value`: returns the replay event object
-//!   `{ events: [{ cols, rows, data }], commands }` expected by VS Code's
+//! - `Fn(<TerminalState>, <Data>) -> Value`: returns the replay event object `{
+//!   events: [{ cols, rows, data }], commands }` expected by VS Code's
 //!   `BasePty.handleReplay` and `localPty.onProcessReplay`.
 //! - `Data` is the terminal's bounded raw PTY output buffer. Self-contained
 //!   Windows ConPTY screen-repaint blocks are stripped from the replay copy
@@ -22,22 +22,21 @@ pub(crate) fn Fn(Terminal:&TerminalStateDTO, Data:&[u8]) -> Value {
 	let ReplayData = StripRepaintBlocks(Data);
 
 	json!({
-		"events": [{
-			"cols": Terminal.Columns.max(1),
-			"rows": Terminal.Rows.max(1),
-			"data": String::from_utf8_lossy(&ReplayData),
-		}],
 		"commands": {
-			"isWindowsPty": cfg!(target_os = "windows"),
-			"hasRichCommandDetection": false,
 			"commands": [],
+			"hasRichCommandDetection": false,
+			"isWindowsPty": cfg!(target_os = "windows"),
 			"promptInputModel": Value::Null,
 		},
+		"events": [{
+			"cols": Terminal.Columns.max(1),
+			"data": String::from_utf8_lossy(&ReplayData),
+			"rows": Terminal.Rows.max(1),
+		}],
 	})
 }
 
 use serde_json::{Value, json};
 
 use super::StripRepaintBlocks::Fn as StripRepaintBlocks;
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;

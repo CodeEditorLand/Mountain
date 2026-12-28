@@ -2494,7 +2494,9 @@ pub async fn Fn(
 					if let Some(Fd) = FdValue.as_u64() {
 						RecordPendingFdConfigurationSave(
 							Fd,
+
 							PreviousText,
+
 							Target,
 						);
 					}
@@ -2511,10 +2513,13 @@ pub async fn Fn(
 
 				if let Some((PreviousText, Target)) =
 					TakePendingFdConfigurationSave(Fd)
+
 				{
 					NotifySavedConfiguration(
 						&RunTime.Environment,
+
 						&PreviousText,
+
 						&Target,
 					)
 					.await;

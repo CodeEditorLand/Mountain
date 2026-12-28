@@ -9,12 +9,12 @@
 //!   current directory, `absolute` uses the path verbatim, `relative` always
 //!   joins onto `BaseDir`, `search` resolves like `autoDetect`, and a
 //!   `file://` string passes through unchanged.
-//! - `Entries(BaseDir, Problems, AffectedURIs, IsOpen) ->
-//!   Vec<(Owner, Value)>`: groups the engine's problems by diagnostics owner
-//!   and resolved URI, keeps only URIs in `AffectedURIs` that satisfy each
-//!   problem's `applyTo` scope (`allDocuments`, `openDocuments`,
-//!   `closedDocuments` against `IsOpen`), de-duplicates identical markers per
-//!   owner/URI and returns `(owner, [[uri, markers], ...])` pairs ready for
+//! - `Entries(BaseDir, Problems, AffectedURIs, IsOpen) -> Vec<(Owner, Value)>`:
+//!   groups the engine's problems by diagnostics owner and resolved URI, keeps
+//!   only URIs in `AffectedURIs` that satisfy each problem's `applyTo` scope
+//!   (`allDocuments`, `openDocuments`, `closedDocuments` against `IsOpen`),
+//!   de-duplicates identical markers per owner/URI and returns `(owner, [[uri,
+//!   markers], ...])` pairs ready for
 //!   `Diagnostic::Manager::Trait::SetDiagnostics`.
 //! - `Removal(BaseDir, Removed, Owner, File, Location, Scope, IsOpen) ->
 //!   Option<(Owner, Value)>`: builds the empty-marker `SetDiagnostics` payload
@@ -38,7 +38,9 @@
 /// the owning matcher's `fileLocation`.
 pub(super) fn URIOf(
 	BaseDir:Option<&Path>,
+
 	File:&str,
+
 	FileLocation:super::super::ProblemMatchers::FileLocation::Enum,
 ) -> Option<String> {
 	let Text = File.trim();
@@ -80,9 +82,7 @@ pub(super) fn URIOf(
 
 		Location::Relative => Resolve(true)?,
 
-		Location::AutoDetect | Location::Search => {
-			Resolve(!Raw.is_absolute())?
-		},
+		Location::AutoDetect | Location::Search => Resolve(!Raw.is_absolute())?,
 	};
 
 	if !Absolute.is_absolute() {
@@ -207,9 +207,7 @@ pub(super) fn Removal(
 
 	Some((
 		Owner.to_string(),
-		Value::Array(
-			URIs.into_iter().map(|URI| json!([URI, []])).collect(),
-		),
+		Value::Array(URIs.into_iter().map(|URI| json!([URI, []])).collect()),
 	))
 }
 
@@ -240,7 +238,9 @@ mod Test {
 
 		let URI = URIOf(
 			None,
+
 			&File,
+
 			super::super::super::ProblemMatchers::FileLocation::Enum::AutoDetect,
 		)
 		.expect("absolute path resolves");
@@ -279,12 +279,7 @@ mod Test {
 
 		Affected.insert(URI.clone());
 
-		let Published = Entries(
-			None,
-			&Problems,
-			&Affected,
-			&|_| false,
-		);
+		let Published = Entries(None, &Problems, &Affected, &|_| false);
 
 		assert_eq!(Published.len(), 1);
 
@@ -302,48 +297,36 @@ mod Test {
 
 		assert_eq!(Array[0][1][0]["message"], json!("boom"));
 
-		assert!(Entries(
-			None,
-			&Problems,
-			&BBTreeSet::new(),
-			&|_| false,
-		)
-		.is_empty());
+		assert!(
+			Entries(None, &Problems, &BBTreeSet::new(), &|_| false,).is_empty()
+		);
 
-		// `openDocuments` publishes only when the URI is open; `closedDocuments`
-		// publishes only when it is not.
+		// `openDocuments` publishes only when the URI is open;
+		// `closedDocuments` publishes only when it is not.
 		let mut OpenOnly = Problems.clone();
+
 		OpenOnly[0].ApplyTo =
 			super::super::super::ProblemMatchers::ApplyTo::Enum::OpenDocuments;
-		assert!(Entries(
-			None,
-			&OpenOnly,
-			&Affected,
-			&|_| false,
-		)
-		.is_empty());
+
+		assert!(Entries(None, &OpenOnly, &Affected, &|_| false,).is_empty());
 
 		assert_eq!(
-			Entries(
-				None,
-				&OpenOnly,
-				&Affected,
-				&|Candidate| Candidate == URI,
-			)
-			.len(),
+			Entries(None, &OpenOnly, &Affected, &|Candidate| Candidate == URI,)
+				.len(),
 			1
 		);
 
 		let mut ClosedOnly = Problems.clone();
+
 		ClosedOnly[0].ApplyTo =
 			super::super::super::ProblemMatchers::ApplyTo::Enum::ClosedDocuments;
-		assert!(Entries(
-			None,
-			&ClosedOnly,
-			&Affected,
-			&|Candidate| Candidate == URI,
-		)
-		.is_empty());
+
+		assert!(
+			Entries(None, &ClosedOnly, &Affected, &|Candidate| {
+				Candidate == URI
+			},)
+			.is_empty()
+		);
 
 		// `relative` joins a relative captured path onto the base directory;
 		// `absolute` keeps an absolute path verbatim.
@@ -356,9 +339,14 @@ mod Test {
 		)
 		.expect("relative path resolves");
 
-		assert!(Relative.to_ascii_lowercase().contains("/land-task-workspace/src/main.rs"));
+		assert!(
+			Relative
+				.to_ascii_lowercase()
+				.contains("/land-task-workspace/src/main.rs")
+		);
 
-		let Other = std::env::temp_dir().join("land-task-other").join("main.rs");
+		let Other =
+			std::env::temp_dir().join("land-task-other").join("main.rs");
 
 		let Absolute = URIOf(
 			Some(&Workspace),
@@ -367,16 +355,24 @@ mod Test {
 		)
 		.expect("absolute path resolves");
 
-		assert!(Absolute.to_ascii_lowercase().contains("/land-task-other/main.rs"));
+		assert!(
+			Absolute.to_ascii_lowercase().contains("/land-task-other/main.rs")
+		);
 
 		// A removal payload clears every removed marker URI and honours scope.
 		let RemovalPayload = Removal(
 			None,
+
 			&Problems,
+
 			"probe",
+
 			None,
+
 			super::super::super::ProblemMatchers::FileLocation::Enum::AutoDetect,
+
 			super::super::super::ProblemMatchers::ApplyTo::Enum::AllDocuments,
+
 			&|_| false,
 		)
 		.expect("removal payload");

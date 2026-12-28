@@ -54,6 +54,7 @@ pub async fn Fn(
 		Error_Common::Enum::ConfigurationLoad {
 			Description:format!(
 				"Failed to resolve app data directory: {}",
+
 				Error
 			),
 		}
@@ -259,29 +260,23 @@ pub async fn Fn(
 		"version": Product("version", "ProductVersion"),
 	});
 
-	let mut UserEnvironment = env::vars().collect::<HashMap<_,_>>();
+	let mut UserEnvironment = env::vars().collect::<HashMap<_, _>>();
 
 	if crate::CLI::LaunchOverrides::Get().DisableExtensions {
-		UserEnvironment.insert("DisableExtensions".to_string(), "1".to_string());
+		UserEnvironment
+			.insert("DisableExtensions".to_string(), "1".to_string());
 	}
 
 	Ok(json!({
-		// During rapid startup/restart the "main" webview window may not
-		// exist yet; fall back to its known label instead of panicking.
-		"windowId": ApplicationHandle
-			.get_webview_window("main")
-			.map(|Window| Window.label().to_string())
-			.unwrap_or_else(|| "main".to_string()),
+		"VSCODE_CWD": M!(env::current_dir() |> Default).to_string_lossy(),
 
-		// Persistent machine ID loaded from or written to `machine-id.txt` in
-		// the app data directory.
-		"machineId": machine_id,
+		"accessibilitySupport": super::SandboxAccessibilitySupport::Fn(),
 
-		"sessionId": super::super::Identity::SessionID::Fn(),
+		"appHost": "desktop",
 
-		"logLevel": log::max_level() as i32,
+		"appLanguage": super::SandboxLanguage::Fn(ApplicationState.as_ref()),
 
-		"userEnv": UserEnvironment,
+		"appName": ApplicationHandle.package_info().name.clone(),
 
 		// `INativeWindowConfiguration.appRoot` - plain OS filesystem path.
 		// VS Code's `AbstractNativeEnvironmentService.appRoot` returns this
@@ -291,19 +286,21 @@ pub async fn Fn(
 		// every downstream `path.join` operate on a malformed base.
 		"appRoot": AppRootURI.to_string_lossy(),
 
-		"appName": ApplicationHandle.package_info().name.clone(),
-
 		"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveURIScheme::Fn(),
-
-		"appLanguage": super::SandboxLanguage::Fn(ApplicationState.as_ref()),
-
-		"appHost": "desktop",
-
-		"platform": Platform,
 
 		"arch": Arch,
 
-		"versions": Versions,
+		"autoDetectHighContrast": true,
+
+		"backupPath": BackupPath.to_string_lossy(),
+
+		// `ISandboxConfiguration.codeCachePath` - read without a null-guard
+		// by the bundled workbench's V8 code-cache loader.
+		"codeCachePath": AppDataDir.join("code-cache").to_string_lossy(),
+
+		"colorScheme": { "dark": false, "highContrast": false },
+
+		"devDeviceId": "",
 
 		"execPath": M!(env::current_exe() |> Default).to_string_lossy(),
 
@@ -312,32 +309,32 @@ pub async fn Fn(
 		// both require a real filesystem path, not a `file://` URL string.
 		"homeDir": HomeDir.to_string_lossy(),
 
-		"tmpDir": TmpDir.to_string_lossy(),
+		"isInitialStartup": false,
 
-		"userDataDir": AppDataDir.to_string_lossy(),
+		"isPortable": false,
 
-		"backupPath": BackupPath.to_string_lossy(),
+		"logLevel": log::max_level() as i32,
+
+		"loggers": [],
 
 		"logsPath": LogsPath.to_string_lossy(),
 
-		// `ISandboxConfiguration.codeCachePath` - read without a null-guard
-		// by the bundled workbench's V8 code-cache loader.
-		"codeCachePath": AppDataDir.join("code-cache").to_string_lossy(),
+		// Persistent machine ID loaded from or written to `machine-id.txt` in
+		// the app data directory.
+		"machineId": machine_id,
+
+		"mainPID": std::process::id(),
+
+		"nls": NLSSection,
+
+		"os": OSSection,
 
 		// Required non-optional fields in INativeWindowConfiguration.
 		// Missing these causes crashes in NativeWorkbenchEnvironmentService getters
 		// that access them without null-checks.
 		"perfMarks": [],
 
-		"colorScheme": { "dark": false, "highContrast": false },
-
-		"loggers": [],
-
-		"mainPID": std::process::id(),
-
-		"os": OSSection,
-
-		"nls": NLSSection,
+		"platform": Platform,
 
 		// Pre-built above to keep this json! call under the macro recursion
 		// limit.
@@ -369,21 +366,26 @@ pub async fn Fn(
 		None => IdentitySection.clone(),
 	}),
 
-		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
-
-		"VSCODE_CWD": M!(env::current_dir() |> Default).to_string_lossy(),
-
 		// Pre-built outside json! to avoid macro recursion limit (see above).
 		"profiles": ProfilesSection,
+
+		"resourcesPath": M!(PathResolver.resource_dir() |> Default).to_string_lossy(),
+
+		"sessionId": super::super::Identity::SessionID::Fn(),
 
 		// Required non-optional fields added defensively to avoid future
 		// workbench crashes on properties accessed without null-checks.
 		"sqmId": "",
-		"devDeviceId": "",
-		"isPortable": false,
-		"autoDetectHighContrast": true,
-		"accessibilitySupport": super::SandboxAccessibilitySupport::Fn(),
-		"isInitialStartup": false,
+		"tmpDir": TmpDir.to_string_lossy(),
+		"userDataDir": AppDataDir.to_string_lossy(),
+		"userEnv": UserEnvironment,
+		"versions": Versions,
+		// During rapid startup/restart the "main" webview window may not
+		// exist yet; fall back to its known label instead of panicking.
+		"windowId": ApplicationHandle
+			.get_webview_window("main")
+			.map(|Window| Window.label().to_string())
+			.unwrap_or_else(|| "main".to_string()),
 	}))
 }
 

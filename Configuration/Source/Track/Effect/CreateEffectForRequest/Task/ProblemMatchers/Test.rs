@@ -950,18 +950,15 @@ fn ParsesFileLocationAndApplyTo() {
 
 	assert_eq!(Engine.Problems().len(), 1);
 
-	assert_eq!(
-		Engine.Problems()[0].FileLocation,
-		FileLocation::Enum::Relative
-	);
+	assert_eq!(Engine.Problems()[0].FileLocation, FileLocation::Enum::Relative);
 
 	assert_eq!(Engine.Problems()[0].ApplyTo, ApplyTo::Enum::OpenDocuments);
 
 	// `base` inheritance carries both settings; an inline override wins.
 	let Inherited = ResolveAll(
 		&[json!({
-			"base": "scoped",
 			"applyTo": "closedDocuments",
+			"base": "scoped",
 			"owner": "inherited-scope"
 		})],
 		"workspace",
@@ -973,9 +970,9 @@ fn ParsesFileLocationAndApplyTo() {
 
 	let Contributions = Contributions::FromContributes(&[json!({
 		"problemMatchers": [{
-			"name": "scoped-base",
 			"applyTo": "openDocuments",
 			"fileLocation": "absolute",
+			"name": "scoped-base",
 			"pattern": {
 				"column": 3,
 				"file": 1,
@@ -988,8 +985,8 @@ fn ParsesFileLocationAndApplyTo() {
 
 	let Inherited = ResolveAllWith(
 		&[json!({
-			"base": "scoped-base",
 			"applyTo": "closedDocuments",
+			"base": "scoped-base",
 			"owner": "inherited-scope"
 		})],
 		"workspace",
@@ -1022,11 +1019,17 @@ fn ParsesFileLocationAndApplyTo() {
 
 	assert_eq!(Defaults[0].ApplyTo, ApplyTo::Enum::AllDocuments);
 
-	assert_eq!(FileLocation::Enum::FromText("search"), Some(FileLocation::Enum::Search));
+	assert_eq!(
+		FileLocation::Enum::FromText("search"),
+		Some(FileLocation::Enum::Search)
+	);
 
 	assert_eq!(FileLocation::Enum::FromText("AutoDetect"), None);
 
-	assert_eq!(ApplyTo::Enum::FromText("openDocuments"), Some(ApplyTo::Enum::OpenDocuments));
+	assert_eq!(
+		ApplyTo::Enum::FromText("openDocuments"),
+		Some(ApplyTo::Enum::OpenDocuments)
+	);
 
 	assert_eq!(ApplyTo::Enum::FromText("ALL"), None);
 }
@@ -1040,8 +1043,8 @@ fn WatchingTransitionsCaptureFilesAndClearProblems() {
 		&[json!({
 			"background": {
 				"activeOnStart": false,
-				"beginsPattern": { "regexp": "^BEGIN(?: (\\S+))?$", "file": 1 },
-				"endsPattern": { "regexp": "^END(?: (\\S+))?$", "file": 1 }
+				"beginsPattern": { "file": 1, "regexp": "^BEGIN(?: (\\S+))?$" },
+				"endsPattern": { "file": 1, "regexp": "^END(?: (\\S+))?$" }
 			},
 			"fileLocation": "relative",
 			"owner": "watch-clean",

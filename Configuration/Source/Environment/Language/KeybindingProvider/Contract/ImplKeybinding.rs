@@ -23,6 +23,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -36,6 +37,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -485,6 +487,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}
@@ -550,6 +553,7 @@ impl Keybinding::Trait for MountainEnvironment {
 				Error_Common::Enum::ConfigurationLoad {
 					Description:format!(
 						"Cannot find app config dir: {}",
+
 						Error
 					),
 				}

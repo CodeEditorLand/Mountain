@@ -27,19 +27,24 @@ pub enum Command {
 	/// Retain `Payload` for provider `Handle`.
 	Record {
 		Handle:u32,
+
 		Payload:Value,
+
 		/// When `Some`, the command is rejected as stale unless the provider
 		/// exists with exactly this generation.
 		ExpectedGeneration:Option<u64>,
+
 		Reply:oneshot::Sender<RecordOutcome>,
 	},
 
 	/// Clear the retained log for provider `Handle`.
 	Forget {
 		Handle:u32,
+
 		/// When `Some`, the command is rejected as stale unless the provider
 		/// exists with exactly this generation (`0` matches an absent handle).
 		ExpectedGeneration:Option<u64>,
+
 		Reply:oneshot::Sender<ForgetOutcome>,
 	},
 

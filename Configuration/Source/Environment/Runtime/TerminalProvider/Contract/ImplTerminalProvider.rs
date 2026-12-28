@@ -316,9 +316,17 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// Terminal identity keys upstream's workbench adds before the pty
 		// host spawns the shell (`addTerminalEnvironmentKeys`). A
 		// GUI-launched Mountain inherits neither from its launcher.
-		SetEnvironmentVariable(&mut MergedEnvironment, "TERM_PROGRAM", "vscode");
+		SetEnvironmentVariable(
+			&mut MergedEnvironment,
+			"TERM_PROGRAM",
+			"vscode",
+		);
 
-		SetEnvironmentVariable(&mut MergedEnvironment, "COLORTERM", "truecolor");
+		SetEnvironmentVariable(
+			&mut MergedEnvironment,
+			"COLORTERM",
+			"truecolor",
+		);
 
 		// Apply every extension's registered EnvironmentVariableCollection
 		// mutations BEFORE shell integration so the integration's env
@@ -358,7 +366,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// user sees as two prompts on terminal startup. Give the shell a
 		// capable terminal type on Unix.
 		if !Hosted::Platform::Is_Windows::Const {
-			SetEnvironmentVariable(&mut MergedEnvironment, "TERM", "xterm-256color");
+			SetEnvironmentVariable(
+				&mut MergedEnvironment,
+				"TERM",
+				"xterm-256color",
+			);
 		}
 
 		// Apply shell integration injection (OSC 633 command tracking).

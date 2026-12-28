@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Data>) -> Vec<u8>`: removes self-contained Windows ConPTY
-//!   screen-repaint blocks from a replay copy. A block starts with
-//!   `ESC[?25l ESC[H` (hide cursor + home) and ends with `ESC[?25h`
-//!   (show cursor). Bytes outside blocks are preserved byte-for-byte.
+//!   screen-repaint blocks from a replay copy. A block starts with `ESC[?25l
+//!   ESC[H` (hide cursor + home) and ends with `ESC[?25h` (show cursor). Bytes
+//!   outside blocks are preserved byte-for-byte.
 //! - A block whose terminator is missing (truncated at the replay buffer cap)
 //!   drops the unterminated tail from its start marker.
 //! - A cursor-hide sequence not followed by `ESC[H` (for example the initial
@@ -27,9 +27,7 @@ pub(crate) fn Fn(Data:&[u8]) -> Vec<u8> {
 	let mut Index = 0usize;
 
 	while Index < Data.len() {
-		let Some(RelativeStart) =
-			FindBytes(&Data[Index..], HideAndHome)
-		else {
+		let Some(RelativeStart) = FindBytes(&Data[Index..], HideAndHome) else {
 			Clean.extend_from_slice(&Data[Index..]);
 
 			break;
@@ -63,9 +61,7 @@ fn FindBytes(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
 		return None;
 	}
 
-	Haystack
-		.windows(Needle.len())
-		.position(|Window| Window == Needle)
+	Haystack.windows(Needle.len()).position(|Window| Window == Needle)
 }
 
 #[cfg(test)]
@@ -73,18 +69,14 @@ mod Tests {
 	use super::Fn as StripRepaintBlocks;
 
 	fn Lines(Range:std::ops::RangeInclusive<u32>) -> String {
-		Range
-			.map(|Sequence| format!("PTY_REPLAY_SEQ:{Sequence}\r\n"))
-			.collect()
+		Range.map(|Sequence| format!("PTY_REPLAY_SEQ:{Sequence}\r\n")).collect()
 	}
 
 	fn Repaint(Range:std::ops::RangeInclusive<u32>) -> String {
 		let mut Block = String::from("\x1b[?25l\x1b[H");
 
 		for Sequence in Range {
-			Block.push_str(&format!(
-				"PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n"
-			));
+			Block.push_str(&format!("PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n"));
 		}
 
 		Block.push_str("\x1b[K\x1b[32;1H\x1b[?25h");
@@ -94,10 +86,8 @@ mod Tests {
 
 	#[test]
 	fn PlainOutputIsUnchanged() {
-		let Original = format!(
-			"\x1b[?9001h\x1b[?25l\x1b[m\x1b[K\r\n{}",
-			Lines(0..=100)
-		);
+		let Original =
+			format!("\x1b[?9001h\x1b[?25l\x1b[m\x1b[K\r\n{}", Lines(0..=100));
 
 		assert_eq!(
 			StripRepaintBlocks(Original.as_bytes()),
@@ -109,15 +99,11 @@ mod Tests {
 	fn CapturedConPTYRepaintBlockIsRemoved() {
 		let Original = format!("prompt\r\n{}", Lines(0..=99));
 
-		let Contaminated = format!(
-			"{Original}{}",
-			Repaint(69..=99)
-		);
+		let Contaminated = format!("{Original}{}", Repaint(69..=99));
 
-		let Cleaned = String::from_utf8(StripRepaintBlocks(
-			Contaminated.as_bytes(),
-		))
-		.expect("utf8");
+		let Cleaned =
+			String::from_utf8(StripRepaintBlocks(Contaminated.as_bytes()))
+				.expect("utf8");
 
 		assert_eq!(Cleaned, Original);
 	}
@@ -130,10 +116,8 @@ mod Tests {
 			Repaint(4..=6)
 		);
 
-		let Cleaned = String::from_utf8(StripRepaintBlocks(
-			Input.as_bytes(),
-		))
-		.expect("utf8");
+		let Cleaned = String::from_utf8(StripRepaintBlocks(Input.as_bytes()))
+			.expect("utf8");
 
 		assert_eq!(Cleaned, "before\r\nmiddle\r\ntail\r\n");
 	}
@@ -142,10 +126,7 @@ mod Tests {
 	fn UnterminatedRepaintTailIsDropped() {
 		let Input = b"before\r\n\x1b[?25l\x1b[Hpartial repaint without show";
 
-		assert_eq!(
-			StripRepaintBlocks(Input),
-			b"before\r\n".to_vec()
-		);
+		assert_eq!(StripRepaintBlocks(Input), b"before\r\n".to_vec());
 	}
 
 	#[test]

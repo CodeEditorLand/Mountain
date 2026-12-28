@@ -22,7 +22,13 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const RepoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const RepoRoot = join(
+	dirname(fileURLToPath(import.meta.url)),
+	"..",
+	"..",
+	"..",
+	"..",
+);
 
 const Read = (Relative) => readFileSync(join(RepoRoot, Relative), "utf8");
 
@@ -44,7 +50,10 @@ test("Mountain exposes an all-matching provider lookup for completion", () => {
 
 	assert.match(Matcher, /Provider\.ProviderType != feature_type/);
 
-	assert.match(Matcher, /Provider\.MatchesSelector\(document_uri\.as_str\(\), &LanguageID\)/);
+	assert.match(
+		Matcher,
+		/Provider\.MatchesSelector\(document_uri\.as_str\(\), &LanguageID\)/,
+	);
 
 	assert.match(Matcher, /Matching\.push\(Provider\.clone\(\)\)/);
 
@@ -162,7 +171,10 @@ test("Sky inflates the upstream compressed suggest result DTO", () => {
 
 	assert.match(ProviderBlock, /triggerKind: Context\?\.triggerKind \?\? 0/);
 
-	assert.match(ProviderBlock, /triggerCharacter: Context\?\.triggerCharacter/);
+	assert.match(
+		ProviderBlock,
+		/triggerCharacter: Context\?\.triggerCharacter/,
+	);
 });
 
 test("extended language-features probe reads compressed completion results", () => {

@@ -35,7 +35,12 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 
 	let Path = M!(Texted(Components, "path", ""));
 
-	Hosted::URL::Fs_Path::Fn_With(&Scheme, &Authority, &Path, KeepDriveLetterCasing)
+	Hosted::URL::Fs_Path::Fn_With(
+		&Scheme,
+		&Authority,
+		&Path,
+		KeepDriveLetterCasing,
+	)
 }
 
 /// Surface id constant.

@@ -175,9 +175,8 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 	std::fs::create_dir_all(&OtherExtension)
 		.expect("create other extension directory");
 
-	let SlashNormalise = |Path:&std::path::Path| {
-		Path.to_string_lossy().replace('\\', "/")
-	};
+	let SlashNormalise =
+		|Path:&std::path::Path| Path.to_string_lossy().replace('\\', "/");
 
 	let Cache = serde_json::json!({
 		"count": 3,
@@ -257,9 +256,8 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 
 	assert!(LoadedOther.contains_key("vscode.git"));
 
-	let Other = LoadedOther
-		.get("acme.other")
-		.expect("other user extension hydrated");
+	let Other =
+		LoadedOther.get("acme.other").expect("other user extension hydrated");
 
 	assert!(!Other.IsBuiltin);
 

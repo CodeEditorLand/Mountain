@@ -162,14 +162,8 @@ pub(super) static Const:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		),
 		("tokensAtPosition", Route::TokensAtPosition),
 		("$tokensAtPosition", Route::TokensAtPosition),
-		(
-			"MainThreadLanguagesShape.tokensAtPosition",
-			Route::TokensAtPosition,
-		),
-		(
-			"MainThreadLanguagesShape.$tokensAtPosition",
-			Route::TokensAtPosition,
-		),
+		("MainThreadLanguagesShape.tokensAtPosition", Route::TokensAtPosition),
+		("MainThreadLanguagesShape.$tokensAtPosition", Route::TokensAtPosition),
 	])
 });
 

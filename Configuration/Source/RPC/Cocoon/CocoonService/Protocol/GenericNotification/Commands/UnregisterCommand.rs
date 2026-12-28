@@ -6,7 +6,8 @@
 //!   `Params` (the sidecar defaults to `"cocoon-main"` when absent) and calls
 //!   `Environment.UnregisterCommand`.
 //! - Mirrors each successful unregistration to Sky on
-//!   `sky://command/unregister` through `Registration::EmitUnregisteredCommand`.
+//!   `sky://command/unregister` through
+//!   `Registration::EmitUnregisteredCommand`.
 //! - `MUST` default a missing or non-string `commandID` to the empty string and
 //!   a missing or empty `extensionId` to `"cocoon-main"` (mechanism: `Texted` +
 //!   `Or("")` + `SideCarOf`).
@@ -26,6 +27,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Ok(()) => {
 			crate::Track::Effect::CreateEffectForRequest::Commands::Registration::EmitUnregisteredCommand::Fn(
 				&Environment.ApplicationHandle,
+
 				&CommandID,
 			);
 		},

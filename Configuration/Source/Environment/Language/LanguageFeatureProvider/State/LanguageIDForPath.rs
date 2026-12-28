@@ -44,6 +44,7 @@ use crate::VSCode::workbench::services::languageDetection::browser::languageDete
 /// contributions and the generated built-in VS Code tables.
 pub(crate) fn Fn(
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
+
 	Path:&Path,
 ) -> String {
 	let Some(Filename) = Path.file_name().and_then(std::ffi::OsStr::to_str)
@@ -69,6 +70,7 @@ pub(crate) fn Fn(
 /// `Selection` in ascending extension-id order.
 fn Offer_Scanned(
 	Selection:&mut Selection,
+
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
 ) {
 	let _ = Scanned.ScannedExtensions.scan::<String, ()>(.., |_, Extension| {

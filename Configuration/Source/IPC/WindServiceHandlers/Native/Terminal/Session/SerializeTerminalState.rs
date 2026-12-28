@@ -79,12 +79,30 @@ pub async fn Fn(
 
 		let CWD = State.GetWorkingDirectory();
 
-		let Environment = State.EnvironmentVariables.clone().unwrap_or_default();
+		let Environment =
+			State.EnvironmentVariables.clone().unwrap_or_default();
 
 		let Nonce = State.ShellIntegrationNonce.clone();
 
 		Serialized.push(json!({
 			"id": TerminalID,
+			"processDetails": TerminalProcessDetails(&State, false, "", ""),
+			"processLaunchConfig": {
+				"env": Environment,
+				"executableEnv": {},
+				"options": {
+					"environmentVariableCollections": Value::Null,
+					"isScreenReaderOptimized": false,
+					"shellIntegration": {
+						"enabled": true,
+						"nonce": Nonce,
+						"suggestEnabled": false,
+					},
+					"windowsUseConptyDll": false,
+					"workspaceFolder": Value::Null,
+				},
+			},
+			"replayEvent": TerminalReplayEvent(&State, &ReplayBytes),
 			"shellLaunchConfig": {
 				"args": State.ShellArguments.clone(),
 				"cwd": CWD,
@@ -92,31 +110,14 @@ pub async fn Fn(
 				"executable": State.ShellPath.clone(),
 				"name": State.Name.clone(),
 			},
-			"processDetails": TerminalProcessDetails(&State, false, "", ""),
-			"processLaunchConfig": {
-				"env": Environment,
-				"executableEnv": {},
-				"options": {
-					"shellIntegration": {
-						"enabled": true,
-						"suggestEnabled": false,
-						"nonce": Nonce,
-					},
-					"windowsUseConptyDll": false,
-					"environmentVariableCollections": Value::Null,
-					"workspaceFolder": Value::Null,
-					"isScreenReaderOptimized": false,
-				},
-			},
-			"unicodeVersion": "11",
-			"replayEvent": TerminalReplayEvent(&State, &ReplayBytes),
 			"timestamp": NowMs,
+			"unicodeVersion": "11",
 		}));
 	}
 
 	let Serialized = serde_json::to_string(&json!({
-		"version": 1,
 		"state": Serialized,
+		"version": 1,
 	}))
 	.map_err(|Error| Error.to_string())?;
 
@@ -131,7 +132,6 @@ use super::{
 	TerminalProcessDetails::Fn as TerminalProcessDetails,
 	TerminalReplayEvent::Fn as TerminalReplayEvent,
 };
-
 use crate::{
 	Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal::Fn as IsExtensionTerminal,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

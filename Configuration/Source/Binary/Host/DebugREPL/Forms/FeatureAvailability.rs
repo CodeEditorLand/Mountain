@@ -27,9 +27,9 @@
 //!
 //! - The report is a process-lifetime snapshot of the generated manifest and
 //!   compiled gates; it is not recomputed on each query.
-//! - Telemetry emission for fallbacks is owned by `FeatureAvailability::Fallback`
-//!   and is compiled out without `Telemetry` plus debug assertions; this form
-//!   always answers.
+//! - Telemetry emission for fallbacks is owned by
+//!   `FeatureAvailability::Fallback` and is compiled out without `Telemetry`
+//!   plus debug assertions; this form always answers.
 
 /// Answers the `availability` / `capabilities` form.
 pub fn Fn() -> String {
@@ -38,78 +38,78 @@ pub fn Fn() -> String {
 	let Observed = crate::FeatureAvailability::Fallback::Ledger();
 
 	Reply::Ok(json!({
-		"schema": Report.Schema,
-		"profile": {
-			"name": Report.Profile,
-			"base": Report.Base,
-			"flavor": Report.Flavor,
-			"shell": Report.Shell,
-			"workbench": Report.Workbench,
-			"extension_host": Report.ExtensionHost,
-			"transport": Report.Transport,
-			"reactor": Report.Reactor,
-			"cargo_profile": Report.CargoProfile,
-			"selected_by": Report.SelectedBy,
-		},
-		"features": Report
-			.Features
-			.iter()
-			.map(|Each| {
-				json!({
-					"id": Each.ID,
-					"enabled": Each.Enabled,
-					"declared": Each.Declared.Key(),
-					"state": Each.State.Key(),
-					"strategy": Each.Strategy,
-					"implementation": Each.Implementation,
-					"reason": Each.Reason,
-					"reactor_compiled": Each.ReactorCompiled,
-					"non_reactor_compiled": Each.NonReactorCompiled,
-					"degraded": Each.Degraded,
-				})
-			})
-			.collect::<Vec<_>>(),
 		"capabilities": Report
 			.Capabilities
 			.iter()
 			.map(|Each| {
 				json!({
+					"default": Each.Default,
 					"id": Each.ID,
 					"name": Each.Name,
-					"value": Each.Value,
-					"default": Each.Default,
 					"strategy": Each.Strategy,
+					"value": Each.Value,
 				})
 			})
 			.collect::<Vec<_>>(),
+		"counts": {
+			"capabilities": Report.Counts.Capabilities,
+			"degraded": Report.Counts.Degraded,
+			"enabled": Report.Counts.Enabled,
+			"fallbacks": Report.Counts.Fallbacks,
+			"features": Report.Counts.Features,
+			"observed_fallbacks": Observed.len(),
+			"reactor": Report.Counts.Reactor,
+			"unavailable": Report.Counts.Unavailable,
+			"warnings": Report.Counts.Warnings,
+		},
 		"fallbacks": Report
 			.Fallbacks
 			.iter()
 			.map(Notice)
 			.collect::<Vec<_>>(),
+		"features": Report
+			.Features
+			.iter()
+			.map(|Each| {
+				json!({
+					"declared": Each.Declared.Key(),
+					"degraded": Each.Degraded,
+					"enabled": Each.Enabled,
+					"id": Each.ID,
+					"implementation": Each.Implementation,
+					"non_reactor_compiled": Each.NonReactorCompiled,
+					"reactor_compiled": Each.ReactorCompiled,
+					"reason": Each.Reason,
+					"state": Each.State.Key(),
+					"strategy": Each.Strategy,
+				})
+			})
+			.collect::<Vec<_>>(),
 		"observed_fallbacks": Observed.iter().map(Notice).collect::<Vec<_>>(),
-		"warnings": Report.Warnings,
-		"counts": {
-			"features": Report.Counts.Features,
-			"enabled": Report.Counts.Enabled,
-			"reactor": Report.Counts.Reactor,
-			"degraded": Report.Counts.Degraded,
-			"unavailable": Report.Counts.Unavailable,
-			"fallbacks": Report.Counts.Fallbacks,
-			"warnings": Report.Counts.Warnings,
-			"capabilities": Report.Counts.Capabilities,
-			"observed_fallbacks": Observed.len(),
+		"profile": {
+			"base": Report.Base,
+			"cargo_profile": Report.CargoProfile,
+			"extension_host": Report.ExtensionHost,
+			"flavor": Report.Flavor,
+			"name": Report.Profile,
+			"reactor": Report.Reactor,
+			"selected_by": Report.SelectedBy,
+			"shell": Report.Shell,
+			"transport": Report.Transport,
+			"workbench": Report.Workbench,
 		},
+		"schema": Report.Schema,
+		"warnings": Report.Warnings,
 	}))
 }
 
 /// Renders one fallback/degradation notice as JSON.
 fn Notice(Each:&crate::FeatureAvailability::Fallback::Notice) -> Value {
 	json!({
-		"feature": Each.Feature,
 		"declared": Each.Declared.Key(),
-		"runtime": Each.Runtime.Key(),
+		"feature": Each.Feature,
 		"reason": Each.Reason,
+		"runtime": Each.Runtime.Key(),
 	})
 }
 

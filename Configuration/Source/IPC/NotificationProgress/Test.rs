@@ -266,6 +266,7 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 
 	assert!(matches!(
 		&Events[0],
+
 		Event::ArmFlush { ID, Generation:1, After }
 			if ID == "progress-2" && *After == Duration::from_millis(16)
 	));
@@ -453,6 +454,7 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 
 	assert!(matches!(
 		&Events[0],
+
 		Event::Emit { Payload, Kind:EmitKind::Update, .. }
 			if Payload["id"] == json!("progress-4")
 				&& Payload["increment"] == json!(0.4)
@@ -460,12 +462,14 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 
 	assert!(matches!(
 		&Events[1],
+
 		Event::Emit { Payload, Kind:EmitKind::Expired, .. }
 			if Payload["id"] == json!("progress-4")
 	));
 
 	assert!(matches!(
 		&Events[2],
+
 		Event::Emit { Payload, Kind:EmitKind::Begin, .. }
 			if Payload["id"] == json!("progress-5")
 	));
@@ -508,6 +512,7 @@ async fn MaxActiveEvictsOldestWithEndEvent() {
 
 	assert!(matches!(
 		&Events[0],
+
 		Event::Emit { Payload, Kind:EmitKind::Evicted, .. }
 			if Payload["id"] == json!("a")
 	));
@@ -547,6 +552,7 @@ async fn CancelFlushesPendingAndRecordsHistory() {
 
 	assert!(matches!(
 		&Events[1],
+
 		Event::Emit { Payload, Kind:EmitKind::Cancelled, .. }
 			if Payload["id"] == json!("progress-6")
 	));
@@ -673,6 +679,7 @@ async fn RestartedIDFlushesAndEndsOldGeneration() {
 
 	assert!(matches!(
 		&Events[0],
+
 		Event::Emit { Payload, Kind:EmitKind::Update, .. }
 			if Payload["increment"] == json!(0.3)
 	));
@@ -681,6 +688,7 @@ async fn RestartedIDFlushesAndEndsOldGeneration() {
 
 	assert!(matches!(
 		&Events[2],
+
 		Event::Emit { Payload, Kind:EmitKind::Begin, .. }
 			if Payload["title"] == json!("Two")
 	));

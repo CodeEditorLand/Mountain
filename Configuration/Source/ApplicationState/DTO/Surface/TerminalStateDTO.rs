@@ -137,14 +137,10 @@ pub struct Struct {
 }
 
 /// Default terminal width when a launch carries no dimensions.
-pub(crate) fn DefaultColumns() -> u16 {
-	80
-}
+pub(crate) fn DefaultColumns() -> u16 { 80 }
 
 /// Default terminal height when a launch carries no dimensions.
-pub(crate) fn DefaultRows() -> u16 {
-	24
-}
+pub(crate) fn DefaultRows() -> u16 { 24 }
 
 pub mod PTYMasterHandle;
 

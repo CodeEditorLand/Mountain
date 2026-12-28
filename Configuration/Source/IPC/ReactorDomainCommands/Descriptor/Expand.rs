@@ -103,6 +103,7 @@ pub const fn All() -> [CommandDescriptor::Struct; ROW_COUNT] {
 /// `Channel`: `<namespace>.<verb>`, the channel wire with `:` spelled as `.`.
 pub const fn Capability_Valid(
 	Channel:Common::IPC::Channel::Enum,
+
 	Capability:&str,
 ) -> bool {
 	Validate::Capability_Valid(Channel, Capability)

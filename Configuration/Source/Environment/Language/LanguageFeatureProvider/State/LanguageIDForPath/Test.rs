@@ -12,6 +12,7 @@ use crate::ApplicationState::{
 /// array.
 fn Extension(
 	ID:&str,
+
 	Languages:serde_json::Value,
 ) -> ExtensionDescriptionStateDTO {
 	let mut Description = ExtensionDescriptionStateDTO::CreateMinimal(
@@ -55,9 +56,9 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 			"acme.one",
 			serde_json::json!([
 				{
-					"id": "acmeLang",
 					"extensions": [".acme", ".acme.md"],
 					"filenames": ["AcmeFile"],
+					"id": "acmeLang",
 				},
 			]),
 		)
@@ -67,7 +68,7 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 			&State,
 			"acme.two",
 			serde_json::json!([
-				{ "id": "other", "extensions": [".acme.md"] },
+				{ "extensions": [".acme.md"], "id": "other" },
 			]),
 		)
 		.await;
@@ -121,10 +122,10 @@ fn filename_patterns_and_priority_follow_vscode_rules() {
 			"acme.one",
 			serde_json::json!([
 				{
-					"id": "acmeLang",
 					"extensions": [".json", ".acme"],
-					"filenames": ["SpecialFile"],
 					"filenamePatterns": ["*.acme.json", "**/scanned/**/*.md"],
+					"filenames": ["SpecialFile"],
+					"id": "acmeLang",
 				},
 			]),
 		)

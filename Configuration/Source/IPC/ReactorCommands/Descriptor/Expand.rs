@@ -97,6 +97,7 @@ pub const fn All() -> [CommandDescriptor::Struct; ROW_COUNT] {
 /// `file:writeFile` → `file.write`.
 pub const fn Capability_Valid(
 	Channel:Common::IPC::Channel::Enum,
+
 	Capability:&str,
 ) -> bool {
 	match Channel {

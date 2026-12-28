@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<RequestID>, <Params>, <Environment>) -> Response<GenericResponse>`:
-//!   reads `source` and `languageId` from the positional Relay array
-//!   `[source, languageId]` or the named object, awaits Sky's
+//!   reads `source` and `languageId` from the positional Relay array `[source,
+//!   languageId]` or the named object, awaits Sky's
 //!   `sky://language/computeFullSyntaxHighlighting` round-trip, and replies
 //!   with Sky's `{ tokens, colorMap }` value verbatim.
 //! - `MUST` await the renderer reply and preserve the upstream result shape
@@ -17,8 +17,8 @@
 //!
 //! - Does not tokenize in Mountain; Sky runs the upstream workbench
 //!   `MainThreadLanguages.$computeFullSyntaxHighlighting`.
-//! - Waits up to the shared `SendUserInterfaceRequest` timeout; Cocoon's
-//!   Relay times out an unanswered extension call earlier.
+//! - Waits up to the shared `SendUserInterfaceRequest` timeout; Cocoon's Relay
+//!   times out an unanswered extension call earlier.
 
 /// Forwards one full-document syntax-highlighting request to Sky.
 pub async fn Fn(
@@ -35,15 +35,13 @@ pub async fn Fn(
 		super::super::Parameters::Field::Text::Fn(&Params, "languageId", 1);
 
 	let Payload = json!({
-		"source": Source,
 		"languageId": LanguageID,
+		"source": Source,
 	});
 
 	match SendUserInterfaceRequest(
 		Environment,
-
 		"sky://language/computeFullSyntaxHighlighting",
-
 		Payload,
 	)
 	.await
@@ -53,9 +51,7 @@ pub async fn Fn(
 				Some(Message) => {
 					super::super::FileSystem::Result::Err::Fn(
 						RequestID,
-
 						-32000,
-
 						format!(
 							"language.computeFullSyntaxHighlighting: {}",
 							Message
@@ -64,10 +60,7 @@ pub async fn Fn(
 				},
 
 				None => {
-					super::super::FileSystem::Result::Ok::Fn(
-						RequestID,
-						&Reply,
-					)
+					super::super::FileSystem::Result::Ok::Fn(RequestID, &Reply)
 				},
 			}
 		},
@@ -75,9 +68,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Result::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("language.computeFullSyntaxHighlighting: {}", Error),
 			)
 		},

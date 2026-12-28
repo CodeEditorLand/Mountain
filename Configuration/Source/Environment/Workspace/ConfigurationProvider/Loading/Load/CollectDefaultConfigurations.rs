@@ -42,7 +42,9 @@ pub(crate) fn Fn(
 
 		let configuration = M!(Let_Some(
 			M!(contributes |> Key("configuration")),
+
 			configuration,
+
 			{
 				return;
 			}
@@ -60,7 +62,9 @@ pub(crate) fn Fn(
 		for block in blocks {
 			let properties = M!(Let_Some(
 				M!(block |> Key("properties") |> Objected),
+
 				properties,
+
 				{
 					continue;
 				}
@@ -69,7 +73,9 @@ pub(crate) fn Fn(
 			for (DottedKey, Schema) in properties {
 				InsertDottedDefault(
 					&mut default_config,
+
 					DottedKey,
+
 					M!(Let_Some(M!(Schema |> Key("default")), default, {
 						continue;
 					}))
@@ -94,11 +100,13 @@ pub(crate) fn Fn(
 
 	#[cfg(feature = "ReactorExtensionState")]
 	{
-		application_state.Extension.ScannedExtensions.ScannedExtensions.Read(|Map| {
-			for Extension in Map.values() {
-				Collect(Extension.as_ref());
-			}
-		});
+		application_state.Extension.ScannedExtensions.ScannedExtensions.Read(
+			|Map| {
+				for Extension in Map.values() {
+					Collect(Extension.as_ref());
+				}
+			},
+		);
 	}
 
 	Ok(Value::Object(default_config))

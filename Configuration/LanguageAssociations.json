@@ -1,106 +1,99 @@
 {
-  "Schema": "Land.LanguageAssociationsSupplemental/1",
-  "Languages": [
-    {
-      "ID": "toml",
-      "Aliases": [
-        "TOML",
-        "toml"
-      ],
-      "Extensions": [
-        ".toml"
-      ],
-      "Filenames": [],
-      "FilenamePatterns": []
-    }
-  ],
-  "Aliases": [
-    {
-      "Alias": "cjs",
-      "Language": "javascript"
-    },
-    {
-      "Alias": "cc",
-      "Language": "cpp"
-    },
-    {
-      "Alias": "cs",
-      "Language": "csharp"
-    },
-    {
-      "Alias": "cxx",
-      "Language": "cpp"
-    },
-    {
-      "Alias": "golang",
-      "Language": "go"
-    },
-    {
-      "Alias": "h",
-      "Language": "c"
-    },
-    {
-      "Alias": "hh",
-      "Language": "cpp"
-    },
-    {
-      "Alias": "hpp",
-      "Language": "cpp"
-    },
-    {
-      "Alias": "hxx",
-      "Language": "cpp"
-    },
-    {
-      "Alias": "md",
-      "Language": "markdown"
-    },
-    {
-      "Alias": "mjs",
-      "Language": "javascript"
-    },
-    {
-      "Alias": "mysql",
-      "Language": "sql"
-    },
-    {
-      "Alias": "ndjson",
-      "Language": "jsonl"
-    },
-    {
-      "Alias": "pgsql",
-      "Language": "sql"
-    },
-    {
-      "Alias": "plist",
-      "Language": "xml"
-    },
-    {
-      "Alias": "plsql",
-      "Language": "sql"
-    },
-    {
-      "Alias": "shell",
-      "Language": "shellscript"
-    },
-    {
-      "Alias": "sqlite",
-      "Language": "sql"
-    },
-    {
-      "Alias": "svg",
-      "Language": "xml"
-    },
-    {
-      "Alias": "xslt",
-      "Language": "xml"
-    },
-    {
-      "Alias": "yml",
-      "Language": "yaml"
-    }
-  ],
-  "AlwaysIDs": [
-    "plaintext"
-  ]
+	"Schema": "Land.LanguageAssociationsSupplemental/1",
+	"Languages": [
+		{
+			"ID": "toml",
+			"Aliases": ["TOML", "toml"],
+			"Extensions": [".toml"],
+			"Filenames": [],
+			"FilenamePatterns": []
+		}
+	],
+	"Aliases": [
+		{
+			"Alias": "cjs",
+			"Language": "javascript"
+		},
+		{
+			"Alias": "cc",
+			"Language": "cpp"
+		},
+		{
+			"Alias": "cs",
+			"Language": "csharp"
+		},
+		{
+			"Alias": "cxx",
+			"Language": "cpp"
+		},
+		{
+			"Alias": "golang",
+			"Language": "go"
+		},
+		{
+			"Alias": "h",
+			"Language": "c"
+		},
+		{
+			"Alias": "hh",
+			"Language": "cpp"
+		},
+		{
+			"Alias": "hpp",
+			"Language": "cpp"
+		},
+		{
+			"Alias": "hxx",
+			"Language": "cpp"
+		},
+		{
+			"Alias": "md",
+			"Language": "markdown"
+		},
+		{
+			"Alias": "mjs",
+			"Language": "javascript"
+		},
+		{
+			"Alias": "mysql",
+			"Language": "sql"
+		},
+		{
+			"Alias": "ndjson",
+			"Language": "jsonl"
+		},
+		{
+			"Alias": "pgsql",
+			"Language": "sql"
+		},
+		{
+			"Alias": "plist",
+			"Language": "xml"
+		},
+		{
+			"Alias": "plsql",
+			"Language": "sql"
+		},
+		{
+			"Alias": "shell",
+			"Language": "shellscript"
+		},
+		{
+			"Alias": "sqlite",
+			"Language": "sql"
+		},
+		{
+			"Alias": "svg",
+			"Language": "xml"
+		},
+		{
+			"Alias": "xslt",
+			"Language": "xml"
+		},
+		{
+			"Alias": "yml",
+			"Language": "yaml"
+		}
+	],
+	"AlwaysIDs": ["plaintext"]
 }

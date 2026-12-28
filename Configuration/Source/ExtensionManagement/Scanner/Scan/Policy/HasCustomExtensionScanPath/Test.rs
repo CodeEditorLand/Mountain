@@ -3,9 +3,7 @@
 /// No launch override and no environment key keeps the default cache path.
 #[test]
 fn default_launch_has_no_custom_scan_path() {
-	assert!(!super::Detect(
-		false, false, false, false, false, false, false
-	));
+	assert!(!super::Detect(false, false, false, false, false, false, false));
 }
 
 /// Each individual override signal marks the launch as custom.

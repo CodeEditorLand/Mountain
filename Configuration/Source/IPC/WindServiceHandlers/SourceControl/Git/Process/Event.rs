@@ -41,8 +41,11 @@ pub enum Event {
 	/// The invocation settled with the applied terminal classification.
 	Completed {
 		Token:u64,
+
 		Generation:u64,
+
 		Terminal:TerminalOutcome,
+
 		PID:Option<u32>,
 	},
 

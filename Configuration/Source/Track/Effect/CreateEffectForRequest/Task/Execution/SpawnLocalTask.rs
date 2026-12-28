@@ -104,13 +104,8 @@ async fn MatchAndPublish(
 		return;
 	};
 
-	let IsOpen = |URI:&str| {
-		Environment
-			.ApplicationState
-			.Feature
-			.Documents
-			.Contains(URI)
-	};
+	let IsOpen =
+		|URI:&str| Environment.ApplicationState.Feature.Documents.Contains(URI);
 
 	for (Transition, Removed) in Cleanups {
 		// A begin without a captured file clears every previously published
@@ -132,17 +127,15 @@ async fn MatchAndPublish(
 			continue;
 		}
 
-		let Some((Owner, Entries)) =
-			super::TaskProblemDiagnostics::Removal(
-				BaseDir,
-				&Removed,
-				&Transition.Owner,
-				Transition.File.as_deref(),
-				Transition.FileLocation,
-				Transition.ApplyTo,
-				&IsOpen,
-			)
-		else {
+		let Some((Owner, Entries)) = super::TaskProblemDiagnostics::Removal(
+			BaseDir,
+			&Removed,
+			&Transition.Owner,
+			Transition.File.as_deref(),
+			Transition.FileLocation,
+			Transition.ApplyTo,
+			&IsOpen,
+		) else {
 			continue;
 		};
 
@@ -176,14 +169,12 @@ async fn MatchAndPublish(
 		return;
 	}
 
-	for (Owner, Entries) in
-		super::TaskProblemDiagnostics::Entries(
-			BaseDir,
-			&AllProblems,
-			&Affected,
-			&IsOpen,
-		)
-	{
+	for (Owner, Entries) in super::TaskProblemDiagnostics::Entries(
+		BaseDir,
+		&AllProblems,
+		&Affected,
+		&IsOpen,
+	) {
 		M!(Diagnostics.SetDiagnostics(Owner.clone(), Entries).await |> Best_Effort(|Error| crate::dev_log!(
 			"tasks",
 
@@ -869,10 +860,7 @@ pub(super) async fn Fn(
 use std::{
 	path::PathBuf,
 	process::Stdio,
-	sync::{
-		Arc,
-		Mutex,
-	},
+	sync::{Arc, Mutex},
 };
 
 use Common::{

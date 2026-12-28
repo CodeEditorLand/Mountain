@@ -105,9 +105,13 @@ impl Struct {
 
 		Self {
 			HasErrors:false,
+
 			Matchers,
+
 			Problems:Vec::new(),
+
 			States,
+
 			Transitions:Vec::new(),
 		}
 	}
@@ -164,8 +168,10 @@ impl Struct {
 			!Matches
 		});
 
-		self.HasErrors =
-			self.Problems.iter().any(|Problem| Problem.Severity == Severity::Enum::Error);
+		self.HasErrors = self
+			.Problems
+			.iter()
+			.any(|Problem| Problem.Severity == Severity::Enum::Error);
 
 		Removed
 	}

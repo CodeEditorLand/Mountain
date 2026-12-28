@@ -30,9 +30,13 @@ fn AllowedCommandsBinarySearchIsExact() {
 	}
 
 	assert!(!Is_Allowed_Command(""));
+
 	assert!(!Is_Allowed_Command("NotARealMountainCommand"));
+
 	assert!(!Is_Allowed_Command("Debugreplresult"));
+
 	assert!(!Is_Allowed_Command("DebugREPLResult "));
+
 	assert!(!Is_Allowed_Command("MountainIPCInvo"));
 }
 
@@ -53,8 +57,11 @@ fn GrantedPermissionsBinarySearchIsExact() {
 	}
 
 	assert!(!Is_Granted_Permission(""));
+
 	assert!(!Is_Granted_Permission("core:event:allow-emit "));
+
 	assert!(!Is_Granted_Permission("core:process:allow-exit"));
+
 	assert!(!Is_Granted_Permission("DEFAULT"));
 }
 
@@ -67,7 +74,9 @@ fn CspDirectiveLookupIsExact() {
 	}
 
 	assert_eq!(Csp_Directive(""), None);
+
 	assert_eq!(Csp_Directive("not-a-real-directive"), None);
+
 	assert_eq!(Csp_Directive("CONNECT-SRC"), None);
 }
 
@@ -75,13 +84,16 @@ fn CspDirectiveLookupIsExact() {
 #[test]
 fn CommandsCleanWhenStaticAndLiveAgree() {
 	let Static = ["Alpha", "Beta", "Gamma"];
+
 	let Live =
 		vec!["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()];
 
 	let Drift = Verify::Commands(&Static, &Live);
 
 	assert!(Drift.Is_Clean());
+
 	assert!(Drift.Missing_From_ACL.is_empty());
+
 	assert!(Drift.Extra_In_ACL.is_empty());
 }
 
@@ -90,12 +102,15 @@ fn CommandsCleanWhenStaticAndLiveAgree() {
 #[test]
 fn CommandsReportMissingAndExtra() {
 	let Static = ["Alpha", "Gamma"];
+
 	let Live = vec!["Beta".to_string(), "Gamma".to_string()];
 
 	let Drift = Verify::Commands(&Static, &Live);
 
 	assert!(!Drift.Is_Clean());
+
 	assert_eq!(Drift.Missing_From_ACL, vec!["Alpha".to_string()]);
+
 	assert_eq!(Drift.Extra_In_ACL, vec!["Beta".to_string()]);
 }
 
@@ -126,8 +141,11 @@ fn CspReportsValueAndMembershipDrift() {
 	let Mismatches = Verify::Csp(&Generated, &Drifted);
 
 	assert_eq!(Mismatches.len(), 3);
+
 	assert!(Mismatches.iter().any(|Row| Row.starts_with("connect-src:")));
+
 	assert!(Mismatches.iter().any(|Row| Row.starts_with("style-src:")));
+
 	assert!(Mismatches.iter().any(|Row| Row.starts_with("img-src:")));
 
 	// An absent embedded CSP reports every generated directive as missing.
@@ -141,15 +159,21 @@ fn DriftSummaryIsBounded() {
 
 	let Drift = Verify::Drift {
 		Missing_From_ACL:Many,
+
 		Extra_In_ACL:vec!["Extra".to_string()],
+
 		Missing_Feature_Commands:vec!["DebugREPLResult".to_string()],
+
 		Csp_Mismatches:vec!["script-src: differs".to_string()],
 	};
 
 	let Summary = Drift.Summary();
 
 	assert!(Summary.contains("(+8 more)"));
+
 	assert!(Summary.contains("Extra"));
+
 	assert!(Summary.contains("DebugREPLResult"));
+
 	assert!(Summary.contains("script-src: differs"));
 }

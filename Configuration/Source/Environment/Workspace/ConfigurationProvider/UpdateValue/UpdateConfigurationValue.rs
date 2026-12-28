@@ -68,6 +68,7 @@ pub(crate) async fn Fn(
 					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Could not resolve user config path: {}",
+
 							error
 						),
 					}
@@ -131,6 +132,7 @@ pub(crate) async fn Fn(
 
 			let Selected = super::super::Loading::FolderContainingResource(
 				&Folders,
+
 				overrides.Resource.as_ref(),
 			)
 			.or_else(|| Folders.first().cloned())
@@ -147,6 +149,7 @@ pub(crate) async fn Fn(
 					Error_Common::Enum::ConfigurationLoad {
 						Description:format!(
 							"Workspace folder URI is not a local path: {}",
+
 							Selected.URI
 						),
 					}
@@ -165,9 +168,13 @@ pub(crate) async fn Fn(
 			#[cfg(feature = "ReactorConfiguration")]
 			UpdateMemoryConfiguration::Fn(
 				Environment,
+
 				&key,
+
 				&value,
+
 				scope_to_language,
+
 				&mut LanguageOverride,
 			)
 			.await;
@@ -175,9 +182,13 @@ pub(crate) async fn Fn(
 			#[cfg(not(feature = "ReactorConfiguration"))]
 			UpdateMemoryConfiguration::Fn(
 				Environment,
+
 				&key,
+
 				&value,
+
 				scope_to_language,
+
 				&mut LanguageOverride,
 			);
 
@@ -188,6 +199,7 @@ pub(crate) async fn Fn(
 
 			dev_log!(
 				"config",
+
 				"[ConfigurationProvider] Memory target: stored in-memory \
 				 value for '{}'",
 				key
@@ -238,6 +250,7 @@ pub(crate) async fn Fn(
 				ArgumentName:"target".into(),
 				Reason:format!(
 					"Configuration target {:?} is read-only",
+
 					Target
 				),
 			});

@@ -359,6 +359,7 @@ impl Reactor for SCMReplayActor {
 
 							Outcome = RecordOutcome::Evicted {
 								Generation,
+
 								Dropped:Excess,
 							};
 

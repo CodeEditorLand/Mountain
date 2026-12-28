@@ -28,14 +28,20 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[
 			ArgSpec::Struct {
 				name:"source path",
+
 				source:ArgSource::Enum::Positional(0),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 			ArgSpec::Struct {
 				name:"target path",
+
 				source:ArgSource::Enum::Positional(1),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 		],
@@ -52,14 +58,20 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[
 			ArgSpec::Struct {
 				name:"source path",
+
 				source:ArgSource::Enum::Positional(0),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 			ArgSpec::Struct {
 				name:"target path",
+
 				source:ArgSource::Enum::Positional(1),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 		],
@@ -76,14 +88,20 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[
 			ArgSpec::Struct {
 				name:"file path",
+
 				source:ArgSource::Enum::Positional(0),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 			ArgSpec::Struct {
 				name:"recursive",
+
 				source:ArgSource::Enum::Field { index:1, key:"recursive" },
+
 				kind:ArgKind::Enum::Bool,
+
 				required:false,
 			},
 		],
@@ -99,8 +117,11 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[ArgSpec::Struct {
 			name:"file path",
+
 			source:ArgSource::Enum::Positional(0),
+
 			kind:ArgKind::Enum::Path,
+
 			required:true,
 		}],
 
@@ -115,8 +136,11 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[ArgSpec::Struct {
 			name:"directory path",
+
 			source:ArgSource::Enum::Positional(0),
+
 			kind:ArgKind::Enum::Path,
+
 			required:true,
 		}],
 
@@ -132,14 +156,20 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[
 			ArgSpec::Struct {
 				name:"source path",
+
 				source:ArgSource::Enum::Positional(0),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 			ArgSpec::Struct {
 				name:"target path",
+
 				source:ArgSource::Enum::Positional(1),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 		],
@@ -155,8 +185,11 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[ArgSpec::Struct {
 			name:"file path",
+
 			source:ArgSource::Enum::Positional(0),
+
 			kind:ArgKind::Enum::Path,
+
 			required:true,
 		}],
 
@@ -171,8 +204,11 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[ArgSpec::Struct {
 			name:"directory path",
+
 			source:ArgSource::Enum::Positional(0),
+
 			kind:ArgKind::Enum::Path,
+
 			required:true,
 		}],
 
@@ -187,8 +223,11 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[ArgSpec::Struct {
 			name:"path",
+
 			source:ArgSource::Enum::Positional(0),
+
 			kind:ArgKind::Enum::Path,
+
 			required:true,
 		}],
 
@@ -204,14 +243,20 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[
 			ArgSpec::Struct {
 				name:"source path",
+
 				source:ArgSource::Enum::Positional(0),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 			ArgSpec::Struct {
 				name:"target path",
+
 				source:ArgSource::Enum::Positional(1),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 		],
@@ -227,8 +272,11 @@ pub const ROWS:&[Row::Struct] = &[
 
 		args:&[ArgSpec::Struct {
 			name:"file path",
+
 			source:ArgSource::Enum::Positional(0),
+
 			kind:ArgKind::Enum::Path,
+
 			required:true,
 		}],
 
@@ -244,14 +292,20 @@ pub const ROWS:&[Row::Struct] = &[
 		args:&[
 			ArgSpec::Struct {
 				name:"file path",
+
 				source:ArgSource::Enum::Positional(0),
+
 				kind:ArgKind::Enum::Path,
+
 				required:true,
 			},
 			ArgSpec::Struct {
 				name:"file content",
+
 				source:ArgSource::Enum::Positional(1),
+
 				kind:ArgKind::Enum::Content,
+
 				required:true,
 			},
 		],

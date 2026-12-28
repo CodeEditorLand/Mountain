@@ -6,8 +6,8 @@
 //!   under any extension root registered by `ScanPathConfigure`
 //!   (`ExtensionScanPaths`).
 //! - `MUST` compare both the raw and canonicalised path against both the raw
-//!   and canonicalised registered roots, so Windows verbatim prefixes and
-//!   slash styles do not hide a match.
+//!   and canonicalised registered roots, so Windows verbatim prefixes and slash
+//!   styles do not hide a match.
 //!
 //! ## Limits
 //!
@@ -25,6 +25,7 @@
 /// Returns true when `PathToCheck` lies under a registered extension scan root.
 pub(crate) fn Fn(
 	ApplicationState:&ApplicationState,
+
 	PathToCheck:&Path,
 ) -> bool {
 	let Candidate = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
@@ -32,18 +33,15 @@ pub(crate) fn Fn(
 
 	let ScanPaths = ApplicationState.Extension.Registry.GetExtensionScanPaths();
 
-	ScanPaths
-		.iter()
-		.filter(|Root| !Root.as_os_str().is_empty())
-		.any(|Root| {
-			let ResolvedRoot = Cache::PathCanon::Canonicalize::Fn(Root)
-				.unwrap_or_else(|_| Root.clone());
+	ScanPaths.iter().filter(|Root| !Root.as_os_str().is_empty()).any(|Root| {
+		let ResolvedRoot = Cache::PathCanon::Canonicalize::Fn(Root)
+			.unwrap_or_else(|_| Root.clone());
 
-			Candidate.starts_with(&ResolvedRoot)
-				|| Candidate.starts_with(Root)
-				|| PathToCheck.starts_with(&ResolvedRoot)
-				|| PathToCheck.starts_with(Root)
-		})
+		Candidate.starts_with(&ResolvedRoot)
+			|| Candidate.starts_with(Root)
+			|| PathToCheck.starts_with(&ResolvedRoot)
+			|| PathToCheck.starts_with(Root)
+	})
 }
 
 use std::path::Path;

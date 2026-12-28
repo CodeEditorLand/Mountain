@@ -43,13 +43,9 @@ pub struct Struct {
 }
 
 /// Stores the first parsed launch override set for this process.
-pub fn Set(Overrides:Struct) {
-	let _ = Stored.set(Overrides);
-}
+pub fn Set(Overrides:Struct) { let _ = Stored.set(Overrides); }
 
 /// Returns the stored launch overrides, or defaults when none were parsed.
-pub fn Get() -> &'static Struct {
-	Stored.get_or_init(Struct::default)
-}
+pub fn Get() -> &'static Struct { Stored.get_or_init(Struct::default) }
 
 static Stored:std::sync::OnceLock<Struct> = std::sync::OnceLock::new();

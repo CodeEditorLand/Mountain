@@ -116,8 +116,8 @@ pub fn Fn<R:Runtime>(
 		},
 
 		// MainThreadStorageShape.$initializeExtensionStorage(shared,
-		// extensionId): returns only the extension's serialized memento state or
-		// null, and records the extension id as a shared-storage watcher.
+		// extensionId): returns only the extension's serialized memento state
+		// or null, and records the extension id as a shared-storage watcher.
 		"initializeExtensionStorage" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
@@ -153,8 +153,8 @@ pub fn Fn<R:Runtime>(
 		// MainThreadStorageShape.$setValue(shared, extensionId, value):
 		// stores only that extension's serialized memento map under its id,
 		// preserving every other storage entry. The global storage-change path
-		// emits the single `ExtHostStorage$acceptValue` notification for watched
-		// keys.
+		// emits the single `ExtHostStorage$acceptValue` notification for
+		// watched keys.
 		"setValue" => {
 			effect!(run_time, {
 				let provider:Arc<dyn Storage::Provider::Trait> =
@@ -186,7 +186,9 @@ pub fn Fn<R:Runtime>(
 				M!(provider
 					.UpdateStorageValue(
 						shared,
+
 						extension_id,
+
 						Some(Value::String(RawState)),
 					)
 					.await

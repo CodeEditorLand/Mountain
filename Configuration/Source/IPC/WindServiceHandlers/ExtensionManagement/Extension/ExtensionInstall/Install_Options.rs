@@ -177,7 +177,9 @@ pub(super) async fn Persist(
 	let _ =
 		crate::ExtensionManagement::Enablement::Metadata::Record::Merge_Profile::Fn(
 			&Key,
+
 			Fields,
+
 			ProfileLocation,
 		);
 
@@ -219,11 +221,11 @@ mod tests {
 
 		let Location = json!({
 			"$mid": 1,
-			"scheme": "vscode-userdata",
 			"authority": "",
+			"fragment": "",
 			"path": "/User/extensions.json",
 			"query": "",
-			"fragment": ""
+			"scheme": "vscode-userdata"
 		});
 
 		assert_eq!(
@@ -243,16 +245,16 @@ mod tests {
 	fn builds_gallery_metadata_from_options_and_existing() {
 		let Gallery = json!({
 			"identifier": { "id": "acme.hello", "uuid": "11111111-2222-3333-4444-555555555555" },
-			"publisherId": "acme-publisher",
-			"properties": { "isPreReleaseVersion": true }
+			"properties": { "isPreReleaseVersion": true },
+			"publisherId": "acme-publisher"
 		});
 
 		let Options = json!({
+			"isApplicationScoped": false,
+			"isMachineScoped": true,
 			"operation": 3,
 			"pinned": true,
-			"isMachineScoped": true,
-			"isApplicationScoped": false,
-			"profileLocation": { "scheme": "vscode-userdata", "path": "/User/extensions.json" }
+			"profileLocation": { "path": "/User/extensions.json", "scheme": "vscode-userdata" }
 		});
 
 		let Fields = Metadata(Some(&Options), Some(&Gallery), None, true);
@@ -285,11 +287,11 @@ mod tests {
 	fn preserves_existing_metadata_and_marks_local_installs() {
 		let Existing:ExtensionDescriptionStateDTO =
 			serde_json::from_value(json!({
-				"pinned": true,
-				"preRelease": true,
 				"hasPreReleaseVersion": true,
 				"isApplicationScoped": true,
-				"isMachineScoped": true
+				"isMachineScoped": true,
+				"pinned": true,
+				"preRelease": true
 			}))
 			.expect("minimal description");
 

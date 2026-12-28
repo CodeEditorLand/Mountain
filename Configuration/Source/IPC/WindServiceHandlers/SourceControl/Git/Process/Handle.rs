@@ -499,14 +499,23 @@ impl Worker {
 	async fn Run(self) {
 		let Worker {
 			Actor,
+
 			Token,
+
 			Generation,
+
 			OperationID,
+
 			Args,
+
 			CWD,
+
 			Deadline,
+
 			Timeout,
+
 			mut CancelRx,
+
 			Done,
 		} = self;
 
@@ -627,11 +636,17 @@ impl Worker {
 
 							dev_log!(
 								"git",
+
 								"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
+
 								OperationID,
+
 								Args.join(" "),
+
 								ExitCode,
+
 								Stdout.len(),
+
 								Stderr.len()
 							);
 
@@ -649,15 +664,21 @@ impl Worker {
 						Err(_) => {
 							dev_log!(
 								"git",
+
 								"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
+
 								OperationID,
+
 								Args.join(" "),
+
 								Timeout.as_secs()
 							);
 
 							let _ = Done.send(Err(format!(
 								"git exec timed out after {}s: git {}",
+
 								Timeout.as_secs(),
+
 								Args.join(" ")
 							)));
 

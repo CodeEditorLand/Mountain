@@ -20,8 +20,11 @@ pub fn Fn<R:Runtime>(
 
 				if !Handle.is_empty() {
 					let ExtensionID = ValueAt(&Parameters, 1);
+
 					let ID = KeyAt(&Parameters, 2);
+
 					let Metadata = ValueAt(&Parameters, 3);
+
 					let DynamicProps = ValueAt(&Parameters, 4);
 
 					crate::MainThreadWrite!(
@@ -1250,6 +1253,7 @@ pub fn Fn<R:Runtime>(
 
 				if !RequestID.is_empty() {
 					let ResolveID = ValueAt(&Parameters, 1);
+
 					let Resolved = ValueAt(&Parameters, 2);
 
 					crate::MainThreadWrite!(

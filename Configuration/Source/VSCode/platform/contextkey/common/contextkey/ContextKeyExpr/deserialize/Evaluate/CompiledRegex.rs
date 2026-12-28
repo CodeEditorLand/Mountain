@@ -23,7 +23,5 @@ pub(super) fn Fn(Pattern:&str, Flags:&str) -> Option<regex::Regex> {
 		format!("(?{}){}", Active, Pattern)
 	};
 
-	Hosted::Regex::Cache::Fn(&Source)
-		.ok()
-		.map(|Compiled| (*Compiled).clone())
+	Hosted::Regex::Cache::Fn(&Source).ok().map(|Compiled| (*Compiled).clone())
 }

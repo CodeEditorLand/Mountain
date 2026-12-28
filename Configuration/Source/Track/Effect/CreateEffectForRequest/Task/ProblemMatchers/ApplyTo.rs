@@ -52,7 +52,8 @@ impl Enum {
 		}
 	}
 
-	/// Whether a marker for `URI` may be published given the open-document test.
+	/// Whether a marker for `URI` may be published given the open-document
+	/// test.
 	pub fn Allows(self, URI:&str, IsOpen:&dyn Fn(&str) -> bool) -> bool {
 		match self {
 			Self::AllDocuments => true,

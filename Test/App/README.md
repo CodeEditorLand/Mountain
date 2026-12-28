@@ -6,18 +6,18 @@ WebView2 CDP and the DebugREPL line clients. They are explicit opt-in programs:
 no build, package lifecycle hook, default `Maintain Build` or `cargo test`
 invokes them, and they never build, launch, stop or reload the app themselves.
 
-| File                           | Role                                                                                                                                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FunctionalSmoke.mjs`          | Repeatable REPL + CDP functional smoke battery for a live Full+REPL debug package (boot, workbench, commands, workspace config, extensions, icons, theme, keybindings, editor, LSP, search, terminal, tasks, notifications, console errors, cleanup). |
-| `ReplClient.mjs`               | Line client for Mountain's in-process Rust DebugREPL over loopback TCP (`ping`, `state`, `call`, `eval`, `ui`, snapshots, `gates`, ...).                                                           |
-| `ReplClient.ps1`               | PowerShell wrapper for the same DebugREPL wire contract.                                                                                                                                           |
-| `TauriIPCTransport.test.mjs`   | Node built-in behavior test for the vendored Tauri `ipc-protocol.js` transport lifecycle (healthy/unloading/failing/HTTPS). Mountain owns runtime IPC; static script checks stay in `Maintain Tools TauriScripts`. |
+| File                         | Role                                                                                                                                                                                                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FunctionalSmoke.mjs`        | Repeatable REPL + CDP functional smoke battery for a live Full+REPL debug package (boot, workbench, commands, workspace config, extensions, icons, theme, keybindings, editor, LSP, search, terminal, tasks, notifications, console errors, cleanup). |
+| `ReplClient.mjs`             | Line client for Mountain's in-process Rust DebugREPL over loopback TCP (`ping`, `state`, `call`, `eval`, `ui`, snapshots, `gates`, ...).                                                                                                              |
+| `ReplClient.ps1`             | PowerShell wrapper for the same DebugREPL wire contract.                                                                                                                                                                                              |
+| `TauriIPCTransport.test.mjs` | Node built-in behavior test for the vendored Tauri `ipc-protocol.js` transport lifecycle (healthy/unloading/failing/HTTPS). Mountain owns runtime IPC; static script checks stay in `Maintain Tools TauriScripts`.                                    |
 
 ## Gates (all default off)
 
 - **DebugREPL** requires the `DebugREPL` Cargo feature at build time and
-  `DebugREPL=1` (+ optional `DebugREPLPort`, default 5051) at launch. Build
-  with the explicit feature list (for example
+  `DebugREPL=1` (+ optional `DebugREPLPort`, default 5051) at launch. Build with
+  the explicit feature list (for example
   `Maintain Build --Profile debug-bundled -- --features DebugREPL,RouteWindow,RouteIPC,RouteCocoon,DevLog --no-bundle`).
 - **CDP** requires the WebView2 remote-debugging endpoint (`CdpPort`, default
   9229). The functional smoke talks to an app that is already running; it does
@@ -52,8 +52,8 @@ the live REPL workspace folder, or `LAND_SMOKE_SCRATCH`, falling back to
 `<os.tmpdir()>/land-functional-smoke-scratch`.
 
 Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9229 --quick`
-runs the functional smoke. The native Rust test programs (including
-`ReplSmoke`, `FeatureGates`, `RouteSmoke`, `FirstLaunch`) are driven by
+runs the functional smoke. The native Rust test programs (including `ReplSmoke`,
+`FeatureGates`, `RouteSmoke`, `FirstLaunch`) are driven by
 `Element/Mountain/Test/Run.ps1` (`pnpm Test:Mountain -- -List`). The Tauri IPC
 transport behavior test needs no package: `pnpm Test:Mountain:IPC`
 (`node --test Element/Mountain/Test/App/TauriIPCTransport.test.mjs`).
@@ -61,22 +61,22 @@ transport behavior test needs no package: `pnpm Test:Mountain:IPC`
 ## Provenance
 
 The portable programs here were folded in from the external `land-app-testing`
-skill scripts (`functional-smoke.mjs`, `repl-client.mjs/.ps1`) so that
-Mountain owns its packaged-app test harness inside the Element. The skill copy
-is now a consumer/reference; the copies here are the repository-owned
-programs. They are standalone Node/PowerShell programs (Node built-ins only)
-that speak the DebugREPL wire protocol and raw CDP directly; the shared
-`Script/Test` lane engine runs staged upstream suites and never launches the
-app, so there is no duplicated lane logic here.
+skill scripts (`functional-smoke.mjs`, `repl-client.mjs/.ps1`) so that Mountain
+owns its packaged-app test harness inside the Element. The skill copy is now a
+consumer/reference; the copies here are the repository-owned programs. They are
+standalone Node/PowerShell programs (Node built-ins only) that speak the
+DebugREPL wire protocol and raw CDP directly; the shared `Script/Test` lane
+engine runs staged upstream suites and never launches the app, so there is no
+duplicated lane logic here.
 
-The no-focus/second-monitor launch helpers were briefly folded in the same
-way, but they encode one Windows desktop's monitor layout and personal focus
-policy. They were moved out of Land on 2026-12-27 to the external
+The no-focus/second-monitor launch helpers were briefly folded in the same way,
+but they encode one Windows desktop's monitor layout and personal focus policy.
+They were moved out of Land on 2026-12-27 to the external
 `CodeEditorLand/.notes/machine-specific/` workspace
 (`LaunchOnSecondMonitor.ps1`, `MoveWindowToSecondMonitor.ps1`); the skill
 compatibility copies under `~/.dsh/skills/land-app-testing/scripts/` remain.
 
 The legacy REPL-driven upstream test runner (`run-upstream-tests.mjs` in the
 skill) is superseded by the Rest-owned `Element/Rest/Test/Upstream/Run.mjs`
-(`--lane browser` with `LAND_TEST_BROWSER_MODE=tauri`, `LAND_REPL_PORT`) and
-was intentionally not duplicated here.
+(`--lane browser` with `LAND_TEST_BROWSER_MODE=tauri`, `LAND_REPL_PORT`) and was
+intentionally not duplicated here.

@@ -908,20 +908,22 @@ fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
 	);
 
 	assert!(!Syntax.join("Grammar.rs").exists());
+
 	assert!(!Syntax.join("Grammar").exists());
 
 	let Provider = Manifest.join(
 		"Configuration/Source/Environment/Language/LanguageFeatureProvider",
 	);
 
-	assert!(!Provider
-		.join("Methods/Status/ComputeFullSyntaxHighlightingImpl.rs")
-		.exists());
+	assert!(
+		!Provider
+			.join("Methods/Status/ComputeFullSyntaxHighlightingImpl.rs")
+			.exists()
+	);
 
-	let Registry = std::fs::read_to_string(
-		Provider.join("Contract/ImplRegistry.rs"),
-	)
-	.expect("read language registry impl");
+	let Registry =
+		std::fs::read_to_string(Provider.join("Contract/ImplRegistry.rs"))
+			.expect("read language registry impl");
 
 	assert!(!Registry.contains("fn ComputeFullSyntaxHighlighting("));
 
@@ -931,6 +933,7 @@ fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
 	.expect("read Languages effect");
 
 	assert!(!Effect.contains("\"computeFullSyntaxHighlighting\" =>"));
+
 	assert!(!Effect.contains("\"tokensAtPosition\" =>"));
 
 	// The pre-existing lexer language set is intact; grammar-only ids are no

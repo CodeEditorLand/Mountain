@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<State>) -> Value`: builds the `nls.availableLanguages` label map:
-//!   English, the resolved language when it is not English, and every locale
-//!   a registered localization bundle advertises
+//!   English, the resolved language when it is not English, and every locale a
+//!   registered localization bundle advertises
 //!   (`LocalizationProvider::RegisteredLocales::Fn`), one entry per locale id.
 //!
 //! ## Limits

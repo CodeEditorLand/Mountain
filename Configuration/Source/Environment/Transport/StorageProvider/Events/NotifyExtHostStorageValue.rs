@@ -82,5 +82,7 @@ use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-use crate::Environment::Transport::StorageProvider::WatchExtensionStorage;
-use crate::dev_log;
+use crate::{
+	Environment::Transport::StorageProvider::WatchExtensionStorage,
+	dev_log,
+};

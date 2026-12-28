@@ -85,6 +85,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [StateBuild] app_data_dir() unavailable ({}); skipping \
 				 write check",
 				Error

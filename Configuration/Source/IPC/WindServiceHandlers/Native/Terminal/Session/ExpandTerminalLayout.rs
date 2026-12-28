@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Layout>, <ActiveTerminals>, <WorkspaceID>, <WorkspaceName>) -> Value`:
-//!   turns the stored `{ tabs, background }` layout of terminal ids into the
-//!   `ITerminalsLayoutInfo` shape VS Code's `TerminalService` expects, with
-//!   one full `IProcessDetails` per live terminal and `isOrphan: true`.
+//! - `Fn(<Layout>, <ActiveTerminals>, <WorkspaceID>, <WorkspaceName>) ->
+//!   Value`: turns the stored `{ tabs, background }` layout of terminal ids
+//!   into the `ITerminalsLayoutInfo` shape VS Code's `TerminalService` expects,
+//!   with one full `IProcessDetails` per live terminal and `isOrphan: true`.
 //! - Resolves a stored id through the active terminal's `Identifier` or its
 //!   `RestoredFromID` (a revived terminal keeps the old layout id).
 //! - Drops terminals that no longer exist and tabs left empty, matching
@@ -36,27 +36,24 @@ pub(crate) fn Fn(
 		let ID = match Entry {
 			Value::Number(Number) => Number.as_u64(),
 
-			Value::Object(Object) => match Object.get("terminal") {
-				Some(Value::Number(Number)) => Number.as_u64(),
+			Value::Object(Object) => {
+				match Object.get("terminal") {
+					Some(Value::Number(Number)) => Number.as_u64(),
 
-				// Already-expanded layout: keep its process details as-is.
-				Some(Value::Object(_)) => {
-					return Object.get("terminal").cloned();
-				},
+					// Already-expanded layout: keep its process details as-is.
+					Some(Value::Object(_)) => {
+						return Object.get("terminal").cloned();
+					},
 
-				_ => None,
+					_ => None,
+				}
 			},
 
 			_ => None,
 		}?;
 
 		ByLayoutID.get(&ID).map(|Terminal| {
-			TerminalProcessDetails(
-				Terminal,
-				true,
-				WorkspaceID,
-				WorkspaceName,
-			)
+			TerminalProcessDetails(Terminal, true, WorkspaceID, WorkspaceName)
 		})
 	};
 
@@ -92,14 +89,12 @@ pub(crate) fn Fn(
 				.get("activePersistentProcessId")
 				.and_then(Value::as_u64)
 				.and_then(|OldID| {
-					ByLayoutID
-						.get(&OldID)
-						.map(|Terminal| Terminal.Identifier)
+					ByLayoutID.get(&OldID).map(|Terminal| Terminal.Identifier)
 				});
 
 			ExpandedTabs.push(json!({
-				"isActive": Tab.get("isActive").and_then(Value::as_bool).unwrap_or(false),
 				"activePersistentProcessId": ActivePersistentProcessID,
+				"isActive": Tab.get("isActive").and_then(Value::as_bool).unwrap_or(false),
 				"terminals": ExpandedTerminals,
 			}));
 		}
@@ -117,8 +112,8 @@ pub(crate) fn Fn(
 	}
 
 	json!({
-		"tabs": ExpandedTabs,
 		"background": ExpandedBackground,
+		"tabs": ExpandedTabs,
 	})
 }
 
@@ -127,5 +122,4 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 use super::TerminalProcessDetails::Fn as TerminalProcessDetails;
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;

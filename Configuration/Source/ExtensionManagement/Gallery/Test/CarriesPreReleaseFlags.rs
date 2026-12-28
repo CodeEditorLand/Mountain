@@ -6,10 +6,10 @@
 #[test]
 fn carries_pre_release_flags() {
 	let Entry = serde_json::json!({
-		"preRelease": true,
-		"engines": { "vscode": "^1.144.0" },
+		"averageRating": 4.5,
 		"downloadCount": 1,
-		"averageRating": 4.5
+		"engines": { "vscode": "^1.144.0" },
+		"preRelease": true
 	});
 
 	let Versions = vec![Version_Row::Fn(
@@ -42,8 +42,8 @@ fn carries_pre_release_flags() {
 	);
 
 	let Stable = serde_json::json!({
-		"preRelease": false,
-		"engines": { "vscode": "^1.93.0" }
+		"engines": { "vscode": "^1.93.0" },
+		"preRelease": false
 	});
 
 	let Stable_Versions = vec![Version_Row::Fn(

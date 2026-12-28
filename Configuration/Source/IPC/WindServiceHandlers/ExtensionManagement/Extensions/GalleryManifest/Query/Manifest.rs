@@ -64,19 +64,26 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	// archive read itself stays in this handler.
 	#[cfg(feature = "ReactorExtensionState")]
 	let VSIX = if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Enabled()
+
 	{
 		crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Bridge::Download(
 			&Identifier,
+
 			&Version,
+
 			&TargetPlatform,
+
 			&Options,
 		)
 		.await?
 	} else {
 		Gallery::API::Download::Download_With_Options::Fn(
 			&Identifier,
+
 			&Version,
+
 			&TargetPlatform,
+
 			&Options,
 		)
 		.await?

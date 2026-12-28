@@ -82,7 +82,9 @@ pub(crate) async fn Fn(
 
 	crate::ProcessManagement::InitializationData::Configuration::SendCocoonConfigurationChanged::Fn(
 		Environment,
+
 		Keys,
+
 		json!([]),
 	)
 	.await;

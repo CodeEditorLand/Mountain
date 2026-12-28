@@ -175,8 +175,11 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 	if let Some((WorkspaceFile, Document)) = ResolvedWorkspace {
 		return Outcome::Struct {
 			Folders:Vec::new(),
+
 			WorkspaceFile:Some(WorkspaceFile),
+
 			WorkspaceFolders:Document.Folders,
+
 			WorkspaceName:Some(Document.Name),
 		};
 	}
@@ -201,8 +204,11 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 
 	Outcome::Struct {
 		Folders,
+
 		WorkspaceFile:None,
+
 		WorkspaceFolders:Vec::new(),
+
 		WorkspaceName:None,
 	}
 }

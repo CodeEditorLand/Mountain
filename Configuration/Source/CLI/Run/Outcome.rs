@@ -4,8 +4,8 @@
 //!
 //! - `Enum`: `Launch { Folder, Workspace, UserDataDir, ExtensionsDir,
 //!   ExtensionDevelopmentPath, Locale, DisableExtensions }` carries the
-//!   explicit folders, the optional workspace file and the optional
-//!   VS Code-compatible launch overrides the boot path resolves.
+//!   explicit folders, the optional workspace file and the optional VS
+//!   Code-compatible launch overrides the boot path resolves.
 //! - `MUST` carry the folders and workspace file as owned values (mechanism:
 //!   `Vec<PathBuf>` / `Option<PathBuf>`).
 //!
@@ -33,7 +33,8 @@ pub enum Enum {
 		/// User-scope extensions root passed with `--extensions-dir`.
 		ExtensionsDir:Option<std::path::PathBuf>,
 
-		/// Development extensions root passed with `--extensionDevelopmentPath`.
+		/// Development extensions root passed with
+		/// `--extensionDevelopmentPath`.
 		ExtensionDevelopmentPath:Option<std::path::PathBuf>,
 
 		/// UI locale passed with `--locale`.

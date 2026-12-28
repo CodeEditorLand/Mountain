@@ -15,13 +15,16 @@ mod Tests {
 	#[test]
 	fn Declared_Size_Zero_Accepts_Any_Length() {
 		assert!(super::Fn(0, 0));
+
 		assert!(super::Fn(1234, 0));
 	}
 
 	#[test]
 	fn Declared_Size_Requires_Exact_Length() {
 		assert!(super::Fn(1234, 1234));
+
 		assert!(!super::Fn(1233, 1234));
+
 		assert!(!super::Fn(1235, 1234));
 	}
 }

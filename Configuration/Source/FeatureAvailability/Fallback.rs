@@ -46,16 +46,15 @@ pub struct Notice {
 /// Maximum number of retained fallback notices.
 pub const Capacity:usize = 64;
 
-static Ledger_State: LazyLock<Mutex<VecDeque<Notice>>> =
+static Ledger_State:LazyLock<Mutex<VecDeque<Notice>>> =
 	LazyLock::new(|| Mutex::new(VecDeque::new()));
 
 /// Records one fallback/degradation notice in the bounded ledger and emits
 /// the structured OTel counter and span.
 pub fn Record(Notice:&Notice) {
 	{
-		let mut Guard = Ledger_State
-			.lock()
-			.unwrap_or_else(Hosted::Poison::Recover::Fn);
+		let mut Guard =
+			Ledger_State.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 		if Guard.len() >= Capacity {
 			Guard.pop_front();
@@ -107,7 +106,10 @@ fn Emit(Notice:&Notice) {
 		&Attributes,
 	);
 
-	crate::Diagnostics::Emit::EmitEvent::Fn("mountain:feature:fallback", &Attributes);
+	crate::Diagnostics::Emit::EmitEvent::Fn(
+		"mountain:feature:fallback",
+		&Attributes,
+	);
 }
 
 /// Telemetry is compiled out without `Telemetry` plus debug assertions.

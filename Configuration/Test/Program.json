@@ -1,70 +1,73 @@
 {
-  "schema": "land.test.program.v1",
-  "element": "Mountain",
-  "description": "Element-local test execution programs owned by Mountain. They consume the build-time test artifact produced by Rest (land.test.build.rest) and never compile or transpile upstream TypeScript at runtime.",
-  "programs": [
-    {
-      "id": "land.test.run.mountain.rust",
-      "kind": "execute",
-      "owner": "Mountain",
-      "status": "owned",
-      "default": false,
-      "gate": "explicit cargo test invocation",
-      "description": "Mountain's native Rust test driver (Element/Mountain/Test targets: RouteSmoke, ReplSmoke, FeatureGates, FirstLaunch, ...).",
-      "command": "cargo test -p Mountain",
-      "inputs": ["Element/Mountain/Test/**", "Element/Mountain/Configuration/Source/**"],
-      "outputs": [],
-      "consumes": []
-    },
-    {
-      "id": "land.test.run.mountain.upstream.node",
-      "kind": "execute",
-      "owner": "Mountain",
-      "status": "owned",
-      "default": false,
-      "gate": "explicit runner invocation after a TestStage build",
-      "description": "Run the Node-applicable upstream modules listed by the built manifest in real Mocha on the newest numeric SideCar Node, using the staged runtime companion (src fixtures, test-only packages).",
-      "command": "node Script/Test/run.mjs --lane node",
-      "inputs": [
-        "out/vs/land-test/manifest.json",
-        "out/vs/land-test/test-build.json",
-        "out/vs/land-test/test-build.certificate.json",
-        "test-runtime.json"
-      ],
-      "outputs": [],
-      "consumes": {
-        "manifest": "out/vs/land-test/manifest.json",
-        "artifact": "out/vs/land-test/test-build.json",
-        "runtime": "test-runtime.json",
-        "schema": {"manifest": 2, "artifact": 1, "runtime": 1},
-        "reader": "Script/Test/lib/manifest.mjs + Script/Test/lib/node-lane.mjs"
-      }
-    },
-    {
-      "id": "land.test.run.mountain.upstream.browser",
-      "kind": "execute",
-      "owner": "Mountain",
-      "status": "owned",
-      "default": false,
-      "gate": "explicit runner invocation after a TestStage build",
-      "description": "Run the browser-applicable upstream modules listed by the built manifest in the real WebView/browser lane with the staged harness and import map.",
-      "command": "node Script/Test/run.mjs --lane browser",
-      "inputs": [
-        "out/vs/land-test/manifest.json",
-        "out/vs/land-test/test-build.json",
-        "out/vs/land-test/test-build.certificate.json",
-        "out/vs/land-test/harness.html",
-        "out/vs/land-test/runner.js",
-        "out/vs/land-test/vendor/**"
-      ],
-      "outputs": [],
-      "consumes": {
-        "manifest": "out/vs/land-test/manifest.json",
-        "artifact": "out/vs/land-test/test-build.json",
-        "runtime": "test-runtime.json",
-        "schema": {"manifest": 2, "artifact": 1, "runtime": 1},
-        "reader": "Script/Test/lib/manifest.mjs + Script/Test/lanes/browser.mjs"
-      }
-    }
-  ]
+	"schema": "land.test.program.v1",
+	"element": "Mountain",
+	"description": "Element-local test execution programs owned by Mountain. They consume the build-time test artifact produced by Rest (land.test.build.rest) and never compile or transpile upstream TypeScript at runtime.",
+	"programs": [
+		{
+			"id": "land.test.run.mountain.rust",
+			"kind": "execute",
+			"owner": "Mountain",
+			"status": "owned",
+			"default": false,
+			"gate": "explicit cargo test invocation",
+			"description": "Mountain's native Rust test driver (Element/Mountain/Test targets: RouteSmoke, ReplSmoke, FeatureGates, FirstLaunch, ...).",
+			"command": "cargo test -p Mountain",
+			"inputs": [
+				"Element/Mountain/Test/**",
+				"Element/Mountain/Configuration/Source/**"
+			],
+			"outputs": [],
+			"consumes": []
+		},
+		{
+			"id": "land.test.run.mountain.upstream.node",
+			"kind": "execute",
+			"owner": "Mountain",
+			"status": "owned",
+			"default": false,
+			"gate": "explicit runner invocation after a TestStage build",
+			"description": "Run the Node-applicable upstream modules listed by the built manifest in real Mocha on the newest numeric SideCar Node, using the staged runtime companion (src fixtures, test-only packages).",
+			"command": "node Script/Test/run.mjs --lane node",
+			"inputs": [
+				"out/vs/land-test/manifest.json",
+				"out/vs/land-test/test-build.json",
+				"out/vs/land-test/test-build.certificate.json",
+				"test-runtime.json"
+			],
+			"outputs": [],
+			"consumes": {
+				"manifest": "out/vs/land-test/manifest.json",
+				"artifact": "out/vs/land-test/test-build.json",
+				"runtime": "test-runtime.json",
+				"schema": { "manifest": 2, "artifact": 1, "runtime": 1 },
+				"reader": "Script/Test/lib/manifest.mjs + Script/Test/lib/node-lane.mjs"
+			}
+		},
+		{
+			"id": "land.test.run.mountain.upstream.browser",
+			"kind": "execute",
+			"owner": "Mountain",
+			"status": "owned",
+			"default": false,
+			"gate": "explicit runner invocation after a TestStage build",
+			"description": "Run the browser-applicable upstream modules listed by the built manifest in the real WebView/browser lane with the staged harness and import map.",
+			"command": "node Script/Test/run.mjs --lane browser",
+			"inputs": [
+				"out/vs/land-test/manifest.json",
+				"out/vs/land-test/test-build.json",
+				"out/vs/land-test/test-build.certificate.json",
+				"out/vs/land-test/harness.html",
+				"out/vs/land-test/runner.js",
+				"out/vs/land-test/vendor/**"
+			],
+			"outputs": [],
+			"consumes": {
+				"manifest": "out/vs/land-test/manifest.json",
+				"artifact": "out/vs/land-test/test-build.json",
+				"runtime": "test-runtime.json",
+				"schema": { "manifest": 2, "artifact": 1, "runtime": 1 },
+				"reader": "Script/Test/lib/manifest.mjs + Script/Test/lanes/browser.mjs"
+			}
+		}
+	]
 }

@@ -148,7 +148,9 @@ fn NormalizeCreateArguments(Arguments:&mut Vec<Value>) {
 /// conflicting values for one variable.
 fn InsertEnvironmentEntry(
 	Environment:&mut serde_json::Map<String, Value>,
+
 	Key:String,
+
 	Raw:Value,
 ) {
 	if Hosted::Platform::Is_Windows::Const {
@@ -228,7 +230,8 @@ mod NormalizeCreateArgumentsTests {
 	}
 
 	#[test]
-	fn NormalizeCreateArgumentsAppliesLaunchEnvironmentCaseInsensitivelyOnWindows() {
+	fn NormalizeCreateArgumentsAppliesLaunchEnvironmentCaseInsensitivelyOnWindows()
+	 {
 		let mut Arguments = vec![
 			json!({
 				"shellPath": "powershell.exe",

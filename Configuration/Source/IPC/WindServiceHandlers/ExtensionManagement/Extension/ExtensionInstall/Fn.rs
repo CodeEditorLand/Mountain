@@ -51,10 +51,13 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorExtensionState")]
 	let Outcome =
 		if crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Runtime::Runtime::Enabled()
+
 		{
 			match Proactor_Work(
 				ApplicationHandle.clone(),
+
 				Runtime.clone(),
+
 				Args.clone(),
 			) {
 				Some(Work) => {
@@ -500,6 +503,7 @@ pub(crate) async fn Commit_Install(
 
 		crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With::Fn(
 			Description,
+
 			&Persisted,
 		);
 	}

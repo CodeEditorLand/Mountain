@@ -18,7 +18,7 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Code, CSS, Languages::Language, Scan, Sink::Sink, Theme::Scope};
+use super::{CSS, Code, Languages::Language, Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as HTML (`IsHTML`) or XML.
 pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {

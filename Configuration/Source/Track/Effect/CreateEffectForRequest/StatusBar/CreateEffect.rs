@@ -52,7 +52,10 @@ pub fn Fn<R:Runtime>(
 
 				// Require a non-empty id so a missing id cannot silently
 				// target the wrong entry.
-				let id = IDOf::Fn(&Parameters, &["id", "entryID", "entryId", "handle"]);
+				let id = IDOf::Fn(
+					&Parameters,
+					&["id", "entryID", "entryId", "handle"],
+				);
 
 				if id.is_empty() {
 					return Err(
@@ -95,7 +98,10 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let provider:Arc<dyn Trait> = run_time.Environment.Require();
 
-				let id = IDOf::Fn(&Parameters, &["id", "entryID", "entryId", "handle"]);
+				let id = IDOf::Fn(
+					&Parameters,
+					&["id", "entryID", "entryId", "handle"],
+				);
 
 				if id.is_empty() {
 					return Err(
