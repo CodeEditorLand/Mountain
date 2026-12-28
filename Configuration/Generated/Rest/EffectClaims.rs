@@ -104,8 +104,6 @@ pub const Rows: &[(&str, &str, &str)] = &[
     ("Languages", "changeLanguage", "Exact"),
     ("Languages", "setLanguageStatus", "Exact"),
     ("Languages", "removeLanguageStatus", "Exact"),
-    ("Languages", "computeFullSyntaxHighlighting", "Exact"),
-    ("Languages", "tokensAtPosition", "Exact"),
     ("MainThread", "MainThreadEditorInsetsShape.postMessage", "Exact"),
     ("MainThread", "MainThreadEditorInsetsShape.setHtml", "Exact"),
     ("MainThread", "MainThreadEditorInsetsShape.setOptions", "Exact"),
@@ -934,8 +932,6 @@ pub fn Claims(Domain: &str) -> &'static [&'static str] {
                 "changeLanguage",
                 "setLanguageStatus",
                 "removeLanguageStatus",
-                "computeFullSyntaxHighlighting",
-                "tokensAtPosition",
             ]
         }
         "MainThread" => {
@@ -1829,8 +1825,6 @@ pub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {
                 ("changeLanguage", "Exact"),
                 ("setLanguageStatus", "Exact"),
                 ("removeLanguageStatus", "Exact"),
-                ("computeFullSyntaxHighlighting", "Exact"),
-                ("tokensAtPosition", "Exact"),
             ]
         }
         "MainThread" => {

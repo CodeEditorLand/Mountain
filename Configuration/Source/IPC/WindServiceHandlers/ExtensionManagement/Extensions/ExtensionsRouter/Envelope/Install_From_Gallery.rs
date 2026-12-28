@@ -3,8 +3,17 @@
 /// Download one gallery extension's VSIX and install it through the local
 /// VSIX path; answers the `ILocalExtension` envelope `ExtensionInstall`
 /// returns.
+///
+/// `Options` is the workbench's `InstallOptions` object (for
+/// `extensions:installFromGallery`) or the `options` field of one
+/// `extensions:installGalleryExtensions` item: it is forwarded as `Args[1]`
+/// so `ExtensionInstall::Commit_Install` can persist its metadata and echo
+/// its `profileLocation`/`operation` in the completed-install event. A
+/// non-object value is omitted.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) async fn Fn(
 	Extension:&Value,
+
+	Options:&Value,
 
 	ApplicationHandle:&tauri::AppHandle,
 
@@ -24,11 +33,19 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	// `ExtensionInstall` owns the gallery-identifier branch (including
 	// `properties.targetPlatform` selection), so hand it the original
-	// `IGalleryExtension` envelope rather than a pre-downloaded URI.
+	// `IGalleryExtension` envelope rather than a pre-downloaded URI. The
+	// options object travels as `Args[1]`, the slot `Commit_Install` reads
+	// `profileLocation` and `operation` from.
+	let mut InstallArgs:Vec<Value> = vec![Extension.clone()];
+
+	if Options.is_object() {
+		InstallArgs.push(Options.clone());
+	}
+
 	ExtensionInstall::Fn::Fn(
 		ApplicationHandle.clone(),
 		RunTime.clone(),
-		vec![Extension.clone()],
+		InstallArgs,
 	)
 	.await
 }

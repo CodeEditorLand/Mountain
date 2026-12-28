@@ -194,7 +194,14 @@ pub fn Fn(
 			let FilePath = AppDataDir.join(Path);
 
 			if !FilePath.exists() {
-				let _ = std::fs::write(&FilePath, DefaultContent);
+				if let Err(Error) = std::fs::write(&FilePath, DefaultContent) {
+					dev_log!(
+						"lifecycle",
+						"warn: [Lifecycle] [Dirs] Failed to write {}: {}",
+						FilePath.display(),
+						Error
+					);
+				}
 			}
 		}
 

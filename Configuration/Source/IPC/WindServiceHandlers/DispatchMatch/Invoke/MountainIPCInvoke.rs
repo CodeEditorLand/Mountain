@@ -1705,7 +1705,8 @@ pub async fn Fn(
 				})
 			},
 
-			// User data sync family: no account/provider configured.
+			// User data sync family: no provider/account configured; state-
+			// changing sync operations are refused, reads report empty state.
 			command
 				if command.starts_with("userDataSync:")
 

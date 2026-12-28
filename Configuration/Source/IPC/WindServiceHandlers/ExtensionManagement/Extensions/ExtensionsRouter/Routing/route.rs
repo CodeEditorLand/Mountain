@@ -826,13 +826,22 @@ pub(crate) async fn Fn(
 
 				match Reinstall_Download {
 					Ok(URI) => {
+						let mut InstallArgs:Vec<Value> = vec![URI];
+
+						if let Some(Options) = Arguments
+							.get(1)
+							.filter(|Each| Each.is_object())
+						{
+							InstallArgs.push(Options.clone());
+						}
+
 						Some(
 							ExtensionInstall::Fn::Fn(
 								ApplicationHandle.clone(),
 
 								RunTime.clone(),
 
-								vec![URI],
+								InstallArgs,
 							)
 							.await,
 						)
@@ -998,6 +1007,8 @@ pub(crate) async fn Fn(
 			"extensions:installFromGallery" => {
 				let Extension = Arguments.first().cloned().unwrap_or(Value::Null);
 
+				let Options = Arguments.get(1).cloned().unwrap_or(Value::Null);
+
 				dev_log!(
 					"extensions",
 
@@ -1006,7 +1017,7 @@ pub(crate) async fn Fn(
 					super::super::Identity::ID_From_Value::Fn(&Extension).unwrap_or_default()
 				);
 
-				match super::super::Envelope::Install_From_Gallery::Fn(&Extension, &ApplicationHandle, &RunTime).await {
+				match super::super::Envelope::Install_From_Gallery::Fn(&Extension, &Options, &ApplicationHandle, &RunTime).await {
 					Ok(Local) => Some(Ok(Local)),
 
 					Err(Why) => {
@@ -1041,15 +1052,17 @@ pub(crate) async fn Fn(
 					let Options =
 						Item.get("options").cloned().unwrap_or(Value::Null);
 
+					let Operation = Install_Options::Operation(Some(&Options));
+
 					let ProfileLocation = Options
 						.get("profileLocation")
 						.cloned()
 						.unwrap_or(Value::Null);
 
-					match super::super::Envelope::Install_From_Gallery::Fn(&Extension, &ApplicationHandle, &RunTime).await {
+					match super::super::Envelope::Install_From_Gallery::Fn(&Extension, &Options, &ApplicationHandle, &RunTime).await {
 						Ok(Local) => Results.push(json!({
 							"identifier": { "id": Identifier },
-							"operation": 2,
+							"operation": Operation,
 							"profileLocation": ProfileLocation,
 							"source": Extension,
 							"local": Local,
@@ -1070,7 +1083,7 @@ pub(crate) async fn Fn(
 							// object the workbench can wrap and display.
 							Results.push(json!({
 								"identifier": { "id": Identifier },
-								"operation": 2,
+								"operation": Operation,
 								"profileLocation": ProfileLocation,
 								"source": Extension,
 								"error": {
@@ -1100,13 +1113,18 @@ pub(crate) async fn Fn(
 						.cloned()
 						.unwrap_or_else(|| Item.clone());
 
+					// Forward the item's options (profileLocation) so the
+					// `sky://extensions/uninstalled` event carries the same
+					// profile the workbench's channel client filters on.
+					let Options = Item.get("options").cloned().unwrap_or(Value::Null);
+
 					if let Some(Identifier) = super::super::Identity::ID_From_Value::Fn(&Extension) {
 						if let Err(Why) = ExtensionUninstall::Fn(
 							ApplicationHandle.clone(),
 
 							RunTime.clone(),
 
-							vec![json!(Identifier)],
+							vec![json!(Identifier), Options],
 						)
 						.await
 						{
@@ -1478,6 +1496,28 @@ pub(crate) async fn Fn(
 
 				let Source = std::path::PathBuf::from(Location);
 
+				// `installFromLocation(location, profileLocation)` sends the
+				// profile URI as `Args[1]`, while an options object (if any)
+				// carries `profileLocation`/`operation`; normalise both to
+				// the options object `ExtensionInstall` reads.
+				let Options = match Arguments.get(1) {
+					Some(Value::Object(Fields))
+						if Fields.contains_key("profileLocation")
+							|| Fields.contains_key("operation") =>
+					{
+						Value::Object(Fields.clone())
+					},
+
+					Some(Value::Object(Fields))
+						if Fields.contains_key("scheme")
+							|| Fields.contains_key("path") =>
+					{
+						json!({ "profileLocation": Value::Object(Fields.clone()) })
+					},
+
+					_ => Value::Null,
+				};
+
 				match crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Directory_To_VSIX::Fn(&Source) {
 					Ok(URI) => {
 						Some(
@@ -1486,7 +1526,7 @@ pub(crate) async fn Fn(
 
 								RunTime.clone(),
 
-								vec![URI],
+								vec![URI, Options],
 							)
 							.await,
 						)
@@ -1513,6 +1553,7 @@ use crate::{
 			Extension::{
 				ExtensionGetManifest,
 				ExtensionInstall,
+				ExtensionInstall::Install_Options,
 				ExtensionUninstall,
 			},
 			Extensions::{

@@ -38,7 +38,14 @@ pub fn Fn() -> ClaimOutcome {
 	};
 
 	if let Some(Parent) = LockPath.parent() {
-		let _ = std::fs::create_dir_all(Parent);
+		if let Err(Error) = std::fs::create_dir_all(Parent) {
+			dev_log!(
+				"lifecycle",
+				"warn: [SingleInstance] lock directory creation failed for {}: {}",
+				Parent.display(),
+				Error
+			);
+		}
 	}
 
 	let Listener = match TcpListener::bind(("127.0.0.1", 0)) {

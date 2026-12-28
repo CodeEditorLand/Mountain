@@ -35,6 +35,9 @@ pub struct Signer {
 
 	/// Whether the signer certificate is inside its validity window now.
 	pub CertificateValid:bool,
+
+	/// Lowercase hex SHA-256 of the signer certificate's DER bytes.
+	pub CertificateSHA256:String,
 }
 
 /// One parsed DER tag-length-value.
@@ -558,6 +561,8 @@ pub fn Fn(
 				Issuer:Certificate.issuer().to_string(),
 
 				CertificateValid:Certificate.validity().is_valid(),
+
+				CertificateSHA256:Hosted::Digest::Bytes::Fn(Choice.Raw),
 			});
 
 			break;

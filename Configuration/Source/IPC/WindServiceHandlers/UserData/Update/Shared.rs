@@ -10,11 +10,13 @@
 //!   segments numerically, ignoring a leading `v` and a `-` pre-release suffix;
 //!   a segment with no leading digits compares as `0`.
 //! - `Platform_Asset(&[Value]) -> Option<(String, String)>`: returns the
-//!   lowercased name and URL of the first asset whose name contains a token for
-//!   this OS and architecture.
+//!   original-cased name and URL of the first installer asset whose name
+//!   contains a token for this OS and architecture; checksum and signature
+//!   sidecars (`*.sha256`, `*.sig`, `*.asc`) are skipped.
 //! - `Cache_Directory() -> PathBuf`: `~/.fiddee/cache/updates`.
 //! - `Download_Asset(&str, &str) -> Result<PathBuf, String>`: fetches the URL
-//!   whole and writes it into the cache, returning the file path.
+//!   whole, writes it to a hidden `.partial` sibling and renames it onto the
+//!   cache path, returning the file path.
 //! - `Cached_Installer() -> Option<PathBuf>`: the cached installer with the
 //!   highest version parsed from its file name (newest modification time breaks
 //!   ties); unversioned files are used only when no versioned file exists,
@@ -52,7 +54,8 @@
 //!   asset into the cache beside the installer so `Verify_Installer` can check
 //!   it at apply time; a release without that asset is only size-checked.
 //! - `Platform_Asset` matches by substring and takes the first hit; it does not
-//!   verify that the asset is a runnable installer.
+//!   verify that the asset is a runnable installer beyond skipping metadata
+//!   sidecars.
 //! - `Cached_Installer` parses versions from file names; a release asset whose
 //!   name carries no dotted version falls back to modification-time ordering.
 //!   Unreadable entries are ignored.
@@ -60,6 +63,9 @@
 //!   optional `<name>.sha256` sidecar. The GitHub release feed carries no
 //!   manifest checksum or signature, so a package without a sidecar is not
 //!   cryptographically verified.
+//! - `Cached_Installer` and `Verify_Installer` ignore `.partial` files left by
+//!   an interrupted download; a later download of the same asset name replaces
+//!   them.
 
 pub mod Contract;
 

@@ -4,32 +4,54 @@
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
 //!   user data sync family with the no-provider state:
-//!   - `userDataSync:_getInitialData` → `[0, [], null]`; `resolveContent` ack
-//!     `UserDataSync:ResolveContent`; `hasPreviouslySynced`/`hasLocalData` →
-//!     `false`; `accept`/`replace`/`reset`/`stop`/`pull`/`turnOn`/`turnOff` ack
-//!     `UserDataSync:<Method>`;
-//!   - `userDataSyncAccount:_getInitialData` ack
-//!     `UserDataSyncAccount:GetInitialData`; `getAccount` ack
-//!     `UserDataSyncAccount:GetAccount`;
-//!   - `userDataSyncStoreManagement:_getInitialData` ack
-//!     `UserDataSyncStoreManagement:GetInitialData`;
-//!   - `userDataAutoSync:triggerSync`/`turnOn`/`turnOff` ack
-//!     `UserDataAutoSync:<Method>`;
+//!   - `userDataSync:_getInitialData` → `["idle", [], null]` (the upstream
+//!     `SyncStatus` wire values are strings; `"idle"` with no conflicts and no
+//!     last sync time is the truthful no-provider state);
+//!   - `resolveContent` → `null`; `hasPreviouslySynced`/`hasLocalData` →
+//!     `false`;
+//!   - `accept`/`replace`/`reset`/`resetRemote`/`resetLocal`/
+//!     `cleanUpRemoteData`/`getRemoteActivityData`/`extractActivityData`/
+//!     `createManualSyncTask`/`pull`/`turnOn` → `Err` naming the method and
+//!     stating that no sync provider, store account or token exists, so nothing
+//!     was changed;
+//!   - `stop`/`turnOff` → ack `null` (idempotent no-op: no sync is running);
+//!   - `userDataSyncAccount:_getInitialData` → `null` (no signed-in account);
+//!     `updateAccount` → `Err`;
+//!   - `userDataSyncStoreManagement:_getInitialData` → `null`;
+//!     `switch`/`getPreviousUserDataSyncStore` → `Err`;
+//!   - `userDataAutoSync:triggerSync`/`turnOn` → `Err`; `turnOff` → ack;
 //!   - `userDataSyncMachines:getMachines` → `[]`; `addCurrentMachine`/
-//!     `removeCurrentMachine`/`renameMachine`/`setEnablements` ack
-//!     `UserDataSyncMachines:<Method>`;
+//!     `removeCurrentMachine`/`renameMachine`/`setEnablements` → `Err`;
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
-//!     `getMachineId` ack `IUserDataSyncResourceProviderService:GetMachineID`;
-//!     `resolveContent` ack
-//!     `IUserDataSyncResourceProviderService:ResolveContent`;
+//!     `getMachineId`/`resolveContent` → `null`;
 //!   - unknown commands under these prefixes return `None`.
 //! - `MUST` report the no-account/no-provider state rather than inventing sync
-//!   data or accounts.
+//!   data, accounts or machine registrations.
+//! - `MUST NOT` acknowledge a state-changing sync operation as success: a
+//!   provider-less host answers `Err` so the workbench surfaces a failure
+//!   instead of showing sync as enabled, merged or reset (mechanism: `Refuse`).
 //!
 //! ## Limits
 //!
-//! - Does not contact any sync store, sign in an account or persist machines.
+//! - Does not contact any sync store, sign in an account, persist machines or
+//!   keep sync state. Real sync needs a host for the upstream shared-process
+//!   services (`IUserDataSyncStoreService`, `IUserDataSyncAccountService`,
+//!   `IUserDataSyncService`, `IUserDataSyncMachinesService`,
+//!   `IUserDataAutoSyncService`, `IUserDataSyncResourceProviderService`) plus
+//!   an account token; Mountain has none of those yet.
+//! - The upstream `userDataSync` channel's `listen` events
+//!   (`onDidChangeStatus`, `onDidChangeConflicts`, `onDidChangeLocal`,
+//!   `onDidChangeLastSyncTime`, `onSyncErrors`, `onDidResetLocal`,
+//!   `onDidResetRemote`) are not emitted: no state ever changes here.
 //! - Arguments are ignored.
+
+/// Refuses a state-changing or sync operation that needs a provider.
+fn Refuse(Method:&str) -> Option<Result<Value, String>> {
+	Some(Err(format!(
+		"UserDataSync: {Method} is unavailable: Land has no sync provider, \
+		 store account or token, so nothing was changed"
+	)))
+}
 
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
 pub fn Route(
@@ -38,157 +60,69 @@ pub fn Route(
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {
-		"userDataSync:_getInitialData" => Some(Ok(json!([0, [], null]))),
+		"userDataSync:_getInitialData" => Some(Ok(json!(["idle", [], null]))),
 
-		"userDataSync:resolveContent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:ResolveContent",
-				),
-			))
-		},
+		"userDataSync:resolveContent" => Some(Ok(Value::Null)),
 
 		"userDataSync:hasPreviouslySynced" | "userDataSync:hasLocalData" => {
 			Some(Ok(json!(false)))
 		},
 
-		"userDataSync:accept" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:Accept",
-				),
-			))
+		"userDataSync:accept" => Refuse("accept"),
+
+		"userDataSync:replace" => Refuse("replace"),
+
+		"userDataSync:reset" => Refuse("reset"),
+
+		"userDataSync:resetRemote" => Refuse("resetRemote"),
+
+		"userDataSync:resetLocal" => Refuse("resetLocal"),
+
+		"userDataSync:cleanUpRemoteData" => Refuse("cleanUpRemoteData"),
+
+		"userDataSync:getRemoteActivityData" => Refuse("getRemoteActivityData"),
+
+		"userDataSync:extractActivityData" => Refuse("extractActivityData"),
+
+		"userDataSync:createManualSyncTask" => Refuse("createManualSyncTask"),
+
+		"userDataSync:pull" => Refuse("pull"),
+
+		"userDataSync:turnOn" => Refuse("turnOn"),
+
+		"userDataSync:stop" | "userDataSync:turnOff" => Some(Ok(Value::Null)),
+
+		"userDataSyncAccount:_getInitialData" => Some(Ok(Value::Null)),
+
+		"userDataSyncAccount:getAccount" => Some(Ok(Value::Null)),
+
+		"userDataSyncAccount:updateAccount" => Refuse("updateAccount"),
+
+		"userDataSyncStoreManagement:_getInitialData" => Some(Ok(Value::Null)),
+
+		"userDataSyncStoreManagement:switch" => Refuse("switch"),
+
+		"userDataSyncStoreManagement:getPreviousUserDataSyncStore" => {
+			Refuse("getPreviousUserDataSyncStore")
 		},
 
-		"userDataSync:replace" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:Replace",
-				),
-			))
-		},
+		"userDataAutoSync:triggerSync" => Refuse("triggerSync"),
 
-		"userDataSync:reset" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:Reset",
-				),
-			))
-		},
+		"userDataAutoSync:turnOn" => Refuse("turnOn"),
 
-		"userDataSync:stop" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:Stop",
-				),
-			))
-		},
-
-		"userDataSync:pull" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:Pull",
-				),
-			))
-		},
-
-		"userDataSync:turnOn" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:TurnOn",
-				),
-			))
-		},
-
-		"userDataSync:turnOff" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSync:TurnOff",
-				),
-			))
-		},
-
-		"userDataSyncAccount:_getInitialData" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncAccount:GetInitialData",
-				),
-			))
-		},
-
-		"userDataSyncAccount:getAccount" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncAccount:GetAccount",
-				),
-			))
-		},
-
-		"userDataSyncStoreManagement:_getInitialData" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncStoreManagement:GetInitialData",
-				),
-			))
-		},
-
-		"userDataAutoSync:triggerSync" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataAutoSync:TriggerSync",
-				),
-			))
-		},
-
-		"userDataAutoSync:turnOn" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataAutoSync:TurnOn",
-				),
-			))
-		},
-
-		"userDataAutoSync:turnOff" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataAutoSync:TurnOff",
-				),
-			))
-		},
+		"userDataAutoSync:turnOff" => Some(Ok(Value::Null)),
 
 		"userDataSyncMachines:getMachines" => Some(Ok(json!([]))),
 
-		"userDataSyncMachines:addCurrentMachine" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncMachines:AddCurrentMachine",
-				),
-			))
-		},
+		"userDataSyncMachines:addCurrentMachine" => Refuse("addCurrentMachine"),
 
 		"userDataSyncMachines:removeCurrentMachine" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncMachines:RemoveCurrentMachine",
-				),
-			))
+			Refuse("removeCurrentMachine")
 		},
 
-		"userDataSyncMachines:renameMachine" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncMachines:RenameMachine",
-				),
-			))
-		},
+		"userDataSyncMachines:renameMachine" => Refuse("renameMachine"),
 
-		"userDataSyncMachines:setEnablements" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"UserDataSyncMachines:SetEnablements",
-				),
-			))
-		},
+		"userDataSyncMachines:setEnablements" => Refuse("setEnablements"),
 
 		"IUserDataSyncResourceProviderService:getRemoteSyncedProfiles"
 		| "IUserDataSyncResourceProviderService:getLocalSyncedProfiles"
@@ -200,19 +134,11 @@ pub fn Route(
 		},
 
 		"IUserDataSyncResourceProviderService:getMachineId" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"IUserDataSyncResourceProviderService:GetMachineId",
-				),
-			))
+			Some(Ok(Value::Null))
 		},
 
 		"IUserDataSyncResourceProviderService:resolveContent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::Struct::New(
-					"IUserDataSyncResourceProviderService:ResolveContent",
-				),
-			))
+			Some(Ok(Value::Null))
 		},
 
 		_ => None,
@@ -227,7 +153,7 @@ mod Test {
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
 				.unwrap(),
-			json!([0, [], null])
+			json!(["idle", [], null])
 		);
 
 		assert_eq!(
@@ -237,10 +163,11 @@ mod Test {
 			json!(false)
 		);
 
-		assert!(
-			Route("userDataSync:accept", &[json!({})])
-				.expect("accept arm")
-				.is_ok()
+		assert_eq!(
+			Route("userDataSync:hasLocalData", &[])
+				.expect("local data arm")
+				.unwrap(),
+			json!(false)
 		);
 
 		assert_eq!(
@@ -269,12 +196,6 @@ mod Test {
 				.expect("store arm")
 				.unwrap(),
 			Value::Null
-		);
-
-		assert!(
-			Route("userDataAutoSync:turnOn", &[])
-				.expect("autosync arm")
-				.is_ok()
 		);
 
 		assert_eq!(
@@ -311,6 +232,63 @@ mod Test {
 		assert!(Route("userDataSync:unknown", &[]).is_none());
 
 		assert!(Route("userDataSyncAccount:unknown", &[]).is_none());
+	}
+
+	/// State-changing and sync operations are refused rather than acknowledged
+	/// as success when no provider exists.
+	#[test]
+	fn UserDataSync_Refuses_Provider_Operations() {
+		for Command in [
+			"userDataSync:accept",
+			"userDataSync:replace",
+			"userDataSync:reset",
+			"userDataSync:resetRemote",
+			"userDataSync:resetLocal",
+			"userDataSync:cleanUpRemoteData",
+			"userDataSync:getRemoteActivityData",
+			"userDataSync:extractActivityData",
+			"userDataSync:createManualSyncTask",
+			"userDataSync:pull",
+			"userDataSync:turnOn",
+			"userDataSyncAccount:updateAccount",
+			"userDataSyncStoreManagement:switch",
+			"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
+			"userDataAutoSync:triggerSync",
+			"userDataAutoSync:turnOn",
+			"userDataSyncMachines:addCurrentMachine",
+			"userDataSyncMachines:removeCurrentMachine",
+			"userDataSyncMachines:renameMachine",
+			"userDataSyncMachines:setEnablements",
+		] {
+			let Outcome = Route(Command, &[json!({})])
+				.unwrap_or_else(|| panic!("{Command} must be routed"));
+
+			let Error = Outcome.err().unwrap_or_else(|| {
+				panic!("{Command} must be refused, not acknowledged")
+			});
+
+			assert!(
+				Error.contains("no sync provider"),
+				"{Command} refusal must name the missing provider: {Error}"
+			);
+		}
+	}
+
+	/// Turning sync off or stopping it is an idempotent no-op when nothing
+	/// runs.
+	#[test]
+	fn UserDataSync_Accepts_Stop_When_Nothing_Runs() {
+		for Command in [
+			"userDataSync:stop",
+			"userDataSync:turnOff",
+			"userDataAutoSync:turnOff",
+		] {
+			assert_eq!(
+				Route(Command, &[]).expect("stop arm").unwrap(),
+				Value::Null,
+				"{Command} must stay an idempotent no-op"
+			);
+		}
 	}
 
 	use super::*;

@@ -10,6 +10,14 @@ pub enum Trust {
 	/// signer's identity is therefore proven only as "whoever owns the
 	/// embedded key".
 	IntegrityOnlyUntrusted,
+
+	/// The integrity checks passed, the signer certificate was inside its
+	/// validity window, and its SHA-256 matched an operator-configured pin
+	/// (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or the product document's
+	/// `extensionsGallery.trustedSignerSHA256`). This is a leaf-certificate
+	/// pin, not a chain/revocation/timestamp policy; only
+	/// `Require_Trusted::Fn` produces this state.
+	TrustedAnchor,
 }
 
 /// Evidence produced by `Verify_Signature_Archive::Fn` for a signed VSIX whose
@@ -25,6 +33,10 @@ pub struct Struct {
 	/// Whether the embedded signer certificate was inside its validity window
 	/// at verification time.
 	pub SignerCertificateValid:bool,
+
+	/// Lowercase hex SHA-256 of the embedded signer certificate's DER bytes
+	/// (the exact value a `trustedSignerSHA256` pin must name).
+	pub CertificateSHA256:String,
 
 	/// Lowercase hex SHA-256 of the `.signature.manifest` bytes covered by the
 	/// CMS signature.

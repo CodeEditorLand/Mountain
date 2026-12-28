@@ -61,15 +61,25 @@
 //!   returned description carry it.
 //! - Emit failures are logged and do not fail the install.
 //!
-//! - Signature verification is integrity-only and caller-supplied: the
-//!   `.signature.zip` is not fetched from the gallery and not matched to a
-//!   registry-published digest. No trust anchor, certificate chain, revocation,
-//!   timestamp or Microsoft root policy exists in this build, so
+//! - Signature verification is caller-supplied: the `.signature.zip` is not
+//!   fetched from the gallery and not matched to a registry-published digest.
 //!   `Verify_Signature_Archive::Fn` proves the package matches a manifest
-//!   signed by the embedded key, not that the signer is a trusted publisher;
-//!   `requireTrusted` therefore always refuses with `SignatureUntrusted` after
-//!   the integrity checks pass. ECDSA, RSA-PSS, SHA-1 and multi-signer CMS
+//!   signed by the embedded key; `requireTrusted` additionally requires the
+//!   signer certificate to be inside its validity window and its SHA-256 to
+//!   match an operator-configured pin (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or
+//!   product.json `extensionsGallery.trustedSignerSHA256`). With no pins
+//!   configured it stays fail-closed with `SignatureUntrusted`. A pin is a
+//!   leaf-certificate anchor, not a certificate-chain, revocation, timestamp or
+//!   Microsoft root policy. ECDSA, RSA-PSS, SHA-1 and multi-signer CMS
 //!   structures are refused as `SignatureUnsupported`.
+//! - The workbench's `InstallOptions` (`Args[1]`: `profileLocation`,
+//!   `operation`, `pinned`, `isMachineScoped`, `isApplicationScoped`,
+//!   `preRelease`, `installPreReleaseVersion`, `installGivenVersion`) are
+//!   applied by `Commit_Install` through `Install_Options`: the metadata is
+//!   persisted for the base and profile-scoped entries and overlaid on the
+//!   returned description, the completed-install event echoes the
+//!   `profileLocation` and `operation` (`2` Install, `3` Update, `4` Migrate),
+//!   and a gallery install records `source: "gallery"`.
 //! - The archive path is read only from `Args[0]` and the options object
 //!   `Args[1]`; it is not accepted as a bare positional argument, and an
 //!   empty/blank archive path is refused through the single-path check rather
@@ -102,6 +112,10 @@ pub mod Signature_Plan;
 pub mod Signature_Error_Message;
 
 pub mod Install_Error_Message;
+
+/// Reads and persists the install options (`operation`, `profileLocation`,
+/// pinned/scoped/pre-release metadata) the workbench sends with an install.
+pub mod Install_Options;
 
 pub mod Fn;
 

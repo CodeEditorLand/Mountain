@@ -391,15 +391,18 @@ pub(crate) async fn Prepare_Install(
 				)
 				.map_err(|Error| Signature_Error_Message(&Error))?;
 
-			// This build carries no trust anchors, so `Require_Trusted` is
-			// expected to refuse; keep the report log for a future trust
-			// store.
+			// `Require_Trusted` accepted the signer only because its
+			// certificate is valid and its SHA-256 matched a configured pin
+			// (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or the product document's
+			// `extensionsGallery.trustedSignerSHA256`).
 			dev_log!(
 				"extensions",
 				"extensions:install trusted signature verified: \
-				 signer='{}' issuer='{}' entries={} archive={}",
+				 signer='{}' issuer='{}' certificateSHA256={} entries={} \
+				 archive={}",
 				Report.SignerSubject,
 				Report.SignerIssuer,
+				Report.CertificateSHA256,
 				Report.VerifiedEntries,
 				SignatureArchivePath.display()
 			);
@@ -445,19 +448,23 @@ pub(crate) async fn Commit_Install(
 
 	let mut Outcome = Joined.map_err(|Error| Install_Error_Message(&Error))?;
 
-	// Overlay persisted metadata (pinned, preRelease, scopes, ...) so the
-	// returned envelope agrees with the next `extensions:getInstalled` read.
-	crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply::Fn(
-		&mut Outcome.Description,
-	);
+	// Install options the workbench sent as `Args[1]`: the profile location
+	// the completed-install event must echo, the operation (Install/Update/
+	// Migrate), and the pinned/scoped/pre-release metadata upstream's
+	// `InstallExtensionInProfileTask` persists.
+	let Options = Args.get(1).filter(|Each| Each.is_object());
 
-	// Update path: when the scanner already knows a different version of this
-	// identifier under the user extension root, remove that old directory
-	// after the new version is in place so an uninstall of the new version
-	// cannot make the stale version reappear. A built-in or out-of-root
-	// location is never removed.
-	let UserRoot = UserExtensionDirectory();
+	let Gallery = Args.first();
 
+	let IsGallery = Gallery_Target(&Args).is_some();
+
+	let Operation = Install_Options::Operation(Options);
+
+	let ProfileLocation = Install_Options::ProfileLocation(Options);
+
+	// The scanner's previous description of this identifier (if any) feeds
+	// both the metadata defaults (keep an existing pin/pre-release/scope) and
+	// the update cleanup below.
 	let Previous = match Runtime
 		.Environment
 		.ApplicationState
@@ -479,6 +486,58 @@ pub(crate) async fn Commit_Install(
 				.map(|(Key, Previous)| (Key, Previous))
 		},
 	};
+
+	// Start from the scanner's previous description overlaid with persisted
+	// metadata, so an existing pin/pre-release/scope survives an install that
+	// sends no explicit option for it (the scanner's raw description does not
+	// carry the persisted flags).
+	let mut Existing =
+		Previous.as_ref().map(|(_, Description)| Description.clone());
+
+	if let Some(Description) = Existing.as_mut() {
+		let Persisted =
+			crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
+
+		crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With::Fn(
+			Description,
+			&Persisted,
+		);
+	}
+
+	let Fields = Install_Options::Metadata(
+		Options,
+		Gallery,
+		Existing.as_ref(),
+		IsGallery,
+	);
+
+	let ProfileLocationKey = ProfileLocation.as_ref().map(|Each| {
+		match Each {
+			Value::String(Text) => Text.clone(),
+
+			Other => Other.to_string(),
+		}
+	});
+
+	Install_Options::Persist(
+		&Outcome.Identifier,
+		&Fields,
+		ProfileLocationKey.as_deref(),
+	)
+	.await;
+
+	// Overlay persisted metadata (pinned, preRelease, scopes, ...) so the
+	// returned envelope agrees with the next `extensions:getInstalled` read.
+	crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply::Fn(
+		&mut Outcome.Description,
+	);
+
+	// Update path: when the scanner already knows a different version of this
+	// identifier under the user extension root, remove that old directory
+	// after the new version is in place so an uninstall of the new version
+	// cannot make the stale version reappear. A built-in or out-of-root
+	// location is never removed.
+	let UserRoot = UserExtensionDirectory();
 
 	if let Some((Previous_Key, Previous)) = Previous {
 		if let Some(Previous_Path) =
@@ -660,7 +719,7 @@ pub(crate) async fn Commit_Install(
 		"source": Source,
 		"targetPlatform": TargetPlatform,
 		"type": 1,
-		"updated": false,
+		"updated": Operation == 3,
 		"validations": Validations,
 	});
 
@@ -672,7 +731,8 @@ pub(crate) async fn Commit_Install(
 
 	// Emit the completed install with the full `ILocalExtension` envelope as
 	// `local`, the `profileLocation` the renderer sent in install options, and
-	// `operation: 2` (InstallOperation.Install). VS Code's
+	// the `operation` those options named (`2` Install, `3` Update, `4`
+	// Migrate). VS Code's
 	// `ExtensionsWorkbenchService.onDidInstallExtensions` adds the extension
 	// to its `installed` list only from `event.local`, and
 	// `ProfileAwareExtensionManagementChannelClient.filterEvent` drops events
@@ -680,19 +740,13 @@ pub(crate) async fn Commit_Install(
 	// `extensionsResource`. An event carrying only `identifier`/`location`/
 	// `version` therefore left the Extensions view empty and
 	// `waitAndGetInstalledExtension` waiting after a successful install.
-	let ProfileLocation = Args
-		.get(1)
-		.and_then(|Options| Options.get("profileLocation"))
-		.filter(|Location| Location.is_object())
-		.cloned();
-
 	let mut EventPayload = json!({
 		"identifier": Outcome.Identifier,
 		"local": Envelope.clone(),
 		"location": crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			&Outcome.InstalledAt,
 		),
-		"operation": 2,
+		"operation": Operation,
 		"version": Outcome.Version,
 	});
 
@@ -724,6 +778,7 @@ use super::{
 	Expected_Checksum::Fn as Expected_Checksum,
 	Gallery_Target::Fn as Gallery_Target,
 	Install_Error_Message::Fn as Install_Error_Message,
+	Install_Options,
 	Signature_Error_Message::Fn as Signature_Error_Message,
 	Signature_Plan::{Fn as Signature_Plan, Plan as SignatureVerificationPlan},
 };

@@ -69,6 +69,15 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert_eq!(Report.Trust, SignatureReport::Trust::IntegrityOnlyUntrusted);
 
+	assert_eq!(Report.CertificateSHA256.len(), 64);
+
+	assert!(
+		Report
+			.CertificateSHA256
+			.bytes()
+			.all(|Byte| Byte.is_ascii_hexdigit() && !Byte.is_ascii_uppercase())
+	);
+
 	assert!(
 		Report.SignerSubject.contains("Land Test Signer"),
 		"unexpected subject: {}",
@@ -90,6 +99,34 @@ fn verifies_signed_fixture_and_reports_tampering() {
 		Require_Trusted::Fn(&VsixPath, &ArchivePath),
 		Err(InstallError::Enum::SignatureUntrusted(_))
 	));
+
+	// The strict decision with an explicit pin list: no pins stays fail-closed,
+	// a different certificate's pin is refused, and the signer certificate's
+	// own SHA-256 pin is accepted as `TrustedAnchor`.
+	assert!(matches!(
+		Require_Trusted::With_Anchors(&VsixPath, &ArchivePath, &[]),
+		Err(InstallError::Enum::SignatureUntrusted(_))
+	));
+
+	assert!(matches!(
+		Require_Trusted::With_Anchors(
+			&VsixPath,
+			&ArchivePath,
+			&["c".repeat(64)]
+		),
+		Err(InstallError::Enum::SignatureUntrusted(_))
+	));
+
+	let Anchored = Require_Trusted::With_Anchors(
+		&VsixPath,
+		&ArchivePath,
+		&[Report.CertificateSHA256.clone()],
+	)
+	.expect("pinned signer certificate is accepted");
+
+	assert_eq!(Anchored.Trust, SignatureReport::Trust::TrustedAnchor);
+
+	assert_eq!(Anchored.CertificateSHA256, Report.CertificateSHA256);
 
 	// Any change to the package breaks the manifest package digest.
 	let mut Tampered = Vsix.clone();

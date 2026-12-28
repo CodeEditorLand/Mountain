@@ -16,8 +16,10 @@
 //!   checks the manifest's package size/SHA-256, every listed entry's
 //!   presence/size/SHA-256, and that no package file entry is left unlisted.
 //!   `Verify_Signature_Archive::Require_Trusted::Fn` is the strict variant: it
-//!   turns a successful integrity report into `SignatureUntrusted` because this
-//!   build carries no trust anchors.
+//!   accepts a successful integrity report only when the signer certificate's
+//!   SHA-256 matches an operator-configured pin (`Trusted_Signer_SHA256`) and
+//!   the certificate is inside its validity window; otherwise it refuses with
+//!   `SignatureUntrusted`.
 //! - `Signature_Manifest::Fn`: parses `.signature.manifest` (base64 entry keys
 //!   and base64 SHA-256 digests, as produced by `vsce-sign generatemanifest`).
 //! - `Signature_Package::Fn`: checks a package byte image against a parsed
@@ -27,12 +29,13 @@
 //!
 //! ## Limits
 //!
-//! - Integrity only: no trust anchor, certificate-chain, revocation, timestamp
-//!   or Microsoft root policy check exists in this crate. A successful
-//!   `Verify_Signature_Archive::Fn` proves the manifest was signed by the key
-//!   in the embedded certificate and that the package matches the manifest; it
-//!   does not prove the signer is trusted. The report says so through
-//!   `SignatureReport::Trust::IntegrityOnlyUntrusted`.
+//! - `Verify_Signature_Archive::Fn` is integrity only: no certificate-chain,
+//!   revocation, timestamp or Microsoft root policy check exists in this crate.
+//!   It proves the manifest was signed by the key in the embedded certificate
+//!   and that the package matches the manifest; the report says so through
+//!   `SignatureReport::Trust::IntegrityOnlyUntrusted`. Trust requires an
+//!   explicit leaf-certificate SHA-256 pin through `Require_Trusted::Fn`
+//!   (`Trusted_Signer_SHA256`); with no pin configured it stays fail-closed.
 //! - Only CMS `SignedData` with one `SignerInfo`, RSA PKCS#1 v1.5 and
 //!   SHA-256/384/512 is verified; ECDSA, RSA-PSS, SHA-1 and multi-signer
 //!   structures are refused as `SignatureUnsupported`.
@@ -56,3 +59,6 @@ pub mod Signature_Package;
 
 /// Parses and verifies a CMS/PKCS#7 `SignedData` signature.
 pub mod Cms_SignedData;
+
+/// Operator-configured signer-certificate SHA-256 pins for `Require_Trusted`.
+pub mod Trusted_Signer_SHA256;

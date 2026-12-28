@@ -6,8 +6,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Err(String)` when the path is outside the cache, unreadable, not a
-/// file, empty, or fails the optional sidecar digest check.
+/// Returns `Err(String)` when the path is outside the cache, is a checksum
+/// sidecar or an unfinished `.partial` download, is unreadable, not a file,
+/// empty, or fails the optional sidecar digest check.
 pub fn Fn(Path:&Path) -> Result<(), String> {
 	if !super::super::Cache::Is_Cached::Fn(Path) {
 		return Err(format!(
@@ -24,6 +25,18 @@ pub fn Fn(Path:&Path) -> Result<(), String> {
 	{
 		return Err(format!(
 			"update: {} is a checksum sidecar, not an installer",
+			Path.display()
+		));
+	}
+
+	if Path
+		.extension()
+		.and_then(|Extension| Extension.to_str())
+		.map(|Extension| Extension.eq_ignore_ascii_case("partial"))
+		.unwrap_or(false)
+	{
+		return Err(format!(
+			"update: {} is an unfinished download, not an installer",
 			Path.display()
 		));
 	}

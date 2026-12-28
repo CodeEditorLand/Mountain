@@ -17,15 +17,18 @@
 //!   Returns the signer subject/issuer, certificate validity flag, manifest
 //!   and package SHA-256 hex, verified entry count, and
 //!   `Trust::IntegrityOnlyUntrusted`.
-//! - `Require_Trusted::Fn`: the strict variant that refuses an integrity-only
-//!   result with `SignatureUntrusted`.
+//! - `Require_Trusted::Fn`: the strict variant that accepts the report only
+//!   when the signer certificate's SHA-256 matches an operator-configured pin
+//!   (`Trusted_Signer_SHA256`) and the certificate is inside its validity
+//!   window; otherwise it refuses with `SignatureUntrusted`.
 //!
 //! ## Limits
 //!
-//! - No trust anchor, certificate chain, revocation, timestamp or Microsoft
-//!   root policy is evaluated; the returned trust state is always
-//!   `IntegrityOnlyUntrusted`. Signer identity is "whoever owns the embedded
-//!   key", not "a trusted publisher".
+//! - No certificate chain, revocation, timestamp or Microsoft root policy is
+//!   evaluated; `Fn` always reports `IntegrityOnlyUntrusted`, and only
+//!   `Require_Trusted::Fn` upgrades it to `TrustedAnchor` for an exact
+//!   configured leaf-certificate pin. Signer identity from `Fn` alone is
+//!   "whoever owns the embedded key", not "a trusted publisher".
 //! - The signature archive is caller-supplied; it is not fetched from the
 //!   gallery and not matched to a registry-published digest or signature URL.
 //! - The whole VSIX is read into memory for hashing (as gallery download
@@ -184,6 +187,8 @@ pub fn Fn(
 		SignerIssuer:Signer.Issuer,
 
 		SignerCertificateValid:Signer.CertificateValid,
+
+		CertificateSHA256:Signer.CertificateSHA256,
 
 		ManifestSHA256:Hosted::Digest::Bytes::Fn(&ManifestBytes),
 

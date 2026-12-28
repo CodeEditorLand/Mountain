@@ -36,7 +36,7 @@ pub(super) fn Fn(Error:&InstallError::Enum) -> String {
 		},
 
 		InstallError::Enum::SignatureUntrusted(_) => {
-			"the signer is not anchored in a trust store; this build carries no trust anchors, so `requireTrusted` always refuses. Omit `requireTrusted` (or set it to false) to accept integrity-only verification when a signature archive is supplied"
+			"the signer certificate is not anchored: `requireTrusted` accepts a signer only when its certificate is valid and its SHA-256 is pinned in `LAND_EXTENSION_TRUST_ANCHOR_SHA256` (comma/semicolon separated 64-hex digests) or in product.json `extensionsGallery.trustedSignerSHA256`; with no pins configured it stays fail-closed. Omit `requireTrusted` (or set it to false) to accept integrity-only verification when a signature archive is supplied"
 		},
 
 		InstallError::Enum::SourceMissing(_) => {
