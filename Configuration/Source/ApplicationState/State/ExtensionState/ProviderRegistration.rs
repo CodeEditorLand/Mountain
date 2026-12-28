@@ -96,6 +96,8 @@ pub mod RegisterProvider;
 
 pub mod UnregisterProvider;
 
+pub mod Clear;
+
 pub mod GetProvidersForLanguage;
 
 pub mod GetProvidersForDocument;

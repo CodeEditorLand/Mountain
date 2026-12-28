@@ -26,4 +26,10 @@ pub enum Command {
 		/// Reports whether a provider existed under `handle`.
 		reply:oneshot::Sender<bool>,
 	},
+
+	/// Removes every registered provider.
+	Clear {
+		/// Reports how many providers were removed.
+		reply:oneshot::Sender<usize>,
+	},
 }

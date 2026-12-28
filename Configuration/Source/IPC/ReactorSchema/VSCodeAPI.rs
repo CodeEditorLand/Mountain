@@ -1,9 +1,9 @@
-//! # LibraryMountain::IPC::ReactorSchema::VSCodeAPI: descriptors from `vscode-api.json`
+//! # LibraryMountain::IPC::ReactorSchema::VSCodeAPI: descriptors from the typed API rows
 //!
 //! ## Contract
 //!
-//! - Every row of the embedded `vscode-api.json` array with a non-empty `Key`
-//!   becomes a descriptor with id = `Key`, plane and mechanism from the row
+//! - Every typed `VSCodeAPI` projection row with a non-empty `Key` becomes a
+//!   descriptor with id = `Key`, plane and mechanism from the row
 //!   `Plane`/`Mechanism` labels, namespace = text before the first `.`, name =
 //!   text after the last `.`, signature = `Signature::Parse(Signature)`.
 //! - The contract is `Contract::Event()` when the parsed return kind is `Event`
@@ -14,7 +14,6 @@
 //!
 //! ## Limits
 //!
-//! - Malformed embedded JSON yields zero rows; tests pin the live count.
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
 
@@ -27,18 +26,18 @@ use Reactor::{
 
 use super::{Facts, Merge::Merge};
 
-/// Register every `vscode-api.json` row into `Into` (first id wins).
+/// Register every typed API row into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-	for Row in Facts::Rows(Facts::VSCodeAPI) {
-		let Key = Facts::Text(&Row, "Key");
+	for Row in Facts::API_Rows {
+		let Key = Row.Key;
 
 		if Key.is_empty() {
 			continue;
 		}
 
-		let (Namespace, Name) = Split_Key(&Key);
+		let (Namespace, Name) = Split_Key(Key);
 
-		let Signature = Signature::Parse(&Facts::Text(&Row, "Signature"));
+		let Signature = Signature::Parse(Row.Signature);
 
 		let Contract = if Signature.return_kind == ReturnKind::Event
 			|| Name.starts_with("onDid")
@@ -51,20 +50,17 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 		Merge(
 			Into,
 			Descriptor {
-				id:Key,
-				plane:Plane::From_Label(&Facts::Text(&Row, "Plane")),
-				mechanism:Mechanism::From_Label(&Facts::Text(
-					&Row,
-					"Mechanism",
-				)),
+				id:Key.to_string(),
+				plane:Plane::From_Label(Row.Plane),
+				mechanism:Mechanism::From_Label(Row.Mechanism),
 				namespace:Namespace,
 				name:Name,
 				signature:Some(Signature),
 				contract:Contract,
 				capability:None,
 				fallback:None,
-				provider:Facts::Text(&Row, "Provider"),
-				source:Facts::Text(&Row, "Source"),
+				provider:Row.Provider.to_string(),
+				source:Row.Source.to_string(),
 			},
 		);
 	}

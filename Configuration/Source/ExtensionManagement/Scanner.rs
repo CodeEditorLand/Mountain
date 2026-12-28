@@ -5,9 +5,10 @@
 //! - `Scan::Directory::ScanDirectoryForExtensions::Fn(<ApplicationHandle>,
 //!   <DirectoryPath>) -> Result<Vec<ExtensionDescriptionStateDTO>,
 //!   Error_Common::Enum>`: scans subdirectories for `package.json`, resolves
-//!   NLS placeholders from `package.nls.json` overlaid with
-//!   `package.nls.<locale>.json` for the current display locale(s), stamps
-//!   `ExtensionLocation` and `Identifier`, sets `IsBuiltin =
+//!   NLS placeholders through `Common::Localization::Resolver` (generated
+//!   bundles for covered built-ins, installed `package.nls.json` overlaid with
+//!   `package.nls.<locale>.json` for the current display locale(s) otherwise),
+//!   stamps `ExtensionLocation` and `Identifier`, sets `IsBuiltin =
 //!   !Scan::Directory::IsUserExtensionScanPath::Fn`, persists `TargetPlatform`
 //!   from the manifest's `__metadata.targetPlatform` or the
 //!   `<id>-<version>-<platform>` folder suffix, overlays persisted extension
@@ -47,5 +48,5 @@
 /// Directory scanning, classification and platform detection.
 pub mod Scan;
 
-/// NLS bundle loading and placeholder resolution.
+/// Runtime NLS resolution through `Common::Localization::Resolver`.
 pub mod NLS;

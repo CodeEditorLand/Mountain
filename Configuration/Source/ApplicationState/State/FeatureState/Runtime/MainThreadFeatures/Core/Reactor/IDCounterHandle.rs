@@ -82,7 +82,7 @@ impl Handle {
 			return;
 		}
 
-		if tokio::runtime::Handle::try_current().is_err() {
+		if !Hosted::Execution::Runtime::Available() {
 			return;
 		}
 

@@ -7,7 +7,7 @@
 /// `Trace` tag.
 #[cfg(feature = "ResearchPreview")]
 pub fn Fn() -> bool {
-	if !cfg!(feature = "ResearchPreview") {
+	if !crate::Generated_FeatureCore::Runtime::Feature::ResearchPreview {
 		return false;
 	}
 

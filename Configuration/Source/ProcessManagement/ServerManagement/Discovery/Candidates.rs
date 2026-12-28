@@ -42,9 +42,8 @@ pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 			));
 
 			Candidates.push(
-				Dir.join(
-					"../Resources/Server/Target/Microsoft/VSCode/serve.js",
-				),
+				Dir.join(crate::ResourcePath::Resource_Root)
+					.join(crate::ResourcePath::Tauri_Server::Serve_Script),
 			);
 
 			// Walk up from the executable (bundle `.app/Contents/MacOS` or

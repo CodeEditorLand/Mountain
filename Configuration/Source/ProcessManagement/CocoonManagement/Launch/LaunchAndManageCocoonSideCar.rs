@@ -6,17 +6,18 @@
 //!   -> Result<(), Error_Common::Enum>`: resolves the bundle, sweeps stale
 //!   Cocoon processes against the resolved Node image and bootstrap script
 //!   through `Hosted::Platform::Process::Sweep_Listener`, spawns the sidecar
-//!   with the built environment and piped IO, attaches it to an owned
-//!   kill-on-close process lease retained in the named registry under
-//!   `"cocoon"`, forwards IO, stores process state, resets the health monitor,
-//!   wires the restart handler and spawns the health monitor task.
+//!   through the shared `Hosted::Platform::Process::Supervisor` with a
+//!   declarative `ChildSpecification` named `"cocoon"` (owned lease, shutdown
+//!   order 20, `Immediate` readiness, bounded exponential restart policy 1 s →
+//!   16 s with `MaxRestartAttempts` and `RestartWindowSeconds`, correlated
+//!   event/log sink), resets the health monitor, wires the restart handler and
+//!   spawns the health monitor task.
 //! - `MUST` install the shared exit hook before spawning so a later panic or
-//!   exit releases every owned lease, and `MUST` attach the lease immediately
-//!   after spawn (before any IO forwarding or await) so descendants created by
-//!   the sidecar stay inside the Windows job object; a failed attachment is
-//!   logged and the hard-kill tree fallback still applies.
-//! - `MUST` store the spawned PID in `CocoonPID` and clear health issues after
-//!   a successful spawn.
+//!   exit releases every owned lease, and the supervisor `MUST` attach the
+//!   lease immediately after spawn (in its spawn observer, before any IO
+//!   forwarding or await) so descendants created by the sidecar stay inside the
+//!   Windows job object; a failed attachment is logged through the
+//!   `Lease_Failed` event and the hard-kill tree fallback still applies.
 //! - `MUST` clear the extension file-system provider registry
 //!   (`Environment::FileSystemProvider::Registry::Lookup::Clear::Fn`) and the
 //!   reserved subscription registry
@@ -29,6 +30,21 @@
 //!   (`Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn`)
 //!   before spawning so the fresh host starts with no watched extension ids or
 //!   sync keys recorded by the previous host.
+//! - `MUST` also clear the ext-host terminal ownership map
+//!   (`Environment::Runtime::TerminalProvider::Extensions::ClearExtHostTerminals::Fn`),
+//!   every registered language provider
+//!   (`ApplicationState::State::ExtensionState::ProviderRegistration::Clear`)
+//!   and reset the provider-handle counter
+//!   (`ApplicationState::State::ExtensionState::ExtensionRegistry::ResetProviderHandle`)
+//!   before spawning, so the fresh host owns no terminal mapping, provider
+//!   registration or handle left by the previous host.
+//! - The correlated sink mirrors the historical process state: `Spawned` stores
+//!   the mirrored `CocoonPID` and logs the spawn/lease lines, `Exited` calls
+//!   `Record_Exit`, clears the extension-storage watch and sync-key registries,
+//!   logs the crash line, clears `CocoonPID`, adds the `ProcessCrashed` health
+//!   issue and logs the health score, while `Restart_Scheduled` forwards the
+//!   delay to the restart worker and logs the scheduling line, and
+//!   `Restart_Refused` logs suppression/exhaustion.
 //! - Spawns a detached task that calls
 //!   `Vine::Client::Connection::ConnectToSideCar::Fn("cocoon-main",
 //!   "http://127.0.0.1:<CocoongRPCPort>")`, letting the Vine client own the
@@ -62,7 +78,9 @@
 //!   (`InitializeCocoon` / the `ExtensionHostCocoon` feature) owns whether
 //!   Cocoon runs.
 //! - Does not await the health monitor task or guarantee restarts on failure;
-//!   the restart handler owns respawn.
+//!   the supervisor's restart policy and the restart handler own respawn. A
+//!   respawn rebuilds the full specification through this function so the
+//!   environment, init data file and stale sweep are refreshed every attempt.
 
 /// Launches the Cocoon sidecar, forwards its IO and starts health monitoring
 /// and restart wiring.
@@ -80,23 +98,32 @@ pub(crate) async fn Fn(
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
-	// A fresh extension host starts with no providers registered: drop every
-	// scheme recorded by the previous Cocoon instance so a stale provider
-	// handle is never called after a restart/reload.
-	crate::Environment::FileSystemProvider::Registry::Lookup::Clear::Fn();
+	// Release the previous extension-host session scope before spawning the
+	// next generation: file-system providers, reserved subscriptions,
+	// shared-storage watches, sync keys and ext-host terminal ownership. The
+	// same phase action is ordered by `RunTime::Lifecycle`.
+	super::super::Lifecycle::ReleaseSessionScope::Fn();
 
-	// The reserved subscription registry is scoped to one extension host: drop
-	// every listener handle recorded by the previous Cocoon instance. The
-	// registry is bookkeeping only and does not deliver events.
-	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn(
-	);
+	// A fresh extension host owns no language providers or provider handles
+	// yet: drop the dead host's provider registrations and handle counter
+	// before spawning.
 
-	// A fresh extension host has not watched any shared extension storage and
-	// has not registered any sync keys yet: drop the previous session's entries
-	// so stale ids cannot over-notify or leak into sync payloads.
-	crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
+	#[cfg(not(feature = "ReactorExtensionState"))]
+	let _ = Environment.ApplicationState.Extension.ProviderRegistration.Clear();
 
-	crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
+	#[cfg(feature = "ReactorExtensionState")]
+	let _ = Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.Clear()
+		.await;
+
+	#[cfg(not(feature = "ReactorRegistry"))]
+	Environment.ApplicationState.Extension.Registry.ResetProviderHandle();
+
+	#[cfg(feature = "ReactorRegistry")]
+	Environment.ApplicationState.Extension.Registry.ResetProviderHandle().await;
 
 	dev_log!(
 		"cocoon",
@@ -211,85 +238,254 @@ pub(crate) async fn Fn(
 		},
 	}
 
-	let mut NodeCommand = crate::ProcessManagement::HiddenCommand::Tokio(
-		&ResolvedNodeBinary.Path,
-	);
+	let mut Command =
+		Hosted::Process::Specification::New(&ResolvedNodeBinary.Path);
 
-	NodeCommand
-		.arg(&ScriptPath)
-		.env_clear()
-		.envs(CocoonEnvironment)
-		.stdin(Stdio::piped())
-		.stdout(Stdio::piped())
-		.stderr(Stdio::piped());
+	Command.Arguments = vec![ScriptPath.display().to_string()];
 
-	// Own process group on Unix so the shared process lease can terminate the
-	// sidecar's whole descendant tree, not only the direct node process.
-	#[cfg(unix)]
-	NodeCommand.process_group(0);
+	Command.ClearEnvironment = true;
 
-	let mut ChildProcess = NodeCommand.spawn().map_err(|Error| {
-		Error_Common::Enum::IPCError {
-			Description:format!(
-				"Failed to spawn Cocoon with node={} (source={}): {}. \
-				 Override with Pick=/absolute/path or install Node.js.",
-				ResolvedNodeBinary.Path.display(),
-				ResolvedNodeBinary.Source.AsLabel(),
-				Error
-			),
-		}
-	})?;
+	Command.Environment = CocoonEnvironment.into_iter().collect();
 
-	let ProcessID = ChildProcess.id().unwrap_or(0);
+	// Piped but idle stdin: Cocoon keeps the historical open pipe and the
+	// runner holds the write end for the child's whole lifetime.
+	Command.Stdin = Hosted::Process::Stdin::Piped;
 
-	// Retain a kill-on-close process lease before forwarding IO: on Windows
-	// the job object owns node and every descendant it creates (PTY replay
-	// generators, powershell helpers); closing the job handle on release,
-	// panic or Mountain exit terminates the whole tree. On Unix the lease
-	// terminates the sidecar's process group.
-	match Hosted::Platform::Process::Lease::Attach(
-		ProcessID,
-		Hosted::Platform::Process::Policy::Owned,
-		std::time::Duration::from_millis(500),
-	) {
-		Ok(Cocoon_Lease) => {
-			let _ = Hosted::Platform::Process::Registry::Hold(
-				"cocoon",
-				Cocoon_Lease,
-			);
+	Command.KillGrace = Duration::from_millis(500);
 
-			dev_log!(
-				"cocoon",
-				"[CocoonManagement] Cocoon PID {} is owned by the shared \
-				 process lease",
-				ProcessID
-			);
-		},
+	let Log_Forwarder = Arc::new(std::sync::Mutex::new(
+		super::ForwardCocoonLogs::Struct::New(),
+	));
 
-		Err(Error) => {
-			dev_log!(
-				"cocoon",
-				"warn: [CocoonManagement] failed to attach a kill-on-close \
-				 lease to Cocoon PID {}: {}; hard kill falls back to tree \
-				 termination",
-				ProcessID,
-				Error
-			);
-		},
-	}
+	let Restart_Tx =
+		super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
 
-	super::super::State::CocoonPID::Const
-		.store(ProcessID, std::sync::atomic::Ordering::Relaxed);
+	let Event_Sink:Hosted::Platform::Process::Supervisor::Event_Sink = {
+		let Log_Forwarder = Arc::clone(&Log_Forwarder);
 
-	dev_log!(
-		"cocoon",
-		"[CocoonManagement] Cocoon process spawned [PID: {}]",
-		ProcessID
-	);
+		let Restart_Tx = Restart_Tx.clone();
 
-	dev_log!("cocoon", "spawned PID={}", ProcessID);
+		Arc::new(move |Event| {
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
 
-	super::SpawnCocoonIOForwarders::Fn(&mut ChildProcess);
+			use crate::{
+				IPC::Common::HealthStatus::HealthIssue::Enum as HealthIssue,
+				ProcessManagement::CocoonManagement::State::{
+					CocoonHealth,
+					CocoonPID,
+					Record_Exit,
+				},
+			};
+
+			match Event {
+				Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {
+					if Lease_Attached {
+						dev_log!(
+							"cocoon",
+							"[CocoonManagement] Cocoon PID {} is owned by the \
+							 shared process lease",
+							PID
+						);
+					}
+
+					CocoonPID::Const
+						.store(PID, std::sync::atomic::Ordering::Relaxed);
+
+					dev_log!(
+						"cocoon",
+						"[CocoonManagement] Cocoon process spawned [PID: {}]",
+						PID
+					);
+
+					dev_log!("cocoon", "spawned PID={}", PID);
+				},
+
+				Supervisor_Event::Lease_Failed { PID, Message, .. } => {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonManagement] failed to attach a \
+						 kill-on-close lease to Cocoon PID {}: {}; hard kill \
+						 falls back to tree termination",
+						PID,
+						Message
+					);
+				},
+
+				Supervisor_Event::Log(Record) => {
+					Log_Forwarder
+						.lock()
+						.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+						.Fn(&Record);
+				},
+
+				Supervisor_Event::Exited { PID, ExitCode, Elapsed, .. } => {
+					Record_Exit::Fn(ExitCode, None);
+
+					// The exited extension host owned every watched
+					// shared-storage extension and every registered sync key;
+					// drop them as soon as the exit is observed, before any
+					// restart is scheduled.
+					crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
+
+					crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
+
+					crate::Environment::Runtime::TerminalProvider::Extensions::ClearExtHostTerminals::Fn();
+
+					let Exit_Code = ExitCode.unwrap_or(-1);
+
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonHealth] Cocoon process crashed [PID: {}] \
+						 [Exit Code: {}] [Uptime: {}s]",
+						PID,
+						Exit_Code,
+						Elapsed.as_secs()
+					);
+
+					CocoonPID::Const
+						.store(0, std::sync::atomic::Ordering::Relaxed);
+
+					let mut Health = CocoonHealth::Const
+						.lock()
+						.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+					Health.AddIssue(HealthIssue::Custom(format!(
+						"ProcessCrashed (Exit code: {})",
+						Exit_Code
+					)));
+
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonHealth] Health score: {}",
+						Health.HealthScore
+					);
+				},
+
+				Supervisor_Event::Restart_Scheduled {
+					Attempt, Delay, ..
+				} => {
+					let BackoffSecs = Delay.as_secs();
+
+					if let Err(Error) = Restart_Tx.try_send(BackoffSecs) {
+						dev_log!(
+							"cocoon",
+							"warn: [CocoonHealth] Failed to schedule restart: \
+							 {:?}",
+							Error
+						);
+					}
+
+					dev_log!(
+						"cocoon",
+						"[CocoonHealth] Scheduling restart attempt {} in {}s",
+						Attempt,
+						BackoffSecs
+					);
+				},
+
+				Supervisor_Event::Restart_Refused { Reason, .. } => {
+					use Hosted::Platform::Process::Supervisor::Restart_Refusal;
+
+					match Reason {
+						Restart_Refusal::Suppressed => {
+							dev_log!(
+								"cocoon",
+								"[CocoonHealth] Restart suppressed for \
+								 deliberate shutdown/close"
+							);
+						},
+
+						Restart_Refusal::Exhausted => {
+							let Count =
+								Hosted::Platform::Process::Supervisor::Snapshot(
+									"cocoon",
+								)
+								.map(|Snapshot| Snapshot.Restart_Attempts)
+								.unwrap_or(0);
+
+							dev_log!(
+								"cocoon",
+								"error: [CocoonHealth] Max restarts ({}) \
+								 reached; not restarting",
+								Count
+							);
+						},
+
+						Restart_Refusal::Policy_Never => {},
+					}
+				},
+
+				Supervisor_Event::Stopped { .. } => {
+					CocoonPID::Const
+						.store(0, std::sync::atomic::Ordering::Relaxed);
+				},
+
+				Supervisor_Event::Failed { Message, .. } => {
+					dev_log!(
+						"cocoon",
+						"warn: [CocoonHealth] Error checking process status: {}",
+						Message
+					);
+
+					let mut Health = CocoonHealth::Const
+						.lock()
+						.unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
+					Health.AddIssue(HealthIssue::Custom(format!(
+						"ProcessCheckError: {}",
+						Message
+					)));
+				},
+
+				_ => {},
+			}
+		})
+	};
+
+	let Specification =
+		Hosted::Platform::Process::Supervisor::ChildSpecification::New(
+			"cocoon", Command,
+		)
+		.With_Shutdown_Order(20)
+		.With_Lease_Grace(Duration::from_millis(500))
+		.With_Restart(
+			Hosted::Platform::Process::Supervisor::Restart_Policy::Backoff {
+				Initial:Duration::from_secs(1),
+
+				Maximum:Duration::from_secs(16),
+
+				Maximum_Attempts:
+					super::super::Contract::MaxRestartAttempts::Const,
+
+				Quiet_Window:Duration::from_secs(
+					super::super::Contract::RestartWindowSeconds::Const,
+				),
+
+				Reset_On_Start:true,
+			},
+		)
+		.With_Event_Sink(Event_Sink);
+
+	let Handle =
+		match Hosted::Platform::Process::Supervisor::Start(Specification).await
+		{
+			Ok(Handle) => Handle,
+
+			Err(Error) => {
+				return Err(Error_Common::Enum::IPCError {
+					Description:format!(
+						"Failed to spawn Cocoon with node={} (source={}): \
+						 {}. Override with Pick=/absolute/path or install \
+						 Node.js.",
+						ResolvedNodeBinary.Path.display(),
+						ResolvedNodeBinary.Source.AsLabel(),
+						Error
+					),
+				});
+			},
+		};
+
+	let ProcessID = Handle.PID().unwrap_or(0);
 
 	// The sidecar hosts the vanilla VS Code extension host and drives its own
 	// RPCProtocol handshake (Ready -> IExtensionHostInitData -> Initialized);
@@ -301,33 +497,13 @@ pub(crate) async fn Fn(
 		crate::Relay::Target::Const.to_string()
 	);
 
-	// Store process handle for health monitoring and management
-	{
-		let mut state = super::super::State::CocoonState::Const.lock().await;
-
-		state.ChildProcess = Some(ChildProcess);
-
-		// A fresh launch clears any reload-only force request consumed by this
-		// spawn. `RestartSuppressed` is intentionally not cleared here: a
-		// shutdown/close that began while this launch was in flight must stay
-		// suppressed, and intentional launches clear it in `InitializeCocoon`
-		// or `PrepareReloadRestart`.
-		state.ForceRestart = false;
-
-		state.IsRunning = true;
-
-		state.RestartInProgress = false;
-
-		state.StartTime = Some(tokio::time::Instant::now());
-
-		dev_log!("cocoon", "[CocoonManagement] Process state updated: Running");
-	}
-
 	// Reset health monitor after a successful spawn
 	{
-		let mut health = super::super::State::CocoonHealth::Const.lock().await;
+		let mut Health = CocoonHealth::Const
+			.lock()
+			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-		health.ClearIssues();
+		Health.ClearIssues();
 
 		dev_log!(
 			"cocoon",
@@ -335,16 +511,10 @@ pub(crate) async fn Fn(
 		);
 	}
 
-	// Wire up the automatic-restart channel. The health monitor sends a
-	// backoff duration (in seconds) on crash; the handler task sleeps then
-	// calls LaunchAndManageCocoonSideCar to respawn Cocoon.
-	super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
-
-	// Start background health monitoring
-
-	tokio::spawn(super::super::Health::MonitorCocoonHealthTask::Fn::Fn(
-		Arc::clone(&super::super::State::CocoonState::Const),
-	));
+	// Start background health monitoring. Exit detection, crash recording and
+	// restart scheduling are owned by the supervisor actor and the event sink
+	// installed above.
+	tokio::spawn(super::super::Health::MonitorCocoonHealthTask::Fn::Fn());
 
 	dev_log!(
 		"cocoon",
@@ -540,11 +710,10 @@ pub(crate) async fn Fn(
 	Ok(())
 }
 
-use std::{process::Stdio, sync::Arc};
+use std::{sync::Arc, time::Duration};
 
 use Common::Error::Common as Error_Common;
-use tauri::{AppHandle, Manager};
-use tokio::process::Command;
+use tauri::AppHandle;
 
 use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,

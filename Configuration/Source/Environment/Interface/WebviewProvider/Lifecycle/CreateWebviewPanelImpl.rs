@@ -44,10 +44,7 @@ pub(crate) async fn Fn(
 				Common::Generated::TelemetrySchema::OTelAttributes::Viewtype,
 				view_type.as_str()
 			),
-			(
-				Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
-				Kind
-			)
+			(Common::Generated::TelemetrySchema::OTelAttributes::Outcome, Kind)
 		]
 	);
 

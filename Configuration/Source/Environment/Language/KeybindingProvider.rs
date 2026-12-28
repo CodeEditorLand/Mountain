@@ -66,7 +66,11 @@
 //!   logged and skipped and is not overwritten on that resolution; malformed
 //!   individual dynamic entries are logged and skipped. A failed dynamic-file
 //!   write is logged and the in-memory entry still applies for this session.
-//!   The write goes through a sibling `dynamic-keybindings.json.tmp` rename.
+//!   The file is a typed versioned record owned by `Hosted::Persistence`
+//!   (schema `dynamic-keybindings`, entries `{ "bindings": [...] }`); a legacy
+//!   bare JSON array migrates on read and the owner writes the record
+//!   atomically through `Hosted::File::WriteAtomic` (unique sibling temporary
+//!   and rename).
 
 pub mod Contract;
 

@@ -15,8 +15,9 @@
 //!   parses it and returns the object; a missing bundle is `{}` and a malformed
 //!   bundle is `SerializationError`.
 //! - `Translate` looks `Key` up in the bundle, substitutes `{0}`, `{1}`, ...
-//!   with `Args` verbatim in one pass (unknown/out-of-range placeholders stay
-//!   verbatim) and falls back to the key itself when the bundle has no entry.
+//!   with `Args` through `Common::Localization::Resolver::Substitute_Arguments`
+//!   (unknown/out-of-range placeholders stay verbatim) and falls back to the
+//!   key itself when the bundle has no entry.
 //! - `GetURI` returns the registered bundle URI, or the extension's
 //!   `l10n/bundle.l10n.json` file URL when present, or `None`.
 //! - `GetLocale` returns the active language identifier from `GetLanguage`
@@ -31,9 +32,9 @@
 //! ## Limits
 //!
 //! - Does not discover locale packs installed outside registered bundles and
-//!   extension `l10n` directories; `GetLocales` uses a built-in display label
-//!   for common locale identifiers and falls back to the identifier itself for
-//!   unknown ones.
+//!   extension `l10n` directories; `GetLocales` labels come from
+//!   `Common::Localization::Resolver::Locale_Label` (the generated locale
+//!   registry) and unknown identifiers fall back to the identifier itself.
 //! - `Translate` does not validate placeholders or plural forms: arguments are
 //!   substituted verbatim in a single pass (`{0}`, `{1}`, ...); out-of-range or
 //!   non-numeric placeholders are left verbatim and substituted arguments are
@@ -109,7 +110,9 @@ impl Localization::Trait for MountainEnvironment {
 			return Ok(Key);
 		};
 
-		Ok(SubstituteArgs::Fn(Template, &Args))
+		Ok(Common::Localization::Resolver::Substitute_Arguments(
+			Template, &Args,
+		))
 	}
 
 	/// Returns the bundle URI, or `None` when the bundle has no file.
@@ -147,9 +150,11 @@ impl Localization::Trait for MountainEnvironment {
 		}
 
 		let Path =
-			crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Location)
-				.join("l10n")
-				.join("bundle.l10n.json");
+			Common::Localization::Resolver::Localization_Default_Bundle_Path(
+				&crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
+					&Location,
+				),
+			);
 
 		if !Path.is_file() {
 			return Ok(None);
@@ -188,7 +193,11 @@ impl Localization::Trait for MountainEnvironment {
 		Ok(IDs
 			.into_iter()
 			.map(|ID| {
-				Localization::DTO::Locale::Struct { Label:LocaleLabel(&ID), ID }
+				Localization::DTO::Locale::Struct {
+					Label:Common::Localization::Resolver::Locale_Label(&ID),
+
+					ID,
+				}
 			})
 			.collect())
 	}
@@ -252,12 +261,6 @@ pub mod ReadExtensionBundle;
 /// RegisteredLocales.
 pub mod RegisteredLocales;
 
-/// LocaleLabel.
-pub mod LocaleLabel;
-
-/// SubstituteArgs.
-pub mod SubstituteArgs;
-
 use Common::{
 	Environment::Values::Trait as _,
 	Error::Common as Error_Common,
@@ -274,5 +277,3 @@ use url::Url;
 use super::super::MountainEnvironment::{MountainEnvironment, SubscriptionProvider};
 
 use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct as ServiceState;
-
-use self::LocaleLabel::Fn as LocaleLabel;

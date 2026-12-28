@@ -3,25 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn() -> bool`: true when the current task is executing inside an admitted
-//!   ReactorLanes task spawned by `Handle::Submit`.
-//! - `Scope(Operation)` runs `Operation` with the marker set; every spawned
-//!   lane operation is wrapped in it.
+//!   `Hosted::Execution` lane task or blocking closure.
+//! - `Scope(Operation)` runs an async operation with the in-lane marker set;
+//!   `Blocking_Scope(Work)` does the same for a blocking closure.
+//! - The marker is owned by `Hosted::Execution::InLane` and re-exported here;
+//!   Mountain keeps no second task-local.
 //!
 //! ## Limits
 //!
-//! - The marker is a Tokio task-local: it does not propagate to tasks spawned
-//!   from inside a lane task, and `Fn()` is false outside any lane task.
+//! - The async marker is a Tokio task-local: it does not propagate to tasks
+//!   spawned from inside a lane task, and `Fn()` is false outside any lane
+//!   task.
+//! - The blocking marker is a thread-local on the blocking worker.
 
-tokio::task_local! {
-	static INSIDE_LANE:();
-}
-
-/// True when the current task is executing inside an admitted lane task.
-pub fn Fn() -> bool { INSIDE_LANE.try_with(|_| ()).is_ok() }
-
-/// Runs `Operation` with the in-lane marker set.
-pub async fn Scope<F:Future>(Operation:F) -> F::Output {
-	INSIDE_LANE.scope((), Operation).await
-}
-
-use std::future::Future;
+pub use Hosted::Execution::InLane::{Blocking_Scope, Fn, Scope};

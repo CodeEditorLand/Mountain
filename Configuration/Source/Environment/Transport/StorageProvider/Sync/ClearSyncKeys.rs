@@ -4,24 +4,18 @@
 /// extension-host session. Called when an extension host exits, is killed or a
 /// fresh one is launched, so keys from a dead or replaced host cannot appear in
 /// the next session's sync payloads before that host registers its own.
-pub(crate) fn Fn() {
-	let mut Guard = match SyncKeys().lock() {
-		Ok(Guard) => Guard,
-
-		Err(Poisoned) => Poisoned.into_inner(),
-	};
-
-	Guard.clear();
-}
+pub(crate) fn Fn() { let _ = SyncKeys().Clear(); }
 
 #[cfg(test)]
 mod Test {
 	use std::sync::Mutex;
 
-	use super::Fn as ClearSyncKeys;
-
-	use super::super::{
-		RegisteredSyncKeys::Fn as RegisteredSyncKeys, SyncKeys::Fn as SyncKeys,
+	use super::{
+		super::{
+			RegisteredSyncKeys::Fn as RegisteredSyncKeys,
+			SyncKeys::Fn as SyncKeys,
+		},
+		Fn as ClearSyncKeys,
 	};
 
 	static TestLock:Mutex<()> = Mutex::new(());
@@ -37,21 +31,15 @@ mod Test {
 		let GlobalExtension = "test-clear-sync-keys.global";
 		let WorkSpaceExtension = "test-clear-sync-keys.workspace";
 
-		SyncKeys()
-			.lock()
-			.expect("sync key registry")
-			.insert(
-				RegistryKey(true, GlobalExtension),
-				vec!["test-clear-sync-keys:one".to_string()],
-			);
+		SyncKeys().Insert(
+			RegistryKey(true, GlobalExtension),
+			vec!["test-clear-sync-keys:one".to_string()],
+		);
 
-		SyncKeys()
-			.lock()
-			.expect("sync key registry")
-			.insert(
-				RegistryKey(false, WorkSpaceExtension),
-				vec!["test-clear-sync-keys:two".to_string()],
-			);
+		SyncKeys().Insert(
+			RegistryKey(false, WorkSpaceExtension),
+			vec!["test-clear-sync-keys:two".to_string()],
+		);
 
 		ClearSyncKeys();
 
@@ -68,13 +56,10 @@ mod Test {
 		);
 
 		// A reattached host registers its own keys after the reset.
-		SyncKeys()
-			.lock()
-			.expect("sync key registry")
-			.insert(
-				RegistryKey(true, GlobalExtension),
-				vec!["test-clear-sync-keys:three".to_string()],
-			);
+		SyncKeys().Insert(
+			RegistryKey(true, GlobalExtension),
+			vec!["test-clear-sync-keys:three".to_string()],
+		);
 
 		assert!(
 			RegisteredSyncKeys(true)

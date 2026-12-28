@@ -14,6 +14,11 @@
 //!   (`"Invalid nonce length"`), an AEAD failure (`"Decryption failed:
 //!   <cause>"`) or a non-JSON payload (`"Failed to deserialize Message:
 //!   <cause>"`) (mechanism: `Result`).
+//! - The decrypted payload decodes through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds, then deserialises from the checked value into
+//!   `TauriIPCMessage`; non-UTF-8, malformed, boundary-rejected and
+//!   shape-mismatched payloads all keep the `"Failed to deserialize Message:
+//!   <cause>"` error prefix.
 //!
 //! ## Limits
 //!
@@ -67,13 +72,25 @@ pub(crate) fn Fn(
 
 	in_out.truncate(plaintext_len);
 
-	M!(serde_json::from_slice(&in_out) |> Context("Failed to deserialize Message"))
+	let Text = std::str::from_utf8(&in_out)
+		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?;
+
+	let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+	let Value = Hosted::Boundary::Decode::Fn(Text, &Limit)
+		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?;
+
+	let Message:TauriIPCMessage = Deserialize::deserialize(Value)
+		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?;
+
+	Ok(Message)
 }
 
 use ring::{
 	aead::{self, AES_256_GCM},
 	hmac,
 };
+use serde::Deserialize;
 
 use super::super::{
 	Security::{

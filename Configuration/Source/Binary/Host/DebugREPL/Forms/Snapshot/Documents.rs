@@ -34,8 +34,12 @@
 //! - `Models.getModels()` also lists models kept alive for diff/peek editors;
 //!   that is the renderer's own live list, not a tab count.
 
-/// Default bounded wait for the renderer document snapshot, in milliseconds.
-pub const DefaultTimeout:u64 = 2000;
+/// Default bounded wait for the renderer document snapshot, in milliseconds,
+/// from the authored `DebugREPL.Snapshot.Documents` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
+		"DebugREPL.Snapshot.Documents",
+	);
 
 /// The WebView expression that reads open documents and the active editor.
 pub fn Script() -> &'static str {

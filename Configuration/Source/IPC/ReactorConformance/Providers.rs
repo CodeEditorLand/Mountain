@@ -709,7 +709,7 @@ mod Active {
 
 							assert!(Hover_API.gaps.is_empty());
 
-							assert_eq!(Hover_API.source, "vscode-api.json");
+							assert_eq!(Hover_API.source, "vscode-api");
 
 							let Workspace_Symbol = Catalog
 								.api(

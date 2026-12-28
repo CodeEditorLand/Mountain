@@ -118,8 +118,9 @@
 //!   envelope; `DebugProvider.rs` and the three adapter readers route DAP
 //!   messages through `ObserveDAPMessage`; `Webview/Provider.rs` accepts
 //!   serializer `Options` and `WebviewProvider.rs` stores/emits them;
-//!   `LocalizationProvider.rs` substitutes `{0}`/`{1}` placeholders in one
-//!   pass; `UserInterfaceProvider.rs` refuses non-path dialog results; and
+//!   `LocalizationProvider.rs` and `Common::Localization::Resolver` substitute
+//!   `{0}`/`{1}` placeholders in one pass; `UserInterfaceProvider.rs` refuses
+//!   non-path dialog results; and
 //!   `Air/Updates/UpdateManager.rs` verifies Ed25519 signatures fail-closed.
 //! - `SCM_Terminal_Search_FileSystem_FileWatcher_Git_Are_Wired`: source gate
 //!   over the Track `SCM`/`Terminal`/`Search`/`FileSystem`/`FileWatcher`/`Git`

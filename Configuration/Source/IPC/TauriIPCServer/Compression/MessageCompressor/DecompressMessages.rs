@@ -4,6 +4,11 @@ impl Struct {
 	/// # Errors
 	/// Returns a string error when gunzip decoding or JSON deserialization
 	/// fails.
+	///
+	/// The decompressed bytes decode through `Hosted::Boundary::Decode::Fn`
+	/// with the shared default bounds before deserialising into the message
+	/// list; non-UTF-8, malformed and boundary-rejected payloads keep the
+	/// `"Failed to deserialize messages: <cause>"` prefix.
 	pub fn DecompressMessages(
 		&self,
 
@@ -17,9 +22,26 @@ impl Struct {
 			.read_to_end(&mut DecompressedData)
 			|> Context("Failed to decompress data"))?;
 
-		M!(serde_json::from_slice(&DecompressedData)
-			|> Context("Failed to deserialize messages"))
+		let Text = std::str::from_utf8(&DecompressedData).map_err(|Error| {
+			format!("Failed to deserialize messages: {Error}")
+		})?;
+
+		let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+		let Value =
+			Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(|Error| {
+				format!("Failed to deserialize messages: {Error}")
+			})?;
+
+		let Messages:Vec<TauriIPCMessage> = Deserialize::deserialize(Value)
+			.map_err(|Error| {
+				format!("Failed to deserialize messages: {Error}")
+			})?;
+
+		Ok(Messages)
 	}
 }
+
+use serde::Deserialize;
 
 use super::*;

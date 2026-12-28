@@ -184,6 +184,12 @@ impl Handle {
 			.unwrap_or(false)
 	}
 
+	/// Removes every provider through the owning actor and awaits the reply
+	/// reporting how many providers were removed.
+	pub async fn Clear(&self) -> usize {
+		self.Dispatch(|reply| Command::Clear { reply }).await.unwrap_or(0)
+	}
+
 	/// Serializes one write through the ordering gate, sends the command built
 	/// from `Build` to the actor, and waits for its reply.
 	///

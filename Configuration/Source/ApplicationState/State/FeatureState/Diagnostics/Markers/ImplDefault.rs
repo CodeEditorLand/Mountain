@@ -11,27 +11,14 @@ impl Default for MarkerState {
 		Self {
 			ActiveCustomDocuments:Arc::new(BBTreeMap::new()),
 
-			ActiveSourceControlManagementProvider:Arc::new(AtomicU32::new(0)),
-
 			ActiveStatusBarItems:Arc::new(BBTreeMap::new()),
-
-			NextSourceControlManagementProviderHandle:Arc::new(AtomicU32::new(
-				1,
-			)),
-
-			SourceControlManagementGroups:Arc::new(BBTreeMap::new()),
-
-			SourceControlManagementProviders:Arc::new(BBTreeMap::new()),
-
-			SourceControlManagementResources:Arc::new(BBTreeMap::new()),
 		}
 	}
 }
 
-/// `ReactorDiagnostics` mode: the handle starts with an empty snapshot (next
-/// SCM provider handle 1, active provider 0) and spawns nothing, so
-/// `default()` stays valid outside a Tokio runtime; the actor starts lazily
-/// on the first async write.
+/// `ReactorDiagnostics` mode: the handle starts with an empty snapshot and
+/// spawns nothing, so `default()` stays valid outside a Tokio runtime; the
+/// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
 impl Default for MarkerState {
 	fn default() -> Self {
@@ -44,13 +31,7 @@ impl Default for MarkerState {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	},
-};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 

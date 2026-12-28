@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwnerMap: leaf
 
-/// Returns the ext-host-id -> host-id ownership map.
-pub(crate) fn Fn() -> &'static BBTreeMap<String, u64> {
-	ExtHostTerminalOwners.get_or_init(BBTreeMap::new)
+/// Returns the ext-host-id -> host-id ownership session scope.
+pub(crate) fn Fn() -> &'static Hosted::SessionScope<String, u64> {
+	&ExtHostTerminalOwners
 }
 
 use std::{

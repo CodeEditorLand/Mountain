@@ -1,10 +1,13 @@
-//! # LibraryMountain::RunTime::Execute::ReactorLanes::Lane: typed execution lane
+//! # LibraryMountain::RunTime::Execute::ReactorLanes::Lane: typed execution lane adapter
 //!
 //! ## Contract
 //!
 //! - `Enum { Interactive, Normal, Background }`: the closed set of admission
 //!   lanes; `Interactive` carries direct user-facing work, `Normal` carries
 //!   standard effect and IPC work, `Background` carries deferrable work.
+//! - `Class` maps each Mountain lane to the one owner
+//!   `Hosted::Execution::Lane::Enum`; the owner's registry, semaphores and
+//!   counters are shared, not copied.
 //! - `From<Echo::Task::Priority::Enum>` and
 //!   `From<Common::IPC::Channel::Priority::Enum>` map `High -> Interactive`,
 //!   `Normal -> Normal`, `Low -> Background` one-to-one.
@@ -16,6 +19,8 @@
 //! - Carries no numeric scheduling rank: lane priority orders admission only.
 //! - Echo's `High`/`Low` names are deliberately not reused so callers cannot
 //!   mistake a lane for an Echo scheduler priority.
+//! - Product priority conversions stay here; the domain-neutral owner lives in
+//!   `Hosted::Execution::Lane`.
 
 /// The admission lane of a bounded execution task.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -39,6 +44,17 @@ impl Enum {
 			Self::Normal => 1,
 
 			Self::Background => 2,
+		}
+	}
+
+	/// The shared `Hosted::Execution` lane for this Mountain lane.
+	pub const fn Class(self) -> Hosted::Execution::Lane::Enum {
+		match self {
+			Self::Interactive => Hosted::Execution::Lane::Enum::Interactive,
+
+			Self::Normal => Hosted::Execution::Lane::Enum::Normal,
+
+			Self::Background => Hosted::Execution::Lane::Enum::Background,
 		}
 	}
 

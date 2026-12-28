@@ -7,6 +7,10 @@
 //!   instruction (`Resolve("[]")` -> `key: null`) and returns the merged
 //!   workbench configuration from the configuration provider with default
 //!   overrides.
+//! - Decodes the tile instruction through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; a malformed, empty or boundary-rejected
+//!   instruction becomes `null` (explicit typed default policy), preserving the
+//!   previous `unwrap_or(Value::Null)` fallback.
 //! - `MUST` ignore `_Arguments`.
 //! - Refuses provider failures with `"Failed to get workbench configuration:
 //!   ..."` (mechanism: `Result` via `map_err`).
@@ -31,8 +35,10 @@ pub async fn Fn(
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
-	let Parsed:Value =
-		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+	let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+		.unwrap_or(Value::Null);
 
 	let Key:Option<String> = match Parsed.get("key") {
 		Some(Value::String(Text)) => Some(Text.clone()),

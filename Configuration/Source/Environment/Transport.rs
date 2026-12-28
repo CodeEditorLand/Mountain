@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `{cat}` provider modules: `IPCProvider`, `StorageProvider`,
-//!   `SourceControlManagementProvider`.
+//! - Declares the `{cat}` provider modules: `IPCProvider` and
+//!   `StorageProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is
 //!   the provider registry.
 //!
@@ -19,6 +19,3 @@ pub mod IPCProvider;
 
 /// `StorageProvider`: implements `Storage::Provider::Trait`.
 pub mod StorageProvider;
-
-/// `SourceControlManagementProvider`: exposes SCM repository state and actions.
-pub mod SourceControlManagementProvider;

@@ -85,7 +85,8 @@ fn SerializesTypedWireKeys() {
 	assert_eq!(TraceValue.get("devLog"), Some(&serde_json::json!("ipc")));
 }
 
-/// The rendered TypeScript projection matches the one checked-in Common projection.
+/// The rendered TypeScript projection matches the one checked-in Common
+/// projection.
 #[test]
 fn RendersCheckedInTypeScriptProjection() {
 	let Rendered = super::Project::Fn();

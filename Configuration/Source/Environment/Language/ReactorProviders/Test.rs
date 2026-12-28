@@ -304,7 +304,7 @@ fn catalog_derives_provider_descriptors_and_gaps() {
 
 	assert!(hover_api.gaps.is_empty());
 
-	assert_eq!(hover_api.source, "vscode-api.json");
+	assert_eq!(hover_api.source, "vscode-api");
 
 	let workspace_symbol = catalog
 		.api("languages.registerWorkspaceSymbolProvider")

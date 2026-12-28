@@ -41,14 +41,16 @@
 //!   profile-scoped entry is an additional `<id>@<profile location>` key beside
 //!   the base id key. There is no per-workspace scope, and a scan overlay that
 //!   does not pass a profile location sees only the base entry.
-//! - Writes are serialised in-process by a mutex, but two processes writing the
-//!   same file can still lose an update.
+//! - Writes are serialised in-process by the shared `Hosted::Persistence`
+//!   store's per-path gate (record operations run atomic `Modify`
+//!   transactions), but two processes writing the same file can still lose an
+//!   update.
 //! - Only the listed fields are projected onto the DTO; unknown keys stay in
 //!   the JSON file untouched.
 //! - `Record::Remove::Fn` is called by the uninstall handler; an install does
 //!   not clear a stale entry.
 
-/// Metadata file path, lock and load/save helpers.
+/// Metadata file path, store open and load helpers.
 pub mod Store;
 
 /// Read, merge and remove persisted metadata entries.

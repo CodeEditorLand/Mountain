@@ -1,16 +1,27 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Store::Load: Load
+//!
+//! Loads the persisted extension-metadata map through the shared
+//! `Hosted::Persistence::Store` owner (`extension-metadata` schema). A missing
+//! or malformed file is empty; a legacy bare JSON object map migrates on read
+//! and a malformed file is backed up by the owner before this binding returns
+//! an empty map.
 
 /// Reads the metadata map; a missing or malformed file is empty.
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn()
 -> Map<String, Value> {
-	match fs::read_to_string(Path::Fn()) {
-		Ok(Text) => {
-			match serde_json::from_str::<Value>(&Text) {
-				Ok(Value::Object(Entries)) => Entries,
+	let Store = match Hosted::Persistence::Store::Store::Open(
+		Path::Fn(),
+		Hosted::Persistence::Options::Options::New(Path::Schema),
+	) {
+		Ok(Store) => Store,
 
-				_ => Map::new(),
-			}
+		Err(_) => {
+			return Map::new();
 		},
+	};
+
+	match Store.Load() {
+		Ok(Loaded) => Loaded.Record.Entries.into_iter().collect(),
 
 		Err(_) => Map::new(),
 	}

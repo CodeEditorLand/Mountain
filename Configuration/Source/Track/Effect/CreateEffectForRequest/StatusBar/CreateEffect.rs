@@ -156,10 +156,7 @@ mod Test {
 
 	use serde_json::json;
 
-	use super::{
-		super::Parameters::IDOf,
-		*,
-	};
+	use super::{super::Parameters::IDOf, *};
 }
 
 use std::sync::Arc;

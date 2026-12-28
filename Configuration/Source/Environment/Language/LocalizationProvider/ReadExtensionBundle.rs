@@ -24,14 +24,13 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	}
 
-	let Directory =
-		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Location)
-			.join("l10n");
+	let ExtensionPath =
+		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(&Location);
 
-	for Path in [
-		Directory.join(format!("bundle.l10n.{}.json", Locale)),
-		Directory.join("bundle.l10n.json"),
-	] {
+	for Path in Common::Localization::Resolver::Localization_Bundle_Paths(
+		&ExtensionPath,
+		Locale,
+	) {
 		if !Path.is_file() {
 			continue;
 		}

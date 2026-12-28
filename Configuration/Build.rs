@@ -24,10 +24,10 @@
 //!   under `OUT_DIR`.
 //! - `ReactorBuild` (opt-in, off by default): `Build/Reactor.rs`
 //!   (`Reactor::Fn(<Source>, <Target>)`) replaces the walk with an incremental
-//!   typed lane: per-unit content digests, a manifest under
-//!   `OUT_DIR/land-build-reactor`, skip-unchanged, bounded parallel transpile,
-//!   atomic write-if-changed, and removal of outputs whose source is gone.
-//!   `LAND_BUILD_TRACE=1` prints one timing line to stderr. The default
+//!   typed lane: per-unit content digests, `Hosted::Cache::Manager` records
+//!   under `OUT_DIR/land-build-reactor`, skip-unchanged, bounded parallel
+//!   transpile, atomic write-if-changed, and removal of outputs whose source is
+//!   gone. `LAND_BUILD_TRACE=1` prints one timing line to stderr. The default
 //!   feature-off path is still `Walk::Fn`.
 //! - Watches the Source module-tree directories and Water tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
@@ -124,13 +124,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rerun-if-env-changed=LandPreset");
 
-	// The bundled server entry path the runtime launcher probes comes from
-	// the same host record (`Build::Resolution::Host::Server_Entry`), not a
-	// hand-copied constant in the launcher.
-	let ServerEntry = Maintain::Build::Resolution::Host::Server_Entry::Fn();
-
-	println!("cargo:rustc-env=LAND_SERVER_ENTRY={ServerEntry}");
-
 	// The compile-time constants the runtime reads through `option_env!`:
 	// bake the resolved build environment (`.env.Land*`, profile env, CLI
 	// overrides) into the crate so a build behaves as the tier it declared
@@ -219,6 +212,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Maintain::Build::Transaction::Mountain::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	// The runtime resource-path constants come from the one typed resource
+	// table (`Rest::Bundle::ResourceTable`): the host placements, the derived
+	// Cocoon entry and the fixed frontend roots, rendered as Rust constants in
+	// OUT_DIR and included by `Source/ResourcePath.rs`. A new host entry or
+	// frontend root therefore reaches the runtime without a hand-copied path.
+	let Resource_Constants = Rest::Bundle::ResourceTable::Render::Runtime::Fn();
+
+	std::fs::write(
+		std::path::PathBuf::from(std::env::var("OUT_DIR")?)
+			.join("ResourcePath.rs"),
+		Resource_Constants,
+	)?;
+
+	println!(
+		"cargo:rerun-if-changed={}",
+		Root.join("../Rest/Configuration/Source/Bundle/ResourceTable")
+			.display()
+	);
 
 	// `Configure_Tauri` rewrote `tauri.conf.json` above; make Cargo watch it
 	// and recompile Mountain whenever its content changes (proc-macro reads

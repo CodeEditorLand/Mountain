@@ -218,45 +218,20 @@ pub async fn Fn(
 					},
 				};
 
-				// Only report "no bundle" when the manifest
-				// actually contains `%placeholder%` strings that need
-				// substitution. Many shipped extensions
-				// (js-debug-companion,
-				// js-profile-table) publish English-only manifests with no
-				// placeholders - surfacing a warning there is misleading
-				// because the UI renders correctly with the raw fields.
-
-				match LoadNLSBundle::Fn(
+				// One shared resolver owns the generated-bundle default rows,
+				// the installed `package.nls*.json` fallback/overlay reads and
+				// the `%placeholder%` substitution: built-ins covered by the
+				// generated bundle table no longer read their installed default
+				// bundle, while user extensions and pinned built-ins without a
+				// generated bundle keep reading their installed bundles.
+				NLS::Resolve_Manifest(
 					&RunTime,
 					&PotentialExtensionPath,
-					ManifestContainsNLSPlaceholders::Fn(&ManifestValue),
+					&EntryName,
+					!IsUserPath,
+					&mut ManifestValue,
 				)
-				.await
-				{
-					Some(NLSMap) => {
-						let mut Replaced = 0u32;
-
-						let mut Unresolved = 0u32;
-
-						ResolveNLSPlaceholdersInner::Fn(
-							&mut ManifestValue,
-							&NLSMap,
-							&mut Replaced,
-							&mut Unresolved,
-						);
-
-						dev_log!(
-							"nls",
-							"[LandFix:NLS] {} → {} replaced, {} \
-								 unresolved placeholders",
-							PotentialExtensionPath.display(),
-							Replaced,
-							Unresolved
-						);
-					},
-
-					None => {},
-				}
+				.await;
 
 				// VS Code stamps installation metadata into package.json
 				// under `__metadata` (`targetPlatform`,
@@ -502,11 +477,7 @@ use crate::{
 	},
 	Environment::Utility,
 	ExtensionManagement::Scanner::{
-		NLS::{
-			LoadNLSBundle,
-			ManifestContainsNLSPlaceholders,
-			ResolveNLSPlaceholdersInner,
-		},
+		NLS,
 		Scan::{
 			Directory::IsUserExtensionScanPath,
 			Platform::{

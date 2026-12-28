@@ -1,12 +1,15 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::State: lifecycle and health state
+//! # LibraryMountain::ProcessManagement::CocoonManagement::State: health, PID and exit state
 //!
 //! ## Contract
 //!
-//! - Declares the process-state type (`CocoonProcessState`), the shared state
-//!   cells (`CocoonState`, `CocoonHealth`, `CocoonPID`, `LastExit`,
-//!   `CocoonWSPortCell`, `CocoonWSSecretCell`) and the PID/exit accessors
-//!   (`GetCocoonPID`, `Record_Exit`, `Last_Exit`).
+//! - Declares the shared health state cell (`CocoonHealth`) and the mirrored
+//!   PID/exit cells and accessors (`CocoonPID`, `LastExit`, `GetCocoonPID`,
+//!   `Record_Exit`, `Last_Exit`).
 //! - `MUST` keep each cell and accessor at its declared module path.
+//! - The child process lifecycle, restart budget, suppression/force flags and
+//!   log/exit correlation live in the one owner
+//!   `Hosted::Platform::Process::Supervisor` under the `"cocoon"` name; this
+//!   category mirrors only what IPC readers need without locking that owner.
 //!
 //! ## Limits
 //!
@@ -15,8 +18,7 @@
 //!
 //! ## Categories
 //!
-//! - `Process` groups process state, shared state and health:
-//!   `CocoonProcessState`, `CocoonState` and `CocoonHealth`.
+//! - `Process` groups the health cell: `CocoonHealth`.
 //! - `Cells` groups the WebSocket/PID/exit cells and accessors:
 //!   `CocoonWSPortCell`, `CocoonWSSecretCell`, `CocoonPID`, `LastExit`,
 //!   `GetCocoonPID`, `Record_Exit` and `Last_Exit`.

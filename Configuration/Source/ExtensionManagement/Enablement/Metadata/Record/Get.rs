@@ -2,8 +2,6 @@
 
 /// The stored metadata object for one extension id, if any.
 pub fn Fn(ID:&str) -> Option<Value> {
-	let _Guard = Guard::Fn().lock();
-
 	Load::Fn().get(&ID.to_lowercase()).cloned()
 }
 
@@ -14,6 +12,6 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	ExtensionManagement::Enablement::Metadata::Store::{Guard, Load},
+	ExtensionManagement::Enablement::Metadata::Store::Load,
 	dev_log,
 };

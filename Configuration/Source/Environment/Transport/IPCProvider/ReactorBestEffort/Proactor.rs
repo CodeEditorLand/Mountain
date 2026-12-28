@@ -7,7 +7,9 @@
 //! - `submit(job) -> Outcome<()>` MUST, inside a Tokio runtime, push the job
 //!   into its sidecar's bounded FIFO lane, evicting the oldest job on overflow
 //!   (counting `dropped` and recording a `Dropped` gap), mark the lane's worker
-//!   active when none is, spawn exactly one worker for it, and return
+//!   active when none is, spawn exactly one worker for it through
+//!   `Hosted::Execution::Spawn::Owned` (the worker is already bounded by its
+//!   per-sidecar FIFO lane, so it takes no lane permit), and return
 //!   `Outcome::Queued(())` without awaiting delivery. Outside a runtime it MUST
 //!   return `Outcome::Degraded` without enqueueing and count `degraded`.
 //! - `run_lane` MUST pop and process jobs in FIFO order until the lane is
@@ -71,20 +73,16 @@ impl<T:Transport> Proactor<T> {
 
 	/// Accept `job` into its sidecar's bounded FIFO lane and return at once.
 	pub fn submit(self: &Arc<Self>, job:Job) -> Outcome<()> {
-		let handle = match tokio::runtime::Handle::try_current() {
-			Ok(handle) => handle,
+		if !Hosted::Execution::Runtime::Available() {
+			let mut state = self.lock();
 
-			Err(_) => {
-				let mut state = self.lock();
+			state.degraded = state.degraded.saturating_add(1);
 
-				state.degraded = state.degraded.saturating_add(1);
-
-				return Outcome::degraded(
-					(),
-					"no Tokio runtime; notification not scheduled",
-				);
-			},
-		};
+			return Outcome::degraded(
+				(),
+				"no Tokio runtime; notification not scheduled",
+			);
+		}
 
 		let sidecar = job.sidecar.clone();
 
@@ -141,7 +139,7 @@ impl<T:Transport> Proactor<T> {
 		}
 
 		if spawn_worker {
-			self.spawn_worker(handle, sidecar);
+			self.spawn_worker(sidecar);
 		}
 
 		Outcome::queued(())
@@ -187,18 +185,19 @@ impl<T:Transport> Proactor<T> {
 	fn spawn_worker(
 		self: &Arc<Self>,
 
-		handle:tokio::runtime::Handle,
-
 		sidecar:String,
 	) {
 		let proactor = Arc::clone(self);
 
-		handle.spawn(async move {
+		let _Joined = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
 			let _guard =
 				WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());
 
 			proactor.run_lane(sidecar).await;
-		});
+			},
+		);
 	}
 
 	/// Drain the sidecar's lane in FIFO order until it is empty.
@@ -320,7 +319,7 @@ impl<T:Transport> Proactor<T> {
 
 						if lane.queue.is_empty() {
 							(false, true)
-						} else if tokio::runtime::Handle::try_current().is_ok()
+						} else if Hosted::Execution::Runtime::Available()
 						{
 							lane.worker_active = true;
 
@@ -340,9 +339,7 @@ impl<T:Transport> Proactor<T> {
 		};
 
 		if respawn {
-			if let Ok(handle) = tokio::runtime::Handle::try_current() {
-				self.spawn_worker(handle, sidecar.to_string());
-			}
+			self.spawn_worker(sidecar.to_string());
 		}
 	}
 }

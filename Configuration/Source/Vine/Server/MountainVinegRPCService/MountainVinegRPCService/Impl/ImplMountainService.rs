@@ -374,7 +374,7 @@ impl MountainService for Struct {
 						Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
-							"cocoon:extensionHostReply",
+							Common::IPC::Channel::Wire::CocoonExtensionHostReply,
 
 							&Parameter,
 
@@ -388,7 +388,7 @@ impl MountainService for Struct {
 						Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
-							"cocoon:extensionActivated",
+							Common::IPC::Channel::Wire::CocoonExtensionActivated,
 
 							&Parameter,
 
@@ -835,13 +835,6 @@ impl MountainService for Struct {
 						);
 					},
 
-					"unregister_scm_provider" => {
-						Vine::Server::Notification::SCM::UnregisterSCMProvider::Fn(
-							self, &Parameter,
-						)
-						.await;
-					},
-
 					"unregister_uri_handler" => {
 						dev_log!(
 							"provider-register",
@@ -858,27 +851,6 @@ impl MountainService for Struct {
 
 							"uri_handler",
 						);
-					},
-
-					"update_scm_group" => {
-						Vine::Server::Notification::SCM::UpdateSCMGroup::Fn(
-							self, &Parameter,
-						)
-						.await;
-					},
-
-					"register_scm_provider" => {
-						Vine::Server::Notification::SCM::RegisterSCMProvider::Fn(
-							self, &Parameter,
-						)
-						.await;
-					},
-
-					"register_scm_resource_group" => {
-						Vine::Server::Notification::SCM::RegisterSCMResourceGroup::Fn(
-							self, &Parameter,
-						)
-						.await;
 					},
 
 					"progress.update" => {

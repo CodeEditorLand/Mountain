@@ -1254,9 +1254,7 @@ use crate::{
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::{
-		CreateEffectForRequest::Utilities::Params::{
-			Object::ObjStr::Fn as ObjStr,
-		},
+		CreateEffectForRequest::Utilities::Params::Object::ObjStr::Fn as ObjStr,
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 };

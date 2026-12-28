@@ -43679,80 +43679,7 @@ pub const PROFILES:&[ProfileSnapshot] = &[
 ];
 
 pub fn Compiled(CargoFeature:&str) -> bool {
-	match CargoFeature {
-		"FeatureCore" => cfg!(feature = "FeatureCore"),
-		"RouteServer" => cfg!(feature = "RouteServer"),
-		"RouteWindow" => cfg!(feature = "RouteWindow"),
-		"RouteEmbedded" => cfg!(feature = "RouteEmbedded"),
-		"RouteIPC" => cfg!(feature = "RouteIPC"),
-		"RouteCocoon" => cfg!(feature = "RouteCocoon"),
-		"DevLog" => cfg!(feature = "DevLog"),
-		"ExtensionHostCocoon" => cfg!(feature = "ExtensionHostCocoon"),
-		"AirIntegration" => cfg!(feature = "AirIntegration"),
-		"terminals" => cfg!(feature = "terminals"),
-		"Water_Generated" => cfg!(feature = "Water_Generated"),
-		"Water_Override" => cfg!(feature = "Water_Override"),
-		"Debug" => cfg!(feature = "Debug"),
-		"DebugREPL" => cfg!(feature = "DebugREPL"),
-		"ResearchPreview" => cfg!(feature = "ResearchPreview"),
-		"PluginFS" => cfg!(feature = "PluginFS"),
-		"MistDNS" => cfg!(feature = "MistDNS"),
-		"MistWebSocket" => cfg!(feature = "MistWebSocket"),
-		"TauriProfileACL" => cfg!(feature = "TauriProfileACL"),
-		"trace" => cfg!(feature = "trace"),
-		"cocoon" => cfg!(feature = "cocoon"),
-		"grove" => cfg!(feature = "grove"),
-		"Telemetry" => cfg!(feature = "Telemetry"),
-		"Test" => cfg!(feature = "Test"),
-		"ReactorIPC" => cfg!(feature = "ReactorIPC"),
-		"ReactorTerminal" => cfg!(feature = "ReactorTerminal"),
-		"ReactorConfiguration" => cfg!(feature = "ReactorConfiguration"),
-		"ReactorCommands" => cfg!(feature = "ReactorCommands"),
-		"ReactorRegistry" => cfg!(feature = "ReactorRegistry"),
-		"ReactorWorkspaceState" => cfg!(feature = "ReactorWorkspaceState"),
-		"ReactorOutput" => cfg!(feature = "ReactorOutput"),
-		"ReactorExtensionLock" => cfg!(feature = "ReactorExtensionLock"),
-		"ReactorDocuments" => cfg!(feature = "ReactorDocuments"),
-		"ReactorUIState" => cfg!(feature = "ReactorUIState"),
-		"ReactorDiagnostics" => cfg!(feature = "ReactorDiagnostics"),
-		"ReactorKeybindings" => cfg!(feature = "ReactorKeybindings"),
-		"ReactorDecorations" => cfg!(feature = "ReactorDecorations"),
-		"ReactorRuntime" => cfg!(feature = "ReactorRuntime"),
-		"ReactorSessions" => cfg!(feature = "ReactorSessions"),
-		"ReactorLanes" => cfg!(feature = "ReactorLanes"),
-		"ReactorSearch" => cfg!(feature = "ReactorSearch"),
-		"ReactorTerminalFanout" => cfg!(feature = "ReactorTerminalFanout"),
-		"ReactorTauriFanout" => cfg!(feature = "ReactorTauriFanout"),
-		"ReactorTasks" => cfg!(feature = "ReactorTasks"),
-		"ReactorNavigation" => cfg!(feature = "ReactorNavigation"),
-		"ReactorDebug" => cfg!(feature = "ReactorDebug"),
-		"ReactorTerminalState" => cfg!(feature = "ReactorTerminalState"),
-		"ReactorWindSync" => cfg!(feature = "ReactorWindSync"),
-		"ReactorCapabilities" => cfg!(feature = "ReactorCapabilities"),
-		"ReactorCoverage" => cfg!(feature = "ReactorCoverage"),
-		"ReactorBestEffort" => cfg!(feature = "ReactorBestEffort"),
-		"ReactorParity" => cfg!(feature = "ReactorParity"),
-		"ReactorSchema" => cfg!(feature = "ReactorSchema"),
-		"ReactorConformance" => cfg!(feature = "ReactorConformance"),
-		"ReactorRPC" => cfg!(feature = "ReactorRPC"),
-		"ReactorProviders" => cfg!(feature = "ReactorProviders"),
-		"ReactorLifecycle" => cfg!(feature = "ReactorLifecycle"),
-		"ReactorTestProvider" => cfg!(feature = "ReactorTestProvider"),
-		"ReactorSurfaceState" => cfg!(feature = "ReactorSurfaceState"),
-		"ReactorCodecs" => cfg!(feature = "ReactorCodecs"),
-		"ReactorObservation" => cfg!(feature = "ReactorObservation"),
-		"ReactorExtensionState" => cfg!(feature = "ReactorExtensionState"),
-		"ReactorMainThread" => cfg!(feature = "ReactorMainThread"),
-		"ReactorExtensionMetadata" => cfg!(feature = "ReactorExtensionMetadata"),
-		"ReactorMementos" => cfg!(feature = "ReactorMementos"),
-		"ReactorDomainCommands" => cfg!(feature = "ReactorDomainCommands"),
-		"ReactorSCMReplay" => cfg!(feature = "ReactorSCMReplay"),
-		"ReactorNotificationProgress" => cfg!(feature = "ReactorNotificationProgress"),
-		"ReactorGitProcess" => cfg!(feature = "ReactorGitProcess"),
-		"ReactorBuild" => cfg!(feature = "ReactorBuild"),
-		"ReactorBackend" => cfg!(feature = "ReactorBackend"),
-		_ => false,
-	}
+	Runtime::Feature::Compiled(CargoFeature)
 }
 
 pub const REPORT_ORDER:&[&str] = &[
@@ -43849,3 +43776,513 @@ pub fn Feature(ID:&str) -> Option<&'static FeatureDef> {
 pub fn Capability(Name:&str) -> Option<&'static CapabilityDef> {
 	CAPABILITIES.iter().find(|Each| Each.Name == Name)
 }
+
+/// Typed runtime capability API projected from the canonical FeatureCore graph.
+pub mod Runtime {
+	/// Compile-time feature constants: one `const` per Mountain-owned registry feature.
+	pub mod Feature {
+		/// Compile-time constant for registry feature `FeatureCore`.
+		pub const FeatureCore:bool = cfg!(feature = "FeatureCore");
+		/// Compile-time constant for registry feature `RouteServer`.
+		pub const RouteServer:bool = cfg!(feature = "RouteServer");
+		/// Compile-time constant for registry feature `RouteWindow`.
+		pub const RouteWindow:bool = cfg!(feature = "RouteWindow");
+		/// Compile-time constant for registry feature `RouteEmbedded`.
+		pub const RouteEmbedded:bool = cfg!(feature = "RouteEmbedded");
+		/// Compile-time constant for registry feature `RouteIPC`.
+		pub const RouteIPC:bool = cfg!(feature = "RouteIPC");
+		/// Compile-time constant for registry feature `RouteCocoon`.
+		pub const RouteCocoon:bool = cfg!(feature = "RouteCocoon");
+		/// Compile-time constant for registry feature `DevLog`.
+		pub const DevLog:bool = cfg!(feature = "DevLog");
+		/// Compile-time constant for registry feature `ExtensionHostCocoon`.
+		pub const ExtensionHostCocoon:bool = cfg!(feature = "ExtensionHostCocoon");
+		/// Compile-time constant for registry feature `AirIntegration`.
+		pub const AirIntegration:bool = cfg!(feature = "AirIntegration");
+		/// Compile-time constant for registry feature `terminals`.
+		pub const terminals:bool = cfg!(feature = "terminals");
+		/// Compile-time constant for registry feature `Water_Generated`.
+		pub const Water_Generated:bool = cfg!(feature = "Water_Generated");
+		/// Compile-time constant for registry feature `Water_Override`.
+		pub const Water_Override:bool = cfg!(feature = "Water_Override");
+		/// Compile-time constant for registry feature `Debug`.
+		pub const Debug:bool = cfg!(feature = "Debug");
+		/// Compile-time constant for registry feature `DebugREPL`.
+		pub const DebugREPL:bool = cfg!(feature = "DebugREPL");
+		/// Compile-time constant for registry feature `ResearchPreview`.
+		pub const ResearchPreview:bool = cfg!(feature = "ResearchPreview");
+		/// Compile-time constant for registry feature `PluginFS`.
+		pub const PluginFS:bool = cfg!(feature = "PluginFS");
+		/// Compile-time constant for registry feature `MistDNS`.
+		pub const MistDNS:bool = cfg!(feature = "MistDNS");
+		/// Compile-time constant for registry feature `MistWebSocket`.
+		pub const MistWebSocket:bool = cfg!(feature = "MistWebSocket");
+		/// Compile-time constant for registry feature `TauriProfileACL`.
+		pub const TauriProfileACL:bool = cfg!(feature = "TauriProfileACL");
+		/// Compile-time constant for registry feature `trace`.
+		pub const trace:bool = cfg!(feature = "trace");
+		/// Compile-time constant for registry feature `cocoon`.
+		pub const cocoon:bool = cfg!(feature = "cocoon");
+		/// Compile-time constant for registry feature `grove`.
+		pub const grove:bool = cfg!(feature = "grove");
+		/// Compile-time constant for registry feature `Telemetry`.
+		pub const Telemetry:bool = cfg!(feature = "Telemetry");
+		/// Compile-time constant for registry feature `Test`.
+		pub const Test:bool = cfg!(feature = "Test");
+		/// Compile-time constant for registry feature `ReactorIPC`.
+		pub const ReactorIPC:bool = cfg!(feature = "ReactorIPC");
+		/// Compile-time constant for registry feature `ReactorTerminal`.
+		pub const ReactorTerminal:bool = cfg!(feature = "ReactorTerminal");
+		/// Compile-time constant for registry feature `ReactorConfiguration`.
+		pub const ReactorConfiguration:bool = cfg!(feature = "ReactorConfiguration");
+		/// Compile-time constant for registry feature `ReactorCommands`.
+		pub const ReactorCommands:bool = cfg!(feature = "ReactorCommands");
+		/// Compile-time constant for registry feature `ReactorRegistry`.
+		pub const ReactorRegistry:bool = cfg!(feature = "ReactorRegistry");
+		/// Compile-time constant for registry feature `ReactorWorkspaceState`.
+		pub const ReactorWorkspaceState:bool = cfg!(feature = "ReactorWorkspaceState");
+		/// Compile-time constant for registry feature `ReactorOutput`.
+		pub const ReactorOutput:bool = cfg!(feature = "ReactorOutput");
+		/// Compile-time constant for registry feature `ReactorExtensionLock`.
+		pub const ReactorExtensionLock:bool = cfg!(feature = "ReactorExtensionLock");
+		/// Compile-time constant for registry feature `ReactorDocuments`.
+		pub const ReactorDocuments:bool = cfg!(feature = "ReactorDocuments");
+		/// Compile-time constant for registry feature `ReactorUIState`.
+		pub const ReactorUIState:bool = cfg!(feature = "ReactorUIState");
+		/// Compile-time constant for registry feature `ReactorDiagnostics`.
+		pub const ReactorDiagnostics:bool = cfg!(feature = "ReactorDiagnostics");
+		/// Compile-time constant for registry feature `ReactorKeybindings`.
+		pub const ReactorKeybindings:bool = cfg!(feature = "ReactorKeybindings");
+		/// Compile-time constant for registry feature `ReactorDecorations`.
+		pub const ReactorDecorations:bool = cfg!(feature = "ReactorDecorations");
+		/// Compile-time constant for registry feature `ReactorRuntime`.
+		pub const ReactorRuntime:bool = cfg!(feature = "ReactorRuntime");
+		/// Compile-time constant for registry feature `ReactorSessions`.
+		pub const ReactorSessions:bool = cfg!(feature = "ReactorSessions");
+		/// Compile-time constant for registry feature `ReactorLanes`.
+		pub const ReactorLanes:bool = cfg!(feature = "ReactorLanes");
+		/// Compile-time constant for registry feature `ReactorSearch`.
+		pub const ReactorSearch:bool = cfg!(feature = "ReactorSearch");
+		/// Compile-time constant for registry feature `ReactorTerminalFanout`.
+		pub const ReactorTerminalFanout:bool = cfg!(feature = "ReactorTerminalFanout");
+		/// Compile-time constant for registry feature `ReactorTauriFanout`.
+		pub const ReactorTauriFanout:bool = cfg!(feature = "ReactorTauriFanout");
+		/// Compile-time constant for registry feature `ReactorTasks`.
+		pub const ReactorTasks:bool = cfg!(feature = "ReactorTasks");
+		/// Compile-time constant for registry feature `ReactorNavigation`.
+		pub const ReactorNavigation:bool = cfg!(feature = "ReactorNavigation");
+		/// Compile-time constant for registry feature `ReactorDebug`.
+		pub const ReactorDebug:bool = cfg!(feature = "ReactorDebug");
+		/// Compile-time constant for registry feature `ReactorTerminalState`.
+		pub const ReactorTerminalState:bool = cfg!(feature = "ReactorTerminalState");
+		/// Compile-time constant for registry feature `ReactorWindSync`.
+		pub const ReactorWindSync:bool = cfg!(feature = "ReactorWindSync");
+		/// Compile-time constant for registry feature `ReactorCapabilities`.
+		pub const ReactorCapabilities:bool = cfg!(feature = "ReactorCapabilities");
+		/// Compile-time constant for registry feature `ReactorCoverage`.
+		pub const ReactorCoverage:bool = cfg!(feature = "ReactorCoverage");
+		/// Compile-time constant for registry feature `ReactorBestEffort`.
+		pub const ReactorBestEffort:bool = cfg!(feature = "ReactorBestEffort");
+		/// Compile-time constant for registry feature `ReactorParity`.
+		pub const ReactorParity:bool = cfg!(feature = "ReactorParity");
+		/// Compile-time constant for registry feature `ReactorSchema`.
+		pub const ReactorSchema:bool = cfg!(feature = "ReactorSchema");
+		/// Compile-time constant for registry feature `ReactorConformance`.
+		pub const ReactorConformance:bool = cfg!(feature = "ReactorConformance");
+		/// Compile-time constant for registry feature `ReactorRPC`.
+		pub const ReactorRPC:bool = cfg!(feature = "ReactorRPC");
+		/// Compile-time constant for registry feature `ReactorProviders`.
+		pub const ReactorProviders:bool = cfg!(feature = "ReactorProviders");
+		/// Compile-time constant for registry feature `ReactorLifecycle`.
+		pub const ReactorLifecycle:bool = cfg!(feature = "ReactorLifecycle");
+		/// Compile-time constant for registry feature `ReactorTestProvider`.
+		pub const ReactorTestProvider:bool = cfg!(feature = "ReactorTestProvider");
+		/// Compile-time constant for registry feature `ReactorSurfaceState`.
+		pub const ReactorSurfaceState:bool = cfg!(feature = "ReactorSurfaceState");
+		/// Compile-time constant for registry feature `ReactorCodecs`.
+		pub const ReactorCodecs:bool = cfg!(feature = "ReactorCodecs");
+		/// Compile-time constant for registry feature `ReactorObservation`.
+		pub const ReactorObservation:bool = cfg!(feature = "ReactorObservation");
+		/// Compile-time constant for registry feature `ReactorExtensionState`.
+		pub const ReactorExtensionState:bool = cfg!(feature = "ReactorExtensionState");
+		/// Compile-time constant for registry feature `ReactorMainThread`.
+		pub const ReactorMainThread:bool = cfg!(feature = "ReactorMainThread");
+		/// Compile-time constant for registry feature `ReactorExtensionMetadata`.
+		pub const ReactorExtensionMetadata:bool = cfg!(feature = "ReactorExtensionMetadata");
+		/// Compile-time constant for registry feature `ReactorMementos`.
+		pub const ReactorMementos:bool = cfg!(feature = "ReactorMementos");
+		/// Compile-time constant for registry feature `ReactorDomainCommands`.
+		pub const ReactorDomainCommands:bool = cfg!(feature = "ReactorDomainCommands");
+		/// Compile-time constant for registry feature `ReactorSCMReplay`.
+		pub const ReactorSCMReplay:bool = cfg!(feature = "ReactorSCMReplay");
+		/// Compile-time constant for registry feature `ReactorNotificationProgress`.
+		pub const ReactorNotificationProgress:bool = cfg!(feature = "ReactorNotificationProgress");
+		/// Compile-time constant for registry feature `ReactorGitProcess`.
+		pub const ReactorGitProcess:bool = cfg!(feature = "ReactorGitProcess");
+		/// Compile-time constant for registry feature `ReactorBuild`.
+		pub const ReactorBuild:bool = cfg!(feature = "ReactorBuild");
+		/// Compile-time constant for registry feature `ReactorBackend`.
+		pub const ReactorBackend:bool = cfg!(feature = "ReactorBackend");
+
+		/// Every Mountain-owned feature in registry order with its compiled state.
+		pub const ALL:&[(&str, bool)] = &[
+			("FeatureCore", FeatureCore),
+			("RouteServer", RouteServer),
+			("RouteWindow", RouteWindow),
+			("RouteEmbedded", RouteEmbedded),
+			("RouteIPC", RouteIPC),
+			("RouteCocoon", RouteCocoon),
+			("DevLog", DevLog),
+			("ExtensionHostCocoon", ExtensionHostCocoon),
+			("AirIntegration", AirIntegration),
+			("terminals", terminals),
+			("Water_Generated", Water_Generated),
+			("Water_Override", Water_Override),
+			("Debug", Debug),
+			("DebugREPL", DebugREPL),
+			("ResearchPreview", ResearchPreview),
+			("PluginFS", PluginFS),
+			("MistDNS", MistDNS),
+			("MistWebSocket", MistWebSocket),
+			("TauriProfileACL", TauriProfileACL),
+			("trace", trace),
+			("cocoon", cocoon),
+			("grove", grove),
+			("Telemetry", Telemetry),
+			("Test", Test),
+			("ReactorIPC", ReactorIPC),
+			("ReactorTerminal", ReactorTerminal),
+			("ReactorConfiguration", ReactorConfiguration),
+			("ReactorCommands", ReactorCommands),
+			("ReactorRegistry", ReactorRegistry),
+			("ReactorWorkspaceState", ReactorWorkspaceState),
+			("ReactorOutput", ReactorOutput),
+			("ReactorExtensionLock", ReactorExtensionLock),
+			("ReactorDocuments", ReactorDocuments),
+			("ReactorUIState", ReactorUIState),
+			("ReactorDiagnostics", ReactorDiagnostics),
+			("ReactorKeybindings", ReactorKeybindings),
+			("ReactorDecorations", ReactorDecorations),
+			("ReactorRuntime", ReactorRuntime),
+			("ReactorSessions", ReactorSessions),
+			("ReactorLanes", ReactorLanes),
+			("ReactorSearch", ReactorSearch),
+			("ReactorTerminalFanout", ReactorTerminalFanout),
+			("ReactorTauriFanout", ReactorTauriFanout),
+			("ReactorTasks", ReactorTasks),
+			("ReactorNavigation", ReactorNavigation),
+			("ReactorDebug", ReactorDebug),
+			("ReactorTerminalState", ReactorTerminalState),
+			("ReactorWindSync", ReactorWindSync),
+			("ReactorCapabilities", ReactorCapabilities),
+			("ReactorCoverage", ReactorCoverage),
+			("ReactorBestEffort", ReactorBestEffort),
+			("ReactorParity", ReactorParity),
+			("ReactorSchema", ReactorSchema),
+			("ReactorConformance", ReactorConformance),
+			("ReactorRPC", ReactorRPC),
+			("ReactorProviders", ReactorProviders),
+			("ReactorLifecycle", ReactorLifecycle),
+			("ReactorTestProvider", ReactorTestProvider),
+			("ReactorSurfaceState", ReactorSurfaceState),
+			("ReactorCodecs", ReactorCodecs),
+			("ReactorObservation", ReactorObservation),
+			("ReactorExtensionState", ReactorExtensionState),
+			("ReactorMainThread", ReactorMainThread),
+			("ReactorExtensionMetadata", ReactorExtensionMetadata),
+			("ReactorMementos", ReactorMementos),
+			("ReactorDomainCommands", ReactorDomainCommands),
+			("ReactorSCMReplay", ReactorSCMReplay),
+			("ReactorNotificationProgress", ReactorNotificationProgress),
+			("ReactorGitProcess", ReactorGitProcess),
+			("ReactorBuild", ReactorBuild),
+			("ReactorBackend", ReactorBackend),
+		];
+
+		/// Whether one Mountain-owned registry feature is compiled into this build; unknown or non-Mountain names return `false`.
+		pub fn Compiled(ID:&str) -> bool {
+			match ID {
+				"FeatureCore" => FeatureCore,
+				"RouteServer" => RouteServer,
+				"RouteWindow" => RouteWindow,
+				"RouteEmbedded" => RouteEmbedded,
+				"RouteIPC" => RouteIPC,
+				"RouteCocoon" => RouteCocoon,
+				"DevLog" => DevLog,
+				"ExtensionHostCocoon" => ExtensionHostCocoon,
+				"AirIntegration" => AirIntegration,
+				"terminals" => terminals,
+				"Water_Generated" => Water_Generated,
+				"Water_Override" => Water_Override,
+				"Debug" => Debug,
+				"DebugREPL" => DebugREPL,
+				"ResearchPreview" => ResearchPreview,
+				"PluginFS" => PluginFS,
+				"MistDNS" => MistDNS,
+				"MistWebSocket" => MistWebSocket,
+				"TauriProfileACL" => TauriProfileACL,
+				"trace" => trace,
+				"cocoon" => cocoon,
+				"grove" => grove,
+				"Telemetry" => Telemetry,
+				"Test" => Test,
+				"ReactorIPC" => ReactorIPC,
+				"ReactorTerminal" => ReactorTerminal,
+				"ReactorConfiguration" => ReactorConfiguration,
+				"ReactorCommands" => ReactorCommands,
+				"ReactorRegistry" => ReactorRegistry,
+				"ReactorWorkspaceState" => ReactorWorkspaceState,
+				"ReactorOutput" => ReactorOutput,
+				"ReactorExtensionLock" => ReactorExtensionLock,
+				"ReactorDocuments" => ReactorDocuments,
+				"ReactorUIState" => ReactorUIState,
+				"ReactorDiagnostics" => ReactorDiagnostics,
+				"ReactorKeybindings" => ReactorKeybindings,
+				"ReactorDecorations" => ReactorDecorations,
+				"ReactorRuntime" => ReactorRuntime,
+				"ReactorSessions" => ReactorSessions,
+				"ReactorLanes" => ReactorLanes,
+				"ReactorSearch" => ReactorSearch,
+				"ReactorTerminalFanout" => ReactorTerminalFanout,
+				"ReactorTauriFanout" => ReactorTauriFanout,
+				"ReactorTasks" => ReactorTasks,
+				"ReactorNavigation" => ReactorNavigation,
+				"ReactorDebug" => ReactorDebug,
+				"ReactorTerminalState" => ReactorTerminalState,
+				"ReactorWindSync" => ReactorWindSync,
+				"ReactorCapabilities" => ReactorCapabilities,
+				"ReactorCoverage" => ReactorCoverage,
+				"ReactorBestEffort" => ReactorBestEffort,
+				"ReactorParity" => ReactorParity,
+				"ReactorSchema" => ReactorSchema,
+				"ReactorConformance" => ReactorConformance,
+				"ReactorRPC" => ReactorRPC,
+				"ReactorProviders" => ReactorProviders,
+				"ReactorLifecycle" => ReactorLifecycle,
+				"ReactorTestProvider" => ReactorTestProvider,
+				"ReactorSurfaceState" => ReactorSurfaceState,
+				"ReactorCodecs" => ReactorCodecs,
+				"ReactorObservation" => ReactorObservation,
+				"ReactorExtensionState" => ReactorExtensionState,
+				"ReactorMainThread" => ReactorMainThread,
+				"ReactorExtensionMetadata" => ReactorExtensionMetadata,
+				"ReactorMementos" => ReactorMementos,
+				"ReactorDomainCommands" => ReactorDomainCommands,
+				"ReactorSCMReplay" => ReactorSCMReplay,
+				"ReactorNotificationProgress" => ReactorNotificationProgress,
+				"ReactorGitProcess" => ReactorGitProcess,
+				"ReactorBuild" => ReactorBuild,
+				"ReactorBackend" => ReactorBackend,
+				_ => false,
+			}
+		}
+	}
+
+	/// Capability queries over the canonical capability registry.
+	pub mod Capability {
+		/// Declared capability names in registry order.
+		pub const NAMES:&[&str] = &["RemoteProcedureCall", "HTTPProxy", "Logger", "FileSystem", "FindFiles", "Glob", "FileWatcher", "SchemeAssets", "Configuration", "Diagnostics", "Clipboard", "OpenExternal", "DocumentMirror", "ExtensionActivation", "ExtensionScan", "ModuleCache", "Telemetry", "IPC", "Terminal", "SCM", "Debug", "LanguageFeatures", "Search", "OutputChannel", "NativeHost", "TreeView", "Storage", "Model", "Tasks", "Auth", "Encryption", "ExtensionHost", "WebSocket"];
+
+		/// Look up a declared capability row; unknown capability names return `None`.
+		pub fn Find(Name:&str) -> Option<&'static super::super::CapabilityDef> {
+			super::super::CAPABILITIES.iter().find(|Each| Each.Name == Name)
+		}
+
+		/// Whether `Name` is a declared capability.
+		pub fn Known(Name:&str) -> bool { Find(Name).is_some() }
+
+		/// Default value of a declared capability; unknown capability names return `None`.
+		pub fn Default(Name:&str) -> Option<&'static str> {
+			Find(Name).map(|Each| Each.Default)
+		}
+
+		/// Allowed values of a declared capability; unknown capability names return `None`.
+		pub fn Values(Name:&str) -> Option<&'static [&'static str]> {
+			Find(Name).map(|Each| Each.Values)
+		}
+
+		/// Whether `Value` is allowed for the declared capability `Name`; unknown capabilities accept nothing.
+		pub fn Accepts(Name:&str, Value:&str) -> bool {
+			match Find(Name) {
+				Some(Each) => Each.Values.iter().any(|Allowed| *Allowed == Value),
+				None => false,
+			}
+		}
+
+		/// Resolved capability value for one profile snapshot; unknown capability names return `None`.
+		pub fn Value(Profile:&super::super::ProfileSnapshot, Name:&str) -> Option<&'static str> {
+			let Row = Find(Name)?;
+			Some(Profile.Capabilities.iter().find(|(Key, _)| *Key == Row.Name).map(|(_, Value)| *Value).unwrap_or(Row.Default))
+		}
+
+		/// Resolved capability value for the running build: the runtime `Tier<Name>` environment override first, then the selected profile snapshot, then the registry default. Unknown capability names return `None`.
+		pub fn Resolve(Name:&str) -> Option<String> {
+			let Row = Find(Name)?;
+			let Key = format!("Tier{}", Row.Name);
+			if let Ok(Value) = std::env::var(&Key) {
+				if !Value.is_empty() {
+					return Some(Value);
+				}
+			}
+			if let Some(Selected) = super::Profile::Selected() {
+				if let Some(Found) = Value(Selected.Profile, Name) {
+					return Some(Found.to_string());
+				}
+			}
+			Some(Row.Default.to_string())
+		}
+
+		/// Whether the running build resolves the declared capability `Name` to `Value`; unknown capabilities return `false`.
+		pub fn Is(Name:&str, Value:&str) -> bool {
+			Resolve(Name).as_deref() == Some(Value)
+		}
+	}
+
+	/// Profile queries: environment override first, then the compiled-feature match.
+	pub mod Profile {
+		/// One selected generated profile snapshot and how it was selected.
+		#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+		pub struct Selection {
+			pub Profile:&'static super::super::ProfileSnapshot,
+			pub Source:&'static str,
+			pub Ambiguous:bool,
+		}
+
+		/// Every generated profile name in snapshot order.
+		pub const NAMES:&[&str] = &["bundler-preparation", "bundler-preparation-reactor", "debug", "debug-browser-bundled", "debug-browser-bundled-reactor", "debug-bundled", "debug-bundled-all", "debug-bundled-all-reactor", "debug-bundled-reactor", "debug-electron", "debug-electron-bundled", "debug-electron-bundled-reactor", "debug-electron-reactor", "debug-embedded", "debug-embedded-reactor", "debug-grove", "debug-grove-reactor", "debug-grove-web", "debug-grove-web-reactor", "debug-headless", "debug-headless-reactor", "debug-ipc", "debug-ipc-reactor", "debug-minimal", "debug-minimal-reactor", "debug-mountain", "debug-mountain-reactor", "debug-reactor", "debug-remote", "debug-remote-reactor", "debug-server", "debug-server-node", "debug-server-node-reactor", "debug-server-reactor", "debug-sessions-bundled", "debug-sessions-bundled-reactor", "debug-sidecar", "debug-sidecar-reactor", "debug-sky", "debug-sky-reactor", "debug-static", "debug-static-reactor", "debug-vine-grpc", "debug-vine-grpc-reactor", "debug-vine-grpc-web", "debug-vine-grpc-web-reactor", "debug-workbench-bundled", "debug-workbench-bundled-reactor", "debug-worker", "debug-worker-reactor", "oxc-bundle", "oxc-bundle-reactor", "production", "production-bundled", "production-bundled-reactor", "production-embedded", "production-embedded-reactor", "production-grove", "production-grove-reactor", "production-grove-web", "production-grove-web-reactor", "production-headless", "production-headless-reactor", "production-ipc", "production-ipc-reactor", "production-minimal", "production-minimal-reactor", "production-reactor", "production-remote", "production-remote-reactor", "production-server", "production-server-node", "production-server-node-reactor", "production-server-reactor", "production-sidecar", "production-sidecar-reactor", "production-sky", "production-sky-reactor", "production-worker", "production-worker-reactor", "release", "release-embedded", "release-embedded-reactor", "release-ipc", "release-ipc-reactor", "release-minimal", "release-minimal-reactor", "release-reactor", "release-server", "release-server-reactor", "release-sidecar", "release-sidecar-reactor", "swc-bundle", "swc-bundle-reactor", "web-browser", "web-browser-reactor"];
+
+		/// The environment-selected profile (`LAND_PROFILE`, `LandProfile`, `Profile`), if any.
+		pub fn Current() -> Option<&'static super::super::ProfileSnapshot> {
+			super::super::Current()
+		}
+
+		/// Look up a generated profile snapshot by name or base name.
+		pub fn Named(Name:&str) -> Option<&'static super::super::ProfileSnapshot> {
+			super::super::Profile(Name)
+		}
+
+		/// Select the generated profile for the running build: the environment selector first, then the compiled-feature match through the shared pure `SelectProfile` scorer with the optional product-flavor hint.
+		pub fn Select(Flavor:Option<&str>) -> Option<Selection> {
+			if let Some(Found) = super::super::Current() {
+				return Some(Selection { Profile:Found, Source:"environment", Ambiguous:false });
+			}
+			let Candidates:Vec<Common::Domain::FeatureAvailability::SelectProfile::Candidate<'static>> = super::super::PROFILES.iter().map(|Each| Common::Domain::FeatureAvailability::SelectProfile::Candidate { Name:Each.Name, Flavor:Each.Flavor, CargoFeatures:Each.CargoFeatures }).collect();
+			let Compiled = |Name:&str| super::Feature::Compiled(Name);
+			match Common::Domain::FeatureAvailability::SelectProfile::Fn(&Candidates, &Compiled, Flavor) {
+				Some(Found) => super::super::PROFILES.get(Found.Index).map(|Each| Selection { Profile:Each, Source:"compiled-features", Ambiguous:Found.Ambiguous }),
+				None => None,
+			}
+		}
+
+		/// Select the generated profile for the running build using the `ProductFlavor` environment override as the tie-breaking flavor hint.
+		pub fn Selected() -> Option<Selection> {
+			let Flavor = std::env::var("ProductFlavor").ok();
+			Select(Flavor.as_deref())
+		}
+
+		/// Base profile name of one snapshot.
+		pub fn Base(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Base }
+
+		/// Product flavor of one snapshot.
+		pub fn Flavor(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Flavor }
+
+		/// Whether one snapshot is a `-reactor` profile.
+		pub fn Reactor(Profile:&super::super::ProfileSnapshot) -> bool { Profile.Reactor }
+
+		/// Cargo profile of one snapshot (`dev` or `release`).
+		pub fn CargoProfile(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.CargoProfile }
+
+		/// Whether one snapshot enables the registry feature `ID`.
+		pub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool {
+			Profile.Features.iter().any(|Each| Each.Enabled && Each.ID == ID)
+		}
+
+		/// Capability value of one snapshot; unknown capability names return `None`.
+		pub fn Capability(Profile:&super::super::ProfileSnapshot, Name:&str) -> Option<&'static str> {
+			super::Capability::Value(Profile, Name)
+		}
+	}
+
+	/// Kind queries over the canonical shell/workbench/extension-host/transport vocabulary.
+	pub mod Kind {
+		/// Typed shell/workbench/extension-host/transport kind of one profile snapshot.
+		#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+		pub struct Kind {
+			pub Shell:&'static str,
+			pub Workbench:&'static str,
+			pub ExtensionHost:&'static str,
+			pub Transport:&'static str,
+		}
+
+		/// Shell kinds present in the generated snapshots.
+		pub const SHELLS:&[&str] = &["Browser", "Electron", "Node", "Tauri"];
+
+		/// Workbench kinds present in the generated snapshots.
+		pub const WORKBENCHES:&[&str] = &["Bundled", "Desktop", "Embedded", "None", "RemoteWeb", "Server", "Sky", "Static"];
+
+		/// Extension-host kinds present in the generated snapshots.
+		pub const EXTENSION_HOSTS:&[&str] = &["CocoonNode", "GroveWASM", "None", "ServerNode", "WebWorker"];
+
+		/// Transport kinds present in the generated snapshots.
+		pub const TRANSPORTS:&[&str] = &["ElectronIPC", "ServerWS", "TauriChannel", "TauriIPC", "VinegRPC", "VinegRPCWeb", "WebSocketDirect"];
+
+		/// The kind of one profile snapshot.
+		pub fn Of(Profile:&super::super::ProfileSnapshot) -> Kind {
+			Kind { Shell:Profile.Shell, Workbench:Profile.Workbench, ExtensionHost:Profile.ExtensionHost, Transport:Profile.Transport }
+		}
+
+		pub fn Known_Shell(Value:&str) -> bool { SHELLS.iter().any(|Each| *Each == Value) }
+
+		pub fn Known_Workbench(Value:&str) -> bool { WORKBENCHES.iter().any(|Each| *Each == Value) }
+
+		pub fn Known_ExtensionHost(Value:&str) -> bool { EXTENSION_HOSTS.iter().any(|Each| *Each == Value) }
+
+		pub fn Known_Transport(Value:&str) -> bool { TRANSPORTS.iter().any(|Each| *Each == Value) }
+	}
+
+	/// Flavor queries over the canonical product-flavor vocabulary.
+	pub mod Flavor {
+		/// Distinct product flavors present in the generated snapshots.
+		pub const ALL:&[&str] = &["IWTNMMMMMM"];
+
+		/// Product flavor of one snapshot.
+		pub fn Of(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Flavor }
+
+		/// Whether `Value` is a flavor present in the generated snapshots.
+		pub fn Known(Value:&str) -> bool { ALL.iter().any(|Each| *Each == Value) }
+
+		/// The running build's product flavor: the `ProductFlavor` environment override, else the selected profile's flavor.
+		pub fn Current() -> Option<String> {
+			match std::env::var("ProductFlavor") {
+				Ok(Value) if !Value.is_empty() => Some(Value),
+				_ => super::Profile::Selected().map(|Each| Each.Profile.Flavor.to_string()),
+			}
+		}
+	}
+
+	/// Build queries over one profile snapshot's Cargo profile, reactor flag and resolved feature list.
+	pub mod Build {
+		/// Typed Cargo profile, reactor flag and resolved feature list of one profile snapshot.
+		#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+		pub struct Build {
+			pub CargoProfile:&'static str,
+			pub Reactor:bool,
+			pub CargoFeatures:&'static [&'static str],
+		}
+
+		/// The build facts of one profile snapshot.
+		pub fn Of(Profile:&super::super::ProfileSnapshot) -> Build {
+			Build { CargoProfile:Profile.CargoProfile, Reactor:Profile.Reactor, CargoFeatures:Profile.CargoFeatures }
+		}
+
+		/// Whether the running binary compiled the Mountain registry feature `ID`.
+		pub fn Compiled(ID:&str) -> bool { super::Feature::Compiled(ID) }
+
+		/// Whether the running binary compiled the `ReactorBackend` umbrella.
+		pub fn Reactor_Compiled() -> bool { super::Feature::Compiled("ReactorBackend") }
+
+		/// Whether one snapshot enables the registry feature `ID`.
+		pub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool { super::Profile::Has_Feature(Profile, ID) }
+	}
+}
+

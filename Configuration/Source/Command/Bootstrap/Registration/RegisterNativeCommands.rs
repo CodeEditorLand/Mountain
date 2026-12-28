@@ -5,11 +5,13 @@
 //! - `Fn(<AppHandle>, <ApplicationState>, <Relay>) -> Result<(),
 //!   Error_Common::Enum>`: registers the local
 //!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
-//!   `_workbench.pickWorkspaceFolder` picker, the routes from
-//!   `Command::Registry::Routes()` (`Knowledge.redb`). The former native
-//!   explorer tree-view provider registration (`workbench.view.explorer`) was
-//!   removed as unreachable dead scaffolding: the workbench owns its Explorer
-//!   view and no Sky/IPC route ever pulls a tree view with that id.
+//!   `_workbench.pickWorkspaceFolder` picker, the route-backed command gateway
+//!   descriptors from `Command::Registry::Contribution_Gateway_Routed()`
+//!   (`ContributionRegistry.rs`, derived from Rest contribution facts and the
+//!   command vocabulary in `Knowledge.redb`). The former native explorer
+//!   tree-view provider registration (`workbench.view.explorer`) was removed as
+//!   unreachable dead scaffolding: the workbench owns its Explorer view and no
+//!   Sky/IPC route ever pulls a tree view with that id.
 //! - `MUST` register the workbench-internal `_workbench.*` commands (other than
 //!   the native `_workbench.pickWorkspaceFolder`) as relay routes only where
 //!   `Capability/CommandRelay` is composed and `Relay` is `Some` (mechanism:
@@ -209,25 +211,31 @@ fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
 	]
 }
 
-/// Resolves the generated routes from `Command::Registry::Routes()` into
-/// registrable handlers, skipping `Refused` routes, unknown capabilities and
-/// unknown handlers.
+/// Resolves the route-backed descriptors from the generated command gateway
+/// (`Command::Registry::Contribution_Gateway_Routed()`) into registrable
+/// handlers, skipping `Refused` routes, unknown capabilities and unknown
+/// handler keys.
 #[Rail::gated]
 fn RouteHandlers(
 	Relay:&crate::Command::Composition::Relay,
 ) -> Vec<(String, CommandHandler<Wry>)> {
 	let mut Handlers = Vec::new();
 
-	// VS Code commands come from Store::Route (Knowledge.redb): command ->
-	// handler, owner, required capability. A route whose capability this
-	// composition does not provide is not registered - absence stays absence,
-	// never a fake success.
-	for (Command, Handler, Capability, State) in
-		crate::Command::Registry::Routes()
-	{
+	// VS Code commands come from the generated command gateway descriptors
+	// (Rest contribution facts + the command vocabulary in Knowledge.redb):
+	// command -> handler key, owner, required capability. A route whose
+	// capability this composition does not provide is not registered - absence
+	// stays absence, never a fake success.
+	for Descriptor in crate::Command::Registry::Contribution_Gateway_Routed() {
+		let Command = Descriptor.ID;
+
+		let Handler = Descriptor.Handler_Key;
+
+		let Capability = Descriptor.Capability;
+
 		// `Refused` is the store's decision not to serve this command in any
 		// composition; honour it rather than registering it as if routed.
-		if State == "Refused" {
+		if Descriptor.State == "Refused" {
 			continue;
 		}
 

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `MUST` declare the persistence children `Mutate`, `Path` and `Read`.
-//! - `Path` owns the `RecentlyOpened.json` location; `Read` parses it and
-//!   `Mutate` rewrites it.
+//! - `Path` owns the `RecentlyOpened.json` location and the `"recently-opened"`
+//!   schema; `Read` loads it and `Mutate` rewrites it through the shared
+//!   `Hosted::Persistence::Store` owner.
 //!
 //! ## Limits
 //!

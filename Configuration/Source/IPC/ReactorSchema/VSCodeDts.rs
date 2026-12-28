@@ -1,23 +1,19 @@
-//! # LibraryMountain::IPC::ReactorSchema::VSCodeDts: descriptors from `vscode-dts.json`
+//! # LibraryMountain::IPC::ReactorSchema::VSCodeDts: descriptors from the typed d.ts surface
 //!
 //! ## Contract
 //!
-//! - Every `[namespace, name]` pair in the embedded `vscode-dts.json` `surface`
-//!   array becomes a descriptor with id = `namespace.name`, plane
-//!   `RendererExtHost`, mechanism `VSCodeAPI`, no signature, contract
-//!   `Contract::Event()` when the name starts with `onDid` and the conservative
-//!   unknown contract otherwise, empty provider, source `vscode.d.ts`, no
-//!   capability or fallback.
-//! - Pairs whose id is already registered (including rows from
-//!   `vscode-api.json`) are kept as the earlier descriptor; duplicate pairs
-//!   keep the first.
+//! - Every typed `VSCodeDTSSurface` projection pair becomes a descriptor with
+//!   id = `namespace.name`, plane `RendererExtHost`, mechanism `VSCodeAPI`, no
+//!   signature, contract `Contract::Event()` when the name starts with `onDid`
+//!   and the conservative unknown contract otherwise, empty provider, source
+//!   `vscode.d.ts`, no capability or fallback.
+//! - Pairs whose id is already registered (including rows from `VSCodeAPI`) are
+//!   kept as the earlier descriptor; duplicate pairs keep the first.
 //!
 //! ## Limits
 //!
-//! - Malformed embedded JSON, a missing `surface` array or a non-pair entry
-//!   yields no descriptor for that entry rather than panicking.
-//! - Members without an overload signature in `vscode-api.json` stay
-//!   signature-less here.
+//! - Members without an overload signature in `VSCodeAPI` stay signature-less
+//!   here.
 
 use std::collections::BTreeMap;
 
@@ -31,34 +27,10 @@ use super::{
 	Merge::{Merge, Unknown_Contract},
 };
 
-/// Register every `vscode-dts.json` surface pair into `Into` (first id wins).
+/// Register every typed d.ts surface pair into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-	let Ok(Document) =
-		serde_json::from_str::<serde_json::Value>(Facts::VSCodeDTS)
-	else {
-		return;
-	};
-
-	let Some(Surface) =
-		Document.get("surface").and_then(serde_json::Value::as_array)
-	else {
-		return;
-	};
-
-	for Pair in Surface {
-		let Some(Pair) = Pair.as_array() else {
-			continue;
-		};
-
-		let Name = Pair.get(1).and_then(serde_json::Value::as_str);
-
-		let (Some(Namespace), Some(Name)) =
-			(Pair.first().and_then(serde_json::Value::as_str), Name)
-		else {
-			continue;
-		};
-
-		let Contract = if Name.starts_with("onDid") {
+	for Entry in Facts::DTS_Surface {
+		let Contract = if Entry.Name.starts_with("onDid") {
 			Contract::Event()
 		} else {
 			Unknown_Contract()
@@ -67,11 +39,11 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 		Merge(
 			Into,
 			Descriptor {
-				id:format!("{Namespace}.{Name}"),
+				id:format!("{}.{}", Entry.Namespace, Entry.Name),
 				plane:Plane::RendererExtHost,
 				mechanism:Mechanism::VSCodeAPI,
-				namespace:Namespace.to_string(),
-				name:Name.to_string(),
+				namespace:Entry.Namespace.to_string(),
+				name:Entry.Name.to_string(),
 				signature:None,
 				contract:Contract,
 				capability:None,

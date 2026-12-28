@@ -74,11 +74,11 @@ pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 fn Active_Gated_Commands() -> Vec<&'static str> {
 	let mut Commands:Vec<&'static str> = Vec::new();
 
-	if cfg!(feature = "DebugREPL") {
+	if crate::Generated_FeatureCore::Runtime::Feature::DebugREPL {
 		Commands.push("DebugREPLResult");
 	}
 
-	if cfg!(feature = "MistDNS") {
+	if crate::Generated_FeatureCore::Runtime::Feature::MistDNS {
 		Commands.extend_from_slice(&[
 			"dns_get_forward_allowlist",
 			"dns_get_health_status",

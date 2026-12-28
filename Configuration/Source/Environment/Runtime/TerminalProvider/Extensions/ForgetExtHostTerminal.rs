@@ -5,7 +5,7 @@ pub(crate) fn Fn(ExtHostTerminalID:Option<&str>) {
 	if let Some(ExtHostTerminalID) = ExtHostTerminalID {
 		if !ExtHostTerminalID.is_empty() {
 			let _ = ExtHostTerminalOwnerMap()
-				.remove(&ExtHostTerminalID.to_string());
+				.Remove(&ExtHostTerminalID.to_string());
 		}
 	}
 }

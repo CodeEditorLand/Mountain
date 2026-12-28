@@ -95,6 +95,8 @@ pub mod ImplDefault;
 
 pub mod GetNextProviderHandle;
 
+pub mod ResetProviderHandle;
+
 pub mod WithCommands;
 
 pub mod GetCommands;

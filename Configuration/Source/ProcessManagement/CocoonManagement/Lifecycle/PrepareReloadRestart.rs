@@ -2,20 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: prepares a user-initiated reload by clearing the shutdown
-//!   suppression and requesting one restart even when the crash-loop budget is
-//!   exhausted.
+//! - `Fn()`: delegates to
+//!   `Hosted::Platform::Process::Supervisor::Prepare_Reload_Restart("cocoon")`,
+//!   preparing a user-initiated reload by clearing the shutdown suppression and
+//!   requesting one restart even when the crash-loop budget is exhausted.
 //!
 //! ## Limits
 //!
-//! - Only arms the flags; the health monitor schedules the respawn.
+//! - Only arms the supervisor flags; the supervisor's restart policy decides
+//!   the respawn when the child exits.
 
 /// Prepares a user-initiated reload: clears the shutdown suppression and
 /// requests one restart even when the crash-loop budget is exhausted.
 pub async fn Fn() {
-	let mut state = super::super::super::State::CocoonState::Const.lock().await;
-
-	state.RestartSuppressed = false;
-
-	state.ForceRestart = true;
+	Hosted::Platform::Process::Supervisor::Prepare_Reload_Restart("cocoon");
 }

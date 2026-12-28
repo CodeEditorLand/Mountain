@@ -17,14 +17,11 @@ pub(crate) fn Fn(
 	};
 
 	if let Some(StoragePath) = PathOption {
-		let Entries:BTreeMap<String, Value> =
-			Map.range_cloned::<String, _>(..).collect();
-
-		MementoStore::Queue(&StoragePath, Entries);
+		MementoStore::Queue(&StoragePath, Map);
 	}
 }
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use serde_json::Value;

@@ -14,10 +14,11 @@
 //!   `sky://workspace/applyEdit`, progress through the progress Sky-emits,
 //!   `registerTextEditorProvider` through the Webview domain, `download`
 //!   through HTTP. Language-feature support methods (Split provider calls and
-//!   file-data resolvers) delegate to `LanguageFeatures::CreateSupportEffect::Fn`.
-//!   The camelCase `$register*Provider` registrations are StockRenderer-owned
-//!   void methods, so Cocoon relays them only to the stock renderer and their
-//!   former fallback arms here are deleted.
+//!   file-data resolvers) delegate to
+//!   `LanguageFeatures::CreateSupportEffect::Fn`. The camelCase
+//!   `$register*Provider` registrations are StockRenderer-owned void methods,
+//!   so Cocoon relays them only to the stock renderer and their former fallback
+//!   arms here are deleted.
 //! - MUST consult the stateful family modules before the fallback match, in
 //!   this order: `Families::MainThreadTesting`,
 //!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,

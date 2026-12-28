@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str`: relative path from the resolved Cocoon package root to the
-//!   bundled entry module; `ResolveBootstrapScript` uses it as a resource
-//!   probe.
+//! - `Const: &str`: resource-root-relative path to the bundled entry module,
+//!   read from the generated `ResourcePath::Tauri::Cocoon_Main_Script`
+//!   constant; `ResolveBootstrapScript` uses it as a resource probe.
 //!
 //! ## Limits
 //!
-//! - Relative path only; the caller strips the leading `../` for the resource
-//!   lookup.
+//! - Resource-root-relative only; the caller joins `Resource_Root` for an
+//!   executable-relative probe.
 
-/// Relative path from the resolved Cocoon package root to the bundled entry
-/// module; `ResolveBootstrapScript` uses it as a resource probe.
-pub(crate) const Const:&str =
-	"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js";
+/// Resource-root-relative path to the bundled entry module; generated from the
+/// one typed resource table (`ResourcePath::Tauri::Cocoon_Main_Script`).
+pub(crate) const Const:&str = crate::ResourcePath::Tauri::Cocoon_Main_Script;

@@ -11,9 +11,10 @@
 //! - The message arms refuse a missing or empty id (mechanism:
 //!   `Require`/`filter` mapped into `Err(String)`).
 //! - Status-bar entries are owned by stock renderer `MainThreadStatusBar`;
-//!   their former `$statusBar:set`/`dispose`/`set-entry`/`update`/`dispose-entry`
-//!   arms were unreachable behind the generated StockRenderer ownership rows
-//!   and are deleted.
+//!   their former
+//!   `$statusBar:set`/`dispose`/`set-entry`/`update`/`dispose-entry` arms were
+//!   unreachable behind the generated StockRenderer ownership rows and are
+//!   deleted.
 //! - `MUST` treat disposal as an explicit request: `$disposeStatusBarMessage`
 //!   is a separate matched method, not inferred from the next message.
 //! - `Parameters::IDOf::Fn` reads a message id from the named aliases or the

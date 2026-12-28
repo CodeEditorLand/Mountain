@@ -1,43 +1,36 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::LoadDynamicKeybindings: leaf
+//!
+//! Loads the user-level dynamic entries through the shared
+//! `Hosted::Persistence::Store` owner (`dynamic-keybindings` schema). A
+//! missing file yields `Some(empty)`; a legacy bare JSON array migrates on
+//! read; malformed individual entries are logged and skipped. A payload that
+//! is not a JSON array (legacy) or violates the record schema is logged and
+//! returns `None` so the caller leaves the file untouched.
 
 /// Load user-level dynamic entries from `path`.
-///
-/// A missing file yields `Some(empty)`; malformed individual entries are
-/// logged and skipped. A file that is not a JSON array is logged and returns
-/// `None` so the caller leaves the file untouched.
 pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
-	let Content = match tokio::fs::read(Path).await {
-		Ok(Content) => Content,
+	let Store = match Hosted::Persistence::Store::Store::Open(
+		Path,
+		Hosted::Persistence::Options::Options::New(
+			super::super::State::DynamicKeybindingsFile::Schema,
+		),
+	) {
+		Ok(Store) => Store,
 
-		Err(_) => return Some(Vec::new()),
+		Err(Error) => {
+			dev_log!(
+				"keybinding",
+				"warn: [KeybindingProvider] failed to open {}: {}",
+				Path.display(),
+				Error
+			);
+
+			return None;
+		},
 	};
 
-	match serde_json::from_slice::<Vec<Value>>(&Content) {
-		Ok(RawEntries) => {
-			let mut Entries:Vec<KeybindingEntry> = Vec::new();
-
-			for RawEntry in RawEntries {
-				match serde_json::from_value::<KeybindingEntry>(RawEntry) {
-					Ok(Entry) => {
-						if Entry.Source.is_none() {
-							Entries.push(Entry);
-						}
-					},
-
-					Err(Error) => {
-						dev_log!(
-							"keybinding",
-							"warn: [KeybindingProvider] skipping malformed \
-							 entry in {}: {}",
-							Path.display(),
-							Error
-						);
-					},
-				}
-			}
-
-			Some(Entries)
-		},
+	let Loaded = match Store.Load() {
+		Ok(Loaded) => Loaded,
 
 		Err(Error) => {
 			dev_log!(
@@ -47,9 +40,39 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 				Error
 			);
 
-			None
+			return None;
 		},
+	};
+
+	let RawEntries:Vec<Value> = match Loaded.Record.Entries.get("bindings") {
+		Some(Value::Array(Items)) => Items.clone(),
+
+		_ => Vec::new(),
+	};
+
+	let mut Entries:Vec<KeybindingEntry> = Vec::new();
+
+	for RawEntry in RawEntries {
+		match serde_json::from_value::<KeybindingEntry>(RawEntry) {
+			Ok(Entry) => {
+				if Entry.Source.is_none() {
+					Entries.push(Entry);
+				}
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"keybinding",
+					"warn: [KeybindingProvider] skipping malformed \
+					 entry in {}: {}",
+					Path.display(),
+					Error
+				);
+			},
+		}
 	}
+
+	Some(Entries)
 }
 
 use std::sync::Arc;

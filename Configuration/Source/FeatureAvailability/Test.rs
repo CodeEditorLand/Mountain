@@ -375,3 +375,45 @@ fn current_report_is_stable_and_select_matches_generated_profiles() {
 		);
 	}
 }
+
+#[test]
+fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones()
+ {
+	use crate::Generated_FeatureCore::Runtime;
+
+	assert!(Runtime::Capability::Known("WebSocket"));
+
+	assert_eq!(Runtime::Capability::Default("WebSocket"), Some("Disabled"));
+
+	assert_eq!(Runtime::Capability::Default("NotACapability"), None);
+
+	assert_eq!(Runtime::Capability::Values("NotACapability"), None);
+
+	assert!(!Runtime::Capability::Accepts("NotACapability", "Mist"));
+
+	assert!(Runtime::Capability::Accepts("WebSocket", "Mist"));
+
+	assert!(!Runtime::Capability::Accepts("WebSocket", "NotAValue"));
+
+	assert_eq!(
+		Runtime::Capability::Value(&PROFILE, "WebSocket"),
+		Some("Disabled")
+	);
+
+	assert_eq!(Runtime::Capability::Value(&PROFILE, "NotACapability"), None);
+
+	assert!(!Runtime::Capability::Is("NotACapability", "Mist"));
+
+	assert_eq!(
+		Runtime::Feature::Compiled("FeatureCore"),
+		cfg!(feature = "FeatureCore")
+	);
+
+	assert!(!Runtime::Feature::Compiled("NotAFeature"));
+
+	assert!(Runtime::Profile::Named("debug").is_some());
+
+	assert!(Runtime::Kind::Known_Shell("Tauri"));
+
+	assert!(Runtime::Flavor::Known("IWTNMMMMMM"));
+}

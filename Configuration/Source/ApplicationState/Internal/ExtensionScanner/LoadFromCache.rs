@@ -73,8 +73,9 @@ pub async fn Fn(
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
 
 	// Probe 2: inside .app bundle at Contents/Resources/ (bundle run).
-	let BundleCachePath =
-		BinaryDir.join("../Resources/extensions.manifest.json");
+	let BundleCachePath = BinaryDir
+		.join(crate::ResourcePath::Resource_Root)
+		.join(crate::ResourcePath::Tauri::Extensions_Manifest);
 
 	// Pick the first probe that exists, noting whether it is the bundled copy.
 	let (CachePath, IsBundled) =

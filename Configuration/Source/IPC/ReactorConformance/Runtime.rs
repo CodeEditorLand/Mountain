@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Run(future)` drives `future` on one process-wide, long-lived multi-thread
-//!   Tokio runtime shared by every conformance suite, so the lazy process-wide
+//! - `Run(future)` drives `future` on the one process-wide, long-lived
+//!   multi-thread Tokio runtime owned by `Hosted::Execution::Runtime::Shared()`
+//!   and shared by every conformance suite, so the lazy process-wide
 //!   `ReactorCommands` proactor stays alive for the whole test binary instead
 //!   of dying with a per-test runtime.
 //! - `TempDir::Fn(tag)` creates a fresh unique temporary directory tagged with
@@ -20,24 +21,13 @@
 use std::{
 	path::{Path, PathBuf},
 	sync::{
-		OnceLock,
 		atomic::{AtomicU64, Ordering},
 	},
 };
 
 /// Runs `Future` on the shared long-lived Tokio runtime.
 pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
-	static RUNTIME:OnceLock<tokio::runtime::Runtime> = OnceLock::new();
-
-	let Shared = RUNTIME.get_or_init(|| {
-		tokio::runtime::Builder::new_multi_thread()
-			.worker_threads(2)
-			.enable_all()
-			.build()
-			.expect("build shared ReactorConformance runtime")
-	});
-
-	Shared.block_on(Future)
+	Hosted::Execution::Runtime::Shared().block_on(Future)
 }
 
 /// A unique temporary directory removed when the guard drops.

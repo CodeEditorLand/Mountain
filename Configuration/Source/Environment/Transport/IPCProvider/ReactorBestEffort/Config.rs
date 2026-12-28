@@ -5,7 +5,7 @@
 //! - `per_sidecar_capacity` MUST be clamped to `1..=4096`; `gap_capacity` MUST
 //!   be clamped to `1..=1024`; `policy` MUST be a bounded `RetryPolicy`.
 //! - `Default` MUST be 256 jobs per sidecar, 64 gap entries, and a policy of 2
-//!   attempts with a fixed 25 ms backoff.
+//!   attempts with the authored `Rpc.ReactorBestEffort.Backoff` fixed backoff.
 //! - `from_env` MUST read `LAND_REACTOR_NOTIFY_CAPACITY` as an optional
 //!   positive `usize` override for `per_sidecar_capacity`, clamped by `new`; a
 //!   missing or unparseable value falls back to the default.
@@ -44,8 +44,12 @@ impl Config {
 	/// Default maximum delivery attempts per job.
 	pub const DEFAULT_MAX_ATTEMPTS:u32 = 2;
 
-	/// Default fixed backoff between delivery attempts, in milliseconds.
-	pub const DEFAULT_BACKOFF_MILLISECONDS:u64 = 25;
+	/// Default fixed backoff between delivery attempts, in milliseconds, from
+	/// the authored `Rpc.ReactorBestEffort.Backoff` operation class.
+	pub const DEFAULT_BACKOFF_MILLISECONDS:u64 =
+		Hosted::Backoff::Policy::Operation_Retry_Milliseconds(
+			"Rpc.ReactorBestEffort.Backoff",
+		);
 
 	/// Largest accepted per-sidecar capacity.
 	pub const MAX_PER_SIDECAR_CAPACITY:usize = 4096;

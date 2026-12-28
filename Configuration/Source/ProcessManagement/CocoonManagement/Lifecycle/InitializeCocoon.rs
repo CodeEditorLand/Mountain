@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not guarantee the child is healthy after launch; the health monitor
+//! - Does not guarantee the child is healthy after launch; the supervisor actor
 //!   owns crash detection.
 
 /// Initializes the Cocoon sidecar manager unless spawning is disabled.

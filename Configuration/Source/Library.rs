@@ -183,6 +183,10 @@ pub mod FactTable;
 /// override file and tile id derived in one place.
 pub mod Path;
 
+/// The generated resource destinations: host placements, the Cocoon entry and
+/// the fixed frontend roots, rendered from the one typed resource table.
+pub mod ResourcePath;
+
 /// The manual tile registry: dispatches a surface to its manual tile before
 /// Override and Generated (`Water_Generated`).
 pub mod Tile;
@@ -285,6 +289,22 @@ pub mod Generated_FeatureCore;
 /// the input and output digests.
 #[path = "../Generated/Fact/Keys.rs"]
 pub mod Generated_Fact_Keys;
+
+/// Generated typed projection of the declared `vscode.d.ts` API signature rows
+/// (`Configuration/Generated/Fact/VSCodeAPI.rs`, written by `Rest Inspect
+/// Fact` from `Store::Upstream::VSCodeAPI` rows). Wired at the crate root so
+/// `IPC::ReactorSchema::Facts` reads the typed rows at compile time; no JSON
+/// document is embedded.
+#[path = "../Generated/Fact/VSCodeAPI.rs"]
+pub mod Generated_Fact_VSCodeAPI;
+
+/// Generated typed projection of the `vscode.d.ts` inventory and exported
+/// namespace surface pairs (`Configuration/Generated/Fact/VSCodeDts.rs`,
+/// written by `Rest Inspect Fact` from `Store::Upstream::VSCodeDTS` and
+/// `Store::Upstream::VSCodeDTSSurface` rows). Wired at the crate root so
+/// `IPC::ReactorSchema::Facts` reads the typed rows at compile time.
+#[path = "../Generated/Fact/VSCodeDts.rs"]
+pub mod Generated_Fact_VSCodeDts;
 
 /// Generated fact-derived language-association tables
 /// (`Configuration/Generated/Fact/LanguageAssociations.rs`, written by

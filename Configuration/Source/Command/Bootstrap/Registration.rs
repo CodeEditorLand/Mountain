@@ -4,7 +4,8 @@
 //!
 //! - `RegisterNativeCommands::Fn`: registers the local `mountain.helloWorld`/
 //!   `mountain.openFile` handlers, the native `_workbench.pickWorkspaceFolder`
-//!   picker and the routes from `Command::Registry::Routes()`.
+//!   picker and the route-backed descriptors from the generated command gateway
+//!   (`Command::Registry::Contribution_Gateway_Routed()`).
 //! - `RegisterWorkbenchRelayCommands::Fn`: registers the workbench-internal
 //!   `_workbench.*` commands as relay routes, compiled only where
 //!   `Capability/CommandRelay` is composed.

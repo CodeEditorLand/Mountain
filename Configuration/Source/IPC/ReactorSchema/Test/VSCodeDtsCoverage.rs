@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Every `[namespace, name]` pair of `vscode-dts.json` resolves to a
+//! - Every `[namespace, name]` pair of the typed d.ts surface resolves to a
 //!   `VSCodeAPI` descriptor on plane `RendererExtHost` with the pair's
 //!   namespace and name.
-//! - Pairs also present in `vscode-api.json` keep the API descriptor (with its
+//! - Pairs also present in the typed API rows keep the API descriptor (with its
 //!   parsed signature); dts-only pairs have no signature and carry `Event` for
 //!   `onDid*` names and the conservative unknown contract otherwise.
 //! - The summary event count agrees with the API events plus dts-only `onDid*`

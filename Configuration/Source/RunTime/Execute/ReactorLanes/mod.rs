@@ -4,19 +4,16 @@
 //!
 //! - Opt-in slice behind `ReactorLanes`: awaiting effect and IPC work is
 //!   admitted through one of three typed lanes (`Interactive`, `Normal`,
-//!   `Background`), each owning its own bounded admission semaphore
-//!   (`Capacity::Interactive` 64, `Capacity::Normal` 128,
-//!   `Capacity::Background` 32; positive `usize` environment overrides are read
-//!   when a handle is created).
-//! - `Submit::Fn(Lane, Future)` MUST await an `OwnedSemaphorePermit` from that
-//!   lane's semaphore, then spawn the future directly on Tokio with
-//!   `tokio::spawn`; the permit is held for the whole task and drops when the
-//!   task completes, panics or is dropped.
+//!   `Background`) owned by `Hosted::Execution`; each lane owns its bounded
+//!   admission semaphore, in-flight gauge and counters there.
+//! - `Submit::Fn(Lane, Future)` awaits an `OwnedSemaphorePermit` from that
+//!   lane's semaphore through the shared owner, then spawns the future directly
+//!   with `tokio::spawn`; the permit is held for the whole task and drops when
+//!   the task completes, panics or is dropped.
 //! - MUST keep the typed future unboxed: no `Box<dyn Future>` queue and no Echo
 //!   worker hop on the admitting path.
-//! - `Handle::Submit` tracks each admitted task in a `Reactor::RequestSlab`
-//!   under a generational key; a settle guard removes the entry and updates
-//!   per-lane metrics on completion, panic or drop.
+//! - `Handle` tracks admitted tasks in the shared owner's in-flight gauge and
+//!   updates per-lane metrics on completion, panic or drop.
 //! - `InLane::Fn()` reports whether the current task is an admitted lane task;
 //!   every spawned operation runs inside `InLane::Scope`. `Run` uses this to
 //!   apply nested effects inline, mirroring Echo's `InWorker` rule so nested
@@ -24,6 +21,9 @@
 //! - Lane priority is admission ordering only: a lane gates how many awaiting
 //!   tasks of that class may run at once. Tokio schedules all continuations;
 //!   this module is not a work-stealing scheduler and never reorders polls.
+//! - This directory is a thin Mountain adapter: `Lane::Enum` maps Echo and
+//!   Common priorities to `Hosted::Execution::Lane::Enum`; `Capacity`, `Handle`,
+//!   `Global`, `InLane`, `Metrics` and `Submit` delegate to the one owner.
 //!
 //! ## Limits
 //!

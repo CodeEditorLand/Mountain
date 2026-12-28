@@ -5,17 +5,11 @@ pub(crate) fn Fn(IsGlobalScope:bool) -> Vec<String> {
 	let Prefix =
 		format!("{}\u{1f}", if IsGlobalScope { "global" } else { "workspace" });
 
-	let Guard = match SyncKeys().lock() {
-		Ok(Guard) => Guard,
-
-		Err(Error) => Error.into_inner(),
-	};
-
 	let mut Seen = HashSet::new();
 
 	let mut Keys = Vec::new();
 
-	for (RegistryKey, EntryKeys) in Guard.iter() {
+	for (RegistryKey, EntryKeys) in SyncKeys().Entries() {
 		if !RegistryKey.starts_with(&Prefix) {
 			continue;
 		}

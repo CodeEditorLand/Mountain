@@ -64,7 +64,11 @@ pub fn Fn<R:Runtime>(
 				)
 				.await
 				.map_err(|Error| {
-					dev_log!("ipc", "error: [applyEdit] Sky did not answer ({:?})", Error);
+					Hosted::Diagnostic_Log!(
+						Hosted::Diagnostic::Code::MountainIPCDispatchFailed,
+						"[applyEdit] Sky did not answer ({:?})",
+						Error
+					);
 
 					Error.to_string()
 				})

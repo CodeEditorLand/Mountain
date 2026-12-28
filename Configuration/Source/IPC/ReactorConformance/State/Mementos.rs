@@ -884,11 +884,8 @@ pub fn Fn() -> Suite {
 							// saver and reload it.
 							let SecondPath = Dir.join("workspace.json");
 
-							MementoStore::Save(
-								&SecondPath,
-								&Restored.GetAll(),
-							)
-							.expect("save restored memento");
+							MementoStore::Save(&SecondPath, &Restored.GetAll())
+								.expect("save restored memento");
 
 							assert_eq!(
 								MementoStore::Load(&SecondPath),
@@ -904,9 +901,8 @@ pub fn Fn() -> Suite {
 							assert_eq!(Seeded.GetAll(), Original);
 
 							// A missing file still loads as an empty map.
-							let Missing = MementoStore::Load(
-								&Dir.join("missing.json"),
-							);
+							let Missing =
+								MementoStore::Load(&Dir.join("missing.json"));
 
 							assert!(Missing.is_empty());
 						});

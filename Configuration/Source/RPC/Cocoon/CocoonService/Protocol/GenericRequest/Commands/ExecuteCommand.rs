@@ -14,6 +14,10 @@
 //!   positional shape and the legacy object shape (mechanism: `match`); an
 //!   array is passed through unchanged so multi-argument calls keep every
 //!   argument.
+//! - Decodes the tile instruction through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; a malformed, empty or boundary-rejected
+//!   instruction becomes `null` (explicit typed default policy), preserving the
+//!   previous `unwrap_or(Value::Null)` fallback.
 //! - Refuses a command failure: returns `FileSystem::Err::Fn` with code
 //!   `-32000` and the error text (mechanism: `match`).
 //!
@@ -41,8 +45,10 @@ pub async fn Fn(
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
-	let Parsed:Value =
-		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+	let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+		.unwrap_or(Value::Null);
 
 	let CommandID = M!(Owned(Parsed, "command", ""));
 

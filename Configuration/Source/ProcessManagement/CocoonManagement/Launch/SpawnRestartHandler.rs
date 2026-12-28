@@ -2,49 +2,46 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <Environment>)`: installs a restart channel in
-//!   `CocoonState.RestartTx` and spawns the `cocoon-restart` thread that
-//!   respawns Cocoon after each received backoff delay.
+//! - `Fn(<ApplicationHandle>, <Environment>) ->
+//!   tokio::sync::mpsc::Sender<u64>`: creates a bounded restart channel and
+//!   spawns the `cocoon-restart` thread that respawns Cocoon after each
+//!   received backoff delay, and returns the sender the supervisor event sink
+//!   forwards `Restart_Scheduled` delays to.
+//! - The restart budget, suppression and in-progress guards are owned by
+//!   `Hosted::Platform::Process::Supervisor` under `"cocoon"`. After the
+//!   backoff sleep the worker calls `Supervisor::Begin_Restart("cocoon")`:
+//!   `Suppressed` (a deliberate shutdown/close began while sleeping), `Running`
+//!   (a manual relaunch already owns a child) and `In_Progress` (another
+//!   restart worker is launching) all skip the stale respawn; only `Started`
+//!   proceeds.
 //! - `MUST` run `LaunchAndManageCocoonSideCar::Fn` inside a current-thread
 //!   runtime with a `LocalSet` because it is `!Send`.
-//! - `MUST` reset `RestartCount` to 0 after a successful restart and leave it
-//!   unchanged when the restart fails.
-//! - `MUST` re-check `RestartSuppressed` after the backoff sleep and skip the
-//!   respawn when a deliberate shutdown/close has begun, so a restart already
-//!   queued by the health monitor cannot race shutdown.
-//! - `MUST` skip a stale backoff when `ChildProcess` is already `Some`, so a
-//!   manual relaunch and a queued monitor restart never spawn two Cocoons on
-//!   the same port.
-//! - `MUST` set `RestartInProgress` while launching and clear it after the
-//!   launch settles (or when the launch stores its child), so two stale
-//!   backoffs cannot launch concurrently.
+//! - `MUST` call `Supervisor::End_Restart("cocoon", true)` after a successful
+//!   restart (resetting the budget) and `End_Restart("cocoon", false)` on
+//!   failure (leaving the budget unchanged and clearing the in-progress guard).
 //! - Refuses runtime-build and thread-spawn failures by logging and returning
-//!   (mechanism: `Result` matched, `dev_log!`).
+//!   the sender (mechanism: `Result` matched, `dev_log!`).
 //!
 //! ## Limits
 //!
 //! - Does not retry on its own; it restarts only when a backoff delay arrives
 //!   on the channel. A skipped suppressed restart is not re-queued; the next
-//!   launch installs a fresh channel.
+//!   launch installs a fresh channel through the supervisor event sink.
 //! - Does not guarantee a restart succeeds; failure is logged and the channel
 //!   remains open for later requests.
 
-/// Installs the restart sender in `CocoonState` and starts the restart thread.
+/// Creates the restart channel and starts the restart thread; returns the
+/// sender that schedules backoff delays.
 pub(crate) async fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 
 	Environment:&Arc<MountainEnvironment>,
-) {
+) -> tokio::sync::mpsc::Sender<u64> {
 	let (RestartTx, mut RestartRx) = tokio::sync::mpsc::channel::<u64>(1);
-
-	super::super::State::CocoonState::Const.lock().await.RestartTx =
-		Some(RestartTx);
 
 	let RestartAppHandle = ApplicationHandle.clone();
 
 	let RestartEnvironment = Environment.clone();
-
-	let RestartState = Arc::clone(&super::super::State::CocoonState::Const);
 
 	// `LaunchAndManageCocoonSideCar` is `!Send` (parking_lot guards held
 	// across .await). We give it a dedicated current-thread runtime
@@ -81,12 +78,15 @@ pub(crate) async fn Fn(
 					);
 
 					// A deliberate shutdown/close may have started while this
-					// backoff was sleeping. Re-check the suppression flag so a
-					// queued restart cannot respawn Cocoon after shutdown.
-					{
-						let mut Guard = RestartState.lock().await;
-
-						if Guard.RestartSuppressed {
+					// backoff was sleeping, a manual relaunch may already own
+					// a fresh child, or another restart worker may be
+					// launching. The supervisor's persistent per-name state
+					// answers all three atomically so a stale backoff cannot
+					// spawn a second Cocoon on the same port.
+					match Hosted::Platform::Process::Supervisor::Begin_Restart(
+						"cocoon",
+					) {
+						Hosted::Platform::Process::Supervisor::Restart_Begin::Suppressed => {
 							dev_log!(
 								"cocoon",
 								"[CocoonRestart] Restart suppressed by \
@@ -94,13 +94,9 @@ pub(crate) async fn Fn(
 							);
 
 							continue;
-						}
+						},
 
-						// A manual relaunch (starter kill / reload / earlier
-						// restart) may already own a fresh child by the time
-						// this stale backoff wakes up. Never spawn a second
-						// Cocoon on the same port.
-						if Guard.ChildProcess.is_some() {
+						Hosted::Platform::Process::Supervisor::Restart_Begin::Running => {
 							dev_log!(
 								"cocoon",
 								"[CocoonRestart] A Cocoon child is already \
@@ -108,9 +104,9 @@ pub(crate) async fn Fn(
 							);
 
 							continue;
-						}
+						},
 
-						if Guard.RestartInProgress {
+						Hosted::Platform::Process::Supervisor::Restart_Begin::In_Progress => {
 							dev_log!(
 								"cocoon",
 								"[CocoonRestart] Another restart is already \
@@ -118,17 +114,9 @@ pub(crate) async fn Fn(
 							);
 
 							continue;
-						}
+						},
 
-						Guard.RestartInProgress = true;
-					}
-
-					{
-						let mut Guard = RestartState.lock().await;
-
-						Guard.IsRunning = false;
-
-						Guard.ChildProcess = None;
+						Hosted::Platform::Process::Supervisor::Restart_Begin::Started => {},
 					}
 
 					match super::LaunchAndManageCocoonSideCar::Fn(
@@ -143,11 +131,9 @@ pub(crate) async fn Fn(
 								"[CocoonRestart] Cocoon restarted successfully"
 							);
 
-							let mut Guard = RestartState.lock().await;
-
-							Guard.RestartCount = 0;
-
-							Guard.RestartInProgress = false;
+							Hosted::Platform::Process::Supervisor::End_Restart(
+								"cocoon", true,
+							);
 						},
 
 						Err(Error) => {
@@ -157,7 +143,9 @@ pub(crate) async fn Fn(
 								Error
 							);
 
-							RestartState.lock().await.RestartInProgress = false;
+							Hosted::Platform::Process::Supervisor::End_Restart(
+								"cocoon", false,
+							);
 						},
 					}
 				}
@@ -174,6 +162,8 @@ pub(crate) async fn Fn(
 
 		Ok(_) => {},
 	}
+
+	RestartTx
 }
 
 use std::sync::Arc;

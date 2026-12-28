@@ -3,7 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(CommandName, Argument) -> Result<(), String>`: validates the argument
-//!   shape of a native command before its handler runs.
+//!   shape of a native command before its handler runs, dispatching on the
+//!   generated command gateway's `Arguments` contract key
+//!   (`Contribution_Gateway_Arguments`). `VSCodeOpen`, `SetContext` and
+//!   `SaveDocument` carry a contract; every other key (parameterless native,
+//!   relay and unknown/proxied commands) accepts any argument.
 //! - `CommandProvider::ExecuteCommand` calls it for every `Native` handler and
 //!   refuses invalid arguments with `CommandExecution` naming the command.
 //! - Refuses an invalid argument shape with a message naming the command and
@@ -11,8 +15,9 @@
 //!
 //! ## Limits
 //!
-//! - Unknown/proxied commands have no local parameter contract and are
-//!   accepted.
+//! - The contract key is derived from the route handler key by the Rest
+//!   contribution projection; this file owns only the validation behaviour for
+//!   each contract, never a command-id lookup table.
 
 /// Validates the argument shape of a native command before its handler runs.
 ///
@@ -24,9 +29,13 @@
 /// Returns a message naming the command and the expected argument shape when
 /// the argument does not satisfy the command's contract.
 pub(crate) fn Fn(CommandName:&str, Argument:&Value) -> Result<(), String> {
-	match CommandName {
-		crate::Command::Registry::ID::vscode_open
-		| crate::Command::Registry::ID::vscode_openFolder => {
+	// Argument contracts are keyed by the generated command gateway's
+	// `Arguments` contract key (the route handler key), not by a local
+	// command-id table: routed native commands get their contract from the
+	// Rest contribution projection, and unknown / proxied / relay commands have
+	// no local contract and are accepted.
+	match crate::Command::Registry::Contribution_Gateway_Arguments(CommandName) {
+		"VSCodeOpen" => {
 			match Argument {
 				Value::String(Text) if !Text.is_empty() => Ok(()),
 
@@ -71,7 +80,7 @@ pub(crate) fn Fn(CommandName:&str, Argument:&Value) -> Result<(), String> {
 			}
 		},
 
-		crate::Command::Registry::ID::setContext => match Argument {
+		"SetContext" => match Argument {
 			Value::String(Key) if !Key.is_empty() => Ok(()),
 
 			_ => {
@@ -79,7 +88,7 @@ pub(crate) fn Fn(CommandName:&str, Argument:&Value) -> Result<(), String> {
 			},
 		},
 
-		crate::Command::Registry::ID::workbench_action_files_save => match Argument {
+		"SaveDocument" => match Argument {
 			Value::Null => Ok(()),
 
 			Value::String(Text) if !Text.is_empty() => Ok(()),
@@ -117,15 +126,9 @@ pub(crate) fn Fn(CommandName:&str, Argument:&Value) -> Result<(), String> {
 			},
 		},
 
-		// Parameterless native commands: any argument is ignored.
-		"mountain.helloWorld"
-		| "mountain.openFile"
-		| crate::Command::Registry::ID::workbench_action_files_openFile
-		| crate::Command::Registry::ID::editor_action_formatDocument
-		| crate::Command::Registry::ID::workbench_action_reloadWindow => Ok(()),
-
-		// Unknown/proxied commands have no local parameter contract; the
-		// registry lookup decides whether a handler exists.
+		// Parameterless native commands, relay commands and unknown/proxied
+		// commands have no local parameter contract; the registry lookup
+		// decides whether a handler exists.
 		_ => Ok(()),
 	}
 }

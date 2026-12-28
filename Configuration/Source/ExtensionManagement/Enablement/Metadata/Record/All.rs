@@ -1,11 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Record::All: All
 
 /// The whole persisted metadata map, keyed by lowercased extension id.
-pub fn Fn() -> Map<String, Value> {
-	let _Guard = Guard::Fn().lock();
-
-	Load::Fn()
-}
+pub fn Fn() -> Map<String, Value> { Load::Fn() }
 
 use std::{fs, path::PathBuf, sync::OnceLock};
 
@@ -14,6 +10,6 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	ExtensionManagement::Enablement::Metadata::Store::{Guard, Load},
+	ExtensionManagement::Enablement::Metadata::Store::Load,
 	dev_log,
 };

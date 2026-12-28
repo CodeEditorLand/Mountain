@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares `ApplicationRunTime`, `Execute` and `Shutdown`;
-//!   holds no definition of its own.
+//! - Schema index: declares `ApplicationRunTime`, `Execute`, `Shutdown` and
+//!   `Lifecycle`; holds no definition of its own.
 //!
 //! ## Limits
 //!
@@ -23,3 +23,8 @@ pub mod Execute;
 /// Graceful service shutdown and lifecycle management (dispose terminals, flush
 /// ops, save state).
 pub mod Shutdown;
+
+/// One typed reload/restart lifecycle state machine and its ordered flow
+/// orchestrators (window reload, extension-host restart, DebugService reload,
+/// update restart, workspace reload).
+pub mod Lifecycle;

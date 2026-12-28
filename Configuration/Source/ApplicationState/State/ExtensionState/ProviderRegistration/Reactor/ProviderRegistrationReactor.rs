@@ -65,6 +65,16 @@ impl Reactor for ProviderRegistrationReactor {
 
 				let _ = reply.send(Existed);
 			},
+
+			Command::Clear { reply } => {
+				let Removed = self.Providers.len();
+
+				self.Providers.clear();
+
+				self.Publish();
+
+				let _ = reply.send(Removed);
+			},
 		}
 	}
 }

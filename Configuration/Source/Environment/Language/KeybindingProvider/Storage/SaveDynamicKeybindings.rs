@@ -1,7 +1,12 @@
 //! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::SaveDynamicKeybindings: leaf
+//!
+//! Writes the user-level (`Source: None`) dynamic entries as the
+//! `dynamic-keybindings` typed record through the shared
+//! `Hosted::Persistence::Store` owner, which validates the entries, writes the
+//! versioned envelope atomically and serializes concurrent writers for the
+//! path.
 
-/// Write the user-level (`Source: None`) dynamic entries to `path` atomically
-/// through `Hosted::File::WriteAtomic` (unique sibling temporary + rename).
+/// Write the user-level (`Source: None`) dynamic entries to `path` atomically.
 ///
 /// Returns the write error so the caller can log it; the in-memory state has
 /// already been updated.
@@ -13,11 +18,26 @@ pub(crate) async fn Fn(
 	let UserEntries:Vec<&KeybindingEntry> =
 		Entries.iter().filter(|Entry| Entry.Source.is_none()).collect();
 
-	let Body = M!((serde_json::to_string_pretty(&UserEntries)) |> Context("serialize"))?;
+	let Bindings = serde_json::to_value(&UserEntries)
+		.map_err(|Error| format!("serialize dynamic keybindings: {Error}"))?;
 
-	Hosted::File::WriteAtomic::Fn(Path, &Body)?;
+	let Store = Hosted::Persistence::Store::Store::Open(
+		Path,
+		Hosted::Persistence::Options::Options::New(
+			super::super::State::DynamicKeybindingsFile::Schema,
+		),
+	)
+	.map_err(|Error| {
+		format!("open dynamic keybindings '{}': {Error}", Path.display())
+	})?;
 
-	Ok(())
+	let mut Record = std::collections::BTreeMap::new();
+
+	Record.insert("bindings".to_string(), Bindings);
+
+	Store.Save(&Record).map(|_| ()).map_err(|Error| {
+		format!("write dynamic keybindings '{}': {Error}", Path.display())
+	})
 }
 
 use std::sync::Arc;

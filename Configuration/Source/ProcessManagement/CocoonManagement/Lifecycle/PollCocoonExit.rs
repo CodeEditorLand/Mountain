@@ -1,22 +1,21 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Lifecycle::PollCocoonExit: poll the stored child
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Lifecycle::PollCocoonExit: read supervisor liveness
 //!
 //! ## Contract
 //!
-//! - `Fn() -> bool`: checks the stored Cocoon child once so shutdown/close/
-//!   reload can observe an exit immediately instead of waiting for the health
-//!   monitor tick. Returns `true` while a child is still running.
+//! - `Fn() -> bool`: returns
+//!   `Hosted::Platform::Process::Supervisor::Is_Running("cocoon")`, which is
+//!   true while the named supervisor has an observable child (`Starting`,
+//!   `Ready` or `Stopping` with a known PID). Shutdown/close/reload call it to
+//!   observe an exit without waiting for the health monitor tick; the
+//!   supervisor actor already observes the real exit immediately and its event
+//!   sink records `Record_Exit` before the snapshot leaves the running phase.
 //!
 //! ## Limits
 //!
-//! - Quiet check: no health log line when the child is absent or running.
+//! - Quiet read: no log line when the child is absent or running.
 
-/// Checks the stored Cocoon child once so shutdown/close/reload can observe an
-/// exit immediately instead of waiting for the health monitor tick. Returns
-/// `true` while a child is still running.
+/// Returns whether the shared supervisor still has an observable `"cocoon"`
+/// child.
 pub async fn Fn() -> bool {
-	super::super::super::Health::MonitorCocoonHealthTask::CheckOnce::Fn(
-		&*super::super::super::State::CocoonState::Const,
-		true,
-	)
-	.await
+	Hosted::Platform::Process::Supervisor::Is_Running("cocoon")
 }

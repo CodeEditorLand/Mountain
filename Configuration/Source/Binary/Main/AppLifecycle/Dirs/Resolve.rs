@@ -163,7 +163,9 @@ pub fn Fn(
 		// appRoot/../extensions which resolves to
 		// /Static/Application/extensions (mapped to Sky Target).
 		if Ensures_Application_Directories {
-			Dirs.push(SkyTargetDir.join("Static/Application/extensions"));
+			Dirs.push(SkyTargetDir.join(
+				crate::ResourcePath::Frontend::Static_Application_Extensions,
+			));
 		}
 
 		// Agent directories VS Code probes for (create to avoid stat

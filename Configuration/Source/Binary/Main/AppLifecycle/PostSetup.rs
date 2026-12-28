@@ -291,7 +291,8 @@ pub fn Fn(
 				CocoonStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
 
 			otel_span!(
-				Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart.Id(),
+				Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart
+					.Id(),
 				CocoonStart
 			);
 		}

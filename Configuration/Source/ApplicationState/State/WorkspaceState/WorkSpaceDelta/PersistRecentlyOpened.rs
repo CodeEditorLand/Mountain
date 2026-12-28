@@ -1,107 +1,55 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkSpaceDelta::PersistRecentlyOpened: PersistRecentlyOpened
+//!
+//! Delegates to the one `RecentlyOpened::Mutate` owner (shared
+//! `Hosted::Persistence` store, schema `recently-opened`) so workspace-change
+//! persistence and the `utilities:recentlyOpened:mutate` handler share one
+//! record, lock and atomic writer.
 
-/// Append every folder in `Added` to
-/// `~/.fiddee/workspaces/RecentlyOpened.json`, deduping by URI and capping at
-/// 50 entries (the VS Code default). Swallows every error - a failed write
-/// must not prevent the workspace change. The dotfile root is resolved
-/// through the `FiddeeRoot` atom so a future rename touches a single file.
+/// Appends every folder in `Added` to
+/// `<FiddeeRoot>/workspaces/RecentlyOpened.json`, deduping by URI and capping
+/// at 50 entries (the VS Code default). Swallows every error - a failed write
+/// must not prevent the workspace change.
 pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
-	match Added.is_empty() {
-		true => return,
-
-		false => {},
+	if Added.is_empty() {
+		return;
 	}
 
-	let Path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
-		.join("workspaces")
-		.join("RecentlyOpened.json");
+	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Mutate::Fn(
+		|Current| {
+			let mut Workspaces:Vec<serde_json::Value> = Current
+				.get("workspaces")
+				.and_then(serde_json::Value::as_array)
+				.cloned()
+				.unwrap_or_default();
 
-	let mut Current:serde_json::Map<String, serde_json::Value> = M!(std::fs::read_to_string(&Path)
-		.ok()
-		.and_then(|Contents| {
-			serde_json::from_str::<serde_json::Value>(&Contents).ok()
-		})
-		.and_then(|V| V.as_object().cloned())
-		|> Default);
+			for Folder in Added {
+				let URI = Folder.URI.to_string();
 
-	let mut Workspaces = M!(Current
-		|> Key("workspaces")
-		|> Listed
-		|> Map(|A| A.clone())
-		|> Default);
+				Workspaces.retain(|Entry| {
+					Entry
+						.get("uri")
+						.and_then(serde_json::Value::as_str)
+						.unwrap_or("")
+						!= URI.as_str()
+				});
 
-	for Folder in Added {
-		let URI = Folder.URI.to_string();
+				Workspaces.insert(
+					0,
+					serde_json::json!({
+						"label": Folder.GetDisplayName(),
+						"uri": URI,
+					}),
+				);
+			}
 
-		Workspaces
-			.retain(|Entry| M!(Entry |> Key("uri") |> Texted |> Or("")) != URI);
+			Workspaces.truncate(50);
 
-		Workspaces.insert(
-			0,
-			serde_json::json!({
-				"label": Folder.GetDisplayName(),
-				"uri": URI,
-			}),
-		);
-	}
-
-	Workspaces.truncate(50);
-
-	Current.insert("workspaces".into(), serde_json::Value::Array(Workspaces));
-
-	match Current.contains_key("files") {
-		true => {},
-
-		false => {
-			Current.insert("files".into(), serde_json::json!([]));
-		},
-	}
-
-	match Path.parent() {
-		Some(Parent) => {
-			M!(std::fs::create_dir_all(Parent) |> Best_Effort(|Error| dev_log!(
-				"workspace",
-
-				"warn: [RecentlyOpened] create_dir_all failed for {}: {}",
-
-				Parent.display(),
-
-				Error
-			)));
-		},
-
-		None => {},
-	}
-
-	match serde_json::to_vec_pretty(&serde_json::Value::Object(Current)) {
-		Ok(Serialised) => {
-			M!(std::fs::write(&Path, Serialised) |> Best_Effort(|Error| dev_log!(
-				"workspace",
-
-				"warn: [RecentlyOpened] write failed for {}: {}",
-
-				Path.display(),
-
-				Error
-			)));
-		},
-
-		Err(Error) => {
-			dev_log!(
-				"workspace",
-				"warn: [RecentlyOpened] serialize failed: {}",
-				Error
+			Current.insert(
+				"workspaces".into(),
+				serde_json::Value::Array(Workspaces),
 			);
 		},
-	}
+	);
 }
 
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
-use Vine::Client;
-
-use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	IPC::SkyEmit::LogSkyEmit,
-	dev_log,
-};
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;

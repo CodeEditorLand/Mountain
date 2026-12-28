@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const: u32`: restart-attempt ceiling for the health monitor's crash-loop
+//! - `Const: u32`: restart-attempt ceiling for the supervisor's crash-loop
 //!   budget.
 //!
 //! ## Limits
 //!
-//! - Read by the health monitor; a deliberate reload bypasses an exhausted
-//!   budget once.
+//! - Read by the supervisor's declarative restart policy; a deliberate reload
+//!   bypasses an exhausted budget once.
 
-/// Restart-attempt ceiling for the health monitor's crash-loop budget.
+/// Restart-attempt ceiling for the supervisor's crash-loop budget.
 pub(crate) const Const:u32 = 5;

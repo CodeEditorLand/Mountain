@@ -54,7 +54,11 @@ pub async fn ResolveUIRequest(
 					RequestID
 				);
 
-				dev_log!("ipc", "error: {}", ErrorMessage);
+				Hosted::Diagnostic_Log!(
+					Hosted::Diagnostic::Code::MountainIPCDispatchFailed,
+					"{}",
+					ErrorMessage
+				);
 
 				return Err(ErrorMessage);
 			}

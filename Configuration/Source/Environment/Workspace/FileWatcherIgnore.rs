@@ -23,7 +23,7 @@
 //!   elsewhere; non-ASCII case folding is not applied.
 //!
 //! Cohesive mechanism: IgnoreSegments resolves the active segment list and
-//! Fn applies the shared `Hosted::Watch::Ignore::Fn` predicate to it.
+//! Fn applies the shared `Hosted::Watch::Ignore::Fn_Owned` predicate to it.
 
 /// Proves the default ignore segments match build churn and leave Git
 /// metadata and user sources alone.

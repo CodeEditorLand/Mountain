@@ -6,6 +6,9 @@
 #[path = "ExtHostTerminalOwnerMap.rs"]
 pub mod ExtHostTerminalOwnerMap;
 
+#[path = "ClearExtHostTerminals.rs"]
+pub mod ClearExtHostTerminals;
+
 #[path = "ExtHostTerminalOwners.rs"]
 pub mod ExtHostTerminalOwners;
 

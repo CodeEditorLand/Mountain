@@ -71,22 +71,21 @@ fn Notify(
 
 	let Workspace = WorkspaceWire(State);
 
-	match tokio::runtime::Handle::try_current() {
-		Ok(Handle) => {
-			Handle.spawn(async move {
+	if Hosted::Execution::Runtime::Available() {
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
 				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
-			});
-		},
-
-		Err(_) => {
-			dev_log!(
-				"workspaces",
-				"warn: [LandFix:WsDelta] No tokio runtime available - delta \
-				 dropped ({} added, {} removed)",
-				Added.len(),
-				Removed.len()
-			)
-		},
+			},
+		);
+	} else {
+		dev_log!(
+			"workspaces",
+			"warn: [LandFix:WsDelta] No tokio runtime available - delta \
+			 dropped ({} added, {} removed)",
+			Added.len(),
+			Removed.len()
+		)
 	}
 }
 

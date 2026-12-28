@@ -50,4 +50,10 @@ pub enum StateCommand {
 		/// Receives the pre-increment counter value.
 		reply:oneshot::Sender<u32>,
 	},
+
+	/// Resets the provider-handle counter to its initial value `1`.
+	ResetProviderHandle {
+		/// Completes after the counter has been reset.
+		reply:oneshot::Sender<()>,
+	},
 }

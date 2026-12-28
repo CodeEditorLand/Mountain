@@ -3,10 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Service, Request<GenericNotificationMsg>) -> Result<Response<Empty>,
-//!   Status>`: routes a generic `send_mountain_notification` method: the SCM
-//!   methods `register_scm_provider`, `register_scm_resource_group`,
-//!   `update_scm_group` and `unregister_scm_provider` go to the `SCM` handlers
-//!   before the generic provider branch; `register_*` and `unregister_*` names,
+//!   Status>`: routes a generic `send_mountain_notification` method:
+//!   `register_*` and `unregister_*` names,
 //!   plus the camelCase and `MainThread*Shape`-qualified decoration /
 //!   text-document-content boundary spellings, go to
 //!   `LanguageProviders::Dispatch::Fn`; the `SkyEmitHandlers` table resolves
@@ -17,8 +15,8 @@
 //!   `TestsLifecycle`; `terminal.resize` delegates to the terminal resize
 //!   handler; the remaining arms handle `registerCommand`, `unregisterCommand`,
 //!   `storeSecret`, `deleteSecret` and `writeFile`.
-//! - `MUST` route the SCM methods through the `SCM` handlers and route the
-//!   provider notifications matched by `IsLanguageProviderNotification` through
+//! - `MUST` route the provider notifications matched by
+//!   `IsLanguageProviderNotification` through
 //!   `LanguageProviders::Dispatch::Fn`, returning `Empty` without falling
 //!   through.
 //! - `MUST` parse an empty, non-UTF-8, invalid or boundary-rejected JSON
@@ -48,8 +46,6 @@
 //!   array is decoded, and a missing or invalid value becomes empty.
 //! - Does not report malformed or boundary-rejected parameter JSON as an error;
 //!   it keeps the explicit `Value::Null` default.
-//! - Does not propagate SCM handler failures: each SCM handler logs and returns
-//!   `()`.
 //! - Does not emit a channel for an unknown `statusBar.*`, `debug.*`,
 //!   `webview.*` or `tests.*` suffix: the family handlers log and ignore it.
 //! - Without `ReactorRPC`, handler failures remain discarded or logged and
@@ -101,50 +97,6 @@ pub async fn Fn(
 	};
 
 	let Method = notification.method.as_str();
-
-	// ---- Source-control notifications ----
-	// These must run before the generic `register_` branch: SCM registration
-	// methods start with `register_` but are not language feature providers.
-	match Method {
-		"register_scm_provider" => {
-			SCM::RegisterSCMProvider::Fn(Params, &Service.Environment).await;
-
-			#[cfg(feature = "ReactorRPC")]
-			crate::RPC::ReactorRPC::Notification::Degraded(Method);
-
-			return Ok(Response::new(Empty {}));
-		},
-
-		"register_scm_resource_group" => {
-			SCM::RegisterSCMResourceGroup::Fn(Params, &Service.Environment)
-				.await;
-
-			#[cfg(feature = "ReactorRPC")]
-			crate::RPC::ReactorRPC::Notification::Degraded(Method);
-
-			return Ok(Response::new(Empty {}));
-		},
-
-		"update_scm_group" => {
-			SCM::UpdateSCMGroup::Fn(Params, &Service.Environment).await;
-
-			#[cfg(feature = "ReactorRPC")]
-			crate::RPC::ReactorRPC::Notification::Degraded(Method);
-
-			return Ok(Response::new(Empty {}));
-		},
-
-		"unregister_scm_provider" => {
-			SCM::UnregisterSCMProvider::Fn(Params, &Service.Environment).await;
-
-			#[cfg(feature = "ReactorRPC")]
-			crate::RPC::ReactorRPC::Notification::Degraded(Method);
-
-			return Ok(Response::new(Empty {}));
-		},
-
-		_ => {},
-	}
 
 	// ---- Legacy dotted aliases with existing handlers ----
 	if Method == "terminal.resize" {
@@ -433,5 +385,5 @@ use tonic::{Request, Response, Status};
 use Common::FileSystem::Writer::Trait as _;
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
-use super::{Commands, LanguageProviders, SCM, SkyEmit, TerminalResize};
+use super::{Commands, LanguageProviders, SkyEmit, TerminalResize};
 use crate::{RPC::CocoonService::Struct, dev_log};

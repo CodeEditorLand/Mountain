@@ -15,6 +15,9 @@
 //!   non-JSON arguments with `Invalid_Args:`, and provider failures with
 //!   `"Failed to get configuration: <error>"` (mechanism: `Result` / tile
 //!   `Resolve` / `Context`).
+//! - Decodes the tile instruction through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; a rejected instruction keeps the existing
+//!   `Invalid_Tile_Instruction:<error>` refusal with the boundary error text.
 //!
 //! ## Limits
 //!
@@ -43,7 +46,9 @@ pub async fn Fn(
 		&Args_JSON,
 	)?;
 
-	let Parsed:Value = serde_json::from_str(&Instruction)
+	let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.map_err(|Error| format!("Invalid_Tile_Instruction:{}", Error))?;
 
 	let Key:Option<String> = match Parsed.get("key") {

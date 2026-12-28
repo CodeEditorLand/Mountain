@@ -8,7 +8,7 @@
 //!   order is `FileSystem`, `Configuration`, `TreeView`, `Commands`,
 //!   `Terminal`, `Diagnostics`, `Documents`, `FileWatcher`, `Keybinding`,
 //!   `LanguageFeatures`, `Languages`, `Search`, `Storage`, `StatusBar`,
-//!   `UserInterface`, `WindowUI`, `Webview`, `Debug`, `SCM`, `Workspace`,
+//!   `UserInterface`, `WindowUI`, `Webview`, `Debug`, `Workspace`,
 //!   `Secrets`, `Clipboard`, `NativeHost`, `Git`, `Task`, `Authentication`,
 //!   `MainThread`.
 //! - `MUST` treat `Try!` `None` as "matched method but did not return a
@@ -185,13 +185,6 @@ pub fn Fn<R:Runtime>(
 	Try!(Webview);
 
 	Try!(Debug);
-
-	// Generated routing: `EffectClaims::Domain` names the domain whose
-	// reflected claim accepts the method; SCM's `$scm:`/`vscode.diff` claims
-	// overlap no other domain, so the generated lookup is exact.
-	if crate::EffectClaims::Domain(MethodName) == Some("SCM") {
-		Try!(SCM);
-	}
 
 	Try!(Workspace);
 

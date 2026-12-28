@@ -150,11 +150,11 @@ pub struct Struct {
 	pub Contributes:Option<Value>,
 
 	/// Normalized activation and contribution rows derived once by
-	/// `Hosted::ExtensionManifest` (`Land.ExtensionManifest/1`): the normalized
-	/// activation events plus typed commands, menus, keybindings, configuration
-	/// schema, views, languages, grammars, themes and section counts. Cocoon's
-	/// InitData consumes this row instead of deriving activation events from
-	/// raw `contributes`.
+	/// `Hosted::ExtensionManifest` (`Land.ExtensionManifest/1`): the
+	/// normalized activation events plus typed commands, menus, keybindings,
+	/// configuration schema, views, languages, grammars, themes and section
+	/// counts. Cocoon's InitData consumes this row instead of deriving
+	/// activation events from raw `contributes`.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub ContributionRows:Option<Value>,
 

@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Publish(<Environment>, <Keys>, <Overrides>)`: the single sink for
-//!   configuration mutations that have already been merged into Mountain's
-//!   live state. Emits one `sky://configuration/changed` event and sends one
-//!   Cocoon `configuration.changed` notification carrying the full
+//!   configuration mutations that have already been merged into Mountain's live
+//!   state. Emits one `sky://configuration/changed` event and sends one Cocoon
+//!   `configuration.changed` notification carrying the full
 //!   `IConfigurationInitData` snapshot and `{ keys, overrides }`.
-//! - `ReloadAndPublish(<Environment>, <Keys>, <Overrides>) -> bool`: clears
-//!   the parsed-settings cache, re-merges all configuration layers, and only
-//!   on success calls `Publish`; returns `false` without notifying when the
-//!   key list is empty or the re-merge fails.
+//! - `ReloadAndPublish(<Environment>, <Keys>, <Overrides>) -> bool`: clears the
+//!   parsed-settings cache, re-merges all configuration layers, and only on
+//!   success calls `Publish`; returns `false` without notifying when the key
+//!   list is empty or the re-merge fails.
 //! - Every mutation entry point (`UpdateConfigurationValue` user/workspace/
 //!   memory writes, saved-settings hooks for whole-file, rename and buffered
 //!   descriptor writes) calls this module so the side effects cannot drift
@@ -58,9 +58,11 @@ pub(crate) async fn ReloadAndPublish(
 	crate::Environment::ConfigurationProvider::Loading::State::ClearSettingsFileCache::Fn(
 	);
 
-	if crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(Environment)
-		.await
-		.is_err()
+	if crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(
+		Environment,
+	)
+	.await
+	.is_err()
 	{
 		return false;
 	}

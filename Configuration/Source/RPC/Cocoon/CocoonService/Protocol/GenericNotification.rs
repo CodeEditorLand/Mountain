@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Commands`, `Dispatcher`, `LanguageProviders`, `SCM`, `SkyEmit`
-//!   and `TerminalResize`, the modules serving the live generic
+//! - Declares `Commands`, `Dispatcher`, `LanguageProviders`, `SkyEmit` and
+//!   `TerminalResize`, the modules serving the live generic
 //!   `send_mountain_notification` RPC (and the same dispatcher from the
 //!   `open_channel_from_mountain` stream).
 //!
@@ -22,9 +22,6 @@ pub mod Dispatcher;
 
 /// Maps `register_*_provider` methods to provider types and registers them.
 pub mod LanguageProviders;
-
-/// Handles source-control provider, group and unregistration notifications.
-pub mod SCM;
 
 /// Emits `sky://...` events from notifications.
 pub mod SkyEmit;

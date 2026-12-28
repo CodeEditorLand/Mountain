@@ -1,9 +1,11 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeyRegistry: leaf
 
 /// Process-wide registry of extension-declared sync keys, keyed by
-/// `scope\u{1f}extensionId`.
-pub(crate) static Const:OnceLock<Mutex<HashMap<String, Vec<String>>>> =
-	OnceLock::new();
+/// `scope\u{1f}extensionId`. One generation-fenced session scope:
+/// `ClearSyncKeys` empties it and advances its generation when an extension
+/// host exits, is killed or a fresh one is launched.
+pub(crate) static Const:Hosted::SessionScope<String, Vec<String>> =
+	Hosted::SessionScope::New();
 
 use std::{
 	collections::{HashMap, HashSet},

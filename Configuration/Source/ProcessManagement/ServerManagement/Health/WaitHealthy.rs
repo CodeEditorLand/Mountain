@@ -2,44 +2,42 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(URL, Timeout) -> Result<(), String>`: polls `URL` until a 2xx/3xx
-//!   response or the timeout.
+//! - `Fn(URL, Timeout) -> Result<(), String>`: polls `URL` through the shared
+//!   `Hosted::Platform::Process::Supervisor::Probe_Http` exchange (one HTTP GET
+//!   bounded by a 1 s request timeout) every
+//!   `HealthIntervalMilliseconds::Const` until a 2xx/3xx response or the
+//!   timeout.
+//! - The supervisor's declarative `Readiness_Probe::Http` uses the same
+//!   `Probe_Http` exchange for the launched vanilla server; this helper stays
+//!   the public polling API for callers that own a server URL (smoke tests).
 //!
 //! ## Limits
 //!
-//! - Returns the last request error or `health timeout after <n>s` when the
-//!   server never answers; poll interval is
-//!   `HealthIntervalMilliseconds::Const`.
+//! - Returns the last probe error or `health timeout after <n>s` when the
+//!   server never answers.
 
 /// Polls `URL` until a 2xx/3xx response or the timeout.
 ///
 /// # Errors
 ///
-/// Returns the last request error or `health timeout after <n>s` when the
-/// server never answers.
+/// Returns the last probe error or `health timeout after <n>s` when the server
+/// never answers.
 pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
-	let Client = M!((reqwest::Client::builder()
-		.timeout(Duration::from_millis(1000))
-		.build()) |> Context("http client"))?;
-
 	let Deadline = Instant::now() + Timeout;
 
 	let mut LastError = String::from("no response");
 
 	while Instant::now() < Deadline {
-		match Client.get(URL).send().await {
-			Ok(Response) => {
-				let Status = Response.status();
-
-				if Status.is_success() || Status.is_redirection() {
-					return Ok(());
-				}
-
-				LastError = format!("status {Status}");
-			},
+		match Hosted::Platform::Process::Supervisor::Probe_Http(
+			URL,
+			Duration::from_millis(1000),
+		)
+		.await
+		{
+			Ok(()) => return Ok(()),
 
 			Err(Error) => {
-				LastError = Error.to_string();
+				LastError = Error;
 			},
 		}
 

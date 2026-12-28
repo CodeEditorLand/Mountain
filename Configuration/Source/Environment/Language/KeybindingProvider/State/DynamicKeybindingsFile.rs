@@ -4,6 +4,13 @@
 /// restarts, beside the user `keybindings.json` in the app config dir.
 pub(crate) const Const:&str = "dynamic-keybindings.json";
 
+/// Persistence schema identifier for the dynamic-keybindings record.
+///
+/// The file is a typed versioned record owned by `Hosted::Persistence`
+/// (schema `dynamic-keybindings`, entries `{ "bindings": [...] }`); a legacy
+/// bare JSON array migrates on read.
+pub(crate) const Schema:&str = "dynamic-keybindings";
+
 use std::sync::Arc;
 
 use Common::{

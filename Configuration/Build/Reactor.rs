@@ -5,8 +5,9 @@
 //! - `Fn(Source, Target) -> Result<(), Box<dyn Error>>`: take the one script
 //!   tree from `Build::Discover` (shared with the default `Walk` lane), digest
 //!   each `.ts`/`.cts` unit from its bytes, the extension, the format version
-//!   and the transpiler source, and compare it with the manifest under
-//!   `Target/land-build-reactor/manifest.tsv`.
+//!   and the transpiler source, and compare it with the
+//!   `Hosted::Cache::Manager` records under `Target/land-build-reactor`
+//!   (namespace `mountain-script`, one entry per relative script path).
 //! - Fresh units (same unit digest and an output whose bytes still hash to the
 //!   recorded output digest) are skipped. Stale units run on a bounded worker
 //!   lane (`available_parallelism` clamped to `1..=16`), and their outputs are
@@ -34,7 +35,7 @@ pub(super) fn Fn(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Started = std::time::Instant::now();
 
-	let Manifest_At = Manifest::Path(Target);
+	let Manifest_Root = Manifest::Root(Target);
 
 	let Tree = super::Discover::Fn(Source)?;
 
@@ -42,7 +43,7 @@ pub(super) fn Fn(
 
 	let Units = Discover(&Tree, Target)?;
 
-	let Previous = Manifest::Read(&Manifest_At, Target);
+	let Previous = Manifest::Read(&Manifest_Root, Target);
 
 	let mut Stale:Vec<usize> = Vec::new();
 
@@ -136,7 +137,7 @@ pub(super) fn Fn(
 		}
 	}
 
-	Manifest::Write(&Manifest_At, &Next)?;
+	Manifest::Write(&Manifest_Root, &Next)?;
 
 	let Write_Elapsed = Write_Started.elapsed();
 

@@ -1,6 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::SynchronizationProvider::SnapshotPath: fn
 
+/// Persistence schema identifier for the sync user-data record.
+pub(crate) const Schema:&str = "sync-userdata";
+
 /// The sync directory and the one snapshot file inside it.
+///
+/// The file is a typed versioned record owned by `Hosted::Persistence`
+/// (schema `sync-userdata`); the legacy `{ data, updatedAt }` envelope
+/// migrates on read.
 pub(crate) fn Fn() -> PathBuf {
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("sync")

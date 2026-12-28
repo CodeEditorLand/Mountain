@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Build(Profile, SelectedBy, Ambiguous)` resolves one generated
-//!   `ProfileSnapshot` against the generated `Compiled` Cargo gate map through
+//!   `ProfileSnapshot` against the generated typed runtime API
+//!   (`Generated_FeatureCore::Runtime::Feature::Compiled`) through
 //!   `Common::Domain::FeatureAvailability::Resolve::Fn`:
 //!   - every enabled snapshot feature becomes a `Status` with its declared and
 //!     runtime availability, strategy, implementation, reason, compiled
@@ -216,7 +217,7 @@ pub fn Missing() -> Report {
 }
 
 /// Builds the runtime availability report for one generated profile snapshot
-/// using the generated `Compiled` Cargo gate map.
+/// using the generated typed runtime feature constants.
 pub fn Build(
 	Profile:&ProfileSnapshot,
 
@@ -224,7 +225,9 @@ pub fn Build(
 
 	Ambiguous:bool,
 ) -> Report {
-	let Compiled = |Name:&str| crate::Generated_FeatureCore::Compiled(Name);
+	let Compiled = |Name:&str| {
+		crate::Generated_FeatureCore::Runtime::Feature::Compiled(Name)
+	};
 
 	Build_With(Profile, SelectedBy, Ambiguous, &Compiled)
 }
@@ -366,12 +369,12 @@ pub fn Build_With(
 	let mut Capabilities:Vec<CapabilityStatus> = Vec::new();
 
 	for Definition in crate::Generated_FeatureCore::CAPABILITIES {
-		let Value = Profile
-			.Capabilities
-			.iter()
-			.find(|(Key, _)| *Key == Definition.Name || *Key == Definition.ID)
-			.map(|(_, Value)| (*Value).to_string())
-			.unwrap_or_else(|| Definition.Default.to_string());
+		let Value = crate::Generated_FeatureCore::Runtime::Capability::Value(
+			Profile,
+			Definition.Name,
+		)
+		.unwrap_or(Definition.Default)
+		.to_string();
 
 		Capabilities.push(CapabilityStatus {
 			ID:Definition.ID,

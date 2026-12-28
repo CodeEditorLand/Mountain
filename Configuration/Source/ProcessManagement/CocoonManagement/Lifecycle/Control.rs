@@ -11,7 +11,7 @@ pub mod InitializeCocoon;
 #[path = "AllowRestart.rs"]
 pub mod AllowRestart;
 
-/// Marks a deliberate exit so the health monitor does not respawn.
+/// Marks a deliberate exit so the supervisor does not respawn.
 #[path = "SuppressRestart.rs"]
 pub mod SuppressRestart;
 
@@ -27,6 +27,14 @@ pub mod CancelReloadRestart;
 #[path = "HardKillCocoon.rs"]
 pub mod HardKillCocoon;
 
-/// Force-terminates the stored Cocoon child and clears host registries.
+/// Force-terminates the supervised Cocoon child and clears host registries.
 #[path = "HardKillCocoonImpl.rs"]
 pub mod HardKillCocoonImpl;
+
+/// Stops the supervised Cocoon child and clears the mirrored PID.
+#[path = "StopProcessSupervisor.rs"]
+pub mod StopProcessSupervisor;
+
+/// Releases extension-host session-scope registries.
+#[path = "ReleaseSessionScope.rs"]
+pub mod ReleaseSessionScope;

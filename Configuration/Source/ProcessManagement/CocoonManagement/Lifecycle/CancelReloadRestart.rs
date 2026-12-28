@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: drops a reload's one-shot restart request after the notification
+//! - `Fn()`: delegates to
+//!   `Hosted::Platform::Process::Supervisor::Cancel_Reload_Restart("cocoon")`,
+//!   dropping a reload's one-shot restart request after the notification
 //!   failed.
 //!
 //! ## Limits
 //!
-//! - Clears only `ForceRestart`.
+//! - Clears only the one-shot force flag.
 
 /// Drops a reload's one-shot restart request after the notification failed.
 pub async fn Fn() {
-	super::super::super::State::CocoonState::Const.lock().await.ForceRestart =
-		false;
+	Hosted::Platform::Process::Supervisor::Cancel_Reload_Restart("cocoon");
 }

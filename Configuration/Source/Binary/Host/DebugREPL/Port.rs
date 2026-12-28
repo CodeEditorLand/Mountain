@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> u16`: parses `DebugREPLPort`, defaulting to `5051` when unset or
-//!   unparseable.
+//! - `Fn() -> u16`: parses `DebugREPLPort`, defaulting to
+//!   `Common::Generated::Endpoint::MountainDebugREPL_DefaultPort` (5051) when
+//!   unset or unparseable.
 //!
 //! ## Limits
 //!
@@ -14,5 +15,5 @@ pub(in super::super) fn Fn() -> u16 {
 	std::env::var("DebugREPLPort")
 		.ok()
 		.and_then(|Each| Each.parse().ok())
-		.unwrap_or(5051)
+		.unwrap_or(Common::Generated::Endpoint::MountainDebugREPL_DefaultPort)
 }

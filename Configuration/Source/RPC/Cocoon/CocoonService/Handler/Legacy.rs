@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the eight legacy typed handler modules: `Auth`, `Debug`,
-//!   `FileSystem`, `Output`, `SCM`, `Task`, `TreeView` and `Workspace`.
+//! - Declares the seven legacy typed handler modules: `Auth`, `Debug`,
+//!   `FileSystem`, `Output`, `Task`, `TreeView` and `Workspace`.
 //!
 //! ## Limits
 //!
@@ -21,9 +21,6 @@ pub mod FileSystem;
 
 /// Legacy (unreachable) output channel handlers.
 pub mod Output;
-
-/// Legacy (unreachable) source control provider and group-update handlers.
-pub mod SCM;
 
 /// Legacy (unreachable) task execution and termination handlers.
 pub mod Task;

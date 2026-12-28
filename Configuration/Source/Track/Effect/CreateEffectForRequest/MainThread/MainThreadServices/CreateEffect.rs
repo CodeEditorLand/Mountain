@@ -227,7 +227,11 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) = run_time
 						.Environment
 						.ApplicationHandle
-						.emit("sky://tunnel/provider-changed", Payload)
+						.emit(
+							Common::IPC::SkyEvent::Enum::TunnelProviderChanged
+								.AsStr(),
+							Payload,
+						)
 					{
 						dev_log!(
 							"tunnel",
@@ -1243,9 +1247,11 @@ pub fn Fn<R:Runtime>(
 						Location,
 					);
 
-				let BundlePath = LocationPath
-					.join("l10n")
-					.join(format!("bundle.l10n.{}.json", Language));
+				let BundlePath =
+					Common::Localization::Resolver::Localization_Localized_Bundle_Path(
+						&LocationPath,
+						Language,
+					);
 
 				if BundlePath.exists() {
 					Ok(json!(

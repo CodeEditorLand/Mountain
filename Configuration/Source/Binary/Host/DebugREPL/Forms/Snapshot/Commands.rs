@@ -46,8 +46,12 @@
 //! - The registry fallback lists Mountain's registered command names, not the
 //!   renderer's command palette.
 
-/// Default bounded wait for the workbench enumeration, in milliseconds.
-pub const DefaultTimeout:u64 = 5000;
+/// Default bounded wait for the workbench enumeration, in milliseconds, from
+/// the authored `DebugREPL.Snapshot` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
+		"DebugREPL.Snapshot",
+	);
 
 /// The WebView expression that enumerates the workbench command registry.
 pub fn Script() -> &'static str {

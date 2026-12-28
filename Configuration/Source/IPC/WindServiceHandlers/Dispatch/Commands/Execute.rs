@@ -21,6 +21,10 @@
 //! - Refuses a missing or non-string command id with `"commands:execute
 //!   requires string command_id as first argument"` (mechanism: explicit
 //!   refusal before the tile call).
+//! - Decodes the tile instruction through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; a malformed, empty or boundary-rejected
+//!   instruction becomes `null` (explicit typed default policy), preserving the
+//!   previous `unwrap_or(Value::Null)` fallback.
 //! - Refuses execution failures with `"commands:execute failed: <error>"`
 //!   (mechanism: `Result` / `Context`).
 //!
@@ -50,7 +54,9 @@ pub async fn Fn(
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
 			{
-				let Eliminated:Value = serde_json::from_str(
+				let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+				let Eliminated:Value = Hosted::Boundary::Decode::Fn(
 					&crate::Tile::Layer::Dispatch::Fn(
 						crate::VSCodeAPI::commands::executeCommand::Contract::SURFACE::Const,
 
@@ -58,6 +64,7 @@ pub async fn Fn(
 							.unwrap_or_else(|_| "[]".to_string()),
 					)
 					.unwrap_or_else(|_| "{}".to_string()),
+					&Limit,
 				)
 				.unwrap_or(Value::Null);
 

@@ -41,7 +41,7 @@ pub async fn Fn(
 
 	match SendUserInterfaceRequest(
 		Environment,
-		"sky://language/computeFullSyntaxHighlighting",
+		SkyEvent::Enum::LanguageComputeFullSyntaxHighlighting.AsStr(),
 		Payload,
 	)
 	.await
@@ -78,6 +78,7 @@ pub async fn Fn(
 use serde_json::{Value, json};
 use tonic::Response;
 use Vine::Generated::GenericResponse;
+use Common::IPC::SkyEvent;
 
 use crate::Environment::{
 	MountainEnvironment::MountainEnvironment,

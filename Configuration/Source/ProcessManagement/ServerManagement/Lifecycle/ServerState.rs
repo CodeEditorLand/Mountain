@@ -2,17 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Child, PID, URL }`: running server state: the spawned child, its
-//!   pid and its URL.
+//! - `Struct { Supervisor, PID, URL }`: running server state: the shared
+//!   supervisor handle that owns the child, its last known pid and its URL.
 //!
 //! ## Limits
 //!
-//! - Plain data guarded by `SharedState::Const`; no methods.
+//! - Plain data guarded by `SharedState::Const`; no methods. The supervisor is
+//!   the single owner of the child process; this struct only mirrors the
+//!   handle, pid and URL for status readers.
 
 /// Running server state.
 #[derive(Default)]
 pub(crate) struct Struct {
-	pub(crate) Child:Option<tokio::process::Child>,
+	pub(crate) Supervisor:Option<Hosted::Platform::Process::Supervisor::Handle>,
 
 	pub(crate) PID:Option<u32>,
 

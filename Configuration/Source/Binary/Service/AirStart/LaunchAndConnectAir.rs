@@ -3,24 +3,32 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle, Environment) -> Result<(), String>`: resolves the
-//!   Air binary, installs the shared exit hook, spawns it as an owned child
-//!   (kill-on-close Windows Job Object lease retained in the named registry
-//!   under `"air"`; Unix process group), drains its output, reaps the child and
-//!   connects via Vine as air-main.
+//!   Air binary, installs the shared exit hook, launches Air through the shared
+//!   `Hosted::Platform::Process::Supervisor` with a declarative
+//!   `ChildSpecification` named `"air"` (owned lease, shutdown order 10,
+//!   `Immediate` readiness, `Restart_Policy::Never`, correlated stdout/stderr
+//!   log sink), then connects via Vine as air-main.
 //! - `MUST` attach the owned lease immediately after spawn and before any IO
-//!   forwarding or await so Air and its descendants do not outlive Mountain; a
-//!   failed attachment is logged and Air keeps running in degraded mode.
+//!   forwarding or await so Air and its descendants do not outlive Mountain;
+//!   the supervisor does this in its spawn observer and emits `Lease_Failed`
+//!   (logged) when attachment fails, keeping Air running in degraded mode.
 //! - The spawn publishes `LAND_REACTOR_INDEXING=1` when this Mountain was
 //!   compiled with the `ReactorBackend` plan umbrella and `0` otherwise, so a
 //!   Reactor profile runs the Air `ReactorIndexer` when the sidecar carries
 //!   `ReactorIndexing`, while base profiles always select Air's legacy path.
+//! - `MUST` log Air's stdout/stderr lines as `[Air stdout]` / `[Air stderr]`
+//!   through the supervisor log sink and log the exit status once the
+//!   supervisor observes the natural exit; the supervisor actor reaps the child
+//!   and releases the PID-scoped `"air"` lease when Air exits.
 //!
 //! ## Limits
 //!
 //! - Compiled only with the AirIntegration feature.
+//! - Spawn failures and a failed Vine connect are logged and degrade to running
+//!   without Air; this function still returns `Ok(())`.
 
-/// Resolves the Air binary, spawns it detached, drains its output, reaps the
-/// child and connects via Vine as `air-main`.
+/// Resolves the Air binary, launches it through the shared process supervisor,
+/// and connects via Vine as `air-main`.
 #[cfg(feature = "AirIntegration")]
 pub(super) async fn Fn(
 	ApplicationHandle:AppHandle,
@@ -105,138 +113,140 @@ pub(super) async fn Fn(
 		BinaryPath.display()
 	);
 
-	// Air is a Mountain-owned sidecar: the shared process lease keeps a
+	// Air is a Mountain-owned sidecar: the shared process supervisor keeps a
 	// kill-on-close Windows job (Unix process group) so Air and every
 	// descendant it spawns terminate with Mountain instead of outliving it.
-	// The child handle is still reaped by the wait task below; the lease, not
-	// the handle, is what survives a crash or forced exit.
 	Hosted::Platform::Process::Install_Exit_Hook();
 
-	let mut AirCommand =
-		crate::ProcessManagement::HiddenCommand::Tokio(&BinaryPath);
+	let mut Command = Hosted::Process::Specification::New(&BinaryPath);
 
-	AirCommand
-		.env("VINE_AUTH_TOKEN", Vine::Security::Token::SessionToken::Fn())
-		.env("AIR_GRPC_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
+	Command.Environment = vec![
+		(
+			"VINE_AUTH_TOKEN".to_string(),
+			Vine::Security::Token::SessionToken::Fn().to_string(),
+		),
+		(
+			"AIR_GRPC_ADDRESS".to_string(),
+			Vine::Policy::Endpoint::AirAddress::Const.to_string(),
+		),
 		// The Air daemon is a separate binary: its `ReactorIndexing`
 		// feature compiles both paths and this runtime gate selects the
 		// single-owner actor. Mountain's ReactorBackend plan is the
 		// profile/tier authority; base profiles keep the legacy path even
 		// when a previously built Air binary carries the feature.
-		.env(
-			"LAND_REACTOR_INDEXING",
-			if cfg!(feature = "ReactorBackend") { "1" } else { "0" },
-		)
+		(
+			"LAND_REACTOR_INDEXING".to_string(),
+			(if cfg!(feature = "ReactorBackend") { "1" } else { "0" })
+				.to_string(),
+		),
 		// Air's Configuration layer reads `AIR_GRPC_BIND_ADDRESS` (prefix
 		// `AIR_` + `grpc.bind_address`); `AirgRPCAddress` above is kept
 		// for the AirClient-side convention.
-		.env("AIR_GRPC_BIND_ADDRESS", Vine::Policy::Endpoint::AirAddress::Const)
-		.env(
-			"AIR_LOG_DIR",
+		(
+			"AIR_GRPC_BIND_ADDRESS".to_string(),
+			Vine::Policy::Endpoint::AirAddress::Const.to_string(),
+		),
+		(
+			"AIR_LOG_DIR".to_string(),
 			std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| {
 				format!("{}/air-log", Common::Probe::Scratch::Tmp::Const)
 			}),
+		),
+	];
+
+	Command.Stdin = Hosted::Process::Stdin::Null;
+
+	Command.KillGrace = std::time::Duration::from_millis(500);
+
+	let Specification =
+		Hosted::Platform::Process::Supervisor::ChildSpecification::New(
+			"air", Command,
 		)
-		.stdin(std::process::Stdio::null())
-		.stdout(std::process::Stdio::piped())
-		.stderr(std::process::Stdio::piped());
+		.With_Shutdown_Order(10)
+		.With_Lease_Grace(std::time::Duration::from_millis(500))
+		.With_Event_Sink(Arc::new(|Event| {
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
 
-	#[cfg(unix)]
-	AirCommand.process_group(0);
+			match Event {
+				Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {
+					if Lease_Attached {
+						dev_log!(
+							"grpc",
+							"[AirStart] Air PID {} is owned by the shared \
+							 process lease",
+							PID
+						);
+					}
 
-	let SpawnResult = AirCommand.spawn();
+					dev_log!(
+						"grpc",
+						"[AirStart] Air spawned successfully (pid={})",
+						PID
+					);
+				},
 
-	let mut Child = M!(Take_Ok(SpawnResult, C, Error, {
-		dev_log!(
-			"grpc",
-			"warn: [AirStart] Failed to spawn Air ({}); running without Air",
-			Error
-		);
+				Supervisor_Event::Lease_Failed { PID, Message, .. } => {
+					dev_log!(
+						"grpc",
+						"warn: [AirStart] failed to attach a kill-on-close \
+						 lease to Air PID {}: {}",
+						PID,
+						Message
+					);
+				},
 
-		return Ok(());
-	}));
+				Supervisor_Event::Log(Record) => {
+					dev_log!(
+						"grpc",
+						"[Air {}] {}",
+						Record.Stream.Label(),
+						Record.Line
+					);
+				},
 
-	let PID = Child.id().unwrap_or(0);
+				Supervisor_Event::Exited { Status, ExitCode, .. } => {
+					dev_log!(
+						"grpc",
+						"[AirStart] Air exited (status={:?}, code={:?})",
+						Status,
+						ExitCode
+					);
+				},
 
-	match Hosted::Platform::Process::Lease::Attach(
-		PID,
-		Hosted::Platform::Process::Policy::Owned,
-		std::time::Duration::from_millis(500),
-	) {
-		Ok(Air_Lease) => {
-			let _ = Hosted::Platform::Process::Registry::Hold("air", Air_Lease);
+				Supervisor_Event::Failed { Message, .. } => {
+					dev_log!(
+						"grpc",
+						"warn: [AirStart] Air wait error: {}",
+						Message
+					);
+				},
 
-			dev_log!(
-				"grpc",
-				"[AirStart] Air PID {} is owned by the shared process lease",
-				PID
-			);
-		},
+				_ => {},
+			}
+		}));
 
-		Err(Error) => {
-			dev_log!(
-				"grpc",
-				"warn: [AirStart] failed to attach a kill-on-close lease to \
-				 Air PID {}: {}",
-				PID,
-				Error
-			);
-		},
-	}
+	let Handle =
+		match Hosted::Platform::Process::Supervisor::Start(Specification).await
+		{
+			Ok(Handle) => Handle,
 
-	dev_log!("grpc", "[AirStart] Air spawned successfully (pid={})", PID);
-
-	// Drain Air's stdout/stderr into Mountain's dev log so the user
-	// can diagnose Air-side issues from a single log stream.
-	match Child.stdout.take() {
-		Some(Stdout) => {
-			tokio::spawn(async move {
-				let mut Reader = BufReader::new(Stdout).lines();
-
-				use tokio::io::{AsyncBufReadExt, BufReader};
-
-				while let Ok(Some(Line)) = Reader.next_line().await {
-					dev_log!("grpc", "[Air stdout] {}", Line);
-				}
-			});
-		},
-
-		None => {},
-	}
-
-	match Child.stderr.take() {
-		Some(Stderr) => {
-			tokio::spawn(async move {
-				let mut Reader = BufReader::new(Stderr).lines();
-
-				use tokio::io::{AsyncBufReadExt, BufReader};
-
-				while let Ok(Some(Line)) = Reader.next_line().await {
-					dev_log!("grpc", "[Air stderr] {}", Line);
-				}
-			});
-		},
-
-		None => {},
-	}
-
-	// Reap the child in a detached task so the OS doesn't keep a
-	// zombie around when Air exits.
-	tokio::spawn(async move {
-		match Child.wait().await {
-			Ok(Status) => {
-				dev_log!("grpc", "[AirStart] Air exited (status={:?})", Status)
-			},
 			Err(Error) => {
-				dev_log!("grpc", "warn: [AirStart] Air wait error: {}", Error)
-			},
-		}
+				dev_log!(
+					"grpc",
+					"warn: [AirStart] Failed to spawn Air ({}); running \
+					 without Air",
+					Error
+				);
 
-		// Reap descendants that outlived Air: releasing the PID-scoped lease
-		// closes the job handle (kill-on-close) or terminates the Unix process
-		// group. A newer Air lease under the same name is left untouched.
-		let _ = Hosted::Platform::Process::Registry::Release_PID("air", PID);
-	});
+				return Ok(());
+			},
+		};
+
+	// The supervisor actor owns the child handle from here: it forwards
+	// stdout/stderr, reaps the child, logs the exit status and releases the
+	// PID-scoped `"air"` lease when Air exits. Keep the handle alive so a
+	// later snapshot/stop can observe it.
+	let _ = Handle;
 
 	// Connect via Vine. Air's gRPC server takes ~150 ms to become
 	// listenable; ConnectToSideCar handles the retry loop.

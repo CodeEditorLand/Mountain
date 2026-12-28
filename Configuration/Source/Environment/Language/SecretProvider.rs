@@ -306,9 +306,6 @@ pub mod Keys_Path;
 /// Load_Key_Index.
 pub mod Load_Key_Index;
 
-/// Save_Key_Index.
-pub mod Save_Key_Index;
-
 /// Persist_Key.
 pub mod Persist_Key;
 

@@ -295,11 +295,12 @@ fn Fn() {
 		"SynchronizationProvider.rs",
 		&[
 			"PushUserData expects a JSON object payload",
-			"\"updatedAt\": crate::ExtensionManagement::Gallery::Now_Seconds(),",
-			"sync snapshot {} has a missing or invalid updatedAt field",
-			"sync snapshot {} has no object data field",
+			"Hosted::Persistence::Options::Options::New(SnapshotPath::Schema)",
+			"Persistence_Store.Save(&Entries)",
+			"\"sync snapshot {} not replaced: {Error}\"",
+			"\"sync snapshot {} unreadable: {Error}\"",
 			"MaxSnapshotBytes",
-			"tokio::fs::rename(&Staging, &Target).await",
+			"pub(crate) const Schema:&str = \"sync-userdata\";",
 		],
 	);
 
@@ -367,11 +368,23 @@ fn Fn() {
 		),
 		"LocalizationProvider.rs",
 		&[
-			"fn SubstituteArgs(Template:&str, Args:&[String]) -> String {",
+			"Common::Localization::Resolver::Substitute_Arguments(",
+			"Template, &Args,",
+			"Localization_Default_Bundle_Path",
+			"Locale_Label(&ID)",
+		],
+	);
+
+	Contains_All(
+		&Read(
+			"../Common/Configuration/Source/Workbench/Localization/Resolver.rs",
+		),
+		"Localization Resolver.rs",
+		&[
+			"pub fn Substitute_Arguments(",
 			"Inner.bytes().all(|Byte| Byte.is_ascii_digit())",
 			"if let Some(Argument) = Args.get(Position)",
 			"Result.push_str(Argument);",
-			"Ok(SubstituteArgs(Template, &Args))",
 		],
 	);
 

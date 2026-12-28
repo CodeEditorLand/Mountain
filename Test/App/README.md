@@ -51,6 +51,38 @@ node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 -
 the live REPL workspace folder, or `LAND_SMOKE_SCRATCH`, falling back to
 `<os.tmpdir()>/land-functional-smoke-scratch`.
 
+Outcome-hardening options:
+
+- `--profile default|isolated` or `--prettier-mode required|auto|absent`
+  controls the Prettier expectation. The default is `required`: the versioned
+  `esbenp.prettier-vscode-*` extension is resolved through its installed
+  manifest, and a missing Prettier extension FAILS `statusbar.contract` and
+  `extensions.user-discovery`. `isolated`/`absent` is the only way to record an
+  explicit Prettier-absent skip; `auto` is diagnostic only.
+- `--conformance` turns missing Git, a non-Git scratch workspace and other
+  SCM/Prettier skips into FAIL instead of SKIP.
+- `--extension-root <dir>` overrides `~/.fiddee/extensions` for Prettier
+  discovery.
+- `--package <dir> --expect-package-sha256 <hex> --expect-pid <pid>` adds the
+  `package.binding` check: evidence is bound to `app/Mountain.exe` SHA-256 and
+  the attached DebugREPL PID, while attach-only runs stay
+  `adapterKind=attached-diagnostic` and never claim a launch.
+
+Hardened checks include: `statusbar.contract` (exactly one `prettier.status`
+item with visible text `Prettier`, `codicon-check`, aria `check Prettier`, and
+no duplicate aria/title/text), `scm.provider-uniqueness` (service/context/
+repository/provider-id/root/DOM-handle agreement and DOM provider rows),
+`scm.changes-tree` (exact row multiset against real `git status --porcelain=v1
+-z --untracked-files=all`, Stage/Unstage/Open outcomes), edit-once assertions
+in `editor.keyboard-input` and `editor.typing-undo-save` (marker occurrence
+count 1, exact text, version delta, single undo), `notifications.toast`
+(exactly one accessible toast per request), `alert.native` (exactly one dialog
+and one ledger record per request), `terminal.create-output` (exactly one new
+wrapper/xterm, exact marker occurrence count and fresh prompt),
+`output.view`/`problems.view` (real text/rows), `tasks.list`/`tasks.run-scratch`
+(no duplicate API labels, exact disk label set, one fresh task terminal and
+strict pass text), extension/search row uniqueness, and `package.binding`.
+
 Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9229 --quick`
 runs the functional smoke. The native Rust test programs (including `ReplSmoke`,
 `FeatureGates`, `RouteSmoke`, `FirstLaunch`) are driven by

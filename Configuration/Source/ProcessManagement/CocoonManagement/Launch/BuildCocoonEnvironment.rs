@@ -311,22 +311,33 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 		}
 	}
 
-	if let Ok(Resource) = ApplicationHandle
-		.path()
-		.resolve("Static/Application", BaseDirectory::Resource)
-	{
+	if let Ok(Resource) = ApplicationHandle.path().resolve(
+		crate::ResourcePath::Frontend::Static_Application,
+		BaseDirectory::Resource,
+	) {
 		Candidates.push(Resource);
 	}
 
 	if let Ok(Exe) = std::env::current_exe() {
 		if let Some(Dir) = Exe.parent() {
-			Candidates.push(Dir.join("Static/Application"));
+			Candidates.push(
+				Dir.join(crate::ResourcePath::Frontend::Static_Application),
+			);
 
-			Candidates.push(Dir.join("../Static/Application"));
+			Candidates.push(
+				Dir.join("..")
+					.join(crate::ResourcePath::Frontend::Static_Application),
+			);
 
-			Candidates.push(Dir.join("Resources/Static/Application"));
+			Candidates.push(
+				Dir.join("Resources")
+					.join(crate::ResourcePath::Frontend::Static_Application),
+			);
 
-			Candidates.push(Dir.join("../Resources/Static/Application"));
+			Candidates.push(
+				Dir.join(crate::ResourcePath::Resource_Root)
+					.join(crate::ResourcePath::Frontend::Static_Application),
+			);
 
 			// Dev tree: `Element/Mountain/Target/<profile>/Mountain.exe`.
 			Candidates
@@ -335,9 +346,13 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 	}
 
 	if let Ok(CWD) = std::env::current_dir() {
-		Candidates.push(CWD.join("Static/Application"));
+		Candidates
+			.push(CWD.join(crate::ResourcePath::Frontend::Static_Application));
 
-		Candidates.push(CWD.join("../Static/Application"));
+		Candidates.push(
+			CWD.join("..")
+				.join(crate::ResourcePath::Frontend::Static_Application),
+		);
 
 		Candidates.push(CWD.join("Rest/Target/Microsoft/VSCode/out"));
 

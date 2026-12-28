@@ -36,7 +36,6 @@ impl CommandRelay for Struct {
 			})?
 			.emit(
 				"sky://command/execute",
-
 				json!({
 					"Origin": Common::IPC::Origin::Origin::Mountain.AsStr(),
 					"args": Args,

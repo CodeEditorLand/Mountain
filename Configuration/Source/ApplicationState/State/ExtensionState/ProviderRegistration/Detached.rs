@@ -46,6 +46,18 @@ impl Struct {
 			let _ = Handle.UnregisterProvider(handle).await;
 		});
 	}
+
+	/// Spawns a typed `Clear` write on Tauri's async runtime.
+	///
+	/// Use from synchronous boundaries that cannot await; async callers should
+	/// await `Clear` so the empty snapshot is visible on return.
+	pub fn ClearDetached(&self) {
+		let Handle = self.LanguageProviders.clone();
+
+		tauri::async_runtime::spawn(async move {
+			let _ = Handle.Clear().await;
+		});
+	}
 }
 
 use crate::ApplicationState::{

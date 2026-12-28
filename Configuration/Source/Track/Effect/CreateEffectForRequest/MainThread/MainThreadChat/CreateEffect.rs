@@ -50,7 +50,7 @@ pub fn Fn<R:Runtime>(
 					// MainThread side, so it announces the registration.
 					EmitChatEvent(
 						&run_time,
-						"sky://chat/agent-registered",
+						SkyEvent::Enum::ChatAgentRegistered.AsStr(),
 						json!({
 							"dynamicProps": DynamicProps,
 							"extensionId": ExtensionID,
@@ -101,7 +101,7 @@ pub fn Fn<R:Runtime>(
 					if let Some(Agent) = State.Agents.Get(&Handle) {
 						EmitChatEvent(
 							&run_time,
-							"sky://chat/agent-updated",
+							SkyEvent::Enum::ChatAgentUpdated.AsStr(),
 							json!({
 								"handle": ValueAt(&Parameters, 0),
 								"id": Agent.get("id").cloned().unwrap_or(Value::Null),
@@ -141,7 +141,7 @@ pub fn Fn<R:Runtime>(
 				// workbench chat UI.
 				EmitChatEvent(
 					&run_time,
-					"sky://chat/agent-unregistered",
+					SkyEvent::Enum::ChatAgentUnregistered.AsStr(),
 					json!({ "handle": ValueAt(&Parameters, 0) }),
 				);
 
@@ -1272,7 +1272,7 @@ pub fn Fn<R:Runtime>(
 					// `MainThreadChatAgents2.$handleAnchorResolve`.
 					EmitChatEvent(
 						&run_time,
-						"sky://chat/anchor-resolve",
+						SkyEvent::Enum::ChatAnchorResolve.AsStr(),
 						json!({
 							"anchor": Resolved,
 							"handle": ResolveID,
@@ -1313,7 +1313,7 @@ pub fn Fn<R:Runtime>(
 					// progress callback.
 					EmitChatEvent(
 						&run_time,
-						"sky://chat/progress",
+						SkyEvent::Enum::ChatProgress.AsStr(),
 						json!({
 							"chunks": Chunks,
 							"requestId": RequestID,
@@ -1350,7 +1350,7 @@ pub fn Fn<R:Runtime>(
 
 					EmitChatEvent(
 						&run_time,
-						"sky://chat/progress-complete",
+						SkyEvent::Enum::ChatProgressComplete.AsStr(),
 						json!({
 							"kind": ValueAt(&Parameters, 2),
 							"requestId": Handle,
@@ -1485,6 +1485,7 @@ pub fn Fn<R:Runtime>(
 
 use serde_json::{Value, json};
 use tauri::Runtime;
+use Common::IPC::SkyEvent;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
 use super::{

@@ -30,8 +30,10 @@
 //!   raised here; use `eval` (for example `window.alert("x")`) or CDP
 //!   `Page.javascriptDialogOpening` to observe them.
 
-/// Default bounded wait for `--wait`, in milliseconds.
-pub const DefaultTimeout:u64 = 30_000;
+/// Default bounded wait for `--wait`, in milliseconds, from the authored
+/// `DebugREPL.Call` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds("DebugREPL.Call");
 
 /// The message the handler shows when no message or detail is supplied.
 pub const FallbackMessage:&str = "FIDDEE needs your attention.";

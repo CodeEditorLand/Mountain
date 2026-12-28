@@ -22,6 +22,10 @@
 //! - `MUST` find the options object in the wrapper `{ "options": {...} }` or in
 //!   the positional item list (a `{ modal | detail | source | ... }` object)
 //!   and forward its non-null fields unchanged.
+//! - Decodes the tile instruction through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; a malformed, empty or boundary-rejected
+//!   instruction becomes `null` (explicit typed default policy), preserving the
+//!   previous `unwrap_or(Value::Null)` fallback.
 //! - State machine: `Requested` -> `OptionsMapped` -> `Shown` ->
 //!   `Selected`/`Cancelled`; a dismissed/cancelled message skips `Selected` and
 //!   answers `null`.
@@ -73,8 +77,10 @@ pub async fn Fn(
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
-	let Parsed:Value =
-		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
+	let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+		.unwrap_or(Value::Null);
 
 	let Message = M!(Owned(Parsed, "message", ""));
 

@@ -7,9 +7,12 @@
 //!   targets, queues targets for readiness-gated delivery, parses the CLI verb
 //!   and resolves the Route record.
 //! - Under `ReactorRuntime`, `MUST` tune the runtime through `RuntimeConfig`
-//!   and register its handle with `tauri::async_runtime::set` immediately after
-//!   the build and before any Tauri builder, plugin or async-runtime use;
-//!   without the feature the stock builder chain is unchanged.
+//!   and build it through `Hosted::Execution::Runtime::Build`; the handle
+//!   registered with `tauri::async_runtime::set` comes from
+//!   `Hosted::Execution::Runtime::Tauri_Handle_Of` immediately after the build
+//!   and before any Tauri builder, plugin or async-runtime use. Without the
+//!   feature the runtime is built through the same owner with
+//!   `Hosted::Execution::Topology::Tokio::Stock()`, preserving the stock shape.
 //!
 //! ## Limits
 //!
@@ -291,12 +294,11 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 	TraceStep!("[Boot] [Runtime] Tokio runtime built.");
 
-	// Default path: stock Tokio builder, untouched by the consolidation.
+	// Default path: stock Tokio shape through the one execution owner.
 	#[cfg(not(feature = "ReactorRuntime"))]
-	let Runtime = match tokio::runtime::Builder::new_multi_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Build(
+		Hosted::Execution::Topology::Tokio::Stock(),
+	) {
 		Ok(Runtime) => Runtime,
 
 		Err(Error) => {
@@ -324,13 +326,15 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			RuntimeConfig::THREAD_NAME
 		);
 
-		match RuntimeConfig::Apply(
-			tokio::runtime::Builder::new_multi_thread(),
-			Config,
-		)
-		.enable_all()
-		.build()
-		{
+		match Hosted::Execution::Runtime::Build(
+			Hosted::Execution::Topology::Tokio {
+				WorkerThreads:Config.WorkerThreads,
+
+				MaxBlockingThreads:Config.MaxBlockingThreads,
+
+				ThreadName:RuntimeConfig::THREAD_NAME,
+			},
+		) {
 			Ok(Runtime) => Runtime,
 
 			Err(Error) => {
@@ -375,7 +379,9 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// -------------------------------------------------------------------------
 	#[cfg(feature = "ReactorRuntime")]
 	{
-		tauri::async_runtime::set(Runtime.handle().clone());
+		tauri::async_runtime::set(
+			Hosted::Execution::Runtime::Tauri_Handle_Of(&Runtime),
+		);
 
 		dev_log!(
 			"lifecycle",

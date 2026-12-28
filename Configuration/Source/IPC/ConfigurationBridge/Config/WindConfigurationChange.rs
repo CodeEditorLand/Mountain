@@ -4,6 +4,12 @@ impl Struct {
 	/// # Errors
 	/// Returns a string error when the payload does not parse as a Wind
 	/// configuration or the update fails.
+	///
+	/// The payload value is checked through `Hosted::Boundary::Check::Fn` with
+	/// the shared default bounds before deserialising into
+	/// `WindDesktopConfiguration`; boundary-rejected and shape-mismatched
+	/// payloads keep the `"Failed to parse Wind configuration: <cause>"`
+	/// prefix.
 	pub async fn WindConfigurationChange(
 		&self,
 
@@ -17,9 +23,18 @@ impl Struct {
 		// Parse Wind configuration
 
 		// Update Mountain configuration
-		self.UpdateConfigurationFromWind({ let Eliminated: WindDesktopConfiguration = M!(serde_json::from_value(new_config)
+		let Limit = Hosted::Boundary::Limit::Default::Fn();
 
-				|> Context("Failed to parse Wind configuration"))?; Eliminated }).await?;
+		Hosted::Boundary::Check::Fn(&new_config, &Limit).map_err(|Error| {
+			format!("Failed to parse Wind configuration: {Error}")
+		})?;
+
+		let Eliminated:WindDesktopConfiguration =
+			Deserialize::deserialize(new_config).map_err(|Error| {
+				format!("Failed to parse Wind configuration: {Error}")
+			})?;
+
+		self.UpdateConfigurationFromWind(Eliminated).await?;
 
 		dev_log!(
 			"config",
@@ -29,5 +44,7 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::Deserialize;
 
 use super::*;

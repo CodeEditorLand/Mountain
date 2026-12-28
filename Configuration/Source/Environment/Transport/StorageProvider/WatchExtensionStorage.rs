@@ -10,6 +10,10 @@
 //! - `Clear()` drops every watched extension registration. Called when an
 //!   extension-host session exits or a fresh one is launched, so registrations
 //!   from a dead or replaced host never over-notify the next session.
+//! - The registry is one `Hosted::SessionScope<String>`: `Watch`/`Contains`/
+//!   `Clear` operate on the current generation, and `Clear` advances it so a
+//!   generation captured by the previous session can never address the next
+//!   one.
 //! - Both operations are thread-safe and key the registry by sidecar and
 //!   extension id, so separate sidecars or windows cannot over-notify each
 //!   other.
@@ -23,15 +27,11 @@
 //! - All current callers use `DefaultSideCarIdentifier`; a future multi-sidecar
 //!   host can pass its own identifier without changing the registry.
 
-use std::{
-	collections::HashSet,
-	sync::{Mutex, OnceLock},
-};
-
 /// Sidecar identifier of the extension host served by Mountain today.
 pub(crate) const DefaultSideCarIdentifier:&str = "cocoon-main";
 
-static WatchedExtensions:OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+static WatchedExtensions:Hosted::SessionScope<String> =
+	Hosted::SessionScope::New();
 
 /// Records one shared extension storage id as watched for a sidecar.
 pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
@@ -41,15 +41,7 @@ pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
 
 	let Key = ComposeWatchKey(SideCarIdentifier, ExtensionID);
 
-	let Registry = WatchedExtensions.get_or_init(|| Mutex::new(HashSet::new()));
-
-	let mut Guard = match Registry.lock() {
-		Ok(Guard) => Guard,
-
-		Err(Poisoned) => Poisoned.into_inner(),
-	};
-
-	let _ = Guard.insert(Key);
+	let _ = WatchedExtensions.Add(Key);
 }
 
 /// Reports whether a sidecar registered the extension id for shared storage
@@ -61,31 +53,13 @@ pub(crate) fn Contains(SideCarIdentifier:&str, ExtensionID:&str) -> bool {
 
 	let Key = ComposeWatchKey(SideCarIdentifier, ExtensionID);
 
-	let Registry = WatchedExtensions.get_or_init(|| Mutex::new(HashSet::new()));
-
-	let Guard = match Registry.lock() {
-		Ok(Guard) => Guard,
-
-		Err(Poisoned) => Poisoned.into_inner(),
-	};
-
-	Guard.contains(&Key)
+	WatchedExtensions.Contains(&Key)
 }
 
 /// Drops every watched extension registration recorded for the previous
-/// extension-host session. A missing or poisoned registry is treated as empty,
-/// so a reset during teardown never fails or leaves stale entries behind.
-pub(crate) fn Clear() {
-	let Registry = WatchedExtensions.get_or_init(|| Mutex::new(HashSet::new()));
-
-	let mut Guard = match Registry.lock() {
-		Ok(Guard) => Guard,
-
-		Err(Poisoned) => Poisoned.into_inner(),
-	};
-
-	Guard.clear();
-}
+/// extension-host session and advances the session generation. A reset during
+/// teardown never fails or leaves stale entries behind.
+pub(crate) fn Clear() { let _ = WatchedExtensions.Clear(); }
 
 fn ComposeWatchKey(SideCarIdentifier:&str, ExtensionID:&str) -> String {
 	format!("{SideCarIdentifier}\u{1f}{ExtensionID}")

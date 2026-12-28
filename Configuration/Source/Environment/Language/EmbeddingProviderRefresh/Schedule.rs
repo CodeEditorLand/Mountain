@@ -10,10 +10,6 @@ pub(crate) fn Fn(
 
 	HandleText:&str,
 ) -> bool {
-	let Ok(RunTime) = tokio::runtime::Handle::try_current() else {
-		return false;
-	};
-
 	if !super::Should_Schedule::Fn(!HandleText.is_empty(), true) {
 		return false;
 	}
@@ -22,7 +18,9 @@ pub(crate) fn Fn(
 
 	let HandleText = HandleText.to_string();
 
-	RunTime.spawn(async move {
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		async move {
 		#[cfg(feature = "ReactorMainThread")]
 		{
 
@@ -43,7 +41,7 @@ pub(crate) fn Fn(
 			&Environment,
 		)
 		.await;
-	});
-
-	true
+		},
+	)
+	.is_ok()
 }

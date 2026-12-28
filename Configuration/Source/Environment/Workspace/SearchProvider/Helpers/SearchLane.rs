@@ -22,8 +22,13 @@
 /// Maximum number of text searches allowed to walk concurrently.
 pub(crate) const MAX_CONCURRENT_SEARCHES:usize = 3;
 
-/// Poll interval for cooperative cancellation while waiting for a permit.
-const CANCEL_POLL_INTERVAL:Duration = Duration::from_millis(25);
+/// Poll interval for cooperative cancellation while waiting for a permit,
+/// from the authored `Search.CancelPoll` operation class.
+const CANCEL_POLL_INTERVAL:Duration = Duration::from_millis(
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
+		"Search.CancelPoll",
+	),
+);
 
 /// Bounded admission lane for concurrent text searches.
 pub(crate) struct SearchLane {

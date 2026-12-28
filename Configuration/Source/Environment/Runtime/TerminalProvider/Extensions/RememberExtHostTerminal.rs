@@ -4,7 +4,7 @@
 pub(crate) fn Fn(ExtHostTerminalID:&str, TerminalID:u64) {
 	if !ExtHostTerminalID.is_empty() {
 		let _ = ExtHostTerminalOwnerMap()
-			.insert(ExtHostTerminalID.to_string(), TerminalID);
+			.Insert(ExtHostTerminalID.to_string(), TerminalID);
 	}
 }
 

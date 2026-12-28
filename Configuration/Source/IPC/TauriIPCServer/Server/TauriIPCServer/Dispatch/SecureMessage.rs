@@ -5,13 +5,27 @@ impl Struct {
 	/// # Errors
 	/// Returns a string error when deserialization, channel creation,
 	/// decryption or dispatch fails.
+	///
+	/// The encrypted envelope value is checked through
+	/// `Hosted::Boundary::Check::Fn` with the shared default bounds before
+	/// deserialising into `EncryptedMessage`; boundary-rejected and
+	/// shape-mismatched envelopes keep the `"Failed to deserialize encrypted
+	/// Message: <cause>"` prefix.
 	pub async fn SecureMessage(
 		&self,
 
 		encrypted_data:serde_json::Value,
 	) -> Result<(), String> {
-		let encrypted_message:EncryptedMessage = M!(serde_json::from_value(encrypted_data)
-				|> Context("Failed to deserialize encrypted Message"))?;
+		let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+		Hosted::Boundary::Check::Fn(&encrypted_data, &Limit).map_err(
+			|Error| format!("Failed to deserialize encrypted Message: {Error}"),
+		)?;
+
+		let encrypted_message:EncryptedMessage =
+			Deserialize::deserialize(encrypted_data).map_err(|Error| {
+				format!("Failed to deserialize encrypted Message: {Error}")
+			})?;
 
 		let secure_channel = M!(SecureMessageChannel::new()
 			|> Context("Failed to create secure channel"))?;
@@ -23,5 +37,7 @@ impl Struct {
 		.await
 	}
 }
+
+use serde::Deserialize;
 
 use super::*;

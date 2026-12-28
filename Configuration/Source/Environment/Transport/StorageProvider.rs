@@ -46,8 +46,9 @@
 //!   temporary and rename) and migrates legacy bare-map files on read.
 //! - `MUST` coalesce rapid writes per scope through the owner's 100 ms
 //!   debounced flush (`QueueStorageWrite` -> `MementoStore::Queue` ->
-//!   `Hosted::Persistence::Store::Queue`); the owner keeps only the latest
-//!   snapshot per path and serializes writes by generation.
+//!   `Hosted::Persistence::Store::Queue_Lazy`); the owner keeps only the latest
+//!   deferred snapshot provider per path, resolves it from the live map at
+//!   timer/flush time and serializes writes by generation.
 //! - `MUST` enforce an 8 MB encoded-size quota per extension owner in addition
 //!   to the 64 MB scope quota. The owner of a key is the segment before the
 //!   first `:` or `/` (`publisher.extension:key` or `publisher.extension/key`);
@@ -107,9 +108,9 @@
 //! - Under `ReactorMementos` the provider works on a fresh working copy of the
 //!   scope handle's latest immutable snapshot and commits every mutation
 //!   through the scope actor (`ReplaceSnapshot` / `ClearValue`), then queues
-//!   that committed snapshot on the shared persistence store for the
-//!   debounced disk write. Direct field readers therefore observe the same
-//!   published snapshots as the provider.
+//!   that committed snapshot on the shared persistence store for the debounced
+//!   disk write. Direct field readers therefore observe the same published
+//!   snapshots as the provider.
 //! - `OnDidChangeStorage` records its listener handle in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; storage writes fan out through `sky://storage/changed`.

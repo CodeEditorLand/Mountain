@@ -9,10 +9,10 @@
 //!   String>>`: resolves a registration wire from `Registration::Const` and
 //!   builds the registration effect.
 //! - `CreateSupportEffect::Fn<R:Runtime>(&str, Value) ->
-//!   Option<Result<MappedEffect, String>>`: handles the MainThread
-//!   Split language-feature methods that the `MainThread` domain delegates
-//!   here: the file-data resolvers and the `provide*`/`prepare*` provider
-//!   calls (including `provideNewSymbolNames` and `provideStructuralDiff`).
+//!   Option<Result<MappedEffect, String>>`: handles the MainThread Split
+//!   language-feature methods that the `MainThread` domain delegates here: the
+//!   file-data resolvers and the `provide*`/`prepare*` provider calls
+//!   (including `provideNewSymbolNames` and `provideStructuralDiff`).
 //!   StockRenderer-owned `$unregister` and `$emit*` notifications are relayed
 //!   only to the stock renderer and have no Mountain arm.
 //! - The camelCase MainThread registration wires (`registerHoverProvider`,
@@ -37,10 +37,10 @@
 //!   knows. It accepts both the object shape (`handle`, `language_selector`,
 //!   `extension_id`, `options`) and the positional MainThread shape (`[handle,
 //!   selector, ...]`).
-//! - Registration MUST mirror the provider in the resolve
-//!   lifecycle (`Lifecycle::ProviderRegistered`) so the
-//!   resolve-capable `provide*` arms can record item sessions and
-//!   `$resolve*`/`$release*` callbacks can validate the handle.
+//! - Registration MUST mirror the provider in the resolve lifecycle
+//!   (`Lifecycle::ProviderRegistered`) so the resolve-capable `provide*` arms
+//!   can record item sessions and `$resolve*`/`$release*` callbacks can
+//!   validate the handle.
 //! - `provide*`/`prepare*` MUST resolve the document URI and position from
 //!   either shape and forward to the matching
 //!   `LanguageFeature::Registry::Trait` call (or, for `NewSymbolNames` and
@@ -111,9 +111,9 @@
 //!   parameter. The typed gRPC `ProvideSemanticTokensFull` path also has no
 //!   previous-result-id field (the JSON IPC and MainThread effect paths use the
 //!   inherent `ProvideSemanticTokensFullWithPrevious` helper instead).
-//! - The StockRenderer-owned `$unregister` and `$emit*` notifications no
-//!   longer reach Mountain; `emitInlineCompletionsChange` unification state is
-//!   still pushed to the ext host directly from the configuration update path.
+//! - The StockRenderer-owned `$unregister` and `$emit*` notifications no longer
+//!   reach Mountain; `emitInlineCompletionsChange` unification state is still
+//!   pushed to the ext host directly from the configuration update path.
 //! - The `resolvePasteFileData`/`resolveDocumentOnDropFileData` arms answer
 //!   from `DataTransfer`'s per-request cache (`{ "buffer": <base64> }`); the
 //!   bytes are only present while the originating provide forward is in flight

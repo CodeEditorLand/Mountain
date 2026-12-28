@@ -7,7 +7,9 @@
 /// unset `RUST_LOG` in a debug build.
 #[cfg(feature = "Debug")]
 pub fn Fn(Tag:&str) -> bool {
-	if !cfg!(feature = "Debug") || !cfg!(debug_assertions) {
+	if !crate::Generated_FeatureCore::Runtime::Feature::Debug
+		|| !cfg!(debug_assertions)
+	{
 		return false;
 	}
 

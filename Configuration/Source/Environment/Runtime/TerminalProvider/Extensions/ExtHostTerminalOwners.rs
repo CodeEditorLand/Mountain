@@ -1,7 +1,13 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwners: leaf
 
 /// Maps an ext host terminal id to the host terminal id that already owns it.
-pub(crate) static Const:OnceLock<BBTreeMap<String, u64>> = OnceLock::new();
+///
+/// One generation-fenced session scope: `ClearExtHostTerminals` empties it and
+/// advances its generation when an extension host exits, is killed or a fresh
+/// one is launched, so a new session reusing an old ext-host terminal id can
+/// never resolve to a dead host terminal id.
+pub(crate) static Const:Hosted::SessionScope<String, u64> =
+	Hosted::SessionScope::New();
 
 use std::{
 	io::Write,

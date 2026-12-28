@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Every row of the embedded `vscode-api.json` is found under its `Key` with
-//!   the expected plane, mechanism, namespace, name, parsed signature,
+//! - Every row of the typed `VSCodeAPI` projection is found under its `Key`
+//!   with the expected plane, mechanism, namespace, name, parsed signature,
 //!   contract, provider, source and no capability/fallback.
 //! - Summary signature and thenable counts agree with the facts (plus
 //!   synthesized file and domain descriptor signatures when their features are
@@ -18,10 +18,7 @@ use Reactor::{
 	Schema::{Mechanism, Plane, ReturnKind, Signature},
 };
 
-use super::{
-	super::{Canonical::Canonical, Facts},
-	Support,
-};
+use super::{super::Canonical::Canonical, Support};
 
 #[test]
 fn Fn() {
@@ -33,8 +30,8 @@ fn Fn() {
 
 	let mut Signatures = 0usize;
 
-	for Row in &Rows {
-		let Key = Facts::Text(Row, "Key");
+	for Row in Rows {
+		let Key = Row.Key.to_string();
 
 		assert!(!Key.is_empty());
 
@@ -44,17 +41,11 @@ fn Fn() {
 
 		assert_eq!(Descriptor.id, Key);
 
-		assert_eq!(
-			Descriptor.plane,
-			Plane::From_Label(&Facts::Text(Row, "Plane"))
-		);
+		assert_eq!(Descriptor.plane, Plane::From_Label(Row.Plane));
 
 		assert_eq!(Descriptor.plane, Plane::RendererExtHost);
 
-		assert_eq!(
-			Descriptor.mechanism,
-			Mechanism::From_Label(&Facts::Text(Row, "Mechanism"))
-		);
+		assert_eq!(Descriptor.mechanism, Mechanism::From_Label(Row.Mechanism));
 
 		assert_eq!(Descriptor.mechanism, Mechanism::VSCodeAPI);
 
@@ -66,7 +57,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.name, Name);
 
-		let Raw = Facts::Text(Row, "Signature");
+		let Raw = Row.Signature.to_string();
 
 		let Parsed = Signature::Parse(&Raw);
 
@@ -94,9 +85,9 @@ fn Fn() {
 			})
 		);
 
-		assert_eq!(Descriptor.provider, Facts::Text(Row, "Provider"));
+		assert_eq!(Descriptor.provider, Row.Provider.to_string());
 
-		assert_eq!(Descriptor.source, Facts::Text(Row, "Source"));
+		assert_eq!(Descriptor.source, Row.Source.to_string());
 
 		assert!(Descriptor.capability.is_none());
 
@@ -106,9 +97,7 @@ fn Fn() {
 	// Every API row carries a non-empty signature.
 	assert_eq!(
 		Signatures,
-		Rows.iter()
-			.filter(|Row| !Facts::Text(Row, "Signature").is_empty())
-			.count()
+		Rows.iter().filter(|Row| !Row.Signature.is_empty()).count()
 	);
 
 	assert_eq!(Signatures, Rows.len());
@@ -119,7 +108,7 @@ fn Fn() {
 		Summary.thenables,
 		Rows.iter()
 			.filter(|Row| {
-				Signature::Parse(&Facts::Text(Row, "Signature")).return_kind
+				Signature::Parse(Row.Signature).return_kind
 					== ReturnKind::Thenable
 			})
 			.count()

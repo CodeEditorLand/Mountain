@@ -18,9 +18,10 @@
 //!   Error_Common::Enum>`: converts the map to a deterministically ordered
 //!   entry map and atomically writes the current-version record through the
 //!   shared store.
-//! - `Queue(<StorageFilePath>, <Entries>)`: coalesces a snapshot for the
-//!   owner's debounced flush (used by the StorageProvider write path so both
-//!   writers share one store, ordering gate and generation counter).
+//! - `Queue(<StorageFilePath>, <MapHandle>)`: coalesces a deferred snapshot
+//!   provider for the owner's debounced flush (used by the StorageProvider
+//!   write path so both writers share one store, ordering gate and generation
+//!   counter, and the snapshot is read from the live map at flush time).
 //! - `Flush(<StorageFilePath>)` / `Flush_All()`: flush queued snapshots now;
 //!   `Flush_All` drains every live owner store (including both memento scopes).
 //!
@@ -107,10 +108,17 @@ pub fn Save(
 	})
 }
 
-/// Queues `Entries` for the owner's coalesced debounced flush.
-pub fn Queue(StorageFilePath:&Path, Entries:BTreeMap<String, Value>) {
+/// Queues the live scope map handle for the owner's coalesced debounced
+/// flush. The snapshot is taken when the owner's timer fires or `Flush`
+/// drains the pending snapshot, matching the previous debouncer's latest-map
+/// semantics.
+pub fn Queue(StorageFilePath:&Path, Map:Arc<BBTreeMap<String, Value>>) {
 	match Store_Of(StorageFilePath) {
-		Ok(Store) => Store.Queue(Entries),
+		Ok(Store) => {
+			Store.Queue_Lazy(move || -> BTreeMap<String, Value> {
+				Map.range_cloned::<String, _>(..).collect()
+			})
+		},
 
 		Err(Cause) => {
 			dev_log!(
@@ -165,8 +173,10 @@ fn Map_Error(Cause:HostedError, Path:&Path) -> Error_Common::Enum {
 use std::{
 	collections::{BTreeMap, HashMap},
 	path::Path,
+	sync::Arc,
 };
 
+use bbtree::BBTreeMap;
 use serde_json::Value;
 use Common::Error::Common as Error_Common;
 use Hosted::Persistence::{

@@ -2,36 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(state: Arc<Mutex<CocoonProcessState::Struct>>)`: loops every
-//!   `Contract::HealthCheckIntervalSeconds::Const`, calls `CheckOnce::Fn`, and
-//!   exits when the child is gone (a respawn starts a fresh monitor, so two
-//!   monitors never observe the same child).
-//! - `CheckOnce::Fn(&Arc<Mutex<CocoonProcessState::Struct>>, bool) -> bool`:
-//!   checks `try_wait`; on exit it records the last exit, clears the
-//!   child/running/PID/start-time state, adds a `ProcessCrashed` health issue
-//!   and schedules a restart with backoff `1, 2, 4, 8, 16` s up to
-//!   `Contract::MaxRestartAttempts::Const` unless `RestartSuppressed` is set
-//!   for a deliberate shutdown/close. A one-shot `ForceRestart` (reload)
-//!   bypasses an exhausted budget and resets it. The budget also resets after
-//!   `Contract::RestartWindowSeconds::Const` without a restart. Returns `true`
-//!   while a child is still running and `false` when it exited or was absent.
-//! - Refuses a missing child by logging once and returning `false`; check
-//!   errors are logged and recorded as `ProcessCheckError` (mechanism:
-//!   `match`).
+//! - `Fn::Fn()`: loops every `Contract::HealthCheckIntervalSeconds::Const`,
+//!   reads `Hosted::Platform::Process::Supervisor::Snapshot("cocoon")` and logs
+//!   the healthy PID while the phase is `Ready`; exits when the child is gone
+//!   (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a respawn starts a
+//!   fresh monitor, so two monitors never observe the same child.
+//! - Crash detection, exit recording, health issues and restart scheduling are
+//!   owned by the supervisor actor and its correlated event sink: the actor
+//!   observes the child exit directly (no `try_wait` polling lag) and emits
+//!   `Exited` / `Restart_Scheduled` / `Restart_Refused` to the launch sink.
 //!
 //! ## Limits
 //!
-//! - Does not restart the process itself; it only sends a backoff duration on
-//!   `RestartTx` when present. `Launch::SpawnRestartHandler::Fn` re-checks
-//!   `RestartSuppressed` before respawning so a backoff already queued when a
-//!   shutdown/close begins is dropped.
-//! - Does not verify health beyond `try_wait` (no RPC ping).
+//! - Does not restart the process itself; the supervisor's restart policy and
+//!   `Launch::SpawnRestartHandler` own the backoff and respawn.
+//! - Does not verify health beyond supervisor phase (`Ready`), matching the
+//!   previous `try_wait`-only check (no RPC ping).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
 /// Monitors the Cocoon child until it exits or the handle is absent.
 pub mod Fn;
-
-/// Checks the stored child once and schedules restarts on exit.
-pub mod CheckOnce;

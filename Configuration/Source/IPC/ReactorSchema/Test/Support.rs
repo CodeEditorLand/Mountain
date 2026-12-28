@@ -25,14 +25,14 @@ use Reactor::Schema::{ReturnKind, Signature};
 
 use super::super::{Facts, Merge::Unknown_Contract};
 
-/// The live `vscode-api.json` rows.
-pub fn API_Rows() -> Vec<serde_json::Value> { Facts::Rows(Facts::VSCodeAPI) }
+/// The live typed API projection rows.
+pub fn API_Rows() -> &'static [Facts::APIRow] { Facts::API_Rows }
 
-/// The non-empty `Key` values of `vscode-api.json`.
+/// The non-empty `Key` values of the typed API rows.
 pub fn API_Keys() -> BTreeSet<String> {
 	API_Rows()
 		.iter()
-		.map(|Row| Facts::Text(Row, "Key"))
+		.map(|Row| Row.Key.to_string())
 		.filter(|Key| !Key.is_empty())
 		.collect()
 }
@@ -45,18 +45,18 @@ pub fn API_Event_IDs() -> BTreeSet<String> {
 	API_Rows()
 		.iter()
 		.filter_map(|Row| {
-			let Key = Facts::Text(Row, "Key");
+			let Key = Row.Key;
 
 			if Key.is_empty() {
 				return None;
 			}
 
-			let Parsed = Signature::Parse(&Facts::Text(Row, "Signature"));
+			let Parsed = Signature::Parse(Row.Signature);
 
 			if Parsed.return_kind == ReturnKind::Event
-				|| API_Name(&Key).starts_with("onDid")
+				|| API_Name(Key).starts_with("onDid")
 			{
-				Some(Key)
+				Some(Key.to_string())
 			} else {
 				None
 			}
@@ -64,35 +64,15 @@ pub fn API_Event_IDs() -> BTreeSet<String> {
 		.collect()
 }
 
-/// The `[namespace, name]` pairs of the `vscode-dts.json` `surface` array.
+/// The `[namespace, name]` pairs of the typed d.ts surface projection.
 pub fn Dts_Pairs() -> Vec<(String, String)> {
-	let Ok(Document) =
-		serde_json::from_str::<serde_json::Value>(Facts::VSCodeDTS)
-	else {
-		return Vec::new();
-	};
-
-	let Some(Surface) =
-		Document.get("surface").and_then(serde_json::Value::as_array)
-	else {
-		return Vec::new();
-	};
-
-	Surface
+	Facts::DTS_Surface
 		.iter()
-		.filter_map(|Pair| {
-			let Pair = Pair.as_array()?;
-
-			let Namespace = Pair.first()?.as_str()?;
-
-			let Name = Pair.get(1)?.as_str()?;
-
-			Some((Namespace.to_string(), Name.to_string()))
-		})
+		.map(|Entry| (Entry.Namespace.to_string(), Entry.Name.to_string()))
 		.collect()
 }
 
-/// Unique ids of the `vscode-dts.json` surface pairs.
+/// Unique ids of the typed d.ts surface pairs.
 pub fn Dts_IDs() -> BTreeSet<String> {
 	Dts_Pairs()
 		.iter()
@@ -100,7 +80,7 @@ pub fn Dts_IDs() -> BTreeSet<String> {
 		.collect()
 }
 
-/// `vscode-dts.json` ids not already declared by `vscode-api.json`.
+/// d.ts ids not already declared by the typed API rows.
 pub fn Dts_Only_IDs() -> BTreeSet<String> {
 	let API = API_Keys();
 

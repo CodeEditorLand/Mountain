@@ -525,7 +525,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 	}
 }
 
-/// Derive registration API descriptors from the embedded Rest facts.
+/// Derive registration API descriptors from the typed Rest projections.
 #[cfg(feature = "ReactorSchema")]
 fn Collect_APIs(
 	descriptors:&[Descriptor],
@@ -536,56 +536,33 @@ fn Collect_APIs(
 
 	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
-	for row in Facts::Rows(Facts::VSCodeAPI) {
-		let key = Facts::Text(&row, "Key");
+	for row in Facts::API_Rows {
+		let key = row.Key;
 
-		let Some((namespace, name)) = Registration_API(&key) else {
+		let Some((namespace, name)) = Registration_API(key) else {
 			continue;
 		};
 
-		let entry = (
-			namespace.to_string(),
-			name.to_string(),
-			"vscode-api.json".to_string(),
-		);
+		let entry =
+			(namespace.to_string(), name.to_string(), "vscode-api".to_string());
 
-		rows.entry(key).or_insert(entry);
+		rows.entry(key.to_string()).or_insert(entry);
 	}
 
-	if let Ok(document) =
-		serde_json::from_str::<serde_json::Value>(Facts::VSCodeDTS)
-	{
-		if let Some(surface) =
-			document.get("surface").and_then(serde_json::Value::as_array)
-		{
-			for pair in surface {
-				let Some(pair) = pair.as_array() else {
-					continue;
-				};
+	for entry in Facts::DTS_Surface {
+		let namespace = entry.Namespace;
 
-				let Some(namespace) =
-					pair.first().and_then(serde_json::Value::as_str)
-				else {
-					continue;
-				};
+		let name = entry.Name;
 
-				let Some(name) =
-					pair.get(1).and_then(serde_json::Value::as_str)
-				else {
-					continue;
-				};
-
-				if !Is_Registration_Name(name) {
-					continue;
-				}
-
-				rows.entry(format!("{namespace}.{name}")).or_insert((
-					namespace.to_string(),
-					name.to_string(),
-					"vscode-dts.json".to_string(),
-				));
-			}
+		if !Is_Registration_Name(name) {
+			continue;
 		}
+
+		rows.entry(format!("{namespace}.{name}")).or_insert((
+			namespace.to_string(),
+			name.to_string(),
+			"vscode-dts".to_string(),
+		));
 	}
 
 	rows.into_iter()

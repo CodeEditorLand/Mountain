@@ -4,13 +4,15 @@
 //!
 //! - `Fn(ApplicationState, GlobalMementoFile)`: sets `GlobalMementoPath` to the
 //!   real Tauri app-data `global.json` and hydrates the global memento map with
-//!   the crash-safe best-effort loader (`LoadInitialMementoFromDisk`).
+//!   the crash-safe best-effort loader (`MementoStore::Load` over
+//!   `Hosted::Persistence`).
 //! - Registers the memento persistence flush hook (`MementoFlush::Fn`) after
 //!   the path is published and hydration completes, so `StoreImmediately*` /
 //!   `FlushMemento` persist global and workspace snapshots to disk.
 //! - `MUST` quarantine a corrupted `global.json` to a timestamped
 //!   `.json.corrupted.<ts>` sibling and start with an empty map rather than
-//!   panicking the boot path (mechanism: `LoadInitialMementoFromDisk`).
+//!   panicking the boot path (mechanism: `MementoStore::Load` over
+//!   `Hosted::Persistence`).
 //!
 //! ## Limits
 //!

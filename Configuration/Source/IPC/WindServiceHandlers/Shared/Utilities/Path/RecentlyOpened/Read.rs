@@ -2,27 +2,33 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Result<Value, String>`: reads and parses `RecentlyOpened.json`
-//!   from `super::Path` and returns the parsed JSON.
+//! - `Fn() -> Result<Value, String>`: loads `RecentlyOpened.json` from
+//!   `super::Path` through the shared `Hosted::Persistence::Store` owner
+//!   (`recently-opened` schema) and returns the entry map as a JSON object.
 //! - `MUST` degrade to `{ "workspaces": [], "files": [] }` when the file is
-//!   missing or invalid (mechanism: `match` on `Result`).
+//!   missing, malformed or not a JSON object record (mechanism: `match` on
+//!   `Result`). A legacy bare JSON object map migrates on read; a malformed
+//!   payload is backed up by the owner first.
 //!
 //! ## Limits
 //!
 //! - Always returns `Ok`; it never reports a read or parse error.
-//! - Does not check that the parsed JSON is an object or has the envelope keys.
+//! - Does not add missing `workspaces`/`files` keys; `Mutate` does.
 
 /// Returns the parsed `RecentlyOpened.json`, or the empty envelope.
 pub fn Fn() -> Result<Value, String> {
-	let Path = super::Path::Fn();
+	let Store = match Hosted::Persistence::Store::Store::Open(
+		super::Path::Fn(),
+		Hosted::Persistence::Options::Options::New(super::Path::Schema),
+	) {
+		Ok(Store) => Store,
 
-	match std::fs::read_to_string(&Path) {
-		Ok(Contents) => {
-			match serde_json::from_str::<Value>(&Contents) {
-				Ok(Parsed) => Ok(Parsed),
+		Err(_) => return Ok(json!({ "files": [], "workspaces": [] })),
+	};
 
-				Err(_) => Ok(json!({ "files": [], "workspaces": [] })),
-			}
+	match Store.Load() {
+		Ok(Loaded) => {
+			Ok(Value::Object(Loaded.Record.Entries.into_iter().collect()))
 		},
 
 		Err(_) => Ok(json!({ "files": [], "workspaces": [] })),

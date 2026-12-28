@@ -135,15 +135,12 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 	// Mirrors VS Code's `ElectronMainWorkSpacesMainService` behaviour.
 	PersistRecentlyOpened(&Added);
 
-	match tokio::runtime::Handle::try_current() {
-		Ok(Handle) => {
-			Handle.spawn(async move {
-				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
-			});
+	let _ = Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		async move {
+			DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 		},
-
-		Err(_) => {},
-	}
+	);
 }
 
 use Common::IPC::SkyEvent;

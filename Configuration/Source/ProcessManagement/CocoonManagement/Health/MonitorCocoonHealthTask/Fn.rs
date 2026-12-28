@@ -2,37 +2,51 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(state: Arc<Mutex<CocoonProcessState::Struct>>)`: loops every
-//!   `Contract::HealthCheckIntervalSeconds::Const`, calls `CheckOnce::Fn`, and
-//!   exits when the child is gone (a respawn starts a fresh monitor, so two
-//!   monitors never observe the same child).
+//! - `Fn()`: loops every `Contract::HealthCheckIntervalSeconds::Const`, reads
+//!   `Hosted::Platform::Process::Supervisor::Snapshot("cocoon")` and logs the
+//!   healthy PID while the phase is `Ready`; exits when the child is gone
+//!   (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a respawn starts a
+//!   fresh monitor.
 //!
 //! ## Limits
 //!
-//! - Does not restart the process itself; the check sends a backoff duration on
-//!   `RestartTx` when present.
+//! - Does not restart the process itself and does not detect exits: the
+//!   supervisor actor observes the exit and its event sink records it.
 
-/// Monitors the Cocoon child until it exits or the handle is absent, recording
-/// crashes and scheduling restarts.
-pub(crate) async fn Fn(state:Arc<Mutex<CocoonProcessState>>) {
+/// Monitors the Cocoon child until it exits or the handle is absent, logging
+/// healthy ticks while it is ready.
+pub(crate) async fn Fn() {
 	loop {
 		tokio::time::sleep(Duration::from_secs(
 			HealthCheckIntervalSeconds::Const,
 		))
 		.await;
 
-		if !CheckOnce::Fn(&state, false).await {
+		let Some(Snapshot) =
+			Hosted::Platform::Process::Supervisor::Snapshot("cocoon")
+		else {
 			return;
+		};
+
+		match Snapshot.Phase {
+			Hosted::Platform::Process::Supervisor::Phase::Ready => {
+				dev_log!(
+					"cocoon",
+					"[CocoonHealth] Cocoon process is healthy [PID: {}]",
+					Snapshot.PID.unwrap_or(0)
+				);
+			},
+
+			Hosted::Platform::Process::Supervisor::Phase::Starting => {},
+
+			_ => return,
 		}
 	}
 }
 
-use std::{sync::Arc, time::Duration};
+use std::time::Duration;
 
-use tokio::sync::Mutex;
-
-use crate::ProcessManagement::CocoonManagement::{
-	Contract::HealthCheckIntervalSeconds,
-	State::CocoonProcessState::Struct as CocoonProcessState,
+use crate::{
+	ProcessManagement::CocoonManagement::Contract::HealthCheckIntervalSeconds,
+	dev_log,
 };
-use super::CheckOnce;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()` MUST initialize the process-wide `Handle` once with
-//!   `[Capacity::Fn(Interactive), Capacity::Fn(Normal),
-//!   Capacity::Fn(Background)]` and return the same handle afterwards.
+//! - `Fn()` returns the process-wide handle once, wrapping the same
+//!   `Hosted::Execution::Global::Fn()` owner; capacities are read by the owner
+//!   once on first use.
 //!
 //! ## Limits
 //!
@@ -16,14 +16,10 @@ pub fn Fn() -> &'static Handle {
 	static GLOBAL:OnceLock<Handle> = OnceLock::new();
 
 	GLOBAL.get_or_init(|| {
-		Handle::New([
-			Capacity::Fn(Lane::Interactive),
-			Capacity::Fn(Lane::Normal),
-			Capacity::Fn(Lane::Background),
-		])
+		Handle::From_Inner(Hosted::Execution::Global::Fn().clone())
 	})
 }
 
 use std::sync::OnceLock;
 
-use super::{Capacity, Handle::Handle, Lane::Enum as Lane};
+use super::Handle::Handle;

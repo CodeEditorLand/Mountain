@@ -84,7 +84,8 @@ pub fn Fn(
 	let state = ApplicationState::default();
 
 	crate::otel_event!(
-		Common::Generated::TelemetrySchema::Event::LifecycleStateInitialized.Id(),
+		Common::Generated::TelemetrySchema::Event::LifecycleStateInitialized
+			.Id(),
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
 			"state_build"

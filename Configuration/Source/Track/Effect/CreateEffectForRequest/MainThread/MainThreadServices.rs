@@ -138,9 +138,10 @@
 //!   `SendSetWordDefinitions::Fn` is invoked by
 //!   `Languages::setLanguageConfiguration` when the configuration carries a
 //!   `wordPattern`; `SendInlineCompletionsUnificationState::Fn` is invoked by
-//!   `LanguageFeatures::emitInlineCompletionsChange` and by
 //!   `ConfigurationProvider/UpdateValue` when
-//!   `chat.extensionUnification.enabled` changes.
+//!   `chat.extensionUnification.enabled` changes. The former
+//!   `LanguageFeatures::emitInlineCompletionsChange` caller is pruned (that
+//!   Mountain arm is StockRenderer-owned and no longer forwarded).
 //! - URI openers: `registerUriOpener` is the ext-host `MainThreadURIOpeners.
 //!   $registerUriOpener(id, schemes, extensionId, label)` arm. It and
 //!   `DispatchMatch`'s `url:registerExternalUriOpener` arm write the unified

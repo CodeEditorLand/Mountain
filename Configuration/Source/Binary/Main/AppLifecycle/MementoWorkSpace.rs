@@ -15,10 +15,10 @@
 //! - `Fn(&ApplicationState, ApplicationDataDirectory, WorkSpaceIdentifier) ->
 //!   Option<PathBuf>`: publishes `WorkSpaceMementoPath` for the workspace,
 //!   loads the persisted snapshot with the crash-safe best-effort
-//!   `LoadInitialMementoFromDisk::Fn` loader and installs it into
-//!   `Configuration.MementoWorkSpaceStorage`. Under `ReactorMementos` it seeds
-//!   the workspace handle's initial snapshot with `SeedInitial` while the actor
-//!   has not started yet and falls back to the typed `ReplaceAll` command
+//!   `MementoStore::Load` loader (over `Hosted::Persistence`) and installs it
+//!   into `Configuration.MementoWorkSpaceStorage`. Under `ReactorMementos` it
+//!   seeds the workspace handle's initial snapshot with `SeedInitial` while the
+//!   actor has not started yet and falls back to the typed `ReplaceAll` command
 //!   through `SetWorkSpaceMemento` once the actor is running. For an empty or
 //!   `NO_WORKSPACE` identifier it clears `WorkSpaceMementoPath` to `None` and
 //!   resets the in-memory workspace snapshot to empty so the previous

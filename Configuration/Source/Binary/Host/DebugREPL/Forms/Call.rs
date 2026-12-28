@@ -28,8 +28,10 @@
 //!   reply until it returns or the timeout fires; use `alert` for a
 //!   non-blocking dialog.
 
-/// Default bounded wait for one dispatch, in milliseconds.
-pub const DefaultTimeout:u64 = 30_000;
+/// Default bounded wait for one dispatch, in milliseconds, from the authored
+/// `DebugREPL.Call` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds("DebugREPL.Call");
 
 /// Dispatches one renderer IPC method and returns its JSON result.
 pub fn Fn(Request:&Request::Struct) -> String {

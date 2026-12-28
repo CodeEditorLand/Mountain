@@ -25,10 +25,14 @@
 //!   with the last error text.
 //! - `Lifecycle::Fn::Fn(ApplicationHandle: &AppHandle) -> Result<String,
 //!   Error_Common::Enum>`: resolves script, Node binary, port and data dir,
-//!   spawns `node serve.js --start-server ...` with `cwd` = the script
-//!   directory and piped IO, forwards stdout/stderr to `dev_log!`, stores the
-//!   child in the process state, waits for health and returns the server URL.
-//! - `Lifecycle::Stop::Fn()`: kills the stored child (shutdown lifecycle).
+//!   launches `node serve.js --start-server ...` with `cwd` = the script
+//!   directory through `Hosted::Platform::Process::Supervisor` with a
+//!   declarative child specification (owned lease, HTTP readiness probe,
+//!   correlated `[Server stdout]` / `[Server stderr]` log sink), stores the
+//!   supervisor handle in the process state, waits for readiness and returns
+//!   the server URL.
+//! - `Lifecycle::Stop::Fn()`: asks the supervisor to stop the `"server"` child
+//!   (shutdown lifecycle).
 //! - `MUST` refuse a missing bundle or a failed spawn naming the resolved Node
 //!   path and source (mechanism: `Result`/`map_err`).
 //!
@@ -52,5 +56,5 @@ pub mod Endpoint;
 /// Health polling and its timing constants.
 pub mod Health;
 
-/// Server process launch, IO forwarding, state and shutdown.
+/// Server process launch, state and shutdown.
 pub mod Lifecycle;

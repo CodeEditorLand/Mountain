@@ -9,8 +9,9 @@
 //!
 //! ## Limits
 //!
-//! - Labels come from `LocalizationProvider::LocaleLabel::Fn`; unknown locales
-//!   label as themselves.
+//! - Labels come from `Common::Localization::Resolver::Locale_Label` (the
+//!   generated `Generated::NLS::Locales` projection); unknown locales label as
+//!   themselves.
 
 /// Builds the `nls.availableLanguages` label map: English, the resolved
 /// language when it is not English, and every locale a registered bundle
@@ -37,9 +38,7 @@ pub(crate) fn Fn(State:&ApplicationState) -> Value {
 
 		Languages.insert(
 			ID.clone(),
-			json!(crate::Environment::LocalizationProvider::LocaleLabel::Fn(
-				&ID
-			)),
+			json!(Common::Localization::Resolver::Locale_Label(&ID)),
 		);
 	}
 

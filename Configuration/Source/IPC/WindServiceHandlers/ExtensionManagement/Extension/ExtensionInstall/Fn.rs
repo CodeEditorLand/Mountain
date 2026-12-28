@@ -265,42 +265,43 @@ pub(crate) async fn Prepare_Install(
 			Some(Path) => (Path, None),
 
 			None => {
-				let (Identifier, Version, TargetPlatform) =
-					match Gallery_Target(Args) {
-						Some(Target) => Target,
+				let (Identifier, Version, TargetPlatform) = match Gallery_Target(
+					Args,
+				) {
+					Some(Target) => Target,
 
-						None => {
-							match VSIXPathFromArgs(Args) {
-								None => {
-									dev_log!(
-										"extensions",
-										"extensions:install no-op: Arguments[0] missing or \
+					None => {
+						match VSIXPathFromArgs(Args) {
+							None => {
+								dev_log!(
+									"extensions",
+									"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
-									);
+								);
 
-									otel_span!(
+								otel_span!(
 										Common::Generated::TelemetrySchema::Event::ExtensionsInstallNoopMissingArgument.Id(),
 										OTelStart
 									);
-								},
+							},
 
-								Some(Path) => {
-									dev_log!(
-										"extensions",
-										"extensions:install no-op: {} is not a .vsix",
-										Path.display()
-									);
+							Some(Path) => {
+								dev_log!(
+									"extensions",
+									"extensions:install no-op: {} is not a .vsix",
+									Path.display()
+								);
 
-									otel_span!(
+								otel_span!(
 										Common::Generated::TelemetrySchema::Event::ExtensionsInstallNoopNotVSIX.Id(),
 										OTelStart
 									);
-								},
-							}
+							},
+						}
 
-							return Ok(None);
-						},
-					};
+						return Ok(None);
+					},
+				};
 
 				dev_log!(
 					"extensions",

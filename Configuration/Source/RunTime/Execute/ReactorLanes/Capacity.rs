@@ -1,15 +1,16 @@
-//! # LibraryMountain::RunTime::Execute::ReactorLanes::Capacity: per-lane permit bounds
+//! # LibraryMountain::RunTime::Execute::ReactorLanes::Capacity: per-lane permit bounds adapter
 //!
 //! ## Contract
 //!
 //! - `Interactive` 64, `Normal` 128, `Background` 32: default permit counts for
-//!   the three lanes.
-//! - `Base(Lane)` returns the compiled default for a lane.
-//! - `Fn(Lane)` returns the compiled default unless the lane's environment
-//!   override names a positive `usize`:
-//!   `LAND_REACTOR_LANES_INTERACTIVE_CAPACITY`,
-//!   `LAND_REACTOR_LANES_NORMAL_CAPACITY`,
-//!   `LAND_REACTOR_LANES_BACKGROUND_CAPACITY`.
+//!   the three lanes, re-exported from `Hosted::Execution::Capacity`.
+//! - `Base(Lane)` returns the compiled default for a Mountain lane;
+//!   `Fn(Lane)` returns the configured override or that default through the one
+//!   owner.
+//! - `LAND_REACTOR_LANES_INTERACTIVE_CAPACITY`,
+//!   `LAND_REACTOR_LANES_NORMAL_CAPACITY` and
+//!   `LAND_REACTOR_LANES_BACKGROUND_CAPACITY` are read once by the owner's
+//!   environment reader; this adapter performs no raw environment read.
 //!
 //! ## Limits
 //!
@@ -18,45 +19,14 @@
 //! - Overrides are read when a `Handle` is created; the process-wide handle
 //!   reads them once on first use.
 
-/// Default permit count for the `Interactive` lane.
-pub const Interactive:usize = 64;
-
-/// Default permit count for the `Normal` lane.
-pub const Normal:usize = 128;
-
-/// Default permit count for the `Background` lane.
-pub const Background:usize = 32;
+pub use Hosted::Execution::Capacity::{Background, Interactive, Normal};
 
 /// Returns the compiled default permit count for `Lane`.
 pub fn Base(Lane:Lane) -> usize {
-	match Lane {
-		Lane::Interactive => Interactive,
-
-		Lane::Normal => Normal,
-
-		Lane::Background => Background,
-	}
+	Hosted::Execution::Capacity::Base(Lane.Class())
 }
 
 /// Returns the configured permit count for `Lane`.
-pub fn Fn(Lane:Lane) -> usize {
-	let (Name, Fallback) = match Lane {
-		Lane::Interactive => {
-			("LAND_REACTOR_LANES_INTERACTIVE_CAPACITY", Interactive)
-		},
-
-		Lane::Normal => ("LAND_REACTOR_LANES_NORMAL_CAPACITY", Normal),
-
-		Lane::Background => {
-			("LAND_REACTOR_LANES_BACKGROUND_CAPACITY", Background)
-		},
-	};
-
-	std::env::var(Name)
-		.ok()
-		.and_then(|Raw| Raw.trim().parse::<usize>().ok())
-		.filter(|Parsed| *Parsed > 0)
-		.unwrap_or(Fallback)
-}
+pub fn Fn(Lane:Lane) -> usize { Hosted::Execution::Capacity::Fn(Lane.Class()) }
 
 use super::Lane::Enum as Lane;

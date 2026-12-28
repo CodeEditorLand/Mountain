@@ -2,39 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: queues a reload respawn after a timeout hard-kill.
-//!   `HardKillCocoon` takes the child handle without recording an exit, so the
-//!   monitor never observes it; this sends the backoff directly to the restart
-//!   worker instead.
+//! - `Fn()`: queues a reload respawn after a timeout hard-kill through
+//!   `Hosted::Platform::Process::Supervisor::Schedule_Reload_Restart("cocoon",
+//!   1 s)`: clears suppression and force, increments the restart budget,
+//!   records the restart time, moves the phase to `Backing_Off` and emits
+//!   `Restart_Scheduled { Delay: 1 s }` through the supervisor's stored event
+//!   sink, whose restart sender wakes the restart worker. `HardKillCocoon`
+//!   stops the child without a natural exit, so the supervisor's exit policy
+//!   never runs for this path; the direct schedule is the replacement.
 //!
 //! ## Limits
 //!
-//! - Best-effort send on `RestartTx`: a full or closed restart channel is
-//!   logged as a warning; does not wait for the respawn.
+//! - Best-effort: a full or closed restart channel is logged as a warning by
+//!   the event sink; this call does not wait for the respawn.
 
-/// Queues a reload respawn after a timeout hard-kill. `HardKillCocoon` takes
-/// the child handle without recording an exit, so the monitor never observes
-/// it; this sends the backoff directly to the restart worker instead.
+/// Queues a reload respawn after a timeout hard-kill.
 pub async fn Fn() {
-	let mut state = super::super::super::State::CocoonState::Const.lock().await;
-
-	state.RestartSuppressed = false;
-
-	state.ForceRestart = false;
-
-	state.RestartCount = state.RestartCount.saturating_add(1);
-
-	state.LastRestartTime = Some(tokio::time::Instant::now());
-
-	if let Some(Tx) = state.RestartTx.as_ref() {
-		M!(Tx.try_send(1) |> Best_Effort(|Error| dev_log!(
-			"cocoon",
-
-			"warn: [CocoonManagement] failed to queue reload restart: {:?}",
-
-			Error
-		)));
-	}
+	Hosted::Platform::Process::Supervisor::Schedule_Reload_Restart(
+		"cocoon",
+		std::time::Duration::from_secs(1),
+	);
 }
-
-use crate::dev_log;

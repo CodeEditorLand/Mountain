@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Fn` (launch), `ForwardIO`, `ServerState`, `SharedState`,
-//!   `Status` and `Stop`.
+//! - Declares `Fn` (launch through the shared process supervisor),
+//!   `ServerState`, `SharedState`, `Status` and `Stop`.
 //! - `MUST` keep each helper at its declared module path.
 //!
 //! ## Limits
@@ -13,9 +13,6 @@
 
 /// Launches the vanilla Node server.
 pub mod Fn;
-
-/// Forwards child stdout/stderr to the dev log.
-pub mod ForwardIO;
 
 /// Running server state.
 pub mod ServerState;

@@ -449,9 +449,7 @@ pub(crate) async fn Fn(
 
 	super::PublishConfigurationChange::Publish(
 		Environment,
-
 		vec![key.clone()],
-
 		ChangeOverrides,
 	)
 	.await;

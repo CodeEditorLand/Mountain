@@ -37,6 +37,18 @@
 //   --scratch <path>   scratch workspace root (default: folder[0] from REPL
 //                      workspace; fallback: LAND_SMOKE_SCRATCH or
 //                      <os.tmpdir()>/land-functional-smoke-scratch)
+//   --profile <name>   default (Prettier extension required) | isolated
+//                      (explicit isolated profile: Prettier absent is a SKIP,
+//                      never a vacuous PASS)
+//   --prettier-mode <m> required | auto | absent (overrides --profile; default
+//                      required, so missing Prettier FAILS)
+//   --extension-root <dir> Extension directory (default ~/.fiddee/extensions)
+//   --conformance      Packaged conformance mode: missing Git, non-Git scratch
+//                      workspace and missing Prettier FAIL instead of SKIP
+//   --expect-package-sha256 <hex>  Bind evidence to the packaged Mountain.exe
+//   --expect-pid <pid> Bind evidence to the attached DebugREPL process
+//   --package <dir>    Packaged app directory (contains app/Mountain.exe) for
+//                      package-hash binding evidence
 //   --help, -h         this help
 //
 // Exit codes: 0 no FAIL, 1 at least one FAIL, 2 REPL/CDP unreachable or not ready, 3 usage.
@@ -48,6 +60,7 @@ import net from "node:net";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -68,10 +81,17 @@ function parseArgs(argv) {
 	const o = {
 		JSON: false,
 		cdpPort: Number.parseInt(process.env.LAND_CDP_PORT ?? "", 10) || 9229,
+		conformance: false,
+		expectPackageSHA256: null,
+		expectProcessID: null,
+		extensionRoot: null,
 		list: false,
 		noAlert: false,
 		only: null,
+		packageDirectory: null,
 		port: Number.parseInt(process.env.LAND_REPL_PORT ?? "", 10) || 5052,
+		prettierMode: null,
+		profile: null,
 		quick: false,
 		scratch: null,
 		timeout: 15000,
@@ -101,6 +121,29 @@ function parseArgs(argv) {
 		else if (a === "--JSON" || a === "--json") o.JSON = true;
 		else if (a === "--no-alert") o.noAlert = true;
 		else if (a === "--list") o.list = true;
+		else if (a === "--conformance") o.conformance = true;
+		else if (a === "--profile") {
+			const value = need(i++, a);
+			if (!["default", "isolated"].includes(value)) {
+				console.error("functional-smoke: --profile must be default or isolated");
+				process.exit(3);
+			}
+			o.profile = value;
+		} else if (a === "--prettier-mode") {
+			const value = need(i++, a);
+			if (!["required", "auto", "absent"].includes(value)) {
+				console.error(
+					"functional-smoke: --prettier-mode must be required, auto or absent",
+				);
+				process.exit(3);
+			}
+			o.prettierMode = value;
+		} else if (a === "--extension-root") o.extensionRoot = need(i++, a);
+		else if (a === "--package") o.packageDirectory = need(i++, a);
+		else if (a === "--expect-package-sha256")
+			o.expectPackageSHA256 = need(i++, a).toUpperCase();
+		else if (a === "--expect-pid")
+			o.expectProcessID = Number.parseInt(need(i++, a), 10);
 		else {
 			console.error(`functional-smoke: unknown option ${a}`);
 			process.exit(3);
@@ -127,6 +170,199 @@ const log = (...a) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STAMP = `${process.pid}-${Date.now().toString(36)}`;
 const isWin = process.platform === "win32";
+
+// ---------------------------------------------------------------------------
+// Prettier extension discovery and canonical status-bar contract
+// ---------------------------------------------------------------------------
+// The real extension root contains versioned directories such as
+// `esbenp.prettier-vscode-12.4.0`; an unversioned path check misses them and
+// turns the expectation into a vacuous "expect 0". Resolve through the installed
+// manifest instead. Mirrors .notes/build-matrix/runtime-probes/probe-outcome-logic.cjs.
+const PRETTIER_EXTENSION_DIRECTORY_PATTERN =
+	/^esbenp\.prettier-vscode(?:-(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?))?$/i;
+const PRETTIER_STATUS_BAR_DOM_IDS = [
+	"prettier.status",
+	"esbenp.prettier-vscode.prettier.status",
+];
+const PRETTIER_STATUS_BAR_TEXT = "Prettier";
+const PRETTIER_STATUS_BAR_ARIA = "check Prettier";
+const PRETTIER_STATUS_BAR_CODICONS = ["codicon-check", "codicon-check-all"];
+function countTextOccurrences(text, needle) {
+	const haystack = String(text ?? "");
+	const search = String(needle ?? "");
+	if (!search) return 0;
+	let count = 0;
+	let position = 0;
+	while ((position = haystack.indexOf(search, position)) !== -1) {
+		count += 1;
+		position += search.length;
+	}
+	return count;
+}
+function resolvePrettierExtension(extensionsDirectory) {
+	const result = {
+		candidates: [],
+		directory: extensionsDirectory ?? null,
+		exists: false,
+		multipleValid: false,
+		present: false,
+		selected: null,
+		valid: [],
+	};
+	if (!extensionsDirectory) return result;
+	let entries;
+	try {
+		entries = fs.readdirSync(extensionsDirectory, { withFileTypes: true });
+		result.exists = true;
+	} catch {
+		return result;
+	}
+	for (const entry of entries) {
+		if (!entry.isDirectory()) continue;
+		const name = entry.name;
+		const match = PRETTIER_EXTENSION_DIRECTORY_PATTERN.exec(name);
+		if (!match) continue;
+		const candidate = {
+			directory: path.join(extensionsDirectory, name),
+			directoryName: name,
+			directoryVersion: match[1] ?? null,
+			error: null,
+			manifestName: null,
+			manifestPublisher: null,
+			valid: false,
+			version: null,
+		};
+		try {
+			const manifest = JSON.parse(
+				fs.readFileSync(path.join(candidate.directory, "package.json"), "utf8"),
+			);
+			candidate.manifestName = manifest?.name ?? null;
+			candidate.manifestPublisher = manifest?.publisher ?? null;
+			candidate.version = manifest?.version ?? null;
+			candidate.valid =
+				candidate.manifestPublisher === "esbenp" &&
+				candidate.manifestName === "prettier-vscode" &&
+				typeof candidate.version === "string" &&
+				candidate.version.length > 0;
+			if (!candidate.valid) {
+				candidate.error = "manifest is not esbenp.prettier-vscode";
+			}
+		} catch (error) {
+			candidate.error = String(error?.message ?? error);
+		}
+		result.candidates.push(candidate);
+		if (candidate.valid) result.valid.push(candidate);
+	}
+	result.multipleValid = result.valid.length > 1;
+	if (result.valid.length > 0) {
+		result.selected = [...result.valid].sort((left, right) =>
+			String(right.version ?? "").localeCompare(String(left.version ?? ""), undefined, {
+				numeric: true,
+			}),
+		)[0];
+		result.present = true;
+	}
+	return result;
+}
+function effectivePrettierMode() {
+	if (opts.prettierMode) return opts.prettierMode;
+	if (opts.profile === "isolated") return "absent";
+	return "required";
+}
+function prettierExtensionDirectory() {
+	return (
+		opts.extensionRoot ||
+		path.join(os.homedir(), ".fiddee", "extensions")
+	);
+}
+function evaluatePrettierExpectation() {
+	const mode = effectivePrettierMode();
+	const evidence = resolvePrettierExtension(prettierExtensionDirectory());
+	const present = evidence.present === true;
+	if (mode === "required") {
+		return {
+			evidence,
+			expectPrettier: true,
+			failed: !present,
+			mode,
+			reason: present ? null : "missingPrettierExtension",
+			skip: false,
+		};
+	}
+	if (mode === "absent") {
+		return {
+			evidence,
+			expectPrettier: false,
+			failed: false,
+			mode,
+			reason: "isolatedProfileExplicitlyAbsent",
+			skip: true,
+		};
+	}
+	return {
+		evidence,
+		expectPrettier: present,
+		failed: false,
+		mode,
+		reason: present ? null : "diagnosticAutoAbsent",
+		skip: !present,
+	};
+}
+function evaluatePrettierStatusGate(summary, expectPrettier) {
+	const items = Array.isArray(summary?.prettierItems)
+		? summary.prettierItems
+		: [];
+	const first = items[0] ?? null;
+	const problems = [];
+	const expected = expectPrettier ? 1 : 0;
+	if (items.length !== expected) {
+		problems.push(`prettierStatusItems=${items.length}(expected ${expected})`);
+	}
+	for (const duplicate of summary?.duplicateAriaLabels || []) {
+		problems.push(`duplicateStatusbarAriaLabel:${duplicate.value}`);
+	}
+	for (const duplicate of summary?.duplicateTitles || []) {
+		problems.push(`duplicateStatusbarTitle:${duplicate.value}`);
+	}
+	for (const duplicate of summary?.duplicateTexts || []) {
+		problems.push(`duplicateStatusbarText:${duplicate.value}`);
+	}
+	if (expectPrettier && first) {
+		const id = String(first.id ?? "");
+		const text = String(first.text ?? "").replace(/\s+/g, " ").trim();
+		const aria = String(first.ariaLabel ?? "").replace(/\s+/g, " ").trim();
+		const codiconClasses = Array.isArray(first.codiconClasses)
+			? first.codiconClasses.map(String)
+			: [];
+		const hasCheckCodicon = codiconClasses.some((entry) =>
+			PRETTIER_STATUS_BAR_CODICONS.some((codicon) =>
+				entry.split(/\s+/).includes(codicon),
+			),
+		);
+		if (!PRETTIER_STATUS_BAR_DOM_IDS.includes(id)) {
+			problems.push(
+				`prettierStatusItemId=${JSON.stringify(id)}(expected prettier.status)`,
+			);
+		}
+		if (first.visible !== true) problems.push("prettierItemNotVisible");
+		if (text !== PRETTIER_STATUS_BAR_TEXT) {
+			problems.push(
+				`prettierStatusItemText=${JSON.stringify(text)}(expected "Prettier")`,
+			);
+		}
+		if (!hasCheckCodicon && first.codicon !== true) {
+			problems.push("prettierStatusItemCodiconMissing(codicon-check)");
+		}
+		if (aria !== PRETTIER_STATUS_BAR_ARIA) {
+			problems.push(
+				`prettierStatusItemAria=${JSON.stringify(aria)}(expected "check Prettier")`,
+			);
+		}
+	} else if (expectPrettier && !first) {
+		problems.push("prettierStatusItemContractUnavailable");
+	}
+	return { pass: problems.length === 0, problems };
+}
 
 // ---------------------------------------------------------------------------
 // Rust DebugREPL TCP client (one request line -> one reply line)
@@ -1044,6 +1280,7 @@ function pfCommandsCatalog(expected) {
 	}
 	return {
 		count: ids.length,
+		duplicateIds: ids.length - set.size,
 		isMap: cmds instanceof Map,
 		missing,
 		present,
@@ -1222,6 +1459,10 @@ function pfToastState(marker) {
 		const btn = t.querySelector(".codicon-notifications-clear");
 		const bb = btn ? btn.getBoundingClientRect() : null;
 		return {
+			ariaLabel:
+				t.getAttribute("aria-label") ||
+				t.querySelector("[aria-label]")?.getAttribute("aria-label") ||
+				null,
 			close: bb
 				? {
 						h: Math.round(bb.height),
@@ -1236,6 +1477,12 @@ function pfToastState(marker) {
 				x: Math.round(b.left + b.width / 2),
 				y: Math.round(b.top + b.height / 2),
 			},
+			role:
+				t.getAttribute("role") ||
+				t.querySelector("[role]")?.getAttribute("role") ||
+				null,
+			text: (t.textContent || "").replace(/\s+/g, " ").trim().slice(0, 200),
+			visible: b.width > 0 && b.height > 0,
 		};
 	});
 }
@@ -1282,7 +1529,11 @@ function pfSearchState() {
 	const view = document.querySelector(".search-view");
 	const input = view ? view.querySelector("textarea.input") : null;
 	const rows = view ? [...view.querySelectorAll(".monaco-list-row")] : [];
+	const allRowTexts = rows.map((e) =>
+		e.textContent.replace(/\s+/g, " ").trim().slice(0, 160),
+	);
 	return {
+		allRowTexts,
 		focused: !!input && document.activeElement === input,
 		inputValue: input ? input.value : null,
 		present: !!view,
@@ -1405,6 +1656,9 @@ function pfStatusbarContract() {
 			const cs = getComputedStyle(e);
 			return {
 				ariaLabel: e.getAttribute("aria-label"),
+				codiconClasses: [...e.querySelectorAll(".codicon")].flatMap(
+					(icon) => [...(icon.classList || [])],
+				),
 				codicon: !!e.querySelector(".codicon"),
 				command:
 					e.getAttribute("data-command") ||
@@ -1474,9 +1728,13 @@ function pfStatusbarContract() {
 		missingIdItems,
 		prettierItems: prettierItems.map((i) => ({
 			ariaLabel: i.ariaLabel,
+			codicon: i.codicon,
+			codiconClasses: i.codiconClasses,
+			command: i.command,
+			hasCodicon: i.codicon,
 			id: i.id,
 			rect: i.rect,
-			text: i.text.slice(0, 80),
+			text: i.text,
 			title: i.title,
 			visible: i.visible,
 		})),
@@ -1743,6 +2001,7 @@ function pfScmTreeState() {
 function pfSettingsState() {
 	const ed = document.querySelector(".settings-editor");
 	return {
+		count: document.querySelectorAll(".settings-editor").length,
 		exists: !!ed,
 		rows: ed ? ed.querySelectorAll(".monaco-list-row").length : 0,
 		tabs: [...document.querySelectorAll(".tabs-container .tab")].map(
@@ -1769,6 +2028,7 @@ function pfPanelState() {
 			? {
 					display: getComputedStyle(markers).display,
 					h: Math.round(mb.height),
+					rows: markers.querySelectorAll(".monaco-list-row").length,
 					text: (markers.textContent || "")
 						.replace(/\s+/g, " ")
 						.slice(0, 220),
@@ -1779,6 +2039,7 @@ function pfPanelState() {
 			? {
 					display: getComputedStyle(out).display,
 					h: Math.round(ob.height),
+					rows: out.querySelectorAll(".monaco-list-row").length,
 					text: (out.textContent || "")
 						.replace(/\s+/g, " ")
 						.slice(0, 220),
@@ -2977,7 +3238,11 @@ defineCheck(
 		const r = await cdp.evalFn(pfCommandsCatalog, expected);
 		return {
 			evidence: r,
-			pass: r.isMap && r.count > 500 && r.missing.length === 0,
+			pass:
+				r.isMap &&
+				r.count > 500 &&
+				r.missing.length === 0 &&
+				r.duplicateIds === 0,
 		};
 	},
 	{ owner: "Sky command service", quick: true },
@@ -3063,6 +3328,9 @@ defineCheck(
 			);
 		const ids = Object.keys(ex.json.scanned || {});
 		const builtin = ids.filter((id) => ex.json.scanned[id]?.isBuiltin);
+		const missingBuiltinIDs = ["vscode.git", "vscode.npm"].filter(
+			(id) => !builtin.includes(id),
+		);
 		const scan = (ex.json.scan_paths || []).map((p) => ({
 			entries: fs.existsSync(p) ? fs.readdirSync(p).slice(0, 20) : [],
 			exists: fs.existsSync(p),
@@ -3082,9 +3350,13 @@ defineCheck(
 					.length,
 				scanPaths: scan,
 				scannedIDs: ids.length,
+				missingBuiltinIDs,
 			},
 			owner: "built-in extensions / packaging",
-			pass: ex.json.count > 0 && builtin.length > 0,
+			pass:
+				ex.json.count > 0 &&
+				builtin.length > 0 &&
+				missingBuiltinIDs.length === 0,
 		};
 	},
 	{ owner: "built-in extensions / packaging", quick: true },
@@ -3113,14 +3385,30 @@ defineCheck(
 			: [];
 		const scanned = Object.values(ex.json.scanned || {});
 		const userScanned = scanned.filter((x) => !x.isBuiltin);
+		const prettierExpectation = evaluatePrettierExpectation();
+		const prettierMode = prettierExpectation.mode;
+		const scannedPrettier = userScanned.some((x) =>
+			/esbenp\.prettier-vscode/i.test(
+				String(x?.identifier?.value ?? x?.identifier ?? ""),
+			),
+		);
 		let pass,
 			warn = false,
 			note;
-		if (entries.length === 0) {
+		if (prettierExpectation.failed) {
+			pass = false;
+			note = `Prettier extension expectation failed (${prettierExpectation.reason}); mode=${prettierMode}`;
+		} else if (prettierMode === "required") {
+			pass = listed && exists && scannedPrettier;
+			if (!pass)
+				note = `real Prettier extension was not discovered in the user scan (present=${prettierExpectation.evidence.present}, selected=${prettierExpectation.evidence.selected?.directoryName ?? "none"})`;
+		} else if (entries.length === 0) {
 			pass = listed && exists;
-			warn = true;
+			warn = prettierMode === "auto";
 			note =
-				"user extensions directory is empty on this machine; scan path presence verified, discovery of installed user extensions and VSIX install flow could not be exercised (ExtensionManagementService.getInstalled() timed out)";
+				prettierMode === "absent"
+					? "explicit isolated profile: Prettier absence is an explicit skip"
+					: "user extensions directory is empty on this machine; scan path presence verified, discovery of installed user extensions and VSIX install flow could not be exercised (ExtensionManagementService.getInstalled() timed out)";
 		} else {
 			pass = listed && exists && userScanned.length > 0;
 		}
@@ -3129,6 +3417,17 @@ defineCheck(
 				directoryEntries: entries.slice(0, 20),
 				exists,
 				listedInScanPaths: listed,
+				prettierExpectation: {
+					failed: prettierExpectation.failed,
+					mode: prettierMode,
+					present: prettierExpectation.evidence.present,
+					reason: prettierExpectation.reason,
+					selected:
+						prettierExpectation.evidence.selected?.directoryName ??
+						null,
+					skip: prettierExpectation.skip,
+				},
+				scannedPrettier,
 				scannedNonBuiltin: userScanned
 					.slice(0, 10)
 					.map((x) => x.identifier?.value || x.identifier),
@@ -3187,6 +3486,17 @@ defineCheck(
 							.replace(/\s+/g, " ")
 							.slice(0, 120),
 						rows: rows.length,
+						rowLabels: rows
+							.map((e) =>
+								(
+									e.querySelector(".name")?.textContent ||
+									e.getAttribute("aria-label") ||
+									""
+								)
+									.trim()
+									.slice(0, 80),
+							)
+							.filter(Boolean),
 						sample: rows
 							.slice(0, 8)
 							.map((e) =>
@@ -3211,11 +3521,30 @@ defineCheck(
 			300,
 		);
 		const v = r.value || {};
+		const rowLabels = v.rowLabels || [];
+		const duplicateRowLabels = [
+			...new Set(
+				rowLabels.filter(
+					(label, index) => rowLabels.indexOf(label) !== index,
+				),
+			),
+		];
+		const everyRowHasIdentity = rowLabels.length === v.rows;
 		return {
 			dependsOn: ["built-in extensions discovered by the extension scan"],
-			evidence: { openReply: open, searchReply: search, view: v },
+			evidence: {
+				duplicateRowLabels,
+				everyRowHasIdentity,
+				openReply: open,
+				searchReply: search,
+				view: v,
+			},
 			owner: "extensions view / built-in extensions",
-			pass: r.ok && v.rows > 0,
+			pass:
+				r.ok &&
+				v.rows > 0 &&
+				everyRowHasIdentity &&
+				duplicateRowLabels.length === 0,
 		};
 	},
 	{ owner: "extensions view / built-in extensions" },
@@ -4674,7 +5003,23 @@ defineCheck(
 		const focus = await focusEditorForTyping();
 		const marker = `LAND_SMOKE_KBD_${Date.now().toString(36)}`;
 		const attempt = await attemptCdpText(marker);
-		const pass = focus.focused && attempt.ok;
+		const afterState = await editorState();
+		const afterText = normText(afterState.text);
+		const baselineText = normText(baseline);
+		const markerOccurrences = countTextOccurrences(afterText, marker);
+		const exactText =
+			afterText === baselineText + marker ||
+			afterText === marker + baselineText;
+		const versionDelta =
+			attempt.after && attempt.before
+				? Number(attempt.after.version) - Number(attempt.before.version)
+				: null;
+		const versionDeltaKnown = Number.isFinite(versionDelta);
+		const editOnceOk =
+			markerOccurrences === 1 &&
+			exactText &&
+			(!versionDeltaKnown || versionDelta === 1);
+		const pass = focus.focused && attempt.ok && editOnceOk;
 		let cleaned = false;
 		try {
 			await repl.ui("workbench.action.files.revert", undefined, 8000);
@@ -4712,12 +5057,16 @@ defineCheck(
 					: null,
 				before: attempt.before,
 				cleaned,
+				editOnceOk,
+				exactText,
 				focus,
 				inputMethod: attempt.method,
 				marker,
+				markerOccurrences,
 				modelUpdated: attempt.ok,
 				observedEvents: attempt.events,
 				sendErr: attempt.sendErr,
+				versionDelta,
 			},
 			owner: "Sky/Rest editor input (EditContext) / Rest Configure::EditContext + packaging",
 			pass,
@@ -4750,6 +5099,12 @@ defineCheck(
 		const marker1 = `LAND_SMOKE_TYPED_${Date.now().toString(36)}`;
 		const marker2 = `LAND_SMOKE_SAVED_${Date.now().toString(36)}`;
 		const typed = await typeMarkerRobust(marker1);
+		const typed1State = await editorState();
+		const typed1Text = normText(typed1State.text);
+		const typed1Occurrences = countTextOccurrences(typed1Text, marker1);
+		const typed1Exact =
+			typed1Text === normText(baseline) + marker1 ||
+			typed1Text === marker1 + normText(baseline);
 		// Input.insertText creates one undo element, but the Monaco type-handler fallback types character by
 		// character (one undo element per character). Undo repeatedly until the baseline is restored (bounded).
 		let undoCount = 0;
@@ -4795,6 +5150,12 @@ defineCheck(
 		}
 		const undoOk = undone.ok;
 		const typed2 = await typeMarkerRobust(marker2);
+		const typed2State = await editorState();
+		const typed2Text = normText(typed2State.text);
+		const typed2Occurrences = countTextOccurrences(typed2Text, marker2);
+		const typed2Exact =
+			typed2Text === normText(baseline) + marker2 ||
+			typed2Text === marker2 + normText(baseline);
 		const saveReply = await repl.ui(
 			"workbench.action.files.save",
 			undefined,
@@ -4806,6 +5167,7 @@ defineCheck(
 				const disk = fs.readFileSync(file, "utf8");
 				return {
 					dirty: st.dirty,
+					diskMarkerOccurrences: countTextOccurrences(disk, marker2),
 					diskHasMarker: disk.includes(marker2),
 					diskMatchesModel: normText(disk) === normText(st.text),
 					diskTail: disk.slice(-80),
@@ -4817,11 +5179,16 @@ defineCheck(
 		);
 		const pass =
 			typed.ok &&
+			typed1Occurrences === 1 &&
+			typed1Exact &&
 			undoOk &&
 			undone.ok &&
 			typed2.ok &&
+			typed2Occurrences === 1 &&
+			typed2Exact &&
 			saveReply.ok &&
 			saved.ok &&
+			saved.value.diskMarkerOccurrences === 1 &&
 			saved.value.dirty !== true;
 		const usedFallback =
 			typed.path !== "cdp-keyboard" || typed2.path !== "cdp-keyboard";
@@ -4863,7 +5230,11 @@ defineCheck(
 				saved: saved.value,
 				savedOk: saved.ok,
 				typed: slim(typed),
+				typed1Exact,
+				typed1Occurrences,
 				typed2: slim(typed2),
+				typed2Exact,
+				typed2Occurrences,
 				undoCount,
 				undoPath,
 				undoReply,
@@ -4899,9 +5270,11 @@ defineCheck(
 			300,
 		);
 		const q = await quickState();
+		let paletteClosed = !q.visible;
 		if (q.visible) {
 			await pressEscape();
 			await sleep(250);
+			paletteClosed = !(await quickState()).visible;
 		}
 		if (settings.ok) {
 			S.settingsOpened = true;
@@ -4913,10 +5286,18 @@ defineCheck(
 				clicked,
 				filteredRows: (rows.value?.rows || []).slice(0, 6),
 				opened: pal.opened,
+				paletteClosed,
+				settingsEditorCount: settings.value?.count ?? null,
 				settingsText: (settings.value?.text || "").slice(0, 140),
 				settingsVisible: settings.ok,
 			},
-			pass: pal.opened && rows.ok && !!clicked && settings.ok,
+			pass:
+				pal.opened &&
+				rows.ok &&
+				!!clicked &&
+				settings.ok &&
+				paletteClosed &&
+				settings.value?.count === 1,
 		};
 	},
 	{ owner: "Command Palette / settings editor" },
@@ -5261,14 +5642,31 @@ defineCheck(
 			350,
 		);
 		const s = results.value || typed.value || {};
+		const allRowTexts = s.allRowTexts || [];
+		const duplicateRowTexts = [
+			...new Set(
+				allRowTexts.filter(
+					(text, index) => allRowTexts.indexOf(text) !== index,
+				),
+			),
+		];
+		const fibonacciRowPresent = allRowTexts.some((text) =>
+			/fibonacci/i.test(text),
+		);
 		const pass =
 			open.ok &&
 			focused.ok &&
 			typed.ok &&
 			results.ok &&
-			/results? in \d+ files?/i.test(s.viewText || "");
+			/results? in \d+ files?/i.test(s.viewText || "") &&
+			allRowTexts.length === s.rows &&
+			duplicateRowTexts.length === 0 &&
+			fibonacciRowPresent;
 		return {
 			evidence: {
+				allRowTexts: allRowTexts.slice(0, 12),
+				duplicateRowTexts,
+				fibonacciRowPresent,
 				inputValue: s.inputValue,
 				openReply: open,
 				resultsOk: results.ok,
@@ -5294,20 +5692,36 @@ defineCheck(
 		if (!S.scratchDir) throw new Error("scratch dir unknown");
 		const gitVersion = runGit(["--version"]);
 		if (gitVersion.status !== 0)
-			return {
-				note:
-					"git executable unavailable: " +
-					(gitVersion.stderr || gitVersion.status),
-				skip: true,
-			};
+			return opts.conformance
+				? {
+						evidence: { gitVersion },
+						note:
+							"git executable unavailable (conformance FAIL): " +
+							(gitVersion.stderr || gitVersion.status),
+						pass: false,
+					}
+				: {
+						note:
+							"git executable unavailable: " +
+							(gitVersion.stderr || gitVersion.status),
+						skip: true,
+					};
 		const rootCheck = runGit(["rev-parse", "--show-toplevel"]);
 		if (rootCheck.status !== 0)
-			return {
-				note:
-					"scratch workspace is not a git repository: " +
-					rootCheck.stderr,
-				skip: true,
-			};
+			return opts.conformance
+				? {
+						evidence: { rootCheck },
+						note:
+							"scratch workspace is not a git repository (conformance FAIL): " +
+							rootCheck.stderr,
+						pass: false,
+					}
+				: {
+						note:
+							"scratch workspace is not a git repository: " +
+							rootCheck.stderr,
+						skip: true,
+					};
 		await repl.ui("workbench.view.scm", undefined, 12000);
 		const waited = await poll(
 			async () => repl.evalFn(pfScmServiceState),
@@ -5382,6 +5796,28 @@ defineCheck(
 		const third = await repl.evalFn(pfScmServiceState);
 		if (identity(third) !== identity(first))
 			problems.push("providerStateChangedAcrossReplay");
+		// DOM provider rows and registered handle ids must agree with the service.
+		const domHandles = await cdp.evalFn(() => {
+			const ids = [...document.querySelectorAll(".scm-view [id]")]
+				.map((element) => element.id)
+				.filter((id) => /^scm\d+$/i.test(id));
+			return {
+				ids,
+				providerRows: document.querySelectorAll(".scm-view .scm-provider")
+					.length,
+			};
+		});
+		const orphanDomHandles = domHandles.ids.filter(
+			(id) => !handleKeys.includes(id),
+		);
+		if (orphanDomHandles.length)
+			problems.push(`orphanDomScmHandles=${orphanDomHandles.join(",")}`);
+		if (new Set(domHandles.ids).size !== domHandles.ids.length)
+			problems.push(`duplicateDomScmHandles=${domHandles.ids.join(",")}`);
+		if (domHandles.providerRows !== ids.length)
+			problems.push(
+				`scmProviderRows=${domHandles.providerRows}(expected ${ids.length})`,
+			);
 		return {
 			dependsOn: [
 				"SCM service registration (stock MainThreadSCM + Sky InstallSCM), git extension provider, sky:replay-events",
@@ -5389,6 +5825,7 @@ defineCheck(
 			evidence: {
 				distinctProviderIds: ids,
 				distinctRootUris: roots,
+				domHandles,
 				first,
 				handleKeys,
 				problems,
@@ -5411,20 +5848,36 @@ defineCheck(
 		if (!S.scratchDir) throw new Error("scratch dir unknown");
 		const gitVersion = runGit(["--version"]);
 		if (gitVersion.status !== 0)
-			return {
-				note:
-					"git executable unavailable: " +
-					(gitVersion.stderr || gitVersion.status),
-				skip: true,
-			};
+			return opts.conformance
+				? {
+						evidence: { gitVersion },
+						note:
+							"git executable unavailable (conformance FAIL): " +
+							(gitVersion.stderr || gitVersion.status),
+						pass: false,
+					}
+				: {
+						note:
+							"git executable unavailable: " +
+							(gitVersion.stderr || gitVersion.status),
+						skip: true,
+					};
 		const rootCheck = runGit(["rev-parse", "--show-toplevel"]);
 		if (rootCheck.status !== 0)
-			return {
-				note:
-					"scratch workspace is not a git repository: " +
-					rootCheck.stderr,
-				skip: true,
-			};
+			return opts.conformance
+				? {
+						evidence: { rootCheck },
+						note:
+							"scratch workspace is not a git repository (conformance FAIL): " +
+							rootCheck.stderr,
+						pass: false,
+					}
+				: {
+						note:
+							"scratch workspace is not a git repository: " +
+							rootCheck.stderr,
+						skip: true,
+					};
 		const untrackedName = `.land-smoke-scm-${STAMP}-untracked.txt`;
 		const stagedName = `.land-smoke-scm-${STAMP}-staged.txt`;
 		const untrackedPath = path.join(S.scratchDir, untrackedName);
@@ -5526,6 +5979,69 @@ defineCheck(
 			if (resourceRows.length < expectedMin)
 				problems.push(
 					`resourceRowCountTooLow:${resourceRows.length}(expected>=${expectedMin})`,
+				);
+			// Exact row multiset against real `git status --porcelain=v1 -z
+			// --untracked-files=all`: every row is identified by basename+state
+			// (untracked/staged/modified), so missing, extra or duplicated rows fail.
+			const classifyGitState = (xy) => {
+				if (xy === "??") return "untracked";
+				if (xy[0] !== " " && xy[0] !== "?") return "staged";
+				if (/[MDRTA]/.test(xy[1] ?? "")) return "modified";
+				return "other";
+			};
+			const classifyDomState = (row) => {
+				const name = row.name || "";
+				let identity = [row.tooltip, row.aria]
+					.filter(Boolean)
+					.join(" ");
+				if (name) identity = identity.split(name).join(" ");
+				if (/Untracked/i.test(identity)) return "untracked";
+				if (
+					/Index (?:Added|Modified|Deleted|Renamed|Copied)|Staged/i.test(
+						identity,
+					)
+				)
+					return "staged";
+				if (
+					/Modified|Deleted|Renamed|Conflict|Index Modified/i.test(
+						identity,
+					)
+				)
+					return "modified";
+				return "other";
+			};
+			const expectedRowIdentity = (gt0.entries || [])
+				.map(
+					(entry) =>
+						`${String(entry.basename || "").toLowerCase()}|${classifyGitState(entry.xy)}`,
+				)
+				.sort();
+			const actualRowIdentity = resourceRows
+				.map(
+					(row) =>
+						`${String(row.name || "").toLowerCase()}|${classifyDomState(row)}`,
+				)
+				.sort();
+			const expectedRowCounts = {};
+			const actualRowCounts = {};
+			for (const key of expectedRowIdentity)
+				expectedRowCounts[key] = (expectedRowCounts[key] || 0) + 1;
+			for (const key of actualRowIdentity)
+				actualRowCounts[key] = (actualRowCounts[key] || 0) + 1;
+			const missingRowIdentity = Object.keys(expectedRowCounts).filter(
+				(key) =>
+					(actualRowCounts[key] || 0) < expectedRowCounts[key],
+			);
+			const extraRowIdentity = Object.keys(actualRowCounts).filter(
+				(key) => actualRowCounts[key] > (expectedRowCounts[key] || 0),
+			);
+			if (missingRowIdentity.length)
+				problems.push(
+					`domRowsMissingFromGitStatus:${missingRowIdentity.join(",")}`,
+				);
+			if (extraRowIdentity.length)
+				problems.push(
+					`domRowsExtraVsGitStatus:${extraRowIdentity.join(",")}`,
 				);
 			let editorOpened = false;
 			if (uRow) {
@@ -5642,6 +6158,12 @@ defineCheck(
 					fixture: { stagedName, untrackedName },
 					groundTruth: gt0.entries,
 					problems,
+					rowMultiset: {
+						actualRowCounts,
+						expectedRowCounts,
+						extraRowIdentity,
+						missingRowIdentity,
+					},
 					resourceRows: resourceRows.map((r) => ({
 						actions: (r.actions || []).map((a) => a.label),
 						name: r.name,
@@ -5686,6 +6208,7 @@ defineCheck(
 	"Integrated terminal creates a PowerShell instance and echoes a command",
 	async () => {
 		const before = await terminalInstances();
+		const domBefore = await cdp.evalFn(pfTerminalDom);
 		const beforeIDs = new Set(before.map((i) => i.id));
 		const marker = `LAND_SMOKE_TERMINAL_${Date.now().toString(36)}`;
 		const created = await repl.ui(
@@ -5745,6 +6268,15 @@ defineCheck(
 				)
 			: { ok: false, value: null };
 		const v = seen.value || {};
+		const markerEvidence = v.markerEvidence || null;
+		const markerOccurrencesExact = markerEvidence?.markerOccurrences === 2;
+		const freshPrompt = markerEvidence?.freshPromptAfterOutput === true;
+		const wrappersDelta =
+			(dom0.wrappers ?? 0) - (domBefore.wrappers ?? 0);
+		const xtermsDelta = (dom0.xterms ?? 0) - (domBefore.xterms ?? 0);
+		const domStableAfterOutput =
+			(v.dom?.wrappers ?? dom0.wrappers) === dom0.wrappers &&
+			(v.dom?.xterms ?? dom0.xterms) === dom0.xterms;
 		const pass =
 			created.ok &&
 			inst.ok &&
@@ -5753,7 +6285,12 @@ defineCheck(
 			!!ours.title &&
 			dom0.xterms > 0 &&
 			sent &&
-			!!seen.ok;
+			!!seen.ok &&
+			wrappersDelta === 1 &&
+			xtermsDelta === 1 &&
+			domStableAfterOutput &&
+			markerOccurrencesExact &&
+			freshPrompt;
 		return {
 			dependsOn: [
 				"localPty createProcess/start, TerminalRouter output flow, Sky terminal bridge",
@@ -5763,9 +6300,16 @@ defineCheck(
 				bufferAfter: v.buffer || null,
 				bufferBefore: dom0.rows,
 				createdReply: created,
+				domBefore: {
+					wrappers: domBefore.wrappers,
+					xterms: domBefore.xterms,
+				},
 				domRowsAfter: (v.dom?.rows || []).slice(-6),
+				domStableAfterOutput,
+				freshPrompt,
 				instance: ours,
-				markerEvidence: v.markerEvidence || null,
+				markerEvidence,
+				markerOccurrencesExact,
 				markerPollMilliseconds: 20000,
 				markerSeen: !!seen.ok,
 				markerWaitedMs: seen.waitedMs ?? null,
@@ -5775,6 +6319,8 @@ defineCheck(
 					wrappers: dom0.wrappers,
 					xterms: dom0.xterms,
 				},
+				wrappersDelta,
+				xtermsDelta,
 			},
 			owner: "terminal / Sky-Mountain pty bridge",
 			pass,
@@ -5960,20 +6506,33 @@ defineCheck(
 			? r.apiTasks.map((t) => t.label).filter(Boolean)
 			: [];
 		const mapLabels = (r.tasks || []).map((t) => t.label).filter(Boolean);
+		const duplicateLabelsOf = (values) => [
+			...new Set(
+				values.filter((value, index) => values.indexOf(value) !== index),
+			),
+		];
+		const apiDuplicates = duplicateLabelsOf(apiLabels);
 		const labels = [...new Set([...apiLabels, ...mapLabels])];
+		const missingDiskLabels = disk.filter((label) => !labels.includes(label));
+		const extraLabels = apiLabels.filter((label) => !disk.includes(label));
 		const pass =
 			!r.timedOut &&
 			!r.noService &&
 			disk.length > 0 &&
-			disk.every((l) => labels.includes(l));
+			missingDiskLabels.length === 0 &&
+			extraLabels.length === 0 &&
+			apiDuplicates.length === 0;
 		return {
 			dependsOn: [
 				"TaskService workspace task resolution (task system registration)",
 			],
 			evidence: {
 				apiLabels,
+				apiDuplicates,
 				diskTaskLabels: disk,
+				extraLabels,
 				mapLabels,
+				missingDiskLabels,
 				resolvedLabels: labels,
 				serviceResult: r,
 			},
@@ -6063,6 +6622,9 @@ defineCheck(
 			(inst.value || []).find(
 				(i) => !before.some((b) => b.id === i.id),
 			) || null;
+		const freshInstances = (inst.value || []).filter(
+			(i) => !before.some((b) => b.id === i.id),
+		);
 		if (ours) {
 			S.createdTerminalIDs.add(ours.id);
 			if (ours.pid) S.createdTerminalPIDs.add(ours.pid);
@@ -6077,7 +6639,7 @@ defineCheck(
 						return {
 							buffer: buf.buffer,
 							domRows: (dom.rows || []).slice(-8),
-							passed: /All selected tests passed|PASS: JavaScript tests|pass \d+|tests \d+|# pass|✔|ok \d+/i.test(
+							passed: /All selected tests passed|PASS: JavaScript tests/i.test(
 								text,
 							),
 						};
@@ -6087,10 +6649,16 @@ defineCheck(
 					600,
 				)
 			: { ok: false, value: null };
-		const pass = reply.ok && !!ours && seen.ok;
+		const pass =
+			reply.ok && !!ours && freshInstances.length === 1 && seen.ok;
 		return {
 			dependsOn: ["task execution + task terminal + output"],
-			evidence: { instance: ours, output: seen.value || null, reply },
+			evidence: {
+				freshInstanceCount: freshInstances.length,
+				instance: ours,
+				output: seen.value || null,
+				reply,
+			},
 			owner: "tasks agent / task execution",
 			pass,
 		};
@@ -6111,6 +6679,14 @@ defineCheck(
 			4000,
 			200,
 		);
+		const toastCountAtShow = Array.isArray(vis.value) ? vis.value.length : 0;
+		const firstToast = Array.isArray(vis.value) ? vis.value[0] : null;
+		const accessible =
+			!!firstToast &&
+			typeof firstToast.role === "string" &&
+			firstToast.role.length > 0 &&
+			typeof firstToast.text === "string" &&
+			firstToast.text.includes(marker);
 		let dismissed = false,
 			clickInfo = null,
 			buttonInfo = null;
@@ -6146,14 +6722,22 @@ defineCheck(
 		await cdp.evalFn(pfNotificationCleanup);
 		return {
 			evidence: {
+				accessible,
 				clicked: clickInfo,
 				closeButtonAfterHover: buttonInfo,
 				dismissed,
 				marker,
 				shown,
+				toastCountAtShow,
 				toastRect: vis.value?.[0]?.rect || null,
+				toast: firstToast,
 			},
-			pass: shown.called && vis.ok && dismissed,
+			pass:
+				shown.called &&
+				vis.ok &&
+				toastCountAtShow === 1 &&
+				accessible &&
+				dismissed,
 		};
 	},
 	{ owner: "Notification service / workbench toasts" },
@@ -6188,6 +6772,9 @@ defineCheck(
 			250,
 		);
 		const p = r.value || {};
+		const hasRealOutputText =
+			typeof p.output?.text === "string" &&
+			p.output.text.trim().length > 0;
 		if (!wasVisible) {
 			try {
 				await repl.ui("workbench.action.closePanel", undefined, 8000);
@@ -6196,12 +6783,13 @@ defineCheck(
 		}
 		return {
 			evidence: {
+				hasRealOutputText,
 				output: p.output || null,
 				panelClass: p.panelClass,
 				panelWasVisibleBefore: wasVisible,
 				reply,
 			},
-			pass: reply.ok && r.ok,
+			pass: reply.ok && r.ok && hasRealOutputText,
 		};
 	},
 	{ owner: "panel / Output view" },
@@ -6236,6 +6824,16 @@ defineCheck(
 			250,
 		);
 		const p = r.value || {};
+		const diagnosticsPassed =
+			results.find((x) => x.id === "lsp.diagnostics")?.status ===
+			"PASS";
+		const hasRealProblemsText =
+			typeof p.markers?.text === "string" &&
+			p.markers.text.trim().length > 0;
+		const hasProblemRows = (p.markers?.rows ?? 0) > 0;
+		const problemsContentOk =
+			hasRealProblemsText &&
+			(!diagnosticsPassed || hasProblemRows);
 		if (!wasVisible) {
 			try {
 				await repl.ui("workbench.action.closePanel", undefined, 8000);
@@ -6244,12 +6842,15 @@ defineCheck(
 		}
 		return {
 			evidence: {
+				diagnosticsPassed,
+				hasProblemRows,
+				hasRealProblemsText,
 				markers: p.markers || null,
 				panelClass: p.panelClass,
 				panelWasVisibleBefore: wasVisible,
 				reply,
 			},
-			pass: reply.ok && r.ok,
+			pass: reply.ok && r.ok && problemsContentOk,
 		};
 	},
 	{ owner: "panel / Problems view" },
@@ -6292,13 +6893,11 @@ defineCheck(
 		const readme = path.join(S.scratchDir, "README.md");
 		await openFileViaCommand(readme, true);
 		await sleep(700);
-		const prettierExtDir = path.join(
-			os.homedir(),
-			".fiddee",
-			"extensions",
-			"esbenp.prettier-vscode",
-		);
-		const expectPrettier = fs.existsSync(prettierExtDir);
+		// Resolve the versioned real extension by installed manifest; the old
+		// unversioned path check silently expected 0 Prettier items on this host.
+		const prettierExpectation = evaluatePrettierExpectation();
+		const expectPrettier = prettierExpectation.expectPrettier;
+		const prettierExtDir = prettierExpectation.evidence.directory;
 		const waited = await poll(
 			async () => cdp.evalFn(pfStatusbarContract),
 			(s) =>
@@ -6320,12 +6919,6 @@ defineCheck(
 			);
 		for (const d of s.duplicateIds || [])
 			problems.push(`duplicateStatusbarId:${d.id}=${d.count}`);
-		for (const d of s.duplicateAriaLabels || [])
-			problems.push(`duplicateStatusbarAriaLabel:${d.value}`);
-		for (const d of s.duplicateTitles || [])
-			problems.push(`duplicateStatusbarTitle:${d.value}`);
-		for (const d of s.duplicateTexts || [])
-			problems.push(`duplicateStatusbarText:${d.value}`);
 		const byId = {};
 		for (const it of s.items || [])
 			if (it.id && !byId[it.id]) byId[it.id] = it;
@@ -6372,16 +6965,14 @@ defineCheck(
 		if (!(sem.scm1.aria || sem.scm1.text || sem.scm1.codicon))
 			problems.push("scmStatusItem1Empty");
 		const prettierCount = (s.prettierItems || []).length;
-		const expectedPrettier = expectPrettier ? 1 : 0;
-		if (prettierCount !== expectedPrettier)
+		if (prettierExpectation.failed) {
 			problems.push(
-				`prettierStatusItems=${prettierCount}(expected ${expectedPrettier})`,
+				`prettierExpectationFailed:${prettierExpectation.reason}`,
 			);
-		for (const p of s.prettierItems || []) {
-			if (!p.id) problems.push("prettierItemMissingId");
-			if (!p.visible) problems.push("prettierItemNotVisible");
-			if (!(p.ariaLabel || p.title || p.text))
-				problems.push("prettierItemNoLabelOrText");
+		}
+		const prettierGate = evaluatePrettierStatusGate(s, expectPrettier);
+		for (const problem of prettierGate.problems) {
+			if (!problems.includes(problem)) problems.push(problem);
 		}
 		return {
 			dependsOn: [
@@ -6389,8 +6980,18 @@ defineCheck(
 			],
 			evidence: {
 				expectPrettier,
+				mode: prettierExpectation.mode,
 				prettierCount,
 				prettierExtDir,
+				prettierExpectation: {
+					candidates: prettierExpectation.evidence.candidates,
+					failed: prettierExpectation.failed,
+					mode: prettierExpectation.mode,
+					reason: prettierExpectation.reason,
+					selected: prettierExpectation.evidence.selected,
+					skip: prettierExpectation.skip,
+				},
+				prettierGate,
 				prettierItems: s.prettierItems,
 				problems,
 				semantics: sem,
@@ -6491,6 +7092,9 @@ defineCheck(
 			350,
 		);
 		const dlg = found.ok ? found.value.dialogs[0] : null;
+		const dialogCountAtShow = found.ok
+			? found.value.dialogs.length
+			: 0;
 		const click = dlg ? dialogHelper("click", title, 1) : null;
 		const ledger = await poll(
 			async () => repl.snap("alerts", 8000),
@@ -6508,15 +7112,20 @@ defineCheck(
 			5000,
 			300,
 		);
-		const finalRec = ledger.ok
-			? (ledger.value.json.alerts || []).find((a) => a.id === rec.id)
-			: null;
+		const allAlerts = ledger.ok ? ledger.value.json.alerts || [] : [];
+		const matchingAlerts = allAlerts.filter(
+			(a) => a.id === rec.id || a.title === title,
+		);
+		const finalRec = matchingAlerts.find((a) => a.id === rec.id) ?? null;
+		const ledgerCountForRequest = matchingAlerts.length;
 		const pass =
 			!!dlg &&
+			dialogCountAtShow === 1 &&
 			!!click &&
 			click.json &&
 			click.json.clicked === true &&
 			gone.ok &&
+			ledgerCountForRequest === 1 &&
 			!!finalRec &&
 			finalRec.status === "answered" &&
 			finalRec.response === 0;
@@ -6533,7 +7142,9 @@ defineCheck(
 				alertID: rec.id,
 				click,
 				dialog: dlg,
+				dialogCountAtShow,
 				dialogGone: gone.ok,
+				ledgerCountForRequest,
 				ledgerRecord: finalRec,
 				title,
 			},
@@ -6542,6 +7153,86 @@ defineCheck(
 		};
 	},
 	{ owner: "Mountain native dialogs / REPL alert" },
+);
+
+defineCheck(
+	"package.binding",
+	"harness",
+	"Evidence is bound to the packaged executable SHA-256 and attached REPL PID when expectations are supplied",
+	async () => {
+		const candidatePaths = [];
+		if (opts.packageDirectory) {
+			candidatePaths.push(
+				path.join(opts.packageDirectory, "app", "Mountain.exe"),
+				path.join(opts.packageDirectory, "Mountain.exe"),
+			);
+		}
+		for (const key of [
+			"executablePath",
+			"exePath",
+			"processPath",
+			"exe",
+			"executable",
+		]) {
+			if (typeof S.readyState?.[key] === "string")
+				candidatePaths.push(S.readyState[key]);
+		}
+		const executablePath =
+			candidatePaths.find(
+				(candidate) => candidate && fs.existsSync(candidate),
+			) ??
+			candidatePaths[0] ??
+			null;
+		let executableSHA256 = null;
+		let executableHashError = null;
+		try {
+			if (executablePath && fs.existsSync(executablePath)) {
+				executableSHA256 = crypto
+					.createHash("sha256")
+					.update(fs.readFileSync(executablePath))
+					.digest("hex")
+					.toUpperCase();
+			}
+		} catch (error) {
+			executableHashError = String(error?.message ?? error);
+		}
+		const processID = S.replPID ?? null;
+		const problems = [];
+		if (opts.expectPackageSHA256) {
+			if (!executableSHA256) problems.push("executableSHA256Unavailable");
+			else if (executableSHA256 !== opts.expectPackageSHA256) {
+				problems.push(
+					`executableSHA256Mismatch:${executableSHA256}!=${opts.expectPackageSHA256}`,
+				);
+			}
+		}
+		if (
+			Number.isFinite(opts.expectProcessID) &&
+			processID !== opts.expectProcessID
+		) {
+			problems.push(
+				`processIDMismatch:${processID}!=${opts.expectProcessID}`,
+			);
+		}
+		return {
+			evidence: {
+				adapterKind: "attached-diagnostic",
+				executableHashError,
+				executablePath,
+				executableSHA256,
+				expectPackageSHA256: opts.expectPackageSHA256,
+				expectProcessID: Number.isFinite(opts.expectProcessID)
+					? opts.expectProcessID
+					: null,
+				launchExecuted: false,
+				processID,
+				problems,
+			},
+			owner: "packaged verification harness",
+			pass: problems.length === 0,
+		};
+	},
+	{ owner: "packaged verification harness", quick: true },
 );
 
 defineCheck(
@@ -7105,8 +7796,17 @@ async function main() {
 		mode: opts.quick ? "quick" : "full",
 		options: {
 			cdpPort: opts.cdpPort,
+			conformance: opts.conformance === true,
+			expectPackageSHA256: opts.expectPackageSHA256,
+			expectProcessID: Number.isFinite(opts.expectProcessID)
+				? opts.expectProcessID
+				: null,
+			extensionRoot: opts.extensionRoot,
 			noAlert: opts.noAlert,
+			packageDirectory: opts.packageDirectory,
 			port: opts.port,
+			prettierMode: effectivePrettierMode(),
+			profile: opts.profile,
 			timeoutMs: opts.timeout,
 		},
 		results,
@@ -7115,6 +7815,8 @@ async function main() {
 			.filter((r) => r.status === "SKIP")
 			.map((r) => ({ id: r.id, note: r.note })),
 		startedAt,
+		binding:
+			results.find((r) => r.id === "package.binding")?.evidence ?? null,
 		target: {
 			cdp: cdp
 				? { port: opts.cdpPort, target: S.cdpTarget }

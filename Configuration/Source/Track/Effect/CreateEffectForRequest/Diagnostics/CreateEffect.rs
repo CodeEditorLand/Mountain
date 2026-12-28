@@ -11,16 +11,16 @@
 //!   ...]`) to Cocoon for the changed URIs, with the post-update full marker
 //!   DTOs from state (severity, 1-based range, message, source, code, tags,
 //!   relatedInformation and origin are preserved). This is the Mountain-native
-//!   task problem-matcher path; ext-host `$changeMany`/`$clear` are owned by the
-//!   stock renderer `MainThreadDiagnostics` and no longer reach Mountain. The
-//!   fan-out reads every owner's markers for the changed URIs and omits markers
-//!   whose origin is the reporting ext host, mirroring vanilla
-//!   `MainThreadDiagnostics`'s origin filter.
-//!   `Diagnostic.Clear` snapshots the owner's prior URIs before clearing and
-//!   sends an `entries` pair for every one of them (the remaining markers from
-//!   other owners, or an empty array when none remain), so Cocoon's
-//!   `ExtHostDiagnostics.$acceptMarkersChange` deletes or refreshes each mirror
-//!   entry and fires `onDidChangeDiagnostics` once per changed URI.
+//!   task problem-matcher path; ext-host `$changeMany`/`$clear` are owned by
+//!   the stock renderer `MainThreadDiagnostics` and no longer reach Mountain.
+//!   The fan-out reads every owner's markers for the changed URIs and omits
+//!   markers whose origin is the reporting ext host, mirroring vanilla
+//!   `MainThreadDiagnostics`'s origin filter. `Diagnostic.Clear` snapshots the
+//!   owner's prior URIs before clearing and sends an `entries` pair for every
+//!   one of them (the remaining markers from other owners, or an empty array
+//!   when none remain), so Cocoon's `ExtHostDiagnostics.$acceptMarkersChange`
+//!   deletes or refreshes each mirror entry and fires `onDidChangeDiagnostics`
+//!   once per changed URI.
 //! - Cocoon's `Protocol/Reverse` maps both the legacy
 //!   `$acceptDiagnosticsChanged` payload and the vanilla workbench
 //!   `$acceptMarkersChange` payload (`[[uriComponents, markers], ...]`) to

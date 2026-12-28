@@ -9,8 +9,10 @@
 //!   `ExtHostPower$onWillShutdown` through
 //!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime,
 //!   and starts graceful shutdown on `RunEvent::ExitRequested`; after the
-//!   runtime and scheduler stop it releases every owned child process lease
-//!   through `Hosted::Platform::Process::Registry::Release_All` before
+//!   runtime and scheduler stop it stops every supervised child in declared
+//!   shutdown order through `Hosted::Platform::Process::Supervisor::Stop_All`
+//!   (Air -> Cocoon -> server), then releases any remaining owned lease through
+//!   `Hosted::Platform::Process::Registry::Release_All` before
 //!   `Shutdown::Exit::Fn`. `RunEvent::Exit` is the non-graceful fallback and
 //!   also releases every owned lease; the shared panic hook installed by
 //!   `Hosted::Platform::Process::Install_Exit_Hook` releases them before a
@@ -154,15 +156,20 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 					let _ = SchedulerShutdown(SchedulerHandle).await;
 
-					// Release every owned child process lease: closing the
-					// Windows kill-on-close job handles (or terminating Unix
-					// process groups) reaps Air, any Cocoon stragglers and the
-					// vanilla server before the process exits.
+					// Stop every supervised child in declared shutdown order
+					// (Air -> Cocoon -> server), then release any remaining
+					// owned lease: closing the Windows kill-on-close job
+					// handles (or terminating Unix process groups) reaps Air,
+					// any Cocoon stragglers and the vanilla server before the
+					// process exits.
+					let Stopped = Hosted::Platform::Process::Supervisor::Stop_All().await;
+
 					let Released = Hosted::Platform::Process::Registry::Release_All();
 
 					dev_log!(
 						"lifecycle",
-						"[Lifecycle] [Shutdown] Released {} owned child process lease(s).",
+						"[Lifecycle] [Shutdown] Stopped {} supervised child process(es); released {} remaining owned lease(s).",
+						Stopped,
 						Released
 					);
 

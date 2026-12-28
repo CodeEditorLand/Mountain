@@ -5,11 +5,11 @@
 //! - `Fn() -> String`: renders the one generated TypeScript projection
 //!   `Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts`, consumed
 //!   through `@codeeditorland/common/Generated/EnvironmentDescriptor.js`, from
-//!   `Schema::{Const, Fields}` and
-//!   `Common::Profile::Layout::{Storage, Table::Resources}`: the typed
-//!   `LandEnvironmentDescriptor` interface, the ordered wire keys, the
-//!   `ProjectEnvironmentDescriptor` decoder, the degraded descriptor builder,
-//!   and the default-profile identity, directories and resources.
+//!   `Schema::{Const, Fields}` and `Common::Profile::Layout::{Storage,
+//!   Table::Resources}`: the typed `LandEnvironmentDescriptor` interface, the
+//!   ordered wire keys, the `ProjectEnvironmentDescriptor` decoder, the
+//!   degraded descriptor builder, and the default-profile identity, directories
+//!   and resources.
 //! - `MUST` derive every emitted field, key, kind and profile layout row from
 //!   the Rust owners, never from a second hand table (mechanism:
 //!   `Schema::Fields`, `Storage::*::Const`, `Table::Resources::Const`).

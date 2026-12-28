@@ -31,8 +31,7 @@ pub(crate) fn Fn(
 	// 1) Tauri bundled resource:
 	//    Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js
 	if let Ok(P) = path_resolver.resolve(
-		super::super::Contract::CocoonBundleProbe::Const
-			.trim_start_matches("../"),
+		super::super::Contract::CocoonBundleProbe::Const,
 		BaseDirectory::Resource,
 	) {
 		Candidates.push(P);
@@ -45,33 +44,31 @@ pub(crate) fn Fn(
 	//    Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js
 	if let Ok(Exe) = std::env::current_exe() {
 		if let Some(Dir) = Exe.parent() {
-			Candidates.push(Dir.join(
-				"../../../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.\
-				 js",
-			));
+			Candidates.push(
+				Dir.join("../../../")
+					.join(crate::ResourcePath::Tauri::Cocoon_Main_Script),
+			);
 
-			Candidates.push(Dir.join(
-				"../Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/\
-				 Main.js",
-			));
+			Candidates.push(
+				Dir.join(crate::ResourcePath::Resource_Root)
+					.join(crate::ResourcePath::Tauri::Cocoon_Main_Script),
+			);
 		}
 	}
 
 	// 3) CWD-relative (Land root or Mountain root).
 	if let Ok(CWD) = std::env::current_dir() {
-		Candidates.push(CWD.join(
-			"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
-		));
-
 		Candidates.push(
-			CWD.join(
-				"../Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js",
-			),
+			CWD.join("Element")
+				.join(crate::ResourcePath::Tauri::Cocoon_Main_Script),
 		);
 
 		Candidates.push(
-			CWD.join("Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js"),
+			CWD.join("..").join(crate::ResourcePath::Tauri::Cocoon_Main_Script),
 		);
+
+		Candidates
+			.push(CWD.join(crate::ResourcePath::Tauri::Cocoon_Main_Script));
 	}
 
 	// Tauri's resource resolver returns an extended-length `\\?\D:\...`

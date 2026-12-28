@@ -26,8 +26,11 @@
 //! - Only observes; it never executes a handler or retries a failed request.
 //! - `null` is a legitimate success for void methods, so it is rewritten only
 //!   for methods classified `Unknown` or `Gap`.
+//! - The result bytes are inspected through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; non-UTF-8, malformed, oversized or
+//!   boundary-rejected results are treated as non-null (the previous
+//!   `unwrap_or(false)` fallback).
 
-use serde_json::Value;
 use tonic::{Response, Status};
 use Vine::Generated::GenericResponse;
 
@@ -88,11 +91,16 @@ pub fn Finish(
 		);
 	}
 
-	if serde_json::from_slice::<Value>(&inner.result)
-		.map(|value| value.is_null())
-		.unwrap_or(false)
-		&& matches!(classification.kind, Kind::Unknown | Kind::Gap)
-	{
+	let Is_Null = std::str::from_utf8(&inner.result)
+		.ok()
+		.and_then(|Text| {
+			let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+			Hosted::Boundary::Decode::Fn(Text, &Limit).ok()
+		})
+		.is_some_and(|value| value.is_null());
+
+	if Is_Null && matches!(classification.kind, Kind::Unknown | Kind::Gap) {
 		let outcome = if classification.kind == Kind::Gap {
 			Outcome::Gap
 		} else {

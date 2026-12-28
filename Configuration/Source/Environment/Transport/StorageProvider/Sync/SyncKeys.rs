@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeys: leaf
 
-/// Returns the sync-key registry, initialising it on first use.
-pub(crate) fn Fn() -> &'static Mutex<HashMap<String, Vec<String>>> {
-	SyncKeyRegistry.get_or_init(|| Mutex::new(HashMap::new()))
+/// Returns the session-scoped sync-key registry.
+pub(crate) fn Fn() -> &'static Hosted::SessionScope<String, Vec<String>> {
+	&SyncKeyRegistry
 }
 
 use std::{

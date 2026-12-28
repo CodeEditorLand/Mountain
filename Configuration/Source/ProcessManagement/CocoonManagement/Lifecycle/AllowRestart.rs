@@ -2,20 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: re-enables automatic restarts after a close whose notification
-//!   failed; resets the restart count and clears suppression and force flags.
+//! - `Fn()`: delegates to
+//!   `Hosted::Platform::Process::Supervisor::Allow_Restart("cocoon")`, which
+//!   re-enables automatic restarts after a close whose notification failed:
+//!   resets the restart budget and clears suppression and the one-shot force
+//!   flag.
 //!
 //! ## Limits
 //!
-//! - Does not spawn a child by itself.
+//! - Does not spawn a child by itself; the next `InitializeCocoon` /
+//!   `LaunchAndManageCocoonSideCar` call spawns through the supervisor.
 
 /// Re-enables automatic restarts after a close whose notification failed.
 pub async fn Fn() {
-	let mut state = super::super::super::State::CocoonState::Const.lock().await;
-
-	state.RestartCount = 0;
-
-	state.RestartSuppressed = false;
-
-	state.ForceRestart = false;
+	Hosted::Platform::Process::Supervisor::Allow_Restart("cocoon");
 }

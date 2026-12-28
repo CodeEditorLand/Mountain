@@ -129,6 +129,14 @@ impl StateHandle {
 			.unwrap_or(0)
 	}
 
+	/// Resets the provider-handle counter to `1` through the owning actor and
+	/// awaits the reply.
+	pub async fn ResetProviderHandle(&self) {
+		let _ = self
+			.Send(|reply| StateCommand::ResetProviderHandle { reply })
+			.await;
+	}
+
 	/// Returns the state actor handle, starting the actor on first use.
 	async fn Actor(&self) -> &ReactorHandle<StateCommand> {
 		self.Actor

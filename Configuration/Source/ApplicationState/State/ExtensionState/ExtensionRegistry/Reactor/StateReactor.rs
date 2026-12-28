@@ -119,6 +119,12 @@ impl Reactor for StateReactor {
 
 				let _ = reply.send(current);
 			},
+
+			StateCommand::ResetProviderHandle { reply } => {
+				self.NextProviderHandle = 1;
+
+				let _ = reply.send(());
+			},
 		}
 	}
 }

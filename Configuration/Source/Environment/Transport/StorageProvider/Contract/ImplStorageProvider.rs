@@ -850,13 +850,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let RegistryKey = SyncRegistryKey(IsGlobalScope, &ExtensionID);
 
-		let mut Guard = match SyncKeys().lock() {
-			Ok(Guard) => Guard,
-
-			Err(Error) => Error.into_inner(),
-		};
-
-		let _ = Guard.insert(RegistryKey, Validated);
+		let _ = SyncKeys().Insert(RegistryKey, Validated);
 
 		Ok(())
 	}

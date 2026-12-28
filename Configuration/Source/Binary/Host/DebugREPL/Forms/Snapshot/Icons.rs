@@ -34,8 +34,12 @@
 //! - Extension icons are manifest paths, not file contents; the renderer
 //!   resolves them.
 
-/// Default bounded wait for the icon snapshot, in milliseconds.
-pub const DefaultTimeout:u64 = 5000;
+/// Default bounded wait for the icon snapshot, in milliseconds, from the
+/// authored `DebugREPL.Snapshot` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
+		"DebugREPL.Snapshot",
+	);
 
 /// The WebView expression that collects codicon font, DOM and asset facts.
 pub fn Script() -> &'static str {

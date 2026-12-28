@@ -9,7 +9,10 @@
 /// empty slice. The name is validated against the generated
 /// `Common::Generated::TelemetrySchema::Event` table before emission, so an
 /// unknown event is refused. Usage:
-/// `otel_span!(Common::Generated::TelemetrySchema::Event::MountainTileDispatch.Id(), Start, &[(Common::Generated::TelemetrySchema::OTelAttributes::TileSurface, Surface)]);`
+/// `otel_span!(Common::Generated::TelemetrySchema::Event::MountainTileDispatch.
+/// Id(), Start,
+/// &[(Common::Generated::TelemetrySchema::OTelAttributes::TileSurface,
+/// Surface)]);`
 #[macro_export]
 macro_rules! otel_span {
 	($Name:expr, $Start:expr, $Attrs:expr) => {{

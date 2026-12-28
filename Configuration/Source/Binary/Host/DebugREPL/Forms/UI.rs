@@ -44,8 +44,10 @@
 //!   `__CEL_WORKBENCH__`) answers `unavailable`; retry after the workbench is
 //!   interactive.
 
-/// Default bounded wait for one command, in milliseconds.
-pub const DefaultTimeout:u64 = 15_000;
+/// Default bounded wait for one command, in milliseconds, from the authored
+/// `DebugREPL.UI` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds("DebugREPL.UI");
 
 /// Parses a `ui` request into `(command, args, timeout_ms)`.
 pub fn Parse(

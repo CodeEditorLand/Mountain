@@ -19,6 +19,10 @@
 //!   params_json)`), forwards the message and optional items to
 //!   `Service.Environment.ShowMessage` with `Severity::Enum::Info` and returns
 //!   `success: true`.
+//! - Decodes the tile instruction through `Hosted::Boundary::Decode::Fn` with
+//!   the shared default bounds; a malformed, empty or boundary-rejected
+//!   instruction becomes `null` (explicit typed default policy), preserving the
+//!   previous `unwrap_or(Value::Null)` fallback.
 //! - `MUST NOT` fail on a provider error: the `ShowMessage` result is discarded
 //!   with `let _ =` (mechanism: ignored `Result`).
 //!
@@ -60,8 +64,11 @@ pub async fn Fn(
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
+	let Limit = Hosted::Boundary::Limit::Default::Fn();
+
 	let Parsed:serde_json::Value =
-		serde_json::from_str(&Instruction).unwrap_or(serde_json::Value::Null);
+		Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+			.unwrap_or(serde_json::Value::Null);
 
 	let Message = Parsed
 		.get("message")

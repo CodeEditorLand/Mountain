@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<u16>`: reads `CdpPort`; unset defaults to 9222 in debug
+//! - `Fn() -> Option<u16>`: reads `CdpPort`; unset defaults to
+//!   `Common::Generated::Endpoint::WebView2CDP_DefaultPort` (9222) in debug
 //!   builds and disables CDP in release builds, `0`/`off`/`false`/`disabled`/
-//!   `no` disables it, `1`/`on`/`true`/`yes` selects 9222, and a positive
-//!   numeric value selects that port.
+//!   `no` disables it, `1`/`on`/`true`/`yes` selects the generated default, and
+//!   a positive numeric value selects that port.
 //!
 //! ## Limits
 //!
@@ -59,4 +60,4 @@ fn Default_Port() -> Option<u16> {
 	if cfg!(debug_assertions) { Some(DefaultPort) } else { None }
 }
 
-const DefaultPort:u16 = 9222;
+const DefaultPort:u16 = Common::Generated::Endpoint::WebView2CDP_DefaultPort;

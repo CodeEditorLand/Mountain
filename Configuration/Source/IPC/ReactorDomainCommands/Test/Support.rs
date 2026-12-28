@@ -15,17 +15,5 @@
 
 /// Runs `Future` on the shared long-lived Tokio runtime.
 pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
-	static RUNTIME:OnceLock<tokio::runtime::Runtime> = OnceLock::new();
-
-	let Shared = RUNTIME.get_or_init(|| {
-		tokio::runtime::Builder::new_multi_thread()
-			.worker_threads(2)
-			.enable_all()
-			.build()
-			.expect("build shared ReactorDomainCommands test runtime")
-	});
-
-	Shared.block_on(Future)
+	Hosted::Execution::Runtime::Shared().block_on(Future)
 }
-
-use std::sync::OnceLock;

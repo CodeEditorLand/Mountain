@@ -1,31 +1,59 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Metadata::Record::Remove: Remove
+//!
+//! Removes the base entry and every profile-scoped entry for one extension id
+//! in one atomic load-modify-write transaction on the shared
+//! `Hosted::Persistence::Store` (`extension-metadata` schema). The mutation
+//! reports no change when the id was absent, so no write occurs then.
 
 /// Removes the persisted metadata for one extension id.
 pub fn Fn(ID:&str) {
-	let _Guard = Guard::Fn().lock();
+	let Store = match Open::Fn() {
+		Ok(Store) => Store,
 
-	let mut Entries = Load::Fn();
+		Err(Error) => {
+			dev_log!(
+				"extensions",
+				"warn: [ExtensionMetadata] failed to open {}: {}",
+				Path::Fn().display(),
+				Error
+			);
 
-	let Base = ID.to_lowercase();
+			return;
+		},
+	};
 
-	let Prefix = format!("{}@", Base);
+	if let Err(Error) = Store.Modify(|Entries| {
+		let mut Map_Entries:Map<String, Value> =
+			std::mem::take(Entries).into_iter().collect();
 
-	let Removed = Entries.remove(&Base).is_some();
+		let Base = ID.to_lowercase();
 
-	// A profile-scoped entry lives beside the base entry under
-	// `<id>@<profile location>`; uninstalling drops every scope for the id.
-	let Scoped:Vec<String> = Entries
-		.keys()
-		.filter(|Key| Key.starts_with(&Prefix))
-		.cloned()
-		.collect();
+		let Prefix = format!("{}@", Base);
 
-	for Key in &Scoped {
-		Entries.remove(Key);
-	}
+		let Removed = Map_Entries.remove(&Base).is_some();
 
-	if Removed || !Scoped.is_empty() {
-		Save::Fn(&Entries);
+		// A profile-scoped entry lives beside the base entry under
+		// `<id>@<profile location>`; uninstalling drops every scope for the id.
+		let Scoped:Vec<String> = Map_Entries
+			.keys()
+			.filter(|Key| Key.starts_with(&Prefix))
+			.cloned()
+			.collect();
+
+		for Key in &Scoped {
+			Map_Entries.remove(Key);
+		}
+
+		*Entries = Map_Entries.into_iter().collect();
+
+		((), Removed || !Scoped.is_empty())
+	}) {
+		dev_log!(
+			"extensions",
+			"warn: [ExtensionMetadata] failed to write {}: {}",
+			Path::Fn().display(),
+			Error
+		);
 	}
 }
 
@@ -36,6 +64,6 @@ use serde_json::{Map, Value, json};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	ExtensionManagement::Enablement::Metadata::Store::{Guard, Load, Save},
+	ExtensionManagement::Enablement::Metadata::Store::{Open, Path},
 	dev_log,
 };

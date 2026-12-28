@@ -6,7 +6,7 @@ pub(crate) fn Fn(ExtHostTerminalID:&str) -> Option<u64> {
 		return None;
 	}
 
-	ExtHostTerminalOwnerMap().read(&ExtHostTerminalID.to_string(), |_, ID| *ID)
+	ExtHostTerminalOwnerMap().Get(&ExtHostTerminalID.to_string())
 }
 
 use std::{

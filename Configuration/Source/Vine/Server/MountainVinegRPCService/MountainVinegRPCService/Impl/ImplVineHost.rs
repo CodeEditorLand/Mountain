@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Implements `Vine::Host::VineHost::Trait`: renderer emit, provider
-//!   registration, command registry, terminal creation, SCM registration and
-//!   language provider registration.
+//!   registration, command registry, terminal creation and language provider
+//!   registration.
 //! - `MUST` keep `RegisterLanguageProvider` selector/options shapes so
 //!   authentication, task, file-system and language provider registrations
 //!   survive the gRPC path.
@@ -216,116 +216,6 @@ impl Vine::Host::VineHost::Trait for Struct {
 				Environment.Require();
 
 			Provider.CreateTerminal(Options).await.ok()
-		})
-	}
-
-	fn RegisterSCMInRegistry(
-		&self,
-
-		Handle:u32,
-
-		SCMID:&str,
-
-		Label:&str,
-
-		_ExtID:&str,
-	) {
-		let DTO = Provider::Struct {
-			AcceptInputCommand:None,
-
-			CommitTemplate:None,
-
-			Count:None,
-
-			Handle,
-
-			IconPath:None,
-
-			Identifier:SCMID.to_string(),
-
-			InputBox:None,
-
-			InputBoxDocumentURI:None,
-
-			Label:Label.to_string(),
-
-			ParentHandle:None,
-
-			RootURI:None,
-		};
-
-		#[cfg(not(feature = "ReactorDiagnostics"))]
-		let _ = self
-			.RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementProviders
-			.insert(u64::from(Handle), DTO);
-
-		#[cfg(feature = "ReactorDiagnostics")]
-		{
-			// The Vine host trait method is synchronous, while the reactor
-			// `InsertProvider` writer is async. Register on the application
-			// runtime so the gRPC notification path never blocks a worker on
-			// the actor's reply.
-			let RunTime = self.RunTime.clone();
-
-			tauri::async_runtime::spawn(async move {
-				RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Markers
-					.Handle
-					.InsertProvider(u64::from(Handle), DTO)
-					.await;
-			});
-		}
-
-		use Common::SourceControlManagement::DTO::Provider;
-	}
-
-	fn CreateSourceControl<'a>(
-		&'a self,
-
-		Payload:serde_json::Value,
-	) -> futures::future::BoxFuture<'a, ()> {
-		let Environment = self.RunTime.Environment.clone();
-
-		use Common::{
-			Environment::Requires::Trait as _,
-			SourceControlManagement,
-		};
-
-		Box::pin(async move {
-			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
-				Environment.Require();
-
-			let _ = Provider.CreateSourceControl(Payload).await;
-		})
-	}
-
-	fn UpdateSourceControlGroup<'a>(
-		&'a self,
-
-		SCMHandle:u32,
-
-		Payload:serde_json::Value,
-	) -> futures::future::BoxFuture<'a, ()> {
-		let Environment = self.RunTime.Environment.clone();
-
-		use Common::{
-			Environment::Requires::Trait as _,
-			SourceControlManagement,
-		};
-
-		Box::pin(async move {
-			let Provider:Arc<dyn SourceControlManagement::Provider::Trait> =
-				Environment.Require();
-
-			let _ = Provider.UpdateSourceControlGroup(SCMHandle, Payload).await;
 		})
 	}
 
@@ -585,46 +475,6 @@ impl Vine::Host::VineHost::Trait for Struct {
 		true
 	}
 
-	fn UpdateSCMGroupMarkers(
-		&self,
-
-		SCMHandle:u32,
-
-		GroupID:&str,
-
-		ResourceStates:&serde_json::Value,
-	) {
-		#[cfg(not(feature = "ReactorDiagnostics"))]
-		crate::Vine::Server::VineHostImpl::UpdateSCMGroupMarkers::Fn(
-			&self.RunTime,
-			SCMHandle,
-			GroupID,
-			ResourceStates,
-		);
-
-		#[cfg(feature = "ReactorDiagnostics")]
-		{
-			// The Vine host trait method is synchronous, while the reactor
-			// `SetGroupResources` writer is async. Persist on the application
-			// runtime so the gRPC notification path never blocks a worker on
-			// the actor's reply.
-			let RunTime = self.RunTime.clone();
-
-			let GroupID = GroupID.to_string();
-
-			let ResourceStates = ResourceStates.clone();
-
-			tauri::async_runtime::spawn(async move {
-				crate::Vine::Server::VineHostImpl::UpdateSCMGroupMarkers::Fn(
-					&RunTime,
-					SCMHandle,
-					&GroupID,
-					&ResourceStates,
-				)
-				.await;
-			});
-		}
-	}
 }
 
 use std::sync::Arc;

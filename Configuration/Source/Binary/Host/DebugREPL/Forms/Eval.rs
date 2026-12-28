@@ -51,8 +51,10 @@
 //!   ignored. The REPL client thread blocks for at most `timeout_ms`; other
 //!   clients are served concurrently.
 
-/// Default bounded wait for one eval result, in milliseconds.
-pub const DefaultTimeout:u64 = 5000;
+/// Default bounded wait for one eval result, in milliseconds, from the
+/// authored `DebugREPL.Eval` operation class.
+pub const DefaultTimeout:u64 =
+	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds("DebugREPL.Eval");
 
 /// Builds the WebView script for one eval request.
 pub fn Script(ID:u64, Port:u16, Js:&str) -> Result<String, Failure> {

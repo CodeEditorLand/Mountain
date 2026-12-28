@@ -6,12 +6,12 @@
 //!   write/rename of the user `settings.json`, computes the dotted keys whose
 //!   values differ between `PreviousText` and the current file and hands them
 //!   to the shared `PublishConfigurationChange::ReloadAndPublish` pipeline
-//!   (clears the settings parse cache, re-merges the live configuration,
-//!   emits `sky://configuration/changed` and sends Cocoon
-//!   `configuration.changed` with the full snapshot and changed keys) so the
-//!   extension host fires `onDidChangeConfiguration` (the CSS language server
-//!   re-reads `css.lint.*` and republishes diagnostics with the new severity).
-//!   Whole-file writes, renames and buffered descriptor saves all end here.
+//!   (clears the settings parse cache, re-merges the live configuration, emits
+//!   `sky://configuration/changed` and sends Cocoon `configuration.changed`
+//!   with the full snapshot and changed keys) so the extension host fires
+//!   `onDidChangeConfiguration` (the CSS language server re-reads `css.lint.*`
+//!   and republishes diagnostics with the new severity). Whole-file writes,
+//!   renames and buffered descriptor saves all end here.
 //! - Returns without notifying when the target text is unchanged, no key
 //!   changed, or the re-merge fails.
 //!

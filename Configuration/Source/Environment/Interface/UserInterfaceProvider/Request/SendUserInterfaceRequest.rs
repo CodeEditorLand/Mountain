@@ -29,11 +29,8 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 ) -> Result<Value, Error_Common::Enum> {
 	SendWithOrigin(
 		Environment,
-
 		EventName,
-
 		Payload,
-
 		Common::IPC::Origin::Origin::ExtHost,
 	)
 	.await
@@ -194,6 +191,7 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::time::{Duration, timeout};
+
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Types::UserInterfaceRequest::Struct as UserInterfaceRequest,
