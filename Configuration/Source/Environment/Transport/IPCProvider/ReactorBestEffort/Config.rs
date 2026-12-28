@@ -4,8 +4,10 @@
 //!
 //! - `per_sidecar_capacity` MUST be clamped to `1..=4096`; `gap_capacity` MUST
 //!   be clamped to `1..=1024`; `policy` MUST be a bounded `RetryPolicy`.
-//! - `Default` MUST be 256 jobs per sidecar, 64 gap entries, and a policy of 2
-//!   attempts with the authored `Rpc.ReactorBestEffort.Backoff` fixed backoff.
+//! - `Default` MUST be 256 jobs per sidecar, 64 gap entries, and a policy
+//!   whose attempt ceiling is the `Hosted::Backoff::Policy::Policy::Resolve`
+//!   `Interactive` class ceiling with the authored
+//!   `Rpc.ReactorBestEffort.Backoff` fixed backoff.
 //! - `from_env` MUST read `LAND_REACTOR_NOTIFY_CAPACITY` as an optional
 //!   positive `usize` override for `per_sidecar_capacity`, clamped by `new`; a
 //!   missing or unparseable value falls back to the default.
@@ -40,9 +42,6 @@ impl Config {
 
 	/// Default gap entries retained by the gap ring.
 	pub const DEFAULT_GAP_CAPACITY:usize = 64;
-
-	/// Default maximum delivery attempts per job.
-	pub const DEFAULT_MAX_ATTEMPTS:u32 = 2;
 
 	/// Default fixed backoff between delivery attempts, in milliseconds, from
 	/// the authored `Rpc.ReactorBestEffort.Backoff` operation class.
@@ -100,7 +99,10 @@ impl Default for Config {
 			Self::DEFAULT_PER_SIDECAR_CAPACITY,
 			Self::DEFAULT_GAP_CAPACITY,
 			RetryPolicy::with_backoff(
-				Self::DEFAULT_MAX_ATTEMPTS,
+				Hosted::Backoff::Policy::Policy::Resolve(
+					Hosted::Backoff::Policy::OperationClass::Interactive,
+				)
+				.MaxAttempts,
 				Duration::from_millis(Self::DEFAULT_BACKOFF_MILLISECONDS),
 			),
 		)

@@ -102,9 +102,9 @@
 impl Common::Environment::Values::Trait for MountainEnvironment {
 	/// Returns a stable digest of the host machine name.
 	async fn GetMachineID(&self) -> Result<String, Error_Common::Enum> {
-		let Host = std::env::var("COMPUTERNAME")
-			.or_else(|_| std::env::var("HOSTNAME"))
-			.unwrap_or_else(|_| "land".to_string());
+		let Host = Hosted::Environment::Read::String("COMPUTERNAME")
+			.or_else(|| Hosted::Environment::Read::String("HOSTNAME"))
+			.unwrap_or_else(|| "land".to_string());
 
 		let mut Hasher = DefaultHasher::new();
 
@@ -204,8 +204,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	async fn GetRemoteName(
 		&self,
 	) -> Result<Option<String>, Error_Common::Enum> {
-		Ok(std::env::var("VSCODE_REMOTE_NAME")
-			.ok()
+		Ok(Hosted::Environment::Read::String("VSCODE_REMOTE_NAME")
 			.filter(|Value| !Value.is_empty()))
 	}
 
@@ -216,8 +215,9 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 
 	/// Returns the current log level parsed from `RUST_LOG`.
 	async fn GetLogLevel(&self) -> Result<LogLevel, Error_Common::Enum> {
-		let Configured =
-			std::env::var("RUST_LOG").unwrap_or_default().to_lowercase();
+		let Configured = Hosted::Environment::Read::String("RUST_LOG")
+			.unwrap_or_default()
+			.to_lowercase();
 
 		Ok(if Configured.contains("trace") {
 			LogLevel::Trace

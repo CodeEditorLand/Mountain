@@ -337,32 +337,24 @@ fn Fn() {
 		);
 	}
 
-	// The generated ProviderType -> surface map matches the schema-derived
-	// feature map JSON and every mapped surface exists in all tables.
-	let FeatureJSON = JSON("Generated/Water/ILanguageFeaturesService.json");
+	// The generated ProviderType -> surface function is the typed feature map:
+	// every mapped surface exists in all tables and covers one schema field.
+	let Variants = crate::Support::Variants::Fn();
 
-	let FeatureObject = FeatureJSON.as_object().expect("feature map object");
+	assert_eq!(Variants.len(), 55, "ProviderType variant count");
 
-	assert_eq!(FeatureObject.len(), 32, "feature map entry count");
-
-	let FeatureFields:BBTreeSet<String> =
-		FeatureObject.keys().cloned().collect();
-
-	let FeatureSurfaces:BBTreeSet<String> = FeatureObject
-		.values()
-		.map(|Surface| Surface.as_str().expect("feature surface").to_string())
+	let FeatureSurfaces:BBTreeSet<String> = Variants
+		.iter()
+		.filter_map(|Variant| {
+			Generated::ILanguageFeaturesService(*Variant).map(str::to_string)
+		})
 		.collect();
 
 	assert_eq!(FeatureSurfaces.len(), 32, "feature map unique surface count");
 
 	assert!(
-		FeatureFields.is_subset(&Fields),
-		"feature map keys are schema fields"
-	);
-
-	assert!(
 		FeatureSurfaces.is_subset(&MethodSurfaces),
-		"feature map values are schema language surfaces"
+		"feature map surfaces are schema language surfaces"
 	);
 
 	for Surface in &FeatureSurfaces {
@@ -382,80 +374,26 @@ fn Fn() {
 		);
 	}
 
-	let UnmappedFields:BBTreeSet<String> =
-		Fields.difference(&FeatureFields).cloned().collect();
+	assert_eq!(
+		Fields.len(),
+		FeatureSurfaces.len(),
+		"unmapped schema field count"
+	);
 
-	assert_eq!(UnmappedFields.len(), 0, "unmapped schema field count");
-
-	assert!(!FeatureFields.contains("setNotebookTypeResolver"));
+	assert!(
+		!FeatureSurfaces
+			.iter()
+			.any(|Surface| Surface.contains("setNotebookTypeResolver")),
+		"setNotebookTypeResolver is an interface method, not a mapped provider"
+	);
 
 	// Every ProviderType::Enum variant either resolves to the exact schema
 	// surface or returns None; no variant invents a surface.
-	let Variants = [
-		ProviderType::Enum::Completion,
-		ProviderType::Enum::Hover,
-		ProviderType::Enum::SignatureHelp,
-		ProviderType::Enum::Definition,
-		ProviderType::Enum::TypeDefinition,
-		ProviderType::Enum::Implementation,
-		ProviderType::Enum::References,
-		ProviderType::Enum::DocumentHighlight,
-		ProviderType::Enum::DocumentSymbol,
-		ProviderType::Enum::WorkspaceSymbol,
-		ProviderType::Enum::CodeAction,
-		ProviderType::Enum::CodeLens,
-		ProviderType::Enum::DocumentFormatting,
-		ProviderType::Enum::DocumentRangeFormatting,
-		ProviderType::Enum::OnTypeFormatting,
-		ProviderType::Enum::Rename,
-		ProviderType::Enum::DocumentLink,
-		ProviderType::Enum::Color,
-		ProviderType::Enum::FoldingRange,
-		ProviderType::Enum::Declaration,
-		ProviderType::Enum::SelectionRange,
-		ProviderType::Enum::InlayHint,
-		ProviderType::Enum::CallHierarchy,
-		ProviderType::Enum::SemanticTokens,
-		ProviderType::Enum::LinkedEditingRange,
-		ProviderType::Enum::TypeHierarchy,
-		ProviderType::Enum::EvaluatableExpression,
-		ProviderType::Enum::InlineValues,
-		ProviderType::Enum::Task,
-		ProviderType::Enum::Authentication,
-		ProviderType::Enum::TreeView,
-		ProviderType::Enum::SourceControl,
-		ProviderType::Enum::DebugAdapter,
-		ProviderType::Enum::DebugConfiguration,
-		ProviderType::Enum::TextDocumentContent,
-		ProviderType::Enum::FileSystem,
-		ProviderType::Enum::URIHandler,
-		ProviderType::Enum::DocumentPasteEdit,
-		ProviderType::Enum::DocumentDropEdit,
-		ProviderType::Enum::NotebookSerializer,
-		ProviderType::Enum::TerminalProfile,
-		ProviderType::Enum::TerminalLink,
-		ProviderType::Enum::InlineCompletion,
-		ProviderType::Enum::FileDecoration,
-		ProviderType::Enum::ExternalURIOpener,
-		ProviderType::Enum::InlineEdit,
-		ProviderType::Enum::MappedEdits,
-		ProviderType::Enum::MultiDocumentHighlight,
-		ProviderType::Enum::NotebookContent,
-		ProviderType::Enum::RemoteAuthorityResolver,
-		ProviderType::Enum::ResourceLabelFormatter,
-		ProviderType::Enum::SCMResourceGroup,
-		ProviderType::Enum::DocumentRangeSemanticTokens,
-		ProviderType::Enum::NewSymbolNames,
-		ProviderType::Enum::StructuralDiff,
-	];
-
-	assert_eq!(Variants.len(), 55, "ProviderType variant count");
-
 	let mut MappedVariants:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut UnmappedVariants = 0usize;
 
-	for Variant in Variants {
+	for Variant in Variants.iter().copied() {
 		match Generated::ILanguageFeaturesService(Variant) {
 			Some(Surface) => {
 				assert!(
@@ -465,7 +403,7 @@ fn Fn() {
 
 				assert!(
 					FeatureSurfaces.contains(Surface),
-					"variant {Variant:?} surface {Surface} missing from feature JSON"
+					"variant {Variant:?} surface {Surface} missing from the typed feature map"
 				);
 
 				assert_eq!(
@@ -519,7 +457,7 @@ fn Fn() {
 
 	assert_eq!(
 		MappedVariants, FeatureSurfaces,
-		"generated function equals feature JSON"
+		"generated function equals the typed feature map"
 	);
 
 	assert_eq!(UnmappedVariants, 23, "unmapped variant count");

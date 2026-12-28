@@ -5,7 +5,8 @@
 //! - `Fn(<Raw>) -> PathBuf`: replaces a leading `~/` with `$HOME` and joins the
 //!   remainder; returns `PathBuf::from(Raw)` unchanged otherwise.
 //! - Refuses expansion when `Raw` lacks the `~/` prefix or `HOME` is unset
-//!   (mechanism: `match` on `strip_prefix` and `env::var`).
+//!   (mechanism: `match` on `strip_prefix` and
+//!   `Hosted::Environment::Typed::ReadHomeDirectory`).
 //!
 //! ## Limits
 //!
@@ -16,12 +17,12 @@
 pub fn Fn(Raw:&str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
-			match std::env::var("HOME") {
-				Ok(Home) => {
+			match Hosted::Environment::Typed::ReadHomeDirectory() {
+				Some(Home) => {
 					return PathBuf::from(Home).join(Stripped);
 				},
 
-				Err(_) => {},
+				None => {},
 			}
 		},
 

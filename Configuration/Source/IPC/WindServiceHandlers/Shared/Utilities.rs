@@ -13,7 +13,7 @@
 //! - Nothing at this level: declaration file; the children own their helpers.
 //! - `BufferBytes`, `JSONValueHelpers`, `MetadataEncoding` and `PathExtraction`
 //!   stay in this index because they are registered ARRT utility wires
-//!   (`HandlerRegistry.json` rows `utilities:bufferBytes`,
+//!   (`HandlerRegistry.rs` rows `utilities:bufferBytes`,
 //!   `utilities:jSONValueHelpers`, `utilities:metadataEncoding` and
 //!   `utilities:pathExtraction`); moving them to `VSCode` would drop those rows
 //!   when the registry is regenerated.

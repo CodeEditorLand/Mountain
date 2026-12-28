@@ -60,7 +60,7 @@ fn Fn() {
 		Some(374)
 	);
 
-	assert_eq!(Written["counts"]["generatedFiles"].as_u64(), Some(411));
+	assert_eq!(Written["counts"]["generatedFiles"].as_u64(), Some(410));
 
 	assert_eq!(Written["counts"]["generatedRsFiles"].as_u64(), Some(409));
 

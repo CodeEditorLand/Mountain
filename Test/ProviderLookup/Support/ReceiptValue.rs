@@ -10,7 +10,7 @@ pub fn Fn() -> Value {
 
 	let Shortcuts = JSON("Shortcuts.json");
 
-	let FeatureJSON = JSON("Generated/Water/ILanguageFeaturesService.json");
+	let Variants = crate::Support::Variants::Fn();
 
 	let Interfaces = Schema
 		.get("interfaces")
@@ -33,15 +33,27 @@ pub fn Fn() -> Value {
 		})
 		.collect();
 
-	let FeatureKeys:BBTreeSet<String> = FeatureJSON
-		.as_object()
-		.expect("feature map object")
-		.keys()
-		.cloned()
+	let FeatureSurfaces:BBTreeSet<String> = Variants
+		.iter()
+		.filter_map(|Variant| {
+			Generated::ILanguageFeaturesService(*Variant).map(str::to_string)
+		})
 		.collect();
 
-	let UnmappedFields:Vec<String> =
-		FieldNames.difference(&FeatureKeys).cloned().collect();
+	// The typed projection maps one `ProviderType` variant to one schema field;
+	// the generator's naming gate pins that 1:1 mapping, so a field without a
+	// mapped variant is the difference between the two counts.
+	let UnmappedFieldCount =
+		FieldNames.len().saturating_sub(FeatureSurfaces.len());
+
+	let UnmappedFields:Vec<String> = if UnmappedFieldCount == 0 {
+		Vec::new()
+	} else {
+		vec![format!(
+			"{UnmappedFieldCount} schema field(s) without a mapped provider \
+			 variant"
+		)]
+	};
 
 	let mut UnmappedSymbols:Vec<String> = UnmappedFields.clone();
 
@@ -82,7 +94,7 @@ pub fn Fn() -> Value {
 		"counts": {
 			"dictionarySurfaces": DictionarySurfaces.len(),
 			"dictionaryUnique": DictionaryUnique.len(),
-			"featureMapEntries": FeatureKeys.len(),
+			"featureMapEntries": FeatureSurfaces.len(),
 			"generatedFiles": Hosted::Walk::FilesAnyResult::Fn(&Generated, &[])
 		.unwrap_or_else(|Error| panic!("walk {}: {Error}", Generated.display()))
 		.len(),
@@ -116,15 +128,12 @@ pub fn Fn() -> Value {
 		.get("shortcuts")
 		.and_then(Value::as_array)
 		.expect("shortcuts").len(),
-			"unmappedSchemaFields": UnmappedFields.len(),
+			"unmappedSchemaFields": UnmappedFieldCount,
 			"unmappedSchemaSymbols": UnmappedSymbols.len(),
 		},
 		"digests": json!({
 		"Configuration/Generated/Water/Contract.rs": Digest(
 			&Config.join("Generated/Water/Contract.rs")
-		),
-		"Configuration/Generated/Water/ILanguageFeaturesService.json": Digest(
-			&Config.join("Generated/Water/ILanguageFeaturesService.json")
 		),
 		"Configuration/Generated/Water/ILanguageFeaturesService.rs": Digest(
 			&Config.join("Generated/Water/ILanguageFeaturesService.rs")
@@ -142,9 +151,6 @@ pub fn Fn() -> Value {
 			&Config.join("Override/Water/Surfaces.rs")
 		),
 		"Dictionary.json": Digest(&WaterTarget().join("Dictionary.json")),
-		"Generated/Water/ILanguageFeaturesService.json": Digest(
-			&WaterTarget().join("Generated/Water/ILanguageFeaturesService.json")
-		),
 		"Map/Mountain.json": Digest(&WaterTarget().join("Map/Mountain.json")),
 		"Schema.json": Digest(&WaterTarget().join("Schema.json")),
 		"Shortcuts.json": Digest(&WaterTarget().join("Shortcuts.json")),

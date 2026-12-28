@@ -15,5 +15,8 @@ pub mod MountainConfig;
 #[path = "Support/ReceiptValue.rs"]
 pub mod ReceiptValue;
 
+#[path = "Support/Variants.rs"]
+pub mod Variants;
+
 #[path = "Support/WaterTarget.rs"]
 pub mod WaterTarget;
