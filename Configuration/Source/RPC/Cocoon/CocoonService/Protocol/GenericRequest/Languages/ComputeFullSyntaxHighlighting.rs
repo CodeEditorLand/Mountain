@@ -51,7 +51,7 @@ pub async fn Fn(
 		Ok(Reply) => {
 			match Reply.get("Error").and_then(Value::as_str) {
 				Some(Message) => {
-					super::super::super::FileSystem::Err::Fn(
+					super::super::FileSystem::Result::Err::Fn(
 						RequestID,
 
 						-32000,
@@ -64,7 +64,7 @@ pub async fn Fn(
 				},
 
 				None => {
-					super::super::super::FileSystem::Ok::Fn(
+					super::super::FileSystem::Result::Ok::Fn(
 						RequestID,
 						&Reply,
 					)
@@ -73,7 +73,7 @@ pub async fn Fn(
 		},
 
 		Err(Error) => {
-			super::super::super::FileSystem::Err::Fn(
+			super::super::FileSystem::Result::Err::Fn(
 				RequestID,
 
 				-32000,
