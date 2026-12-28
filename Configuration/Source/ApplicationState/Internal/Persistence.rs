@@ -1,19 +1,18 @@
-//! # LibraryMountain::ApplicationState::Internal::Persistence: memento storage modules
+//! # LibraryMountain::ApplicationState::Internal::Persistence: memento storage binding
 //!
 //! ## Contract
 //!
-//! - `MUST` declare `MementoLoader` (loading with recovery) and `MementoSaver`
-//!   (saving to disk).
+//! - `MUST` declare `MementoStore`, the Mountain memento schema binding over
+//!   the shared `Hosted::Persistence::Store` owner. All memento record
+//!   serialization, versioning, migration, corruption backup, atomic writes,
+//!   shared per-path ordering and debounced flushing live in the Hosted owner;
+//!   this module binds the `"memento"` schema and maps errors for Mountain
+//!   consumers.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the child modules own file I/O.
-//!
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `MementoStore` owns the binding
+//!   and the Hosted owner owns all persistence mechanics.
 
-/// Memento loading with recovery and initial-load logic.
-pub mod MementoLoader;
-
-/// Memento saving to disk.
-pub mod MementoSaver;
+/// Mountain memento schema binding over `Hosted::Persistence`.
+pub mod MementoStore;

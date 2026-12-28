@@ -30,13 +30,7 @@ pub fn Fn() -> Suite {
 
 		use crate::{
 			ApplicationState::{
-				Internal::Persistence::{
-					MementoLoader::{
-						LoadInitialMementoFromDisk,
-						LoadMementoWithRecovery,
-					},
-					MementoSaver,
-				},
+				Internal::Persistence::MementoStore,
 				State::ConfigurationState::{
 					ReactorMemento::Handle::Handle as MementoHandle,
 					Struct as ConfigurationState,
@@ -825,29 +819,46 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(Saved, Original);
 
-							MementoSaver::Fn(&Path, &Saved)
-								.await
+							MementoStore::Save(&Path, &Saved)
 								.expect("save memento");
 
-							// Persistence format is unchanged: a pretty-printed
-							// JSON object keyed by memento key.
+							// Persistence format is the typed, versioned
+							// envelope owned by Hosted::Persistence.
 							let Content = std::fs::read_to_string(&Path)
 								.expect("read saved memento");
 
-							let Parsed:HashMap<String, Value> =
-								serde_json::from_str(&Content)
-									.expect("parse saved memento");
+							let Raw:Value = serde_json::from_str(&Content)
+								.expect("parse saved memento");
+
+							assert_eq!(
+								Raw.get("format").and_then(Value::as_str),
+								Some(Hosted::Persistence::Record::Format)
+							);
+
+							assert_eq!(
+								Raw.get("schema").and_then(Value::as_str),
+								Some(MementoStore::Schema)
+							);
+
+							let Parsed:HashMap<String, Value> = Raw
+								.get("entries")
+								.and_then(Value::as_object)
+								.expect("envelope entries")
+								.iter()
+								.map(|(Key, Value_)| {
+									(Key.clone(), Value_.clone())
+								})
+								.collect();
 
 							assert_eq!(Parsed, Original);
 
 							// Both loaders return the persisted map unchanged.
-							let Loaded = LoadMementoWithRecovery::Fn(&Path)
+							let Loaded = MementoStore::Load_Result(&Path)
 								.expect("load memento with recovery");
 
 							assert_eq!(Loaded, Original);
 
-							let BestEffort =
-								LoadInitialMementoFromDisk::Fn(&Path);
+							let BestEffort = MementoStore::Load(&Path);
 
 							assert_eq!(BestEffort, Original);
 
@@ -873,12 +884,14 @@ pub fn Fn() -> Suite {
 							// saver and reload it.
 							let SecondPath = Dir.join("workspace.json");
 
-							MementoSaver::Fn(&SecondPath, &Restored.GetAll())
-								.await
-								.expect("save restored memento");
+							MementoStore::Save(
+								&SecondPath,
+								&Restored.GetAll(),
+							)
+							.expect("save restored memento");
 
 							assert_eq!(
-								LoadInitialMementoFromDisk::Fn(&SecondPath),
+								MementoStore::Load(&SecondPath),
 								Original
 							);
 
@@ -891,7 +904,7 @@ pub fn Fn() -> Suite {
 							assert_eq!(Seeded.GetAll(), Original);
 
 							// A missing file still loads as an empty map.
-							let Missing = LoadInitialMementoFromDisk::Fn(
+							let Missing = MementoStore::Load(
 								&Dir.join("missing.json"),
 							);
 

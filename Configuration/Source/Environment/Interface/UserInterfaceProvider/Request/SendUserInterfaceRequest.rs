@@ -53,7 +53,7 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 
 	OriginValue:Common::IPC::Origin::Origin,
 ) -> Result<Value, Error_Common::Enum> {
-	let RequestIdentifier = Uuid::new_v4().to_string();
+	let RequestIdentifier = Hosted::Identity::UUID::Mint();
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
@@ -194,8 +194,6 @@ use serde_json::{Value, json};
 use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::time::{Duration, timeout};
-use uuid::Uuid;
-
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Types::UserInterfaceRequest::Struct as UserInterfaceRequest,

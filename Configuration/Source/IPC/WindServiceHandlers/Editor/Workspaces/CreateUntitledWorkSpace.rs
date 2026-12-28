@@ -4,8 +4,8 @@
 //!
 //! - `Fn(ApplicationHandle: AppHandle) -> Result<Value, String>`: creates the
 //!   app-data `.untitled-workspaces` directory, writes an empty
-//!   `Untitled-<Uuid>.code-workspace` file (`{"folders":[],"settings":{}}`) and
-//!   returns `{"configPath": <Path>, "id": <Uuid>}`.
+//!   `Untitled-<UUID>.code-workspace` file (`{"folders":[],"settings":{}}`) and
+//!   returns `{"configPath": <Path>, "id": <UUID>}`.
 //! - `MUST` use a fresh v4 UUID for the file name and returned id.
 //! - Refuses app-data, directory-creation or write failures with `Err(String)`
 //!   naming the step (mechanism: `Result`/`map_err`).
@@ -37,7 +37,7 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 		format!("workspaces:createUntitledWorkspace mkdir: {}", E)
 	})?;
 
-	let ID = uuid::Uuid::new_v4();
+	let ID = Hosted::Identity::UUID::Mint();
 
 	let FileName = format!("Untitled-{}.code-workspace", ID);
 

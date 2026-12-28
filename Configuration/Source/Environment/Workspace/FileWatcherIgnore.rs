@@ -7,8 +7,9 @@
 //!   `.git/objects`, `.git/lfs`, `.DS_Store`, `dist`, `.next`, `.turbo`,
 //!   `.astro`, `.parcel-cache`, `.vite`, `.cache`, `coverage`, `__snapshots__`)
 //!   or a colon-separated `WatchIgnore` override segment.
-//! - `MUST` match single segments only at separator boundaries and composite
-//!   needles with separator gating.
+//! - The default segment table and the boundary matcher are owned by
+//!   `Hosted::Watch::Ignore` (`Default_Segments`, `Fn`); this module only
+//!   resolves the `WatchIgnore` override and delegates to that shared owner.
 //! - `WatchIgnore=""` disables filtering and returns `false` (mechanism:
 //!   `match` on the env var producing an empty list).
 //! - `MUST NOT` match `.git/index`, `.git/HEAD` or ordinary user source paths
@@ -21,8 +22,8 @@
 //! - Matching is ASCII case-insensitive on Windows and case-sensitive
 //!   elsewhere; non-ASCII case folding is not applied.
 //!
-//! Cohesive mechanism: DefaultIgnoreSegments, IgnoreSegments, Fn and
-//! Path_ContainsSegment form one ignore matcher.
+//! Cohesive mechanism: IgnoreSegments resolves the active segment list and
+//! Fn applies the shared `Hosted::Watch::Ignore::Fn` predicate to it.
 
 /// Proves the default ignore segments match build churn and leave Git
 /// metadata and user sources alone.
@@ -62,6 +63,17 @@ mod Test {
 		assert!(!Fn::Fn("/repo/.git/index"));
 
 		assert!(!Fn::Fn("/repo/.git/HEAD"));
+	}
+
+	/// An ignored segment at the first path component is still a boundary
+	/// match, and a composite needle at the start matches too.
+	#[test]
+	fn LeadingIgnoredSegmentMatches() {
+		assert!(Fn::Fn("/target/debug/app.exe"));
+
+		assert!(Fn::Fn(".git/objects/ab/cdef1234"));
+
+		assert!(!Fn::Fn("/target-info/source.ts"));
 	}
 
 	/// Ordinary source files are not ignored.
@@ -104,16 +116,8 @@ mod Test {
 	use super::*;
 }
 
-/// DefaultIgnoreSegments.
-pub mod DefaultIgnoreSegments;
-
 /// IgnoreSegments.
 pub mod IgnoreSegments;
 
 /// Fn.
 pub mod Fn;
-
-/// Path_ContainsSegment.
-pub mod Path_ContainsSegment;
-
-use std::sync::OnceLock;

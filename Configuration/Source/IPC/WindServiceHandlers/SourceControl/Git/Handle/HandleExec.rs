@@ -61,7 +61,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let OperationIDRef = if OperationID.is_empty() {
-		uuid::Uuid::new_v4().to_string()
+		Hosted::Identity::UUID::Mint()
 	} else {
 		OperationID
 	};

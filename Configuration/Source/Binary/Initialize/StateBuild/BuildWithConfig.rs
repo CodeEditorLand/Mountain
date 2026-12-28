@@ -55,10 +55,16 @@ pub fn Fn(
 				);
 
 				crate::otel_event!(
-					"lifecycle:state:build:error",
+					Common::Generated::TelemetrySchema::Event::LifecycleStateBuildError.Id(),
 					&[
-						("lifecycle.phase", "state_build"),
-						("error", err.as_str())
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+							"state_build"
+						),
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::Error,
+							err.as_str()
+						)
 					]
 				);
 
@@ -78,14 +84,26 @@ pub fn Fn(
 	let state = ApplicationState::default();
 
 	crate::otel_event!(
-		"lifecycle:state:initialized",
-		&[("lifecycle.phase", "state_build")]
+		Common::Generated::TelemetrySchema::Event::LifecycleStateInitialized.Id(),
+		&[(
+			Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+			"state_build"
+		)]
 	);
 
 	crate::otel_span!(
-		"lifecycle:state:build",
+		Common::Generated::TelemetrySchema::Event::LifecycleStateBuild.Id(),
 		BuildStart,
-		&[("lifecycle.phase", "state_build"), ("validation", Validation)]
+		&[
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+				"state_build"
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Validation,
+				Validation
+			)
+		]
 	);
 
 	dev_log!(

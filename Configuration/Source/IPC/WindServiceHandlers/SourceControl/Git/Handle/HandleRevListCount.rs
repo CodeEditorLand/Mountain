@@ -38,7 +38,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Range = format!("{}..{}", FromRef, ToRef);
 
 	let (ExitCode, Stdout, Stderr) = RunGit(
-		&uuid::Uuid::new_v4().to_string(),
+		&Hosted::Identity::UUID::Mint(),
 		&["rev-list".to_string(), "--count".to_string(), Range],
 		Some(&RepoPath),
 	)

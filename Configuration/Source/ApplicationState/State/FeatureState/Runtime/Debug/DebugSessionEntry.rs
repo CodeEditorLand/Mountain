@@ -1,7 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry: DebugSessionEntry
 
 /// Active debug session entry. Lives in the `DebugSessions` map keyed by
-/// session-id (`Uuid::new_v4()` allocated by `DebugProvider::StartDebugging`)
+/// session-id (`Hosted::Identity::UUID::Mint()` allocated by
+/// `DebugProvider::StartDebugging`)
 /// so subsequent `SendCommand` calls can resolve the writer end of the
 /// spawned adapter's stdin pipe and `DisposeSession` can kill the process.
 /// `StdinSender` is `None` for debug-types whose adapter descriptor wasn't

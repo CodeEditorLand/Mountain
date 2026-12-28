@@ -10,7 +10,8 @@
 //! - `Register(&Arc<ApplicationState>) -> Subscription`: registers a hook that
 //!   captures only a `Weak<ApplicationState>`. Each `FlushMemento` /
 //!   `StoreImmediately*` call upgrades it, then awaits `PersistMementos::Fn`
-//!   (debouncer flush plus serialized global/workspace `MementoSaver` writes);
+//!   (owner flush of queued snapshots plus serialized global/workspace
+//!   `MementoStore` writes);
 //!   if the state is already gone the hook is a no-op.
 //! - `MUST` not hold a strong `Arc<ApplicationState>` in the hook: the hook is
 //!   stored in `ConfigurationState::MementoChangeRegistry`, which lives inside

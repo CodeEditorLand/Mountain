@@ -1,7 +1,8 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::QueueStorageWrite: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::QueueStorageWrite: queue one snapshot for the shared persistence owner
 
-/// Queues one debounced write for `IsGlobalScope`'s path when the scope has a
-/// path configured.
+/// Queues one snapshot for `IsGlobalScope`'s configured path through the
+/// shared `Hosted::Persistence::Store` owner, which coalesces the latest
+/// snapshot and schedules the one debounced flush.
 pub(crate) fn Fn(
 	env:&MountainEnvironment,
 
@@ -16,48 +17,19 @@ pub(crate) fn Fn(
 	};
 
 	if let Some(StoragePath) = PathOption {
-		let Debouncer = if IsGlobalScope {
-			GetGlobalDebouncer()
-		} else {
-			GetWorkSpaceDebouncer()
-		};
+		let Entries:BTreeMap<String, Value> =
+			Map.range_cloned::<String, _>(..).collect();
 
-		Debouncer.Queue(StoragePath, Map, Debouncer.clone());
+		MementoStore::Queue(&StoragePath, Entries);
 	}
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::{collections::BTreeMap, sync::Arc};
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 use bbtree::BBTreeMap;
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tokio::fs;
+use serde_json::Value;
 
-use super::super::{
-	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	Debouncers::{
-		GetGlobalDebouncer::Fn as GetGlobalDebouncer,
-		GetWorkSpaceDebouncer::Fn as GetWorkSpaceDebouncer,
-	},
+use crate::{
+	ApplicationState::Internal::Persistence::MementoStore,
+	Environment::MountainEnvironment::MountainEnvironment,
 };
-use crate::dev_log;

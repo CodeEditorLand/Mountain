@@ -16,7 +16,7 @@ pub(super) fn Fn(
 		.and_then(Value::as_str)
 		.filter(|ID| !ID.is_empty())
 		.map(str::to_string)
-		.unwrap_or_else(|| uuid::Uuid::new_v4().simple().to_string());
+		.unwrap_or_else(Hosted::Identity::UUID::Mint_Simple);
 
 	let _ = Object.insert("id".to_string(), json!(ID));
 

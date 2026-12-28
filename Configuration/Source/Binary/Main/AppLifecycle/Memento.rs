@@ -51,7 +51,7 @@ pub fn Fn(
 	// the hydrated map or the workbench loses its persisted state.
 	{
 		let LoadedGlobal =
-			crate::ApplicationState::Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk::Fn(
+			crate::ApplicationState::Internal::Persistence::MementoStore::Load(
 				GlobalMementoFile,
 			);
 
@@ -87,7 +87,7 @@ pub fn Fn(
 	}
 
 	// Wire real persistence: `StoreImmediately*` / `FlushMemento` now persist
-	// the current global and workspace snapshots through `MementoSaver`.
+	// the current global and workspace snapshots through `MementoStore`.
 	super::MementoFlush::Fn(app_state);
 }
 

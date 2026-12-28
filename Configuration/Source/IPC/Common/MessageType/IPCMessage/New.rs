@@ -7,7 +7,7 @@ impl Struct {
 
 			CorrelationID:None,
 
-			ID:uuid::Uuid::new_v4().to_string(),
+			ID:Hosted::Identity::UUID::Mint(),
 
 			Payload:serde_json::Value::Null,
 

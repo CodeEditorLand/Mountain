@@ -52,7 +52,10 @@ pub async fn Fn(
 				"extensions:uninstall no-op: Arguments[0] missing identifier"
 			);
 
-			otel_span!("extensions:uninstall:noop-missing-id", OTelStart);
+			otel_span!(
+				Common::Generated::TelemetrySchema::Event::ExtensionsUninstallNoopMissingID.Id(),
+				OTelStart
+			);
 
 			return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New(
 				"Extension:ExtensionUninstall",
@@ -205,9 +208,12 @@ pub async fn Fn(
 	dev_log!("extensions", "extensions:uninstall succeeded: {}", Identifier);
 
 	otel_span!(
-		"extensions:uninstall:ok",
+		Common::Generated::TelemetrySchema::Event::ExtensionsUninstallOK.Id(),
 		OTelStart,
-		&[("extension.identifier", Identifier.as_str())]
+		&[(
+			Common::Generated::TelemetrySchema::OTelAttributes::ExtensionIdentifier,
+			Identifier.as_str()
+		)]
 	);
 
 	Ok(Value::Bool(true))

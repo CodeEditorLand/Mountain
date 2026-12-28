@@ -52,7 +52,7 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 	}
 
 	// Generate and save new machine ID
-	let new_machine_id = Uuid::new_v4().to_string();
+	let new_machine_id = Hosted::Identity::UUID::Mint();
 
 	// Ensure directory exists
 	match machine_id_path.parent() {
@@ -97,7 +97,5 @@ pub(crate) async fn Fn(app_data_dir:&PathBuf) -> String {
 }
 
 use std::path::PathBuf;
-
-use uuid::Uuid;
 
 use crate::dev_log;

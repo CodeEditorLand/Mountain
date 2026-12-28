@@ -8,7 +8,7 @@ impl Struct {
 
 			health_score:100.0,
 
-			id:uuid::Uuid::new_v4().to_string(),
+			id:Hosted::Identity::UUID::Mint(),
 
 			last_used:std::time::Instant::now(),
 		}

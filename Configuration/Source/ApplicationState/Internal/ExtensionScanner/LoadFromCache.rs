@@ -5,9 +5,21 @@
 //! - `Fn(<BinaryDir>, <ScanPaths>) -> Result<Option<HashMap<String,
 //!   ExtensionDescriptionStateDTO>>, Error_Common::Enum>`: loads
 //!   `extensions.manifest.json` from `BinaryDir` or `BinaryDir/../Resources`
-//!   and hydrates the DTOs into a map keyed by extension id.
+//!   and hydrates the DTOs into a map keyed by extension id. Each row's
+//!   `normalized` value is the `Land.ExtensionManifest/1` typed row owned by
+//!   `Hosted::ExtensionManifest`; no raw `package.json` manifest is rehydrated
+//!   for a current cache.
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
 //!   built-in paths under `ScanPaths`.
+//! - `MUST` migrate a legacy cache row that has no `normalized` value by
+//!   parsing its raw `manifest` once through `Hosted::ExtensionManifest::Parse`
+//!   (never by deserialising raw `package.json` straight into the DTO), so old
+//!   caches remain readable while new rows stay normalized-only.
+//! - `MUST` skip a row whose `normalized.schema` is not
+//!   `Land.ExtensionManifest/1` unless it also carries a legacy raw manifest to
+//!   migrate, and skip a row that has neither boundary value.
+//! - `MUST` skip cached test-only built-in directories while the `Test` switch
+//!   is off, matching the live scanner's shipped inventory policy.
 //! - `MUST` skip cached non-builtin entries whose recorded absolute path is not
 //!   inside any current `ScanPaths` root: the pre-baked manifest also records
 //!   the build machine's user roots, and those must not leak into a launch
@@ -29,7 +41,8 @@
 //!
 //! ## Limits
 //!
-//! - Only version 1 of the cache format is accepted.
+//! - Only version 1 of the cache blob is accepted; the row-level
+//!   `normalized.schema` distinguishes normalized rows from legacy raw rows.
 //! - Built-in detection also treats any path whose parent directory is named
 //!   `extensions` as built-in.
 //!
@@ -188,6 +201,13 @@ pub async fn Fn(
 
 	let mut SkippedUserEntries = 0usize;
 
+	let mut SkippedTestOnlyEntries = 0usize;
+
+	let mut SkippedInvalidRows = 0usize;
+
+	let IncludeTestExtensions =
+		crate::ExtensionManagement::Scanner::Scan::Policy::IncludeTestExtensions::Fn();
+
 	for Entry in Blob.extensions {
 		// The manifest is baked at build time and includes the build machine's
 		// user roots as non-builtin rows with absolute paths. Hydrate such a
@@ -204,8 +224,6 @@ pub async fn Fn(
 			continue;
 		}
 
-		let Manifest = &Entry.manifest;
-
 		let Path = Resolve(Entry.builtin, &Entry.path);
 
 		let Path = &Path;
@@ -218,7 +236,64 @@ pub async fn Fn(
 			.unwrap_or(&ExtID)
 			.to_string();
 
-		let Parsed = Hosted::ExtensionManifest::Parse(&Directory, Manifest);
+		if !IncludeTestExtensions
+			&& Hosted::ExtensionManifest::IsTestOnlyExtension(
+				&Directory,
+				Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const,
+			) {
+			SkippedTestOnlyEntries += 1;
+
+			continue;
+		}
+
+		// Current cache rows carry only the normalized typed boundary. A legacy
+		// row from a cache written before that boundary existed is migrated
+		// once through the shared owner; a foreign schema is not trusted.
+		let Parsed = match Entry.normalized.as_ref() {
+			Some(Row)
+				if Row.get("schema").and_then(Value::as_str)
+					== Some(Hosted::ExtensionManifest::Schema) =>
+			{
+				match Hosted::ExtensionManifest::ParseNormalized(Row) {
+					Some(Parsed) => Parsed,
+
+					None => {
+						SkippedInvalidRows += 1;
+
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionCache] Skipped row '{}' with an \
+							 invalid normalized manifest",
+							ExtID
+						);
+
+						continue;
+					},
+				}
+			},
+
+			_ => {
+				match Entry.manifest.as_ref() {
+					Some(Legacy) => {
+						Hosted::ExtensionManifest::Parse(&Directory, Legacy)
+					},
+
+					None => {
+						SkippedInvalidRows += 1;
+
+						dev_log!(
+							"extensions",
+							"warn: [ExtensionCache] Skipped row '{}' without a \
+						 Land.ExtensionManifest/1 normalized row or legacy \
+						 manifest",
+							ExtID
+						);
+
+						continue;
+					},
+				}
+			},
+		};
 
 		// Built-in when the manifest says so, or for a legacy cache row whose
 		// relative path has the built-in `extensions/<dir>` shape. An absolute
@@ -237,12 +312,10 @@ pub async fn Fn(
 					.unwrap_or(false));
 
 		let mut DTO:ExtensionDescriptionStateDTO =
-			serde_json::from_value((*Manifest).clone()).unwrap_or_else(|_| {
-				serde_json::from_value::<ExtensionDescriptionStateDTO>(
-					serde_json::json!({}),
-				)
-				.expect("empty extension description defaults")
-			});
+			serde_json::from_value::<ExtensionDescriptionStateDTO>(
+				serde_json::json!({}),
+			)
+			.expect("empty extension description defaults");
 
 		// Identity, entries, normalized activation events and contribution rows
 		// all come from the one shared parser/normalizer.
@@ -272,6 +345,24 @@ pub async fn Fn(
 			"[ExtensionCache] Skipped {} cached non-builtin extension(s) \
 			 outside the configured scan paths",
 			SkippedUserEntries
+		);
+	}
+
+	if SkippedTestOnlyEntries > 0 {
+		dev_log!(
+			"extensions",
+			"[ExtensionCache] Skipped {} cached test-only extension(s) while \
+			 the Test switch is off",
+			SkippedTestOnlyEntries
+		);
+	}
+
+	if SkippedInvalidRows > 0 {
+		dev_log!(
+			"extensions",
+			"[ExtensionCache] Skipped {} cache row(s) without a valid \
+			 Land.ExtensionManifest/1 boundary or legacy manifest",
+			SkippedInvalidRows
 		);
 	}
 

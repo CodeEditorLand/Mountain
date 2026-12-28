@@ -1528,10 +1528,16 @@ pub fn Fn<R:Runtime>(
 				);
 
 				crate::otel_event!(
-					"telemetry:publicLog",
+					Common::Generated::TelemetrySchema::Event::TelemetryPublicLog.Id(),
 					&[
-						("event.name", EventName.as_str()),
-						("telemetry.source", "extensionHost"),
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::EventName,
+							EventName.as_str()
+						),
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::TelemetrySource,
+							"extensionHost"
+						),
 					]
 				);
 

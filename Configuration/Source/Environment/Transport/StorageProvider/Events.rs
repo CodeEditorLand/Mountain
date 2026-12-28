@@ -4,6 +4,4 @@ pub mod EmitStorageChanged;
 
 pub mod NotifyExtHostStorageValue;
 
-pub mod SaveStorageToDisk;
-
 pub mod UpdateStorageValueInternal;

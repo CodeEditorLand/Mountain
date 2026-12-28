@@ -21,8 +21,9 @@
 //!   provider notifications matched by `IsLanguageProviderNotification` through
 //!   `LanguageProviders::Dispatch::Fn`, returning `Empty` without falling
 //!   through.
-//! - `MUST` parse an empty or invalid JSON `parameter` as `Value::Null`
-//!   (mechanism: `from_slice(...).unwrap_or(Value::Null)`).
+//! - `MUST` parse an empty, non-UTF-8, invalid or boundary-rejected JSON
+//!   `parameter` as `Value::Null` through `Hosted::Boundary::Decode` (explicit
+//!   typed default policy: `unwrap_or(Value::Null)`).
 //! - Under `ReactorOutput`, the eight output-channel handlers are `async fn`
 //!   and awaited through `SkyEmitHandlers::DispatchOutputAsync` after the
 //!   synchronous table lookup misses; the default build keeps them in the sync
@@ -45,7 +46,8 @@
 //!   `true`); non-`file` schemes are not bridged on this fire-and-forget path.
 //! - Does not accept base64 text for `writeFile` content: only a JSON byte
 //!   array is decoded, and a missing or invalid value becomes empty.
-//! - Does not report malformed parameter JSON as an error.
+//! - Does not report malformed or boundary-rejected parameter JSON as an error;
+//!   it keeps the explicit `Value::Null` default.
 //! - Does not propagate SCM handler failures: each SCM handler logs and returns
 //!   `()`.
 //! - Does not emit a channel for an unknown `statusBar.*`, `debug.*`,
@@ -84,11 +86,18 @@ pub async fn Fn(
 		notification.method
 	);
 
-	// Deserialise notification parameters as JSON
+	// Deserialise notification parameters through the shared boundary runtime;
+	// empty, non-UTF-8, malformed or boundary-rejected payloads keep the
+	// explicit typed default `Value::Null`.
 	let Params:Value = if notification.parameter.is_empty() {
 		Value::Null
 	} else {
-		serde_json::from_slice(&notification.parameter).unwrap_or(Value::Null)
+		let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+		std::str::from_utf8(&notification.parameter)
+			.ok()
+			.and_then(|Text| Hosted::Boundary::Decode::Fn(Text, &Limit).ok())
+			.unwrap_or(Value::Null)
 	};
 
 	let Method = notification.method.as_str();

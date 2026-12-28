@@ -133,8 +133,9 @@
 //!   writes) bypass the registry; StorageProvider keeps emitting its own
 //!   `sky://storage/changed` notifications.
 //! - `FlushMemento` only awaits registered hooks; `ConfigurationState` owns no
-//!   disk paths. The boot/shutdown owner wires persistence (`MementoSaver` or
-//!   the StorageProvider debouncer flush) through `RegisterMementoFlushHook`.
+//!   disk paths. The boot/shutdown owner wires persistence (`MementoStore`
+//!   over `Hosted::Persistence`, including queued StorageProvider snapshots)
+//!   through `RegisterMementoFlushHook`.
 //! - Listener callbacks run synchronously on the mutating thread after the
 //!   write; a slow callback delays the writer that published the event.
 //!

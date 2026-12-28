@@ -6,6 +6,9 @@
 //!   tries the pre-baked extension manifest cache, supplements it with a
 //!   background scan of user-writable paths, and otherwise scans all extension
 //!   paths into `ScannedExtensions`.
+//! - `MUST` skip the pre-baked manifest cache when a launch customises the
+//!   extension scan roots or enables the `Test` switch (the cache is a
+//!   default-inventory snapshot and would omit admitted test-only built-ins).
 //! - `ScanExtensionsWithRecovery(<ApplicationHandle>, <State>) -> Result<(),
 //!   Error_Common::Enum>`: calls `Fn` and retries once when it returns `Err`.
 //! - `MUST` swap the scanned map in one `SetAll` and notify `ScanReady` waiters
@@ -56,14 +59,19 @@ pub async fn Fn(
 	// leave custom extensions out of `ScannedExtensions` - and therefore out
 	// of `CocoonInitData.json`. Skip the cache for those launches and run the
 	// live scan over exactly the roots `ScanPathConfigure` registered.
-	let UsePrebakedCache = !crate::ExtensionManagement::Scanner::Scan::Policy::HasCustomExtensionScanPath::Fn();
+	let IncludeTestExtensions =
+		ExtensionManagement::Scanner::Scan::Policy::IncludeTestExtensions::Fn();
+
+	let UsePrebakedCache =
+		!crate::ExtensionManagement::Scanner::Scan::Policy::HasCustomExtensionScanPath::Fn()
+			&& !IncludeTestExtensions;
 
 	if !UsePrebakedCache {
 		dev_log!(
 			"extensions",
-			"[ExtensionScanner] Custom extension scan path override active; \
-			 skipping pre-baked manifest cache and scanning configured paths \
-			 live"
+			"[ExtensionScanner] Custom extension scan path override or Test \
+			 switch active; skipping pre-baked manifest cache and scanning \
+			 configured paths live"
 		);
 	}
 

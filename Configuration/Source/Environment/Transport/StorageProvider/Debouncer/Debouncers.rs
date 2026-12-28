@@ -1,19 +1,7 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::Debouncers: debouncer values, getters and flushers
+//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::Debouncers: flush adapters
 //!
-//! Router for the debouncer values, getters and flushers; each child owns one
-//! item or operation.
-
-#[path = "GlobalDebouncer.rs"]
-pub mod GlobalDebouncer;
-
-#[path = "WorkspaceDebouncer.rs"]
-pub mod WorkspaceDebouncer;
-
-#[path = "GetGlobalDebouncer.rs"]
-pub mod GetGlobalDebouncer;
-
-#[path = "GetWorkSpaceDebouncer.rs"]
-pub mod GetWorkSpaceDebouncer;
+//! Router for the flush adapters over `Hosted::Persistence`; each child owns
+//! one operation.
 
 #[path = "FlushAllPendingWrites.rs"]
 pub mod FlushAllPendingWrites;

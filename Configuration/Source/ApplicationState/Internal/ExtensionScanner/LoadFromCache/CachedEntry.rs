@@ -14,8 +14,16 @@ pub(crate) struct Struct {
 	#[serde(default)]
 	pub(crate) builtin:bool,
 
-	/// Raw `package.json` manifest value.
-	pub(crate) manifest:Value,
+	/// `Land.ExtensionManifest/1` normalized typed row emitted by Rest. New
+	/// cache rows carry only this boundary value.
+	#[serde(default)]
+	pub(crate) normalized:Option<Value>,
+
+	/// Legacy raw `package.json` manifest value from a cache written before
+	/// normalized rows existed; read only for one-time migration through
+	/// `Hosted::ExtensionManifest::Parse`.
+	#[serde(default)]
+	pub(crate) manifest:Option<Value>,
 }
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};

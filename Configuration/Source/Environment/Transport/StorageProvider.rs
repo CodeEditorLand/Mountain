@@ -40,11 +40,14 @@
 //!   `authorization`, case-insensitively) into a `{ "$land.encrypted": <base64>
 //!   }` envelope using the machine-derived AES-256-GCM key, and open the
 //!   envelope on read; non-sensitive values stay plain JSON.
-//! - `MUST` persist atomically: write `<path>.tmp`, then rename it over the
-//!   target (mechanism: `SaveStorageToDisk`).
-//! - `MUST` coalesce rapid writes per scope through a 100 ms debouncer whose
-//!   timer snapshots the map when it fires (mechanism:
-//!   `StorageWriteDebouncer`).
+//! - `MUST` persist atomically through the shared `Hosted::Persistence::Store`
+//!   owner (via `MementoStore::Save` / `MementoStore::Queue`): the owner writes
+//!   the versioned record through `Hosted::File::WriteAtomic` (unique sibling
+//!   temporary and rename) and migrates legacy bare-map files on read.
+//! - `MUST` coalesce rapid writes per scope through the owner's 100 ms
+//!   debounced flush (`QueueStorageWrite` -> `MementoStore::Queue` ->
+//!   `Hosted::Persistence::Store::Queue`); the owner keeps only the latest
+//!   snapshot per path and serializes writes by generation.
 //! - `MUST` enforce an 8 MB encoded-size quota per extension owner in addition
 //!   to the 64 MB scope quota. The owner of a key is the segment before the
 //!   first `:` or `/` (`publisher.extension:key` or `publisher.extension/key`);
@@ -69,17 +72,19 @@
 //! - `MUST` record extension sync keys through `RegisterStorageKeysToSync` and
 //!   exchange `{ schemaVersion, entries, updatedAt }` payloads through
 //!   `GetStorageSyncPayload` / `ApplyStorageSyncPayload`.
-//! - `MUST` flush both debouncers from `FlushAllPendingWrites`; the shutdown
-//!   save path calls it before persisting the global memento.
+//! - `MUST` flush every live persistence store from `FlushAllPendingWrites`
+//!   (`MementoStore::Flush_All`); the shutdown save path calls it before
+//!   persisting the global memento.
 //! - Refuses invalid keys/values with `InvalidArgument` (mechanism: `Result`);
 //!   persistence and emit failures are logged and never propagated.
 //!
 //! ## Limits
 //!
-//! - Persistence is best-effort: `SaveStorageToDisk` logs and returns on
-//!   serialisation, directory, write or rename failure; no retry is attempted.
-//! - `FlushPendingWrites` first flushes the debouncers' pending slots and then
-//!   writes the maps passed to it; it does not clear the supplied maps.
+//! - Persistence is best-effort: direct saves log and return on serialisation,
+//!   directory, write or rename failure; a debounced timer write failure is
+//!   discarded by the owner; no retry is attempted.
+//! - `FlushPendingWrites` first flushes every queued persistence snapshot and
+//!   then writes the maps passed to it; it does not clear the supplied maps.
 //! - A shutdown that does not call `FlushAllPendingWrites` (or the
 //!   `FlushPendingWrites` path) can still lose the last debounce window.
 //! - `SetAllStorage` validates keys (non-empty, at most 1024 bytes), values (at
@@ -102,8 +107,9 @@
 //! - Under `ReactorMementos` the provider works on a fresh working copy of the
 //!   scope handle's latest immutable snapshot and commits every mutation
 //!   through the scope actor (`ReplaceSnapshot` / `ClearValue`), then queues
-//!   that committed snapshot for the debounced disk write. Direct field readers
-//!   therefore observe the same published snapshots as the provider.
+//!   that committed snapshot on the shared persistence store for the
+//!   debounced disk write. Direct field readers therefore observe the same
+//!   published snapshots as the provider.
 //! - `OnDidChangeStorage` records its listener handle in the reserved
 //!   `SubscriptionProvider` registry, which is bookkeeping only and delivers
 //!   nothing; storage writes fan out through `sky://storage/changed`.

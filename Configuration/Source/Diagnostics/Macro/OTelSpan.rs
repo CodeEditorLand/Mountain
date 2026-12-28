@@ -6,21 +6,23 @@
 /// attribute expressions and call before codegen.
 ///
 /// The three-argument form passes attributes; the two-argument form passes an
-/// empty slice. Usage:
-/// `otel_span!("mountain:tile:dispatch", Start, &[("tile.surface", Surface)]);`
+/// empty slice. The name is validated against the generated
+/// `Common::Generated::TelemetrySchema::Event` table before emission, so an
+/// unknown event is refused. Usage:
+/// `otel_span!(Common::Generated::TelemetrySchema::Event::MountainTileDispatch.Id(), Start, &[(Common::Generated::TelemetrySchema::OTelAttributes::TileSurface, Surface)]);`
 #[macro_export]
 macro_rules! otel_span {
 	($Name:expr, $Start:expr, $Attrs:expr) => {{
 		#[cfg(all(feature = "Telemetry", debug_assertions))]
 		{
-			$crate::Diagnostics::Emit::EmitSpan::Fn($Name, $Start, $Attrs);
+			$crate::Diagnostics::Emit::EmitSpan::Checked($Name, $Start, $Attrs);
 		}
 	}};
 
 	($Name:expr, $Start:expr) => {{
 		#[cfg(all(feature = "Telemetry", debug_assertions))]
 		{
-			$crate::Diagnostics::Emit::EmitSpan::Fn($Name, $Start, &[]);
+			$crate::Diagnostics::Emit::EmitSpan::Checked($Name, $Start, &[]);
 		}
 	}};
 }

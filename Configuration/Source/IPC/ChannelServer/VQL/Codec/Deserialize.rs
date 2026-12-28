@@ -67,12 +67,17 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 			*Pos += Length;
 
 			Ok(Value::Object({
-				let Eliminated:serde_json::Value = serde_json::from_str(
-					M!((std::str::from_utf8(Slice)) |> Context("vql: invalid object utf8"))?,
-				)
-				.map_err(|Error| {
-					format!("vql: invalid object json: {Error}")
-				})?;
+				let Text = M!(
+					(std::str::from_utf8(Slice))
+						|> Context("vql: invalid object utf8")
+				)?;
+
+				let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+				let Eliminated:serde_json::Value =
+					Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(
+						|Error| format!("vql: invalid object json: {Error}"),
+					)?;
 
 				Eliminated
 			}))

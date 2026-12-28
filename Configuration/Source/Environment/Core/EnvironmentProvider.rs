@@ -116,7 +116,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 	/// Returns the process-lifetime session identifier.
 	async fn GetSessionID(&self) -> Result<String, Error_Common::Enum> {
 		Ok(SessionIdentifier::Const
-			.get_or_init(|| uuid::Uuid::new_v4().to_string())
+			.get_or_init(Hosted::Identity::UUID::Mint)
 			.clone())
 	}
 

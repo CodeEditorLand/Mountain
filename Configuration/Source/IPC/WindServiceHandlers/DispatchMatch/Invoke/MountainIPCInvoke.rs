@@ -1204,8 +1204,8 @@ pub async fn Fn(
 			// storage:* call to Cocoon (vscode.ExtensionContext's
 			// globalState/workspaceState lives there too). Default
 			// is Mountain - ApplicationState in-memory map with the
-			// MementoLoader crash-safe boot hydration and the
-			// debounced disk writer.
+			// MementoStore (over Hosted::Persistence) crash-safe boot
+			// hydration and the debounced disk writer.
 			Store::Foundation::Vocabulary::IPC::Storage_Get
 			| Store::Foundation::Vocabulary::IPC::Storage_Set
 			| Store::Foundation::Vocabulary::IPC::Storage_Get_Items

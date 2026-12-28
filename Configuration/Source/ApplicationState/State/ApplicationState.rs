@@ -13,7 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not persist state; `MementoLoader` and `MementoSaver` own disk I/O.
+//! - Does not persist state; `MementoStore` (over `Hosted::Persistence`) owns
+//!   disk I/O.
 //! - `GetWorkSpaceIdentifier` uses `DefaultHasher`, so the digest is not
 //!   cryptographic and is not guaranteed across Rust versions.
 

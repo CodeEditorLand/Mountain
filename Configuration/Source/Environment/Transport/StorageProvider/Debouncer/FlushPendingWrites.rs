@@ -1,12 +1,14 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::FlushPendingWrites: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::FlushPendingWrites: checkpoint storage now
 
 /// Writes the supplied global and workspace storage maps to disk immediately,
-/// bypassing the 100 ms debounce window. Called by `storage:optimize` so
-/// extensions and VS Code storage services can force a checkpoint before a
-/// hot-reload or workspace close.
+/// bypassing the debounce window. Called by `storage:optimize` so extensions
+/// and VS Code storage services can force a checkpoint before a hot-reload or
+/// workspace close.
 ///
-/// First flushes the debouncers' pending snapshots, then writes each supplied
-/// non-empty map. A path that is `None` or a map that is empty is skipped.
+/// First flushes every queued snapshot through the shared persistence owner,
+/// then saves each supplied non-empty map. A path that is `None` or a map that
+/// is empty is skipped. Direct saves advance the store generation, so an older
+/// queued snapshot that fires later cannot overwrite this checkpoint.
 pub async fn Fn(
 	GlobalPath:Option<std::path::PathBuf>,
 
@@ -16,12 +18,20 @@ pub async fn Fn(
 
 	WorkSpaceData:HashMap<String, Value>,
 ) {
-	FlushAllPendingWrites().await;
+	FlushAllPendingWrites::Fn().await;
 
 	match GlobalPath {
 		Some(Path) => {
 			if !GlobalData.is_empty() {
-				SaveStorageToDisk(Path, GlobalData).await;
+				if let Err(Error) = MementoStore::Save(&Path, &GlobalData) {
+					dev_log!(
+						"storage",
+						"error: [StorageProvider] Failed to checkpoint global \
+						 storage '{}': {}",
+						Path.display(),
+						Error
+					);
+				}
 			}
 		},
 
@@ -31,7 +41,15 @@ pub async fn Fn(
 	match WorkSpacePath {
 		Some(Path) => {
 			if !WorkSpaceData.is_empty() {
-				SaveStorageToDisk(Path, WorkSpaceData).await;
+				if let Err(Error) = MementoStore::Save(&Path, &WorkSpaceData) {
+					dev_log!(
+						"storage",
+						"error: [StorageProvider] Failed to checkpoint \
+						 workspace storage '{}': {}",
+						Path.display(),
+						Error
+					);
+				}
 			}
 		},
 
@@ -39,38 +57,9 @@ pub async fn Fn(
 	}
 }
 
-use std::{
-	collections::{HashMap, HashSet},
-	io::{Read, Write},
-	path::PathBuf,
-	sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::collections::HashMap;
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use bbtree::BBTreeMap;
-use Common::{
-	Error::Common as Error_Common,
-	IPC::SkyEvent,
-	Storage,
-	Storage::Provider::Trait as _,
-};
-use async_trait::async_trait;
-use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-use serde_json::{Value, json};
-use tauri::Emitter;
-use tokio::fs;
+use serde_json::Value;
 
-use super::{
-	super::super::{
-		super::super::{MountainEnvironment::MountainEnvironment, Utility},
-		Events::SaveStorageToDisk::Fn as SaveStorageToDisk,
-	},
-	FlushAllPendingWrites::Fn as FlushAllPendingWrites,
-};
-use crate::dev_log;
+use super::FlushAllPendingWrites::Fn as FlushAllPendingWrites;
+use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};

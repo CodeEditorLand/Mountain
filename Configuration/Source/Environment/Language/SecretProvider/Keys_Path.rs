@@ -1,8 +1,13 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::Keys_Path: fn
 
+/// Persistence schema identifier for the secret-key index record.
+pub(crate) const Schema:&str = "secret-index";
+
 /// The persisted secret-key index path: extension id -> `{ keys: [...] }`.
 ///
-/// Only key names are stored; values stay in the OS keyring.
+/// Only key names are stored; values stay in the OS keyring. The file is a
+/// typed versioned record owned by `Hosted::Persistence` (schema
+/// `secret-index`); legacy bare-map files migrate on read.
 pub(crate) fn Fn() -> std::path::PathBuf {
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("secrets.keys.json")

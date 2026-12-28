@@ -10,6 +10,12 @@
 //! - `EmitEvent::Fn(Name, Attributes)`: emits a zero-duration span (a point
 //!   event) through `Console::Telemetry::Emit::Events::Event_Gated::Fn`, with
 //!   the same gates.
+//! - `EmitSpan::Checked` / `EmitEvent::Checked`: the first-party
+//!   instrumentation entry points used by `otel_span!` / `otel_event!`; they
+//!   resolve `Name` against `Common::Generated::TelemetrySchema::Event` and
+//!   refuse unknown events before the gates. `Fn` stays the generic boundary
+//!   for the external telemetry RPC (`TelemetryService`) and the feature
+//!   availability notices whose rows are not part of the generated schema.
 //! - `EmitMetric::Fn(Name, Count, Sum, Attributes)`: emits one OTLP sum data
 //!   point through `Console::Telemetry::Emit::Metrics::Metric_Gated::Fn`, with
 //!   the same gates; an empty name is refused.

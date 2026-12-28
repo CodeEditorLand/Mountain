@@ -13,7 +13,7 @@ pub(crate) async fn Fn(
 
 	Configuration:Value,
 ) -> Result<String, Error_Common::Enum> {
-	let SessionID = uuid::Uuid::new_v4().to_string();
+	let SessionID = Hosted::Identity::UUID::Mint();
 
 	dev_log!(
 		"exthost",

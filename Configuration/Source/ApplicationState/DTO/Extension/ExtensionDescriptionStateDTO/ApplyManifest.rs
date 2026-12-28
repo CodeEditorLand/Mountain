@@ -1,11 +1,16 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ApplyManifest: consume the shared normalized manifest rows
 
 impl Struct {
-	/// Overwrites the manifest-derived fields of this description with the
+	/// Overwrites every manifest-derived field of this description with the
 	/// shared `Hosted::ExtensionManifest` typed projection: identity, entries,
-	/// enabled API proposals, normalized activation events, raw `contributes`
-	/// (what the vanilla extension host reads) and the normalized contribution
-	/// rows (`contributionRows`) for Cocoon InitData.
+	/// engines, enabled API proposals, normalized activation events, raw
+	/// `contributes` (what the vanilla extension host reads), the normalized
+	/// contribution rows (`contributionRows`) for Cocoon InitData, and the
+	/// passthrough metadata fields (module type, categories, keywords,
+	/// repository, bugs, homepage, license, icon, aiKey, extensionKind,
+	/// capabilities, dependencies, pack, preview, API, development flag).
+	/// Live scanning and cache hydration both call this one mapper, so a
+	/// cached normalized row produces the same DTO as a fresh disk scan.
 	pub fn ApplyManifest(
 		&mut self,
 
@@ -37,6 +42,47 @@ impl Struct {
 
 		self.ContributionRows =
 			Some(Hosted::ExtensionManifest::ContributionRows(Parsed));
+
+		self.ModuleType = Parsed.ModuleType.clone();
+
+		self.IsUnderDevelopment = Parsed.IsUnderDevelopment.unwrap_or(false);
+
+		self.Categories = Parsed.Categories.clone();
+
+		self.Keywords = Parsed.Keywords.clone();
+
+		self.Repository = Parsed.Repository.clone();
+
+		self.Bugs = Parsed.Bugs.clone();
+
+		self.Homepage = Parsed.Homepage.clone();
+
+		self.License = Parsed.License.clone();
+
+		self.Icon = Parsed.Icon.clone();
+
+		self.AIKey = Parsed.AIKey.clone();
+
+		self.ExtensionKind = Parsed.ExtensionKind.clone();
+
+		self.Capabilities = Parsed.Capabilities.clone();
+
+		self.ExtensionDependencies = match Parsed.ExtensionDependenciesDeclared
+		{
+			true => Some(Parsed.ExtensionDependencies.clone()),
+
+			false => None,
+		};
+
+		self.ExtensionPack = match Parsed.ExtensionPackDeclared {
+			true => Some(Parsed.ExtensionPack.clone()),
+
+			false => None,
+		};
+
+		self.Preview = Parsed.Preview;
+
+		self.API = Parsed.API.clone();
 	}
 }
 

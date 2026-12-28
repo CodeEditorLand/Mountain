@@ -155,10 +155,10 @@ fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 
 /// Reads a persisted memento file into a map.
 fn ReadMap(Path:&std::path::Path) -> HashMap<String, Value> {
-	let Content =
-		std::fs::read_to_string(Path).expect("read persisted memento");
-
-	serde_json::from_str(&Content).expect("parse persisted memento")
+	crate::ApplicationState::Internal::Persistence::MementoStore::Load_Result(
+		Path,
+	)
+	.expect("load persisted memento")
 }
 
 use std::{

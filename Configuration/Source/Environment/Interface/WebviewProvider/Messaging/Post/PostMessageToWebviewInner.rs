@@ -19,7 +19,7 @@ pub(crate) async fn Fn(
 			let (MessageValue, Buffers) = SplitWebviewMessage(message);
 
 			let webview_message = WebviewMessage {
-				MessageIdentifier:Uuid::new_v4().to_string(),
+				MessageIdentifier:Hosted::Identity::UUID::Mint(),
 
 				MessageType:"request".to_string(),
 
@@ -110,8 +110,6 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{Emitter, Listener, Manager};
-use uuid::Uuid;
-
 use super::{
 	super::{
 		super::super::super::super::MountainEnvironment::MountainEnvironment,

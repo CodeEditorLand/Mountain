@@ -2,11 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `hydrates_enabled_api_proposals_from_cached_manifest`: the pre-baked
-//!   `extensions.manifest.json` carries each raw package.json under `manifest`;
-//!   hydration must copy `enabledApiProposals` onto the DTO (including an
-//!   explicit empty array) so Cocoon's init data keeps the proposal
-//!   declarations the extension host's gate checks.
+//! - `hydrates_enabled_api_proposals_from_cached_manifest`: a legacy pre-baked
+//!   `extensions.manifest.json` that still carries each raw package.json under
+//!   `manifest` is migrated through the shared parser; hydration must copy
+//!   `enabledApiProposals` onto the DTO (including an explicit empty array) so
+//!   Cocoon's init data keeps the proposal declarations the extension host's
+//!   gate checks.
+//! - `hydrates_normalized_rows_without_raw_manifest`: a current cache row
+//!   carries only the `Land.ExtensionManifest/1` normalized row and hydrates
+//!   identity, entries, contribution rows and every passthrough metadata field
+//!   without any raw `manifest`.
+//! - `skips_rows_without_valid_normalized_boundary`: a foreign normalized
+//!   schema or a row with neither normalized nor legacy manifest is skipped,
+//!   while a legacy raw-manifest row still migrates.
 
 /// Regression: cache-loaded descriptions used to omit `enabledApiProposals`,
 /// so built-ins such as `vscode.git` reached the extension host with no
@@ -288,4 +296,272 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 	assert_eq!(LoadedOther.len(), 2);
 
 	let _ = std::fs::remove_dir_all(&Base);
+}
+
+/// A current cache row carries only the normalized typed row; hydration must
+/// reconstruct every manifest-derived DTO field from it without reading a raw
+/// `manifest` value.
+#[test]
+fn hydrates_normalized_rows_without_raw_manifest() {
+	let Unique = format!(
+		"land-extension-cache-normalized-test-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.expect("clock")
+			.as_nanos()
+	);
+
+	let Directory = std::env::temp_dir().join(Unique);
+
+	std::fs::create_dir_all(&Directory).expect("create temp directory");
+
+	let Raw = serde_json::json!({
+		"activationEvents": ["onCommand:acme.run"],
+		"aiKey": "ai-key",
+		"api": "1",
+		"browser": "./out/browser.js",
+		"bugs": {"url": "https://example.invalid/issues"},
+		"capabilities": {"untrustedWorkspaces": {"supported": "limited"}},
+		"categories": ["SCM Providers", "Other"],
+		"contributes": {"commands": [{"command": "acme.run"}]},
+		"description": "Normalized extension",
+		"displayName": "Normalized Extension",
+		"enabledApiProposals": ["workspaceFolderLocations"],
+		"engines": {"vscode": "^1.90.0"},
+		"extensionDependencies": ["vscode.other"],
+		"extensionKind": ["workspace"],
+		"extensionPack": [],
+		"homepage": "https://example.invalid",
+		"icon": "resources/icon.png",
+		"keywords": ["normalized"],
+		"license": "MIT",
+		"main": "./out/main.js",
+		"name": "normalized",
+		"preview": true,
+		"publisher": "acme",
+		"repository": {"url": "https://example.invalid/repository"},
+		"type": "commonjs",
+		"version": "2.0.0"
+	});
+
+	let Parsed = Hosted::ExtensionManifest::Parse("acme.normalized", &Raw);
+
+	let Normalized = Hosted::ExtensionManifest::Normalized(&Parsed);
+
+	assert!(
+		Normalized.get("manifest").is_none(),
+		"the normalized boundary never carries the raw manifest"
+	);
+
+	let Cache = serde_json::json!({
+		"count": 1,
+		"extensions": [
+			{
+				"builtin": true,
+				"id": "acme.normalized",
+				"normalized": Normalized,
+				"path": "extensions/acme.normalized"
+			}
+		],
+		"version": 1
+	});
+
+	std::fs::write(
+		Directory.join("extensions.manifest.json"),
+		serde_json::to_string(&Cache).expect("serialise cache"),
+	)
+	.expect("write cache");
+
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+		.expect("tokio runtime");
+
+	let Loaded = Runtime
+		.block_on(super::Fn(&Directory, &[]))
+		.expect("cache load succeeds")
+		.expect("cache hit");
+
+	let DTO = Loaded.get("acme.normalized").expect("normalized row hydrated");
+
+	assert_eq!(DTO.Name, "normalized");
+
+	assert_eq!(DTO.Publisher, "acme");
+
+	assert_eq!(DTO.Version, "2.0.0");
+
+	assert_eq!(DTO.DisplayName.as_deref(), Some("Normalized Extension"));
+
+	assert_eq!(DTO.Description.as_deref(), Some("Normalized extension"));
+
+	assert_eq!(DTO.Main.as_deref(), Some("./out/main.js"));
+
+	assert_eq!(DTO.Browser.as_deref(), Some("./out/browser.js"));
+
+	assert_eq!(DTO.ModuleType.as_deref(), Some("commonjs"));
+
+	assert_eq!(
+		DTO.Categories,
+		Some(vec!["SCM Providers".to_string(), "Other".to_string()])
+	);
+
+	assert_eq!(DTO.Keywords, Some(vec!["normalized".to_string()]));
+
+	assert_eq!(
+		DTO.Repository,
+		Some(serde_json::json!({"url": "https://example.invalid/repository"}))
+	);
+
+	assert_eq!(
+		DTO.Bugs,
+		Some(serde_json::json!({"url": "https://example.invalid/issues"}))
+	);
+
+	assert_eq!(DTO.Homepage.as_deref(), Some("https://example.invalid"));
+
+	assert_eq!(DTO.License.as_deref(), Some("MIT"));
+
+	assert_eq!(DTO.Icon.as_deref(), Some("resources/icon.png"));
+
+	assert_eq!(DTO.AIKey.as_deref(), Some("ai-key"));
+
+	assert_eq!(DTO.API.as_deref(), Some("1"));
+
+	assert_eq!(DTO.Preview, Some(true));
+
+	assert_eq!(DTO.ExtensionKind, Some(serde_json::json!(["workspace"])));
+
+	assert_eq!(
+		DTO.Capabilities,
+		Some(serde_json::json!({
+			"untrustedWorkspaces": {"supported": "limited"}
+		}))
+	);
+
+	assert_eq!(
+		DTO.ExtensionDependencies,
+		Some(vec!["vscode.other".to_string()])
+	);
+
+	assert_eq!(DTO.ExtensionPack, Some(Vec::<String>::new()));
+
+	assert_eq!(DTO.EnabledAPIProposals, vec!["workspaceFolderLocations"]);
+
+	assert_eq!(
+		DTO.ActivationEvents,
+		Some(vec!["onCommand:acme.run".to_string()])
+	);
+
+	assert!(DTO.Contributes.is_some());
+
+	let Rows = DTO.ContributionRows.as_ref().expect("normalized rows");
+
+	assert_eq!(Rows["commands"], serde_json::json!(["acme.run"]));
+
+	assert!(DTO.IsBuiltin);
+
+	let _ = std::fs::remove_dir_all(&Directory);
+}
+
+/// A foreign normalized schema or a row with neither boundary value is
+/// skipped; a legacy raw-manifest row still migrates through the shared parser.
+#[test]
+fn skips_rows_without_valid_normalized_boundary() {
+	let Unique = format!(
+		"land-extension-cache-schema-test-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.expect("clock")
+			.as_nanos()
+	);
+
+	let Directory = std::env::temp_dir().join(Unique);
+
+	std::fs::create_dir_all(&Directory).expect("create temp directory");
+
+	let Valid = Hosted::ExtensionManifest::Parse(
+		"acme.valid",
+		&serde_json::json!({
+			"name": "valid",
+			"publisher": "acme",
+			"version": "1.0.0"
+		}),
+	);
+
+	let Valid = Hosted::ExtensionManifest::Normalized(&Valid);
+
+	let Cache = serde_json::json!({
+		"count": 4,
+		"extensions": [
+			{
+				"builtin": true,
+				"id": "acme.foreign",
+				"normalized": {
+					"name": "foreign",
+					"publisher": "acme",
+					"schema": "Other.Manifest/1",
+					"version": "1.0.0"
+				},
+				"path": "extensions/acme.foreign"
+			},
+			{
+				"builtin": true,
+				"id": "acme.missing",
+				"path": "extensions/acme.missing"
+			},
+			{
+				"builtin": true,
+				"id": "acme.legacy",
+				"manifest": {
+					"name": "legacy",
+					"publisher": "acme",
+					"version": "1.0.0"
+				},
+				"path": "extensions/acme.legacy"
+			},
+			{
+				"builtin": true,
+				"id": "acme.valid",
+				"normalized": Valid,
+				"path": "extensions/acme.valid"
+			}
+		],
+		"version": 1
+	});
+
+	std::fs::write(
+		Directory.join("extensions.manifest.json"),
+		serde_json::to_string(&Cache).expect("serialise cache"),
+	)
+	.expect("write cache");
+
+	let Runtime = tokio::runtime::Builder::new_current_thread()
+		.enable_all()
+		.build()
+		.expect("tokio runtime");
+
+	let Loaded = Runtime
+		.block_on(super::Fn(&Directory, &[]))
+		.expect("cache load succeeds")
+		.expect("cache hit");
+
+	assert!(!Loaded.contains_key("acme.foreign"));
+
+	assert!(!Loaded.contains_key("acme.missing"));
+
+	assert_eq!(
+		Loaded.get("acme.legacy").expect("legacy raw manifest migrates").Name,
+		"legacy"
+	);
+
+	assert_eq!(
+		Loaded.get("acme.valid").expect("normalized row hydrates").Name,
+		"valid"
+	);
+
+	assert_eq!(Loaded.len(), 2);
+
+	let _ = std::fs::remove_dir_all(&Directory);
 }

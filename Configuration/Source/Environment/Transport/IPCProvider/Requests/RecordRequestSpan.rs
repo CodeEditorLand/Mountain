@@ -3,12 +3,21 @@
 /// Emits the request span with the given outcome.
 pub(crate) fn Fn(SideCarIdentifier:&str, Method:&str, Start:u64, Outcome:&str) {
 	crate::otel_span!(
-		"ipc.sidecar.request",
+		Common::Generated::TelemetrySchema::Event::IPCSideCarRequest.Id(),
 		Start,
 		&[
-			("sidecar", SideCarIdentifier),
-			("method", Method),
-			("outcome", Outcome),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+				SideCarIdentifier
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Method,
+				Method
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+				Outcome
+			),
 		]
 	);
 }

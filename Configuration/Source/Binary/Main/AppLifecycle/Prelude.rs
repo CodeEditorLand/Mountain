@@ -23,10 +23,16 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 	);
 
 	crate::otel_event!(
-		"mountain:lifecycle:phase",
+		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
 		&[
-			("lifecycle.phase", "setup"),
-			("lifecycle.transition", "boot->setup")
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+				"setup"
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+				"boot->setup"
+			)
 		]
 	);
 

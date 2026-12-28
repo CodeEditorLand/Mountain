@@ -19,7 +19,8 @@
 //!   the session), emits `sky://debug/start` with the returned session id,
 //!   debug type and configuration, and returns `success: true`.
 //! - `MUST` return the provider's session id in the `sky://debug/start`
-//!   payload; the provider owns session identity (`Uuid::new_v4()`).
+//!   payload; the provider owns session identity
+//!   (`Hosted::Identity::UUID::Mint()`).
 //! - Refuses a provider failure with `Status::internal("debug.start: ...")` and
 //!   an emit failure with the same prefix (mechanism: `match` on `Result`).
 //!

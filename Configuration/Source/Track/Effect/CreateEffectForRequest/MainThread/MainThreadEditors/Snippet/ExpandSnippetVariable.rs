@@ -44,7 +44,7 @@ pub fn Fn(Name:&str, Context:&SnippetContext::Struct) -> Option<String> {
 
 		"RANDOM_HEX" => format!("{:06x}", rand::random::<u32>() & 0xFF_FFFF),
 
-		"UUID" => uuid::Uuid::new_v4().to_string(),
+		"UUID" => Hosted::Identity::UUID::Mint(),
 
 		_ => return None,
 	})

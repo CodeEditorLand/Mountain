@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Service>, <Request>) -> Result<Response<GenericResponse>, Status>`:
-//!   parses `parameter` as JSON (empty or invalid becomes `null`), resolves
+//!   parses `parameter` as JSON through `Hosted::Boundary::Decode` (empty,
+//!   non-UTF-8, malformed or boundary-rejected becomes `null`), resolves
 //!   `method` through the lazy `Routes` table to a `Route`, and dispatches one
 //!   `match` arm to the owning atom.
 //! - `MUST` route aliases to the same `Route` variant as their canonical method
@@ -71,7 +72,8 @@
 //! ## Limits
 //!
 //! - Always returns `Ok`; no arm produces `Err(Status)`.
-//! - Invalid or empty `parameter` bytes silently become JSON `null`.
+//! - Invalid, non-UTF-8, boundary-rejected or empty `parameter` bytes silently
+//!   become JSON `null` (explicit typed default policy).
 //! - Call/type hierarchy with an unparseable `uri` returns an empty array.
 //! - The fallback only reaches methods claimed by `EffectClaims`; a method no
 //!   Track domain claims is reported as `-32601`, even if a domain could
@@ -125,14 +127,18 @@ pub async fn Fn(
 		RequestID
 	);
 
-	// Deserialise the generic parameter bytes as a JSON value
-	let Params:serde_json::Value = match Request.parameter.is_empty() {
-		true => serde_json::Value::Null,
+	// Deserialise the generic parameter bytes through the shared boundary
+	// runtime; empty, non-UTF-8, malformed or boundary-rejected payloads keep
+	// the explicit typed default `null`.
+	let Params:serde_json::Value = if Request.parameter.is_empty() {
+		serde_json::Value::Null
+	} else {
+		let Limit = Hosted::Boundary::Limit::Default::Fn();
 
-		false => {
-			serde_json::from_slice(&Request.parameter)
-				.unwrap_or(serde_json::Value::Null)
-		},
+		std::str::from_utf8(&Request.parameter)
+			.ok()
+			.and_then(|Text| Hosted::Boundary::Decode::Fn(Text, &Limit).ok())
+			.unwrap_or(serde_json::Value::Null)
 	};
 
 	let Environment = &Service.Environment;
@@ -189,11 +195,17 @@ pub async fn Fn(
 			Service.UnregisterOperation(RequestID).await;
 
 			crate::otel_span!(
-				"mountain:exthost:request",
+				Common::Generated::TelemetrySchema::Event::MountainExtHostRequest.Id(),
 				RequestStart,
 				&[
-					("exthost.method", Request.method.as_str()),
-					("exthost.outcome", "passthrough"),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::ExtHostMethod,
+						Request.method.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::ExtHostOutcome,
+						"passthrough"
+					),
 				]
 			);
 
@@ -751,11 +763,17 @@ pub async fn Fn(
 	});
 
 	crate::otel_span!(
-		"mountain:exthost:request",
+		Common::Generated::TelemetrySchema::Event::MountainExtHostRequest.Id(),
 		RequestStart,
 		&[
-			("exthost.method", Request.method.as_str()),
-			("exthost.outcome", if Response.is_ok() { "ok" } else { "err" }),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::ExtHostMethod,
+				Request.method.as_str()
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::ExtHostOutcome,
+				if Response.is_ok() { "ok" } else { "err" }
+			),
 		]
 	);
 

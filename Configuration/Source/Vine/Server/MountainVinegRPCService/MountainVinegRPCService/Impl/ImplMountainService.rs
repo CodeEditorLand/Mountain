@@ -163,32 +163,36 @@ impl MountainService for Struct {
 			b"{}" => Value::Object(serde_json::Map::new()),
 
 			_ => {
-				M!(Take_Ok(
-					serde_json::from_slice(&RequestData.parameter),
-					v,
-					e,
-					{
-						let msg = format!(
-							"Failed to deserialize parameters for method \
+				let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+				let Decoded = std::str::from_utf8(&RequestData.parameter)
+					.map_err(|Error| Error.to_string())
+					.and_then(|Text| {
+						Hosted::Boundary::Decode::Fn(Text, &Limit)
+							.map_err(|Error| Error.to_string())
+					});
+
+				M!(Take_Ok(Decoded, v, e, {
+					let msg = format!(
+						"Failed to deserialize parameters for method \
 							 '{}': {}",
-							MethodName, e
-						);
+						MethodName, e
+					);
 
-						dev_log!("grpc", "error: {}", msg);
+					dev_log!("grpc", "error: {}", msg);
 
-						let ErrorData = serde_json::to_vec(
-							&json!({ "method": &MethodName, "detail": e.to_string() }),
-						)
-						.ok();
+					let ErrorData = serde_json::to_vec(
+						&json!({ "method": &MethodName, "detail": e.to_string() }),
+					)
+					.ok();
 
-						return Ok(Response::new(Self::CreateErrorResponse(
-							RequestIdentifier,
-							-32700,
-							msg,
-							ErrorData,
-						)));
-					}
-				))
+					return Ok(Response::new(Self::CreateErrorResponse(
+						RequestIdentifier,
+						-32700,
+						msg,
+						ErrorData,
+					)));
+				}))
 			},
 		};
 
@@ -352,7 +356,13 @@ impl MountainService for Struct {
 		let Parameter:Value = if NotificationData.parameter.is_empty() {
 			Value::Null
 		} else {
-			serde_json::from_slice(&NotificationData.parameter)
+			let Limit = Hosted::Boundary::Limit::Default::Fn();
+
+			std::str::from_utf8(&NotificationData.parameter)
+				.ok()
+				.and_then(|Text| {
+					Hosted::Boundary::Decode::Fn(Text, &Limit).ok()
+				})
 				.unwrap_or(Value::Null)
 		};
 

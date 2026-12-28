@@ -125,7 +125,7 @@ pub async fn Fn(
 		*app_state.WorkSpaceMementoPath.lock() = Some(WorkSpacePath.clone());
 	}
 
-	let Loaded = LoadInitialMementoFromDisk::Fn(&WorkSpacePath);
+	let Loaded = MementoStore::Load(&WorkSpacePath);
 
 	if !Loaded.is_empty() {
 		dev_log!(
@@ -182,7 +182,7 @@ pub fn Sync(
 		*app_state.WorkSpaceMementoPath.lock() = Some(WorkSpacePath.clone());
 	}
 
-	let Loaded = LoadInitialMementoFromDisk::Fn(&WorkSpacePath);
+	let Loaded = MementoStore::Load(&WorkSpacePath);
 
 	if !Loaded.is_empty() {
 		dev_log!(
@@ -291,7 +291,7 @@ pub fn Boot(
 		*app_state.WorkSpaceMementoPath.lock() = Some(WorkSpacePath.clone());
 	}
 
-	let Loaded = LoadInitialMementoFromDisk::Fn(&WorkSpacePath);
+	let Loaded = MementoStore::Load(&WorkSpacePath);
 
 	if !Loaded.is_empty() {
 		dev_log!(
@@ -390,7 +390,7 @@ use serde_json::Value;
 
 use crate::{
 	ApplicationState::{
-		Internal::Persistence::MementoLoader::LoadInitialMementoFromDisk,
+		Internal::Persistence::MementoStore,
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	dev_log,

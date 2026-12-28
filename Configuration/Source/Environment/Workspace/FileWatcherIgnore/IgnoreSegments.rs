@@ -44,7 +44,7 @@ pub(crate) fn SegmentsOf(Raw:Option<&str>) -> Vec<String> {
 		},
 
 		None => {
-			DefaultIgnoreSegments::Const
+			Hosted::Watch::Ignore::Default_Segments
 				.iter()
 				.map(|S| (*S).to_string())
 				.collect()
@@ -61,5 +61,3 @@ fn Cache() -> &'static Mutex<Cached> {
 }
 
 use std::sync::{Arc, Mutex, OnceLock};
-
-use super::DefaultIgnoreSegments;

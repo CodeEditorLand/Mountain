@@ -1,15 +1,26 @@
 //! # LibraryMountain::Environment::Language::SecretProvider::Load_Key_Index: fn
+//!
+//! Loads the persisted secret-key index through the shared
+//! `Hosted::Persistence::Store` owner (`secret-index` schema). A missing,
+//! malformed or legacy bare-map file is handled by the owner: legacy maps
+//! migrate on read, and a malformed file is backed up before this binding
+//! returns an empty index.
 
 /// Reads the persisted key index; a missing or malformed file is empty.
 pub(crate) fn Fn() -> serde_json::Map<String, Value> {
-	match std::fs::read_to_string(Keys_Path::Fn()) {
-		Ok(Text) => {
-			match serde_json::from_str::<Value>(&Text) {
-				Ok(Value::Object(Entries)) => Entries,
+	let Store = match Hosted::Persistence::Store::Store::Open(
+		Keys_Path(),
+		Hosted::Persistence::Options::Options::New(Keys_Schema),
+	) {
+		Ok(Store) => Store,
 
-				_ => serde_json::Map::new(),
-			}
+		Err(_) => {
+			return serde_json::Map::new();
 		},
+	};
+
+	match Store.Load() {
+		Ok(Loaded) => Loaded.Record.Entries.into_iter().collect(),
 
 		Err(_) => serde_json::Map::new(),
 	}
@@ -26,6 +37,6 @@ use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
-	Keys_Path,
+	Keys_Path::{Fn as Keys_Path, Schema as Keys_Schema},
 };
 use crate::dev_log;

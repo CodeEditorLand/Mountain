@@ -22,9 +22,18 @@ pub(crate) async fn Fn(
 	};
 
 	crate::otel_span!(
-		"webview.postMessage",
+		Common::Generated::TelemetrySchema::Event::WebviewPostMessage.Id(),
 		Start,
-		&[("handle", handle.as_str()), ("outcome", Kind)]
+		&[
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Handle,
+				handle.as_str()
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+				Kind
+			)
+		]
 	);
 
 	Outcome

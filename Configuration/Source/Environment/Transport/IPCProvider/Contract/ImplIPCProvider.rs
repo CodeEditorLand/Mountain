@@ -68,12 +68,21 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				};
 
 			crate::otel_span!(
-				"ipc.sidecar.notify",
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.Id(),
 				Start,
 				&[
-					("sidecar", SideCarIdentifier.as_str()),
-					("method", Method.as_str()),
-					("outcome", Outcome),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+						SideCarIdentifier.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::Method,
+						Method.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+						Outcome
+					),
 				]
 			);
 
@@ -129,12 +138,21 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				};
 
 			crate::otel_span!(
-				"ipc.sidecar.notify",
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.Id(),
 				Start,
 				&[
-					("sidecar", SideCarIdentifier.as_str()),
-					("method", Method.as_str()),
-					("outcome", Outcome),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+						SideCarIdentifier.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::Method,
+						Method.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+						Outcome
+					),
 				]
 			);
 
@@ -198,11 +216,17 @@ impl IPC::Provider::Trait for MountainEnvironment {
 			}
 
 			crate::otel_span!(
-				"ipc.sidecar.notify.batch",
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.Id(),
 				Start,
 				&[
-					("sidecar", SideCarIdentifier.as_str()),
-					("outcome", Outcome),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+						SideCarIdentifier.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+						Outcome
+					),
 				]
 			);
 
@@ -268,11 +292,17 @@ impl IPC::Provider::Trait for MountainEnvironment {
 			};
 
 			crate::otel_span!(
-				"ipc.sidecar.notify.batch",
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.Id(),
 				Start,
 				&[
-					("sidecar", SideCarIdentifier.as_str()),
-					("outcome", Outcome),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+						SideCarIdentifier.as_str()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+						Outcome
+					),
 				]
 			);
 

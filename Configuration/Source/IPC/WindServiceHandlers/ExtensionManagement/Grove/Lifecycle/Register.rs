@@ -28,7 +28,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		Err(Error) => return Ok(ResultOf::Fn(false, None, Some(Error))),
 	};
 
-	let Service_ID = format!("grove-{}", uuid::Uuid::new_v4());
+	let Service_ID = format!("grove-{}", Hosted::Identity::UUID::Mint());
 
 	let Ok(mut Services) = Registry::Fn().lock() else {
 		return Ok(ResultOf::Fn(

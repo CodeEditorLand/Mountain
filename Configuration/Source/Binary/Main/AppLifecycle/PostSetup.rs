@@ -104,7 +104,10 @@ pub fn Fn(
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
-				otel_span!("lifecycle:config:initialize", ConfigStart);
+				otel_span!(
+					Common::Generated::TelemetrySchema::Event::LifecycleConfigInitialize.Id(),
+					ConfigStart
+				);
 			},
 			async {
 				// [Extensions] [ScanPaths]
@@ -124,7 +127,10 @@ pub fn Fn(
 				)
 				.await;
 
-				otel_span!("lifecycle:extensions:scan", ExtScanStart);
+				otel_span!(
+					Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.Id(),
+					ExtScanStart
+				);
 			}
 		);
 
@@ -155,7 +161,7 @@ pub fn Fn(
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
 				otel_span!(
-					"lifecycle:config:remerge-after-extension-scan",
+					Common::Generated::TelemetrySchema::Event::LifecycleConfigRemergeAfterExtensionScan.Id(),
 					ConfigRemergeStart
 				);
 			},
@@ -174,7 +180,10 @@ pub fn Fn(
 						)
 						.await;
 
-						otel_span!("lifecycle:vine:start", VineStart);
+						otel_span!(
+							Common::Generated::TelemetrySchema::Event::LifecycleVineStart.Id(),
+							VineStart
+						);
 					} else {
 						dev_log!(
 							"lifecycle",
@@ -222,7 +231,10 @@ pub fn Fn(
 						let _ =
 							AirStartFn(&AirAppHandle, &AirEnvironment).await;
 
-						otel_span!("lifecycle:air:start", AirStartT0);
+						otel_span!(
+							Common::Generated::TelemetrySchema::Event::LifecycleAirStart.Id(),
+							AirStartT0
+						);
 					});
 				}
 			}
@@ -278,7 +290,10 @@ pub fn Fn(
 			let _ =
 				CocoonStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
 
-			otel_span!("lifecycle:cocoon:start", CocoonStart);
+			otel_span!(
+				Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart.Id(),
+				CocoonStart
+			);
 		}
 
 		// [Lifecycle] [Phase] Advance Starting → Ready now that the gRPC
@@ -299,10 +314,16 @@ pub fn Fn(
 			.await;
 
 		crate::otel_event!(
-			"mountain:lifecycle:phase",
+			Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
 			&[
-				("lifecycle.phase", "ready"),
-				("lifecycle.transition", "starting->ready")
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+					"ready"
+				),
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+					"starting->ready"
+				)
 			]
 		);
 
@@ -348,10 +369,16 @@ pub fn Fn(
 					.await;
 
 				crate::otel_event!(
-					"mountain:lifecycle:phase",
+					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
 					&[
-						("lifecycle.phase", "restored"),
-						("lifecycle.transition", "fallback")
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+							"restored"
+						),
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+							"fallback"
+						)
 					]
 				);
 			}
@@ -377,10 +404,16 @@ pub fn Fn(
 					.await;
 
 				crate::otel_event!(
-					"mountain:lifecycle:phase",
+					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
 					&[
-						("lifecycle.phase", "eventually"),
-						("lifecycle.transition", "fallback")
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+							"eventually"
+						),
+						(
+							Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+							"fallback"
+						)
 					]
 				);
 			}
@@ -389,7 +422,10 @@ pub fn Fn(
 		// Hidden-until-ready safety reveal lives in `Window` right after
 		// `WindowBuild` (scheduled before post-setup), so a slow
 		// post-setup never delays or loses it.
-		otel_span!("lifecycle:postsetup:complete", PostSetupStart);
+		otel_span!(
+			Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete.Id(),
+			PostSetupStart
+		);
 
 		dev_log!(
 			"lifecycle",

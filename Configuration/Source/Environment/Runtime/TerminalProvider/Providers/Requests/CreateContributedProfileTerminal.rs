@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 		// extension terminal takes); the later `localPty:createProcess` for
 		// that id reuses this host terminal instead of spawning a second PTY.
 		let ExtHostTerminalID =
-			format!("land.default.{}", uuid::Uuid::new_v4());
+			format!("land.default.{}", Hosted::Identity::UUID::Mint());
 
 		let Reply = Environment
 			.CreateTerminal(json!({

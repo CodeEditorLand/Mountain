@@ -405,7 +405,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 			});
 		}
 
-		let CallID = Uuid::new_v4().to_string();
+		let CallID = Hosted::Identity::UUID::Mint();
 
 		crate::MainThreadWrite!(
 			State.ToolInvocations,
@@ -931,8 +931,6 @@ use serde_json::{Value, json};
 use tauri::Manager;
 
 use url::Url;
-
-use uuid::Uuid;
 
 use Common::{
 	Error::Common as Error_Common,

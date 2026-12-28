@@ -69,7 +69,7 @@ pub fn Fn() -> ClaimOutcome {
 		Err(_) => return ClaimOutcome::Bypass,
 	};
 
-	let Token = uuid::Uuid::new_v4().to_string();
+	let Token = Hosted::Identity::UUID::Mint();
 
 	let ForwardArgs = Parse::Absolutize::Fn(&Args);
 

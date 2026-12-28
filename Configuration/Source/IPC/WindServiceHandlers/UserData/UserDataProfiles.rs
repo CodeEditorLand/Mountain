@@ -78,7 +78,7 @@ pub fn Route(
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
 
-			let ID = uuid::Uuid::new_v4().simple().to_string();
+			let ID = Hosted::Identity::UUID::Mint_Simple();
 
 			let Profile = Profile_Of::Fn(&ID, &Name, Transient);
 
@@ -146,7 +146,7 @@ pub fn Route(
 		},
 
 		"createTransientProfile" => {
-			let ID = uuid::Uuid::new_v4().simple().to_string();
+			let ID = Hosted::Identity::UUID::Mint_Simple();
 
 			let mut Profile =
 				Profile_Of::Fn(&ID, &format!("Transient {}", ID), true);

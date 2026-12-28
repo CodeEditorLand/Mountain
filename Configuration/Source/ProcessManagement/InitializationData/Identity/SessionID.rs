@@ -7,12 +7,10 @@
 //!
 //! ## Limits
 //!
-//! - Generated once per process with `Uuid::new_v4`; cached for the lifetime of
-//!   the process.
+//! - Generated once per process with `Hosted::Identity::UUID::Mint`; cached for
+//!   the lifetime of the process.
 
 /// Returns the process-wide session ID, generating it on first access.
 pub(crate) fn Fn() -> &'static str {
-	super::SessionCache::Const.get_or_init(|| Uuid::new_v4().to_string())
+	super::SessionCache::Const.get_or_init(Hosted::Identity::UUID::Mint)
 }
-
-use uuid::Uuid;

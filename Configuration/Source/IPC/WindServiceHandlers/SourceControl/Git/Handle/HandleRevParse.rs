@@ -33,7 +33,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	let (ExitCode, Stdout, Stderr) = RunGit(
-		&uuid::Uuid::new_v4().to_string(),
+		&Hosted::Identity::UUID::Mint(),
 		&["rev-parse".to_string(), Reference],
 		Some(&RepoPath),
 	)

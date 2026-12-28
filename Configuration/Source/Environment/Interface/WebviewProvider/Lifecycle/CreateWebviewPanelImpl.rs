@@ -37,9 +37,18 @@ pub(crate) async fn Fn(
 	};
 
 	crate::otel_span!(
-		"webview.create",
+		Common::Generated::TelemetrySchema::Event::WebviewCreate.Id(),
 		Start,
-		&[("viewType", view_type.as_str()), ("outcome", Kind)]
+		&[
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Viewtype,
+				view_type.as_str()
+			),
+			(
+				Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+				Kind
+			)
+		]
 	);
 
 	Outcome

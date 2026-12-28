@@ -17,7 +17,7 @@ pub(crate) async fn Fn(
 
 	content_options_value:Value,
 ) -> Result<String, Error_Common::Enum> {
-	let handle = Uuid::new_v4().to_string();
+	let handle = Hosted::Identity::UUID::Mint();
 
 	let ExtensionIdentifier = M!(extension_data_value
 		|> Key("id")
@@ -248,8 +248,6 @@ pub(crate) async fn Fn(
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
-use uuid::Uuid;
-
 use crate::{
 	ApplicationState::DTO::Surface::WebviewStateDTO::Struct as WebviewStateDTO,
 	Binary::Build::Support::WebviewNative,

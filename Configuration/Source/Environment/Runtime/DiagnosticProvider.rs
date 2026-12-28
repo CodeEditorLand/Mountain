@@ -373,11 +373,20 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		let EntryCount = Entries.len().to_string();
 
 		crate::otel_event!(
-			"mountain:diagnostics:set",
+			Common::Generated::TelemetrySchema::Event::MountainDiagnosticsSet.Id(),
 			&[
-				("diagnostics.owner", Owner.as_str()),
-				("diagnostics.entries", EntryCount.as_str()),
-				("diagnostics.changed_uris", ChangedCount.as_str()),
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsOwner,
+					Owner.as_str()
+				),
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsEntries,
+					EntryCount.as_str()
+				),
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsChangedURIs,
+					ChangedCount.as_str()
+				),
 			]
 		);
 
@@ -487,10 +496,16 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		let ClearedURIs = ChangedURIKeys.len().to_string();
 
 		crate::otel_event!(
-			"mountain:diagnostics:cleared",
+			Common::Generated::TelemetrySchema::Event::MountainDiagnosticsCleared.Id(),
 			&[
-				("diagnostics.owner", Owner.as_str()),
-				("diagnostics.cleared_uris", ClearedURIs.as_str()),
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsOwner,
+					Owner.as_str()
+				),
+				(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsClearedURIs,
+					ClearedURIs.as_str()
+				),
 			]
 		);
 
@@ -531,8 +546,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			let CountText = Count.to_string();
 
 			crate::otel_event!(
-				"mountain:diagnostics:history",
-				&[("diagnostics.history_entries", CountText.as_str())]
+				Common::Generated::TelemetrySchema::Event::MountainDiagnosticsHistory.Id(),
+				&[(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsHistoryEntries,
+					CountText.as_str()
+				)]
 			);
 
 			return Ok(json!({ "count": Count, "history": Entries }));
@@ -625,8 +643,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			let SuppressedText = SuppressedCount.to_string();
 
 			crate::otel_event!(
-				"mountain:diagnostics:suppressed",
-				&[("diagnostics.suppressed_markers", SuppressedText.as_str())]
+				Common::Generated::TelemetrySchema::Event::MountainDiagnosticsSuppressed.Id(),
+				&[(
+					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsSuppressedMarkers,
+					SuppressedText.as_str()
+				)]
 			);
 		}
 
@@ -634,10 +655,16 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			let ResourcesText = ResultList.len().to_string();
 
 			crate::otel_event!(
-				"mountain:diagnostics:export",
+				Common::Generated::TelemetrySchema::Event::MountainDiagnosticsExport.Id(),
 				&[
-					("diagnostics.export_format", Format.AsStr()),
-					("diagnostics.export_resources", ResourcesText.as_str()),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsExportFormat,
+						Format.AsStr()
+					),
+					(
+						Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsExportResources,
+						ResourcesText.as_str()
+					),
 				]
 			);
 

@@ -1,27 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Fn: fn
 
 /// `true` when the path should be silently dropped before any
-/// IPC traffic is emitted. Implementation is a single linear
-/// scan over the string - tested against `git/.git/objects/...`,
-/// `Target/debug/build/.../foo.rcgu.o`, and
-/// `node_modules/.bin/...`. Worst case is on every event so we
-/// keep this allocation-free.
+/// IPC traffic is emitted. The boundary matcher is the shared
+/// `Hosted::Watch::Ignore::Fn`; this module only supplies the active
+/// segment list (default segments or the `WatchIgnore` override).
 pub fn Fn(Path:&str) -> bool {
 	let Segments = IgnoreSegments::Fn();
 
-	if Segments.is_empty() {
-		return false;
-	}
-
-	for Needle in Segments.iter() {
-		if Path_ContainsSegment::Fn(Path, Needle) {
-			return true;
-		}
-	}
-
-	false
+	Hosted::Watch::Ignore::Fn_Owned(
+		std::path::Path::new(Path),
+		Segments.as_slice(),
+	)
 }
 
-use std::sync::OnceLock;
-
-use super::{IgnoreSegments, Path_ContainsSegment};
+use super::IgnoreSegments;

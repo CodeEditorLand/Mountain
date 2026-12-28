@@ -116,7 +116,10 @@ pub fn SpanAttributes(command:&str) -> Option<ObservationAttributes> {
 pub fn SpanLabels<'a>(command:&'a str) -> Vec<(&'static str, &'a str)> {
 	let mut Labels:Vec<(&'static str, &'a str)> = Vec::with_capacity(5);
 
-	Labels.push(("ipc.command", command));
+	Labels.push((
+		Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+		command,
+	));
 
 	if let Some(Attributes) = Attributes::Lookup(command) {
 		for (Key, Value) in Attributes.Labels() {
@@ -155,7 +158,10 @@ pub fn SpanLabelsForOutcome<'a>(
 ) -> Vec<(&'static str, &'a str)> {
 	let mut Labels:Vec<(&'static str, &'a str)> = Vec::with_capacity(5);
 
-	Labels.push(("ipc.command", command));
+	Labels.push((
+		Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+		command,
+	));
 
 	let Attributes = ObservedFallback.unwrap_or_else(|| {
 		State::NativeAttributes(command, Classify::Fn(command), succeeded)

@@ -143,9 +143,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				// the event never crosses IPC. The ignore list catches
 				// `Target/`, `node_modules/`, `.git/objects/`, `dist/`, etc. -
 				// paths that produce thousands of events per cargo / pnpm build
-				// but whose contents the editor never surfaces to the user. See
-				// `FileWatcherIgnore.rs` for the full list and override hook
-				// (`WatchIgnore` env var).
+				// but whose contents the editor never surfaces to the user. The
+				// default segment table and matcher are owned by
+				// `Hosted::Watch::Ignore`; `FileWatcherIgnore.rs` only resolves
+				// the `WatchIgnore` override hook.
 				let matched_paths:Vec<PathBuf> = event
 					.paths
 					.into_iter()

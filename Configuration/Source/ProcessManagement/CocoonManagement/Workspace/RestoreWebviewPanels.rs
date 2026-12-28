@@ -60,7 +60,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 							"webview.deserialize".to_string(),
 							RestorePayload(
 								Entry,
-								uuid::Uuid::new_v4().to_string(),
+								Hosted::Identity::UUID::Mint(),
 								ViewType.to_string(),
 							),
 							5_000,
