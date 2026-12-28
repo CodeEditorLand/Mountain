@@ -79,6 +79,9 @@ pub mod CaptureSavedConfiguration;
 /// NotifySavedConfiguration.
 pub mod NotifySavedConfiguration;
 
+/// PublishConfigurationChange.
+pub mod PublishConfigurationChange;
+
 /// PendingFdConfigurationSave.
 pub mod PendingFdConfigurationSave;
 

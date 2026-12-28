@@ -6,6 +6,9 @@ pub(crate) struct Struct<TPayload:Serialize + Clone> {
 	/// UUID of this request.
 	pub RequestIdentifier:String,
 
+	/// Typed origin stamp (`Common::IPC::Origin::Origin::AsStr`).
+	pub Origin:&'static str,
+
 	/// Event payload sent with the request.
 	pub Payload:TPayload,
 }

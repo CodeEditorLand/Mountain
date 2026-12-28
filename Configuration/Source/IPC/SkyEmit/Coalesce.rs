@@ -51,6 +51,7 @@ use std::{
 	time::Duration,
 };
 
+use Common::IPC::SkyEvent;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Runtime};
 use tokio::sync::mpsc::{Sender, channel, error::TrySendError};
@@ -69,13 +70,13 @@ pub const MaxItems:usize = 4096;
 pub const MaxBytes:usize = 8 * 1024 * 1024;
 
 /// Renderer channel for decoration-provider changes.
-pub const DecorationsChannel:&str = "sky://decorations/changed";
+pub const DecorationsChannel:&str = SkyEvent::Wire::DecorationsChanged;
 
 /// Renderer channel for SCM UI mirror commands.
-pub const SCMChannel:&str = "sky://scm/command";
+pub const SCMChannel:&str = SkyEvent::Wire::SCMCommand;
 
 /// Renderer channel for diagnostics/marker changes.
-pub const DiagnosticsChannel:&str = "sky://diagnostics/changed";
+pub const DiagnosticsChannel:&str = SkyEvent::Wire::DiagnosticsChanged;
 
 type Emit = Arc<dyn Fn(&str, Value) + Send + Sync>;
 

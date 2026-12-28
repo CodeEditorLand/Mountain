@@ -27,6 +27,32 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 
 	Payload:TPayload,
 ) -> Result<Value, Error_Common::Enum> {
+	SendWithOrigin(
+		Environment,
+
+		EventName,
+
+		Payload,
+
+		Common::IPC::Origin::Origin::ExtHost,
+	)
+	.await
+}
+
+/// Sends a UI request to Sky carrying an explicit typed `OriginValue` stamp.
+///
+/// Every existing `Fn` caller is an extension-host UI request (`ExtHost`).
+/// Mountain-initiated relays (for example the awaited command relay) call
+/// this directly so Sky can tell their frames apart from ext-host round trips.
+pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
+	Environment:&MountainEnvironment,
+
+	EventName:&str,
+
+	Payload:TPayload,
+
+	OriginValue:Common::IPC::Origin::Origin,
+) -> Result<Value, Error_Common::Enum> {
 	let RequestIdentifier = Uuid::new_v4().to_string();
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
@@ -52,6 +78,8 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 			Payload,
 
 			RequestIdentifier:RequestIdentifier.clone(),
+
+			Origin:OriginValue.AsStr(),
 		},
 	) {
 		#[cfg(not(feature = "ReactorUIState"))]

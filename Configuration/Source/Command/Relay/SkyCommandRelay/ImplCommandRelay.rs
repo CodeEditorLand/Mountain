@@ -34,7 +34,15 @@ impl CommandRelay for Struct {
 			.ok_or_else(|| {
 				format!("relay '{}': no main webview to emit on", ID)
 			})?
-			.emit("sky://command/execute", json!({ "args": Args, "id": ID }))
+			.emit(
+				"sky://command/execute",
+
+				json!({
+					"Origin": Common::IPC::Origin::Origin::Mountain.AsStr(),
+					"args": Args,
+					"id": ID
+				}),
+			)
 			.map_err(|Error| format!("relay '{}' to Sky failed: {}", ID, Error))
 	}
 
@@ -70,12 +78,14 @@ impl CommandRelay for Struct {
 				ApplicationState,
 			);
 
-		crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
+		crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::SendWithOrigin(
 			&Environment,
 
 			"sky://command/execute",
 
 			json!({ "args": Args, "id": ID }),
+
+			Common::IPC::Origin::Origin::Mountain,
 		)
 		.await
 		.map_err(|Error| format!("relay '{}' to Sky failed: {}", ID, Error))

@@ -205,18 +205,16 @@ pub(crate) async fn Fn(
 				key
 			);
 
-			EmitSkyConfigurationChanged::Fn(Environment, &key);
-
-			// The merged map changed even though no file was written: send
-			// the full configuration to Cocoon so extensions observe the
-			// in-memory override.
+			// The merged map changed even though no file was written: publish
+			// through the shared sink so Sky and Cocoon observe the in-memory
+			// override exactly like a persisted write.
 			let Overrides = match LanguageOverride {
 				Some(Identifier) => json!([[Identifier, [key.clone()]]]),
 
 				None => json!([]),
 			};
 
-			crate::ProcessManagement::InitializationData::Configuration::SendCocoonConfigurationChanged::Fn(
+			super::PublishConfigurationChange::Publish(
 				Environment,
 
 				vec![key.clone()],
@@ -433,15 +431,10 @@ pub(crate) async fn Fn(
 	}
 
 	// Notify Sky (the VS Code workbench) once so its ConfigurationService
-	// rebuilds its cached model. Without this the Settings UI and workspace
-	// inspectors don't reflect extension-triggered writes until a window
-	// reload.
-	EmitSkyConfigurationChanged::Fn(Environment, &key);
-
-	// Propagate the full merged configuration to Cocoon's vanilla extension
-	// host. `configuration.changed` carries the complete
-	// `IConfigurationInitData` shape plus the vanilla `IConfigurationChange`
-	// (`{ keys, overrides }`) so
+	// rebuilds its cached model, then propagate the full merged configuration
+	// to Cocoon's vanilla extension host through the one shared sink.
+	// `configuration.changed` carries the complete `IConfigurationInitData`
+	// shape plus the vanilla `IConfigurationChange` (`{ keys, overrides }`) so
 	// `ExtHostConfiguration.$acceptConfigurationChanged` rebuilds its provider
 	// and fires `onDidChangeConfiguration`. Awaiting keeps ordering: callers
 	// that still send the legacy keys-only `configuration.change` after this
@@ -454,7 +447,7 @@ pub(crate) async fn Fn(
 		None => json!([]),
 	};
 
-	crate::ProcessManagement::InitializationData::Configuration::SendCocoonConfigurationChanged::Fn(
+	super::PublishConfigurationChange::Publish(
 		Environment,
 
 		vec![key.clone()],
@@ -543,4 +536,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-use super::{EmitSkyConfigurationChanged, UpdateMemoryConfiguration};
+use super::UpdateMemoryConfiguration;

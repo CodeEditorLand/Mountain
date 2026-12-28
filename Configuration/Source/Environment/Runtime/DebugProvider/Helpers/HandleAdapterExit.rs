@@ -28,9 +28,10 @@ pub(crate) async fn Fn(
 		return;
 	};
 
-	if let Err(Error) =
-		Handle.emit("sky://debug/sessionEnd", json!({ "sessionId": SessionID }))
-	{
+	if let Err(Error) = Handle.emit(
+		SkyEvent::Wire::DebugSessionEnd,
+		json!({ "sessionId": SessionID }),
+	) {
 		dev_log!(
 			"exthost",
 			"warn: [DebugProvider] sky://debug/sessionEnd emit failed for \
@@ -74,7 +75,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
 	IPC,
-	IPC::{DTO::Target, Provider::Trait as _},
+	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 };
 use async_trait::async_trait;
 use serde_json::{Value, json};
