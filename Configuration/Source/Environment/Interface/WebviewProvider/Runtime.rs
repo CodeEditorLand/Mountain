@@ -23,7 +23,6 @@
 //!   `CustomProtocols`; denies everything else.
 //! - `RuntimeSnapshot(<WebviewRuntime>) -> Value`: serialises the runtime state
 //!   for `GetWebviewRuntime` with camelCase keys.
-//! - `NowMilliseconds() -> u64`: wall clock in unix milliseconds.
 //! - Refuses a non-loopback `http`/`https` navigation and an unregistered
 //!   custom scheme by returning `false` (mechanism: `match` on the URL scheme).
 //!
@@ -44,8 +43,7 @@
 //!
 //! - `Lifecycle` groups the runtime creation, visibility monitor and
 //!   content-script events: `EnsureRuntime`, `StartVisibilityMonitor`,
-//!   `AbortVisibilityMonitor`, `NowMilliseconds`, `PauseScript` and
-//!   `ResumeScript`.
+//!   `AbortVisibilityMonitor`, `PauseScript` and `ResumeScript`.
 //! - `Policy` groups the protocol-scheme, navigation and snapshot operations:
 //!   `IsValidProtocolScheme`, `IsNavigationAllowed`, `OfflineScript` and
 //!   `RuntimeSnapshot`.

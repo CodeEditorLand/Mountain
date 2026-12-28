@@ -558,11 +558,11 @@ fn Collect_APIs(
 	protocols:&[ProtocolDescriptor],
 ) -> Vec<APIDescriptor> {
 
-	use crate::IPC::ReactorSchema::Facts;
+	use crate::{Generated_Fact_VSCodeAPI, Generated_Fact_VSCodeDts};
 
 	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
-	for row in Facts::API_Rows {
+	for row in Generated_Fact_VSCodeAPI::Rows {
 		let key = row.Key;
 
 		let Some((namespace, name)) = Registration_API(key) else {
@@ -575,7 +575,7 @@ fn Collect_APIs(
 		rows.entry(key.to_string()).or_insert(entry);
 	}
 
-	for entry in Facts::DTS_Surface {
+	for entry in Generated_Fact_VSCodeDts::Surface {
 		let namespace = entry.Namespace;
 
 		let name = entry.Name;

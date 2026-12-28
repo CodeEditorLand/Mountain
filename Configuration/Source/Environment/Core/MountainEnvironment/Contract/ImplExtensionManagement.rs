@@ -512,7 +512,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				Extension.insert(
 					"activateRequestedAt".to_string(),
 
-					serde_json::json!(ActivationNowMillis()),
+					serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 				);
 
 				Extension.insert("reason".to_string(), ReasonForUpdate.clone());
@@ -595,7 +595,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 								Extension.insert(
 									"activatedAt".to_string(),
 
-									serde_json::json!(ActivationNowMillis()),
+									serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 								);
 
 								Extension.remove("error");
@@ -658,7 +658,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 					Extension.insert(
 						"failedAt".to_string(),
 
-						serde_json::json!(ActivationNowMillis()),
+						serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 					);
 				})
 			);
@@ -751,7 +751,7 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 				Extension.insert(
 					"deactivatedAt".to_string(),
 
-					serde_json::json!(ActivationNowMillis()),
+					serde_json::json!(Hosted::Time::Now_Millis::Fn()),
 				);
 			})
 		);
@@ -1062,7 +1062,6 @@ use crate::{
 use crate::impl_provider;
 
 use super::super::{
-	Helpers::ActivationNowMillis::Fn as ActivationNowMillis,
 	Types::MountainEnvironment::Struct as MountainEnvironment,
 };
 

@@ -69,7 +69,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		Some(Entry) => {
 			Entry.Registration = Registration;
 
-			Entry.Last_Seen = NowMs::Fn();
+			Entry.Last_Seen = Hosted::Time::Now_Millis::Fn();
 
 			Ok(ResultOf::Fn(true, Some(Service_ID), None))
 		},
@@ -91,5 +91,5 @@ use serde_json::Value;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::{NormalizeRegistration, Registry},
 	Lifecycle::SweepExpired,
-	Query::{NowMs, Payload, ResultOf, ServiceID},
+	Query::{Payload, ResultOf, ServiceID},
 };

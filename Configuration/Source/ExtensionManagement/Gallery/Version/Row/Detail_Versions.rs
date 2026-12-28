@@ -42,7 +42,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			None => Version_Assets::Fn(Meta),
 		};
 
-	if !Primary.is_empty() && Is_Safe_Segment::Fn(Primary) && Primary_Accepted {
+	if !Primary.is_empty() && Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Primary) && Primary_Accepted {
 		Rows.push(Version_Row::Fn(
 			Primary,
 
@@ -123,7 +123,6 @@ use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
-	Platform::Target::Is_Safe_Segment,
 	Version::{
 		Candidate::{
 			Candidate_Accepted,

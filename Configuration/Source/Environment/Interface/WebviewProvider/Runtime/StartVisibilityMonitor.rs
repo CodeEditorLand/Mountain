@@ -36,7 +36,7 @@ pub(crate) fn Fn(
 
 			let Paused = !Visible;
 
-			let Now = NowMilliseconds::Fn();
+			let Now = Hosted::Time::Now_Millis::Fn();
 
 			let _ = Webviews.UpdateRuntime(&HandleForTask, |Runtime| {
 				Runtime.Paused = Paused;
@@ -121,7 +121,7 @@ pub(crate) async fn Fn(
 
 			let Paused = !Visible;
 
-			let Now = NowMilliseconds::Fn();
+			let Now = Hosted::Time::Now_Millis::Fn();
 
 			let _ = Webviews
 				.UpdateRuntime(&HandleForTask, move |Runtime| {
@@ -178,7 +178,6 @@ use serde_json::{Value, json};
 use super::{
 	super::super::super::super::super::MountainEnvironment::MountainEnvironment,
 	EnsureRuntime,
-	NowMilliseconds,
 	PauseScript,
 	ResumeScript,
 };

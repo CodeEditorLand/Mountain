@@ -13,14 +13,14 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 		let Right_Platform = M!(Texted(Right, "targetPlatform", "universal"));
 
-		Compare_Version::Fn(
+		Hosted::ExtensionCompatibility::Compare_Version(
 			M!(Texted(Right, "version", "")),
 
 			M!(Texted(Left, "version", "")),
 		)
 		.then_with(|| {
-			Platform_Rank::Fn(Left_Platform, Preferred)
-				.cmp(&Platform_Rank::Fn(Right_Platform, Preferred))
+			Hosted::ExtensionCompatibility::Platform_Rank(Left_Platform, Preferred)
+				.cmp(&Hosted::ExtensionCompatibility::Platform_Rank(Right_Platform, Preferred))
 		})
 		.then_with(|| Left_Platform.cmp(Right_Platform))
 	});
@@ -49,8 +49,3 @@ use std::{
 };
 
 use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::{
-	Target::Platform_Rank,
-	Version::Compare_Version,
-};

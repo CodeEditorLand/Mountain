@@ -14,7 +14,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Services:&mut BTreeMap<String, Registered::Struct>,
 ) {
 
-	let Now = NowMs::Fn();
+	let Now = Hosted::Time::Now_Millis::Fn();
 
 	Services.retain(|_, Entry| {
 		Now.saturating_sub(Entry.Last_Seen) <= ServiceTTLMs::Const
@@ -26,5 +26,4 @@ use std::collections::BTreeMap;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::ServiceTTLMs,
 	Lifecycle::Registered,
-	Query::NowMs,
 };

@@ -3,10 +3,6 @@
 //! Router for the runtime creation, visibility monitor and content-script
 //! events; each child owns one operation.
 
-/// NowMilliseconds.
-#[path = "NowMilliseconds.rs"]
-pub mod NowMilliseconds;
-
 /// PauseScript.
 #[path = "PauseScript.rs"]
 pub mod PauseScript;

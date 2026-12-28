@@ -301,8 +301,8 @@ pub mod Generated_Fact_Keys;
 /// Generated typed projection of the declared `vscode.d.ts` API signature rows
 /// (`Configuration/Generated/Fact/VSCodeAPI.rs`, written by `Rest Inspect
 /// Fact` from `Store::Upstream::VSCodeAPI` rows). Wired at the crate root so
-/// `IPC::ReactorSchema::Facts` reads the typed rows at compile time; no JSON
-/// document is embedded.
+/// `IPC::ReactorSchema` and the provider catalog read the typed rows at compile
+/// time; no JSON document is embedded.
 #[path = "../Generated/Fact/VSCodeAPI.rs"]
 pub mod Generated_Fact_VSCodeAPI;
 
@@ -310,7 +310,8 @@ pub mod Generated_Fact_VSCodeAPI;
 /// namespace surface pairs (`Configuration/Generated/Fact/VSCodeDts.rs`,
 /// written by `Rest Inspect Fact` from `Store::Upstream::VSCodeDTS` and
 /// `Store::Upstream::VSCodeDTSSurface` rows). Wired at the crate root so
-/// `IPC::ReactorSchema::Facts` reads the typed rows at compile time.
+/// `IPC::ReactorSchema` and the provider catalog read the typed rows at compile
+/// time.
 #[path = "../Generated/Fact/VSCodeDts.rs"]
 pub mod Generated_Fact_VSCodeDts;
 

@@ -5,23 +5,22 @@
 #[test]
 fn rejects_unsafe_segments() {
 
-	assert!(Is_Safe_Segment::Fn("publisher"));
+	assert!(Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("publisher"));
 
-	assert!(Is_Safe_Segment::Fn("my-ext.v2"));
+	assert!(Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("my-ext.v2"));
 
-	assert!(Is_Safe_Segment::Fn("1.2.3-beta+build"));
+	assert!(Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("1.2.3-beta+build"));
 
-	assert!(!Is_Safe_Segment::Fn(""));
+	assert!(!Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(""));
 
-	assert!(!Is_Safe_Segment::Fn(".."));
+	assert!(!Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(".."));
 
-	assert!(!Is_Safe_Segment::Fn("../evil"));
+	assert!(!Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("../evil"));
 
-	assert!(!Is_Safe_Segment::Fn("a/b"));
+	assert!(!Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("a/b"));
 
-	assert!(!Is_Safe_Segment::Fn("a\\b"));
+	assert!(!Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("a\\b"));
 
-	assert!(!Is_Safe_Segment::Fn("a b"));
+	assert!(!Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment("a b"));
 }
 
-use crate::ExtensionManagement::Gallery::Platform::Target::Is_Safe_Segment;

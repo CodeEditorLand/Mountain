@@ -73,7 +73,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		match Stored {
 			Some(Stored) => {
-				match OpenStorageEntry(Key, &Stored, NowMilliseconds()).await {
+				match OpenStorageEntry(Key, &Stored, Hosted::Time::Now_Millis::Fn()).await {
 					OpenOutcome::Value(Value) => Ok(Some(Value)),
 
 					OpenOutcome::Expired => {
@@ -226,7 +226,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let mut Object = serde_json::Map::new();
 
-		let NowMs = NowMilliseconds();
+		let NowMs = Hosted::Time::Now_Millis::Fn();
 
 		let mut ExpiredKeys = Vec::new();
 
@@ -506,7 +506,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorMementos")]
 		QueueStorageWrite(self, IsGlobalScope, StorageHandle.Snapshot());
 
-		match OpenStorageEntry(&Key, &NewStoredForOpen, NowMilliseconds()).await
+		match OpenStorageEntry(&Key, &NewStoredForOpen, Hosted::Time::Now_Millis::Fn()).await
 		{
 			OpenOutcome::Value(Value) => {
 				EmitStorageChanged(
@@ -731,7 +731,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 			None => return Ok(None),
 		};
 
-		match OpenStorageEntry(Key, &Stored, NowMilliseconds()).await {
+		match OpenStorageEntry(Key, &Stored, Hosted::Time::Now_Millis::Fn()).await {
 			OpenOutcome::Value(Value) => Ok(DecodeBinaryValue(&Value)),
 
 			OpenOutcome::Expired => {
@@ -942,7 +942,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let mut Entries = serde_json::Map::new();
 
-		let NowMs = NowMilliseconds();
+		let NowMs = Hosted::Time::Now_Millis::Fn();
 
 		let mut ExpiredKeys = Vec::new();
 
@@ -1148,7 +1148,6 @@ use super::super::{
 	},
 	Validation::{
 		IsReservedKey::Fn as IsReservedKey,
-		NowMilliseconds::Fn as NowMilliseconds,
 		ValidateStorageKey::Fn as ValidateStorageKey,
 	},
 };

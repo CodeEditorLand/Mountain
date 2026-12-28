@@ -11,7 +11,7 @@ pub(crate) fn Fn(env:&MountainEnvironment, Handle:&str) {
 	let mut Runtime =
 		WebviewRuntime { Handle:Handle.to_string(), ..Default::default() };
 
-	Runtime.Performance.CreatedAtMs = NowMilliseconds::Fn();
+	Runtime.Performance.CreatedAtMs = Hosted::Time::Now_Millis::Fn();
 
 	env.ApplicationState
 		.Feature
@@ -31,7 +31,7 @@ pub(crate) async fn Fn(env:&MountainEnvironment, Handle:&str) {
 	let mut Runtime =
 		WebviewRuntime { Handle:Handle.to_string(), ..Default::default() };
 
-	Runtime.Performance.CreatedAtMs = NowMilliseconds::Fn();
+	Runtime.Performance.CreatedAtMs = Hosted::Time::Now_Millis::Fn();
 
 	env.ApplicationState
 		.Feature
@@ -44,7 +44,6 @@ use serde_json::{Value, json};
 
 use super::{
 	super::super::super::super::super::MountainEnvironment::MountainEnvironment,
-	NowMilliseconds,
 };
 
 use crate::{

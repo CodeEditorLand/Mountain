@@ -20,7 +20,7 @@
 //! - `MUST` return one entry per case-insensitive identifier, keeping the
 //!   highest version when a directory holds two versions of one extension, and
 //!   sort the result by identifier (mechanism: `BTreeMap` +
-//!   `Gallery::Platform::Version::Compare_Version::Fn`).
+//!   `Hosted::ExtensionCompatibility::Compare_Version`).
 //! - Refuses a missing directory, stat/read failure or invalid manifest by
 //!   skipping with a warning (mechanism: `Result`/`match`). Configuration
 //!   defaults are not collected here: the single generated

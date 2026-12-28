@@ -25,7 +25,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	for Each in &Candidates {
 		if Latest.is_empty()
 
-			|| Compare_Version::Fn(&Each.Version, &Latest) == Ordering::Greater
+			|| Hosted::ExtensionCompatibility::Compare_Version(&Each.Version, &Latest) == Ordering::Greater
 		{
 			Latest = Each.Version.clone();
 		}
@@ -74,7 +74,6 @@ use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
-	Platform::Version::Compare_Version,
 	Version::{
 		Candidate::{
 			Candidate_Accepted,

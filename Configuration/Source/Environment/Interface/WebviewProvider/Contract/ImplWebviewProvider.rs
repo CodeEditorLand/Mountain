@@ -399,7 +399,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
-		let Now = Runtime::NowMilliseconds::Fn();
+		let Now = Runtime::Hosted::Time::Now_Millis::Fn();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
@@ -485,7 +485,7 @@ impl Webview::Provider::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::WebviewNotFound { Handle });
 		}
 
-		let Now = Runtime::NowMilliseconds::Fn();
+		let Now = Runtime::Hosted::Time::Now_Millis::Fn();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(

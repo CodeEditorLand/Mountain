@@ -106,7 +106,7 @@ pub async fn Fn(
 		.cloned()
 		.unwrap_or_default();
 
-	let Preferred = Preferred_Platform::Fn(TargetPlatform);
+	let Preferred = Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
 
 	let mut Gallery:Vec<Value> = Entries
 		.iter()
@@ -154,7 +154,6 @@ use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
-	Platform::Target::Preferred_Platform,
 	Sort::{
 		Client_Sort_Key,
 		Normalize_SortBy,

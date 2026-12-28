@@ -48,7 +48,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Services.insert(
 		Service_ID.clone(),
 
-		Registered::Struct { Last_Seen:NowMs::Fn(), Registration },
+		Registered::Struct { Last_Seen:Hosted::Time::Now_Millis::Fn(), Registration },
 	);
 
 	Ok(ResultOf::Fn(true, Some(Service_ID), None))
@@ -59,5 +59,5 @@ use serde_json::Value;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::{NormalizeRegistration, Registry},
 	Lifecycle::{Registered, SweepExpired},
-	Query::{NowMs, Payload, ResultOf},
+	Query::{Payload, ResultOf},
 };

@@ -6,7 +6,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 -> String {
 
-	crate::ExtensionManagement::Gallery::Platform::Target::Current_TargetPlatform::Fn()
+	Hosted::ExtensionCompatibility::Current_Target_Platform()
 }
 
 use std::sync::Arc;

@@ -19,6 +19,4 @@ pub mod ResultOf;
 
 pub mod Payload;
 
-pub mod NowMs;
-
 pub mod GetServiceInfo;

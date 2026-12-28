@@ -49,7 +49,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 
 	match Services.get_mut(&Service_ID) {
 		Some(Entry) => {
-			Entry.Last_Seen = NowMs::Fn();
+			Entry.Last_Seen = Hosted::Time::Now_Millis::Fn();
 
 			Ok(ResultOf::Fn(true, Some(Service_ID), None))
 		},
@@ -71,5 +71,5 @@ use serde_json::Value;
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::Registry,
 	Lifecycle::SweepExpired,
-	Query::{NowMs, Payload, ResultOf, ServiceID},
+	Query::{Payload, ResultOf, ServiceID},
 };

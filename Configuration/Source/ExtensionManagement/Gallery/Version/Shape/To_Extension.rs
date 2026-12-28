@@ -14,7 +14,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	let Name = Entry.get("name")?.as_str()?;
 
-	if !Is_Safe_Segment::Fn(Namespace) || !Is_Safe_Segment::Fn(Name) {
+	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace) || !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name) {
 		return None;
 	}
 
@@ -41,6 +41,5 @@ use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
-	Platform::Target::Is_Safe_Segment,
 	Version::{Row::Search_Versions, Shape::Extension_Shape},
 };

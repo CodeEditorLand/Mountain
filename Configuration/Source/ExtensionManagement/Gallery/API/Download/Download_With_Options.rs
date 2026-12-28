@@ -34,7 +34,7 @@ pub async fn Fn(
 		},
 	};
 
-	if !Is_Safe_Segment::Fn(Publisher) || !Is_Safe_Segment::Fn(Name) {
+	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Publisher) || !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name) {
 		return Err(format!(
 			"gallery: unsafe extension identifier `{Identifier}`"
 		));
@@ -42,7 +42,7 @@ pub async fn Fn(
 
 	let Requested_Version = Version.trim();
 
-	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version)
+	if !Requested_Version.is_empty() && !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Requested_Version)
 
 	{
 		return Err(format!(
@@ -68,7 +68,7 @@ pub async fn Fn(
 		},
 	};
 
-	let Requested_Platform = Preferred_Platform::Fn(TargetPlatform);
+	let Requested_Platform = Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
 
 	// A platform-specific-only extension can answer the generic endpoint with
 	// a non-success status or a transport error; try the platform-qualified
@@ -206,7 +206,7 @@ pub async fn Fn(
 		.unwrap_or(Requested_Version)
 		.to_string();
 
-	if Resolved.is_empty() || !Is_Safe_Segment::Fn(&Resolved) {
+	if Resolved.is_empty() || !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(&Resolved) {
 		return Err(format!(
 			"gallery: unsafe resolved version for `{Identifier}`"
 		));
@@ -449,7 +449,6 @@ use crate::{
 	ExtensionManagement::Gallery::{
 		API::Download::{Published_SHA256, SHA256_Hex},
 		Options::Query_Options,
-		Platform::Target::{Is_Safe_Segment, Preferred_Platform},
 		Transport::{Select_Compatible_Body, Send_With_Retry, Unique},
 		Version::Shape::Select_Download,
 	},

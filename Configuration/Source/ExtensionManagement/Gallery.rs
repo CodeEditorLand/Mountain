@@ -24,20 +24,19 @@
 //!   `Compatible`). When `IncludePreRelease` is false, pre-release rows are
 //!   dropped before the newest version is chosen; when `Compatible` and
 //!   `ProductVersion` are set, `engines.vscode` is evaluated with
-//!   `Is_Engine_Compatible::Fn` and an incompatible primary version falls back
-//!   to the newest compatible version named by `allVersions`.
+//!   `Hosted::ExtensionCompatibility::Is_Engine_Compatible` and an incompatible
+//!   primary version falls back to the newest compatible version named by
+//!   `allVersions`.
 //!   `Options::Query_Options::Struct::From_Args` reads the options from
 //!   argument objects (`productVersion`, `preRelease`/`includePreRelease`,
 //!   `compatible`, including an extension envelope's `properties`).
-//! - `Is_Engine_Compatible::Fn(<Engines>, <ProductVersion>) -> bool` /
-//!   `Engine_Range_Allows::Fn(<Range>, <ProductVersion>) -> bool`: semver range
-//!   check mirroring VS Code's `isEngineValid` (`*`, caret, `>=`, wildcards,
-//!   specificity and the `<1.0.0` rule). `Is_Engine_Compatible_At::Fn` and
-//!   `Engine_Range_Allows_At::Fn` add the product-date `notBefore` check for an
-//!   engine range carrying a `-YYYYMMDD[HH[MM]]` pre-release suffix; the
-//!   option-less forms skip that check.
-//! - `Is_PreRelease::Fn(<Version>) -> bool`: whether a version string carries a
-//!   semver pre-release suffix.
+//! - Engine-range and version policy live in the one
+//!   `Hosted::ExtensionCompatibility` owner: `Is_Engine_Compatible`,
+//!   `Engine_Range_Allows`, their `_At` product-date forms,
+//!   `Is_PreRelease`, `Compare_Version`, `Platform_Rank`,
+//!   `Preferred_Platform`, `Current_Target_Platform` and
+//!   `Is_Safe_Registry_Segment` are imported directly by the gallery code and
+//!   by callers; Mountain keeps no parallel facade.
 //! - `Query::Fn(<IDs>) -> Result<Vec<Value>, String>` / `Query_With::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row
@@ -62,11 +61,8 @@
 //! - A published SHA-256 digest (`sha256`/`checksum`/`hash` at the top level,
 //!   under `files`, or under `properties`) is verified against the downloaded
 //!   bytes before the cache file is written; a mismatch fails the download.
-//! - `Current_TargetPlatform::Fn() -> String`: the host platform in VS Code's
-//!   `TargetPlatform` spelling (`win32-x64`, `darwin-arm64`, ...).
 //! - `ControlManifest::Fn() -> Value`: returns the empty control-manifest
 //!   shape.
-//! - `Now_Seconds::Fn() -> u64`: seconds since the Unix epoch, `0` on error.
 //! - Refuses an empty id, an unsafe identifier/version/platform segment (`/`,
 //!   `\`, `..`, control or Windows-reserved characters) and registry, parse,
 //!   missing-asset or write failures with `Err(String)` naming the step
@@ -110,9 +106,6 @@
 
 /// Shared HTTP client, version-body fetch and unique temp names.
 pub mod Transport;
-
-/// Target platform, semver ordering and engine-range checks.
-pub mod Platform;
 
 /// Version-selection options (`Query_Options`).
 pub mod Options;

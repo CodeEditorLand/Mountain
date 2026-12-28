@@ -18,13 +18,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	let Requested_Version = Version.trim();
 
-	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version)
+	if !Requested_Version.is_empty() && !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Requested_Version)
 
 	{
 		return Err(format!("gallery: invalid version `{Requested_Version}`"));
 	}
 
-	let Preferred = Preferred_Platform::Fn(TargetPlatform);
+	let Preferred = Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
 
 	for ID in IDs {
 		let Trimmed = ID.trim();
@@ -41,7 +41,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			},
 		};
 
-		if !Is_Safe_Segment::Fn(Publisher) || !Is_Safe_Segment::Fn(Name) {
+		if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Publisher) || !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name) {
 			continue;
 		}
 
@@ -186,7 +186,6 @@ use serde_json::{Map, Value, json};
 use crate::{
 	ExtensionManagement::Gallery::{
 		Options::Query_Options,
-		Platform::Target::{Is_Safe_Segment, Preferred_Platform},
 		Transport::{Select_Compatible_Body, Send_With_Retry},
 		Version::Shape::{Detail_Extension, Select_Download},
 	},

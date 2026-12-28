@@ -91,6 +91,5 @@ use crate::{
 use crate::impl_provider;
 
 use super::super::super::{
-	Helpers::ActivationNowMillis::Fn as ActivationNowMillis,
 	Types::MountainEnvironment::Struct as MountainEnvironment,
 };

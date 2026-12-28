@@ -9,7 +9,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Wanted:&str,
 ) -> Result<(String, String), String> {
 
-	let Preferred = Preferred_Platform::Fn(Wanted);
+	let Preferred = Hosted::ExtensionCompatibility::Preferred_Platform(Wanted);
 
 	if Preferred != "universal" {
 		if let Some(URL) = Meta
@@ -37,7 +37,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	let Platform = Meta
 		.get("targetPlatform")
 		.and_then(Value::as_str)
-		.filter(|Each| Is_Safe_Segment::Fn(*Each))
+		.filter(|Each| Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(*Each))
 		.unwrap_or("universal");
 
 	// `files.download` on a platform-specific body belongs to that body's
@@ -68,8 +68,3 @@ use std::{
 };
 
 use serde_json::{Map, Value, json};
-
-use crate::ExtensionManagement::Gallery::Platform::Target::{
-	Is_Safe_Segment,
-	Preferred_Platform,
-};

@@ -30,7 +30,7 @@ pub(crate) async fn Fn(
 			WebviewWin.listen("webview-message", move |Event| {
 				let H2 = H.clone();
 
-				let Now = super::super::super::Runtime::NowMilliseconds::Fn();
+				let Now = super::super::super::Runtime::Hosted::Time::Now_Millis::Fn();
 
 				#[cfg(not(feature = "ReactorSurfaceState"))]
 				let _ = Webviews.UpdateRuntime(&H2, |State| {

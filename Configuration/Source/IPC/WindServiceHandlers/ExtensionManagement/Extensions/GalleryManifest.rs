@@ -19,7 +19,7 @@
 //!   - `search`: `Gallery::Search_With_Options` with the workbench's positional
 //!     `[text, pageSize, offset, ...]` shape or one options object;
 //!   - `download`: `Gallery::Download_With_Options`;
-//!   - `getTargetPlatform`: `Gallery::Current_TargetPlatform()`;
+//!   - `getTargetPlatform`: `Hosted::ExtensionCompatibility::Current_Target_Platform()`;
 //!   - `getExtensionsControlManifest`: `Gallery::ControlManifest()`;
 //!   - `getGalleryManifest`: the static `extensionsGallery` product object;
 //!   - `getReadme` / `getChangelog`: fetch `README.md` / `CHANGELOG.md` from

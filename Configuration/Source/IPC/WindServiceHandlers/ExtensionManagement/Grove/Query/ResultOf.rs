@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - `timestamp` comes from `NowMs::Fn`.
+//! - `timestamp` comes from `Hosted::Time::Now_Millis::Fn`.
 
 /// Builds a `ServiceRegistrationResult` object.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
@@ -22,10 +22,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		"error": Error,
 		"service_id": Service_ID,
 		"success": Success,
-		"timestamp": NowMs::Fn(),
+		"timestamp": Hosted::Time::Now_Millis::Fn(),
 	})
 }
 
 use serde_json::{Value, json};
 
-use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::Query::NowMs;

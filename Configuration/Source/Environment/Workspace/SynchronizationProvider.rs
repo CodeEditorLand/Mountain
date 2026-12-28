@@ -78,9 +78,7 @@ impl Synchronization::Trait for MountainEnvironment {
 			}
 		})?;
 
-		let UpdatedAt =
-			crate::ExtensionManagement::Gallery::API::Manifest::Now_Seconds::Fn(
-			);
+		let UpdatedAt = Hosted::Time::Now_Seconds::Fn();
 
 		let mut Entries = BTreeMap::new();
 

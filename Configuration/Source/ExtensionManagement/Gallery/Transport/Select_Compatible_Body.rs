@@ -52,7 +52,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			.collect();
 
 	Candidates.sort_by(|Left, Right| {
-		Compare_Version::Fn(&Right.Version, &Left.Version)
+		Hosted::ExtensionCompatibility::Compare_Version(&Right.Version, &Left.Version)
 	});
 
 	for Candidate in Candidates {
@@ -98,7 +98,6 @@ use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
-	Platform::Version::Compare_Version,
 	Transport::{Fetch_Version_Body, Registry_Version_Rows},
 	Version::Candidate::{
 		Candidate_Accepted,
