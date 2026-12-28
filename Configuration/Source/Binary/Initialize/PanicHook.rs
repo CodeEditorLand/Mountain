@@ -125,4 +125,4 @@ fn Persist(Line:&str) {
 	let _ = File.flush();
 }
 
-use std::{backtrace::Backtrace, env, panic, thread};
+use std::{backtrace::Backtrace, panic, thread};
