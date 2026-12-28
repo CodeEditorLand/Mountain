@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: stats `Arguments[0]` with
-//!   `tokio::fs::symlink_metadata` and returns VS Code's `IStat` shape.
-//! - `MUST NOT` follow symlinks (mechanism: `symlink_metadata`).
+//! - `Fn(Arguments) -> Result<Value, String>`: stats `Arguments[0]` through the
+//!   typed local file-operation port's `Link_Stat` operation (unfollowed) and
+//!   returns VS Code's `IStat` shape.
+//! - `MUST NOT` follow symlinks (mechanism: `Link_Stat`).
 //! - Refuses a missing path (`"Missing file path"`), not-found as `"stat:
 //!   <error> resource not found (path: <path>)"`, and other stat failures as
 //!   `"Failed to stat file: <error> (path: <path>)"` (mechanism:
@@ -33,33 +34,36 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		dev_log!("vfs-verbose", "stat: {}", Path);
 	}
 
-	let Metadata = tokio::fs::symlink_metadata(&Path).await.map_err(|E| {
-		if DevLog::IsBenignEnoent::Fn(&Path) {
-			DevLog::DebugOnce::Fn(
-				"vfs",
-				&format!("stat-enoent:{}", Path),
-				&format!("stat ENOENT (benign): {}", Path),
-			);
-		} else {
-			dev_log!("vfs", "stat ENOENT: {}", Path);
-		}
+	let Port = Async::Adapter::New(Local::Struct::New());
 
-		// Suffix "resource not found" on ENOENT so Wind's file-system
-		// error classifier maps this to FileSystemError.FileNotFound
-		// rather than FileSystemError.Unknown.
-		if E.kind() == std::io::ErrorKind::NotFound {
-			format!("stat: {} resource not found (path: {})", E, Path)
-		} else {
-			format!("Failed to stat file: {} (path: {})", E, Path)
-		}
-	})?;
+	let Metadata =
+		Port.Link_Stat(std::path::Path::new(&Path)).await.map_err(|E| {
+			if DevLog::IsBenignEnoent::Fn(&Path) {
+				DevLog::DebugOnce::Fn(
+					"vfs",
+					&format!("stat-enoent:{}", Path),
+					&format!("stat ENOENT (benign): {}", Path),
+				);
+			} else {
+				dev_log!("vfs", "stat ENOENT: {}", Path);
+			}
+
+			// Suffix "resource not found" on ENOENT so Wind's file-system
+			// error classifier maps this to FileSystemError.FileNotFound
+			// rather than FileSystemError.Unknown.
+			if matches!(&E, Hosted::File::Port::Error::Enum::Not_Found(_)) {
+				format!("stat: {} resource not found (path: {})", E, Path)
+			} else {
+				format!("Failed to stat file: {} (path: {})", E, Path)
+			}
+		})?;
 
 	if !DevLog::IsBenignEnoent::Fn(&Path) {
 		dev_log!(
 			"vfs-verbose",
 			"stat OK: {} (dir={})",
 			Path,
-			Metadata.is_dir()
+			Metadata.Is_Directory()
 		);
 	}
 
@@ -67,13 +71,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::Value;
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	IPC::{
 		DevLog,
 		WindServiceHandlers::Shared::Utilities::{
 			Path::PathExtraction::Fn::Fn as extract_path_from_arg,
-			Wire::MetadataEncoding::Fn as metadata_to_istat,
+			Wire::MetadataEncoding::From_Port as metadata_to_istat,
 		},
 	},
 	dev_log,

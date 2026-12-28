@@ -153,8 +153,11 @@ pub(crate) async fn Fn(
 		&ScriptPath,
 	);
 
+	let ScanPaths =
+		Environment.ApplicationState.Extension.Registry.GetExtensionScanPaths();
+
 	let mut CocoonEnvironment =
-		super::BuildCocoonEnvironment::Fn(&ApplicationHandle);
+		super::BuildCocoonEnvironment::Fn(&ApplicationHandle, &ScanPaths);
 
 	// Hand the workspace folders, extensions and environment paths Mountain
 	// already knows to Cocoon. Without this the extension host synthesizes an

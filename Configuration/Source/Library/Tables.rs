@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle` and
-//!   `EffectClaims`: each one `include!`s its generated table from
-//!   `Configuration/Generated/Rest/`.
+//! - `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`,
+//!   `EffectClaims` and `MainThreadOwnership`: each one `include!`s its
+//!   generated table from `Configuration/Generated/Rest/`.
 //! - `TauriSecurity`: `include!`s the generated Tauri ACL/CSP table from
 //!   `Configuration/Generated/Tauri/Security.rs`.
 //! - `Walk::Fn::<Table>(Visit)` and `Find::Fn::<Table>(Key, Key_Of)`: generic
@@ -33,6 +33,9 @@ pub mod Find;
 
 #[path = "Tables/Lifecycle.rs"]
 pub mod Lifecycle;
+
+#[path = "Tables/MainThreadOwnership.rs"]
+pub mod MainThreadOwnership;
 
 #[path = "Tables/TauriConfig.rs"]
 pub mod TauriConfig;

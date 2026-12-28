@@ -383,9 +383,8 @@ pub async fn Fn(
 			Some(Existing) => {
 				duplicate_versions += 1;
 
-				crate::ExtensionManagement::Gallery::Platform::Version::Compare_Version::Fn(
+				Hosted::ExtensionCompatibility::Compare_Version(
 					&Description.Version,
-
 					&Existing.Version,
 				) == Ordering::Greater
 			},

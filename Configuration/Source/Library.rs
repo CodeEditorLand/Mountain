@@ -22,9 +22,9 @@
 //! - `Generated_Transport`: generated transport manifest rows over
 //!   `Configuration/Generated/Transport/Manifest.rs`.
 //! - `Generated_Fact_Keys`: key tables derived from parsed VS Code facts over
-//!   `Configuration/Generated/Fact/Keys.rs` (`SCMMethods::Const` and
-//!   `LanguageFeatureChannels::Const`), written by `Maintain FactKeys`; the
-//!   bridge modules re-export the constants instead of holding literals.
+//!   `Configuration/Generated/Fact/Keys.rs` (`LanguageFeatureChannels::Const`),
+//!   written by `Maintain FactKeys`; the bridge modules re-export the
+//!   constants instead of holding literals.
 //! - `Generated_ConfigurationModel`: the one typed configuration model
 //!   (`Land.ConfigurationModel/1`: `PROPERTIES`, `DEFAULTS`, `DIGEST`) over
 //!   Rest's generated `Configuration/Generated/ConfigurationModel.rs`, written
@@ -380,11 +380,13 @@ pub fn main() { Binary::Main::Entry::Boot::Fn(); }
 
 /// Rest-fact table aliases re-exported at the crate root for existing
 /// consumers (`crate::AgentDirectories`, `crate::Constants`,
-/// `crate::EffectClaims`, `crate::Lifecycle`, `crate::TauriConfig`).
+/// `crate::EffectClaims`, `crate::Lifecycle`,
+/// `crate::MainThreadOwnership`, `crate::TauriConfig`).
 pub use Tables::{
 	AgentDirectories,
 	Constants,
 	EffectClaims,
 	Lifecycle,
+	MainThreadOwnership,
 	TauriConfig,
 };

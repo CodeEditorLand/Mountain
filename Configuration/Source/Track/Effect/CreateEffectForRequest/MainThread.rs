@@ -14,16 +14,15 @@
 //!   String>>`: builds the effect for every claimed method, or returns `None`
 //!   when the method is not handled.
 //! - MUST answer awaited calls with a typed result rather than an unknown
-//!   method error: every method claimed for `MainThread` is owned by one of the
-//!   stateful family modules or by the remaining fallback arms in
-//!   `CreateEffect` (GitHub returns its typed error result, URI helpers echo
-//!   their argument, `releaseClient` acknowledges with `null`).
-//! - MUST route where a real backend exists: workspace edits go through
-//!   `sky://workspace/applyEdit`, progress through the progress Sky-emits,
-//!   `registerTextEditorProvider` through the Webview domain, `download`
-//!   through HTTP. Language-feature support methods delegate to
-//!   `LanguageFeatures::CreateSupportEffect::Fn`; StockRenderer-owned camelCase
-//!   language registrations are relayed only to the stock renderer.
+//!   method error: every method claimed for `MainThread` is either refused by
+//!   the generated ownership gate before dispatch (its generated
+//!   `MountainForward` is false), owned by one of the stateful family modules,
+//!   or handled by the remaining uncovered language-feature support arms in
+//!   `CreateEffect`.
+//! - MUST delegate the uncovered `prepare*`/`provide*` language-feature support
+//!   methods to `LanguageFeatures::CreateSupportEffect::Fn`;
+//!   StockRenderer-owned camelCase language registrations are relayed only to
+//!   the stock renderer.
 //! - MUST consult the stateful family modules before the fallback match, in
 //!   this order: `Families::MainThreadTesting`,
 //!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
@@ -51,11 +50,10 @@
 //! - Methods owned by the family modules are handled only there; the fallback
 //!   match no longer carries duplicate arms for chat, notebook, testing,
 //!   language-model, editor/tab/inset, comment or service methods.
-//! - GitHub integration has no Mountain backend: the fallback returns the typed
-//!   error result every `GitHubResultDTO` caller handles.
-//! - Shared handle/argument/clock/reverse-request helpers live in `Utilities`;
-//!   the fallback's URI reader lives in `URIText`/`URIAt` because `download`
-//!   accepts both a bare string and a `URIComponents` object.
+//! - Stock-owned local arms covered by a generated ownership row were deleted
+//!   from `CreateEffect`; the dispatcher refuses those methods before any
+//!   domain runs.
+//! - Shared handle/argument/clock/reverse-request helpers live in `Utilities`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

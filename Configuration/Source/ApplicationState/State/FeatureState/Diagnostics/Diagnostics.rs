@@ -35,7 +35,8 @@ pub struct Struct {
 	pub DiagnosticsMap:Reactor::Handle::Handle,
 
 	/// Typed provider-registration broker: one owner per diagnostics owner id.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

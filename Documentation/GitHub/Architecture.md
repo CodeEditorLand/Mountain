@@ -296,7 +296,7 @@ Provider groups:
 | `Language`  | `Configuration/Source/Environment/Language/`  | `LanguageFeatureProvider`, `LanguageModelProvider`, `ChatProvider`, `AuthenticationProvider` |
 | `Runtime`   | `Configuration/Source/Environment/Runtime/`   | `TerminalProvider`, `TasksProvider`, `DebugProvider`, `TestProvider`                         |
 | `Interface` | `Configuration/Source/Environment/Interface/` | `StatusBarProvider`, `OutputProvider`, `UserInterfaceProvider`, `WebviewProvider`            |
-| `Transport` | `Configuration/Source/Environment/Transport/` | `IPCProvider`, `StorageProvider`, `SourceControlManagementProvider`                          |
+| `Transport` | `Configuration/Source/Environment/Transport/` | `IPCProvider`, `StorageProvider`                                                             |
 
 ### Provider Registration 📝
 

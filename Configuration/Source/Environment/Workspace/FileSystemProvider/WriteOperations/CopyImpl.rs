@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CopyImpl: fn
 
-/// Copies `source` to `Target`, recursively for directories.
+/// Copies `source` to `Target`, recursively for directories, through the
+/// typed local file-operation port.
 ///
 /// # Errors
 ///
@@ -20,24 +21,21 @@ pub(crate) async fn Fn(
 
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, Target)?;
 
+	let Port = Async::Adapter::New(Local::Struct::New());
+
 	// Validate that source exists
 	M!(Guard(
-		fs::try_exists(source).await.unwrap_or(false),
+		Port.Exists(source).await.unwrap_or(false),
 		Error_Common::Enum::FileSystemNotFound(source.clone())
 	));
 
-	// Call StatFileImpl from the ReadOperations module
-	let source_metadata =
-		super::super::ReadOperations::StatFileImpl::Fn(env, source).await?;
-
-	let SourceIsDir =
-		(source_metadata.FileType & Type::Enum::Directory as u8) != 0;
-
 	// Prevent copying file/dir to itself (which would truncate or
 	// recursively explode).
-	if fs::canonicalize(source).await.ok().as_ref()
-		== fs::canonicalize(Target).await.ok().as_ref()
-	{
+	let Source_Canonical = Port.Canonical(source).await.ok();
+
+	let Target_Canonical = Port.Canonical(Target).await.ok();
+
+	if Source_Canonical.is_some() && Source_Canonical == Target_Canonical {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Target".to_string(),
 			Reason:"Cannot copy file to itself".to_string(),
@@ -45,54 +43,36 @@ pub(crate) async fn Fn(
 	}
 
 	M!(Guard(
-		overwrite || !fs::try_exists(Target).await.unwrap_or(false),
+		overwrite || !Port.Exists(Target).await.unwrap_or(false),
 		Error_Common::Enum::FileSystemFileExists(Target.clone())
 	));
 
 	// Create target parent directory if needed (works for both file
-	// and directory copies; the directory copy below also creates
-	// the target itself).
-	match Target.parent() {
+	// and directory copies; the directory copy also creates the target
+	// itself).
+	match Target.parent().filter(|parent| !parent.as_os_str().is_empty()) {
 		Some(target_parent) => {
-			if !fs::try_exists(target_parent).await.unwrap_or(false) {
-				fs::create_dir_all(target_parent).await.map_err(|error| {
-					Error_Common::Enum::FromStandardIOError(
-						error,
-						target_parent.to_path_buf(),
-						"Copy.CreateTargetParent",
-					)
-				})?;
+			if !Port.Exists(target_parent).await.unwrap_or(false) {
+				Port.Create_Directory(target_parent, true)
+					.await
+					.map_err(|Error| Error_Common::Enum::from(Error))?;
 			}
 		},
 
 		None => {},
 	}
 
-	if SourceIsDir {
-		// Recursive directory copy. Walks the source tree iteratively
-		// (avoids deep async recursion blowing the stack on
-		// pathological depths) and re-creates each entry under the
-		// target. Symlinks are followed to match VS Code's
-		// `IFileService.copy`.
-		return CopyDirectoryRecursive::Fn(source, Target, overwrite).await;
-	}
-
-	fs::copy(source, Target).await.map(|_| ()).map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(error, source.clone(), "Copy")
-	})
+	Port.Copy(source, Target, overwrite)
+		.await
+		.map_err(|Error| Error_Common::Enum::from(Error))
 }
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicU64, Ordering},
-};
+use std::path::PathBuf;
 
-use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
-use serde_json::Value;
-use tokio::fs;
+use Common::Error::Common as Error_Common;
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
-use super::{
-	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
-	CopyDirectoryRecursive,
+use super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
 };
-use crate::dev_log;

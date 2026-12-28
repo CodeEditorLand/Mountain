@@ -12,13 +12,10 @@ impl Struct {
 
 		provider:ProviderRegistrationDTO,
 	) -> bool {
-		if let Err(Refusal) = self
-			.Registrations
-			.Replace_LanguageFeature(
-				&format!("handle:{}", handle),
-				&provider.SideCarIdentifier,
-			)
-		{
+		if let Err(Refusal) = self.Registrations.Replace_LanguageFeature(
+			&format!("handle:{}", handle),
+			&provider.SideCarIdentifier,
+		) {
 			dev_log!(
 				"provider-register",
 				"[ProviderRegistration] Provider registration refused: {}",
@@ -57,13 +54,10 @@ impl Struct {
 
 		provider:ProviderRegistrationDTO,
 	) -> bool {
-		if let Err(Refusal) = self
-			.Registrations
-			.Replace_LanguageFeature(
-				&format!("handle:{}", handle),
-				&provider.SideCarIdentifier,
-			)
-		{
+		if let Err(Refusal) = self.Registrations.Replace_LanguageFeature(
+			&format!("handle:{}", handle),
+			&provider.SideCarIdentifier,
+		) {
 			dev_log!(
 				"provider-register",
 				"[ProviderRegistration] Provider registration refused: {}",

@@ -6,8 +6,8 @@
 //!   `alert`, `alerts`, `last-alert`, `eval`, `ui`, `gates` / `features`,
 //!   `availability` / `capabilities`, `app`, `window`, `workspace`, `dto`,
 //!   `extensions`, `icons`, `config` / `configuration`, `commands` and
-//!   `effects` / `effect-ledger`; an unknown form returns
-//!   `refused: unknown form \`<form>\``.
+//!   `effects` / `effect-ledger`; an unknown form returns `refused: unknown
+//!   form \`<form>\``.
 //! - Every structured form answers `ok <compact JSON>` or `err <compact JSON>`
 //!   (see `Reply`), never a panic.
 //!

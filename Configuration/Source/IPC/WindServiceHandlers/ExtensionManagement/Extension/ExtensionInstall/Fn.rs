@@ -680,9 +680,7 @@ pub(crate) async fn Commit_Install(
 		.unwrap_or_else(|| "undefined".to_string());
 
 	let IsPreReleaseVersion = Description.PreRelease
-		|| crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease::Fn(
-			&Description.Version,
-		);
+		|| Hosted::ExtensionCompatibility::Is_PreRelease(&Description.Version);
 
 	let Source =
 		Description.Source.clone().unwrap_or_else(|| "vsix".to_string());

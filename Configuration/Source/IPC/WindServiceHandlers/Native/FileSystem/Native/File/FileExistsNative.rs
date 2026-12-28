@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: probes `Arguments[0]` with
-//!   `tokio::fs::try_exists` and returns a JSON boolean.
+//! - `Fn(Arguments) -> Result<Value, String>`: probes `Arguments[0]` through
+//!   the typed local file-operation port and returns a JSON boolean.
 //! - `MUST NOT` collapse I/O errors to `false`: errors propagate as
 //!   `"file:exists I/O error for <path>: <error>"` (mechanism: `?` on
 //!   `Result`).
@@ -27,12 +27,19 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// Propagate I/O errors (permission denied, broken symlink) rather than
 	// returning false. unwrap_or(false) would make errors look like "not
 	// found", causing VS Code to overwrite existing files it cannot read.
+	let Port = Async::Adapter::New(Local::Struct::New());
 
-	Ok(json!(tokio::fs::try_exists(&Path).await.map_err(|E| {
-		format!("file:exists I/O error for {}: {}", Path, E)
-	})?))
+	let Exists = Port
+		.Exists(std::path::Path::new(&Path))
+		.await
+		.map_err(|E| format!("file:exists I/O error for {}: {}", Path, E))?;
+
+	Ok(json!(Exists))
 }
 
 use serde_json::{Value, json};
+
+use Hosted::File::Port::{Async, Local};
+use Hosted::File::Port::Async::Trait as _;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg;

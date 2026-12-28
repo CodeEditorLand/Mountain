@@ -11,7 +11,8 @@
 //!
 //! Under `ReactorRegistry` the command registry writer is async, so `Fn` is an
 //! `async fn` and awaits each typed `RegisterCommand` command. Default mode
-//! keeps the synchronous signature and direct inserts.
+//! keeps the synchronous signature and uses the registry's synchronous
+//! `RegisterCommand` writer (the one command-map authority in both modes).
 //!
 //! ## Limits
 //!
@@ -36,7 +37,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	};
 
 	for Command in RelayCommandIDs() {
-		let _ = ApplicationState.Extension.Registry.CommandRegistry.insert(
+		ApplicationState.Extension.Registry.RegisterCommand(
 			Command.to_string(),
 			CommandHandler::Enum::Relay(Arc::clone(Relay)),
 		);

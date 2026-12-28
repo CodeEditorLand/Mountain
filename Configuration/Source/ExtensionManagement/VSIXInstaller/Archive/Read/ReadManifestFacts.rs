@@ -6,19 +6,30 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 ) -> Result<ManifestFacts::Struct, InstallError::Enum> {
 	let Manifest = ReadFullManifest::Fn(VSIXPath)?;
 
-	let Publisher = ReadStringField::Fn(&Manifest, "publisher")?;
+	let Facts = Hosted::ExtensionCompatibility::Manifest_Facts(&Manifest)
+		.map_err(|Why| {
+			match Why {
+			Hosted::ExtensionCompatibility::Refusal::ManifestFieldMissing {
+				Field,
+			} => InstallError::Enum::ManifestFieldMissing(Field),
 
-	let Name = ReadStringField::Fn(&Manifest, "name")?;
+			Hosted::ExtensionCompatibility::Refusal::ManifestFieldInvalid {
+				Field,
+			} => InstallError::Enum::ManifestFieldInvalid(Field),
 
-	let Version = ReadStringField::Fn(&Manifest, "version")?;
+			_ => InstallError::Enum::ManifestMissing(String::from(
+				"VSIX manifest facts invalid",
+			)),
+		}
+		})?;
 
-	Validate_Field::Fn("publisher", &Publisher)?;
+	Ok(ManifestFacts::Struct {
+		Name:Facts.Name,
 
-	Validate_Field::Fn("name", &Name)?;
+		Publisher:Facts.Publisher,
 
-	Validate_Field::Fn("version", &Version)?;
-
-	Ok(ManifestFacts::Struct { Name, Publisher, Version })
+		Version:Facts.Version,
+	})
 }
 
 use std::{
@@ -36,10 +47,7 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 	ExtensionManagement::VSIXInstaller::{
-		Archive::{
-			Extract::Validate_Field,
-			Read::{ReadFullManifest, ReadStringField},
-		},
+		Archive::Read::ReadFullManifest,
 		Contract::{InstallError, ManifestFacts},
 	},
 	dev_log,

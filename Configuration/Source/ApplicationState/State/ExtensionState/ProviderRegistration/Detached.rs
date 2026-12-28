@@ -28,12 +28,10 @@ impl Struct {
 
 		provider:ProviderRegistrationDTO,
 	) {
-		let _ = self
-			.Registrations
-			.Replace_LanguageFeature(
-				&format!("handle:{}", handle),
-				&provider.SideCarIdentifier,
-			);
+		let _ = self.Registrations.Replace_LanguageFeature(
+			&format!("handle:{}", handle),
+			&provider.SideCarIdentifier,
+		);
 
 		let Handle = self.LanguageProviders.clone();
 

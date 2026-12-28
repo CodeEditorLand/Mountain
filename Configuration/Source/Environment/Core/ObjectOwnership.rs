@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Objects`: the one process-wide `Hosted::Object::Registry::Registry`
-//!   keyed by the stable `<family>:<id>` key from
+//! - `Objects`: the one process-wide `Hosted::Object::Registry::Registry` keyed
+//!   by the stable `<family>:<id>` key from
 //!   `Common::ObjectOwnership::Dom::Key`. Every migrated family registers,
 //!   updates and disposes its objects here in addition to its existing payload
 //!   map; the payload map stays the owner of values, this ledger is the owner

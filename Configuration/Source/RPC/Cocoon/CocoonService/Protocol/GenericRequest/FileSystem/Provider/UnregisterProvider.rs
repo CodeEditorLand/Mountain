@@ -186,6 +186,21 @@ pub fn Fn(
 			Remove(&HandleText)
 		);
 
+		// Release the typed broker keys this handle may own in the chat family.
+		for Scope in [
+			"promptFile",
+			"participantDetection",
+			"sessionCustomization",
+			"sessionItemController",
+			"sessionContent",
+			"context",
+			"debugLog",
+		] {
+			let _ = Chat
+				.Registrations
+				.Release_Chat(&format!("{}:{}", Scope, HandleText));
+		}
+
 		// Search providers are keyed by scheme (file/text, handle in the
 		// entry) or by handle (AI text search); prune the matching rows so a
 		// disposed extension search provider stops being invoked.

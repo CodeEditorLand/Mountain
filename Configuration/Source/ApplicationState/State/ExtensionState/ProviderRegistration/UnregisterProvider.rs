@@ -7,7 +7,8 @@ impl Struct {
 	/// no-op.
 	#[cfg(not(feature = "ReactorExtensionState"))]
 	pub fn UnregisterProvider(&self, handle:u32) -> bool {
-		let Removed = self.LanguageProviders.remove(&u64::from(handle)).is_some();
+		let Removed =
+			self.LanguageProviders.remove(&u64::from(handle)).is_some();
 
 		let _ = self
 			.Registrations

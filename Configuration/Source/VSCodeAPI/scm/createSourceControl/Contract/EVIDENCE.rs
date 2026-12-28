@@ -2,6 +2,6 @@
 
 /// Borrowed Mountain source rows for this tile (file, symbol, line).
 pub const Const:[&str; 2] = [
-	"Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.rs:65 $scm:createSourceControl reads the resource and calls provider.CreateSourceControl",
-	"Configuration/Source/Environment/SourceControlManagementProvider.rs:60 CreateSourceControl returns the source-control handle",
+	"Configuration/Source/VSCodeAPI/scm/createSourceControl/Effect/Resolve.rs:8 Fn parses Args and returns the SCM:CreateSourceControl instruction with the resource argument",
+	"Configuration/Source/VSCodeAPI/scm/createSourceControl/Contract/PROVIDER.rs:4 Const names the SCM:CreateSourceControl provider symbol",
 ];

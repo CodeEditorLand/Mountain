@@ -88,28 +88,23 @@ pub async fn Fn(
 
 	let final_config = MergedConfigurationStateDTO::Create(merged);
 
-	// Default mode replaces the locked global tree in place. Under
-	// `ReactorConfiguration` the global scope's reactor owns the tree, so the
-	// merged tree is sent as a typed `Replace` command and awaited until the
-	// new immutable snapshot has been published.
+	// Publish the merged tree through
+	// `ConfigurationState::SetGlobalConfiguration`,
+	// the one global-configuration writer: default mode takes the locked
+	// in-place write, `ReactorConfiguration` sends the typed replace to the
+	// global scope's reactor and awaits the new immutable snapshot.
 	#[cfg(not(feature = "ReactorConfiguration"))]
-	{
-		*Environment
-			.ApplicationState
-			.Configuration
-			.GlobalConfiguration
-			.lock() = final_config.Data;
-	}
+	Environment
+		.ApplicationState
+		.Configuration
+		.SetGlobalConfiguration(final_config.Data);
 
 	#[cfg(feature = "ReactorConfiguration")]
-	{
-		Environment
-			.ApplicationState
-			.Configuration
-			.GlobalConfiguration
-			.Replace(final_config.Data)
-			.await;
-	}
+	Environment
+		.ApplicationState
+		.Configuration
+		.SetGlobalConfiguration(final_config.Data)
+		.await;
 
 	dev_log!(
 		"config",

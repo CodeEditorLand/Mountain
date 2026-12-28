@@ -27,9 +27,7 @@ impl Struct {
 			Removed = self.DebugAdapterDescriptorFactories.remove(&Key);
 		}
 
-		let _ = self
-			.Registrations
-			.Release_Debug(&format!("factory:{handle}"));
+		let _ = self.Registrations.Release_Debug(&format!("factory:{handle}"));
 
 		Removed
 	}
@@ -43,9 +41,7 @@ impl Struct {
 
 		handle:u32,
 	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
-		let _ = self
-			.Registrations
-			.Release_Debug(&format!("factory:{handle}"));
+		let _ = self.Registrations.Release_Debug(&format!("factory:{handle}"));
 
 		self.Registry.UnregisterAdapterDescriptorFactoryByHandle(handle).await
 	}

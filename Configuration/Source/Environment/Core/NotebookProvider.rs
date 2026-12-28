@@ -329,8 +329,7 @@ impl Notebook::Trait for MountainEnvironment {
 			.Replace_Notebook(
 				&format!("serializer:{}", ProviderHandle),
 				&SideCarIdentifier,
-			)
-		{
+			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"NotebookSerializer".to_string(),
 
@@ -374,8 +373,7 @@ impl Notebook::Trait for MountainEnvironment {
 			.Replace_Notebook(
 				&format!("controller:{}", ControllerID),
 				"Mountain/Notebooks",
-			)
-		{
+			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"NotebookController".to_string(),
 
@@ -415,8 +413,7 @@ impl Notebook::Trait for MountainEnvironment {
 			.Replace_Notebook(
 				&format!("renderer:{}", RendererID),
 				"Mountain/Notebooks",
-			)
-		{
+			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"NotebookRenderer".to_string(),
 
@@ -455,8 +452,7 @@ impl Notebook::Trait for MountainEnvironment {
 			.Replace_Notebook(
 				&format!("statusbar:{}", ProviderHandle),
 				"Mountain/Notebooks",
-			)
-		{
+			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"NotebookCellStatusBarProvider".to_string(),
 
@@ -499,8 +495,7 @@ impl Notebook::Trait for MountainEnvironment {
 			.Replace_Notebook(
 				&format!("kernel:{}", ProviderHandle),
 				"Mountain/Notebooks",
-			)
-		{
+			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"NotebookKernelSourceActionProvider".to_string(),
 

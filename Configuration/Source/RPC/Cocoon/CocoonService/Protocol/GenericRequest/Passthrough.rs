@@ -8,9 +8,9 @@
 //!   with sidecar `"cocoon-main"`, using the managed `Arc<ApplicationRunTime>`
 //!   from `Environment.ApplicationHandle` state, and returns the effect's JSON
 //!   result through `FileSystem::Ok::Fn`.
-//! - `MUST` normalise the bare MainThread SCM names in `SCM_METHODS::Const` to
-//!   their `$scm:<name>` wire spelling before the Track call, because Track's
-//!   `EffectClaims` claims the `$scm:` prefix and not the bare names.
+//! - `MUST` forward `Method` to the Track call unchanged; SCM provider state is
+//!   owned by the stock renderer `MainThreadSCM`, so no Mountain-side SCM
+//!   method normalisation remains.
 //! - Refuses an absent managed runtime with `-32000` naming the method.
 //! - Refuses a Track `"Unknown method: ..."` failure with `-32601` and `"Method
 //!   '<method>' not found"` so Relay can treat it as an unknown method; any
@@ -22,15 +22,9 @@
 //!
 //! - Only reaches methods claimed by `EffectClaims`; an unclaimed method is
 //!   reported as unknown even if some domain could theoretically handle it.
-//! - Does not implement `SCM_METHODS` itself; the SCM Track domain owns the
-//!   `$scm:` arms.
 //! - Does not take a cancellation token itself: the caller
 //!   (`GenericRequest::Dispatcher`) registers the request id and races this
 //!   future against `CancelOperation`, dropping it on cancel.
-
-mod SCM_METHODS;
-
-mod Track_Method;
 
 /// Dispatch one generic request through the Track effect router.
 pub async fn Fn(
@@ -68,7 +62,7 @@ pub async fn Fn(
 		},
 	};
 
-	let Track_MethodName = Track_Method::Fn(Method);
+	let Track_MethodName = Method.to_string();
 
 	dev_log!(
 		"cocoon",

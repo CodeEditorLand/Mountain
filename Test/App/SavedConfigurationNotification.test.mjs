@@ -38,7 +38,7 @@ const Router =
 const SkyLanguageFeatures =
 	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts";
 
-/** Mirror of NotifySavedConfiguration::KeysOf/Flatten: JSONC text -> dotted leaf values. */
+/** Mirror of ConfigurationProvider::Runtime::ChangedKeys: JSONC text -> dotted leaf values. */
 const KeysOf = (Text) => {
 	const Clean = Text.replace(/\/\*[\s\S]*?\*\//g, "")
 		.replace(/(^|[^:])\/\/.*$/gm, "$1")
@@ -200,6 +200,21 @@ test("Mountain captures and reloads saved user settings", () => {
 	assert.match(Notify, /ChangedKeys::Fn/);
 	assert.match(Notify, /Change::Change::FromKeys/);
 	assert.match(Notify, /ReloadAndPublish/);
+
+	const CaptureClassification = Read(
+		`${UpdateValue}/CaptureSavedConfiguration.rs`,
+	);
+
+	assert.match(CaptureClassification, /WireAffectsSavedConfiguration/);
+	assert.match(CaptureClassification, /"file:writeFile" => 0usize/);
+	assert.match(CaptureClassification, /"file:renameFileAtomic" => 1usize/);
+
+	const FastPath = RouterSource.match(
+		/#\[cfg\(feature = "ReactorCommands"\)\][\s\S]*?ReactorCommands::Dispatch::TryWithContext/,
+	);
+
+	assert.ok(FastPath, "ReactorCommands fast path must remain present");
+	assert.match(FastPath[0], /SavedConfigurationWire/);
 
 	const Publish = Read(`${UpdateValue}/PublishConfigurationChange.rs`);
 

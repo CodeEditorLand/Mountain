@@ -9,21 +9,11 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 ) -> Option<String> {
 	let Identifier = Identifier_Of::Fn(Description);
 
-	if Identifier.is_empty() || Description.Version.is_empty() {
-		return None;
-	}
-
-	let Prefix = format!("{}-{}-", Identifier, Description.Version);
-
-	if FolderName.len() <= Prefix.len() {
-		return None;
-	}
-
-	if !FolderName.get(..Prefix.len())?.eq_ignore_ascii_case(&Prefix) {
-		return None;
-	}
-
-	Normalise_Platform::Fn(FolderName.get(Prefix.len()..)?)
+	Hosted::ExtensionCompatibility::Target_Platform_From_Folder(
+		FolderName,
+		&Identifier,
+		&Description.Version,
+	)
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
@@ -48,10 +38,7 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
-	ExtensionManagement::Scanner::Scan::Platform::{
-		Identifier_Of,
-		Normalise_Platform,
-	},
+	ExtensionManagement::Scanner::Scan::Platform::Identifier_Of,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

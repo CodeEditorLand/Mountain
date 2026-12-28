@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::RenameImpl: fn
 
-/// Renames `source` to `Target`, refusing an existing target unless
-/// `overwrite`.
+/// Renames `source` to `Target` through the typed local file-operation port,
+/// refusing an existing target unless `overwrite`.
 ///
 /// # Errors
 ///
@@ -20,27 +20,24 @@ pub(crate) async fn Fn(
 
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, Target)?;
 
+	let Port = Async::Adapter::New(Local::Struct::New());
+
 	M!(Guard(
-		overwrite || !fs::try_exists(Target).await.unwrap_or(false),
+		overwrite || !Port.Exists(Target).await.unwrap_or(false),
 		Error_Common::Enum::FileSystemFileExists(Target.clone())
 	));
 
-	fs::rename(source, Target).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(error, source.clone(), "Rename")
-	})
+	Port.Rename(source, Target, overwrite)
+		.await
+		.map_err(|Error| Error_Common::Enum::from(Error))
 }
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicU64, Ordering},
-};
+use std::path::PathBuf;
 
-use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
-use serde_json::Value;
-use tokio::fs;
+use Common::Error::Common as Error_Common;
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-use crate::dev_log;

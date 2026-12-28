@@ -46,18 +46,18 @@ pub fn Fn() {
 		),
 	];
 
-	for Directory in &Dirs {
-		match std::fs::create_dir_all(Directory) {
-			Err(E) => {
-				dev_log!(
-					"lifecycle",
-					"Failed to create userdata dir {}: {}",
-					Directory,
-					E
-				);
-			},
+	let Port = Hosted::File::Port::Local::Struct::New();
 
-			Ok(_) => {},
+	for Directory in &Dirs {
+		if let Err(E) =
+			Port.Create_Directory(std::path::Path::new(Directory), true)
+		{
+			dev_log!(
+				"lifecycle",
+				"Failed to create userdata dir {}: {}",
+				Directory,
+				E
+			);
 		}
 	}
 
@@ -70,23 +70,23 @@ pub fn Fn() {
 	];
 
 	for (FilePath, DefaultContent) in &DefaultFiles {
-		if !std::path::Path::new(FilePath).exists() {
-			match std::fs::write(FilePath, DefaultContent) {
-				Err(E) => {
-					dev_log!(
-						"lifecycle",
-						"Failed to create default file {}: {}",
-						FilePath,
-						E
-					);
-				},
+		let At = std::path::Path::new(FilePath);
 
-				Ok(_) => {},
+		if !Port.Exists(At).unwrap_or(false) {
+			if let Err(E) = Port.Write(At, DefaultContent.as_bytes()) {
+				dev_log!(
+					"lifecycle",
+					"Failed to create default file {}: {}",
+					FilePath,
+					E
+				);
 			}
 		}
 	}
 
 	dev_log!("lifecycle", "userdata dirs initialized at: {}/User/", Base);
 }
+
+use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
 
 use crate::dev_log;

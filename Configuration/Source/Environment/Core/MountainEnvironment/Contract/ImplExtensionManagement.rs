@@ -13,23 +13,11 @@ impl ExtensionManagement::Trait for MountainEnvironment {
 			"[ExtensionManagementService] Scanning for extensions..."
 		);
 
-		// Get the extension scan paths from ApplicationState
-		let ScanPaths:Vec<std::path::PathBuf> = {
-			#[cfg(feature = "ReactorRegistry")]
-			{
-				self.ApplicationState.Extension.Registry.GetExtensionScanPaths()
-			}
-
-			#[cfg(not(feature = "ReactorRegistry"))]
-			{
-				self.ApplicationState
-					.Extension
-					.Registry
-					.ExtensionScanPaths
-					.lock()
-					.clone()
-			}
-		};
+		// Read the scan paths through the registry's one getter so both
+		// storage modes resolve the same authority (`ReactorRegistry`'s latest
+		// snapshot or the default registry vector) without locking a field.
+		let ScanPaths:Vec<std::path::PathBuf> =
+			self.ApplicationState.Extension.Registry.GetExtensionScanPaths();
 
 		let mut extensions = Vec::new();
 

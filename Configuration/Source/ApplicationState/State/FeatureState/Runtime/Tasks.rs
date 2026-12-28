@@ -106,7 +106,8 @@ pub struct Struct {
 	pub NextExecutionID:Arc<AtomicU64>,
 
 	/// Typed provider-registration broker: one owner per task provider handle.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 /// Registry of in-flight task executions.
@@ -123,7 +124,8 @@ pub struct Struct {
 	pub Reactor:Reactor::TasksHandle::TasksHandle,
 
 	/// Typed provider-registration broker: one owner per task provider handle.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod MaxRetainedExecutions;

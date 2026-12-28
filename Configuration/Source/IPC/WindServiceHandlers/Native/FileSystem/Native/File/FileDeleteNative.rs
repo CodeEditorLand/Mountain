@@ -53,16 +53,11 @@ pub async fn Fn(
 		.RunWillFileOperation(1, vec![json!({ "uri": FileURI.clone() })])
 		.await;
 
-	if std::path::Path::new(&Path).is_dir() {
-		if Recursive {
-			tokio::fs::remove_dir_all(&Path).await
-		} else {
-			tokio::fs::remove_dir(&Path).await
-		}
-	} else {
-		tokio::fs::remove_file(&Path).await
-	}
-	.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
+	let Port = Async::Adapter::New(Local::Struct::New());
+
+	Port.Delete(std::path::Path::new(&Path), Recursive)
+		.await
+		.map_err(|E| format!("Failed to delete: {} ({})", Path, E))?;
 
 	// Notify Cocoon so `onDidDeleteFiles` fires for extensions (GitLens, etc.)
 	dev_log!("vfs", "file:delete ok path={}", Path);
@@ -98,6 +93,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

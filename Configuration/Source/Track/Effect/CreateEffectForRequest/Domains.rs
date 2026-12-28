@@ -21,7 +21,7 @@
 /// File system, watcher, document and storage domains.
 pub mod Files;
 
-/// Configuration, commands, tree view, workspace, SCM and task domains.
+/// Configuration, commands, tree view, workspace and task domains.
 pub mod Workspace;
 
 /// Language features, languages, search, keybinding and diagnostics domains.

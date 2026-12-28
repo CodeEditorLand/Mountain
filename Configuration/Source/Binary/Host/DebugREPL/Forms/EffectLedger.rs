@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> String`: answers `ok {"schema":"land.effect-ledger/1","capacity":N,
+//! - `Fn() -> String`: answers `ok
+//!   {"schema":"land.effect-ledger/1","capacity":N,
 //!   "entries":[{kind,requestId,id,count}],"counters":[{kind,requestId,count}],
 //!   "duplicates":[{kind,requestId,id,count}],"evicted":N}` from the one
 //!   process-wide `Common::Effect::Ledger` snapshot.

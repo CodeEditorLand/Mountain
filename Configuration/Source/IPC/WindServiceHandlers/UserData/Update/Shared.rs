@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Current_Version() -> String`: the crate version from `CARGO_PKG_VERSION`.
+//! - `Current_Version() -> String`: the product version from
+//!   `Common::Generated::BuildInfo::Version`.
 //! - `Latest_Release() -> Result<Value, String>`: fetches the product's latest
 //!   release feed and returns `{ tag, url, publishedAt, assets }` with each
 //!   asset `{ name, url, size }`.

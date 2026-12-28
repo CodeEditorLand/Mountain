@@ -213,11 +213,6 @@ ReactorMainThread = ["dep:Reactor"]
 ReactorExtensionMetadata = ["dep:Reactor"]
 ReactorMementos = ["dep:Reactor"]
 ReactorDomainCommands = ["dep:Reactor"]
-# Single-owner retained SCM replay log (`SCMReplayActor`). Promoted into the
-# `ReactorBackend` umbrella so every `-reactor` profile compiles the actor; the
-# legacy `Lazy<Mutex<BTreeMap<..>>>` stays the non-Reactor implementation.
-# Evidence: `.notes/build-matrix/inspections/scm-notification-actors.md`.
-ReactorSCMReplay = ["dep:Reactor"]
 # Single-owner notification/progress state actor with coalescing, dedup, lazy
 # expiry, cancellation and bounded history. Promoted into `ReactorBackend`.
 ReactorNotificationProgress = ["dep:Reactor"]
@@ -270,7 +265,6 @@ ReactorBackend = [
 	"ReactorExtensionMetadata",
 	"ReactorMementos",
 	"ReactorDomainCommands",
-	"ReactorSCMReplay",
 	"ReactorNotificationProgress",
 	"ReactorGitProcess",
 	"ReactorBuild",

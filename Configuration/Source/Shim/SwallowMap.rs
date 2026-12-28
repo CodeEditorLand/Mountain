@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Decide::Fn(&str) -> (SwallowAction::Enum, RedirectTarget::Enum)`: checks
-//!   the generated `Swallow/<pattern>` rows of `Generated_Transport_DispatchGraph`
-//!   in order; the first prefix match wins.
+//!   the generated `Swallow/<pattern>` rows of
+//!   `Generated_Transport_DispatchGraph` in order; the first prefix match wins.
 //! - `ShouldSwallow::Fn(&str) -> bool`: true for `Swallow` and `Discard`.
 //! - `ShouldPassthrough::Fn(&str) -> bool`: true only for `Passthrough`.
 //! - `GetRedirectTarget::Fn(&str) -> RedirectTarget::Enum`: returns the rule's

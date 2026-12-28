@@ -13,7 +13,8 @@
 //! - `MUST` run `Utility::PathSecurity::Fn` before any disk access.
 //! - Refuses disallowed paths (mechanism: `Result` from path security), reading
 //!   a directory or listing a non-directory (mechanism: `Result` returning
-//!   `InvalidArgument`), and IO errors (mechanism: `FromStandardIOError`).
+//!   `InvalidArgument`), and IO errors (mechanism: `From` the typed
+//!   `Hosted::File::Port::Error` taxonomy into `Common::Error::Common::Enum`).
 //!
 //! ## Limits
 //!
@@ -26,7 +27,8 @@
 //!   `StatFileImpl` or `ReadDirectoryImpl`.
 //!
 //! Cohesive mechanism: ReadFileImpl, StatFileImpl and ReadDirectoryImpl share
-//! path security and the read-operation surface.
+//! path security and the read-operation surface, and each delegates disk access
+//! to `Hosted::File::Port::Local` through `Hosted::File::Port::Async`.
 
 /// ReadFileImpl.
 pub mod ReadFileImpl;

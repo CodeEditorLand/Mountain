@@ -55,7 +55,8 @@ pub struct Struct {
 
 	/// Typed provider-registration broker: one owner per view provider or
 	/// serializer key.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

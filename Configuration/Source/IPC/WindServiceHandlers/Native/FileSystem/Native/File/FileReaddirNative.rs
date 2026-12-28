@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Arguments) -> Result<Value, String>`: reads `Arguments[0]` and returns
-//!   `[[name, fileType]]` pairs.
+//! - `Fn(Arguments) -> Result<Value, String>`: lists `Arguments[0]` through the
+//!   typed local file-operation port and returns `[[name, fileType]]` pairs.
 //! - `MUST` encode `FileType` as `File=1`, `Directory=2`, `SymbolicLink=64`,
-//!   checking symlink before directory (mechanism: `is_symlink`/`is_dir`).
+//!   checking symlink before directory (mechanism: `Entry_Kind` match).
 //! - Refuses a missing path (`"Missing directory path"`) and read failures:
 //!   not-found as `"readdir: <path> resource not found (<error>)"`, others as
 //!   `"Failed to readdir: <path> (<error>)"` (mechanism: `ok_or`/`map_err`).
@@ -33,34 +33,35 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	// Mountain?" diagnostics. The handler itself stays cheap.
 	dev_log!("vfs", "readdir: {}", Path);
 
-	let mut Entries = tokio::fs::read_dir(&Path).await.map_err(|E| {
-		if E.kind() == std::io::ErrorKind::NotFound {
-			format!("readdir: {} resource not found ({})", Path, E)
-		} else {
-			format!("Failed to readdir: {} ({})", Path, E)
-		}
-	})?;
+	let Port = Async::Adapter::New(Local::Struct::New());
 
-	let mut Result:Vec<(String, u64)> = Vec::new();
+	let Entries = Port
+		.Read_Directory(std::path::Path::new(&Path))
+		.await
+		.map_err(|Error| {
+			match Error {
+				Error @ Hosted::File::Port::Error::Enum::Not_Found(_) => {
+					format!("readdir: {} resource not found ({})", Path, Error)
+				},
 
-	while let Some(Entry) =
-		Entries.next_entry().await.map_err(|E| E.to_string())?
-	{
-		let Name = M!(Entry.file_name() |> Lossy);
+				Error => format!("Failed to readdir: {} ({})", Path, Error),
+			}
+		})?;
 
-		let FileType = Entry.file_type().await.map_err(|E| E.to_string())?;
+	let mut Result:Vec<(String, u64)> = Entries
+		.into_iter()
+		.map(|Each| {
+			let FileType = match Each.Kind {
+				Entry_Kind::Enum::Symbolic_Link => 64,
 
-		Result.push((
-			Name,
-			(if FileType.is_symlink() {
-				64
-			} else if FileType.is_dir() {
-				2
-			} else {
-				1
-			}),
-		));
-	}
+				Entry_Kind::Enum::Directory => 2,
+
+				Entry_Kind::Enum::File | Entry_Kind::Enum::Unknown => 1,
+			};
+
+			(Each.Name, FileType)
+		})
+		.collect();
 
 	// `read_dir` yields filesystem order; sort by name so the reply is
 	// deterministic across filesystems.
@@ -75,6 +76,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
+use Hosted::File::Port::{Async, Async::Trait as _, Entry_Kind, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

@@ -7,6 +7,6 @@ pub const Identifier: &str = "fiddee.editor.binary";
 /// `productName` (Element/Mountain/tauri.conf.json:130).
 pub const ProductName: &str = "Mountain";
 /// `version` (Element/Mountain/tauri.conf.json:131).
-pub const Version: &str = "0.0.1";
+pub const Version: &str = "1.118.0";
 /// `bundle.externalBin[0]` (Element/Mountain/tauri.conf.json:59).
 pub const ExternalBinNode: &str = "Binary/node";

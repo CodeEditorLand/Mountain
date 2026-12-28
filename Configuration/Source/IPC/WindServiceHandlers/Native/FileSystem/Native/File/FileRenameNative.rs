@@ -4,8 +4,8 @@
 //!
 //! - `Fn(RunTime, Arguments) -> Result<Value, String>`: runs the
 //!   `$onWillRunFileOperation` move participants for the source/target URIs,
-//!   renames `Arguments[0]` to `Arguments[1]` with `tokio::fs::rename`, spawns
-//!   `$acceptDidRenameFiles` and returns `null`.
+//!   renames `Arguments[0]` to `Arguments[1]` through the typed local
+//!   file-operation port, spawns `$acceptDidRenameFiles` and returns `null`.
 //! - Refuses missing paths and rename failures with `"Failed to rename:
 //!   <source> -> <target> (<error>)"` (mechanism: `ok_or`/`map_err`).
 //!
@@ -15,7 +15,7 @@
 //! - The will-event request fails open (logged and swallowed) so a missing
 //!   extension host never blocks the rename.
 //! - Does not create missing parent directories; overwrite semantics belong to
-//!   `tokio::fs::rename`.
+//!   the port's local `Rename` operation.
 
 /// Renames a path and notifies Cocoon that it was renamed.
 ///
@@ -49,7 +49,15 @@ pub async fn Fn(
 		)
 		.await;
 
-	tokio::fs::rename(&Source, &Target).await.map_err(|E| {
+	let Port = Async::Adapter::New(Local::Struct::New());
+
+	Port.Rename(
+		std::path::Path::new(&Source),
+		std::path::Path::new(&Target),
+		true,
+	)
+	.await
+	.map_err(|E| {
 		format!("Failed to rename: {} -> {} ({})", Source, Target, E)
 	})?;
 
@@ -87,6 +95,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

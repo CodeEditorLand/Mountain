@@ -30,7 +30,8 @@ pub struct Struct {
 	KnownTypeKeys:Reactor::TypeKeyHandle::Handle,
 
 	/// Typed provider-registration broker: one owner per decoration type key.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

@@ -68,7 +68,8 @@ pub struct Struct {
 	pub ResolvedConfigurations:Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Typed provider-registration broker: one owner per debug provider key.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 /// Debug state: handles to the three typed debug reactors.
@@ -96,7 +97,8 @@ pub struct Struct {
 	pub Pending:super::Reactor::PendingHandle::Handle,
 
 	/// Typed provider-registration broker: one owner per debug provider key.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

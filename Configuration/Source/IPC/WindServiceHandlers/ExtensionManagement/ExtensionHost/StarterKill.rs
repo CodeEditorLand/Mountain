@@ -2,8 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ApplicationHandle, RunTime, Arguments) -> Result<Value, String>`:
-//!   hard-kills Cocoon and relaunches it, answering `null` on success.
+//! - `Fn(ApplicationHandle, RunTime, Arguments) -> Result<Value, String>`: runs
+//!   `ApplicationRunTime::Restart_Extension_Host` (`Flow::
+//!   Extension_Host_Restart` ordered phases: quiesce, save persistence, stop
+//!   the process supervisor, release the session scope, start, readiness,
+//!   restore), answering `null` on success.
 //! - Refuses a failed relaunch with `"extensionHostStarter:kill: Cocoon did not
 //!   relaunch: ..."` (mechanism: `Result`).
 //!
@@ -13,7 +16,8 @@
 //!   none simply launches one.
 //! - Does not use the host id argument beyond logging.
 
-/// Hard-kills Cocoon and relaunches it, answering `null` on success.
+/// Restarts the Cocoon extension host through the ordered lifecycle, answering
+/// `null` on success.
 ///
 /// # Errors
 ///
@@ -37,15 +41,8 @@ pub async fn Fn(
 		}
 	);
 
-	CocoonManagement::Lifecycle::HardKillCocoon::Fn().await;
-
-	match CocoonManagement::Lifecycle::InitializeCocoon::Fn(
-		&ApplicationHandle,
-		&RunTime.Environment,
-	)
-	.await
-	{
-		Ok(_) => {
+	match RunTime.Restart_Extension_Host(&ApplicationHandle).await {
+		Ok(()) => {
 			Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"ExtensionHost:StarterKill",
@@ -67,7 +64,6 @@ use serde_json::Value;
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-	ProcessManagement::CocoonManagement,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

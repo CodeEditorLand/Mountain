@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Handle, Channel, Payload) -> Result<(), String>`: routes through the
 //!   installed transport when one is present; otherwise, for the high-volume
-//!   renderer channels (`sky://decorations/changed`, `sky://scm/command`,
+//!   renderer channels (`sky://decorations/changed`,
 //!   `sky://diagnostics/changed`) converts the payload once and offers it to
 //!   `IPC::SkyEmit::Coalesce::Submit` (bounded window coalescer, direct emit
 //!   when the coalescer declines or its queue is full), and emits through

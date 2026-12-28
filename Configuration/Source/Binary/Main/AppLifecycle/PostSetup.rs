@@ -178,8 +178,10 @@ pub fn Fn(
 
 						let _ = VineStartFn(
 							PostSetupAppHandle.clone(),
-							"127.0.0.1:50051".to_string(),
-							"127.0.0.1:50052".to_string(),
+							Common::Generated::Endpoint::MountainGRPC_DefaultAddress
+								.to_string(),
+							Common::Generated::Endpoint::CocoonGRPC_DefaultAddress
+								.to_string(),
 						)
 						.await;
 

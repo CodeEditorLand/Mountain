@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::ReadFileImpl: fn
 
-/// Reads a regular file at `path`.
+/// Reads a regular file at `path` through the typed local file-operation port.
 ///
 /// # Errors
 ///
@@ -13,37 +13,29 @@ pub(crate) async fn Fn(
 ) -> Result<Vec<u8>, Error_Common::Enum> {
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
+	let Port = Async::Adapter::New(Local::Struct::New());
+
+	let Metadata = Port
+		.Stat(path)
+		.await
+		.map_err(|Error| Error_Common::Enum::from(Error))?;
+
 	// Validate that the path exists and is a file, not a directory
 
-	if fs::metadata(path)
-		.await
-		.map_err(|error| {
-			Error_Common::Enum::FromStandardIOError(
-				error,
-				path.clone(),
-				"ReadFile.Stat",
-			)
-		})?
-		.is_dir()
-	{
+	if Metadata.Is_Directory() {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!("Cannot read directory as file: {}", path.display()),
 		});
 	}
 
-	fs::read(path).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(error, path.clone(), "ReadFile")
-	})
+	Port.Read(path).await.map_err(|Error| Error_Common::Enum::from(Error))
 }
 
 use std::path::PathBuf;
 
-use Common::{
-	Error::Common as Error_Common,
-	FileSystem::DTO::{Stat, Type},
-};
-use tokio::fs;
+use Common::Error::Common as Error_Common;
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

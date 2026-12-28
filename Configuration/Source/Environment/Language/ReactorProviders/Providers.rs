@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Catalog::Build()` derives every provider kind descriptor from the two
-//!   existing Track registration tables (`MainRegistration::Const` for the
-//!   camelCase `$register*` wires and `Registration::Const` for the snake-case
-//!   notification wires), plus relay-only kinds (`FileDecoration`) whose
-//!   invocation is a manifest `Reverse/<wire>/Request` handler that Water's
-//!   `RPC::METHODS` table does not list, then enriches each kind from the
-//!   generated Water facts (`ILanguageFeaturesService`, `Provide_Method`,
-//!   `RPC::METHODS`) and the canonical `ReactorSchema` plane where those
-//!   features are compiled.
+//! - `Catalog::Build()` derives every provider kind descriptor from the Track
+//!   registration table (`Registration::Const` for the snake-case
+//!   notification wires) and the generated Rest ownership rows
+//!   (`MainThreadOwnership::Rows` for the camelCase `$register*` wires), plus
+//!   relay-only kinds (`FileDecoration`) whose invocation is a manifest
+//!   `Reverse/<wire>/Request` handler that Water's `RPC::METHODS` table does
+//!   not list, then enriches each kind from the generated Water facts
+//!   (`ILanguageFeaturesService`, `Provide_Method`, `RPC::METHODS`) and the
+//!   canonical `ReactorSchema` plane where those features are compiled.
 //! - `Catalog::Build()` derives registration API descriptors from the
 //!   `vscode-api.json` rows and `vscode-dts.json` surface pairs whose member is
 //!   `register*Provider`. A row maps to a provider kind when its normalized

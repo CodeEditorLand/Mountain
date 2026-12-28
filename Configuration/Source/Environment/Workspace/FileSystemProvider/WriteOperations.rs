@@ -9,8 +9,8 @@
 //! - `CreateDirectoryImpl`, `DeleteImpl` (recursive or not; `use_trash` moves
 //!   the path to the OS trash via `NativeHost::MoveItemToTrash`, falling back
 //!   to direct deletion when the trash command is unavailable), `RenameImpl`,
-//!   `CopyImpl` (iterative directory copy, self-copy refused) and
-//!   `CreateFileImpl` perform their named operations.
+//!   `CopyImpl` (self-copy refused; directory copy delegated to the shared
+//!   local port) and `CreateFileImpl` perform their named operations.
 //! - `CreateFileImpl` forwards a path whose text carries a non-`file` URI
 //!   scheme to the extension-host provider through `Bridge::WriteFile` with
 //!   `{create: true, overwrite: false}` (mechanism: `Registry::SchemeOf`); the
@@ -31,18 +31,20 @@
 //!   Windows PowerShell shell namespace); otherwise it deletes directly and
 //!   logs the fallback. The trash path does not distinguish recursive from
 //!   non-recursive deletes.
-//! - `WriteFileImpl` stages in a sibling `.<name>.tmp-<pid>-<n>` file and
-//!   renames it over the target, so a failed write leaves the previous target
-//!   intact. The temporary file is removed on a failed write or rename; a crash
-//!   between write and rename can still leave it behind.
-//! - `CopyImpl` dereferences symlinks during directory copies.
+//! - `WriteFileImpl` delegates the replacement to
+//!   `Hosted::File::Port::Local::Atomic_Replace`, which uses the shared
+//!   `Hosted::File::WriteAtomicBytes` sibling-temporary-and-rename writer.
+//! - `CopyImpl` dereferences symlinks during directory copies through the
+//!   shared local port.
 //! - These functions only serve local disk paths: a non-`file` URI scheme is
 //!   intercepted by the `Writer` trait impl (or `CreateFileImpl`) in the parent
 //!   module and forwarded through the bridge, so `PathSecurity` is not applied
 //!   to provider paths.
 //!
 //! Cohesive mechanism: the write operations share path security and the
-//! filesystem writer surface; CopyDirectoryRecursive is used only by CopyImpl.
+//! typed `Hosted::File::Port` local adapter; the per-Element recursive copy
+//! wrapper is deleted because no consumer remained after `CopyImpl` moved to
+//! the port.
 
 /// WriteFileImpl.
 pub mod WriteFileImpl;
@@ -58,9 +60,6 @@ pub mod RenameImpl;
 
 /// CopyImpl.
 pub mod CopyImpl;
-
-/// CopyDirectoryRecursive.
-pub mod CopyDirectoryRecursive;
 
 /// CreateFileImpl.
 pub mod CreateFileImpl;

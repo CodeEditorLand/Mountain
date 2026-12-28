@@ -304,7 +304,8 @@ pub struct Struct {
 
 	/// Typed provider-registration broker: one owner per service provider key
 	/// (comments, terminal providers, chat custom providers, test follow-ups).
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

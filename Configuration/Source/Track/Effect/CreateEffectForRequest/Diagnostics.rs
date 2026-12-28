@@ -20,12 +20,11 @@
 //!   omits markers whose origin is the reporting ext host, mirroring vanilla
 //!   `MainThreadDiagnostics`'s origin filter so the ext host's own collection
 //!   and `_generated_mirror` do not both hold the same markers.
-//!   `Diagnostic.Clear` snapshots the
-//!   owner's prior URIs before clearing and sends an `entries` pair for every
-//!   one of them (the remaining markers from other owners, or an empty array
-//!   when none remain), so Cocoon's `ExtHostDiagnostics.$acceptMarkersChange`
-//!   deletes or refreshes each mirror entry and fires `onDidChangeDiagnostics`
-//!   once per changed URI.
+//!   `Diagnostic.Clear` snapshots the owner's prior URIs before clearing and
+//!   sends an `entries` pair for every one of them (the remaining markers from
+//!   other owners, or an empty array when none remain), so Cocoon's
+//!   `ExtHostDiagnostics.$acceptMarkersChange` deletes or refreshes each mirror
+//!   entry and fires `onDidChangeDiagnostics` once per changed URI.
 //! - Cocoon's `Protocol/Reverse` maps both the legacy
 //!   `$acceptDiagnosticsChanged` payload and the vanilla workbench
 //!   `$acceptMarkersChange` payload (`[[uriComponents, markers], ...]`) to

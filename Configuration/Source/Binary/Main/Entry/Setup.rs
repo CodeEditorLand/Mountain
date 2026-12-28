@@ -267,7 +267,8 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
-				"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on 127.0.0.1:5051"
+				"[Lifecycle] [Setup] TierWebSocket=Mist - starting WebSocket transport on {}",
+				Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress
 			);
 
 			let MistRegistry = Mist::WebSocket::Registry::Struct::New();
@@ -285,7 +286,11 @@ pub fn Fn(
 					MistSecret.AsHex(),
 				);
 
-				std::env::set_var("MountainWebSocketPort", "5051");
+				std::env::set_var(
+					"MountainWebSocketPort",
+					Common::Generated::Endpoint::MountainDebugREPL_DefaultPort
+						.to_string(),
+				);
 			}
 
 			let MistAppHandle = app.handle().clone();
@@ -327,7 +332,7 @@ pub fn Fn(
 				);
 
 				match Mist::WebSocket::Serve::Fn(
-					5051,
+					Common::Generated::Endpoint::MountainDebugREPL_DefaultPort,
 					Some(MistSecret),
 					MistRegistry,
 				)

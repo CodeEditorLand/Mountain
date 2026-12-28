@@ -2,9 +2,9 @@
 
 /// Emit `sky://terminal/create` for every active terminal.
 ///
-/// Same ordering as [`super::ReplaySCMGroups::Fn`]: the map is read under the
-/// guard (or the latest immutable snapshot under `ReactorTerminalState`), the
-/// guard is released, and only then is the event emitted.
+/// Ordering: the map is read under the guard (or the latest immutable snapshot
+/// under `ReactorTerminalState`), the guard is released, and only then is the
+/// event emitted.
 pub(super) fn Fn<F>(Terminals:&TerminalState, Emit:F) -> usize
 where
 	F: Fn(&str, Value) -> bool, {

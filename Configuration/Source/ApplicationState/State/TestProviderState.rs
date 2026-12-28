@@ -39,7 +39,8 @@ pub struct Struct {
 
 	/// Typed provider-registration broker: one owner per test controller and
 	/// follow-up provider key.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod New;

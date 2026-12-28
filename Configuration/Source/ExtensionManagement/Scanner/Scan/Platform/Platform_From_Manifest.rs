@@ -5,11 +5,7 @@
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
 	Manifest:&Value,
 ) -> Option<String> {
-	Manifest
-		.get("__metadata")
-		.and_then(|Metadata| Metadata.get("targetPlatform"))
-		.and_then(Value::as_str)
-		.and_then(Normalise_Platform::Fn)
+	Hosted::ExtensionCompatibility::Target_Platform_From_Manifest(Manifest)
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};
@@ -34,7 +30,6 @@ use crate::{
 		State::ApplicationState::Struct as ApplicationState,
 	},
 	Environment::Utility,
-	ExtensionManagement::Scanner::Scan::Platform::Normalise_Platform,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

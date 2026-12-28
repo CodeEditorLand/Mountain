@@ -147,6 +147,26 @@ pub fn Fn<R:Runtime>(
 		);
 	}
 
+	// Refuse a generated MainThread ownership row whose MountainForward is
+	// false before any domain dispatches. The lookup is keyed by the wire
+	// method; a name an earlier domain claims keeps that domain's owner.
+	if crate::EffectClaims::Domain(MethodName) == Some("MainThread") {
+		if let Some((_Owner, RawRelay, MountainForward, _SideEffect)) =
+			crate::MainThreadOwnership::Row(MethodName)
+		{
+			if !MountainForward {
+				return Finish::Fn(
+					MethodName,
+					EffectStart,
+					Err(format!(
+						"Method '{}' is owned by the stock renderer (generated MainThread ownership: RawRelay={}, MountainForward=false); Mountain forwarding is refused",
+						MethodName, RawRelay
+					)),
+				);
+			}
+		}
+	}
+
 	TryDeclining!(Shim);
 
 	Try!(FileSystem);

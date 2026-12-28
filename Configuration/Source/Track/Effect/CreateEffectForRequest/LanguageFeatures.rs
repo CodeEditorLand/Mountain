@@ -23,14 +23,11 @@
 //!   are deleted.
 //! - `Registration::Const` MUST be the single declaration mapping the
 //!   snake-case notification wire names to `ProviderType::Enum`; `Lower::Track`
-//!   derives `Track::Projection` from it. `MainRegistration::Const` remains the
-//!   parallel table for the camelCase MainThread wires, consumed by the
-//!   language reactor provider catalog.
-//! - `MainRegistration::Const` MUST map `registerNavigateTypeSupport` to
-//!   `ProviderType::Enum::WorkspaceSymbol`: that is the extHost
-//!   `registerWorkspaceSymbolProvider` wire (the workbench handler registers a
-//!   workspace-symbol provider), so `$provideWorkspaceSymbols` and
-//!   `$resolveWorkspaceSymbol` can find the registration by kind.
+//!   derives `Track::Projection` from it. The camelCase MainThread wires are
+//!   StockRenderer-owned generated facts (`MainThreadOwnership::Rows`); the
+//!   language reactor provider catalog derives them and their provider kinds
+//!   from those generated rows plus `Registration::Const` and the generated
+//!   Water facts, so no parallel hand camelCase wire table exists here.
 //! - Registration MUST store the provider under the extension-host handle
 //!   (`ApplicationState.Extension.ProviderRegistration`) with sidecar
 //!   `"cocoon-main"`, so the reverse `$provide*` call carries the handle Cocoon
@@ -123,7 +120,7 @@
 //! ## Layout
 //!
 //! - `Matches` and `CreateEffect` are the dispatcher leaf paths; `Registration`
-//!   and `MainRegistration` own the wire tables; `CreateSupportEffect` owns the
+//!   owns the legacy snake-case wire table; `CreateSupportEffect` owns the
 //!   MainThread-delegated support wires.
 //! - Shared helpers live under the `Support` category router:
 //!   `Support::ProviderOf::Fn`, `Support::CreateProviderEffect::Fn`,
@@ -138,9 +135,6 @@ pub mod CreateEffect;
 
 #[path = "LanguageFeatures/Registration.rs"]
 pub mod Registration;
-
-#[path = "LanguageFeatures/MainRegistration.rs"]
-pub mod MainRegistration;
 
 #[path = "LanguageFeatures/CreateSupportEffect.rs"]
 pub mod CreateSupportEffect;

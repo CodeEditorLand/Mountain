@@ -8,6 +8,11 @@
 //!   env, storage paths, profiles, product configuration, `appLanguage` from
 //!   `GetLanguage`/`locale`, `appUriScheme` from `ProductURLProtocol`,
 //!   `accessibilitySupport` from `SandboxAccessibilitySupport`).
+//! - `MUST` read `userDataDir`, `homeDir`, `tmpDir` and `logsPath` from the one
+//!   typed host descriptor `EnvironmentDescriptor::Resolve` (the same
+//!   resolution `GetEnvironmentPaths` serializes for Wind and
+//!   `ConstructExtensionHostInitializationData` carries as `landEnvironment`
+//!   for Cocoon) instead of resolving each path separately.
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -47,26 +52,25 @@ pub async fn Fn(
 		}
 	})?;
 
-	let AppDataDir = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Resolve::Fn(
+	// One typed host descriptor for every path the sandbox configuration
+	// carries: userDataDir, homeDir, tmpDir and the session logsPath come from
+	// the same resolution Wind reads through `GetEnvironmentPaths` and Cocoon
+	// receives as `landEnvironment`, never from separate lookups here.
+	let ScanPaths = ApplicationState.Extension.Registry.GetExtensionScanPaths();
+
+	let EnvironmentDescriptor = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::EnvironmentDescriptor::Resolve::Fn(
 		&ApplicationHandle,
+
+		&ScanPaths,
 	)
-	.map_err(|Error| {
-		Error_Common::Enum::ConfigurationLoad {
-			Description:format!(
-				"Failed to resolve app data directory: {}",
+	.map_err(|Error| Error_Common::Enum::ConfigurationLoad { Description:Error })?;
 
-				Error
-			),
-		}
-	})?;
+	let AppDataDir =
+		std::path::PathBuf::from(&EnvironmentDescriptor.user_data_dir);
 
-	let HomeDir = PathResolver.home_dir().map_err(|Error| {
-		Error_Common::Enum::ConfigurationLoad {
-			Description:format!("Failed to resolve home directory: {}", Error),
-		}
-	})?;
+	let HomeDir = std::path::PathBuf::from(&EnvironmentDescriptor.home_dir);
 
-	let TmpDir = env::temp_dir();
+	let TmpDir = std::path::PathBuf::from(&EnvironmentDescriptor.tmp_dir);
 
 	let BackupPath = AppDataDir
 		.join("Backups")
@@ -76,20 +80,10 @@ pub async fn Fn(
 	// it via `NativeWorkbenchEnvironmentService.logsHome` →
 	// `URI.file(logsPath)`. Missing it leaves logsPath=undefined →
 	// URI.file(undefined).fsPath=undefined → path.join(undefined,"...") →
-	// "The path argument must be of type string".
-	let LogsPath = AppDataDir
-		.join(Common::Profile::Layout::Runtime::LogsDirectory::Const)
-		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
-
-	M!(std::fs::create_dir_all(&LogsPath) |> Best_Effort(|Error| dev_log!(
-		"cocoon",
-
-		"warn: [InitializationData] Failed to create logs directory {}: {}",
-
-		LogsPath.display(),
-
-		Error
-	)));
+	// "The path argument must be of type string". `EnvironmentDescriptor`
+	// already creates `<logsPath>/window1` best-effort, so the session log
+	// tree is the same one Mountain's dev log and Cocoon's logsLocation use.
+	let LogsPath = std::path::PathBuf::from(&EnvironmentDescriptor.logs_path);
 
 	let Platform = match env::consts::OS {
 		"windows" => "win32",

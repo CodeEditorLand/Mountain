@@ -88,7 +88,8 @@ pub struct Struct {
 	pub SessionItems:Registry,
 
 	/// Typed provider-registration broker: one owner per chat provider key.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

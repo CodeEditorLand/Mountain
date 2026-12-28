@@ -20,9 +20,9 @@
 //!   caller owns `RunTime.Environment` and performs it.
 //! - `Handle` and `Struct` exist only with `Water_Generated`.
 //!
-//! Because: borrowed from
-//! Configuration/Source/Track/Effect/CreateEffectForRequest/SCM/CreateEffect.
-//! rs:65-78.
+//! Because: the pure decision is the only Mountain-side piece of the former
+//! SCM Track tile; provider and resource state are owned by the stock
+//! `MainThreadSCM` renderer contract.
 
 /// `Struct` implementation of the generated `Surface` contract.
 #[cfg(feature = "Water_Generated")]

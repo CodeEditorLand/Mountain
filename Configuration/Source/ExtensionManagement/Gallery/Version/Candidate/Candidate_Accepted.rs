@@ -12,7 +12,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	if Options.Filters_Compatibility() {
 		if let Some(Engines) = &Candidate.Engines {
-			if !Is_Engine_Compatible_At::Fn(
+			if !Hosted::ExtensionCompatibility::Is_Engine_Compatible_At(
 				Engines,
 				&Options.ProductVersion,
 				Options.ProductDate.as_deref(),
@@ -39,6 +39,5 @@ use serde_json::{Map, Value, json};
 
 use crate::ExtensionManagement::Gallery::{
 	Options::Query_Options,
-	Platform::Engine::Is_Engine_Compatible_At,
 	Version::Candidate::Version_Candidate,
 };

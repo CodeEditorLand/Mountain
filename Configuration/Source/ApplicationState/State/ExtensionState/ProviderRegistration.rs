@@ -73,7 +73,8 @@ pub struct Struct {
 	pub LanguageProviders:Arc<BBTreeMap<u64, ProviderRegistrationDTO>>,
 
 	/// Typed provider-registration broker: one owner per provider handle.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 /// Language provider registration state.
@@ -89,7 +90,8 @@ pub struct Struct {
 	pub LanguageProviders:Reactor::Handle::Handle,
 
 	/// Typed provider-registration broker: one owner per provider handle.
-	pub Registrations:Common::Generated::ProviderRegistration::Provider_Registration,
+	pub Registrations:
+		Common::Generated::ProviderRegistration::Provider_Registration,
 }
 
 pub mod ImplDefault;

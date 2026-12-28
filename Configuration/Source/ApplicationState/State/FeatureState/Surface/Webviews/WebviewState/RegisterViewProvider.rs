@@ -10,10 +10,10 @@ impl Struct {
 
 		Registration:WebviewProviderRegistration,
 	) {
-		if let Err(Refusal) = self.Registrations.Replace_Webview(
-			&format!("view:{ViewID}"),
-			&Registration.Sidecar,
-		) {
+		if let Err(Refusal) = self
+			.Registrations
+			.Replace_Webview(&format!("view:{ViewID}"), &Registration.Sidecar)
+		{
 			dev_log!(
 				"extensions",
 				"[WebviewState] View provider registration refused: {}",
@@ -41,10 +41,10 @@ impl Struct {
 
 		Registration:WebviewProviderRegistration,
 	) {
-		if let Err(Refusal) = self.Registrations.Replace_Webview(
-			&format!("view:{ViewID}"),
-			&Registration.Sidecar,
-		) {
+		if let Err(Refusal) = self
+			.Registrations
+			.Replace_Webview(&format!("view:{ViewID}"), &Registration.Sidecar)
+		{
 			dev_log!(
 				"extensions",
 				"[WebviewState] View provider registration refused: {}",

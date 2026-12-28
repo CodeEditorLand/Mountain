@@ -139,6 +139,20 @@ pub async fn Fn(
 						Eliminated
 					} {
 						Ok(Workspace) => {
+							let mut Lifecycle = match crate::RunTime::Lifecycle::Workspace_Reload::Begin() {
+								Ok(Run) => Run,
+
+								Err(Error) => {
+									dev_log!(
+										"workspaces",
+										"warn: [enterWorkspace] lifecycle begin refused: {}",
+										Error
+									);
+
+									return Ok(Value::Null);
+								},
+							};
+
 							let Folders:Vec<WorkSpaceFolderStateDTO> =
 								match url::Url::from_file_path(&FilePathBuf) {
 									Ok(ConfigURI) => {
@@ -185,6 +199,16 @@ pub async fn Fn(
 								.Workspace
 								.SetConfigurationPath(Some(FilePathBuf.clone()))
 								.await;
+
+							if let Err(Error) = crate::RunTime::Lifecycle::Workspace_Reload::Start(&mut Lifecycle) {
+								dev_log!(
+									"workspaces",
+									"warn: [enterWorkspace] lifecycle start refused: {}",
+									Error
+								);
+
+								return Ok(Value::Null);
+							}
 
 							// Publish this workspace's memento file and hydrate
 							// its persisted snapshot before the folder
@@ -267,6 +291,14 @@ pub async fn Fn(
 								},
 
 								Ok(_) => {},
+							}
+
+							if let Err(Error) = crate::RunTime::Lifecycle::Workspace_Reload::Restore(&mut Lifecycle) {
+								dev_log!(
+									"workspaces",
+									"warn: [enterWorkspace] lifecycle restore refused: {}",
+									Error
+								);
 							}
 
 							dev_log!(

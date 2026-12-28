@@ -4,8 +4,10 @@ pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> PathBuf {
 	let Stamp = SessionTimestamp::Fn();
 
 	(match AppDataPrefix::Fn() {
-		Some(Prefix) => PathBuf::from(Prefix)
-			.join(Common::Profile::Layout::Runtime::LogsDirectory::Const),
+		Some(Prefix) => {
+			PathBuf::from(Prefix)
+				.join(Common::Profile::Layout::Runtime::LogsDirectory::Const)
+		},
 
 		None => std::env::temp_dir().join("land-editor-logs"),
 	})

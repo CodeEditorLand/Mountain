@@ -4,7 +4,8 @@
 //!
 //! - Declares `Target` (platform spelling, ranking and safe segments),
 //!   `Version` (semver ordering and pre-release checks) and `Engine`
-//!   (`engines.vscode` range evaluation).
+//!   (`engines.vscode` range evaluation). Each leaf is the Mountain facade over
+//!   the one `Hosted::ExtensionCompatibility` owner.
 //!
 //! ## Limits
 //!

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::ReadDirectoryImpl: fn
 
-/// Lists entries in directory `path`.
+/// Lists entries in directory `path` through the typed local file-operation
+/// port.
 ///
 /// # Errors
 ///
@@ -13,17 +14,16 @@ pub(crate) async fn Fn(
 ) -> Result<Vec<(String, Type::Enum)>, Error_Common::Enum> {
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
+	let Port = Async::Adapter::New(Local::Struct::New());
+
 	// Validate that the path exists and is a directory
-	let metadata = fs::metadata(path).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(
-			error,
-			path.clone(),
-			"ReadDirectory.Stat",
-		)
-	})?;
+	let Metadata = Port
+		.Stat(path)
+		.await
+		.map_err(|Error| Error_Common::Enum::from(Error))?;
 
 	M!(Guard(
-		metadata.is_dir(),
+		Metadata.Is_Directory(),
 		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!(
@@ -33,51 +33,27 @@ pub(crate) async fn Fn(
 		}
 	));
 
-	let mut entries = Vec::new();
+	let Entries = Port
+		.Read_Directory(path)
+		.await
+		.map_err(|Error| Error_Common::Enum::from(Error))?;
 
-	let mut read_dir = fs::read_dir(path).await.map_err(|error| {
-		Error_Common::Enum::FromStandardIOError(
-			error,
-			path.clone(),
-			"ReadDirectory",
-		)
-	})?;
+	Ok(Entries
+		.into_iter()
+		.map(|Each| {
+			let Entry_Type = match Each.Kind {
+				Entry_Kind::Enum::File => Type::Enum::File,
 
-	while let Some(entry_result) =
-		read_dir.next_entry().await.map_err(|error| {
-			Error_Common::Enum::FromStandardIOError(
-				error,
-				path.clone(),
-				"ReadDirectory.NextEntry",
-			)
-		})? {
-		// Determine file type including symbolic link detection
+				Entry_Kind::Enum::Directory => Type::Enum::Directory,
 
-		entries.push((
-			entry_result.file_name().to_string_lossy().into_owned(),
-			match entry_result.file_type().await {
-				Ok(ft) => {
-					if ft.is_symlink() {
-						Type::Enum::SymbolicLink
-					} else if ft.is_dir() {
-						Type::Enum::Directory
-					} else if ft.is_file() {
-						Type::Enum::File
-					} else {
-						Type::Enum::Unknown
-					}
-				},
+				Entry_Kind::Enum::Symbolic_Link => Type::Enum::SymbolicLink,
 
-				Err(_) => Type::Enum::Unknown,
-			},
-		));
-	}
+				Entry_Kind::Enum::Unknown => Type::Enum::Unknown,
+			};
 
-	// `read_dir` yields filesystem order; sort by name so callers receive a
-	// deterministic listing.
-	entries.sort_by(|A, B| A.0.cmp(&B.0));
-
-	Ok(entries)
+			(Each.Name, Entry_Type)
+		})
+		.collect())
 }
 
 use std::path::PathBuf;
@@ -86,7 +62,7 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
-use tokio::fs;
+use Hosted::File::Port::{Async, Async::Trait as _, Entry_Kind, Local};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

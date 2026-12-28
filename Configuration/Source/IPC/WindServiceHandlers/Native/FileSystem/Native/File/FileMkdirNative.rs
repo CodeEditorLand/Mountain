@@ -4,8 +4,8 @@
 //!
 //! - `Fn(RunTime, Arguments) -> Result<Value, String>`: runs the
 //!   `$onWillRunFileOperation` create participants for the target URI, creates
-//!   `Arguments[0]` with `tokio::fs::create_dir_all`, spawns
-//!   `$acceptDidCreateFiles` and returns `null`.
+//!   `Arguments[0]` through the typed local file-operation port (recursively),
+//!   spawns `$acceptDidCreateFiles` and returns `null`.
 //! - `MUST` create recursively (mechanism: `create_dir_all`).
 //! - Refuses a missing path (`"Missing directory path"`) and mkdir failures
 //!   (`"Failed to mkdir: <path> (<error>)"`) as `Err(String)` (mechanism:
@@ -42,7 +42,9 @@ pub async fn Fn(
 		.RunWillFileOperation(0, vec![json!({ "uri": FileURI.clone() })])
 		.await;
 
-	tokio::fs::create_dir_all(&Path)
+	let Port = Async::Adapter::New(Local::Struct::New());
+
+	Port.Create_Directory(std::path::Path::new(&Path), true)
 		.await
 		.map_err(|E| format!("Failed to mkdir: {} ({})", Path, E))?;
 
@@ -79,6 +81,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

@@ -25,17 +25,19 @@
 pub async fn Fn() -> Result<Value, String> {
 	let At = Paths::ManagedFile::Fn();
 
-	let Metadata = match std::fs::metadata(&At) {
+	let Port = Hosted::File::Port::Local::Struct::New();
+
+	let Metadata = match Port.Stat(&At) {
 		Ok(Metadata) => Metadata,
 
 		Err(_) => return Ok(json!({})),
 	};
 
-	if !Metadata.is_file() {
+	if !Metadata.Is_File() {
 		return Ok(json!({}));
 	}
 
-	if Metadata.len() > Paths::MaxSize::Const {
+	if Metadata.Size > Paths::MaxSize::Const {
 		dev_log!(
 			"managedSettings",
 			"warn: [FileManagedSettings] {} exceeds {} bytes - ignored",
@@ -46,7 +48,7 @@ pub async fn Fn() -> Result<Value, String> {
 		return Ok(json!({}));
 	}
 
-	let Bytes = match std::fs::read(&At) {
+	let Bytes = match Port.Read(&At) {
 		Ok(Bytes) => Bytes,
 
 		Err(Error) => {
@@ -78,6 +80,7 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
+use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
 
 use super::{Normalize, Paths};
 use crate::dev_log;

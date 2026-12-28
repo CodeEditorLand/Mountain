@@ -467,8 +467,17 @@ pub async fn Fn(
 	// declares `Fallback::Legacy` returns `None` and falls through to the
 	// existing Echo dispatcher below; `Fallback::Unavailable` (and an
 	// unregistered degraded fallback) returns a structured error here.
+	// Saved-configuration classification: a whole-file `settings.json` write
+	// or rename must keep the Echo arm's `CaptureSavedConfiguration` ->
+	// `NotifySavedConfiguration` reload notification, so the fast path
+	// declines that target and lets the arm below run.
 	#[cfg(feature = "ReactorCommands")]
-	if !TierRoutesToNode(TierFileSystem, "TierFileSystem") {
+	if !TierRoutesToNode(TierFileSystem, "TierFileSystem")
+		&& !SavedConfigurationWire(
+			&RunTime.Environment,
+			command.as_str(),
+			&Arguments,
+		) {
 		if let Some(Outcome) =
 			crate::IPC::ReactorCommands::Dispatch::TryWithContext::Fn(
 				command.as_str(),
@@ -748,9 +757,13 @@ pub async fn Fn(
 			// Cocoon bridge. Wind's Node-tier channel calls and Sky's
 			// `cocoon:notify` / `cocoon:request` messages travel through
 			// `MountainIPCInvoke`; the handlers already own the gRPC relay.
-			"cocoon:notify" => Cocoon::Notify::Fn(Arguments).await,
+			Common::IPC::Channel::Wire::CocoonNotify => {
+				Cocoon::Notify::Fn(Arguments).await
+			},
 
-			"cocoon:request" => Cocoon::Request::Fn(Arguments).await,
+			Common::IPC::Channel::Wire::CocoonRequest => {
+				Cocoon::Request::Fn(Arguments).await
+			},
 
 			// Electron-main channels the desktop workbench calls that have no
 			// Mountain backend: the browser-view service (no embedded browser
@@ -5133,6 +5146,9 @@ use crate::Environment::Workspace::ConfigurationProvider::UpdateValue::{
 		Take as TakePendingFdConfigurationSave,
 	},
 };
+
+#[cfg(feature = "ReactorCommands")]
+use crate::Environment::Workspace::ConfigurationProvider::UpdateValue::CaptureSavedConfiguration::WireAffectsSavedConfiguration as SavedConfigurationWire;
 
 use NativeHost::{
 	Clipboard::{

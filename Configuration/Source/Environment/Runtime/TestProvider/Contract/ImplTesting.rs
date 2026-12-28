@@ -504,8 +504,7 @@ impl Testing::Trait for MountainEnvironment {
 			.Register_Test(
 				&format!("followup:{}", ProviderHandle),
 				&SideCarIdentifier,
-			)
-		{
+			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"TestFollowupProvider".to_string(),
 

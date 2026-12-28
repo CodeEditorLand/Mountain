@@ -5,23 +5,7 @@
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	Raw:&str,
 ) -> Option<String> {
-	let Text = Raw.trim().to_lowercase();
-
-	if Text.is_empty()
-		|| matches!(Text.as_str(), "universal" | "undefined" | "unknown")
-	{
-		return None;
-	}
-
-	if Text.len() > 64
-		|| !Text.chars().all(|Character| {
-			Character.is_ascii_alphanumeric()
-				|| matches!(Character, '-' | '_' | '.')
-		}) {
-		return None;
-	}
-
-	Some(Text)
+	Hosted::ExtensionCompatibility::Normalize_Target_Platform(Raw)
 }
 
 use std::{

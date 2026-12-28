@@ -257,7 +257,7 @@ pub async fn Fn(
 				|| Manifest
 					.get("version")
 					.and_then(Value::as_str)
-					.map(crate::ExtensionManagement::Gallery::Platform::Version::Is_PreRelease::Fn)
+					.map(Hosted::ExtensionCompatibility::Is_PreRelease)
 					.unwrap_or(false);
 
 			let TargetPlatform = Manifest

@@ -1,5 +1,6 @@
 /// Tauri event name for server-pushed frames.
-pub const Const:&str = "MountainChannelFrame";
+pub const Const:&str =
+	Common::Generated::TransportPolicy::TAURI_CHANNEL_FRAME_COMMAND;
 
 use std::sync::Arc;
 

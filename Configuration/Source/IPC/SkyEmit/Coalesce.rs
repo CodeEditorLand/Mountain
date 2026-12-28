@@ -4,19 +4,17 @@
 //!
 //! - `Submit(Handle, Channel, Payload) -> Result<(), (String, Value)>`: when
 //!   `Channel`/`Payload` is a coalescable renderer notification (decoration
-//!   changes, SCM commands, diagnostics changes) the event is queued on a
-//!   bounded worker and `Ok(())` means it will be emitted within `Window`; any
+//!   changes, diagnostics changes) the event is queued on a bounded worker and
+//!   `Ok(())` means it will be emitted within `Window`; any
 //!   other channel or payload shape returns the event unchanged as `Err` so the
 //!   caller emits it inline with no added latency.
 //! - `MUST` preserve emission order: a flush emits buffered entries in arrival
 //!   order, and two events merge only when the second arrives with the same
 //!   merge key as the immediately preceding buffered entry.
-//! - `MUST` keep the merged state equivalent to the live sequence: SCM
-//!   `spliceResourceStates` concatenates its splice lists, `updateGroup` /
-//!   `updateSourceControl` shallow-merge their partial `features` objects,
-//!   decoration resource lists concatenate and a `null` list supersedes them
-//!   all, and diagnostics merge per-URI marker snapshots with the later
-//!   snapshot winning.
+//! - `MUST` keep the merged state equivalent to the live sequence: decoration
+//!   resource lists concatenate and a `null` list supersedes them all, and
+//!   diagnostics merge per-URI marker snapshots with the later snapshot
+//!   winning.
 //! - `MUST` bound memory and latency: at most `Capacity` pending envelopes (a
 //!   full queue returns `Err` and the caller emits inline), at most `MaxItems`
 //!   envelopes and `MaxBytes` estimated payload bytes per flush pass, and a
@@ -43,8 +41,8 @@
 //!
 //! Because: every `AppHandle::emit` serialises the payload and evals a script
 //! in the webview on the main thread; a git refresh emitting thousands of
-//! decoration and SCM updates saturated the event loop and the HTTP/2 Relay
-//! session behind it.
+//! decoration and diagnostics updates saturated the event loop and the HTTP/2
+//! Relay session behind it.
 
 use std::{
 	sync::{Arc, OnceLock},
@@ -58,22 +56,24 @@ use tokio::sync::mpsc::{Sender, channel, error::TrySendError};
 
 /// Pending envelopes accepted before `Submit` refuses and the caller emits
 /// inline.
-pub const Capacity:usize = 4096;
+pub const Capacity:usize =
+	Common::Generated::TransportPolicy::TAURI_COALESCE_CAPACITY;
 
 /// Maximum delay between the first buffered event and its flush.
-pub const Window:Duration = Duration::from_millis(8);
+pub const Window:Duration = Duration::from_millis(
+	Common::Generated::TransportPolicy::TAURI_COALESCE_WINDOW_MILLISECONDS,
+);
 
 /// Maximum envelopes folded into one flush pass.
-pub const MaxItems:usize = 4096;
+pub const MaxItems:usize =
+	Common::Generated::TransportPolicy::TAURI_COALESCE_MAX_ITEMS;
 
 /// Maximum estimated payload bytes folded into one flush pass.
-pub const MaxBytes:usize = 8 * 1024 * 1024;
+pub const MaxBytes:usize =
+	Common::Generated::TransportPolicy::TAURI_COALESCE_MAX_BYTES;
 
 /// Renderer channel for decoration-provider changes.
 pub const DecorationsChannel:&str = SkyEvent::Wire::DecorationsChanged;
-
-/// Renderer channel for SCM UI mirror commands.
-pub const SCMChannel:&str = SkyEvent::Wire::SCMCommand;
 
 /// Renderer channel for diagnostics/marker changes.
 pub const DiagnosticsChannel:&str = SkyEvent::Wire::DiagnosticsChanged;
@@ -106,7 +106,7 @@ static QueueSender:OnceLock<Sender<Envelope>> = OnceLock::new();
 /// coalescer buffers. Checked before any payload conversion so every other
 /// channel keeps the direct one-pass emit.
 pub fn Coalescable(Channel:&str) -> bool {
-	matches!(Channel, DecorationsChannel | SCMChannel | DiagnosticsChannel)
+	Common::Generated::TransportPolicy::ResolveCoalescing(Channel).is_some()
 }
 
 /// Queue one coalescable renderer event. `Err((Channel, Payload))` means the
@@ -257,44 +257,6 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 			Some(format!("decorations:{}", FieldKey(Payload.get("handle"))))
 		},
 
-		SCMChannel => {
-			let Op = Payload.get("op")?.as_str()?;
-
-			match Op {
-				"spliceResourceStates" => {
-					Some(format!(
-						"scm:splice:{}",
-						FieldKey(Payload.get("scmHandle"))
-					))
-				},
-
-				"updateGroup" | "updateGroupLabel" => {
-					Some(format!(
-						"scm:{Op}:{}:{}",
-						FieldKey(Payload.get("scmHandle")),
-						FieldKey(Payload.get("groupHandle"))
-					))
-				},
-
-				"updateSourceControl"
-				| "setInputBoxValue"
-				| "setInputBoxPlaceholder"
-				| "setInputBoxEnablement"
-				| "setInputBoxVisibility" => {
-					Some(format!(
-						"scm:{Op}:{}",
-						FieldKey(
-							Payload
-								.get("handle")
-								.or_else(|| Payload.get("scmHandle"))
-						)
-					))
-				},
-
-				_ => None,
-			}
-		},
-
 		DiagnosticsChannel => {
 			Some(format!(
 				"diagnostics:{}",
@@ -321,8 +283,6 @@ fn FieldKey(Value:Option<&Value>) -> String {
 fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 	match Channel {
 		DecorationsChannel => MergeDecorations(Previous, Next),
-
-		SCMChannel => MergeSCMCommand(Previous, Next),
 
 		DiagnosticsChannel => MergeDiagnostics(Previous, Next),
 
@@ -351,64 +311,6 @@ fn MergeDecorations(Previous:&Value, Next:&Value) -> Option<Value> {
 	};
 
 	Some(json!({ "handle": Handle, "resources": Resources }))
-}
-
-/// SCM UI mirror commands: merge only the tail run of the same operation for
-/// the same provider/group; every other operation keeps its own entry.
-fn MergeSCMCommand(Previous:&Value, Next:&Value) -> Option<Value> {
-	let Op = Next.get("op")?.as_str()?;
-
-	if Previous.get("op").and_then(Value::as_str) != Some(Op) {
-		return None;
-	}
-
-	match Op {
-		"spliceResourceStates" => {
-			let NextSplices = Next.get("splices")?.as_array()?;
-
-			let mut Merged = Previous.clone();
-
-			let Splices = Merged.get_mut("splices")?.as_array_mut()?;
-
-			Splices.extend(NextSplices.iter().cloned());
-
-			Some(Merged)
-		},
-
-		"updateGroup" | "updateSourceControl" => {
-			let Features =
-				MergeObjects(Previous.get("features")?, Next.get("features")?)?;
-
-			let mut Merged = Next.clone();
-
-			Merged.as_object_mut()?.insert("features".to_string(), Features);
-
-			Some(Merged)
-		},
-
-		"updateGroupLabel"
-		| "setInputBoxValue"
-		| "setInputBoxPlaceholder"
-		| "setInputBoxEnablement"
-		| "setInputBoxVisibility" => Some(Next.clone()),
-
-		_ => None,
-	}
-}
-
-/// Shallow-merge two partial feature objects; later keys win.
-fn MergeObjects(Previous:&Value, Next:&Value) -> Option<Value> {
-	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
-		return None;
-	};
-
-	let mut Merged = First.clone();
-
-	for (Key, Value_) in Second {
-		Merged.insert(Key.clone(), Value_.clone());
-	}
-
-	Some(Value::Object(Merged))
 }
 
 /// Diagnostics changes for one owner: union the changed URI lists and merge
@@ -550,69 +452,6 @@ mod Tests {
 	}
 
 	#[test]
-	fn ConsecutiveSCMSplicesConcatenate() {
-		let First = json!({
-			"op": "spliceResourceStates",
-			"scmHandle": 0,
-			"splices": [[0, 1]],
-		});
-
-		let Second = json!({
-			"op": "spliceResourceStates",
-			"scmHandle": 0,
-			"splices": [[0, 0, { "resourceUri": "file:///b" }]],
-		});
-
-		assert_eq!(MergeKey(SCMChannel, &First), MergeKey(SCMChannel, &Second));
-
-		let Merged = MergeSCMCommand(&First, &Second).expect("splices merge");
-
-		assert_eq!(Merged["splices"].as_array().map(Vec::len), Some(2));
-	}
-
-	#[test]
-	fn UpdateGroupFeaturesShallowMerge() {
-		let First = json!({
-			"features": { "hideWhenEmpty": false, "label": "Changes" },
-			"groupHandle": 1,
-			"op": "updateGroup",
-			"scmHandle": 0,
-		});
-
-		let Second = json!({
-			"features": { "hideWhenEmpty": true },
-			"groupHandle": 1,
-			"op": "updateGroup",
-			"scmHandle": 0,
-		});
-
-		let Merged = MergeSCMCommand(&First, &Second).expect("features merge");
-
-		assert_eq!(Merged["features"]["label"], json!("Changes"));
-
-		assert_eq!(Merged["features"]["hideWhenEmpty"], json!(true));
-	}
-
-	#[test]
-	fn DifferentGroupsDoNotMerge() {
-		let First = json!({
-			"groupHandle": 1,
-			"label": "Changes",
-			"op": "updateGroupLabel",
-			"scmHandle": 0,
-		});
-
-		let Second = json!({
-			"groupHandle": 2,
-			"label": "Staged",
-			"op": "updateGroupLabel",
-			"scmHandle": 0,
-		});
-
-		assert_ne!(MergeKey(SCMChannel, &First), MergeKey(SCMChannel, &Second));
-	}
-
-	#[test]
 	fn DiagnosticsLaterSnapshotWinsPerURI() {
 		let First = json!({
 			"URIs": ["file:///a", "file:///b"],
@@ -651,10 +490,6 @@ mod Tests {
 	fn NonCoalescableChannelsStayInline() {
 		assert!(
 			MergeKey("sky://terminal/data", &json!({ "data": "x" })).is_none()
-		);
-
-		assert!(
-			MergeKey(SCMChannel, &json!({ "op": "registerGroups" })).is_none()
 		);
 	}
 }

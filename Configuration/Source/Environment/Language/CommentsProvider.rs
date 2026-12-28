@@ -115,9 +115,8 @@ impl Comments::Trait for MountainEnvironment {
 
 		let Handle = crate::MainThreadNext!(State.NextThreadID) as u32;
 
-		if let Err(Refusal) = State
-			.Registrations
-			.Register_Comment(&Handle.to_string(), &ID)
+		if let Err(Refusal) =
+			State.Registrations.Register_Comment(&Handle.to_string(), &ID)
 		{
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"CommentController".to_string(),

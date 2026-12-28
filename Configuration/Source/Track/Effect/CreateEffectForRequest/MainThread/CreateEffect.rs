@@ -6,19 +6,11 @@
 //!   builds the effect for every claimed method, or returns `None` when the
 //!   method is not handled.
 //! - MUST answer awaited calls with a typed result rather than an unknown
-//!   method error: every method claimed for `MainThread` is owned by one of the
-//!   stateful family modules or by the remaining fallback arms here (GitHub
-//!   returns its typed error result, URI helpers echo their argument,
-//!   `releaseClient` acknowledges with `null`).
-//! - MUST route where a real backend exists: workspace edits go through
-//!   `sky://workspace/applyEdit`, progress through the progress Sky-emits,
-//!   `registerTextEditorProvider` through the Webview domain, `download`
-//!   through HTTP. Language-feature support methods (Split provider calls and
-//!   file-data resolvers) delegate to
-//!   `LanguageFeatures::CreateSupportEffect::Fn`. The camelCase
-//!   `$register*Provider` registrations are StockRenderer-owned void methods,
-//!   so Cocoon relays them only to the stock renderer and their former fallback
-//!   arms here are deleted.
+//!   method error: every method claimed for `MainThread` is either refused by
+//!   the generated ownership gate before dispatch (a row with
+//!   `MountainForward=false`), handled by one of the stateful family modules,
+//!   or delegated to `LanguageFeatures::CreateSupportEffect::Fn` (mechanism:
+//!   family predicates and the `match` arms below).
 //! - MUST consult the stateful family modules before the fallback match, in
 //!   this order: `Families::MainThreadTesting`,
 //!   `Families::MainThreadNotebooks`, `Families::MainThreadChat`,
@@ -43,21 +35,25 @@
 //! - Methods owned by the family modules are handled only there; the fallback
 //!   match no longer carries duplicate arms for chat, notebook, testing,
 //!   language-model, editor/tab/inset, comment or service methods.
-//! - GitHub integration has no Mountain backend: the fallback returns the typed
-//!   error result every `GitHubResultDTO` caller handles.
+//! - Stock-owned local arms covered by a generated MainThread ownership row
+//!   (`asBrowserUri`, `createAppUri`, the GitHub client methods,
+//!   `releaseClient`, `tryApplyWorkspaceEdit`/`tryApplyWorkspaceEditSequence`,
+//!   progress, `registerTextEditorProvider`, `download` and the two provider
+//!   file-data resolvers) were deleted; the ownership gate in
+//!   `CreateEffectForRequest::Fn` refuses those wire methods first.
+//! - The remaining language-feature support arms (`prepare*`/`provide*`) have
+//!   no MainThread protocol ownership row, so they stay reachable and delegate
+//!   to `LanguageFeatures::CreateSupportEffect::Fn`.
 //! - Shared handle/argument/clock/reverse-request helpers live in
-//!   `MainThread::Utilities`; the URI reader used by `download` lives in
-//!   `MainThread::URIText` and `MainThread::URIAt` because `download` accepts
-//!   both a bare string and a `URIComponents` object.
+//!   `MainThread::Utilities`.
 
 /// Builds the effect for `MethodName`, or returns `None` when the method is
 /// not handled.
 ///
 /// # Errors
 ///
-/// Returns `Err(String)` only for the operations whose backend reports a
-/// failure (workspace edit application, HTTP download); all other arms return
-/// a typed fallback.
+/// Returns `Err(String)` only when a delegated language-feature support
+/// handler reports a failure; all other arms return a typed fallback.
 pub fn Fn<R:Runtime>(
 	MethodName:&str,
 
@@ -102,252 +98,10 @@ pub fn Fn<R:Runtime>(
 	}
 
 	match MethodName {
-		// ---- Extension service and URI helpers. ----
-		"asBrowserUri" | "createAppUri" => {
-			effect!(_run_time, {
-				Ok(Parameters.get(0).cloned().unwrap_or(Value::Null))
-			})
-		},
-
-		// ---- GitHub integration: no token/API client in Mountain. Return
-		// the typed error result every GitHubResultDTO caller handles. ----
-		"createGist"
-		| "createGitHubPullRequest"
-		| "createGitHubRepository"
-		| "forkGitHubRepository"
-		| "getAnonymousClient"
-		| "getClient"
-		| "getGist"
-		| "getGitHubCommitAuthor"
-		| "getGitHubRepository"
-		| "getGitHubRepositoryViewerInfo"
-		| "getGitHubUser"
-		| "listGitHubAssignableUsers"
-		| "listGitHubBranches"
-		| "listGitHubPullRequests"
-		| "listGitHubRepositories"
-		| "listGitHubRulesetConnection"
-		| "searchGitHubRepositories" => {
-			effect!(_run_time, {
-				Ok(json!({
-					"kind": "error",
-					"error": {
-						"code": "unknown",
-						"message": "GitHub integration is not available in Mountain",
-					},
-				}))
-			})
-		},
-
-		"releaseClient" => {
-			effect!(_run_time, { Ok(json!(null)) })
-		},
-
-		// ---- Bulk edits: apply through Sky's workspace edit round trip. ----
-		"tryApplyWorkspaceEdit" => {
-			effect!(run_time, {
-				let Payload = Parameters.get(0).cloned().unwrap_or(Value::Null);
-
-				match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
-					&run_time.Environment,
-
-					"sky://workspace/applyEdit",
-
-					Payload,
-				)
-				.await
-				{
-					Ok(Value_) => Ok(json!(Value_.as_bool().unwrap_or(true))),
-
-					Err(Error) => {
-						dev_log!(
-							"ipc",
-
-							"warn: [tryApplyWorkspaceEdit] Sky did not \
-							 answer ({:?}); returning false",
-							Error
-						);
-
-						Ok(json!(false))
-					},
-				}
-			})
-		},
-
-		"tryApplyWorkspaceEditSequence" => {
-			effect!(run_time, {
-				let Steps = Parameters
-					.get(0)
-					.and_then(Value::as_array)
-					.cloned()
-					.unwrap_or_default();
-
-				let mut Applied = true;
-
-				for Step in Steps {
-					let Payload = Step.get("edit").cloned().unwrap_or(Step);
-
-					match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
-						&run_time.Environment,
-
-						"sky://workspace/applyEdit",
-
-						Payload,
-					)
-					.await
-					{
-						Ok(Value_) => {
-							if Value_.as_bool() == Some(false) {
-								Applied = false;
-
-								break;
-							}
-						},
-
-						Err(Error) => {
-							dev_log!(
-								"ipc",
-
-								"warn: [tryApplyWorkspaceEditSequence] \
-								 step failed ({:?})",
-								Error
-							);
-
-							Applied = false;
-
-							break;
-						},
-					}
-				}
-
-				Ok(json!(Applied))
-			})
-		},
-
-		// ---- Progress: map the MainThread progress handles to the Sky
-		// progress channels. ----
-		"startProgress" => {
-			effect!(run_time, {
-				let Options =
-					Parameters.get(1).cloned().unwrap_or_else(|| json!({}));
-
-				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Progress::ProgressStart::Fn(
-					json!({
-						"id": Parameters.get(0).cloned().unwrap_or(Value::Null),
-						"title": Options.get("title").cloned().unwrap_or(Value::Null),
-						"location": Options.get("location").cloned().unwrap_or(Value::Null),
-						"cancellable": Options.get("cancellable").and_then(Value::as_bool).unwrap_or(false),
-					}),
-
-					&run_time.Environment,
-				);
-
-				Ok(json!(null))
-			})
-		},
-
-		"progressReport" => {
-			effect!(run_time, {
-				let Step =
-					Parameters.get(1).cloned().unwrap_or_else(|| json!({}));
-
-				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Progress::ProgressUpdate::Fn(
-					json!({
-						"id": Parameters.get(0).cloned().unwrap_or(Value::Null),
-						"message": Step.get("message").cloned().unwrap_or(Value::Null),
-						"increment": Step.get("increment").cloned().unwrap_or(Value::Null),
-					}),
-
-					&run_time.Environment,
-				);
-
-				Ok(json!(null))
-			})
-		},
-
-		"progressEnd" => {
-			effect!(run_time, {
-				crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Progress::ProgressComplete::Fn(
-					json!({ "id": Parameters.get(0).cloned().unwrap_or(Value::Null) }),
-
-					&run_time.Environment,
-				);
-
-				Ok(json!(null))
-			})
-		},
-
-		// ---- Custom editors: text editor providers share the custom-editor
-		// registration payload. ----
-		"registerTextEditorProvider" => {
-			super::super::Webview::CreateEffect::Fn::<R>(
-				"registerCustomEditorProvider",
-				Parameters,
-			)
-		},
-
-		// ---- Download service: fetch through HTTP and write the target. ----
-		"download" => {
-			effect!(_run_time, {
-				let Source = URIAt(&Parameters, 0);
-
-				let Target = URIAt(&Parameters, 1);
-
-				if Source.is_empty() || Target.is_empty() {
-					return Err(
-						"download: missing source or target URI".to_string()
-					);
-				}
-
-				let Response = tokio::time::timeout(
-					Duration::from_secs(30),
-					reqwest::get(Source.as_str()),
-				)
-				.await
-				.map_err(|_| "download: request timed out".to_string())?
-				.map_err(|Error| {
-					format!("download: request failed: {}", Error)
-				})?;
-
-				let Bytes = tokio::time::timeout(
-					Duration::from_secs(30),
-					Response.bytes(),
-				)
-				.await
-				.map_err(|_| "download: body read timed out".to_string())?
-				.map_err(|Error| {
-					format!("download: body read failed: {}", Error)
-				})?;
-
-				let Path =
-					crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
-						&Target,
-					);
-
-				if let Some(Parent) = Path.parent() {
-					tokio::fs::create_dir_all(Parent).await.map_err(
-						|Error| {
-							format!(
-								"download: create directory {} failed: {}",
-								Parent.display(),
-								Error
-							)
-						},
-					)?;
-				}
-
-				tokio::fs::write(&Path, &Bytes).await.map_err(|Error| {
-					format!("download: write failed: {}", Error)
-				})?;
-
-				Ok(json!(null))
-			})
-		},
-
 		// MainThreadLanguageFeaturesShape Split support methods (file-data
 		// resolvers and $provide*/$prepare* invocations) delegate to the
-		// language-feature support handler. The StockRenderer-owned $emit*
-		// events and $unregister are relayed only to the stock renderer.
+		// language-feature support handler. These wire names have no
+		// MainThread protocol ownership row.
 		"prepareCallHierarchy"
 		| "prepareDocumentPaste"
 		| "prepareRename"
@@ -391,9 +145,7 @@ pub fn Fn<R:Runtime>(
 		| "provideTypeDefinition"
 		| "provideTypeHierarchySubtypes"
 		| "provideTypeHierarchySupertypes"
-		| "provideWorkspaceSymbols"
-		| "resolveDocumentOnDropFileData"
-		| "resolvePasteFileData" => {
+		| "provideWorkspaceSymbols" => {
 			super::super::LanguageFeatures::CreateSupportEffect::Fn::<R>(
 				MethodName, Parameters,
 			)
@@ -403,13 +155,8 @@ pub fn Fn<R:Runtime>(
 	}
 }
 
-use std::time::Duration;
-
-use serde_json::{Value, json};
+use serde_json::Value;
 use tauri::Runtime;
 
-use crate::{
-	Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect,
-	dev_log,
-};
-use super::{Families, URIAt::Fn as URIAt};
+use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+use super::Families;

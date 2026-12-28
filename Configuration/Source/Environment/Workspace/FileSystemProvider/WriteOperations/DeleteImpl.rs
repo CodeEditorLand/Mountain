@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::DeleteImpl: fn
 
-/// Deletes a file or directory at `path`, recursively when `recursive`.
+/// Deletes a file or directory at `path`, recursively when `recursive`,
+/// through the typed local file-operation port.
 ///
 /// `use_trash` moves the path to the OS trash first and falls back to direct
 /// deletion when the host trash command is unavailable. A missing path returns
@@ -44,47 +45,23 @@ pub(crate) async fn Fn(
 		}
 	}
 
-	match fs::metadata(path).await {
-		Ok(metadata) => {
-			(if metadata.is_dir() {
-				if recursive {
-					fs::remove_dir_all(path).await
-				} else {
-					fs::remove_dir(path).await
-				}
-			} else {
-				fs::remove_file(path).await
-			})
-			.map_err(|error| {
-				Error_Common::Enum::FromStandardIOError(
-					error,
-					path.clone(),
-					"Delete",
-				)
-			})
-		},
+	let Port = Async::Adapter::New(Local::Struct::New());
+
+	match Port.Delete(path, recursive).await {
+		Ok(()) => Ok(()),
 
 		// Idempotent success
-		Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+		Err(Hosted::File::Port::Error::Enum::Not_Found(_)) => Ok(()),
 
-		Err(error) => {
-			Err(Error_Common::Enum::FromStandardIOError(
-				error,
-				path.clone(),
-				"Delete.Stat",
-			))
-		},
+		Err(Error) => Err(Error_Common::Enum::from(Error)),
 	}
 }
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicU64, Ordering},
-};
+use std::path::PathBuf;
 
-use Common::{Error::Common as Error_Common, FileSystem::DTO::Type};
+use Common::Error::Common as Error_Common;
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 use serde_json::Value;
-use tokio::fs;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,

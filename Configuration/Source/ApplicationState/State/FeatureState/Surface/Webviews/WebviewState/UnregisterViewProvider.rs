@@ -10,9 +10,7 @@ impl Struct {
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.ViewProviders.remove(ViewID);
 
-		let _ = self
-			.Registrations
-			.Release_Webview(&format!("view:{ViewID}"));
+		let _ = self.Registrations.Release_Webview(&format!("view:{ViewID}"));
 
 		if Removed.is_some() {
 			dev_log!(
@@ -38,9 +36,7 @@ impl Struct {
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.Webviews.UnregisterViewProvider(ViewID).await;
 
-		let _ = self
-			.Registrations
-			.Release_Webview(&format!("view:{ViewID}"));
+		let _ = self.Registrations.Release_Webview(&format!("view:{ViewID}"));
 
 		if Removed.is_some() {
 			dev_log!(

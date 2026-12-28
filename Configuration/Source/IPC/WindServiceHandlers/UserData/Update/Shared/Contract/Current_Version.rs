@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::Update::Shared::Contract::Current_Version::Fn: Current_Version
 
 /// The version of this build.
-pub fn Fn() -> String { env!("CARGO_PKG_VERSION").to_string() }
+pub fn Fn() -> String { Common::Generated::BuildInfo::Version.to_string() }
 
 use std::{
 	cmp::Ordering,

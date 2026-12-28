@@ -2,11 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> HashMap<String, String>`: builds the Cocoon
-//!   child environment: pipe/verbose logging, `VSCODE_PARENT_PID`,
-//!   `CocoonSessionID`, gRPC ports, a deterministic `LAND_EXTHOST_SOCKET`
-//!   (named pipe on Windows, temp-dir socket on Unix) with
-//!   `LAND_EXTHOST_TRANSPORT=Pipe`, optional
+//! - `Fn(<ApplicationHandle>, <ScanPaths>) -> HashMap<String, String>`: builds
+//!   the Cocoon child environment: pipe/verbose logging, `VSCODE_PARENT_PID`,
+//!   `CocoonSessionID`, gRPC ports, the serialized typed
+//!   `LAND_ENVIRONMENT_DESCRIPTOR` (`EnvironmentDescriptor::Resolve`, so
+//!   Cocoon's synthesized InitData fallback derives its storage and log roots
+//!   from the same host paths Wind and the init-data `landEnvironment` carry),
+//!   a deterministic `LAND_EXTHOST_SOCKET` (named pipe on Windows, temp-dir
+//!   socket on Unix) with `LAND_EXTHOST_TRANSPORT=Pipe`, optional
 //!   `COCOON_WS_PORT`/`COCOON_WS_SECRET` when `TierWebSocket` is not
 //!   `Disabled`, `PATH`/`HOME`, `Product*`/`Tier*`/`Network*` and allowlisted
 //!   variables (including the locale chain
@@ -43,7 +46,11 @@
 //!   session key; a deeply nested temp dir can exceed the OS socket-path cap.
 
 /// Builds and returns the environment map passed to the Cocoon child process.
-pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
+pub(crate) fn Fn(
+	ApplicationHandle:&AppHandle,
+
+	ScanPaths:&[PathBuf],
+) -> HashMap<String, String> {
 	// Exact-name environment variables forwarded to Cocoon besides prefix
 	// matches.
 	const LandEnvironmentAllowList:&[&str] = &[
@@ -141,6 +148,23 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 	Environment.insert("LAND_EXTHOST_SOCKET".into(), SocketPath);
 
 	Environment.insert("LAND_EXTHOST_TRANSPORT".into(), "Pipe".into());
+
+	// One typed host descriptor serialized for Cocoon's synthesized InitData
+	// fallback (when `LAND_INIT_DATA_FILE` is absent or unreadable). The same
+	// resolution feeds Wind's `GetEnvironmentPaths` and the `landEnvironment`
+	// field in the init-data payload, so the extension host never invents a
+	// second storage or log tree. Resolution failure leaves the previous
+	// temp-directory fallback in Cocoon untouched.
+	if let Ok(Descriptor) =
+		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::EnvironmentDescriptor::Resolve::Fn(
+			ApplicationHandle,
+			ScanPaths,
+		)
+	{
+		if let Ok(Serialized) = serde_json::to_string(&Descriptor) {
+			Environment.insert("LAND_ENVIRONMENT_DESCRIPTOR".into(), Serialized);
+		}
+	}
 
 	// The vanilla extension host is imported from the Rest output tree. The
 	// packaged app keeps it at `<app>/Static/Application`, which Cocoon's

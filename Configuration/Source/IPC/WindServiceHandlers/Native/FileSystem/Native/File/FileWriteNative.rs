@@ -4,9 +4,10 @@
 //!
 //! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire methods
 //!   `file:write` / `file:writeFile`; accepts a string body or a `{buffer:
-//!   number[] | base64}` VSBuffer, creates the parent directory best-effort,
-//!   writes the file, spawns `$acceptModelSaved` to `cocoon-main`, and returns
-//!   the encoded metadata (`mtime`/size) from the post-write stat.
+//!   number[] | base64}` VSBuffer, writes the file through the typed local
+//!   file-operation port (which creates missing parents), spawns
+//!   `$acceptModelSaved` to `cocoon-main`, and returns the encoded metadata
+//!   (`mtime`/size) from the post-write stat.
 //! - `MUST` return metadata for the written path so the provider cache updates
 //!   instead of reporting a stale etag.
 //! - Refuses a missing path or content, an unsupported buffer shape, a write
@@ -15,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Parent-directory creation is best-effort: `create_dir_all` errors are
-//!   ignored and the subsequent write reports the failure.
+//! - Parent-directory creation is part of the port's `Write` operation; a
+//!   parent creation failure is reported as the write failure.
 //! - The `$acceptModelSaved` notification is spawned; its failures are logged,
 //!   not returned.
 //! - The base64 branch falls back to raw UTF-8 bytes when decoding fails.
@@ -44,17 +45,11 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Arguments.get(1).ok_or("Missing file content")?,
 	)?;
 
-	match std::path::Path::new(&Path).parent() {
-		Some(Parent) => {
-			tokio::fs::create_dir_all(Parent).await.ok();
-		},
-
-		None => {},
-	}
-
 	let Start = std::time::Instant::now();
 
-	tokio::fs::write(&Path, &Bytes)
+	let Port = Async::Adapter::New(Local::Struct::New());
+
+	Port.Write(std::path::Path::new(&Path), &Bytes)
 		.await
 		.map_err(|E| format!("Failed to write file: {} (path: {})", E, Path))?;
 
@@ -129,6 +124,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg,

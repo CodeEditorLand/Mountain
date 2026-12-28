@@ -42,6 +42,15 @@ pub async fn Fn(
 		));
 	}
 
+	let mut Lifecycle = crate::RunTime::Lifecycle::Run::Begin(
+		crate::RunTime::Lifecycle::Flow::Debug_Service_Reload,
+	)
+	.map_err(|Error| {
+		format!(
+			"extensionhostdebugservice:reload: lifecycle begin refused: {Error}"
+		)
+	})?;
+
 	super::super::Lifecycle::EmitReloadPhase::Fn(
 		&ApplicationHandle,
 		json!({
@@ -54,6 +63,24 @@ pub async fn Fn(
 	// User-initiated reload: clear any shutdown suppression and arm the
 	// one-shot budget-bypassing restart before the ext host is told to reload.
 	PrepareReloadRestart().await;
+
+	Lifecycle.Complete(crate::RunTime::Lifecycle::Phase::Quiesce).map_err(
+		|Error| {
+			format!(
+				"extensionhostdebugservice:reload: quiesce refused: {Error}"
+			)
+		},
+	)?;
+
+	crate::ApplicationState::Internal::Persistence::MementoStore::Flush_All();
+
+	Lifecycle
+		.Complete(crate::RunTime::Lifecycle::Phase::Save_Persistence)
+		.map_err(|Error| {
+			format!(
+				"extensionhostdebugservice:reload: save-persistence refused: {Error}"
+			)
+		})?;
 
 	let Parameters = if SessionID.is_empty() {
 		json!({})
@@ -68,6 +95,11 @@ pub async fn Fn(
 	)
 	.await
 	{
+		let _ = Lifecycle.Fail(
+			crate::RunTime::Lifecycle::Phase::Stop_Process_Supervisor,
+			Error.to_string(),
+		);
+
 		CancelReloadRestart().await;
 
 		dev_log!(
@@ -93,11 +125,25 @@ pub async fn Fn(
 		));
 	}
 
+	Lifecycle
+		.Complete(crate::RunTime::Lifecycle::Phase::Stop_Process_Supervisor)
+		.map_err(|Error| {
+			format!(
+				"extensionhostdebugservice:reload: stop-process-supervisor refused: {Error}"
+			)
+		})?;
+
 	let mut NewPID = super::super::Lifecycle::WaitForNewPID::Fn(
 		OldPID,
 		super::super::Contract::ReattachBudgetMilliseconds::Const,
 	)
 	.await;
+
+	Lifecycle.Complete(crate::RunTime::Lifecycle::Phase::Start).map_err(
+		|Error| {
+			format!("extensionhostdebugservice:reload: start refused: {Error}")
+		},
+	)?;
 
 	if NewPID.is_none() {
 		dev_log!(
@@ -124,6 +170,14 @@ pub async fn Fn(
 
 	match NewPID {
 		Some(PID) => {
+			Lifecycle
+				.Complete(crate::RunTime::Lifecycle::Phase::Readiness)
+				.map_err(|Error| {
+					format!(
+						"extensionhostdebugservice:reload: readiness refused: {Error}"
+					)
+				})?;
+
 			super::super::Lifecycle::EmitReloadPhase::Fn(
 				&ApplicationHandle,
 				json!({
@@ -142,6 +196,14 @@ pub async fn Fn(
 				SessionLabel
 			);
 
+			Lifecycle
+				.Complete(crate::RunTime::Lifecycle::Phase::Restore)
+				.map_err(|Error| {
+					format!(
+						"extensionhostdebugservice:reload: restore refused: {Error}"
+					)
+				})?;
+
 			Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::Struct::New(
 					"ExtensionHost:DebugServiceReload",
@@ -150,6 +212,13 @@ pub async fn Fn(
 		},
 
 		None => {
+			let _ = Lifecycle.Fail(
+				crate::RunTime::Lifecycle::Phase::Readiness,
+				String::from(
+					"no new Cocoon PID within reattach and recovery budgets",
+				),
+			);
+
 			super::super::Lifecycle::EmitReloadPhase::Fn(
 				&ApplicationHandle,
 				json!({

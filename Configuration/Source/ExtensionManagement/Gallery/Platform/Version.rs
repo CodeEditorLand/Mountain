@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Compare_Version::Fn`: compares two registry version strings in semver
-//!   order.
-//! - `Compare_Core::Fn`, `Compare_Pre::Fn`: core and pre-release comparators.
+//!   order (delegates to `Hosted::ExtensionCompatibility`).
 //! - `Is_PreRelease::Fn`: whether a version carries a semver pre-release
 //!   suffix.
 //! - `Parse_Version_Core::Fn`: numeric `major.minor.patch` core.
@@ -15,12 +14,6 @@
 
 /// Compares two registry version strings.
 pub mod Compare_Version;
-
-/// Compares the numeric core of two versions.
-pub mod Compare_Core;
-
-/// Compares prerelease suffixes.
-pub mod Compare_Pre;
 
 /// Whether a version string carries a pre-release suffix.
 pub mod Is_PreRelease;

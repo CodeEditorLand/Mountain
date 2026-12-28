@@ -8,29 +8,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	Field:&'static str,
 	Value:&str,
 ) -> Result<(), InstallError::Enum> {
-	if Value.is_empty()
-		|| Value.trim() != Value
-		|| Value == "."
-		|| Value == ".."
-	{
-		return Err(InstallError::Enum::ManifestFieldInvalid(Field));
-	}
+	match Hosted::ExtensionCompatibility::Validate_Field(Field, Value) {
+		Ok(()) => Ok(()),
 
-	if Value.chars().any(|Character| {
-		Character.is_control()
-			|| matches!(
-				Character,
-				'/' | '\\' | '<' | '>' | ':' | '"' | '|' | '?' | '*'
-			)
-	}) {
-		return Err(InstallError::Enum::ManifestFieldInvalid(Field));
+		Err(_) => Err(InstallError::Enum::ManifestFieldInvalid(Field)),
 	}
-
-	if Value.len() > 200 || Value.ends_with('.') {
-		return Err(InstallError::Enum::ManifestFieldInvalid(Field));
-	}
-
-	Ok(())
 }
 
 use std::{
