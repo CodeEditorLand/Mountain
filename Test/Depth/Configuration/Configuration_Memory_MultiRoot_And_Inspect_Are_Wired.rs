@@ -9,7 +9,7 @@ fn Fn() {
 		"Loading.rs",
 		&[
 			"GetMemoryConfiguration",
-			"NormalizedMemory",
+			"Runtime::Layers",
 			"MergeSettingsTrees",
 			"EffectiveConfigurationForRead",
 			"LanguageIdentifiersFor",
@@ -24,7 +24,7 @@ fn Fn() {
 		&[
 			"Target::Enum::Memory",
 			"MemoryConfiguration",
-			"ApplySettingsWrite",
+			"Runtime::Update::Apply",
 			"super::Loading::Fn",
 		],
 	);
@@ -34,7 +34,21 @@ fn Fn() {
 			"Configuration/Source/Environment/Workspace/ConfigurationProvider/InspectValue.rs",
 		),
 		"InspectValue.rs",
-		&["MemoryValue", "LanguageIdentifiers", "LanguageValueFor"],
+		&["Runtime::Inspect", "Runtime::Layers"],
+	);
+
+	Contains_All(
+		&Read_Tree(
+			"Configuration/Source/Environment/Workspace/ConfigurationProvider/Runtime",
+		),
+		"Runtime.rs",
+		&[
+			"MemoryValue",
+			"LanguageIdentifiers",
+			"LanguageValueFor",
+			"ForLanguage",
+			"SelectLanguage",
+		],
 	);
 
 	Contains_All(

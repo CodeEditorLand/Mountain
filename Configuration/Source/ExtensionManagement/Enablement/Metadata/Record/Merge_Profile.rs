@@ -48,7 +48,7 @@ pub fn Fn(
 
 	let Outcome = Store.Modify(|Entries| {
 		let mut Map_Entries:Map<String, Value> =
-			std::mem::take(Entries).into_iter().collect();
+			std::mem::take(&mut *Entries).into_iter().collect();
 
 		let Merged = Merge_Fields::Fn(&mut Map_Entries, &Key, Fields);
 

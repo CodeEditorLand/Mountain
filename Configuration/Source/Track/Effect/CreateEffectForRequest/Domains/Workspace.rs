@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Configuration`, `Commands`, `TreeView`, `Workspace` and
-//!   `Task`, each read from its thin `<Root>/<Name>.rs` router.
+//! - Declares `Configuration`, `Commands`, `TreeView`, `Workspace` and `Task`,
+//!   each read from its thin `<Root>/<Name>.rs` router.
 //!
 //! ## Limits
 //!

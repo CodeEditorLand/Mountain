@@ -19,9 +19,10 @@
 //!   Result<(), Error_Common::Enum>`: skips spawning on `Spawn=0|false` or a
 //!   gated-off build, otherwise launches the sidecar.
 //! - `Lifecycle::HardKillCocoon::Fn()`: force-terminates the supervised child
-//!   after shutdown and clears the file-system provider registry and the
-//!   reserved subscription registry (the killed extension host owned every
-//!   entry).
+//!   after shutdown through the ordered `StopProcessSupervisor` then
+//!   `ReleaseSessionScope` phase actions, clearing the file-system provider
+//!   registry, reserved subscriptions, shared-storage watches, sync keys and
+//!   ext-host terminal ownership (the killed extension host owned every entry).
 //! - `State::GetCocoonPID::Fn() -> Option<u32>`,
 //!   `State::Record_Exit::Fn(<Code>, <Signal>)` and `State::Last_Exit::Fn() ->
 //!   Option<(Option<i32>, Option<String>)>`: read the mirrored PID and record

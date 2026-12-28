@@ -499,6 +499,7 @@ pub fn Fn<R:Runtime>(
 				match AppHandle.emit(
 					"sky://ui/show-message-request",
 					json!({
+						"Origin": Common::IPC::Origin::Origin::Mountain.AsStr(),
 						"RequestIdentifier": Nonce,
 						"Payload": {
 							"Severity": Level,

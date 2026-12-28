@@ -22,10 +22,10 @@ pub struct Struct {
 	/// an empty channel degrades the envelope's channel guard to id-only.
 	pub Channel:String,
 
-	/// Set by [`super::Consume::Fn`] before it fires the family verb, so a
-	/// handler that polls the token sees the cancel even when the verb is a
-	/// no-op.
-	pub Cancelled:Arc<AtomicBool>,
+	/// Cancelled by [`super::Consume::Fn`] before it fires the family verb,
+	/// so a handler that polls the token sees the cancel even when the verb
+	/// is a no-op. One `Hosted::Time::Scope` handle, not a private flag.
+	pub Cancelled:Cancellation,
 
 	/// Filled by [`super::BindCurrent::Fn`] once the handler mints its
 	/// internal id.
@@ -41,8 +41,10 @@ pub struct Struct {
 }
 
 use std::{
-	sync::{Arc, Mutex, atomic::AtomicBool},
+	sync::{Arc, Mutex},
 	time::Instant,
 };
+
+use Hosted::Time::Cancellation;
 
 use super::Target;

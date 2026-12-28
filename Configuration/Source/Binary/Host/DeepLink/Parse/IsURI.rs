@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Token>) -> bool`: true when the token carries a `scheme://` prefix
-//!   whose scheme starts with an ASCII letter and continues with ASCII
-//!   alphanumerics or `+`, `-`, `.`.
+//!   whose scheme passes `Common::URI::Scheme::Validate::SchemeSyntax`.
 //!
 //! ## Limits
 //!
@@ -21,17 +20,5 @@ pub(in super::super) fn Fn(Token:&str) -> bool {
 		return false;
 	}
 
-	let Scheme = &Token[..Pos];
-
-	let mut Chars = Scheme.chars();
-
-	match Chars.next() {
-		Some(First) if First.is_ascii_alphabetic() => {},
-
-		_ => return false,
-	}
-
-	Chars.all(|Each| {
-		Each.is_ascii_alphanumeric() || matches!(Each, '+' | '-' | '.')
-	})
+	Common::URI::Scheme::Validate::SchemeSyntax(&Token[..Pos])
 }

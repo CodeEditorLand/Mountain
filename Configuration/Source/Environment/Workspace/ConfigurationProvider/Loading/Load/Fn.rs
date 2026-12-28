@@ -3,6 +3,11 @@
 /// Loads and merges all configuration files into the effective configuration
 /// stored in `ApplicationState`.
 ///
+/// Defaults come from `Runtime::Defaults::Fn` (the generated
+/// `Land.ConfigurationModel/1` tables); the layer cascade and override
+/// precedence (`Default < User < Workspace < WorkspaceFolder < Memory`) come
+/// from `Runtime::Layers`.
+///
 /// # Errors
 ///
 /// Returns `Err` when configuration loading fails.
@@ -15,13 +20,13 @@ pub async fn Fn(
 		 configurations..."
 	);
 
-	let default_config = CollectDefaultConfigurations()?;
+	let default_config = super::super::super::Runtime::Defaults::Fn()?;
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
 		&Environment.ApplicationHandle,
 	)
-		.map(|p| p.join("settings.json"))
-		.ok();
+	.map(|p| p.join("settings.json"))
+	.ok();
 
 	let workspace_settings_path =
 		Environment.ApplicationState.Workspace.GetConfigurationPath().clone();
@@ -33,61 +38,55 @@ pub async fn Fn(
 		ReadAndParseConfigurationFile(Environment, &workspace_settings_path)
 			.await?;
 
-	// Merge order matches the cascade:
-	// Default (base) -> User -> Workspace -> single-folder WorkspaceFolder.
-	let mut merged = match default_config.as_object() {
-		Some(Object) => NormalizeSettingsTree(Object),
-
-		None => Map::new(),
-	};
-
-	if let Some(user_map) = user_config.as_object() {
-		MergeSettingsTrees(&mut merged, user_map);
-	}
-
-	if let Some(workspace_map) = workspace_config.as_object() {
-		MergeSettingsTrees(&mut merged, workspace_map);
-	}
-
 	// Per-folder `.vscode/settings.json` layers (workspaceFolder scope). In a
 	// single-folder workspace that file is the workspace settings file
-	// (vanilla semantics), so it merges into the global base here. In a
-	// multi-root workspace folder settings are resource-scoped and are applied
-	// per read by `LoadFolderLayerForRead`, never globally.
+	// (vanilla semantics), so it is the workspaceFolder layer merged into the
+	// global base here. In a multi-root workspace folder settings are
+	// resource-scoped and are applied per read by `LoadFolderLayerForRead`,
+	// never globally.
 	let mut Folders =
 		Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 	Folders.sort_by_key(|Folder| Folder.Index);
 
-	if Folders.len() == 1 {
+	let single_folder_config = if Folders.len() == 1 {
 		if let Some(Folder) = Folders.first() {
-			if let Some(FolderMap) = ReadAndParseConfigurationFile(
+			ReadAndParseConfigurationFile(
 				Environment,
 				&FolderSettingsPath(Folder),
 			)
 			.await?
-			.as_object()
-			{
-				MergeSettingsTrees(&mut merged, FolderMap);
-			}
+		} else {
+			Value::Object(Map::new())
 		}
-	}
+	} else {
+		Value::Object(Map::new())
+	};
 
 	// The in-memory `Memory` target layer sits on top of every disk scope so
 	// a memory override survives a later disk write that triggers this
 	// re-merge. It is stored separately from the merged tree and re-applied on
 	// every `Fn` and read.
-	let MemoryConfig =
+	let memory_config =
 		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
-	if let Some(MemoryMap) = MemoryConfig.as_object() {
-		MergeSettingsTrees(&mut merged, &NormalizeSettingsTree(MemoryMap));
+	let merged = super::super::super::Runtime::Layers::Layers {
+		Default:default_config,
+
+		User:user_config,
+
+		Workspace:workspace_config,
+
+		WorkspaceFolder:single_folder_config,
+
+		Memory:memory_config,
 	}
+	.Merge();
 
-	let configuration_size = merged.len();
+	let configuration_size =
+		merged.as_object().map(|Object| Object.len()).unwrap_or(0);
 
-	let final_config =
-		MergedConfigurationStateDTO::Create(Value::Object(merged));
+	let final_config = MergedConfigurationStateDTO::Create(merged);
 
 	// Default mode replaces the locked global tree in place. Under
 	// `ReactorConfiguration` the global scope's reactor owns the tree, so the
@@ -122,41 +121,14 @@ pub async fn Fn(
 	Ok(())
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, Mutex, OnceLock},
-	time::{Duration, Instant},
-};
-
-use bbtree::unsync::BBTreeMap;
-use Common::{
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::ReadFile::Fn as ReadFile,
-};
+use Common::Error::Common as Error_Common;
 use serde_json::{Map, Value};
-use tauri::Manager;
 
 use crate::{
-	ApplicationState::DTO::Workspace::{
-		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
-		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
-	},
-	Environment::Utility,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
+	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	dev_log,
 };
-use super::{
-	super::{
-		Merge::{
-			MergeSettingsTrees::Fn as MergeSettingsTrees,
-			NormalizeSettingsTree::Fn as NormalizeSettingsTree,
-		},
-		Paths::{
-			FolderSettingsPath::Fn as FolderSettingsPath,
-			ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
-		},
-	},
-	CollectDefaultConfigurations::Fn as CollectDefaultConfigurations,
+use super::super::Paths::{
+	FolderSettingsPath::Fn as FolderSettingsPath,
+	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
 };

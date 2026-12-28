@@ -202,14 +202,10 @@
 //!     `:removeRecentlyOpened`, and `[]` for `:createUntitledWorkspace` /
 //!     `:clearRecentlyOpened`), so the router's file writes, emits and
 //!     recently-opened mutations stay in one place;
-//!   - `SCMGetSourceControls` resolves the runtime's
-//!     `Common::SourceControlManagement::Provider::Trait`, returns
-//!     `json!(providers)` and maps failures with `Error.to_string()`;
-//!   - `SCMSetActiveProvider` stores `handle as u32` in
-//!     `ApplicationState.Feature.Markers.ActiveSourceControlManagementProvider`
-//!     with `Relaxed` ordering (or awaits `Markers.Handle.SetActiveProvider`
-//!     under `ReactorDiagnostics`), logs the wire and acknowledges
-//!     `"SCM:ActiveProviderSet"`;
+//!   - `SCMGetSourceControls` returns an empty list: the stock renderer
+//!     `MainThreadSCM` owns SCM providers and Mountain keeps no mirror;
+//!   - `SCMSetActiveProvider` logs the wire and acknowledges
+//!     `"SCM:ActiveProviderSet"` without keeping a Mountain selection mirror;
 //!   - `ThemesGetActive` and `ThemesList` call
 //!     `Editor::UI::Themes::ThemesGetActive::Fn(RunTime)` and
 //!     `ThemesList::Fn(RunTime)`;
@@ -1136,42 +1132,11 @@ pub async fn Fn(
 		},
 
 		Command::Enum::SCMGetSourceControls => {
-
-
-			{ let Eliminated: Arc<dyn Common::SourceControlManagement::Provider::Trait> = RequireRuntime(&Context, Wire::SCM_Get_Source_Controls)?.Environment.Require(); Eliminated }
-				.GetSourceControls()
-				.await
-				.map(|Providers| json!(Providers))
-				.map_err(|Error| Error.to_string())
+			Ok(json!([]))
 		},
 
 		Command::Enum::SCMSetActiveProvider { handle } => {
-			let RunTime =
-				RequireRuntime(&Context, Wire::SCM_Set_Active_Provider)?;
-
-			#[cfg(not(feature = "ReactorDiagnostics"))]
-			use std::sync::atomic::Ordering as AtomicOrdering;
-
 			let Handle = handle as u32;
-
-			#[cfg(not(feature = "ReactorDiagnostics"))]
-			RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Markers
-				.ActiveSourceControlManagementProvider
-				.store(Handle, AtomicOrdering::Relaxed);
-
-			#[cfg(feature = "ReactorDiagnostics")]
-			RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Markers
-				.Handle
-				.SetActiveProvider(Handle)
-				.await;
 
 			crate::dev_log!("scm", "scm:setActiveProvider handle={}", Handle);
 
@@ -1812,7 +1777,6 @@ use std::sync::Arc;
 use Common::{
 	Debug::Trait as _,
 	Environment::Requires::Trait as _,
-	SourceControlManagement::Provider::Trait as _,
 	Storage::Provider::Trait as _,
 };
 use serde_json::{Value, json};

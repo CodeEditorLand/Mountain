@@ -18,19 +18,24 @@
 pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Lifecycle] [Setup] Setup hook started.";
 		"step" => "setup-started"
 	);
 
 	crate::otel_event!(
 		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+
 				"setup"
 			),
+
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+
 				"boot->setup"
 			)
 		]
@@ -45,14 +50,18 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Lifecycle] [Setup] LocalhostURL={}",
+
 		localhost_url;
 		"step" => "localhost-url"
 	);
 
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Lifecycle] [Setup] {}",
+
 		crate::Route::Describe::Fn(Route);
 		"step" => "route-described"
 	);

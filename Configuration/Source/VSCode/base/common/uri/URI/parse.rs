@@ -32,6 +32,7 @@
 
 /// Splits `URL` into a tagged URI payload.
 pub fn Fn(URL:&str) -> Value {
+
 	let mut Rest = URL;
 
 	// Optional scheme: `(([^:/?#]+?):)?`. The scheme must be followed by the
@@ -40,6 +41,7 @@ pub fn Fn(URL:&str) -> Value {
 
 	if let Some(Index) =
 		Rest.bytes().position(|Byte| matches!(Byte, b':' | b'/' | b'?' | b'#'))
+
 	{
 		if Rest.as_bytes()[Index] == b':' && Index > 0 {
 			Scheme = &Rest[..Index];
@@ -91,6 +93,7 @@ pub fn Fn(URL:&str) -> Value {
 
 		if let Some(End) = After_Hash
 			.find(|Ch:char| matches!(Ch, '\n' | '\r' | '\u{2028}' | '\u{2029}'))
+
 		{
 			Fragment = &After_Hash[..End];
 		}

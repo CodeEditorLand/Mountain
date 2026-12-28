@@ -31,10 +31,14 @@ where
 
 			Hosted::Diagnostic_Verbose!(
 				Hosted::Diagnostic::Code::MountainSkyEmitDelivered,
+
 				"[SkyEmit] ok channel={} bytes={}",
+
 				Channel,
+
 				Bytes;
 				"bytes" => Bytes,
+
 				"channel" => Channel
 			);
 
@@ -47,12 +51,18 @@ where
 
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
+
 				"[SkyEmit] fail channel={} bytes={} error={}",
+
 				Channel,
+
 				Bytes,
+
 				Error;
 				"bytes" => Bytes,
+
 				"channel" => Channel,
+
 				"error" => Error
 			);
 

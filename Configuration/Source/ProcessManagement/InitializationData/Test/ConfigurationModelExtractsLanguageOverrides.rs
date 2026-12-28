@@ -52,4 +52,4 @@ fn ConfigurationModelExtractsLanguageOverrides() {
 
 use serde_json::json;
 
-use crate::ProcessManagement::InitializationData::Configuration::ConfigurationModelOf;
+use crate::Environment::ConfigurationProvider::Runtime::ModelOf as ConfigurationModelOf;

@@ -33,6 +33,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Backend] [Env] Creating MountainEnvironment...";
 		"step" => "environment-creating"
 	);
@@ -44,6 +45,7 @@ pub fn Fn(
 
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Backend] [Env] MountainEnvironment ready.";
 		"step" => "environment-ready"
 	);
@@ -53,6 +55,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Backend] [Runtime] Creating ApplicationRunTime...";
 		"step" => "runtime-creating"
 	);
@@ -66,6 +69,7 @@ pub fn Fn(
 
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Backend] [Runtime] ApplicationRunTime managed.";
 		"step" => "runtime-managed"
 	);
@@ -77,9 +81,12 @@ pub fn Fn(
 		Err(e) => {
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainLifecycleStatusReporterRegisterFailed,
+
 				"[Lifecycle] [IPC] Failed to initialize status reporter: {}",
+
 				e;
 				"component" => "status-reporter",
+
 				"error" => e
 			);
 		},
@@ -94,9 +101,12 @@ pub fn Fn(
 		Err(e) => {
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainLifecycleAdvancedFeaturesRegisterFailed,
+
 				"[Lifecycle] [IPC] Failed to initialize advanced features: {}",
+
 				e;
 				"component" => "advanced-features",
+
 				"error" => e
 			);
 		},
@@ -112,9 +122,12 @@ pub fn Fn(
 			Err(e) => {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainLifecycleWindSyncRegisterFailed,
+
 					"[Lifecycle] [IPC] Failed to initialize wind advanced sync: {}",
+
 					e;
 					"component" => "wind-sync",
+
 					"error" => e
 				);
 			},
@@ -124,10 +137,14 @@ pub fn Fn(
 	} else {
 		Hosted::Diagnostic_Log!(
 			Hosted::Diagnostic::Code::MountainLifecycleWindShimsSkipped,
+
 			"[Route] Wind shims SKIPPED for {} (Workbench={})",
+
 			Route.Route,
+
 			crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench);
 			"route" => &Route.Route,
+
 			"workbench" => crate::Route::Dimension::Workbench::As_Str::Fn(Route.Workbench)
 		);
 	}

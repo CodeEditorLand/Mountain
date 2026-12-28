@@ -483,7 +483,7 @@ fn Extensions_Settings_Keys_Come_From_Generated_Model() {
 
 #[test]
 fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
-	let Walker = include_str!("Load/CollectDefaultConfigurations.rs");
+	let Walker = include_str!("../Runtime/Defaults.rs");
 
 	assert!(Walker.contains("Generated_ConfigurationModel::PROPERTIES"));
 
@@ -519,13 +519,18 @@ use crate::{
 		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	},
-	Environment::Utility,
+	Environment::{
+		ConfigurationProvider::Runtime::{
+			Defaults::Fn as CollectDefaultConfigurations,
+			Update::{Apply as ApplySettingsWrite, HasLanguageOverride},
+		},
+		Utility,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 use super::{
 	Language::{
-		HasLanguageOverride::Fn as HasLanguageOverride,
 		IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
 		LanguageIdentifiersFor::Fn as LanguageIdentifiersFor,
 		LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,
@@ -533,7 +538,6 @@ use super::{
 		LanguageValueFor::Fn as LanguageValueFor,
 	},
 	Merge::{
-		ApplySettingsWrite::Fn as ApplySettingsWrite,
 		MergeSettingsTrees::Fn as MergeSettingsTrees,
 		NormalizeSettingsTree::Fn as NormalizeSettingsTree,
 		RemoveDottedValue::Fn as RemoveDottedValue,

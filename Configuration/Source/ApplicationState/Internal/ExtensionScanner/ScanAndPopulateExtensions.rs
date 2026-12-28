@@ -64,6 +64,7 @@ pub async fn Fn(
 
 	let UsePrebakedCache =
 		!crate::ExtensionManagement::Scanner::Scan::Policy::HasCustomExtensionScanPath::Fn()
+
 			&& !IncludeTestExtensions;
 
 	if !UsePrebakedCache {

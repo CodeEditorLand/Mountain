@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Reactor: SearchReactor
 
-use std::sync::{Arc, atomic::Ordering};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
@@ -86,7 +86,7 @@ impl Reactor for SearchReactor {
 
 				if let Some(Flag) = self.State.SearchCancellationFlags.get(&id)
 				{
-					Flag.store(true, Ordering::Relaxed);
+					let _ = Flag.Cancel();
 
 					Outcome.FlagFound = true;
 				}

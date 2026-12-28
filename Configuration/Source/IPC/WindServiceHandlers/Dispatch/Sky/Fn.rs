@@ -5,10 +5,10 @@
 ///
 /// Always returns `Ok`; emit failures are ignored and not reported as `Err`.
 ///
-/// Replays tree views, SCM providers, retained provider-scoped
-/// `sky://scm/command` payloads (groups/resources/provider features), legacy
-/// SCM groups/resource updates, retained `setContext` keys, extension
-/// commands, terminals, output channels, diagnostics and status bar entries.
+/// Replays tree views, retained `setContext` keys, extension commands,
+/// terminals, output channels, diagnostics and status bar entries. SCM
+/// providers and rows are owned by the stock renderer `MainThreadSCM`, so the
+/// SCM replay counters stay zero and no `sky://scm/*` event is emitted.
 ///
 /// ## Limits
 ///
@@ -26,13 +26,13 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	let mut TreeViewCount:usize = 0;
 
-	let mut SCMCount:usize = 0;
+	let SCMCount:usize = 0;
 
-	let mut SCMGroupCount:usize = 0;
+	let SCMGroupCount:usize = 0;
 
-	let mut SCMResourceUpdateCount:usize = 0;
+	let SCMResourceUpdateCount:usize = 0;
 
-	let mut SCMCommandCount:usize = 0;
+	let SCMCommandCount:usize = 0;
 
 	let mut ContextKeyCount:usize = 0;
 
@@ -100,279 +100,6 @@ pub async fn Fn(
 	for Payload in TreeViewPayloads {
 		if ApplicationHandle.emit("sky://tree-view/create", Payload).is_ok() {
 			TreeViewCount += 1;
-		}
-	}
-
-	// ── SCM providers ─────────────────────────────────────────────────────
-	// Pre-DTO-Identifier-field DTOs default `Identifier` to "" (serde
-	// default); fall back to "git" for that upgrade-path mismatch.
-	let SCMProviderPayloads:Vec<Value> = {
-		let mut Payloads:Vec<Value> = Vec::new();
-
-		#[cfg(not(feature = "ReactorDiagnostics"))]
-		let _ = RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementProviders
-			.scan::<u64, ()>(.., |Handle, DTO| {
-				let RootURIStr = M!(
-					DTO.RootURI
-						.as_ref()
-						|> Child("external")
-						|> Clone
-						|> Or_Else(|| M!(DTO.RootURI
-							.as_ref()
-							|> Child("path")
-							|> Clone))
-						|> Map(|V| V.as_str().unwrap_or("").to_string())
-						|> Default
-				);
-
-				let SCMID = if DTO.Identifier.is_empty() {
-					"git".to_string()
-				} else {
-					DTO.Identifier.clone()
-				};
-
-				Payloads.push(serde_json::json!({
-					"extensionId": "",
-					"handle": *Handle,
-					"iconPath": &DTO.IconPath,
-					"inputBoxDocumentUri": &DTO.InputBoxDocumentURI,
-					"label": DTO.Label,
-					"parentHandle": DTO.ParentHandle,
-					"rootUri": RootURIStr,
-					"scmID": SCMID,
-				}));
-
-				std::ops::ControlFlow::Continue(())
-			});
-
-		#[cfg(feature = "ReactorDiagnostics")]
-		RunTime.Environment.ApplicationState.Feature.Markers.Handle.Providers(
-			|Providers| {
-				for (Handle, DTO) in Providers.iter() {
-					let RootURIStr = M!(
-						DTO.RootURI
-							.as_ref()
-							|> Child("external")
-							|> Clone
-							|> Or_Else(|| M!(DTO.RootURI
-								.as_ref()
-								|> Child("path")
-								|> Clone))
-							|> Map(|V| V.as_str().unwrap_or("").to_string())
-							|> Default
-					);
-
-					let SCMID = if DTO.Identifier.is_empty() {
-						"git".to_string()
-					} else {
-						DTO.Identifier.clone()
-					};
-
-					Payloads.push(serde_json::json!({
-						"extensionId": "",
-						"handle": *Handle,
-						"iconPath": &DTO.IconPath,
-						"inputBoxDocumentUri": &DTO.InputBoxDocumentURI,
-						"label": DTO.Label,
-						"parentHandle": DTO.ParentHandle,
-						"rootUri": RootURIStr,
-						"scmID": SCMID,
-					}));
-				}
-			},
-		);
-
-		Payloads
-	};
-
-	for Payload in SCMProviderPayloads {
-		if ApplicationHandle.emit("sky://scm/register", Payload).is_ok() {
-			SCMCount += 1;
-		}
-	}
-
-	// ── SCM UI commands (groups, resources, provider features) ────────────
-	// The main-thread SCM RPCs (`$scm:registerGroups`,
-	// `$scm:spliceResourceStates`, `$scm:updateSourceControl`, ...) only emit
-	// `sky://scm/command`; they do not populate the legacy group/resource
-	// marker maps below. Replay the retained commands verbatim after provider
-	// registration so a freshly loaded renderer rebuilds the same groups,
-	// resource rows and input-box/provider features. Sky queues these until
-	// `__CEL_SERVICES__.SCM` exists, so the replay may arrive before the
-	// workbench has finished booting.
-	let SCMCommandPayloads:Vec<Value> =
-		crate::Track::Effect::CreateEffectForRequest::SCM::Replay::Snapshot()
-			.await;
-
-	for Payload in SCMCommandPayloads {
-		if ApplicationHandle.emit("sky://scm/command", Payload).is_ok() {
-			SCMCommandCount += 1;
-		}
-	}
-
-	// ── SCM resource groups ───────────────────────────────────────────────
-	// Cocoon's `createResourceGroup(GroupID, Label)` mints
-	// `GroupHandle = "${ProviderHandle}/${GroupID}"` and fires
-	// `register_scm_resource_group` to Mountain. Replay must reconstruct the
-	// same handle so InstallSCM's `SCMShimByHandle`/`SCMShimRegistry` lookup
-	// resolves the same shim that the live wire path would. Without this
-	// replay leg the workbench shows the provider header but zero groups,
-	// because `sky://scm/registerGroup` was emitted before SkyBridge's
-	// listener was up and Tauri events are not buffered.
-	//
-	// We resolve `scmID` from the providers map (defaulting to "git" if
-	// `Identifier` is empty - matches the provider-replay fallback above).
-	let ProviderIdentifierByHandle:std::collections::HashMap<u64, String> = {
-		let mut Map = std::collections::HashMap::new();
-
-		#[cfg(not(feature = "ReactorDiagnostics"))]
-		let _ = RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementProviders
-			.scan::<u64, ()>(.., |Handle, DTO| {
-				Map.insert(
-					*Handle,
-					if DTO.Identifier.is_empty() {
-						"git".to_string()
-					} else {
-						DTO.Identifier.clone()
-					},
-				);
-
-				std::ops::ControlFlow::Continue(())
-			});
-
-		#[cfg(feature = "ReactorDiagnostics")]
-		RunTime.Environment.ApplicationState.Feature.Markers.Handle.Providers(
-			|Providers| {
-				for (Handle, DTO) in Providers.iter() {
-					Map.insert(
-						*Handle,
-						if DTO.Identifier.is_empty() {
-							"git".to_string()
-						} else {
-							DTO.Identifier.clone()
-						},
-					);
-				}
-			},
-		);
-
-		Map
-	};
-
-	// The payloads are collected inside `ReplaySCMGroups` while the guard is
-	// held and emitted after it is released, so a listener that re-enters
-	// `SourceControlManagementGroups` cannot meet the replay's own guard.
-	#[cfg(not(feature = "ReactorDiagnostics"))]
-	{
-		SCMGroupCount = ReplaySCMGroups(
-			&RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Markers
-				.SourceControlManagementGroups,
-			&ProviderIdentifierByHandle,
-			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
-		);
-	}
-
-	#[cfg(feature = "ReactorDiagnostics")]
-	{
-		SCMGroupCount = ReplaySCMGroups(
-			&RunTime
-				.Environment
-				.ApplicationState
-				.Feature
-				.Markers
-				.Handle
-				.Groups(|Groups| {
-					let Snapshot = bbtree::BBTreeMap::new();
-
-					for (Handle, ProviderGroups) in Groups.iter() {
-						let _ = Snapshot
-							.insert(*Handle, (**ProviderGroups).clone());
-					}
-
-					Snapshot
-				}),
-			&ProviderIdentifierByHandle,
-			|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
-		);
-	}
-
-	// ── SCM resource updates ──────────────────────────────────────────────
-	// After group registration, replay the most recent resource snapshot for
-	// each (provider, group) so the workbench's tree populates with the
-	// extension's current working-tree state without waiting for the next
-	// `update_scm_group` to land. Without this the panel stays empty until
-	// the user makes a file change that triggers a fresh group update.
-	let SCMResourcePayloads:Vec<Value> = {
-		let mut Payloads:Vec<Value> = Vec::new();
-
-		#[cfg(not(feature = "ReactorDiagnostics"))]
-		let _ = RunTime
-			.Environment
-			.ApplicationState
-			.Feature
-			.Markers
-			.SourceControlManagementResources
-			.scan::<u64, ()>(.., |ProviderHandle, GroupsByID| {
-				let SCMID = ProviderIdentifierByHandle
-					.get(ProviderHandle)
-					.cloned()
-					.unwrap_or_else(|| "git".to_string());
-
-				for (GroupID, ResourceList) in GroupsByID.iter() {
-					Payloads.push(serde_json::json!({
-						"groupHandle": format!("{}/{}", ProviderHandle, GroupID),
-						"groupId": GroupID,
-						"providerId": SCMID,
-						"resourceStates": ResourceList,
-						"scmHandle": *ProviderHandle,
-					}));
-				}
-
-				std::ops::ControlFlow::Continue(())
-			});
-
-		#[cfg(feature = "ReactorDiagnostics")]
-		RunTime.Environment.ApplicationState.Feature.Markers.Handle.Resources(
-			|Resources| {
-				for (ProviderHandle, GroupsByID) in Resources.iter() {
-					let SCMID = ProviderIdentifierByHandle
-						.get(ProviderHandle)
-						.cloned()
-						.unwrap_or_else(|| "git".to_string());
-
-					for (GroupID, ResourceList) in GroupsByID.iter() {
-						Payloads.push(serde_json::json!({
-							"groupHandle": format!("{}/{}", ProviderHandle, GroupID),
-							"groupId": GroupID,
-							"providerId": SCMID,
-							"resourceStates": ResourceList,
-							"scmHandle": *ProviderHandle,
-						}));
-					}
-				}
-			},
-		);
-
-		Payloads
-	};
-
-	for Payload in SCMResourcePayloads {
-		if ApplicationHandle.emit("sky://scm/updateGroup", Payload).is_ok() {
-			SCMResourceUpdateCount += 1;
 		}
 	}
 
@@ -700,7 +427,6 @@ use tauri::{AppHandle, Emitter};
 
 use super::{
 	OutputReplayMaxLines::Const as OutputReplayMaxLines,
-	ReplaySCMGroups::Fn as ReplaySCMGroups,
 	ReplayTerminals::Fn as ReplayTerminals,
 };
 use crate::{

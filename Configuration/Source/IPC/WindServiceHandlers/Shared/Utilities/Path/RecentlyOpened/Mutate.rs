@@ -45,7 +45,7 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 
 	if let Err(Error) = Store.Modify(|Entries| {
 		let mut Parsed:serde_json::Map<String, Value> =
-			std::mem::take(Entries).into_iter().collect();
+			std::mem::take(&mut *Entries).into_iter().collect();
 
 		if !Parsed.contains_key("workspaces") {
 			Parsed.insert("workspaces".into(), json!([]));

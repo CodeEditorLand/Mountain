@@ -29,6 +29,7 @@ pub fn Fn(Components:&Value) -> String { Fn_With(Components, false) }
 
 /// Computes `fsPath`, optionally keeping the drive letter case.
 pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
+
 	let Scheme = M!(Texted(Components, "scheme", ""));
 
 	let Authority = M!(Texted(Components, "authority", ""));
@@ -37,8 +38,11 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 
 	Hosted::URL::Fs_Path::Fn_With(
 		&Scheme,
+
 		&Authority,
+
 		&Path,
+
 		KeepDriveLetterCasing,
 	)
 }

@@ -32,31 +32,10 @@ pub const DETAIL_LIMIT:usize = 160;
 
 /// Describe a non-accepted best-effort notification outcome with bounded
 /// diagnostics, or `None` when the proactor accepted it
-/// (`Queued`/`Delivered`).
+/// (`Queued`/`Delivered`). The shared recovery owner owns the clipping and
+/// kind suffix; this wrapper keeps the notification-specific byte limit.
 pub fn Detail(Submitted:&Outcome<()>) -> Option<String> {
-	match Submitted {
-		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
-
-		Other => {
-			let Detail = Other.detail().unwrap_or("notification not accepted");
-
-			let mut End = Detail.len().min(DETAIL_LIMIT);
-
-			while End > 0 && !Detail.is_char_boundary(End) {
-				End -= 1;
-			}
-
-			Some(format!(
-				"{} (kind={})",
-				(if End < Detail.len() {
-					format!("{}…", &Detail[..End])
-				} else {
-					Detail.to_string()
-				}),
-				Other.kind()
-			))
-		},
-	}
+	Hosted::Execution::Recovery::Outcome::Describe_Clipped(Submitted, DETAIL_LIMIT)
 }
 
 /// Submit one fire-and-forget Cocoon notification to the bounded best-effort

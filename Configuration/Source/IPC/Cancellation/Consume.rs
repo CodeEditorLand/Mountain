@@ -61,9 +61,9 @@ pub async fn Fn(ApplicationHandle:&AppHandle, Channel:&str, ID:&str) -> bool {
 		|N| Some(N.saturating_sub(1)),
 	);
 
-	// Flip first: a handler that polls the token sees the cancel even when the
-	// family verb below is a no-op (unknown id, already exited).
-	Entry.Cancelled.store(true, Ordering::Release);
+	// Cancel first: a handler that polls the scope sees the cancel even when
+	// the family verb below is a no-op (unknown id, already exited).
+	let _ = Entry.Cancelled.Cancel();
 
 	let Target = match Entry.Bound.lock() {
 		Ok(Guard) => Guard.clone(),

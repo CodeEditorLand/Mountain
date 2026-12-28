@@ -77,7 +77,7 @@ pub fn Fn(
 				)
 			}
 		})
-		.register_asynchronous_uri_scheme_protocol("fcd", |_ctx, request, responder| {
+		.register_asynchronous_uri_scheme_protocol(Common::Generated::URISchemeRegistry::Fcd, |_ctx, request, responder| {
 			// The land:// router forwards uncached requests to a loopback HTTP
 			// service, so it must never run on the WebView2 UI thread: a cache
 			// miss would stall the event loop for the whole upstream round-trip.
@@ -87,7 +87,7 @@ pub fn Fn(
 				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::LandSchemeHandler::Fn(&request));
 			});
 		})
-		.register_asynchronous_uri_scheme_protocol("vscode-file", |ctx, request, responder| {
+		.register_asynchronous_uri_scheme_protocol(Common::Generated::URISchemeRegistry::VSCodeFile, |ctx, request, responder| {
 			// VS Code Electron workbench uses vscode-file:// to load assets.
 			// Maps to embedded frontend assets from Sky/Target.
 			let AppHandle = ctx.app_handle().clone();
@@ -102,7 +102,7 @@ pub fn Fn(
 				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::VSCodeFileSchemeHandler::Fn(&AppHandle, &request));
 			});
 		})
-		.register_asynchronous_uri_scheme_protocol("vscode-webview", |ctx, request, responder| {
+		.register_asynchronous_uri_scheme_protocol(Common::Generated::URISchemeRegistry::VSCodeWebview, |ctx, request, responder| {
 			// VS Code's `WebviewElement` wraps every extension webview in
 			// an iframe whose `src` is
 			// `vscode-webview://<authority>/index.html?...`.
@@ -122,7 +122,7 @@ pub fn Fn(
 				responder.respond(crate::Binary::Build::Builder::Scheme::Entry::VSCodeWebviewSchemeHandler::Fn(&AppHandle, &request));
 			});
 		})
-		.register_asynchronous_uri_scheme_protocol("vscode-webview-resource", |ctx, request, responder| {
+		.register_asynchronous_uri_scheme_protocol(Common::Generated::URISchemeRegistry::VSCodeWebviewResource, |ctx, request, responder| {
 			// `vscode-webview-resource://<auth>/<path>` is the URI shape
 			// stock VS Code emits from `webview.asWebviewUri(...)`. The
 			// service worker inside `pre/index.html` would normally
@@ -173,7 +173,7 @@ pub fn Fn(
 					.unwrap_or_else(|_| request.clone())));
 			});
 		})
-		.register_asynchronous_uri_scheme_protocol("vscode-resource", |ctx, request, responder| {
+		.register_asynchronous_uri_scheme_protocol(Common::Generated::URISchemeRegistry::VSCodeResource, |ctx, request, responder| {
 			// Legacy stock-VS Code resource scheme. Same handling as
 			// `vscode-webview-resource` - rewrite to `vscode-file://`
 			// and dispatch through the existing file handler.

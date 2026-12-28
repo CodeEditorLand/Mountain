@@ -38,9 +38,12 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 			Other => {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainStatusBarUnknownSuffix,
+
 					"[SkyEmit::StatusBarLifecycle] unknown statusBar suffix '{}'",
+
 					Other;
 					"method" => Method,
+
 					"suffix" => Other
 				);
 

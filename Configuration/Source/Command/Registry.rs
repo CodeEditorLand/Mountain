@@ -5,17 +5,17 @@
 //! - Includes `Generated/Rest/Commands.rs`: `DIGEST`, `COUNT`, `ALL`,
 //!   `Known(ID)` and the `ID::*` constants derived from `Store::Command` in
 //!   `Knowledge.redb`.
-//! - Includes the Rest-derived `ContributionRegistry.rs`: the typed command
-//!   gateway descriptors (`CONTRIBUTION_COMMANDS`: id, handler key, argument
-//!   contract key, enablement, menu/keybinding/view references, source owner,
-//!   route metadata) plus the menu, keybinding, when-clause, configuration,
-//!   view and activation rows, from the Rest contribution facts and the command
-//!   vocabulary in `Knowledge.redb`. The gateway lookups
-//!   (`Contribution_Command_Of`, `Contribution_Gateway_Routed`,
+//! - Includes the Rest-derived `ContributionRegistry.rs`: the folded runtime
+//!   command gateway rows (`CONTRIBUTION_COMMANDS`: id, handler key, argument
+//!   contract key, routed flag, capability and state) for routed, relay and
+//!   argument-bearing commands. The full command, menu, keybinding,
+//!   when-clause, configuration, view and activation rows live in
+//!   `Target/Knowledge.redb` as `Derived::ContributionRegistry` rows. The
+//!   gateway lookups (`Contribution_Command_Of`, `Contribution_Gateway_Routed`,
 //!   `Contribution_Gateway_Relay_IDs`, `Contribution_Gateway_Arguments`,
-//!   `Contribution_Gateway_Index`) are the single command registration,
-//!   argument-contract and metadata surface; Mountain no longer includes the
-//!   separate `Generated/Rest/Routes.rs` projection.
+//!   `Contribution_Gateway_Index`) are the single command registration and
+//!   argument-contract surface; Mountain no longer includes the separate
+//!   `Generated/Rest/Routes.rs` projection.
 //! - `MUST NOT` edit these included files by hand: `Build.rs` regenerates the
 //!   command table and `Rest Fact` regenerates the contribution registry from
 //!   `Knowledge.redb` and the contribution fact.

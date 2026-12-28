@@ -115,12 +115,12 @@ pub async fn Fn(
 	let SearchID =
 		RunTime.Environment.ApplicationState.Feature.Search.NextID().await;
 
-	// Register the cooperative cancellation flag and thread the id into
-	// the options payload (`__searchId`). The provider's synchronous
-	// ripgrep walk polls the flag per entry - the task-level abort below
-	// only lands at an await point, which the walk never reaches.
+	// Register the cooperative cancellation scope and thread the id into the
+	// options payload (`__searchId`). The provider's synchronous ripgrep walk
+	// polls the scope handle per entry - the task-level abort below only lands
+	// at an await point, which the walk never reaches.
 
-	let CancellationFlag = Arc::new(std::sync::atomic::AtomicBool::new(false));
+	let CancellationFlag = Hosted::Time::Cancellation::New();
 
 	#[cfg(not(feature = "ReactorSearch"))]
 	let _ = RunTime

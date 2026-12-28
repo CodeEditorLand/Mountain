@@ -7,9 +7,8 @@
 //! - `GetWorkSpaceIdentifier() -> Result<String, Error_Common::Enum>`: hashes
 //!   the configuration path or first workspace folder URI to a 16-hex-digit id,
 //!   or returns `"NO_WORKSPACE"` when neither exists.
-//! - `GetNextProviderHandle`/`GetNextTerminalIdentifier`/
-//!   `GetNextSourceControlManagementProviderHandle`: delegate to the extension
-//!   or feature state.
+//! - `GetNextProviderHandle`/`GetNextTerminalIdentifier`: delegate to the
+//!   extension or feature state.
 //!
 //! ## Limits
 //!
@@ -55,8 +54,6 @@ pub mod ImplDefault;
 pub mod GetNextProviderHandle;
 
 pub mod GetNextTerminalIdentifier;
-
-pub mod GetNextSourceControlManagementProviderHandle;
 
 pub mod GetWorkSpaceIdentifier;
 

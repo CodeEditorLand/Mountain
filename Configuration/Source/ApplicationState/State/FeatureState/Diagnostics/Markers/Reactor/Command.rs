@@ -48,5 +48,4 @@ pub enum Command {
 		/// Completes after the new snapshot has been published.
 		reply:oneshot::Sender<()>,
 	},
-
 }

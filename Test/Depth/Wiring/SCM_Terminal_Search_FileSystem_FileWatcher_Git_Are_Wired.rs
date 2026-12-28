@@ -2,62 +2,6 @@
 
 #[test]
 fn Fn() {
-	Contains_All(
-		&Read_Tree(
-			"Configuration/Source/Track/Effect/CreateEffectForRequest/SCM",
-		),
-		"Track SCM.rs",
-		&[
-			"\"$scm:createSourceControl\"",
-			"\"$scm:registerSourceControl\"",
-			"\"$scm:registerGroups\"",
-			"\"$scm:setInputBoxValue\"",
-			"\"$scm:onInputBoxValueChange\"",
-			"\"$scm:setSelectedSourceControl\"",
-			"\"$scm:executeResourceCommand\"",
-			"\"$scm:onDidChangeHistoryProviderCurrentHistoryItemRefs\"",
-			"\"$scm:onDidChangeHistoryProviderHistoryItemRefs\"",
-			"\"$scm:onDidChangeArtifacts\"",
-			"\"$scm:registerQuickDiffProvider\"",
-			"\"$scm:createSourceControlDiffInformation\"",
-			"\"sky://editor/diff\"",
-			"\"git.openChange\"",
-			"\"git.openFile\"",
-			"SkyRequest::Fn(Environment, \"sky://scm/command\", Payload).await",
-		],
-	);
-
-	Contains_All(
-		&Read_Tree(
-			"Configuration/Source/Environment/Transport/SourceControlManagementProvider",
-		),
-		"SourceControlManagementProvider.rs",
-		&[
-			"async fn CreateSourceControl(",
-			"async fn UpdateSourceControlGroup(",
-			"async fn RegisterInputBox(",
-			"async fn RegisterQuickDiffProvider(",
-			"pub(crate) async fn Fn(",
-			"pub(crate) async fn Fn(",
-			"pub(crate) async fn Fn(",
-			"StoreInputBoxValue",
-			"StoreInputBoxPlaceholder",
-			"StoreInputBoxEnablement",
-			"StoreInputBoxVisibility",
-		],
-	);
-
-	Contains_All(
-		&Read_Tree(
-			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
-		),
-		"DispatchMatch.rs SCM arm",
-		&[
-			"use Common::SourceControlManagement::Provider::Trait as _;",
-			".GetSourceControls()",
-		],
-	);
-
 	let Terminal = Read_Tree(
 		"Configuration/Source/Track/Effect/CreateEffectForRequest/Terminal",
 	);

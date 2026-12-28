@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` keep the lookup leaves (`LookupDottedValue`, `ConfigurationLookup`,
+//! - `MUST` keep the lookup leaves (`ConfigurationLookup`,
 //!   `ConfigurationLookupSync`, `ConfigurationText`, `ConfigurationTextArray`)
 //!   under the `Lookup` category and the telemetry leaves (`TelemetryLevelOf`,
 //!   `TelemetryInitPayload`, `TelemetryLevelPayload`,
@@ -14,9 +14,10 @@
 //!
 //! ## Categories
 //!
-//! - `Lookup` groups the dotted-key lookup and text projection leaves:
-//!   `LookupDottedValue`, `ConfigurationLookup`, `ConfigurationLookupSync`,
-//!   `ConfigurationText` and `ConfigurationTextArray`.
+//! - `Lookup` groups the configuration lookup and text projection leaves:
+//!   `ConfigurationLookup`, `ConfigurationLookupSync`, `ConfigurationText` and
+//!   `ConfigurationTextArray`; the dotted-key lookup itself is
+//!   `ConfigurationProvider::Runtime::Lookup`.
 //! - `Telemetry` groups the telemetry level projection and notification leaves:
 //!   `TelemetryLevelOf`, `TelemetryInitPayload`, `TelemetryLevelPayload` and
 //!   `SendTelemetryLevelChanged`.

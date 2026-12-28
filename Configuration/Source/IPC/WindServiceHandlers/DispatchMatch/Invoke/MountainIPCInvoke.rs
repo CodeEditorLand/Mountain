@@ -1465,11 +1465,13 @@ pub async fn Fn(
 				// registry; unknown envelopes fall through to the legacy path.
 				if let Ok(Envelope) =
 					serde_json::from_str::<serde_json::Value>(&Message)
+
 				{
 					if let Some(Code) = Envelope
 						.get("code")
 						.and_then(|Value| Value.as_str())
 						.and_then(Hosted::Diagnostic::Code::From_Str)
+
 					{
 						let Text = Envelope
 							.get("message")
@@ -1523,8 +1525,11 @@ pub async fn Fn(
 
 						let _ = Hosted::Diagnostic::Log::Event_With_Correlation(
 							Correlation,
+
 							Code,
+
 							Text,
+
 							&Fields,
 						);
 
@@ -1536,25 +1541,34 @@ pub async fn Fn(
 					if Message.starts_with("error: ") {
 						Hosted::Diagnostic_Log!(
 							Hosted::Diagnostic::Code::MountainDiagnosticLogError,
+
 							"{}",
+
 							&Message;
 							"extras" => Extras.trim(),
+
 							"tag" => &Tag
 						);
 					} else if Message.starts_with("warn: ") {
 						Hosted::Diagnostic_Log!(
 							Hosted::Diagnostic::Code::MountainDiagnosticLogWarning,
+
 							"{}",
+
 							&Message;
 							"extras" => Extras.trim(),
+
 							"tag" => &Tag
 						);
 					} else {
 						Hosted::Diagnostic_Verbose!(
 							Hosted::Diagnostic::Code::MountainDiagnosticLogMessage,
+
 							"{}",
+
 							&Message;
 							"extras" => Extras.trim(),
+
 							"tag" => &Tag
 						);
 					}
@@ -4669,49 +4683,16 @@ pub async fn Fn(
 			// SCM - Mountain-native reads; mutations forwarded to Cocoon
 			// =====================================================================
 
-			// Returns the serialized list of all registered SCM providers
-			// through the SCM provider trait (single owner of provider
-			// serialization), avoiding a Cocoon round-trip.
+			// SCM providers are owned by the stock renderer `MainThreadSCM`;
+			// Mountain keeps no provider mirror and reports an empty list.
 			Store::Foundation::Vocabulary::IPC::SCM_Get_Source_Controls => {
-				use Common::SourceControlManagement::Provider::Trait as _;
-
-				let Provider:Arc<dyn Common::SourceControlManagement::Provider::Trait> =
-					RunTime.Environment.Require();
-
-				Provider
-					.GetSourceControls()
-					.await
-					.map(|Providers| json!(Providers))
-					.map_err(|Error| Error.to_string())
+				Ok(json!([]))
 			},
 
-			// Records the active provider handle in ApplicationState so
-			// sky:replay-events and future Mountain-native SCM queries can
-			// surface the current focus without a Cocoon round-trip.
+			// SCM selection is owned by the stock renderer; acknowledge the
+			// legacy wire without keeping a Mountain mirror.
 			Store::Foundation::Vocabulary::IPC::SCM_Set_Active_Provider => {
-				#[cfg(not(feature = "ReactorDiagnostics"))]
-				use std::sync::atomic::Ordering as AtomicOrdering;
-
 				let Handle = ArgU64(&Arguments, 0) as u32;
-
-				#[cfg(not(feature = "ReactorDiagnostics"))]
-				RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Markers
-					.ActiveSourceControlManagementProvider
-					.store(Handle, AtomicOrdering::Relaxed);
-
-				#[cfg(feature = "ReactorDiagnostics")]
-				RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.Markers
-					.Handle
-					.SetActiveProvider(Handle)
-					.await;
 
 				dev_log!("scm", "scm:setActiveProvider handle={}", Handle);
 

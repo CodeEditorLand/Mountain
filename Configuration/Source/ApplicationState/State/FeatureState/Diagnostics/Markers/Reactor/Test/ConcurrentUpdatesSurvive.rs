@@ -90,87 +90,13 @@ fn Fn() {
 				Some(format!("text{Index}"))
 			);
 		}
-
-		// Concurrent handle allocation yields every value exactly once.
-		let mut Handles = Vec::new();
-
-		for _ in 0..32 {
-			let State = State.clone();
-
-			Handles.push(tokio::spawn(async move {
-				State.GetNextSourceControlManagementProviderHandle().await
-			}));
-		}
-
-		let mut Allocated = Vec::new();
-
-		for Task in Handles {
-			Allocated.push(Task.await.expect("handle task"));
-		}
-
-		Allocated.sort_unstable();
-
-		assert_eq!(Allocated, (1..=32).collect::<Vec<u32>>());
-
-		// Concurrent provider inserts and group resource writes must all land.
-		let mut Providers = Vec::new();
-
-		for Index in 0..32u32 {
-			let State = State.clone();
-
-			Providers.push(tokio::spawn(async move {
-				State
-					.Handle
-					.InsertProvider(
-						u64::from(Index),
-						Provider::Struct {
-							Handle:Index,
-							IconPath:None,
-							Identifier:"git".to_string(),
-							InputBoxDocumentURI:None,
-							Label:format!("Provider {Index}"),
-							ParentHandle:None,
-							RootURI:None,
-							Count:None,
-							CommitTemplate:None,
-							AcceptInputCommand:None,
-							InputBox:None,
-						},
-					)
-					.await;
-
-				State
-					.Handle
-					.SetGroupResources(100, format!("group{Index}"), vec![])
-					.await;
-			}));
-		}
-
-		for Task in Providers {
-			Task.await.expect("provider task");
-		}
-
-		assert_eq!(
-			State.Handle.Providers(|Providers| Providers.len()),
-			32,
-			"every concurrent provider must survive"
-		);
-
-		assert_eq!(
-			State.Handle.ReadResourceMap(100, |Resources| Resources.len()),
-			Some(32),
-			"every concurrent group resource row must survive"
-		);
 	});
 }
 
 use std::collections::HashMap;
 
 use url::Url;
-use Common::{
-	SourceControlManagement::DTO::Provider,
-	StatusBar::DTO::Struct as StatusBarDTO,
-};
+use Common::StatusBar::DTO::Struct as StatusBarDTO;
 
 use crate::ApplicationState::{
 	DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,

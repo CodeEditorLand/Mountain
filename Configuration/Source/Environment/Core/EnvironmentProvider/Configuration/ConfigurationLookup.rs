@@ -17,7 +17,9 @@ pub(crate) async fn Fn(
 	.await
 	.ok()?;
 
-	LookupDottedValue::Fn(&Effective, Key)
+	crate::Environment::ConfigurationProvider::Runtime::Lookup::DottedValue(
+		&Effective, Key,
+	)
 }
 
 use std::{
@@ -42,4 +44,3 @@ use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-use super::LookupDottedValue;

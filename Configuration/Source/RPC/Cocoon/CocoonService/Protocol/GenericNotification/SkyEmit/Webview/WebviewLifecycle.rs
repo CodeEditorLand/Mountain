@@ -45,9 +45,12 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 			Other => {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainWebviewUnknownSuffix,
+
 					"[SkyEmit::WebviewLifecycle] unknown webview suffix '{}'",
+
 					Other;
 					"method" => Method,
+
 					"suffix" => Other
 				);
 

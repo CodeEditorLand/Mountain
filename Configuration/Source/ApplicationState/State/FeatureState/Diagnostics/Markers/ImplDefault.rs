@@ -36,9 +36,6 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{
-	ApplicationState::{
-		DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
-		State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
-	},
+	ApplicationState::State::FeatureState::Diagnostics::Markers::Struct as MarkerState,
 	dev_log,
 };

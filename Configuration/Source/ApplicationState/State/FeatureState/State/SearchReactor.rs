@@ -23,9 +23,10 @@
 //! ## Limits
 //!
 //! - In-memory only; entries exist while a search is in flight.
-//! - The cancellation flags are still `Arc<AtomicBool>` values shared with the
-//!   synchronous ripgrep walkers; the actor owns the map, the walkers poll the
-//!   flag they read from the snapshot.
+//! - The cancellation handles are `Hosted::Time::Cancellation` (the shared
+//!   `Hosted::Time::Scope` type) shared with the synchronous ripgrep walkers;
+//!   the actor owns the map, the walkers poll the scope handle they read from
+//!   the snapshot.
 //! - Only compiled with `ReactorSearch`; the default mode keeps the three raw
 //!   fields on `FeatureState::State::Struct`.
 

@@ -24,7 +24,7 @@ pub fn Fn(ID:&str) {
 
 	if let Err(Error) = Store.Modify(|Entries| {
 		let mut Map_Entries:Map<String, Value> =
-			std::mem::take(Entries).into_iter().collect();
+			std::mem::take(&mut *Entries).into_iter().collect();
 
 		let Base = ID.to_lowercase();
 

@@ -55,6 +55,7 @@ pub async fn Fn(
 
 	let Descriptor = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::EnvironmentDescriptor::Resolve::Fn(
 		&ApplicationHandle,
+
 		&ScanPaths,
 	)?;
 

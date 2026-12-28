@@ -22,12 +22,7 @@ fn Fn() {
 				let ID = Search.NextID().await;
 
 				Search
-					.RegisterFlag(
-						ID,
-						std::sync::Arc::new(
-							std::sync::atomic::AtomicBool::new(false),
-						),
-					)
+					.RegisterFlag(ID, Hosted::Time::Cancellation::New())
 					.await;
 
 				ID

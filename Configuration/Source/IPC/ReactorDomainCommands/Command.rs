@@ -584,11 +584,12 @@ pub enum Enum {
 	/// `progress:end` - end a progress report and return `null`.
 	ProgressEnd { id:String },
 
-	/// `scm:getSourceControls` - list the registered SCM providers.
+	/// `scm:getSourceControls` - return an empty list; the stock renderer owns
+	/// SCM providers.
 	SCMGetSourceControls,
 
-	/// `scm:setActiveProvider` - record the active SCM provider handle and
-	/// return `null`.
+	/// `scm:setActiveProvider` - acknowledge the legacy wire without keeping a
+	/// Mountain mirror and return `null`.
 	SCMSetActiveProvider { handle:u64 },
 
 	/// `search:cancel` - cancel the active search with the given optional id

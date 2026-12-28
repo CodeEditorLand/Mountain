@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Publish(<Environment>, <Keys>, <Overrides>)`: the single sink for
-//!   configuration mutations that have already been merged into Mountain's live
-//!   state. Emits one `sky://configuration/changed` event and sends one Cocoon
-//!   `configuration.changed` notification carrying the full
-//!   `IConfigurationInitData` snapshot and `{ keys, overrides }`.
-//! - `ReloadAndPublish(<Environment>, <Keys>, <Overrides>) -> bool`: clears the
+//! - `Publish(<Environment>, <Change>)`: the single sink for configuration
+//!   mutations that have already been merged into Mountain's live state. Emits
+//!   one `sky://configuration/changed` event for the first changed key and
+//!   sends one Cocoon `configuration.changed` notification carrying the full
+//!   `IConfigurationInitData` snapshot and the typed `Change` (`{ keys,
+//!   overrides }`).
+//! - `ReloadAndPublish(<Environment>, <Change>) -> bool`: clears the
 //!   parsed-settings cache, re-merges all configuration layers, and only on
-//!   success calls `Publish`; returns `false` without notifying when the key
-//!   list is empty or the re-merge fails.
+//!   success calls `Publish`; returns `false` without notifying when the change
+//!   has no keys or the re-merge fails.
 //! - Every mutation entry point (`UpdateConfigurationValue` user/workspace/
 //!   memory writes, saved-settings hooks for whole-file, rename and buffered
 //!   descriptor writes) calls this module so the side effects cannot drift
@@ -27,18 +28,16 @@
 pub(crate) async fn Publish(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Keys:Vec<String>,
-
-	Overrides:Value,
+	Change:Change,
 ) {
-	let Some(First) = Keys.first() else {
+	let Some(First) = Change.FirstKey() else {
 		return;
 	};
 
 	super::EmitSkyConfigurationChanged::Fn(Environment, First);
 
 	crate::ProcessManagement::InitializationData::Configuration::SendCocoonConfigurationChanged::Fn(
-		Environment, Keys, Overrides,
+		Environment, Change,
 	)
 	.await;
 }
@@ -47,11 +46,9 @@ pub(crate) async fn Publish(
 pub(crate) async fn ReloadAndPublish(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Keys:Vec<String>,
-
-	Overrides:Value,
+	Change:Change,
 ) -> bool {
-	if Keys.is_empty() {
+	if Change.IsEmpty() {
 		return false;
 	}
 
@@ -67,9 +64,9 @@ pub(crate) async fn ReloadAndPublish(
 		return false;
 	}
 
-	Publish(Environment, Keys, Overrides).await;
+	Publish(Environment, Change).await;
 
 	true
 }
 
-use serde_json::Value;
+use super::super::Runtime::Change::Change;

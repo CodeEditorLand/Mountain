@@ -108,7 +108,7 @@ pub fn Fn(
 		},
 	}
 
-	let Token = Arc::new(AtomicBool::new(false));
+	let Token = Cancellation::New();
 
 	let Registry = Server.inflight_registry.clone();
 
@@ -269,11 +269,12 @@ use std::{
 	sync::{
 		Arc,
 		Mutex,
-		atomic::{AtomicBool, AtomicU64, Ordering},
+		atomic::{AtomicU64, Ordering},
 	},
 	time::Instant,
 };
 
+use Hosted::Time::Cancellation;
 use tauri::{AppHandle, Manager};
 
 use super::State::{Admission, ChannelOf, InFlight, InflightLimit, Target};

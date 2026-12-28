@@ -20,9 +20,7 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::{
-		atomic::{AtomicU64, Ordering},
-	},
+	sync::atomic::{AtomicU64, Ordering},
 };
 
 /// Runs `Future` on the shared long-lived Tokio runtime.

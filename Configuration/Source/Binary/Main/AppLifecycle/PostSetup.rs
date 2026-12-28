@@ -106,6 +106,7 @@ pub fn Fn(
 
 				otel_span!(
 					Common::Generated::TelemetrySchema::Event::LifecycleConfigInitialize.Id(),
+
 					ConfigStart
 				);
 			},
@@ -129,6 +130,7 @@ pub fn Fn(
 
 				otel_span!(
 					Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.Id(),
+
 					ExtScanStart
 				);
 			}
@@ -162,6 +164,7 @@ pub fn Fn(
 
 				otel_span!(
 					Common::Generated::TelemetrySchema::Event::LifecycleConfigRemergeAfterExtensionScan.Id(),
+
 					ConfigRemergeStart
 				);
 			},
@@ -182,6 +185,7 @@ pub fn Fn(
 
 						otel_span!(
 							Common::Generated::TelemetrySchema::Event::LifecycleVineStart.Id(),
+
 							VineStart
 						);
 					} else {
@@ -233,6 +237,7 @@ pub fn Fn(
 
 						otel_span!(
 							Common::Generated::TelemetrySchema::Event::LifecycleAirStart.Id(),
+
 							AirStartT0
 						);
 					});
@@ -316,13 +321,17 @@ pub fn Fn(
 
 		crate::otel_event!(
 			Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+
 			&[
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+
 					"ready"
 				),
+
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+
 					"starting->ready"
 				)
 			]
@@ -371,13 +380,17 @@ pub fn Fn(
 
 				crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+
 					&[
 						(
 							Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+
 							"restored"
 						),
+
 						(
 							Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+
 							"fallback"
 						)
 					]
@@ -406,13 +419,17 @@ pub fn Fn(
 
 				crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+
 					&[
 						(
 							Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
+
 							"eventually"
 						),
+
 						(
 							Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,
+
 							"fallback"
 						)
 					]
@@ -425,6 +442,7 @@ pub fn Fn(
 		// post-setup never delays or loses it.
 		otel_span!(
 			Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete.Id(),
+
 			PostSetupStart
 		);
 

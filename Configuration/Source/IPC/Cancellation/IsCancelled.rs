@@ -2,20 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Token) -> bool`: true when the gate's token has been flipped - the
-//!   dispatch task's first boundary check.
+//! - `Fn(Token) -> bool`: true when the gate's `Hosted::Time::Scope` handle has
+//!   been cancelled - the dispatch task's first boundary check.
 //!
 //! ## Limits
 //!
 //! - `None` answers `false`.
 
-/// True when the gate's token has been flipped - the dispatch task's first
-/// boundary check.
-pub fn Fn(Token:&Option<Arc<AtomicBool>>) -> bool {
-	Token.as_ref().map(|Token| Token.load(Ordering::Acquire)).unwrap_or(false)
+/// True when the gate's scope handle has been cancelled - the dispatch
+/// task's first boundary check.
+pub fn Fn(Token:&Option<Cancellation>) -> bool {
+	Token.as_ref().map(|Token| Token.Is_Cancelled()).unwrap_or(false)
 }
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, Ordering},
-};
+use Hosted::Time::Cancellation;

@@ -79,18 +79,23 @@ impl Synchronization::Trait for MountainEnvironment {
 			crate::ExtensionManagement::Gallery::API::Manifest::Now_Seconds::Fn(
 			);
 
-		let Envelope = json!({
-			"data": &UserData,
-			"updatedAt": UpdatedAt,
-		});
+		let mut Entries = BTreeMap::new();
 
-		let Body = serde_json::to_vec_pretty(&Envelope).map_err(|Error| {
-			Error_Common::Enum::IPCError {
-				Description:format!(
-					"sync snapshot serialisation failed: {Error}"
-				),
-			}
-		})?;
+		Entries.insert("data".to_string(), UserData);
+
+		Entries.insert("updatedAt".to_string(), json!(UpdatedAt));
+
+		let Domain =
+			Hosted::Persistence::Schema_Registry::Resolve(SnapshotPath::Schema);
+
+		let Body = Hosted::Persistence::Codec::Encode(Domain, &Entries)
+			.map_err(|Error| {
+				Error_Common::Enum::IPCError {
+					Description:format!(
+						"sync snapshot serialisation failed: {Error}"
+					),
+				}
+			})?;
 
 		if Body.len() > MaxSnapshotBytes::Const {
 			return Err(Error_Common::Enum::IPCError {
@@ -101,12 +106,6 @@ impl Synchronization::Trait for MountainEnvironment {
 				),
 			});
 		}
-
-		let mut Entries = BTreeMap::new();
-
-		Entries.insert("data".to_string(), UserData);
-
-		Entries.insert("updatedAt".to_string(), json!(UpdatedAt));
 
 		Persistence_Store.Save(&Entries).map_err(|Error| {
 			Error_Common::Enum::IPCError {

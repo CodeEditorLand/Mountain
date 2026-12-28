@@ -197,18 +197,24 @@ test("Mountain captures and reloads saved user settings", () => {
 	const Notify = Read(`${UpdateValue}/NotifySavedConfiguration.rs`);
 
 	assert.match(Notify, /StripJSONC::Fn/);
-	assert.match(Notify, /ClearSettingsFileCache::Fn\(\)/);
+	assert.match(Notify, /ChangedKeys::Fn/);
+	assert.match(Notify, /Change::Change::FromKeys/);
+	assert.match(Notify, /ReloadAndPublish/);
+
+	const Publish = Read(`${UpdateValue}/PublishConfigurationChange.rs`);
+
+	assert.match(Publish, /ClearSettingsFileCache::Fn\(\s*\)/);
 	assert.match(
-		Notify,
+		Publish,
 		/Loading::Load::Fn::Fn\(\s*Environment,?\s*\)\s*\.await/,
 	);
 	assert.match(
-		Notify,
-		/EmitSkyConfigurationChanged::Fn\(Environment, &Keys\[0\]\)/,
+		Publish,
+		/EmitSkyConfigurationChanged::Fn\(Environment, First\)/,
 	);
 	assert.match(
-		Notify,
-		/SendCocoonConfigurationChanged::Fn\(\s*Environment,\s*Keys,\s*json!\(\[\]\),?\s*\)\s*\.await/,
+		Publish,
+		/SendCocoonConfigurationChanged::Fn\(\s*Environment,\s*Change,?\s*\)\s*\.await/,
 	);
 });
 

@@ -17,8 +17,8 @@
 //!
 //! - This adapter holds no semaphore or counter of its own; every behavior and
 //!   limit is the Hosted owner's documented behavior.
-//! - `Submit` waits for admission in the caller's task; a dropped caller
-//!   spawns nothing.
+//! - `Submit` waits for admission in the caller's task; a dropped caller spawns
+//!   nothing.
 
 /// A shared registry of the three bounded execution lanes.
 #[derive(Clone)]
@@ -56,8 +56,8 @@ impl Handle {
 		Operation:F,
 	) -> JoinHandle<F::Output>
 	where
-		F:Future + Send + 'static,
-		F::Output:Send + 'static, {
+		F: Future + Send + 'static,
+		F::Output: Send + 'static, {
 		self.Inner.Submit(Lane.Class(), Operation).await
 	}
 
@@ -70,8 +70,8 @@ impl Handle {
 		Operation:F,
 	) -> Result<JoinHandle<F::Output>, Overloaded>
 	where
-		F:Future + Send + 'static,
-		F::Output:Send + 'static, {
+		F: Future + Send + 'static,
+		F::Output: Send + 'static, {
 		self.Inner.Try_Submit(Lane.Class(), Operation)
 	}
 
@@ -84,8 +84,8 @@ impl Handle {
 		Work:F,
 	) -> JoinHandle<T>
 	where
-		F:FnOnce() -> T + Send + 'static,
-		T:Send + 'static, {
+		F: FnOnce() -> T + Send + 'static,
+		T: Send + 'static, {
 		self.Inner.Submit_Blocking(Lane.Class(), Work).await
 	}
 
@@ -98,8 +98,8 @@ impl Handle {
 		Work:F,
 	) -> Result<JoinHandle<T>, Overloaded>
 	where
-		F:FnOnce() -> T + Send + 'static,
-		T:Send + 'static, {
+		F: FnOnce() -> T + Send + 'static,
+		T: Send + 'static, {
 		self.Inner.Try_Submit_Blocking(Lane.Class(), Work)
 	}
 
@@ -112,7 +112,7 @@ impl Handle {
 		Operation:F,
 	) -> Result<(), Overloaded>
 	where
-		F:Future<Output = ()> + Send + 'static, {
+		F: Future<Output = ()> + Send + 'static, {
 		self.Inner.Detached(Lane.Class(), Operation)
 	}
 
@@ -125,8 +125,8 @@ impl Handle {
 		Operation:F,
 	) -> Option<JoinHandle<F::Output>>
 	where
-		F:Future + Send + 'static,
-		F::Output:Send + 'static, {
+		F: Future + Send + 'static,
+		F::Output: Send + 'static, {
 		self.Inner.Owned(Lane.Class(), Operation)
 	}
 
@@ -137,10 +137,6 @@ impl Handle {
 use std::future::Future;
 
 use tokio::task::JoinHandle;
-
-use super::{
-	Lane::Enum as Lane,
-	Metrics,
-};
-
 pub use Hosted::Execution::Handle::{Overloaded, Unavailable};
+
+use super::{Lane::Enum as Lane, Metrics};

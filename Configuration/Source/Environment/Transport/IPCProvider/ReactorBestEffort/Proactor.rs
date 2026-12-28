@@ -182,20 +182,16 @@ impl<T:Transport> Proactor<T> {
 	}
 
 	/// Spawn the single worker that drains `sidecar`'s lane.
-	fn spawn_worker(
-		self: &Arc<Self>,
-
-		sidecar:String,
-	) {
+	fn spawn_worker(self: &Arc<Self>, sidecar:String) {
 		let proactor = Arc::clone(self);
 
 		let _Joined = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::Enum::Background,
 			async move {
-			let _guard =
-				WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());
+				let _guard =
+					WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());
 
-			proactor.run_lane(sidecar).await;
+				proactor.run_lane(sidecar).await;
 			},
 		);
 	}
@@ -319,8 +315,7 @@ impl<T:Transport> Proactor<T> {
 
 						if lane.queue.is_empty() {
 							(false, true)
-						} else if Hosted::Execution::Runtime::Available()
-						{
+						} else if Hosted::Execution::Runtime::Available() {
 							lane.worker_active = true;
 
 							(true, false)

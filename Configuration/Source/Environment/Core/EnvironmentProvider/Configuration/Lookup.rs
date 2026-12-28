@@ -3,10 +3,6 @@
 //! Router for the dotted-key lookup and text projection leaves; each child owns
 //! one item.
 
-/// LookupDottedValue.
-#[path = "LookupDottedValue.rs"]
-pub mod LookupDottedValue;
-
 /// ConfigurationLookup.
 #[path = "ConfigurationLookup.rs"]
 pub mod ConfigurationLookup;

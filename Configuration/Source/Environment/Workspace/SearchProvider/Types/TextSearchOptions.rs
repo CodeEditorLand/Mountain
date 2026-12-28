@@ -52,7 +52,7 @@ pub(crate) struct Struct {
 
 	/// Land-internal: search id injected by the `search:findInFiles`
 	/// wire handler so this provider can poll the matching cooperative
-	/// cancellation flag in `Feature::SearchCancellationFlags` (default) or
+	/// cancellation scope in `Feature::SearchCancellationFlags` (default) or
 	/// through the `Feature::Search` reactor handle (`ReactorSearch`).
 	#[serde(default, rename = "__searchId")]
 	pub(crate) search_id:Option<u64>,

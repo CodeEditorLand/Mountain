@@ -474,7 +474,6 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 		true
 	}
-
 }
 
 use std::sync::Arc;

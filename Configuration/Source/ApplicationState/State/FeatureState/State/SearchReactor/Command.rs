@@ -1,8 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Command: Command
 
-use std::sync::{Arc, atomic::AtomicBool};
-
 use tokio::{sync::oneshot, task::AbortHandle};
+use Hosted::Time::Cancellation;
 
 use super::CancelOutcome::CancelOutcome;
 
@@ -19,8 +18,8 @@ pub enum Command {
 		/// Search identifier minted by `NextID`.
 		id:u64,
 
-		/// Flag the synchronous walker polls per entry.
-		flag:Arc<AtomicBool>,
+		/// Scope handle the synchronous walker polls per entry.
+		flag:Cancellation,
 
 		/// Completes after the new snapshot has been published.
 		reply:oneshot::Sender<()>,

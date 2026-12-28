@@ -4,9 +4,10 @@
 //!
 //! - `ApplicationRunTime::Restart_Extension_Host(&ApplicationHandle)`: runs
 //!   `Flow::Extension_Host_Restart` through `Run`/`Machine` in the canonical
-//!   order: `Quiesce`, `Save_Persistence` (flush every queued
-//!   `Hosted::Persistence` store through `MementoStore::Flush_All`),
-//!   `Stop_Process_Supervisor` (`StopProcessSupervisor::Fn`, the shared
+//!   order: `Quiesce` (suppress automatic respawn while the hard stop runs),
+//!   `Save_Persistence` (flush every queued `Hosted::Persistence` store through
+//!   `MementoStore::Flush_All`), `Stop_Process_Supervisor`
+//!   (`StopProcessSupervisor::Fn`, the shared
 //!   `Hosted::Platform::Process::Supervisor` stop), `Release_Session_Scope`
 //!   (`ReleaseSessionScope::Fn`, the shared `Hosted::SessionScope` owners),
 //!   `Start` (`InitializeCocoon::Fn`, which re-enables restarts and spawns
@@ -49,6 +50,11 @@ impl ApplicationRunTime {
 			"lifecycle",
 			"[Lifecycle] flow=extension-host-restart phase=quiesce"
 		);
+
+		// Quiesce: mark the upcoming exit deliberate so a racing health-monitor
+		// tick cannot schedule a second Cocoon while the hard stop runs. The
+		// Start phase's `InitializeCocoon` re-enables restarts before spawn.
+		SuppressRestart::Fn().await;
 
 		Lifecycle.Complete(Phase::Quiesce).map_err(To_Error)?;
 
@@ -142,6 +148,7 @@ use crate::{
 		InitializeCocoon,
 		ReleaseSessionScope,
 		StopProcessSupervisor,
+		SuppressRestart,
 	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

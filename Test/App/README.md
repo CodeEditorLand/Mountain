@@ -72,16 +72,17 @@ Hardened checks include: `statusbar.contract` (exactly one `prettier.status`
 item with visible text `Prettier`, `codicon-check`, aria `check Prettier`, and
 no duplicate aria/title/text), `scm.provider-uniqueness` (service/context/
 repository/provider-id/root/DOM-handle agreement and DOM provider rows),
-`scm.changes-tree` (exact row multiset against real `git status --porcelain=v1
--z --untracked-files=all`, Stage/Unstage/Open outcomes), edit-once assertions
-in `editor.keyboard-input` and `editor.typing-undo-save` (marker occurrence
-count 1, exact text, version delta, single undo), `notifications.toast`
-(exactly one accessible toast per request), `alert.native` (exactly one dialog
-and one ledger record per request), `terminal.create-output` (exactly one new
-wrapper/xterm, exact marker occurrence count and fresh prompt),
-`output.view`/`problems.view` (real text/rows), `tasks.list`/`tasks.run-scratch`
-(no duplicate API labels, exact disk label set, one fresh task terminal and
-strict pass text), extension/search row uniqueness, and `package.binding`.
+`scm.changes-tree` (exact row multiset against real
+`git status --porcelain=v1 -z --untracked-files=all`, Stage/Unstage/Open
+outcomes), edit-once assertions in `editor.keyboard-input` and
+`editor.typing-undo-save` (marker occurrence count 1, exact text, version delta,
+single undo), `notifications.toast` (exactly one accessible toast per request),
+`alert.native` (exactly one dialog and one ledger record per request),
+`terminal.create-output` (exactly one new wrapper/xterm, exact marker occurrence
+count and fresh prompt), `output.view`/`problems.view` (real text/rows),
+`tasks.list`/`tasks.run-scratch` (no duplicate API labels, exact disk label set,
+one fresh task terminal and strict pass text), extension/search row uniqueness,
+and `package.binding`.
 
 Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9229 --quick`
 runs the functional smoke. The native Rust test programs (including `ReplSmoke`,

@@ -196,14 +196,19 @@ pub async fn Fn(
 
 			crate::otel_span!(
 				Common::Generated::TelemetrySchema::Event::MountainExtHostRequest.Id(),
+
 				RequestStart,
+
 				&[
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::ExtHostMethod,
+
 						Request.method.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::ExtHostOutcome,
+
 						"passthrough"
 					),
 				]
@@ -764,14 +769,19 @@ pub async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::MountainExtHostRequest.Id(),
+
 		RequestStart,
+
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::ExtHostMethod,
+
 				Request.method.as_str()
 			),
+
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::ExtHostOutcome,
+
 				if Response.is_ok() { "ok" } else { "err" }
 			),
 		]

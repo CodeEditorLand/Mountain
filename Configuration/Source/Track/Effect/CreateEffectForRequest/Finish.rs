@@ -24,9 +24,12 @@ pub(super) fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::MountainTrackEffect.Id(),
+
 		Start,
+
 		&[
 			(Common::Generated::TelemetrySchema::OTelAttributes::TrackMethod, MethodName),
+
 			(Common::Generated::TelemetrySchema::OTelAttributes::TrackOutcome, if Outcome.is_ok() { "ok" } else { "err" }),
 		]
 	);

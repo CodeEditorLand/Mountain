@@ -89,6 +89,7 @@ pub(crate) async fn Fn(
 						Hosted::Platform::Process::Supervisor::Restart_Begin::Suppressed => {
 							dev_log!(
 								"cocoon",
+
 								"[CocoonRestart] Restart suppressed by \
 								 shutdown/close; skipping respawn"
 							);
@@ -99,6 +100,7 @@ pub(crate) async fn Fn(
 						Hosted::Platform::Process::Supervisor::Restart_Begin::Running => {
 							dev_log!(
 								"cocoon",
+
 								"[CocoonRestart] A Cocoon child is already \
 								 running; skipping stale restart"
 							);
@@ -109,6 +111,7 @@ pub(crate) async fn Fn(
 						Hosted::Platform::Process::Supervisor::Restart_Begin::In_Progress => {
 							dev_log!(
 								"cocoon",
+
 								"[CocoonRestart] Another restart is already \
 								 launching; skipping stale restart"
 							);

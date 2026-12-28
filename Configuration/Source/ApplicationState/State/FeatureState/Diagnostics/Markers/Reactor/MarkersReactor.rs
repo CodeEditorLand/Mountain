@@ -1,12 +1,11 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::Reactor::MarkersReactor: MarkersReactor
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-use Common::SourceControlManagement::DTO::Group;
 
 use super::{Command::Command, Snapshot::Snapshot};
 
@@ -68,128 +67,6 @@ impl Reactor for MarkersReactor {
 
 			Command::RemoveStatusBarItem { id, reply } => {
 				self.State.ActiveStatusBarItems.remove(&id);
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::NextProviderHandle { reply } => {
-				let Handle =
-					self.State.NextSourceControlManagementProviderHandle;
-
-				self.State.NextSourceControlManagementProviderHandle =
-					Handle.wrapping_add(1);
-
-				self.Publish();
-
-				let _ = reply.send(Handle);
-			},
-
-			Command::SetActiveProvider { handle, reply } => {
-				self.State.ActiveSourceControlManagementProvider = handle;
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::InsertProvider { handle, provider, reply } => {
-				self.State
-					.SourceControlManagementProviders
-					.insert(handle, Arc::new(provider));
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::UpdateProvider { handle, provider, reply } => {
-				self.State
-					.SourceControlManagementProviders
-					.insert(handle, Arc::new(provider));
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::RemoveProvider { handle, reply } => {
-				self.State.SourceControlManagementProviders.remove(&handle);
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::InsertGroups { handle, groups, reply } => {
-				self.State
-					.SourceControlManagementGroups
-					.insert(handle, Arc::new(groups));
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::RemoveGroups { handle, reply } => {
-				self.State.SourceControlManagementGroups.remove(&handle);
-
-				self.Publish();
-
-				let _ = reply.send(());
-			},
-
-			Command::UpsertGroup { handle, group_id, label, reply } => {
-				let Stored = match self
-					.State
-					.SourceControlManagementGroups
-					.get_mut(&handle)
-				{
-					Some(Groups) => {
-						let Groups = Arc::make_mut(Groups);
-
-						let Group = Groups
-							.entry(group_id.clone())
-							.or_insert_with(|| {
-								Group::Struct {
-									Identifier:group_id.clone(),
-									Label:label.clone(),
-									ProviderHandle:handle as u32,
-								}
-							});
-
-						Group.Label = label;
-
-						Some(Group.clone())
-					},
-
-					None => None,
-				};
-
-				if Stored.is_some() {
-					self.Publish();
-				}
-
-				let _ = reply.send(Stored);
-			},
-
-			Command::SetGroupResources {
-				handle,
-
-				group_id,
-
-				resources,
-
-				reply,
-			} => {
-				Arc::make_mut(
-					self.State
-						.SourceControlManagementResources
-						.entry(handle)
-						.or_insert_with(|| Arc::new(HashMap::new())),
-				)
-				.insert(group_id, resources);
 
 				self.Publish();
 

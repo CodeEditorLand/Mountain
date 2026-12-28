@@ -39,10 +39,14 @@ pub async fn RefreshTreeView(
 ) -> Result<Value, String> {
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainCommandProgress,
+
 		"refreshing tree view '{}', items: {:?}",
+
 		ViewID,
+
 		ItemsToRefresh;
 		"command" => "tree-view.refresh",
+
 		"viewID" => &ViewID
 	);
 
@@ -68,10 +72,14 @@ pub async fn RefreshTreeView(
 
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainCommandTreeViewRefreshFailed,
+
 				"{}",
+
 				ErrorMessage;
 				"command" => "tree-view.refresh",
+
 				"error" => &ErrorMessage,
+
 				"viewID" => &ViewID
 			);
 

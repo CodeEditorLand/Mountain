@@ -19,10 +19,9 @@ fn Fn() {
 
 		assert_eq!(Search.CurrentSearchID(), 3);
 
-		// Register a cooperative flag; the snapshot returns the same flag the
-		// walker would poll.
-		let Flag =
-			std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+		// Register a cooperative scope; the snapshot returns the same handle
+		// the walker would poll.
+		let Flag = Hosted::Time::Cancellation::New();
 
 		Search.RegisterFlag(1, Flag.clone()).await;
 
@@ -30,7 +29,7 @@ fn Fn() {
 			!Search
 				.CancellationFlag(1)
 				.expect("registered flag")
-				.load(std::sync::atomic::Ordering::Relaxed)
+				.Is_Cancelled()
 		);
 
 		// Spawn a task that never finishes on its own, then register its abort
@@ -50,7 +49,7 @@ fn Fn() {
 
 		assert!(Outcome.AbortFound);
 
-		assert!(Flag.load(std::sync::atomic::Ordering::Relaxed));
+		assert!(Flag.Is_Cancelled());
 
 		assert!(!Search.HasActive(1));
 
@@ -77,8 +76,7 @@ fn Fn() {
 		assert!(!Missing.AbortFound);
 
 		// A cancel with only a flag registered still flips it.
-		let FlagOnly =
-			std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+		let FlagOnly = Hosted::Time::Cancellation::New();
 
 		Search.RegisterFlag(2, FlagOnly.clone()).await;
 
@@ -88,7 +86,7 @@ fn Fn() {
 
 		assert!(!Partial.AbortFound);
 
-		assert!(FlagOnly.load(std::sync::atomic::Ordering::Relaxed));
+		assert!(FlagOnly.Is_Cancelled());
 
 		Search.Finish(2).await;
 	});

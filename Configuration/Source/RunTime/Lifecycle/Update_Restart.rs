@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(ApplicationHandle) -> Result<Value, String>`: runs
-//!   `Flow::Update_Restart` through `Run`/`Machine`: `Quiesce`,
-//!   `Save_Persistence` (flush every queued `Hosted::Persistence` store),
-//!   `Stop_Process_Supervisor` (`StopProcessSupervisor` for `"cocoon"` and
+//!   `Flow::Update_Restart` through `Run`/`Machine`: `Quiesce` (suppress the
+//!   Cocoon respawn while every supervisor stops), `Save_Persistence` (flush
+//!   every queued `Hosted::Persistence` store), `Stop_Process_Supervisor`
+//!   (`StopProcessSupervisor` for `"cocoon"` and
 //!   `Hosted::Platform::Process::Supervisor::Stop_All` for every other named
 //!   child), `Release_Session_Scope` (`ReleaseSessionScope`), then `Start`,
 //!   which calls `AppHandle::restart()` and exits the process.
@@ -26,6 +27,9 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 	let mut Lifecycle = Run::Begin(Flow::Update_Restart).map_err(To_Error)?;
 
 	dev_log!("lifecycle", "[Lifecycle] flow=update-restart phase=quiesce");
+
+	// Quiesce: mark the Cocoon exit deliberate while the supervisors stop.
+	SuppressRestart::Fn().await;
 
 	Lifecycle.Complete(Phase::Quiesce).map_err(To_Error)?;
 
@@ -62,6 +66,7 @@ use crate::{
 	ProcessManagement::CocoonManagement::Lifecycle::{
 		ReleaseSessionScope,
 		StopProcessSupervisor,
+		SuppressRestart,
 	},
 	dev_log,
 };

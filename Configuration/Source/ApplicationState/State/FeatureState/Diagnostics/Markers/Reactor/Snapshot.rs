@@ -14,7 +14,6 @@ pub struct Snapshot {
 
 	/// Active status bar items organized by ID.
 	pub ActiveStatusBarItems:BTreeMap<String, Arc<StatusBarDTO>>,
-
 }
 
 use std::{collections::BTreeMap, sync::Arc};

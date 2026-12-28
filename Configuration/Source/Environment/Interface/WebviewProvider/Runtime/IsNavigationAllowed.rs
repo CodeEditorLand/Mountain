@@ -1,30 +1,19 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsNavigationAllowed: fn
 
-/// Returns whether `URL` may navigate the panel `Handle`.
+/// Returns whether `URL` may navigate the panel `Handle`; delegates to
+/// `Common::URI::Scheme::Origin::NavigationAllowed` with the panel's registered
+/// custom protocols.
 pub(crate) fn Fn(Webviews:&WebviewState, Handle:&str, URL:&url::Url) -> bool {
-	match URL.scheme() {
-		"tauri" | "asset" | "ipc" | "data" | "blob" | "about" => true,
+	let CustomProtocols = Webviews
+		.GetRuntime(Handle)
+		.map(|Runtime| Runtime.CustomProtocols)
+		.unwrap_or_default();
 
-		"http" | "https" => {
-			match URL.host_str() {
-				Some("localhost") | Some("127.0.0.1") | Some("::1") => true,
-
-				_ => false,
-			}
-		},
-
-		Scheme => {
-			Webviews
-				.GetRuntime(Handle)
-				.map(|Runtime| {
-					Runtime
-						.CustomProtocols
-						.iter()
-						.any(|Registered| Registered == Scheme)
-				})
-				.unwrap_or(false)
-		},
-	}
+	Common::URI::Scheme::Origin::NavigationAllowed(
+		URL.scheme(),
+		URL.host_str(),
+		&CustomProtocols,
+	)
 }
 
 use serde_json::{Value, json};

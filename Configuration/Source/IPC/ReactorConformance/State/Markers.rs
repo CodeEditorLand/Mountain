@@ -2,16 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - With `ReactorDiagnostics`, exercises custom documents, status-bar items
-//!   and the SCM provider-handle counter through the real `MarkerState` handle.
+//! - With `ReactorDiagnostics`, exercises custom documents and status-bar items
+//!   through the real `MarkerState` handle.
 //! - Without it, one `Unsupported` check is reported.
 //!
 //! ## Limits
 //!
 //! - Expected values encode the documented semantics; the default non-reactor
 //!   path is compiled out under this feature and is not compared in process.
-//! - SCM provider/group/resource operations are covered by the existing reactor
-//!   tests and are not duplicated here.
 
 use Reactor::Conformance::Suite;
 
@@ -275,49 +273,6 @@ pub fn Fn() -> Suite {
 							State.RemoveStatusBarItem("missing").await;
 
 							assert_eq!(State.GetStatusBarItems().len(), 1);
-						});
-					},
-				),
-				Verify(
-					"provider-handle-starts-at-one",
-					"Markers::GetNextSourceControlManagementProviderHandle",
-					Family,
-					|| {
-						let State = MarkerState::default();
-
-						Run(async {
-							assert_eq!(
-								State
-									.GetNextSourceControlManagementProviderHandle(
-									)
-									.await,
-								1
-							);
-
-							assert_eq!(
-								State
-									.GetNextSourceControlManagementProviderHandle(
-									)
-									.await,
-								2
-							);
-
-							assert_eq!(
-								State
-									.GetNextSourceControlManagementProviderHandle(
-									)
-									.await,
-								3
-							);
-
-							assert_eq!(
-								State.Handle.Read(|Snapshot| {
-									Snapshot.NextSourceControlManagementProviderHandle
-								}),
-								4
-							);
-
-							assert_eq!(State.Handle.ActiveProvider(), 0);
 						});
 					},
 				),

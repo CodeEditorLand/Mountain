@@ -168,8 +168,11 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 
 					dev_log!(
 						"lifecycle",
+
 						"[Lifecycle] [Shutdown] Stopped {} supervised child process(es); released {} remaining owned lease(s).",
+
 						Stopped,
+
 						Released
 					);
 
@@ -191,6 +194,7 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 				if Released > 0 {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [Lifecycle] [Shutdown] Event loop exited without \
 						 graceful shutdown; released {} owned child process lease(s).",
 						Released

@@ -34,10 +34,10 @@
 //!   `configurationScopes`) from Mountain's merged configuration plus the user,
 //!   workspace and per-folder `settings.json` files, normalizing dotted keys
 //!   into the nested tree `ConfigurationModel` expects.
-//! - `Configuration::SendCocoonConfigurationChanged::Fn(<Environment>, <Keys>,
-//!   <Overrides>)`: sends the full configuration plus vanilla
-//!   `IConfigurationChange` to `cocoon-main` as `configuration.changed`; send
-//!   failures are logged and swallowed.
+//! - `Configuration::SendCocoonConfigurationChanged::Fn(<Environment>,
+//!   <Change>)`: sends the full configuration plus the typed vanilla
+//!   `IConfigurationChange` (`Runtime::Change`) to `cocoon-main` as
+//!   `configuration.changed`; send failures are logged and swallowed.
 //! - `Identity::SessionID::Fn() -> &'static str`: returns the process-wide
 //!   session UUID, generated once on first access.
 //! - `Identity::FirstSessionDate::Const`: the fixed `2024-01-01T00:00:00.000Z`

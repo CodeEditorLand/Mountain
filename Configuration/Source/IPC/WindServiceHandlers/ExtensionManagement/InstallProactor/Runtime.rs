@@ -25,8 +25,8 @@
 //!   awaits and requires a Tokio runtime context only on the admission path
 //!   that calls `Operations::try_submit_with`.
 //! - `Cancel(key)` is the cancellation command: a queued flight is removed and
-//!   settled `Cancelled` immediately; a preparing flight gets
-//!   `cancel_requested` set before `Operations::cancel` is awaited (so a
+//!   settled `Cancelled` immediately; a preparing flight gets the flight's
+//!   cancellation scope cancelled before `Operations::cancel` is awaited (so a
 //!   prepare that already settled is discarded by the actor and can never
 //!   commit); a committing flight is reported as `Commit_In_Progress` and is
 //!   left to finish; an unknown key is `Not_Found`.
@@ -359,7 +359,7 @@ impl Runtime {
 			let mut coordinator = Lock(&self.shared);
 
 			let active_state = coordinator.active.get(flight).map(|entry| {
-				(entry.stage, entry.cancel_requested, entry.request)
+				(entry.stage, entry.Cancelled.Is_Cancelled(), entry.request)
 			});
 
 			match active_state {
@@ -377,7 +377,7 @@ impl Runtime {
 
 				Some((Stage::Preparing, false, request)) => {
 					if let Some(entry) = coordinator.active.get_mut(flight) {
-						entry.cancel_requested = true;
+						let _ = entry.Cancelled.Cancel();
 					}
 
 					cancel_request = request;
@@ -415,7 +415,7 @@ impl Runtime {
 		if let Some(request_key) = cancel_request {
 			// If the prepare already settled, this returns false; its
 			// completion is already queued and the actor observes
-			// `cancel_requested` and discards it instead of committing.
+			// the cancellation scope and discards it instead of committing.
 			let _ = self.operations.cancel(request_key).await;
 		}
 
@@ -444,7 +444,11 @@ impl Runtime {
 					.active
 					.get(&key)
 					.map(|entry| {
-						(entry.stage, entry.cancel_requested, entry.request)
+						(
+							entry.stage,
+							entry.Cancelled.Is_Cancelled(),
+							entry.request,
+						)
 					})
 					.unwrap_or((Stage::Settled, false, None));
 
@@ -454,7 +458,7 @@ impl Runtime {
 							if let Some(entry) =
 								coordinator.active.get_mut(&key)
 							{
-								entry.cancel_requested = true;
+								let _ = entry.Cancelled.Cancel();
 							}
 
 							if let Some(request) = request {

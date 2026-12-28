@@ -6,8 +6,9 @@
 //!   one `tokio::sync::Semaphore` with `MAX_CONCURRENT_SEARCHES` permits.
 //! - `Acquire(<CancelFlag>)` waits for one owned permit before the walk is
 //!   spawned on the blocking pool and returns `None` when the cooperative
-//!   cancellation flag flips while waiting. The permit is held for the whole
-//!   search (walk plus final progress flush) so at most
+//!   `Hosted::Time::Scope` cancellation handle is cancelled while waiting
+//!   (woken directly by the scope, no poll interval). The permit is held for
+//!   the whole search (walk plus final progress flush) so at most
 //!   `MAX_CONCURRENT_SEARCHES` text searches walk and stream at once.
 //!
 //! ## Limits
@@ -21,14 +22,6 @@
 
 /// Maximum number of text searches allowed to walk concurrently.
 pub(crate) const MAX_CONCURRENT_SEARCHES:usize = 3;
-
-/// Poll interval for cooperative cancellation while waiting for a permit,
-/// from the authored `Search.CancelPoll` operation class.
-const CANCEL_POLL_INTERVAL:Duration = Duration::from_millis(
-	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
-		"Search.CancelPoll",
-	),
-);
 
 /// Bounded admission lane for concurrent text searches.
 pub(crate) struct SearchLane {
@@ -54,7 +47,7 @@ impl SearchLane {
 	pub(crate) async fn Acquire(
 		&self,
 
-		CancelFlag:Option<Arc<AtomicBool>>,
+		CancelFlag:Option<Hosted::Time::Cancellation>,
 	) -> Option<OwnedSemaphorePermit> {
 		let Acquire = self.Permits.clone().acquire_owned();
 
@@ -65,7 +58,7 @@ impl SearchLane {
 		};
 
 		loop {
-			if Flag.load(Ordering::Relaxed) {
+			if Flag.Is_Cancelled() {
 				return None;
 			}
 
@@ -73,26 +66,19 @@ impl SearchLane {
 				Result = &mut Acquire => {
 					let Permit = Result.ok()?;
 
-					if Flag.load(Ordering::Relaxed) {
+					if Flag.Is_Cancelled() {
 						return None;
 					}
 
 					return Some(Permit);
 				},
 
-				_ = tokio::time::sleep(CANCEL_POLL_INTERVAL) => {},
+				() = Flag.Cancelled() => return None,
 			}
 		}
 	}
 }
 
-use std::{
-	sync::{
-		Arc,
-		OnceLock,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
+use std::sync::{Arc, OnceLock};
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};

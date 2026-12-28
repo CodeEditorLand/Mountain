@@ -2,14 +2,17 @@
 //!
 //! ## Contract
 //!
+//! - `Runtime` is the one typed configuration runtime over the generated
+//!   `Land.ConfigurationModel/1` tables: scope/default resolution, validation,
+//!   scoped get/inspect/update, override precedence and typed change payloads.
 //! - `Configuration::Provider::Trait` and `Configuration::Inspector::Trait` for
 //!   `MountainEnvironment`: the two impl blocks delegate to `GetValue`
 //!   (merged-cache read plus workspaceFolder/resource and memory overlays),
 //!   `UpdateValue` (normalized dot-path persist + re-merge, including the
 //!   persistent in-memory `Memory` layer), `InspectValue` (per-scope
 //!   introspection with folder, memory and multi-identifier language overrides)
-//!   and the public `Loading` module (normalizing parse/cache/merge of default,
-//!   user, workspace, per-folder `.vscode/settings.json` and memory layers).
+//!   and the public `Loading` module (normalizing parse/cache of default, user,
+//!   workspace, per-folder `.vscode/settings.json` and memory layers).
 //! - Dotted configuration keys are normalized into the nested tree on load and
 //!   on update, so a value written through `UpdateConfigurationValue` reads
 //!   back through `GetConfigurationValue` (theme readers, Wind
@@ -38,6 +41,9 @@
 
 /// Merged-cache reads for `GetConfigurationValue`.
 mod GetValue;
+
+/// One typed configuration runtime over the generated model.
+pub mod Runtime;
 
 /// File writes and re-merge for `UpdateConfigurationValue`.
 pub(crate) mod UpdateValue;

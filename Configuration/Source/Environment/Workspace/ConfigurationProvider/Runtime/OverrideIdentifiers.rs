@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Configuration::OverrideIdentifiers: language override keys
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Runtime::OverrideIdentifiers: language override keys
 //!
 //! ## Contract
 //!

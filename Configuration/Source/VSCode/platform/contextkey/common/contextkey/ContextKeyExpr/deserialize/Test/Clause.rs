@@ -3,3 +3,7 @@
 #[cfg(test)]
 #[path = "Clause/InvalidAndEmptyClauses.rs"]
 mod InvalidAndEmptyClauses;
+
+#[cfg(test)]
+#[path = "Clause/UpstreamGrammarCases.rs"]
+mod UpstreamGrammarCases;

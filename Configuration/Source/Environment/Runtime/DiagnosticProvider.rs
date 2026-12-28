@@ -374,17 +374,23 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		crate::otel_event!(
 			Common::Generated::TelemetrySchema::Event::MountainDiagnosticsSet.Id(),
+
 			&[
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsOwner,
+
 					Owner.as_str()
 				),
+
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsEntries,
+
 					EntryCount.as_str()
 				),
+
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsChangedURIs,
+
 					ChangedCount.as_str()
 				),
 			]
@@ -497,13 +503,17 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		crate::otel_event!(
 			Common::Generated::TelemetrySchema::Event::MountainDiagnosticsCleared.Id(),
+
 			&[
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsOwner,
+
 					Owner.as_str()
 				),
+
 				(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsClearedURIs,
+
 					ClearedURIs.as_str()
 				),
 			]
@@ -547,8 +557,10 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			crate::otel_event!(
 				Common::Generated::TelemetrySchema::Event::MountainDiagnosticsHistory.Id(),
+
 				&[(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsHistoryEntries,
+
 					CountText.as_str()
 				)]
 			);
@@ -644,8 +656,10 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			crate::otel_event!(
 				Common::Generated::TelemetrySchema::Event::MountainDiagnosticsSuppressed.Id(),
+
 				&[(
 					Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsSuppressedMarkers,
+
 					SuppressedText.as_str()
 				)]
 			);
@@ -656,13 +670,17 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			crate::otel_event!(
 				Common::Generated::TelemetrySchema::Event::MountainDiagnosticsExport.Id(),
+
 				&[
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsExportFormat,
+
 						Format.AsStr()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::DiagnosticsExportResources,
+
 						ResourcesText.as_str()
 					),
 				]

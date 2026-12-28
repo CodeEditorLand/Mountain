@@ -16,14 +16,7 @@ fn Fn() {
 	assert!(Handle.Read(|Snapshot| {
 		Snapshot.ActiveCustomDocuments.is_empty()
 			&& Snapshot.ActiveStatusBarItems.is_empty()
-			&& Snapshot.SourceControlManagementProviders.is_empty()
-			&& Snapshot.SourceControlManagementGroups.is_empty()
-			&& Snapshot.SourceControlManagementResources.is_empty()
-			&& Snapshot.NextSourceControlManagementProviderHandle == 1
-			&& Snapshot.ActiveSourceControlManagementProvider == 0
 	}));
-
-	assert_eq!(Handle.ActiveProvider(), 0);
 
 	assert!(!Handle.Snapshot().ActiveCustomDocuments.contains_key("missing"));
 }

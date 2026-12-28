@@ -25,7 +25,10 @@ pub(super) fn Fn(
 	let Parsed = Url::parse(URI)
 		.map_err(|Error| format!("invalid URI '{}': {}", URI, Error))?;
 
-	if Parsed.scheme().eq_ignore_ascii_case("file") {
+	if Parsed
+		.scheme()
+		.eq_ignore_ascii_case(Common::Generated::URISchemeRegistry::File)
+	{
 		if let Ok(Path) = Parsed.to_file_path() {
 			return EmitPath::Fn(AppHandle, AppState, &Path);
 		}
@@ -53,7 +56,10 @@ pub(super) async fn Fn(
 	let Parsed = Url::parse(URI)
 		.map_err(|Error| format!("invalid URI '{}': {}", URI, Error))?;
 
-	if Parsed.scheme().eq_ignore_ascii_case("file") {
+	if Parsed
+		.scheme()
+		.eq_ignore_ascii_case(Common::Generated::URISchemeRegistry::File)
+	{
 		if let Ok(Path) = Parsed.to_file_path() {
 			return EmitPath::Fn(AppHandle, AppState, &Path).await;
 		}

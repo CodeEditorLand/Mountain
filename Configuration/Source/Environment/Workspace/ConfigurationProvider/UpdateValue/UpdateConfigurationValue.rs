@@ -30,23 +30,25 @@ pub(crate) async fn Fn(
 		Target
 	);
 
-	let overrides = if scope_to_language == Some(false) {
-		let mut Effective = overrides;
-
-		Effective.OverrideIdentifier = None;
-
-		Effective
-	} else {
-		overrides
-	};
-
-	// Requested language scope after `scopeToLanguage: false` drops it. The
-	// `scopeToLanguage: undefined` fallback below may still clear it per
-	// target when no language override for this key exists yet.
-	let mut LanguageOverride = overrides
+	// Requested language scope. `Runtime::Update::SelectLanguage` owns the
+	// `scopeToLanguage` rule (`false` drops it, `true` keeps it, `None` keeps
+	// it only when the target already has a language override for this key).
+	let RequestedLanguage = overrides
 		.OverrideIdentifier
 		.clone()
 		.filter(|Identifier| !Identifier.is_empty());
+
+	let mut LanguageOverride = RequestedLanguage.clone();
+
+	if let Err(Issue) = super::super::Runtime::Validate::Value(&key, &value) {
+		dev_log!(
+			"config",
+			"warn: [ConfigurationProvider] Configuration value for '{}' does \
+			 not match the generated model: {}",
+			key,
+			Issue
+		);
+	}
 
 	let runtime = Environment
 		.ApplicationHandle
@@ -208,18 +210,14 @@ pub(crate) async fn Fn(
 			// The merged map changed even though no file was written: publish
 			// through the shared sink so Sky and Cocoon observe the in-memory
 			// override exactly like a persisted write.
-			let Overrides = match LanguageOverride {
-				Some(Identifier) => json!([[Identifier, [key.clone()]]]),
-
-				None => json!([]),
-			};
-
 			super::PublishConfigurationChange::Publish(
 				Environment,
 
-				vec![key.clone()],
+				super::super::Runtime::Change::Change::ForLanguage(
+					&key,
 
-				Overrides,
+					LanguageOverride.as_deref(),
+				),
 			)
 			.await;
 
@@ -275,104 +273,36 @@ pub(crate) async fn Fn(
 
 	// `scopeToLanguage: undefined` falls back to the base key when the target
 	// file has no existing language override for this key.
-	if scope_to_language.is_none() {
-		if let Some(LangID) = LanguageOverride.as_deref() {
-			if !current_config.as_object().is_some_and(|Root| {
-				super::super::Loading::HasLanguageOverride(Root, LangID, &key)
-			}) {
-				LanguageOverride = None;
-			}
-		}
-	}
+	let ExistingLanguageOverride =
+		current_config.as_object().is_some_and(|Root| {
+			RequestedLanguage.as_deref().is_some_and(|LangID| {
+				super::super::Runtime::Update::HasLanguageOverride(
+					Root, LangID, &key,
+				)
+			})
+		});
 
-	match current_config {
-		Value::Object(ref mut RootMap) => {
-			match LanguageOverride.as_deref() {
-				Some(LangID) => {
-					// Language-scoped override: write into `"[<langId>]": {
-					// key: value }`. This is how VS Code stores per-language
-					// defaults:   `prettier-vscode` sets `"[typescript]": {
-					// "editor.defaultFormatter": "..." }`   `vscode-eslint`
-					// sets `"[javascript]": { "editor.codeActionsOnSave":
-					// {...} }`
-					let ScopeKey = format!("[{}]", LangID);
+	let LanguageOverride = super::super::Runtime::Update::SelectLanguage(
+		scope_to_language,
+		RequestedLanguage.as_deref(),
+		ExistingLanguageOverride,
+	);
 
-					match RootMap
-						.entry(ScopeKey.clone())
-						.or_insert_with(|| Value::Object(Map::new()))
-					{
-						Value::Object(LangMap) => {
-							if value.is_null() {
-								let _ =
-									super::super::Loading::RemoveDottedValue(
-										LangMap, &key,
-									);
+	if let Value::Object(ref mut RootMap) = current_config {
+		super::super::Runtime::Update::Apply(
+			RootMap,
+			&key,
+			value.clone(),
+			LanguageOverride.as_deref(),
+		);
 
-								if LangMap.is_empty() {
-									RootMap.remove(&ScopeKey);
-								}
-
-								dev_log!(
-									"config",
-									"[ConfigurationProvider] Removed '[{}]' \
-									 key '{}'",
-									LangID,
-									key
-								);
-							} else {
-								super::super::Loading::SetDottedValue(
-									LangMap,
-									&key,
-									value.clone(),
-								);
-
-								dev_log!(
-									"config",
-									"[ConfigurationProvider] Updated '[{}]' \
-									 key '{}'",
-									LangID,
-									key
-								);
-							}
-						},
-
-						_ => {},
-					}
-				},
-
-				None => {
-					// Base key - written at its dot path so flat and nested
-					// settings files normalize to the same nested tree.
-					if value.is_null() {
-						let _ = super::super::Loading::RemoveDottedValue(
-							RootMap, &key,
-						);
-
-						dev_log!(
-							"config",
-							"[ConfigurationProvider] Removed configuration \
-							 key '{}'",
-							key
-						);
-					} else {
-						super::super::Loading::SetDottedValue(
-							RootMap,
-							&key,
-							value.clone(),
-						);
-
-						dev_log!(
-							"config",
-							"[ConfigurationProvider] Updated configuration \
-							 key '{}'",
-							key
-						);
-					}
-				},
-			}
-		},
-
-		_ => {},
+		dev_log!(
+			"config",
+			"[ConfigurationProvider] Updated configuration key '{}' \
+			 (language: {:?})",
+			key,
+			LanguageOverride
+		);
 	}
 
 	runtime
@@ -441,16 +371,12 @@ pub(crate) async fn Fn(
 	// write land second and Cocoon acknowledges that one; the track sender's
 	// full snapshot is de-duplicated by Cocoon's canonical signature so only
 	// one `$acceptConfigurationChanged` reaches the ext host.
-	let ChangeOverrides = match LanguageOverride {
-		Some(Identifier) => json!([[Identifier, [key.clone()]]]),
-
-		None => json!([]),
-	};
-
 	super::PublishConfigurationChange::Publish(
 		Environment,
-		vec![key.clone()],
-		ChangeOverrides,
+		super::super::Runtime::Change::Change::ForLanguage(
+			&key,
+			LanguageOverride.as_deref(),
+		),
 	)
 	.await;
 
@@ -523,14 +449,11 @@ use Common::{
 		ReadFile::Fn as ReadFile,
 		WriteFileBytes::Fn as WriteFileBytes,
 	},
-	IPC::SkyEvent,
 };
 use serde_json::{Map, Value, json};
 use tauri::Manager;
 
 use crate::{
-	Environment::Utility,
-	IPC::SkyEmit::LogSkyEmit,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

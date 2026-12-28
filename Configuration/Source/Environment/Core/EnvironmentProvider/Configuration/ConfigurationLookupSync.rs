@@ -8,7 +8,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Key:&str) -> Option<Value> {
 	let Global =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
-	LookupDottedValue::Fn(&Global, Key)
+	crate::Environment::ConfigurationProvider::Runtime::Lookup::DottedValue(
+		&Global, Key,
+	)
 }
 
 use std::{
@@ -33,4 +35,3 @@ use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-use super::LookupDottedValue;

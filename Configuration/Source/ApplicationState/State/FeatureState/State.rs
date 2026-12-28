@@ -5,30 +5,25 @@
 //! - `Struct`: aggregates the feature-state components (`Debug`, `Decorations`,
 //!   `Diagnostics`, `Documents`, `Keybindings`, `Lifecycle`, `MainThread`,
 //!   `NavigationHistory`, `Markers`, `OutputChannels`, `Tasks`, `Terminals`,
-//!   `TreeViews`, `Webviews`, `WorkingCopy`) plus `SCMHandleCounter`,
-//!   `ExternalURIOpeners`, `ActiveSearches`, `SearchCancellationFlags`,
-//!   `SearchIDCounter` and `LanguageProviderCancellations`.
+//!   `TreeViews`, `Webviews`, `WorkingCopy`) plus `ExternalURIOpeners`,
+//!   `ActiveSearches`, `SearchCancellationFlags`, `SearchIDCounter` and
+//!   `LanguageProviderCancellations`.
 //! - `GetNextTerminalIdentifier() -> u64`: delegates to `Terminals`.
-//! - `GetNextSourceControlManagementProviderHandle() -> u32`: returns the
-//!   current `SCMHandleCounter` value and increments it by one.
-//! - `MUST` start `SCMHandleCounter` and `SearchIDCounter` at 1 in `Default`.
+//! - `MUST` start `SearchIDCounter` at 1 in `Default`.
 //!
 //! ## Storage modes
 //!
 //! Each auxiliary field has a default-mode raw cell and a reactor-mode handle:
 //!
 //! - Default (`not(feature = "...")`): the fields are the shared `Arc` maps,
-//!   `Arc<AtomicU32>`/`Arc<AtomicU64>` counters and `Arc<BBTreeMap<...>>`
-//!   cancellation maps used before the auxiliary reactors existed.
+//!   `Arc<AtomicU64>` counters and `Arc<BBTreeMap<...>>` cancellation maps used
+//!   before the auxiliary reactors existed.
 //! - `ReactorSearch`: `ActiveSearches`, `SearchCancellationFlags` and
 //!   `SearchIDCounter` are owned by `SearchReactor::Reactor::SearchReactor` and
 //!   reached through `Search: SearchReactor::Handle::Handle`.
 //! - `ReactorProviders`: `LanguageProviderCancellations` is owned by
 //!   `LanguageProviderCancellations::Reactor::LanguageProviderCancellationsReactor`
 //!   and reached through `LanguageProviderCancellations::Handle::Handle`.
-//! - `ReactorDiagnostics`: `SCMHandleCounter` is owned by
-//!   `SCMHandleCounter::Reactor::SCMHandleCounterReactor` and reached through
-//!   `SCMHandleCounter::Handle::Handle`.
 //! - `ReactorMainThread`: `ExternalURIOpeners` is owned by
 //!   `ExternalURIOpenersReactor::Reactor::ExternalURIOpenersReactor` and
 //!   reached through `ExternalURIOpeners:
@@ -97,16 +92,6 @@ pub struct Struct {
 	/// Working-copy (dirty) state - drives the dirty dot in editor tabs.
 	pub WorkingCopy:WorkingCopyState,
 
-	/// Source-control provider handle counter, owned here
-	/// (not delegated to MarkerState) so the domain boundary is explicit.
-	#[cfg(not(feature = "ReactorDiagnostics"))]
-	pub SCMHandleCounter:Arc<AtomicU32>,
-
-	/// `ReactorDiagnostics` mode: handle to the source-control provider handle
-	/// counter reactor, which solely owns the counter after start.
-	#[cfg(feature = "ReactorDiagnostics")]
-	pub SCMHandleCounter:SCMHandleCounter::Handle::Handle,
-
 	/// Legacy external URI opener mirror keyed by URI scheme (one opener per
 	/// scheme; last registration wins). The unified multi-opener registry is
 	/// `Feature.MainThread.Services.URIOpeners` keyed by opener id; both
@@ -124,14 +109,14 @@ pub struct Struct {
 	#[cfg(not(feature = "ReactorSearch"))]
 	pub ActiveSearches:Arc<BBTreeMap<u64, tokio::task::AbortHandle>>,
 
-	/// Cooperative cancellation flags for in-flight text searches, keyed
-	/// by search_id. The task-level `AbortHandle` in `ActiveSearches`
-	/// only lands at an `.await` point, but the ripgrep walk inside
-	/// `Search::Trait::TextSearch` is synchronous - the walker polls
-	/// this flag per entry and quits early when `search:cancel` sets it.
+	/// Cooperative cancellation scopes for in-flight text searches, keyed by
+	/// search_id. The task-level `AbortHandle` in `ActiveSearches` only lands
+	/// at an `.await` point, but the ripgrep walk inside
+	/// `Search::Trait::TextSearch` is synchronous - the walker polls the
+	/// shared `Hosted::Time::Scope` handle per entry and quits early when
+	/// `search:cancel` cancels it.
 	#[cfg(not(feature = "ReactorSearch"))]
-	pub SearchCancellationFlags:
-		Arc<BBTreeMap<u64, Arc<std::sync::atomic::AtomicBool>>>,
+	pub SearchCancellationFlags:Arc<BBTreeMap<u64, Hosted::Time::Cancellation>>,
 
 	/// Monotonically increasing counter for minting search IDs.
 	#[cfg(not(feature = "ReactorSearch"))]
@@ -175,8 +160,6 @@ pub mod ImplDefault;
 
 pub mod GetNextTerminalIdentifier;
 
-pub mod GetNextSourceControlManagementProviderHandle;
-
 /// Pending language-provider cancellations reactor (only compiled under
 /// `ReactorProviders`).
 #[cfg(feature = "ReactorProviders")]
@@ -186,11 +169,6 @@ pub mod LanguageProviderCancellations;
 /// `ReactorSearch`).
 #[cfg(feature = "ReactorSearch")]
 pub mod SearchReactor;
-
-/// Source-control provider handle counter reactor (only compiled under
-/// `ReactorDiagnostics`).
-#[cfg(feature = "ReactorDiagnostics")]
-pub mod SCMHandleCounter;
 
 /// Legacy external URI opener mirror reactor (only compiled under
 /// `ReactorMainThread`).
@@ -203,10 +181,7 @@ pub mod RemoveExternalURIOpenersByOpenerID;
 
 pub mod ClearExternalURIOpeners;
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicU32, AtomicU64, Ordering as AtomicOrdering},
-};
+use std::sync::{Arc, atomic::AtomicU64};
 
 use bbtree::BBTreeMap;
 use tokio::sync::watch;

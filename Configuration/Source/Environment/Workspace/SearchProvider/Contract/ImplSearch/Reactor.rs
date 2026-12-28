@@ -154,12 +154,12 @@ impl Search::Trait for MountainEnvironment {
 			return Ok(json!([]));
 		}
 
-		// Cooperative cancellation: the wire handler registered a flag
-		// under `__searchID` before calling us. The walker polls it per
-		// entry - this is the only mechanism that can stop the
+		// Cooperative cancellation: the wire handler registered a scope
+		// handle under `__searchID` before calling us. The walker polls it
+		// per entry - this is the only mechanism that can stop the
 		// synchronous parallel walk mid-flight (task aborts only land at
 		// await points).
-		let CancelFlag:Option<Arc<AtomicBool>> =
+		let CancelFlag:Option<Cancellation> =
 			Options.search_id.and_then(|ID| {
 				self.ApplicationState.Feature.Search.CancellationFlag(ID)
 			});
@@ -256,10 +256,7 @@ impl Search::Trait for MountainEnvironment {
 
 		match tokio::task::spawn_blocking(move || {
 			for FolderPath in Folders {
-				if CancelFlag
-					.as_ref()
-					.is_some_and(|F| F.load(Ordering::Relaxed))
-				{
+				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
 					break;
 				}
 
@@ -325,7 +322,7 @@ impl Search::Trait for MountainEnvironment {
 								// threads.
 								if CancelFlag
 									.as_ref()
-									.is_some_and(|F| F.load(Ordering::Relaxed))
+									.is_some_and(|F| F.Is_Cancelled())
 								{
 									return ignore::WalkState::Quit;
 								}
@@ -517,7 +514,7 @@ impl Search::Trait for MountainEnvironment {
 				dev_log!("search", "warn: [SearchProvider] {}", Detail);
 			} else if CancelFlagOutcome
 				.as_ref()
-				.is_some_and(|F| F.load(Ordering::Relaxed))
+				.is_some_and(|F| F.Is_Cancelled())
 			{
 				Degradation::Diagnostics::Shared()
 					.RecordCancelled(&Query.pattern, FinalMatches.len());
@@ -579,6 +576,7 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Hosted::Time::Cancellation;
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_regex::RegexMatcherBuilder;

@@ -39,8 +39,10 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	Box::pin(async move {
 		Hosted::Diagnostic_Verbose!(
 			Hosted::Diagnostic::Code::MountainCommandProgress,
+
 			"[Native Command] Executing Save Document...";
 			"command" => "workspace.save",
+
 			"stage" => "start"
 		);
 
@@ -104,10 +106,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			Err(_) => {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainCommandSaveDocumentWillSaveFailed,
+
 					"[Save Document] document.willSave timed out after 1500 ms";
 					"command" => "workspace.save",
+
 					"outcome" => "timeout",
+
 					"stage" => "document.willSave",
+
 					"timeoutMs" => 1500usize
 				);
 			},
@@ -115,11 +121,16 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			Ok(Err(Error)) => {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainCommandSaveDocumentWillSaveFailed,
+
 					"[Save Document] document.willSave failed: {}",
+
 					Error;
 					"command" => "workspace.save",
+
 					"error" => Error,
+
 					"outcome" => "error",
+
 					"stage" => "document.willSave"
 				);
 			},
@@ -146,10 +157,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			Err(Error) => {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainCommandSaveDocumentSaveRequestFailed,
+
 					"[Save Document] Sky did not answer ({:?}); ok",
+
 					Error;
 					"command" => "workspace.save",
+
 					"error" => format!("{:?}", Error),
+
 					"request" => "sky://workspace/save"
 				);
 

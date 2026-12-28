@@ -4,12 +4,11 @@
 //!
 //! - `Fn(Service, Request<GenericNotificationMsg>) -> Result<Response<Empty>,
 //!   Status>`: routes a generic `send_mountain_notification` method:
-//!   `register_*` and `unregister_*` names,
-//!   plus the camelCase and `MainThread*Shape`-qualified decoration /
-//!   text-document-content boundary spellings, go to
-//!   `LanguageProviders::Dispatch::Fn`; the `SkyEmitHandlers` table resolves
-//!   the dotted and legacy aliases (including `output.reveal` and
-//!   `outputChannel.hide`) to sky-emit handlers; `statusBar.*`, `debug.*`,
+//!   `register_*` and `unregister_*` names, plus the camelCase and
+//!   `MainThread*Shape`-qualified decoration / text-document-content boundary
+//!   spellings, go to `LanguageProviders::Dispatch::Fn`; the `SkyEmitHandlers`
+//!   table resolves the dotted and legacy aliases (including `output.reveal`
+//!   and `outputChannel.hide`) to sky-emit handlers; `statusBar.*`, `debug.*`,
 //!   `webview.*` and `tests.*` families resolve by prefix to
 //!   `StatusBarLifecycle`, `DebugLifecycle`, `WebviewLifecycle` and
 //!   `TestsLifecycle`; `terminal.resize` delegates to the terminal resize
@@ -29,11 +28,11 @@
 //! - Without `ReactorRPC`, `MUST` return `Ok(Empty)` on every path; unknown
 //!   methods are logged and ignored.
 //! - Under `ReactorRPC`, handled notifications record `Delivered` (or an
-//!   explicit `Degraded` for state-changing command and SCM handlers whose
-//!   signature cannot report failure), unknown methods record a bounded
-//!   `Unknown`/`Gap` degradation and still acknowledge `Ok(Empty)`, and a
-//!   failed `storeSecret`, `deleteSecret` or `writeFile` handler records
-//!   `Failed` and returns `Err(Status)` instead of discarding the error.
+//!   explicit `Degraded` for state-changing command handlers whose signature
+//!   cannot report failure), unknown methods record a bounded `Unknown`/`Gap`
+//!   degradation and still acknowledge `Ok(Empty)`, and a failed `storeSecret`,
+//!   `deleteSecret` or `writeFile` handler records `Failed` and returns
+//!   `Err(Status)` instead of discarding the error.
 //!
 //! ## Limits
 //!

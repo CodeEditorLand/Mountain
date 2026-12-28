@@ -54,12 +54,14 @@ use crate::{
 		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	},
-	Environment::Utility,
+	Environment::{
+		ConfigurationProvider::Runtime::Lookup::DottedMap as LookupDottedMap,
+		Utility,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 use super::{
 	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
 	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,
-	LookupDottedMap::Fn as LookupDottedMap,
 };

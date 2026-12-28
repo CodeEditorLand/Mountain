@@ -22,29 +22,21 @@ pub(crate) fn Fn(
 		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
 
 	let mut Root = match &*Guard {
-		Value::Object(Object) => {
-			super::super::Loading::NormalizeSettingsTree(Object)
-		},
+		Value::Object(Object) => NormalizeSettingsTree(Object),
 
 		_ => Map::new(),
 	};
 
-	// `scopeToLanguage: undefined` falls back to the base key when the memory
-	// layer has no existing language override for this key.
-	if scope_to_language.is_none() {
-		if let Some(LangID) = LanguageOverride.as_deref() {
-			if !super::super::Loading::HasLanguageOverride(&Root, LangID, key) {
-				*LanguageOverride = None;
-			}
-		}
-	}
+	let Requested = LanguageOverride.clone();
 
-	super::super::Loading::ApplySettingsWrite(
-		&mut Root,
-		key,
-		value.clone(),
-		LanguageOverride.as_deref(),
-	);
+	let Existing = Requested
+		.as_deref()
+		.is_some_and(|LangID| HasLanguageOverride(&Root, LangID, key));
+
+	*LanguageOverride =
+		SelectLanguage(scope_to_language, Requested.as_deref(), Existing);
+
+	Apply(&mut Root, key, value.clone(), LanguageOverride.as_deref());
 
 	*Guard = Value::Object(Root);
 }
@@ -55,8 +47,8 @@ pub(crate) fn Fn(
 /// # Reactor mode
 ///
 /// Under `ReactorConfiguration` this is an `async fn`: it reads the latest
-/// memory snapshot, normalizes it, adjusts `LanguageOverride` with the same
-/// rules, applies the settings write to the clone, then awaits a typed
+/// memory snapshot, normalizes it, resolves the language target through the
+/// runtime, applies the settings write to the clone, then awaits a typed
 /// `Replace` command on the memory scope's own reactor. The default mode
 /// signature is the synchronous locked version.
 #[cfg(feature = "ReactorConfiguration")]
@@ -77,56 +69,33 @@ pub(crate) async fn Fn(
 		.MemoryConfiguration
 		.Update(|Current| {
 			let mut Root = match Current {
-				Value::Object(Object) => {
-					super::super::Loading::NormalizeSettingsTree(Object)
-				},
+				Value::Object(Object) => NormalizeSettingsTree(Object),
 
 				_ => Map::new(),
 			};
 
-			// `scopeToLanguage: undefined` falls back to the base key when
-			// the memory layer has no existing language override for this
-			// key.
-			if scope_to_language.is_none() {
-				if let Some(LangID) = LanguageOverride.as_deref() {
-					if !super::super::Loading::HasLanguageOverride(
-						&Root, LangID, key,
-					) {
-						*LanguageOverride = None;
-					}
-				}
-			}
+			let Requested = LanguageOverride.clone();
 
-			super::super::Loading::ApplySettingsWrite(
-				&mut Root,
-				key,
-				value.clone(),
-				LanguageOverride.as_deref(),
+			let Existing = Requested
+				.as_deref()
+				.is_some_and(|LangID| HasLanguageOverride(&Root, LangID, key));
+
+			*LanguageOverride = SelectLanguage(
+				scope_to_language,
+				Requested.as_deref(),
+				Existing,
 			);
+
+			Apply(&mut Root, key, value.clone(), LanguageOverride.as_deref());
 
 			Value::Object(Root)
 		})
 		.await;
 }
 
-use std::{path::PathBuf, sync::Arc};
+use serde_json::{Map, Value};
 
-use Common::{
-	Configuration::DTO::{Overrides, Target},
-	Effect::RunTime::Trait as _,
-	Error::Common as Error_Common,
-	FileSystem::{
-		ReadFile::Fn as ReadFile,
-		WriteFileBytes::Fn as WriteFileBytes,
-	},
-	IPC::SkyEvent,
-};
-use serde_json::{Map, Value, json};
-use tauri::Manager;
-
-use crate::{
-	Environment::Utility,
-	IPC::SkyEmit::LogSkyEmit,
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
-	dev_log,
+use super::super::{
+	Loading::NormalizeSettingsTree,
+	Runtime::Update::{Apply, HasLanguageOverride, SelectLanguage},
 };

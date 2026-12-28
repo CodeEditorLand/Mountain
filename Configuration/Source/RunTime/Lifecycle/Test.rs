@@ -172,6 +172,7 @@ fn Stale_Generation_Is_Rejected_After_A_New_Run_Begins() {
 
 	assert!(matches!(
 		Machine.Complete(Generation, Phase::Quiesce),
+
 		Err(Refusal::Stale_Generation { Supplied, Current })
 			if Supplied == Generation && Current == Second.Generation
 	));

@@ -1,15 +1,12 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Load::CollectDefaultConfigurations: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Runtime::Defaults: generated default resolution
 
 /// Builds the default configuration tree from the generated
-/// `Land.ConfigurationModel/1` model (`crate::Generated_ConfigurationModel`)
-/// instead of walking scanned extension manifests at runtime.
+/// `Land.ConfigurationModel/1` model (`crate::Generated_ConfigurationModel`).
 ///
 /// Every `PROPERTIES` row carrying a canonical JSON `Default` is decoded and
 /// inserted at its dotted key as nested objects, then every `DEFAULTS` row is
 /// applied: a `[<language>]` row seeds its language block, while any other
-/// key seeds that setting's default value. The result is the base layer merged
-/// below user, workspace, folder and memory settings by `Loading::Load::Fn`
-/// and the default layer inspected by `InspectConfigurationValue`.
+/// key seeds that setting's default value.
 ///
 /// # Errors
 ///
@@ -23,9 +20,9 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 			continue;
 		};
 
-		let Default_Value = Decode_Default(Property.Key, Default_Text)?;
+		let Default_Value = Decode(Property.Key, Default_Text)?;
 
-		InsertDottedDefault(
+		super::super::Loading::SetDottedValue(
 			&mut Default_Configuration,
 			Property.Key,
 			Default_Value,
@@ -33,10 +30,14 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 	}
 
 	for Row in crate::Generated_ConfigurationModel::DEFAULTS {
-		let Row_Value = Decode_Default(Row.Key, Row.Value)?;
+		let Row_Value = Decode(Row.Key, Row.Value)?;
 
-		if !IsLanguageOverrideKey(Row.Key) {
-			InsertDottedDefault(&mut Default_Configuration, Row.Key, Row_Value);
+		if !super::super::Loading::IsLanguageOverrideKey(Row.Key) {
+			super::super::Loading::SetDottedValue(
+				&mut Default_Configuration,
+				Row.Key,
+				Row_Value,
+			);
 
 			continue;
 		}
@@ -61,7 +62,11 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 
 		if let Some(Block_Map) = Block.as_object_mut() {
 			for (Dotted_Key, Entry_Value) in Row_Object {
-				InsertDottedDefault(Block_Map, Dotted_Key, Entry_Value.clone());
+				super::super::Loading::SetDottedValue(
+					Block_Map,
+					Dotted_Key,
+					Entry_Value.clone(),
+				);
 			}
 		}
 	}
@@ -69,8 +74,24 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 	Ok(Value::Object(Default_Configuration))
 }
 
+/// Resolves the generated default value of one property, or `None` when the
+/// property is unknown or declares no default.
+pub(crate) fn ResolveProperty(
+	Key:&str,
+) -> Result<Option<Value>, Error_Common::Enum> {
+	let Some(Row) = super::Property::Find(Key) else {
+		return Ok(None);
+	};
+
+	let Some(Default_Text) = Row.Default else {
+		return Ok(None);
+	};
+
+	Ok(Some(Decode(Row.Key, Default_Text)?))
+}
+
 /// Decodes one canonical JSON text carried by the generated model.
-fn Decode_Default(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
+pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
 	serde_json::from_str(Text).map_err(|Why| {
 		Error_Common::Enum::Unknown {
 			Description:format!(
@@ -82,8 +103,3 @@ fn Decode_Default(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
 
 use Common::Error::Common as Error_Common;
 use serde_json::{Map, Value};
-
-use super::{
-	super::IsLanguageOverrideKey,
-	InsertDottedDefault::Fn as InsertDottedDefault,
-};

@@ -15,6 +15,7 @@
 /// A full parsed payload round-trips unchanged and is tagged with `$mid: 1`.
 #[test]
 fn RoundTripPreservesComponentsAndTag() {
+
 	let Parsed = parse::Fn("http://localhost:8080/far");
 
 	let Tagged = toJSON::Fn(Parsed.clone());
@@ -27,9 +28,13 @@ fn RoundTripPreservesComponentsAndTag() {
 
 	for (Field, Expected) in [
 		("scheme", json!("http")),
+
 		("authority", json!("localhost:8080")),
+
 		("path", json!("/far")),
+
 		("query", json!("")),
+
 		("fragment", json!("")),
 	] {
 		assert_eq!(Revived[Field], Expected, "{Field}");
@@ -40,8 +45,10 @@ fn RoundTripPreservesComponentsAndTag() {
 /// `new Uri(components)` (`uri.test.ts:580`).
 #[test]
 fn MissingComponentsDefaultToEmpty() {
+
 	assert_eq!(
 		Fn(Some(&json!({ "path": "/x", "scheme": "file" }))),
+
 		json!({
 			"$mid": 1,
 			"scheme": "file",
@@ -86,6 +93,7 @@ fn MissingComponentsDefaultToEmpty() {
 /// survive revival.
 #[test]
 fn CachedFieldsSurvive() {
+
 	let Tagged = json!({
 		"$mid": 1,
 		"_sep": 1,
@@ -115,6 +123,7 @@ fn CachedFieldsSurvive() {
 /// other shapes fall back to Land's unknown-extension URI.
 #[test]
 fn WireShapes() {
+
 	let From_String = Fn(Some(&json!("file:///c:/x")));
 
 	assert_eq!(From_String["scheme"], json!("file"));
@@ -125,6 +134,7 @@ fn WireShapes() {
 
 	assert_eq!(
 		Fn(Some(&json!({ "value": "file:///c:/wrapped" })))["path"],
+
 		json!("/c:/wrapped")
 	);
 
@@ -136,6 +146,7 @@ fn WireShapes() {
 
 	assert_eq!(
 		Fn(Some(&json!({ "value": 5 }))),
+
 		file::Fn("/extensions/unknown")
 	);
 
@@ -143,6 +154,7 @@ fn WireShapes() {
 
 	assert_eq!(
 		Fn(Some(&json!({ "unrelated": true }))),
+
 		file::Fn("/extensions/unknown")
 	);
 }
@@ -150,4 +162,5 @@ fn WireShapes() {
 use serde_json::json;
 
 use crate::VSCode::base::common::uri::URI::{file, parse, toJSON};
+
 use super::Fn;

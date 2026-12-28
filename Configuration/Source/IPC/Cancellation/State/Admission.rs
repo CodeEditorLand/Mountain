@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct { CorrelationID, Token, Scope, Count, Refused }`: what the gate
-//!   decided for one invoke.
+//!   decided for one invoke. `Token` is the one `Hosted::Time::Scope`
+//!   cancellation handle (`Hosted::Time::Cancellation`), not a private flag.
 //!
 //! ## Limits
 //!
@@ -16,7 +17,7 @@ pub struct Struct {
 
 	/// Polled at the dispatch task's first boundary. `None` for an
 	/// uncorrelated request or when the IPC server is not yet managed.
-	pub Token:Option<Arc<AtomicBool>>,
+	pub Token:Option<Cancellation>,
 
 	/// Scope for [`super::Scoped::Fn`]; `None` when nothing was registered.
 	pub Scope:Option<(String, Registry::Type)>,
@@ -30,6 +31,8 @@ pub struct Struct {
 	pub Refused:bool,
 }
 
-use std::sync::{Arc, atomic::AtomicBool};
+use std::sync::Arc;
+
+use Hosted::Time::Cancellation;
 
 use super::Registry;

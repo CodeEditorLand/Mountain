@@ -29,6 +29,7 @@ mod Test {
 		let _Guard = TestLock.lock().unwrap_or_else(|Error| Error.into_inner());
 
 		let GlobalExtension = "test-clear-sync-keys.global";
+
 		let WorkSpaceExtension = "test-clear-sync-keys.workspace";
 
 		SyncKeys().Insert(

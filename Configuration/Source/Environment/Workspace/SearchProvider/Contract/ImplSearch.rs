@@ -120,7 +120,7 @@ impl Search::Trait for MountainEnvironment {
 		// entry - this is the only mechanism that can stop the
 		// synchronous parallel walk mid-flight (task aborts only land at
 		// await points).
-		let CancelFlag:Option<Arc<std::sync::atomic::AtomicBool>> =
+		let CancelFlag:Option<Cancellation> =
 			Options.search_id.and_then(|ID| {
 				self.ApplicationState
 					.Feature
@@ -225,9 +225,7 @@ impl Search::Trait for MountainEnvironment {
 
 		match tokio::task::spawn_blocking(move || {
 			for FolderPath in Folders {
-				if CancelFlag.as_ref().is_some_and(|F| {
-					F.load(std::sync::atomic::Ordering::Relaxed)
-				}) {
+				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
 					break;
 				}
 
@@ -280,9 +278,10 @@ impl Search::Trait for MountainEnvironment {
 							Box::new(move |EntryResult| {
 								// Cancelled via search:cancel - stop all walker
 								// threads.
-								if CancelFlag.as_ref().is_some_and(|F| {
-									F.load(std::sync::atomic::Ordering::Relaxed)
-								}) {
+								if CancelFlag
+									.as_ref()
+									.is_some_and(|F| F.Is_Cancelled())
+								{
 									return ignore::WalkState::Quit;
 								}
 
@@ -431,6 +430,7 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+use Hosted::Time::Cancellation;
 use async_trait::async_trait;
 use bbtree::unsync::BBTreeMap;
 use globset::{Glob, GlobMatcher};

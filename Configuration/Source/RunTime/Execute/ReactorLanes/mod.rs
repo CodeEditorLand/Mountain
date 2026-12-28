@@ -22,8 +22,9 @@
 //!   tasks of that class may run at once. Tokio schedules all continuations;
 //!   this module is not a work-stealing scheduler and never reorders polls.
 //! - This directory is a thin Mountain adapter: `Lane::Enum` maps Echo and
-//!   Common priorities to `Hosted::Execution::Lane::Enum`; `Capacity`, `Handle`,
-//!   `Global`, `InLane`, `Metrics` and `Submit` delegate to the one owner.
+//!   Common priorities to `Hosted::Execution::Lane::Enum`; `Capacity`,
+//!   `Handle`, `Global`, `InLane`, `Metrics` and `Submit` delegate to the one
+//!   owner.
 //!
 //! ## Limits
 //!

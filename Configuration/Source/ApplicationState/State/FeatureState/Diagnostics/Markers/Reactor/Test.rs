@@ -7,10 +7,4 @@ mod DefaultOutsideRuntime;
 mod CustomDocumentAndStatusBarOperations;
 
 #[cfg(test)]
-mod ProviderHandleCounter;
-
-#[cfg(test)]
-mod SCMProviderGroupResourceOperations;
-
-#[cfg(test)]
 mod ConcurrentUpdatesSurvive;

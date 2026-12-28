@@ -15,8 +15,8 @@
 //!   MergeValues, MergeSettingsTrees, RemoveDottedValue,
 //!   NormalizeSettingsTree}`, `Loading::Language::{LanguageValueFor,
 //!   LanguageIdentifiersFor}` and
-//!   `ProcessManagement::InitializationData::Configuration::{
-//!   OverrideIdentifiers, ConfigurationModelOf}`.
+//!   `Environment::Workspace::ConfigurationProvider::Runtime::{
+//!   OverrideIdentifiers, ModelOf}`.
 //!
 //! ## Limits
 //!
@@ -33,8 +33,12 @@
 use Reactor::Conformance::{Check, Suite};
 use serde_json::{Map, Value, json};
 
-use crate::{
-	Environment::Workspace::ConfigurationProvider::Loading::{
+use crate::Environment::{
+	ConfigurationProvider::Runtime::{
+		ModelOf as ConfigurationModelOf,
+		OverrideIdentifiers,
+	},
+	Workspace::ConfigurationProvider::Loading::{
 		Language::{LanguageIdentifiersFor, LanguageValueFor},
 		Merge::{
 			MergeChanges,
@@ -43,10 +47,6 @@ use crate::{
 			NormalizeSettingsTree,
 			RemoveDottedValue,
 		},
-	},
-	ProcessManagement::InitializationData::Configuration::{
-		ConfigurationModelOf,
-		OverrideIdentifiers,
 	},
 };
 use super::Check::Fn as Verify;

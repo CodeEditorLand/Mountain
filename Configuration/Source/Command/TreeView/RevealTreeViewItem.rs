@@ -40,11 +40,16 @@ pub async fn RevealTreeViewItem(
 ) -> Result<Value, String> {
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainCommandProgress,
+
 		"revealing item '{}' in view '{}'",
+
 		ItemHandle,
+
 		ViewID;
 		"command" => "tree-view.reveal",
+
 		"itemHandle" => &ItemHandle,
+
 		"viewID" => &ViewID
 	);
 
@@ -71,10 +76,14 @@ pub async fn RevealTreeViewItem(
 
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainCommandTreeViewRevealFailed,
+
 				"{}",
+
 				ErrorMessage;
 				"command" => "tree-view.reveal",
+
 				"error" => &ErrorMessage,
+
 				"viewID" => &ViewID
 			);
 

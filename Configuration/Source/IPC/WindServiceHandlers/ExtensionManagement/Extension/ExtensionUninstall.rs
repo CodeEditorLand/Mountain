@@ -54,6 +54,7 @@ pub async fn Fn(
 
 			otel_span!(
 				Common::Generated::TelemetrySchema::Event::ExtensionsUninstallNoopMissingID.Id(),
+
 				OTelStart
 			);
 
@@ -209,9 +210,12 @@ pub async fn Fn(
 
 	otel_span!(
 		Common::Generated::TelemetrySchema::Event::ExtensionsUninstallOK.Id(),
+
 		OTelStart,
+
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::ExtensionIdentifier,
+
 			Identifier.as_str()
 		)]
 	);

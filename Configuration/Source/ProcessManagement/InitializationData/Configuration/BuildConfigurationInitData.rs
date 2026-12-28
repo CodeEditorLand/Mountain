@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Merged>, <User>, <Workspace>, <Folders>) -> Value`: builds the
-//!   vanilla `IConfigurationInitData` payload from raw settings maps.
+//!   vanilla `IConfigurationInitData` payload from raw settings maps, using
+//!   `Runtime::ModelOf::Fn` for each vanilla `ConfigurationModel`.
 //! - Emits the six vanilla scopes (`defaults`, `policy`, `application`,
 //!   `userLocal`, `userRemote`, `workspace`), `folders` pairs and
 //!   `configurationScopes`.
@@ -28,19 +29,24 @@ pub(crate) fn Fn(
 	let FoldersWire:Vec<Value> = Folders
 		.iter()
 		.map(|(URI, Settings)| {
-			json!([URI, super::ConfigurationModelOf::Fn(Settings)])
+			json!([
+				URI,
+				crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(
+					Settings
+				)
+			])
 		})
 		.collect();
 
 	json!({
 		"application": Empty(),
 		"configurationScopes": [],
-		"defaults": super::ConfigurationModelOf::Fn(Merged),
+		"defaults": crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(Merged),
 		"folders": FoldersWire,
 		"policy": Empty(),
-		"userLocal": super::ConfigurationModelOf::Fn(User),
+		"userLocal": crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(User),
 		"userRemote": Empty(),
-		"workspace": super::ConfigurationModelOf::Fn(Workspace),
+		"workspace": crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(Workspace),
 	})
 }
 

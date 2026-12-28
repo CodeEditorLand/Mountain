@@ -277,6 +277,7 @@ pub async fn Fn(
 
 	let EnvironmentDescriptor = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::EnvironmentDescriptor::Resolve::Fn(
 		ApplicationHandle,
+
 		&ScanPaths,
 	)
 	.map_err(|Error| {

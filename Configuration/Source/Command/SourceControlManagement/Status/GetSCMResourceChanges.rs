@@ -3,23 +3,18 @@
 //! ## Contract
 //!
 //! - `GetSCMResourceChanges(State, ProviderIdentifier) -> Result<Value,
-//!   String>`: scans `SourceControlManagementResources` across groups and
-//!   returns `{ resources: [...] }` with every resource whose `ProviderHandle`
-//!   equals the parsed identifier.
-//! - `MUST` parse `ProviderIdentifier` as `u32`, defaulting to `0` on failure.
-//! - Never returns `Err` (mechanism: the scan result is discarded with `let
-//!   _`).
+//!   String>`: returns `{ resources: [...] }`. The stock renderer
+//!   `MainThreadSCM` owns provider resources, so Mountain keeps no mirror and
+//!   the array is empty.
+//! - Never returns `Err`.
 //!
 //! ## Limits
 //!
-//! - A non-numeric identifier is treated as handle `0`; a provider whose handle
-//!   is `0` may then match.
-//! - No matches yields an empty `resources` array.
-//! - Does not read provider or group tables; only the resources table.
+//! - Always returns an empty `resources` array.
 
 #[command]
-/// Returns every resource whose `ProviderHandle` matches
-/// `ProviderIdentifier`; never returns `Err`.
+/// Returns an empty resource list (the stock renderer owns SCM resources);
+/// never returns `Err`.
 pub async fn GetSCMResourceChanges(
 	State:State<'_, Arc<ApplicationState>>,
 
@@ -31,41 +26,9 @@ pub async fn GetSCMResourceChanges(
 		ProviderIdentifier
 	);
 
-	let provider_handle_u32 = ProviderIdentifier.parse::<u32>().unwrap_or(0);
+	let _ = State;
 
-	let mut ProviderResources = Vec::new();
-
-	#[cfg(not(feature = "ReactorDiagnostics"))]
-	let _ = State
-		.Feature
-		.Markers
-		.SourceControlManagementResources
-		.scan::<u64, ()>(.., |_, group_resources| {
-			for vec_resources in group_resources.values() {
-				for r in vec_resources {
-					if r.ProviderHandle == provider_handle_u32 {
-						ProviderResources.push(r.clone());
-					}
-				}
-			}
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-	#[cfg(feature = "ReactorDiagnostics")]
-	State.Feature.Markers.Handle.Resources(|Resources| {
-		for group_resources in Resources.values() {
-			for vec_resources in group_resources.values() {
-				for r in vec_resources {
-					if r.ProviderHandle == provider_handle_u32 {
-						ProviderResources.push(r.clone());
-					}
-				}
-			}
-		}
-	});
-
-	Ok(json!({ "resources": ProviderResources }))
+	Ok(json!({ "resources": [] }))
 }
 
 use std::sync::Arc;

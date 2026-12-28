@@ -32,4 +32,4 @@ fn OverrideIdentifiersMatchesVanillaPattern() {
 	assert_eq!(OverrideIdentifiers::Fn(""), None);
 }
 
-use crate::ProcessManagement::InitializationData::Configuration::OverrideIdentifiers;
+use crate::Environment::ConfigurationProvider::Runtime::OverrideIdentifiers;

@@ -66,7 +66,9 @@ pub fn Fn<R:Runtime>(
 				.map_err(|Error| {
 					Hosted::Diagnostic_Log!(
 						Hosted::Diagnostic::Code::MountainIPCDispatchFailed,
+
 						"[applyEdit] Sky did not answer ({:?})",
+
 						Error
 					);
 

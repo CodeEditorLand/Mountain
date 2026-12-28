@@ -30,11 +30,13 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 						.get("uri")
 						.and_then(serde_json::Value::as_str)
 						.unwrap_or("")
+
 						!= URI.as_str()
 				});
 
 				Workspaces.insert(
 					0,
+
 					serde_json::json!({
 						"label": Folder.GetDisplayName(),
 						"uri": URI,
@@ -46,6 +48,7 @@ pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
 
 			Current.insert(
 				"workspaces".into(),
+
 				serde_json::Value::Array(Workspaces),
 			);
 		},

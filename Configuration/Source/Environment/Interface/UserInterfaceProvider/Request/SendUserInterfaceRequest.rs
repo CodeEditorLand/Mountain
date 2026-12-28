@@ -1,11 +1,17 @@
 //! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Request::SendUserInterfaceRequest: leaf
 
-/// Sends a UI request to the Sky (Tauri) frontend and waits for a response.
+/// Sends a Mountain-origin UI request to the Sky (Tauri) frontend and waits for
+/// a response.
 ///
 /// Used by the `UserInterfaceProvider` trait methods (`ShowMessage`,
 /// `ShowQuickPick`, `ShowInputBox`) and by effect creators (`applyEdit`,
 /// `showTextDocument`, `Task.Execute`, etc.) that need a blocking UI
 /// interaction rather than a fire-and-forget emit.
+///
+/// Every frame emitted here is stamped `Origin::Mountain`: the stock renderer
+/// owns raw ext-host UI frames directly over the native reply relay, so a
+/// request that reaches Sky through this helper is a Mountain-origin effect
+/// that Sky owns end to end and answers with the real user/stock result.
 ///
 /// Generates a UUID request identifier, stores a `tokio::sync::oneshot::Sender`
 /// in `ApplicationState.UI.PendingUserInterfaceRequest`, emits the event with
@@ -31,16 +37,15 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 		Environment,
 		EventName,
 		Payload,
-		Common::IPC::Origin::Origin::ExtHost,
+		Common::IPC::Origin::Origin::Mountain,
 	)
 	.await
 }
 
 /// Sends a UI request to Sky carrying an explicit typed `OriginValue` stamp.
 ///
-/// Every existing `Fn` caller is an extension-host UI request (`ExtHost`).
-/// Mountain-initiated relays (for example the awaited command relay) call
-/// this directly so Sky can tell their frames apart from ext-host round trips.
+/// Callers that must be distinguished from Mountain-origin UI requests pass an
+/// explicit `OriginValue`; the awaited command relay uses `Mountain` too.
 pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 	Environment:&MountainEnvironment,
 

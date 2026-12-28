@@ -13,16 +13,14 @@ pub struct Snapshot {
 	/// Active text-search task abort handles, keyed by search id.
 	pub ActiveSearches:BTreeMap<u64, AbortHandle>,
 
-	/// Cooperative cancellation flags, keyed by search id.
-	pub SearchCancellationFlags:BTreeMap<u64, Arc<AtomicBool>>,
+	/// Cooperative cancellation scopes, keyed by search id.
+	pub SearchCancellationFlags:BTreeMap<u64, Cancellation>,
 
 	/// Next search identifier to mint (starts at 1).
 	pub SearchIDCounter:u64,
 }
 
-use std::{
-	collections::BTreeMap,
-	sync::{Arc, atomic::AtomicBool},
-};
+use std::collections::BTreeMap;
 
 use tokio::task::AbortHandle;
+use Hosted::Time::Cancellation;

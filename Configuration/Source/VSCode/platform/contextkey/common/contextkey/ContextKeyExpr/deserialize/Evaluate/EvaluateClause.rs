@@ -4,6 +4,7 @@
 /// guarded item (`false`), matching VS Code's behaviour for invalid
 /// expressions; an absent clause activates it (`true`).
 pub(crate) fn Fn(Clause:Option<&str>, Context:&Value) -> bool {
+
 	match Clause {
 		None => true,
 

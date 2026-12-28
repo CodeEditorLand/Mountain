@@ -17,12 +17,12 @@
 //!   (`request_index`); anything else is counted as `stale`, recorded in the
 //!   ledger and emitted as `OutcomeLabel::Stale` without touching any flight.
 //! - A prepare completion for an install flight (`Reply::Prepared`) is either
-//!   discarded as `Cancelled` when `cancel_requested` was set first, or
-//!   transitions the same flight to `Committing` by admitting the
-//!   non-cancellable commit operation (no timeout, detached handle, same
-//!   `Work::commit`). The prepare request key is removed from the index before
-//!   the commit key is inserted, so a late prepare completion can never commit
-//!   after cancellation.
+//!   discarded as `Cancelled` when the flight's cancellation scope was
+//!   cancelled first, or transitions the same flight to `Committing` by
+//!   admitting the non-cancellable commit operation (no timeout, detached
+//!   handle, same `Work::commit`). The prepare request key is removed from the
+//!   index before the commit key is inserted, so a late prepare completion can
+//!   never commit after cancellation.
 //! - A commit completion is applied only while its request key is current; once
 //!   a commit has started the flight cannot be cancelled (`Runtime::Cancel`
 //!   reports `CancelOutcome::Commit_In_Progress`), so a successful blocking
@@ -127,8 +127,9 @@ pub(crate) struct Flight {
 	/// One-shot replies for every caller awaiting this flight.
 	pub(crate) waiters:Vec<oneshot::Sender<Outcome>>,
 
-	/// Cancellation requested while the prepare stage was live; blocks commit.
-	pub(crate) cancel_requested:bool,
+	/// Cancellation scope cancelled while the prepare stage was live; blocks
+	/// commit. One `Hosted::Time::Scope` handle, not a private bool.
+	pub(crate) Cancelled:Hosted::Time::Cancellation,
 
 	/// Duplicate callers coalesced onto this flight after the first.
 	pub(crate) coalesced:u64,
@@ -148,7 +149,7 @@ impl Flight {
 
 			waiters:vec![waiter],
 
-			cancel_requested:false,
+			Cancelled:Hosted::Time::Cancellation::New(),
 
 			coalesced:0,
 		}
@@ -167,7 +168,7 @@ impl Flight {
 
 			coalesced:self.coalesced,
 
-			cancel_requested:self.cancel_requested,
+			cancel_requested:self.Cancelled.Is_Cancelled(),
 		}
 	}
 }
@@ -477,7 +478,7 @@ impl Coordinator {
 
 			match completion.outcome {
 				OperationOutcome::Completed(reply) => {
-					if flight.cancel_requested
+					if flight.Cancelled.Is_Cancelled()
 						&& flight.stage == Stage::Preparing
 					{
 						// Cancellation won the race before the commit stage
@@ -542,7 +543,7 @@ impl Coordinator {
 				},
 
 				OperationOutcome::Failed(failure) => {
-					if flight.cancel_requested
+					if flight.Cancelled.Is_Cancelled()
 						&& flight.stage == Stage::Preparing
 					{
 						Decision::Finalize(Outcome::Cancelled)

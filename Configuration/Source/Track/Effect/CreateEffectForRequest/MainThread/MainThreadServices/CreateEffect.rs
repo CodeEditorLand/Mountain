@@ -224,15 +224,12 @@ pub fn Fn<R:Runtime>(
 						"features": Features,
 					});
 
-					if let Err(Error) = run_time
-						.Environment
-						.ApplicationHandle
-						.emit(
+					if let Err(Error) =
+						run_time.Environment.ApplicationHandle.emit(
 							Common::IPC::SkyEvent::Enum::TunnelProviderChanged
 								.AsStr(),
 							Payload,
-						)
-					{
+						) {
 						dev_log!(
 							"tunnel",
 							"warn: [MainThreadServices] sky://tunnel/\
@@ -1250,6 +1247,7 @@ pub fn Fn<R:Runtime>(
 				let BundlePath =
 					Common::Localization::Resolver::Localization_Localized_Bundle_Path(
 						&LocationPath,
+
 						Language,
 					);
 
@@ -1535,13 +1533,17 @@ pub fn Fn<R:Runtime>(
 
 				crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::TelemetryPublicLog.Id(),
+
 					&[
 						(
 							Common::Generated::TelemetrySchema::OTelAttributes::EventName,
+
 							EventName.as_str()
 						),
+
 						(
 							Common::Generated::TelemetrySchema::OTelAttributes::TelemetrySource,
+
 							"extensionHost"
 						),
 					]

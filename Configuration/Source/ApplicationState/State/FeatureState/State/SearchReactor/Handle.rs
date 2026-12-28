@@ -1,11 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Handle: Handle
 
-use std::sync::{Arc, atomic::AtomicBool};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+use Hosted::Time::Cancellation;
 use tokio::{
 	sync::{Mutex as AsyncMutex, OnceCell, oneshot},
 	task::AbortHandle,
@@ -81,10 +82,10 @@ impl Handle {
 		Arc::clone(&*Snapshot)
 	}
 
-	/// Returns the cooperative cancellation flag registered for `id`, when one
-	/// is present. The walker polls the returned flag; the actor keeps owning
-	/// the map entry and flips the same flag on `Cancel`.
-	pub fn CancellationFlag(&self, id:u64) -> Option<Arc<AtomicBool>> {
+	/// Returns the cooperative cancellation scope registered for `id`, when
+	/// one is present. The walker polls the returned handle; the actor keeps
+	/// owning the map entry and cancels the same scope on `Cancel`.
+	pub fn CancellationFlag(&self, id:u64) -> Option<Cancellation> {
 		self.Read(|Snapshot| Snapshot.SearchCancellationFlags.get(&id).cloned())
 	}
 
@@ -109,7 +110,7 @@ impl Handle {
 
 	/// Publishes the cooperative cancellation flag for `id` through the owning
 	/// actor.
-	pub async fn RegisterFlag(&self, id:u64, flag:Arc<AtomicBool>) {
+	pub async fn RegisterFlag(&self, id:u64, flag:Cancellation) {
 		let _ = self
 			.Dispatch(|reply| Command::RegisterFlag { id, flag, reply })
 			.await;

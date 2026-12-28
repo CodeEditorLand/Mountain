@@ -32,6 +32,12 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 	let Loaded = match Store.Load() {
 		Ok(Loaded) => Loaded,
 
+		Err(Hosted::Persistence::Error::Error::FileSystemIO { .. }) => {
+			// Match the previous read path: an unreadable file is treated as
+			// having no dynamic entries; the file is left untouched.
+			return Some(Vec::new());
+		},
+
 		Err(Error) => {
 			dev_log!(
 				"keybinding",

@@ -1,19 +1,9 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::IsScheme: fn
 
-/// Whether `Value` is a valid RFC 3986 URI scheme name: an ASCII letter
-/// followed by letters, digits, `+`, `-` or `.`.
+/// Whether `Value` is a valid RFC 3986 URI scheme name; delegates to
+/// `Common::URI::Scheme::Validate::SchemeSyntax`.
 pub(crate) fn Fn(Value:&str) -> bool {
-	let mut Chars = Value.chars();
-
-	match Chars.next() {
-		Some(First) if First.is_ascii_alphabetic() => {},
-
-		_ => return false,
-	}
-
-	Chars.all(|Each| {
-		Each.is_ascii_alphanumeric() || matches!(Each, '+' | '-' | '.')
-	})
+	Common::URI::Scheme::Validate::SchemeSyntax(Value)
 }
 
 use std::{

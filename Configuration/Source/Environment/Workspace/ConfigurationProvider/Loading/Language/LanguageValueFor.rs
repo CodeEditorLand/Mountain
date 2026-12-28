@@ -47,12 +47,14 @@ use crate::{
 		MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 		WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO,
 	},
-	Environment::Utility,
+	Environment::{
+		ConfigurationProvider::Runtime::Lookup::DottedMap as LookupDottedMap,
+		Utility,
+	},
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
 use super::{
 	super::Merge::MergeValues::Fn as MergeValues,
-	LookupDottedMap::Fn as LookupDottedMap,
 	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,
 };

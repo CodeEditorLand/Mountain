@@ -37,6 +37,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[UI] [Tray] Initializing system tray...";
 		"step" => "tray-initializing"
 	);
@@ -45,9 +46,12 @@ pub fn Fn(
 		Err(Error) => {
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainLifecycleTrayEnableFailed,
+
 				"[UI] [Tray] Failed to enable tray: {}",
+
 				Error;
 				"component" => "tray",
+
 				"error" => Error
 			);
 		},
@@ -60,6 +64,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Lifecycle] [Commands] Registering native commands...";
 		"step" => "commands-registering"
 	);
@@ -80,9 +85,12 @@ pub fn Fn(
 		Err(e) => {
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainLifecycleCommandRegisterFailed,
+
 				"[Lifecycle] [Commands] Failed to register commands: {}",
+
 				e;
 				"component" => "commands",
+
 				"error" => e
 			);
 		},
@@ -92,6 +100,7 @@ pub fn Fn(
 
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Lifecycle] [Commands] Native commands registered.";
 		"step" => "commands-registered"
 	);
@@ -101,6 +110,7 @@ pub fn Fn(
 	// -------------------------------------------------------------------------
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainLifecycleStartupTrace,
+
 		"[Lifecycle] [IPC] Initializing Mountain IPC Server...";
 		"step" => "ipc-server-initializing"
 	);
@@ -109,9 +119,12 @@ pub fn Fn(
 		Err(e) => {
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainLifecycleIPCServerRegisterFailed,
+
 				"[Lifecycle] [IPC] Failed to register IPC server: {}",
+
 				e;
 				"component" => "ipc-server",
+
 				"error" => e
 			);
 		},

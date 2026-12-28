@@ -4,9 +4,8 @@
 //!
 //! - `Interactive` 64, `Normal` 128, `Background` 32: default permit counts for
 //!   the three lanes, re-exported from `Hosted::Execution::Capacity`.
-//! - `Base(Lane)` returns the compiled default for a Mountain lane;
-//!   `Fn(Lane)` returns the configured override or that default through the one
-//!   owner.
+//! - `Base(Lane)` returns the compiled default for a Mountain lane; `Fn(Lane)`
+//!   returns the configured override or that default through the one owner.
 //! - `LAND_REACTOR_LANES_INTERACTIVE_CAPACITY`,
 //!   `LAND_REACTOR_LANES_NORMAL_CAPACITY` and
 //!   `LAND_REACTOR_LANES_BACKGROUND_CAPACITY` are read once by the owner's

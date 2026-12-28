@@ -48,12 +48,6 @@ impl Default for Struct {
 
 			OutputChannels:Default::default(),
 
-			#[cfg(not(feature = "ReactorDiagnostics"))]
-			SCMHandleCounter:Arc::new(AtomicU32::new(1)),
-
-			#[cfg(feature = "ReactorDiagnostics")]
-			SCMHandleCounter:super::SCMHandleCounter::Handle::Handle::new(),
-
 			#[cfg(not(feature = "ReactorSearch"))]
 			SearchCancellationFlags:Arc::new(BBTreeMap::new()),
 
@@ -73,10 +67,7 @@ impl Default for Struct {
 	}
 }
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicU32, AtomicU64, Ordering as AtomicOrdering},
-};
+use std::sync::{Arc, atomic::AtomicU64};
 
 use bbtree::BBTreeMap;
 use tokio::sync::watch;

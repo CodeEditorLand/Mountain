@@ -6,10 +6,11 @@
 //!   string from slot 0 and the payload from slot 1 (defaulting to `Null`),
 //!   waits up to 5 s for `cocoon-main` to connect, then sends a request with a
 //!   30 s reply timeout.
-//! - MUST bind the admitted IPC request's cooperative cancel token to the
+//! - MUST bind the admitted IPC request's cooperative cancellation scope to the
 //!   in-flight gRPC call: when the call arrived through a correlated invoke
-//!   (`IPC::Cancellation::Scoped`), a Sky/Wind `Cancel` envelope flips the
-//!   token, a watcher task mirrors it into a `watch` signal, and
+//!   (`IPC::Cancellation::Scoped`), a Sky/Wind `Cancel` envelope cancels the
+//!   shared `Hosted::Time::Scope` handle, a watcher task awaits that
+//!   cancellation and mirrors it into a `watch` signal, and
 //!   `Vine::Client::Dispatch::SendRequest::Cancellable::Fn` races the call
 //!   against that signal and sends `CancelOperation` for the request id instead
 //!   of waiting for the 30 s reply timeout. An uncorrelated call keeps the
@@ -29,24 +30,13 @@
 //!   `IPC::Cancellation::State::CurrentRequest` task-local at handler entry.
 //!   Outside a correlated invoke (direct router tests, gRPC paths) there is no
 //!   token and the call is not cancellable.
-//! - The IPC token is an `AtomicBool`, not a `watch` channel, so a watcher task
-//!   polls it every `CANCEL_POLL_MILLIS` while the call is in flight and exits
-//!   when the token flips or the call settles.
-
-/// Poll interval used to mirror the atomic IPC cancel token into a watch
-/// signal.
-const CANCEL_POLL_MILLIS:u64 = 5;
-
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
+//! - The IPC handle is the shared `Hosted::Time::Scope`, not a private
+//!   `AtomicBool`: the watcher awaits `Cancellation::Cancelled()` (no poll
+//!   interval) and exits when the call settles and drops the watch receiver.
 
 use serde_json::Value;
 use tokio::sync::watch;
+use Hosted::Time::Cancellation;
 
 use crate::IPC::Cancellation::State::CurrentRequest;
 
@@ -54,7 +44,7 @@ use crate::IPC::Cancellation::State::CurrentRequest;
 ///
 /// Returns `None` outside a correlated invoke or when the in-flight entry has
 /// already been removed.
-fn CurrentCancelToken() -> Option<Arc<AtomicBool>> {
+fn CurrentCancelToken() -> Option<Cancellation> {
 	CurrentRequest::Const
 		.try_with(|(ID, Registry)| {
 			Registry.read(ID.as_str(), |_, Entry| Entry.Cancelled.clone())
@@ -63,13 +53,14 @@ fn CurrentCancelToken() -> Option<Arc<AtomicBool>> {
 		.flatten()
 }
 
-/// Builds a `watch` cancel signal mirroring `Token`.
+/// Builds a `watch` cancel signal mirroring the shared cancellation scope.
 ///
-/// An already-flipped token yields a receiver that observes `true`
-/// immediately; otherwise a watcher task copies the flip into the channel
-/// until it happens or the receiver is dropped.
-fn CancelSignal(Token:Arc<AtomicBool>) -> watch::Receiver<bool> {
-	let Cancelled = Token.load(Ordering::Acquire);
+/// An already-cancelled scope yields a receiver that observes `true`
+/// immediately; otherwise a watcher task awaits the scope's cancellation and
+/// copies it into the channel, exiting when the call settles and drops the
+/// receiver (so the watcher never keeps the scope alive after settlement).
+fn CancelSignal(Token:Cancellation) -> watch::Receiver<bool> {
+	let Cancelled = Token.Is_Cancelled();
 
 	let (Sender, Receiver) = watch::channel(Cancelled);
 
@@ -78,24 +69,14 @@ fn CancelSignal(Token:Arc<AtomicBool>) -> watch::Receiver<bool> {
 	}
 
 	tokio::spawn(async move {
-		let mut Interval =
-			tokio::time::interval(Duration::from_millis(CANCEL_POLL_MILLIS));
+		tokio::select! {
+			biased;
 
-		Interval
-			.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-
-		loop {
-			Interval.tick().await;
-
-			if Token.load(Ordering::Acquire) {
+			() = Token.Cancelled() => {
 				let _ = Sender.send(true);
+			},
 
-				return;
-			}
-
-			if Sender.is_closed() {
-				return;
-			}
+			() = Sender.closed() => {},
 		}
 	});
 
@@ -166,23 +147,29 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 #[cfg(test)]
 mod Test {
+	use std::{sync::Arc, time::Duration};
+
 	/// A token that is already flipped yields a cancelled watch signal.
 	#[test]
 	fn AlreadyCancelledTokenYieldsCancelledSignal() {
-		assert!(*CancelSignal(Arc::new(AtomicBool::new(true))).borrow());
+		let Token = Cancellation::New();
+
+		assert!(Token.Cancel());
+
+		assert!(*CancelSignal(Token).borrow());
 	}
 
 	/// Flipping the atomic token after the signal is built reaches the watch
 	/// receiver.
 	#[tokio::test]
 	async fn FlippedTokenReachesWatchSignal() {
-		let Token = Arc::new(AtomicBool::new(false));
+		let Token = Cancellation::New();
 
 		let mut Signal = CancelSignal(Token.clone());
 
 		assert!(!*Signal.borrow());
 
-		Token.store(true, Ordering::Release);
+		assert!(Token.Cancel());
 
 		let Changed =
 			tokio::time::timeout(Duration::from_secs(1), Signal.changed())
@@ -206,7 +193,7 @@ mod Test {
 	/// the `Cancel` envelope flips.
 	#[tokio::test]
 	async fn CurrentCancelTokenReadsRegistryEntry() {
-		let Token = Arc::new(AtomicBool::new(false));
+		let Token = Cancellation::New();
 
 		let Registry:crate::IPC::Cancellation::State::Registry::Type =
 			Arc::new(bbtree::BBTreeMap::new());
@@ -230,15 +217,18 @@ mod Test {
 			},
 		);
 
-		assert!(Arc::ptr_eq(
-			&CurrentRequest::Const
-				.scope(("wind-1".to_string(), Registry), async {
-					CurrentCancelToken()
-				})
-				.await
-				.expect("correlated invoke must expose its cancel token"),
-			&Token
-		));
+		let Read = CurrentRequest::Const
+			.scope(("wind-1".to_string(), Registry), async {
+				CurrentCancelToken()
+			})
+			.await
+			.expect("correlated invoke must expose its cancel token");
+
+		assert!(!Read.Is_Cancelled());
+
+		assert!(Token.Cancel());
+
+		assert!(Read.Is_Cancelled());
 	}
 
 	use super::*;

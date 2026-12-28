@@ -80,11 +80,16 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	) {
 		Hosted::Diagnostic_Log!(
 			Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://output/append",
+
 			Error;
 			"channel" => "sky://output/append",
+
 			"error" => Error,
+
 			"target" => "main"
 		);
 	}
@@ -147,11 +152,16 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	) {
 		Hosted::Diagnostic_Log!(
 			Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://output/append",
+
 			Error;
 			"channel" => "sky://output/append",
+
 			"error" => Error,
+
 			"target" => "main"
 		);
 	}

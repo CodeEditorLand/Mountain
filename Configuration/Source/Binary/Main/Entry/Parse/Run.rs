@@ -379,9 +379,9 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// -------------------------------------------------------------------------
 	#[cfg(feature = "ReactorRuntime")]
 	{
-		tauri::async_runtime::set(
-			Hosted::Execution::Runtime::Tauri_Handle_Of(&Runtime),
-		);
+		tauri::async_runtime::set(Hosted::Execution::Runtime::Tauri_Handle_Of(
+			&Runtime,
+		));
 
 		dev_log!(
 			"lifecycle",

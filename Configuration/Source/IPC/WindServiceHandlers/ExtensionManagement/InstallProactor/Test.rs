@@ -676,7 +676,7 @@ fn completed_prepare_is_discarded_when_cancelled_before_commit() {
 
 		flight.stage = Stage::Preparing;
 
-		flight.cancel_requested = true;
+		assert!(flight.Cancelled.Cancel());
 
 		coordinator.request_index.insert(request, key.clone());
 

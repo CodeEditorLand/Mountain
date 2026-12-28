@@ -54,7 +54,7 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 	) {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
-			if let Some(Detail) = DegradedDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+			if let Some(Detail) = Hosted::Execution::Recovery::Outcome::Describe(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 					Channel.to_string(),
 
 					Method.to_string(),
@@ -97,41 +97,22 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 	}
 }
 
-#[cfg(feature = "ReactorBestEffort")]
-use ::Reactor::BestEffort::Outcome;
-
-/// Describe a non-accepted best-effort notification outcome, or `None` when
-/// the proactor accepted it (`Queued`/`Delivered`).
-#[cfg(feature = "ReactorBestEffort")]
-fn DegradedDetail(Submitted:&Outcome<()>) -> Option<String> {
-	match Submitted {
-		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
-
-		Other => {
-			Some(format!(
-				"{} (kind={})",
-				Other.detail().unwrap_or("notification not accepted"),
-				Other.kind()
-			))
-		},
-	}
-}
-
 use super::Struct;
 
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Reactor::BestEffort::Outcome;
+	use Hosted::Execution::Recovery::Outcome::Describe;
 
-	use super::{DegradedDetail, Struct};
+	use super::Struct;
 
 	#[test]
 	fn queued_notification_is_accepted_and_degraded_outcome_is_described() {
-		assert!(DegradedDetail(&Outcome::queued(())).is_none());
+		assert!(Describe(&Outcome::queued(())).is_none());
 
-		assert!(DegradedDetail(&Outcome::delivered(())).is_none());
+		assert!(Describe(&Outcome::delivered(())).is_none());
 
-		let Detail = DegradedDetail(&Outcome::degraded(
+		let Detail = Describe(&Outcome::degraded(
 			(),
 			"no Tokio runtime; notification not scheduled",
 		))

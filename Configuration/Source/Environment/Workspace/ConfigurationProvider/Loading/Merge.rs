@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge: category router
 
-pub mod ApplySettingsWrite;
-
 pub mod InsertDottedEntry;
 
 pub mod MergeChanges;

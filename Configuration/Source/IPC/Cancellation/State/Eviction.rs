@@ -118,7 +118,7 @@ pub(in crate::IPC::Cancellation) fn Evict(
 	let mut Candidates:Vec<Candidate> = Vec::new();
 
 	let _ = Registry.scan::<String, ()>(.., |Key, Entry| {
-		let Cancelled = Entry.Cancelled.load(Ordering::Relaxed);
+		let Cancelled = Entry.Cancelled.Is_Cancelled();
 
 		let Age = Now.saturating_duration_since(Entry.AdmittedAt);
 
@@ -595,12 +595,13 @@ mod Test {
 		sync::{
 			Arc,
 			Mutex,
-			atomic::{AtomicBool, AtomicUsize, Ordering},
+			atomic::{AtomicUsize, Ordering},
 		},
 		time::{Duration, Instant},
 	};
 
 	use bbtree::BBTreeMap;
+	use Hosted::Time::Cancellation;
 
 	use super::{
 		super::{InFlight, InflightLimit, Registry, Target},
@@ -622,7 +623,7 @@ mod Test {
 
 			Channel:"wind".to_string(),
 
-			Cancelled:Arc::new(AtomicBool::new(Cancelled)),
+			Cancelled:Token(Cancelled),
 
 			Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
 
@@ -630,6 +631,17 @@ mod Test {
 
 			AdmittedAt,
 		}
+	}
+
+	/// One cooperative token, cancelled when `Cancelled` is true.
+	fn Token(Cancelled:bool) -> Cancellation {
+		let Token = Cancellation::New();
+
+		if Cancelled {
+			let _ = Token.Cancel();
+		}
+
+		Token
 	}
 
 	/// Stale entries (a set token or an age beyond `StaleAfter`) are reclaimed
@@ -679,12 +691,13 @@ mod Test {
 		}
 
 		for Key in ["wind-live-1", "wind-live-2", "wind-live-3"] {
+			let Token = Registry
+				.read(Key, |_, Each| Each.Cancelled.clone())
+				.expect("live entry must stay registered");
+
 			assert!(
-				!Registry
-					.read(Key, |_, Each| Each.Cancelled.clone())
-					.expect("live entry must stay registered")
-					.load(Ordering::SeqCst),
-				"eviction must not flip live token for {Key}"
+				!Token.Is_Cancelled(),
+				"eviction must not cancel live token for {Key}"
 			);
 		}
 
@@ -724,13 +737,13 @@ mod Test {
 
 		let Count = Arc::new(AtomicUsize::new(0));
 
-		let OldestToken = Arc::new(AtomicBool::new(false));
+		let OldestToken = Cancellation::New();
 
 		assert!(
 			Registry
 				.insert(
 					"wind-oldest".to_string(),
-					(|Command:&str, Token:Arc<AtomicBool>, Sequence:u64| {
+					(|Command:&str, Token:Cancellation, Sequence:u64| {
 						InFlight::Struct {
 							Command:Command.to_string(),
 
@@ -776,19 +789,18 @@ mod Test {
 
 		assert!(!Registry.contains_key("wind-oldest"));
 
-		assert!(!OldestToken.load(Ordering::SeqCst));
+		assert!(!OldestToken.Is_Cancelled());
 
 		for Sequence in [2u64, 3u64] {
 			let Key = format!("wind-live-{Sequence}");
 
 			assert!(Registry.contains_key(&Key));
 
-			assert!(
-				!Registry
-					.read(&Key, |_, Each| Each.Cancelled.clone())
-					.expect("newer live entry stays registered")
-					.load(Ordering::SeqCst)
-			);
+			let Token = Registry
+				.read(&Key, |_, Each| Each.Cancelled.clone())
+				.expect("newer live entry stays registered");
+
+			assert!(!Token.Is_Cancelled());
 		}
 
 		assert_eq!(Count.load(Ordering::SeqCst), 2);

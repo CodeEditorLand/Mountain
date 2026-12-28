@@ -42,7 +42,6 @@
 //!   `Handler::Legacy::Auth::GetAuthenticationSession`,
 //!   `Handler::Legacy::Debug`, `Handler::Legacy::FileSystem::Stat`,
 //!   `Handler::Legacy::Output`,
-//!   `Handler::Legacy::SCM::{RegisterSCMProvider,UpdateSCMGroup}`,
 //!   `Handler::Legacy::Task::{ExecuteTask,TerminateTask}`,
 //!   `Handler::Legacy::Terminal::{AcceptTerminalClosed,AcceptTerminalOpened,
 //!   AcceptTerminalProcessData,AcceptTerminalProcessID}`,

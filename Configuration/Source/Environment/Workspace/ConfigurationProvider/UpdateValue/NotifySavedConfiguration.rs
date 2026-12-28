@@ -3,15 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>, <PreviousText>, <TargetArgument>)`: after a successful
-//!   write/rename of the user `settings.json`, computes the dotted keys whose
-//!   values differ between `PreviousText` and the current file and hands them
-//!   to the shared `PublishConfigurationChange::ReloadAndPublish` pipeline
-//!   (clears the settings parse cache, re-merges the live configuration, emits
+//!   write/rename of the user `settings.json`, parses the previous and current
+//!   text and asks `Runtime::ChangedKeys::Fn` for the sorted dotted keys whose
+//!   values differ, then hands them to the shared
+//!   `PublishConfigurationChange::ReloadAndPublish` pipeline (clears the
+//!   settings parse cache, re-merges the live configuration, emits
 //!   `sky://configuration/changed` and sends Cocoon `configuration.changed`
 //!   with the full snapshot and changed keys) so the extension host fires
-//!   `onDidChangeConfiguration` (the CSS language server re-reads `css.lint.*`
-//!   and republishes diagnostics with the new severity). Whole-file writes,
-//!   renames and buffered descriptor saves all end here.
+//!   `onDidChangeConfiguration`.
 //! - Returns without notifying when the target text is unchanged, no key
 //!   changed, or the re-merge fails.
 //!
@@ -45,87 +44,34 @@ pub(crate) async fn Fn(
 		return;
 	}
 
-	let Old = KeysOf(PreviousText);
+	let Old = Parse(PreviousText);
 
-	let New = KeysOf(&CurrentText);
+	let New = Parse(&CurrentText);
 
-	let mut Keys:Vec<String> = New
-		.keys()
-		.filter(|Key| Old.get(*Key) != New.get(*Key))
-		.cloned()
-		.collect();
-
-	for Key in Old.keys() {
-		if !New.contains_key(Key) {
-			Keys.push(Key.clone());
-		}
-	}
+	let Keys = super::super::Runtime::ChangedKeys::Fn(&Old, &New);
 
 	if Keys.is_empty() {
 		return;
 	}
 
-	Keys.sort();
-
-	Keys.dedup();
-
 	// Saved-file mutations share the one notification pipeline with provider
 	// writes so whole-file, rename and buffered descriptor saves cannot drift.
 	super::PublishConfigurationChange::ReloadAndPublish(
 		Environment,
-		Keys,
-		json!([]),
+		super::super::Runtime::Change::Change::FromKeys(Keys),
 	)
 	.await;
 }
 
-/// Flattens one JSONC document into dotted leaf key -> serialized value.
-fn KeysOf(Text:&str) -> BTreeMap<String, String> {
+/// Parses one settings document, stripping JSONC comments first; malformed
+/// text yields `Null` so the key diff treats it as an empty document.
+fn Parse(Text:&str) -> Value {
 	let Clean =
 		crate::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC::Fn(
 			Text,
 		);
 
-	let Parsed:Value = serde_json::from_str(&Clean).unwrap_or(Value::Null);
-
-	let mut Out = BTreeMap::new();
-
-	if Parsed.is_object() {
-		Flatten(&Parsed, "", &mut Out);
-	}
-
-	Out
+	serde_json::from_str(&Clean).unwrap_or(Value::Null)
 }
 
-/// Inserts every leaf of `Value` under its dotted path.
-fn Flatten(Value:&Value, Prefix:&str, Out:&mut BTreeMap<String, String>) {
-	match Value {
-		Value::Object(Map) => {
-			if Map.is_empty() && !Prefix.is_empty() {
-				Out.insert(Prefix.to_string(), "{}".to_string());
-
-				return;
-			}
-
-			for (Key, Each) in Map {
-				let Next = if Prefix.is_empty() {
-					Key.clone()
-				} else {
-					format!("{}.{}", Prefix, Key)
-				};
-
-				Flatten(Each, &Next, Out);
-			}
-		},
-
-		Other => {
-			if !Prefix.is_empty() {
-				Out.insert(Prefix.to_string(), Other.to_string());
-			}
-		},
-	}
-}
-
-use std::collections::BTreeMap;
-
-use serde_json::{Value, json};
+use serde_json::Value;

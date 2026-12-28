@@ -1,21 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::ValidScheme: leaf
 
-/// Returns whether `Scheme` has valid URI-scheme syntax.
+/// Returns whether `Scheme` has valid URI-scheme syntax; delegates to
+/// `Common::URI::Scheme::Validate::SchemeSyntax`.
 pub(crate) fn Fn(Scheme:&str) -> bool {
-	let mut Characters = Scheme.chars();
-
-	let Some(First) = Characters.next() else {
-		return false;
-	};
-
-	if !First.is_ascii_alphabetic() {
-		return false;
-	}
-
-	Characters.all(|Character| {
-		Character.is_ascii_alphanumeric()
-			|| matches!(Character, '+' | '-' | '.')
-	})
+	Common::URI::Scheme::Validate::SchemeSyntax(Scheme)
 }
 
 use std::collections::HashMap;

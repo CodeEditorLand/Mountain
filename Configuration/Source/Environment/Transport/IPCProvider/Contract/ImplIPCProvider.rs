@@ -16,71 +16,48 @@ impl IPC::Provider::Trait for MountainEnvironment {
 		{
 			let Start = crate::IPC::DevLog::NowNano::Fn();
 
-			let (Outcome, Answer) =
-				match super::super::ReactorBestEffort::Submit::Fn(
-					SideCarIdentifier.clone(),
-					Method.clone(),
-					Parameters,
+			let Submitted = super::super::ReactorBestEffort::Submit::Fn(
+				SideCarIdentifier.clone(),
+				Method.clone(),
+				Parameters,
+			);
+
+			let Outcome =
+				Hosted::Execution::Recovery::Outcome::Label(Submitted.kind());
+
+			let Answer =
+				match Hosted::Execution::Recovery::Outcome::Failure_Detail(
+					&Submitted,
+					"notification submission failed",
 				) {
-					::Reactor::BestEffort::Outcome::Queued { .. }
-					| ::Reactor::BestEffort::Outcome::Delivered { .. } => ("accepted", Ok(())),
-
-					::Reactor::BestEffort::Outcome::Degraded {
-						fallback,
-						..
-					} => {
-						(
-							"degraded",
-							Err(Error_Common::Enum::IPCError {
-								Description:fallback,
-							}),
-						)
+					Some(Description) => {
+						Err(Error_Common::Enum::IPCError { Description })
 					},
 
-					::Reactor::BestEffort::Outcome::Dropped { reason } => {
-						(
-							"dropped",
-							Err(Error_Common::Enum::IPCError {
-								Description:reason,
-							}),
-						)
-					},
-
-					::Reactor::BestEffort::Outcome::Skipped { reason } => {
-						(
-							"skipped",
-							Err(Error_Common::Enum::IPCError {
-								Description:reason,
-							}),
-						)
-					},
-
-					::Reactor::BestEffort::Outcome::Failed {
-						error, ..
-					} => {
-						(
-							"error",
-							Err(Error_Common::Enum::IPCError {
-								Description:error,
-							}),
-						)
-					},
+					None => Ok(()),
 				};
 
 			crate::otel_span!(
 				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.Id(),
+
 				Start,
+
 				&[
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+
 						SideCarIdentifier.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::Method,
+
 						Method.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+
 						Outcome
 					),
 				]
@@ -139,18 +116,25 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.Id(),
+
 				Start,
+
 				&[
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+
 						SideCarIdentifier.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::Method,
+
 						Method.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+
 						Outcome
 					),
 				]
@@ -183,33 +167,16 @@ impl IPC::Provider::Trait for MountainEnvironment {
 					Parameters,
 				);
 
-				if !matches!(
-					&Submitted,
-					::Reactor::BestEffort::Outcome::Queued { .. }
-						| ::Reactor::BestEffort::Outcome::Delivered { .. }
-				) {
-					Outcome = match Submitted.kind() {
-						::Reactor::BestEffort::OutcomeKind::Degraded => {
-							"degraded"
-						},
+				if let Some(Description) =
+					Hosted::Execution::Recovery::Outcome::Failure_Detail(
+						&Submitted,
+						"notification batch submission failed",
+					) {
+					Outcome = Hosted::Execution::Recovery::Outcome::Label(
+						Submitted.kind(),
+					);
 
-						::Reactor::BestEffort::OutcomeKind::Dropped => {
-							"dropped"
-						},
-
-						::Reactor::BestEffort::OutcomeKind::Skipped => {
-							"skipped"
-						},
-
-						_ => "error",
-					};
-
-					Answer = Err(Error_Common::Enum::IPCError {
-						Description:Submitted
-							.detail()
-							.unwrap_or("notification batch submission failed")
-							.to_string(),
-					});
+					Answer = Err(Error_Common::Enum::IPCError { Description });
 
 					break;
 				}
@@ -217,14 +184,19 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.Id(),
+
 				Start,
+
 				&[
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+
 						SideCarIdentifier.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+
 						Outcome
 					),
 				]
@@ -293,14 +265,19 @@ impl IPC::Provider::Trait for MountainEnvironment {
 
 			crate::otel_span!(
 				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.Id(),
+
 				Start,
+
 				&[
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::SideCar,
+
 						SideCarIdentifier.as_str()
 					),
+
 					(
 						Common::Generated::TelemetrySchema::OTelAttributes::Outcome,
+
 						Outcome
 					),
 				]

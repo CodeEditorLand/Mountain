@@ -67,10 +67,7 @@ pub(crate) async fn route(
 
 						match Flag {
 							Some(Flag) => {
-								Flag.store(
-									true,
-									std::sync::atomic::Ordering::Relaxed,
-								);
+								let _ = Flag.Cancel();
 							},
 
 							None => {},

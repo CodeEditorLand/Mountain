@@ -1350,22 +1350,5 @@ pub fn Notify_Best_Effort(
 pub fn Notify_Detail(
 	Submitted:&Reactor::BestEffort::Outcome<()>,
 ) -> Option<String> {
-	use Reactor::BestEffort::Outcome as BestEffortOutcome;
-
-	match Submitted {
-		BestEffortOutcome::Delivered { .. }
-		| BestEffortOutcome::Queued { .. } => None,
-
-		Other => {
-			let Detail = Other.detail().unwrap_or("notification not accepted");
-
-			let mut End = Detail.len().min(160);
-
-			while End > 0 && !Detail.is_char_boundary(End) {
-				End -= 1;
-			}
-
-			Some(format!("{} (kind={})", &Detail[..End], Other.kind()))
-		},
-	}
+	Hosted::Execution::Recovery::Outcome::Describe_Bounded(Submitted, 160)
 }

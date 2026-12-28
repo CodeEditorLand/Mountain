@@ -3,14 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn<R:Runtime>(&AppHandle<R>, &str, Value) -> Result<MappedEffect,
-//!   String>`: delegates to the 29 domain modules in priority order.
+//!   String>`: delegates to the 28 domain modules in priority order.
 //! - `Shim` MUST be tried first as the only declining domain; the remaining
 //!   order is `FileSystem`, `Configuration`, `TreeView`, `Commands`,
 //!   `Terminal`, `Diagnostics`, `Documents`, `FileWatcher`, `Keybinding`,
 //!   `LanguageFeatures`, `Languages`, `Search`, `Storage`, `StatusBar`,
-//!   `UserInterface`, `WindowUI`, `Webview`, `Debug`, `Workspace`,
-//!   `Secrets`, `Clipboard`, `NativeHost`, `Git`, `Task`, `Authentication`,
-//!   `MainThread`.
+//!   `UserInterface`, `WindowUI`, `Webview`, `Debug`, `Workspace`, `Secrets`,
+//!   `Clipboard`, `NativeHost`, `Git`, `Task`, `Authentication`, `MainThread`.
 //! - `MUST` treat `Try!` `None` as "matched method but did not return a
 //!   handler" and `TryDeclining!` `None` as "not mine", continuing the chain.
 //! - Refuses a claimed method with no handler with `Err` naming the method and

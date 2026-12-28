@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Environment>, <Keys>, <Overrides>)`: sends the full
-//!   `IConfigurationInitData` plus vanilla `IConfigurationChange` to Cocoon as
-//!   the `configuration.changed` Vine notification.
+//! - `Fn(<Environment>, <Change>)`: sends the full `IConfigurationInitData`
+//!   plus the typed vanilla `IConfigurationChange` (`Change::Payload`) to
+//!   Cocoon as the `configuration.changed` Vine notification.
 //! - With `ReactorBestEffort` off it awaits
 //!   `Vine::Client::Dispatch::SendNotification::Fn` and logs and swallows send
 //!   failures (the original path).
@@ -17,24 +17,18 @@
 //!
 //! - Does not await delivery confirmation or retry.
 
-/// Sends the full `IConfigurationInitData` plus vanilla
+/// Sends the full `IConfigurationInitData` plus the typed vanilla
 /// `IConfigurationChange` to Cocoon as the `configuration.changed` Vine
 /// notification.
-pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
-
-	Keys:Vec<String>,
-
-	Overrides:Value,
-) {
+pub(crate) async fn Fn(Environment:&MountainEnvironment, Change:Change) {
 	let Parameters = json!({
-		"change": { "keys": Keys, "overrides": Overrides },
+		"change": Change.Payload(),
 		"configuration": super::ConstructConfigurationInitializationData::Fn(Environment),
 	});
 
 	#[cfg(feature = "ReactorBestEffort")]
 	{
-		if let Some(Detail) = DegradedDetail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
+		if let Some(Detail) = Hosted::Execution::Recovery::Outcome::Describe(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 				"cocoon-main".to_string(),
 
 				"configuration.changed".to_string(),
@@ -74,43 +68,28 @@ pub(crate) async fn Fn(
 	}
 }
 
-#[cfg(feature = "ReactorBestEffort")]
-use ::Reactor::BestEffort::Outcome;
+use serde_json::json;
 
-/// Describe a non-accepted best-effort notification outcome, or `None` when
-/// the proactor accepted it (`Queued`/`Delivered`).
-#[cfg(feature = "ReactorBestEffort")]
-fn DegradedDetail(Submitted:&Outcome<()>) -> Option<String> {
-	match Submitted {
-		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
-
-		Other => {
-			Some(format!(
-				"{} (kind={})",
-				Other.detail().unwrap_or("notification not accepted"),
-				Other.kind()
-			))
-		},
-	}
-}
-
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::{
+	Environment::{
+		ConfigurationProvider::Runtime::Change::Change,
+		MountainEnvironment::MountainEnvironment,
+	},
+	dev_log,
+};
 
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Reactor::BestEffort::Outcome;
-
-	use super::DegradedDetail;
+	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	#[test]
 	fn queued_notification_is_accepted_and_degraded_outcome_is_described() {
-		assert!(DegradedDetail(&Outcome::queued(())).is_none());
+		assert!(Describe(&Outcome::queued(())).is_none());
 
-		assert!(DegradedDetail(&Outcome::delivered(())).is_none());
+		assert!(Describe(&Outcome::delivered(())).is_none());
 
-		let Detail = DegradedDetail(&Outcome::degraded(
+		let Detail = Describe(&Outcome::degraded(
 			(),
 			"no Tokio runtime; notification not scheduled",
 		))

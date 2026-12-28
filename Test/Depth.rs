@@ -123,11 +123,10 @@
 //!   non-path dialog results; and
 //!   `Air/Updates/UpdateManager.rs` verifies Ed25519 signatures fail-closed.
 //! - `SCM_Terminal_Search_FileSystem_FileWatcher_Git_Are_Wired`: source gate
-//!   over the Track `SCM`/`Terminal`/`Search`/`FileSystem`/`FileWatcher`/`Git`
-//!   domains, their Environment providers and the Wind service handlers: SCM
-//!   provider/group/input-box/quick-diff/history/commands arms and provider
-//!   helpers, `scm:getSourceControls` delegating to
-//!   `SourceControlManagement::Provider::Trait::GetSourceControls`, terminal
+//!   over the Track `Terminal`/`Search`/`FileSystem`/`FileWatcher`/`Git`
+//!   domains, their Environment providers and the Wind service handlers: SCM is
+//!   stock-renderer owned (`MainThreadSCM`), so no Mountain SCM mirror arms or
+//!   provider state remain; terminal
 //!   create/send/dispose/resize/process/profile/link/completion/quick-fix/
 //!   environment-collection arms with PTY/profile/shell integration,
 //!   `findFiles`/`findTextInFiles`/`Search.TextSearch`/result batches plus

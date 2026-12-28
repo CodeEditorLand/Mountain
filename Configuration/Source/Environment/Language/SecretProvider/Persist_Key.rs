@@ -30,7 +30,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 
 	if let Err(Error) = Store.Modify(|Entries| {
 		let mut Map_Entries:serde_json::Map<String, Value> =
-			std::mem::take(Entries).into_iter().collect();
+			std::mem::take(&mut *Entries).into_iter().collect();
 
 		if let Some(Array) = Map_Entries
 			.entry(ExtensionIdentifier.to_string())

@@ -125,7 +125,9 @@ function parseArgs(argv) {
 		else if (a === "--profile") {
 			const value = need(i++, a);
 			if (!["default", "isolated"].includes(value)) {
-				console.error("functional-smoke: --profile must be default or isolated");
+				console.error(
+					"functional-smoke: --profile must be default or isolated",
+				);
 				process.exit(3);
 			}
 			o.profile = value;
@@ -234,7 +236,10 @@ function resolvePrettierExtension(extensionsDirectory) {
 		};
 		try {
 			const manifest = JSON.parse(
-				fs.readFileSync(path.join(candidate.directory, "package.json"), "utf8"),
+				fs.readFileSync(
+					path.join(candidate.directory, "package.json"),
+					"utf8",
+				),
 			);
 			candidate.manifestName = manifest?.name ?? null;
 			candidate.manifestPublisher = manifest?.publisher ?? null;
@@ -256,9 +261,13 @@ function resolvePrettierExtension(extensionsDirectory) {
 	result.multipleValid = result.valid.length > 1;
 	if (result.valid.length > 0) {
 		result.selected = [...result.valid].sort((left, right) =>
-			String(right.version ?? "").localeCompare(String(left.version ?? ""), undefined, {
-				numeric: true,
-			}),
+			String(right.version ?? "").localeCompare(
+				String(left.version ?? ""),
+				undefined,
+				{
+					numeric: true,
+				},
+			),
 		)[0];
 		result.present = true;
 	}
@@ -271,8 +280,7 @@ function effectivePrettierMode() {
 }
 function prettierExtensionDirectory() {
 	return (
-		opts.extensionRoot ||
-		path.join(os.homedir(), ".fiddee", "extensions")
+		opts.extensionRoot || path.join(os.homedir(), ".fiddee", "extensions")
 	);
 }
 function evaluatePrettierExpectation() {
@@ -316,7 +324,9 @@ function evaluatePrettierStatusGate(summary, expectPrettier) {
 	const problems = [];
 	const expected = expectPrettier ? 1 : 0;
 	if (items.length !== expected) {
-		problems.push(`prettierStatusItems=${items.length}(expected ${expected})`);
+		problems.push(
+			`prettierStatusItems=${items.length}(expected ${expected})`,
+		);
 	}
 	for (const duplicate of summary?.duplicateAriaLabels || []) {
 		problems.push(`duplicateStatusbarAriaLabel:${duplicate.value}`);
@@ -329,8 +339,12 @@ function evaluatePrettierStatusGate(summary, expectPrettier) {
 	}
 	if (expectPrettier && first) {
 		const id = String(first.id ?? "");
-		const text = String(first.text ?? "").replace(/\s+/g, " ").trim();
-		const aria = String(first.ariaLabel ?? "").replace(/\s+/g, " ").trim();
+		const text = String(first.text ?? "")
+			.replace(/\s+/g, " ")
+			.trim();
+		const aria = String(first.ariaLabel ?? "")
+			.replace(/\s+/g, " ")
+			.trim();
 		const codiconClasses = Array.isArray(first.codiconClasses)
 			? first.codiconClasses.map(String)
 			: [];
@@ -1139,16 +1153,14 @@ function pfQuickState() {
 		display: w ? getComputedStyle(w).display : null,
 		input: input ? input.value : null,
 		placeholder: input ? input.getAttribute("placeholder") : null,
-		rows: rows
-			.slice(0, 15)
-			.map((e) => ({
-				keys: [...e.querySelectorAll(".monaco-keybinding")].map((k) =>
-					k.textContent.trim(),
-				),
-				label:
-					e.getAttribute("aria-label") ||
-					e.textContent.replace(/\s+/g, " ").trim().slice(0, 120),
-			})),
+		rows: rows.slice(0, 15).map((e) => ({
+			keys: [...e.querySelectorAll(".monaco-keybinding")].map((k) =>
+				k.textContent.trim(),
+			),
+			label:
+				e.getAttribute("aria-label") ||
+				e.textContent.replace(/\s+/g, " ").trim().slice(0, 120),
+		})),
 		visible:
 			!!w &&
 			getComputedStyle(w).display !== "none" &&
@@ -1481,7 +1493,10 @@ function pfToastState(marker) {
 				t.getAttribute("role") ||
 				t.querySelector("[role]")?.getAttribute("role") ||
 				null,
-			text: (t.textContent || "").replace(/\s+/g, " ").trim().slice(0, 200),
+			text: (t.textContent || "")
+				.replace(/\s+/g, " ")
+				.trim()
+				.slice(0, 200),
 			visible: b.width > 0 && b.height > 0,
 		};
 	});
@@ -1650,39 +1665,39 @@ function pfStatusbarContract() {
 		".monaco-workbench .part.statusbar, .statusbar",
 	);
 	const barRect = bar ? bar.getBoundingClientRect() : null;
-	const items = [...document.querySelectorAll(".statusbar-item")].map(
-		(e) => {
-			const r = e.getBoundingClientRect();
-			const cs = getComputedStyle(e);
-			return {
-				ariaLabel: e.getAttribute("aria-label"),
-				codiconClasses: [...e.querySelectorAll(".codicon")].flatMap(
-					(icon) => [...(icon.classList || [])],
-				),
-				codicon: !!e.querySelector(".codicon"),
-				command:
-					e.getAttribute("data-command") ||
-					e.querySelector("[data-command]")?.getAttribute("data-command") ||
-					null,
-				id: e.id || null,
-				rect: [r.x, r.y, r.width, r.height].map(Math.round),
-				role: e.getAttribute("role"),
-				text: (e.textContent || "").replace(/\s+/g, " ").trim(),
-				title: e.getAttribute("title"),
-				visible:
-					cs.display !== "none" &&
-					cs.visibility !== "hidden" &&
-					r.width > 0 &&
-					r.height > 0,
-			};
-		},
-	);
+	const items = [...document.querySelectorAll(".statusbar-item")].map((e) => {
+		const r = e.getBoundingClientRect();
+		const cs = getComputedStyle(e);
+		return {
+			ariaLabel: e.getAttribute("aria-label"),
+			codicon: !!e.querySelector(".codicon"),
+			codiconClasses: [...e.querySelectorAll(".codicon")].flatMap(
+				(icon) => [...(icon.classList || [])],
+			),
+			command:
+				e.getAttribute("data-command") ||
+				e
+					.querySelector("[data-command]")
+					?.getAttribute("data-command") ||
+				null,
+			id: e.id || null,
+			rect: [r.x, r.y, r.width, r.height].map(Math.round),
+			role: e.getAttribute("role"),
+			text: (e.textContent || "").replace(/\s+/g, " ").trim(),
+			title: e.getAttribute("title"),
+			visible:
+				cs.display !== "none" &&
+				cs.visibility !== "hidden" &&
+				r.width > 0 &&
+				r.height > 0,
+		};
+	});
 	const ids = items.map((i) => i.id).filter(Boolean);
 	const idCounts = {};
 	for (const id of ids) idCounts[id] = (idCounts[id] || 0) + 1;
 	const duplicateIds = Object.entries(idCounts)
 		.filter(([, n]) => n > 1)
-		.map(([id, count]) => ({ id, count }));
+		.map(([id, count]) => ({ count, id }));
 	const missingIdItems = items
 		.filter((i) => !i.id)
 		.map((i) => ({
@@ -1787,8 +1802,11 @@ function pfInstallDuplicateIdObserver() {
 	});
 	globalThis.__landSmokeIdObserverInstalled = true;
 	globalThis.__landSmokeIdObserver = observer;
-	scan(document.querySelector(".monaco-workbench") || document.body, "initial");
-	return { installed: true, initialRecords: records.length };
+	scan(
+		document.querySelector(".monaco-workbench") || document.body,
+		"initial",
+	);
+	return { initialRecords: records.length, installed: true };
 }
 function pfDomIdSnapshot() {
 	const root = document.querySelector(".monaco-workbench");
@@ -1898,7 +1916,8 @@ function pfScmServiceState() {
 	}
 	try {
 		const map = scm?._providers ?? scm?.providers ?? scm?.providerMap;
-		if (map instanceof Map) for (const k of map.keys()) handleKeys.push(String(k));
+		if (map instanceof Map)
+			for (const k of map.keys()) handleKeys.push(String(k));
 		else if (map && typeof map === "object")
 			for (const k of Object.keys(map)) handleKeys.push(k);
 	} catch {}
@@ -1918,65 +1937,62 @@ function pfScmServiceState() {
 }
 function pfScmTreeState() {
 	const view = document.querySelector(".scm-view");
-	const rows = [...document.querySelectorAll(".scm-view .monaco-list-row")].map(
-		(row) => {
-			const rect = row.getBoundingClientRect();
-			const resource = row.querySelector(".resource");
-			const labelEl =
-				row.querySelector(".label-name") ||
-				resource?.querySelector(".label-name");
-			const name = (labelEl?.textContent || "").trim();
-			const tooltip =
-				row.getAttribute("data-tooltip") ||
-				resource?.getAttribute("data-tooltip") ||
-				labelEl?.getAttribute("data-tooltip") ||
-				"";
-			const aria =
-				row.getAttribute("aria-label") ||
-				resource?.getAttribute("aria-label") ||
-				"";
-			const actions = [
-				...row.querySelectorAll(".actions .action-label, .action-label"),
-			].map((a) => {
-				const b = a.getBoundingClientRect();
-				return {
-					label: (
-						a.getAttribute("title") ||
-						a.getAttribute("aria-label") ||
-						""
-					).trim(),
-					visible: b.width > 0 && b.height > 0,
-					x: Math.round(b.left + b.width / 2),
-					y: Math.round(b.top + b.height / 2),
-				};
-			});
-			const labelRect = labelEl
-				? labelEl.getBoundingClientRect()
-				: rect;
-			const text = (row.textContent || "")
-				.replace(/\s+/g, " ")
-				.trim();
+	const rows = [
+		...document.querySelectorAll(".scm-view .monaco-list-row"),
+	].map((row) => {
+		const rect = row.getBoundingClientRect();
+		const resource = row.querySelector(".resource");
+		const labelEl =
+			row.querySelector(".label-name") ||
+			resource?.querySelector(".label-name");
+		const name = (labelEl?.textContent || "").trim();
+		const tooltip =
+			row.getAttribute("data-tooltip") ||
+			resource?.getAttribute("data-tooltip") ||
+			labelEl?.getAttribute("data-tooltip") ||
+			"";
+		const aria =
+			row.getAttribute("aria-label") ||
+			resource?.getAttribute("aria-label") ||
+			"";
+		const actions = [
+			...row.querySelectorAll(".actions .action-label, .action-label"),
+		].map((a) => {
+			const b = a.getBoundingClientRect();
 			return {
-				actions,
-				aria,
-				className: String(row.className || "").slice(0, 140),
-				hasResource: !!row.querySelector(".resource"),
-				groupLike:
-					/group/i.test(String(row.className || "")) ||
-					!!row.querySelector(".resource-group, .group, .scm-group") ||
-					/^(Changes|Staged Changes|Untracked Changes|Merge Changes|Incoming Changes|Outgoing Changes|Timeline|Graph)\b/.test(
-						text,
-					),
-				labelX: Math.round(labelRect.left + labelRect.width / 2),
-				labelY: Math.round(labelRect.top + labelRect.height / 2),
-				name,
-				rowId: row.id || null,
-				text: text.slice(0, 160),
-				tooltip,
-				visible: row.offsetParent !== null && rect.width > 0 && rect.height > 0,
+				label: (
+					a.getAttribute("title") ||
+					a.getAttribute("aria-label") ||
+					""
+				).trim(),
+				visible: b.width > 0 && b.height > 0,
+				x: Math.round(b.left + b.width / 2),
+				y: Math.round(b.top + b.height / 2),
 			};
-		},
-	);
+		});
+		const labelRect = labelEl ? labelEl.getBoundingClientRect() : rect;
+		const text = (row.textContent || "").replace(/\s+/g, " ").trim();
+		return {
+			actions,
+			aria,
+			className: String(row.className || "").slice(0, 140),
+			groupLike:
+				/group/i.test(String(row.className || "")) ||
+				!!row.querySelector(".resource-group, .group, .scm-group") ||
+				/^(Changes|Staged Changes|Untracked Changes|Merge Changes|Incoming Changes|Outgoing Changes|Timeline|Graph)\b/.test(
+					text,
+				),
+			hasResource: !!row.querySelector(".resource"),
+			labelX: Math.round(labelRect.left + labelRect.width / 2),
+			labelY: Math.round(labelRect.top + labelRect.height / 2),
+			name,
+			rowId: row.id || null,
+			text: text.slice(0, 160),
+			tooltip,
+			visible:
+				row.offsetParent !== null && rect.width > 0 && rect.height > 0,
+		};
+	});
 	const viewText = (view?.textContent || "").replace(/\s+/g, " ").trim();
 	return {
 		hasNoProvidersText: /No source control providers registered/i.test(
@@ -1996,6 +2012,21 @@ function pfScmTreeState() {
 		viewPresent: !!view,
 		viewTextSample: viewText.slice(0, 300),
 		viewVisible: !!view && view.offsetParent !== null,
+	};
+}
+function pfDiffEditorState() {
+	const diff = document.querySelector(".monaco-diff-editor");
+	const rect = diff ? diff.getBoundingClientRect() : null;
+	return {
+		modified: !!diff?.querySelector(".editor.modified .monaco-editor"),
+		original: !!diff?.querySelector(".editor.original .monaco-editor"),
+		present: !!diff,
+		visible:
+			!!diff &&
+			!!rect &&
+			rect.width > 0 &&
+			rect.height > 0 &&
+			diff.offsetParent !== null,
 	};
 }
 function pfSettingsState() {
@@ -2179,10 +2210,10 @@ function pfMarkersState() {
 		markers: markers.length,
 		readErr,
 		sample: markers.slice(0, 6),
-		uniqueMarkerCount: new Set(markerKeys).size,
 		squiggles: document.querySelectorAll(
 			".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning, .monaco-editor .squiggly-info",
 		).length,
+		uniqueMarkerCount: new Set(markerKeys).size,
 		uri: String(m.uri),
 	};
 }
@@ -2519,9 +2550,9 @@ function runGit(args) {
 		timeout: 20000,
 	});
 	return {
+		status: r.status,
 		stderr: String(r.stderr || "").trim(),
 		stdout: String(r.stdout || "").trim(),
-		status: r.status,
 	};
 }
 function gitStatusEntries() {
@@ -3346,11 +3377,11 @@ defineCheck(
 				builtinSample: builtin.slice(0, 15),
 				count: ex.json.count,
 				extensionIcons: (ex.json.extension_icons || []).length,
+				missingBuiltinIDs,
 				registeredCommandsCount: (ex.json.registered_commands || [])
 					.length,
 				scanPaths: scan,
 				scannedIDs: ids.length,
-				missingBuiltinIDs,
 			},
 			owner: "built-in extensions / packaging",
 			pass:
@@ -3427,11 +3458,11 @@ defineCheck(
 						null,
 					skip: prettierExpectation.skip,
 				},
-				scannedPrettier,
 				scannedNonBuiltin: userScanned
 					.slice(0, 10)
 					.map((x) => x.identifier?.value || x.identifier),
 				scannedNonBuiltinCount: userScanned.length,
+				scannedPrettier,
 				userDir,
 			},
 			note,
@@ -3485,7 +3516,6 @@ defineCheck(
 						)
 							.replace(/\s+/g, " ")
 							.slice(0, 120),
-						rows: rows.length,
 						rowLabels: rows
 							.map((e) =>
 								(
@@ -3497,6 +3527,7 @@ defineCheck(
 									.slice(0, 80),
 							)
 							.filter(Boolean),
+						rows: rows.length,
 						sample: rows
 							.slice(0, 8)
 							.map((e) =>
@@ -4542,16 +4573,14 @@ defineCheck(
 					offenders: evalFinal.offenders.slice(0, 8),
 					ok: restore.ok,
 				},
-				sampleItems: stateA.items
-					.slice(0, 4)
-					.map((i) => ({
-						ariaChecked: i.ariaChecked,
-						checkedClass: i.checkedClass,
-						label: i.label,
-						role: i.role,
-						tickElementCount: i.tickElementCount,
-						visibleTicks: i.visibleTicks,
-					})),
+				sampleItems: stateA.items.slice(0, 4).map((i) => ({
+					ariaChecked: i.ariaChecked,
+					checkedClass: i.checkedClass,
+					label: i.label,
+					role: i.role,
+					tickElementCount: i.tickElementCount,
+					visibleTicks: i.visibleTicks,
+				})),
 				tickCountingRule:
 					'only .menu-item-check spans inside each .action-item are counted; the item own checked class on <a class="action-menu-item checked"> is state, not a tick',
 				toggleAttempts: {
@@ -5167,8 +5196,8 @@ defineCheck(
 				const disk = fs.readFileSync(file, "utf8");
 				return {
 					dirty: st.dirty,
-					diskMarkerOccurrences: countTextOccurrences(disk, marker2),
 					diskHasMarker: disk.includes(marker2),
+					diskMarkerOccurrences: countTextOccurrences(disk, marker2),
 					diskMatchesModel: normText(disk) === normText(st.text),
 					diskTail: disk.slice(-80),
 				};
@@ -5734,14 +5763,13 @@ defineCheck(
 			500,
 		);
 		const first = waited.value || (await repl.evalFn(pfScmServiceState));
-		const distinct = (arr) =>
-			[
-				...new Set(
-					(arr || []).filter(
-						(v) => v !== null && v !== undefined && v !== "",
-					),
+		const distinct = (arr) => [
+			...new Set(
+				(arr || []).filter(
+					(v) => v !== null && v !== undefined && v !== "",
 				),
-			];
+			),
+		];
 		const ids = distinct(first.providerIds);
 		const roots = distinct(
 			(first.rootUris || []).map((u) => String(u).toLowerCase()),
@@ -5750,7 +5778,9 @@ defineCheck(
 		const problems = [];
 		if (!first.servicePresent) problems.push("scmServiceMissing");
 		if (!(first.repositoryCount === 1))
-			problems.push(`repositoryCount=${first.repositoryCount}(expected 1)`);
+			problems.push(
+				`repositoryCount=${first.repositoryCount}(expected 1)`,
+			);
 		if (!(first.providerCount === 1))
 			problems.push(`providerCount=${first.providerCount}(expected 1)`);
 		if (!(first.contextProviderCount === 1))
@@ -5758,9 +5788,13 @@ defineCheck(
 				`scm.providerCountContext=${first.contextProviderCount}(expected 1)`,
 			);
 		if (!(ids.length === 1))
-			problems.push(`distinctProviderIds=${ids.length}(${ids.join(",")})`);
+			problems.push(
+				`distinctProviderIds=${ids.length}(${ids.join(",")})`,
+			);
 		if (!(roots.length === 1))
-			problems.push(`distinctRootUris=${roots.length}(${roots.join(",")})`);
+			problems.push(
+				`distinctRootUris=${roots.length}(${roots.join(",")})`,
+			);
 		if (!(first.providerIds || []).every((id) => id !== null))
 			problems.push("providerIdMissing");
 		if (!(first.rootUris || []).every((u) => u))
@@ -5788,9 +5822,9 @@ defineCheck(
 			problems.push(
 				`replayEventsFailed:${String(replay.error).slice(0, 120)}`,
 			);
-		else if (replay.scmProviders !== 1)
+		else if (replay.scmProviders !== 0)
 			problems.push(
-				`replayScmProviders=${replay.scmProviders}(expected 1)`,
+				`replayScmProviders=${replay.scmProviders}(expected 0; stock MainThreadSCM owns providers)`,
 			);
 		await sleep(1500);
 		const third = await repl.evalFn(pfScmServiceState);
@@ -5803,8 +5837,9 @@ defineCheck(
 				.filter((id) => /^scm\d+$/i.test(id));
 			return {
 				ids,
-				providerRows: document.querySelectorAll(".scm-view .scm-provider")
-					.length,
+				providerRows: document.querySelectorAll(
+					".scm-view .scm-provider",
+				).length,
 			};
 		});
 		const orphanDomHandles = domHandles.ids.filter(
@@ -5820,7 +5855,7 @@ defineCheck(
 			);
 		return {
 			dependsOn: [
-				"SCM service registration (stock MainThreadSCM + Sky InstallSCM), git extension provider, sky:replay-events",
+				"SCM service registration (stock MainThreadSCM + git extension provider); Mountain keeps zero SCM replay providers",
 			],
 			evidence: {
 				distinctProviderIds: ids,
@@ -5883,14 +5918,21 @@ defineCheck(
 		const untrackedPath = path.join(S.scratchDir, untrackedName);
 		const stagedPath = path.join(S.scratchDir, stagedName);
 		try {
-			fs.writeFileSync(untrackedPath, `LAND_SMOKE_SCM_${STAMP}\n`, "utf8");
-			fs.writeFileSync(stagedPath, `LAND_SMOKE_SCM_STAGED_${STAMP}\n`, "utf8");
+			fs.writeFileSync(
+				untrackedPath,
+				`LAND_SMOKE_SCM_${STAMP}\n`,
+				"utf8",
+			);
+			fs.writeFileSync(
+				stagedPath,
+				`LAND_SMOKE_SCM_STAGED_${STAMP}\n`,
+				"utf8",
+			);
 			const add = runGit(["add", "--", stagedName]);
 			if (add.status !== 0)
 				throw new Error("git add failed: " + add.stderr);
 			const gt0 = gitStatusEntries();
-			if (!gt0.ok)
-				throw new Error("git status failed: " + gt0.error);
+			if (!gt0.ok) throw new Error("git status failed: " + gt0.error);
 			await repl.ui("workbench.view.scm", undefined, 12000);
 			const rowFor = (dom, name) =>
 				(dom.rows || []).find(
@@ -5962,13 +6004,8 @@ defineCheck(
 			}
 			const rowKeys = resourceRows
 				.filter((r) => r.name)
-				.map(
-					(r) =>
-						`${r.name}|${(r.tooltip || r.aria || "").trim()}`,
-				);
-			const dupRows = rowKeys.filter(
-				(k, i) => rowKeys.indexOf(k) !== i,
-			);
+				.map((r) => `${r.name}|${(r.tooltip || r.aria || "").trim()}`);
+			const dupRows = rowKeys.filter((k, i) => rowKeys.indexOf(k) !== i);
 			if (dupRows.length)
 				problems.push(
 					`duplicateResourceRows:${[...new Set(dupRows)]
@@ -6029,8 +6066,7 @@ defineCheck(
 			for (const key of actualRowIdentity)
 				actualRowCounts[key] = (actualRowCounts[key] || 0) + 1;
 			const missingRowIdentity = Object.keys(expectedRowCounts).filter(
-				(key) =>
-					(actualRowCounts[key] || 0) < expectedRowCounts[key],
+				(key) => (actualRowCounts[key] || 0) < expectedRowCounts[key],
 			);
 			const extraRowIdentity = Object.keys(actualRowCounts).filter(
 				(key) => actualRowCounts[key] > (expectedRowCounts[key] || 0),
@@ -6043,6 +6079,21 @@ defineCheck(
 				problems.push(
 					`domRowsExtraVsGitStatus:${extraRowIdentity.join(",")}`,
 				);
+			let diffOpened = false;
+			let diffState = null;
+			if (sRow) {
+				await clickAt(sRow.labelX, sRow.labelY);
+				const diff = await poll(
+					async () => cdp.evalFn(pfDiffEditorState),
+					(v) => v.present && v.visible && v.original && v.modified,
+					9000,
+					250,
+				);
+				diffOpened = diff.ok;
+				diffState = diff.value || (await cdp.evalFn(pfDiffEditorState));
+				if (!diffOpened) problems.push(`openDiffFailed:${stagedName}`);
+				await closeActiveViaCommand();
+			}
 			let editorOpened = false;
 			if (uRow) {
 				S.trackedURIs.set(
@@ -6052,7 +6103,8 @@ defineCheck(
 				await clickAt(uRow.labelX, uRow.labelY);
 				const opened = await waitForActiveFile(untrackedPath, 7000);
 				editorOpened = opened.ok;
-				if (!opened.ok) problems.push(`openEditorFailed:${untrackedName}`);
+				if (!opened.ok)
+					problems.push(`openEditorFailed:${untrackedName}`);
 			}
 			let stageAction = null;
 			let stageMoved = false;
@@ -6100,8 +6152,7 @@ defineCheck(
 					if (!stageMoved)
 						problems.push("stageActionDidNotMoveRowOrIndex");
 					tree =
-						staged.value?.dom ||
-						(await cdp.evalFn(pfScmTreeState));
+						staged.value?.dom || (await cdp.evalFn(pfScmTreeState));
 				}
 			}
 			let unstageMoved = null;
@@ -6143,9 +6194,7 @@ defineCheck(
 					);
 					unstageMoved = unstaged.ok;
 					if (!unstageMoved)
-						problems.push(
-							"unstageActionDidNotRestoreRowOrIndex",
-						);
+						problems.push("unstageActionDidNotRestoreRowOrIndex");
 				}
 			}
 			return {
@@ -6154,16 +6203,12 @@ defineCheck(
 				],
 				evidence: {
 					cachedAfterStage,
+					diffOpened,
+					diffState,
 					editorOpened,
 					fixture: { stagedName, untrackedName },
 					groundTruth: gt0.entries,
 					problems,
-					rowMultiset: {
-						actualRowCounts,
-						expectedRowCounts,
-						extraRowIdentity,
-						missingRowIdentity,
-					},
 					resourceRows: resourceRows.map((r) => ({
 						actions: (r.actions || []).map((a) => a.label),
 						name: r.name,
@@ -6172,6 +6217,12 @@ defineCheck(
 					rowCounts: {
 						resourceRows: resourceRows.length,
 						rows: tree.rows.length,
+					},
+					rowMultiset: {
+						actualRowCounts,
+						expectedRowCounts,
+						extraRowIdentity,
+						missingRowIdentity,
 					},
 					stageAction,
 					stageMoved,
@@ -6271,8 +6322,7 @@ defineCheck(
 		const markerEvidence = v.markerEvidence || null;
 		const markerOccurrencesExact = markerEvidence?.markerOccurrences === 2;
 		const freshPrompt = markerEvidence?.freshPromptAfterOutput === true;
-		const wrappersDelta =
-			(dom0.wrappers ?? 0) - (domBefore.wrappers ?? 0);
+		const wrappersDelta = (dom0.wrappers ?? 0) - (domBefore.wrappers ?? 0);
 		const xtermsDelta = (dom0.xterms ?? 0) - (domBefore.xterms ?? 0);
 		const domStableAfterOutput =
 			(v.dom?.wrappers ?? dom0.wrappers) === dom0.wrappers &&
@@ -6314,12 +6364,12 @@ defineCheck(
 				markerSeen: !!seen.ok,
 				markerWaitedMs: seen.waitedMs ?? null,
 				sendReply,
+				wrappersDelta,
 				xtermDom: {
 					panelClass: dom0.panelClass,
 					wrappers: dom0.wrappers,
 					xterms: dom0.xterms,
 				},
-				wrappersDelta,
 				xtermsDelta,
 			},
 			owner: "terminal / Sky-Mountain pty bridge",
@@ -6508,12 +6558,16 @@ defineCheck(
 		const mapLabels = (r.tasks || []).map((t) => t.label).filter(Boolean);
 		const duplicateLabelsOf = (values) => [
 			...new Set(
-				values.filter((value, index) => values.indexOf(value) !== index),
+				values.filter(
+					(value, index) => values.indexOf(value) !== index,
+				),
 			),
 		];
 		const apiDuplicates = duplicateLabelsOf(apiLabels);
 		const labels = [...new Set([...apiLabels, ...mapLabels])];
-		const missingDiskLabels = disk.filter((label) => !labels.includes(label));
+		const missingDiskLabels = disk.filter(
+			(label) => !labels.includes(label),
+		);
 		const extraLabels = apiLabels.filter((label) => !disk.includes(label));
 		const pass =
 			!r.timedOut &&
@@ -6527,8 +6581,8 @@ defineCheck(
 				"TaskService workspace task resolution (task system registration)",
 			],
 			evidence: {
-				apiLabels,
 				apiDuplicates,
+				apiLabels,
 				diskTaskLabels: disk,
 				extraLabels,
 				mapLabels,
@@ -6679,7 +6733,9 @@ defineCheck(
 			4000,
 			200,
 		);
-		const toastCountAtShow = Array.isArray(vis.value) ? vis.value.length : 0;
+		const toastCountAtShow = Array.isArray(vis.value)
+			? vis.value.length
+			: 0;
 		const firstToast = Array.isArray(vis.value) ? vis.value[0] : null;
 		const accessible =
 			!!firstToast &&
@@ -6728,9 +6784,9 @@ defineCheck(
 				dismissed,
 				marker,
 				shown,
+				toast: firstToast,
 				toastCountAtShow,
 				toastRect: vis.value?.[0]?.rect || null,
-				toast: firstToast,
 			},
 			pass:
 				shown.called &&
@@ -6825,15 +6881,13 @@ defineCheck(
 		);
 		const p = r.value || {};
 		const diagnosticsPassed =
-			results.find((x) => x.id === "lsp.diagnostics")?.status ===
-			"PASS";
+			results.find((x) => x.id === "lsp.diagnostics")?.status === "PASS";
 		const hasRealProblemsText =
 			typeof p.markers?.text === "string" &&
 			p.markers.text.trim().length > 0;
 		const hasProblemRows = (p.markers?.rows ?? 0) > 0;
 		const problemsContentOk =
-			hasRealProblemsText &&
-			(!diagnosticsPassed || hasProblemRows);
+			hasRealProblemsText && (!diagnosticsPassed || hasProblemRows);
 		if (!wasVisible) {
 			try {
 				await repl.ui("workbench.action.closePanel", undefined, 8000);
@@ -6924,7 +6978,8 @@ defineCheck(
 			if (it.id && !byId[it.id]) byId[it.id] = it;
 		for (const id of CORE_STATUS_IDS) {
 			const n = s.idCounts[id] || 0;
-			if (n !== 1) problems.push(`coreStatusIdCount:${id}=${n}(expected 1)`);
+			if (n !== 1)
+				problems.push(`coreStatusIdCount:${id}=${n}(expected 1)`);
 			const it = byId[id];
 			if (!it) continue;
 			if (!it.visible) problems.push(`coreStatusItemNotVisible:${id}`);
@@ -6982,7 +7037,6 @@ defineCheck(
 				expectPrettier,
 				mode: prettierExpectation.mode,
 				prettierCount,
-				prettierExtDir,
 				prettierExpectation: {
 					candidates: prettierExpectation.evidence.candidates,
 					failed: prettierExpectation.failed,
@@ -6991,6 +7045,7 @@ defineCheck(
 					selected: prettierExpectation.evidence.selected,
 					skip: prettierExpectation.skip,
 				},
+				prettierExtDir,
 				prettierGate,
 				prettierItems: s.prettierItems,
 				problems,
@@ -7018,7 +7073,8 @@ defineCheck(
 		const snap = await cdp.evalFn(pfDomIdSnapshot);
 		const problems = [];
 		if (!snap.rootFound) problems.push("workbenchRootMissing");
-		if (!snap.observerInstalled) problems.push("duplicateIdObserverNotInstalled");
+		if (!snap.observerInstalled)
+			problems.push("duplicateIdObserverNotInstalled");
 		for (const d of snap.duplicates || [])
 			problems.push(`duplicateDomId:${d.id}=${d.count}`);
 		for (const id of snap.duplicatePartIds || [])
@@ -7039,7 +7095,8 @@ defineCheck(
 				);
 		}
 		for (const [id, count] of Object.entries(snap.partCounts || {})) {
-			if (count > 1) problems.push(`workbenchPartDuplicate:${id}=${count}`);
+			if (count > 1)
+				problems.push(`workbenchPartDuplicate:${id}=${count}`);
 		}
 		return {
 			dependsOn: [
@@ -7060,7 +7117,9 @@ defineCheck(
 			pass: problems.length === 0,
 		};
 	},
-	{ owner: "workbench DOM / status bar / SCM / extension view contributions" },
+	{
+		owner: "workbench DOM / status bar / SCM / extension view contributions",
+	},
 );
 
 defineCheck(
@@ -7092,9 +7151,7 @@ defineCheck(
 			350,
 		);
 		const dlg = found.ok ? found.value.dialogs[0] : null;
-		const dialogCountAtShow = found.ok
-			? found.value.dialogs.length
-			: 0;
+		const dialogCountAtShow = found.ok ? found.value.dialogs.length : 0;
 		const click = dlg ? dialogHelper("click", title, 1) : null;
 		const ledger = await poll(
 			async () => repl.snap("alerts", 8000),
@@ -7225,8 +7282,8 @@ defineCheck(
 					? opts.expectProcessID
 					: null,
 				launchExecuted: false,
-				processID,
 				problems,
+				processID,
 			},
 			owner: "packaged verification harness",
 			pass: problems.length === 0,
@@ -7770,6 +7827,8 @@ async function main() {
 	};
 	const finishedAt = new Date().toISOString();
 	const report = {
+		binding:
+			results.find((r) => r.id === "package.binding")?.evidence ?? null,
 		cleanup: cleanupInfo,
 		console: cdp
 			? {
@@ -7815,8 +7874,6 @@ async function main() {
 			.filter((r) => r.status === "SKIP")
 			.map((r) => ({ id: r.id, note: r.note })),
 		startedAt,
-		binding:
-			results.find((r) => r.id === "package.binding")?.evidence ?? null,
 		target: {
 			cdp: cdp
 				? { port: opts.cdpPort, target: S.cdpTarget }

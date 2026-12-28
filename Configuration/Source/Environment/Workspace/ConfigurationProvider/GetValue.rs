@@ -34,9 +34,6 @@
 //! - A language block only overrides keys present at the requested section;
 //!   absent language values fall back to the base value.
 
-/// LookupDotted.
-pub mod LookupDotted;
-
 /// GetConfigurationValue.
 pub mod GetConfigurationValue;
 

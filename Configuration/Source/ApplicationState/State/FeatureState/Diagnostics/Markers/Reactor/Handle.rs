@@ -1,15 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::Reactor::Handle: Handle
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-use Common::{
-	SourceControlManagement::DTO::{Group, Provider, Resource},
-	StatusBar::DTO::Struct as StatusBarDTO,
-};
+use Common::StatusBar::DTO::Struct as StatusBarDTO;
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -43,8 +40,7 @@ pub struct Handle {
 }
 
 impl Handle {
-	/// Creates a handle whose snapshot is empty marker state: next SCM
-	/// provider handle 1, active provider 0.
+	/// Creates a handle whose snapshot is empty marker state.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
 	/// (for example from `MarkerState::default()` in synchronous tests). The
@@ -54,11 +50,6 @@ impl Handle {
 			Snapshot:Latest::new(Arc::new(Snapshot {
 				ActiveCustomDocuments:Default::default(),
 				ActiveStatusBarItems:Default::default(),
-				SourceControlManagementProviders:Default::default(),
-				SourceControlManagementGroups:Default::default(),
-				SourceControlManagementResources:Default::default(),
-				NextSourceControlManagementProviderHandle:1,
-				ActiveSourceControlManagementProvider:0,
 			})),
 
 			Actor:Arc::new(OnceCell::new()),
@@ -86,105 +77,6 @@ impl Handle {
 		let Snapshot = self.Snapshot.borrow();
 
 		Arc::clone(&*Snapshot)
-	}
-
-	/// Runs `Access` with the latest snapshot's provider for `handle`.
-	pub fn ReadProvider<R>(
-		&self,
-
-		handle:u64,
-
-		Access:impl FnOnce(&Provider::Struct) -> R,
-	) -> Option<R> {
-		self.Snapshot
-			.borrow()
-			.SourceControlManagementProviders
-			.get(&handle)
-			.map(|Provider| Access(Provider.as_ref()))
-	}
-
-	/// Runs `Access` with the latest snapshot's group map for `handle`.
-	pub fn ReadGroupMap<R>(
-		&self,
-
-		handle:u64,
-
-		Access:impl FnOnce(&HashMap<String, Group::Struct>) -> R,
-	) -> Option<R> {
-		self.Snapshot
-			.borrow()
-			.SourceControlManagementGroups
-			.get(&handle)
-			.map(|Groups| Access(Groups.as_ref()))
-	}
-
-	/// Runs `Access` with the latest snapshot's resource map for `handle`.
-	pub fn ReadResourceMap<R>(
-		&self,
-
-		handle:u64,
-
-		Access:impl FnOnce(&HashMap<String, Vec<Resource::Struct>>) -> R,
-	) -> Option<R> {
-		self.Snapshot
-			.borrow()
-			.SourceControlManagementResources
-			.get(&handle)
-			.map(|Resources| Access(Resources.as_ref()))
-	}
-
-	/// Runs `Access` with every provider in ascending handle order.
-	pub fn Providers<R>(
-		&self,
-
-		Access:impl FnOnce(
-			&std::collections::BTreeMap<u64, Arc<Provider::Struct>>,
-		) -> R,
-	) -> R {
-		let Snapshot = self.Snapshot.borrow();
-
-		Access(&Snapshot.SourceControlManagementProviders)
-	}
-
-	/// Runs `Access` with every provider's group map in ascending handle
-	/// order.
-	pub fn Groups<R>(
-		&self,
-
-		Access:impl FnOnce(
-			&std::collections::BTreeMap<
-				u64,
-				Arc<HashMap<String, Group::Struct>>,
-			>,
-		) -> R,
-	) -> R {
-		let Snapshot = self.Snapshot.borrow();
-
-		Access(&Snapshot.SourceControlManagementGroups)
-	}
-
-	/// Runs `Access` with every provider's resource map in ascending handle
-	/// order.
-	pub fn Resources<R>(
-		&self,
-
-		Access:impl FnOnce(
-			&std::collections::BTreeMap<
-				u64,
-				Arc<HashMap<String, Vec<Resource::Struct>>>,
-			>,
-		) -> R,
-	) -> R {
-		let Snapshot = self.Snapshot.borrow();
-
-		Access(&Snapshot.SourceControlManagementResources)
-	}
-
-	/// Returns the currently active SCM provider handle.
-	pub fn ActiveProvider(&self) -> u32 {
-		let Snapshot = self.Snapshot.borrow();
-
-		Snapshot.ActiveSourceControlManagementProvider
 	}
 
 	/// Inserts or replaces a custom document through the owning actor.
@@ -225,138 +117,6 @@ impl Handle {
 		let _ = self
 			.Dispatch(|reply| {
 				Command::RemoveStatusBarItem { id:id.to_string(), reply }
-			})
-			.await;
-	}
-
-	/// Returns the current SCM provider handle counter and increments it
-	/// through the owning actor.
-	pub async fn NextProviderHandle(&self) -> u32 {
-		self.Dispatch(|reply| Command::NextProviderHandle { reply })
-			.await
-			.unwrap_or(0)
-	}
-
-	/// Records the active SCM provider handle through the owning actor.
-	pub async fn SetActiveProvider(&self, handle:u32) {
-		let _ = self
-			.Dispatch(|reply| Command::SetActiveProvider { handle, reply })
-			.await;
-	}
-
-	/// Inserts or replaces an SCM provider through the owning actor.
-	pub async fn InsertProvider(&self, handle:u64, provider:Provider::Struct) {
-		let _ = self
-			.Dispatch(|reply| {
-				Command::InsertProvider { handle, provider, reply }
-			})
-			.await;
-	}
-
-	/// Reads the latest provider snapshot, applies `Transform` to a clone and
-	/// replaces the provider through the owning actor.
-	///
-	/// Returns `None` without calling `Transform` when the provider is absent;
-	/// otherwise returns the updated provider. The read-modify-write sequence
-	/// is serialized with other writes issued through this handle and its
-	/// clones.
-	pub async fn UpdateProvider<Transform>(
-		&self,
-
-		handle:u64,
-
-		Transform:Transform,
-	) -> Option<Provider::Struct>
-	where
-		Transform: FnOnce(&mut Provider::Struct) + Send, {
-		let _Gate = self.WriteGate.lock().await;
-
-		let (Provider, Updated) = {
-			let Current = self.Snapshot();
-
-			let mut Provider =
-				(**Current.SourceControlManagementProviders.get(&handle)?)
-					.clone();
-
-			Transform(&mut Provider);
-
-			let Updated = Provider.clone();
-
-			(Provider, Updated)
-		};
-
-		self.SendOrdered(|reply| {
-			Command::UpdateProvider { handle, provider:Provider, reply }
-		})
-		.await;
-
-		Some(Updated)
-	}
-
-	/// Removes an SCM provider by handle through the owning actor.
-	pub async fn RemoveProvider(&self, handle:u64) {
-		let _ = self
-			.Dispatch(|reply| Command::RemoveProvider { handle, reply })
-			.await;
-	}
-
-	/// Replaces a provider's group map through the owning actor.
-	pub async fn InsertGroups(
-		&self,
-
-		handle:u64,
-
-		groups:HashMap<String, Group::Struct>,
-	) {
-		let _ = self
-			.Dispatch(|reply| Command::InsertGroups { handle, groups, reply })
-			.await;
-	}
-
-	/// Removes a provider's group map through the owning actor.
-	pub async fn RemoveGroups(&self, handle:u64) {
-		let _ = self
-			.Dispatch(|reply| Command::RemoveGroups { handle, reply })
-			.await;
-	}
-
-	/// Upserts one group under an existing provider and returns the stored
-	/// group, or `None` when the provider handle is unknown.
-	pub async fn UpsertGroup(
-		&self,
-
-		handle:u64,
-
-		group_id:String,
-
-		label:String,
-	) -> Option<Group::Struct> {
-		self.Dispatch(|reply| {
-			Command::UpsertGroup { handle, group_id, label, reply }
-		})
-		.await
-		.flatten()
-	}
-
-	/// Replaces one group's resource list under a provider through the owning
-	/// actor.
-	pub async fn SetGroupResources(
-		&self,
-
-		handle:u64,
-
-		group_id:String,
-
-		resources:Vec<Resource::Struct>,
-	) {
-		let _ = self
-			.Dispatch(|reply| {
-				Command::SetGroupResources {
-					handle,
-					group_id,
-					resources,
-					reply,
-				}
 			})
 			.await;
 	}
