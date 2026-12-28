@@ -25,7 +25,7 @@
 //!   install options are ignored.
 
 /// The VS Code `InstallOperation` ordinal an install request carries.
-pub(super) fn Operation(Options:Option<&Value>) -> u64 {
+pub(crate) fn Operation(Options:Option<&Value>) -> u64 {
 	match Options.and_then(|Each| Each.get("operation")).and_then(Value::as_u64)
 	{
 		Some(3) => 3,
