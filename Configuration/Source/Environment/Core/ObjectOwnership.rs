@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Objects`: the one process-wide `Hosted::Object::Registry` keyed by the
-//!   stable `<family>:<id>` key from `Common::ObjectOwnership::Dom::Key`. Every
-//!   migrated family registers, updates and disposes its objects here in
-//!   addition to its existing payload map; the payload map stays the owner of
-//!   values, this ledger is the owner of identity, ownership, lifecycle and DOM
-//!   association.
+//! - `Objects`: the one process-wide `Hosted::Object::Registry::Registry`
+//!   keyed by the stable `<family>:<id>` key from
+//!   `Common::ObjectOwnership::Dom::Key`. Every migrated family registers,
+//!   updates and disposes its objects here in addition to its existing payload
+//!   map; the payload map stays the owner of values, this ledger is the owner
+//!   of identity, ownership, lifecycle and DOM association.
 //! - `Register`/`Upsert`/`Dispose`/`Dispose_Owner`/`Attach_Dom`/`Detach_Dom`:
 //!   family-agnostic wrappers over `Objects`; a refusal is returned to the
 //!   caller (the family helper logs it with the rejection code).
@@ -31,7 +31,13 @@
 //!   payload map and never blocks a legacy write on a refusal, so behavior is
 //!   preserved while duplicate attempts and ownership violations are visible.
 
-use Hosted::Object::{Counters, Dom_Audit, Owner, Registry, Rejection};
+use Hosted::Object::{
+	Dom_Audit,
+	Entry::Counters,
+	Owner::Owner,
+	Registry::Registry,
+	Rejection::Rejection,
+};
 
 /// The one process-wide per-object ownership ledger.
 pub static Objects:Registry = Registry::New();
@@ -40,8 +46,8 @@ pub static Objects:Registry = Registry::New();
 ///
 /// # Errors
 ///
-/// Returns the typed `Hosted::Object::Rejection` (duplicate, invalid key or
-/// invalid owner) without mutating the family's payload map.
+/// Returns the typed `Hosted::Object::Rejection::Rejection` (duplicate,
+/// invalid key or invalid owner) without mutating the family's payload map.
 pub fn Register(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
 	Objects.Register(Family, Id, Owner::New(Owner), ()).map(|_| ())
 }

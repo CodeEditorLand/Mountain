@@ -270,6 +270,14 @@ pub mod Generated;
 #[path = "../Generated/Transport/Manifest.rs"]
 pub mod Generated_Transport;
 
+/// Generated dispatch graph rows
+/// (`Configuration/Generated/Transport/DispatchGraph.rs`): one typed row per
+/// transport manifest entry plus the `Swallow/<pattern>` provider-policy rows
+/// the Track/Effect `Shim` domain and `Shim::SwallowMap` read instead of a
+/// second rule table.
+#[path = "../Generated/Transport/DispatchGraph.rs"]
+pub mod Generated_Transport_DispatchGraph;
+
 /// Generated unified feature-core manifest
 /// (`Configuration/Generated/FeatureCore/Manifest.rs`, written by
 /// `Maintain FeatureCore`): the canonical per-profile `FeatureSnapshot` rows
