@@ -1,0 +1,1 @@
+$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); $items=@(); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' })}; if($items -notcontains $d){[Environment]::SetEnvironmentVariable('Path', (($items + $d) -join ';'), 'User')}

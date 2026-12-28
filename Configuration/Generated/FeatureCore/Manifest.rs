@@ -301,7 +301,7 @@ pub const FEATURES:&[FeatureDef] = &[
 		NonReactorFeature:"grove",
 		Profiles:&[],
 		Flavors:&[],
-		Summary:"Grove WASM tier-gating feature",
+		Summary:"Grove WASM extension-host tier gate (experimental/unavailable: declared only; no runnable Grove host is launched)",
 	},
 	FeatureDef {
 		ID:"Telemetry",

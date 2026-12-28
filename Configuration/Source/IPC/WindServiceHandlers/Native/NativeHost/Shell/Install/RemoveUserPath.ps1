@@ -1,0 +1,1 @@
+$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' -and $_ -ne $d }); [Environment]::SetEnvironmentVariable('Path', ($items -join ';'), 'User')}

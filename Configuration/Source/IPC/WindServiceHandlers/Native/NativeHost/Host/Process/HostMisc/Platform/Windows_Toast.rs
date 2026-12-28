@@ -14,9 +14,9 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		super::XML_Escape::Fn(Body)
 	);
 
-	let Script = format!(
-		"$ErrorActionPreference='Stop'; [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null; [Windows.Data.XML.Dom.XmlDocument, Windows.Data.XML.Dom.XmlDocument, ContentType=WindowsRuntime] > $null; $XmlText = @'\n{XML}\n'@\n$XML = New-Object Windows.Data.XML.Dom.XmlDocument; $XML.LoadXml($XmlText); $Toast = [Windows.UI.Notifications.ToastNotification]::new($XML); [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('fiddee.editor.binary').Show($Toast)"
-	);
+	let Script = include_str!("ShowToast.ps1")
+		.trim_end()
+		.replace("__LAND_TOAST_XML__", &XML);
 
 	// `-EncodedCommand` takes UTF-16LE base64, so neither the title nor the
 	// XML ever passes through a shell command line.

@@ -47,7 +47,7 @@ pub(super) fn Cmd_Wrapper(ExePath:&str) -> String {
 /// Appends `Directory` to the user `Path` when it is not already present.
 pub(super) fn Ensure_On_User_Path(Directory:&Path) -> Result<(), String> {
 	Run_PowerShell(
-		"$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); $items=@(); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' })}; if($items -notcontains $d){[Environment]::SetEnvironmentVariable('Path', (($items + $d) -join ';'), 'User')}",
+		include_str!("EnsureUserPath.ps1").trim(),
 		Directory,
 	)
 }
@@ -55,7 +55,7 @@ pub(super) fn Ensure_On_User_Path(Directory:&Path) -> Result<(), String> {
 /// Removes `Directory` from the user `Path` when present.
 pub(super) fn Remove_From_User_Path(Directory:&Path) -> Result<(), String> {
 	Run_PowerShell(
-		"$d=$env:LAND_BIN; $p=[Environment]::GetEnvironmentVariable('Path','User'); if($p){$items=@($p -split ';' | Where-Object { $_ -ne '' -and $_ -ne $d }); [Environment]::SetEnvironmentVariable('Path', ($items -join ';'), 'User')}",
+		include_str!("RemoveUserPath.ps1").trim(),
 		Directory,
 	)
 }

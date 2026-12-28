@@ -81,9 +81,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					.args([
 						"-NoProfile",
 						"-Command",
-						"(new-object -comobject \
-						 Shell.Application).NameSpace(0xA).MoveHere($env:\
-						 MOVE_TARGET)",
+						include_str!("TrashItem.ps1").trim(),
 					])
 					.status()
 					.await
