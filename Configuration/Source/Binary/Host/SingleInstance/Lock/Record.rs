@@ -14,7 +14,6 @@
 /// The lockfile record published by the primary instance.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Process id of the primary; a dead PID marks the lockfile stale.
 	pub pid:u32,
 

@@ -21,7 +21,6 @@ use super::{Config, Gap, GapKind, Lane::Lane};
 
 /// The proactor state protected by one mutex.
 pub(super) struct State {
-
 	/// Per-sidecar lanes keyed by sidecar identifier.
 	pub lanes:HashMap<String, Lane>,
 
@@ -54,7 +53,6 @@ pub(super) struct State {
 }
 
 impl State {
-
 	/// Build empty state for `config`.
 	pub(super) fn new(config:Config) -> Self {
 		Self {
@@ -98,15 +96,10 @@ impl State {
 
 		let gap = Gap::new(
 			kind,
-
 			sidecar,
-
 			method,
-
 			detail,
-
 			attempts,
-
 			self.gap_sequence,
 		);
 

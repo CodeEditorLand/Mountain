@@ -31,7 +31,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Options = M!(Arguments |> First |> Clone |> Default);
 
 	let Title = M!(Options |> Key("title") |> Texted |> Or("Save") |> Genic);
@@ -82,9 +81,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use tauri_plugin_dialog::DialogExt;
 
 use crate::IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;

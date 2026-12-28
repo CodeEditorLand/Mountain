@@ -19,7 +19,6 @@ use super::Support::{FakeTransport, config, job, proactor, wait_until};
 
 #[tokio::test]
 async fn Disconnected_Job_Is_Queued_Offline_Not_Delivered() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.set_connected(false);
@@ -56,14 +55,12 @@ async fn Disconnected_Job_Is_Queued_Offline_Not_Delivered() {
 
 	assert_eq!(
 		transport.offline.lock().unwrap()[0].parameters,
-
 		serde_json::json!({ "method": "offline-method" })
 	);
 }
 
 #[tokio::test]
 async fn Reconnected_Transport_Delivers_Next_Job_Directly() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.set_connected(false);

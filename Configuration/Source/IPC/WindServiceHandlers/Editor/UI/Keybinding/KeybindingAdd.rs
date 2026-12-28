@@ -31,7 +31,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let CommandID = M!(
 		Arguments
 			|> First

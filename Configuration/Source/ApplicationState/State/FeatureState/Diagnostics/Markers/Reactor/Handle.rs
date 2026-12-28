@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use Common::StatusBar::DTO::Struct as StatusBarDTO;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -16,7 +14,6 @@ use super::{
 	MarkersReactor::MarkersReactor,
 	Snapshot::Snapshot,
 };
-
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;
 
 /// Bounded capacity of the markers actor's command mailbox.
@@ -30,7 +27,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the marker state.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -44,7 +40,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is empty marker state.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -159,7 +154,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [MarkerState] Markers reactor is not accepting commands; \
 				 write skipped"
 			);
@@ -182,9 +176,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						MarkersReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

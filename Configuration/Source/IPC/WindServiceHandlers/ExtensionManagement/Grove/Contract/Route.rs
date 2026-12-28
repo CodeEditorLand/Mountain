@@ -11,7 +11,6 @@
 
 /// Dispatches one `grove:*` command, or `None` for an unknown command.
 pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
 	match Command {
 		"grove:registerService" => Some(Register::Fn(Arguments)),
 

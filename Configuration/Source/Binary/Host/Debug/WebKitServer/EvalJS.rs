@@ -22,7 +22,6 @@ pub(super) fn Fn(
 
 	js:&str,
 ) -> Result<Value, String> {
-
 	let window = window_opt.as_ref().ok_or("debug server not initialized")?;
 
 	let (tx, rx) = std::sync::mpsc::sync_channel(1);
@@ -41,5 +40,4 @@ pub(super) fn Fn(
 use std::{sync::Arc, time::Duration};
 
 use serde_json::Value;
-
 use tauri::{WebviewWindow, Wry};

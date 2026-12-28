@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::{Value, json};
-
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -18,7 +15,6 @@ use super::{
 	SessionReactor::SessionReactor,
 	SessionSnapshot::SessionSnapshot,
 };
-
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
 		BreakpointEntry::Struct as BreakpointEntry,
@@ -38,7 +34,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<SessionSnapshot>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the session/breakpoint state.
 	Snapshot:Latest<Arc<SessionSnapshot>>,
 
@@ -48,7 +43,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is empty.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -106,11 +100,9 @@ impl Handle {
 			.send(SessionCommand::RegisterSession { entry, reply:Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 register session skipped"
 			);
@@ -140,11 +132,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 unregister session skipped"
 			);
@@ -172,11 +162,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 register adapter handle skipped"
 			);
@@ -205,11 +193,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 unregister adapter handle skipped"
 			);
@@ -231,11 +217,9 @@ impl Handle {
 			.send(SessionCommand::AddBreakpoints { entries, reply:Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 add breakpoints skipped"
 			);
@@ -257,11 +241,9 @@ impl Handle {
 			.send(SessionCommand::RemoveBreakpoints { ids, reply:Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 remove breakpoints skipped"
 			);
@@ -283,11 +265,9 @@ impl Handle {
 			.send(SessionCommand::SetActiveSession { session_id, reply:Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 set active session skipped"
 			);
@@ -313,11 +293,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 clear active session skipped"
 			);
@@ -339,11 +317,9 @@ impl Handle {
 			.send(SessionCommand::SetActiveStackItem { item, reply:Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 set active stack item skipped"
 			);
@@ -381,11 +357,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 append console skipped"
 			);
@@ -429,9 +403,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						SessionReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

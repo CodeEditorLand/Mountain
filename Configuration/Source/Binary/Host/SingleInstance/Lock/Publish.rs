@@ -15,7 +15,6 @@
 /// Publishes `Record` exclusively: `Ok(true)` when this process created the
 /// lockfile, `Ok(false)` when another instance already owns it.
 pub fn Fn(LockPath:&FSPath, Record:&Record) -> Result<bool, String> {
-
 	let Content =
 		serde_json::to_vec(Record).map_err(|Error| Error.to_string())?;
 
@@ -40,7 +39,6 @@ pub fn Fn(LockPath:&FSPath, Record:&Record) -> Result<bool, String> {
 				.write(true)
 				.create_new(true)
 				.open(LockPath)
-
 			{
 				Ok(mut File) => {
 					match File.write_all(&Content) {
@@ -51,7 +49,6 @@ pub fn Fn(LockPath:&FSPath, Record:&Record) -> Result<bool, String> {
 				},
 
 				Err(Error)
-
 					if Error.kind() == std::io::ErrorKind::AlreadyExists =>
 				{
 					Ok(false)

@@ -18,7 +18,6 @@
 /// resolvers ask this on every embedded request to decide whether the
 /// decompressed-asset cache may be used.
 pub(crate) fn Fn() -> bool {
-
 	static ACTIVE:std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
 	*ACTIVE.get_or_init(|| !crate::Route::URL::Dev_URL::Fn().is_empty())

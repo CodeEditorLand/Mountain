@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Command:&str,
 ) -> &str {
-
 	Command
 		.strip_prefix("extensionGallery:")
 		.or_else(|| Command.strip_prefix("extensionsGallery:"))

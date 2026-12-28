@@ -43,7 +43,6 @@ use super::Merge::{Merge, Unknown_Contract};
 
 /// Register every generated reverse transport row into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-
 	for Entry in crate::Generated_Transport::Entries() {
 		if !Entry.ID.starts_with("Reverse/") {
 			continue;
@@ -59,7 +58,6 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 
 		Merge(
 			Into,
-
 			Descriptor {
 				id:Entry.ID.clone(),
 				plane:Plane::ExtHostRPC,
@@ -79,7 +77,6 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 
 /// Contract of one reverse transport row, derived from its manifest id suffix.
 pub fn Contract_Of(ID:&str) -> Contract {
-
 	if ID.ends_with("/Request") {
 		Contract::Request()
 	} else if ID.ends_with("/Notification") {

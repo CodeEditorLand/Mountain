@@ -14,7 +14,6 @@ pub(crate) async fn Fn(
 
 	recursive:bool,
 ) -> Result<(), Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	let Port = Async::Adapter::New(Local::Struct::New());
@@ -52,7 +51,6 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use super::super::super::super::{

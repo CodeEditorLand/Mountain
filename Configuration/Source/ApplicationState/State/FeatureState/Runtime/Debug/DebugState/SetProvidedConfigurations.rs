@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Caches the configurations provided for `DebugType`.
 	pub fn SetProvidedConfigurations(
 		&self,
@@ -13,7 +12,6 @@ impl Struct {
 	) {
 		let _ = self.ProvidedConfigurations.insert(
 			DebugType.to_string(),
-
 			serde_json::Value::Array(Configurations),
 		);
 	}
@@ -21,7 +19,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Caches the configurations provided for `DebugType`.
 	pub async fn SetProvidedConfigurations(
 		&self,
@@ -45,7 +42,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

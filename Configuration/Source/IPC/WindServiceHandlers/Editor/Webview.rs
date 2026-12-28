@@ -67,14 +67,10 @@ mod Test {
 	fn Event_Of_Builds_Find_Payloads() {
 		let (Event, Payload) = Event_Of(
 			"webview:findInFrame",
-
 			&[
 				json!("target-1"),
-
 				json!("view-2"),
-
 				json!("hello"),
-
 				json!({ "matchCase": true }),
 			],
 		)
@@ -92,12 +88,9 @@ mod Test {
 
 		let (Event, Payload) = Event_Of(
 			"webview:stopFindInFrame",
-
 			&[
 				json!("target-1"),
-
 				json!("view-2"),
-
 				json!({ "keepSelection": true }),
 			],
 		)
@@ -130,7 +123,6 @@ mod Test {
 
 		assert_eq!(
 			Reference().and_then(|Ref_| Ref_.get("id").cloned()),
-
 			Some(json!("ref-1"))
 		);
 
@@ -173,7 +165,5 @@ mod Test {
 }
 
 pub use Flags::*;
-
 pub use Events::*;
-
 pub use Routing::*;

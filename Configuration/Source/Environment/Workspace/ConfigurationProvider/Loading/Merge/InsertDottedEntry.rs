@@ -8,23 +8,19 @@
 /// the dotted key a conflict that is ignored. Non-dotted keys merge object
 /// values recursively; scalars and arrays replace the existing value.
 pub(crate) fn Fn(Tree:&mut Map<String, Value>, Key:&str, Entry:Value) {
-
 	Insert(
 		Tree,
-
 		&{
 			let Eliminated:Vec<&str> = Key.split('.').collect();
 
 			Eliminated
 		},
-
 		Entry,
 	);
 }
 
 /// Inserts `Entry` at the remaining `Segments` inside `Tree`.
 fn Insert(Tree:&mut Map<String, Value>, Segments:&[&str], Entry:Value) {
-
 	let Some((Head, Rest)) = Segments.split_first() else {
 		return;
 	};
@@ -44,16 +40,13 @@ fn Insert(Tree:&mut Map<String, Value>, Segments:&[&str], Entry:Value) {
 	Descend(
 		Tree.entry((*Head).to_string())
 			.or_insert_with(|| Value::Object(Map::new())),
-
 		Rest,
-
 		Entry,
 	);
 }
 
 /// Continues insertion below an existing intermediate node.
 fn Descend(Child:&mut Value, Rest:&[&str], Entry:Value) {
-
 	let Some((Head, Tail)) = Rest.split_first() else {
 		return;
 	};
@@ -90,13 +83,9 @@ fn Descend(Child:&mut Value, Rest:&[&str], Entry:Value) {
 /// Returns the array index named by `Segment` when it is a canonical
 /// JavaScript array index (`0` or digits without a leading zero).
 fn ArrayIndex(Segment:&str) -> Option<usize> {
-
 	if Segment.is_empty()
-
 		|| (Segment.len() > 1 && Segment.starts_with('0'))
-
 		|| !Segment.bytes().all(|Byte| Byte.is_ascii_digit())
-
 	{
 		return None;
 	}
@@ -112,15 +101,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -132,5 +118,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::MergeValues::Fn as MergeValues;

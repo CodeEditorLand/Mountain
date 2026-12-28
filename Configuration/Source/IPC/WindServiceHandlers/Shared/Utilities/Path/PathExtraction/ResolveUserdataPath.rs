@@ -2,7 +2,6 @@
 
 /// Joins a `/User/...` or `/User` path onto the userdata base directory.
 pub(super) fn Fn(Path:&str) -> String {
-
 	if !Path.starts_with("/User/") && Path != "/User" {
 		return Path.to_string();
 	}
@@ -15,5 +14,4 @@ pub(super) fn Fn(Path:&str) -> String {
 }
 
 use crate::dev_log;
-
 use super::super::UserdataDir::Get::Fn as get_userdata_base_dir;

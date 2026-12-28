@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::Args::With_Smoke_Test_Driver(
 			8129,
@@ -37,7 +36,6 @@ fn Fn() {
 		LibraryMountain::ProcessManagement::ServerManagement::Endpoint::URL::Fn(
 			8129
 		),
-
 		"http://127.0.0.1:8129/"
 	);
 
@@ -84,7 +82,6 @@ fn Fn() {
 
 	assert_eq!(
 		Explicit.pop(),
-
 		Some(String::from("--enable-smoke-test-driver"))
 	);
 

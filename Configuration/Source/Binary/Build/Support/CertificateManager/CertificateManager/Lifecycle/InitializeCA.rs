@@ -12,7 +12,6 @@
 //!   `anyhow::Error`.
 
 impl Struct {
-
 	/// Initialize or load the CA certificate
 	///
 	/// Attempts to load the CA certificate from the keyring.
@@ -48,7 +47,6 @@ impl Struct {
 			_ => {
 				dev_log!(
 					"security",
-
 					"CA certificate not found in keyring, generating new CA"
 				);
 
@@ -72,5 +70,4 @@ impl Struct {
 use anyhow::Result;
 
 use super::super::Struct;
-
 use crate::dev_log;

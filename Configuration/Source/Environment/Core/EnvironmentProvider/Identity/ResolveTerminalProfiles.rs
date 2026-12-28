@@ -10,19 +10,15 @@
 pub async fn Fn(
 	Environment:&MountainEnvironment,
 ) -> (Terminal::ResolvedProfile, Terminal::ResolvedProfile) {
-
 	let Platform = Terminal::PlatformKey();
 
 	let Suffix = format!(".{}", Platform);
 
 	let LegacyShell = match ConfigurationText::Fn(
 		Environment,
-
 		&format!(
 			"{}{}",
-
 			Common::Generated::TerminalRegistry::Setting_Shell,
-
 			Suffix
 		),
 	)
@@ -33,7 +29,6 @@ pub async fn Fn(
 		None => {
 			ConfigurationText::Fn(
 				Environment,
-
 				Common::Generated::TerminalRegistry::Setting_Shell,
 			)
 			.await
@@ -42,12 +37,9 @@ pub async fn Fn(
 
 	let LegacyShellArgs = match ConfigurationTextArray::Fn(
 		Environment,
-
 		&format!(
 			"{}{}",
-
 			Common::Generated::TerminalRegistry::Setting_ShellArgs,
-
 			Suffix
 		),
 	)
@@ -58,7 +50,6 @@ pub async fn Fn(
 		None => {
 			ConfigurationTextArray::Fn(
 				Environment,
-
 				Common::Generated::TerminalRegistry::Setting_ShellArgs,
 			)
 			.await
@@ -67,12 +58,9 @@ pub async fn Fn(
 
 	let DefaultProfileName = match ConfigurationText::Fn(
 		Environment,
-
 		&format!(
 			"{}{}",
-
 			Common::Generated::TerminalRegistry::Setting_DefaultProfile,
-
 			Suffix
 		),
 	)
@@ -83,7 +71,6 @@ pub async fn Fn(
 		None => {
 			ConfigurationText::Fn(
 				Environment,
-
 				Common::Generated::TerminalRegistry::Setting_DefaultProfile,
 			)
 			.await
@@ -92,12 +79,9 @@ pub async fn Fn(
 
 	let Profiles = match ConfigurationLookup::Fn(
 		Environment,
-
 		&format!(
 			"{}{}",
-
 			Common::Generated::TerminalRegistry::Setting_Profiles,
-
 			Suffix
 		),
 	)
@@ -108,7 +92,6 @@ pub async fn Fn(
 		None => {
 			ConfigurationLookup::Fn(
 				Environment,
-
 				Common::Generated::TerminalRegistry::Setting_Profiles,
 			)
 			.await
@@ -118,12 +101,9 @@ pub async fn Fn(
 	let Automation =
 		match ConfigurationLookup::Fn(
 			Environment,
-
 			&format!(
 				"{}{}",
-
 				Common::Generated::TerminalRegistry::Setting_AutomationProfile,
-
 				Suffix
 			),
 		)
@@ -133,7 +113,6 @@ pub async fn Fn(
 
 			None => ConfigurationLookup::Fn(
 				Environment,
-
 				Common::Generated::TerminalRegistry::Setting_AutomationProfile,
 			)
 			.await,
@@ -141,19 +120,14 @@ pub async fn Fn(
 
 	let DefaultProfile = Terminal::ResolveDefaultProfile(
 		Platform,
-
 		LegacyShell.as_deref(),
-
 		LegacyShellArgs.as_deref(),
-
 		DefaultProfileName.as_deref(),
-
 		Profiles.as_ref(),
 	);
 
 	let AutomationProfile = Terminal::ResolveAutomationProfile(
 		Automation.as_ref(),
-
 		&DefaultProfile,
 	);
 
@@ -173,13 +147,9 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use super::super::{
@@ -188,5 +158,4 @@ use super::super::{
 	ConfigurationText,
 	ConfigurationTextArray,
 };
-
 use crate::Environment::Terminal;

@@ -16,7 +16,6 @@ use super::{EntryCommand::Command, EntrySnapshot::Type as SnapshotMap};
 /// publishes a new immutable snapshot through `Reactor::Latest`, then replies
 /// so a writer that awaits the reply can immediately observe it.
 pub struct EntryReactor {
-
 	/// The decoration entries owned by this actor.
 	Entries:SnapshotMap,
 
@@ -25,7 +24,6 @@ pub struct EntryReactor {
 }
 
 impl EntryReactor {
-
 	/// Creates a reactor owning the entries of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
@@ -41,7 +39,6 @@ impl EntryReactor {
 }
 
 impl Reactor for EntryReactor {
-
 	type Command = Command;
 
 	type Event = ();

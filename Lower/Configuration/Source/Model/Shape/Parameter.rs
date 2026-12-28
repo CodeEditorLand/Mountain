@@ -3,7 +3,6 @@
 /// One operation parameter.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
-
 	/// The parameter name, in upstream spelling.
 	pub(crate) Name:String,
 

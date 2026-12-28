@@ -15,7 +15,6 @@ pub fn Fn(
 
 	ExtraOptions:Option<&Value>,
 ) -> Value {
-
 	let Title = match InitData.get("title") {
 		Some(Value::String(Text)) => Text.clone(),
 

@@ -12,15 +12,12 @@
 
 /// Registers a logger from `registerLogger`/`createLogger` arguments.
 pub fn Fn(Arguments:&[Value]) {
-
 	let Some(Name) = Arguments
 		.first()
 		.and_then(crate::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of)
-
 	else {
 		dev_log!(
 			"vscode-log",
-
 			"warn: [LoggerRegistry] register/createLogger without a logger name"
 		);
 
@@ -41,5 +38,4 @@ pub fn Fn(Arguments:&[Value]) {
 use serde_json::Value;
 
 use super::Register;
-
 use crate::dev_log;

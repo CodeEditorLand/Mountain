@@ -40,7 +40,6 @@
 			);
 
 		if (!cmdSvc)
-
 			return JSON.stringify({ error: "command service unavailable" });
 
 		return JSON.stringify({

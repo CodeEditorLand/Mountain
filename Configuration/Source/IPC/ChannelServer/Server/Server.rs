@@ -1,7 +1,6 @@
 /// R5 channel server connection state.
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
-
 	Context:Option<VQL::Model::Value::Enum>,
 
 	Initialized:bool,
@@ -28,7 +27,6 @@ pub mod Framing;
 pub mod Client;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 use crate::IPC::ChannelServer::{

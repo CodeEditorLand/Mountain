@@ -37,7 +37,6 @@
 /// installer is not newer, verification fails, or the platform opener rejects
 /// it.
 pub async fn Fn() -> Result<Value, String> {
-
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -45,12 +44,9 @@ pub async fn Fn() -> Result<Value, String> {
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateApply.Id(),
-
 		Started,
-
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
-
 			"apply"
 		)]
 	);
@@ -59,7 +55,6 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 async fn Run() -> Result<Value, String> {
-
 	Ok(json!({
 		"applied": true,
 		"packagePath": Open_Installer()?.to_string_lossy(),

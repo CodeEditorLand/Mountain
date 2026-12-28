@@ -38,7 +38,6 @@ use Common::Domain::FeatureAvailability::{
 };
 
 use super::Fallback;
-
 use crate::Generated_FeatureCore::ProfileSnapshot;
 
 /// Schema tag of the rendered availability report.
@@ -47,7 +46,6 @@ pub const Schema:&str = "land.feature-availability/1";
 /// Runtime state of one feature in the current build.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Status {
-
 	/// Stable feature id.
 	pub ID:&'static str,
 
@@ -82,7 +80,6 @@ pub struct Status {
 /// Runtime value of one tier capability.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CapabilityStatus {
-
 	/// Stable capability id (`Tier.<Name>` for registry rows).
 	pub ID:&'static str,
 
@@ -102,7 +99,6 @@ pub struct CapabilityStatus {
 /// Summary counts of a report.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
-
 	/// Every reported feature (enabled snapshot rows plus registry-only rows).
 	pub Features:usize,
 
@@ -131,7 +127,6 @@ pub struct Counts {
 /// The runtime feature availability report for the running build.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
-
 	/// Schema tag (`land.feature-availability/1`).
 	pub Schema:&'static str,
 
@@ -183,7 +178,6 @@ pub struct Report {
 
 /// The honest report when no generated profile matches this build.
 pub fn Missing() -> Report {
-
 	Report {
 		Schema,
 
@@ -231,7 +225,6 @@ pub fn Build(
 
 	Ambiguous:bool,
 ) -> Report {
-
 	let Compiled = |Name:&str| {
 		crate::Generated_FeatureCore::Runtime::Feature::Compiled(Name)
 	};
@@ -251,7 +244,6 @@ pub fn Build_With(
 
 	Compiled:&dyn Fn(&str) -> bool,
 ) -> Report {
-
 	let mut Features:Vec<Status> = Vec::new();
 
 	let mut Fallbacks:Vec<Fallback::Notice> = Vec::new();
@@ -287,13 +279,9 @@ pub fn Build_With(
 
 		let Resolution = Resolve::Fn(
 			Declared,
-
 			Feature.Enabled,
-
 			Feature.ReactorFeature,
-
 			Feature.NonReactorFeature,
-
 			Compiled,
 		);
 
@@ -309,11 +297,8 @@ pub fn Build_With(
 				"feature `{}`: declared {} but reactor gate `{}` is not compiled; \
 				 degraded to {} on the non-reactor path",
 				Feature.ID,
-
 				Declared.Key(),
-
 				Feature.ReactorFeature,
-
 				Resolution.State.Key()
 			));
 		} else if Resolution.State == Availability::Degraded {
@@ -362,11 +347,9 @@ pub fn Build_With(
 		}
 
 		let ReactorCompiled = !Definition.ReactorFeature.is_empty()
-
 			&& Compiled(Definition.ReactorFeature);
 
 		let NonReactorCompiled = Definition.NonReactorFeature.is_empty()
-
 			|| Compiled(Definition.NonReactorFeature);
 
 		Features.push(Status {
@@ -388,7 +371,6 @@ pub fn Build_With(
 	for Definition in crate::Generated_FeatureCore::CAPABILITIES {
 		let Value = crate::Generated_FeatureCore::Runtime::Capability::Value(
 			Profile,
-
 			Definition.Name,
 		)
 		.unwrap_or(Definition.Default)
@@ -405,7 +387,6 @@ pub fn Build_With(
 
 	for (Key, Value) in Profile.Capabilities {
 		if Capabilities.iter().any(|Each| Each.Name == *Key || Each.ID == *Key)
-
 		{
 			continue;
 		}

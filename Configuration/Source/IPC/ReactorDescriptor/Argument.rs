@@ -16,7 +16,6 @@ pub fn Fn<'a>(
 
 	Arguments:&'a [Value],
 ) -> Option<&'a Value> {
-
 	match Spec.source {
 		ArgSource::Enum::Positional(Index) => Arguments.get(Index),
 

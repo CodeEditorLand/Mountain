@@ -32,7 +32,6 @@ use crate::ApplicationState::{
 /// Immutable terminal registry snapshot published to readers.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Active terminals organized by id.
 	pub ActiveTerminals:BBTreeMap<u64, Arc<TerminalStateDTO>>,
 
@@ -47,7 +46,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates the initial empty registry snapshot with the identifier counter
 	/// starting at 1, matching `TerminalState::default()`.
 	pub fn new() -> Self {

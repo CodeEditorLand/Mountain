@@ -36,7 +36,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileSystem.ReadFile" | "readFile" => {
 			effect!(run_time, {
@@ -44,7 +43,6 @@ pub fn Fn<R:Runtime>(
 
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.ReadFile",
-
 					path_str,
 				)?;
 
@@ -80,7 +78,6 @@ pub fn Fn<R:Runtime>(
 
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.WriteFile",
-
 					path_str,
 				)?;
 
@@ -129,7 +126,6 @@ pub fn Fn<R:Runtime>(
 
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.ReadDirectory",
-
 					path_str,
 				)?;
 
@@ -154,7 +150,6 @@ pub fn Fn<R:Runtime>(
 				// ReadFile, WriteFile, ReadDirectory ordering.
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.Stat",
-
 					path_str,
 				)?;
 
@@ -293,11 +288,8 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"fs",
-
 					"[ensureActivation] scheme '{}' registered={}; acknowledged",
-
 					Scheme,
-
 					Registered
 				);
 
@@ -333,9 +325,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://vfs/fileChange",
-
 					json!({ "changes": Changes, "handle": Handle }),
 				);
 
@@ -358,9 +348,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://editor/openDocument",
-
 					json!({
 						"preserveFocus": false,
 						"uri": URI,
@@ -379,15 +367,12 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use Common::{
 	Environment::Requires::Trait as _,
 	FileSystem::{Reader, Writer},
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{

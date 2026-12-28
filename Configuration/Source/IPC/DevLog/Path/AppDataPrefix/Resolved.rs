@@ -6,7 +6,6 @@
 /// Cached resolved app-data prefix; set once a matching directory is found.
 pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) static Static:OnceLock<
 	String,
-
 > = OnceLock::new();
 
 use std::sync::{Mutex, OnceLock};

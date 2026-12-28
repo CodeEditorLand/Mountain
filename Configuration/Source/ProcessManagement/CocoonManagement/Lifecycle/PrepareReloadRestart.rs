@@ -15,6 +15,5 @@
 /// Prepares a user-initiated reload: clears the shutdown suppression and
 /// requests one restart even when the crash-loop budget is exhausted.
 pub async fn Fn() {
-
 	Hosted::Platform::Process::Supervisor::Prepare_Reload_Restart("cocoon");
 }

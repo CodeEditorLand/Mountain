@@ -40,7 +40,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::TerminalState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::TerminalState";
 
 	#[cfg(feature = "ReactorTerminalState")]
@@ -54,7 +53,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Replay = "VSCode::TerminalState::Replay";
@@ -66,11 +64,8 @@ pub fn Fn() -> Suite {
 		let Terminal = |Identifier:u64, Name:&str| -> TerminalStateDTO {
 			TerminalStateDTO::Create(
 				Identifier,
-
 				Name.to_string(),
-
 				&json!({}),
-
 				"pwsh".to_string(),
 			)
 			.expect("create terminal state DTO")
@@ -85,11 +80,8 @@ pub fn Fn() -> Suite {
 		// (`Some(true)`).
 		Checks.push(Verify(
 			"pre-start-output-buffers-until-start",
-
 			Replay,
-
 			Family,
-
 			|| {
 				let State = TerminalState::default();
 
@@ -149,11 +141,8 @@ pub fn Fn() -> Suite {
 		// terminals).
 		Checks.push(Verify(
 			"pending-output-isolated-per-terminal",
-
 			Replay,
-
 			Family,
-
 			|| {
 				let State = TerminalState::default();
 
@@ -208,11 +197,8 @@ pub fn Fn() -> Suite {
 		// with `lastTitle === 'terminal title'`).
 		Checks.push(Verify(
 			"title-update-is-stored-on-the-terminal",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TerminalState::default();
 
@@ -249,11 +235,8 @@ pub fn Fn() -> Suite {
 		// `live-terminal` keeps delivering input).
 		Checks.push(Verify(
 			"remove-one-terminal-preserves-live-sibling",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TerminalState::default();
 
@@ -281,7 +264,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get(11).expect("live terminal").Name,
-
 						"Live"
 					);
 				});
@@ -293,11 +275,8 @@ pub fn Fn() -> Suite {
 		// is 0 once the terminal is disposed).
 		Checks.push(Verify(
 			"clear-removes-every-active-terminal",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TerminalState::default();
 
@@ -328,16 +307,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::TerminalState",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::TerminalState::Registry/feature-off",
-
 				"VSCode::TerminalState::Registry",
-
 				Family,
-
 				"ReactorTerminalState not compiled: no terminal registry reactor is available to exercise",
 			)],
 		)

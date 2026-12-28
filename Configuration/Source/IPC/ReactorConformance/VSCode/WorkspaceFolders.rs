@@ -21,16 +21,13 @@
 //!   identity on `New` and the raw name extractor.
 
 use Reactor::Conformance::Suite;
-
 use url::Url;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
-
 use super::Check::Fn as Verify;
 
 /// Builds the `VSCode::WorkspaceFolders` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::WorkspaceFolders";
 
 	let Naming = "VSCode::WorkspaceFolders::Naming";
@@ -47,7 +44,6 @@ pub fn Fn() -> Suite {
 			WorkSpaceFolderStateDTO::ExtractFolderName(
 				&Url::parse("file:///src/test").expect("folder URI")
 			),
-
 			"test"
 		);
 
@@ -55,7 +51,6 @@ pub fn Fn() -> Suite {
 			WorkSpaceFolderStateDTO::ExtractFolderName(
 				&Url::parse("file:///src/test2").expect("folder URI")
 			),
-
 			"test2"
 		);
 	}));
@@ -65,17 +60,12 @@ pub fn Fn() -> Suite {
 	// basename, so `/src/test` with name `hello` is named `hello`).
 	Checks.push(Verify(
 		"explicit-name-is-display-name",
-
 		Naming,
-
 		Family,
-
 		|| {
 			let Folder = WorkSpaceFolderStateDTO::New(
 				Url::parse("file:///src/test").expect("folder URI"),
-
 				"hello".to_string(),
-
 				0,
 			)
 			.expect("folder DTO");
@@ -92,23 +82,17 @@ pub fn Fn() -> Suite {
 	// URI's last path segment.
 	Checks.push(Verify(
 		"empty-name-falls-back-to-uri-segment",
-
 		Naming,
-
 		Family,
-
 		|| {
 			assert_eq!(
 				WorkSpaceFolderStateDTO::New(
 					Url::parse("file:///src/test").expect("folder URI"),
-
 					String::new(),
-
 					0
 				)
 				.expect("folder DTO")
 				.GetDisplayName(),
-
 				"test"
 			);
 		},
@@ -146,19 +130,14 @@ pub fn Fn() -> Suite {
 	// constructor preserves the supplied URI, name and index.
 	Checks.push(Verify(
 		"constructor-preserves-uri-name-and-index",
-
 		Identity,
-
 		Family,
-
 		|| {
 			let URI = Url::parse("file:///src/test3").expect("folder URI");
 
 			let Folder = WorkSpaceFolderStateDTO::New(
 				URI.clone(),
-
 				"noName".to_string(),
-
 				2,
 			)
 			.expect("folder DTO");

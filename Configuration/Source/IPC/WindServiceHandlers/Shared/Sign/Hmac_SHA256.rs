@@ -2,7 +2,6 @@
 
 /// HMAC-SHA256 over `Value` with `Key` (RFC 2104, SHA-256 block size 64).
 pub(super) fn Fn(Key:&[u8], Value:&[u8]) -> [u8; 32] {
-
 	let KeyBlock = if Key.len() > 64 {
 		let Digest = Sha256::digest(Key);
 

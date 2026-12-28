@@ -3,7 +3,6 @@
 /// One member of the enum.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The variant name.
 	pub Name:String,
 

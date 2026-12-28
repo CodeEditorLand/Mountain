@@ -12,7 +12,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ViewID = M!(Arguments
 		|> First
 		|> Child("viewId")
@@ -31,11 +30,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"tree-view",
-
 		"[TreeView] invoke:getChildren view={} parent={}",
-
 		ViewID,
-
 		ItemHandle
 	);
 
@@ -56,18 +52,14 @@ pub async fn Fn(
 	// refresh. 5000 ms chosen from boot-trace observation.
 	let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
 		"cocoon-main",
-
 		5000,
 	)
 	.await;
 
 	match crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		"$getChildren".to_string(),
-
 		Parameters,
-
 		// 15000 ms: warm tree calls take 1-50 ms but cold scans can
 		// blow well past 5 s on first activation (`npm` walks every
 		// `package.json` in the workspace; `vscode.git` enumerates
@@ -101,9 +93,7 @@ pub async fn Fn(
 			// nodes from a misbehaving extension.
 			crate::IPC::DevLog::DebugOnce::Fn(
 				"tree-view",
-
 				&format!("get-children-error:{}", ViewID),
-
 				&format!(
 					"[TreeView] invoke:getChildren error view={} err={:?} \
 					 (further occurrences silenced)",
@@ -119,7 +109,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

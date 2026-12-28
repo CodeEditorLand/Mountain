@@ -2,7 +2,6 @@
 
 /// Builds a tab DTO from a stored tab record.
 pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::Struct {
-
 	let InputKind = match Stored
 		.get("inputKind")
 		.and_then(Value::as_u64)
@@ -87,13 +86,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

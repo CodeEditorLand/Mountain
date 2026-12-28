@@ -27,7 +27,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	_Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Reload Window...");
 
@@ -38,7 +37,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use crate::{

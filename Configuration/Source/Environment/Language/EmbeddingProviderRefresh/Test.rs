@@ -7,7 +7,6 @@ use super::Should_Schedule::Fn as Should_Schedule;
 /// stays unscheduled and never panics.
 #[test]
 fn schedules_only_with_a_pruned_handle_and_a_runtime() {
-
 	assert!(Should_Schedule(true, true));
 
 	assert!(!Should_Schedule(false, true));

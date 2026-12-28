@@ -16,20 +16,15 @@
 
 /// Emits `Payload` on `Channel`; logs and ignores an emit failure.
 pub fn Fn(run_time:&Arc<ApplicationRunTime>, Channel:&str, Payload:Value) {
-
 	use tauri::Emitter;
 
 	if let Err(Error) =
 		run_time.Environment.ApplicationHandle.emit(Channel, Payload)
-
 	{
 		dev_log!(
 			"chat",
-
 			"warn: [MainThreadChat] {} emit failed: {}",
-
 			Channel,
-
 			Error
 		);
 	}

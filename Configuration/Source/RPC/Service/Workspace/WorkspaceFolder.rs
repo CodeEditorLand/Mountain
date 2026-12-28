@@ -12,7 +12,6 @@
 /// Workspace folder: identifies a workspace folder by URI and display name.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Folder URI.
 	pub uri:String,
 

@@ -6,7 +6,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn F
 
 	SessionID:&str,
 ) -> String {
-
 	if SessionID.is_empty() {
 		return DefaultSideCar::Const.to_string();
 	}
@@ -23,5 +22,4 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn F
 }
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::DefaultSideCar;

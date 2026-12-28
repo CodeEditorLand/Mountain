@@ -10,7 +10,6 @@
 /// Returns `Err` when `caffeinate`/`systemd-inhibit` cannot be spawned or the
 /// execution-state thread cannot be started.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Child = crate::ProcessManagement::HiddenCommand::Std("caffeinate")
@@ -45,15 +44,10 @@ pub fn Fn() -> Result<Value, String> {
 			crate::ProcessManagement::HiddenCommand::Std("systemd-inhibit")
 				.args([
 					"--what=idle:sleep",
-
 					"--who=Land",
-
 					"--why=PowerSaveBlocker",
-
 					"--mode=block",
-
 					"sleep",
-
 					"infinity",
 				])
 				.spawn()
@@ -113,7 +107,6 @@ pub fn Fn() -> Result<Value, String> {
 				loop {
 					match StopReceiver
 						.recv_timeout(std::time::Duration::from_millis(250))
-
 					{
 						Ok(()) => break,
 

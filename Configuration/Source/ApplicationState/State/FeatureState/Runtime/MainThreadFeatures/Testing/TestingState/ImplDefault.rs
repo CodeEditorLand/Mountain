@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::ImplDefault: ImplDefault
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			Controllers:Registry::new(),

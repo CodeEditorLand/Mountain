@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Insert or replace one named parameter.
 	pub fn WithParam(
 		mut self,

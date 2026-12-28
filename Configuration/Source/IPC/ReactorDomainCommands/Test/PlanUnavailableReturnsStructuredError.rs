@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{
 			Capability,
@@ -11,9 +10,7 @@ fn Fn() {
 			Requirement,
 			Route,
 		};
-
 		use serde_json::json;
-
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{Dispatch, Plan as CommandPlan};
@@ -32,13 +29,11 @@ fn Fn() {
 		// never a fallback.
 		let MissingUnavailable = Plan::assemble(
 			&[Requirement::new(StorageClose, Fallback::Unavailable)],
-
 			&WithoutClose,
 		);
 
 		assert_eq!(
 			MissingUnavailable.resolve(StorageClose),
-
 			Some(Route::Unavailable)
 		);
 
@@ -62,13 +57,11 @@ fn Fn() {
 		// route, regardless of the declared `Unavailable` fallback.
 		let AvailableUnavailable = Plan::assemble(
 			&[Requirement::new(StorageClose, Fallback::Unavailable)],
-
 			&CommandPlan::Available::Fn(),
 		);
 
 		assert_eq!(
 			AvailableUnavailable.resolve(StorageClose),
-
 			Some(Route::Native)
 		);
 
@@ -76,7 +69,6 @@ fn Fn() {
 		// handler in this slice, so it returns a structured error.
 		let DegradedPlan = Plan::assemble(
 			&[Requirement::new(StorageClose, Fallback::Degraded)],
-
 			&WithoutClose,
 		);
 
@@ -98,7 +90,6 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(Wire::Storage_Close, &[], &EmptyPlan)
 				.await,
-
 			None
 		);
 
@@ -108,13 +99,10 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(
 				Wire::Environment_Get,
-
 				&[json!(42)],
-
 				FullPlan
 			)
 			.await,
-
 			Some(Err("Argument environment key must be a string".to_string()))
 		);
 	});

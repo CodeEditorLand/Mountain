@@ -20,7 +20,6 @@
 /// Returns `"No workspace folder open - SCM commands require a repository
 /// root"` when no workspace folder resolves to a local path.
 pub fn Fn(State:&Arc<ApplicationState>) -> Result<String, String> {
-
 	super::Resolve::Fn(State, None)
 }
 

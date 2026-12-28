@@ -67,7 +67,6 @@ pub mod Snapshot;
 
 /// Dispatches one structured form.
 pub fn Fn(Request:&Request::Struct) -> String {
-
 	match Request.Form.as_str() {
 		"help" => Help::Fn(Request),
 

@@ -18,7 +18,6 @@
 
 /// Encodes filesystem metadata as VS Code's `IStat` JSON shape.
 pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
-
 	let FileType = if Metadata.is_symlink() {
 		64
 	} else if Metadata.is_dir() {
@@ -51,7 +50,6 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 
 /// Encodes typed file-operation port metadata as VS Code's `IStat` JSON shape.
 pub fn From_Port(Metadata:&Hosted::File::Port::Metadata::Struct) -> Value {
-
 	let FileType = if Metadata.Symlink
 		|| Metadata.Kind == Hosted::File::Port::Entry_Kind::Enum::Symbolic_Link
 	{

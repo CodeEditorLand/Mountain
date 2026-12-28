@@ -5,7 +5,6 @@
 /// JavaScript spelling, arrays join their elements with `,` (a `null` element
 /// becomes empty) and any object becomes `"[object Object]"`.
 pub(super) fn Fn(ContextValue:&Value) -> String {
-
 	match ContextValue {
 		Value::Null => "null".to_string(),
 

@@ -30,7 +30,6 @@ pub(crate) const ENVIRONMENT_KEY:&str = "LAND_EXTENSION_TRUST_ANCHOR_SHA256";
 
 /// Splits one pin list into lowercased, deduplicated, full SHA-256 digests.
 pub(crate) fn Parse(Text:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Token in Text.split(|Character:char| {
@@ -55,7 +54,6 @@ pub(crate) fn Parse(Text:&str) -> Vec<String> {
 /// Collects the configured signer-certificate pins (environment plus authored
 /// product).
 pub(crate) fn Collect() -> Vec<String> {
-
 	let mut Anchors:Vec<String> = Vec::new();
 
 	if let Ok(Text) = std::env::var(ENVIRONMENT_KEY) {
@@ -77,7 +75,6 @@ pub(crate) fn Collect() -> Vec<String> {
 
 /// Whether `CertificateSHA256` is exactly one of the configured pins.
 pub(crate) fn Matches(CertificateSHA256:&str, Anchors:&[String]) -> bool {
-
 	let Candidate = CertificateSHA256.trim();
 
 	if Candidate.is_empty() {
@@ -99,13 +96,11 @@ mod tests {
 
 		let Text = format!(
 			"  {Lower} , {Upper}; not-a-digest\t{}\n{Lower} ",
-
 			"c".repeat(63)
 		);
 
 		assert_eq!(
 			Parse(&Text),
-
 			vec![Lower.clone(), Upper.to_ascii_lowercase()]
 		);
 

@@ -10,7 +10,6 @@ pub(crate) fn Fn(
 
 	Dispose:bool,
 ) {
-
 	let mut Payload = Stored.clone();
 
 	if let Some(Object) = Payload.as_object_mut() {
@@ -27,9 +26,7 @@ pub(crate) fn Fn(
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		SkyEvent::Enum::QuickPickHide.AsStr(),
-
 		Payload,
 	);
 }
@@ -42,13 +39,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

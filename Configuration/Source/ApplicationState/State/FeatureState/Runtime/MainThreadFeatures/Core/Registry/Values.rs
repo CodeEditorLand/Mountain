@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Values: Values
 
 impl Legacy {
-
 	/// Returns clones of every stored value in key order.
 	pub fn Values(&self) -> Vec<Value> {
 		self.Entries.lock().values().cloned().collect()

@@ -7,9 +7,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};

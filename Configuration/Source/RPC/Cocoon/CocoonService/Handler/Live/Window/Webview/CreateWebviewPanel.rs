@@ -39,14 +39,10 @@ pub async fn Fn(
 
 	Request:CreateWebviewPanelRequest,
 ) -> Result<Response<CreateWebviewPanelResponse>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] create_webview_panel: view_type={} title={}",
-
 		Request.view_type,
-
 		Request.title
 	);
 
@@ -109,11 +105,8 @@ pub async fn Fn(
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Common::{Webview, Webview::Provider::Trait as _};
-
 use Vine::Generated::{CreateWebviewPanelRequest, CreateWebviewPanelResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

@@ -3,7 +3,6 @@
 /// `nativeHost:isPowerSaveBlockerStarted`: whether any blocker is still
 /// running.
 pub fn Fn() -> Result<Value, String> {
-
 	let mut Guard = match super::Table::Fn().lock() {
 		Ok(Guard) => Guard,
 

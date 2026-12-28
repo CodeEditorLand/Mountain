@@ -3,7 +3,6 @@
 /// Returns the global-memento key that persists the current workspace's
 /// explicit trust decision, or `None` when no workspace is open.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Option<String> {
-
 	match Environment.ApplicationState.GetWorkSpaceIdentifier() {
 		Ok(Identifier) if Identifier != "NO_WORKSPACE" => {
 			Some(format!("{}{}", WorkspaceTrustStoragePrefix, Identifier))

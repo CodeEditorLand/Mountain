@@ -24,13 +24,11 @@
 
 /// Per-launch Cocoon log classifier and forwarder.
 pub(crate) struct Struct {
-
 	/// Whether the previous stderr line opened a suppressed stack trace.
 	Suppress_Stack:bool,
 }
 
 impl Struct {
-
 	/// A fresh classifier with no suppressed stderr stack.
 	pub(crate) fn New() -> Self { Self { Suppress_Stack:false } }
 
@@ -48,9 +46,7 @@ impl Struct {
 							"bootstrap-stage" => {
 								dev_log!(
 									"bootstrap-stage",
-
 									"[Cocoon stdout] {}",
-
 									Line
 								)
 							},
@@ -58,9 +54,7 @@ impl Struct {
 							"ext-activate" => {
 								dev_log!(
 									"ext-activate",
-
 									"[Cocoon stdout] {}",
-
 									Line
 								)
 							},
@@ -68,9 +62,7 @@ impl Struct {
 							"config-prime" => {
 								dev_log!(
 									"config-prime",
-
 									"[Cocoon stdout] {}",
-
 									Line
 								)
 							},
@@ -99,13 +91,10 @@ impl Struct {
 						|| Trimmed.starts_with("code: '")
 						|| Trimmed == "}"
 						|| Trimmed.is_empty())
-
 				{
 					dev_log!(
 						"cocoon-stderr-verbose",
-
 						"[Cocoon stderr] {}",
-
 						Line
 					);
 
@@ -115,24 +104,16 @@ impl Struct {
 				self.Suppress_Stack = false;
 
 				let Benign = Line.contains(": is already signed")
-
 					|| Line.contains(": replacing existing signature")
-
 					|| Line.contains("DeprecationWarning:")
-
 					|| Line.contains("--trace-deprecation")
-
 					|| Line.contains("--trace-warnings");
 
 				let BenignHead = Line
 					.contains("EntryNotFound (FileSystemError):")
-
 					|| Line.contains("FileNotFound (FileSystemError):")
-
 					|| Line.contains("[LandFix:UnhandledRejection]")
-
 					|| Line.starts_with("[Patcher] unhandledRejection:")
-
 					|| Line.starts_with("[Patcher] uncaughtException:");
 
 				if BenignHead {
@@ -142,9 +123,7 @@ impl Struct {
 				if Benign || BenignHead {
 					dev_log!(
 						"cocoon-stderr-verbose",
-
 						"[Cocoon stderr] {}",
-
 						Line
 					);
 				} else {

@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	Value_:&Value,
 ) -> Option<String> {
-
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

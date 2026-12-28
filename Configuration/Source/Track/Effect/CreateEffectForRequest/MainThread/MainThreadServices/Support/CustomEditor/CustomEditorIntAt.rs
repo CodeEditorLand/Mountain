@@ -2,7 +2,6 @@
 
 /// Reads a custom-editor relay argument as an integer.
 pub(crate) fn Fn(Parameters:&Value, Index:usize, Key:&str) -> i64 {
-
 	match CustomEditorParameterAt(Parameters, Index, Key) {
 		Value::Number(Number) => {
 			Number

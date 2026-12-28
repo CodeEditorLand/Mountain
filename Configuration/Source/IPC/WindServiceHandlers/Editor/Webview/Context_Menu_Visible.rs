@@ -2,7 +2,6 @@
 
 /// Reads the stored `Context_Menu_Visible` flag.
 pub fn Fn() -> bool {
-
 	super::Context_Menu_Visible_Flag::Const.load(Ordering::Relaxed)
 }
 
@@ -13,7 +12,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

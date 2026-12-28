@@ -3,7 +3,6 @@
 /// The predicate forms one expression states, resolving `EffectClaims` calls
 /// against `Table`.
 pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
-
 	match Expression {
 		syn::Expr::Paren(Each) => Fn(&Each.expr, Table),
 
@@ -22,7 +21,6 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 				syn::BinOp::And(_) => {
 					Predicate::All(vec![
 						Fn(&Each.left, Table),
-
 						Fn(&Each.right, Table),
 					])
 				},
@@ -30,7 +28,6 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 				syn::BinOp::Or(_) => {
 					Predicate::Any(vec![
 						Fn(&Each.left, Table),
-
 						Fn(&Each.right, Table),
 					])
 				},
@@ -70,7 +67,6 @@ pub fn Fn(Expression:&syn::Expr, Table:&Table) -> Predicate {
 			if Method == "contains"
 				&& Each.args.len() == 1
 				&& IsMethodArgument(Each.args.first())
-
 			{
 				if let Some(Domain) = ClaimDomain(&Each.receiver, "Claims") {
 					return ClaimForm(&Domain, Table, true);
@@ -122,7 +118,6 @@ use crate::Track::{
 	Declaration::Claims::Table::Type as Table,
 	Syntax::Find::IsMethod::Fn as IsMethod,
 };
-
 use super::{
 	super::Enum::Type as Predicate,
 	Claim::{

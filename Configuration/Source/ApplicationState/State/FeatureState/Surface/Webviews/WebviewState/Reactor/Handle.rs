@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -26,7 +25,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the four webview tables.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -40,7 +38,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot has all four tables empty.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -267,7 +264,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [Webviews] Webviews reactor is not accepting commands; \
 				 write skipped"
 			);
@@ -290,9 +286,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						WebviewsReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

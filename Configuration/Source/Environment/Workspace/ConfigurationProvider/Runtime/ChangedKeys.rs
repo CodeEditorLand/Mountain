@@ -3,7 +3,6 @@
 /// Returns the sorted dotted keys whose serialized values differ between the
 /// parsed `Previous` and `Current` settings documents.
 pub(crate) fn Fn(Previous:&Value, Current:&Value) -> Vec<String> {
-
 	let Old = Flatten(Previous);
 
 	let New = Flatten(Current);
@@ -30,7 +29,6 @@ pub(crate) fn Fn(Previous:&Value, Current:&Value) -> Vec<String> {
 /// Flattens one parsed settings object into dotted leaf key -> serialized
 /// value.
 fn Flatten(Value_:&Value) -> BTreeMap<String, String> {
-
 	let mut Out = BTreeMap::new();
 
 	if Value_.is_object() {
@@ -42,7 +40,6 @@ fn Flatten(Value_:&Value) -> BTreeMap<String, String> {
 
 /// Inserts every leaf of `Value_` under its dotted path.
 fn FlattenInto(Value_:&Value, Prefix:&str, Out:&mut BTreeMap<String, String>) {
-
 	match Value_ {
 		Value::Object(Map) => {
 			if Map.is_empty() && !Prefix.is_empty() {

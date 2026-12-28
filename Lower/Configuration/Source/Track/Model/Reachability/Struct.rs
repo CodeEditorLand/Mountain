@@ -3,7 +3,6 @@
 /// One operation whose reachability is not the default.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The domain that implements the operation.
 	pub Domain:String,
 

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let ExpectedWarning = json!({
 		"items":["Retry", "Cancel"],
 		"message":"Unsaved changes",
@@ -18,7 +17,6 @@ fn Fn() {
 			)
 			.expect("warning array")
 		),
-
 		ExpectedWarning
 	);
 
@@ -29,7 +27,6 @@ fn Fn() {
 			)
 			.expect("warning object")
 		),
-
 		ExpectedWarning
 	);
 
@@ -40,7 +37,6 @@ fn Fn() {
 			&Error_Tile::Effect::Resolve::Fn(r#"["Boom"]"#)
 				.expect("error array")
 		),
-
 		json!({
 			"items":Value::Null,
 			"message":"Boom",
@@ -66,13 +62,11 @@ fn Fn() {
 
 	assert_eq!(
 		Warning_Tile::Struct::SURFACE,
-
 		"VSCodeAPI/window/showWarningMessage"
 	);
 
 	assert_eq!(
 		Error_Tile::Struct::SURFACE,
-
 		"VSCodeAPI/window/showErrorMessage"
 	);
 
@@ -82,7 +76,6 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

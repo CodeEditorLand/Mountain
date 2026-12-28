@@ -23,7 +23,6 @@
 
 /// One walked script file: absolute path and its path relative to the root.
 pub(super) struct Found {
-
 	pub(super) Path:PathBuf,
 
 	pub(super) Relative:PathBuf,
@@ -31,7 +30,6 @@ pub(super) struct Found {
 
 /// The discovered script tree: every visited directory and every script file.
 pub(super) struct Tree {
-
 	pub(super) Directories:Vec<PathBuf>,
 
 	pub(super) Files:Vec<Found>,
@@ -39,7 +37,6 @@ pub(super) struct Tree {
 
 /// Walk `Root` once: collect every directory and every `.ts`/`.cts` file.
 pub(super) fn Fn(Root:&Path) -> Result<Tree, Box<dyn std::error::Error>> {
-
 	let mut Directories = Vec::new();
 
 	let mut Paths = Vec::new();
@@ -67,7 +64,6 @@ pub(super) fn Fn(Root:&Path) -> Result<Tree, Box<dyn std::error::Error>> {
 
 /// Emit `cargo:rerun-if-changed` for every walked directory and every script.
 pub(super) fn Watch(Tree:&Tree) {
-
 	for Directory in &Tree.Directories {
 		println!("cargo:rerun-if-changed={}", Directory.display());
 	}
@@ -79,7 +75,6 @@ pub(super) fn Watch(Tree:&Tree) {
 
 /// Forward-slash relative path used as the deterministic sort key.
 fn Rel_Key(Relative:&Path) -> String {
-
 	Relative
 		.components()
 		.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
@@ -96,7 +91,6 @@ fn Walk(
 
 	Paths:&mut Vec<PathBuf>,
 ) -> std::io::Result<()> {
-
 	Directories.push(Dir.to_path_buf());
 
 	for Each in std::fs::read_dir(Dir)? {

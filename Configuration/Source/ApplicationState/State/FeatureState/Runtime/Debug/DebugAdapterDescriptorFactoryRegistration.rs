@@ -3,7 +3,6 @@
 /// Debug adapter descriptor factory registration info
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// The factory handle
 	pub FactoryHandle:u32,
 
@@ -20,7 +19,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::dev_log;

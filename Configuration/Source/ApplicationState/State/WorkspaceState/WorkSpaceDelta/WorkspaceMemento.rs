@@ -24,13 +24,10 @@
 pub(crate) fn CurrentIdentifier(
 	State:&crate::ApplicationState::State::ApplicationState::Struct,
 ) -> String {
-
 	State.GetWorkSpaceIdentifier().unwrap_or_else(|Error| {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [WorkspaceMemento] workspace identifier unavailable: {}",
-
 			Error
 		);
 
@@ -40,7 +37,6 @@ pub(crate) fn CurrentIdentifier(
 
 /// Returns the application data directory installed at startup.
 pub(crate) fn AppDataDir() -> std::path::PathBuf {
-
 	std::path::PathBuf::from(
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::Get::Fn(),
 	)
@@ -54,14 +50,11 @@ pub(crate) fn SyncReconcile(
 
 	PreviousIdentifier:&str,
 ) {
-
 	let AppDataDir = AppDataDir();
 
 	let _ = crate::Binary::Main::AppLifecycle::MementoWorkSpace::SyncReconcile(
 		State,
-
 		&AppDataDir,
-
 		PreviousIdentifier,
 	);
 }
@@ -74,14 +67,11 @@ pub(crate) async fn Reconcile(
 
 	PreviousIdentifier:&str,
 ) {
-
 	let AppDataDir = AppDataDir();
 
 	let _ = crate::Binary::Main::AppLifecycle::MementoWorkSpace::Reconcile(
 		State,
-
 		&AppDataDir,
-
 		PreviousIdentifier,
 	)
 	.await;

@@ -4,7 +4,6 @@ pub(in crate::IPC::ChannelServer) fn Fn(
 
 	Frame:Vec<u8>,
 ) {
-
 	M!(Transport
 	.Emit(Frame_Event, serde_json::json!(ChannelFrame { frame:Frame })) |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
 		Hosted::Diagnostic::Code::MountainChannelFrameEmitFailed,
@@ -24,9 +23,7 @@ pub(in crate::IPC::ChannelServer) fn Fn(
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

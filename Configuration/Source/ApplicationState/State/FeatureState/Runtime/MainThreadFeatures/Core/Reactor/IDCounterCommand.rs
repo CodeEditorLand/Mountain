@@ -6,7 +6,6 @@ use tokio::sync::oneshot;
 
 /// Typed commands accepted by the MainThread ID counter reactor.
 pub enum Command {
-
 	/// Returns the current value and increments the counter.
 	Next {
 		/// Reports the value held before the increment.

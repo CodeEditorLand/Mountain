@@ -28,7 +28,6 @@ const HANDSHAKE:Duration = Duration::from_millis(750);
 
 /// Connects to the loopback REPL, or returns `None` with a skip notice.
 pub fn Fn() -> Option<Connection> {
-
 	let Endpoint = Endpoint::Fn();
 
 	let Address:SocketAddr = Endpoint.Address();

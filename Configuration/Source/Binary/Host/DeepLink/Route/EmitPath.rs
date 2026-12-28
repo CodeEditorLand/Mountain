@@ -23,7 +23,6 @@ pub(super) fn Fn(
 
 	Path:&Path,
 ) -> Result<(), String> {
-
 	let Canonical = Hosted::File::Canonical::Fn(Path);
 
 	if Canonical.is_dir() {
@@ -43,7 +42,6 @@ pub(super) async fn Fn(
 
 	Path:&Path,
 ) -> Result<(), String> {
-
 	let Canonical = Hosted::File::Canonical::Fn(Path);
 
 	if Canonical.is_dir() {
@@ -61,12 +59,9 @@ fn EmitDocument(
 
 	Path:&Path,
 ) -> Result<(), String> {
-
 	EmitEvent::Fn(
 		AppHandle,
-
 		"sky://editor/openDocument",
-
 		json!({ "uri": Url::from_file_path(Canonical)
 		.or_else(|_| Url::from_file_path(Path))
 		.map_err(|()| {
@@ -78,11 +73,8 @@ fn EmitDocument(
 use std::path::Path;
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use url::Url;
 
 use super::{EmitDirectory, EmitEvent};
-
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

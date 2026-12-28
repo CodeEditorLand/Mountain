@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let (Declared, _) = Features();
 
 	let Counts = Cfg_Features();
@@ -25,7 +24,6 @@ fn Fn() {
 
 	assert!(
 		New_Unwired.is_empty(),
-
 		"declared features that gate no code and are not in \
 		 UNWIRED_ALLOWLIST: {:?}",
 		New_Unwired
@@ -33,9 +31,7 @@ fn Fn() {
 
 	assert!(
 		Wired_Now.is_empty(),
-
 		"UNWIRED_ALLOWLIST entries that now gate code (remove them): {:?}",
-
 		Wired_Now
 	);
 }

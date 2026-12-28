@@ -4,7 +4,6 @@
 /// content-tracing backend records a renderer trace, so a start is refused
 /// explicitly and a stop with no session is acknowledged.
 pub fn Fn(Command:&str, Arguments:&[Value]) -> Result<Value, String> {
-
 	match Command {
 		"nativeHost:startTracing" => {
 			let Categories =

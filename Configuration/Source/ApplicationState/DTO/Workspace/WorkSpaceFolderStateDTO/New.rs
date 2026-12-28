@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::New: New
 
 impl Struct {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -18,7 +17,6 @@ impl Struct {
 		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-
 				MaxFolderNameLength
 			));
 		}
@@ -27,7 +25,6 @@ impl Struct {
 		if Index >= MaxWorkspaceFolders {
 			return Err(format!(
 				"Folder index {} exceeds maximum workspace folders count of {}",
-
 				Index, MaxWorkspaceFolders
 			));
 		}
@@ -37,9 +34,7 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::{

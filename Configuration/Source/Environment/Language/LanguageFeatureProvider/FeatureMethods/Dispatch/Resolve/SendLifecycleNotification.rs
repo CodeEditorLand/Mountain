@@ -15,15 +15,12 @@
 /// wire so the static reverse audit still maps every sender) and a transport
 /// failure is logged.
 pub(crate) async fn Fn(Method:&str, Args:Value) {
-
 	#[cfg(all(feature = "ReactorProviders", feature = "ReactorBestEffort"))]
 	{
 		let Some(Wire) = Lifecycle_Wire(Method) else {
 			dev_log!(
 				"language",
-
 				"warn: [Resolve] unknown lifecycle notification '{}'",
-
 				Method
 			);
 

@@ -17,18 +17,14 @@ use super::Unsupported;
 
 /// Builds the `Diagnostics` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorDiagnostics")]
 	{
 		use std::collections::HashMap;
 
 		use crate::{
-			ApplicationState::{
-				State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState,
-			},
+			ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "Diagnostics";
@@ -55,17 +51,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Diagnostics",
-
 			Family,
-
 			vec![
 				Verify(
 					"replace-owner-drops-absent-resources",
-
 					SetByOwner,
-
 					Family,
-
 					|| {
 						let State = DiagnosticsState::default();
 
@@ -73,20 +64,16 @@ pub fn Fn() -> Suite {
 							let OwnerA = HashMap::from([
 								(
 									"file:///shared.rs".to_string(),
-
 									vec![Marker("a-shared")],
 								),
-
 								(
 									"file:///a.rs".to_string(),
-
 									vec![Marker("a-only")],
 								),
 							]);
 
 							let OwnerB = HashMap::from([(
 								"file:///shared.rs".to_string(),
-
 								vec![Marker("b-shared")],
 							)]);
 
@@ -105,21 +92,17 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								State.GetByOwnerAndResource(
 									"owner-b",
-
 									"file:///shared.rs"
 								)[0]
 								.Message,
-
 								"b-shared"
 							);
 
 							State
 								.SetByOwner(
 									"owner-a".to_string(),
-
 									HashMap::from([(
 										"file:///fresh.rs".to_string(),
-
 										vec![Marker("fresh")],
 									)]),
 								)
@@ -129,7 +112,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetByOwnerAndResource(
 										"owner-a",
-
 										"file:///a.rs"
 									)
 									.is_empty()
@@ -138,11 +120,9 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								State.GetByOwnerAndResource(
 									"owner-a",
-
 									"file:///fresh.rs"
 								)[0]
 								.Message,
-
 								"fresh"
 							);
 
@@ -157,14 +137,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"add-and-replace-single-resource",
-
 					SetByOwnerAndResource,
-
 					Family,
-
 					|| {
 						let State = DiagnosticsState::default();
 
@@ -172,9 +148,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetByOwnerAndResource(
 									"rustc".to_string(),
-
 									"file:///a.rs".to_string(),
-
 									vec![Marker("a")],
 								)
 								.await;
@@ -182,9 +156,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetByOwnerAndResource(
 									"rustc".to_string(),
-
 									"file:///b.rs".to_string(),
-
 									vec![Marker("b1"), Marker("b2")],
 								)
 								.await;
@@ -195,31 +167,25 @@ pub fn Fn() -> Suite {
 								State
 									.GetByOwnerAndResource(
 										"rustc",
-
 										"file:///b.rs"
 									)
 									.len(),
-
 								2
 							);
 
 							assert_eq!(
 								State.GetByOwnerAndResource(
 									"rustc",
-
 									"file:///a.rs"
 								)[0]
 								.Message,
-
 								"a"
 							);
 
 							State
 								.SetByOwnerAndResource(
 									"rustc".to_string(),
-
 									"file:///a.rs".to_string(),
-
 									vec![Marker("a2")],
 								)
 								.await;
@@ -227,11 +193,9 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								State.GetByOwnerAndResource(
 									"rustc",
-
 									"file:///a.rs"
 								)[0]
 								.Message,
-
 								"a2"
 							);
 
@@ -239,14 +203,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"clear-is-scoped-to-owner-and-resource",
-
 					ClearByOwnerAndResource,
-
 					Family,
-
 					|| {
 						let State = DiagnosticsState::default();
 
@@ -254,17 +214,13 @@ pub fn Fn() -> Suite {
 							State
 								.SetByOwner(
 									"owner-a".to_string(),
-
 									HashMap::from([
 										(
 											"file:///shared.rs".to_string(),
-
 											vec![Marker("a-shared")],
 										),
-
 										(
 											"file:///a.rs".to_string(),
-
 											vec![Marker("a-only")],
 										),
 									]),
@@ -274,10 +230,8 @@ pub fn Fn() -> Suite {
 							State
 								.SetByOwner(
 									"owner-b".to_string(),
-
 									HashMap::from([(
 										"file:///shared.rs".to_string(),
-
 										vec![Marker("b-shared")],
 									)]),
 								)
@@ -286,7 +240,6 @@ pub fn Fn() -> Suite {
 							State
 								.ClearByOwnerAndResource(
 									"owner-b",
-
 									"file:///shared.rs",
 								)
 								.await;
@@ -298,7 +251,6 @@ pub fn Fn() -> Suite {
 							State
 								.ClearByOwnerAndResource(
 									"owner-a",
-
 									"file:///shared.rs",
 								)
 								.await;
@@ -306,11 +258,9 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								State.GetByOwnerAndResource(
 									"owner-a",
-
 									"file:///a.rs"
 								)[0]
 								.Message,
-
 								"a-only"
 							);
 
@@ -318,7 +268,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetByOwnerAndResource(
 										"missing",
-
 										"file:///none"
 									)
 									.is_empty()
@@ -328,7 +277,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetByOwnerAndResource(
 										"owner-a",
-
 										"file:///none"
 									)
 									.is_empty()
@@ -336,14 +284,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"clear-owner-drops-owner-map",
-
 					ClearByOwner,
-
 					Family,
-
 					|| {
 						let State = DiagnosticsState::default();
 
@@ -351,9 +295,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetByOwnerAndResource(
 									"rustc".to_string(),
-
 									"file:///a.rs".to_string(),
-
 									vec![Marker("a")],
 								)
 								.await;
@@ -370,7 +312,6 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify("clear-all-drops-every-owner", ClearAll, Family, || {
 					let State = DiagnosticsState::default();
 
@@ -378,9 +319,7 @@ pub fn Fn() -> Suite {
 						State
 							.SetByOwnerAndResource(
 								"one".to_string(),
-
 								"file:///x".to_string(),
-
 								vec![Marker("x")],
 							)
 							.await;
@@ -388,9 +327,7 @@ pub fn Fn() -> Suite {
 						State
 							.SetByOwnerAndResource(
 								"two".to_string(),
-
 								"file:///y".to_string(),
-
 								vec![Marker("y")],
 							)
 							.await;

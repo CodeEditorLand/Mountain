@@ -3,7 +3,6 @@
 /// Notebook registries: documents, editors, kernels, executions and
 /// serializers.
 pub struct Struct {
-
 	/// Document URI key -> `{ uri, viewType, cells, version, dirty }`.
 	pub Documents:Registry,
 

@@ -12,13 +12,11 @@
 /// EACCES it would have anyway.
 #[cfg(unix)]
 pub fn Fn(InstalledAt:&Path) {
-
 	fn IsBinSegment(Segment:&std::ffi::OsStr) -> bool {
 		matches!(
 			M!(Let_Some(Segment.to_str(), Name, {
 				return false;
 			})),
-
 			"bin" | "server" | "tools" | "omnisharp" | "adapter" | "native"
 		)
 	}
@@ -27,7 +25,6 @@ pub fn Fn(InstalledAt:&Path) {
 		if RelativeFromRoot
 			.components()
 			.any(|Component| IsBinSegment(Component.as_os_str()))
-
 		{
 			return true;
 		}
@@ -47,13 +44,10 @@ pub fn Fn(InstalledAt:&Path) {
 		}
 
 		(&Probe[..2] == b"#!")
-
 			|| (BytesRead >= 4 && &Probe[..4] == b"\x7FELF")
-
 			|| (BytesRead >= 4
 				&& matches!(
 					&Probe[..4],
-
 					b"\xCF\xFA\xED\xFE"
 						| b"\xCE\xFA\xED\xFE"
 						| b"\xFE\xED\xFA\xCF"
@@ -108,11 +102,9 @@ pub fn Fn(InstalledAt:&Path) {
 
 			if std::fs::set_permissions(
 				&Path,
-
 				std::fs::Permissions::from_mode((Mode | 0o755) & 0o755),
 			)
 			.is_ok()
-
 			{
 				*Healed += 1;
 			}
@@ -128,11 +120,8 @@ pub fn Fn(InstalledAt:&Path) {
 	if Healed > 0 {
 		dev_log!(
 			"extensions",
-
 			"[VSIXInstaller] Healed {} executable bit(s) under {}",
-
 			Healed,
-
 			InstalledAt.display()
 		);
 	}
@@ -147,9 +136,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

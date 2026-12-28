@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetTextDocumentLanguageImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Changes the language identifier of the open document at
 	/// `DocumentURI`, emits `sky://languages/setDocumentLanguage`, notifies
 	/// Cocoon via `$acceptModelLanguageChanged` and returns the updated
@@ -36,9 +35,7 @@ impl MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::LanguagesSetDocumentLanguage.AsStr(),
-
 			json!({
 				"languageId": LanguageID,
 				"uri": Key.clone(),
@@ -83,13 +80,9 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

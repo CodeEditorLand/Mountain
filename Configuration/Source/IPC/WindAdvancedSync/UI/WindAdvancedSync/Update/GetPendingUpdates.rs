@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get pending updates
 	pub(in crate::IPC::WindAdvancedSync) async fn GetPendingUpdates(
 		&self,

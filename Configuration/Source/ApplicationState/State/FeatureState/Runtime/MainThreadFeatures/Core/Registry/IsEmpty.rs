@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::IsEmpty: IsEmpty
 
 impl Legacy {
-
 	/// Returns `true` when the registry has no entries.
 	pub fn IsEmpty(&self) -> bool { self.Entries.lock().is_empty() }
 }

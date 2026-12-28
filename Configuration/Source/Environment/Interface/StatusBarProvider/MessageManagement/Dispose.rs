@@ -22,19 +22,15 @@ pub(crate) async fn Fn(
 
 	message_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusBarProvider] Disposing status message '{}'",
-
 		message_identifier
 	);
 
 	env.ApplicationHandle
 		.emit::<Value>(
 			SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
-
 			json!({ "id": message_identifier }),
 		)
 		.map_err(|error| {
@@ -45,9 +41,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

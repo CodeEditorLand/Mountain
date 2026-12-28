@@ -8,7 +8,6 @@
 /// dangling endpoint, or the graph contains a cycle, and the validation error
 /// when a folded endpoint is missing.
 pub fn Fn() -> Result<Connective, String> {
-
 	let Folded = Connective::Fold(super::Nodes::Fn(), super::Connections::Fn())
 		.map_err(|Why| Why.Text())?;
 

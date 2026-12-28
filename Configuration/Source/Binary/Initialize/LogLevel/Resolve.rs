@@ -15,16 +15,16 @@
 /// Resolves the log level from the `RUST_LOG` environment variable, falling
 /// back to the build-type default (`Debug` in debug, `Info` in release).
 pub fn Fn() -> LevelFilter {
-
-	Hosted::Environment::Read::String(Diagnostics::Preview::Variable_RUST_LOG::Const)
-		.and_then(|s| s.parse::<LevelFilter>().ok())
-		.unwrap_or(if cfg!(debug_assertions) {
-			LevelFilter::Debug
-		} else {
-			LevelFilter::Info
-		})
+	Hosted::Environment::Read::String(
+		Diagnostics::Preview::Variable_RUST_LOG::Const,
+	)
+	.and_then(|s| s.parse::<LevelFilter>().ok())
+	.unwrap_or(if cfg!(debug_assertions) {
+		LevelFilter::Debug
+	} else {
+		LevelFilter::Info
+	})
 }
 
 use log::LevelFilter;
-
 use Common::Probe::Diagnostics;

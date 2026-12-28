@@ -3,7 +3,6 @@
 /// An empty object carries no payload and is refused.
 #[test]
 fn Fn() {
-
 	assert_eq!(ExtractBytes(&json!({})), None);
 }
 

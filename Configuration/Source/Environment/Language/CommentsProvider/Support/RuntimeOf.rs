@@ -4,7 +4,6 @@
 pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Option<Arc<ApplicationRunTime>> {
-
 	Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()

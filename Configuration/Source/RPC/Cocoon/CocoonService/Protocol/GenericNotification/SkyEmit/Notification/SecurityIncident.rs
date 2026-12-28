@@ -15,28 +15,21 @@
 
 /// Forward a security-incident report to the renderer.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://security/incident",
-
 		&Params,
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://security/incident",
-
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

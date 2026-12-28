@@ -17,7 +17,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Selected_URL:&str,
 ) -> Option<String> {
-
 	let Files = Meta.get("files");
 
 	let Files_Download = Files
@@ -62,11 +61,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: gallery: published SHA-256 unavailable at {}: {}",
-
 				Digest_URL,
-
 				Error
 			);
 
@@ -77,11 +73,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	if !Response.status().is_success() {
 		dev_log!(
 			"extensions",
-
 			"warn: gallery: published SHA-256 at {} answered {}",
-
 			Digest_URL,
-
 			Response.status()
 		);
 

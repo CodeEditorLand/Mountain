@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -48,9 +47,7 @@ fn Fn() {
 
 				State.OnDidChangeMementoValue(
 					CurrentScope,
-
 					None,
-
 					move |Event| {
 						Sink.lock()
 							.expect("value events lock")
@@ -67,20 +64,15 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
 
 			assert_eq!(
 				State.GetMementoKeysForTarget(CurrentScope, Target::Machine),
-
 				vec!["test.target1".to_string()]
 			);
 
@@ -130,13 +122,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("otherValue1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -145,7 +133,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				1
 			);
 
@@ -176,13 +163,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("otherValue1"),
-
 					Some(Target::User),
-
 					false,
 				)
 				.await;
@@ -202,7 +185,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.GetMementoKeysForTarget(CurrentScope, Target::User),
-
 				vec!["test.target1".to_string()]
 			);
 
@@ -214,13 +196,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("otherValue1"),
-
 					Some(Target::User),
-
 					false,
 				)
 				.await;
@@ -236,13 +214,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -257,13 +231,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::User),
-
 					false,
 				)
 				.await;
@@ -278,13 +248,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -299,13 +265,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -324,13 +286,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -338,13 +296,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target2".to_string(),
-
 					json!("value2"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -352,13 +306,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target3".to_string(),
-
 					json!("value3"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -367,7 +317,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				3
 			);
 
@@ -375,13 +324,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target4".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -390,7 +335,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				4
 			);
 
@@ -404,7 +348,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				3
 			);
 
@@ -436,9 +379,7 @@ fn Fn() {
 			State
 				.ReplaceMementoValues(
 					CurrentScope,
-
 					HashMap::from([("fresh".to_string(), json!(1))]),
-
 					false,
 				)
 				.await;
@@ -457,7 +398,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.GetMementoKeys(CurrentScope),
-
 				vec!["fresh".to_string()]
 			);
 
@@ -490,20 +430,15 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"test.independentRecord".to_string(),
-
 				json!("content"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
 
 		assert_eq!(
 			State.GetGlobalMementoKeysForTarget(Target::Machine),
-
 			vec!["test.independentRecord".to_string()]
 		);
 
@@ -515,13 +450,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				TARGET_KEY.to_string(),
-
 				json!("{}"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -555,32 +486,25 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"workspace.key".to_string(),
-
 				json!(1),
-
 				Some(Target::User),
-
 				false,
 			)
 			.await;
 
 		assert_eq!(
 			State.GetWorkSpaceMementoKeysForTarget(Target::User),
-
 			vec!["workspace.key".to_string()]
 		);
 
 		assert_eq!(
 			State.GetWorkSpaceMementoKeys(),
-
 			State.GetMementoKeys(Scope::WorkSpace)
 		);
 
 		assert_eq!(
 			State.GetGlobalMementoKeysForTarget(Target::User),
-
 			State.GetMementoKeysForTarget(Scope::Global, Target::User)
 		);
 
@@ -589,9 +513,7 @@ fn Fn() {
 		State
 			.SetGlobalMementoValueWithTarget(
 				"helper.machine".to_string(),
-
 				json!("m"),
-
 				Target::Machine,
 			)
 			.await;
@@ -599,9 +521,7 @@ fn Fn() {
 		State
 			.SetWorkSpaceMementoValueWithTarget(
 				"helper.user".to_string(),
-
 				json!("u"),
-
 				Target::User,
 			)
 			.await;

@@ -24,13 +24,11 @@
 //!   attributes assertions use unique synthetic command names.
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{Invocation, Record, Snapshot};
 
 /// Simulate one native-only dispatch: the spawned task never marks the token,
 /// so publishing creates no receipt and the wrapper records the native arm.
 async fn SimulateNative(Command:&str) {
-
 	let Token = Invocation::Token::New(Command);
 
 	let Scoped = Token.clone();
@@ -41,7 +39,6 @@ async fn SimulateNative(Command:&str) {
 		})
 		.await
 		.is_ok(),
-
 		"native dispatch simulation must not panic"
 	);
 
@@ -61,7 +58,6 @@ async fn SimulateFallback(
 
 	Succeeded:bool,
 ) {
-
 	let Token = Invocation::Token::New(Command);
 
 	let OwnedCommand = Command.to_string();
@@ -79,7 +75,6 @@ async fn SimulateFallback(
 		})
 		.await
 		.is_ok(),
-
 		"fallback dispatch simulation must not panic"
 	);
 
@@ -89,16 +84,13 @@ async fn SimulateFallback(
 	// must suppress its native observation.
 	Record::Invoke(
 		Command,
-
 		Succeeded,
-
 		(!Succeeded).then_some("secret token=abc123"),
 	);
 }
 
 #[tokio::test]
 async fn NativeOnlyCommandRecordedOnce() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:unified-native-once";
@@ -144,7 +136,6 @@ async fn NativeOnlyCommandRecordedOnce() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn FallbackDiscardRecordedOnceWithFallbackRoute() {
-
 	use Reactor::{
 		Coverage::Decision,
 		Routing::{Fidelity, ResultKind, Route},
@@ -205,7 +196,6 @@ async fn FallbackDiscardRecordedOnceWithFallbackRoute() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn FallbackAliasFailureRecordedOnce() {
-
 	use Reactor::{
 		Coverage::Decision,
 		Routing::{Fidelity, ResultKind, Route},
@@ -264,7 +254,6 @@ async fn FallbackAliasFailureRecordedOnce() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn UnavailableGapRecordedOnce() {
-
 	use Reactor::{
 		Coverage::Decision,
 		Routing::{Fidelity, ResultKind, Route},
@@ -324,7 +313,6 @@ async fn UnavailableGapRecordedOnce() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn ConcurrentCallsAreRecordedOnce() {
-
 	let _Guard = Serial();
 
 	let Before = Snapshot::Fn();
@@ -354,11 +342,8 @@ async fn ConcurrentCallsAreRecordedOnce() {
 							if Fallback {
 								Record::Fallback(
 									&OwnedCommand,
-
 									Reactor::Coverage::Decision::DiscardAck,
-
 									false,
-
 									true,
 								);
 
@@ -397,7 +382,6 @@ async fn ConcurrentCallsAreRecordedOnce() {
 
 	assert_eq!(
 		Snapshot::Attributes().total,
-
 		BeforeAttributes.total + Commands.len() as u64
 	);
 
@@ -412,13 +396,11 @@ async fn ConcurrentCallsAreRecordedOnce() {
 
 		assert_eq!(
 			Stats.observations, 1,
-
 			"surface {Command} must be recorded once"
 		);
 
 		assert_eq!(
 			Stats.delivered + Stats.degraded + Stats.failed + Stats.gaps,
-
 			1
 		);
 	}

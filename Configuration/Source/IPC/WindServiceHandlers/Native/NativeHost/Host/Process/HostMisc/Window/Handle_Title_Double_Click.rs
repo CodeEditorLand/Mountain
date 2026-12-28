@@ -3,7 +3,6 @@
 /// `nativeHost:handleTitleDoubleClick`: toggles the main window's maximise
 /// state, matching the platform title-bar double-click.
 pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		match Window.is_maximized() {
 			Ok(true) => {

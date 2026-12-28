@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
@@ -13,7 +12,6 @@ impl Struct {
 
 		let _ = self.DebugAdapterHandles.scan::<String, ()>(
 			..,
-
 			|SessionID, StoredHandle| {
 				if *StoredHandle == Handle {
 					Found = Some(SessionID.clone());
@@ -29,7 +27,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
@@ -59,7 +56,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

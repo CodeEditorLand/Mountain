@@ -2,7 +2,6 @@
 
 /// Returns whether `URI` is ignored by any registered ignored-file entry.
 pub(crate) fn Fn(State:&LanguageModelState, URI:&Url) -> bool {
-
 	let URIText = URI.as_str();
 
 	let Path = URI.path();
@@ -23,9 +22,7 @@ pub(crate) fn Fn(State:&LanguageModelState, URI:&Url) -> bool {
 		for Field in ["prefixes", "paths"] {
 			for Candidate in StringEntries::Fn(&Entry, Field) {
 				if URIText.starts_with(&Candidate)
-
 					|| Path.starts_with(&Candidate)
-
 				{
 					return true;
 				}
@@ -47,9 +44,7 @@ pub(crate) fn Fn(State:&LanguageModelState, URI:&Url) -> bool {
 
 		for Pattern in Patterns {
 			if PatternMatches::Fn(&Pattern, Path)
-
 				|| PatternMatches::Fn(&Pattern, URIText)
-
 			{
 				return true;
 			}

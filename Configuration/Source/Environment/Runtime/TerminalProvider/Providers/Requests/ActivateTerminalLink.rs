@@ -19,7 +19,6 @@ pub(crate) async fn Fn(
 
 	LinkID:u64,
 ) -> Result<(), Error_Common::Enum> {
-
 	if !HasTerminalLinkProvider(Environment) {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"TerminalLinkProvider".into(),
@@ -38,9 +37,7 @@ pub(crate) async fn Fn(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
-
 		"$activateLink".to_string(),
-
 		json!([TerminalID, LinkID]),
 	)
 	.await?;
@@ -58,7 +55,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -68,11 +64,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -80,11 +73,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -100,7 +90,6 @@ use super::super::{
 	},
 	Providers::HasTerminalLinkProvider::Fn as HasTerminalLinkProvider,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

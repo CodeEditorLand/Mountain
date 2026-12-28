@@ -24,7 +24,6 @@
 ///   (`VinegRPC`, `VinegRPCWeb`), which talk gRPC instead of the R5 channel
 ///   server (`Uses_Channel_Server` is false).
 pub fn Fn(Route:&Struct) -> &'static str {
-
 	if Route.Shell == Shell::Enum::Enum::Electron {
 		return "electron-service";
 	}
@@ -53,7 +52,6 @@ pub fn Fn(Route:&Struct) -> &'static str {
 
 	if matches!(
 		Route.Transport,
-
 		Transport::Enum::Enum::VinegRPC | Transport::Enum::Enum::VinegRPCWeb
 	) {
 		return "window";
@@ -62,7 +60,6 @@ pub fn Fn(Route:&Struct) -> &'static str {
 	if Route.Workbench == Workbench::Enum::Enum::Static
 		&& Route.ExtensionHost == ExtensionHost::Enum::Enum::None
 		&& Uses_Channel_Server::Fn(Route)
-
 	{
 		return "static-window";
 	}

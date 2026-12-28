@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetTitle: SetTitle
 
 impl Struct {
-
 	/// Updates the title of the active webview `id` through the owning reactor.
 	///
 	/// Mirrors `BBTreeMap::update`: an absent id is a no-op and a new snapshot
@@ -14,7 +13,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

@@ -4,7 +4,6 @@
 /// falling back to the Tauri `build.devUrl` captured by `Set_Dev_URL`.
 /// Release builds always return empty and use the embedded frontend.
 pub fn Fn() -> String {
-
 	if !cfg!(debug_assertions) {
 		return String::new();
 	}

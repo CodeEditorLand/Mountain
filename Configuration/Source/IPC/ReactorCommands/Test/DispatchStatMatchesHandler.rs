@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -24,7 +23,6 @@ fn Fn() {
 
 		let Fast = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Stat,
-
 			&Arguments,
 		)
 		.await;
@@ -52,7 +50,6 @@ fn Fn() {
 
 		let FastDir = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Stat,
-
 			&DirArgs,
 		)
 		.await;
@@ -61,7 +58,6 @@ fn Fn() {
 
 		assert_eq!(
 			FastDir.unwrap().unwrap().get("type").and_then(Value::as_u64),
-
 			Some(2)
 		);
 
@@ -69,11 +65,9 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Stat,
-
 				&[]
 			)
 			.await,
-
 			Some(Err("Missing file path".to_string()))
 		);
 

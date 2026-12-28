@@ -9,7 +9,6 @@ mod Reactor;
 #[cfg(not(feature = "ReactorSearch"))]
 #[async_trait]
 impl Search::Trait for MountainEnvironment {
-
 	/// Runs a text search over the open workspace folders and returns the
 	/// matching files as a JSON array of `FileMatch` objects.
 	///
@@ -31,9 +30,7 @@ impl Search::Trait for MountainEnvironment {
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] Performing text search for: {:?}",
-
 			Query
 		);
 
@@ -112,7 +109,6 @@ impl Search::Trait for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"search",
-
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
@@ -186,9 +182,7 @@ impl Search::Trait for MountainEnvironment {
 						if !Batch.is_empty() {
 							let _ = crate::IPC::SkyEmit::LogSkyEmit(
 								&Handle,
-
 								"sky://search/progress",
-
 								json!({ "clientID": ClientID, "files": Batch }),
 							);
 						}
@@ -214,9 +208,7 @@ impl Search::Trait for MountainEnvironment {
 					if !Batch.is_empty() {
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&Handle,
-
 							"sky://search/progress",
-
 							json!({ "clientID": ClientID, "files": Batch }),
 						);
 					}
@@ -280,7 +272,6 @@ impl Search::Trait for MountainEnvironment {
 
 							let Deadline = TimeoutMs.map(|Ms| {
 								std::time::Instant::now()
-
 									+ std::time::Duration::from_millis(Ms)
 							});
 
@@ -290,7 +281,6 @@ impl Search::Trait for MountainEnvironment {
 								if CancelFlag
 									.as_ref()
 									.is_some_and(|F| F.Is_Cancelled())
-
 								{
 									return ignore::WalkState::Quit;
 								}
@@ -307,7 +297,6 @@ impl Search::Trait for MountainEnvironment {
 										if Entry
 											.file_type()
 											.map_or(false, |ft| ft.is_file())
-
 										{
 											let EntryPath = Entry.path();
 
@@ -326,7 +315,6 @@ impl Search::Trait for MountainEnvironment {
 											// include.
 
 											if !ExcludePatterns.is_empty()
-
 												&& ExcludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
 												) {
@@ -345,7 +333,6 @@ impl Search::Trait for MountainEnvironment {
 											if let Some(Cap) = MaxFileSize {
 												if let Ok(Meta) =
 													Entry.metadata()
-
 												{
 													if Meta.len() > Cap {
 														return ignore::WalkState::Continue;
@@ -370,11 +357,9 @@ impl Search::Trait for MountainEnvironment {
 												Err(Error) => {
 													dev_log!(
 														"search",
-
 														"warn: [SearchProvider] Error \
 														 searching path {}: {}",
 														EntryPath.display(),
-
 														Error
 													);
 												},
@@ -399,9 +384,7 @@ impl Search::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"search",
-
 					"warn: [SearchProvider] search walk task failed: {}",
-
 					Error
 				);
 			},
@@ -429,13 +412,10 @@ impl Search::Trait for MountainEnvironment {
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] returned {} files / {} line-matches for \
 			 pattern={:?}",
 			FinalMatches.len(),
-
 			TotalLineMatches,
-
 			Query.pattern
 		);
 
@@ -450,19 +430,12 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-
 use Hosted::Time::Cancellation;
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -471,13 +444,9 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::{
@@ -491,5 +460,4 @@ use super::super::{
 		TextSearchQuery::Struct as TextSearchQuery,
 	},
 };
-
 use crate::dev_log;

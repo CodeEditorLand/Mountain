@@ -9,7 +9,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Scheme:&str,
 ) -> Vec<OpenerCandidate::Struct> {
-
 	let Services =
 		&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
@@ -41,7 +40,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		})
 		.iter()
 		.any(|Each| Each == Scheme)
-
 		{
 			continue;
 		}
@@ -77,7 +75,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		.Feature
 		.ExternalURIOpeners
 		.read(&Scheme.to_string(), |_, Registration| Registration.clone())
-
 	{
 		let AlreadyListed = Candidates
 			.iter()
@@ -111,5 +108,4 @@ use super::super::{
 	Contract::OpenerCandidate,
 	URI::{ExtensionIDOf, SchemesOf},
 };
-
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

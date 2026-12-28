@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Add `participant` to `session_id` once (duplicates are ignored) and
 	/// refresh `last_activity`.
 	///
@@ -24,15 +23,12 @@ impl Struct {
 
 					dev_log!(
 						"lifecycle",
-
 						"Participant added to session: {}",
-
 						session_id
 					);
 				}
 			})
 			.is_none()
-
 		{
 			return Err(format!("Session not found: {}", session_id));
 		}

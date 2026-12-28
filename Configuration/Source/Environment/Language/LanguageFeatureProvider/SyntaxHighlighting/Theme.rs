@@ -16,29 +16,17 @@
 /// CSS colour palette; `Token::Struct.Foreground` indexes this array.
 pub const ColorMap:[&str; 13] = [
 	"#d4d4d4", // 0: default text, operators, punctuation
-
 	"#6a9955", // 1: comments, block quotes
-
 	"#569cd6", // 2: keywords, tags, headings
-
 	"#ce9178", // 3: strings, inline code
-
 	"#b5cea8", // 4: numbers, inserted text
-
 	"#4ec9b0", // 5: types, classes
-
 	"#dcdcaa", // 6: function declarations and calls
-
 	"#9cdcfe", // 7: variables, parameters, properties, attributes
-
 	"#4fc1ff", // 8: language constants and UPPER_CASE names
-
 	"#d16969", // 9: regex literals
-
 	"#d7ba7d", // 10: escape sequences
-
 	"#f44747", // 11: invalid tokens, deleted text
-
 	"#3794ff", // 12: links
 ];
 
@@ -98,7 +86,6 @@ pub const FONT_STYLE_STRIKETHROUGH:u8 = 8;
 /// A resolved foreground index and font-style bitmask.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Style {
-
 	/// Index into `ColorMap`.
 	pub Foreground:u32,
 
@@ -109,7 +96,6 @@ pub struct Style {
 /// A TextMate-style scope emitted by the built-in lexers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Scope {
-
 	/// Plain text, whitespace, operators and punctuation.
 	Default,
 
@@ -208,71 +194,39 @@ pub enum Scope {
 }
 
 impl Scope {
-
 	/// Every scope, used by `Resolve` for longest-prefix matching.
 	pub const ALL:[Scope; 32] = [
 		Scope::Default,
-
 		Scope::Comment,
-
 		Scope::CommentDocumentation,
-
 		Scope::Keyword,
-
 		Scope::KeywordControl,
-
 		Scope::StorageType,
-
 		Scope::Type,
-
 		Scope::Class,
-
 		Scope::Function,
-
 		Scope::FunctionCall,
-
 		Scope::Variable,
-
 		Scope::Parameter,
-
 		Scope::Property,
-
 		Scope::Constant,
-
 		Scope::Number,
-
 		Scope::String,
-
 		Scope::Escape,
-
 		Scope::Regex,
-
 		Scope::Operator,
-
 		Scope::Punctuation,
-
 		Scope::Tag,
-
 		Scope::Attribute,
-
 		Scope::Heading,
-
 		Scope::Bold,
-
 		Scope::Italic,
-
 		Scope::Strikethrough,
-
 		Scope::Link,
-
 		Scope::CodeSpan,
-
 		Scope::Quote,
-
 		Scope::Inserted,
-
 		Scope::Deleted,
-
 		Scope::Invalid,
 	];
 
@@ -348,7 +302,6 @@ impl Scope {
 
 /// Maps a scope to its dark-plus foreground index and font-style bitmask.
 pub fn StyleOf(Scope:Scope) -> Style {
-
 	match Scope {
 		Scope::Default | Scope::Operator | Scope::Punctuation => {
 			Style { Foreground:FOREGROUND_DEFAULT, FontStyle:0 }
@@ -432,7 +385,6 @@ pub fn StyleOf(Scope:Scope) -> Style {
 /// `keyword.control.rust` matches `keyword.control` (the longest registered
 /// prefix) before `keyword`; an unknown scope resolves to the default style.
 pub fn Resolve(ScopeName:&str) -> Style {
-
 	let mut Best:Option<(usize, Style)> = None;
 
 	for Each in Scope::ALL {
@@ -442,7 +394,6 @@ pub fn Resolve(ScopeName:&str) -> Style {
 			|| (ScopeName.len() > Candidate.len()
 				&& ScopeName.starts_with(Candidate)
 				&& ScopeName.as_bytes().get(Candidate.len()) == Some(&b'.'))
-
 		{
 			let Better = match Best {
 				Some((Length, _)) => Candidate.len() > Length,
@@ -462,6 +413,5 @@ pub fn Resolve(ScopeName:&str) -> Style {
 
 /// Builds the `ColorMap` vector carried by `SyntaxHighlighting::Struct`.
 pub fn ColorMapOf() -> Vec<String> {
-
 	ColorMap.iter().map(|Color| (*Color).to_string()).collect()
 }

@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::CreateLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Creates a language status item and returns its handle.
 	pub(crate) async fn CreateLanguageStatusItemImpl(
 		&self,
@@ -60,13 +59,9 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

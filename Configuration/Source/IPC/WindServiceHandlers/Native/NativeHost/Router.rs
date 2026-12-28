@@ -43,7 +43,6 @@ pub(crate) async fn route(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 
@@ -661,7 +660,6 @@ use crate::{
 /// Other hosts keep the historical `{ x: 0, y: 0 }` answer.
 #[cfg(target_os = "windows")]
 fn CursorScreenPoint(ApplicationHandle:&tauri::AppHandle) -> Value {
-
 	#[repr(C)]
 	struct Point {
 		x:i32,
@@ -698,6 +696,5 @@ fn CursorScreenPoint(ApplicationHandle:&tauri::AppHandle) -> Value {
 
 #[cfg(not(target_os = "windows"))]
 fn CursorScreenPoint(_ApplicationHandle:&tauri::AppHandle) -> Value {
-
 	json!({ "x": 0, "y": 0 })
 }

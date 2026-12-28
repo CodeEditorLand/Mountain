@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `ChatState::default()` must be valid outside a Tokio runtime: every
 	// registry handle starts with an empty snapshot (and every counter
 	// handle at 1), spawning nothing until an async write.

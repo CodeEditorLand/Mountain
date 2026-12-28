@@ -20,7 +20,6 @@ use super::{Scan, Sink::Sink, Theme::Scope};
 /// Pending declaration context for the next identifier.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declaration {
-
 	/// No pending declaration.
 	None,
 
@@ -33,7 +32,6 @@ enum Declaration {
 
 /// Mutable lexer state.
 struct State {
-
 	/// Pending `def`/`class` declaration.
 	Declaration:Declaration,
 
@@ -43,7 +41,6 @@ struct State {
 
 /// Tokenizes `Source` as Python.
 pub fn Fn(Source:&str, Sink:&mut Sink) {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -92,7 +89,6 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		// String literals with optional prefixes.
 		if let Some((PrefixLen, Quote, Triple, Raw, Formatted)) =
 			StringPrefix(Source, Pos)
-
 		{
 			let End = LexString(
 				Source, Pos, PrefixLen, Quote, Triple, Raw, Formatted, Sink,
@@ -107,10 +103,8 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 		// Numbers.
 		if Byte.is_ascii_digit()
-
 			|| (Byte == b'.'
 				&& Bytes.get(Pos + 1).is_some_and(|Next| Next.is_ascii_digit()))
-
 		{
 			let End = Scan::NumberEnd(Source, Pos, false);
 
@@ -208,7 +202,6 @@ fn LexWord(
 
 	State:&mut State,
 ) {
-
 	if State.Declaration == Declaration::Function {
 		State.Declaration = Declaration::None;
 
@@ -261,9 +254,7 @@ fn LexWord(
 
 			Eliminated
 		},
-
 		Word,
-
 		false,
 	) {
 		Sink.PushScope(Scope::Constant, Word);
@@ -283,9 +274,7 @@ fn LexWord(
 
 			Eliminated
 		},
-
 		Word,
-
 		false,
 	) {
 		Sink.PushScope(Scope::Keyword, Word);
@@ -357,9 +346,7 @@ fn LexWord(
 
 			Eliminated
 		},
-
 		Word,
-
 		false,
 	) {
 		Sink.PushScope(Scope::Type, Word);
@@ -412,7 +399,6 @@ fn StringPrefix(
 
 	Pos:usize,
 ) -> Option<(usize, u8, bool, bool, bool)> {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -459,9 +445,7 @@ fn StringPrefix(
 
 	let Triple = Scan::StartsWith(
 		Source,
-
 		Cursor,
-
 		if Quote == b'"' { "\"\"\"" } else { "'''" },
 	);
 
@@ -487,7 +471,6 @@ fn LexString(
 
 	Sink:&mut Sink,
 ) -> usize {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -582,9 +565,7 @@ fn LexString(
 		if Triple {
 			if Scan::StartsWith(
 				Source,
-
 				Pos,
-
 				if Quote == b'"' { "\"\"\"" } else { "'''" },
 			) {
 				Pos += 3;
@@ -623,7 +604,6 @@ fn LexString(
 /// Finds the end of an f-string replacement field starting just after `{`;
 /// returns the index just past the matching `}` or the source length.
 fn FieldEnd(Source:&str, Start:usize) -> usize {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();

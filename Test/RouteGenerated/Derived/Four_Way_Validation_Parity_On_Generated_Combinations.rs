@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Combinations = 0usize;
 
 	for Row in ROUTES.iter().filter(|Row| Row.Kind == "Combination") {
@@ -13,11 +12,8 @@ fn Fn() {
 				&Struct_Of(Row, "Combination")
 					.unwrap_or_else(|Error| panic!("{Error}"))
 			),
-
 			Ok(()),
-
 			"Mountain must accept generated combination {}",
-
 			Row.ID
 		);
 	}
@@ -35,7 +31,6 @@ fn Fn() {
 		),)
 		.expect("read Vine Policy_Of.rs")
 		.contains("Record.Transport == \"Bridge\""),
-
 		"Vine Policy_Of must stay transport-neutral for VinegRPCWeb"
 	);
 
@@ -47,7 +42,6 @@ fn Fn() {
 	assert!(
 		Policy_Enum.contains("pub enum Enum")
 			&& !Policy_Enum.contains("VinegRPCWeb"),
-
 		"Vine policy enum must not add a VinegRPCWeb transport variant"
 	);
 
@@ -58,7 +52,6 @@ fn Fn() {
 
 	assert!(
 		Wind.contains("\"VinegRPC\"") && Wind.contains("\"VinegRPCWeb\""),
-
 		"Wind TransportValue must carry VinegRPC and VinegRPCWeb"
 	);
 
@@ -71,7 +64,6 @@ fn Fn() {
 	assert!(
 		Wind_Validate.contains("export default")
 			&& Wind_Validate.contains("VinegRPCWeb"),
-
 		"Wind ValidateRoute must validate VinegRPCWeb"
 	);
 
@@ -81,7 +73,6 @@ fn Fn() {
 		),)
 		.expect("read Cocoon RouteFromEnv.ts")
 		.contains("LandTransport"),
-
 		"Cocoon RouteFromEnv must parse the LandTransport record value"
 	);
 
@@ -93,7 +84,6 @@ fn Fn() {
 	assert!(
 		Cocoon_Policy.contains("export default")
 			&& Cocoon_Policy.contains("Record.Transport === \"Bridge\""),
-
 		"Cocoon PolicyOf must stay transport-neutral for VinegRPCWeb"
 	);
 }

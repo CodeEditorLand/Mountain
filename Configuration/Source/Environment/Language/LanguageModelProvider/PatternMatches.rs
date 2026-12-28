@@ -3,7 +3,6 @@
 /// Matches `Candidate` against one glob `Pattern`; invalid patterns do not
 /// match.
 pub(crate) fn Fn(Pattern:&str, Candidate:&str) -> bool {
-
 	match globset::Glob::new(Pattern) {
 		Ok(Glob) => Glob.compile_matcher().is_match(Candidate),
 

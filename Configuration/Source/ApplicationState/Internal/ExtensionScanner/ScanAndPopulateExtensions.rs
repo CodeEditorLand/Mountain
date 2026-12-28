@@ -43,7 +43,6 @@ pub async fn Fn(
 
 	_State:&crate::ApplicationState::State::ExtensionState::State::Struct,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache ---
@@ -71,7 +70,6 @@ pub async fn Fn(
 	if !UsePrebakedCache {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionScanner] Custom extension scan path override or Test \
 			 switch active; skipping pre-baked manifest cache and scanning \
 			 configured paths live"
@@ -89,7 +87,6 @@ pub async fn Fn(
 
 							match super::LoadFromCache::Fn(
 								&BinaryDir.to_path_buf(),
-
 								&ScanPaths,
 							)
 							.await
@@ -107,12 +104,10 @@ pub async fn Fn(
 
 									dev_log!(
 										"extensions",
-
 										"[ExtensionScanner] Cache hit: {} extensions \
 								 loaded in <50ms (live scan skipped). State \
 								 has {} entries.",
 										CachedCount,
-
 										StateCount
 									);
 
@@ -178,7 +173,6 @@ pub async fn Fn(
 
 									dev_log!(
 										"extensions",
-
 										"[ExtensionScanner] Cache hit supplement: \
 								 live-scanning {} user-writable path(s) in \
 								 the background",
@@ -239,7 +233,6 @@ pub async fn Fn(
 
 										let mut Merged:Vec<(
 											String,
-
 											ExtensionDescriptionStateDTO,
 										)> = Vec::new();
 
@@ -254,7 +247,6 @@ pub async fn Fn(
 												|> Default);
 
 													match Identifier.is_empty()
-
 													{
 														true => {},
 														false => {

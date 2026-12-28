@@ -28,7 +28,6 @@
 
 /// Returns the platform idle time in milliseconds, or `0` where unsupported.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		unsafe extern "C" {
@@ -44,7 +43,6 @@ pub fn Fn() -> Result<Value, String> {
 		let Idle = unsafe {
 			let Key = CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-
 				{
 					let Eliminated:u32 = 10;
 
@@ -54,7 +52,6 @@ pub fn Fn() -> Result<Value, String> {
 
 			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-
 				{
 					let Eliminated:u32 = 1;
 

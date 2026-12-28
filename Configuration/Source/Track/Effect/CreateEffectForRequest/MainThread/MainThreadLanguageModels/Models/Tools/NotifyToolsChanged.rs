@@ -9,7 +9,6 @@
 /// Otherwise the direct `SendNotification` route is kept and a failure is
 /// logged instead of being discarded.
 pub(crate) async fn Fn(Tools:Vec<Value>) {
-
 	let Wire = "ExtHostLanguageModelTools$onDidChangeTools";
 
 	let Payload = json!([Tools]);

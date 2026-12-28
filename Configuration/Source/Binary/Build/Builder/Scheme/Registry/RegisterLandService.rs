@@ -18,11 +18,9 @@
 /// - `name`: Domain name (e.g., "code.editor.land")
 /// - `port`: Local port where the service is listening
 pub fn Fn(name:&str, port:u16) {
-
 	M!(Let_Some(GetServiceRegistry::Fn(), registry, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Scheme] Service registry not initialized"
 		);
 
@@ -34,5 +32,4 @@ pub fn Fn(name:&str, port:u16) {
 }
 
 use super::GetServiceRegistry;
-
 use crate::dev_log;

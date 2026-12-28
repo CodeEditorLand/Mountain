@@ -10,7 +10,6 @@ pub(super) fn Fn(
 
 	Workers:usize,
 ) -> Result<Vec<Option<String>>, String> {
-
 	let mut Outputs:Vec<Option<String>> = Units.iter().map(|_| None).collect();
 
 	if Stale.is_empty() {
@@ -28,7 +27,6 @@ pub(super) fn Fn(
 				loop {
 					let Some(&Index) =
 						Stale.get(Next.fetch_add(1, Ordering::Relaxed))
-
 					else {
 						break;
 					};

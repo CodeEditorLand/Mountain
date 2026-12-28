@@ -18,7 +18,6 @@
 /// Implementors own the transport. Callers own the id.
 #[async_trait]
 pub trait Trait: Send + Sync {
-
 	/// Hands `ID`, with `Args`, to whichever surface owns it.
 	///
 	/// # Errors
@@ -38,5 +37,4 @@ pub trait Trait: Send + Sync {
 }
 
 use async_trait::async_trait;
-
 use serde_json::Value;

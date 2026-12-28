@@ -3,7 +3,6 @@
 /// Extracts a string from a JSON string or a URI payload object
 /// (`external` or `path`).
 pub fn Fn(Value:&Value) -> Option<String> {
-
 	M!(Value
 		|> Str
 		|> Map(str::to_string)

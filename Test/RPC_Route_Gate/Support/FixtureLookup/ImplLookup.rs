@@ -1,7 +1,6 @@
 //! # LibraryMountain::Test::RPC_Route_Gate::Support::FixtureLookup::ImplLookup: fixture resolution port
 
 impl Lookup for Fixture_Lookup {
-
 	fn Resolves_Dispatch(&self, Row:&Dispatch_Row) -> bool {
 		self.Resolve_Dispatch && self.Fail_Surface != Some(Row.Surface)
 	}

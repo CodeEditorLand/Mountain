@@ -4,7 +4,6 @@
 /// window's telemetry assignment context in the process-local map; an absent
 /// or empty context clears it.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
 	let Key = super::Window_Key::Fn(Arguments);
 
 	let Payload = super::Window_Payload::Fn(Arguments);

@@ -30,7 +30,6 @@
 
 /// One lowercased-filename candidate accumulator.
 pub(crate) struct Selection {
-
 	LowerFilename:String,
 
 	LowerPath:String,
@@ -43,7 +42,6 @@ pub(crate) struct Selection {
 }
 
 impl Selection {
-
 	/// Start one selection for a lowercased basename and normalized lowercased
 	/// path.
 	pub(crate) fn New(LowerFilename:&str, LowerPath:&str) -> Self {
@@ -63,9 +61,7 @@ impl Selection {
 	/// Offer one exact filename association in registration order.
 	pub(crate) fn Offer_Filename(&mut self, Filename:&str, Language:&str) {
 		if !Filename.is_empty()
-
 			&& Filename.eq_ignore_ascii_case(&self.LowerFilename)
-
 		{
 			self.Filename = Some(Language.to_string());
 		}
@@ -86,7 +82,6 @@ impl Selection {
 
 		if Longest
 			&& Pattern_Matches(&Lower, &self.LowerFilename, &self.LowerPath)
-
 		{
 			self.Pattern = Some((Lower.len(), Language.to_string()));
 		}
@@ -120,7 +115,6 @@ impl Selection {
 
 /// Feed the generated built-in language-association tables in canonical order.
 pub(crate) fn Offer_Builtin(Selection:&mut Selection) {
-
 	for Row in crate::Generated_Fact_LanguageAssociations::FILENAMES {
 		Selection.Offer_Filename(Row.Filename, Row.Language);
 	}
@@ -142,7 +136,6 @@ pub(crate) fn Pattern_Matches(
 
 	LowerPath:&str,
 ) -> bool {
-
 	let Target = match Pattern.contains('/') {
 		true => LowerPath,
 
@@ -153,7 +146,6 @@ pub(crate) fn Pattern_Matches(
 }
 
 fn Find_Close(Pattern:&[u8], Open:usize, Close:u8) -> Option<usize> {
-
 	let mut Index = Open + 1;
 
 	while Index < Pattern.len() {
@@ -168,7 +160,6 @@ fn Find_Close(Pattern:&[u8], Open:usize, Close:u8) -> Option<usize> {
 }
 
 fn Match_Class(Class:&[u8], Byte:u8) -> bool {
-
 	if Byte == b'/' {
 		return false;
 	}
@@ -209,7 +200,6 @@ fn Match_Class(Class:&[u8], Byte:u8) -> bool {
 }
 
 fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
-
 	if Pattern.is_empty() {
 		return Target.is_empty();
 	}
@@ -222,7 +212,6 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 		for Index in 0..Target.len() {
 			if Target[Index] == b'/'
 				&& Glob(&Pattern[3..], &Target[Index + 1..])
-
 			{
 				return true;
 			}
@@ -266,7 +255,6 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 
 		b'?' => {
 			!Target.is_empty()
-
 				&& Target[0] != b'/'
 				&& Glob(&Pattern[1..], &Target[1..])
 		},
@@ -274,7 +262,6 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 		b'{' => {
 			let Some(Close) = Find_Close(Pattern, 0, b'}') else {
 				return !Target.is_empty()
-
 					&& Target[0] == b'{'
 					&& Glob(&Pattern[1..], &Target[1..]);
 			};
@@ -308,21 +295,17 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 		b'[' => {
 			let Some(Close) = Find_Close(Pattern, 0, b']') else {
 				return !Target.is_empty()
-
 					&& Target[0] == b'['
 					&& Glob(&Pattern[1..], &Target[1..]);
 			};
 
 			!Target.is_empty()
-
 				&& Match_Class(&Pattern[1..Close], Target[0])
-
 				&& Glob(&Pattern[Close + 1..], &Target[1..])
 		},
 
 		Byte => {
 			!Target.is_empty()
-
 				&& Target[0] == Byte
 				&& Glob(&Pattern[1..], &Target[1..])
 		},

@@ -35,7 +35,6 @@
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Rule {
-
 	/// Exact owner string to suppress (e.g. `"eslint"`).
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub Owner:Option<String>,
@@ -62,19 +61,13 @@ pub(crate) struct Rule {
 }
 
 impl Rule {
-
 	/// True when no field is configured; such a rule never suppresses.
 	pub(crate) fn IsEmpty(&self) -> bool {
 		self.Owner.is_none()
-
 			&& self.Source.is_none()
-
 			&& self.Code.is_none()
-
 			&& self.Severity.is_none()
-
 			&& self.Resource.is_none()
-
 			&& self.Tag.is_none()
 	}
 
@@ -138,7 +131,6 @@ impl Rule {
 				.as_ref()
 				.map(|Tags| Tags.contains(&TagPattern))
 				.unwrap_or(false)
-
 			{
 				return false;
 			}
@@ -151,7 +143,6 @@ impl Rule {
 /// Normalizes a diagnostic code (string, number or `{ value }` object) to the
 /// string used for matching. Other shapes yield `None`.
 pub(crate) fn CodeOf(Raw:&Value) -> Option<String> {
-
 	match Raw {
 		Value::String(Text) => Some(Text.clone()),
 
@@ -165,7 +156,6 @@ pub(crate) fn CodeOf(Raw:&Value) -> Option<String> {
 
 /// Matches a resource pattern: exact URI, or a prefix when it ends with `*`.
 pub(crate) fn ResourceMatches(Pattern:&str, Resource:&str) -> bool {
-
 	match Pattern.strip_suffix('*') {
 		Some(Prefix) => Resource.starts_with(Prefix),
 
@@ -175,7 +165,6 @@ pub(crate) fn ResourceMatches(Pattern:&str, Resource:&str) -> bool {
 
 /// Resolves the `suppress` filter value into the rules to apply.
 pub(crate) fn RulesOf(Raw:&Value) -> Result<Vec<Rule>, Error_Common::Enum> {
-
 	match Raw {
 		Value::Null => Ok(Vec::new()),
 
@@ -210,7 +199,6 @@ pub(crate) fn RulesOf(Raw:&Value) -> Result<Vec<Rule>, Error_Common::Enum> {
 }
 
 fn ParseRule(Raw:&Value) -> Result<Rule, Error_Common::Enum> {
-
 	serde_json::from_value::<Rule>(Raw.clone()).map_err(|Error| {
 		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"suppress".to_string(),
@@ -221,14 +209,12 @@ fn ParseRule(Raw:&Value) -> Result<Rule, Error_Common::Enum> {
 }
 
 struct RegistryState {
-
 	Rules:Vec<Rule>,
 
 	Revision:u64,
 }
 
 fn Shared() -> &'static Mutex<RegistryState> {
-
 	static Registry:OnceLock<Mutex<RegistryState>> = OnceLock::new();
 
 	Registry.get_or_init(|| {
@@ -245,7 +231,6 @@ pub(crate) fn Revision() -> u64 { M!(Locked(Shared())).Revision }
 /// Replaces the registered rules with `Rules` and returns the new count.
 #[allow(dead_code)]
 pub(crate) fn Replace(Rules:Vec<Rule>) -> usize {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules = Rules;
@@ -258,7 +243,6 @@ pub(crate) fn Replace(Rules:Vec<Rule>) -> usize {
 /// Appends one registered rule and returns the new count.
 #[allow(dead_code)]
 pub(crate) fn Add(Rule:Rule) -> usize {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules.push(Rule);
@@ -271,7 +255,6 @@ pub(crate) fn Add(Rule:Rule) -> usize {
 /// Removes every registered rule.
 #[allow(dead_code)]
 pub(crate) fn Clear() {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules.clear();
@@ -282,9 +265,8 @@ pub(crate) fn Clear() {
 use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
-use Common::Error::Common as Error_Common;
-
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::{
+	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,
+	Error::Common as Error_Common,
+};

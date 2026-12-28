@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Extra:Option<&Value>,
 ) -> serde_json::Map<String, Value> {
-
 	let mut Options = serde_json::Map::new();
 
 	for Key in ["panelOptions", "webviewOptions", "options"] {

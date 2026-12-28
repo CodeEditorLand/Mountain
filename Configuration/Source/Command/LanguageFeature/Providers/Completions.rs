@@ -34,14 +34,10 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCompletionsImpl(
 
 	context:Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing completions for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -61,11 +57,8 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCompletionsImpl(
 				provider
 					.ProvideCompletions(
 						document_uri,
-
 						position_dto,
-
 						context_dto,
-
 						None,
 					)
 					.await?,
@@ -82,11 +75,8 @@ use Common::{
 		Registry,
 	},
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use crate::{

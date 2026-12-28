@@ -22,10 +22,8 @@ pub async fn Fn(
 
 	RawTask:Value,
 ) -> Result<Value, String> {
-
 	let Some(mut TaskValue) =
 		super::super::Registry::ResolveTaskDTO::Fn(RunTime, &RawTask)
-
 	else {
 		return Err(
 			"Task.Execute: task handle could not be resolved to a stored \
@@ -45,7 +43,6 @@ pub async fn Fn(
 	let TaskType = super::super::Definition::TaskTypeName::Fn(&TaskValue);
 
 	let HasProvider = !TaskType.is_empty()
-
 		&& RunTime
 			.Environment
 			.ApplicationState
@@ -56,7 +53,6 @@ pub async fn Fn(
 
 	if let Some(Spec) =
 		super::super::Definition::ParseTask::Fn(&TaskValue, TaskID)
-
 	{
 		match super::SpawnLocalTask::Fn(RunTime, Spec).await {
 			Ok(Value) => return Ok(Value),
@@ -64,11 +60,8 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"task",
-
 					"warn: [Task.Execute] local spawn failed ({}); provider={}",
-
 					Error,
-
 					HasProvider
 				);
 
@@ -105,13 +98,9 @@ pub async fn Fn(
 
 	match ProxyCocoon(
 		RunTime,
-
 		Target::Enum::ExtHostTaskService,
-
 		"executeTask",
-
 		Payload,
-
 		30000,
 	)
 	.await
@@ -156,7 +145,6 @@ pub async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"ipc",
-
 				"warn: [Task.Execute] extension did not answer ({:?}); \
 				 returning explicit error",
 				error
@@ -170,7 +158,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::IPC::DTO::Target;
-
 use serde_json::{Value, json};
 
 use crate::{

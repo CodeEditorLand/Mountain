@@ -5,7 +5,6 @@
 /// currently fanning out, so a cancel dispatch can abort the in-flight
 /// `$startSearch` request.
 pub(in super::super::super) struct Struct {
-
 	pub(in super::super::super) Cancelled:HashSet<String>,
 
 	pub(in super::super::super) Signals:

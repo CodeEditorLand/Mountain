@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Testing::Trait for MountainEnvironment {
-
 	/// Registers a test controller owned by `cocoon-main` and emits
 	/// `TestRegistered`.
 	///
@@ -18,11 +17,8 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Registering test controller '{}' with label '{}'",
-
 			ControllerID,
-
 			Label
 		);
 
@@ -37,7 +33,6 @@ impl Testing::Trait for MountainEnvironment {
 
 			SupportedTestTypes:vec![
 				"unit".to_string(),
-
 				"integration".to_string(),
 			],
 		};
@@ -48,7 +43,6 @@ impl Testing::Trait for MountainEnvironment {
 			.read()
 			.Registrations
 			.Register_Test(&ControllerID, "cocoon-main")
-
 		{
 			return Err(Error_Common::Enum::ProviderRegistration {
 				ProviderType:"TestController".to_string(),
@@ -86,10 +80,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			MainThreadControllers,
-
 			Insert(
 				ControllerID.clone(),
-
 				json!({
 					"capabilities": 0,
 					"controllerID": ControllerID,
@@ -101,14 +93,12 @@ impl Testing::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestRegistered.AsStr(),
-
 				json!({ "ControllerIdentifier": ControllerID }),
 			)
 			.map_err(|Error| {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit test registration event: {}",
-
 						Error
 					),
 				}
@@ -116,9 +106,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::TestsControllerCreated.AsStr(),
-
 			json!({
 				"capabilities": 0,
 				"controllerID": ControllerID,
@@ -128,9 +116,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Test controller '{}' registered successfully",
-
 			ControllerID
 		);
 
@@ -155,11 +141,8 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Running tests for controller '{}': {:?}",
-
 			ControllerIdentifier,
-
 			TestRunRequest
 		);
 
@@ -192,7 +175,6 @@ impl Testing::Trait for MountainEnvironment {
 						.Testing
 						.Controllers
 						.Get(&ControllerIdentifier)
-
 					{
 						Some(Record) => {
 							TestControllerState::Struct {
@@ -215,7 +197,6 @@ impl Testing::Trait for MountainEnvironment {
 
 								SupportedTestTypes:vec![
 									"unit".to_string(),
-
 									"integration".to_string(),
 								],
 							}
@@ -242,9 +223,7 @@ impl Testing::Trait for MountainEnvironment {
 
 		let ProfileIdentifier = ResolveProfileIdentifier(
 			self,
-
 			&ControllerIdentifier,
-
 			&TestRunRequest,
 		);
 
@@ -305,10 +284,8 @@ impl Testing::Trait for MountainEnvironment {
 		// run id) land on the same record and can flow back to Sky.
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Testing.Runs,
-
 			Insert(
 				RunIdentifier.clone(),
-
 				json!({
 					"continuous": Continuous,
 					"controllerID": ControllerIdentifier,
@@ -329,7 +306,6 @@ impl Testing::Trait for MountainEnvironment {
 
 		if let Err(Error) = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
-
 			json!({
 				"continuous": Continuous,
 				"controllerID": ControllerIdentifier,
@@ -365,14 +341,12 @@ impl Testing::Trait for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				self.ApplicationState.Feature.MainThread.Testing.Runs,
-
 				Remove(&RunIdentifier)
 			);
 
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit test run started event: {}",
-
 					Error
 				),
 			});
@@ -423,15 +397,10 @@ impl Testing::Trait for MountainEnvironment {
 			Some(SideCarIdentifier) => {
 				Self::RunProxiedTests(
 					self,
-
 					SideCarIdentifier,
-
 					&ControllerIdentifier,
-
 					&ProfileIdentifier,
-
 					&RunIdentifier,
-
 					TestRunRequest,
 				)
 				.await?;
@@ -440,7 +409,6 @@ impl Testing::Trait for MountainEnvironment {
 			None => {
 				dev_log!(
 					"extensions",
-
 					"warn: [TestProvider] Native test controllers not yet \
 					 implemented for '{}'",
 					ControllerIdentifier
@@ -448,9 +416,7 @@ impl Testing::Trait for MountainEnvironment {
 
 				let _ = Self::UpdateRunStatus(
 					self,
-
 					&RunIdentifier,
-
 					TestRunStatus::Enum::Skipped,
 				)
 				.await;
@@ -461,7 +427,6 @@ impl Testing::Trait for MountainEnvironment {
 
 				crate::MainThreadWrite!(
 					self.ApplicationState.Feature.MainThread.Testing.Runs,
-
 					Update(&RunIdentifier, move |Entry| {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object
@@ -474,7 +439,6 @@ impl Testing::Trait for MountainEnvironment {
 
 							Object.insert(
 								"finishedAt".to_string(),
-
 								json!(NowMillis()),
 							);
 						}
@@ -483,9 +447,7 @@ impl Testing::Trait for MountainEnvironment {
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&self.ApplicationHandle,
-
 					SkyEvent::Enum::TestsRunEnded.AsStr(),
-
 					json!({
 						"controllerID": ControllerIdentifier,
 						"reason": Reason,
@@ -541,7 +503,6 @@ impl Testing::Trait for MountainEnvironment {
 			.Registrations
 			.Register_Test(
 				&format!("followup:{}", ProviderHandle),
-
 				&SideCarIdentifier,
 			) {
 			return Err(Error_Common::Enum::ProviderRegistration {
@@ -557,10 +518,8 @@ impl Testing::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.TestFollowupProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
@@ -571,7 +530,6 @@ impl Testing::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"handle": ProviderHandle,
 					"kind": "testFollowupProviderRegistered",
@@ -582,7 +540,6 @@ impl Testing::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit test follow-up provider event: {}",
-
 						Error
 					),
 				}
@@ -623,10 +580,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Runs,
-
 			Insert(
 				RunKey.clone(),
-
 				json!({
 					"controllerID": ControllerID,
 					"exclude": Request.get("exclude").cloned().unwrap_or_else(|| json!([])),
@@ -648,7 +603,6 @@ impl Testing::Trait for MountainEnvironment {
 
 		if let Err(Error) = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
-
 			json!({
 				"controllerID": ControllerID,
 				"isDebug": IsDebug,
@@ -661,7 +615,6 @@ impl Testing::Trait for MountainEnvironment {
 			return Err(Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit test run started event: {}",
-
 					Error
 				),
 			});
@@ -694,18 +647,15 @@ impl Testing::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Runs,
-
 			Update(&RunKey, move |Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"status".to_string(),
-
 						Value::String(Status.to_string()),
 					);
 
 					Object.insert(
 						"finishedAt".to_string(),
-
 						json!(
 							std::time::SystemTime::now()
 								.duration_since(std::time::UNIX_EPOCH)
@@ -719,7 +669,6 @@ impl Testing::Trait for MountainEnvironment {
 
 		let EmitResult = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
-
 			json!({
 				"controllerID": ControllerID,
 				"results": Results,
@@ -753,7 +702,6 @@ impl Testing::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Failed to emit test run ended event: {}",
-
 					Error
 				),
 			}
@@ -808,7 +756,6 @@ impl Testing::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Runs,
-
 			UpdateEntry(&RunKey, move |Run| {
 				let ResultsMap = Run
 					.entry("results".to_string())
@@ -855,7 +802,6 @@ impl Testing::Trait for MountainEnvironment {
 			self.ApplicationHandle
 				.emit(
 					SkyEvent::Enum::TestsResult.AsStr(),
-
 					json!({
 						"controllerID": ControllerID,
 						"duration": Record.get("duration").cloned().unwrap_or(Value::Null),
@@ -871,7 +817,6 @@ impl Testing::Trait for MountainEnvironment {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to emit test result event: {}",
-
 							Error
 						),
 					}
@@ -881,9 +826,7 @@ impl Testing::Trait for MountainEnvironment {
 		if !Updates.is_empty() {
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&self.ApplicationHandle,
-
 				"sky://tests/run-updated",
-
 				json!({
 					"controllerID": ControllerID,
 					"runId": RunKey,
@@ -930,7 +873,6 @@ impl Testing::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"controllerID": ControllerID,
 					"count": Count,
@@ -941,7 +883,6 @@ impl Testing::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit test items update event: {}",
-
 						Error
 					),
 				}
@@ -973,7 +914,6 @@ impl Testing::Trait for MountainEnvironment {
 
 			if let Some(ResultsMap) =
 				Run.get("results").and_then(Value::as_object)
-
 			{
 				for (TestID, Result) in ResultsMap {
 					let mut Entry = Result.clone();
@@ -981,7 +921,6 @@ impl Testing::Trait for MountainEnvironment {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"controllerID".to_string(),
-
 							json!(ControllerID),
 						);
 
@@ -1002,9 +941,7 @@ impl Testing::Trait for MountainEnvironment {
 		let ProviderRuns:Vec<Value> = {
 			let MapRuns = |ActiveRuns:&bbtree::unsync::BBTreeMap<
 				String,
-
 				TestRun::Struct,
-
 			>| {
 				ActiveRuns
 					.iter()
@@ -1070,7 +1007,6 @@ impl Testing::Trait for MountainEnvironment {
 				.and_then(Value::as_str)
 				.map(|Owner| Owner == ControllerID.as_str())
 				.unwrap_or(false)
-
 			{
 				Items.push(TestItemOf(&Stored));
 			}
@@ -1134,17 +1070,14 @@ impl Testing::Trait for MountainEnvironment {
 		if MainThreadControllers.Contains(&ControllerID) {
 			crate::MainThreadWrite!(
 				MainThreadControllers,
-
 				UpdateEntry(&ControllerID, move |Controller| {
 					Controller.insert(
 						"refreshStatus".to_string(),
-
 						json!("refreshing"),
 					);
 
 					Controller.insert(
 						"refreshRequestedAt".to_string(),
-
 						json!(NowMillis()),
 					);
 				})
@@ -1158,17 +1091,14 @@ impl Testing::Trait for MountainEnvironment {
 			if MainThreadControllers.Contains(&ControllerID) {
 				crate::MainThreadWrite!(
 					MainThreadControllers,
-
 					UpdateEntry(&ControllerID, move |Controller| {
 						Controller.insert(
 							"refreshStatus".to_string(),
-
 							json!("unsupported"),
 						);
 
 						Controller.insert(
 							"refreshFinishedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -1178,7 +1108,6 @@ impl Testing::Trait for MountainEnvironment {
 			self.ApplicationHandle
 				.emit(
 					SkyEvent::Enum::TestPayload.AsStr(),
-
 					json!({
 						"controllerID": ControllerID,
 						"kind": "refreshTestController",
@@ -1190,7 +1119,6 @@ impl Testing::Trait for MountainEnvironment {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to emit test controller refresh event: {}",
-
 							Error
 						),
 					}
@@ -1201,11 +1129,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		if let Err(Error) = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar.unwrap_or_default(),
-
 			"test.refreshTests".to_string(),
-
 			json!({ "controllerID": ControllerID }),
-
 			30_000,
 		)
 		.await
@@ -1215,23 +1140,19 @@ impl Testing::Trait for MountainEnvironment {
 
 				crate::MainThreadWrite!(
 					MainThreadControllers,
-
 					UpdateEntry(&ControllerID, move |Controller| {
 						Controller.insert(
 							"refreshStatus".to_string(),
-
 							json!("failed"),
 						);
 
 						Controller.insert(
 							"lastRefreshError".to_string(),
-
 							json!(ErrorForUpdate),
 						);
 
 						Controller.insert(
 							"refreshFinishedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -1240,15 +1161,12 @@ impl Testing::Trait for MountainEnvironment {
 
 			let Description = format!(
 				"Failed to refresh test controller '{}': {}",
-
 				ControllerID, Error
 			);
 
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&self.ApplicationHandle,
-
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"controllerID": ControllerID,
 					"error": Description,
@@ -1263,23 +1181,19 @@ impl Testing::Trait for MountainEnvironment {
 		if MainThreadControllers.Contains(&ControllerID) {
 			crate::MainThreadWrite!(
 				MainThreadControllers,
-
 				UpdateEntry(&ControllerID, move |Controller| {
 					Controller.insert(
 						"refreshStatus".to_string(),
-
 						json!("completed"),
 					);
 
 					Controller.insert(
 						"lastRefreshedAt".to_string(),
-
 						json!(NowMillis()),
 					);
 
 					Controller.insert(
 						"refreshFinishedAt".to_string(),
-
 						json!(NowMillis()),
 					);
 
@@ -1287,7 +1201,6 @@ impl Testing::Trait for MountainEnvironment {
 						.get("refreshCount")
 						.and_then(Value::as_u64)
 						.unwrap_or(0)
-
 						+ 1;
 
 					Controller.insert("refreshCount".to_string(), json!(Count));
@@ -1298,7 +1211,6 @@ impl Testing::Trait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"controllerID": ControllerID,
 					"kind": "refreshTestController",
@@ -1309,7 +1221,6 @@ impl Testing::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to emit test controller refresh event: {}",
-
 						Error
 					),
 				}
@@ -1343,10 +1254,8 @@ impl Testing::Trait for MountainEnvironment {
 
 			Runs.push(Testing::DTO::Run::TestRun::Struct {
 				Completed:Run.get("finishedAt").is_some()
-
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
-
 						"passed" | "failed" | "skipped" | "errored"
 					),
 				ControllerID:Run
@@ -1376,7 +1285,6 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidChangeTestItems",
-
 			ListenerHandle,
 		);
 
@@ -1391,7 +1299,6 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidCreateTestRun",
-
 			ListenerHandle,
 		);
 
@@ -1406,7 +1313,6 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidEndTestRun",
-
 			ListenerHandle,
 		);
 
@@ -1421,7 +1327,6 @@ impl Testing::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidChangeTestResults",
-
 			ListenerHandle,
 		);
 
@@ -1438,11 +1343,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::{
@@ -1465,7 +1367,6 @@ use super::super::{
 	TestRun,
 	TestRunStatus,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

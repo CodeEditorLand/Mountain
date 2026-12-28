@@ -3,7 +3,6 @@
 /// Drops every cached payload.
 #[allow(dead_code)]
 pub(crate) fn Fn() {
-
 	if let Ok(mut Guard) = Cache().lock() {
 		Guard.clear();
 	}
@@ -25,5 +24,4 @@ use super::{
 	KeyOf::Fn as KeyOf,
 	Put::Fn as Put,
 };
-
 use self::Fn as Clear;

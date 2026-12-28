@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
-
 		use serde_json::{Value, json};
 
 		use super::{
@@ -32,11 +30,8 @@ fn Fn() {
 		// Detached TryWithContext dispatches the same way as context-free Try.
 		let ViaContext = Dispatch::TryWithContext::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Mkdir,
-
 			&Arguments,
-
 			CommandPlan::Current::Fn(),
-
 			&Detached,
 		)
 		.await;
@@ -60,7 +55,6 @@ fn Fn() {
 
 		assert_eq!(
 			WithoutDelete.resolve(DeleteCapability),
-
 			Some(Route::Legacy)
 		);
 
@@ -71,15 +65,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithContext::Fn(
 				DeleteWire,
-
 				&vec![json!(Victim.to_string_lossy())],
-
 				&WithoutDelete,
-
 				&Detached
 			)
 			.await,
-
 			None
 		);
 
@@ -90,15 +80,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithContext::Fn(
 				"logger:log",
-
 				&Arguments,
-
 				&WithoutDelete,
-
 				&Detached
 			)
 			.await,
-
 			None
 		);
 

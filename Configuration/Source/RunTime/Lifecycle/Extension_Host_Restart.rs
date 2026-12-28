@@ -32,7 +32,6 @@
 //!   detached connect task owns that retry loop.
 
 impl ApplicationRunTime {
-
 	/// Restarts the supervised Cocoon extension host in canonical phase order.
 	///
 	/// # Errors
@@ -49,7 +48,6 @@ impl ApplicationRunTime {
 
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] flow=extension-host-restart phase=quiesce"
 		);
 
@@ -100,7 +98,6 @@ impl ApplicationRunTime {
 
 /// Waits for the started Cocoon generation to satisfy supervisor readiness.
 async fn Wait_Ready() -> Result<(), String> {
-
 	match Hosted::Platform::Process::Supervisor::Snapshot("cocoon") {
 		Some(Snapshot) => {
 			match Snapshot.Phase {
@@ -114,7 +111,6 @@ async fn Wait_Ready() -> Result<(), String> {
 							Handle.Wait_Ready().await.map_err(|Failure| {
 								format!(
 									"readiness timeout {:?}: {}",
-
 									Failure.Timeout, Failure.Last_Error
 								)
 							})
@@ -138,14 +134,12 @@ async fn Wait_Ready() -> Result<(), String> {
 }
 
 fn To_Error(Error:Refusal) -> Error_Common::Enum {
-
 	Error_Common::Enum::Unknown {
 		Description:format!("reload lifecycle refused: {Error}"),
 	}
 }
 
 use tauri::AppHandle;
-
 use Common::Error::Common as Error_Common;
 
 use crate::{
@@ -159,5 +153,4 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{Flow, Phase, Refusal, Run};

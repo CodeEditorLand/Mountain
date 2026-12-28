@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
 
 impl Struct {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -25,7 +24,6 @@ impl Struct {
 		if ViewIdentifier.len() > MaxViewIdentifierLength {
 			return Err(format!(
 				"View identifier exceeds maximum length of {} bytes",
-
 				MaxViewIdentifierLength
 			));
 		}
@@ -36,7 +34,6 @@ impl Struct {
 				if SideCarID.len() > MaxSidecarIdentifierLength {
 					return Err(format!(
 						"SideCar identifier exceeds maximum length of {} bytes",
-
 						MaxSidecarIdentifierLength
 					));
 				}
@@ -66,7 +63,6 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{

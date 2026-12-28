@@ -3,7 +3,6 @@
 /// Workbench values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Vanilla `server-main.js` + `webClientServer.js` serves the
 	/// workbench.
 	Server,

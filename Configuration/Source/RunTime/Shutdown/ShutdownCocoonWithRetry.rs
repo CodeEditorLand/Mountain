@@ -62,7 +62,6 @@ mod RestartSettleMilliseconds;
 mod SideCarIdentifier;
 
 impl ApplicationRunTime {
-
 	/// Sends `$shutdown` to Cocoon with up to 3 attempts, waits for the ext
 	/// host's deactivation budget, marks the Vine client shutting down,
 	/// force-terminates only a still-alive child, and reports the graceful
@@ -97,9 +96,7 @@ impl ApplicationRunTime {
 		if RunningBeforeSend {
 			EmitExtHostPhase::Fn(
 				&self.Environment.ApplicationHandle,
-
 				"ShutdownRequested",
-
 				false,
 			);
 		}
@@ -108,9 +105,7 @@ impl ApplicationRunTime {
 			match IPCProvider
 				.SendNotificationToSideCar(
 					SideCarIdentifier::Const.to_string(),
-
 					"$shutdown".to_string(),
-
 					serde_json::Value::Null,
 				)
 				.await
@@ -129,11 +124,9 @@ impl ApplicationRunTime {
 					if Attempts < MaximumAttempts {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [ApplicationRunTime] Cocoon shutdown \
 							 attempt {} failed: {}. Retrying...",
 							Attempts,
-
 							Error
 						);
 
@@ -158,7 +151,6 @@ impl ApplicationRunTime {
 
 		if GracefulOk && InitialPID.is_some() {
 			let Deadline = tokio::time::Instant::now()
-
 				+ Duration::from_millis(GracefulExitBudgetMilliseconds::Const);
 
 			loop {
@@ -187,7 +179,6 @@ impl ApplicationRunTime {
 			if !ExitObserved {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Cocoon did not exit within \
 					 {} ms after $shutdown; forcing cleanup",
 					GracefulExitBudgetMilliseconds::Const
@@ -223,9 +214,7 @@ impl ApplicationRunTime {
 		if RunningBeforeSend {
 			EmitExtHostPhase::Fn(
 				&self.Environment.ApplicationHandle,
-
 				"Exited",
-
 				Forced,
 			);
 		}

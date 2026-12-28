@@ -1,11 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::ImplDefault: ImplDefault
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Initializing default application state..."
 		);
 
@@ -32,7 +30,6 @@ impl Default for Struct {
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-
 use Common::Error::Common as Error_Common;
 
 use crate::{

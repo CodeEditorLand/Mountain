@@ -7,7 +7,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 
 	Handle:&Value,
 ) -> String {
-
 	let HandleText = super::KeyText::Fn(Handle);
 
 	HandleText

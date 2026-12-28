@@ -16,7 +16,6 @@
 /// `dns_get_server_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// DNS server UDP port; `0` means not running.
 	pub port:u16,
 

@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
 
 use super::Command::Command;
-
 use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
 
 /// Typed reactor that solely owns the open-document map.
@@ -21,7 +19,6 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as Document
 /// publishes it to the shared `Latest` before replying, so readers observe
 /// immutable snapshots and never block on a mutex.
 pub struct DocumentReactor {
-
 	/// The open-document map owned by this actor.
 	Documents:BBTreeMap<String, DocumentStateDTO>,
 
@@ -30,7 +27,6 @@ pub struct DocumentReactor {
 }
 
 impl DocumentReactor {
-
 	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
@@ -65,7 +61,6 @@ impl DocumentReactor {
 }
 
 impl Reactor for DocumentReactor {
-
 	type Command = Command;
 
 	type Event = ();

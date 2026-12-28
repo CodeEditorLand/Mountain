@@ -52,7 +52,6 @@ pub fn Fn(
 
 	Relay:crate::Command::Composition::Relay,
 ) -> Result<(), Error_Common::Enum> {
-
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -99,16 +98,13 @@ pub fn Fn(
 
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] {} native commands registered.",
-
 		CommandCount
 	);
 
 	// --- Command Validation ---
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
@@ -138,7 +134,6 @@ pub async fn Fn(
 
 	Relay:crate::Command::Composition::Relay,
 ) -> Result<(), Error_Common::Enum> {
-
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -187,16 +182,13 @@ pub async fn Fn(
 
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] {} native commands registered.",
-
 		CommandCount
 	);
 
 	// --- Command Validation ---
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
@@ -217,15 +209,11 @@ pub async fn Fn(
 /// `Constructive::Requirement::Requirements_Test::Models::mountain_routes_come_from_store`
 /// test (`#[test] fn Fn()`) refuses it by name.
 fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
-
 	[
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld::Fn)),
-
 		("mountain.openFile", CommandHandler::Native(CommandOpenFile::Fn)),
-
 		(
 			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder,
-
 			CommandHandler::Native(CommandPickWorkspaceFolder::Fn),
 		),
 	]
@@ -239,7 +227,6 @@ fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
 fn RouteHandlers(
 	Relay:&crate::Command::Composition::Relay,
 ) -> Vec<(String, CommandHandler<Wry>)> {
-
 	let mut Handlers = Vec::new();
 
 	// VS Code commands come from the generated command gateway descriptors
@@ -269,11 +256,8 @@ fn RouteHandlers(
 			Other => {
 				dev_log!(
 					"commands",
-
 					"[Bootstrap] route `{}` names unknown capability `{}`",
-
 					Command,
-
 					Other
 				);
 
@@ -312,11 +296,8 @@ fn RouteHandlers(
 			Other => {
 				dev_log!(
 					"commands",
-
 					"[Bootstrap] route `{}` names unknown handler `{}`",
-
 					Command,
-
 					Other
 				);
 
@@ -333,7 +314,6 @@ fn RouteHandlers(
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::{AppHandle, Wry};
 
 use super::{
@@ -349,7 +329,6 @@ use super::{
 	},
 	RegisterWorkbenchRelayCommands,
 };
-
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler,

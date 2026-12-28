@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistrySnapshot: RegistrySnapshot
 
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
@@ -17,7 +16,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// `RegistryHandle::Snapshot`.
 #[derive(Clone)]
 pub struct RegistrySnapshot {
-
 	/// Latest debug configuration provider per debug type.
 	pub DebugConfigurationProviders:
 		BBTreeMap<String, DebugConfigurationProviderRegistration>,

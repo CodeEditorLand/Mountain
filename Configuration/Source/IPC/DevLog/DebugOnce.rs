@@ -22,7 +22,6 @@
 
 /// Emit `Line` once for `Key`, tagging the line with `Tag`.
 pub fn Fn(Tag:&str, Key:&str, Line:&str) {
-
 	match DebugOnceKeys::Fn().lock() {
 		Ok(mut Keys) => {
 			if !Keys.insert(Key.to_string()) {

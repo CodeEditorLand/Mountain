@@ -28,11 +28,8 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	let RequestIdentifier = if MethodName.starts_with("provide")
-
 		|| MethodName.starts_with("prepare")
-
 	{
 		super::Support::Params::CancellationTokenOf::Fn(&Parameters)
 	} else {
@@ -51,7 +48,6 @@ pub fn Fn<R:Runtime>(
 					Value::Array(Items) => {
 						(
 							Items.get(1).and_then(Value::as_u64),
-
 							Items
 								.get(2)
 								.and_then(Value::as_str)
@@ -65,7 +61,6 @@ pub fn Fn<R:Runtime>(
 								.get("requestId")
 								.or_else(|| Object.get("requestID"))
 								.and_then(Value::as_u64),
-
 							Object
 								.get("dataId")
 								.or_else(|| Object.get("dataItemId"))
@@ -79,7 +74,6 @@ pub fn Fn<R:Runtime>(
 				};
 
 				let (Some(RequestID), Some(DataID)) = (RequestID, DataID)
-
 				else {
 					return Err(
 						"file-data resolver requires requestId and dataId"
@@ -134,16 +128,11 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::Hover,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
-
 						Context,
 					],
 				)
@@ -184,13 +173,9 @@ pub fn Fn<R:Runtime>(
 				super::Support::Shapes::JSONOf::Fn(
 					Resolve::CompletionItemsRaw::Fn(
 						&run_time.Environment,
-
 						URI,
-
 						Position_,
-
 						Context,
-
 						CancellationToken,
 					)
 					.await,
@@ -212,14 +197,10 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::Definition,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
 					],
 				)
@@ -252,16 +233,11 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::References,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
-
 						Context,
 					],
 				)
@@ -357,14 +333,10 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::DocumentFormatting,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Options,
 					],
 				)
@@ -388,16 +360,11 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::DocumentRangeFormatting,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Range::Fn(&Range),
-
 						Options,
 					],
 				)
@@ -422,18 +389,12 @@ pub fn Fn<R:Runtime>(
 				let Outcome:Result<Option<Value>, _> =
 					Forward::Request_Method::Fn(
 						&run_time.Environment,
-
 						ProviderType::Enum::DocumentRangeFormatting,
-
 						&URI,
-
 						"$provideDocumentRangesFormattingEdits",
-
 						vec![
 							json!({ "external": URI.to_string(), "$mid": 1 }),
-
 							Wire::Ranges::Fn(&Ranges),
-
 							Options,
 						],
 					)
@@ -465,18 +426,12 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::OnTypeFormatting,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
-
 						json!(Character),
-
 						Options,
 					],
 				)
@@ -501,7 +456,6 @@ pub fn Fn<R:Runtime>(
 				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ArgOf::Fn(
 						&Parameters,
-
 						ResourceIndex,
 					),
 				) else {
@@ -510,19 +464,16 @@ pub fn Fn<R:Runtime>(
 
 				let Ranges = super::Support::Params::ArgOf::Fn(
 					&Parameters,
-
 					ResourceIndex + 1,
 				);
 
 				let DataTransfer = super::Support::Params::ArgOf::Fn(
 					&Parameters,
-
 					ResourceIndex + 2,
 				);
 
 				let Context = super::Support::Params::ArgOf::Fn(
 					&Parameters,
-
 					ResourceIndex + 3,
 				);
 
@@ -599,9 +550,7 @@ pub fn Fn<R:Runtime>(
 						.Environment
 						.ProvideMultiDocumentHighlights(
 							URI,
-
 							Position_,
-
 							OtherDocuments,
 						)
 						.await,
@@ -638,7 +587,6 @@ pub fn Fn<R:Runtime>(
 				let Some(URI) = super::Support::Shapes::URLOf::Fn(
 					&super::Support::Params::ArgOf::Fn(
 						&Parameters,
-
 						ResourceIndex,
 					),
 				) else {
@@ -648,14 +596,12 @@ pub fn Fn<R:Runtime>(
 				let Position_ = super::Support::Shapes::PositionOf::Fn(
 					&super::Support::Params::ArgOf::Fn(
 						&Parameters,
-
 						ResourceIndex + 1,
 					),
 				);
 
 				let DataTransfer = super::Support::Params::ArgOf::Fn(
 					&Parameters,
-
 					ResourceIndex + 2,
 				);
 
@@ -664,9 +610,7 @@ pub fn Fn<R:Runtime>(
 						.Environment
 						.ProvideDocumentOnDropEdits(
 							URI,
-
 							Position_,
-
 							DataTransfer,
 						)
 						.await,
@@ -891,7 +835,6 @@ pub fn Fn<R:Runtime>(
 				let PreviousResultID =
 					super::Support::Params::PreviousResultIDOf::Fn(
 						&Parameters,
-
 						2,
 					);
 
@@ -900,7 +843,6 @@ pub fn Fn<R:Runtime>(
 						.Environment
 						.ProvideSemanticTokensFullWithPrevious(
 							URI,
-
 							PreviousResultID,
 						)
 						.await,
@@ -1017,14 +959,10 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::TypeDefinition,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
 					],
 				)
@@ -1048,14 +986,10 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::Implementation,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
 					],
 				)
@@ -1079,14 +1013,10 @@ pub fn Fn<R:Runtime>(
 
 				let Outcome:Result<Option<Value>, _> = ProvideRawValue(
 					&run_time.Environment,
-
 					ProviderType::Enum::Declaration,
-
 					&URI,
-
 					vec![
 						json!({ "external": URI.to_string(), "$mid": 1 }),
-
 						Wire::Position::Fn(&Position_),
 					],
 				)
@@ -1114,7 +1044,6 @@ pub fn Fn<R:Runtime>(
 					Value::Object(_) => {
 						super::Support::Params::PreviousResultIDOf::Fn(
 							&Parameters,
-
 							2,
 						)
 					},
@@ -1126,9 +1055,7 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.ProvideDocumentRangeSemanticTokensWithPrevious(
 						URI,
-
 						Range,
-
 						PreviousResultID,
 					)
 					.await;
@@ -1195,7 +1122,6 @@ pub fn Fn<R:Runtime>(
 				let Handle = match &Parameters {
 					Value::Array(_) => {
 						Parameters.get(0).and_then(Value::as_u64).unwrap_or(0)
-
 							as u32
 					},
 
@@ -1263,13 +1189,9 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.ProvideStructuralDiff(
 						OriginalURI,
-
 						OriginalVersion,
-
 						ModifiedURI,
-
 						ModifiedVersion,
-
 						Context,
 					)
 					.await;
@@ -1290,11 +1212,8 @@ pub fn Fn<R:Runtime>(
 						Box<
 							dyn std::future::Future<
 									Output = Result<Value, String>,
-
 								> + Send,
-
 						>,
-
 					> {
 						let InnerFuture = Effect(run_time.clone());
 
@@ -1303,7 +1222,6 @@ pub fn Fn<R:Runtime>(
 								.Environment
 								.WithRequestIdentifier(
 									Some(Identifier),
-
 									InnerFuture,
 								)
 								.await
@@ -1322,14 +1240,11 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use Common::{
 	Configuration::Provider::Trait as _,
 	LanguageFeature::{DTO::ProviderType, Registry::Trait as _},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

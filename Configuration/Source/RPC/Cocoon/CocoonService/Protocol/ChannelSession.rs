@@ -51,7 +51,6 @@ const MaxPendingNotifications:usize = 64;
 
 /// Per-connection concurrent channel session controller.
 struct Struct {
-
 	/// Registry channel id carried on every outbound `Envelope`.
 	ChannelID:u64,
 
@@ -76,32 +75,27 @@ struct Struct {
 
 /// Removes a request id from the tracked in-flight set when its task exits.
 struct RequestGuard {
-
 	InFlight:Arc<parking_lot::Mutex<HashSet<u64>>>,
 
 	RequestID:u64,
 }
 
 impl Drop for RequestGuard {
-
 	fn drop(&mut self) { self.InFlight.lock().remove(&self.RequestID); }
 }
 
 /// Decrements the pending-notification count when a notification task exits.
 struct NotificationGuard {
-
 	Pending:Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Drop for NotificationGuard {
-
 	fn drop(&mut self) {
 		self.Pending.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
 	}
 }
 
 impl Struct {
-
 	/// Builds a session controller for one channel.
 	fn New(ChannelID:u64, OutTx:tokio::sync::mpsc::Sender<Envelope>) -> Self {
 		Self {
@@ -135,11 +129,9 @@ impl Struct {
 
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonService] channel_id={} session task ended \
 					 abnormally: {}",
 					self.ChannelID,
-
 					Error
 				);
 			}
@@ -163,7 +155,6 @@ impl Struct {
 
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonService] channel_id={} outbound response \
 					 dropped: channel closed",
 					self.ChannelID
@@ -199,13 +190,10 @@ impl Struct {
 
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] channel_id={} rejecting request id \
 				 {}: {}",
 				self.ChannelID,
-
 				RequestIdentifier,
-
 				if AlreadyInFlight {
 					"duplicate in-flight identifier"
 				} else {
@@ -216,7 +204,6 @@ impl Struct {
 			#[cfg(feature = "ReactorRPC")]
 			super::SpawnChannelReadPump::Boundary::Request_Rejected(
 				super::SpawnChannelReadPump::Boundary::Shared(),
-
 				&Method,
 			);
 
@@ -229,7 +216,6 @@ impl Struct {
 					message:if AlreadyInFlight {
 						format!(
 							"Request identifier {} is already in flight",
-
 							RequestIdentifier
 						)
 					} else {
@@ -275,7 +261,6 @@ impl Struct {
 
 			let DispatchResult = super::GenericRequest::Dispatcher::Fn(
 				&Service,
-
 				tonic::Request::new(RequestData),
 			)
 			.await;
@@ -284,13 +269,9 @@ impl Struct {
 			if let Err(Status) = &DispatchResult {
 				super::SpawnChannelReadPump::Boundary::Request_Failed(
 					super::SpawnChannelReadPump::Boundary::Shared(),
-
 					ChannelID,
-
 					&Method,
-
 					RequestIdentifier,
-
 					Status,
 				);
 			}
@@ -321,7 +302,6 @@ impl Struct {
 				})
 				.await
 				.is_err()
-
 			{
 				#[cfg(feature = "ReactorRPC")]
 				{
@@ -331,13 +311,10 @@ impl Struct {
 
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonService] channel_id={} request id={} \
 						 '{}': outbound response channel closed",
 						ChannelID,
-
 						RequestIdentifier,
-
 						Method
 					);
 				}
@@ -366,18 +343,15 @@ impl Struct {
 
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] channel_id={} dropping notification \
 				 '{}': too many pending notifications",
 				self.ChannelID,
-
 				Notification.method
 			);
 
 			#[cfg(feature = "ReactorRPC")]
 			super::SpawnChannelReadPump::Boundary::Notification_Dropped(
 				super::SpawnChannelReadPump::Boundary::Shared(),
-
 				&Notification.method,
 			);
 
@@ -415,7 +389,6 @@ impl Struct {
 			{
 				let Result_ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
-
 					tonic::Request::new(Notification),
 				)
 				.await;
@@ -435,7 +408,6 @@ impl Struct {
 			{
 				let _ = super::GenericNotification::Dispatcher::Fn(
 					&Service,
-
 					tonic::Request::new(Notification),
 				)
 				.await;
@@ -453,7 +425,6 @@ impl Struct {
 
 		for RequestID in &RequestIDs {
 			if let Some(Token) = Service.ActiveOperations.get_cloned(RequestID)
-
 			{
 				Token.cancel();
 			}
@@ -481,7 +452,6 @@ pub(super) async fn Run(
 
 	OutTx:tokio::sync::mpsc::Sender<Envelope>,
 ) {
-
 	let mut Session = Struct::New(ChannelID, OutTx);
 
 	loop {
@@ -503,11 +473,8 @@ pub(super) async fn Run(
 			Err(Status) => {
 				dev_log!(
 					"cocoon",
-
 					"[CocoonService] channel_id={} inbound error: {}",
-
 					ChannelID,
-
 					Status
 				);
 
@@ -531,7 +498,6 @@ pub(super) async fn Run(
 			Payload::Response(_) => {
 				dev_log!(
 					"cocoon",
-
 					"[CocoonService] channel_id={} unexpected Response frame; \
 					 ignored",
 					ChannelID
@@ -552,9 +518,7 @@ pub(super) async fn Run(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] open_channel_from_mountain channel_id={} closed",
-
 		ChannelID
 	);
 }
@@ -562,7 +526,6 @@ pub(super) async fn Run(
 use std::{collections::HashSet, sync::Arc};
 
 use futures_util::StreamExt;
-
 use Vine::Generated::{
 	Envelope,
 	GenericNotification,
@@ -573,5 +536,4 @@ use Vine::Generated::{
 };
 
 use super::super::Struct as CocoonService;
-
 use crate::dev_log;

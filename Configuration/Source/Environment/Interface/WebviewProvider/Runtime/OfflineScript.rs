@@ -7,7 +7,6 @@
 
 /// Content-script event evaluated when offline mode changes.
 pub(crate) fn Fn(Offline:bool) -> String {
-
 	match Offline {
 		true => Bound_True.to_string(),
 

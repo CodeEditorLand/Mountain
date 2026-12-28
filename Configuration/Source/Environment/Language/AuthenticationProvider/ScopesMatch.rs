@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Requested:&[String],
 ) -> bool {
-
 	Requested.iter().all(|Scope| Session.Scopes.contains(Scope))
 }
 

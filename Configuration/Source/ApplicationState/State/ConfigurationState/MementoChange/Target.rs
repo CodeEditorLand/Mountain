@@ -4,7 +4,6 @@
 /// `StorageTarget`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Enum {
-
 	/// User-specific value that may sync across machines.
 	User,
 
@@ -13,7 +12,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Lower-case target name used in logs.
 	pub fn AsStr(&self) -> &'static str {
 		match self {

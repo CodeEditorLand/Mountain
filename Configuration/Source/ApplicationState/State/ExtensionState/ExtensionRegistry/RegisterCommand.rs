@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
-
 	/// Registers a command.
 	///
 	/// Default mode only: synchronous in-place insert. Under `ReactorRegistry`
@@ -15,9 +14,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Command registered: {}",
-
 			name_for_log
 		);
 	}
@@ -25,7 +22,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
-
 	/// Registers a command.
 	///
 	/// # Reactor mode
@@ -47,9 +43,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Command registered: {}",
-
 			name_for_log
 		);
 	}
@@ -67,10 +61,8 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 use tauri::Wry;
 
 use crate::{

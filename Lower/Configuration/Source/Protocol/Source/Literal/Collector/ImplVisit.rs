@@ -1,7 +1,6 @@
 //! # Protocol::Source::Literal::Collector::ImplVisit: the syn visitor for literal tokens.
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Previous =
 			std::mem::replace(&mut self.Owner, Node.sig.ident.to_string());

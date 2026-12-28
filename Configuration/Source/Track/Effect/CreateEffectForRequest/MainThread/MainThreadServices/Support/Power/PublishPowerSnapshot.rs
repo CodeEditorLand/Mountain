@@ -7,7 +7,6 @@
 pub(crate) async fn Fn(
 	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
 ) {
-
 	let Current = PowerSnapshot {
 		Battery:IsOnBatteryPower(),
 
@@ -41,10 +40,8 @@ pub(crate) async fn Fn(
 
 	crate::MainThreadWrite!(
 		State.PowerState,
-
 		Insert(
 			"current".to_string(),
-
 			json!({
 				"battery": Current.Battery,
 				"locked": Current.Locked,
@@ -70,9 +67,7 @@ pub(crate) async fn Fn(
 		{
 			match crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidChangeOnBatteryPower".to_string(),
-
 				json!([Current.Battery]),
 			)
 			.await
@@ -82,9 +77,7 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 						Error
 					);
 				},
@@ -108,9 +101,7 @@ pub(crate) async fn Fn(
 		{
 			match crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"ExtHostPower$onDidChangeThermalState".to_string(),
-
 				json!([Current.Thermal]),
 			)
 			.await
@@ -120,9 +111,7 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 						Error
 					);
 				},
@@ -147,9 +136,7 @@ pub(crate) async fn Fn(
 			{
 				match crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"ExtHostPower$onDidLockScreen".to_string(),
-
 					json!([]),
 				)
 				.await
@@ -159,9 +146,7 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 							Error
 						);
 					},
@@ -183,9 +168,7 @@ pub(crate) async fn Fn(
 			{
 				match crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"ExtHostPower$onDidUnlockScreen".to_string(),
-
 					json!([]),
 				)
 				.await
@@ -195,9 +178,7 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 							Error
 						);
 					},

@@ -2,7 +2,6 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
-
 	/// Pops the revived mapping for `OldID` through the registry reactor.
 	///
 	/// Each entry is removed on its first successful lookup, preserving the
@@ -16,7 +15,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

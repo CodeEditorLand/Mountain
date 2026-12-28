@@ -20,7 +20,6 @@ pub mod New;
 /// Satisfies `Vine::Host::RendererEmitter::Trait` by forwarding events to a
 /// Tauri `AppHandle`.
 pub struct Struct {
-
 	/// The Tauri handle used for every emitted event.
 	Handle:AppHandle,
 }

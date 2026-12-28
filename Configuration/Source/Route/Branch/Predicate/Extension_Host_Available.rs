@@ -13,7 +13,6 @@
 /// `ExtensionHost` value (`CocoonNode`, `CocoonInProcess`, `WebWorker`,
 /// `ServerNode`, `None`) keeps its existing runtime path.
 pub fn Fn(Route:&Struct) -> bool {
-
 	!matches!(Route.ExtensionHost, ExtensionHost::Enum::Enum::GroveWASM)
 }
 

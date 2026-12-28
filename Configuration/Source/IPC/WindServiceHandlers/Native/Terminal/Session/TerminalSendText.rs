@@ -26,7 +26,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let TerminalID =
 		Arguments.first().and_then(|V| V.as_u64()).ok_or_else(|| {
 			"terminal:sendText requires terminal_id as first argument"

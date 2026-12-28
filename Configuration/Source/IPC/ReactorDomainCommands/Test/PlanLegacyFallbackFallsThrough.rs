@@ -2,12 +2,9 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
-
 		use serde_json::{Value, json};
-
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{
@@ -85,7 +82,6 @@ fn Fn() {
 
 			assert_eq!(
 				Plan.resolve(Descriptor.capability),
-
 				Some(Route::Legacy)
 			);
 
@@ -107,7 +103,6 @@ fn Fn() {
 
 			assert_eq!(
 				Coverage.missing_capabilities,
-
 				vec![Descriptor.capability]
 			);
 
@@ -118,24 +113,18 @@ fn Fn() {
 			// dispatcher receives the wire unchanged.
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn(WireName, &[], &Plan).await,
-
 				None,
-
 				"{WireName} must fall through to the legacy dispatcher"
 			);
 
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn(
 					WireName,
-
 					&Arguments(WireName),
-
 					&Plan
 				)
 				.await,
-
 				None,
-
 				"{WireName} must fall through with valid arguments"
 			);
 
@@ -148,13 +137,9 @@ fn Fn() {
 
 				assert_eq!(
 					Plan.resolve(Other.capability),
-
 					Expected,
-
 					"{} route under plan missing {}",
-
 					Other.wire,
-
 					Descriptor.capability.as_str()
 				);
 			}
@@ -167,9 +152,7 @@ fn Fn() {
 			// `ExecutionContext::Struct::Create` context.
 			let Detached = Dispatch::TryWithPlan::Fn(
 				WireName,
-
 				&Arguments(WireName),
-
 				FullPlan,
 			)
 			.await;
@@ -178,7 +161,6 @@ fn Fn() {
 				Context::Enum::Detached => {
 					assert!(
 						Detached.is_some(),
-
 						"{WireName} must be handled by the full detached plan"
 					);
 				},
@@ -186,7 +168,6 @@ fn Fn() {
 				Context::Enum::Runtime | Context::Enum::RuntimeAndHandle => {
 					assert_eq!(
 						Detached, None,
-
 						"{WireName} needs a runtime context and must return None when detached"
 					);
 				},
@@ -194,7 +175,6 @@ fn Fn() {
 				Context::Enum::ApplicationHandle => {
 					assert_eq!(
 						Detached, None,
-
 						"{WireName} needs an application handle context and must return None when detached"
 					);
 				},
@@ -208,30 +188,24 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(
 				Wire::Storage_Close,
-
 				&[],
-
 				&Plan::assemble(
 					&CommandPlan::Requirements::Fn(),
-
 					&WithoutStorageClose,
 				)
 			)
 			.await,
-
 			None
 		);
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(Wire::Storage_Close, &[], FullPlan).await,
-
 			Some(Ok(Value::Null))
 		);
 
 		// The default entry point still uses the assembled current plan.
 		assert_eq!(
 			Dispatch::Try::Fn(Wire::Storage_Close, &[]).await,
-
 			Some(Ok(Value::Null))
 		);
 	});

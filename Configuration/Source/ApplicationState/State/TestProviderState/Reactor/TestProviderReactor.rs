@@ -16,7 +16,6 @@ use super::{Command::Command, Snapshot::Snapshot};
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct TestProviderReactor {
-
 	/// The test-provider state owned by this actor.
 	State:Snapshot,
 
@@ -25,7 +24,6 @@ pub struct TestProviderReactor {
 }
 
 impl TestProviderReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -37,7 +35,6 @@ impl TestProviderReactor {
 }
 
 impl Reactor for TestProviderReactor {
-
 	type Command = Command;
 
 	type Event = ();
@@ -109,7 +106,6 @@ impl Reactor for TestProviderReactor {
 
 			Command::StoreTestResults { RunIdentifier, Results, reply } => {
 				let Stored = match self.State.ActiveRuns.get_mut(&RunIdentifier)
-
 				{
 					Some(TestRunRecord) => {
 						for Result in Results {

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -25,7 +24,6 @@ fn Fn() {
 				State
 					.RegisterProvider(
 						Handle,
-
 						Provider(Handle, &format!("lang-{Index}")),
 					)
 					.await;
@@ -34,7 +32,6 @@ fn Fn() {
 				// writer immediately observes its own registration.
 				assert_eq!(
 					State.GetProvider(Handle).map(|P| P.Handle),
-
 					Some(Handle)
 				);
 			}));
@@ -53,9 +50,7 @@ fn Fn() {
 
 			assert_eq!(
 				All.get(&Handle).map(|P| P.Selector.clone()),
-
 				Some(json!([{ "language": format!("lang-{Index}") }])),
-
 				"missing provider {Handle}"
 			);
 		}
@@ -84,9 +79,7 @@ fn Fn() {
 
 			assert_eq!(
 				State.GetProvider(Handle).is_some(),
-
 				Index % 2 == 1,
-
 				"unexpected presence for provider {Handle}"
 			);
 		}
@@ -102,7 +95,6 @@ fn Fn() {
 				State
 					.RegisterProvider(
 						100,
-
 						Provider(100, &format!("shared-{Index}")),
 					)
 					.await;
@@ -126,7 +118,6 @@ fn Fn() {
 
 		assert!(
 			(0..16).any(|Index| Language == format!("shared-{Index}").as_str()),
-
 			"unexpected shared language {Language}"
 		);
 
@@ -157,7 +148,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::{Value, json};
 
 use crate::ApplicationState::{
@@ -166,7 +156,6 @@ use crate::ApplicationState::{
 };
 
 fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
 	ProviderRegistrationDTO {
 		ExtensionIdentifier:json!("ext.one"),
 

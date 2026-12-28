@@ -2,7 +2,6 @@
 
 /// The keys a walk collects.
 pub(crate) struct Struct<'a> {
-
 	/// Keys collected in first-seen order.
 	pub(crate) Keys:&'a mut Vec<String>,
 }

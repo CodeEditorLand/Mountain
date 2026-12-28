@@ -33,7 +33,6 @@ mod Test {
 		assert!(
 			Route(
 				"extensionGalleryManifest:setExtensionGalleryManifest",
-
 				&[json!({ "gallery": "https://example.invalid" })]
 			)
 			.expect("set arm")
@@ -42,7 +41,6 @@ mod Test {
 
 		assert_eq!(
 			Manifest().lock().unwrap().as_ref().unwrap()["gallery"],
-
 			"https://example.invalid"
 		);
 
@@ -79,13 +77,11 @@ mod Test {
 
 		assert_eq!(
 			Gallery.get("serviceUrl").and_then(serde_json::Value::as_str),
-
 			Some(Service)
 		);
 
 		assert_eq!(
 			Gallery.get("itemUrl").and_then(serde_json::Value::as_str),
-
 			Some(Common::Probe::Gallery::Item_URL())
 		);
 
@@ -93,19 +89,16 @@ mod Test {
 			Gallery
 				.get("resourceUrlTemplate")
 				.and_then(serde_json::Value::as_str),
-
 			Some(Common::Probe::Gallery::Resource_URL_Template())
 		);
 
 		assert!(
 			!Common::Probe::Gallery::Item_URL().is_empty(),
-
 			"product.json declares a gallery item template"
 		);
 
 		assert!(
 			!Common::Probe::Gallery::Resource_URL_Template().is_empty(),
-
 			"product.json declares a gallery resource template"
 		);
 	}

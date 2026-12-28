@@ -20,7 +20,6 @@
 //!   exact/prefix error strings), not a live native invocation.
 
 use Reactor::Conformance::Check;
-
 use serde_json::Value;
 
 /// Invokes the detached fast path for `Wire`.
@@ -29,13 +28,11 @@ pub(super) async fn Try(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	crate::IPC::ReactorCommands::Dispatch::Try::Fn(Wire, Arguments).await
 }
 
 /// Builds the check for `Wire`/`Name` from accumulated problems.
 pub(super) fn Verdict(Wire:&str, Name:&str, Problems:Vec<String>) -> Check {
-
 	let Check_Name = format!("{Wire}/{Name}");
 
 	if Problems.is_empty() {
@@ -53,7 +50,6 @@ pub(super) fn Expect_Null(
 
 	Problems:&mut Vec<String>,
 ) {
-
 	if !matches!(Outcome, Some(Ok(Value::Null))) {
 		Problems
 			.push(format!("{Label}: expected Some(Ok(null)), got {Outcome:?}"));
@@ -70,7 +66,6 @@ pub(super) fn Expect_Error(
 
 	Problems:&mut Vec<String>,
 ) {
-
 	match Outcome {
 		Some(Err(Message)) if Message == Expected => {},
 
@@ -92,7 +87,6 @@ pub(super) fn Expect_Error_Prefix(
 
 	Problems:&mut Vec<String>,
 ) {
-
 	match Outcome {
 		Some(Err(Message)) if Message.starts_with(Prefix) => {},
 
@@ -114,10 +108,8 @@ pub(super) fn Expect_Error_Contains(
 
 	Problems:&mut Vec<String>,
 ) {
-
 	match Outcome {
 		Some(Err(Message))
-
 			if Fragments.iter().all(|Fragment| Message.contains(*Fragment)) => {},
 
 		_ => {

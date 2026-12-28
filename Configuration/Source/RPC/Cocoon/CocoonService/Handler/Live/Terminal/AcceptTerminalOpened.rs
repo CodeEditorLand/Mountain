@@ -31,22 +31,16 @@ pub async fn Fn(
 
 	Request:TerminalOpenedNotification,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Terminal opened notification: {} (ID: {})",
-
 		Request.name,
-
 		Request.terminal_id
 	);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
-
 		"sky://terminal/create",
-
 		json!({ "id": Request.terminal_id, "name": Request.name, "pid": 0 }),
 	);
 
@@ -54,9 +48,7 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, TerminalOpenedNotification};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

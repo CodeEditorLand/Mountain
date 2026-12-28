@@ -19,13 +19,10 @@ static HANDLE:OnceLock<ProactorHandle<Completion::Struct>> = OnceLock::new();
 
 /// Returns the process-wide bounded file proactor handle, spawning it once.
 pub fn Fn() -> &'static ProactorHandle<Completion::Struct> {
-
 	HANDLE.get_or_init(|| {
 		let (Handle, _Task) = spawn_proactor(
 			FileProactor::Struct,
-
 			Capacity::Const,
-
 			|_Event:Event::Enum| {},
 		);
 

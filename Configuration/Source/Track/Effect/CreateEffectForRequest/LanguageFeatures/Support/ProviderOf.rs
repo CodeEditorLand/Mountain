@@ -12,7 +12,6 @@
 /// Looks up the provider kind registered under `MethodName` in
 /// `Registration::Const`.
 pub fn Fn(MethodName:&str) -> Option<ProviderType::Enum> {
-
 	for (Wire, Kind) in super::super::Registration::Const {
 		if *Wire == MethodName {
 			return Some(*Kind);

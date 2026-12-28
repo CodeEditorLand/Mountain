@@ -9,10 +9,8 @@
 
 /// Load user-level dynamic entries from `path`.
 pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
-
 	let Store = match Hosted::Persistence::Store::Store::Open(
 		Path,
-
 		Hosted::Persistence::Options::Options::New(
 			super::super::State::DynamicKeybindingsFile::Schema,
 		),
@@ -22,11 +20,8 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 		Err(Error) => {
 			dev_log!(
 				"keybinding",
-
 				"warn: [KeybindingProvider] failed to open {}: {}",
-
 				Path.display(),
-
 				Error
 			);
 
@@ -46,11 +41,8 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 		Err(Error) => {
 			dev_log!(
 				"keybinding",
-
 				"warn: [KeybindingProvider] failed to parse {}: {}",
-
 				Path.display(),
-
 				Error
 			);
 
@@ -77,11 +69,9 @@ pub(crate) async fn Fn(Path:&std::path::Path) -> Option<Vec<KeybindingEntry>> {
 			Err(Error) => {
 				dev_log!(
 					"keybinding",
-
 					"warn: [KeybindingProvider] skipping malformed \
 					 entry in {}: {}",
 					Path.display(),
-
 					Error
 				);
 			},
@@ -100,17 +90,12 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::Struct as KeybindingEntry,

@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Edited = Arguments.first().and_then(Value::as_bool).unwrap_or(false);
 
 	match ApplicationHandle.get_webview_window("main") {
@@ -61,5 +60,4 @@ pub fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};

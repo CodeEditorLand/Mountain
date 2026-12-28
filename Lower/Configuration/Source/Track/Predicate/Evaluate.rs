@@ -2,7 +2,6 @@
 
 /// Evaluate one form against one method name.
 pub fn Fn(Form:&Predicate, Method:&str) -> Evaluation {
-
 	Hosted::Predicate::Evaluate::Fn(Form, Method)
 }
 

@@ -15,7 +15,6 @@
 /// Single-tick basic IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Unix epoch timestamp in milliseconds when the report was generated.
 	pub timestamp:u64,
 

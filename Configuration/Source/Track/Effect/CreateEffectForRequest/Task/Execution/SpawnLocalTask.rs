@@ -59,14 +59,12 @@ async fn MatchAndPublish(
 
 	Environment:&Arc<
 		crate::Environment::MountainEnvironment::MountainEnvironment,
-
 	>,
 
 	Engine:&Arc<Mutex<super::super::ProblemMatchers::Engine::Struct>>,
 
 	Line:&str,
 ) {
-
 	let (Cleanups, NewProblems, AllProblems) = match Engine.lock() {
 		Ok(mut Matcher) => {
 			let Before = Matcher.Problems().len();
@@ -82,7 +80,6 @@ async fn MatchAndPublish(
 			for Transition in Transitions {
 				let Removed = Matcher.ClearProblems(
 					&Transition.Owner,
-
 					Transition.File.as_deref(),
 				);
 
@@ -116,7 +113,6 @@ async fn MatchAndPublish(
 		if Transition.Kind
 			== super::super::ProblemMatchers::Watching::Kind::Begin
 			&& Transition.File.is_none()
-
 		{
 			M!(Diagnostics.ClearDiagnostics(Transition.Owner.clone()).await |> Best_Effort(|Error| crate::dev_log!(
 				"tasks",
@@ -133,17 +129,11 @@ async fn MatchAndPublish(
 
 		let Some((Owner, Entries)) = super::TaskProblemDiagnostics::Removal(
 			BaseDir,
-
 			&Removed,
-
 			&Transition.Owner,
-
 			Transition.File.as_deref(),
-
 			Transition.FileLocation,
-
 			Transition.ApplyTo,
-
 			&IsOpen,
 		) else {
 			continue;
@@ -169,9 +159,7 @@ async fn MatchAndPublish(
 		.filter_map(|Problem| {
 			super::TaskProblemDiagnostics::URIOf(
 				BaseDir,
-
 				&Problem.File,
-
 				Problem.FileLocation,
 			)
 		})
@@ -183,11 +171,8 @@ async fn MatchAndPublish(
 
 	for (Owner, Entries) in super::TaskProblemDiagnostics::Entries(
 		BaseDir,
-
 		&AllProblems,
-
 		&Affected,
-
 		&IsOpen,
 	) {
 		M!(Diagnostics.SetDiagnostics(Owner.clone(), Entries).await |> Best_Effort(|Error| crate::dev_log!(
@@ -208,7 +193,6 @@ pub(super) async fn Fn(
 
 	Spec:super::super::Definition::TaskSpec::Struct,
 ) -> Result<Value, String> {
-
 	let TaskID = Spec.RunID;
 
 	let mut Builder = if Spec.Shell {
@@ -275,7 +259,6 @@ pub(super) async fn Fn(
 	let ChannelID = match OutputManager
 		.RegisterChannel(
 			format!("Task - {}", Spec.Name),
-
 			Some("shell".to_string()),
 		)
 		.await
@@ -285,11 +268,9 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] output channel registration failed for \
 				 '{}': {}",
 				Spec.Name,
-
 				Error
 			);
 
@@ -362,9 +343,7 @@ pub(super) async fn Fn(
 
 	let ResolvedMatchers = super::super::ProblemMatchers::ResolveAll::With(
 		&ProblemMatchers,
-
 		&Spec.Source,
-
 		&Contributions,
 	);
 
@@ -458,13 +437,9 @@ pub(super) async fn Fn(
 
 				MatchAndPublish(
 					&StdoutDiagnostics,
-
 					StdoutBaseDir.as_deref(),
-
 					&StdoutEnvironment,
-
 					&StdoutEngine,
-
 					&Line,
 				)
 				.await;
@@ -497,13 +472,9 @@ pub(super) async fn Fn(
 
 				MatchAndPublish(
 					&StderrDiagnostics,
-
 					StderrBaseDir.as_deref(),
-
 					&StderrEnvironment,
-
 					&StderrEngine,
-
 					&Line,
 				)
 				.await;
@@ -527,7 +498,6 @@ pub(super) async fn Fn(
 		if let Ok(mut Results) = super::TaskProblemResults::Fn().lock() {
 			let _ = Results.insert(
 				TaskID,
-
 				json!({
 					"exitCode": Value::Null,
 					"hasErrors": false,
@@ -559,12 +529,9 @@ pub(super) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!("{}$onWillStartTask", TaskPrefix),
-
 			json!([
 				super::super::Commands::TaskEventID::Fn(TaskID),
-
 				super::super::Commands::TaskEventID::Fn(TaskID)
 			]),
 		)
@@ -573,11 +540,9 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] $onWillStartTask notification failed for \
 				 id={}: {:?}",
 				TaskID,
-
 				Error
 			);
 		},
@@ -588,16 +553,11 @@ pub(super) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			"cocoon-main".to_string(),
-
 			format!("{}$onDidStartTask", TaskPrefix),
-
 			json!([
 				ExecutionDTO.clone(),
-
 				0,
-
 				Spec.Definition.clone(),
-
 				super::super::Commands::TaskEventID::Fn(TaskID)
 			]),
 		)
@@ -606,11 +566,9 @@ pub(super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"task",
-
 				"warn: [Task.Execute] $onDidStartTask notification failed for \
 				 id={}: {:?}",
 				TaskID,
-
 				Error
 			);
 		},
@@ -680,11 +638,8 @@ pub(super) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"task",
-
 					"warn: [Task.Execute] wait failed for id={}: {}",
-
 					TaskID,
-
 					Error
 				);
 
@@ -700,7 +655,6 @@ pub(super) async fn Fn(
 			if let Some(Reader) = StdoutReader {
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(500),
-
 					Reader,
 				)
 				.await;
@@ -709,7 +663,6 @@ pub(super) async fn Fn(
 			if let Some(Reader) = StderrReader {
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(500),
-
 					Reader,
 				)
 				.await;
@@ -732,7 +685,6 @@ pub(super) async fn Fn(
 		if let Ok(mut Results) = super::TaskProblemResults::Fn().lock() {
 			let _ = Results.insert(
 				TaskID,
-
 				json!({
 					"exitCode": ExitCode,
 					"hasErrors": HasErrors,
@@ -762,7 +714,6 @@ pub(super) async fn Fn(
 		if HasProblemMatchers {
 			if let Some(mut Entry) =
 				MonitorEnvironment.ApplicationState.Feature.Tasks.Get(TaskID)
-
 			{
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert("hasErrors".to_string(), json!(HasErrors));
@@ -771,7 +722,6 @@ pub(super) async fn Fn(
 
 					Object.insert(
 						"resolvedProblemMatchers".to_string(),
-
 						Matchers.clone(),
 					);
 				}
@@ -826,9 +776,7 @@ pub(super) async fn Fn(
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&MonitorHandle,
-
 			"sky://task/completed",
-
 			Completion,
 		);
 
@@ -893,15 +841,10 @@ pub(super) async fn Fn(
 
 	dev_log!(
 		"task",
-
 		"[Task.Execute] started local task id={} name={} pid={} shell={}",
-
 		TaskID,
-
 		Spec.Name,
-
 		PID,
-
 		Spec.Shell
 	);
 
@@ -928,11 +871,8 @@ use Common::{
 	Output,
 	Output::Manager::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::io::{AsyncBufReadExt, BufReader};
 
 use crate::dev_log;

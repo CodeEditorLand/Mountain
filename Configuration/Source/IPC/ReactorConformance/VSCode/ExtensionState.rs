@@ -46,7 +46,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::ExtensionState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::ExtensionState";
 
 	#[cfg(feature = "ReactorRegistry")]
@@ -60,7 +59,6 @@ pub fn Fn() -> Suite {
 			Environment::Workspace::CommandProvider::Types::CommandHandler::Enum as CommandHandler,
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Commands = "VSCode::ExtensionState::Commands";
@@ -84,11 +82,8 @@ pub fn Fn() -> Suite {
 		// exposes each by id).
 		Checks.push(Verify(
 			"register-and-get-command",
-
 			Commands,
-
 			Family,
-
 			|| {
 				let State = ExtensionRegistryState::default();
 
@@ -98,7 +93,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterCommand(
 							"vscode.test.command".to_string(),
-
 							Proxied("cmd-1"),
 						)
 						.await;
@@ -140,11 +134,8 @@ pub fn Fn() -> Suite {
 		// listed by `getCommands()`).
 		Checks.push(Verify(
 			"unregister-command-removes-only-that-command",
-
 			Commands,
-
 			Family,
-
 			|| {
 				let State = ExtensionRegistryState::default();
 
@@ -152,7 +143,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterCommand(
 							"vscode.test.first".to_string(),
-
 							Proxied("first"),
 						)
 						.await;
@@ -160,7 +150,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterCommand(
 							"vscode.test.second".to_string(),
-
 							Proxied("second"),
 						)
 						.await;
@@ -190,11 +179,8 @@ pub fn Fn() -> Suite {
 		// `getCommand('foo').handler === command2`).
 		Checks.push(Verify(
 			"later-registration-overrides-same-command",
-
 			Commands,
-
 			Family,
-
 			|| {
 				let State = ExtensionRegistryState::default();
 
@@ -202,7 +188,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterCommand(
 							"vscode.test.command".to_string(),
-
 							Proxied("first-handler"),
 						)
 						.await;
@@ -210,7 +195,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterCommand(
 							"vscode.test.command".to_string(),
-
 							Proxied("second-handler"),
 						)
 						.await;
@@ -247,11 +231,8 @@ pub fn Fn() -> Suite {
 		// `['externalUriOpener', 'terminalShellEnv']` in declaration order).
 		Checks.push(Verify(
 			"enable-proposed-api-appends-in-order",
-
 			ProposedAPI,
-
 			Family,
-
 			|| {
 				let State = ExtensionRegistryState::default();
 
@@ -263,7 +244,6 @@ pub fn Fn() -> Suite {
 					State
 						.EnableProposedAPI(
 							Extension.to_string(),
-
 							"externalUriOpener".to_string(),
 						)
 						.await;
@@ -271,7 +251,6 @@ pub fn Fn() -> Suite {
 					State
 						.EnableProposedAPI(
 							Extension.to_string(),
-
 							"terminalShellEnv".to_string(),
 						)
 						.await;
@@ -282,10 +261,8 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Enabled.get(Extension).expect("enabled list"),
-
 						&vec![
 							"externalUriOpener".to_string(),
-
 							"terminalShellEnv".to_string(),
 						]
 					);
@@ -298,11 +275,8 @@ pub fn Fn() -> Suite {
 		// unlisted extension is empty, `[]`, even when it declares a proposal).
 		Checks.push(Verify(
 			"unlisted-extension-has-no-proposals",
-
 			ProposedAPI,
-
 			Family,
-
 			|| {
 				let State = ExtensionRegistryState::default();
 
@@ -310,7 +284,6 @@ pub fn Fn() -> Suite {
 					State
 						.EnableProposedAPI(
 							"pub.allowed".to_string(),
-
 							"externalUriOpener".to_string(),
 						)
 						.await;
@@ -328,7 +301,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Enabled.get("pub.allowed").expect("allowed extension"),
-
 						&vec!["externalUriOpener".to_string()]
 					);
 				});
@@ -342,11 +314,8 @@ pub fn Fn() -> Suite {
 		// declared proposals).
 		Checks.push(Verify(
 			"set-enabled-proposed-apis-replaces-map",
-
 			ProposedAPI,
-
 			Family,
-
 			|| {
 				let State = ExtensionRegistryState::default();
 
@@ -354,7 +323,6 @@ pub fn Fn() -> Suite {
 					State
 						.EnableProposedAPI(
 							"pub.ext".to_string(),
-
 							"terminalShellEnv".to_string(),
 						)
 						.await;
@@ -363,16 +331,12 @@ pub fn Fn() -> Suite {
 						.SetEnabledProposedAPIs(HashMap::from([
 							(
 								"pub.ext".to_string(),
-
 								vec!["externalUriOpener".to_string()],
 							),
-
 							(
 								"MS-VSCODE.vscode-team-tools".to_string(),
-
 								vec![
 									"externalUriOpener".to_string(),
-
 									"terminalShellEnv".to_string(),
 								],
 							),
@@ -385,7 +349,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Enabled.get("pub.ext").expect("allowlisted"),
-
 						&vec!["externalUriOpener".to_string()]
 					);
 
@@ -393,10 +356,8 @@ pub fn Fn() -> Suite {
 						Enabled
 							.get("MS-VSCODE.vscode-team-tools")
 							.expect("exception"),
-
 						&vec![
 							"externalUriOpener".to_string(),
-
 							"terminalShellEnv".to_string(),
 						]
 					);
@@ -405,7 +366,6 @@ pub fn Fn() -> Suite {
 					// than merging with them.
 					let Next = HashMap::from([(
 						"pub.ext".to_string(),
-
 						vec!["terminalShellEnv".to_string()],
 					)]);
 
@@ -421,7 +381,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Replaced.get("pub.ext").expect("replaced"),
-
 						&vec!["terminalShellEnv".to_string()]
 					);
 				});
@@ -435,16 +394,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::ExtensionState",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::ExtensionState::Commands/feature-off",
-
 				"VSCode::ExtensionState::Commands",
-
 				Family,
-
 				"ReactorRegistry not compiled: no extension-registry state reactor is available to exercise",
 			)],
 		)

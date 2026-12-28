@@ -11,7 +11,6 @@ pub(crate) async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 
@@ -1570,7 +1569,6 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
 
 use crate::{

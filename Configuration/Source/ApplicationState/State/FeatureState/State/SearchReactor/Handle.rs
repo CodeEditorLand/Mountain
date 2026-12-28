@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use Hosted::Time::Cancellation;
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, OnceCell, oneshot},
 	task::AbortHandle,
@@ -31,7 +29,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// writers await the actor's reply after the new snapshot is published.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the search auxiliary state.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -45,7 +42,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot has empty maps and the next search id
 	/// set to 1.
 	///
@@ -163,7 +159,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"search",
-
 				"warn: [SearchReactor] search reactor is not accepting commands; \
 				 write skipped"
 			);
@@ -186,9 +181,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						SearchReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

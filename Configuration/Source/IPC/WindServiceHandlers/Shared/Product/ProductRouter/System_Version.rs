@@ -2,7 +2,6 @@
 
 /// The host OS version string, falling back to the OS name.
 pub(super) fn Fn() -> String {
-
 	sysinfo::System::os_version()
 		.ok()
 		.filter(|Version| !Version.trim().is_empty())

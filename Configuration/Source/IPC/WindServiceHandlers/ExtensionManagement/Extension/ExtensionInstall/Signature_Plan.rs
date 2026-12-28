@@ -3,7 +3,6 @@
 /// The signature check an `extensions:install` request selects.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Plan {
-
 	/// Neither a signature flag nor a signature archive was supplied: keep
 	/// the existing install behaviour without a signature check.
 	Skip,
@@ -30,7 +29,6 @@ pub(super) enum Plan {
 /// to the strict trusted-signer variant; any verification flag without a
 /// usable archive keeps the single-path refusal; otherwise the plan is `Skip`.
 pub(super) fn Fn(Args:&[Value]) -> Plan {
-
 	let Archive = Signature_Archive_Path::Fn(Args);
 
 	let Requested = Requests_Signature_Verification::Fn(Args);

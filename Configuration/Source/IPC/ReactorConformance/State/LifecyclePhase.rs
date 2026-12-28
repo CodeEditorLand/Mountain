@@ -22,7 +22,6 @@ use super::Unsupported;
 
 /// Builds the `LifecyclePhase` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorLifecycle")]
 	{
 		use std::{sync::Arc, time::Duration};
@@ -36,7 +35,6 @@ pub fn Fn() -> Suite {
 			IPC::ReactorConformance::Runtime::Run,
 			Lifecycle::{Eventually, Ready, Restored, Starting},
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "LifecyclePhase";
@@ -55,9 +53,7 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::LifecyclePhase",
-
 			Family,
-
 			vec![
 				Verify("default-starts-at-starting", GetPhase, Family, || {
 					let State = Lifecycle::default();
@@ -76,7 +72,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(Clone.GetPhase(), Starting);
 				}),
-
 				Verify("monotonic-forward-only", SetPhase, Family, || {
 					let State = Lifecycle::default();
 
@@ -129,14 +124,10 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.GetPhase(), Eventually + 1);
 					});
 				}),
-
 				Verify(
 					"reports-only-forward-transitions",
-
 					Advance,
-
 					Family,
-
 					|| {
 						let Handle = LifecycleHandle::new();
 
@@ -190,14 +181,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"wakes-waiters-only-on-forward-transition",
-
 					PhaseNotify,
-
 					Family,
-
 					|| {
 						let State = Lifecycle::default();
 
@@ -215,12 +202,10 @@ pub fn Fn() -> Suite {
 							assert!(
 								tokio::time::timeout(
 									Duration::from_millis(100),
-
 									&mut Waiter
 								)
 								.await
 								.is_err(),
-
 								"ignored phase must not wake PhaseNotify waiters"
 							);
 
@@ -228,7 +213,6 @@ pub fn Fn() -> Suite {
 
 							tokio::time::timeout(
 								Duration::from_secs(1),
-
 								&mut Waiter,
 							)
 							.await
@@ -252,12 +236,10 @@ pub fn Fn() -> Suite {
 							assert!(
 								tokio::time::timeout(
 									Duration::from_millis(100),
-
 									&mut Second
 								)
 								.await
 								.is_err(),
-
 								"equal phase must not wake PhaseNotify waiters"
 							);
 
@@ -265,7 +247,6 @@ pub fn Fn() -> Suite {
 
 							tokio::time::timeout(
 								Duration::from_secs(1),
-
 								&mut Second,
 							)
 							.await
@@ -277,14 +258,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"snapshots-are-immutable-and-clones-share",
-
 					Snapshot,
-
 					Family,
-
 					|| {
 						let State = LifecycleHandle::new();
 
@@ -309,7 +286,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Read(|Snapshot| Snapshot.Phase),
-
 								Ready
 							);
 
@@ -336,14 +312,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"labels-known-and-unknown-phases",
-
 					Phase,
-
 					Family,
-
 					|| {
 						assert_eq!(PhaseLabel(Starting), "Starting");
 
@@ -368,9 +340,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::LifecyclePhase",
-
 			"LifecyclePhase",
-
 			"ReactorLifecycle",
 		)
 	}

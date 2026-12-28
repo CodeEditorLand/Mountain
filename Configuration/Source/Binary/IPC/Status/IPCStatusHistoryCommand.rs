@@ -20,10 +20,8 @@
 pub async fn MountainGetIPCStatusHistory(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	crate::IPC::StatusReporter::Command::History::mountain_get_ipc_status_history(app_handle).await
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

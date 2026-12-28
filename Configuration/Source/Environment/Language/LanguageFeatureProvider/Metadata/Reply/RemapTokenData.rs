@@ -3,7 +3,6 @@
 /// Re-encodes a flat semantic-token `data` array from the provider legend into
 /// the extended target legend.
 pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
-
 	let ProviderTypes = LegendStrings::Fn(Legend, "tokenTypes");
 
 	let ProviderModifiers = LegendStrings::Fn(Legend, "tokenModifiers");
@@ -29,22 +28,16 @@ pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 
 		if let (
 			Some(DeltaLine),
-
 			Some(DeltaStart),
-
 			Some(Length),
-
 			Some(TokenType),
-
 			Some(TokenModifiers),
 		) = (DeltaLine, DeltaStart, Length, TokenType, TokenModifiers)
-
 		{
 			let CanonicalType = TargetTypes
 				.iter()
 				.position(|Candidate| {
 					Candidate.as_str()
-
 						== ProviderTypes
 							.get(TokenType as usize)
 							.map(String::as_str)
@@ -67,7 +60,6 @@ pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 				if let Some(Canonical) = TargetModifiers
 					.iter()
 					.position(|Candidate| Candidate.as_str() == Name.as_str())
-
 				{
 					if Canonical < 64 {
 						CanonicalModifiers |= 1u64 << Canonical;
@@ -103,12 +95,10 @@ pub(crate) fn Fn(Data:&[Value], Legend:&Value, Target:&Value) -> Vec<Value> {
 use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
-
 use super::super::{LegendStrings, NumberOf};

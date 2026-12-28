@@ -11,7 +11,6 @@
 pub(in super::super::super) async fn Fn(
 	run_time:&Arc<ApplicationRunTime>,
 ) -> Vec<String> {
-
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -34,11 +33,8 @@ pub(in super::super::super) async fn Fn(
 
 		let Ok(Answer) = ReverseRequest(
 			run_time,
-
 			"ExtHostChatProvider$provideLanguageModelChatInfo",
-
 			json!([VendorName, { "silent": true }]),
-
 			15000,
 		)
 		.await
@@ -53,7 +49,6 @@ pub(in super::super::super) async fn Fn(
 		for Model in Models {
 			if let Some(Identifier) =
 				Model.get("identifier").and_then(Value::as_str)
-
 			{
 				IDs.push(Identifier.to_string());
 			}

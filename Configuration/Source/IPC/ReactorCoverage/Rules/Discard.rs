@@ -28,26 +28,20 @@ use Reactor::Coverage::{Decision, Flags, Rule};
 pub const NOTIFICATION_DISCARDS:&[(&str, &str)] = &[
 	(
 		"telemetryAppender:",
-
 		"Telemetry appender log/flush events are high-frequency fire-and-forget calls",
 	),
-
 	(
 		"customEndpointTelemetry:",
-
 		"Custom endpoint telemetry publicLog events are fire-and-forget calls",
 	),
-
 	(
 		"logger:",
-
 		"Logger event methods (log/info/debug/trace/warn/error/critical/flush) are fire-and-forget calls",
 	),
 ];
 
 /// Build the explicit discard rules.
 pub fn Fn() -> Vec<Rule> {
-
 	let mut rules = Vec::new();
 
 	let mut seen:Vec<&'static str> = Vec::new();
@@ -69,9 +63,7 @@ pub fn Fn() -> Vec<Rule> {
 			true => {
 				rules.push(Rule::prefix(
 					prefix,
-
 					Decision::DiscardAck,
-
 					"Common Route::Swallow Discard row",
 				));
 			},
@@ -79,9 +71,7 @@ pub fn Fn() -> Vec<Rule> {
 			false => {
 				rules.push(Rule::exact(
 					channel,
-
 					Decision::DiscardAck,
-
 					"Common Route::Swallow Discard row",
 				));
 			},

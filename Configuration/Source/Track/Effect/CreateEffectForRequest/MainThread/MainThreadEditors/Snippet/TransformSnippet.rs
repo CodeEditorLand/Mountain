@@ -24,15 +24,11 @@
 
 /// Applies a snippet regex transform to `Value`.
 pub fn Fn(Value:&str, Regex:&str, Format:&str, Options:&str) -> String {
-
 	let Ok(Compiled) = Hosted::Regex::Compile::With_Options::Fn(
 		Regex,
-
 		&Hosted::Regex::Compile::Options::Struct::New(
 			Options.contains('i'),
-
 			Options.contains('m'),
-
 			Options.contains('s'),
 		),
 	) else {
@@ -56,7 +52,6 @@ pub fn Fn(Value:&str, Regex:&str, Format:&str, Options:&str) -> String {
 
 /// Expands one format string against the current match captures.
 fn ExpandFormat(Captures:&regex::Captures, Format:&str) -> String {
-
 	let Chars:Vec<char> = Format.chars().collect();
 
 	let mut Out = String::new();
@@ -147,14 +142,11 @@ fn ExpandFormat(Captures:&regex::Captures, Format:&str) -> String {
 		}
 
 		if matches!(Next, Some(Each) if Each.is_ascii_alphanumeric() || Each == '_')
-
 		{
 			let mut End = Index + 1;
 
 			while End < Chars.len()
-
 				&& (Chars[End].is_ascii_alphanumeric() || Chars[End] == '_')
-
 			{
 				End += 1;
 			}
@@ -186,7 +178,6 @@ fn ExpandFormat(Captures:&regex::Captures, Format:&str) -> String {
 
 /// Expands the body of one `${...}` format reference.
 fn ExpandBody(Captures:&regex::Captures, Body:&str) -> Option<String> {
-
 	let (Key, Modifier) = match Body.split_once(':') {
 		Some((Key, Modifier)) => (Key, Some(Modifier)),
 
@@ -245,7 +236,6 @@ fn ExpandBody(Captures:&regex::Captures, Body:&str) -> Option<String> {
 
 					Some(ExpandFormat(
 						Captures,
-
 						if Value.is_some() { When } else { Otherwise },
 					))
 				},
@@ -258,7 +248,6 @@ fn ExpandBody(Captures:&regex::Captures, Body:&str) -> Option<String> {
 
 /// Reads one capture by numeric index or named group.
 fn CaptureText(Captures:&regex::Captures, Key:&str) -> Option<String> {
-
 	if !Key.is_empty() && Key.chars().all(|Each| Each.is_ascii_digit()) {
 		return Captures
 			.get(Key.parse::<usize>().ok()?)
@@ -274,7 +263,6 @@ fn CaptureText(Captures:&regex::Captures, Key:&str) -> Option<String> {
 
 /// Uppercases the first character and keeps the rest unchanged.
 fn Capitalize(Text:&str) -> String {
-
 	let mut Chars = Text.chars();
 
 	match Chars.next() {
@@ -292,7 +280,6 @@ fn Capitalize(Text:&str) -> String {
 
 /// Splits a conditional modifier body at its first top-level `:`.
 fn SplitFirst(Text:&str) -> (&str, &str) {
-
 	let mut Depth = 0usize;
 
 	let mut Previous = '\0';

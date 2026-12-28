@@ -15,7 +15,6 @@ pub fn Fn(
 
 	ProfileLocation:Option<&str>,
 ) -> Value {
-
 	let Key = ID.to_lowercase();
 
 	let Store = match Open::Fn() {
@@ -24,11 +23,8 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] failed to open {}: {}",
-
 				Path::Fn().display(),
-
 				Error
 			);
 
@@ -38,7 +34,6 @@ pub fn Fn(
 
 			if let Some(Location) =
 				ProfileLocation.filter(|Each| !Each.is_empty())
-
 			{
 				let Scoped = Profile_Key::Fn(&Key, Location);
 
@@ -58,7 +53,6 @@ pub fn Fn(
 		let Merged = Merge_Fields::Fn(&mut Map_Entries, &Key, Fields);
 
 		if let Some(Location) = ProfileLocation.filter(|Each| !Each.is_empty())
-
 		{
 			let Scoped = Profile_Key::Fn(&Key, Location);
 
@@ -78,11 +72,8 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] failed to write {}: {}",
-
 				Path::Fn().display(),
-
 				Error
 			);
 
@@ -98,7 +89,6 @@ pub fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

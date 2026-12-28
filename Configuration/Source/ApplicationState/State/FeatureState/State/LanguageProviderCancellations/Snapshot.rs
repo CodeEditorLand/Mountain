@@ -9,7 +9,6 @@
 /// Immutable language-provider cancellation snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
-
 	/// Pending cancellation senders keyed by renderer request id.
 	pub Cancellations:BTreeMap<String, watch::Sender<bool>>,
 }

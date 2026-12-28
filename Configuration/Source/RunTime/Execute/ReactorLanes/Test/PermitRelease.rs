@@ -13,7 +13,6 @@ use super::super::{Handle::Handle, Lane::Enum as Lane};
 
 #[tokio::test]
 async fn CompletionReleasesPermitAndTracking() {
-
 	let Lanes = Handle::New([1, 1, 1]);
 
 	assert_eq!(Lanes.Submit(Lane::Normal, async { 7 }).await.await.unwrap(), 7);
@@ -42,7 +41,6 @@ async fn CompletionReleasesPermitAndTracking() {
 
 #[tokio::test]
 async fn PanicReleasesPermitAndTracking() {
-
 	let Lanes = Handle::New([1, 1, 1]);
 
 	let Joined = Lanes
@@ -84,7 +82,6 @@ async fn PanicReleasesPermitAndTracking() {
 
 #[tokio::test]
 async fn AbortReleasesPermitAndTracking() {
-
 	let Lanes = Handle::New([1, 1, 1]);
 
 	let Task =
@@ -118,7 +115,6 @@ async fn AbortReleasesPermitAndTracking() {
 
 	assert_eq!(
 		Lanes.Submit(Lane::Background, async { 5 }).await.await.unwrap(),
-
 		5
 	);
 }

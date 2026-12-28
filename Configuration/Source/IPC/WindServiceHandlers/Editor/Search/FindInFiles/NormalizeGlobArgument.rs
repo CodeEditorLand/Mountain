@@ -4,7 +4,6 @@
 /// single glob string or a `string[]` into a JSON array of non-empty glob
 /// strings. Returns `None` when nothing usable remains.
 pub(super) fn Fn(Argument:Option<&Value>) -> Option<Vec<Value>> {
-
 	match Argument {
 		Some(Value::String(Pattern)) if !Pattern.is_empty() => {
 			Some(vec![Value::String(Pattern.clone())])

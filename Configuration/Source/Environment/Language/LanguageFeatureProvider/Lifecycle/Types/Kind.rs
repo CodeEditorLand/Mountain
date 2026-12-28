@@ -3,7 +3,6 @@
 /// The lifecycle-relevant provider kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Enum {
-
 	/// Completion item provider (`$resolveCompletionItem`).
 	Completion,
 
@@ -55,7 +54,6 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;

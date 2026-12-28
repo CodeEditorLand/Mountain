@@ -18,22 +18,16 @@
 #[cfg(not(feature = "ReactorSurfaceState"))]
 #[tokio::test]
 async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
-
 	// Upper bound on the restore call; a guard held across `emit` would hang
 	// instead of failing the suite.
 	const Bound:Duration = Duration::from_secs(2);
 
 	let View = TreeViewStateDTO::New(
 		"explorer".to_string(),
-
 		None,
-
 		None,
-
 		false,
-
 		false,
-
 		false,
 	)
 	.expect("tree view DTO");
@@ -51,11 +45,8 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 
 		let Result = RestoreTreeViewState_With(
 			&Views,
-
 			"explorer",
-
 			&json!({ "Description": "Files", "Title": "Explorer" }),
-
 			|_Event, _Payload:Value| {
 				let _ = ListenerViews.contains_key("explorer");
 
@@ -78,7 +69,6 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 			.read("explorer", |_, View| View.Title.clone())
 			.flatten()
 			.as_deref(),
-
 		Some("Explorer")
 	);
 
@@ -87,7 +77,6 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 			.read("explorer", |_, View| View.Description.clone())
 			.flatten()
 			.as_deref(),
-
 		Some("Files")
 	);
 }
@@ -98,18 +87,12 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_guard() {
 #[cfg(feature = "ReactorSurfaceState")]
 #[tokio::test]
 async fn restore_tree_view_survives_a_listener_that_reenters_the_snapshot() {
-
 	let View = TreeViewStateDTO::New(
 		"explorer".to_string(),
-
 		None,
-
 		None,
-
 		false,
-
 		false,
-
 		false,
 	)
 	.expect("tree view DTO");
@@ -120,11 +103,8 @@ async fn restore_tree_view_survives_a_listener_that_reenters_the_snapshot() {
 
 	let Result = RestoreTreeViewState_With(
 		&State,
-
 		"explorer",
-
 		&json!({ "Description": "Files", "Title": "Explorer" }),
-
 		|_Event, _Payload:Value| {
 			// A listener may re-read the state after the restore emit.
 			let _ = State.Contains("explorer");
@@ -150,7 +130,6 @@ use std::{sync::Arc, time::Duration};
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
 use bbtree::BBTreeMap;
-
 use serde_json::{Value, json};
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
@@ -158,11 +137,8 @@ use super::{
 	RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With,
 	TreeViewsState::Type as TreeViewsState,
 };
-
 #[cfg(feature = "ReactorSurfaceState")]
 use super::RestoreTreeViewStateWith::Fn as RestoreTreeViewState_With;
-
 #[cfg(feature = "ReactorSurfaceState")]
 use crate::ApplicationState::State::FeatureState::Surface::TreeViews::Struct as TreeViews;
-
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::Struct as TreeViewStateDTO;

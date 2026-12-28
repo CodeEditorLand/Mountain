@@ -1,7 +1,6 @@
 /// Build the lowercase dot-joined signature from the last up-to-four
 /// underscore-separated segments of `CARGO_PKG_NAME`.
 pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> String {
-
 	let PackageName = env!("CARGO_PKG_NAME");
 
 	let Segments:Vec<&str> = PackageName.split('_').collect();

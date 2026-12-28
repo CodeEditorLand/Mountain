@@ -16,7 +16,6 @@
 
 /// The shim tier as the build script baked it through `env!("TierShim")`.
 pub(crate) const Const:&str = match option_env!("TierShim") {
-
 	Some(Value) => Value,
 
 	None => "None",

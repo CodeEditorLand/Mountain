@@ -13,7 +13,6 @@
 
 /// Splits argv into clap arguments and deep-link targets.
 pub fn Fn(Argv:&[OsString]) -> Outcome {
-
 	let mut CLIArgs:Vec<OsString> = Vec::new();
 
 	let mut Targets:Vec<Target> = Vec::new();
@@ -62,11 +61,8 @@ pub fn Fn(Argv:&[OsString]) -> Outcome {
 		}
 
 		if Text.starts_with("--Folder=")
-
 			|| Text.starts_with("--Workspace=")
-
 			|| (Text.starts_with("-F") && Text.len() > 2)
-
 		{
 			CLIArgs.push(Token.clone());
 

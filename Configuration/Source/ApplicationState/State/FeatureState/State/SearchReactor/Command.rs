@@ -1,14 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Command: Command
 
 use tokio::{sync::oneshot, task::AbortHandle};
-
 use Hosted::Time::Cancellation;
 
 use super::CancelOutcome::CancelOutcome;
 
 /// Typed commands accepted by the in-flight search reactor.
 pub enum Command {
-
 	/// Returns the current search-ID counter and increments it.
 	NextID {
 		/// The id before incrementing.

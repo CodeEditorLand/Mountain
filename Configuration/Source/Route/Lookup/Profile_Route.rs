@@ -5,7 +5,6 @@
 /// Consumes the Water-generated `Kind: "Profile"` rows when `Water_Generated`
 /// is on; falls back to `PROFILES` otherwise.
 pub fn Fn(Profile:&str) -> Option<Struct> {
-
 	#[cfg(feature = "Water_Generated")]
 	let Name = crate::Generated::Index::Route::ROUTES
 		.iter()
@@ -27,5 +26,4 @@ pub fn Fn(Profile:&str) -> Option<Struct> {
 use Common::Domain::Route::Profiles;
 
 use crate::Route::Record::Struct;
-
 use super::Preset;

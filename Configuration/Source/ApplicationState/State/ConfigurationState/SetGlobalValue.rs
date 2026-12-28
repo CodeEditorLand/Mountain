@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl Struct {
-
 	/// Sets a value in the global configuration at a dot-separated path,
 	/// creating nested objects as needed.
 	///
@@ -28,7 +27,6 @@ impl Struct {
 			Ok(()) => {
 				dev_log!(
 					"config",
-
 					"[ConfigurationState] Global configuration value updated \
 					 at: {}",
 					path
@@ -38,11 +36,9 @@ impl Struct {
 			Err(e) => {
 				dev_log!(
 					"config",
-
 					"warn: [ConfigurationState] Failed to set value at path \
 					 '{}': {}",
 					path,
-
 					e
 				);
 			},
@@ -52,7 +48,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl Struct {
-
 	/// Sets a value in the global configuration at a dot-separated path,
 	/// creating nested objects as needed.
 	///
@@ -78,7 +73,6 @@ impl Struct {
 					Ok(()) => {
 						dev_log!(
 							"config",
-
 							"[ConfigurationState] Global configuration value \
 							 updated at: {}",
 							path
@@ -88,11 +82,9 @@ impl Struct {
 					Err(e) => {
 						dev_log!(
 							"config",
-
 							"warn: [ConfigurationState] Failed to set value at \
 							 path '{}': {}",
 							path,
-
 							e
 						);
 					},
@@ -107,7 +99,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

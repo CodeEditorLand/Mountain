@@ -49,7 +49,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Severity = Severity_Of::Fn(&Params);
 
 	let Message =
@@ -74,9 +73,7 @@ pub async fn Fn(
 	match Environment
 		.ShowMessage(
 			Severity,
-
 			Message,
-
 			super::ShowMessage::MessageOptions::Fn(&Commands, {
 				let Eliminated:Option<&Value> = match &Params {
 					Value::Array(Items) => {
@@ -110,9 +107,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -120,11 +115,8 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

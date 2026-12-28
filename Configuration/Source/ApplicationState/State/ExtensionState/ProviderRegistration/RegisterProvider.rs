@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::RegisterProvider: RegisterProvider
 
 impl Struct {
-
 	/// Registers a language provider.
 	///
 	/// Default mode only: synchronous in-place insert under the handle.
@@ -15,14 +14,11 @@ impl Struct {
 	) -> bool {
 		if let Err(Refusal) = self.Registrations.Replace_LanguageFeature(
 			&format!("handle:{}", handle),
-
 			&provider.SideCarIdentifier,
 		) {
 			dev_log!(
 				"provider-register",
-
 				"[ProviderRegistration] Provider registration refused: {}",
-
 				Refusal.Message
 			);
 
@@ -35,9 +31,7 @@ impl Struct {
 		// `extensions` tag stays signal-only.
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegistration] Provider registered with handle: {}",
-
 			handle
 		);
 
@@ -62,14 +56,11 @@ impl Struct {
 	) -> bool {
 		if let Err(Refusal) = self.Registrations.Replace_LanguageFeature(
 			&format!("handle:{}", handle),
-
 			&provider.SideCarIdentifier,
 		) {
 			dev_log!(
 				"provider-register",
-
 				"[ProviderRegistration] Provider registration refused: {}",
-
 				Refusal.Message
 			);
 
@@ -82,9 +73,7 @@ impl Struct {
 		// `extensions` tag stays signal-only.
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegistration] Provider registered with handle: {}",
-
 			handle
 		);
 

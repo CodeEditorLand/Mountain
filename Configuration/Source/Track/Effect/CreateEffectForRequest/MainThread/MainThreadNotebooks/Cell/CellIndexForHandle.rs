@@ -4,7 +4,6 @@
 /// explicit `handle` match and falling back to treating the handle as a cell
 /// index when no stored cell carries an explicit `handle`.
 pub(in super::super) fn Fn(Cells:&[Value], CellHandle:&str) -> Option<usize> {
-
 	if let Some(Position) = Cells.iter().position(|Cell| {
 		Cell.get("handle")
 			.and_then(|Handle| {

@@ -27,22 +27,18 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let ID = super::super::super::Parameters::Text::Fn(&Params, "id", 0);
 
 	let Text = super::super::super::Parameters::Text::Fn(&Params, "text", 1);
 
 	match crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://statusbar/set-entry",
-
 		json!({ "id": ID, "text": Text, "tooltip": super::super::super::Parameters::Text::Fn(&Params, "tooltip", 2) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "itemId": ID }),
 			)
 		},
@@ -50,9 +46,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("statusbar.createItem: {}", Error),
 			)
 		},
@@ -60,9 +54,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

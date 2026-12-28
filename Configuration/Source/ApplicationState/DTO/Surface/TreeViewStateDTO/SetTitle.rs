@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetTitle: SetTitle
 
 impl Struct {
-
 	/// Sets the title with validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-
 				MaxTitleLength
 			));
 		}
@@ -25,7 +23,6 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{

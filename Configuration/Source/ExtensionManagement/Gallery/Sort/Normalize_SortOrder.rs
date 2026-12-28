@@ -4,7 +4,6 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	SortOrder:&str,
 ) -> Option<&'static str> {
-
 	match SortOrder.trim() {
 		"Ascending" | "asc" | "1" => Some("asc"),
 

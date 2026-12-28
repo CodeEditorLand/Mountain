@@ -38,13 +38,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Args_JSON =
 		serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::workspace::getConfiguration::Contract::SURFACE::Const,
-
 		&Args_JSON,
 	)?;
 

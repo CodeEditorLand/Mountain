@@ -34,7 +34,6 @@ use super::{
 
 /// Typed commands accepted by `GitProcessActor`.
 pub enum Command {
-
 	/// Request admission for one invocation identified by `Token`.
 	Begin {
 		Token:u64,

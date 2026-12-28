@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::{Map, Value};
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -36,7 +33,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// commands sent to the owning actor.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the metadata map.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -50,7 +46,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty metadata map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -214,7 +209,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] Extension metadata reactor is not \
 				 accepting commands; command skipped"
 			);
@@ -238,12 +232,9 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						ExtensionMetadataReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

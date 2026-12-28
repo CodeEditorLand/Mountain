@@ -2,7 +2,6 @@
 
 #[cfg(feature = "Water_Generated")]
 impl crate::TileSet::Trait::Trait for super::Struct {
-
 	type Row = crate::Generated::RPC::Handler;
 
 	fn rows() -> &'static [Self::Row] { crate::Generated::RPC::HANDLERS }

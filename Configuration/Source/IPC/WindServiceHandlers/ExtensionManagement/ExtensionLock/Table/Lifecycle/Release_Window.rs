@@ -7,7 +7,6 @@ pub fn Fn(
 
 	WindowID:&str,
 ) {
-
 	let Keys:Vec<String> = Entries.keys().cloned().collect();
 
 	for Key in Keys {

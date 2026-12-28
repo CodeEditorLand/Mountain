@@ -36,7 +36,6 @@ use Reactor::{
 
 #[cfg(feature = "ReactorDomainCommands")]
 use crate::IPC::ReactorDomainCommands::Descriptor::All;
-
 #[cfg(feature = "ReactorDomainCommands")]
 use super::{
 	super::{
@@ -49,7 +48,6 @@ use super::{
 #[cfg(feature = "ReactorDomainCommands")]
 #[test]
 fn Every_Live_Row_Is_Mapped() {
-
 	let Current = Canonical::Current();
 
 	let Provenance = Canonical::Provenance();
@@ -69,9 +67,7 @@ fn Every_Live_Row_Is_Mapped() {
 	for Command in Rows {
 		assert!(
 			Seen.insert(Command.wire.to_string()),
-
 			"duplicate domain wire {}",
-
 			Command.wire
 		);
 
@@ -113,7 +109,6 @@ fn Every_Live_Row_Is_Mapped() {
 
 		for (Param, Argument) in
 			Signature.params.iter().zip(Command.args.iter())
-
 		{
 			assert_eq!(Param.name, Argument.name);
 
@@ -128,7 +123,6 @@ fn Every_Live_Row_Is_Mapped() {
 
 		assert_eq!(
 			Signature.return_kind,
-
 			ReturnKind::Classify(Command.result_layout)
 		);
 
@@ -150,11 +144,8 @@ fn Every_Live_Row_Is_Mapped() {
 
 		assert_eq!(
 			Provenance.get(Command.wire),
-
 			None,
-
 			"domain wire {} must not enter the routing catalog",
-
 			Command.wire
 		);
 	}
@@ -169,17 +160,13 @@ fn Every_Live_Row_Is_Mapped() {
 		if Descriptor.source == "ReactorDomainCommands::Descriptor" {
 			assert!(
 				Seen.contains(&Descriptor.id),
-
 				"extra domain descriptor {}",
-
 				Descriptor.id
 			);
 
 			assert!(
 				!Earlier.contains(&Descriptor.id),
-
 				"domain descriptor {} shadows an earlier source",
-
 				Descriptor.id
 			);
 
@@ -195,19 +182,16 @@ fn Every_Live_Row_Is_Mapped() {
 	// with the independently derived expectations.
 	assert_eq!(
 		Current.by_mechanism(Mechanism::Descriptor).count(),
-
 		Support::New_Descriptor_Wires().len()
 	);
 
 	assert_eq!(
 		Current.summary().descriptors_with_capability,
-
 		Support::Expected_Capability_Count()
 	);
 
 	assert_eq!(
 		Events,
-
 		Support::Expected_Events() - Support::Expected_API_Events()
 	);
 }
@@ -215,7 +199,6 @@ fn Every_Live_Row_Is_Mapped() {
 #[cfg(feature = "ReactorDomainCommands")]
 #[test]
 fn Existing_IDs_Are_Not_Overwritten() {
-
 	use std::collections::BTreeMap;
 
 	use Reactor::{Routing::Contract, Schema::Descriptor};
@@ -263,7 +246,6 @@ fn Existing_IDs_Are_Not_Overwritten() {
 #[cfg(not(feature = "ReactorDomainCommands"))]
 #[test]
 fn Domain_Descriptors_Are_Absent_Without_Feature() {
-
 	use Reactor::Schema::Mechanism;
 
 	use super::{super::Canonical::Canonical, Support};
@@ -274,7 +256,6 @@ fn Domain_Descriptors_Are_Absent_Without_Feature() {
 		Current.iter().all(|Descriptor| {
 			Descriptor.source != "ReactorDomainCommands::Descriptor"
 		}),
-
 		"domain descriptors must be absent without ReactorDomainCommands"
 	);
 
@@ -282,13 +263,11 @@ fn Domain_Descriptors_Are_Absent_Without_Feature() {
 
 	assert_eq!(
 		Current.by_mechanism(Mechanism::Descriptor).count(),
-
 		Support::New_Descriptor_Wires().len()
 	);
 
 	assert_eq!(
 		Current.summary().descriptors_with_capability,
-
 		Support::Expected_Capability_Count()
 	);
 

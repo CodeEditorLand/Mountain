@@ -19,16 +19,13 @@
 
 /// Whether the request options allow opening or reusing a tunnel.
 pub(crate) fn Fn(Params:&Value) -> bool {
-
 	let Options = match Params {
 		Value::Array(Items) => Items.get(1),
 
 		Value::Object(Map) => {
 			Map.get("options").or_else(|| {
 				if Map.contains_key("allowTunneling")
-
 					|| Map.contains_key("AllowTunneling")
-
 				{
 					Some(Params)
 				} else {
@@ -51,7 +48,6 @@ pub(crate) fn Fn(Params:&Value) -> bool {
 				_ => None,
 			}
 		}),
-
 		Some(Value::Bool(false))
 	)
 }

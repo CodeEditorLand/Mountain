@@ -3,7 +3,6 @@
 /// One service identity.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
-
 	/// The identity string the dependency graph looks up.
 	pub(crate) Identity:String,
 

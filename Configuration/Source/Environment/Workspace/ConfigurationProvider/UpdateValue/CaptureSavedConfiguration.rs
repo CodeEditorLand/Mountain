@@ -27,7 +27,6 @@ pub(crate) async fn Fn(
 
 	TargetArgument:&Value,
 ) -> Option<String> {
-
 	let TargetPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		TargetArgument,
 	)
@@ -50,7 +49,6 @@ pub(crate) fn WireAffectsSavedConfiguration(
 
 	Arguments:&[Value],
 ) -> bool {
-
 	let TargetIndex = match Wire {
 		"file:write" | "file:writeFile" => 0usize,
 
@@ -70,7 +68,6 @@ fn MatchesSettingsTarget(
 
 	TargetArgument:&Value,
 ) -> bool {
-
 	let Ok(TargetPath) = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		TargetArgument,
 	) else {
@@ -88,7 +85,6 @@ fn MatchesSettingsTarget(
 fn SettingsPathOf(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Option<std::path::PathBuf> {
-
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
 		&Environment.ApplicationHandle,
 	)
@@ -98,7 +94,6 @@ fn SettingsPathOf(
 
 /// Case-insensitive on Windows; exact elsewhere.
 fn SamePath(Left:&str, Right:&std::path::Path) -> bool {
-
 	let Normalize = |Text:&str| {
 		let Slashed = Text.replace('\\', "/");
 

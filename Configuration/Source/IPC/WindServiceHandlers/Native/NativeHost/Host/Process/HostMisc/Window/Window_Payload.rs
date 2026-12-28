@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Arguments:&[Value],
 ) -> Value {
-
 	match Arguments.first() {
 		Some(Value::Number(_)) => {
 			Arguments.get(1).cloned().unwrap_or(Value::Null)

@@ -15,8 +15,9 @@
 //! - `Config::per_sidecar_capacity` bounds each lane (default 256, clamped to
 //!   `1..=4096`, optional env override `LAND_REACTOR_NOTIFY_CAPACITY`);
 //!   `Config::gap_capacity` bounds the gap ring (default 64, clamped to
-//!   `1..=1024`); `Config::policy` is a bounded `Hosted::Execution::BestEffort::
-//!   RetryPolicy` (default 2 attempts, fixed 25 ms backoff).
+//!   `1..=1024`); `Config::policy` is a bounded
+//!   `Hosted::Execution::BestEffort:: RetryPolicy` (default 2 attempts, fixed
+//!   25 ms backoff).
 //! - One worker task per non-empty sidecar lane is spawned lazily on the
 //!   current Tokio runtime. The worker drains the lane in FIFO order: when
 //!   `Vine::Client::Connection::IsClientConnected::Fn` is false it hands the

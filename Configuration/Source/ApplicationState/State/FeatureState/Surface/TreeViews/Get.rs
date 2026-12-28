@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Get: Get
 
 impl Struct {
-
 	/// Gets a tree view by its ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Get(&self, id:&str) -> Option<TreeViewStateDTO> {

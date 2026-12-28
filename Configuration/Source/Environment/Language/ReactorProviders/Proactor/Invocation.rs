@@ -3,7 +3,6 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use super::Outcome::ProviderError;
@@ -11,7 +10,6 @@ use super::Outcome::ProviderError;
 /// Surface targeted by one operation in the shared provider proactor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
-
 	/// A `ProviderType::Enum` language-feature provider kind.
 	Kind(ProviderType::Enum),
 
@@ -23,7 +21,6 @@ pub enum Target {
 /// One provider invocation routed through the proactor.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Invocation {
-
 	/// Provider kind the invocation targets.
 	pub kind:ProviderType::Enum,
 
@@ -47,7 +44,6 @@ pub struct Invocation {
 /// proactor.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProtocolInvocation {
-
 	/// Protocol key from `Providers::Catalog::protocols()`.
 	pub protocol:String,
 
@@ -68,7 +64,6 @@ pub struct ProtocolInvocation {
 /// Boxed future returned by an `Invoker`.
 pub type InvokerFuture = Pin<
 	Box<dyn Future<Output = Result<Value, ProviderError>> + Send + 'static>,
-
 >;
 
 /// Caller-supplied existing provider path. The proactor owns admission,

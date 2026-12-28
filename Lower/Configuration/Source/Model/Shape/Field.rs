@@ -3,7 +3,6 @@
 /// One owned field.
 #[derive(Deserialize)]
 pub(crate) struct Struct {
-
 	/// The field name, in upstream spelling.
 	pub(crate) Name:String,
 

@@ -13,12 +13,9 @@ pub(in super::super) fn Fn(
 
 	RawEvents:Vec<Value>,
 ) {
-
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&run_time.Environment.ApplicationHandle,
-
 		"sky://notebook/document-changed",
-
 		json!({
 			"dirty": Document
 				.get("dirty")
@@ -44,7 +41,6 @@ pub(in super::super) fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

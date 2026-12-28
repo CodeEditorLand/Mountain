@@ -2,16 +2,13 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
-
 	/// Sets the currently active document URI.
 	pub fn SetActiveDocumentURI(&self, uri:Option<String>) {
 		self.Inner.lock().ActiveDocumentURI = uri.clone();
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Active document URI updated to: {:?}",
-
 			uri
 		);
 	}
@@ -19,7 +16,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
-
 	/// Sets the currently active document URI.
 	///
 	/// # Reactor mode
@@ -33,9 +29,7 @@ impl Struct {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Active document URI updated to: {:?}",
-
 			uri
 		);
 	}

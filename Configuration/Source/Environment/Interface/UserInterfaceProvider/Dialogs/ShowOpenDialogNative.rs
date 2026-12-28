@@ -7,7 +7,6 @@ pub(crate) async fn Fn(
 
 	Options:Option<OpenDialog::Struct>,
 ) -> Result<Option<Vec<PathBuf>>, Error_Common::Enum> {
-
 	let mut Builder = Environment.ApplicationHandle.dialog().file();
 
 	let (CanSelectMany, CanSelectFolders, CanSelectFiles) = match Options {
@@ -51,13 +50,11 @@ pub(crate) async fn Fn(
 							.any(|Each| Each.as_str() == "multiSelections")
 					})
 				}),
-
 				opts.CanSelectFolders.unwrap_or_else(|| {
 					opts.Properties.as_ref().is_some_and(|List| {
 						List.iter().any(|Each| Each.as_str() == "openDirectory")
 					})
 				}),
-
 				opts.CanSelectFiles.unwrap_or_else(|| {
 					!opts.Properties.as_ref().is_some_and(|List| {
 						List.iter().any(|Each| Each.as_str() == "openDirectory")
@@ -134,24 +131,16 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
-
 use uuid::Uuid;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

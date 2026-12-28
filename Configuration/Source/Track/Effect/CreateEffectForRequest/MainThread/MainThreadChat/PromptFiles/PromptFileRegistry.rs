@@ -6,7 +6,6 @@ pub(in super::super) fn Fn<'A>(
 
 	Type:&str,
 ) -> Option<&'A Registry> {
-
 	match Type {
 		"agent" => Some(&State.CustomAgents),
 

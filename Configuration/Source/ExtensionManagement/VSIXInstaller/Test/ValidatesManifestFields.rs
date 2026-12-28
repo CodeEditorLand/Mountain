@@ -3,7 +3,6 @@
 /// Ordinary registry values pass; path and reserved shapes do not.
 #[test]
 fn validates_manifest_fields() {
-
 	assert!(Validate_Field::Fn("name", "my-extension").is_ok());
 
 	assert!(Validate_Field::Fn("version", "1.2.3-beta+build").is_ok());

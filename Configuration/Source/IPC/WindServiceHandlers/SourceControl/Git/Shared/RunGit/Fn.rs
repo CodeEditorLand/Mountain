@@ -35,12 +35,9 @@ async fn Run_Reactor(
 
 	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Execute(
 		OperationID,
-
 		Args,
-
 		CWD,
 	)
 	.await
@@ -61,16 +58,11 @@ async fn Run_Legacy(
 
 	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	dev_log!(
 		"git",
-
 		"[Git] exec-begin op={} cwd={} Arguments=[{}]",
-
 		OperationID,
-
 		CWD.unwrap_or("<inherit>"),
-
 		Args.join(" ")
 	);
 
@@ -85,13 +77,9 @@ async fn Run_Legacy(
 	let Child = Spawn.spawn().map_err(|Error| {
 		dev_log!(
 			"git",
-
 			"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
-
 			OperationID,
-
 			Args.join(" "),
-
 			Error
 		);
 
@@ -139,21 +127,16 @@ async fn Run_Legacy(
 
 				dev_log!(
 					"git",
-
 					"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s \
 					 - subprocess killed",
 					OperationID,
-
 					Args.join(" "),
-
 					GitExecTimeout.as_secs()
 				);
 
 				return Err(format!(
 					"git exec timed out after {}s: git {}",
-
 					GitExecTimeout.as_secs(),
-
 					Args.join(" ")
 				));
 			},
@@ -169,17 +152,11 @@ async fn Run_Legacy(
 
 	dev_log!(
 		"git",
-
 		"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
-
 		OperationID,
-
 		Args.join(" "),
-
 		ExitCode,
-
 		Stdout.len(),
-
 		Stderr.len()
 	);
 
@@ -199,7 +176,6 @@ use super::{
 	},
 	GitExecTimeout::Const as GitExecTimeout,
 };
-
 #[cfg(not(feature = "ReactorGitProcess"))]
 use crate::dev_log;
 
@@ -222,7 +198,6 @@ pub async fn Fn(
 
 	CWD:Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	#[cfg(feature = "ReactorGitProcess")]
 	return Run_Reactor(OperationID, Args, CWD).await;
 

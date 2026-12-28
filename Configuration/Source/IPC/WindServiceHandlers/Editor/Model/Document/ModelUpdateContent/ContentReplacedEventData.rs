@@ -7,7 +7,6 @@
 /// Cocoon as clean, or every `document.isDirty` read in an extension
 /// reports the wrong state.
 pub(crate) fn Fn(Content:&str, Version:i64, IsDirty:bool) -> Value {
-
 	json!({
 		"changes": [],
 		"content": Content,

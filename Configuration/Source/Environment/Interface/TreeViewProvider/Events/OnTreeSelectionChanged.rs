@@ -26,14 +26,10 @@ pub(crate) async fn Fn(
 
 	selected_handles:Vec<String>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Selection changed in view '{}': {} items selected",
-
 		view_identifier,
-
 		selected_handles.len()
 	);
 
@@ -41,7 +37,6 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSelectionChanged.AsStr(),
-
 			json!({
 				"selectedHandles": selected_handles,
 				"viewId": view_identifier
@@ -51,7 +46,6 @@ pub(crate) async fn Fn(
 			Error_Common::Enum::UserInterfaceInteraction {
 				Reason:format!(
 					"Failed to emit selection changed event: {}",
-
 					Error
 				),
 			}
@@ -59,9 +53,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

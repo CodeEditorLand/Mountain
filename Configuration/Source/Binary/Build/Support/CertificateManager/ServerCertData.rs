@@ -12,7 +12,6 @@
 /// Server certificate data including PEM formats and rustls configuration
 #[derive(Clone)]
 pub(crate) struct Struct {
-
 	/// Certificate in PEM format
 	pub(crate) cert_pem:Vec<u8>,
 
@@ -32,7 +31,6 @@ pub(crate) struct Struct {
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
-
 use rustls::ServerConfig;
 
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;

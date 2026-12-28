@@ -21,12 +21,9 @@
 /// proposals and failed `CANNOT use API proposal: workspaceFolderLocations`.
 #[test]
 fn hydrates_enabled_api_proposals_from_cached_manifest() {
-
 	let Unique = format!(
 		"land-extension-cache-test-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.expect("clock")
@@ -86,7 +83,6 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),
-
 		serde_json::to_string(&Cache).expect("serialise cache"),
 	)
 	.expect("write cache");
@@ -105,10 +101,8 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	assert_eq!(
 		Git.EnabledAPIProposals,
-
 		vec![
 			"workspaceFolderLocations".to_string(),
-
 			"extensionsAny".to_string()
 		]
 	);
@@ -136,7 +130,6 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	assert_eq!(
 		Rows["activationEvents"],
-
 		serde_json::to_value(GitEvents).expect("events json")
 	);
 
@@ -149,7 +142,6 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	assert_eq!(
 		GitJSON.get("enabledApiProposals"),
-
 		Some(&serde_json::json!(["workspaceFolderLocations", "extensionsAny"]))
 	);
 
@@ -161,7 +153,6 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 		serde_json::to_value(Emmet)
 			.expect("serialise emmet DTO")
 			.get("enabledApiProposals"),
-
 		Some(&serde_json::json!([]))
 	);
 
@@ -173,7 +164,6 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 		serde_json::to_value(Bat)
 			.expect("serialise bat DTO")
 			.get("enabledApiProposals"),
-
 		Some(&serde_json::json!([]))
 	);
 
@@ -187,12 +177,9 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 /// a configured root and all builtin entries still load.
 #[test]
 fn filters_cached_user_entries_outside_configured_scan_paths() {
-
 	let Unique = format!(
 		"land-extension-cache-isolation-test-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.expect("clock")
@@ -260,7 +247,6 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 
 	std::fs::write(
 		Base.join("extensions.manifest.json"),
-
 		serde_json::to_string(&Cache).expect("serialise cache"),
 	)
 	.expect("write cache");
@@ -317,12 +303,9 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 /// `manifest` value.
 #[test]
 fn hydrates_normalized_rows_without_raw_manifest() {
-
 	let Unique = format!(
 		"land-extension-cache-normalized-test-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.expect("clock")
@@ -368,7 +351,6 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert!(
 		Normalized.get("manifest").is_none(),
-
 		"the normalized boundary never carries the raw manifest"
 	);
 
@@ -387,7 +369,6 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),
-
 		serde_json::to_string(&Cache).expect("serialise cache"),
 	)
 	.expect("write cache");
@@ -422,7 +403,6 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert_eq!(
 		DTO.Categories,
-
 		Some(vec!["SCM Providers".to_string(), "Other".to_string()])
 	);
 
@@ -430,13 +410,11 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert_eq!(
 		DTO.Repository,
-
 		Some(serde_json::json!({"url": "https://example.invalid/repository"}))
 	);
 
 	assert_eq!(
 		DTO.Bugs,
-
 		Some(serde_json::json!({"url": "https://example.invalid/issues"}))
 	);
 
@@ -456,7 +434,6 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert_eq!(
 		DTO.Capabilities,
-
 		Some(serde_json::json!({
 			"untrustedWorkspaces": {"supported": "limited"}
 		}))
@@ -464,7 +441,6 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert_eq!(
 		DTO.ExtensionDependencies,
-
 		Some(vec!["vscode.other".to_string()])
 	);
 
@@ -474,7 +450,6 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert_eq!(
 		DTO.ActivationEvents,
-
 		Some(vec!["onCommand:acme.run".to_string()])
 	);
 
@@ -493,12 +468,9 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 /// skipped; a legacy raw-manifest row still migrates through the shared parser.
 #[test]
 fn skips_rows_without_valid_normalized_boundary() {
-
 	let Unique = format!(
 		"land-extension-cache-schema-test-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.expect("clock")
@@ -511,7 +483,6 @@ fn skips_rows_without_valid_normalized_boundary() {
 
 	let Valid = Hosted::ExtensionManifest::Parse(
 		"acme.valid",
-
 		&serde_json::json!({
 			"name": "valid",
 			"publisher": "acme",
@@ -562,7 +533,6 @@ fn skips_rows_without_valid_normalized_boundary() {
 
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),
-
 		serde_json::to_string(&Cache).expect("serialise cache"),
 	)
 	.expect("write cache");
@@ -583,13 +553,11 @@ fn skips_rows_without_valid_normalized_boundary() {
 
 	assert_eq!(
 		Loaded.get("acme.legacy").expect("legacy raw manifest migrates").Name,
-
 		"legacy"
 	);
 
 	assert_eq!(
 		Loaded.get("acme.valid").expect("normalized row hydrates").Name,
-
 		"valid"
 	);
 

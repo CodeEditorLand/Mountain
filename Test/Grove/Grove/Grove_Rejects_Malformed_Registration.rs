@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Missing = Call("grove:registerService", &[]);
 
 	assert_eq!(Missing["success"], json!(false));
@@ -22,7 +21,6 @@ fn Fn() {
 
 	let Bad_Type = Call(
 		"grove:registerService",
-
 		&[json!({
 			"name": "grove-bad-type",
 			"service_type": "NotAServiceType",

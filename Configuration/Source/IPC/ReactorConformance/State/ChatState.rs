@@ -28,7 +28,6 @@ use super::Unsupported;
 
 /// Builds the `ChatState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorMainThread")]
 	{
 		use std::sync::Arc;
@@ -52,17 +51,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::ChatState",
-
 			Family,
-
 			vec![
 				Verify(
 					"agents-full-crud-vocabulary",
-
 					"ChatState::Agents",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 
@@ -71,14 +65,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"sessions-full-crud-vocabulary",
-
 					"ChatState::Sessions",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 
@@ -88,56 +78,42 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"session-items-full-crud-vocabulary",
-
 					"ChatState::SessionItems",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.SessionItems,
-
 								"ChatState.SessionItems",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"context-items-full-crud-vocabulary",
-
 					"ChatState::ContextItems",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.ContextItems,
-
 								"ChatState.ContextItems",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"all-registries-support-reactor-round-trip",
-
 					"ChatState::AllRegistries",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 
@@ -146,32 +122,26 @@ pub fn Fn() -> Suite {
 								("Agents", &State.Agents),
 								(
 									"AgentCompletionsProviders",
-
 									&State.AgentCompletionsProviders,
 								),
 								(
 									"ParticipantDetectionProviders",
-
 									&State.ParticipantDetectionProviders,
 								),
 								(
 									"SessionCustomizationProviders",
-
 									&State.SessionCustomizationProviders,
 								),
 								(
 									"PromptFileProviders",
-
 									&State.PromptFileProviders,
 								),
 								(
 									"SessionItemControllers",
-
 									&State.SessionItemControllers,
 								),
 								(
 									"SessionContentProviders",
-
 									&State.SessionContentProviders,
 								),
 								("ContextProviders", &State.ContextProviders),
@@ -184,7 +154,6 @@ pub fn Fn() -> Suite {
 								("Sessions", &State.Sessions),
 								(
 									"SessionInputStates",
-
 									&State.SessionInputStates,
 								),
 								("Customizations", &State.Customizations),
@@ -192,7 +161,6 @@ pub fn Fn() -> Suite {
 								("Notifications", &State.Notifications),
 								(
 									"CoreDebugSubscriptions",
-
 									&State.CoreDebugSubscriptions,
 								),
 								("ActiveChatSession", &State.ActiveChatSession),
@@ -209,14 +177,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"cloned-handles-share-actor-and-registries-stay-independent",
-
 					"ChatState::Agents",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 
@@ -226,26 +190,21 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Agents.Snapshot(),
-
 									&State.Agents.Snapshot()
 								),
-
 								"ChatState.Agents: clones must share the latest snapshot"
 							);
 
 							Agents
 								.Insert(
 									"agent-shared",
-
 									json!({ "handle":"agent-shared" }),
 								)
 								.await;
 
 							assert_eq!(
 								State.Agents.Get("agent-shared"),
-
 								Some(json!({ "handle":"agent-shared" })),
-
 								"ChatState.Agents: clone write must be visible through the original handle"
 							);
 
@@ -253,9 +212,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.SessionItems.Len(),
-
 								0,
-
 								"ChatState.SessionItems: registries must be independent actors"
 							);
 
@@ -265,14 +222,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-writers-retain-every-update",
-
 					"ChatState::Agents",
-
 					Family,
-
 					|| {
 						let State = ChatState::default();
 

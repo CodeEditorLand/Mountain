@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Marks an execution as ended while keeping its state readable.
 	pub fn Finish(&self, id:u64, exit_code:Option<i64>) {
 		let EndedAt = Hosted::Time::Now_Millis::Fn();
@@ -17,20 +16,17 @@ impl Struct {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"state".to_string(),
-
 						serde_json::json!("ended"),
 					);
 
 					Object.insert(
 						"endedAt".to_string(),
-
 						serde_json::json!(EndedAt),
 					);
 
 					if let Some(Code) = exit_code {
 						Object.insert(
 							"exitCode".to_string(),
-
 							serde_json::json!(Code),
 						);
 					}
@@ -41,7 +37,6 @@ impl Struct {
 		if !Changed {
 			let _ = self.ActiveExecutions.insert(
 				id,
-
 				serde_json::json!({
 					"endedAt": EndedAt,
 					"exitCode": exit_code,
@@ -53,11 +48,8 @@ impl Struct {
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Execution finished id={} exitCode={:?}",
-
 			id,
-
 			exit_code
 		);
 
@@ -67,7 +59,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Marks an execution as ended while keeping its state readable.
 	///
 	/// # Reactor mode
@@ -82,11 +73,8 @@ impl Struct {
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Execution finished id={} exitCode={:?}",
-
 			id,
-
 			exit_code
 		);
 	}
@@ -98,7 +86,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

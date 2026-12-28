@@ -3,11 +3,9 @@
 /// The provider a row resolves to: the authored override under
 /// `Water_Override`, else the generated row.
 pub fn Fn(Surface:&str, Generated:&'static str) -> &'static str {
-
 	#[cfg(feature = "Water_Override")]
 	if let Some(Row) =
 		OverrideSurfaces::SURFACES.iter().find(|Row| Row.Surface == Surface)
-
 	{
 		return Row.Provider;
 	}
@@ -21,11 +19,8 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::LanguageFeature::Contract::DTO::ProviderType;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

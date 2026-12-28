@@ -3,10 +3,8 @@
 #[cfg(feature = "Water_Override")]
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		TileSet::Override::Struct::rows().len(),
-
 		Override::Surfaces::SURFACES.len()
 	);
 

@@ -2,7 +2,6 @@
 
 /// Extracts a URI string from a string or nested URI object.
 pub(super) fn Fn(Value_:Option<&Value>) -> Option<String> {
-
 	match Value_? {
 		Value::String(Text) => Some(Text.clone()),
 

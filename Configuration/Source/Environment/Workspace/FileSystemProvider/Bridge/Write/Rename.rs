@@ -10,23 +10,19 @@ pub async fn Fn(
 
 	Options:Value,
 ) -> Result<(), String> {
-
 	RequireWritable::Fn(Registration)?;
 
 	EnsureParentDirectory::Fn(Registration, &NewURI).await?;
 
 	Send::Fn(
 		Registration,
-
 		"fs.rename",
-
 		json!({
 			"handle": Registration.Handle,
 			"newUri": NewURI,
 			"oldUri": OldURI,
 			"options": Options,
 		}),
-
 		WriteTimeoutMilliseconds::Const,
 	)
 	.await
@@ -34,9 +30,7 @@ pub async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::{Stat, Type};
 
 use super::super::{

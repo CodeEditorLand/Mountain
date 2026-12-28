@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	Table:&Table,
 ) -> Predicate {
-
 	let mut Forms:Vec<Predicate> = Vec::new();
 
 	for Arm in &Each.arms {
@@ -58,7 +57,6 @@ use crate::Track::{
 	Declaration::Claims::Table::Type as Table,
 	Syntax::Patterns,
 };
-
 use super::{
 	super::super::Enum::Type as Predicate,
 	Body::Fn as Body,

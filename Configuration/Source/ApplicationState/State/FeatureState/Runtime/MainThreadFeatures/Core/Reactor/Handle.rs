@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -36,7 +34,6 @@ pub(super) const CommandCapacity:usize = 256;
 /// the same typed command without waiting and return a neutral value.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the registry entries.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -50,12 +47,10 @@ pub struct Handle {
 }
 
 impl Default for Handle {
-
 	fn default() -> Self { Self::new() }
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty registry.
 	///
 	/// Outside a Tokio runtime this spawns nothing, so it is safe to call from
@@ -319,7 +314,6 @@ impl Handle {
 	/// without waiting and returns `false`. Prefer `Update(...).await` when
 	/// the `bool` result or read-your-writes matters.
 	pub fn UpdateDetached<F>(&self, Key:&str, Change:F)
-
 	where
 		F: FnOnce(&mut Value) + Send + 'static, {
 		let (Reply, _Applied) = oneshot::channel();
@@ -336,7 +330,6 @@ impl Handle {
 	/// `UpdateEntry(...).await` when the `bool` result or read-your-writes
 	/// matters.
 	pub fn UpdateEntryDetached<F>(&self, Key:&str, Change:F)
-
 	where
 		F: FnOnce(&mut serde_json::Map<String, Value>) + Send + 'static, {
 		let (Reply, _Applied) = oneshot::channel();
@@ -445,7 +438,6 @@ impl Handle {
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {
 					dev_log!(
 						"mainthread",
-
 						"warn: [MainThreadFeatures] registry reactor is not \
 						 accepting commands; detached write skipped"
 					);
@@ -488,9 +480,7 @@ impl Handle {
 
 		let (Actor, _Task) = spawn(
 			RegistryReactor::new(self.Snapshot(), ActorSnapshot),
-
 			CommandCapacity,
-
 			|_Event:()| {},
 		);
 
@@ -518,7 +508,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"mainthread",
-
 				"warn: [MainThreadFeatures] registry reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -541,9 +530,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						RegistryReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

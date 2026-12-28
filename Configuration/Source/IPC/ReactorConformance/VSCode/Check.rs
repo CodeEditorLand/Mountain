@@ -29,7 +29,6 @@ pub fn Fn(
 
 	Body:impl FnOnce(),
 ) -> Conformance_Check {
-
 	let Check_Name = format!("{Surface}/{Name}");
 
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(Body)) {
@@ -38,11 +37,8 @@ pub fn Fn(
 		Err(Payload) => {
 			Conformance_Check::Failed(
 				Check_Name,
-
 				Surface,
-
 				Family,
-
 				if let Some(Text) = Payload.downcast_ref::<&str>() {
 					(*Text).to_string()
 				} else if let Some(Text) = Payload.downcast_ref::<String>() {
@@ -67,17 +63,13 @@ pub fn Windows_Only(
 
 	Body:impl FnOnce(),
 ) -> Conformance_Check {
-
 	if cfg!(windows) {
 		Fn(Name, Surface, Family, Body)
 	} else {
 		Conformance_Check::Unsupported(
 			format!("{Surface}/{Name}"),
-
 			Surface,
-
 			Family,
-
 			"VS Code Windows path-spelling oracle is not applicable on this platform",
 		)
 	}

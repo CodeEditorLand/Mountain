@@ -10,7 +10,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some(mut Repl) = Connect() else {
 		return;
 	};
@@ -19,31 +18,24 @@ fn Fn() {
 
 	assert_eq!(
 		Replies.len(),
-
 		3,
-
 		"three pipelined lines must produce three replies, got {Replies:?}"
 	);
 
 	assert_eq!(
 		Replies[0], "ok pong",
-
 		"first reply must answer the first `ping`"
 	);
 
 	assert!(
 		Is_Ok(&Replies[1]) && Field(&Replies[1], "pid").is_some(),
-
 		"second reply must be the `state` reply, got {:?}",
-
 		Replies[1]
 	);
 
 	assert_eq!(
 		Replies[2], "ok pong",
-
 		"third reply must answer the second `ping`, got {:?}",
-
 		Replies[2]
 	);
 }

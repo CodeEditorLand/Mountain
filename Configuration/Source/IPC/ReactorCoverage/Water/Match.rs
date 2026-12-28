@@ -22,7 +22,6 @@ use crate::Generated::RPC::{DISPATCH, Dispatch, Gap, METHODS, Method};
 /// Candidate `ExtHostRPC/<Shape>/...` surfaces for a `<Shape>.<method>` or
 /// `<Shape>:<method>` spelling.
 fn Candidates(command:&str) -> Vec<String> {
-
 	let mut candidates = Vec::new();
 
 	if command.starts_with("ExtHostRPC/") {
@@ -57,13 +56,11 @@ fn Candidates(command:&str) -> Vec<String> {
 
 /// Whether a command is a bare method spelling with no separators.
 fn IsBare(command:&str) -> bool {
-
 	!command.contains(':') && !command.contains('.') && !command.contains('/')
 }
 
 /// Resolve a generated `Method` row for `command`.
 pub fn Method(command:&str) -> Option<&'static Method> {
-
 	if let Some(row) = crate::Generated::RPC::Find_Method(command) {
 		return Some(row);
 	}
@@ -84,7 +81,6 @@ pub fn Method(command:&str) -> Option<&'static Method> {
 		for row in METHODS {
 			if !(row.Method == command
 				|| row.Method.strip_prefix('$') == Some(command))
-
 			{
 				continue;
 			}
@@ -108,7 +104,6 @@ pub fn Method(command:&str) -> Option<&'static Method> {
 
 /// Resolve a generated `Dispatch` row for `command`.
 pub fn DispatchRow(command:&str) -> Option<&'static Dispatch> {
-
 	if let Some(row) = crate::Generated::RPC::Find_Dispatch(command) {
 		return Some(row);
 	}
@@ -135,7 +130,6 @@ pub fn DispatchRow(command:&str) -> Option<&'static Dispatch> {
 
 /// Resolve a generated `Gap` row for `command`.
 pub fn GapRow(command:&str) -> Option<&'static Gap> {
-
 	if let Some(gap) = crate::Generated::RPC::Find_Gap(command) {
 		return Some(gap);
 	}

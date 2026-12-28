@@ -11,7 +11,6 @@
 
 /// The watcher ring.
 pub(in super::super) fn Fn() -> &'static Mutex<VecDeque<String>> {
-
 	static Buffer:OnceLock<Mutex<VecDeque<String>>> = OnceLock::new();
 
 	Buffer.get_or_init(|| Mutex::new(VecDeque::new()))

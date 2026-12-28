@@ -27,7 +27,6 @@ pub fn Fn(
 
 	Body:impl FnOnce(),
 ) -> Conformance_Check {
-
 	let Check_Name = format!("{Surface}/{Name}");
 
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(Body)) {
@@ -36,11 +35,8 @@ pub fn Fn(
 		Err(Payload) => {
 			Conformance_Check::Failed(
 				Check_Name,
-
 				Surface,
-
 				Family,
-
 				if let Some(Text) = Payload.downcast_ref::<&str>() {
 					(*Text).to_string()
 				} else if let Some(Text) = Payload.downcast_ref::<String>() {

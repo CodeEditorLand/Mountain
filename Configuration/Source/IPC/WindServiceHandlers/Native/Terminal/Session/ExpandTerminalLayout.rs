@@ -21,7 +21,6 @@ pub(crate) fn Fn(
 
 	WorkspaceName:&str,
 ) -> Value {
-
 	let mut ByLayoutID:HashMap<u64, &TerminalStateDTO> =
 		HashMap::with_capacity(Terminals.len());
 
@@ -66,7 +65,6 @@ pub(crate) fn Fn(
 
 			if let Some(Entries) =
 				Tab.get("terminals").and_then(Value::as_array)
-
 			{
 				for Entry in Entries {
 					let RelativeSize = Entry
@@ -105,7 +103,6 @@ pub(crate) fn Fn(
 	let mut ExpandedBackground:Vec<Value> = Vec::new();
 
 	if let Some(Background) = Layout.get("background").and_then(Value::as_array)
-
 	{
 		for Entry in Background {
 			if let Some(Details) = Resolve(Entry) {
@@ -125,5 +122,4 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 use super::TerminalProcessDetails::Fn as TerminalProcessDetails;
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::Struct as TerminalStateDTO;

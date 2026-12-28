@@ -2,7 +2,6 @@
 
 /// The process-local test results list.
 pub(super) fn Fn() -> &'static Mutex<Vec<Value>> {
-
 	static Store:OnceLock<Mutex<Vec<Value>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(Vec::new()))

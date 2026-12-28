@@ -25,7 +25,6 @@
 pub async fn DiscoverSCMRepositories(
 	State:State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	let Folders = State.Workspace.GetWorkSpaceFolders();
 
 	let mut Roots:BBTreeSet<PathBuf> = BBTreeSet::new();
@@ -68,9 +67,7 @@ pub async fn DiscoverSCMRepositories(
 use std::{path::PathBuf, sync::Arc};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

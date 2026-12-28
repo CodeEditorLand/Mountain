@@ -33,7 +33,6 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Subject = Args
 		.first()
 		.map(|Each| {
@@ -80,11 +79,8 @@ pub async fn Fn(
 	if let Err(Error) = &Outcome {
 		dev_log!(
 			"extensions",
-
 			"extensions:install failed for '{}': {}",
-
 			Subject,
-
 			Error
 		);
 	}
@@ -95,7 +91,6 @@ pub async fn Fn(
 /// The verified VSIX path and install platform resolved by the prepare stage.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct InstallPlan {
-
 	/// Verified local VSIX path (downloaded gallery cache file or caller
 	/// path).
 	pub(crate) VsixPath:std::path::PathBuf,
@@ -117,7 +112,6 @@ pub(crate) fn Proactor_Work(
 	Args:Vec<Value>,
 ) -> Option<crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Work::Work>
 {
-
 	use crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::{
 		Key::{FlightKey, Kind, Options_Fingerprint},
 		Outcome::{Failure, Stage},
@@ -142,13 +136,9 @@ pub(crate) fn Proactor_Work(
 
 			FlightKey::Gallery(
 				Kind::Install,
-
 				&Identifier,
-
 				&Version,
-
 				&TargetPlatform,
-
 				&Options_Fingerprint(&Options),
 			)
 		},
@@ -201,13 +191,9 @@ pub(crate) fn Proactor_Work(
 
 				match Commit_Install(
 					ApplicationHandle,
-
 					Runtime,
-
 					Args,
-
 					Plan,
-
 					OTelStart,
 				)
 				.await
@@ -237,7 +223,6 @@ async fn Run(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Some(Plan) = Prepare_Install(&Args).await? else {
@@ -262,7 +247,6 @@ async fn Run(
 pub(crate) async fn Prepare_Install(
 	Args:&[Value],
 ) -> Result<Option<InstallPlan>, String> {
-
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
@@ -291,7 +275,6 @@ pub(crate) async fn Prepare_Install(
 							None => {
 								dev_log!(
 									"extensions",
-
 									"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
 								);
@@ -306,9 +289,7 @@ pub(crate) async fn Prepare_Install(
 							Some(Path) => {
 								dev_log!(
 									"extensions",
-
 									"extensions:install no-op: {} is not a .vsix",
-
 									Path.display()
 								);
 
@@ -326,17 +307,13 @@ pub(crate) async fn Prepare_Install(
 
 				dev_log!(
 					"extensions",
-
 					"extensions:install gallery: {} @ {} (targetPlatform={})",
-
 					Identifier,
-
 					match Version.is_empty() {
 						true => "latest",
 
 						false => Version.as_str(),
 					},
-
 					match TargetPlatform.is_empty() {
 						true => "host",
 
@@ -368,7 +345,6 @@ pub(crate) async fn Prepare_Install(
 							"extensions:install: gallery download returned no VSIX path",
 						)
 					})?,
-
 					None,
 				)
 			},
@@ -395,25 +371,19 @@ pub(crate) async fn Prepare_Install(
 		SignatureVerificationPlan::Archive(SignatureArchivePath) => {
 			let Report = VSIXInstaller::Verify::Verify_Signature_Archive::Fn(
 				&VSIXPath,
-
 				&SignatureArchivePath,
 			)
 			.map_err(|Error| Signature_Error_Message(&Error))?;
 
 			dev_log!(
 				"extensions",
-
 				"extensions:install signature integrity verified \
 				 (untrusted signer): signer='{}' issuer='{}' \
 				 certificateValid={} entries={} archive={}",
 				Report.SignerSubject,
-
 				Report.SignerIssuer,
-
 				Report.SignerCertificateValid,
-
 				Report.VerifiedEntries,
-
 				SignatureArchivePath.display()
 			);
 		},
@@ -433,18 +403,13 @@ pub(crate) async fn Prepare_Install(
 			// `extensionsGallery.trustedSignerSHA256`).
 			dev_log!(
 				"extensions",
-
 				"extensions:install trusted signature verified: \
 				 signer='{}' issuer='{}' certificateSHA256={} entries={} \
 				 archive={}",
 				Report.SignerSubject,
-
 				Report.SignerIssuer,
-
 				Report.CertificateSHA256,
-
 				Report.VerifiedEntries,
-
 				SignatureArchivePath.display()
 			);
 		},
@@ -469,7 +434,6 @@ pub(crate) async fn Commit_Install(
 
 	OTelStart:u64,
 ) -> Result<Value, String> {
-
 	let VSIXPath = Plan.VsixPath;
 
 	let RequestedPlatform = Plan.RequestedPlatform;
@@ -513,7 +477,6 @@ pub(crate) async fn Commit_Install(
 		.Extension
 		.ScannedExtensions
 		.Get(&Outcome.Identifier)
-
 	{
 		Some(Previous) => Some((Outcome.Identifier.clone(), Previous)),
 
@@ -550,11 +513,8 @@ pub(crate) async fn Commit_Install(
 
 	let Fields = Install_Options::Metadata(
 		Options,
-
 		Gallery,
-
 		Existing.as_ref(),
-
 		IsGallery,
 	);
 
@@ -568,9 +528,7 @@ pub(crate) async fn Commit_Install(
 
 	Install_Options::Persist(
 		&Outcome.Identifier,
-
 		&Fields,
-
 		ProfileLocationKey.as_deref(),
 	)
 	.await;
@@ -676,21 +634,15 @@ pub(crate) async fn Commit_Install(
 
 	NotifyCocoonDeltaExtensions(
 		vec![Descriptor.clone()],
-
 		Vec::new(),
-
 		Runtime.Environment.KnownLanguageIDs(),
 	);
 
 	dev_log!(
 		"extensions",
-
 		"extensions:install succeeded: {} v{} at {}",
-
 		Outcome.Identifier,
-
 		Outcome.Version,
-
 		Outcome.InstalledAt.display()
 	);
 
@@ -822,9 +774,7 @@ pub(crate) async fn Commit_Install(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/installed: {}",
-
 				Error
 			);
 		},
@@ -838,7 +788,6 @@ pub(crate) async fn Commit_Install(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 use super::{
@@ -849,7 +798,6 @@ use super::{
 	Signature_Error_Message::Fn as Signature_Error_Message,
 	Signature_Plan::{Fn as Signature_Plan, Plan as SignatureVerificationPlan},
 };
-
 use crate::{
 	ExtensionManagement::VSIXInstaller,
 	IPC::WindServiceHandlers::ExtensionManagement::Extension::{

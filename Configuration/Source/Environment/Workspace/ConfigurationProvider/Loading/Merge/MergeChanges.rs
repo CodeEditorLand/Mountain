@@ -10,7 +10,6 @@
 /// and a single change is returned as-is (including any duplicate keys),
 /// exactly like the vanilla helper.
 pub(crate) fn Fn(Changes:&[Value]) -> Value {
-
 	if Changes.is_empty() {
 		return json!({ "keys": [], "overrides": [] });
 	}
@@ -34,7 +33,6 @@ pub(crate) fn Fn(Changes:&[Value]) -> Value {
 
 		let Some(ChangeOverrides) =
 			Change.get("overrides").and_then(Value::as_array)
-
 		else {
 			continue;
 		};
@@ -49,14 +47,12 @@ pub(crate) fn Fn(Changes:&[Value]) -> Value {
 			};
 
 			let Some(IdentifierKeys) = Pair.get(1).and_then(Value::as_array)
-
 			else {
 				continue;
 			};
 
 			let Index =
 				match Overrides.iter().position(|(Each, _)| Each == Identifier)
-
 				{
 					Some(Index) => Index,
 

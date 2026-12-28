@@ -6,7 +6,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 
 	BudgetMilliseconds:u64,
 ) -> Option<u32> {
-
 	let Deadline =
 		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
 

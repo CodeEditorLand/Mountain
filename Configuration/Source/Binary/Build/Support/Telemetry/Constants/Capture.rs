@@ -18,7 +18,6 @@
 /// Master telemetry kill switch from the compile-time `Capture` environment
 /// variable.
 pub const Const:&str = match option_env!("Capture") {
-
 	Some(Value) => Value,
 
 	None => "false",

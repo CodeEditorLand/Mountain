@@ -29,14 +29,11 @@ pub async fn Fn(
 
 	Request:OpenExternalRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!("cocoon", "[CocoonService] open_external: {}", Request.uri);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
-
 		"sky://native/openExternal",
-
 		json!({ "url": Request.uri }),
 	);
 
@@ -44,9 +41,7 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, OpenExternalRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

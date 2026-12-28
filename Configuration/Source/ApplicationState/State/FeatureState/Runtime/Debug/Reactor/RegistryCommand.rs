@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistryCommand: RegistryCommand
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
@@ -12,7 +11,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// Typed commands accepted by the debug provider/configuration registry
 /// reactor.
 pub enum RegistryCommand {
-
 	/// Registers a debug configuration provider: replaces the latest per-type
 	/// entry, removes any list entry with the same handle and appends the new
 	/// registration to the per-type list.

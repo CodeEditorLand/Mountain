@@ -13,7 +13,6 @@
 /// Reads the resource argument of a `provide*` call from either the positional
 /// MainThread array (`[handle, resource, ...]`) or a named object.
 pub fn Fn(Parameters:&Value) -> Value {
-
 	match Parameters {
 		Value::Array(_) => Parameters.get(1).cloned().unwrap_or(Value::Null),
 

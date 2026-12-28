@@ -23,7 +23,6 @@
 /// One derived Track model.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The domains, in dispatch order.
 	pub Domain:Vec<Domain::Struct>,
 

@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideSemanticTokensFullWithPrevious: leaf
 
 impl MountainEnvironment {
-
 	/// Provides full-document semantic tokens, forwarding the renderer's
 	/// previous result id string to the matching `SemanticTokens` provider.
 	///
@@ -21,9 +20,7 @@ impl MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideSemanticTokensFull::Fn(
 			self,
-
 			DocumentURI,
-
 			PreviousResultID,
 		)
 		.await
@@ -49,15 +46,10 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::super::Support::FeatureMethods;

@@ -2,14 +2,12 @@
 
 /// The stored metadata object for one extension id, if any.
 pub fn Fn(ID:&str) -> Option<Value> {
-
 	Load::Fn().get(&ID.to_lowercase()).cloned()
 }
 
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

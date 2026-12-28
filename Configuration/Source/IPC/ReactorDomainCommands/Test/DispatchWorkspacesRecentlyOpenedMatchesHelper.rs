@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::json;
 
@@ -24,7 +23,6 @@ fn Fn() {
 		// Extra arguments are ignored, matching the native router row.
 		let Again = Dispatch::Try::Fn(
 			Wire::Workspaces_Get_Recently_Opened,
-
 			&[json!("ignored")],
 		)
 		.await;

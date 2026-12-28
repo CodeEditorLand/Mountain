@@ -7,18 +7,14 @@
 
 /// Removes the persisted metadata for one extension id.
 pub fn Fn(ID:&str) {
-
 	let Store = match Open::Fn() {
 		Ok(Store) => Store,
 
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] failed to open {}: {}",
-
 				Path::Fn().display(),
-
 				Error
 			);
 
@@ -54,11 +50,8 @@ pub fn Fn(ID:&str) {
 	}) {
 		dev_log!(
 			"extensions",
-
 			"warn: [ExtensionMetadata] failed to write {}: {}",
-
 			Path::Fn().display(),
-
 			Error
 		);
 	}
@@ -67,7 +60,6 @@ pub fn Fn(ID:&str) {
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

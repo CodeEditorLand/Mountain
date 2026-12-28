@@ -12,10 +12,8 @@ pub(crate) async fn Fn(
 
 	DeduplicationKey:String,
 ) -> Result<Value, Error_Common::Enum> {
-
 	let MapKey = format!(
 		"{}\u{1f}{}\u{1f}{}",
-
 		SideCarIdentifier, Method, DeduplicationKey
 	);
 
@@ -51,11 +49,8 @@ pub(crate) async fn Fn(
 		tokio::spawn(async move {
 			let Outcome = SendRequestRaw(
 				&SideCarForTask,
-
 				Method,
-
 				Parameters,
-
 				TimeoutMilliseconds,
 			)
 			.await;
@@ -80,7 +75,6 @@ pub(crate) async fn Fn(
 		Err(Error_Common::Enum::IPCError {
 			Description:format!(
 				"deduplicated request '{}' to '{}' was dropped",
-
 				MethodForError, SideCarIdentifier
 			),
 		})
@@ -98,13 +92,9 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::{
@@ -115,5 +105,4 @@ use super::{
 	},
 	SendRequestRaw::Fn as SendRequestRaw,
 };
-
 use crate::dev_log;

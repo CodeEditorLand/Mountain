@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Get: Get
 
 impl Struct {
-
 	/// Gets a terminal by its ID.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Get(&self, id:u64) -> Option<TerminalStateDTO> {
@@ -26,7 +25,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

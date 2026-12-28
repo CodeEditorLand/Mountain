@@ -7,6 +7,5 @@ pub fn Fn<Table:crate::FactTable::Contract::Trait::Trait>(
 
 	Key_Of:impl Fn(&'static Table::Row) -> &'static str,
 ) -> Option<&'static Table::Row> {
-
 	crate::FactTable::Contract::Find::Fn::<Table>(Key, Key_Of)
 }

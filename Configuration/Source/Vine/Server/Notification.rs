@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the Mountain-local notification children: `OutputChannelCoalesce`
-//!   (renderer-emitter shim) and
-//!   `TerminalEnvironmentCollection` (in-memory registry dispatcher).
+//!   (renderer-emitter shim) and `TerminalEnvironmentCollection` (in-memory
+//!   registry dispatcher).
 //! - `MUST NOT` hold a definition of its own: this is a schema index.
 //!
 //! ## Limits

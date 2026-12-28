@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Contains: Contains
 
 impl Struct {
-
 	/// Checks if a document exists.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Contains(&self, uri:&str) -> bool {

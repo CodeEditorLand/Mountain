@@ -2,7 +2,6 @@
 
 /// Returns the current default-profile phase, if any.
 pub(crate) fn Fn() -> Option<String> {
-
 	DefaultProfilePhaseMap()
 		.read(&"defaultProfile".to_string(), |_, Phase| Phase.clone())
 }
@@ -13,7 +12,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -23,11 +21,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -35,11 +30,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -49,7 +41,6 @@ use super::{
 	},
 	DefaultProfilePhaseMap::Fn as DefaultProfilePhaseMap,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

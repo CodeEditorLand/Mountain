@@ -1,12 +1,10 @@
 impl Struct {
-
 	/// Get Mountain's current configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn GetMountainConfiguration(
 		&self,
 	) -> Result<serde_json::Value, String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Getting Mountain configuration"
 		);
 

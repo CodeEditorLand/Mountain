@@ -18,12 +18,10 @@
 /// Returns `Err` if strict capability validation fails (currently unreachable;
 /// see `ValidateCapabilities`).
 pub fn Fn(Environment:MountainEnvironment) -> Result<ApplicationState, String> {
-
 	BuildWithConfig::Fn(Environment, StateBuildConfig::default())
 }
 
 use super::{BuildWithConfig, StateBuildConfig::Struct as StateBuildConfig};
-
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,

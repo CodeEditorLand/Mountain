@@ -72,7 +72,6 @@ use Reactor::{
 	RequestKey,
 	Ring,
 };
-
 use tokio::sync::{broadcast, oneshot};
 
 use super::{
@@ -94,7 +93,6 @@ use super::{
 
 /// State shared by the `Runtime` handle and the `InstallProactor` actor.
 pub(crate) struct Shared_State {
-
 	/// Sanitized bounds and deadlines fixed at construction.
 	pub(crate) config:Config,
 
@@ -114,7 +112,6 @@ pub(crate) struct Shared_State {
 
 /// One logical flight owned by the coordinator.
 pub(crate) struct Flight {
-
 	/// Logical single-flight key.
 	pub(crate) key:FlightKey,
 
@@ -139,7 +136,6 @@ pub(crate) struct Flight {
 }
 
 impl Flight {
-
 	/// Build a new queued flight with its first waiter.
 	pub(crate) fn New(work:Work, waiter:oneshot::Sender<Outcome>) -> Self {
 		Self {
@@ -179,7 +175,6 @@ impl Flight {
 
 /// What a settled prepare completion asks the coordinator to do next.
 enum Decision {
-
 	/// Finish the flight with this outcome.
 	Finalize(Outcome),
 
@@ -189,7 +184,6 @@ enum Decision {
 
 /// The one mutable state owner of the extension install/download proactor.
 pub(crate) struct Coordinator {
-
 	/// Active (preparing or committing) flights keyed by logical key.
 	pub(crate) active:BTreeMap<FlightKey, Flight>,
 
@@ -222,7 +216,6 @@ pub(crate) struct Coordinator {
 }
 
 impl Coordinator {
-
 	/// Build an empty coordinator with a zeroed ledger ring.
 	pub(crate) fn New(config:&Config) -> Self {
 		Self {
@@ -462,7 +455,6 @@ impl Coordinator {
 		let request_key = completion.key;
 
 		let Some(flight_key) = self.request_index.get(&request_key).cloned()
-
 		else {
 			self.Reject_Stale(request_key, latest, out);
 
@@ -487,7 +479,6 @@ impl Coordinator {
 			match completion.outcome {
 				OperationOutcome::Completed(reply) => {
 					if flight.Cancelled.Is_Cancelled()
-
 						&& flight.stage == Stage::Preparing
 					{
 						// Cancellation won the race before the commit stage
@@ -553,7 +544,6 @@ impl Coordinator {
 
 				OperationOutcome::Failed(failure) => {
 					if flight.Cancelled.Is_Cancelled()
-
 						&& flight.stage == Stage::Preparing
 					{
 						Decision::Finalize(Outcome::Cancelled)
@@ -584,9 +574,7 @@ impl Coordinator {
 					if let Some(flight) = self.Remove_Active(&flight_key) {
 						self.Settle(
 							flight,
-
 							Some(request_key),
-
 							Outcome::Failed(Failure {
 								stage:Stage::Committing,
 
@@ -595,9 +583,7 @@ impl Coordinator {
 									 admitted: the coordinator is not ready",
 								),
 							}),
-
 							latest,
-
 							out,
 						);
 					}
@@ -611,9 +597,7 @@ impl Coordinator {
 					if let Some(flight) = self.Remove_Active(&flight_key) {
 						self.Settle(
 							flight,
-
 							Some(request_key),
-
 							Outcome::Failed(Failure {
 								stage:Stage::Committing,
 
@@ -622,9 +606,7 @@ impl Coordinator {
 									 admitted: no commit handler",
 								),
 							}),
-
 							latest,
-
 							out,
 						);
 					}
@@ -700,17 +682,13 @@ impl Coordinator {
 						if let Some(flight) = self.Remove_Active(&flight_key) {
 							self.Settle(
 								flight,
-
 								Some(request_key),
-
 								Outcome::Failed(Failure {
 									stage:Stage::Committing,
 
 									message,
 								}),
-
 								latest,
-
 								out,
 							);
 						}
@@ -724,13 +702,9 @@ impl Coordinator {
 				if let Some(flight) = self.Remove_Active(&flight_key) {
 					self.Settle(
 						flight,
-
 						Some(request_key),
-
 						outcome,
-
 						latest,
-
 						out,
 					);
 				}
@@ -965,7 +939,6 @@ fn Admit_Prepare(
 
 	config:&Config,
 ) -> Result<RequestKey, Outcome> {
-
 	let prepare:Prepare_Handler = work.prepare.clone();
 
 	let factory = move |attempt:u32| {
@@ -1002,13 +975,11 @@ fn Admit_Prepare(
 /// Completion-driven actor: reacts to settled operations and drives the
 /// coordinator. It never runs gallery or VSIX work itself.
 pub(crate) struct InstallProactor {
-
 	/// Shared coordinator and operation runtime.
 	pub(crate) shared:Arc<Shared_State>,
 }
 
 impl Proactor for InstallProactor {
-
 	type Completion = Completion<Reply, Failure>;
 
 	type Event = CompletionEvent;
@@ -1028,13 +999,9 @@ impl Proactor for InstallProactor {
 
 		coordinator.On_Completion(
 			completion,
-
 			self.shared.operations.get(),
-
 			&self.shared.config,
-
 			&self.shared.latest,
-
 			out,
 		);
 	}

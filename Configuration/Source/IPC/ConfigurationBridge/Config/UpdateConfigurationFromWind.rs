@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Update configuration from Wind frontend
 	///
 	/// # Errors
@@ -12,7 +11,6 @@ impl Struct {
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Updating configuration from Wind"
 		);
 
@@ -25,7 +23,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Configuration updated successfully"
 		);
 

@@ -39,12 +39,10 @@ mod GetOrInitChannel;
 
 /// Enqueues one tree-view create payload for the next batched emit.
 pub fn Fn(Handle:&AppHandle, Payload:Value) {
-
 	let Ch = GetOrInitChannel::Fn(Handle);
 
 	let _ = Ch.Sender.send((Handle.clone(), Payload));
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

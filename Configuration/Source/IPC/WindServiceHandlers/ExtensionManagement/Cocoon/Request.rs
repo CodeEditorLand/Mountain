@@ -35,9 +35,7 @@
 //!   interval) and exits when the call settles and drops the watch receiver.
 
 use serde_json::Value;
-
 use tokio::sync::watch;
-
 use Hosted::Time::Cancellation;
 
 use crate::IPC::Cancellation::State::CurrentRequest;
@@ -47,7 +45,6 @@ use crate::IPC::Cancellation::State::CurrentRequest;
 /// Returns `None` outside a correlated invoke or when the in-flight entry has
 /// already been removed.
 fn CurrentCancelToken() -> Option<Cancellation> {
-
 	CurrentRequest::Const
 		.try_with(|(ID, Registry)| {
 			Registry.read(ID.as_str(), |_, Entry| Entry.Cancelled.clone())
@@ -63,7 +60,6 @@ fn CurrentCancelToken() -> Option<Cancellation> {
 /// copies it into the channel, exiting when the call settles and drops the
 /// receiver (so the watcher never keeps the scope alive after settlement).
 fn CancelSignal(Token:Cancellation) -> watch::Receiver<bool> {
-
 	let Cancelled = Token.Is_Cancelled();
 
 	let (Sender, Receiver) = watch::channel(Cancelled);
@@ -95,7 +91,6 @@ fn CancelSignal(Token:Cancellation) -> watch::Receiver<bool> {
 /// Returns an error when slot 0 is missing or is not a string, or when the
 /// request fails, is cancelled or times out.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	dev_log!("ipc", "cocoon:request method={:?}", Arguments.first());
 
 	match Arguments.first().and_then(|V| V.as_str()).map(|S| S.to_string()) {
@@ -114,7 +109,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let _ =
 				crate::Vine::Client::Connection::WaitForClientConnection::Fn(
 					"cocoon-main",
-
 					5000,
 				)
 				.await;
@@ -126,13 +120,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				Some(Token) => {
 					Vine::Client::Dispatch::SendRequest::Cancellable::Fn(
 						"cocoon-main",
-
 						Method.clone(),
-
 						Payload,
-
 						30_000,
-
 						CancelSignal(Token),
 					)
 					.await
@@ -141,11 +131,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				None => {
 					crate::Vine::Client::Dispatch::SendRequest::Fn(
 						"cocoon-main",
-
 						Method.clone(),
-
 						Payload,
-
 						30_000,
 					)
 					.await
@@ -213,7 +200,6 @@ mod Test {
 
 		let _ = Registry.insert(
 			"wind-1".to_string(),
-
 			crate::IPC::Cancellation::State::InFlight::Struct {
 				AdmittedAt:std::time::Instant::now(),
 

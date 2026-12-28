@@ -59,7 +59,6 @@
 use std::sync::{Arc, MutexGuard, OnceLock};
 
 use Reactor::{Actor::spawn_proactor, Operation::Operations, RequestKey};
-
 use tokio::sync::{broadcast, oneshot, watch};
 
 use super::{
@@ -77,7 +76,6 @@ use super::{
 /// Outcome of one `Runtime::Cancel` command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CancelOutcome {
-
 	/// A queued flight was removed, or a preparing flight was marked
 	/// cancelling and `Operations::cancel` was issued.
 	Cancelled,
@@ -97,7 +95,6 @@ pub enum CancelOutcome {
 /// Typed result of `Runtime::Cancel_All` / `Runtime::Shutdown`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CancelReport {
-
 	/// Queued flights removed and settled `Cancelled`.
 	pub queued:usize,
 
@@ -112,7 +109,6 @@ pub struct CancelReport {
 /// Cloneable handle to the process-wide or a test-owned install/download
 /// proactor.
 pub struct Runtime {
-
 	/// Operation runtime bound to the actor's completion mailbox.
 	operations:Operations<Reply, Failure>,
 
@@ -124,7 +120,6 @@ pub struct Runtime {
 }
 
 impl Runtime {
-
 	/// Build a runtime on the current Tokio runtime context.
 	pub fn New(config:Config) -> Self {
 		let config = config.Sanitized();
@@ -147,9 +142,7 @@ impl Runtime {
 
 		let (handle, _task) = spawn_proactor(
 			InstallProactor { shared:shared.clone() },
-
 			config.completion_capacity,
-
 			move |event:CompletionEvent| {
 				let _ = sink.send(event);
 			},
@@ -195,7 +188,6 @@ impl Runtime {
 			.map(|value| {
 				matches!(
 					value.trim().to_ascii_lowercase().as_str(),
-
 					"1" | "true" | "on" | "yes"
 				)
 			})
@@ -241,7 +233,6 @@ impl Runtime {
 
 			let attached_request = {
 				let Some(flight) = coordinator.active.get_mut(&flight_key)
-
 				else {
 					return Err(Outcome::Gap(InstallGap::Closed));
 				};
@@ -259,11 +250,8 @@ impl Runtime {
 
 			return Ok(Ticket::New(
 				flight_key,
-
 				attached_request,
-
 				receiver,
-
 				true,
 			));
 		}
@@ -271,7 +259,6 @@ impl Runtime {
 		// Single-flight: attach to a queued flight for the same logical key.
 		if let Some(index) =
 			coordinator.queue.iter().position(|flight| flight.key == flight_key)
-
 		{
 			let full = coordinator
 				.queue
@@ -304,7 +291,6 @@ impl Runtime {
 
 		// New flight.
 		let has_capacity = coordinator.queue.is_empty()
-
 			&& coordinator.active_prepares < self.config.max_in_flight;
 
 		if has_capacity {
@@ -312,9 +298,7 @@ impl Runtime {
 
 			return match coordinator.Admit_New(
 				flight,
-
 				&self.operations,
-
 				&self.config,
 			) {
 				Ok(request_key) => {
@@ -322,11 +306,8 @@ impl Runtime {
 
 					Ok(Ticket::New(
 						flight_key,
-
 						Some(request_key),
-
 						receiver,
-
 						false,
 					))
 				},
@@ -408,7 +389,6 @@ impl Runtime {
 
 				_ => {
 					match coordinator.Cancel_Queued(flight, &self.shared.latest)
-
 					{
 						Some(found) => {
 							queued = Some(found);
@@ -466,9 +446,7 @@ impl Runtime {
 					.map(|entry| {
 						(
 							entry.stage,
-
 							entry.Cancelled.Is_Cancelled(),
-
 							entry.request,
 						)
 					})
@@ -479,7 +457,6 @@ impl Runtime {
 						if !cancel_requested {
 							if let Some(entry) =
 								coordinator.active.get_mut(&key)
-
 							{
 								let _ = entry.Cancelled.Cancel();
 							}
@@ -586,6 +563,5 @@ impl Runtime {
 /// Lock the coordinator, recovering a poisoned guard through the shared
 /// Hosted poison helper (every transition is synchronous and re-validates).
 fn Lock<'a>(shared:&'a Shared_State) -> MutexGuard<'a, Coordinator> {
-
 	shared.coordinator.lock().unwrap_or_else(Hosted::Poison::Recover::Fn)
 }

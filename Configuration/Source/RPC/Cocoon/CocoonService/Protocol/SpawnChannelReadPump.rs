@@ -46,7 +46,6 @@ pub(crate) fn Fn(
 
 	OutTx:mpsc::Sender<Vine::Generated::Envelope>,
 ) {
-
 	#[cfg(feature = "ReactorSessions")]
 	{
 		tauri::async_runtime::spawn(super::ChannelSession::Run(
@@ -63,11 +62,8 @@ pub(crate) fn Fn(
 				let Frame = M!(Take_Ok(FrameResult, F, Status, {
 					dev_log!(
 						"cocoon",
-
 						"[CocoonService] channel_id={} inbound error: {}",
-
 						ChannelID,
-
 						Status
 					);
 
@@ -83,18 +79,14 @@ pub(crate) fn Fn(
 							let Result_ =
 								super::GenericNotification::Dispatcher::Fn(
 									&Service,
-
 									tonic::Request::new(N),
 								)
 								.await;
 
 							Boundary::Handle_Notification_Result(
 								Boundary::Shared(),
-
 								ChannelID,
-
 								&Method,
-
 								Result_,
 							);
 						}
@@ -104,7 +96,6 @@ pub(crate) fn Fn(
 							// Reuse the unary notification dispatcher verbatim.
 							let _ = super::GenericNotification::Dispatcher::Fn(
 								&Service,
-
 								tonic::Request::new(N),
 							)
 							.await;
@@ -122,7 +113,6 @@ pub(crate) fn Fn(
 						let DispatchResult =
 							super::GenericRequest::Dispatcher::Fn(
 								&Service,
-
 								tonic::Request::new(R),
 							)
 							.await;
@@ -131,13 +121,9 @@ pub(crate) fn Fn(
 						if let Err(Status) = &DispatchResult {
 							Boundary::Request_Failed(
 								Boundary::Shared(),
-
 								ChannelID,
-
 								&Method,
-
 								RequestID,
-
 								Status,
 							);
 						}
@@ -183,14 +169,11 @@ pub(crate) fn Fn(
 
 									dev_log!(
 										"cocoon",
-
 										"warn: [CocoonService] channel_id={} \
 										 request id={} '{}': outbound response \
 										 channel closed",
 										ChannelID,
-
 										RequestID,
-
 										Method
 									);
 								}
@@ -204,7 +187,6 @@ pub(crate) fn Fn(
 						// unexpected; drop silently.
 						dev_log!(
 							"cocoon",
-
 							"[CocoonService] channel_id={} unexpected Response \
 							 frame; ignored",
 							ChannelID
@@ -223,7 +205,6 @@ pub(crate) fn Fn(
 
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] open_channel_from_mountain channel_id={} \
 				 closed",
 				ChannelID
@@ -237,7 +218,6 @@ pub(crate) fn Fn(
 		RPCError,
 		envelope::Payload,
 	};
-
 	use futures_util::StreamExt;
 }
 
@@ -254,7 +234,6 @@ pub(crate) mod Boundary {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
 	use tonic::Status;
-
 	use Vine::Generated::Empty;
 
 	use crate::{
@@ -373,13 +352,10 @@ pub(crate) mod Boundary {
 
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonService] channel_id={} notification '{}' failed at \
 			 the transport boundary: {}",
 			channel_id,
-
 			method,
-
 			status
 		);
 	}
@@ -407,9 +383,7 @@ pub(crate) mod Boundary {
 
 		ObserveShared().RecordNotification(
 			method,
-
 			Classify::Notification(method, false),
-
 			Outcome::Failed,
 		);
 	}
@@ -421,9 +395,7 @@ pub(crate) mod Boundary {
 
 		ObserveShared().RecordRequest(
 			method,
-
 			Classify::Request(method, false),
-
 			Outcome::Failed,
 		);
 	}
@@ -449,15 +421,11 @@ pub(crate) mod Boundary {
 
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonService] channel_id={} request id={} '{}' failed at \
 			 the transport boundary: {}",
 			channel_id,
-
 			request_id,
-
 			method,
-
 			status
 		);
 	}
@@ -476,7 +444,6 @@ pub(crate) mod Boundary {
 #[cfg(all(test, feature = "ReactorRPC"))]
 mod Test {
 	use tonic::{Response, Status};
-
 	use Vine::Generated::Empty;
 
 	use super::Boundary::{
@@ -489,7 +456,6 @@ mod Test {
 		Request_Rejected,
 		Task_Abnormal,
 	};
-
 	use crate::RPC::ReactorRPC::Snapshot;
 
 	/// Per-method statistics from a ledger report, or zeroed defaults.
@@ -514,11 +480,8 @@ mod Test {
 
 		Handle_Notification_Result(
 			&LOCAL,
-
 			7,
-
 			method,
-
 			Err(Status::internal("secret store offline")),
 		);
 
@@ -527,11 +490,8 @@ mod Test {
 		// A following success must not fail or reset the cumulative counter.
 		Handle_Notification_Result(
 			&LOCAL,
-
 			7,
-
 			method,
-
 			Ok(Response::new(Empty {})),
 		);
 
@@ -590,13 +550,9 @@ mod Test {
 
 		Request_Failed(
 			&LOCAL,
-
 			9,
-
 			"reactor-rpc-test.cocoon.pump.request",
-
 			42,
-
 			&Status::internal("handler failed"),
 		);
 

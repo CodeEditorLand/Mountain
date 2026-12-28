@@ -7,7 +7,6 @@ pub(in crate::ExtensionManagement::Enablement) fn Fn(
 
 	ID:&str,
 ) -> Option<Value> {
-
 	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
 	(match Collection.Get(ID) {
@@ -31,7 +30,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

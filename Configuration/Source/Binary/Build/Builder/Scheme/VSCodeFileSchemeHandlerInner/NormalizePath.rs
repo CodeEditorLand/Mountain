@@ -30,7 +30,6 @@
 /// The prefixes are mutually exclusive, so one nested `match` applies the
 /// rewrite.
 pub(super) fn Fn(FilePath:&str) -> String {
-
 	let WithoutQuery = match FilePath.find(['?', '#']) {
 		Some(Index) => &FilePath[..Index],
 

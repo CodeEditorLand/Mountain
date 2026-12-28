@@ -2,7 +2,6 @@
 
 /// Returns the deduplication table, initialising it on first use.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, DedupEntry>> {
-
 	DedupRequests.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
@@ -14,15 +13,10 @@ use std::sync::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::{
@@ -32,5 +26,4 @@ use super::{
 	},
 	DedupRequests::Const as DedupRequests,
 };
-
 use crate::dev_log;

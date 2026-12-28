@@ -3,7 +3,6 @@
 /// Clearing empties the stack and resets the cursor; pushing works again.
 #[test]
 fn test_clear() {
-
 	let State = NavigationHistoryState::default();
 
 	State.Push("a".to_string());

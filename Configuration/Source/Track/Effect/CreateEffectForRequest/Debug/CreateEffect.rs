@@ -27,7 +27,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// Cocoon's `Debug/Namespace.ts:63` sends `debug.dap-response` as a
 		// fire-and-forget notification carrying a DAP response message
@@ -50,9 +49,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://debug/dap-message",
-
 					json!({
 						"sessionId": session_id,
 						"sidecarId": "cocoon-main",
@@ -61,9 +58,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				if message.get("event").and_then(Value::as_str)
-
 					== Some("output")
-
 				{
 					let OutputBody = message.get("body");
 
@@ -79,9 +74,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://debug/consoleAppend",
-
 						json!({
 							"sessionId": session_id,
 							"category": Category,
@@ -197,9 +190,7 @@ pub fn Fn<R:Runtime>(
 				match provider
 					.RegisterDebugConfigurationProvider(
 						debug_type.clone(),
-
 						provider_handle,
-
 						"cocoon-main".to_string(),
 					)
 					.await
@@ -213,11 +204,8 @@ pub fn Fn<R:Runtime>(
 							.Debug
 							.SetDebugConfigurationProviderCapabilities(
 								&debug_type,
-
 								has_provide,
-
 								has_resolve,
-
 								has_resolve2,
 							);
 
@@ -229,11 +217,8 @@ pub fn Fn<R:Runtime>(
 							.Debug
 							.SetDebugConfigurationProviderCapabilities(
 								&debug_type,
-
 								has_provide,
-
 								has_resolve,
-
 								has_resolve2,
 							)
 							.await;
@@ -254,7 +239,6 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						Err(format!(
 							"registerDebugConfigurationProvider failed: {:?}",
-
 							Error
 						))
 					},
@@ -333,9 +317,7 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"debug",
-
 							"warn: [startDebugging] failed: {:?}",
-
 							Error
 						);
 
@@ -457,9 +439,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://debug/consoleAppend",
-
 					json!({
 						"sessionId": "",
 						"category": "console",
@@ -501,9 +481,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://debug/dap-message",
-
 					json!({
 						"sessionId": SessionID,
 						"sidecarId": SidecarID,
@@ -544,7 +522,6 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Lines) =
 						DTO.get("lines").and_then(Value::as_array)
-
 					{
 						let URIValue =
 							DTO.get("uri").cloned().unwrap_or(Value::Null);
@@ -614,7 +591,6 @@ pub fn Fn<R:Runtime>(
 						}
 					} else if let Some(ID) =
 						DTO.get("id").and_then(Value::as_str)
-
 					{
 						if ID.is_empty() {
 							continue;
@@ -626,19 +602,13 @@ pub fn Fn<R:Runtime>(
 							.unwrap_or(true);
 
 						let SkyType = if Kind.eq_ignore_ascii_case("data")
-
 							|| DTO.get("dataId").is_some()
-
 							|| DTO.get("src").is_some()
-
 						{
 							"data".to_string()
 						} else if Kind.eq_ignore_ascii_case("function")
-
 							|| DTO.get("functionName").is_some()
-
 							|| DTO.get("name").is_some()
-
 						{
 							"function".to_string()
 						} else {
@@ -723,9 +693,7 @@ pub fn Fn<R:Runtime>(
 				if !SkyBreakpoints.is_empty() {
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://debug/addBreakpoints",
-
 						Value::Array(SkyBreakpoints),
 					);
 				}
@@ -745,7 +713,6 @@ pub fn Fn<R:Runtime>(
 				for Index in 0..3 {
 					if let Some(Array) =
 						Parameters.get(Index).and_then(Value::as_array)
-
 					{
 						for Item in Array {
 							IDs.push(KeyText::Fn(Item));
@@ -891,9 +858,7 @@ pub fn Fn<R:Runtime>(
 				if !Removed.is_empty() {
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://debug/removeBreakpoints",
-
 						Value::Array(Removed),
 					);
 				}
@@ -941,9 +906,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://debug/consoleAppend",
-
 					json!({
 						"category": "stderr",
 						"output": Output,
@@ -953,13 +916,9 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"debug",
-
 					"warn: [acceptDAError] session={} {}: {}",
-
 					SessionID,
-
 					Name,
-
 					Message
 				);
 
@@ -988,7 +947,6 @@ pub fn Fn<R:Runtime>(
 				} else {
 					format!(
 						"Debug adapter exited with code {} (signal {})",
-
 						Code, Signal
 					)
 				};
@@ -1023,9 +981,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://debug/consoleAppend",
-
 					json!({
 						"category": "console",
 						"output": Output,
@@ -1080,21 +1036,17 @@ pub fn Fn<R:Runtime>(
 						.Feature
 						.Debug
 						.GetDebugSession(&SessionID)
-
 					else {
 						return Err(format!(
 							"Unknown debug session '{}'; cannot rename it",
-
 							SessionID
 						));
 					};
 
 					crate::MainThreadWrite!(
 						State.DebugSessions,
-
 						Merge(
 							SessionID.clone(),
-
 							json!({
 								"name": Name,
 								"renamedAt": NowMillis::Fn(),
@@ -1155,10 +1107,8 @@ pub fn Fn<R:Runtime>(
 				if !SessionID.is_empty() {
 					crate::MainThreadWrite!(
 						State.DebugSessions,
-
 						Merge(
 							SessionID.clone(),
-
 							json!({
 								"cached": true,
 								"cachedAt": NowMillis::Fn(),
@@ -1187,7 +1137,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.DebugTypes,
-
 					Insert("types".to_string(), Types)
 				);
 
@@ -1213,10 +1162,8 @@ pub fn Fn<R:Runtime>(
 				if !ExtensionID.is_empty() && !ID.is_empty() {
 					crate::MainThreadWrite!(
 						State.DebugVisualizers,
-
 						Insert(
 							format!("{}/{}", ExtensionID, ID),
-
 							json!({
 								"extensionId": ExtensionID,
 								"id": ID,
@@ -1245,7 +1192,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.DebugVisualizers,
-
 					Remove(&format!("{}/{}", ExtensionID, ID))
 				);
 
@@ -1269,10 +1215,8 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() {
 					crate::MainThreadWrite!(
 						State.DebugVisualizerTrees,
-
 						Insert(
 							Key.clone(),
-
 							json!({
 								"editItem": Parameters
 									.get(1)
@@ -1300,7 +1244,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.DebugVisualizerTrees,
-
 					Remove(&StringAt(&Parameters, 0))
 				);
 
@@ -1381,11 +1324,8 @@ use Common::{
 	Environment::Requires::Trait as _,
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
-
 use url::Url;
 
 use crate::{
@@ -1402,5 +1342,4 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::Utilities::{AdapterSessionID, KeyText, NowMillis, URIText};

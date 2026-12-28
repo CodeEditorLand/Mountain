@@ -34,7 +34,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"UserInterface.ShowQuickPick" | "showQuickPick" => {
 			effect!(run_time, {
@@ -62,7 +61,6 @@ pub fn Fn<R:Runtime>(
 					Common::UserInterface::DTO::QuickPick::Struct,
 				>(
 					&Parameters.get(1).cloned().unwrap_or(Value::Null),
-
 					"QuickPick::Struct",
 				);
 
@@ -138,19 +136,16 @@ pub fn Fn<R:Runtime>(
 
 				let (Severity_, Message, mut Options) = if Parameters
 					.is_object()
-
 				{
 					(
 						super::Mapping::SeverityOf::Fn(
 							Parameters.get("severity").unwrap_or(&Value::Null),
 						),
-
 						Parameters
 							.get("message")
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string(),
-
 						Parameters
 							.get("options")
 							.cloned()
@@ -161,9 +156,7 @@ pub fn Fn<R:Runtime>(
 						super::Mapping::SeverityOf::Fn(
 							Parameters.get(0).unwrap_or(&Value::Null),
 						),
-
 						StringAt(&Parameters, 1),
-
 						Parameters.get(2).cloned().unwrap_or(Value::Null),
 					)
 				};
@@ -277,9 +270,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://progress/begin",
-
 					json!({
 						"cancellable": Cancellable,
 						"id": ID,
@@ -302,10 +293,8 @@ mod Test {
 	fn DialogOptionsOf_Deserializes_And_Falls_Back_To_Default() {
 		let Options = super::super::Parameters::DialogOptionsOf::Fn::<
 			Common::UserInterface::DTO::QuickPick::Struct,
-
 		>(
 			&json!([{ "canPickMany": true, "title": "Pick" }]),
-
 			"QuickPick::Struct",
 		)
 		.expect("object options");
@@ -317,10 +306,8 @@ mod Test {
 		// Malformed field types fall back to the DTO default.
 		let Fallback = super::super::Parameters::DialogOptionsOf::Fn::<
 			Common::UserInterface::DTO::QuickPick::Struct,
-
 		>(
 			&json!([{ "canPickMany": "yes" }]),
-
 			"QuickPick::Struct",
 		)
 		.expect("malformed object still yields a DTO");
@@ -330,7 +317,6 @@ mod Test {
 		assert!(
 			super::super::Parameters::DialogOptionsOf::Fn::<
 				Common::UserInterface::DTO::QuickPick::Struct,
-
 			>(&json!(["not-an-object"]), "QuickPick::Struct",)
 			.is_none()
 		);
@@ -342,21 +328,16 @@ mod Test {
 			super::super::Parameters::MessageCommandsOf::Fn(
 				&json!({ "commands": ["a", "b"] })
 			),
-
 			vec![json!("a"), json!("b")]
 		);
 
 		assert_eq!(
 			super::super::Parameters::MessageCommandsOf::Fn(&json!([
 				1,
-
 				"message",
-
 				{},
-
 				["x"]
 			])),
-
 			vec![json!("x")]
 		);
 

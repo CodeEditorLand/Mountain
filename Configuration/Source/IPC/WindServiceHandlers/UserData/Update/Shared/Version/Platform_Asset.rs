@@ -11,7 +11,6 @@
 /// (`*.sha256`, `*.sig`, `*.asc`) are metadata, never installers, and are
 /// skipped even when they contain the OS and architecture tokens.
 pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
-
 	let OS = match Hosted::Platform::OS::Const {
 		"macos" => ["macos", "darwin", "osx", "apple"],
 
@@ -40,11 +39,8 @@ pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
 			let Name = Lower(Original);
 
 			if Name.ends_with(".sha256")
-
 				|| Name.ends_with(".sig")
-
 				|| Name.ends_with(".asc")
-
 			{
 				return None;
 			}

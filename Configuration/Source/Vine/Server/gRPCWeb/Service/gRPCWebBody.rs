@@ -15,7 +15,6 @@ pub mod New;
 
 /// Wrap a tonic body so its trailers become a gRPC-Web trailer frame.
 pub(super) struct Struct {
-
 	pub(super) Inner:TonicBody,
 
 	pub(super) Initial:Option<(u16, String)>,
@@ -26,5 +25,4 @@ pub(super) struct Struct {
 }
 
 use bytes::Bytes;
-
 use tonic::body::Body as TonicBody;

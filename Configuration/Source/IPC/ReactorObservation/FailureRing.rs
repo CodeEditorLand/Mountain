@@ -26,13 +26,11 @@ pub const CAPACITY:usize = 64;
 /// A bounded, thread-safe ring of recent native failures.
 #[derive(Debug)]
 pub struct FailureRing {
-
 	/// Guarded bounded ring, oldest first.
 	inner:Mutex<Ring<Failure>>,
 }
 
 impl FailureRing {
-
 	/// Build an empty failure ring bounded to `capacity` records.
 	pub fn new(capacity:usize) -> Self {
 		Self { inner:Mutex::new(Ring::new(capacity)) }

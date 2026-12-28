@@ -16,7 +16,6 @@
 /// Marker publication scope of one resolved matcher.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Publish markers for every resolved document.
 	#[default]
 	AllDocuments,
@@ -29,7 +28,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Parses the matcher `applyTo` schema value.
 	pub fn FromText(Text:&str) -> Option<Self> {
 		match Text {

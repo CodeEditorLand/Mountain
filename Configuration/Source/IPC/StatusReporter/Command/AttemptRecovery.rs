@@ -23,7 +23,6 @@
 pub async fn mountain_attempt_recovery(
 	app_handle:tauri::AppHandle,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: attempt_recovery");
 
 	match app_handle.try_state::<Reporter>() {

@@ -10,7 +10,6 @@ pub type Type = u8;
 /// `Eventually`; any other value (including an unknown phase above 4) is
 /// labelled `"Unknown"`.
 pub fn Label(Phase:Type) -> &'static str {
-
 	match Phase {
 		Starting => "Starting",
 
@@ -27,9 +26,7 @@ pub fn Label(Phase:Type) -> &'static str {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

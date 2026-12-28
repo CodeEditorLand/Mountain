@@ -14,7 +14,6 @@
 /// Returns the language identifiers of a `[<lang>]` override key when the key
 /// matches vanilla `OVERRIDE_PROPERTY_REGEX`; otherwise `None`.
 pub(crate) fn Fn(Key:&str) -> Option<Vec<String>> {
-
 	let mut Rest = Key;
 
 	let mut Identifiers:Vec<String> = Vec::new();
@@ -35,9 +34,7 @@ pub(crate) fn Fn(Key:&str) -> Option<Vec<String>> {
 		let Identifier = Inner[..End].trim();
 
 		if !Identifier.is_empty()
-
 			&& !Identifiers.iter().any(|Each| Each == Identifier)
-
 		{
 			Identifiers.push(Identifier.to_string());
 		}

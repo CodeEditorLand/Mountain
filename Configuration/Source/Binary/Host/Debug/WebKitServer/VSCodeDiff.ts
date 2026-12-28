@@ -28,7 +28,6 @@
 		const cmdSvc = globalThis.__workbench__?.commandService;
 
 		if (!cmdSvc)
-
 			return JSON.stringify({ error: "command service unavailable" });
 
 		await cmdSvc.executeCommand(

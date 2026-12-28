@@ -1,6 +1,5 @@
 /// Appends `Value` to `Out` in VQL form.
 pub(in crate::IPC::ChannelServer::VQL) fn Fn(Out:&mut Vec<u8>, Value:&Value) {
-
 	match Value {
 		Value::Undefined => Out.push(DataType::Undefined::Const),
 

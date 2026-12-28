@@ -14,7 +14,6 @@ pub fn Fn(
 
 	Thread:Option<Value>,
 ) {
-
 	let mut Payload = json!({
 		"action": Action,
 		"controllerHandle": ControllerHandle,
@@ -34,17 +33,13 @@ pub fn Fn(
 	if let Err(Error) = Environment
 		.ApplicationHandle
 		.emit("sky://comments/threads-changed", Payload)
-
 	{
 		crate::dev_log!(
 			"comments",
-
 			"warn: [CommentsProvider] sky://comments/threads-changed emit \
 			 failed for action '{}' thread '{}': {}",
 			Action,
-
 			ThreadHandle,
-
 			Error
 		);
 	}

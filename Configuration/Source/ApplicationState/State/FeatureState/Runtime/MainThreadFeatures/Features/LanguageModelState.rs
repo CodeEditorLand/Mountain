@@ -2,7 +2,6 @@
 
 /// Language-model and tool registries.
 pub struct Struct {
-
 	/// Vendor -> provider registration.
 	pub Providers:Registry,
 

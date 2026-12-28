@@ -4,6 +4,5 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand) fn Fn(
 	Value:&str,
 ) -> String {
-
 	format!("'{}'", Value.replace('\'', "'\\''"))
 }

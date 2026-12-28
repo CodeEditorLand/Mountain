@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ImplDrop: leaf
 
 impl Drop for CancelOnDrop {
-
 	/// Sends the cancel signal when the guard is still armed.
 	fn drop(&mut self) {
 		if self.Armed {
@@ -16,16 +15,12 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use tokio::sync::watch;
-
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
 	Error::VineError::Enum as VineError,
 };
-
 use bbtree::BBTreeMap;
 
 use crate::{
@@ -33,5 +28,4 @@ use crate::{
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
-
 use super::CancelOnDrop::Struct as CancelOnDrop;

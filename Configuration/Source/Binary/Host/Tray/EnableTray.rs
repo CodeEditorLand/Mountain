@@ -55,7 +55,6 @@ pub mod InstallTraySurface;
 /// Returns `Err` when the tray icon cannot be built or its menu cannot be
 /// installed.
 pub fn Fn(app:&App) -> Result<(), String> {
-
 	dev_log!("window", "[Tray] Initializing system tray...");
 
 	let AppHandle = app.handle();
@@ -66,14 +65,12 @@ pub fn Fn(app:&App) -> Result<(), String> {
 	let Tray = match AppHandle
 		.tray_by_id(TrayID::Const)
 		.or_else(|| AppHandle.tray_by_id(TrayIDFallback::Const))
-
 	{
 		Some(Tray) => Tray,
 
 		None => {
 			dev_log!(
 				"window",
-
 				"[Tray] No configured tray found; building one from embedded icon"
 			);
 

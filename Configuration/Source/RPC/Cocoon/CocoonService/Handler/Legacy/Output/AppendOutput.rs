@@ -31,12 +31,9 @@ pub async fn Fn(
 
 	Request:AppendOutputRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
-
 		"sky://output/append",
-
 		OutputAppendDTO { channel:Request.channel_id, value:Request.value },
 	);
 
@@ -44,9 +41,7 @@ pub async fn Fn(
 }
 
 use tonic::{Response, Status};
-
 use Vine::Generated::{AppendOutputRequest, Empty};
-
 use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::RPC::CocoonService::Struct;

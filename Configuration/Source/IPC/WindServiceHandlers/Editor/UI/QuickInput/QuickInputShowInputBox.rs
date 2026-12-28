@@ -26,7 +26,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ValueSelection = Selection_Of(&Arguments);
 
 	let Result = RunTime
@@ -95,7 +94,6 @@ pub async fn Fn(
 /// Reads an optional `[start, end]` character-offset pair from the first
 /// argument object; malformed or out-of-range pairs are ignored.
 fn Selection_Of(Arguments:&[Value]) -> Option<(u32, u32)> {
-
 	let Pair = Arguments.first()?.get("valueSelection")?.as_array()?;
 
 	if Pair.len() != 2 {

@@ -157,7 +157,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Option<Command::Enum>, String> {
-
 	if let Some(Decoded) = super::super::Remaining::Decode(Wire, Arguments)? {
 		#[cfg(feature = "ReactorCodecs")]
 		super::Validate::Fn(Wire, Arguments)
@@ -275,7 +274,6 @@ pub fn Fn(
 			Some(Command::Enum::LocalPTYDispose {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
 			})
@@ -313,7 +311,6 @@ pub fn Fn(
 			Some(Command::Enum::LocalPTYInput {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -333,7 +330,6 @@ pub fn Fn(
 			Some(Command::Enum::LocalPTYProcessBinary {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -363,7 +359,6 @@ pub fn Fn(
 			Some(Command::Enum::LocalPTYShutdown {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
 			})
@@ -387,7 +382,6 @@ pub fn Fn(
 			Some(Command::Enum::LocalPTYWrite {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -619,7 +613,6 @@ pub fn Fn(
 			Some(Command::Enum::TerminalDispose {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:dispose requires terminal_id as first argument",
 				)?,
 			})
@@ -635,7 +628,6 @@ pub fn Fn(
 			Some(Command::Enum::TerminalSendText {
 				terminal_id:RequiredIDOf(
 					Values.next(),
-
 					"terminal:sendText requires terminal_id as first argument",
 				)?,
 
@@ -679,7 +671,6 @@ pub fn Fn(
 			Some(Command::Enum::WorkingCopyIsDirty {
 				uri:RequiredTextOf(
 					Values.next(),
-
 					"workingCopy:isDirty requires uri",
 				)?,
 			})
@@ -689,7 +680,6 @@ pub fn Fn(
 			Some(Command::Enum::WorkingCopySetDirty {
 				uri:RequiredTextOf(
 					Values.next(),
-
 					"workingCopy:setDirty requires uri",
 				)?,
 
@@ -772,7 +762,6 @@ pub fn Fn(
 
 /// The decoded optional JSON payload, or `Value::Null` when absent.
 fn PayloadOf(Decoded:Option<DecodedValue::Enum>) -> Value {
-
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Payload)) => Payload,
 
@@ -785,7 +774,6 @@ fn TextOf(Decoded:Option<DecodedValue::Enum>) -> String { TextOr(Decoded, "") }
 
 /// The decoded text, or `Default` when absent.
 fn TextOr(Decoded:Option<DecodedValue::Enum>, Default:&str) -> String {
-
 	match Decoded {
 		Some(DecodedValue::Enum::Text(Text)) => Text,
 
@@ -795,7 +783,6 @@ fn TextOr(Decoded:Option<DecodedValue::Enum>, Default:&str) -> String {
 
 /// The decoded unsigned integer, or `0` when absent or not representable.
 fn U64Of(Decoded:Option<DecodedValue::Enum>) -> u64 {
-
 	match Decoded {
 		Some(DecodedValue::Enum::Number(Number)) => {
 			Number.as_u64().unwrap_or(0)
@@ -807,7 +794,6 @@ fn U64Of(Decoded:Option<DecodedValue::Enum>) -> u64 {
 
 /// The decoded boolean flag, or `false` when absent.
 fn FlagOf(Decoded:Option<DecodedValue::Enum>) -> bool {
-
 	match Decoded {
 		Some(DecodedValue::Enum::Bool(Flag)) => Flag,
 
@@ -817,7 +803,6 @@ fn FlagOf(Decoded:Option<DecodedValue::Enum>) -> bool {
 
 /// The decoded floating-point number, or `0.0` when absent or not a number.
 fn F64Of(Decoded:Option<DecodedValue::Enum>) -> f64 {
-
 	match Decoded {
 		Some(DecodedValue::Enum::Number(Number)) => {
 			Number.as_f64().unwrap_or(0.0)
@@ -830,7 +815,6 @@ fn F64Of(Decoded:Option<DecodedValue::Enum>) -> f64 {
 /// The decoded notification actions: absent or `null` becomes `[]`, every
 /// other JSON value is carried verbatim like the handler's `ArgVal`.
 fn ActionsOf(Decoded:Option<DecodedValue::Enum>) -> Value {
-
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Payload)) if !Payload.is_null() => {
 			Payload
@@ -843,7 +827,6 @@ fn ActionsOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 /// The decoded breakpoint list: absent, `null` or a non-array becomes `[]`,
 /// matching the router's `as_array().cloned().unwrap_or_default()`.
 fn ArrayOf(Decoded:Option<DecodedValue::Enum>) -> Value {
-
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Payload)) if Payload.is_array() => {
 			Payload
@@ -856,7 +839,6 @@ fn ArrayOf(Decoded:Option<DecodedValue::Enum>) -> Value {
 /// The decoded boolean flag, or `true` unless the value is a JSON boolean,
 /// matching the handler's `ArgBoolTrue`.
 fn BoolOrTrueOf(Decoded:Option<DecodedValue::Enum>) -> bool {
-
 	match Decoded {
 		Some(DecodedValue::Enum::JSON(Value::Bool(Flag))) => Flag,
 
@@ -871,7 +853,6 @@ fn RequiredTextOf(
 
 	Error:&'static str,
 ) -> Result<String, String> {
-
 	match Decoded {
 		Some(DecodedValue::Enum::Text(Text)) => Ok(Text),
 
@@ -886,7 +867,6 @@ fn RequiredIDOf(
 
 	Error:&'static str,
 ) -> Result<u64, String> {
-
 	match Decoded {
 		Some(DecodedValue::Enum::Number(Number)) => {
 			Number.as_u64().ok_or_else(|| Error.to_string())
@@ -897,7 +877,6 @@ fn RequiredIDOf(
 }
 
 use serde_json::Value;
-
 use Common::IPC::Channel;
 
 use super::{super::Command, Argument, DecodeArg, DecodedValue};

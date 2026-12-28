@@ -14,13 +14,10 @@ pub(crate) fn Fn(
 
 	Selector:Value,
 ) {
-
 	crate::MainThreadWriteSync!(
 		State.ContextProviders,
-
 		Insert(
 			ProviderHandle.to_string(),
-
 			json!({
 				"handle": ProviderHandle,
 

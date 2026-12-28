@@ -17,7 +17,6 @@
 use std::{collections::BTreeMap, sync::Mutex};
 
 use once_cell::sync::Lazy;
-
 use serde_json::Value;
 
 static Retained:Lazy<Mutex<BTreeMap<String, Value>>> =
@@ -25,7 +24,6 @@ static Retained:Lazy<Mutex<BTreeMap<String, Value>>> =
 
 /// Record the latest value of one context key.
 pub fn Record(Key:&str, Value:&Value) {
-
 	if Key.is_empty() {
 		return;
 	}
@@ -37,7 +35,6 @@ pub fn Record(Key:&str, Value:&Value) {
 
 /// Snapshot every retained context key in key order.
 pub fn Snapshot() -> Vec<(String, Value)> {
-
 	match Retained.lock() {
 		Ok(Guard) => {
 			Guard

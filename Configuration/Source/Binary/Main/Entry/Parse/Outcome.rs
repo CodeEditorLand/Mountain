@@ -10,7 +10,6 @@
 
 /// The boot values parsed before state and window construction.
 pub struct Struct {
-
 	/// The built Tokio runtime that drives the remaining boot steps.
 	pub Runtime:tokio::runtime::Runtime,
 

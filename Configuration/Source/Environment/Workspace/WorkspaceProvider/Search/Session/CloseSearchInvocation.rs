@@ -2,7 +2,6 @@
 
 /// Removes a search session and returns the streamed batches it collected.
 pub(crate) fn Fn(Session:u64) -> Vec<Value> {
-
 	SearchInvocations()
 		.lock()
 		.ok()

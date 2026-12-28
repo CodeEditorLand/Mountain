@@ -25,7 +25,6 @@ use super::{
 /// unknown text declines.
 #[test]
 fn ParsesSeverityText() {
-
 	assert_eq!(Severity::FromText("error"), Some(Severity::Error));
 
 	assert_eq!(Severity::FromText("Error"), Some(Severity::Error));
@@ -66,7 +65,6 @@ fn ParsesSeverityText() {
 /// for Error results.
 #[test]
 fn MatchesInlineSingleLinePattern() {
-
 	let Matchers = ResolveAll(
 		&[json!({
 			"owner": "eslint",
@@ -81,7 +79,6 @@ fn MatchesInlineSingleLinePattern() {
 			"severity": "warning",
 			"source": "eslint"
 		})],
-
 		"workspace",
 	);
 
@@ -133,7 +130,6 @@ fn MatchesInlineSingleLinePattern() {
 /// with Info severity never marks `hasErrors`.
 #[test]
 fn AppliesSingleLineDefaultsAndMatcherSeverity() {
-
 	let Matchers = ResolveAll(
 		&[json!({
 			"owner": "note",
@@ -143,7 +139,6 @@ fn AppliesSingleLineDefaultsAndMatcherSeverity() {
 			},
 			"severity": "info"
 		})],
-
 		"workspace",
 	);
 
@@ -184,7 +179,6 @@ fn AppliesSingleLineDefaultsAndMatcherSeverity() {
 /// TypeScript diagnostic into owner, source, code and severity.
 #[test]
 fn ResolvesBuiltinTscMatcher() {
-
 	let Matchers = ResolveAll(&[json!("$tsc")], "workspace");
 
 	assert_eq!(Matchers.len(), 1);
@@ -220,7 +214,6 @@ fn ResolvesBuiltinTscMatcher() {
 
 	assert_eq!(
 		Problem.Message,
-
 		"Type 'string' is not assignable to type 'number'."
 	);
 
@@ -245,7 +238,6 @@ fn ResolvesBuiltinTscMatcher() {
 /// line/column and end positions.
 #[test]
 fn ParsesCompositeLocationCapture() {
-
 	let Matchers = ResolveAll(&[json!("$msCompile")], "workspace");
 
 	assert_eq!(Matchers.len(), 1);
@@ -283,7 +275,6 @@ fn ParsesCompositeLocationCapture() {
 /// one problem per error/warning line under the shared file header.
 #[test]
 fn MatchesMultiLineLoopedStylishPattern() {
-
 	let Matchers = ResolveAll(&[json!("$eslint-stylish")], "workspace");
 
 	assert_eq!(Matchers.len(), 1);
@@ -339,7 +330,6 @@ fn MatchesMultiLineLoopedStylishPattern() {
 /// capture into Warning + code.
 #[test]
 fn MatchesMultiLineStylishSeverityLetter() {
-
 	let mut Engine =
 		Engine::New(ResolveAll(&[json!("$jshint-stylish")], "workspace"));
 
@@ -372,7 +362,6 @@ fn MatchesMultiLineStylishSeverityLetter() {
 /// match, and an interrupted sequence does not emit.
 #[test]
 fn MatchesSequentialMultiLinePattern() {
-
 	let Matchers = ResolveAll(
 		&[json!({
 			"owner": "custom",
@@ -391,7 +380,6 @@ fn MatchesSequentialMultiLinePattern() {
 			],
 			"severity": "error"
 		})],
-
 		"workspace",
 	);
 
@@ -428,7 +416,6 @@ fn MatchesSequentialMultiLinePattern() {
 /// its owner/source/severity; a `pattern` string resolves a named pattern.
 #[test]
 fn MergesBaseAndNamedPattern() {
-
 	let Matchers = ResolveAll(
 		&[json!({
 			"base": "$tsc",
@@ -437,7 +424,6 @@ fn MergesBaseAndNamedPattern() {
 			"severity": "warning",
 			"source": "custom-ts"
 		})],
-
 		"workspace",
 	);
 
@@ -455,7 +441,6 @@ fn MergesBaseAndNamedPattern() {
 
 	let Named = ResolveAll(
 		&[json!({ "owner": "lint", "pattern": "$eslint-compact" })],
-
 		"workspace",
 	);
 
@@ -482,18 +467,13 @@ fn MergesBaseAndNamedPattern() {
 /// an engine with no resolved matchers stays silent and reports no errors.
 #[test]
 fn SkipsInvalidAndUnknownMatchers() {
-
 	let Matchers = ResolveAll(
 		&[
 			json!("$definitely-not-a-matcher"),
-
 			json!({ "pattern": { "regexp": "(" } }),
-
 			json!({ "owner": "no-pattern" }),
-
 			json!(42),
 		],
-
 		"workspace",
 	);
 
@@ -520,75 +500,48 @@ fn SkipsInvalidAndUnknownMatchers() {
 /// crate (no unsupported JavaScript syntax slipped into the table).
 #[test]
 fn CompilesEveryBuiltinMatcherAndPattern() {
-
 	for Name in [
 		"tsc",
-
 		"tsc-watch",
-
 		"tsgo-watch",
-
 		"msCompile",
-
 		"lessCompile",
-
 		"gulp-tsc",
-
 		"jshint",
-
 		"jshint-stylish",
-
 		"eslint-compact",
-
 		"eslint-stylish",
-
 		"go",
 	] {
 		assert!(
 			Matcher::Resolve(&json!(format!("${}", Name)), "workspace")
 				.is_some(),
-
 			"built-in matcher ${} must resolve",
-
 			Name
 		);
 	}
 
 	for Name in [
 		"tsc",
-
 		"msCompile",
-
 		"gulp-tsc",
-
 		"cpp",
-
 		"csc",
-
 		"vb",
-
 		"lessCompile",
-
 		"jshint",
-
 		"jshint-stylish",
-
 		"eslint-compact",
-
 		"eslint-stylish",
-
 		"go",
 	] {
 		assert!(
 			Matcher::Resolve(
 				&json!({ "owner": "probe", "pattern": format!("${}", Name) }),
-
 				"workspace",
 			)
 			.is_some(),
-
 			"built-in pattern ${} must resolve",
-
 			Name
 		);
 	}
@@ -599,7 +552,6 @@ fn CompilesEveryBuiltinMatcherAndPattern() {
 /// pattern and a `base` reference to another contributed matcher.
 #[test]
 fn ResolvesExtensionContributedMatchersAndPatterns() {
-
 	let Contributions = Contributions::FromContributes(&[json!({
 		"problemMatchers": [
 			{
@@ -654,9 +606,7 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 
 	let Matchers = ResolveAllWith(
 		&[json!("$acme"), json!("$acme-multi-matcher"), json!("$acme-derived")],
-
 		"workspace",
-
 		&Contributions,
 	);
 
@@ -736,7 +686,6 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 				"regexp": r"^FIRST (.+)$"
 			}]
 		}),
-
 		json!({
 			"problemPatterns": [{
 				"message": 1,
@@ -748,9 +697,7 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 
 	let Winner = ResolveAllWith(
 		&[json!({ "owner": "dup", "pattern": "$dup" })],
-
 		"workspace",
-
 		&Overridden,
 	);
 
@@ -774,7 +721,6 @@ fn ResolvesExtensionContributedMatchersAndPatterns() {
 /// legacy watched-task regexps and `base` inheritance parse too.
 #[test]
 fn TracksBackgroundWatchingPhases() {
-
 	let Matchers = ResolveAll(
 		&[json!({
 			"background": {
@@ -791,7 +737,6 @@ fn TracksBackgroundWatchingPhases() {
 				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
 			}
 		})],
-
 		"workspace",
 	);
 
@@ -805,7 +750,6 @@ fn TracksBackgroundWatchingPhases() {
 
 	assert_eq!(
 		Engine.Report()["matchers"][0]["background"]["beginsPattern"]["regexp"],
-
 		"^BEGIN$"
 	);
 
@@ -855,7 +799,6 @@ fn TracksBackgroundWatchingPhases() {
 				"endsPattern": "E"
 			}
 		})],
-
 		"workspace",
 	);
 
@@ -884,7 +827,6 @@ fn TracksBackgroundWatchingPhases() {
 			"watchedTaskBeginsRegExp": "^start$",
 			"watchedTaskEndsRegExp": "^stop$"
 		})],
-
 		"workspace",
 	);
 
@@ -903,7 +845,6 @@ fn TracksBackgroundWatchingPhases() {
 	// An inline override of a built-in watching matcher inherits its monitor.
 	let Inherited = ResolveAll(
 		&[json!({ "base": "$tsc-watch", "owner": "inherited-watch" })],
-
 		"workspace",
 	);
 
@@ -925,7 +866,6 @@ fn TracksBackgroundWatchingPhases() {
 				"regexp": r"^(.+):(\d+): (.+)$"
 			}
 		})],
-
 		"workspace",
 	);
 
@@ -938,7 +878,6 @@ fn TracksBackgroundWatchingPhases() {
 /// consumes realistic TypeScript watch begin/end lines.
 #[test]
 fn BuiltinTscWatchTracksBackgroundPhase() {
-
 	let Matchers = ResolveAll(&[json!("$tsc-watch")], "workspace");
 
 	assert_eq!(Matchers.len(), 1);
@@ -975,7 +914,6 @@ fn BuiltinTscWatchTracksBackgroundPhase() {
 /// problems; unknown values fall back to the default.
 #[test]
 fn ParsesFileLocationAndApplyTo() {
-
 	use super::{ApplyTo, FileLocation};
 
 	let Matchers = ResolveAll(
@@ -991,7 +929,6 @@ fn ParsesFileLocationAndApplyTo() {
 				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
 			}
 		})],
-
 		"workspace",
 	);
 
@@ -1024,7 +961,6 @@ fn ParsesFileLocationAndApplyTo() {
 			"base": "scoped",
 			"owner": "inherited-scope"
 		})],
-
 		"workspace",
 	);
 
@@ -1053,9 +989,7 @@ fn ParsesFileLocationAndApplyTo() {
 			"base": "scoped-base",
 			"owner": "inherited-scope"
 		})],
-
 		"workspace",
-
 		&Contributions,
 	);
 
@@ -1078,7 +1012,6 @@ fn ParsesFileLocationAndApplyTo() {
 				"regexp": r"^(.+):(\d+): (.+)$"
 			}
 		})],
-
 		"workspace",
 	);
 
@@ -1088,7 +1021,6 @@ fn ParsesFileLocationAndApplyTo() {
 
 	assert_eq!(
 		FileLocation::Enum::FromText("search"),
-
 		Some(FileLocation::Enum::Search)
 	);
 
@@ -1096,7 +1028,6 @@ fn ParsesFileLocationAndApplyTo() {
 
 	assert_eq!(
 		ApplyTo::Enum::FromText("openDocuments"),
-
 		Some(ApplyTo::Enum::OpenDocuments)
 	);
 
@@ -1108,7 +1039,6 @@ fn ParsesFileLocationAndApplyTo() {
 /// `HasErrors`.
 #[test]
 fn WatchingTransitionsCaptureFilesAndClearProblems() {
-
 	let Matchers = ResolveAll(
 		&[json!({
 			"background": {
@@ -1126,7 +1056,6 @@ fn WatchingTransitionsCaptureFilesAndClearProblems() {
 				"regexp": r"^(.+):(\d+):(\d+): (.+)$"
 			}
 		})],
-
 		"workspace",
 	);
 

@@ -28,7 +28,6 @@ pub mod New;
 /// Future transport: renderer traffic over `Vine.RendererService`.
 #[cfg(feature = "RouteCocoon")]
 pub struct Struct {
-
 	/// Host handle used for the shared dispatch path.
 	Handle:AppHandle,
 
@@ -40,7 +39,6 @@ pub struct Struct {
 use std::sync::Arc;
 
 use parking_lot::RwLock;
-
 use tauri::AppHandle;
 
 use super::super::Contract::gRPCEmitter;

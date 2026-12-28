@@ -19,7 +19,6 @@ pub(crate) async fn Fn(
 
 	use_trash:bool,
 ) -> Result<(), Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	if use_trash {
@@ -61,14 +60,11 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::Trait as _, Local};
-
 use serde_json::Value;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

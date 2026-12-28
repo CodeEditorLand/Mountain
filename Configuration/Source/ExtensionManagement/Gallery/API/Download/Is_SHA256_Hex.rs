@@ -3,7 +3,6 @@
 /// Whether `Text` is a 64-character hexadecimal SHA-256 digest, delegated to
 /// `Hosted::Digest::Is_Valid` (either letter case).
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Text:&str) -> bool {
-
 	Hosted::Digest::Is_Valid::Fn(Text)
 }
 

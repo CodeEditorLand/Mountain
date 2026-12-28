@@ -46,41 +46,30 @@ use Reactor::Codec::Shape;
 
 #[cfg(feature = "ReactorCommands")]
 use crate::IPC::ReactorCommands::Descriptor::ArgKind;
-
 #[cfg(feature = "ReactorDomainCommands")]
 use crate::IPC::ReactorDomainCommands::Descriptor::ArgKind as Domain_ArgKind;
 
 /// Structural shape for one `Path` argument.
 fn Path_Shape() -> Shape {
-
 	Shape::Union(vec![
 		Shape::String,
-
 		Shape::Object(vec![("fsPath".to_string(), Shape::String, false)]),
-
 		Shape::Object(vec![("path".to_string(), Shape::String, false)]),
-
 		Shape::Object(vec![("external".to_string(), Shape::String, false)]),
 	])
 }
 
 /// Structural shape for one `Content` argument.
 fn Content_Shape() -> Shape {
-
 	Shape::Union(vec![
 		Shape::String,
-
 		Shape::Array(Box::new(Shape::Any)),
-
 		Shape::Object(vec![(
 			"buffer".to_string(),
-
 			Shape::Union(vec![
 				Shape::String,
-
 				Shape::Array(Box::new(Shape::Any)),
 			]),
-
 			true,
 		)]),
 	])
@@ -89,7 +78,6 @@ fn Content_Shape() -> Shape {
 /// Structural shape for one declared `ReactorCommands` argument kind.
 #[cfg(feature = "ReactorCommands")]
 pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
-
 	match Kind {
 		ArgKind::Enum::Path => Path_Shape(),
 
@@ -108,7 +96,6 @@ pub fn Shape_For_ArgKind(Kind:ArgKind::Enum) -> Shape {
 /// Structural shape for one declared `ReactorDomainCommands` argument kind.
 #[cfg(feature = "ReactorDomainCommands")]
 pub fn Shape_For_Domain_ArgKind(Kind:Domain_ArgKind::Enum) -> Shape {
-
 	match Kind {
 		Domain_ArgKind::Enum::Path => Path_Shape(),
 

@@ -11,16 +11,12 @@ pub async fn Fn(
 
 	Timeout:u64,
 ) -> Result<Value, String> {
-
 	let _ = run_time;
 
 	crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		Method.to_string(),
-
 		Parameters,
-
 		Timeout,
 	)
 	.await

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -21,11 +20,9 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
-
 				&[json!(File.to_string_lossy().into_owned())]
 			)
 			.await,
-
 			Some(Ok(Value::Null))
 		);
 
@@ -39,13 +36,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
-
 				&vec![
 					json!({ "scheme":"file", "fsPath":URIFile.to_string_lossy() }),
 				]
 			)
 			.await,
-
 			Some(Ok(Value::Null))
 		);
 
@@ -59,11 +54,9 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
-
 				&[json!(Empty.to_string_lossy().into_owned())]
 			)
 			.await,
-
 			Some(Ok(Value::Null))
 		);
 
@@ -87,7 +80,6 @@ fn Fn() {
 		assert!(
 			NonRecursive
 				.starts_with(&format!("Failed to delete: {} (", TreeText)),
-
 			"unexpected non-recursive delete error: {NonRecursive}"
 		);
 
@@ -96,11 +88,9 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
-
 				&[json!(TreeText.clone()), json!({ "recursive":true })]
 			)
 			.await,
-
 			Some(Ok(Value::Null))
 		);
 
@@ -120,14 +110,12 @@ fn Fn() {
 		assert!(
 			MissingOutcome
 				.starts_with(&format!("Failed to delete: {} (", MissingText)),
-
 			"unexpected missing-file delete error: {MissingOutcome}"
 		);
 
 		// Missing and malformed path argument errors match the handler.
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[]).await,
-
 			Some(Err("Missing file path".to_string()))
 		);
 

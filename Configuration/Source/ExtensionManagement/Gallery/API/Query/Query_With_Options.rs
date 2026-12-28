@@ -15,7 +15,6 @@ pub async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Result<Vec<Value>, String> {
-
 	Query_Internal::Fn(IDs, Version, TargetPlatform, true, Options).await
 }
 

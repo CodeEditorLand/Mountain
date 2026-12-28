@@ -3,7 +3,6 @@
 /// The five configuration layers, one per scope.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Layers {
-
 	/// Generated model defaults.
 	pub Default:Value,
 
@@ -21,7 +20,6 @@ pub(crate) struct Layers {
 }
 
 impl Layers {
-
 	/// Returns the layer value for `Scope`.
 	pub(crate) fn For(&self, Scope:Scope) -> &Value {
 		match Scope {
@@ -84,7 +82,6 @@ impl Layers {
 /// Normalizes one layer value: objects become nested settings trees, every
 /// other JSON value is returned unchanged.
 pub(crate) fn NormalizeLayer(Layer:&Value) -> Value {
-
 	match Layer {
 		Value::Object(Object) => Value::Object(NormalizeSettingsTree(Object)),
 
@@ -94,7 +91,6 @@ pub(crate) fn NormalizeLayer(Layer:&Value) -> Value {
 
 /// Merges one raw layer into the accumulated tree after normalization.
 fn MergeLayer(Merged:&mut Map<String, Value>, Layer:&Value) {
-
 	if let Some(Object) = Layer.as_object() {
 		MergeSettingsTrees(Merged, &NormalizeSettingsTree(Object));
 	}

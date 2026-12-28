@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
@@ -23,11 +21,9 @@ impl Default for Struct {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
@@ -42,12 +38,9 @@ impl Default for Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::{
-		State::FeatureState::Diagnostics::Diagnostics::Struct,
-	},
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
 	dev_log,
 };
-
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

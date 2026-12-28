@@ -15,7 +15,6 @@ pub(crate) async fn Fn(
 
 	Entries:&[KeybindingEntry],
 ) -> Result<(), String> {
-
 	let UserEntries:Vec<&KeybindingEntry> =
 		Entries.iter().filter(|Entry| Entry.Source.is_none()).collect();
 
@@ -24,7 +23,6 @@ pub(crate) async fn Fn(
 
 	let Store = Hosted::Persistence::Store::Store::Open(
 		Path,
-
 		Hosted::Persistence::Options::Options::New(
 			super::super::State::DynamicKeybindingsFile::Schema,
 		),
@@ -51,17 +49,12 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::Struct as KeybindingEntry,

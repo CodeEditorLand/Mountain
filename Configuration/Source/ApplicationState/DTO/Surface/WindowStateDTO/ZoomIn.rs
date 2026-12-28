@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ZoomIn: ZoomIn
 
 impl Struct {
-
 	/// Increases the zoom level by a step.
 	///
 	/// # Errors

@@ -13,7 +13,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Vec<Value> {
-
 	let Candidates:Vec<Version_Candidate::Struct> =
 		Version_Candidates::Fn(Entry)
 			.into_iter()
@@ -24,8 +23,10 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	for Each in &Candidates {
 		if Latest.is_empty()
-
-			|| Hosted::ExtensionCompatibility::Compare_Version(&Each.Version, &Latest) == Ordering::Greater
+			|| Hosted::ExtensionCompatibility::Compare_Version(
+				&Each.Version,
+				&Latest,
+			) == Ordering::Greater
 		{
 			Latest = Each.Version.clone();
 		}
@@ -38,17 +39,11 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			if Each.Version == Latest {
 				Rows.push(Version_Row::Fn(
 					&Each.Version,
-
 					&Each.TargetPlatform,
-
 					Each.PreRelease,
-
 					&Each.Download,
-
 					&Engine_String::Fn(&Each.Engines),
-
 					&Each.Signature,
-
 					&Each.Translations,
 				));
 			}

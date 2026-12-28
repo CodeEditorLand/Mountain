@@ -23,7 +23,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Result<Url, String> {
-
 	match super::Resolve::Fn(URI, Environment) {
 		Ok(Resolved) => Ok(Resolved),
 
@@ -46,9 +45,7 @@ pub async fn Fn(
 
 			let Reply = crate::Vine::Client::Dispatch::SendRequest::Fn(
 				&SideCar,
-
 				"tunnel.forwardPort".to_string(),
-
 				json!({
 					"tunnelCreationOptions": {},
 					"tunnelOptions": {
@@ -56,7 +53,6 @@ pub async fn Fn(
 						"remoteAddress": { "host": Host, "port": Port },
 					},
 				}),
-
 				Tunnel::TunnelForwardTimeoutMilliseconds::Const,
 			)
 			.await
@@ -79,7 +75,6 @@ pub async fn Fn(
 
 			let Some((LocalHost, LocalPort)) =
 				Tunnel::LocalAddressOf::Fn(&TunnelValue)
-
 			else {
 				return Err(format!("TunnelAddressInvalid:{}:{}", Host, Port));
 			};
@@ -94,9 +89,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::super::Tunnel;

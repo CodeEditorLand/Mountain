@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{Command::Command, UIStateReactor::UIStateReactor};
-
 use crate::{
 	IPC::WindAdvancedSync::UI::{
 		GridLayout::Struct as GridLayout,
@@ -32,7 +30,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<UIStateSynchronization>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the UI-state aggregate.
 	Snapshot:Latest<Arc<UIStateSynchronization>>,
 
@@ -42,7 +39,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the default UI state: theme
 	/// `"default"`, a 1x1 grid of 100x100 cells, zoom `1.0` with sidebar,
 	/// panel and status bar visible.
@@ -149,7 +145,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] UI state reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -172,9 +167,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						UIStateReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

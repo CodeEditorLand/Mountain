@@ -2,7 +2,6 @@
 
 /// Whether two records carry the same dimensions.
 pub fn Fn(Left:&Record::Struct, Right:&Record::Struct) -> bool {
-
 	Left.Shell == Right.Shell
 		&& Left.Workbench == Right.Workbench
 		&& Left.ExtensionHost == Right.ExtensionHost

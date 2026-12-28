@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Server = Server::new();
 
 	Server.Begin(&Hex_Bytes("010872656e646572657200")).expect("ctx");
@@ -23,7 +22,6 @@ fn Fn() {
 
 			assert_eq!(
 				Body["message"],
-
 				json!("Channel name 'nope' is not registered")
 			);
 		},
@@ -43,7 +41,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

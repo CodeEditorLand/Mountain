@@ -15,7 +15,6 @@
 
 /// Whether a cached Node resolution can still be used.
 pub(super) fn Fn(Cached:&ResolvedNode::Struct) -> bool {
-
 	if Cached.Source == NodeSource::Enum::Path {
 		return true;
 	}
@@ -35,7 +34,6 @@ mod Tests {
 	use std::path::PathBuf;
 
 	use super::Fn;
-
 	use crate::ProcessManagement::NodeResolver::Contract::{
 		NodeSource,
 		ResolvedNode,

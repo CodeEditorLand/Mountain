@@ -16,7 +16,6 @@ pub mod ImplStream;
 /// Outbound stream for one connection; removes the connection when the client
 /// drops the stream.
 pub(in super::super) struct Struct {
-
 	/// Frames pushed by the service.
 	pub(in super::super) Inner:tokio_stream::wrappers::ReceiverStream<Envelope>,
 

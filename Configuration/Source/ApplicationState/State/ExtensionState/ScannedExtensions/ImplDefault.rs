@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorExtensionState"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Initializing default scanned extensions..."
 		);
 
@@ -19,11 +17,9 @@ impl Default for Struct {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorExtensionState")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Initializing default scanned extensions..."
 		);
 

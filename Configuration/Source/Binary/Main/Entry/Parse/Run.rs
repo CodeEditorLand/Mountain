@@ -24,7 +24,6 @@ mod RuntimeConfig;
 
 /// Runs the pre-runtime prelude, builds the runtime and parses CLI and route.
 pub fn Fn() -> Option<super::Outcome::Struct> {
-
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so
 	// the `$SHELL -ilc env` child runs concurrently with keyring init and the
@@ -39,7 +38,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// set it too). No-op when skip or the shell probe fails/times out.
 	// -------------------------------------------------------------------------
 	let IsTTYLaunch = std::env::var("TERM_PROGRAM").is_ok()
-
 		|| std::env::var("TERM")
 			.map_or(false, |V| V != "dumb" && V != "unknown");
 
@@ -64,7 +62,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Keyring] Native store initialized for secret \
 				 management"
 			)
@@ -73,7 +70,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		Err(E) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] [Keyring] Failed to initialize native store \
 				 ({}); secret operations will fall back to no-op",
 				E
@@ -227,9 +223,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 				if LoadEnvironmentFile(&Candidate) {
 					dev_log!(
 						"lifecycle",
-
 						"[Boot] [Env] Loaded env from {}",
-
 						Candidate.display()
 					);
 
@@ -242,7 +236,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			if !Loaded {
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Env] No .env.Land / .env.Land.Sample found - \
 					 using defaults"
 				);
@@ -277,16 +270,12 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	{
 		dev_log!(
 			"lifecycle",
-
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
 			std::env::var("Profile")
 				.unwrap_or_else(|_| String::from("unknown")),
-
 			std::env::var("Pack").unwrap_or_else(|_| String::from("Unknown")),
-
 			std::env::var("Bundle").unwrap_or_default(),
-
 			std::env::var("Compiler")
 				.unwrap_or_else(|_| String::from("default"))
 		);
@@ -315,9 +304,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
-
 				Error
 			);
 
@@ -332,13 +319,10 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Runtime] ReactorRuntime tuning: workers={} \
 			 max_blocking={} thread_name={}",
 			Config.WorkerThreads,
-
 			Config.MaxBlockingThreads,
-
 			RuntimeConfig::THREAD_NAME
 		);
 
@@ -356,9 +340,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
-
 					Error
 				);
 
@@ -403,7 +385,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Runtime] ReactorRuntime: registered Mountain's Tokio \
 			 handle with Tauri"
 		);
@@ -461,17 +442,11 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 			let (
 				InitialFolders,
-
 				WorkSpaceConfigurationPath,
-
 				UserDataDir,
-
 				ExtensionsDir,
-
 				ExtensionDevelopmentPath,
-
 				Locale,
-
 				DisableExtensions,
 			) = match match crate::CLI::Run::Fn(Parsed.Verb) {
 				Ok(Each) => Each,
@@ -495,17 +470,11 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 				} => {
 					(
 						Folder,
-
 						Workspace,
-
 						UserDataDir,
-
 						ExtensionsDir,
-
 						ExtensionDevelopmentPath,
-
 						Locale,
-
 						DisableExtensions,
 					)
 				},
@@ -554,17 +523,13 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Route] {}",
-
 				crate::Route::Describe::Fn(&Route)
 			);
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Route] path={}",
-
 				crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
 			);
 

@@ -6,7 +6,6 @@ pub fn Fn<Table:crate::FactTable::Contract::Trait::Trait>(
 
 	Key_Of:impl Fn(&'static Table::Row) -> &'static str,
 ) -> Option<&'static Table::Row> {
-
 	for Row in Table::rows() {
 		if Key_Of(Row) == Key {
 			return Some(Row);

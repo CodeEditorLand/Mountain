@@ -3,7 +3,6 @@
 /// Converts a stored provider handle key into the numeric handle the vanilla
 /// ext-host maps expect, keeping the raw text when it is not numeric.
 pub(crate) fn Fn(Text:&str) -> Value {
-
 	match Text.parse::<u64>() {
 		Ok(Number) => json!(Number),
 

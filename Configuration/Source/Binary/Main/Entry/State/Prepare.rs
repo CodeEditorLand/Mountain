@@ -24,7 +24,6 @@ pub async fn Fn(
 
 	Route:crate::Route::Record::Struct,
 ) -> Option<super::Prepared::Struct> {
-
 	// ---------------------------------------------------------------------
 	// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 	// Constants so spawned children (Cocoon Node, Sky webview)
@@ -64,7 +63,6 @@ pub async fn Fn(
 
 		let Launch = crate::Binary::Initialize::CLIParse::Fn(
 			InitialFolders,
-
 			WorkSpaceConfigurationPath,
 		);
 
@@ -101,9 +99,7 @@ pub async fn Fn(
 			for Folder in Launch.WorkspaceFolders.iter() {
 				match WorkSpaceFolderStateDTO::New(
 					Folder.URI.clone(),
-
 					Folder.Name.clone(),
-
 					Folder.Index,
 				) {
 					Ok(DTO) => Folders.push(DTO),
@@ -111,11 +107,9 @@ pub async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build \
 							 workspace folder DTO for {}: {}",
 							Folder.URI,
-
 							Error
 						);
 					},
@@ -132,19 +126,15 @@ pub async fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Workspace] Seeded workspace '{}' from {} with {} \
 				 folder(s).",
 				Launch.WorkspaceName.as_deref().unwrap_or("Workspace"),
-
 				WorkspaceFile.display(),
-
 				Launch.WorkspaceFolders.len()
 			);
 		} else if Launch.Folders.is_empty() {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 			);
 		} else {
@@ -155,20 +145,16 @@ pub async fn Fn(
 					M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
-
 							Path.display()
 						);
 
 						continue;
 					})),
-
 					Path.file_name()
 						.and_then(|N| N.to_str())
 						.map(str::to_string)
 						.unwrap_or_else(|| Path.display().to_string()),
-
 					Index,
 				) {
 					Ok(DTO) => Folders.push(DTO),
@@ -176,11 +162,8 @@ pub async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build folder DTO for {}: {}",
-
 							Path.display(),
-
 							Error
 						);
 					},
@@ -201,9 +184,7 @@ pub async fn Fn(
 
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Workspace] Seeded {} workspace folder(s).",
-
 					Launch.Folders.len()
 				);
 			}
@@ -212,9 +193,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [State] ApplicationState created with {} workspace folders.",
-
 		AppState.Workspace.GetWorkSpaceFolders().len()
 	);
 
@@ -234,7 +213,6 @@ pub async fn Fn(
 	let ServerPort = M!(Let_Some(SelectPort(), ServerPort, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Localhost] No free port available"
 		);
 

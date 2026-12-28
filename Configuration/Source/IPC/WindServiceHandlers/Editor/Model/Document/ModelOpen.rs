@@ -48,7 +48,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -171,9 +170,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 		"cocoon-main",
-
 		"window.didChangeActiveTextEditor",
-
 		serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": Version }),
 	);
 

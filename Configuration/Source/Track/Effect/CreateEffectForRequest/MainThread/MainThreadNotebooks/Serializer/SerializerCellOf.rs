@@ -5,7 +5,6 @@
 /// `language`, numeric `cellKind`, outputs keyed by `outputId`/`items` and
 /// `executionSummary` carried as `internalMetadata`.
 pub(in super::super) fn Fn(Cell:&Value) -> Value {
-
 	let Source = match Cell.get("source").or_else(|| Cell.get("value")) {
 		Some(Value::Array(Lines)) => {
 			Lines

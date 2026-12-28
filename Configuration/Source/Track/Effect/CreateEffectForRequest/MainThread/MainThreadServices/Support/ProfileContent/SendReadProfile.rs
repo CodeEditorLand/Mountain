@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	Target:Value,
 ) -> Result<Value, String> {
-
 	if ID.is_empty() {
 		return Err(
 			"profileContent.readProfile requires a non-empty handler id"
@@ -23,11 +22,8 @@ pub async fn Fn(
 
 	let Result = crate::Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostProfileContentHandlers$readProfile".to_string(),
-
 		json!([ID, Target]),
-
 		5000,
 	)
 	.await
@@ -35,7 +31,6 @@ pub async fn Fn(
 
 	crate::MainThreadWrite!(
 		Environment.ApplicationState.Feature.MainThread.Services.ProfileContent,
-
 		Insert(ID.to_string(), Result.clone())
 	);
 

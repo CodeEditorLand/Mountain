@@ -17,7 +17,6 @@
 
 /// Decides battery power from `(type, status, online)` sysfs rows.
 pub(super) fn From_Entries(Entries:&[(String, String, String)]) -> bool {
-
 	let mut Has_Battery = false;
 
 	let mut Discharging = false;
@@ -42,7 +41,6 @@ pub(super) fn From_Entries(Entries:&[(String, String, String)]) -> bool {
 /// Reads `/sys/class/power_supply` and reports whether on battery power.
 #[cfg(target_os = "linux")]
 pub(super) fn On_Battery() -> bool {
-
 	let Ok(Entries) = std::fs::read_dir("/sys/class/power_supply") else {
 		return false;
 	};
@@ -82,7 +80,6 @@ mod Test {
 	fn Charging_Battery_With_Online_Mains_Is_Not_On_Battery() {
 		assert!(!From_Entries(&[
 			Row("Battery", "Charging", ""),
-
 			Row("Mains", "Unknown", "1"),
 		]));
 	}
@@ -91,7 +88,6 @@ mod Test {
 	fn Battery_With_Offline_Mains_Is_On_Battery() {
 		assert!(From_Entries(&[
 			Row("Battery", "Full", ""),
-
 			Row("Mains", "Unknown", "0"),
 		]));
 	}

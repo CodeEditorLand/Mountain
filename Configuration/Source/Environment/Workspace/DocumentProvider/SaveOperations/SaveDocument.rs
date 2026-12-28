@@ -11,7 +11,6 @@ pub(crate) async fn Fn(
 
 	uri:Url,
 ) -> Result<bool, Error_Common::Enum> {
-
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
 	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::Enum>> =
@@ -24,7 +23,6 @@ pub(crate) async fn Fn(
 		if uri.scheme() != "file" {
 			dev_log!(
 				"model",
-
 				"[DocumentProvider] Saving non-file URI '{}' to temporary \
 					 location",
 				uri
@@ -90,13 +88,11 @@ pub(crate) async fn Fn(
 
 	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),
-
 		json!({ "uri": uri.to_string() }),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to emit document saved \
 				 event: {}",
 				error
@@ -122,7 +118,6 @@ pub(crate) async fn Fn(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelSaved::Fn(
 		Environment,
-
 		&uri,
 	)
 	.await;
@@ -139,11 +134,8 @@ use Common::{
 	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
 };
-
 use serde_json::json;
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use crate::{

@@ -2,7 +2,6 @@
 
 /// Lowercase hexadecimal SHA-256 of a byte slice.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(Bytes:&[u8]) -> String {
-
 	Hosted::Digest::Bytes::Fn(Bytes)
 }
 

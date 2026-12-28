@@ -6,7 +6,6 @@ use super::Struct;
 /// deserialise.
 #[test]
 fn URIFieldUsesCamelCaseWireName() {
-
 	let Payload = Struct {
 		URI:"file:///workspace".to_string(),
 
@@ -19,7 +18,6 @@ fn URIFieldUsesCamelCaseWireName() {
 
 	assert_eq!(
 		JSON,
-
 		serde_json::json!({
 			"uri": "file:///workspace",
 			"name": "workspace",

@@ -42,7 +42,6 @@ pub fn LogSkyEmit<R:tauri::Runtime, P:Serialize>(
 
 	Payload:P,
 ) -> Result<(), String> {
-
 	EmitMeasured::Fn(Channel, Payload, |Channel, Payload| {
 		EmitOn::Fn(Handle, Channel, Payload)
 	})
@@ -63,7 +62,6 @@ pub mod PayloadBytes;
 pub mod Test;
 
 use serde::Serialize;
-
 use tauri::AppHandle;
 
 use crate::Transport::RendererAdapter::Operations::EmitOn;

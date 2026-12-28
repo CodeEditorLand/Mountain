@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Value:&Value,
 ) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 

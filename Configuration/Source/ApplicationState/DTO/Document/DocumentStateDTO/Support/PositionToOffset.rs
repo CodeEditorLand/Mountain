@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Column:&usize,
 ) -> usize {
-
 	let Lines:Vec<&str> = Text.split(EOL).collect();
 
 	let EOLLength = EOL.len();
@@ -35,13 +34,9 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

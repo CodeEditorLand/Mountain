@@ -3,7 +3,6 @@
 /// Returns the process-wide table of active search invocations keyed by the
 /// numeric session identifier passed to the ext host's `$provide*` method.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, SearchInvocation>> {
-
 	static Invocations:OnceLock<Mutex<BBTreeMap<String, SearchInvocation>>> =
 		OnceLock::new();
 

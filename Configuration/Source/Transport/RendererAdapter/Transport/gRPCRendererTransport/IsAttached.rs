@@ -10,7 +10,6 @@
 
 #[cfg(feature = "RouteCocoon")]
 impl Struct {
-
 	/// Whether a renderer stream is currently attached.
 	pub fn Is_Attached(&self) -> bool { self.Attached.read().is_some() }
 }

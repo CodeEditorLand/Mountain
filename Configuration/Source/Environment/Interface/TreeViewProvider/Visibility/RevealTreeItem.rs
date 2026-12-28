@@ -26,14 +26,10 @@ pub(crate) async fn Fn(
 
 	options:serde_json::Value,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Revealing item '{}' in view '{}'",
-
 		item_handle,
-
 		view_identifier
 	);
 
@@ -47,9 +43,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

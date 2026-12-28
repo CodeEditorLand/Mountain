@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 
@@ -31,7 +30,6 @@ fn Fn() {
 
 		let Direct = FileWriteNative(vec![
 			json!(DirectPath.to_string_lossy().into_owned()),
-
 			json!("hello world"),
 		])
 		.await
@@ -71,7 +69,6 @@ fn Fn() {
 			(json!({ "buffer":Base64Payload }), vec![0, 1, 2, 250, 251]),
 			(
 				json!({ "buffer":"%%% not base64 %%%" }),
-
 				b"%%% not base64 %%%".to_vec(),
 			),
 			(json!({ "key":"value" }), br#"{"key":"value"}"#.to_vec()),
@@ -86,7 +83,6 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn(
 					Wire,
-
 					&vec![json!(PathText.clone()), Content]
 				)
 				.await
@@ -94,17 +90,13 @@ fn Fn() {
 				.expect("shape write succeeded")
 				.get("size")
 				.and_then(Value::as_u64),
-
 				Some(Expected.len() as u64),
-
 				"shape {Index} metadata size"
 			);
 
 			assert_eq!(
 				std::fs::read(&Path).unwrap(),
-
 				Expected,
-
 				"shape {Index} file bytes"
 			);
 
@@ -117,17 +109,13 @@ fn Fn() {
 
 			assert_eq!(
 				DirectShape.get("size").and_then(Value::as_u64),
-
 				Some(Expected.len() as u64),
-
 				"shape {Index} direct size"
 			);
 
 			assert_eq!(
 				DirectShape.get("type").and_then(Value::as_u64),
-
 				Some(1),
-
 				"shape {Index} direct type"
 			);
 		}
@@ -139,14 +127,12 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
-
 				&vec![
 					json!({
 						"scheme":"file",
 						"fsPath":URIPath.to_string_lossy().into_owned(),
 						"external":"file:///land/reactor/write-uri.txt"
 					}),
-
 					json!("via uri"),
 				]
 			)
@@ -155,7 +141,6 @@ fn Fn() {
 			.expect("URI write succeeded")
 			.get("size")
 			.and_then(Value::as_u64),
-
 			Some(7)
 		);
 
@@ -180,7 +165,6 @@ fn Fn() {
 		// unsupported buffer.
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[]).await,
-
 			Some(Err("Missing file path".to_string()))
 		);
 
@@ -188,25 +172,21 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[json!(ErrorPath.clone())]).await,
-
 			Some(Err("Missing file content".to_string()))
 		);
 
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[json!(ErrorPath.clone()), json!(42)])
 				.await,
-
 			Some(Err("File content must be a string or VSBuffer".to_string()))
 		);
 
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
-
 				&[json!(ErrorPath), json!({ "buffer":42 })]
 			)
 			.await,
-
 			Some(Err("Unsupported buffer format".to_string()))
 		);
 
@@ -223,7 +203,6 @@ fn Fn() {
 
 		assert_eq!(
 			FastInvalid.unwrap().unwrap_err(),
-
 			"File path must be a string or URI object with path/fsPath field"
 		);
 
@@ -247,7 +226,6 @@ fn Fn() {
 
 		assert!(
 			BlockedError.starts_with("Failed to write file: "),
-
 			"unexpected write error: {BlockedError}"
 		);
 

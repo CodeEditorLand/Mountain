@@ -11,7 +11,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -40,9 +39,7 @@ pub async fn Fn(
 
 		(
 			Document.Version,
-
 			Document.LanguageIdentifier.clone(),
-
 			Document.IsDirty,
 		)
 	};
@@ -72,7 +69,6 @@ pub async fn Fn(
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",
-
 				URI
 			));
 		},
@@ -93,9 +89,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 		"cocoon-main",
-
 		"$acceptModelChanged",
-
 		serde_json::json!([
 			{ "$mid": 1, "external": URIForCocoon },
 
@@ -107,9 +101,7 @@ pub async fn Fn(
 	tokio::spawn(async move {
 		let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptModelChanged".to_string(),
-
 			serde_json::json!([
 				{ "$mid": 1, "external": URIForCocoon },
 
@@ -132,7 +124,6 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use super::ContentReplacedEventData::Fn as ContentReplacedEventData;
-
 use crate::{
 	ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

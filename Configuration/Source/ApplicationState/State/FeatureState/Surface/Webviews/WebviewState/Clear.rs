@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Clear: Clear
 
 impl Struct {
-
 	/// Clears all active webviews.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Clear(&self) {
@@ -39,7 +38,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

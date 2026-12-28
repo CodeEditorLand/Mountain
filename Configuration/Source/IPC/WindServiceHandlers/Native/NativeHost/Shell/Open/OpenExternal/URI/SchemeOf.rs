@@ -4,6 +4,5 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	URI:&str,
 ) -> String {
-
 	Hosted::URL::Scheme::Fn(URI).unwrap_or_default()
 }

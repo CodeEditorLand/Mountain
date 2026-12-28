@@ -42,7 +42,6 @@ pub async fn ExecuteSCMCommand(
 
 	Arguments:Value,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "executing SCM command: {}", CommandName);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
@@ -51,9 +50,7 @@ pub async fn ExecuteSCMCommand(
 		"git.commit" | "commit" => {
 			vec![
 				"commit".into(),
-
 				"-m".into(),
-
 				M!(Arguments
 				|> Str
 				|> Map(str::to_owned)
@@ -107,7 +104,6 @@ pub async fn ExecuteSCMCommand(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

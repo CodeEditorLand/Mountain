@@ -1,7 +1,6 @@
 //! # Protocol::Wire::Encoding::Found::ImplVisit: the syn visitor for one encoder.
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
-
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		Keys(
 			&{
@@ -10,7 +9,6 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 
 				Eliminated
 			},
-
 			self.Keys,
 		);
 

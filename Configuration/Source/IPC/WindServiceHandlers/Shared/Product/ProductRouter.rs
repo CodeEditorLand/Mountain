@@ -66,7 +66,6 @@ mod Test {
 
 		assert!(
 			Version.as_str().is_some_and(|Text| !Text.is_empty()),
-
 			"{Version}"
 		);
 

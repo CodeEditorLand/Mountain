@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Clear: Clear
 
 impl Struct {
-
 	/// Clears all output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Clear(&self) {

@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Returns the ext-host debug adapter handle for `SessionID`.
 	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.DebugAdapterHandles.read(SessionID, |_, Handle| *Handle)
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Returns the ext-host debug adapter handle for `SessionID`.
 	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
 		self.Sessions.Read(|Snapshot| {
@@ -29,7 +27,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

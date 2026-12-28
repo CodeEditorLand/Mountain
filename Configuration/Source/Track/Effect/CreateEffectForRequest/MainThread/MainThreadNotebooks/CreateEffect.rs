@@ -6,7 +6,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"tryCreateNotebook" => {
 			effect!(run_time, {
@@ -51,10 +50,8 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Documents,
-
 					Insert(
 						Path.clone(),
-
 						json!({
 							"cells": Cells,
 							"dirty": true,
@@ -71,7 +68,6 @@ pub fn Fn<R:Runtime>(
 				// `onDidOpenNotebookDocument` fires there.
 				super::Transport::NotifyExtHost::Fn(
 					"ExtHostNotebook$acceptDocumentAndEditorsDelta",
-
 					json!({
 						"value": {
 							"addedDocuments": [super::Document::NotebookModelAddData::Fn(
@@ -91,9 +87,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					SkyEvent::Enum::NotebookOpened.AsStr(),
-
 					json!({
 						"cells": Cells,
 						"metadata": Metadata,
@@ -129,10 +123,8 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() && !State.Documents.Contains(&Key) {
 					crate::MainThreadWrite!(
 						State.Documents,
-
 						Insert(
 							Key.clone(),
-
 							json!({
 								"cells": [],
 								"dirty": false,
@@ -179,7 +171,6 @@ pub fn Fn<R:Runtime>(
 
 					super::Transport::NotifyExtHost::Fn(
 						"ExtHostNotebook$acceptDocumentAndEditorsDelta",
-
 						json!({
 							"value": {
 								"addedDocuments": [super::Document::NotebookModelAddData::Fn(
@@ -196,9 +187,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						SkyEvent::Enum::NotebookOpened.AsStr(),
-
 						json!({
 							"cells": Document.get("cells").cloned().unwrap_or_else(|| json!([])),
 							"metadata": Document.get("metadata").cloned().unwrap_or_else(|| json!({})),
@@ -246,7 +235,6 @@ pub fn Fn<R:Runtime>(
 
 				let EditorID = format!(
 					"notebook-editor-{}",
-
 					crate::MainThreadNext!(State.NextEditorID)
 				);
 
@@ -257,10 +245,8 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Editors,
-
 					Insert(
 						EditorID.clone(),
-
 						json!({
 							"id": EditorID,
 							"options": Options,
@@ -279,10 +265,8 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() && !State.Documents.Contains(&Key) {
 					crate::MainThreadWrite!(
 						State.Documents,
-
 						Insert(
 							Key.clone(),
-
 							json!({
 								"cells": [],
 								"dirty": false,
@@ -331,16 +315,13 @@ pub fn Fn<R:Runtime>(
 						if let Some(Object) = Delta.as_object_mut() {
 							Object.insert(
 								"addedDocuments".to_string(),
-
 								json!([
 									super::Document::NotebookModelAddData::Fn(
 										&State
 											.Documents
 											.Get(&Key)
 											.unwrap_or(Value::Null),
-
 										&URI,
-
 										&Key,
 									)
 								]),
@@ -350,7 +331,6 @@ pub fn Fn<R:Runtime>(
 
 					super::Transport::NotifyExtHost::Fn(
 						"ExtHostNotebook$acceptDocumentAndEditorsDelta",
-
 						json!({ "value": Delta }),
 					)
 					.await;
@@ -369,7 +349,6 @@ pub fn Fn<R:Runtime>(
 
 					super::Transport::NotifyExtHost::Fn(
 						"ExtHostNotebookEditors$acceptEditorViewColumns",
-
 						json!(ViewColumns),
 					)
 					.await;
@@ -381,13 +360,9 @@ pub fn Fn<R:Runtime>(
 				// Notified).
 				super::Transport::EmitNotebookEditorProperties::Fn(
 					&run_time,
-
 					&EditorID,
-
 					&URI,
-
 					&ViewType,
-
 					&State.Editors.Get(&EditorID).unwrap_or(Value::Null),
 				);
 
@@ -397,9 +372,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						SkyEvent::Enum::NotebookOpened.AsStr(),
-
 						json!({
 							"cells": Document.get("cells").cloned().unwrap_or_else(|| json!([])),
 							"metadata": Document.get("metadata").cloned().unwrap_or_else(|| json!({})),
@@ -416,9 +389,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://editor/openDocument",
-
 					json!({
 						"preserveFocus": Options
 							.get("preserveFocus")
@@ -454,7 +425,6 @@ pub fn Fn<R:Runtime>(
 
 						Object.insert(
 							"registeredAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					}
@@ -469,7 +439,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Kernels,
-
 						Insert(Handle, Entry)
 					);
 
@@ -477,9 +446,7 @@ pub fn Fn<R:Runtime>(
 					// `INotebookKernelService` kernel with this metadata.
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						SkyEvent::Enum::NotebookKernelRegistered.AsStr(),
-
 						Payload,
 					);
 				}
@@ -505,13 +472,11 @@ pub fn Fn<R:Runtime>(
 					if State.Kernels.Contains(&Handle) {
 						crate::MainThreadWrite!(
 							State.Kernels,
-
 							Merge(Handle.clone(), Data)
 						);
 					} else {
 						crate::MainThreadWrite!(
 							State.Kernels,
-
 							Insert(Handle.clone(), Data)
 						);
 					}
@@ -530,9 +495,7 @@ pub fn Fn<R:Runtime>(
 						// and fires its `onDidChange` event.
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&run_time.Environment.ApplicationHandle,
-
 							SkyEvent::Enum::NotebookKernelUpdated.AsStr(),
-
 							Payload,
 						);
 					}
@@ -569,13 +532,11 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.KernelMessages,
-
 						Remove(&Handle)
 					);
 
 					crate::MainThreadWrite!(
 						State.KernelSourceActions,
-
 						Remove(&Handle)
 					);
 
@@ -599,7 +560,6 @@ pub fn Fn<R:Runtime>(
 							if Belongs {
 								crate::MainThreadWrite!(
 									State.Executions,
-
 									Remove(&Key)
 								);
 							}
@@ -622,7 +582,6 @@ pub fn Fn<R:Runtime>(
 							if Belongs {
 								crate::MainThreadWrite!(
 									State.NotebookExecutions,
-
 									Remove(&Key)
 								);
 							}
@@ -633,9 +592,7 @@ pub fn Fn<R:Runtime>(
 					// registration (and clears any selection bound to it).
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						SkyEvent::Enum::NotebookKernelRemoved.AsStr(),
-
 						json!({ "handle": Handle }),
 					);
 				}
@@ -660,10 +617,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.KernelDetectionTasks,
-
 						Insert(
 							Handle.clone(),
-
 							json!({ "handle": Handle, "viewType": ViewType }),
 						)
 					);
@@ -686,7 +641,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.KernelDetectionTasks,
-
 					Remove(&Handle)
 				);
 
@@ -712,10 +666,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.KernelSourceActionProviders,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"eventHandle": ProviderHandle,
 								"handle": Handle,
@@ -752,31 +704,26 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.KernelSourceActionProviders,
-
 					Remove(&Handle)
 				);
 
 				crate::MainThreadWrite!(
 					State.KernelSourceActionProviders,
-
 					Remove(&ProviderHandle)
 				);
 
 				crate::MainThreadWrite!(
 					State.KernelSourceActions,
-
 					Remove(&ProviderHandle)
 				);
 
 				crate::MainThreadWrite!(
 					State.KernelSourceActions,
-
 					Remove(&Handle)
 				);
 
 				crate::MainThreadWrite!(
 					State.KernelSourceActions,
-
 					Remove(&format!("events:{}", ProviderHandle))
 				);
 
@@ -798,7 +745,6 @@ pub fn Fn<R:Runtime>(
 				if !EventHandle.is_empty() {
 					crate::MainThreadWrite!(
 						State.KernelSourceActions,
-
 						Increment(format!("events:{}", EventHandle))
 					);
 
@@ -825,7 +771,6 @@ pub fn Fn<R:Runtime>(
 					if Providers.is_empty() {
 						let _ = super::Kernel::PullKernelSourceActions::Fn(
 							&run_time,
-
 							&EventHandle,
 						)
 						.await;
@@ -869,7 +814,6 @@ pub fn Fn<R:Runtime>(
 
 					let Updated = crate::MainThreadWrite!(
 						State.Kernels,
-
 						UpdateEntry(&Handle, move |Kernel| {
 							let Affinities = Kernel
 								.entry("affinities".to_string())
@@ -878,7 +822,6 @@ pub fn Fn<R:Runtime>(
 							if let Some(Object) = Affinities.as_object_mut() {
 								Object.insert(
 									NotebookURIForUpdate.clone(),
-
 									PriorityForUpdate.clone(),
 								);
 							}
@@ -891,9 +834,7 @@ pub fn Fn<R:Runtime>(
 						// updateKernelNotebookAffinity`.
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&run_time.Environment.ApplicationHandle,
-
 							SkyEvent::Enum::NotebookKernelAffinity.AsStr(),
-
 							json!({
 								"handle": Handle,
 								"priority": Priority,
@@ -927,10 +868,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.Executions,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"cellHandle": CellHandle,
 								"controllerID": ControllerID,
@@ -953,18 +892,13 @@ pub fn Fn<R:Runtime>(
 				let NotebookKey = KeyText(&URI);
 
 				if !Handle.is_empty()
-
 					&& !NotebookKey.is_empty()
-
 					&& !State.Documents.Contains(&NotebookKey)
-
 				{
 					crate::MainThreadWrite!(
 						State.Documents,
-
 						Insert(
 							NotebookKey,
-
 							json!({
 								"cells": [],
 								"dirty": false,
@@ -1004,7 +938,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Executions,
-
 						UpdateEntry(&Handle, move |Execution| {
 							for Update in &UpdatesForExecutions {
 								let EditType = Update
@@ -1036,7 +969,6 @@ pub fn Fn<R:Runtime>(
 
 										if let Some(Object) =
 											Slots.as_object_mut()
-
 										{
 											if Append {
 												let Slot = Object
@@ -1051,11 +983,9 @@ pub fn Fn<R:Runtime>(
 
 												if let (
 													Some(Target),
-
 													Some(Source),
 												) = (
 													Slot.as_array_mut(),
-
 													Outputs.as_array(),
 												) {
 													Target.extend(
@@ -1093,7 +1023,6 @@ pub fn Fn<R:Runtime>(
 
 										if let Some(Object) =
 											Slots.as_object_mut()
-
 										{
 											if Append {
 												let Slot = Object
@@ -1108,11 +1037,9 @@ pub fn Fn<R:Runtime>(
 
 												if let (
 													Some(Target),
-
 													Some(Source),
 												) = (
 													Slot.as_array_mut(),
-
 													Items.as_array(),
 												) {
 													Target.extend(
@@ -1132,11 +1059,9 @@ pub fn Fn<R:Runtime>(
 
 										if let Some(Object) =
 											StateSlot.as_object_mut()
-
 										{
 											if let Some(Source) =
 												Update.as_object()
-
 											{
 												for (Name, Value_) in Source {
 													if Name == "editType" {
@@ -1145,7 +1070,6 @@ pub fn Fn<R:Runtime>(
 
 													Object.insert(
 														Name.clone(),
-
 														Value_.clone(),
 													);
 												}
@@ -1153,11 +1077,9 @@ pub fn Fn<R:Runtime>(
 										}
 
 										if Update.get("runStartTime").is_some()
-
 										{
 											Execution.insert(
 												"state".to_string(),
-
 												json!("started"),
 											);
 										}
@@ -1187,17 +1109,13 @@ pub fn Fn<R:Runtime>(
 
 					let IncludeExecutionState = Updates.iter().any(|Update| {
 						Update.get("editType").and_then(Value::as_u64)
-
 							== Some(3)
 					});
 
 					let RawEvents = super::Execution::ProjectExecution::Fn(
 						State,
-
 						&Execution,
-
 						true,
-
 						IncludeExecutionState,
 					)
 					.await;
@@ -1205,15 +1123,11 @@ pub fn Fn<R:Runtime>(
 					if !RawEvents.is_empty() && !NotebookKey.is_empty() {
 						if let Some(Document) =
 							State.Documents.Get(&NotebookKey)
-
 						{
 							super::Transport::EmitNotebookDocumentChanged::Fn(
 								&run_time,
-
 								&NotebookKey,
-
 								&Document,
-
 								RawEvents,
 							);
 						}
@@ -1246,11 +1160,9 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Executions,
-
 						UpdateEntry(&Handle, move |Execution| {
 							if let Some(Object) =
 								CompletionForUpdate.as_object()
-
 							{
 								for (Name, Value_) in Object {
 									Execution
@@ -1267,12 +1179,10 @@ pub fn Fn<R:Runtime>(
 
 								if let Some(StateObject) =
 									StateSlot.as_object_mut()
-
 								{
 									for (Name, Value_) in Object {
 										StateObject.insert(
 											Name.clone(),
-
 											Value_.clone(),
 										);
 									}
@@ -1281,13 +1191,11 @@ pub fn Fn<R:Runtime>(
 
 							Execution.insert(
 								"state".to_string(),
-
 								json!("completed"),
 							);
 
 							Execution.insert(
 								"completedAt".to_string(),
-
 								json!(NowMillis()),
 							);
 						})
@@ -1296,7 +1204,6 @@ pub fn Fn<R:Runtime>(
 					if Completion
 						.as_object()
 						.is_some_and(|Object| !Object.is_empty())
-
 					{
 						if let Some(Execution) = State.Executions.Get(&Handle) {
 							let NotebookKey = KeyText(
@@ -1310,11 +1217,9 @@ pub fn Fn<R:Runtime>(
 								.await;
 
 							if !RawEvents.is_empty() && !NotebookKey.is_empty()
-
 							{
 								if let Some(Document) =
 									State.Documents.Get(&NotebookKey)
-
 								{
 									super::Transport::EmitNotebookDocumentChanged::Fn(
 										&run_time,
@@ -1353,10 +1258,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.NotebookExecutions,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"controllerID": ControllerID,
 								"handle": Handle,
@@ -1384,13 +1287,11 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.NotebookExecutions,
-
 					UpdateEntry(&Handle, |Execution| {
 						Execution.insert("state".to_string(), json!("started"));
 
 						Execution.insert(
 							"startedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -1413,14 +1314,12 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.NotebookExecutions,
-
 					UpdateEntry(&Handle, |Execution| {
 						Execution
 							.insert("state".to_string(), json!("completed"));
 
 						Execution.insert(
 							"completedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -1446,7 +1345,6 @@ pub fn Fn<R:Runtime>(
 				if !RequestID.is_empty() {
 					crate::MainThreadWrite!(
 						State.Variables,
-
 						Append(RequestID, Variable)
 					);
 				}
@@ -1469,12 +1367,10 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() {
 					crate::MainThreadWrite!(
 						State.Documents,
-
 						Update(&Key, |Document| {
 							if let Some(Object) = Document.as_object_mut() {
 								Object.insert(
 									"variablesUpdatedAt".to_string(),
-
 									json!(NowMillis()),
 								);
 							}
@@ -1493,30 +1389,21 @@ pub fn Fn<R:Runtime>(
 					for Handle in State.Kernels.Keys() {
 						let RequestID = format!(
 							"notebook-variables-{}-{}",
-
 							Handle,
-
 							super::Kernel::NextVariablesRequestID::Static
 								.fetch_add(
 									1,
-
 									std::sync::atomic::Ordering::Relaxed,
 								)
 						);
 
 						let _ = super::Kernel::PullKernelVariables::Fn(
 							&run_time,
-
 							&Handle,
-
 							&RequestID,
-
 							&NotebookURI,
-
 							Value::Null,
-
 							"named",
-
 							0,
 						)
 						.await;
@@ -1545,10 +1432,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.KernelMessages,
-
 						Append(
 							Handle,
-
 							json!({ "editorId": EditorID, "message": Message }),
 						)
 					);
@@ -1578,17 +1463,13 @@ pub fn Fn<R:Runtime>(
 				let (EditorID, RendererID, Message) = if ThreeArguments {
 					(
 						KeyAt(&Parameters, 0),
-
 						KeyAt(&Parameters, 1),
-
 						ValueAt(&Parameters, 2),
 					)
 				} else {
 					(
 						KeyAt(&Parameters, 0),
-
 						String::new(),
-
 						ValueAt(&Parameters, 1),
 					)
 				};
@@ -1602,10 +1483,8 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.RendererMessages,
-
 						Append(
 							Key,
-
 							json!({
 								"editorId": EditorID,
 								"message": Message,
@@ -1635,10 +1514,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.Serializers,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"data": ValueAt(&Parameters, 1),
 								"handle": Handle,
@@ -1665,7 +1542,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Serializers,
-
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1691,10 +1567,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.CellStatusBarProviders,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"eventHandle": EventHandle,
 								"handle": Handle,
@@ -1723,19 +1597,16 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.CellStatusBarProviders,
-
 					Remove(&Handle)
 				);
 
 				crate::MainThreadWrite!(
 					State.CellStatusBarProviders,
-
 					Remove(&EventHandle)
 				);
 
 				crate::MainThreadWrite!(
 					State.CellStatusBarEvents,
-
 					Remove(&EventHandle)
 				);
 
@@ -1757,7 +1628,6 @@ pub fn Fn<R:Runtime>(
 				if !EventHandle.is_empty() {
 					crate::MainThreadWrite!(
 						State.CellStatusBarEvents,
-
 						Increment(EventHandle)
 					);
 				}
@@ -1771,13 +1641,10 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
-
 use Common::IPC::SkyEvent;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
-
 use super::super::super::Utilities::{
 	KeyAt::Fn as KeyAt,
 	KeyText::Fn as KeyText,

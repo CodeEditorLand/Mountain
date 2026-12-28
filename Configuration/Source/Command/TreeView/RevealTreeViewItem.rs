@@ -38,7 +38,6 @@ pub async fn RevealTreeViewItem(
 
 	Options:Option<Value>,
 ) -> Result<Value, String> {
-
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainCommandProgress,
 
@@ -62,9 +61,7 @@ pub async fn RevealTreeViewItem(
 	match Environment
 		.RevealTreeItem(
 			ViewID.clone(),
-
 			ItemHandle,
-
 			Options.unwrap_or(json!({})),
 		)
 		.await
@@ -74,7 +71,6 @@ pub async fn RevealTreeViewItem(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to reveal tree item in view '{}': {}",
-
 				ViewID, Error
 			);
 
@@ -99,9 +95,7 @@ pub async fn RevealTreeViewItem(
 use std::sync::Arc;
 
 use Common::{TreeView, TreeView::Provider::Trait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

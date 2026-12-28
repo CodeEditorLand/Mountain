@@ -29,7 +29,6 @@ pub fn Fn(
 
 	Value:&Value,
 ) -> Result<DecodedValue::Enum, String> {
-
 	match Spec.kind {
 		ArgKind::Enum::Path => ExtractPath(Value).map(DecodedValue::Enum::Text),
 
@@ -77,7 +76,6 @@ use crate::IPC::WindServiceHandlers::Shared::Utilities::{
 	Path::PathExtraction::Fn::Fn as ExtractPath,
 	Wire::BufferBytes::Fn as DecodeContent,
 };
-
 use super::{
 	super::Descriptor::{ArgKind, ArgSpec},
 	DecodedValue,

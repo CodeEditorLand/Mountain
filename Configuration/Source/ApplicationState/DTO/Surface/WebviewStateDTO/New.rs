@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: New
 
 impl Struct {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -27,7 +26,6 @@ impl Struct {
 		if Handle.len() > MaxHandleLength {
 			return Err(format!(
 				"Handle exceeds maximum length of {} bytes",
-
 				MaxHandleLength
 			));
 		}
@@ -36,7 +34,6 @@ impl Struct {
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-
 				MaxViewTypeLength
 			));
 		}
@@ -45,7 +42,6 @@ impl Struct {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-
 				MaxTitleLength
 			));
 		}
@@ -54,7 +50,6 @@ impl Struct {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCar identifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -63,7 +58,6 @@ impl Struct {
 		if ExtensionIdentifier.len() > MaxExtensionIdentifierLength {
 			return Err(format!(
 				"Extension identifier exceeds maximum length of {} bytes",
-
 				MaxExtensionIdentifierLength
 			));
 		}
@@ -85,9 +79,7 @@ impl Struct {
 }
 
 use Common::Webview::DTO;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{

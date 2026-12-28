@@ -2,7 +2,6 @@
 
 /// Reads the command id from a string or `{ id }` command value.
 pub(crate) fn Fn(Command:&Option<Value>) -> Option<String> {
-
 	match Command {
 		Some(Value::String(Text)) => Some(Text.clone()),
 
@@ -23,14 +22,11 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 	StatusBar::DTO::Struct,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

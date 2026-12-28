@@ -5,6 +5,5 @@
 
 /// Returns the terminal platform key used by the platform-suffixed settings.
 pub fn Fn() -> &'static str {
-
 	Common::Terminal::Platform::Key(Common::Terminal::Platform::Current())
 }

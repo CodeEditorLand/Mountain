@@ -25,13 +25,11 @@ pub(crate) const MAX_CONCURRENT_SEARCHES:usize = 3;
 
 /// Bounded admission lane for concurrent text searches.
 pub(crate) struct SearchLane {
-
 	/// Process-wide permit pool.
 	Permits:Arc<Semaphore>,
 }
 
 impl SearchLane {
-
 	/// Create a lane with `MAX_CONCURRENT_SEARCHES` permits.
 	fn New() -> Self {
 		Self { Permits:Arc::new(Semaphore::new(MAX_CONCURRENT_SEARCHES)) }

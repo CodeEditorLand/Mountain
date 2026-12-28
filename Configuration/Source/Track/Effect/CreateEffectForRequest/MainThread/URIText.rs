@@ -13,7 +13,6 @@
 /// Reads a URI-shaped value (bare string or `URIComponents` object) into its
 /// string form.
 pub fn Fn(Value:&Value) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 

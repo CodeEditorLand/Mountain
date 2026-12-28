@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::RunWillFileOperation: leaf
 
 impl MountainEnvironment {
-
 	/// Runs the `workspace.onWill*Files` participants for one real file
 	/// operation through Cocoon's `$onWillRunFileOperation` request, applies
 	/// the returned text edits, and returns the participant extension names.
@@ -26,7 +25,6 @@ impl MountainEnvironment {
 		let Timeout = match self
 			.GetConfigurationValue(
 				Some("files.participants.timeout".to_string()),
-
 				Overrides::Struct::default(),
 			)
 			.await
@@ -43,15 +41,12 @@ impl MountainEnvironment {
 
 		let Reply = match crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
-
 			"$onWillRunFileOperation".to_string(),
-
 			json!({
 				"files": Files,
 				"operation": Operation,
 				"timeout": Timeout,
 			}),
-
 			Timeout.saturating_add(WillFileOperationTransportGraceMilliseconds),
 		)
 		.await
@@ -61,11 +56,9 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"workspaces",
-
 					"warn: [WorkspaceProvider] $onWillRunFileOperation failed \
 					 for operation {}: {}",
 					Operation,
-
 					Error
 				);
 
@@ -88,11 +81,8 @@ impl MountainEnvironment {
 		if !Participants.is_empty() {
 			dev_log!(
 				"workspaces",
-
 				"[WorkspaceProvider] file operation {} participants: {}",
-
 				Operation,
-
 				Participants.join(", ")
 			);
 		}
@@ -105,7 +95,6 @@ impl MountainEnvironment {
 					Ok(false) => {
 						dev_log!(
 							"workspaces",
-
 							"warn: [WorkspaceProvider] participant edit for \
 							 operation {} was only partially applied",
 							Operation
@@ -115,11 +104,9 @@ impl MountainEnvironment {
 					Err(Error) => {
 						dev_log!(
 							"workspaces",
-
 							"warn: [WorkspaceProvider] participant edit for \
 							 operation {} failed: {}",
 							Operation,
-
 							Error
 						);
 					},

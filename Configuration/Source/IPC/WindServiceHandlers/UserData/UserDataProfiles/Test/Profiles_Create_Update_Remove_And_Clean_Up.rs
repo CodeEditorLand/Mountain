@@ -2,7 +2,6 @@
 
 #[test]
 fn Profiles_Create_Update_Remove_And_Clean_Up() {
-
 	Clear();
 
 	let Named = Route("userDataProfiles:createNamedProfile", &[json!("Work")])
@@ -20,7 +19,6 @@ fn Profiles_Create_Update_Remove_And_Clean_Up() {
 			.as_array()
 			.expect("array")
 			.len(),
-
 		2
 	);
 
@@ -33,12 +31,10 @@ fn Profiles_Create_Update_Remove_And_Clean_Up() {
 	assert_eq!(
 		Route(
 			"userDataProfiles:updateProfile",
-
 			&[json!({ "id": ID }), json!({ "name": "Work 2" })],
 		)
 		.expect("update arm")
 		.expect("update ok")["name"],
-
 		json!("Work 2")
 	);
 
@@ -51,12 +47,10 @@ fn Profiles_Create_Update_Remove_And_Clean_Up() {
 	assert_eq!(
 		Route(
 			"userDataProfiles:createTransientProfile",
-
 			&[json!("file:///tmp/ws")],
 		)
 		.expect("transient arm")
 		.expect("transient ok")["transient"],
-
 		json!(true)
 	);
 
@@ -71,9 +65,7 @@ fn Profiles_Create_Update_Remove_And_Clean_Up() {
 			.as_array()
 			.expect("array")
 			.len(),
-
 		2,
-
 		"default + Work remain after transient cleanup"
 	);
 
@@ -88,7 +80,6 @@ fn Profiles_Create_Update_Remove_And_Clean_Up() {
 			.as_array()
 			.expect("array")
 			.len(),
-
 		1
 	);
 

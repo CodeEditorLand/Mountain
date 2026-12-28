@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Inserts or replaces the stored definition for a run-ID.
 	pub fn Insert(&self, id:u64, definition:Value) {
 		let _ = self.ActiveExecutions.insert(id, definition);
@@ -13,7 +12,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Inserts or replaces the stored definition for a run-ID.
 	///
 	/// # Reactor mode
@@ -34,7 +32,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

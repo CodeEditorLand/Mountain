@@ -11,7 +11,6 @@ use crate::Environment::TestProvider::{
 
 /// Typed commands accepted by the test-provider reactor.
 pub enum Command {
-
 	/// Inserts or replaces a registered test controller.
 	InsertController {
 		/// Controller identifier key.

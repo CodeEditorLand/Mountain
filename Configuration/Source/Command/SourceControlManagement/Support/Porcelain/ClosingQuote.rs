@@ -15,7 +15,6 @@
 pub(in crate::Command::SourceControlManagement) fn Fn(
 	Quoted:&str,
 ) -> Option<usize> {
-
 	let mut Escaped = false;
 
 	for (Index, Char) in Quoted.char_indices().skip(1) {

@@ -9,7 +9,6 @@
 /// missing, is not an array, has a malformed row, names a duplicate wire, or
 /// declares no row.
 pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
-
 	let Array = match Constant(Source)? {
 		syn::Expr::Reference(Each) => {
 			match &*Each.expr {
@@ -111,5 +110,4 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::Struct>, String> {
 use bbtree::unsync::BBTreeSet;
 
 use super::Constant::Fn as Constant;
-
 use crate::Track::Model::Provider;

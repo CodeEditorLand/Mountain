@@ -6,7 +6,6 @@
 pub(crate) fn Fn(
 	Entry:&Value,
 ) -> Option<(Value, Option<Vec<MarkerDataDTO>>, bool)> {
-
 	let (URIValue, MarkersValue, Truncated) = match Entry {
 		Value::Array(Parts) => {
 			let Markers = Parts.get(1).cloned().unwrap_or(Value::Null);
@@ -35,9 +34,7 @@ pub(crate) fn Fn(
 					.or_else(|| Map.get("resource"))
 					.or_else(|| Map.get("uriComponents"))
 					.cloned()?,
-
 				Markers,
-
 				Truncated,
 			)
 		},
@@ -47,7 +44,6 @@ pub(crate) fn Fn(
 
 	Some((
 		URIValue,
-
 		match MarkersValue {
 			Value::Null => None,
 
@@ -56,14 +52,12 @@ pub(crate) fn Fn(
 
 				for Item in Items {
 					match serde_json::from_value::<MarkerDataDTO>(Item.clone())
-
 					{
 						Ok(Marker) => Markers.push(Marker),
 
 						Err(Error) => {
 							dev_log!(
 								"extensions",
-
 								"warn: [DiagnosticProvider] skipping malformed \
 							 marker: {}",
 								Error
@@ -78,7 +72,6 @@ pub(crate) fn Fn(
 			_ => {
 				dev_log!(
 					"extensions",
-
 					"warn: [DiagnosticProvider] skipping diagnostic entry with \
 				 non-array markers"
 				);
@@ -86,15 +79,11 @@ pub(crate) fn Fn(
 				return None;
 			},
 		},
-
 		Truncated,
 	))
 }
 
 use serde_json::Value;
-
-use crate::{
-	dev_log,
-};
-
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+
+use crate::dev_log;

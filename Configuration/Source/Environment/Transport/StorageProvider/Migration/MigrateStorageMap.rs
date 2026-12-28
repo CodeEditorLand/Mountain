@@ -4,12 +4,10 @@
 /// changed (so the caller can queue a write). Version 0/1 maps gain the
 /// version marker and large plain values are compressed.
 pub(crate) fn Fn(Map:&BBTreeMap<String, Value>) -> bool {
-
 	if Map
 		.read(SchemaVersionField, |_, Value| Value.as_u64())
 		.flatten()
 		.unwrap_or(0)
-
 		>= CurrentSchemaVersion
 	{
 		return false;
@@ -57,24 +55,17 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::{
@@ -86,5 +77,4 @@ use super::super::{
 	},
 	Validation::IsReservedKey::Fn as IsReservedKey,
 };
-
 use crate::dev_log;

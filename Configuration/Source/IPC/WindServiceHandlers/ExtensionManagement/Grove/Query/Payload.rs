@@ -13,7 +13,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Arguments:&[Value],
 ) -> Option<Value> {
-
 	match Arguments.first()? {
 		Value::String(Text) => serde_json::from_str(Text).ok(),
 

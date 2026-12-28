@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetMementoValue: SetMementoValue
 
 impl Struct {
-
 	/// Default-mode synchronous core: writes the map and records the scoped
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]

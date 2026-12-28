@@ -3,7 +3,6 @@
 /// Derives a stable `u32` provider handle from a provider identifier using the
 /// same wrapping x31 byte fold as the typed auth/task handlers.
 pub(super) fn Fn(Identifier:&str) -> u32 {
-
 	Identifier
 		.as_bytes()
 		.iter()

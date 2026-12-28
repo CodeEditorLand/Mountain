@@ -31,7 +31,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	// Handles are opaque values: stock VS Code mints UUID strings for webview
 	// panels, while older callers send a numeric timestamp. Coercing a string
 	// through `Numbered` would collapse every UUID panel to handle `0` and the
@@ -47,15 +46,12 @@ pub fn Fn(
 
 	match crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://webview/set-html",
-
 		json!({ "handle": Handle, "html": super::super::super::Parameters::Text::Fn(&Params, "html", 1) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -63,9 +59,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("webview.setHtml: {}", Error),
 			)
 		},
@@ -73,9 +67,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

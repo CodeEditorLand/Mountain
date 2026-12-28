@@ -2,7 +2,6 @@
 
 /// Projects one inspected result into the scope object the workbench reads.
 pub(super) fn Fn(Result:&Configuration::DTO::InspectResult::Struct) -> Value {
-
 	json!({
 		"defaultValue": Result.DefaultValue,
 		"memoryValue": Result.MemoryValue,
@@ -23,7 +22,6 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

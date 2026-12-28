@@ -16,21 +16,15 @@ pub(crate) async fn Fn(
 
 	is_redoing:bool,
 ) {
-
 	dev_log!("model", "[DocumentProvider] Notifying ModelChanged for: {}", uri);
 
 	let payload = json!([
 		json!({ "$mid": 1, "external": uri.to_string() }),
-
 		ModelChangedEventData::Fn(
 			new_version,
-
 			changes,
-
 			is_dirty,
-
 			is_undoing,
-
 			is_redoing,
 		)
 	]);
@@ -42,9 +36,7 @@ pub(crate) async fn Fn(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
-
 		"$acceptModelChanged".to_string(),
-
 		payload,
 	)
 	.await
@@ -52,11 +44,9 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to send $acceptModelChanged \
 				 for {}: {}",
 				uri,
-
 				error
 			);
 		},
@@ -72,11 +62,8 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::dev_log;
-
 use super::ModelChangedEventData;

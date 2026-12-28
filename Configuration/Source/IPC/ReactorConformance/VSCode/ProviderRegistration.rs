@@ -49,13 +49,11 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::ProviderRegistration` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::ProviderRegistration";
 
 	#[cfg(feature = "ReactorExtensionState")]
 	{
 		use serde_json::{Value, json};
-
 		use Common::LanguageFeature::DTO::ProviderType;
 
 		use crate::{
@@ -65,7 +63,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::ProviderRegistration::Registry";
@@ -82,13 +79,9 @@ pub fn Fn() -> Suite {
 		 -> ProviderRegistrationDTO {
 			ProviderRegistrationDTO::New(
 				Handle,
-
 				Type,
-
 				Selector,
-
 				"cocoon-main".to_string(),
-
 				json!("test.extension"),
 			)
 			.expect("sidecar identifier within limit")
@@ -110,11 +103,8 @@ pub fn Fn() -> Suite {
 		// providers for any handle or language.
 		Checks.push(Verify(
 			"empty-registry-has-no-providers",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ProviderRegistrationState::default();
 
@@ -136,11 +126,8 @@ pub fn Fn() -> Suite {
 		// keeps its handle, type, sidecar, extension id and no options.
 		Checks.push(Verify(
 			"registers-providers-by-handle",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ProviderRegistrationState::default();
 
@@ -148,12 +135,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							1,
-
 							Provider(
 								1,
-
 								ProviderType::Enum::Hover,
-
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -162,12 +146,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							2,
-
 							Provider(
 								2,
-
 								ProviderType::Enum::Definition,
-
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -176,12 +157,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							3,
-
 							Provider(
 								3,
-
 								ProviderType::Enum::DocumentSymbol,
-
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -207,7 +185,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						First.Selector,
-
 						json!([{ "language": "typescript" }])
 					);
 
@@ -215,7 +192,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						First.ExtensionIdentifier,
-
 						json!("test.extension")
 					);
 
@@ -236,11 +212,8 @@ pub fn Fn() -> Suite {
 		// previous provider.
 		Checks.push(Verify(
 			"unregister-removes-only-that-handle",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ProviderRegistrationState::default();
 
@@ -248,12 +221,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							1,
-
 							Provider(
 								1,
-
 								ProviderType::Enum::Hover,
-
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -262,12 +232,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							2,
-
 							Provider(
 								2,
-
 								ProviderType::Enum::Definition,
-
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -287,7 +254,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("rust")),
-
 						vec![2]
 					);
 
@@ -315,11 +281,8 @@ pub fn Fn() -> Suite {
 		// therefore yields one provider carrying the newer type and selector.
 		Checks.push(Verify(
 			"re-registering-handle-replaces-provider",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ProviderRegistrationState::default();
 
@@ -327,12 +290,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							1,
-
 							Provider(
 								1,
-
 								ProviderType::Enum::Hover,
-
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -341,12 +301,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							1,
-
 							Provider(
 								1,
-
 								ProviderType::Enum::Definition,
-
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -365,13 +322,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Replaced.ProviderType,
-
 						ProviderType::Enum::Definition
 					);
 
 					assert_eq!(
 						Replaced.Selector,
-
 						json!([{ "language": "rust" }])
 					);
 
@@ -381,7 +336,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("rust")),
-
 						vec![1]
 					);
 				});
@@ -401,11 +355,8 @@ pub fn Fn() -> Suite {
 		// language and mismatching languages excluded.
 		Checks.push(Verify(
 			"providers-for-language-filter-by-selector-language",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ProviderRegistrationState::default();
 
@@ -413,12 +364,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							1,
-
 							Provider(
 								1,
-
 								ProviderType::Enum::Hover,
-
 								json!([{ "language": "typescript" }]),
 							),
 						)
@@ -427,12 +375,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							2,
-
 							Provider(
 								2,
-
 								ProviderType::Enum::Definition,
-
 								json!([{ "language": "rust" }]),
 							),
 						)
@@ -441,12 +386,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							3,
-
 							Provider(
 								3,
-
 								ProviderType::Enum::DocumentSymbol,
-
 								json!([{ "language": ["rust", "go"] }]),
 							),
 						)
@@ -455,12 +397,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							4,
-
 							Provider(
 								4,
-
 								ProviderType::Enum::Completion,
-
 								json!("typescript"),
 							),
 						)
@@ -469,12 +408,9 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterProvider(
 							5,
-
 							Provider(
 								5,
-
 								ProviderType::Enum::CodeLens,
-
 								json!({ "language": "*" }),
 							),
 						)
@@ -482,31 +418,26 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("typescript")),
-
 						vec![1, 4, 5]
 					);
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("rust")),
-
 						vec![2, 3, 5]
 					);
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("go")),
-
 						vec![3, 5]
 					);
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("python")),
-
 						vec![5]
 					);
 
 					assert_eq!(
 						Handles(State.GetProvidersForLanguage("missing")),
-
 						vec![5]
 					);
 				});
@@ -520,11 +451,8 @@ pub fn Fn() -> Suite {
 		// matches when any entry accepts the document).
 		Checks.push(Verify(
 			"language-only-selectors-match-by-language",
-
 			Selector,
-
 			Family,
-
 			|| {
 				let URI = "file:///testbed/file.fb";
 
@@ -547,9 +475,7 @@ pub fn Fn() -> Suite {
 
 				let Object = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!({ "language": "farboo" }),
 				);
 
@@ -559,9 +485,7 @@ pub fn Fn() -> Suite {
 
 				let Any = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!([{ "language": "*" }]),
 				);
 
@@ -580,19 +504,14 @@ pub fn Fn() -> Suite {
 		// constraint must hold for a filter to accept the document.
 		Checks.push(Verify(
 			"scheme-and-pattern-constraints-must-all-hold",
-
 			Selector,
-
 			Family,
-
 			|| {
 				let File = "file:///testbed/file.fb";
 
 				let SchemeFile = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!([{ "language": "farboo", "scheme": "file" }]),
 				);
 
@@ -607,9 +526,7 @@ pub fn Fn() -> Suite {
 
 				let SchemeHTTP = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!({ "language": "farboo", "scheme": "http" }),
 				);
 
@@ -622,9 +539,7 @@ pub fn Fn() -> Suite {
 
 				let Pattern = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!({ "pattern": "**/*.fb" }),
 				);
 
@@ -634,9 +549,7 @@ pub fn Fn() -> Suite {
 
 				let PatternFile = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!([{ "pattern": "**/*.fb", "scheme": "file" }]),
 				);
 
@@ -646,9 +559,7 @@ pub fn Fn() -> Suite {
 
 				let GitJavaScript = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!({ "language": "javascript", "scheme": "git" }),
 				);
 
@@ -671,11 +582,8 @@ pub fn Fn() -> Suite {
 		// accepts it, including a wildcard string entry.
 		Checks.push(Verify(
 			"array-selector-matches-when-any-filter-accepts",
-
 			Selector,
-
 			Family,
-
 			|| {
 				let File = "file:///testbed/file.fb";
 
@@ -683,12 +591,9 @@ pub fn Fn() -> Suite {
 
 				let Mixed = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!([
 						json!({ "language": "farboo", "scheme": "file" }),
-
 						Fail
 					]),
 				);
@@ -700,9 +605,7 @@ pub fn Fn() -> Suite {
 				assert!(
 					!Provider(
 						1,
-
 						ProviderType::Enum::Hover,
-
 						json!([Fail, Fail])
 					)
 					.MatchesSelector(File, "farboo")
@@ -710,9 +613,7 @@ pub fn Fn() -> Suite {
 
 				let LanguageThenWildcard = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!(["farboo", "*"]),
 				);
 
@@ -722,9 +623,7 @@ pub fn Fn() -> Suite {
 
 				let WildcardThenLanguage = Provider(
 					1,
-
 					ProviderType::Enum::Hover,
-
 					json!(["*", "farboo"]),
 				);
 
@@ -741,16 +640,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::ProviderRegistration",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::ProviderRegistration::Registry/feature-off",
-
 				"VSCode::ProviderRegistration::Registry",
-
 				Family,
-
 				"ReactorExtensionState not compiled: no provider-registration reactor is available to exercise",
 			)],
 		)

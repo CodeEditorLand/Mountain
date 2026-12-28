@@ -16,7 +16,6 @@
 /// Line-start offsets are `[0]` for empty text and the byte after every `\n`.
 #[test]
 fn LineOffsets() {
-
 	assert_eq!(ComputeLineOffsets::Fn(""), vec![0]);
 
 	assert_eq!(ComputeLineOffsets::Fn("abc"), vec![0]);
@@ -33,7 +32,6 @@ fn LineOffsets() {
 /// a CRLF line ends before its `\r`.
 #[test]
 fn LfAndCrlfLineEnds() {
-
 	let Lf = "ab\ncd";
 
 	let LfOffsets = ComputeLineOffsets::Fn(Lf);
@@ -88,7 +86,6 @@ fn LfAndCrlfLineEnds() {
 /// A trailing CRLF produces an empty last line; a trailing lone `\r` is text.
 #[test]
 fn TrailingTerminators() {
-
 	let Crlf = "a\r\n";
 
 	let Offsets = ComputeLineOffsets::Fn(Crlf);
@@ -117,7 +114,6 @@ fn TrailingTerminators() {
 /// Columns are UTF-16 code units while the returned offsets are UTF-8 bytes.
 #[test]
 fn UTF16ColumnsToByteOffsets() {
-
 	let Source = "😀x\r\nz";
 
 	let Offsets = ComputeLineOffsets::Fn(Source);

@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl Struct {
-
 	/// Advance the lifecycle phase. Only advances forward - never backwards.
 	pub fn SetPhase(&self, NewPhase:Phase) {
 		let mut Guard = self.CurrentPhase.lock();
@@ -10,9 +9,7 @@ impl Struct {
 		if NewPhase > *Guard {
 			dev_log!(
 				"lifecycle",
-
 				"[LifecyclePhaseState] Phase advanced: {} → {}",
-
 				*Guard,
 				NewPhase
 			);
@@ -27,7 +24,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorLifecycle")]
 impl Struct {
-
 	/// Advance the lifecycle phase through the owning reactor. Only advances
 	/// forward - never backwards.
 	///
@@ -46,9 +42,7 @@ impl Struct {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

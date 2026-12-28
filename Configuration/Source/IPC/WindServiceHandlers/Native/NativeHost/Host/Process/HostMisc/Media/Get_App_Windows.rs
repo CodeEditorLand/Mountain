@@ -3,7 +3,6 @@
 /// `nativeHost:getAppWindows`: on Windows lists other applications' visible
 /// main windows; elsewhere the platform picker is the supported shape.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
 	let _ = Arguments;
 
 	#[cfg(windows)]

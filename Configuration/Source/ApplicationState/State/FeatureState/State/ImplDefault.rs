@@ -1,11 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ImplDefault: ImplDefault
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[FeatureState::State] Initializing default feature state..."
 		);
 
@@ -72,7 +70,6 @@ impl Default for Struct {
 use std::sync::{Arc, atomic::AtomicU64};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use crate::{

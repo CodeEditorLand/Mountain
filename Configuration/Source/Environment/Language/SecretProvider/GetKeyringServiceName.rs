@@ -6,12 +6,9 @@ pub(crate) fn Fn(
 
 	ExtensionIdentifier:&str,
 ) -> String {
-
 	format!(
 		"{}.{}",
-
 		Environment.ApplicationHandle.package_info().name,
-
 		ExtensionIdentifier
 	)
 }
@@ -21,13 +18,9 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use serde_json::{Value, json};
 
 use super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

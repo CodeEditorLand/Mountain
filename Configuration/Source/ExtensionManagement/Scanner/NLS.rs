@@ -33,7 +33,6 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 
 	Manifest:&mut Value,
 ) {
-
 	let Placeholders_Needed =
 		Hosted::ExtensionManifest::ContainsPlaceholders(Manifest);
 
@@ -41,11 +40,8 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 
 	let Plan = Common::Localization::Resolver::Plan_Extension_Bundles(
 		Directory,
-
 		ExtensionPath,
-
 		Builtin,
-
 		&Locales,
 	);
 
@@ -74,11 +70,8 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 		Some(NLS) => {
 			dev_log!(
 				"nls",
-
 				"[LandFix:NLS] loaded {} keys for {}",
-
 				NLS.len(),
-
 				ExtensionPath.display()
 			);
 
@@ -89,13 +82,9 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 
 			dev_log!(
 				"nls",
-
 				"[LandFix:NLS] {} → {} replaced, {} unresolved placeholders",
-
 				ExtensionPath.display(),
-
 				Replaced,
-
 				Unresolved
 			);
 		},
@@ -104,17 +93,13 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 			if Placeholders_Needed {
 				dev_log!(
 					"nls",
-
 					"[LandFix:NLS] no bundle for {}",
-
 					ExtensionPath.display()
 				);
 			} else {
 				dev_log!(
 					"nls",
-
 					"[LandFix:NLS] {} has no placeholders, no bundle needed",
-
 					ExtensionPath.display()
 				);
 			}
@@ -124,7 +109,6 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 
 /// Collect the raw host locale candidates in precedence order.
 fn Preferred_Locales() -> Vec<String> {
-
 	let mut Candidates:Vec<String> = Vec::new();
 
 	if let Some(Locale) = crate::CLI::LaunchOverrides::Get().Locale.as_deref() {
@@ -154,7 +138,6 @@ async fn Read_Bundle(
 
 	Path:&PathBuf,
 ) -> Option<Map<String, Value>> {
-
 	let Content = match RunTime.Run(ReadFile(Path.clone())).await {
 		Ok(Bytes) => Bytes,
 
@@ -169,11 +152,8 @@ async fn Read_Bundle(
 		Err(Error) => {
 			dev_log!(
 				"nls",
-
 				"warn: [LandFix:NLS] failed to parse {}: {}",
-
 				Path.display(),
-
 				Error
 			);
 
@@ -190,7 +170,6 @@ use Common::{
 	Effect::RunTime::Trait as _,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

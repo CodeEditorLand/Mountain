@@ -18,7 +18,6 @@
 
 /// Matches one path segment against a glob pattern.
 pub(crate) fn Fn(Pattern:&str, Segment:&str) -> bool {
-
 	Hosted::Glob::Match_Escaped::Fn(Pattern, Segment)
 }
 

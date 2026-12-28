@@ -23,7 +23,6 @@
 pub async fn mountain_discover_services(
 	app_handle:tauri::AppHandle,
 ) -> Result<Vec<ServiceInfo>, String> {
-
 	dev_log!("lifecycle", "Tauri command: discover_services");
 
 	match app_handle.try_state::<Reporter>() {

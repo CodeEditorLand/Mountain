@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::New: New
 
 impl Struct {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -20,7 +19,6 @@ impl Struct {
 		if ZoomLevel < MinZoomLevel || ZoomLevel > MaxZoomLevel {
 			return Err(format!(
 				"Zoom level must be between {} and {}, got {}",
-
 				MinZoomLevel, MaxZoomLevel, ZoomLevel
 			));
 		}

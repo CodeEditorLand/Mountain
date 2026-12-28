@@ -6,7 +6,6 @@
 /// `fullReferenceName`, `userDescription`, `toolReferenceName`,
 /// `legacyToolReferenceFullNames` and `source`).
 pub(in super::super::super) fn Fn(Entry:&Value) -> Option<Value> {
-
 	let ID = Entry
 		.get("id")
 		.or_else(|| Entry.get("name"))
@@ -46,9 +45,7 @@ pub(in super::super::super) fn Fn(Entry:&Value) -> Option<Value> {
 
 	if let Some(Object) = Source.as_object_mut() {
 		if Object.get("type").and_then(Value::as_str) == Some("extension")
-
 			&& !Object.contains_key("extensionId")
-
 		{
 			Object.insert("extensionId".to_string(), json!({ "value": "" }));
 		}

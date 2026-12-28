@@ -43,7 +43,6 @@ pub(super) fn URIOf(
 
 	FileLocation:super::super::ProblemMatchers::FileLocation::Enum,
 ) -> Option<String> {
-
 	let Text = File.trim();
 
 	if Text.is_empty() {
@@ -103,7 +102,6 @@ pub(super) fn Entries(
 
 	IsOpen:&dyn Fn(&str) -> bool,
 ) -> Vec<(String, Value)> {
-
 	let mut Owners:BBTreeMap<String, BBTreeMap<String, Vec<Value>>> =
 		BBTreeMap::new();
 
@@ -112,7 +110,6 @@ pub(super) fn Entries(
 
 	for Problem in Problems {
 		let Some(URI) = URIOf(BaseDir, &Problem.File, Problem.FileLocation)
-
 		else {
 			continue;
 		};
@@ -135,7 +132,6 @@ pub(super) fn Entries(
 			.entry(URI.clone())
 			.or_default()
 			.insert(Key)
-
 		{
 			continue;
 		}
@@ -153,7 +149,6 @@ pub(super) fn Entries(
 		.map(|(Owner, ByURI)| {
 			(
 				Owner,
-
 				Value::Array({
 					let Eliminated:Vec<Value> = ByURI
 						.into_iter()
@@ -184,7 +179,6 @@ pub(super) fn Removal(
 
 	IsOpen:&dyn Fn(&str) -> bool,
 ) -> Option<(String, Value)> {
-
 	let mut URIs:BBTreeSet<String> = BBTreeSet::new();
 
 	for Problem in Removed {
@@ -213,14 +207,12 @@ pub(super) fn Removal(
 
 	Some((
 		Owner.to_string(),
-
 		Value::Array(URIs.into_iter().map(|URI| json!([URI, []])).collect()),
 	))
 }
 
 /// Converts one problem marker to the `MarkerDataDTO` JSON shape.
 fn MarkerOf(Problem:&super::super::ProblemMatchers::Problem::Struct) -> Value {
-
 	json!({
 		"code": Problem.Code,
 		"endColumn": Problem.EndColumn,
@@ -321,7 +313,6 @@ mod Test {
 		assert_eq!(
 			Entries(None, &OpenOnly, &Affected, &|Candidate| Candidate == URI,)
 				.len(),
-
 			1
 		);
 
@@ -343,9 +334,7 @@ mod Test {
 
 		let Relative = URIOf(
 			Some(&Workspace),
-
 			"src/main.rs",
-
 			super::super::super::ProblemMatchers::FileLocation::Enum::Relative,
 		)
 		.expect("relative path resolves");
@@ -361,9 +350,7 @@ mod Test {
 
 		let Absolute = URIOf(
 			Some(&Workspace),
-
 			&Other.to_string_lossy(),
-
 			super::super::super::ProblemMatchers::FileLocation::Enum::Absolute,
 		)
 		.expect("absolute path resolves");
@@ -407,5 +394,4 @@ mod Test {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::{Value, json};

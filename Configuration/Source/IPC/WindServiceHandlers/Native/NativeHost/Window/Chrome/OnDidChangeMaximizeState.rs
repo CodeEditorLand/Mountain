@@ -25,14 +25,11 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		"sky://window/maximize-changed",
-
 		&Payload,
 	);
 
@@ -44,5 +41,4 @@ pub fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

@@ -36,7 +36,6 @@ use super::Check::Fn as Verify;
 
 /// Builds the `VSCode::TextPositions` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::TextPositions";
 
 	let mut Checks:Vec<Check> = Vec::new();
@@ -47,11 +46,8 @@ pub fn Fn() -> Suite {
 	// byte equivalent of the same line starts.
 	Checks.push(Verify(
 		"line-starts-follow-lf-only",
-
 		"VSCode::TextPositions::ComputeLineOffsets",
-
 		Family,
-
 		|| {
 			assert_eq!(ComputeLineOffsets(""), vec![0]);
 
@@ -79,11 +75,8 @@ pub fn Fn() -> Suite {
 	// used with the same clamped offsets.
 	Checks.push(Verify(
 		"crlf-line-text-excludes-carriage-return",
-
 		"VSCode::TextPositions::LinePosToOffset",
-
 		Family,
-
 		|| {
 			let Lf = "ab\ncd";
 

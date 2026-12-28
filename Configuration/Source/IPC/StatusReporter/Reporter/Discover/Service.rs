@@ -30,20 +30,15 @@
 /// # Errors
 /// Never returns `Err`; the `Result` matches the periodic-loop call shape.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
-
 	dev_log!("lifecycle", "Starting service discovery");
 
 	let mut Services = Vec::new();
 
 	let Core = vec![
 		("EditorService", "1.0.0", ServiceStatus::Running),
-
 		("ExtensionHostService", "1.0.0", ServiceStatus::Running),
-
 		("ConfigurationService", "1.0.0", ServiceStatus::Running),
-
 		("FileService", "1.0.0", ServiceStatus::Running),
-
 		("StorageService", "1.0.0", ServiceStatus::Running),
 	];
 
@@ -103,9 +98,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[StatusReporter] Service discovery completed: {} services found",
-
 		Services.len()
 	);
 
@@ -114,14 +107,12 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 		.Environment
 		.ApplicationHandle
 		.emit("mountain_service_discovery", &Services)
-
 	{
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [StatusReporter] Failed to emit service discovery \
 				 event: {}",
 				Error

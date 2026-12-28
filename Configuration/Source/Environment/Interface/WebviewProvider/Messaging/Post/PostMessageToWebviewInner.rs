@@ -8,12 +8,9 @@ pub(crate) async fn Fn(
 
 	message:Value,
 ) -> Result<bool, Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Posting message to Webview: {}",
-
 		handle
 	);
 
@@ -39,7 +36,6 @@ pub(crate) async fn Fn(
 
 				Object.insert(
 					"handle".to_string(),
-
 					serde_json::json!(handle.clone()),
 				);
 
@@ -49,14 +45,12 @@ pub(crate) async fn Fn(
 			webview_window
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewPostMessage.AsStr(),
-
 					Payload,
 				)
 				.map_err(|error| {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to post message to Webview: {}",
-
 							error
 						),
 					}
@@ -64,18 +58,16 @@ pub(crate) async fn Fn(
 
 			dev_log!(
 				"extensions",
-
 				"[WebviewProvider] Message sent successfully to Webview: {}",
-
 				handle
 			);
 
-			let Now = super::super::super::Runtime::Hosted::Time::Now_Millis::Fn();
+			let Now =
+				super::super::super::Runtime::Hosted::Time::Now_Millis::Fn();
 
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
 				&handle,
-
 				|State| {
 					State.Performance.MessagesPosted =
 						State.Performance.MessagesPosted.saturating_add(1);
@@ -103,9 +95,7 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"extensions",
-
 				"warn: [WebviewProvider] Webview not found for message: {}",
-
 				handle
 			);
 
@@ -117,13 +107,9 @@ pub(crate) async fn Fn(
 use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tauri::{Emitter, Listener, Manager};
 
 use super::{
@@ -133,5 +119,4 @@ use super::{
 	},
 	SplitWebviewMessage::Fn as SplitWebviewMessage,
 };
-
 use crate::dev_log;

@@ -6,16 +6,13 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeMap;
 
 use super::{
 	RegistryCommand::RegistryCommand,
 	RegistrySnapshot::RegistrySnapshot,
 };
-
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 	DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
 	DebugConfigurationProviderRegistration::Struct as DebugConfigurationProviderRegistration,
@@ -29,7 +26,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// `Arc<RegistrySnapshot>` before replying, so readers observe whole-value
 /// snapshots without a mutex.
 pub struct RegistryReactor {
-
 	/// Latest debug configuration provider per debug type.
 	DebugConfigurationProviders:
 		BBTreeMap<String, DebugConfigurationProviderRegistration>,
@@ -53,7 +49,6 @@ pub struct RegistryReactor {
 }
 
 impl RegistryReactor {
-
 	/// Creates a reactor owning the state in `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
@@ -105,7 +100,6 @@ impl RegistryReactor {
 }
 
 impl Reactor for RegistryReactor {
-
 	type Command = RegistryCommand;
 
 	type Event = ();
@@ -169,7 +163,6 @@ impl Reactor for RegistryReactor {
 			} => {
 				let Some(mut Registration) =
 					self.DebugConfigurationProviders.get(&debug_type).cloned()
-
 				else {
 					let _ = reply.send(Err(format!(
 						"debug configuration provider not registered for \
@@ -195,7 +188,6 @@ impl Reactor for RegistryReactor {
 					.DebugConfigurationProviderLists
 					.get(&debug_type)
 					.cloned()
-
 				{
 					let mut Updated = false;
 
@@ -246,7 +238,6 @@ impl Reactor for RegistryReactor {
 
 					if let Some(mut Providers) =
 						self.DebugConfigurationProviderLists.get(&Key).cloned()
-
 					{
 						Providers.retain(|Provider| {
 							Provider.ProviderHandle != handle
@@ -277,7 +268,6 @@ impl Reactor for RegistryReactor {
 			} => {
 				self.DebugAdapterDescriptorFactories.insert(
 					debug_type,
-
 					DebugAdapterDescriptorFactoryRegistration {
 						FactoryHandle:factory_handle,
 

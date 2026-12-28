@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::AppendField: AppendField
 
 impl Legacy {
-
 	/// Appends `Item` to the array field `Field` of the object stored under
 	/// `Key`, creating the entry, object and array as needed.
 	pub fn AppendField(&self, Key:&str, Field:&str, Item:Value) {

@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::UnregisterCanonicalURIProvider: leaf
 
 impl MountainEnvironment {
-
 	/// Removes the canonical-URI provider registered under `ProviderHandle`
 	/// from `MainThread.Services.CanonicalURIProviders`.
 	pub(crate) fn UnregisterCanonicalURIProvider(
@@ -16,7 +15,6 @@ impl MountainEnvironment {
 				.MainThread
 				.Services
 				.CanonicalURIProviders,
-
 			ProviderHandle,
 		)
 	}

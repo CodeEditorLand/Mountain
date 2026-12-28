@@ -20,7 +20,6 @@
 /// Returns `Err(String)` when the path argument is missing or
 /// canonicalization fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let Path = extract_path_from_arg(Arguments.get(0).ok_or("Missing path")?)?;
 
 	let Canonical = {
@@ -28,7 +27,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		Hosted::Execution::Spawn::Blocking(
 			Hosted::Execution::Lane::Enum::Normal,
-
 			move || {
 				Hosted::File::Canonical::Resolve(std::path::Path::new(
 					&Blocking_Path,

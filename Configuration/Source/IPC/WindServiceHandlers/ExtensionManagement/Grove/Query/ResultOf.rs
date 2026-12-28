@@ -17,7 +17,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 
 	Error:Option<String>,
 ) -> Value {
-
 	json!({
 		"error": Error,
 		"service_id": Service_ID,
@@ -27,4 +26,3 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 }
 
 use serde_json::{Value, json};
-

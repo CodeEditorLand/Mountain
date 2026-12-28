@@ -4,7 +4,6 @@
 /// encoding.
 #[test]
 fn numeric_run_keys_and_state_numbers() {
-
 	assert_eq!(TestRunKey(7), "test-run-7");
 
 	assert_eq!(TestRunStatusNumber(&TestRunStatus::Enum::Queued), 1);
@@ -28,7 +27,6 @@ fn numeric_run_keys_and_state_numbers() {
 /// legacy Mountain aliases normalize to the same text.
 #[test]
 fn upstream_test_and_profile_ids_normalize() {
-
 	let Ext = json!({
 		"extId": "controller\u{0000}suite\u{0000}case",
 		"label": "case",
@@ -36,7 +34,6 @@ fn upstream_test_and_profile_ids_normalize() {
 
 	assert_eq!(
 		TestIDOf(&Ext, "fallback"),
-
 		"controller\u{0000}suite\u{0000}case"
 	);
 
@@ -44,7 +41,6 @@ fn upstream_test_and_profile_ids_normalize() {
 
 	assert_eq!(
 		TestIDOf(&json!({ "TestIdentifier": "provider-case" }), "fallback"),
-
 		"provider-case"
 	);
 
@@ -52,7 +48,6 @@ fn upstream_test_and_profile_ids_normalize() {
 
 	assert_eq!(
 		TestIDOf(&json!({ "testId": "update-case" }), "fallback"),
-
 		"update-case"
 	);
 
@@ -72,11 +67,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -94,7 +86,6 @@ use super::{
 	TestRunStatus,
 	*,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

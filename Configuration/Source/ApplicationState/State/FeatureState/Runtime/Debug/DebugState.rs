@@ -5,7 +5,6 @@
 #[cfg(not(feature = "ReactorDebug"))]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Debug configuration providers organized by debug type.
 	pub DebugConfigurationProviders:
 		Arc<BBTreeMap<String, DebugConfigurationProviderRegistration>>,
@@ -21,13 +20,9 @@ pub struct Struct {
 		Mutex<
 			bbtree::unsync::BBTreeMap<
 				u64,
-
 				tokio::sync::oneshot::Sender<serde_json::Value>,
-
 			>,
-
 		>,
-
 	>,
 
 	/// Monotonic DAP request sequence counter.
@@ -92,7 +87,6 @@ pub struct Struct {
 #[cfg(feature = "ReactorDebug")]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Handle to the session/breakpoint/console reactor.
 	pub Sessions:super::Reactor::SessionHandle::Handle,
 
@@ -191,7 +185,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

@@ -26,7 +26,6 @@
 /// `userLocal`, `workspace` and `folders` layers so `inspect` and
 /// resource-scoped reads see the real scope of a value.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
-
 	let Merged =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
@@ -62,7 +61,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 				crate::VSCode::base::common::uri::URI::file::Fn(
 					Root.to_string_lossy().into_owned(),
 				),
-
 				Settings,
 			))
 		})
@@ -72,7 +70,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 }
 
 use serde_json::Value;
-
 use tauri::Manager;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

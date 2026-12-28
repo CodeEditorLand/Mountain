@@ -46,7 +46,6 @@
 /// Output channels state containing channels by ID.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Output channels organized by ID.
 	///
 	/// Default mode: shared map mutated in place. `ReactorOutput`: handle to

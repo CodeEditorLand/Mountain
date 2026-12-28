@@ -4,7 +4,6 @@
 /// `ExtHostChatAgents2` cached `provide*` promise is cleared and the
 /// extension-facing `onDidChange*` event fires.
 pub(in super::super) async fn Fn(Type:&str) {
-
 	let Method = match Type {
 		"agent" => "ExtHostChatAgents2$onDidChangeCustomAgents",
 
@@ -32,9 +31,7 @@ pub(in super::super) async fn Fn(Type:&str) {
 	{
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			Method.to_string(),
-
 			Value::Null,
 		)
 		.await
@@ -44,9 +41,7 @@ pub(in super::super) async fn Fn(Type:&str) {
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			},

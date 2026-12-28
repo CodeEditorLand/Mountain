@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Remove: Remove
 
 impl Struct {
-
 	/// Removes a document by its URI.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Remove(&self, uri:&str) {

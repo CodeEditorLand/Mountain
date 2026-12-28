@@ -6,7 +6,6 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as Document
 
 /// Typed commands accepted by the open-document reactor.
 pub enum Command {
-
 	/// Inserts a new document or replaces the document stored at `uri`.
 	AddOrUpdate {
 		/// Document key in the open-document map.

@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::unsync::BBTreeSet;
 
 use super::Command::Command;
@@ -19,7 +18,6 @@ use super::Command::Command;
 /// before replying, so readers observe immutable snapshots and never block on a
 /// mutex.
 pub struct WorkingCopyReactor {
-
 	/// The dirty-URI set owned by this actor.
 	DirtyURIs:BBTreeSet<String>,
 
@@ -28,7 +26,6 @@ pub struct WorkingCopyReactor {
 }
 
 impl WorkingCopyReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -46,7 +43,6 @@ impl WorkingCopyReactor {
 }
 
 impl Reactor for WorkingCopyReactor {
-
 	type Command = Command;
 
 	type Event = ();

@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	Value_:&Value,
 ) -> String {
-
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 

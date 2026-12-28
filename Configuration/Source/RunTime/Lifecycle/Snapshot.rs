@@ -13,7 +13,6 @@
 /// Immutable view of one lifecycle machine.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
-
 	/// Flow the machine owns.
 	pub Flow:Flow,
 

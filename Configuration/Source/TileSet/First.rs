@@ -4,15 +4,12 @@
 /// manual -> RPC family -> Override -> Generated, or `None`.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
-
 	if Contains::Fn::<crate::TileSet::Manual::Struct>(Surface) {
 		return Some(Layer::Manual);
 	}
 
 	if Contains::Fn::<crate::TileSet::RPC::Struct>(Surface)
-
 		|| Surface.starts_with(crate::RPC::Generated::Family::PREFIX::Const)
-
 	{
 		return Some(Layer::RPC);
 	}

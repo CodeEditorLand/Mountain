@@ -29,14 +29,10 @@ pub(crate) async fn Fn(
 
 	item_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
-
 	super::super::super::super::Hierarchy::Request::Fn(
 		Environment,
-
 		ProviderType::Enum::TypeHierarchy,
-
 		&item_dto,
-
 		"$provideTypeHierarchySupertypes",
 	)
 	.await
@@ -46,5 +42,4 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;

@@ -9,7 +9,6 @@
 //! - Stores the handle only; no event is emitted.
 
 impl Struct {
-
 	/// Creates a new `TauriRendererEmitter` wrapping the given `AppHandle`.
 	pub fn New(Handle:AppHandle) -> Self { Self { Handle } }
 }

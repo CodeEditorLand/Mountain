@@ -36,7 +36,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Languages.GetAll" => {
 			effect!(run_time, {
@@ -84,7 +83,6 @@ pub fn Fn<R:Runtime>(
 
 								seed.insert(
 									"extensions".to_string(),
-
 									json!([]),
 								);
 
@@ -92,7 +90,6 @@ pub fn Fn<R:Runtime>(
 
 								seed.insert(
 									"filenamePatterns".to_string(),
-
 									json!([]),
 								);
 
@@ -100,7 +97,6 @@ pub fn Fn<R:Runtime>(
 
 								seed.insert(
 									"configuration".to_string(),
-
 									Value::Null,
 								);
 
@@ -113,9 +109,7 @@ pub fn Fn<R:Runtime>(
 							 incoming:&Value| {
 								let incoming_arr = M!(Let_Some(
 									incoming.get(key).and_then(Value::as_array),
-
 									incoming_arr,
-
 									{
 										return;
 									}
@@ -131,7 +125,6 @@ pub fn Fn<R:Runtime>(
 											if !bucket_arr
 												.iter()
 												.any(|e| e == v)
-
 											{
 												bucket_arr.push(v.clone());
 											}
@@ -156,13 +149,11 @@ pub fn Fn<R:Runtime>(
 							|> Key("configuration")
 							|> Map(Value::is_null)
 							|> Or(true))
-
 						{
 							match M!(Entry |> Key("configuration")) {
 								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),
-
 										cfg.clone(),
 									);
 								},
@@ -178,9 +169,7 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"ipc",
-
 					"[Languages.GetAll] returning {} languages",
-
 					result.len()
 				);
 
@@ -228,7 +217,6 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.SetLanguageConfiguration(
 						LanguageID.clone(),
-
 						Configuration.clone(),
 					)
 					.await
@@ -367,9 +355,7 @@ pub fn Fn<R:Runtime>(
 use std::collections::HashMap;
 
 use Common::LanguageFeature::Registry::Trait as _;
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

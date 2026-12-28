@@ -12,7 +12,6 @@
 
 /// Normalises a selector value into the shape `ProviderLookup` matches.
 pub fn Fn(Raw:Value) -> Value {
-
 	match Raw {
 		Value::Null => json!("*"),
 

@@ -4,18 +4,14 @@
 /// the caller contract is absent.
 #[test]
 fn Fn() {
-
 	if !Root().join(crate::Protocol::Wire::Contract::Source::Const).exists() {
 		return;
 	}
 
 	let (MountainOnly, CallerOnly) = M!(Take_Ok(
 		crate::Protocol::Wire::Contract::Fn::Fn(&Root(), &Model().Provider),
-
 		Each,
-
 		Each,
-
 		{ panic!("the contract must be readable:\n{}", Each.join("\n")) }
 	));
 

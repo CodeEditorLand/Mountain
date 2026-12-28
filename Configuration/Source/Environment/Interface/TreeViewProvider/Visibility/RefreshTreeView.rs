@@ -24,19 +24,15 @@ pub(crate) async fn Fn(
 
 	items_to_refresh:Option<serde_json::Value>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Refreshing view '{}'",
-
 		view_identifier
 	);
 
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewRefresh.AsStr(),
-
 			json!({ "itemsToRefresh": items_to_refresh, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -47,9 +43,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

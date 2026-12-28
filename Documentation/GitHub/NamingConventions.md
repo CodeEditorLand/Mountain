@@ -71,10 +71,10 @@ interoperate:
 | Component                   | Language           | Naming Convention                  |
 | --------------------------- | ------------------ | ---------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Rust               | **PascalCase** (this convention)   |
-| [**Cocoon**][Cocoon] 🦋      | Node.js/TypeScript | **PascalCase**                     |
-| [**Wind**][Wind] 🍃          | TypeScript/React   | **PascalCase**                     |
-| [**Common**][Common] 🧑🏻‍🏭   | Rust (shared)      | **PascalCase**                     |
-| **[Vine][Vine] 🌿 gRPC**     | Protocol Buffers   | **PascalCase** services and fields |
+| [**Cocoon**][Cocoon] 🦋     | Node.js/TypeScript | **PascalCase**                     |
+| [**Wind**][Wind] 🍃         | TypeScript/React   | **PascalCase**                     |
+| [**Common**][Common] 🧑🏻‍🏭     | Rust (shared)      | **PascalCase**                     |
+| **[Vine][Vine] 🌿 gRPC**    | Protocol Buffers   | **PascalCase** services and fields |
 
 Using PascalCase across the components eliminates cognitive overhead during
 cross-language development and keeps gRPC contracts type-safe.
@@ -139,24 +139,24 @@ contracts use `GenericRequest`, `GenericResponse`, `GenericNotification` and
 
 ## Complete Naming Patterns 📏
 
-| Element Type            | Convention                  | Example                        | Notes                                                    |
-| ----------------------- | --------------------------- | ------------------------------ | -------------------------------------------------------- |
-| **Structs**             | PascalCase                  | `WorkSpaceFolderStateDTO`      | Leaf modules often name the type `Struct`                |
-| **Enums**               | PascalCase                  | `CommandHandler`               | Enum variants use PascalCase                             |
+| Element Type            | Convention                  | Example                        | Notes                                                  |
+| ----------------------- | --------------------------- | ------------------------------ | ------------------------------------------------------ |
+| **Structs**             | PascalCase                  | `WorkSpaceFolderStateDTO`      | Leaf modules often name the type `Struct`              |
+| **Enums**               | PascalCase                  | `CommandHandler`               | Enum variants use PascalCase                           |
 | **Traits**              | PascalCase                  | `ConfigurationProvider`        | Trait names match their [`Common`][Common] 🧑🏻‍🏭 contract |
-| **Functions**           | PascalCase                  | `GetConfigurationValue`        | Leaf modules expose `Fn`                                 |
-| **Methods**             | PascalCase                  | `CreateWorkSpace`              | Instance and associated methods                          |
-| **Modules**             | PascalCase                  | `ApplicationState`             | File and module names use PascalCase                     |
-| **Constants**           | PascalCase module + `Const` | `MaxRestartAttempts::Const`    | One constant per leaf module                             |
-| **Static Items**        | PascalCase                  | `CocoonState::Const`           | Static cells use `Const`                                 |
-| **Type Aliases**        | PascalCase                  | `CocoonClient`                 | Aliases and generic types                                |
-| **Generics**            | PascalCase                  | `TCapabilityProvider`          | Type parameters use a `T` prefix                         |
-| **Lifetimes**           | lowercase with `'` prefix   | `'a`, `'result`                | Standard Rust lifetime convention                        |
-| **Local Variables**     | PascalCase                  | `WorkSpaceIdentifier`          | Locals inside functions                                  |
-| **Function Parameters** | PascalCase                  | `ApplicationHandle: AppHandle` | Parameters use the same style                            |
-| **Fields**              | PascalCase                  | `ActiveDocuments`              | Struct fields, including DTOs                            |
-| **File Names**          | PascalCase                  | `ApplicationState.rs`          | Rust source files                                        |
-| **Wire JSON Fields**    | camelCase                   | `languageIdentifier`           | Via `serde(rename_all = "camelCase")`                    |
+| **Functions**           | PascalCase                  | `GetConfigurationValue`        | Leaf modules expose `Fn`                               |
+| **Methods**             | PascalCase                  | `CreateWorkSpace`              | Instance and associated methods                        |
+| **Modules**             | PascalCase                  | `ApplicationState`             | File and module names use PascalCase                   |
+| **Constants**           | PascalCase module + `Const` | `MaxRestartAttempts::Const`    | One constant per leaf module                           |
+| **Static Items**        | PascalCase                  | `CocoonState::Const`           | Static cells use `Const`                               |
+| **Type Aliases**        | PascalCase                  | `CocoonClient`                 | Aliases and generic types                              |
+| **Generics**            | PascalCase                  | `TCapabilityProvider`          | Type parameters use a `T` prefix                       |
+| **Lifetimes**           | lowercase with `'` prefix   | `'a`, `'result`                | Standard Rust lifetime convention                      |
+| **Local Variables**     | PascalCase                  | `WorkSpaceIdentifier`          | Locals inside functions                                |
+| **Function Parameters** | PascalCase                  | `ApplicationHandle: AppHandle` | Parameters use the same style                          |
+| **Fields**              | PascalCase                  | `ActiveDocuments`              | Struct fields, including DTOs                          |
+| **File Names**          | PascalCase                  | `ApplicationState.rs`          | Rust source files                                      |
+| **Wire JSON Fields**    | camelCase                   | `languageIdentifier`           | Via `serde(rename_all = "camelCase")`                  |
 
 ### Leaf Item Names 🍃
 

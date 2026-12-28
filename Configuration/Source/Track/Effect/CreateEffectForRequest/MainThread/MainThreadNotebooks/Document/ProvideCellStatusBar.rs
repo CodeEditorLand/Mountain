@@ -11,7 +11,6 @@ pub(in super::super) async fn Fn(
 
 	ViewType:&str,
 ) {
-
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
@@ -49,11 +48,8 @@ pub(in super::super) async fn Fn(
 		for Handle in &Handles {
 			let Ok(Answer) = ReverseRequest(
 				run_time,
-
 				"ExtHostNotebook$provideNotebookCellStatusBarItems",
-
 				json!([HandleValue(Handle), URI, Index]),
-
 				5000,
 			)
 			.await
@@ -67,9 +63,7 @@ pub(in super::super) async fn Fn(
 
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&run_time.Environment.ApplicationHandle,
-
 				SkyEvent::Enum::NotebookCellStatusBar.AsStr(),
-
 				json!({
 					"cacheId": Answer.get("cacheId").cloned().unwrap_or(Value::Null),
 					"index": Index,
@@ -83,7 +77,6 @@ pub(in super::super) async fn Fn(
 				.get("cacheId")
 				.cloned()
 				.filter(|CacheID| !CacheID.is_null())
-
 			{
 				#[cfg(feature = "ReactorBestEffort")]
 				{
@@ -101,10 +94,8 @@ pub(in super::super) async fn Fn(
 				{
 					match crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"ExtHostNotebook$releaseNotebookCellStatusBarItems"
 							.to_string(),
-
 						json!([CacheID]),
 					)
 					.await
@@ -114,9 +105,7 @@ pub(in super::super) async fn Fn(
 						Err(Error) => {
 							crate::dev_log!(
 								"ipc",
-
 								"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 								Error
 							);
 						},
@@ -130,13 +119,10 @@ pub(in super::super) async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use Common::IPC::SkyEvent;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	ReverseRequest::Fn as ReverseRequest,

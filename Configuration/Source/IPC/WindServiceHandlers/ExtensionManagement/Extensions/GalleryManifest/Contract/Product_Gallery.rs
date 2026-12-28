@@ -2,9 +2,7 @@
 
 /// The `extensionsGallery` object from the application root's `product.json`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn()
-
 -> Option<Value> {
-
 	let Root =
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()?;
 

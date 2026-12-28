@@ -14,26 +14,18 @@ use super::*;
 
 #[test]
 fn Canonical_Order_Is_Quiesce_Through_Restore() {
-
 	let Labels:Vec<&str> =
 		Phase::ALL.iter().map(|Current| Current.Label()).collect();
 
 	assert_eq!(
 		Labels,
-
 		vec![
 			"quiesce",
-
 			"save-persistence",
-
 			"stop-process-supervisor",
-
 			"release-session-scope",
-
 			"start",
-
 			"readiness",
-
 			"restore",
 		]
 	);
@@ -45,7 +37,6 @@ fn Canonical_Order_Is_Quiesce_Through_Restore() {
 
 #[test]
 fn Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order() {
-
 	for Flow_Value in Flow::ALL {
 		let Planned = Flow_Value.Phases();
 
@@ -59,11 +50,8 @@ fn Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order() {
 			if let Some(Previous_Index) = Previous {
 				assert!(
 					Index > Previous_Index,
-
 					"{} reorders or repeats {}",
-
 					Flow_Value.Label(),
-
 					Current.Label()
 				);
 			}
@@ -81,21 +69,16 @@ fn Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order() {
 
 #[test]
 fn Restart_Flows_Include_Supervisor_Stop_And_Session_Release() {
-
 	for Flow_Value in [Flow::Extension_Host_Restart, Flow::Update_Restart] {
 		assert!(
 			Flow_Value.Phases().contains(&Phase::Stop_Process_Supervisor),
-
 			"{}",
-
 			Flow_Value.Label()
 		);
 
 		assert!(
 			Flow_Value.Phases().contains(&Phase::Release_Session_Scope),
-
 			"{}",
-
 			Flow_Value.Label()
 		);
 	}
@@ -127,14 +110,12 @@ fn Restart_Flows_Include_Supervisor_Stop_And_Session_Release() {
 
 #[test]
 fn Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases() {
-
 	let mut Machine = Machine::New(Flow::Extension_Host_Restart);
 
 	assert_eq!(Machine.State(), State::Idle);
 
 	assert!(matches!(
 		Machine.Complete(0, Phase::Quiesce),
-
 		Err(Refusal::Not_Active)
 	));
 
@@ -148,7 +129,6 @@ fn Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases() {
 
 	assert!(matches!(
 		Machine.Complete(1, Phase::Save_Persistence),
-
 		Err(Refusal::Phase_Mismatch { .. })
 	));
 
@@ -164,14 +144,12 @@ fn Begin_Completes_And_Refuses_Skipped_Or_Out_Of_Order_Phases() {
 
 	assert!(matches!(
 		Machine.Complete(1, Phase::Restore),
-
 		Err(Refusal::Already_Terminal)
 	));
 }
 
 #[test]
 fn Stale_Generation_Is_Rejected_After_A_New_Run_Begins() {
-
 	let mut Machine = Machine::New(Flow::Window_Reload);
 
 	let First = Machine.Begin().expect("begin");
@@ -201,7 +179,6 @@ fn Stale_Generation_Is_Rejected_After_A_New_Run_Begins() {
 
 	assert!(matches!(
 		Machine.Fail(Generation, Phase::Quiesce, "late"),
-
 		Err(Refusal::Stale_Generation { .. })
 	));
 
@@ -210,7 +187,6 @@ fn Stale_Generation_Is_Rejected_After_A_New_Run_Begins() {
 
 #[test]
 fn Failure_Is_Terminal_And_A_New_Generation_Resets_Completed() {
-
 	let mut Machine = Machine::New(Flow::Workspace_Reload);
 
 	let Generation = Machine.Begin().expect("begin").Generation;
@@ -231,7 +207,6 @@ fn Failure_Is_Terminal_And_A_New_Generation_Resets_Completed() {
 
 	assert!(matches!(
 		Machine.Complete(Generation, Phase::Start),
-
 		Err(Refusal::Already_Terminal)
 	));
 
@@ -248,14 +223,12 @@ fn Failure_Is_Terminal_And_A_New_Generation_Resets_Completed() {
 
 #[test]
 fn Apply_Dispatches_Typed_Events() {
-
 	let mut Machine = Machine::New(Flow::Update_Restart);
 
 	let Generation = Machine.Apply(Event::Begin).expect("begin").Generation;
 
 	assert!(matches!(
 		Machine.Apply(Event::Complete { Generation, Phase:Phase::Readiness }),
-
 		Err(Refusal::Phase_Mismatch { .. })
 	));
 
@@ -270,7 +243,6 @@ fn Apply_Dispatches_Typed_Events() {
 
 #[test]
 fn History_Is_Bounded_And_Sequences_Monotonic() {
-
 	let mut Machine = Machine::New(Flow::Window_Reload);
 
 	let Mutations = HISTORY_CAPACITY * 2;

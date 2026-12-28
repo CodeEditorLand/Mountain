@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let (Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform) =
 		super::super::Parse::Search_Params::Fn(Arguments);
 
@@ -12,19 +11,12 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Gallery::API::Search::Search_With_Options::Fn(
 		&Query,
-
 		Offset,
-
 		Size,
-
 		&SortBy,
-
 		&SortOrder,
-
 		&Category,
-
 		&TargetPlatform,
-
 		&Options,
 	)
 	.await

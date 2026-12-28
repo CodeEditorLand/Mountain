@@ -21,7 +21,6 @@
 
 /// Whether `Tag` is selected by the cached `Trace` rules.
 pub fn Fn(Tag:&str) -> bool {
-
 	let Tags = EnabledTags::Fn();
 
 	if Tags.is_empty() {

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearMementoValue: ClearMementoValue
 
 impl Struct {
-
 	/// Default-mode synchronous core: removes the key and records the scoped
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]

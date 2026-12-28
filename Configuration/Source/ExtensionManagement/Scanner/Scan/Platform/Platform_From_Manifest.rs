@@ -5,7 +5,6 @@
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
 	Manifest:&Value,
 ) -> Option<String> {
-
 	Hosted::ExtensionCompatibility::Target_Platform_From_Manifest(Manifest)
 }
 
@@ -21,11 +20,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

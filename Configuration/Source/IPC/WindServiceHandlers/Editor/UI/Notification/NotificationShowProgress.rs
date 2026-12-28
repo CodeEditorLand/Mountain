@@ -35,7 +35,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Title = ArgString(&Arguments, 0);
 
 	let Cancellable = ArgBool(&Arguments, 1);
@@ -49,20 +48,15 @@ pub async fn Fn(
 	{
 		if !crate::IPC::NotificationProgress::Begin(
 			&ApplicationHandle,
-
 			ID.clone(),
-
 			Title.clone(),
-
 			Cancellable,
 		)
 		.await
 		{
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
-
 				SkyEvent::Enum::NotificationProgressBegin.AsStr(),
-
 				json!({
 					"cancellable": Cancellable,
 					"id": ID,
@@ -75,9 +69,7 @@ pub async fn Fn(
 	#[cfg(not(feature = "ReactorNotificationProgress"))]
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::NotificationProgressBegin.AsStr(),
-
 		json!({
 			"cancellable": Cancellable,
 			"id": ID,
@@ -89,9 +81,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::{

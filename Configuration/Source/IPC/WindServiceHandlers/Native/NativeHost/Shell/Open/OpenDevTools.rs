@@ -26,12 +26,9 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"devtools",
-
 		"{}",
-
 		Store::Foundation::Vocabulary::IPC::Native_Host_Open_Dev_Tools
 	);
 
@@ -53,7 +50,6 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::{Binary::Build::Support::WebviewNative, dev_log};

@@ -7,7 +7,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 	EnvironmentKey:&'static str,
 ) -> bool {
-
 	ResolveRouteTier(BakedConst, EnvironmentKey) == RouteTier::Node
 }
 

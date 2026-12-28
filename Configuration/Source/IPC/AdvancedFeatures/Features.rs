@@ -46,7 +46,6 @@ pub mod Metrics;
 /// Shared advanced-feature state; clones share the same maps and counters.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Runtime handle used to emit Tauri events.
 	pub(in crate::IPC::AdvancedFeatures) runtime:Arc<ApplicationRunTime>,
 
@@ -78,9 +77,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::{

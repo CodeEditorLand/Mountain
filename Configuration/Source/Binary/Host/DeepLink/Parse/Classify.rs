@@ -12,7 +12,6 @@
 
 /// Classifies one positional token as a target, absolutising relative paths.
 pub(in super::super) fn Fn(Token:&str) -> Option<Target> {
-
 	if Token.is_empty() {
 		return None;
 	}

@@ -3,14 +3,12 @@
 /// Records an inline-completion list under `(handle, pid)` with the request id
 /// that produced it.
 pub(crate) fn Fn(Handle:u32, PID:u64, RequestID:Option<String>) {
-
 	let mut Registry =
 		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	if !Registry.Providers.contains_key(&Handle) {
 		Registry.Providers.insert(
 			Handle,
-
 			Provider {
 				Kind:Kind::InlineCompletion,
 				Phase:Phase::ProviderRegistered,
@@ -21,7 +19,6 @@ pub(crate) fn Fn(Handle:u32, PID:u64, RequestID:Option<String>) {
 
 	Registry.InlineLists.insert(
 		(Handle, PID),
-
 		InlineList { Phase:Phase::ItemProvided, RequestID },
 	);
 }
@@ -32,11 +29,9 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::super::{
 	super::Types::{
 		InlineList::Struct as InlineList,

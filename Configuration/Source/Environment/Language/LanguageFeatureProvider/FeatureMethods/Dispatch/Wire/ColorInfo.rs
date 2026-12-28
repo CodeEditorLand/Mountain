@@ -2,7 +2,6 @@
 
 /// Normalises the `range` field carried by a color-information object.
 pub(crate) fn Fn(Value:&Value) -> Value {
-
 	let Some(Object) = Value.as_object() else {
 		return Value.clone();
 	};
@@ -22,9 +21,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::Range;

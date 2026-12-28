@@ -20,5 +20,4 @@ pub mod Control;
 pub mod Sync;
 
 pub use Control::*;
-
 pub use Sync::*;

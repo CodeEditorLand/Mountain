@@ -8,7 +8,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase
 
 /// Typed commands accepted by the lifecycle reactor.
 pub enum Command {
-
 	/// Advances the phase when `new_phase` is greater than the actor-owned
 	/// current phase and replies after the new snapshot is published and
 	/// `PhaseNotify` waiters are woken.

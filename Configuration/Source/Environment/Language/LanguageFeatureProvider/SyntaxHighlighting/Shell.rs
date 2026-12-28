@@ -19,7 +19,6 @@ use super::{Scan, Sink::Sink, Theme::Scope};
 /// Pending declaration context for the next identifier.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declaration {
-
 	/// No pending declaration.
 	None,
 
@@ -29,14 +28,12 @@ enum Declaration {
 
 /// Mutable lexer state.
 struct State {
-
 	/// Pending `function` declaration.
 	Declaration:Declaration,
 }
 
 /// Tokenizes `Source` as shell.
 pub fn Fn(Source:&str, Sink:&mut Sink) {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -80,21 +77,13 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Byte == b'\'' {
 			let End = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				1,
-
 				"'",
-
 				true,
-
 				false,
-
 				false,
-
 				Scope::String,
-
 				Sink,
 			);
 
@@ -205,7 +194,6 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		// Punctuation.
 		if matches!(
 			Byte,
-
 			b'(' | b')' | b'{' | b'}' | b'[' | b']' | b',' | b':' | b'.'
 		) {
 			Sink.PushScope(Scope::Punctuation, &Source[Start..Start + 1]);
@@ -231,7 +219,6 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 /// Whether `#` at `Pos` starts a comment: at the start of the source or after
 /// whitespace or a shell command separator.
 fn HashStartsComment(Source:&str, Pos:usize) -> bool {
-
 	if Pos == 0 {
 		return true;
 	}
@@ -239,16 +226,13 @@ fn HashStartsComment(Source:&str, Pos:usize) -> bool {
 	let Previous = Source.as_bytes()[Pos - 1];
 
 	Scan::IsWhitespaceByte(Previous)
-
 		|| matches!(Previous, b';' | b'|' | b'&' | b'(' | b')')
 }
 
 /// Whether `Byte` is part of a shell operator run.
 fn IsShellOperatorByte(Byte:u8) -> bool {
-
 	matches!(
 		Byte,
-
 		b'|' | b'&'
 			| b';'
 			| b'<'
@@ -269,7 +253,6 @@ fn IsShellOperatorByte(Byte:u8) -> bool {
 /// End index of a shell word starting at `Start` (stops at `$`, quotes,
 /// operators and punctuation).
 fn WordEnd(Source:&str, Start:usize) -> usize {
-
 	let Length = Source.len();
 
 	let mut Pos = Start;
@@ -301,7 +284,6 @@ fn LexWord(
 
 	State:&mut State,
 ) {
-
 	if State.Declaration == Declaration::Function {
 		State.Declaration = Declaration::None;
 
@@ -324,9 +306,7 @@ fn LexWord(
 
 			Eliminated
 		},
-
 		Word,
-
 		false,
 	) {
 		Sink.PushScope(Scope::Constant, Word);
@@ -346,9 +326,7 @@ fn LexWord(
 
 			Eliminated
 		},
-
 		Word,
-
 		false,
 	) {
 		Sink.PushScope(Scope::Keyword, Word);
@@ -367,9 +345,7 @@ fn LexWord(
 
 			Eliminated
 		},
-
 		Word,
-
 		false,
 	) {
 		Sink.PushScope(Scope::FunctionCall, Word);
@@ -395,7 +371,6 @@ fn LexWord(
 /// End index of a `$...` reference starting at `Pos`, or `None` when the `$`
 /// is not followed by a name, brace, digit or special parameter.
 fn DollarEnd(Source:&str, Pos:usize) -> Option<usize> {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -426,7 +401,6 @@ fn DollarEnd(Source:&str, Pos:usize) -> Option<usize> {
 
 		while Cursor < Length
 			&& (Bytes[Cursor].is_ascii_alphanumeric() || Bytes[Cursor] == b'_')
-
 		{
 			Cursor += 1;
 		}
@@ -435,9 +409,7 @@ fn DollarEnd(Source:&str, Pos:usize) -> Option<usize> {
 	}
 
 	if Next.is_ascii_digit()
-
 		|| matches!(Next, b'?' | b'#' | b'@' | b'*' | b'!' | b'$' | b'-')
-
 	{
 		return Some(Pos + 2);
 	}
@@ -448,7 +420,6 @@ fn DollarEnd(Source:&str, Pos:usize) -> Option<usize> {
 /// Lexes a double-quoted or backtick shell segment starting at `Start`
 /// (whose byte is `Close`), splitting out escapes and `$...` references.
 fn LexQuoted(Source:&str, Start:usize, Close:u8, Sink:&mut Sink) -> usize {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();

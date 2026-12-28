@@ -2,7 +2,6 @@
 
 /// Reads a URI-shaped JSON value into its string form.
 pub(crate) fn Fn(Value_:&Value) -> Option<String> {
-
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -29,13 +28,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

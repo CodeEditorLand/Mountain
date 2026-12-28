@@ -2,7 +2,6 @@
 
 /// Removes an extension terminal from the registry; returns whether it existed.
 pub(crate) fn Fn(TerminalID:u64) -> bool {
-
 	match ExtensionTerminalMap().remove(&TerminalID) {
 		Some(Entry) => {
 			ForgetExtHostTerminal(Entry.ExtHostTerminalID.as_deref());
@@ -20,7 +19,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -30,11 +28,8 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -42,11 +37,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -57,7 +49,6 @@ use super::{
 	ExtensionTerminalMap::Fn as ExtensionTerminalMap,
 	ForgetExtHostTerminal::Fn as ForgetExtHostTerminal,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

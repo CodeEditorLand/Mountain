@@ -6,12 +6,10 @@
 use Common::Domain::FeatureAvailability::Availability::Availability;
 
 use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
-
 use super::{Current, Fallback, Report, Select};
 
 static FEATURES:&[SnapshotFeature] = &[
 	SnapshotFeature {
-
 		ID:"Test.Feature.Reactor",
 
 		Owner:"Test",
@@ -32,9 +30,7 @@ static FEATURES:&[SnapshotFeature] = &[
 
 		NonReactorFeature:"",
 	},
-
 	SnapshotFeature {
-
 		ID:"Test.Feature.Legacy",
 
 		Owner:"Test",
@@ -55,9 +51,7 @@ static FEATURES:&[SnapshotFeature] = &[
 
 		NonReactorFeature:"RouteWindow",
 	},
-
 	SnapshotFeature {
-
 		ID:"Test.Feature.Degraded",
 
 		Owner:"Test",
@@ -78,9 +72,7 @@ static FEATURES:&[SnapshotFeature] = &[
 
 		NonReactorFeature:"",
 	},
-
 	SnapshotFeature {
-
 		ID:"Test.Feature.MissingGate",
 
 		Owner:"Test",
@@ -101,9 +93,7 @@ static FEATURES:&[SnapshotFeature] = &[
 
 		NonReactorFeature:"RouteCocoon",
 	},
-
 	SnapshotFeature {
-
 		ID:"Test.Feature.Disabled",
 
 		Owner:"Test",
@@ -124,9 +114,7 @@ static FEATURES:&[SnapshotFeature] = &[
 
 		NonReactorFeature:"RouteWindow",
 	},
-
 	SnapshotFeature {
-
 		ID:"Test.Feature.Unknown",
 
 		Owner:"Test",
@@ -153,7 +141,6 @@ static CAPABILITIES:&[(&str, &str)] =
 	&[("Transport", "IPC"), ("TestOnlyCapability", "On")];
 
 static PROFILE:ProfileSnapshot = ProfileSnapshot {
-
 	Name:"test-profile",
 
 	Base:"test",
@@ -185,7 +172,6 @@ fn Compiled(Name:&str) -> bool { matches!(Name, "ReactorIPC" | "RouteWindow") }
 
 #[test]
 fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
-
 	let Report =
 		Report::Build_With(&PROFILE, "compiled-features", false, &Compiled);
 
@@ -294,7 +280,6 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 #[test]
 fn runtime_report_carries_capability_values_and_defaults() {
-
 	let Report =
 		Report::Build_With(&PROFILE, "compiled-features", false, &Compiled);
 
@@ -321,22 +306,18 @@ fn runtime_report_carries_capability_values_and_defaults() {
 
 #[test]
 fn ambiguous_selection_adds_a_warning() {
-
 	let Report =
 		Report::Build_With(&PROFILE, "compiled-features", true, &Compiled);
 
 	assert!(
 		Report.Warnings.iter().any(|Each| Each.contains("more than one")),
-
 		"missing ambiguity warning: {:?}",
-
 		Report.Warnings
 	);
 }
 
 #[test]
 fn missing_report_is_honest_about_no_generated_profile() {
-
 	let Report = Report::Missing();
 
 	assert_eq!(Report.SelectedBy, "none");
@@ -355,15 +336,11 @@ fn missing_report_is_honest_about_no_generated_profile() {
 
 #[test]
 fn fallback_ledger_records_observed_notices_and_stays_bounded() {
-
 	for _ in 0..(Fallback::Capacity + 8) {
 		Fallback::Observe(
 			"Test.Feature.Observed",
-
 			Availability::Reactor,
-
 			Availability::Legacy,
-
 			"test fallback",
 		);
 	}
@@ -379,7 +356,6 @@ fn fallback_ledger_records_observed_notices_and_stays_bounded() {
 
 #[test]
 fn current_report_is_stable_and_select_matches_generated_profiles() {
-
 	let First = Current::Fn();
 
 	let Second = Current::Fn();
@@ -402,9 +378,7 @@ fn current_report_is_stable_and_select_matches_generated_profiles() {
 
 #[test]
 fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones()
-
  {
-
 	use crate::Generated_FeatureCore::Runtime;
 
 	assert!(Runtime::Capability::Known("WebSocket"));
@@ -423,7 +397,6 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 
 	assert_eq!(
 		Runtime::Capability::Value(&PROFILE, "WebSocket"),
-
 		Some("Disabled")
 	);
 
@@ -433,7 +406,6 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 
 	assert_eq!(
 		Runtime::Feature::Compiled("FeatureCore"),
-
 		cfg!(feature = "FeatureCore")
 	);
 

@@ -24,7 +24,6 @@
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
-
 	/// Start line number (0-based)
 	pub StartLineNumber:usize,
 

@@ -35,7 +35,6 @@ const EXEMPT:&[&str] = &["ReactorBackend", "ReactorBuild"];
 
 #[test]
 fn Fn() {
-
 	let (Declared, _) = Features();
 
 	let Negative = Negative_Features();
@@ -76,7 +75,6 @@ fn Fn() {
 
 	assert!(
 		Missing_Fallback.is_empty(),
-
 		"Reactor* features with no `cfg(not(... feature = ...))` fallback in \
 		 Configuration/Source (they would work only in Reactor builds): {:?}. \
 		 Keep the legacy implementation compiled under the negative gate, or \
@@ -86,7 +84,6 @@ fn Fn() {
 
 	assert!(
 		Additive_With_Fallback.is_empty(),
-
 		"ADDITIVE_ONLY entries that now compile a non-Reactor fallback \
 		 (remove them from ADDITIVE_ONLY): {:?}",
 		Additive_With_Fallback
@@ -94,7 +91,6 @@ fn Fn() {
 
 	assert!(
 		Additive_Undeclared.is_empty(),
-
 		"ADDITIVE_ONLY entries that are no longer declared Reactor* features \
 		 (remove them from ADDITIVE_ONLY): {:?}",
 		Additive_Undeclared
@@ -104,12 +100,10 @@ fn Fn() {
 /// Collect the balanced parentheses content of every `not(...)` occurrence
 /// and count the `Reactor*` feature names mentioned inside.
 fn Negative_Features() -> BTreeMap<String, usize> {
-
 	let mut Files = Vec::new();
 
 	Rust_Files(
 		&Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source"),
-
 		&mut Files,
 	);
 
@@ -157,7 +151,6 @@ fn Negative_Features() -> BTreeMap<String, usize> {
 /// The text between the `(` at `Open_Index` and its matching `)`, or `None`
 /// when the parentheses are unbalanced.
 fn Balanced_Inside(Text:&str, Open_Index:usize) -> Option<&str> {
-
 	let Bytes = Text.as_bytes();
 
 	let mut Depth = 0usize;

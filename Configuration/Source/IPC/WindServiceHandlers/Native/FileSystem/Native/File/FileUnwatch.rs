@@ -29,22 +29,17 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	// VS Code's `DiskFileSystemProviderClient.unwatch` sends
 	// `[sessionId, requestId]`; `FileWatch` derives the same session-scoped
 	// handle `<sessionId>:<requestId>`. A single argument is already a handle.
 	let Token = match (Arguments.get(0), Arguments.get(1)) {
 		(Some(Session), Some(RequestID))
-
 			if Session.is_string()
-
 				&& (RequestID.is_string() || RequestID.is_number()) =>
 		{
 			format!(
 				"{}:{}",
-
 				Session.as_str().unwrap_or_default(),
-
 				RequestID
 					.as_str()
 					.map(str::to_string)
@@ -91,7 +86,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::FileSystem::{Watcher, Watcher::Trait as _};
-
 use serde_json::Value;
 
 use crate::{

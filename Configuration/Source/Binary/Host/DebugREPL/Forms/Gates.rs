@@ -43,50 +43,34 @@ pub(in crate::Binary::Host::DebugREPL) const Features:&[&str] =
 /// Whether the named Cargo feature was compiled into this build, from the
 /// generated `FeatureCore` gate map.
 pub(in crate::Binary::Host::DebugREPL) fn Compiled(Name:&str) -> bool {
-
 	crate::Generated_FeatureCore::Compiled(Name)
 }
 
 /// Runtime environment flags reported by `gates` (fixed allow-list).
 const EnvFlags:&[&str] = &[
 	"DebugREPL",
-
 	"DebugREPLPort",
-
 	"CdpPort",
-
 	"ResearchPreview",
-
 	"Trace",
-
 	"LandRoute",
-
 	"LandProfile",
-
 	"LandShell",
-
 	"LandWorkbench",
-
 	"DebugServer",
-
 	"Inspect",
-
 	"Disable",
-
 	"TierShim",
-
 	"LandTrustAllPermissions",
 ];
 
 /// The compiled Cargo features among the declared list.
 pub fn Names() -> Vec<&'static str> {
-
 	Features.iter().copied().filter(|Name| Compiled(Name)).collect()
 }
 
 /// The requested route preset (`LandRoute`), sanitised for the `state` line.
 pub fn Route() -> String {
-
 	let Raw = std::env::var("LandRoute").unwrap_or_default();
 
 	let Trimmed = Raw.trim();
@@ -108,7 +92,6 @@ pub fn Route() -> String {
 
 /// Answers the `gates` / `features` form.
 pub fn Fn() -> String {
-
 	let CompiledMap:serde_json::Map<String, Value> = Features
 		.iter()
 		.map(|Name| (Name.to_string(), Value::Bool(Compiled(Name))))
@@ -119,7 +102,6 @@ pub fn Fn() -> String {
 		.map(|Name| {
 			(
 				Name.to_string(),
-
 				match std::env::var(Name) {
 					Ok(Value) => Value::String(Value),
 

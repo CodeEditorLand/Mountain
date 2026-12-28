@@ -9,11 +9,9 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 
 	ID:&str,
 ) -> Option<(String, String)> {
-
 	if Channel.trim().is_empty() {
 		dev_log!(
 			"ipc",
-
 			"warn: [TauriIPCServer] registry key has no channel - degrading \
 			 without session scope"
 		);

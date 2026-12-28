@@ -4,23 +4,18 @@
 /// requires to deserialize an `AuthenticationSession` (so a partial event
 /// payload can never poison the session registry).
 pub(super) fn Fn(Session:&Value) -> bool {
-
 	Session.get("id").and_then(Value::as_str).is_some()
-
 		&& Session.get("accessToken").and_then(Value::as_str).is_some()
-
 		&& Session
 			.get("account")
 			.and_then(|Account| Account.get("id"))
 			.and_then(Value::as_str)
 			.is_some()
-
 		&& Session
 			.get("account")
 			.and_then(|Account| Account.get("label"))
 			.and_then(Value::as_str)
 			.is_some()
-
 		&& Session
 			.get("scopes")
 			.and_then(Value::as_array)

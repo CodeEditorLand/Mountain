@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
 	Arguments:&[Value],
 ) -> String {
-
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 
@@ -23,7 +22,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
 
 use crate::{

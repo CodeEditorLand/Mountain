@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Returns the stored definition for a run-ID, or `None` if not found.
 	pub fn Get(&self, id:u64) -> Option<Value> {
 		self.ActiveExecutions.read(&id, |_, Definition| Definition.clone())
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Returns the stored definition for a run-ID, or `None` if not found.
 	///
 	/// # Reactor mode
@@ -32,7 +30,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

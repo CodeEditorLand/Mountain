@@ -33,7 +33,6 @@ pub fn Fn<R:tauri::Runtime>(
 
 	ClearConfigurationPath:bool,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	if ClearConfigurationPath {
@@ -61,7 +60,6 @@ pub async fn Fn<R:tauri::Runtime>(
 
 	ClearConfigurationPath:bool,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	if ClearConfigurationPath {
@@ -87,7 +85,6 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 
 	Removed:Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	// `tauri::Emitter` was previously imported here because the body
 	// called `.emit(...)` directly. Now routed through `LogSkyEmit`
 	// (which imports `Emitter` itself), so the local import would be
@@ -118,9 +115,7 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 
 	match LogSkyEmit(
 		ApplicationHandle,
-
 		SkyEvent::Enum::WorkSpacesChanged.AsStr(),
-
 		BroadcastPayload,
 	) {
 		Ok(()) => {},
@@ -128,7 +123,6 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [LandFix:WsDelta] sky://workspaces/changed emit \
 				 failed: {}",
 				Error
@@ -143,7 +137,6 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 
 	let _ = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::Enum::Background,
-
 		async move {
 			DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 		},
@@ -151,9 +144,7 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

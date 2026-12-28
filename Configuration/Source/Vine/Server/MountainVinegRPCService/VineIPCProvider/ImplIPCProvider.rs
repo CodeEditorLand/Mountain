@@ -17,7 +17,6 @@
 //!   failed send is logged with its error instead of being silently discarded.
 
 impl Vine::Host::IPCProvider::Trait for Struct {
-
 	fn SendRequest(
 		&self,
 
@@ -26,20 +25,15 @@ impl Vine::Host::IPCProvider::Trait for Struct {
 		Payload:serde_json::Value,
 	) -> futures::future::BoxFuture<
 		'_,
-
 		Vine::Error::Result::Type<serde_json::Value>,
-
 	> {
 		let Channel = Channel.to_string();
 
 		Box::pin(async move {
 			crate::Vine::Client::Dispatch::SendRequest::Fn(
 				&Channel,
-
 				Channel.clone(),
-
 				Payload,
-
 				10_000,
 			)
 			.await
@@ -108,7 +102,6 @@ use super::Struct;
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome;
-
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	use super::Struct;
@@ -121,7 +114,6 @@ mod Test {
 
 		let Detail = Describe(&Outcome::degraded(
 			(),
-
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");
@@ -138,11 +130,8 @@ mod Test {
 
 		Vine::Host::IPCProvider::Trait::SendNotification(
 			&Struct,
-
 			format!("cocoon-{}", "test").as_str(),
-
 			"test:notify",
-
 			serde_json::json!({ "probe": true }),
 		);
 

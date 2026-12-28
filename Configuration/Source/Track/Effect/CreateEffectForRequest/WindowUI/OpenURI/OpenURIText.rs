@@ -8,7 +8,6 @@
 /// Renders a URI-shaped value (string, URI components object or `{ uri }`
 /// wrapper) as a URI string.
 pub fn Fn(Value_:&Value) -> Option<String> {
-
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

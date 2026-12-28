@@ -36,7 +36,6 @@ use Reactor::Conformance::Suite;
 
 /// Builds the `Providers` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorProviders")]
 	{
 		Active::Fn()
@@ -46,9 +45,7 @@ pub fn Fn() -> Suite {
 	{
 		super::State::Unsupported(
 			"Providers::CatalogAndProactor",
-
 			"Providers",
-
 			"ReactorProviders",
 		)
 	}
@@ -66,15 +63,12 @@ mod Active {
 	};
 
 	use Common::LanguageFeature::DTO::ProviderType;
-
 	use Reactor::{
 		Capability::Fallback,
 		Conformance::Suite,
 		Routing::{Fidelity, Policy, Route as RoutingRoute},
 	};
-
 	use serde_json::{Value, json};
-
 	use tokio::sync::{Semaphore, broadcast};
 
 	use crate::{
@@ -221,9 +215,7 @@ mod Active {
 	pub fn Fn() -> Suite {
 		Suite::new(
 			"Providers::CatalogAndProactor",
-
 			Family,
-
 			vec![
 				Verify("catalog-counts", Catalog_Surface, Family, || {
 					let Catalog = Catalog::Current();
@@ -242,7 +234,6 @@ mod Active {
 
 					assert_eq!(
 						Catalog.descriptors().len(),
-
 						Summary.provider_kinds
 					);
 
@@ -378,10 +369,8 @@ mod Active {
 
 							assert_eq!(
 								Missing_Feature,
-
 								vec![
 									"InlineEdit".to_string(),
-
 									"MappedEdits".to_string()
 								]
 							);
@@ -395,7 +384,6 @@ mod Active {
 											== "VSCodeAPI/languages/\
 												registerNewSymbolNamesProvider"
 								}),
-
 								"NewSymbolNames must be the pinned schema gap"
 							);
 
@@ -404,7 +392,6 @@ mod Active {
 
 								assert!(
 									Surface.starts_with("VSCodeAPI/"),
-
 									"schema gap surface {Surface} is not a tile"
 								);
 							}
@@ -444,14 +431,10 @@ mod Active {
 						}
 					},
 				),
-
 				Verify(
 					"catalog-kind-mappings",
-
 					Catalog_Surface,
-
 					Family,
-
 					|| {
 						let Catalog = Catalog::Current();
 
@@ -477,21 +460,17 @@ mod Active {
 
 							assert!(
 								!Descriptor.registration_wires.is_empty(),
-
 								"{} must list its registration wires",
-
 								Descriptor.label
 							);
 
 							assert_eq!(
 								Descriptor.primary_invocation,
-
 								Descriptor.invocation_methods.first().copied()
 							);
 
 							assert_eq!(
 								Descriptor.has_invocation(),
-
 								Descriptor.primary_invocation.is_some()
 							);
 
@@ -509,7 +488,6 @@ mod Active {
 
 									assert_eq!(
 										Descriptor.api_key.as_deref(),
-
 										Some(Expected_Key.as_str())
 									);
 								},
@@ -589,13 +567,11 @@ mod Active {
 
 							assert_eq!(
 								Completion.primary_invocation,
-
 								Some("$provideCompletionItems")
 							);
 
 							assert_eq!(
 								Completion.api_key.as_deref(),
-
 								Some(
 									"languages.registerCompletionItemProvider"
 								)
@@ -607,7 +583,6 @@ mod Active {
 
 							assert_eq!(
 								Semantic.primary_invocation,
-
 								Some("$provideDocumentSemanticTokens")
 							);
 
@@ -620,7 +595,6 @@ mod Active {
 
 							assert_eq!(
 								Range.primary_invocation,
-
 								Some("$provideDocumentRangeSemanticTokens")
 							);
 
@@ -641,7 +615,6 @@ mod Active {
 
 							assert_eq!(
 								Call.feature_surface,
-
 								Some(
 									"VSCodeAPI/languages/\
 									 registerCallHierarchyProvider"
@@ -660,7 +633,6 @@ mod Active {
 
 							assert_eq!(
 								Type_Hierarchy.feature_surface,
-
 								Some(
 									"VSCodeAPI/languages/\
 									 registerTypeHierarchyProvider"
@@ -699,7 +671,6 @@ mod Active {
 
 							assert_eq!(
 								Decoration.primary_invocation,
-
 								Some("$provideFileDecoration")
 							);
 
@@ -707,7 +678,6 @@ mod Active {
 
 							assert_eq!(
 								Decoration.feature_surface,
-
 								Some(
 									"VSCodeAPI/window/\
 									 registerFileDecorationProvider"
@@ -722,19 +692,16 @@ mod Active {
 
 							assert_eq!(
 								Hover_API.provider_kind,
-
 								Some(ProviderType::Enum::Hover)
 							);
 
 							assert_eq!(
 								Hover_API.invocation_method,
-
 								Some("$provideHover")
 							);
 
 							assert_eq!(
 								Hover_API.feature_surface,
-
 								Some(
 									"VSCodeAPI/languages/registerHoverProvider"
 								)
@@ -752,13 +719,11 @@ mod Active {
 
 							assert_eq!(
 								Workspace_Symbol.provider_kind,
-
 								Some(ProviderType::Enum::WorkspaceSymbol)
 							);
 
 							assert_eq!(
 								Workspace_Symbol.feature_surface,
-
 								Some(
 									"VSCodeAPI/languages/\
 									 registerWorkspaceSymbolProvider"
@@ -775,7 +740,6 @@ mod Active {
 
 							assert_eq!(
 								MCP.protocol.as_deref(),
-
 								Some("ExtHostMcp")
 							);
 
@@ -790,7 +754,6 @@ mod Active {
 
 							assert_eq!(
 								Range_Formatting.provider_kind,
-
 								Some(
 									ProviderType::Enum::DocumentRangeFormatting
 								)
@@ -800,13 +763,11 @@ mod Active {
 
 							assert_eq!(
 								Range_Formatting.invocation_method,
-
 								Some("$provideDocumentRangeFormattingEdits")
 							);
 
 							assert_eq!(
 								Range_Formatting.feature_surface,
-
 								Some(
 									"VSCodeAPI/languages/\
 									 registerDocumentRangeFormattingEditProvider"
@@ -815,7 +776,6 @@ mod Active {
 
 							assert_eq!(
 								Range_Formatting.water_surface,
-
 								Some(
 									"VSCodeAPI/languages/\
 									 registerDocumentRangeFormattingEditProvider"
@@ -837,14 +797,12 @@ mod Active {
 
 								assert_eq!(
 									API.key,
-
 									format!("{}.{}", API.namespace, API.name)
 								);
 
 								assert!(
 									API.provider_kind.is_some()
 										^ API.protocol.is_some(),
-
 									"{} must map to exactly one provider kind or \
 									 protocol",
 									API.key
@@ -854,9 +812,7 @@ mod Active {
 
 								assert!(
 									API.water_surface.is_some(),
-
 									"{} must have a Water surface",
-
 									API.key
 								);
 
@@ -869,13 +825,11 @@ mod Active {
 
 									assert_eq!(
 										API.feature_surface,
-
 										Descriptor.feature_surface
 									);
 
 									assert_eq!(
 										API.invocation_method,
-
 										Descriptor.primary_invocation
 									);
 								}
@@ -885,9 +839,7 @@ mod Active {
 
 									assert!(
 										Catalog.protocol(Protocol).is_some(),
-
 										"{} maps to missing protocol {Protocol}",
-
 										API.key
 									);
 								}
@@ -905,13 +857,11 @@ mod Active {
 								API_Keys
 									.windows(2)
 									.all(|Pair| Pair[0] < Pair[1]),
-
 								"API rows must be sorted by unique key"
 							);
 
 							assert_eq!(
 								Summary.kinds_with_invocation,
-
 								Catalog
 									.descriptors()
 									.iter()
@@ -923,7 +873,6 @@ mod Active {
 
 							assert_eq!(
 								Summary.kinds_with_feature_surface,
-
 								Catalog
 									.descriptors()
 									.iter()
@@ -935,14 +884,10 @@ mod Active {
 						}
 					},
 				),
-
 				Verify(
 					"catalog-plan-coverage",
-
 					Catalog_Surface,
-
 					Family,
-
 					|| {
 						let Catalog = Catalog::Current();
 
@@ -1155,9 +1100,7 @@ mod Active {
 						] {
 							assert_eq!(
 								Is_Protocol_Wire(Wire),
-
 								Expected,
-
 								"Is_Protocol_Wire({Wire})"
 							);
 						}
@@ -1198,7 +1141,6 @@ mod Active {
 							] {
 								assert!(
 									Authentication.has_method(Method),
-
 									"missing {Method}"
 								);
 							}
@@ -1209,7 +1151,6 @@ mod Active {
 
 							assert_eq!(
 								Get_Session.wire,
-
 								"ExtHostAuthentication$getSession"
 							);
 
@@ -1227,7 +1168,6 @@ mod Active {
 
 							assert_eq!(
 								Comments.wire("$provideCommentingRanges"),
-
 								Some("ExtHostComments$provideCommentingRanges")
 							);
 
@@ -1237,7 +1177,6 @@ mod Active {
 
 							assert_eq!(
 								Chat.shape,
-
 								"ExtHostLanguageModelsShape"
 							);
 
@@ -1282,12 +1221,10 @@ mod Active {
 								),
 								(
 									"lm.registerLanguageModelChatProvider",
-
 									"ExtHostChatProvider",
 								),
 								(
 									"lm.registerMcpServerDefinitionProvider",
-
 									"ExtHostMcp",
 								),
 								(
@@ -1298,37 +1235,30 @@ mod Active {
 								("tasks.registerTaskProvider", "ExtHostTask"),
 								(
 									"window.registerCustomEditorProvider",
-
 									"ExtHostCustomEditors",
 								),
 								(
 									"window.registerTerminalLinkProvider",
-
 									"ExtHostTerminalService",
 								),
 								(
 									"window.registerTerminalProfileProvider",
-
 									"ExtHostTerminalService",
 								),
 								(
 									"window.registerTreeDataProvider",
-
 									"ExtHostTreeViews",
 								),
 								(
 									"window.registerWebviewViewProvider",
-
 									"ExtHostWebviewViews",
 								),
 								(
 									"workspace.registerFileSystemProvider",
-
 									"ExtHostFileSystem",
 								),
 								(
 									"workspace.registerTaskProvider",
-
 									"ExtHostTask",
 								),
 								(
@@ -1338,7 +1268,6 @@ mod Active {
 								),
 								(
 									"workspace.registerTimelineProvider",
-
 									"ExtHostTimeline",
 								),
 								(
@@ -1358,27 +1287,22 @@ mod Active {
 
 								assert_eq!(
 									API.provider_kind, None,
-
 									"{Key} must not invent a kind"
 								);
 
 								assert_eq!(
 									API.protocol.as_deref(),
-
 									Some(Protocol),
-
 									"{Key}"
 								);
 
 								assert!(
 									API.gaps.is_empty(),
-
 									"{Key} must have no API gap"
 								);
 
 								assert!(
 									Catalog.protocol(Protocol).is_some(),
-
 									"{Key} protocol {Protocol} must be in the catalog"
 								);
 							}
@@ -1393,7 +1317,6 @@ mod Active {
 
 							assert_eq!(
 								Decoration_API.provider_kind,
-
 								Some(ProviderType::Enum::FileDecoration)
 							);
 
@@ -1401,13 +1324,11 @@ mod Active {
 
 							assert_eq!(
 								Decoration_API.invocation_method,
-
 								Some("$provideFileDecoration")
 							);
 
 							assert_eq!(
 								Decoration_API.feature_surface,
-
 								Some(
 									"VSCodeAPI/window/\
 									 registerFileDecorationProvider"
@@ -1418,14 +1339,10 @@ mod Active {
 						}
 					},
 				),
-
 				Verify(
 					"kind-admission-and-delivery",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Runtime = Runtime::New(Config::default());
@@ -1459,7 +1376,6 @@ mod Active {
 
 							let Request = Kind_Invocation(
 								ProviderType::Enum::Hover,
-
 								"$provideHover",
 							);
 
@@ -1469,7 +1385,6 @@ mod Active {
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Delivered(json!({ "hover":[] }))
 							);
 
@@ -1485,7 +1400,6 @@ mod Active {
 
 							assert_eq!(
 								Recorded.kind,
-
 								ProviderType::Enum::Hover
 							);
 
@@ -1497,10 +1411,8 @@ mod Active {
 
 							assert_eq!(
 								Recorded.arguments,
-
 								vec![
 									json!(7),
-
 									json!("file:///workspace/main.rs")
 								]
 							);
@@ -1581,7 +1493,6 @@ mod Active {
 
 							assert_eq!(
 								Stats.best_fidelity,
-
 								Fidelity::Unverified
 							);
 
@@ -1590,17 +1501,14 @@ mod Active {
 								.Invoke(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Immediate_Invoker(Value::Null),
 								)
 								.await;
 
 							assert_eq!(
 								Null_Settled,
-
 								Outcome::Delivered(Value::Null)
 							);
 
@@ -1608,7 +1516,6 @@ mod Active {
 
 							assert!(matches!(
 								Null_Settled.Into_Result(),
-
 								Ok(Value::Null)
 							));
 
@@ -1617,14 +1524,10 @@ mod Active {
 						});
 					},
 				),
-
 				Verify(
 					"kind-admission-gaps-are-structured",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Calls = Arc::new(AtomicUsize::new(0));
@@ -1657,7 +1560,6 @@ mod Active {
 								Unavailable
 									.Invoke(Empty_Method, Counting.clone())
 									.await,
-
 								Outcome::Gap(ProviderGap::InvalidRequest {
 									reason:"empty invocation method"
 										.to_string(),
@@ -1666,7 +1568,6 @@ mod Active {
 
 							let mut Missing_Sidecar = Kind_Invocation(
 								ProviderType::Enum::Hover,
-
 								"$provideHover",
 							);
 
@@ -1676,7 +1577,6 @@ mod Active {
 								Unavailable
 									.Invoke(Missing_Sidecar, Counting.clone())
 									.await,
-
 								Outcome::Gap(ProviderGap::MissingExtHost {
 									kind:"Hover".to_string(),
 
@@ -1688,7 +1588,6 @@ mod Active {
 
 							let Unknown_Method = Kind_Invocation(
 								ProviderType::Enum::Hover,
-
 								"$provideNotHover",
 							);
 
@@ -1696,7 +1595,6 @@ mod Active {
 								Unavailable
 									.Invoke(Unknown_Method, Counting.clone())
 									.await,
-
 								Outcome::Gap(ProviderGap::UnknownInvocation {
 									kind:"Hover".to_string(),
 
@@ -1706,7 +1604,6 @@ mod Active {
 
 							let Unsupported_Kind = Kind_Invocation(
 								ProviderType::Enum::InlineEdit,
-
 								"$provideInlineEdit",
 							);
 
@@ -1727,9 +1624,7 @@ mod Active {
 
 							assert_eq!(
 								Calls.load(Ordering::SeqCst),
-
 								0,
-
 								"the invoker must never run for a rejected request"
 							);
 
@@ -1743,7 +1638,6 @@ mod Active {
 								Unavailable.ReportMissingProvider(
 									ProviderType::Enum::Hover
 								),
-
 								Outcome::Gap(ProviderGap::MissingProvider {
 									kind:"Hover".to_string(),
 								})
@@ -1812,7 +1706,6 @@ mod Active {
 
 							assert_eq!(
 								Outcome::Delivered(json!(null)).as_str(),
-
 								"Delivered"
 							);
 
@@ -1820,20 +1713,15 @@ mod Active {
 
 							assert_eq!(
 								Outcome::Cancelled.as_str(),
-
 								"Cancelled"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"kind-overload-rejects-and-recovers",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Runtime = Runtime::New(
@@ -1881,7 +1769,6 @@ mod Active {
 
 							let Request = Kind_Invocation(
 								ProviderType::Enum::Hover,
-
 								"$provideHover",
 							);
 
@@ -1902,7 +1789,6 @@ mod Active {
 
 							assert_eq!(
 								Rejected,
-
 								Outcome::Gap(ProviderGap::Overloaded {
 									max_in_flight:1,
 								})
@@ -1928,7 +1814,6 @@ mod Active {
 
 							assert_eq!(
 								First.Wait().await,
-
 								Outcome::Delivered(json!({ "ok":true }))
 							);
 
@@ -1967,14 +1852,10 @@ mod Active {
 						});
 					},
 				),
-
 				Verify(
 					"kind-timeout-cancels-provider-future",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Runtime = Runtime::New(
@@ -2011,10 +1892,8 @@ mod Active {
 								.Invoke(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Invoker,
 								)
 								.await;
@@ -2043,7 +1922,6 @@ mod Active {
 
 							assert_eq!(
 								Event.kind,
-
 								Some(ProviderType::Enum::Hover)
 							);
 
@@ -2073,14 +1951,10 @@ mod Active {
 						});
 					},
 				),
-
 				Verify(
 					"kind-cancel-by-key-and-drop",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Runtime = Runtime::New(
@@ -2096,7 +1970,6 @@ mod Active {
 
 							let Invoker = Pending_Invoker(
 								Dropped.clone(),
-
 								Started.clone(),
 							);
 
@@ -2104,10 +1977,8 @@ mod Active {
 								.Submit(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Invoker,
 								)
 								.expect("admitted");
@@ -2120,7 +1991,6 @@ mod Active {
 
 							assert_eq!(
 								Pending.Wait().await,
-
 								Outcome::Cancelled
 							);
 
@@ -2144,7 +2014,6 @@ mod Active {
 
 							assert_eq!(
 								Event.kind,
-
 								Some(ProviderType::Enum::Hover)
 							);
 
@@ -2166,7 +2035,6 @@ mod Active {
 
 							let Invoker2 = Pending_Invoker(
 								Dropped_Future.clone(),
-
 								Started_Again.clone(),
 							);
 
@@ -2174,10 +2042,8 @@ mod Active {
 								.Submit(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Invoker2,
 								)
 								.expect("second admitted");
@@ -2223,22 +2089,16 @@ mod Active {
 						});
 					},
 				),
-
 				Verify(
 					"kind-retry-degrade-and-failure",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Runtime =
 								Runtime::New(Config::default().With_Attempts(
 									2,
-
 									Duration::from_millis(1),
-
 									true,
 								));
 
@@ -2266,17 +2126,14 @@ mod Active {
 								.Invoke(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Transient,
 								)
 								.await;
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Degraded(ProviderError::Transient {
 									description:"try again".to_string(),
 								})
@@ -2322,9 +2179,7 @@ mod Active {
 							let Strict =
 								Runtime::New(Config::default().With_Attempts(
 									2,
-
 									Duration::ZERO,
-
 									false,
 								));
 
@@ -2343,17 +2198,14 @@ mod Active {
 								.Invoke(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Failing,
 								)
 								.await;
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Failed(ProviderError::Transient {
 									description:"still failing".to_string(),
 								})
@@ -2370,9 +2222,7 @@ mod Active {
 							let Forward_Runtime =
 								Runtime::New(Config::default().With_Attempts(
 									3,
-
 									Duration::ZERO,
-
 									false,
 								));
 
@@ -2403,17 +2253,14 @@ mod Active {
 								.Invoke(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Forward,
 								)
 								.await;
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Failed(ProviderError::Forward {
 									description:"ext host unreachable"
 										.to_string(),
@@ -2422,7 +2269,6 @@ mod Active {
 
 							assert_eq!(
 								Forward_Attempts.load(Ordering::SeqCst),
-
 								1
 							);
 
@@ -2433,20 +2279,15 @@ mod Active {
 
 							assert_eq!(
 								Forward_Runtime.Metrics().operations.retries,
-
 								0
 							);
 						});
 					},
 				),
-
 				Verify(
 					"kind-fallback-policy-and-delegation",
-
 					Kind_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Calls = Arc::new(AtomicUsize::new(0));
@@ -2470,7 +2311,6 @@ mod Active {
 							let Missing = || {
 								let mut Request = Kind_Invocation(
 									ProviderType::Enum::Hover,
-
 									"$provideHover",
 								);
 
@@ -2490,7 +2330,6 @@ mod Active {
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Gap(ProviderGap::MissingExtHost {
 									kind:"Hover".to_string(),
 
@@ -2519,7 +2358,6 @@ mod Active {
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Delivered(json!("delegated"))
 							);
 
@@ -2543,7 +2381,6 @@ mod Active {
 								Legacy.ReportMissingProvider(
 									ProviderType::Enum::Hover
 								),
-
 								Outcome::Gap(ProviderGap::MissingProvider {
 									kind:"Hover".to_string(),
 								})
@@ -2563,7 +2400,6 @@ mod Active {
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Delivered(json!("delegated"))
 							);
 
@@ -2591,7 +2427,6 @@ mod Active {
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Failed(ProviderError::Forward {
 									description:"legacy failed".to_string(),
 								})
@@ -2605,14 +2440,10 @@ mod Active {
 						});
 					},
 				),
-
 				Verify(
 					"protocol-admission-delivery-and-gaps",
-
 					Protocol_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Seen = Arc::new(Mutex::new(
@@ -2648,7 +2479,6 @@ mod Active {
 
 							let mut Request = Protocol_Invocation(
 								"ExtHostAuthentication",
-
 								"$getAccounts",
 							);
 
@@ -2659,14 +2489,12 @@ mod Active {
 							let Settled = Runtime
 								.Invoke_Protocol(
 									Request.clone(),
-
 									Invoker.clone(),
 								)
 								.await;
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Delivered(json!({ "accounts":[] }))
 							);
 
@@ -2682,7 +2510,6 @@ mod Active {
 
 							assert_eq!(
 								Recorded.protocol,
-
 								"ExtHostAuthentication"
 							);
 
@@ -2694,7 +2521,6 @@ mod Active {
 
 							assert_eq!(
 								Recorded.request_id.as_deref(),
-
 								Some("req-auth-1")
 							);
 
@@ -2746,7 +2572,6 @@ mod Active {
 
 							let Unknown_Method = Protocol_Invocation(
 								"ExtHostAuthentication",
-
 								"$notAProtocolMethod",
 							);
 
@@ -2754,11 +2579,9 @@ mod Active {
 								Unavailable
 									.Invoke_Protocol(
 										Unknown_Method,
-
 										Invoker.clone()
 									)
 									.await,
-
 								Outcome::Gap(ProviderGap::UnknownInvocation {
 									kind:"ExtHostAuthentication".to_string(),
 
@@ -2768,7 +2591,6 @@ mod Active {
 
 							let Unknown_Protocol = Protocol_Invocation(
 								"ExtHostNotAProtocol",
-
 								"$getSession",
 							);
 
@@ -2776,11 +2598,9 @@ mod Active {
 								Unavailable
 									.Invoke_Protocol(
 										Unknown_Protocol,
-
 										Invoker.clone()
 									)
 									.await,
-
 								Outcome::Gap(ProviderGap::Unsupported {
 									kind:"ExtHostNotAProtocol".to_string(),
 
@@ -2792,7 +2612,6 @@ mod Active {
 
 							let mut Missing_Sidecar = Protocol_Invocation(
 								"ExtHostAuthentication",
-
 								"$getAccounts",
 							);
 
@@ -2802,11 +2621,9 @@ mod Active {
 								Unavailable
 									.Invoke_Protocol(
 										Missing_Sidecar,
-
 										Invoker.clone()
 									)
 									.await,
-
 								Outcome::Gap(ProviderGap::MissingExtHost {
 									kind:"ExtHostAuthentication".to_string(),
 
@@ -2818,7 +2635,6 @@ mod Active {
 
 							let Empty_Method = Protocol_Invocation(
 								"ExtHostAuthentication",
-
 								"",
 							);
 
@@ -2826,11 +2642,9 @@ mod Active {
 								Unavailable
 									.Invoke_Protocol(
 										Empty_Method,
-
 										Invoker.clone()
 									)
 									.await,
-
 								Outcome::Gap(ProviderGap::InvalidRequest {
 									reason:"empty invocation method"
 										.to_string(),
@@ -2863,7 +2677,6 @@ mod Active {
 
 							let Delegated = Protocol_Invocation(
 								"ExtHostNotAProtocol",
-
 								"$getSession",
 							);
 
@@ -2873,7 +2686,6 @@ mod Active {
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Delivered(json!({ "accounts":[] }))
 							);
 
@@ -2885,14 +2697,10 @@ mod Active {
 						});
 					},
 				),
-
 				Verify(
 					"protocol-cancel-timeout-and-completion-routing",
-
 					Protocol_Surface,
-
 					Family,
-
 					|| {
 						Shared_Run(async {
 							let Runtime = Runtime::New(
@@ -2935,10 +2743,8 @@ mod Active {
 								.Submit_Protocol(
 									Protocol_Invocation(
 										"ExtHostAuthentication",
-
 										"$getSession",
 									),
-
 									Invoker,
 								)
 								.expect("protocol admitted");
@@ -2955,7 +2761,6 @@ mod Active {
 
 							assert_eq!(
 								Pending.Wait().await,
-
 								Outcome::Cancelled
 							);
 
@@ -2981,7 +2786,6 @@ mod Active {
 
 							assert_eq!(
 								Event.protocol.as_deref(),
-
 								Some("ExtHostAuthentication")
 							);
 
@@ -3043,10 +2847,8 @@ mod Active {
 								.Invoke_Protocol(
 									Protocol_Invocation(
 										"ExtHostComments",
-
 										"$provideCommentingRanges",
 									),
-
 									Timed_Invoker,
 								)
 								.await;
@@ -3077,13 +2879,11 @@ mod Active {
 
 							assert_eq!(
 								Event.protocol.as_deref(),
-
 								Some("ExtHostComments")
 							);
 
 							assert_eq!(
 								Event.method,
-
 								"$provideCommentingRanges"
 							);
 
@@ -3091,20 +2891,15 @@ mod Active {
 
 							assert_eq!(
 								Timed_Runtime.Metrics().operations.timed_out,
-
 								1
 							);
 						});
 					},
 				),
-
 				Verify(
 					"shared-runtime-delivers-monotonically",
-
 					Shared_Surface,
-
 					Family,
-
 					|| {
 						let First = Runtime::Shared();
 
@@ -3119,17 +2914,14 @@ mod Active {
 								.Invoke(
 									Kind_Invocation(
 										ProviderType::Enum::Hover,
-
 										"$provideHover",
 									),
-
 									Immediate_Invoker(json!({ "shared":true })),
 								)
 								.await;
 
 							assert_eq!(
 								Settled,
-
 								Outcome::Delivered(json!({ "shared":true }))
 							);
 

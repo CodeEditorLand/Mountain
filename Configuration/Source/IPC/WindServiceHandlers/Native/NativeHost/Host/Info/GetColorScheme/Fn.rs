@@ -2,7 +2,6 @@
 
 /// Returns the cached dark-mode flag and the current high-contrast flag.
 pub async fn Fn() -> Result<Value, String> {
-
 	Ok(
 		json!({ "dark": (*DarkModeCache.get_or_init(DetectDarkMode)), "highContrast": ({
 		#[cfg(target_os = "windows")]

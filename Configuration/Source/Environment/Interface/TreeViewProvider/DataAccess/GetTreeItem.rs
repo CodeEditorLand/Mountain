@@ -30,14 +30,10 @@ pub(crate) async fn Fn(
 
 	element_handle:String,
 ) -> Result<Value, Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Getting item for view '{}', handle: {}",
-
 		view_identifier,
-
 		element_handle
 	);
 
@@ -64,20 +60,15 @@ pub(crate) async fn Fn(
 							}
 							.SendRequestToSideCar(
 								side_car_id,
-
 								format!(
 									"{}$getTreeItem",
-
 									Target::Enum::ExtHostTreeView
 										.GetTargetPrefix()
 								),
-
 								serde_json::json!([
 									view_identifier,
-
 									element_handle
 								]),
-
 								5000,
 							)
 							.await;
@@ -105,7 +96,6 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use serde_json::Value;
 
 use crate::dev_log;

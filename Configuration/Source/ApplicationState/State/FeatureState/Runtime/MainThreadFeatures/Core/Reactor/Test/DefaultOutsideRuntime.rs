@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Construction must be valid outside a Tokio runtime: handles start with
 	// empty snapshots and spawn nothing until an async write.
 	let State = Registry::default();

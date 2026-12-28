@@ -4,7 +4,6 @@
 /// the positional options object. An explicit `viewColumn` wins over a 0-based
 /// `position`.
 pub(super) fn Fn(Options:&Value, Nested:&Value) -> Option<i64> {
-
 	if let Some(Column) = Options.get("viewColumn").and_then(Value::as_i64) {
 		return Some(Column);
 	}

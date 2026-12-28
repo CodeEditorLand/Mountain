@@ -14,7 +14,6 @@
 
 /// Generation-bound driver over one lifecycle `Machine`.
 pub struct Run {
-
 	/// Pure transition owner.
 	Machine:Machine,
 
@@ -23,7 +22,6 @@ pub struct Run {
 }
 
 impl Run {
-
 	/// Begins a new lifecycle run for `Flow`.
 	pub fn Begin(Flow:Flow) -> Result<Self, Refusal> {
 		let mut Machine = Machine::New(Flow);

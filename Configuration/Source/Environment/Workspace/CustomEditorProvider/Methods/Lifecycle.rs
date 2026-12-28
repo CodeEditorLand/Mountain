@@ -21,5 +21,4 @@ pub mod Documents;
 pub mod Persistence;
 
 pub use Documents::*;
-
 pub use Persistence::*;

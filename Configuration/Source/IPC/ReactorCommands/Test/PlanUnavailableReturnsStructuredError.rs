@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{
 			Capability,
@@ -11,7 +10,6 @@ fn Fn() {
 			Requirement,
 			Route,
 		};
-
 		use serde_json::json;
 
 		use super::{
@@ -47,9 +45,7 @@ fn Fn() {
 
 		let Outcome = Dispatch::TryWithPlan::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&Arguments,
-
 			&Plan,
 		)
 		.await;
@@ -72,9 +68,7 @@ fn Fn() {
 		// capability gate runs before decoding.
 		let Outcome = Dispatch::TryWithPlan::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&[],
-
 			&Plan,
 		)
 		.await;
@@ -106,9 +100,7 @@ fn Fn() {
 
 		let Outcome = Dispatch::TryWithPlan::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&Arguments,
-
 			&NativePlan,
 		)
 		.await;
@@ -123,7 +115,6 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn("file:readBinary", &Arguments, &Plan)
 				.await,
-
 			None
 		);
 

@@ -9,7 +9,6 @@ pub(crate) fn Fn<'a>(
 
 	Identifier:&str,
 ) -> Vec<(&'a String, &'a Value)> {
-
 	let Some(Object) = Layer.as_object() else {
 		return Vec::new();
 	};
@@ -24,7 +23,6 @@ pub(crate) fn Fn<'a>(
 		if !LanguageIdentifiersOfKey(BlockKey)
 			.iter()
 			.any(|Each| *Each == Identifier)
-
 		{
 			continue;
 		}
@@ -47,15 +45,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -67,7 +62,6 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
 	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,

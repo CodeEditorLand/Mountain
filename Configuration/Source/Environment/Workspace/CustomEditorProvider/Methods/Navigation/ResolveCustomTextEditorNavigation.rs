@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomTextEditorNavigation: leaf
 
 impl MountainEnvironment {
-
 	/// Resolves a custom text editor's navigation controller through
 	/// `$resolveCustomTextEditorNavigation`.
 	pub async fn ResolveCustomTextEditorNavigation(
@@ -19,21 +18,14 @@ impl MountainEnvironment {
 
 		let Reply = ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
-
 			&Sidecar,
-
 			"resolveCustomTextEditorNavigation",
-
 			json!([
 				Handle,
-
 				ViewType,
-
 				json!({ "external": ResourceURI.to_string() }),
-
 				0
 			]),
-
 			30_000,
 		)
 		.await
@@ -41,10 +33,8 @@ impl MountainEnvironment {
 
 		let _ = NoteCustomEditorNavigation(
 			&Handle,
-
 			CustomEditorNavigationChange::NavigationResolved(!matches!(
 				&Reply,
-
 				Value::Null | Value::Bool(false)
 			)),
 		);
@@ -56,7 +46,6 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -65,13 +54,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -84,7 +69,6 @@ use super::super::super::super::{
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

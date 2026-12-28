@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -46,9 +45,7 @@ impl Struct {
 					.and_then(serde_json::Value::as_str)
 					.map(str::to_string)
 					.as_deref()
-
 					== Some(SessionID)
-
 				{
 					*Stack = None;
 				}
@@ -61,7 +58,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -84,7 +80,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

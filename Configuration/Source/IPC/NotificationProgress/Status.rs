@@ -16,7 +16,6 @@ use std::collections::VecDeque;
 /// Summary of one active progress item.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActiveSummary {
-
 	/// Progress id minted by `NewID`.
 	pub ID:String,
 
@@ -36,7 +35,6 @@ pub struct ActiveSummary {
 /// Saturating lifecycle counters owned by the notification/progress actor.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Metrics {
-
 	/// `Begin` commands accepted for new items.
 	pub Begins:u64,
 
@@ -94,7 +92,6 @@ pub struct Metrics {
 /// Why an item left the active table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HistoryKind {
-
 	/// Explicit `End`.
 	Ended,
 
@@ -114,7 +111,6 @@ pub enum HistoryKind {
 /// One completed-item history row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryEntry {
-
 	/// Progress id.
 	pub ID:String,
 
@@ -131,7 +127,6 @@ pub struct HistoryEntry {
 /// Immutable status snapshot published through `Reactor::Latest`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Status {
-
 	/// Active item summaries in `StartedSeq` order.
 	pub Active:VecDeque<ActiveSummary>,
 

@@ -2,7 +2,6 @@
 
 /// Finds a built Mountain binary, if one exists.
 pub fn Fn() -> Option<PathBuf> {
-
 	if let Ok(Path) = std::env::var("MOUNTAIN_APP_BINARY") {
 		let Path = PathBuf::from(Path);
 
@@ -18,7 +17,6 @@ pub fn Fn() -> Option<PathBuf> {
 			"../../Target/debug/bundle/macos/Mountain.app/Contents/MacOS/\
 			 Mountain",
 		),
-
 		Root.join(
 			"Target/debug/bundle/macos/Mountain.app/Contents/MacOS/Mountain",
 		),

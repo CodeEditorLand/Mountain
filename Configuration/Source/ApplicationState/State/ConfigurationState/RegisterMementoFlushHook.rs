@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::RegisterMementoFlushHook: RegisterMementoFlushHook
 
 impl Struct {
-
 	/// Registers a persistence flush hook awaited by `FlushMemento` and
 	/// `StoreImmediately*`. Dropping the returned guard unregisters it.
 	pub fn RegisterMementoFlushHook(

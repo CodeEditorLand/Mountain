@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Creates a server with empty registries, default permissions and an
 	/// empty outbound queue: an unbounded `Vec` by default, or a bounded
 	/// drop-oldest `Reactor::Ring` of `MaxQueuedMessages::Const` slots under

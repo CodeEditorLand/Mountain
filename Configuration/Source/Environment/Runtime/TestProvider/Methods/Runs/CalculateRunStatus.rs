@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::CalculateRunStatus: leaf
 
 impl MountainEnvironment {
-
 	/// Derives a run's final status from its stored per-test results.
 	///
 	/// Empty results are `Passed`; any `Errored` result wins over `Failed`;
@@ -42,7 +41,6 @@ impl MountainEnvironment {
 						.Results
 						.values()
 						.any(|R| R.Status == TestRunStatus::Enum::Errored)
-
 					{
 						TestRunStatus::Enum::Errored
 					} else if HasFailed {
@@ -67,11 +65,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -81,7 +76,6 @@ use super::super::super::super::{
 	},
 	TestRunStatus,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

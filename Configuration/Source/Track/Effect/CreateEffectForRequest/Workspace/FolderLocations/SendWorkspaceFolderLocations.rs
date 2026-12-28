@@ -5,7 +5,6 @@
 pub(in super::super) async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) {
-
 	let Folders = Environment.ApplicationState.Workspace.GetWorkSpaceFolders();
 
 	let Data:Vec<Value> = Folders
@@ -35,9 +34,7 @@ pub(in super::super) async fn Fn(
 	{
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostWorkspace$acceptWorkspaceFolderLocations".to_string(),
-
 			json!([Data]),
 		)
 		.await
@@ -47,9 +44,7 @@ pub(in super::super) async fn Fn(
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			},

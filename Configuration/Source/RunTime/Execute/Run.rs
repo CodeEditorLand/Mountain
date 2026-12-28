@@ -13,9 +13,8 @@
 //!   stays active with `ReactorLanes`.
 //! - With `ReactorLanes`, `MUST` also apply the effect inline when
 //!   `Hosted::Execution::InLane::Fn()` holds: the caller is already an admitted
-//!   lane
-//!   task holding its permit, so acquiring another permit for a nested effect
-//!   could exhaust the lane with its own children.
+//!   lane task holding its permit, so acquiring another permit for a nested
+//!   effect could exhaust the lane with its own children.
 //! - Refuses a closed oneshot reply channel with `Error_Common::Enum::IPCError`
 //!   ("Effect execution canceled; oneshot channel closed.") (mechanism:
 //!   `Result` through `M!(Take_Ok_Or(...))`).
@@ -31,7 +30,6 @@
 
 #[async_trait]
 impl Trait for ApplicationRunTime {
-
 	/// Applies `Effect` inline on an Echo worker, otherwise admits it on the
 	/// `Normal` execution lane (with `ReactorLanes`) or submits it to the Echo
 	/// scheduler at `Priority::Normal`, then awaits the oneshot reply.
@@ -47,12 +45,9 @@ impl Trait for ApplicationRunTime {
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-
 		<Self as Common::Environment::Has::Trait>::EnvironmentType:
 			Requires::Trait<TCapabilityProvider>,
-
 		TError: From<Error_Common::Enum> + Send + Sync + 'static,
-
 		TOutput: Send + Sync + 'static, {
 		let (ResultSender, ResultReceiver) =
 			tokio::sync::oneshot::channel::<Result<TOutput, TError>>();
@@ -79,11 +74,9 @@ impl Trait for ApplicationRunTime {
 			if ResultSender
 				.send(Effect.Apply(CapabilityProvider).await)
 				.is_err()
-
 			{
 				dev_log!(
 					"lifecycle",
-
 					"error: [ApplicationRunTime] Failed to send effect \
 					 result; receiver was dropped."
 				);
@@ -93,7 +86,6 @@ impl Trait for ApplicationRunTime {
 		#[cfg(feature = "ReactorLanes")]
 		let _LaneTask = crate::RunTime::Execute::ReactorLanes::Submit::Fn(
 			crate::RunTime::Execute::ReactorLanes::Lane::Enum::Normal,
-
 			Operation,
 		)
 		.await;
@@ -119,10 +111,8 @@ use Common::{
 	Environment::Requires::{self, Trait as _},
 	Error::Common as Error_Common,
 };
-
 #[cfg(not(feature = "ReactorLanes"))]
 use Echo::Task::Priority::Enum as Priority;
-
 use async_trait::async_trait;
 
 use crate::{

@@ -32,7 +32,6 @@
 
 /// Answers the `app` form.
 pub fn Fn() -> String {
-
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 

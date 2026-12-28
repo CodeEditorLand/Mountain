@@ -1,7 +1,6 @@
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Struct {
-
 	/// Channel name (vanilla spelling).
 	pub Channel:String,
 

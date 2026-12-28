@@ -2,7 +2,6 @@
 
 /// Reads the file descriptor of one data-transfer item.
 pub(crate) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
-
 	let File = Item.get("fileData")?;
 
 	let Object = File.as_object()?;
@@ -14,7 +13,6 @@ pub(crate) fn Fn(Item:&Value) -> Option<(String, Vec<u8>)> {
 			.and_then(Value::as_str)
 			.filter(|Text| !Text.is_empty())?
 			.to_string(),
-
 		Object
 			.get("data")
 			.or_else(|| Object.get("bytes"))
@@ -29,7 +27,6 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
 
 use super::BytesOf::Fn as BytesOf;

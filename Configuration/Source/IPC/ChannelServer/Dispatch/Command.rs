@@ -10,7 +10,6 @@ pub async fn MountainChannelFrame(
 
 	frame:Vec<u8>,
 ) -> Result<ChannelReply, String> {
-
 	let Shared = App
 		.try_state::<Shared>()
 		.ok_or_else(|| "Channel server not initialized".to_string())?
@@ -41,7 +40,6 @@ pub async fn MountainChannelFrame(
 					Ok(Reply) => {
 						(
 							Guard.Finish_Promise(ID, Ok(Reply.Value)),
-
 							Reply.Events,
 						)
 					},
@@ -55,11 +53,8 @@ pub async fn MountainChannelFrame(
 			for Published in Events {
 				Publish(
 					&Transport,
-
 					&Published.Channel,
-
 					&Published.Event,
-
 					&Published.Data,
 				)
 				.await;
@@ -92,9 +87,7 @@ pub async fn MountainChannelFrame(
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

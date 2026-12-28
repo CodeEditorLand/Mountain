@@ -32,7 +32,6 @@ pub fn Fn(
 
 	app_state:&Arc<ApplicationState>,
 ) {
-
 	// -------------------------------------------------------------------------
 	// [UI] [Tray] Initialize System Tray
 	// -------------------------------------------------------------------------
@@ -143,7 +142,6 @@ fn RegisterCommands(
 
 	Relay:crate::Command::Composition::Relay,
 ) -> Result<(), String> {
-
 	CommandRegister(app_handle, app_state, Relay)
 }
 
@@ -168,7 +166,6 @@ fn RegisterCommands(
 
 	Relay:crate::Command::Composition::Relay,
 ) -> Result<(), String> {
-
 	let Handle = app_handle.clone();
 
 	let State = Arc::clone(app_state);

@@ -31,14 +31,10 @@ pub(in crate::Command::LanguageFeature) async fn ProvideDocumentHighlightsImpl(
 
 	position:Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing document highlights for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -64,11 +60,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::Position, Registry},
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use crate::{

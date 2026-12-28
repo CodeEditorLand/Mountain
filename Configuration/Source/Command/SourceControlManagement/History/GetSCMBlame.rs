@@ -31,18 +31,14 @@ pub async fn GetSCMBlame(
 
 	Path:String,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "reading blame for: {}", Path);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
 	let Args:Vec<String> = vec![
 		"blame".into(),
-
 		"--line-porcelain".into(),
-
 		"--".into(),
-
 		Path.clone(),
 	];
 
@@ -94,7 +90,6 @@ pub async fn GetSCMBlame(
 			Summary = Rest.to_string();
 		} else if Line.len() >= 40
 			&& Line.as_bytes()[..40].iter().all(|Byte| Byte.is_ascii_hexdigit())
-
 		{
 			Commit = Line[..40].to_string();
 		}
@@ -106,7 +101,6 @@ pub async fn GetSCMBlame(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

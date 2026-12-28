@@ -14,11 +14,9 @@
 /// Returns the process-wide default plan for the compiled non-file command
 /// table.
 pub fn Fn() -> &'static Reactor::Capability::Plan {
-
 	static CURRENT:LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
 		Reactor::Capability::Plan::assemble(
 			&super::Requirements::Fn(),
-
 			&super::Available::Fn(),
 		)
 	});

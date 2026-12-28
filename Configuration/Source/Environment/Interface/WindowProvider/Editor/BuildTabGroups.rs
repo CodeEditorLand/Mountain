@@ -5,7 +5,6 @@
 pub(crate) fn Fn(
 	Environment:&MountainEnvironment,
 ) -> Window::DTO::Tab::TabGroups::Struct {
-
 	let Editors = &Environment.ApplicationState.Feature.MainThread.Editors;
 
 	let ActiveURI =
@@ -26,7 +25,6 @@ pub(crate) fn Fn(
 		for Editor in EditorList.iter() {
 			TabsByID.insert(
 				Editor.DocumentURI.to_string(),
-
 				TabFromEditor::Fn(Editor),
 			);
 		}
@@ -50,7 +48,6 @@ pub(crate) fn Fn(
 
 		let ViewColumn =
 			Stored.get("viewColumn").and_then(Value::as_u64).unwrap_or(1)
-
 				as u32;
 
 		let mut GroupTabs = Vec::new();
@@ -108,7 +105,6 @@ pub(crate) fn Fn(
 	}
 
 	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsByID.is_empty()
-
 	{
 		let AllTabs:Vec<Window::DTO::Tab::Tab::Struct> =
 			TabsByID.values().cloned().collect();
@@ -143,13 +139,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

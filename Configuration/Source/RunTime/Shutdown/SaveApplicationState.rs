@@ -36,7 +36,6 @@
 //!   `None` or empty (no workspace entered).
 
 impl ApplicationRunTime {
-
 	/// Saves application state atomically through `MementoStore`.
 	///
 	/// # Errors
@@ -47,7 +46,6 @@ impl ApplicationRunTime {
 	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Saving application state..."
 		);
 
@@ -67,11 +65,9 @@ impl ApplicationRunTime {
 
 		if let Some(WorkSpaceMementoPath) =
 			WorkSpaceMementoPath.filter(|Path| !Path.as_os_str().is_empty())
-
 		{
 			MementoStore::Save(
 				&WorkSpaceMementoPath,
-
 				&AppState.Configuration.GetWorkSpaceMemento(),
 			)?;
 		}

@@ -40,7 +40,6 @@ use super::{
 
 /// Highlights `Source` for the VS Code language id `LanguageID`.
 pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::Struct {
-
 	if Source.len() > MAX_SOURCE_BYTES {
 		return DefaultResult(Source);
 	}
@@ -60,7 +59,6 @@ pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::Struct {
 
 /// Dispatches `Source` to the lexer for `Language`.
 pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
-
 	match Language {
 		Language::Rust
 		| Language::JavaScript
@@ -98,7 +96,6 @@ pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
 
 /// The whole-source default-foreground fallback.
 fn DefaultResult(Source:&str) -> SyntaxHighlighting::Struct {
-
 	let Length = Source.encode_utf16().count();
 
 	let mut Tokens = Vec::new();

@@ -4,7 +4,6 @@
 /// startup time.
 #[test]
 fn Fn() {
-
 	let info = DNSServerInfo {
 		is_running:true,
 

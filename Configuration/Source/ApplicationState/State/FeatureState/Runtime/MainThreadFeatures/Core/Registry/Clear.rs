@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Clear: Clear
 
 impl Legacy {
-
 	/// Removes every entry.
 	pub fn Clear(&self) { self.Entries.lock().clear(); }
 }

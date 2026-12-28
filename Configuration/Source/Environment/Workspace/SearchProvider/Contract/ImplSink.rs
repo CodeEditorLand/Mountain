@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSink: leaf
 
 impl Sink for PerFileSink {
-
 	type Error = io::Error;
 
 	/// Records one matching line with its preview, line number and column
@@ -100,7 +99,6 @@ impl Sink for PerFileSink {
 		let SearchBytes = &LineBytes[..SafeCap];
 
 		while StartByte <= SearchBytes.len()
-
 			&& Columns.len() < MaxColumnsPerLine
 		{
 			// Prefer the captures API when the pattern has groups: it yields
@@ -109,9 +107,7 @@ impl Sink for PerFileSink {
 				Some(Caps) if CaptureCount > 1 => {
 					match self.matcher.captures_at(
 						SearchBytes,
-
 						StartByte,
-
 						&mut *Caps,
 					) {
 						Ok(true) => {
@@ -247,7 +243,6 @@ impl Sink for PerFileSink {
 			.map_err(|_| {
 				io::Error::new(
 					io::ErrorKind::InvalidInput,
-
 					"Could not convert path to URL",
 				)
 			})?
@@ -290,17 +285,11 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -309,13 +298,9 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::{
@@ -328,5 +313,4 @@ use super::super::{
 		TextMatch::Struct as TextMatch,
 	},
 };
-
 use crate::dev_log;

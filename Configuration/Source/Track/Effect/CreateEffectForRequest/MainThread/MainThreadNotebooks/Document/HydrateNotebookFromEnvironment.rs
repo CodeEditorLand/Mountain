@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	ViewType:&str,
 ) -> Option<Value> {
-
 	let RunTime = Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
@@ -48,7 +47,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::Manager;
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

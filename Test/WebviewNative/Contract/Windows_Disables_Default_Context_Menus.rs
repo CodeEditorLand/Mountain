@@ -15,7 +15,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Source = Root.join("Configuration/Source");
@@ -29,34 +28,27 @@ fn Fn() {
 
 	assert!(
 		Harden.contains("#[cfg(target_os = \"windows\")]"),
-
 		"Harden must gate the WebView2 COM settings to Windows"
 	);
 
 	assert!(
 		Harden.contains("#[cfg(not(target_os = \"windows\"))]"),
-
 		"Harden must keep a non-Windows no-op branch"
 	);
 
 	assert!(
 		Harden.contains("Webview.controller().CoreWebView2()?.Settings()?"),
-
 		"Harden must read ICoreWebView2Settings from the live controller"
 	);
 
 	for Call in [
 		"SetAreDefaultContextMenusEnabled(false)",
-
 		"SetIsStatusBarEnabled(false)",
-
 		"SetIsZoomControlEnabled(false)",
-
 		"SetAreDevToolsEnabled(DevTools)",
 	] {
 		assert!(
 			Harden.contains(Call),
-
 			"Harden must call ICoreWebView2Settings::{Call}"
 		);
 	}
@@ -69,7 +61,6 @@ fn Fn() {
 			.expect("read WindowBuild.rs")
 		)
 		.contains("WebviewNative::Harden::Fn(&Window)"),
-
 		"main window must call WebviewNative::Harden::Fn after build"
 	);
 }

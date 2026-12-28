@@ -35,7 +35,5 @@ pub mod Text;
 pub mod General;
 
 pub use Images::*;
-
 pub use Text::*;
-
 pub use General::*;

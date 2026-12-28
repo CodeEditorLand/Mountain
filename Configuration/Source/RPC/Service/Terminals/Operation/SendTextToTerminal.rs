@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::SendTextToTerminal: send text to a terminal
 
 impl Struct {
-
 	/// Sends text to a terminal through the attached provider.
 	///
 	/// # Errors

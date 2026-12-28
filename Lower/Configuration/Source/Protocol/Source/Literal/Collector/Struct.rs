@@ -2,7 +2,6 @@
 
 /// The literals a walk collects.
 pub(crate) struct Struct {
-
 	pub(crate) Source:String,
 
 	pub(crate) Owner:String,

@@ -31,7 +31,6 @@
 use Reactor::Capability::{Capability, Fallback};
 
 use crate::IPC::ReactorDescriptor::Validate;
-
 use super::{
 	ArgSource,
 	ArgSpec,
@@ -49,7 +48,6 @@ pub const FEATURE_GATE:&str = "ReactorCommands";
 /// Expand one authored row into the typed descriptor, deriving every field
 /// that follows from the canonical channel table or this table's fixed policy.
 pub const fn Row_Of(Source:&Row::Struct) -> CommandDescriptor::Struct {
-
 	CommandDescriptor::Struct {
 		wire:Source.channel.AsStr(),
 
@@ -80,7 +78,6 @@ pub const ROW_COUNT:usize = Rows::ROWS.len();
 
 /// Expand every authored row, in declaration order.
 pub const fn All() -> [CommandDescriptor::Struct; ROW_COUNT] {
-
 	let mut Out = [Row_Of(&Rows::ROWS[0]); ROW_COUNT];
 
 	let mut Index = 1;
@@ -103,7 +100,6 @@ pub const fn Capability_Valid(
 
 	Capability:&str,
 ) -> bool {
-
 	match Channel {
 		Common::IPC::Channel::Enum::FileCloneFile => {
 			Validate::Bytes_Equal(Capability, "file.clone")
@@ -132,7 +128,6 @@ pub const fn Capability_Valid(
 ///   capability its channel wire implies, and carries structurally valid
 ///   argument specs.
 pub const fn Valid(Rows:&[Row::Struct]) -> bool {
-
 	if Rows.len() == 0 {
 		return false;
 	}
@@ -143,11 +138,8 @@ pub const fn Valid(Rows:&[Row::Struct]) -> bool {
 		let Source = &Rows[Index];
 
 		if !Validate::Non_Empty(Source.target)
-
 			|| !Validate::Non_Empty(Source.capability)
-
 			|| !Validate::Non_Empty(Source.result_layout)
-
 		{
 			return false;
 		}
@@ -163,7 +155,6 @@ pub const fn Valid(Rows:&[Row::Struct]) -> bool {
 		if Index > 0
 			&& !Validate::Bytes_Less(
 				Rows[Index - 1].channel.AsStr(),
-
 				Source.channel.AsStr(),
 			) {
 			return false;

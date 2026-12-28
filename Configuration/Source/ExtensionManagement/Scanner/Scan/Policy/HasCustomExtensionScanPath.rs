@@ -28,7 +28,6 @@
 /// Returns true when the launch overrides or environment customise extension
 /// scan roots.
 pub(crate) fn Fn() -> bool {
-
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
 	let HasExtend =
@@ -44,17 +43,11 @@ pub(crate) fn Fn() -> bool {
 
 	Detect(
 		Overrides.ExtensionsDir.is_some(),
-
 		Overrides.ExtensionDevelopmentPath.is_some(),
-
 		std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).is_ok(),
-
 		std::env::var(ExtensionScan::Environment::ProbeEnvKey::Const).is_ok(),
-
 		HasExtend,
-
 		std::env::var(ExtensionScan::Environment::ShipEnvKey::Const).is_ok(),
-
 		ExtensionScan::Policy::IsEnabled::Fn(
 			ExtensionScan::Environment::SkipEnvKey::Const,
 		),
@@ -77,7 +70,6 @@ fn Detect(
 
 	SkipBuiltins:bool,
 ) -> bool {
-
 	HasExtensionsDirectory
 		|| HasExtensionDevelopmentPath
 		|| HasLodge

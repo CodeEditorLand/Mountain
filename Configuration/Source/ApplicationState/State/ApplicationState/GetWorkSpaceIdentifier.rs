@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::GetWorkSpaceIdentifier: GetWorkSpaceIdentifier
 
 impl Struct {
-
 	/// Gets a stable identifier for the current workspace instance.
 	/// Derived from the workspace configuration path or the first
 	/// workspace folder URI so it remains constant across callers for
@@ -41,7 +40,6 @@ impl Struct {
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-
 use Common::Error::Common as Error_Common;
 
 use crate::{

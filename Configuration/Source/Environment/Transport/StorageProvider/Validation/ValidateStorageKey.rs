@@ -3,7 +3,6 @@
 /// Validates a caller-supplied key. Empty, overlong and reserved keys are
 /// refused.
 pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::Enum> {
-
 	if Key.is_empty() {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Key".into(),
@@ -25,7 +24,6 @@ pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::Enum> {
 			ArgumentName:"Key".into(),
 			Reason:format!(
 				"Key prefix '{}' is reserved for storage metadata",
-
 				ReservedPrefix
 			),
 		});
@@ -48,24 +46,17 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{
@@ -78,5 +69,4 @@ use super::{
 	},
 	IsReservedKey::Fn as IsReservedKey,
 };
-
 use crate::dev_log;

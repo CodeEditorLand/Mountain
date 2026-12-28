@@ -19,7 +19,6 @@ pub(super) fn Fn(
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Tree = super::Discover::Fn(Source)?;
 
 	super::Discover::Watch(&Tree);

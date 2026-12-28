@@ -12,11 +12,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

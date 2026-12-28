@@ -25,7 +25,6 @@ pub fn Fn(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	let (Added, Removed) =
@@ -45,7 +44,6 @@ pub async fn Fn(
 
 	Folders:Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	let (Added, Removed) =
@@ -65,7 +63,6 @@ fn Notify(
 
 	Removed:Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
@@ -77,7 +74,6 @@ fn Notify(
 	if Hosted::Execution::Runtime::Available() {
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::Enum::Background,
-
 			async move {
 				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 			},
@@ -85,20 +81,16 @@ fn Notify(
 	} else {
 		dev_log!(
 			"workspaces",
-
 			"warn: [LandFix:WsDelta] No tokio runtime available - delta \
 			 dropped ({} added, {} removed)",
 			Added.len(),
-
 			Removed.len()
 		)
 	}
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

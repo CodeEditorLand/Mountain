@@ -17,6 +17,5 @@
 /// Returns whether the shared supervisor still has an observable `"cocoon"`
 /// child.
 pub async fn Fn() -> bool {
-
 	Hosted::Platform::Process::Supervisor::Is_Running("cocoon")
 }

@@ -15,12 +15,9 @@
 
 /// Close a progress report through `sky://notification/progress-end`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://notification/progress-end",
-
 		json!({ "id": M!(Params
 		|> Key("id")
 
@@ -33,18 +30,14 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://notification/progress-end",
-
 			Error
 		);
 	}
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

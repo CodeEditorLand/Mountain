@@ -28,10 +28,8 @@ pub async fn Fn(
 
 	Environment:&Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."
 	);
 
@@ -53,7 +51,6 @@ pub async fn Fn(
 
 		super::super::super::Launch::LaunchAndManageCocoonSideCar::Fn(
 			ApplicationHandle.clone(),
-
 			Environment.clone(),
 		)
 		.await
@@ -63,7 +60,6 @@ pub async fn Fn(
 	{
 		dev_log!(
 			"cocoon",
-
 			"[CocoonManagement] Cocoon spawn gated off \
 			 (feature=ExtensionHostCocoon disabled)."
 		);
@@ -75,7 +71,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::AppHandle;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

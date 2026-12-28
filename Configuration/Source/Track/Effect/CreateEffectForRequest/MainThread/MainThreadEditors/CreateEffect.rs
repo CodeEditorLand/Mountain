@@ -18,7 +18,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"registerTextEditorDecorationType" => {
 			effect!(run_time, {
@@ -36,10 +35,8 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() {
 					crate::MainThreadWrite!(
 						State.DecorationTypes,
-
 						Insert(
 							Key.clone(),
-
 							json!({
 								"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 0),
 								"key": Key,
@@ -51,16 +48,12 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://decoration/createTextEditorDecorationType",
-
 							json!({ "batch": [{ "key": Key, "options": Options }] }),
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -84,23 +77,18 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() {
 					crate::MainThreadWrite!(
 						State.DecorationTypes,
-
 						Remove(&Key)
 					);
 
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://decoration/disposeTextEditorDecorationType",
-
 							json!({ "batch": [{ "key": Key }] }),
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -135,7 +123,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.TextEditors,
-
 						UpdateEntry(&ID, move |Editor| {
 							let Decorations = Editor
 								.entry("decorations".to_string())
@@ -144,7 +131,6 @@ pub fn Fn<R:Runtime>(
 							if let Some(Object) = Decorations.as_object_mut() {
 								Object.insert(
 									KeyForUpdate.clone(),
-
 									RangesForUpdate.clone(),
 								);
 							}
@@ -156,9 +142,7 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://decoration/set-ranges",
-
 							json!({
 								"batch": [{
 									"decorationTypeKey": Key,
@@ -169,9 +153,7 @@ pub fn Fn<R:Runtime>(
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -208,19 +190,15 @@ pub fn Fn<R:Runtime>(
 						.Notebooks
 						.Editors
 						.Get(&ID)
-
 					{
 						if let Some(Selections) =
 							Editor.get("selections").cloned()
-
 						{
 							crate::MainThreadWrite!(
 								State.TextEditors,
-
 								UpdateEntry(&ID, move |Record| {
 									Record.insert(
 										"selections".to_string(),
-
 										Selections,
 									);
 								})
@@ -234,11 +212,9 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.TextEditors,
-
 						UpdateEntry(&ID, move |Record| {
 							Record.insert(
 								"reveal".to_string(),
-
 								json!({
 									"range": RangeForUpdate,
 									"revealType": RevealTypeForUpdate,
@@ -252,9 +228,7 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://editor/revealRange",
-
 							json!({
 								"id": ID,
 								"range": Range,
@@ -264,9 +238,7 @@ pub fn Fn<R:Runtime>(
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -305,11 +277,9 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.TextEditors,
-
 						UpdateEntry(&ID, move |Record| {
 							Record.insert(
 								"lastEdit".to_string(),
-
 								json!({
 									"edits": EditsForUpdate,
 									"options": OptionsForUpdate,
@@ -323,9 +293,7 @@ pub fn Fn<R:Runtime>(
 				if !URI.is_empty() {
 					match run_time.Environment.ApplicationHandle.emit_to(
 						"main",
-
 						"sky://editor/apply-text-edits",
-
 						json!({ "edits": Edits, "uri": URI }),
 					) {
 						Ok(()) => Ok(json!(true)),
@@ -333,9 +301,7 @@ pub fn Fn<R:Runtime>(
 						Err(Error) => {
 							dev_log!(
 								"ipc",
-
 								"warn: [tryApplyEdits] emit failed: {}",
-
 								Error
 							);
 
@@ -345,9 +311,7 @@ pub fn Fn<R:Runtime>(
 				} else {
 					match run_time.Environment.ApplicationHandle.emit_to(
 						"main",
-
 						"sky://editor/applyEdits",
-
 						json!({ "edits": Edits, "uri": ID }),
 					) {
 						Ok(()) => Ok(json!(true)),
@@ -355,9 +319,7 @@ pub fn Fn<R:Runtime>(
 						Err(Error) => {
 							dev_log!(
 								"ipc",
-
 								"warn: [tryApplyEdits] emit failed: {}",
-
 								Error
 							);
 
@@ -391,14 +353,12 @@ pub fn Fn<R:Runtime>(
 					if !State.TextEditors.Contains(&ID) {
 						crate::MainThreadWrite!(
 							State.TextEditors,
-
 							Insert(ID.clone(), json!({ "id": ID }))
 						);
 					}
 
 					crate::MainThreadWrite!(
 						State.TextEditors,
-
 						UpdateEntry(&ID, move |Record| {
 							Record.insert("visible".to_string(), json!(true));
 
@@ -425,7 +385,6 @@ pub fn Fn<R:Runtime>(
 				if !ID.is_empty() {
 					crate::MainThreadWrite!(
 						State.TextEditors,
-
 						UpdateEntry(&ID, move |Record| {
 							Record.insert("visible".to_string(), json!(false));
 						})
@@ -453,14 +412,12 @@ pub fn Fn<R:Runtime>(
 					if !State.TextEditors.Contains(&ID) {
 						crate::MainThreadWrite!(
 							State.TextEditors,
-
 							Insert(ID.clone(), json!({ "id": ID }))
 						);
 					}
 
 					crate::MainThreadWrite!(
 						State.TextEditors,
-
 						UpdateEntry(&ID, move |Record| {
 							let Current = Record
 								.entry("options".to_string())
@@ -469,13 +426,11 @@ pub fn Fn<R:Runtime>(
 							if Current.is_object() && Options.is_object() {
 								if let (Some(Target), Some(Source)) = (
 									Current.as_object_mut(),
-
 									Options.as_object(),
 								) {
 									for (Name, Value_) in Source {
 										Target.insert(
 											Name.clone(),
-
 											Value_.clone(),
 										);
 									}
@@ -519,11 +474,9 @@ pub fn Fn<R:Runtime>(
 							.MainThread
 							.Notebooks
 							.Editors,
-
 						UpdateEntry(&ID, move |Editor| {
 							Editor.insert(
 								"selections".to_string(),
-
 								SelectionsForNotebookEditor.clone(),
 							);
 						})
@@ -533,18 +486,15 @@ pub fn Fn<R:Runtime>(
 						if !State.TextEditors.Contains(&ID) {
 							crate::MainThreadWrite!(
 								State.TextEditors,
-
 								Insert(ID.clone(), json!({ "id": ID }))
 							);
 						}
 
 						crate::MainThreadWrite!(
 							State.TextEditors,
-
 							UpdateEntry(&ID, move |Record| {
 								Record.insert(
 									"selections".to_string(),
-
 									Selections,
 								);
 							})
@@ -654,7 +604,6 @@ pub fn Fn<R:Runtime>(
 
 					if crate::MainThreadWrite!(State.Tabs, Remove(&ID))
 						.is_some()
-
 					{
 						Removed = true;
 					}
@@ -664,16 +613,13 @@ pub fn Fn<R:Runtime>(
 
 						crate::MainThreadWrite!(
 							State.Groups,
-
 							UpdateEntry(&GroupKey, move |Group| {
 								if let Some(Tabs) = Group
 									.get_mut("tabs")
 									.and_then(Value::as_array_mut)
-
 								{
 									Tabs.retain(|Tab| {
 										super::Arguments::KeyText::Fn(Tab)
-
 											!= IDForGroup
 									});
 								}
@@ -700,7 +646,6 @@ pub fn Fn<R:Runtime>(
 							if RemovedWasActive {
 								crate::MainThreadWrite!(
 									State.Groups,
-
 									UpdateEntry(&GroupID, move |Group| {
 										let Active = Group
 											.get("tabs")
@@ -712,7 +657,6 @@ pub fn Fn<R:Runtime>(
 
 										Group.insert(
 											"activeTab".to_string(),
-
 											Active,
 										);
 									},)
@@ -725,7 +669,6 @@ pub fn Fn<R:Runtime>(
 								.into_iter()
 								.filter(|Tab| {
 									Tab.get("groupId").and_then(Value::as_str)
-
 										== Some(GroupID.as_str())
 								})
 								.map(|Tab| {
@@ -733,7 +676,6 @@ pub fn Fn<R:Runtime>(
 										Tab.get("index")
 											.and_then(Value::as_i64)
 											.unwrap_or(i64::MAX),
-
 										Tab.get("id")
 											.and_then(Value::as_str)
 											.unwrap_or("")
@@ -746,22 +688,18 @@ pub fn Fn<R:Runtime>(
 
 							for (Position, (_, TabID)) in
 								Remaining.iter().enumerate()
-
 							{
 								crate::MainThreadWrite!(
 									State.Tabs,
-
 									UpdateEntry(TabID, move |Tab| {
 										Tab.insert(
 											"index".to_string(),
-
 											json!(Position),
 										);
 
 										if RemovedWasActive {
 											Tab.insert(
 												"active".to_string(),
-
 												json!(false),
 											);
 										}
@@ -827,9 +765,7 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://editor/tab-close",
-
 							json!({
 								"preserveFocus": PreserveFocus,
 								"tabIDs": Requested,
@@ -838,9 +774,7 @@ pub fn Fn<R:Runtime>(
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -904,7 +838,6 @@ pub fn Fn<R:Runtime>(
 						.into_iter()
 						.filter(|Tab| {
 							Tab.get("groupId").and_then(Value::as_str)
-
 								== Some(ID.as_str())
 						})
 						.map(|Tab| {
@@ -913,7 +846,6 @@ pub fn Fn<R:Runtime>(
 									.and_then(Value::as_u64)
 									.unwrap_or(0)
 									as usize,
-
 								Tab.get("id")
 									.and_then(Value::as_str)
 									.unwrap_or("")
@@ -951,7 +883,6 @@ pub fn Fn<R:Runtime>(
 
 						if crate::MainThreadWrite!(State.Tabs, Remove(&TabID))
 							.is_some()
-
 						{
 							Handled = true;
 						}
@@ -981,11 +912,9 @@ pub fn Fn<R:Runtime>(
 						// coherent in both cases.
 						crate::MainThreadWrite!(
 							State.Groups,
-
 							UpdateEntry(&ID, move |Group| {
 								Group.insert(
 									"activeTab".to_string(),
-
 									Value::Null,
 								);
 
@@ -1043,9 +972,7 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://editor/tab-group-close",
-
 							json!({
 								"groupIDs": Requested,
 								"groups": CloseGroups,
@@ -1054,9 +981,7 @@ pub fn Fn<R:Runtime>(
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -1084,7 +1009,6 @@ pub fn Fn<R:Runtime>(
 				if !TabID.is_empty() {
 					crate::MainThreadWrite!(
 						State.Tabs,
-
 						UpdateEntry(&TabID, move |Tab| {
 							Tab.insert("groupId".to_string(), json!(GroupID));
 
@@ -1111,10 +1035,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.Insets,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"editorId": super::Arguments::KeyAt::Fn(&Parameters, 1),
 								"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 6),
@@ -1133,9 +1055,7 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://editor/inset-created",
-
 							json!({
 								"editorId": super::Arguments::KeyAt::Fn(&Parameters, 1),
 								"extensionId": super::Arguments::ValueAt::Fn(&Parameters, 6),
@@ -1150,9 +1070,7 @@ pub fn Fn<R:Runtime>(
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -1175,21 +1093,16 @@ pub fn Fn<R:Runtime>(
 
 				if crate::MainThreadWrite!(State.Insets, Remove(&Handle))
 					.is_some()
-
 				{
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://editor/inset-disposed",
-
 							json!({ "handle": Handle }),
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -1217,7 +1130,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Insets,
-
 						UpdateEntry(&Handle, move |Inset| {
 							let Messages = Inset
 								.entry("messages".to_string())
@@ -1232,16 +1144,12 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://editor/inset-message",
-
 							json!({ "handle": Handle, "message": Message }),
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -1271,11 +1179,9 @@ pub fn Fn<R:Runtime>(
 
 					if crate::MainThreadWrite!(
 						State.Insets,
-
 						UpdateEntry(&Handle, move |Inset| {
 							Inset.insert(
 								"html".to_string(),
-
 								HTMLForUpdate.clone(),
 							);
 						})
@@ -1283,16 +1189,12 @@ pub fn Fn<R:Runtime>(
 						if let Err(Error) =
 							run_time.Environment.ApplicationHandle.emit_to(
 								"main",
-
 								"sky://editor/inset-set-html",
-
 								json!({ "handle": Handle, "html": HTML }),
 							) {
 							crate::dev_log!(
 								"ipc",
-
 								"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 								Error
 							);
 						}
@@ -1321,11 +1223,9 @@ pub fn Fn<R:Runtime>(
 
 					if crate::MainThreadWrite!(
 						State.Insets,
-
 						UpdateEntry(&Handle, move |Inset| {
 							Inset.insert(
 								"options".to_string(),
-
 								OptionsForUpdate.clone(),
 							);
 						})
@@ -1333,16 +1233,12 @@ pub fn Fn<R:Runtime>(
 						if let Err(Error) =
 							run_time.Environment.ApplicationHandle.emit_to(
 								"main",
-
 								"sky://editor/inset-set-options",
-
 								json!({ "handle": Handle, "options": Options }),
 							) {
 							crate::dev_log!(
 								"ipc",
-
 								"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 								Error
 							);
 						}
@@ -1358,7 +1254,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{

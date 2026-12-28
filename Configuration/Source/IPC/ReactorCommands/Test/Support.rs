@@ -15,24 +15,19 @@
 
 /// Runs `Future` on the shared long-lived Tokio runtime.
 pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
-
 	Hosted::Execution::Runtime::Shared().block_on(Future)
 }
 
 /// Creates a fresh unique temporary directory tagged with `Tag`.
 pub fn Fn(Tag:&str) -> std::path::PathBuf {
-
 	static NEXT:AtomicU64 = AtomicU64::new(0);
 
 	let Unique = NEXT.fetch_add(1, Ordering::Relaxed);
 
 	let Dir = std::env::temp_dir().join(format!(
 		"land-reactor-commands-{}-{}-{}",
-
 		std::process::id(),
-
 		Tag,
-
 		Unique
 	));
 

@@ -16,7 +16,6 @@
 /// `==`/`!=` use JavaScript loose equality (`contextkey.test.ts:77-125`).
 #[test]
 fn LooseEquality() {
-
 	let Context = json!({
 		"flag": true,
 		"list": [5],
@@ -87,7 +86,6 @@ fn LooseEquality() {
 /// missing sources never match (`contextkey.test.ts:174-222`).
 #[test]
 fn StrictMembership() {
-
 	let Context = json!({
 		"a": 3,
 		"arrstr": ["x"],
@@ -149,7 +147,6 @@ fn StrictMembership() {
 /// are honoured.
 #[test]
 fn RegexSubjectAndFlags() {
-
 	let Context = json!({
 		"lines": "one\ntwo",
 		"list": [1, 2],
@@ -167,7 +164,6 @@ fn RegexSubjectAndFlags() {
 
 	assert!(EvaluateClause(
 		Some("object =~ /^\\[object Object\\]$/"),
-
 		&Context
 	));
 
@@ -189,7 +185,6 @@ fn RegexSubjectAndFlags() {
 /// are always false for a non-numeric operand (`contextkey.test.ts:356-423`).
 #[test]
 fn NumericComparisonsAndTextOperands() {
-
 	let Context = json!({
 		"flag": true,
 		"list": [3],
@@ -247,30 +242,25 @@ fn NumericComparisonsAndTextOperands() {
 /// (`parser.test.ts:85-226`).
 #[test]
 fn ScannerAndParserQuirks() {
-
 	// Double quotes are part of the value, not delimiters.
 	assert!(EvaluateClause(
 		Some("debugState == \"stopped\""),
-
 		&json!({ "debugState": "\"stopped\"" })
 	));
 
 	assert!(!EvaluateClause(
 		Some("debugState == \"stopped\""),
-
 		&json!({ "debugState": "stopped" })
 	));
 
 	// Keys may contain `<`, `>`, `-`, `.`, `:`.
 	assert!(EvaluateClause(
 		Some("vim.use<C-r> == 1"),
-
 		&json!({ "vim.use<C-r>": 1 })
 	));
 
 	assert!(EvaluateClause(
 		Some("cmake:enableFullFeatureSet"),
-
 		&json!({ "cmake:enableFullFeatureSet": true })
 	));
 
@@ -291,17 +281,11 @@ fn ScannerAndParserQuirks() {
 	// Invalid clauses deactivate the guarded item.
 	for Invalid in [
 		"!foo == 'test'",
-
 		"!!foo",
-
 		"!foo && in bar",
-
 		"foo && in bar",
-
 		"foo && 'bar",
-
 		"foo && && bar",
-
 		"a & b",
 	] {
 		assert!(!EvaluateClause(Some(Invalid), &Numbers), "{Invalid}");

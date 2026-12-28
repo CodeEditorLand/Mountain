@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty-set snapshot and spawns nothing.
 	let State = WorkingCopy::default();
@@ -42,7 +41,6 @@ fn Fn() {
 
 		assert_eq!(
 			Dirty,
-
 			vec!["file:///a.rs".to_string(), "file:///b.rs".to_string()]
 		);
 

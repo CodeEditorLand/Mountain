@@ -18,7 +18,6 @@ pub async fn Fn(
 
 	WorkSpaceData:HashMap<String, Value>,
 ) {
-
 	FlushAllPendingWrites::Fn().await;
 
 	match GlobalPath {
@@ -27,11 +26,9 @@ pub async fn Fn(
 				if let Err(Error) = MementoStore::Save(&Path, &GlobalData) {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to checkpoint global \
 						 storage '{}': {}",
 						Path.display(),
-
 						Error
 					);
 				}
@@ -47,11 +44,9 @@ pub async fn Fn(
 				if let Err(Error) = MementoStore::Save(&Path, &WorkSpaceData) {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to checkpoint \
 						 workspace storage '{}': {}",
 						Path.display(),
-
 						Error
 					);
 				}
@@ -67,5 +62,4 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use super::FlushAllPendingWrites::Fn as FlushAllPendingWrites;
-
 use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};

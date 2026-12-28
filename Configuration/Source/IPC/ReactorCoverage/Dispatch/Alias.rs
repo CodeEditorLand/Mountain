@@ -21,7 +21,6 @@
 //!   request).
 
 use serde_json::Value;
-
 use Reactor::Coverage::{Decision, Flags};
 
 use crate::IPC::ReactorCoverage::{Gap, Shape};
@@ -36,7 +35,6 @@ pub async fn Fn(
 
 	flags:Flags,
 ) -> Result<Value, String> {
-
 	let (_namespace, method) = Shape::Split::Fn(command);
 
 	let normalized = format!("{}:{}", target, method);
@@ -54,11 +52,8 @@ pub async fn Fn(
 		 (target prefix '{}'), but the alias target is not re-entered inside the \
 		 fallback and no native handler matched (route=Alias, gap_total={})",
 		command,
-
 		normalized,
-
 		target,
-
 		gaps.total()
 	))
 }

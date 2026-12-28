@@ -14,7 +14,6 @@
 
 /// The string literals one pattern names.
 pub fn Fn(Pattern:&syn::Pat) -> Vec<String> {
-
 	match Pattern {
 		syn::Pat::Lit(Each) => {
 			match &Each.lit {

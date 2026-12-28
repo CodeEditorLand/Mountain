@@ -3,7 +3,6 @@
 /// Renders a URI-shaped request value (string, `{uri}`, or a `URIComponents`
 /// object) as a full URL string, keeping the `file:` scheme.
 pub(super) fn Fn(Value:&Value) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -30,7 +29,6 @@ pub(super) fn Fn(Value:&Value) -> String {
 
 			let Some(Scheme) = M!(Map |> Key("scheme") |> Texted)
 				.filter(|Each| !Each.is_empty())
-
 			else {
 				return String::new();
 			};

@@ -10,7 +10,6 @@ pub fn Fn(
 
 	IsEditable:bool,
 ) -> CustomEditorDocumentState {
-
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let State = NewDocumentState(ViewType, Resource, Sidecar, IsEditable);
@@ -25,7 +24,6 @@ pub fn Fn(
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -34,13 +32,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -52,7 +46,6 @@ use super::super::{
 	State::WithDocuments::Fn as WithDocuments,
 	Types::CustomEditorDocumentState::Struct as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

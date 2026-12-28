@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Struct {
-
 	/// Returns `true` if there is a next location to navigate to.
 	pub fn CanGoForward(&self) -> bool {
 		let History = self.Inner.lock();
@@ -13,7 +12,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorNavigation")]
 impl Struct {
-
 	/// Returns `true` if there is a next location to navigate to.
 	///
 	/// Reactor mode: synchronous read of the latest immutable snapshot, with no
@@ -21,7 +19,6 @@ impl Struct {
 	pub fn CanGoForward(&self) -> bool {
 		self.Handle.Read(|Snapshot| {
 			!Snapshot.Stack.is_empty()
-
 				&& Snapshot.Index + 1 < Snapshot.Stack.len()
 		})
 	}

@@ -23,8 +23,8 @@
 //!   `Configuration/Generated/Transport/Manifest.rs`.
 //! - `Generated_Fact_Keys`: key tables derived from parsed VS Code facts over
 //!   `Configuration/Generated/Fact/Keys.rs` (`LanguageFeatureChannels::Const`),
-//!   written by `Maintain FactKeys`; the bridge modules re-export the
-//!   constants instead of holding literals.
+//!   written by `Maintain FactKeys`; the bridge modules re-export the constants
+//!   instead of holding literals.
 //! - `Generated_ConfigurationModel`: the one typed configuration model
 //!   (`Land.ConfigurationModel/1`: `PROPERTIES`, `DEFAULTS`, `DIGEST`) over
 //!   Rest's generated `Configuration/Generated/ConfigurationModel.rs`, written

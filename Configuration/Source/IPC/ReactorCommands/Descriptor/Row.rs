@@ -21,7 +21,6 @@
 /// One authored file command source row.
 #[derive(Clone, Copy, Debug)]
 pub struct Struct {
-
 	/// Common channel variant for the command; owns the wire and lane.
 	pub channel:Common::IPC::Channel::Enum,
 

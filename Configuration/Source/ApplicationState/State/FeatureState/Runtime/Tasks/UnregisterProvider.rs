@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Removes an extHost task provider handle.
 	pub fn UnregisterProvider(&self, handle:u32) {
 		self.TaskProviders.remove(&u64::from(handle));
@@ -11,9 +10,7 @@ impl Struct {
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Task provider unregistered handle={}",
-
 			handle
 		);
 	}
@@ -21,7 +18,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Removes an extHost task provider handle.
 	///
 	/// # Reactor mode
@@ -37,9 +33,7 @@ impl Struct {
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Task provider unregistered handle={}",
-
 			handle
 		);
 	}
@@ -51,7 +45,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

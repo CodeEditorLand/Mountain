@@ -20,7 +20,6 @@ use super::{
 
 #[tokio::test]
 async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport
@@ -72,12 +71,10 @@ async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
 
 #[tokio::test]
 async fn Exhaustion_Of_One_Sidecar_Does_Not_Block_Another() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next([
 		FakeError::Transient("down-1"),
-
 		FakeError::Transient("down-2"),
 	]);
 

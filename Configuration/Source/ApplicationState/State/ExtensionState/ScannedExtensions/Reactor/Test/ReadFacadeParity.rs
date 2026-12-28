@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -34,18 +33,14 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			None
 		);
 
 		assert_eq!(
 			Scanned,
-
 			vec![
 				("acme.a".to_string(), "Aye".to_string()),
-
 				("acme.b".to_string(), "Bee".to_string()),
-
 				("acme.c".to_string(), "Sea".to_string())
 			]
 		);
@@ -56,7 +51,6 @@ fn Fn() {
 		assert_eq!(
 			Handle.scan::<String, String>(
 				"acme.b".to_string()..,
-
 				|Identifier, _| {
 					Partial.push(Identifier.clone());
 
@@ -69,7 +63,6 @@ fn Fn() {
 					std::ops::ControlFlow::Continue(())
 				},
 			),
-
 			Some("acme.c".to_string())
 		);
 
@@ -95,7 +88,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("acme.a").map(|Extension| Extension.Name),
-
 			Some("Aye".to_string())
 		);
 
@@ -105,19 +97,16 @@ fn Fn() {
 			Handle.read(&"acme.a".to_string(), |Stored, Extension| {
 				(Stored.clone(), Extension.Name.clone())
 			}),
-
 			Some(("acme.a".to_string(), "Aye".to_string()))
 		);
 
 		assert_eq!(
 			Handle.read("acme.b", |_, Extension| Extension.Name.clone()),
-
 			Some("Bee".to_string())
 		);
 
 		assert_eq!(
 			Handle.read("acme.missing", |_, Extension| Extension.Name.clone()),
-
 			None
 		);
 
@@ -137,19 +126,15 @@ fn Fn() {
 
 		assert_eq!(
 			Direct,
-
 			vec![
 				"acme.a".to_string(),
-
 				"acme.b".to_string(),
-
 				"acme.c".to_string()
 			]
 		);
 
 		assert!(std::sync::Arc::ptr_eq(
 			&Handle.Snapshot(),
-
 			&State.ScannedExtensions.Snapshot()
 		));
 
@@ -169,14 +154,10 @@ use crate::ApplicationState::{
 };
 
 fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
-
 	ExtensionDescriptionStateDTO::CreateMinimal(
 		json!({ "value": Identifier }),
-
 		Name.to_string(),
-
 		"1.0.0".to_string(),
-
 		"acme".to_string(),
 	)
 	.expect("minimal extension")

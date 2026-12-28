@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::ImplDefault: ImplDefault
 
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			AutomationProviders:Registry::new(),

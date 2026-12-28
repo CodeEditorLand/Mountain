@@ -9,7 +9,6 @@
 /// casing variant) also counts as a request so a malformed or blank archive
 /// path cannot silently skip verification.
 pub(super) fn Fn(Args:&[Value]) -> bool {
-
 	for Arg in Args.iter().take(2) {
 		let Some(Fields) = Arg.as_object() else {
 			continue;
@@ -17,19 +16,12 @@ pub(super) fn Fn(Args:&[Value]) -> bool {
 
 		for Key in [
 			"verifySignature",
-
 			"VerifySignature",
-
 			"signatureVerification",
-
 			"SignatureVerification",
-
 			"requireTrusted",
-
 			"RequireTrusted",
-
 			"requireSignature",
-
 			"RequireSignature",
 		] {
 			if Fields.get(Key).and_then(Value::as_bool) == Some(true) {
@@ -39,11 +31,8 @@ pub(super) fn Fn(Args:&[Value]) -> bool {
 
 		for Key in [
 			"signatureArchivePath",
-
 			"SignatureArchivePath",
-
 			"signatureArchive",
-
 			"SignatureArchive",
 		] {
 			if Fields.get(Key).is_some_and(|Value| !Value.is_null()) {

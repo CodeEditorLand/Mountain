@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::json;
 
@@ -23,7 +22,6 @@ fn Fn() {
 				Decode::Fn::Fn(Wire, &[json!("/tmp/x"), json!("body")])
 					.unwrap()
 					.is_none(),
-
 				"{Wire} must not decode in ReactorCommands"
 			);
 
@@ -31,7 +29,6 @@ fn Fn() {
 				Dispatch::Try::Fn(Wire, &[json!("/tmp/x"), json!("body")])
 					.await
 					.is_none(),
-
 				"{Wire} must stay on the default dispatcher"
 			);
 		}

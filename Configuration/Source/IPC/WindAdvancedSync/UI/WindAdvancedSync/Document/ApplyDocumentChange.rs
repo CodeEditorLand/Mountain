@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Apply document change
 	pub(in crate::IPC::WindAdvancedSync) async fn ApplyDocumentChange(
 		&self,

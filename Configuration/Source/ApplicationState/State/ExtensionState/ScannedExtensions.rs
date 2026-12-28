@@ -49,7 +49,6 @@
 #[cfg(not(feature = "ReactorExtensionState"))]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Scanned extensions by identifier.
 	pub ScannedExtensions:Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 }
@@ -62,7 +61,6 @@ pub struct Struct {
 #[cfg(feature = "ReactorExtensionState")]
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Handle to the scanned extensions reactor; reads mirror `BBTreeMap` over
 	/// the latest immutable snapshot and writes are typed commands.
 	pub ScannedExtensions:Reactor::Handle::Handle,
@@ -92,7 +90,6 @@ pub mod Contains;
 pub mod Reactor;
 
 use std::collections::HashMap;
-
 #[cfg(not(feature = "ReactorExtensionState"))]
 use std::sync::Arc;
 

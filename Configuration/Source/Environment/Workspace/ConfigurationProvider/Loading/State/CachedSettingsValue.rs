@@ -2,7 +2,6 @@
 
 /// One cached parse and the instant it was stored.
 pub(crate) struct Struct {
-
 	/// When `Parsed` was read.
 	pub(crate) StoredAt:Instant,
 
@@ -18,15 +17,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

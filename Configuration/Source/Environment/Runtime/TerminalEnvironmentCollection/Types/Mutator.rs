@@ -5,7 +5,6 @@
 /// Carries the variable name, the value to apply, and the mutation strategy.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// The name of the environment variable to mutate.
 	pub Variable:String,
 
@@ -19,7 +18,6 @@ pub struct Struct {
 use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
-
 use serde_json::{Value, json};
 
 use super::MutatorType::Enum as MutatorType;

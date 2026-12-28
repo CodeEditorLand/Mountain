@@ -21,7 +21,6 @@ use super::{Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as YAML.
 pub fn Fn(Source:&str, Sink:&mut Sink) {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -50,7 +49,6 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		// Comments start at the beginning of the source, after whitespace, or
 		// at a word boundary.
 		if Byte == b'#' && (Pos == 0 || Scan::IsWhitespaceByte(Bytes[Pos - 1]))
-
 		{
 			let End = Scan::LineEnd(Source, Pos);
 
@@ -65,21 +63,13 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Byte == b'"' {
 			Pos = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				1,
-
 				"\"",
-
 				true,
-
 				true,
-
 				false,
-
 				Scope::String,
-
 				Sink,
 			);
 
@@ -90,21 +80,13 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Byte == b'\'' {
 			Pos = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				1,
-
 				"'",
-
 				true,
-
 				false,
-
 				true,
-
 				Scope::String,
-
 				Sink,
 			);
 
@@ -135,14 +117,12 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 			while End < Length
 				&& (Bytes[End].is_ascii_alphanumeric()
 					|| matches!(Bytes[End], b'_' | b'-' | b'!'))
-
 			{
 				End += 1;
 			}
 
 			Sink.PushScope(
 				if Byte == b'!' { Scope::Keyword } else { Scope::Type },
-
 				&Source[Start..End],
 			);
 
@@ -153,10 +133,8 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 		// Document markers at the start of a line.
 		if Scan::AtLineStart(Source, Pos)
-
 			&& (Scan::StartsWith(Source, Pos, "---")
 				|| Scan::StartsWith(Source, Pos, "..."))
-
 		{
 			let Boundary = match Bytes.get(Pos + 3).copied() {
 				None => true,
@@ -205,11 +183,9 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		// Sequence dash / explicit key indicator when followed by whitespace
 		// or the end of the line.
 		if (Byte == b'-' || Byte == b'?')
-
 			&& Bytes
 				.get(Pos + 1)
 				.is_none_or(|Next| Scan::IsWhitespaceByte(*Next))
-
 		{
 			Sink.PushScope(Scope::Punctuation, &Source[Start..Start + 1]);
 
@@ -233,7 +209,6 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 					}
 				})
 				.unwrap_or(false)
-
 			{
 				Scope::Property
 			} else if IsConstant(Word) {
@@ -263,7 +238,6 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 /// Whether the `:` at `Index` is a mapping colon (followed by whitespace, end
 /// of input or a flow indicator).
 fn IsMappingColon(Source:&str, Index:usize) -> bool {
-
 	match Source.as_bytes().get(Index + 1) {
 		None => true,
 
@@ -275,7 +249,6 @@ fn IsMappingColon(Source:&str, Index:usize) -> bool {
 
 /// End index of a plain scalar starting at `Start`.
 fn WordEnd(Source:&str, Start:usize) -> usize {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -305,21 +278,17 @@ fn WordEnd(Source:&str, Start:usize) -> usize {
 
 /// Whether `Word` is a YAML boolean/null constant.
 fn IsConstant(Word:&str) -> bool {
-
 	matches!(
 		Word.to_ascii_lowercase().as_str(),
-
 		"true" | "false" | "null" | "~" | "yes" | "no" | "on" | "off"
 	)
 }
 
 /// Whether `Word` parses as a decimal/float number.
 fn IsNumber(Word:&str) -> bool {
-
 	(match Word.as_bytes().first().copied() {
 		Some(Byte) => {
 			Byte.is_ascii_digit()
-
 				|| Byte == b'-'
 				|| Byte == b'+'
 				|| Byte == b'.'
@@ -332,7 +301,6 @@ fn IsNumber(Word:&str) -> bool {
 /// End index of a block scalar whose indicator (`|` or `>`) is at `Pos`, or
 /// `None` when the indicator is not followed by a valid header.
 fn BlockScalarEnd(Source:&str, Pos:usize) -> Option<usize> {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();

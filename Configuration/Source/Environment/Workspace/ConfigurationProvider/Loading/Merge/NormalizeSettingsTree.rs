@@ -7,7 +7,6 @@
 /// intermediate node is `null` or a scalar is ignored, mirroring vanilla
 /// `addToValueTree` (`configuration.ts:278-313`).
 pub(crate) fn Fn(Raw:&Map<String, Value>) -> Map<String, Value> {
-
 	let mut Tree = Map::new();
 
 	for (Key, Entry) in Raw {
@@ -16,9 +15,7 @@ pub(crate) fn Fn(Raw:&Map<String, Value>) -> Map<String, Value> {
 				Some(Block) => {
 					InsertDottedEntry(
 						&mut Tree,
-
 						Key,
-
 						Value::Object(NormalizeSettingsTree(Block)),
 					);
 				},
@@ -43,15 +40,12 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -63,10 +57,8 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	super::Language::IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
 	InsertDottedEntry::Fn as InsertDottedEntry,
 };
-
 use self::Fn as NormalizeSettingsTree;

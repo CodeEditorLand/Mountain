@@ -11,7 +11,6 @@
 #[cfg(not(feature = "ReactorWindSync"))]
 pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<
 	F,
-
 >(
 	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
 
@@ -19,7 +18,6 @@ pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	match {
 		let Eliminated:Option<(Value, usize)> = {
 			let Ok(mut Sync) = DocumentSync.lock() else {
@@ -40,9 +38,7 @@ where
 			} else {
 				dev_log!(
 					"ipc",
-
 					"Synchronizing {} documents",
-
 					ModifiedDocuments.len()
 				);
 
@@ -60,7 +56,6 @@ where
 				Some((
 					serde_json::to_value(&Sync.sync_status)
 						.unwrap_or(Value::Null),
-
 					ModifiedDocuments.len(),
 				))
 			}
@@ -88,7 +83,6 @@ pub(in crate::IPC::WindAdvancedSync) async fn Fn<F>(
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	match DocumentSync.SyncTick().await {
 		Some((Payload, Count)) => {
 			if Emit("mountain_sync_status_update", Payload) { Count } else { 0 }

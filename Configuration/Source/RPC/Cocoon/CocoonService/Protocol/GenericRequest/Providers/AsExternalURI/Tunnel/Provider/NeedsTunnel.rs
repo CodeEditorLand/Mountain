@@ -3,12 +3,10 @@
 /// Returns true when loopback addresses need a tunnel to be externally
 /// reachable.
 pub fn Fn(Environment:&MountainEnvironment) -> bool {
-
 	if std::env::var("VSCODE_REMOTE_NAME")
 		.ok()
 		.filter(|Value| !Value.trim().is_empty())
 		.is_some()
-
 	{
 		return true;
 	}

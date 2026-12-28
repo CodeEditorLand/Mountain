@@ -2,16 +2,13 @@
 
 /// One synthetic surface row.
 pub fn Fn(Surface:&'static str, Provider:&'static str) -> Surface_Row {
-
 	Surface_Row { Surface, Tile:"", Match:"exact", Provider, State:"Generated" }
 }
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Generated::{
 		Index::Surfaces::{Row as Surface_Row, SURFACES},

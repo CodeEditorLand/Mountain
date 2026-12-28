@@ -25,7 +25,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let NowMs = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|D| D.as_millis() as u64)
@@ -133,7 +132,6 @@ use super::{
 	TerminalProcessDetails::Fn as TerminalProcessDetails,
 	TerminalReplayEvent::Fn as TerminalReplayEvent,
 };
-
 use crate::{
 	Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal::Fn as IsExtensionTerminal,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -16,7 +16,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 
 	_log_prefix:&str,
 ) -> Result<Value, String> {
-
 	let provider:Arc<dyn Configuration::Provider::Trait> =
 		run_time.Environment.Require();
 
@@ -26,13 +25,9 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 	let result = provider
 		.UpdateConfigurationValue(
 			Request.Key,
-
 			Request.Value,
-
 			Request.Target,
-
 			Request.Overrides,
-
 			Request.ScopeToLanguage,
 		)
 		.await;
@@ -47,9 +42,7 @@ use Common::{
 	Configuration::Provider::Trait as _,
 	Environment::Requires::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;
-
 use super::super::Request::ConfigurationRequest::Struct as ConfigurationRequest;

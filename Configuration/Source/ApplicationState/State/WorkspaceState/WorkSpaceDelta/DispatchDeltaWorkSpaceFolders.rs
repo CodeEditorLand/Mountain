@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	Workspace:Value,
 ) {
-
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
@@ -28,21 +27,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"workspaces",
-
 		"[LandFix:WsDelta] $deltaWorkSpaceFolders +{} -{} (first added={})",
-
 		AddedWire.len(),
-
 		RemovedWire.len(),
-
 		Added.first().map(|F| F.URI.as_str()).unwrap_or("<none>")
 	);
 
 	match Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$deltaWorkSpaceFolders".to_string(),
-
 		json!({
 			"added": AddedWire,
 			"removed": RemovedWire,
@@ -56,7 +49,6 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [LandFix:WsDelta] $deltaWorkSpaceFolders notification \
 				 failed: {}",
 				Error
@@ -66,9 +58,7 @@ pub async fn Fn(
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

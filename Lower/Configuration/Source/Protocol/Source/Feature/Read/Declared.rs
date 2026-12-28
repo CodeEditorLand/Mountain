@@ -2,7 +2,6 @@
 
 /// The features the manifest declares.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
-
 	let Path = Root.join(MANIFEST);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {

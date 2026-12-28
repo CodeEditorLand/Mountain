@@ -3,12 +3,10 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;
 
 /// Typed commands accepted by one memento scope's reactor.
 pub enum Command {
-
 	/// Reads the value stored under `key`.
 	GetValue {
 		/// Memento key to read.

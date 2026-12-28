@@ -1,6 +1,5 @@
 /// Whether the request addresses workspace storage (`workspace` non-null).
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(Arg:&Value) -> bool {
-
 	!Arg.get("workspace").is_none_or(Value::is_null)
 }
 
@@ -9,9 +8,7 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{

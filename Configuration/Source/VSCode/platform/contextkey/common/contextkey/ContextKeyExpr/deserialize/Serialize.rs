@@ -21,7 +21,6 @@
 
 /// Serializes a normalized expression like VS Code's `serialize()`.
 pub(crate) fn Fn(Expression:&WhenExpression) -> String {
-
 	match Expression {
 		WhenExpression::True => "true".to_string(),
 
@@ -62,9 +61,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> String {
 		WhenExpression::Compare(Key, Operator, Operand) => {
 			format!(
 				"{} {} {}",
-
 				Key,
-
 				(match Operator {
 					CompareOperator::Less => "<",
 
@@ -74,7 +71,6 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> String {
 
 					CompareOperator::GreaterOrEqual => ">=",
 				}),
-
 				(match Operand {
 					CompareOperand::Number(Number) => {
 						if Number.fract() == 0.0 && Number.is_finite() {

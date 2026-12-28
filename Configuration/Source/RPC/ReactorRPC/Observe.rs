@@ -43,7 +43,6 @@ use super::{
 /// Structured outcome recorded for one inbound request or notification.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The dispatcher completed normally.
 	Delivered,
 
@@ -62,7 +61,6 @@ pub enum Outcome {
 
 /// Bounded per-direction observation ledgers and shared gap ring.
 pub struct Registry {
-
 	/// Request outcomes.
 	requests:Ledger,
 
@@ -74,7 +72,6 @@ pub struct Registry {
 }
 
 impl Registry {
-
 	/// Build an empty registry with the caller's fixed capacities.
 	pub fn New(ledger_capacity:usize, gap_capacity:usize) -> Self {
 		Self {
@@ -115,9 +112,7 @@ impl Registry {
 					_ => {
 						(
 							Route::Legacy,
-
 							"track:passthrough",
-
 							Fidelity::Unverified,
 						)
 					},
@@ -131,13 +126,9 @@ impl Registry {
 
 		self.requests.record(&Observation::new(
 			method,
-
 			route,
-
 			implementation,
-
 			fidelity,
-
 			match outcome {
 				Outcome::Delivered => ResultKind::Delivered,
 
@@ -153,9 +144,7 @@ impl Registry {
 			Outcome::Unknown => {
 				self.gaps.record(
 					method,
-
 					Decision::Unavailable,
-
 					"unknown-request",
 				);
 			},
@@ -163,9 +152,7 @@ impl Registry {
 			Outcome::Gap => {
 				self.gaps.record(
 					method,
-
 					Decision::Unavailable,
-
 					"generated-gap",
 				);
 			},
@@ -194,11 +181,8 @@ impl Registry {
 			Outcome::Delivered => {
 				(
 					Route::Native,
-
 					implementation,
-
 					Fidelity::Exact,
-
 					ResultKind::Delivered,
 				)
 			},
@@ -206,11 +190,8 @@ impl Registry {
 			Outcome::Failed => {
 				(
 					Route::Native,
-
 					implementation,
-
 					Fidelity::Exact,
-
 					ResultKind::Failed,
 				)
 			},
@@ -218,11 +199,8 @@ impl Registry {
 			Outcome::Unknown => {
 				(
 					Route::DiscardAck,
-
 					"notification-ack",
-
 					Fidelity::Degraded,
-
 					ResultKind::Degraded,
 				)
 			},
@@ -230,11 +208,8 @@ impl Registry {
 			Outcome::DegradedNotification => {
 				(
 					Route::Legacy,
-
 					implementation,
-
 					Fidelity::Degraded,
-
 					ResultKind::Degraded,
 				)
 			},
@@ -242,11 +217,8 @@ impl Registry {
 			Outcome::Gap => {
 				(
 					Route::Unavailable,
-
 					"",
-
 					Fidelity::Incompatible,
-
 					ResultKind::Gap,
 				)
 			},
@@ -254,13 +226,9 @@ impl Registry {
 
 		self.notifications.record(&Observation::new(
 			method,
-
 			route,
-
 			implementation,
-
 			fidelity,
-
 			result,
 		));
 
@@ -268,9 +236,7 @@ impl Registry {
 			Outcome::Unknown => {
 				self.gaps.record(
 					method,
-
 					Decision::DiscardAck,
-
 					"unknown-notification",
 				);
 			},
@@ -278,9 +244,7 @@ impl Registry {
 			Outcome::Gap => {
 				self.gaps.record(
 					method,
-
 					Decision::Unavailable,
-
 					"generated-gap",
 				);
 			},
@@ -313,7 +277,6 @@ impl Registry {
 
 /// The process-wide bounded inbound registry.
 pub fn Shared() -> &'static Registry {
-
 	static SHARED:OnceLock<Registry> = OnceLock::new();
 
 	SHARED.get_or_init(|| Registry::New(Capacity::LEDGER, Capacity::GAP))

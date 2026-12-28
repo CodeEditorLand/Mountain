@@ -2,7 +2,6 @@
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 	Message:&TauriIPCMessage,
 ) -> Option<String> {
-
 	["CorrelationID", "correlationID", "correlation_id"].into_iter().find_map(
 		|Key| M!(Message.data |> Key(Key) |> Texted |> Map(str::to_string)),
 	)

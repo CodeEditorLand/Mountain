@@ -11,10 +11,8 @@ pub(crate) async fn Fn(
 
 	State:&crate::ApplicationState::State::ExtensionState::State::Struct,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[ExtensionScanner] Starting robust extension scan..."
 	);
 
@@ -22,7 +20,6 @@ pub(crate) async fn Fn(
 		Ok(()) => {
 			dev_log!(
 				"extensions",
-
 				"[ExtensionScanner] Robust scan completed successfully"
 			);
 
@@ -32,9 +29,7 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"error: [ExtensionScanner] Scan failed: {}; retrying once",
-
 				Error
 			);
 
@@ -46,9 +41,7 @@ pub(crate) async fn Fn(
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{

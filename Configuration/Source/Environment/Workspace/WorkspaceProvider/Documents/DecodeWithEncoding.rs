@@ -3,7 +3,6 @@
 /// Decodes `Bytes` according to the `encoding` option (utf8 default,
 /// utf16le/utf-16le, latin1/iso8859-1).
 pub(crate) fn Fn(Bytes:&[u8], Encoding:Option<&str>) -> String {
-
 	match Encoding.map(str::to_ascii_lowercase).as_deref() {
 		Some("utf16le") | Some("utf-16le") => {
 			let Units:Vec<u16> = Bytes

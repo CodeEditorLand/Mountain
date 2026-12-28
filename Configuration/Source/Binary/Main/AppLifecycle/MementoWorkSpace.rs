@@ -80,9 +80,7 @@ pub fn Path(
 
 	WorkSpaceIdentifier:&str,
 ) -> Option<std::path::PathBuf> {
-
 	if WorkSpaceIdentifier.is_empty()
-
 		|| WorkSpaceIdentifier == NoWorkSpaceIdentifier
 	{
 		return None;
@@ -90,9 +88,7 @@ pub fn Path(
 
 	Some(crate::ApplicationState::Internal::PathResolution::Fn(
 		ApplicationDataDirectory,
-
 		false,
-
 		WorkSpaceIdentifier,
 	))
 }
@@ -106,10 +102,8 @@ pub async fn Fn(
 
 	WorkSpaceIdentifier:&str,
 ) -> Option<std::path::PathBuf> {
-
 	let Some(WorkSpacePath) =
 		Path(ApplicationDataDirectory, WorkSpaceIdentifier)
-
 	else {
 		{
 			*app_state.WorkSpaceMementoPath.lock() = None;
@@ -119,7 +113,6 @@ pub async fn Fn(
 
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Memento] Workspace memento path cleared \
 			 (identifier '{}')",
 			WorkSpaceIdentifier
@@ -137,11 +130,8 @@ pub async fn Fn(
 	if !Loaded.is_empty() {
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Memento] Hydrated WorkSpaceMemento ({} keys) from {}",
-
 			Loaded.len(),
-
 			WorkSpacePath.display()
 		);
 	}
@@ -150,9 +140,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Memento] WorkSpaceMementoPath: {}",
-
 		WorkSpacePath.display()
 	);
 
@@ -171,10 +159,8 @@ pub fn Sync(
 
 	WorkSpaceIdentifier:&str,
 ) -> Option<std::path::PathBuf> {
-
 	let Some(WorkSpacePath) =
 		Path(ApplicationDataDirectory, WorkSpaceIdentifier)
-
 	else {
 		{
 			*app_state.WorkSpaceMementoPath.lock() = None;
@@ -184,7 +170,6 @@ pub fn Sync(
 
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Memento] Workspace memento path cleared \
 			 (identifier '{}')",
 			WorkSpaceIdentifier
@@ -202,11 +187,8 @@ pub fn Sync(
 	if !Loaded.is_empty() {
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Memento] Hydrated WorkSpaceMemento ({} keys) from {}",
-
 			Loaded.len(),
-
 			WorkSpacePath.display()
 		);
 	}
@@ -215,9 +197,7 @@ pub fn Sync(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Memento] WorkSpaceMementoPath: {}",
-
 		WorkSpacePath.display()
 	);
 
@@ -239,7 +219,6 @@ pub async fn Reconcile(
 
 	PreviousIdentifier:&str,
 ) -> Option<std::path::PathBuf> {
-
 	let CurrentIdentifier = CurrentIdentifier(app_state);
 
 	if CurrentIdentifier == PreviousIdentifier
@@ -259,7 +238,6 @@ pub fn SyncReconcile(
 
 	PreviousIdentifier:&str,
 ) -> Option<std::path::PathBuf> {
-
 	let CurrentIdentifier = CurrentIdentifier(app_state);
 
 	if CurrentIdentifier == PreviousIdentifier
@@ -274,13 +252,10 @@ pub fn SyncReconcile(
 /// Resolves the current workspace identifier, falling back to the
 /// `NO_WORKSPACE` sentinel when it cannot be derived.
 fn CurrentIdentifier(app_state:&ApplicationState) -> String {
-
 	app_state.GetWorkSpaceIdentifier().unwrap_or_else(|Error| {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [Lifecycle] [Memento] Workspace identifier unavailable: {}",
-
 			Error
 		);
 
@@ -298,12 +273,10 @@ pub fn Boot(
 
 	ApplicationDataDirectory:&std::path::Path,
 ) -> Option<std::path::PathBuf> {
-
 	let WorkSpaceIdentifier =
 		app_state.GetWorkSpaceIdentifier().unwrap_or_else(|Error| {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Lifecycle] [Memento] Workspace identifier unavailable \
 				 at boot: {}",
 				Error
@@ -323,11 +296,8 @@ pub fn Boot(
 	if !Loaded.is_empty() {
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Memento] Hydrated WorkSpaceMemento ({} keys) from {}",
-
 			Loaded.len(),
-
 			WorkSpacePath.display()
 		);
 	}
@@ -342,7 +312,6 @@ pub fn Boot(
 	if !app_state.Configuration.MementoWorkSpaceStorage.SeedInitial(Loaded) {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [Lifecycle] [Memento] Workspace memento reactor already \
 			 started; initial workspace hydration skipped"
 		);
@@ -350,9 +319,7 @@ pub fn Boot(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Memento] WorkSpaceMementoPath: {}",
-
 		WorkSpacePath.display()
 	);
 
@@ -362,7 +329,6 @@ pub fn Boot(
 /// Installs `Loaded` into the workspace memento scope, seeding the reactor
 /// handle when its actor has not started yet.
 async fn Install(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
-
 	#[cfg(not(feature = "ReactorMementos"))]
 	{
 		app_state.Configuration.SetWorkSpaceMemento(Loaded);
@@ -382,7 +348,6 @@ async fn Install(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 /// `ReactorMementos` seeds the not-yet-started actor or schedules `ReplaceAll`
 /// on the current runtime when the actor is already running.
 fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
-
 	#[cfg(not(feature = "ReactorMementos"))]
 	{
 		app_state.Configuration.SetWorkSpaceMemento(Loaded);
@@ -392,7 +357,6 @@ fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 	{
 		if !(&app_state.Configuration.MementoWorkSpaceStorage)
 			.SeedInitial(Loaded.clone())
-
 		{
 			let Configuration = app_state.Configuration.clone();
 
@@ -406,7 +370,6 @@ fn InstallSync(app_state:&ApplicationState, Loaded:HashMap<String, Value>) {
 				Err(_) => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Lifecycle] [Memento] Workspace memento reactor \
 						 already started and no Tokio runtime is current; \
 						 synchronous workspace hydration skipped"

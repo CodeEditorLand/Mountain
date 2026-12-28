@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::New: new
 
 impl Legacy {
-
 	/// Creates a counter starting at `Start`.
 	pub fn new(Start:u64) -> Self { Self { Value:AtomicU64::new(Start) } }
 }

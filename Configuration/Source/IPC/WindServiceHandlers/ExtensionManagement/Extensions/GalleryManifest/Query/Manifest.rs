@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	// A local VSIX path (bare string or path object) delegates to the
 	// extension manifest reader before identifier parsing, because every
 	// bare string also parses as an identifier.
@@ -93,11 +92,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	#[cfg(not(feature = "ReactorExtensionState"))]
 	let VSIX = Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
-
 		&Version,
-
 		&TargetPlatform,
-
 		&Options,
 	)
 	.await?;

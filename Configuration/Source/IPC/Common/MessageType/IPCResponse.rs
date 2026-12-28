@@ -22,7 +22,6 @@ pub mod Error;
 /// An IPC response envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Correlation id of the request, serialized as `CorrelationID`; legacy
 	/// `correlation_id` is accepted on read.
 	#[serde(rename = "CorrelationID", alias = "correlation_id")]

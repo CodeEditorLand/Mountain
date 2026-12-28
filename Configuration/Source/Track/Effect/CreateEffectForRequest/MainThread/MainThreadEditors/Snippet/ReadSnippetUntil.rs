@@ -4,7 +4,6 @@
 /// (for `}`) one level of nested braces. Returns the text and the index after
 /// the terminator.
 pub fn Fn(Chars:&[char], Start:usize, Terminator:char) -> (String, usize) {
-
 	let mut Out = String::new();
 
 	let mut Index = Start;

@@ -30,7 +30,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let key = Arguments
 		.first()
 		.ok_or("Missing storage key".to_string())?
@@ -62,7 +61,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::Value;
 
 use crate::{

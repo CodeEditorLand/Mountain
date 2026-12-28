@@ -33,12 +33,9 @@ pub async fn Fn(
 
 	Request:ShowOutputRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
-
 		"sky://output/show",
-
 		OutputShowDTO {
 			channel:Request.channel_id,
 			preserve_focus:None,
@@ -50,9 +47,7 @@ pub async fn Fn(
 }
 
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, ShowOutputRequest};
-
 use Common::Generated::Contract::CrossLanguage::OutputShowDTO;
 
 use crate::RPC::CocoonService::Struct;

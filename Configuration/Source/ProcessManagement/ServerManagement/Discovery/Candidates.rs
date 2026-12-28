@@ -11,7 +11,6 @@
 
 /// Candidate `serve.js` paths in probe order (resource, exe-relative, cwd).
 pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
-
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	// 1) Tauri bundled resource:
@@ -23,7 +22,6 @@ pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
 			Eliminated
 		}
 		.resolve(ServerServeProbe::Const, BaseDirectory::Resource)
-
 		{
 			Candidates.push(Path);
 		}

@@ -41,7 +41,6 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle =
 		HandleOf::Fn(super::super::Parameters::At::Fn(&Params, "handle", 0));
 
@@ -66,16 +65,13 @@ pub fn Fn(
 	} else {
 		dev_log!(
 			"cocoon",
-
 			"warn: [TaskProvider] '{}' carried no readable handle; ignoring",
-
 			Method
 		);
 	}
 
 	super::super::FileSystem::Ok::Fn(
 		RequestID,
-
 		&json!({
 			"handle": Handle,
 			"success": true,
@@ -100,7 +96,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle =
 		HandleOf::Fn(super::super::Parameters::At::Fn(&Params, "handle", 0));
 
@@ -127,16 +122,13 @@ pub async fn Fn(
 	} else {
 		dev_log!(
 			"cocoon",
-
 			"warn: [TaskProvider] '{}' carried no readable handle; ignoring",
-
 			Method
 		);
 	}
 
 	super::super::FileSystem::Ok::Fn(
 		RequestID,
-
 		&json!({
 			"handle": Handle,
 			"success": true,
@@ -146,9 +138,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

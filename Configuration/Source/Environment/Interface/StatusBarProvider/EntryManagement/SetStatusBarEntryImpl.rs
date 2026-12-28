@@ -10,12 +10,9 @@ pub(crate) async fn Fn(
 
 	entry:Struct,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusBarProvider] Setting entry: {}",
-
 		entry.EntryIdentifier
 	);
 
@@ -25,7 +22,6 @@ pub(crate) async fn Fn(
 	// map keeps its existing last-writer behavior.
 	crate::Environment::Core::ObjectOwnership::Upsert_Status_Item(
 		&entry.EntryIdentifier,
-
 		&entry.ExtensionIdentifier,
 	);
 
@@ -84,9 +80,7 @@ use Common::{
 	IPC::{DTO::Target, Provider::Trait as _, SkyEvent},
 	StatusBar::DTO::Struct,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::{
@@ -94,5 +88,4 @@ use super::{
 	SendStaticEntries,
 	StaticEntryDTOOf,
 };
-
 use crate::dev_log;

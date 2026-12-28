@@ -21,7 +21,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	FallbackOwner:&str,
 ) -> Vec<super::Matcher::Struct> {
-
 	With(Definitions, FallbackOwner, &super::Contributions::Struct::default())
 }
 
@@ -34,22 +33,18 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Contributions:&super::Contributions::Struct,
 ) -> Vec<super::Matcher::Struct> {
-
 	let mut Resolved = Vec::new();
 
 	for Definition in Definitions {
 		if let Some(Matcher) = super::Matcher::Struct::ResolveWith(
 			Definition,
-
 			FallbackOwner,
-
 			Contributions,
 		) {
 			Resolved.push(Matcher);
 		} else {
 			crate::dev_log!(
 				"task",
-
 				"warn: [Task.ProblemMatchers] skipping unresolved or invalid \
 				 problem matcher: {}",
 				Definition

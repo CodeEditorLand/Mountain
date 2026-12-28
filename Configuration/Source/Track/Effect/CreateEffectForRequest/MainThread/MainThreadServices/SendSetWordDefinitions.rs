@@ -11,7 +11,6 @@ pub async fn Fn(
 
 	Definitions:Value,
 ) -> Result<(), String> {
-
 	crate::MainThreadWrite!(
 		Environment
 			.ApplicationState
@@ -19,15 +18,12 @@ pub async fn Fn(
 			.MainThread
 			.Services
 			.WordDefinitions,
-
 		Insert("current".to_string(), Definitions.clone())
 	);
 
 	crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostLanguageFeatures$setWordDefinitions".to_string(),
-
 		json!([Definitions]),
 	)
 	.await

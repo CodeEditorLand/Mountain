@@ -6,7 +6,6 @@ pub(crate) async fn Fn(
 
 	handle:u32,
 ) -> Result<(), Error_Common::Enum> {
-
 	#[cfg(not(feature = "ReactorExtensionState"))]
 	let Removed = Environment
 		.ApplicationState
@@ -25,9 +24,7 @@ pub(crate) async fn Fn(
 	if !Removed {
 		dev_log!(
 			"extensions",
-
 			"warn: Attempted to unregister non-existent provider handle: {}",
-
 			handle
 		);
 	}
@@ -41,7 +38,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;
 
 use crate::{

@@ -37,7 +37,6 @@ use super::ParamCodec;
 /// A derived method codec: parameters, return shape and return kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MethodCodec {
-
 	/// Canonical descriptor id, for example `authentication.getAccounts`.
 	pub id:String,
 
@@ -55,7 +54,6 @@ pub struct MethodCodec {
 pub type CallCodec = MethodCodec;
 
 impl MethodCodec {
-
 	/// Derive a method codec from one canonical descriptor and its signature.
 	pub fn From_Descriptor(
 		Descriptor:&Descriptor,
@@ -136,11 +134,8 @@ impl MethodCodec {
 
 			return Err(CodecError::new(
 				&Args_Path,
-
 				&format!("at least {}", Plural(Min)),
-
 				&Plural(Args.len()),
-
 				&format!("missing required argument \"{Missing}\""),
 			));
 		}
@@ -149,14 +144,10 @@ impl MethodCodec {
 			if Args.len() > Max {
 				return Err(CodecError::new(
 					&Args_Path,
-
 					&format!("at most {}", Plural(Max)),
-
 					&Plural(Args.len()),
-
 					&format!(
 						"too many arguments: expected at most {Max}, got {}",
-
 						Args.len()
 					),
 				));
@@ -178,7 +169,6 @@ impl MethodCodec {
 				Some(Value) => {
 					Param.shape.Validate_At(
 						Value,
-
 						&vec!["args".to_string(), format!("[{Index}]")],
 					)?;
 				},
@@ -187,14 +177,10 @@ impl MethodCodec {
 					if !Param.optional {
 						return Err(CodecError::new(
 							&vec!["args".to_string(), format!("[{Index}]")],
-
 							&Param.shape.Describe(),
-
 							"missing",
-
 							&format!(
 								"missing required argument \"{}\"",
-
 								Param.name
 							),
 						));
@@ -218,14 +204,10 @@ impl MethodCodec {
 					let Some(Items) = Value.as_array() else {
 						return Err(CodecError::new(
 							std::slice::from_ref(&Param.name),
-
 							&Param.shape.Describe(),
-
 							&Actual_Label(Value),
-
 							&format!(
 								"rest argument \"{}\" must be an array",
-
 								Param.name
 							),
 						));
@@ -246,7 +228,6 @@ impl MethodCodec {
 				Some(Value) => {
 					Param.shape.Validate_At(
 						Value,
-
 						std::slice::from_ref(&Param.name),
 					)?;
 				},
@@ -256,14 +237,10 @@ impl MethodCodec {
 				None => {
 					return Err(CodecError::new(
 						std::slice::from_ref(&Param.name),
-
 						&Param.shape.Describe(),
-
 						"missing",
-
 						&format!(
 							"missing required argument \"{}\"",
-
 							Param.name
 						),
 					));
@@ -287,7 +264,6 @@ impl MethodCodec {
 /// Shape of one parameter: `ArgKind` mapping for synthesized descriptor
 /// signatures, parsed type text for every other descriptor.
 fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
-
 	#[cfg(feature = "ReactorCommands")]
 	{
 		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
@@ -323,7 +299,6 @@ fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
 
 /// Render a count of arguments with correct pluralization.
 fn Plural(Count:usize) -> String {
-
 	if Count == 1 {
 		format!("{Count} argument")
 	} else {
@@ -333,7 +308,6 @@ fn Plural(Count:usize) -> String {
 
 /// Short JSON kind label for diagnostics.
 fn Actual_Label(Value:&serde_json::Value) -> String {
-
 	match Value {
 		serde_json::Value::Null => "null".to_string(),
 

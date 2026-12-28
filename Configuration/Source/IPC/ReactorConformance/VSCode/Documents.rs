@@ -47,13 +47,11 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Documents` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Documents";
 
 	#[cfg(feature = "ReactorDocuments")]
 	{
 		use serde_json::json;
-
 		use url::Url;
 
 		use crate::{
@@ -66,7 +64,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::Documents::Registry";
@@ -78,9 +75,7 @@ pub fn Fn() -> Suite {
 		let Open = |URI:&str, Language:&str| -> DocumentStateDTO {
 			DocumentStateDTO::Create(
 				Url::parse(URI).expect("document URL"),
-
 				Some(Language.to_string()),
-
 				"first\nsecond".to_string(),
 			)
 			.expect("create document")
@@ -89,9 +84,7 @@ pub fn Fn() -> Suite {
 		let Model = |URI:&str, Content:&str| -> DocumentStateDTO {
 			DocumentStateDTO::Create(
 				Url::parse(URI).expect("document URL"),
-
 				Some("plaintext".to_string()),
-
 				Content.to_string(),
 			)
 			.expect("create text model")
@@ -104,11 +97,8 @@ pub fn Fn() -> Suite {
 		// no documents, no URIs and no entry for a missing URI.
 		Checks.push(Verify(
 			"empty-registry-has-no-documents",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = DocumentsState::default();
 
@@ -131,11 +121,8 @@ pub fn Fn() -> Suite {
 		// its URI, language id, version id, lines and EOL).
 		Checks.push(Verify(
 			"open-documents-are-keyed-by-uri",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = DocumentsState::default();
 
@@ -147,7 +134,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							Resource_A.to_string(),
-
 							Open(Resource_A, "plaintext"),
 						)
 						.await;
@@ -155,7 +141,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							Resource_B.to_string(),
-
 							Open(Resource_B, "rust"),
 						)
 						.await;
@@ -218,11 +203,8 @@ pub fn Fn() -> Suite {
 		// Removing an unknown URI is a no-op; clearing closes every document.
 		Checks.push(Verify(
 			"closing-documents-keeps-registry-consistent",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = DocumentsState::default();
 
@@ -237,7 +219,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								Resource.to_string(),
-
 								Open(Resource, "plaintext"),
 							)
 							.await;
@@ -284,7 +265,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							Resource_A.to_string(),
-
 							Open(Resource_A, "rust"),
 						)
 						.await;
@@ -295,7 +275,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get(Resource_A)
 							.map(|Document| Document.LanguageIdentifier),
-
 						Some("rust".to_string())
 					);
 				});
@@ -310,11 +289,8 @@ pub fn Fn() -> Suite {
 		// version therefore keeps one entry carrying the newer state.
 		Checks.push(Verify(
 			"replacing-document-updates-same-uri",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = DocumentsState::default();
 
@@ -324,7 +300,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							Resource.to_string(),
-
 							Open(Resource, "plaintext"),
 						)
 						.await;
@@ -333,7 +308,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get(Resource).map(|Document| Document.Version),
-
 						Some(1)
 					);
 
@@ -343,7 +317,6 @@ pub fn Fn() -> Suite {
 						Updated
 							.ApplyChanges(2, &json!("updated"), true)
 							.expect("apply update"),
-
 						ApplyOutcome::Applied
 					);
 
@@ -376,11 +349,8 @@ pub fn Fn() -> Suite {
 		// stored lines with the detected EOL, round-tripping the content.
 		Checks.push(Verify(
 			"create-splits-lines-and-detects-eol",
-
 			TextModel,
-
 			Family,
-
 			|| {
 				let OneLine =
 					Model("file:///testbed/one-line.txt", "Hello world!");
@@ -432,11 +402,8 @@ pub fn Fn() -> Suite {
 		// columns 0..4) is VS Code's 1-based range on line 2, columns 1..5.
 		Checks.push(Verify(
 			"delta-changes-update-lines-version-and-dirty",
-
 			TextModel,
-
 			Family,
-
 			|| {
 				let mut Document =
 					Model("file:///testbed/delta.txt", "alpha\nbeta\ngamma");
@@ -444,7 +411,6 @@ pub fn Fn() -> Suite {
 				let Outcome = Document
 					.ApplyChanges(
 						2,
-
 						&json!([{
 							"range": {
 								"endColumn": 4,
@@ -454,7 +420,6 @@ pub fn Fn() -> Suite {
 							},
 							"text": "BETA"
 						}]),
-
 						true,
 					)
 					.expect("apply replace");
@@ -477,7 +442,6 @@ pub fn Fn() -> Suite {
 					Document
 						.ApplyChanges(
 							3,
-
 							&json!([{
 								"range": {
 									"endColumn": 5,
@@ -487,17 +451,14 @@ pub fn Fn() -> Suite {
 								},
 								"text": "\ninserted"
 							}]),
-
 							true,
 						)
 						.expect("apply insert line"),
-
 					ApplyOutcome::Applied
 				);
 
 				assert_eq!(
 					Document.Lines,
-
 					vec!["alpha", "inserted", "BETA", "gamma"]
 				);
 
@@ -523,11 +484,8 @@ pub fn Fn() -> Suite {
 		// dirty flag.
 		Checks.push(Verify(
 			"full-text-change-updates-eol-and-dirty",
-
 			TextModel,
-
 			Family,
-
 			|| {
 				let mut Document =
 					Model("file:///testbed/full-text.txt", "alpha\nbeta");
@@ -556,7 +514,6 @@ pub fn Fn() -> Suite {
 					Document
 						.ApplyChanges(3, &json!("one\ntwo"), true)
 						.expect("apply LF full text"),
-
 					ApplyOutcome::Applied
 				);
 
@@ -582,11 +539,8 @@ pub fn Fn() -> Suite {
 		// forwarded.
 		Checks.push(Verify(
 			"stale-version-change-is-ignored",
-
 			TextModel,
-
 			Family,
-
 			|| {
 				let mut Document =
 					Model("file:///testbed/stale.txt", "alpha\nbeta");
@@ -632,16 +586,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Documents",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::Documents::Registry/feature-off",
-
 				"VSCode::Documents::Registry",
-
 				Family,
-
 				"ReactorDocuments not compiled: no open-document reactor is available to exercise",
 			)],
 		)

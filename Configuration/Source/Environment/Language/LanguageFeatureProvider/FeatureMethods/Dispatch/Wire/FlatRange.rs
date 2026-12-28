@@ -3,7 +3,6 @@
 /// Reads a flat one-based range value as `(startLine, startColumn, endLine,
 /// endColumn)`.
 pub(crate) fn Fn(Value:&Value) -> Option<(u32, u32, u32, u32)> {
-
 	let Normalized = Range::Fn(Value);
 
 	let Object = Normalized.as_object()?;
@@ -18,11 +17,8 @@ pub(crate) fn Fn(Value:&Value) -> Option<(u32, u32, u32, u32)> {
 
 	Some((
 		u32::try_from(StartLine).ok()?,
-
 		u32::try_from(StartColumn).ok()?,
-
 		u32::try_from(EndLine).ok()?,
-
 		u32::try_from(EndColumn).ok()?,
 	))
 }
@@ -33,9 +29,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::Range;

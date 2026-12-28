@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::RegisterViewProvider: RegisterViewProvider
 
 impl Struct {
-
 	/// Stores the view provider registered for `ViewID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RegisterViewProvider(
@@ -14,13 +13,10 @@ impl Struct {
 		if let Err(Refusal) = self
 			.Registrations
 			.Replace_Webview(&format!("view:{ViewID}"), &Registration.Sidecar)
-
 		{
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] View provider registration refused: {}",
-
 				Refusal.Message
 			);
 
@@ -48,13 +44,10 @@ impl Struct {
 		if let Err(Refusal) = self
 			.Registrations
 			.Replace_Webview(&format!("view:{ViewID}"), &Registration.Sidecar)
-
 		{
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] View provider registration refused: {}",
-
 				Refusal.Message
 			);
 
@@ -70,7 +63,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

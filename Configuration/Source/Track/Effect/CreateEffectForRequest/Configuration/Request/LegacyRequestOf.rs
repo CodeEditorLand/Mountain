@@ -4,7 +4,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
 	Parameters:&Value,
 ) -> ConfigurationRequest {
-
 	match Parameters.as_object() {
 		Some(Object) => {
 			let Value_ = Object.get("value").cloned().unwrap_or(Value::Null);
@@ -50,7 +49,6 @@ use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
 	Text::StringAt::Fn as StringAt,
 	Value::ValAt::Fn as ValAt,
 };
-
 use super::{
 	super::{
 		Overrides::{

@@ -38,7 +38,6 @@ use super::{
 
 /// Parses the compact JSON payload of an `ok ` or `err ` reply.
 fn Payload(Line:&str) -> Value {
-
 	serde_json::from_str(
 		Line.strip_prefix("ok ")
 			.or_else(|| Line.strip_prefix("err "))
@@ -49,10 +48,8 @@ fn Payload(Line:&str) -> Value {
 
 /// Asserts the reply is one of the structured `ok <json>` / `err <json>` lines.
 fn Structured(Line:&str) -> Value {
-
 	assert!(
 		Line.starts_with("ok ") || Line.starts_with("err "),
-
 		"not a structured reply: {Line}"
 	);
 
@@ -66,7 +63,6 @@ fn Structured(Line:&str) -> Value {
 /// Declared feature names in the `[features]` table of Mountain's manifest, in
 /// declaration order.
 fn DeclaredFeatures() -> Vec<String> {
-
 	let Manifest = include_str!("../../../../../Cargo.toml");
 
 	let mut InFeatures = false;
@@ -100,7 +96,6 @@ fn DeclaredFeatures() -> Vec<String> {
 
 #[test]
 fn Legacy_Ping_And_Unknown_Form_Keep_Their_Wire_Shape() {
-
 	assert_eq!(Answer::Fn("ping"), "ok pong");
 
 	assert_eq!(Answer::Fn("ping   "), "ok pong");
@@ -114,7 +109,6 @@ fn Legacy_Ping_And_Unknown_Form_Keep_Their_Wire_Shape() {
 
 #[test]
 fn State_Line_Keeps_Legacy_Fields_And_Appends_Route_Features_Ready() {
-
 	let Line = Answer::Fn("state");
 
 	assert!(Line.starts_with("ok pid="), "unexpected state line: {Line}");
@@ -136,7 +130,6 @@ fn State_Line_Keeps_Legacy_Fields_And_Appends_Route_Features_Ready() {
 
 #[test]
 fn Log_Watch_And_Where_Never_Panic_On_Empty_Or_Odd_Input() {
-
 	assert!(Answer::Fn("log").starts_with("ok "));
 
 	assert!(Answer::Fn("log not-a-number").starts_with("ok "));
@@ -150,7 +143,6 @@ fn Log_Watch_And_Where_Never_Panic_On_Empty_Or_Odd_Input() {
 
 #[test]
 fn Malformed_JSON_Request_Becomes_A_Parse_Error_Reply() {
-
 	let Line = Answer::Fn("{not json");
 
 	assert!(Line.starts_with("err "), "unexpected reply: {Line}");
@@ -163,14 +155,12 @@ fn Malformed_JSON_Request_Becomes_A_Parse_Error_Reply() {
 
 	assert_eq!(
 		Answer::Fn("{\"form\":\"nope\"}"),
-
 		"refused: unknown form `nope`"
 	);
 }
 
 #[test]
 fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
-
 	let Parsed =
 		Request::Parse("ALERT \"hello world\" --title \"Land \\\"App\\\"\"")
 			.expect("plain request parses");
@@ -181,12 +171,9 @@ fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
 
 	assert_eq!(
 		Parsed.Args,
-
 		vec![
 			"hello world".to_string(),
-
 			"--title".to_string(),
-
 			"Land \"App\"".to_string(),
 		]
 	);
@@ -195,14 +182,12 @@ fn Plain_Request_Splits_Form_Rest_And_Quote_Aware_Args() {
 
 	assert_eq!(
 		Request::Words(r"C:\Temp\file --x"),
-
 		vec![r"C:\Temp\file".to_string(), "--x".to_string()]
 	);
 }
 
 #[test]
 fn JSON_Request_Carries_Form_And_Fields() {
-
 	let Parsed = Request::Parse("  {\"form\":\"CALL\",\"method\":\"nativeHost:getOSColorScheme\",\"params\":[1]}  ")
 		.expect("JSON request parses");
 
@@ -212,23 +197,18 @@ fn JSON_Request_Carries_Form_And_Fields() {
 
 	assert_eq!(
 		Parsed.JSON.expect("JSON request keeps its object")["method"],
-
 		"nativeHost:getOSColorScheme"
 	);
 }
 
 #[test]
 fn Reply_Formatting_Is_Compact_Single_Line_JSON() {
-
 	assert_eq!(Reply::Ok(json!({"a": 1})), "ok {\"a\":1}");
 
 	let Error = Reply::Err(Reply::Failure::With(
 		"timeout",
-
 		"line one\nline two",
-
 		"id",
-
 		json!(7),
 	));
 
@@ -249,7 +229,6 @@ fn Reply_Formatting_Is_Compact_Single_Line_JSON() {
 
 #[test]
 fn Help_Catalog_Lists_Every_Structured_Form() {
-
 	let Line = Answer::Fn("help");
 
 	assert!(Line.starts_with("ok "));
@@ -265,41 +244,23 @@ fn Help_Catalog_Lists_Every_Structured_Form() {
 
 	for Name in [
 		"ping",
-
 		"state",
-
 		"help",
-
 		"call",
-
 		"alert",
-
 		"alerts",
-
 		"last-alert",
-
 		"eval",
-
 		"ui",
-
 		"gates",
-
 		"availability",
-
 		"app",
-
 		"window",
-
 		"workspace",
-
 		"dto",
-
 		"extensions",
-
 		"icons",
-
 		"config",
-
 		"commands",
 	] {
 		assert!(Forms.iter().any(|Each| Each == Name), "help misses `{Name}`");
@@ -322,7 +283,6 @@ fn Help_Catalog_Lists_Every_Structured_Form() {
 
 #[test]
 fn Gates_Reports_Compiled_Features_And_Allow_Listed_Runtime_Flags() {
-
 	let Value = Structured(&Answer::Fn("gates"));
 
 	assert_eq!(Value["compiled"]["DebugREPL"], true);
@@ -347,7 +307,6 @@ fn Gates_Reports_Compiled_Features_And_Allow_Listed_Runtime_Flags() {
 
 #[test]
 fn Availability_Reports_Runtime_States_Fallbacks_And_Counts() {
-
 	let Value = Structured(&Answer::Fn("availability"));
 
 	assert_eq!(Value["schema"], "land.feature-availability/1");
@@ -391,20 +350,17 @@ fn Availability_Reports_Runtime_States_Fallbacks_And_Counts() {
 
 	assert_eq!(
 		Structured(&Answer::Fn("help availability"))["form"],
-
 		"availability"
 	);
 
 	assert_eq!(
 		Structured(&Answer::Fn("help capabilities"))["form"],
-
 		"availability"
 	);
 }
 
 #[test]
 fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
-
 	let AllDeclared = DeclaredFeatures();
 
 	let Declared:Vec<String> = AllDeclared
@@ -417,28 +373,20 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 	// changes: the Reactor family is large and includes the wave-5 leaves.
 	assert!(
 		Declared.len() >= 42,
-
 		"parsed too few Reactor* features: {Declared:?}"
 	);
 
 	for Required in [
 		"ReactorBackend",
-
 		"ReactorBuild",
-
 		"ReactorExtensionState",
-
 		"ReactorMainThread",
-
 		"ReactorExtensionMetadata",
-
 		"ReactorMementos",
-
 		"ReactorDomainCommands",
 	] {
 		assert!(
 			Declared.iter().any(|Each| Each == Required),
-
 			"Cargo.toml no longer declares `{Required}`; update this test"
 		);
 	}
@@ -448,7 +396,6 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 	for Name in &Declared {
 		assert!(
 			Reported.contains(&Name.as_str()),
-
 			"Gates::Features misses declared feature `{Name}`"
 		);
 	}
@@ -463,7 +410,6 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 
 	assert_eq!(
 		ReactorReported,
-
 		Declared.iter().map(String::as_str).collect::<Vec<_>>()
 	);
 
@@ -472,7 +418,6 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 	for Name in Reported {
 		assert!(
 			AllDeclared.iter().any(|Each| Each == Name),
-
 			"Gates::Features reports undeclared feature `{Name}`"
 		);
 	}
@@ -498,24 +443,19 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 
 		assert_eq!(
 			Flag,
-
 			Forms::Gates::Compiled(Name),
-
 			"gates.compiled[`{Name}`] disagrees with Compiled"
 		);
 
 		assert_eq!(
 			Flag,
-
 			Names.iter().any(|Listed| *Listed == Name.as_str()),
-
 			"Names() disagrees with gates.compiled[`{Name}`]"
 		);
 
 		if !AnyReactor {
 			assert!(
 				!Flag,
-
 				"no Reactor* feature is compiled; `{Name}` must be false"
 			);
 		}
@@ -524,7 +464,6 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 	if !AnyReactor {
 		assert!(
 			Names.iter().all(|Name| !Name.starts_with("Reactor")),
-
 			"no Reactor* feature is compiled; Names() must omit them"
 		);
 	}
@@ -549,18 +488,15 @@ fn Every_Declared_Reactor_Feature_Is_Reported_By_Gates() {
 
 #[test]
 fn Call_And_Eval_Refuse_Missing_Arguments_Before_Touching_Handles() {
-
 	assert_eq!(Payload(&Answer::Fn("call"))["kind"], "usage");
 
 	assert_eq!(
 		Payload(&Answer::Fn("call nativeHost:getOSColorScheme {not-json"))["kind"],
-
 		"parse"
 	);
 
 	assert_eq!(
 		Payload(&Answer::Fn("{\"form\":\"call\",\"params\":[]}"))["kind"],
-
 		"usage"
 	);
 
@@ -571,18 +507,15 @@ fn Call_And_Eval_Refuse_Missing_Arguments_Before_Touching_Handles() {
 
 #[test]
 fn UI_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
-
 	assert_eq!(Payload(&Answer::Fn("ui"))["kind"], "usage");
 
 	assert_eq!(
 		Payload(&Answer::Fn("{\"form\":\"ui\",\"args\":[]}"))["kind"],
-
 		"usage"
 	);
 
 	assert_eq!(
 		Payload(&Answer::Fn("ui workbench.action.showCommands {not-json"))["kind"],
-
 		"parse"
 	);
 
@@ -601,7 +534,6 @@ fn UI_Usage_And_Handle_Readiness_Are_Reported_Without_A_Handle() {
 
 #[test]
 fn UI_Parses_Plain_And_JSON_Requests_And_Builds_The_Command_Script() {
-
 	let Plain = Request::Parse(
 		"ui workbench.action.openSettings [\"@id:editor.fontSize\"] --timeout 2500",
 	)
@@ -631,7 +563,6 @@ fn UI_Parses_Plain_And_JSON_Requests_And_Builds_The_Command_Script() {
 
 	let Script = Forms::UI::Script(
 		"workbench.action.openSettings",
-
 		&[json!("@id:editor.fontSize")],
 	)
 	.expect("script builds");
@@ -671,10 +602,8 @@ fn UI_Parses_Plain_And_JSON_Requests_And_Builds_The_Command_Script() {
 
 #[test]
 fn UI_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
-
 	let Line = Forms::UI::ReplyOf(
 		"workbench.action.openSettings",
-
 		&json!({
 			"note": "non-serializable result: TypeError: Converting circular structure to JSON",
 			"ok": true,
@@ -705,7 +634,6 @@ fn UI_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 
 	let Good = Payload(&Forms::UI::ReplyOf(
 		"workbench.action.openSettings",
-
 		&json!({
 			"note": null,
 			"ok": true,
@@ -723,7 +651,6 @@ fn UI_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 
 	let Missing = Payload(&Forms::UI::ReplyOf(
 		"x",
-
 		&json!({
 			"ok": false,
 			"reason": "no workbench command service: ...",
@@ -742,7 +669,6 @@ fn UI_ReplyOf_Reports_Non_Serializable_Results_As_Ok() {
 
 #[test]
 fn Icons_Script_Collects_Font_Dom_And_Asset_Facts() {
-
 	let Script = Forms::Snapshot::Icons::Script();
 
 	assert!(Script.contains("document.fonts"));
@@ -764,7 +690,6 @@ fn Icons_Script_Collects_Font_Dom_And_Asset_Facts() {
 
 #[test]
 fn Commands_Script_And_Names_Extraction() {
-
 	let Script = Forms::Snapshot::Commands::Script();
 
 	// Prefer the real workbench registry, then the other services.
@@ -789,7 +714,6 @@ fn Commands_Script_And_Names_Extraction() {
 			"available": true,
 			"commands": ["b", "a", "b"],
 		})),
-
 		Some(vec!["a".to_string(), "b".to_string()])
 	);
 
@@ -798,7 +722,6 @@ fn Commands_Script_And_Names_Extraction() {
 			"available": true,
 			"commands": [{"id": "x"}, "y"],
 		})),
-
 		Some(vec!["x".to_string(), "y".to_string()])
 	);
 
@@ -808,7 +731,6 @@ fn Commands_Script_And_Names_Extraction() {
 			"available": true,
 			"commands": [["b", {}], ["a", {}], "c"],
 		})),
-
 		Some(vec!["a".to_string(), "b".to_string(), "c".to_string()])
 	);
 
@@ -817,7 +739,6 @@ fn Commands_Script_And_Names_Extraction() {
 			"available": true,
 			"commands": [{"key": "k"}, {"id": "i"}],
 		})),
-
 		Some(vec!["i".to_string(), "k".to_string()])
 	);
 
@@ -825,13 +746,11 @@ fn Commands_Script_And_Names_Extraction() {
 		Forms::Snapshot::Commands::NamesOf(
 			&json!({"available": false, "reason": "none"})
 		),
-
 		None
 	);
 
 	assert_eq!(
 		Forms::Snapshot::Commands::NamesOf(&json!({"available": true})),
-
 		None
 	);
 
@@ -840,7 +759,6 @@ fn Commands_Script_And_Names_Extraction() {
 
 #[test]
 fn Documents_Script_Reads_Models_Editor_Groups_And_Active_Editor() {
-
 	let Script = Forms::Snapshot::Documents::Script();
 
 	assert!(Script.contains("Models.getModels()"));
@@ -864,7 +782,6 @@ fn Documents_Script_Reads_Models_Editor_Groups_And_Active_Editor() {
 
 #[test]
 fn Documents_Live_URIs_Prefer_Models_Then_Editor_Groups() {
-
 	let FromModels = Forms::Snapshot::Documents::Live {
 		Available:true,
 
@@ -872,9 +789,7 @@ fn Documents_Live_URIs_Prefer_Models_Then_Editor_Groups() {
 
 		Models:vec![
 			json!({"uri": "file:///b.ts", "language": "typescript", "line_count": 10, "version": 2}),
-
 			json!({"uri": "file:///a.ts", "language": "typescript", "line_count": 3, "version": 1}),
-
 			json!({"uri": "file:///b.ts"}),
 		],
 
@@ -889,7 +804,6 @@ fn Documents_Live_URIs_Prefer_Models_Then_Editor_Groups() {
 
 	assert_eq!(
 		FromModels.URIs(),
-
 		vec!["file:///a.ts".to_string(), "file:///b.ts".to_string()]
 	);
 
@@ -898,7 +812,6 @@ fn Documents_Live_URIs_Prefer_Models_Then_Editor_Groups() {
 			.Model("file:///b.ts")
 			.and_then(|Each| Each.get("line_count"))
 			.and_then(Value::as_u64),
-
 		Some(10)
 	);
 
@@ -924,14 +837,12 @@ fn Documents_Live_URIs_Prefer_Models_Then_Editor_Groups() {
 			Reason:None,
 		}
 		.URIs(),
-
 		vec!["file:///x.ts".to_string(), "file:///y.ts".to_string()]
 	);
 }
 
 #[test]
 fn Workspace_Settings_Parse_Is_Plain_JSON_Only() {
-
 	let Parsed = Forms::Snapshot::Configuration::ParseSettings(
 		"{\"editor.fontSize\": 14, \"files.exclude\": {\"**/target\": true}}",
 	)
@@ -958,22 +869,18 @@ fn Workspace_Settings_Parse_Is_Plain_JSON_Only() {
 
 #[test]
 fn Outcome_Decodes_Success_And_Error_Envelopes_From_Both_Transports() {
-
 	assert_eq!(
 		Outcome::Decode(&json!({"ok": true, "value": 5, "undefined": false})),
-
 		Ok((json!(5), false))
 	);
 
 	assert_eq!(
 		Outcome::Decode(&json!({"ok": true, "undefined": true})),
-
 		Ok((Value::Null, true))
 	);
 
 	assert_eq!(
 		Outcome::Decode(&json!({"ok": false, "error": "Error: boom"})),
-
 		Err("Error: boom".to_string())
 	);
 
@@ -984,16 +891,13 @@ fn Outcome_Decodes_Success_And_Error_Envelopes_From_Both_Transports() {
 
 #[test]
 fn Result_Command_Completes_A_Pending_Callback_Slot() {
-
 	let ID = Callbacks::Register();
 
 	assert_eq!(
 		ResultCommand::DebugREPLResult(
 			ID,
-
 			json!({"ok": true, "undefined": false, "value": "relayed"}),
 		),
-
 		Ok(json!({"accepted": true}))
 	);
 
@@ -1003,14 +907,12 @@ fn Result_Command_Completes_A_Pending_Callback_Slot() {
 
 	ResultCommand::DebugREPLResult(
 		Failed,
-
 		json!({"error": "js failed", "ok": false}),
 	)
 	.expect("command accepts the error envelope");
 
 	assert_eq!(
 		Callbacks::Wait(Failed, 100),
-
 		Some(Err("js failed".to_string()))
 	);
 
@@ -1018,17 +920,14 @@ fn Result_Command_Completes_A_Pending_Callback_Slot() {
 	assert_eq!(
 		ResultCommand::DebugREPLResult(
 			u64::MAX - 7,
-
 			json!({"ok": true, "value": 1})
 		),
-
 		Ok(json!({"accepted": true}))
 	);
 }
 
 #[test]
 fn Alert_Build_Turns_Plain_Flags_Into_ShowMessageBox_Options() {
-
 	let Request = Request::Parse(
 		"alert \"Build finished\" --title Land --type warning --detail \"3 warnings\" --wait --timeout 250",
 	)
@@ -1057,7 +956,6 @@ fn Alert_Build_Turns_Plain_Flags_Into_ShowMessageBox_Options() {
 
 #[test]
 fn Alert_Build_Applies_Handler_Fallbacks_And_JSON_Buttons() {
-
 	let Empty = Request::Parse("alert").expect("request parses");
 
 	let Fallback = Forms::Alert::Build(&Empty).expect("options build");
@@ -1077,7 +975,6 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_JSON_Buttons() {
 		)
 		.expect("options build")
 		.Message,
-
 		"Only detail"
 	);
 
@@ -1101,12 +998,9 @@ fn Alert_Build_Applies_Handler_Fallbacks_And_JSON_Buttons() {
 
 #[test]
 fn Eval_Script_Embeds_The_Js_Literal_And_Callback_URL() {
-
 	let Script = Forms::Eval::Script(
 		42,
-
 		5051,
-
 		"await Promise.resolve(\"hi\\n\"); 1 + 1",
 	)
 	.expect("script builds");
@@ -1148,7 +1042,6 @@ fn Eval_Script_Embeds_The_Js_Literal_And_Callback_URL() {
 
 #[test]
 fn Alert_Ledger_Records_Pending_Then_Answered_Outcomes() {
-
 	let ID = Alerts::Begin("ledger test".into(), "Land".into(), "info".into());
 
 	let Pending = Alerts::Find(ID).expect("record exists");
@@ -1186,14 +1079,12 @@ fn Alert_Ledger_Records_Pending_Then_Answered_Outcomes() {
 
 	assert_eq!(
 		Structured(&Answer::Fn("last-alert"))["alert"]["id"],
-
 		json!(FailedID)
 	);
 }
 
 #[test]
 fn Eval_Callbacks_Complete_Or_Time_Out_Without_Panicking() {
-
 	let ID = Callbacks::Register();
 
 	assert_eq!(Callbacks::Wait(ID, 5), None);
@@ -1224,7 +1115,6 @@ fn Eval_Callbacks_Complete_Or_Time_Out_Without_Panicking() {
 
 #[test]
 fn HTTP_Detects_Callback_Requests_Only() {
-
 	assert!(HTTP::Is("POST /__repl__/result/1 HTTP/1.1"));
 
 	assert!(HTTP::Is("OPTIONS /__repl__/result/1 HTTP/1.1"));
@@ -1240,7 +1130,6 @@ fn HTTP_Detects_Callback_Requests_Only() {
 
 #[test]
 fn Bound_Port_Is_A_Once_Record() {
-
 	// No other test binds the listener, so the slot starts empty and the first
 	// Set wins.
 	let First = Config::BoundPort::Get();
@@ -1262,7 +1151,6 @@ fn Bound_Port_Is_A_Once_Record() {
 
 #[test]
 fn Effect_Ledger_Form_Reports_The_Ledger_Snapshot() {
-
 	let Line = Answer::Fn("effects");
 
 	assert!(Line.starts_with("ok "), "effects form: {Line}");

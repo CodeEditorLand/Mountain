@@ -19,6 +19,5 @@
 /// Does not currently return `Err`.
 #[tauri::command]
 pub async fn process_get_arch() -> Result<String, String> {
-
 	Ok(std::env::consts::ARCH.to_string())
 }

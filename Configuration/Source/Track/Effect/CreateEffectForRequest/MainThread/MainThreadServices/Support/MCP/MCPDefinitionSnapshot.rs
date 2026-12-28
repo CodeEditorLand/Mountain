@@ -5,7 +5,6 @@
 pub(crate) fn Fn(
 	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::Struct,
 ) -> Vec<Value> {
-
 	let mut Definitions = Vec::new();
 
 	for Key in State.MCPServers.Keys() {
@@ -14,9 +13,7 @@ pub(crate) fn Fn(
 		};
 
 		if Server.get("launch").is_some()
-
 			&& (Server.get("label").is_some() || Server.get("id").is_some())
-
 		{
 			Definitions.push(Server);
 		}

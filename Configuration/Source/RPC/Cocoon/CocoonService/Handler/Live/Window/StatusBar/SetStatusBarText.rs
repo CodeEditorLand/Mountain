@@ -38,14 +38,10 @@ pub async fn Fn(
 
 	Request:SetStatusBarTextRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] set_status_bar_text: id={} text={}",
-
 		Request.item_id,
-
 		Request.text
 	);
 
@@ -85,17 +81,13 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [CocoonService] set_status_bar_text trait failed: {}",
-
 				Error
 			);
 
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&Service.Environment.ApplicationHandle,
-
 				"sky://statusbar/update",
-
 				json!({ "id": Request.item_id, "text": Request.text }),
 			);
 		},
@@ -105,11 +97,8 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Common::StatusBar::{DTO::Struct as StatusBarStruct, Provider::Trait as _};
-
 use Vine::Generated::{Empty, SetStatusBarTextRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

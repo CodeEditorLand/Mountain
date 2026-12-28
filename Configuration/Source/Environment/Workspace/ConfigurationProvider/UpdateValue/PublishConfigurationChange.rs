@@ -30,7 +30,6 @@ pub(crate) async fn Publish(
 
 	Change:Change,
 ) {
-
 	let Some(First) = Change.FirstKey() else {
 		return;
 	};
@@ -49,7 +48,6 @@ pub(crate) async fn ReloadAndPublish(
 
 	Change:Change,
 ) -> bool {
-
 	if Change.IsEmpty() {
 		return false;
 	}
@@ -62,7 +60,6 @@ pub(crate) async fn ReloadAndPublish(
 	)
 	.await
 	.is_err()
-
 	{
 		return false;
 	}

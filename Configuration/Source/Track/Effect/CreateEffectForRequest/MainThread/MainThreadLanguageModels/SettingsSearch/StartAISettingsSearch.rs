@@ -29,7 +29,6 @@ pub async fn Fn(
 
 	SearchID:Option<String>,
 ) -> Vec<Value> {
-
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -44,11 +43,8 @@ pub async fn Fn(
 			if super::Cancellation::IsSettingsSearchCancelled::Fn(ID) {
 				dev_log!(
 					"mainthread",
-
 					"[MainThreadLanguageModels] AI settings search {} cancelled before provider {}",
-
 					ID,
-
 					Key
 				);
 
@@ -83,24 +79,17 @@ pub async fn Fn(
 		let Outcome = if let Some(ID) = SearchID.as_deref() {
 			super::ReverseRequestCancellable::Fn(
 				run_time,
-
 				"ExtHostAiSettingsSearch$startSearch",
-
 				Parameters,
-
 				15000,
-
 				super::Cancellation::SettingsSearchSignal::Fn(ID),
 			)
 			.await
 		} else {
 			ReverseRequest(
 				run_time,
-
 				"ExtHostAiSettingsSearch$startSearch",
-
 				Parameters,
-
 				15000,
 			)
 			.await

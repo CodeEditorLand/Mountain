@@ -39,7 +39,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	// Electron passes `(windowID, options)`; `options` is the last element,
 	// so take the last object argument.
 	let Options = Arguments
@@ -59,11 +58,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"folder",
-
 		"pickFolderAndOpen requested (files={}, folders={})",
-
 		CanSelectFiles,
-
 		CanSelectFolders
 	);
 
@@ -93,7 +89,6 @@ pub async fn Fn(
 							Ok(URI) => {
 								match WorkSpaceFolderStateDTO::New(
 									URI,
-
 									Canonical
 										.file_name()
 										.and_then(|N| N.to_str())
@@ -101,13 +96,11 @@ pub async fn Fn(
 										.unwrap_or_else(|| {
 											Canonical.display().to_string()
 										}),
-
 									0,
 								) {
 									Ok(DTO) => {
 										dev_log!(
 											"folder",
-
 											"pre-nav workspace-delta: \
 											 broadcasting 1 folder to Cocoon"
 										);

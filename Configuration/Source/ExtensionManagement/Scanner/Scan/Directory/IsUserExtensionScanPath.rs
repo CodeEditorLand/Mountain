@@ -15,7 +15,6 @@
 /// Sky's `Static/Application/extensions`, the VS Code submodule's
 /// `Dependency/.../extensions` - is treated as built-in.
 pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
-
 	// `${Lodge}` explicit override takes priority; the CLI `--extensions-dir`
 	// flag maps onto the same user-scope root and wins over the environment.
 	let LodgeOverride = crate::CLI::LaunchOverrides::Get()
@@ -33,7 +32,6 @@ pub(crate) fn Fn(DirectoryPath:&std::path::Path) -> bool {
 
 				if Hosted::Platform::Path_Key::Same(
 					DirectoryPath,
-
 					&OverridePath,
 				) {
 					return true;
@@ -96,11 +94,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

@@ -43,7 +43,6 @@
 /// Parsed query filter for `GetAllDiagnostics`.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Spec {
-
 	/// Canonical resource URI key, when `uri` (or the legacy string form) is
 	/// given.
 	pub URIKey:Option<String>,
@@ -90,7 +89,6 @@ pub(crate) struct Spec {
 /// History read options carried by the `history` filter key.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct HistoryQuery {
-
 	/// Maximum entries returned (provider default 50, capped at 500).
 	pub Limit:Option<usize>,
 
@@ -99,7 +97,6 @@ pub(crate) struct HistoryQuery {
 }
 
 impl Spec {
-
 	/// Parses `Filter` into a `Spec`.
 	pub(crate) fn Parse(
 		Filter:Option<&Value>,
@@ -148,7 +145,6 @@ impl Spec {
 
 		if let Some(SuppressValue) =
 			Map.get("suppress").or_else(|| Map.get("applySuppression"))
-
 		{
 			Spec.Suppression = super::Suppression::RulesOf(SuppressValue)?;
 
@@ -186,7 +182,6 @@ impl Spec {
 		if let Some(Sources) = &self.Sources {
 			match Marker.Source.as_deref() {
 				Some(Source)
-
 					if Sources.iter().any(|Each| Each.as_str() == Source) => {},
 
 				_ => return false,
@@ -196,7 +191,6 @@ impl Spec {
 		if let Some(Codes) = &self.Codes {
 			let Some(Actual) =
 				Marker.Code.as_ref().and_then(super::Suppression::CodeOf)
-
 			else {
 				return false;
 			};
@@ -214,7 +208,6 @@ impl Spec {
 					MarkerTags.iter().any(|Tag| Tags.contains(Tag))
 				})
 				.unwrap_or(false)
-
 			{
 				return false;
 			}
@@ -265,7 +258,6 @@ impl Spec {
 			if !Schemes
 				.iter()
 				.any(|Each| Scheme.eq_ignore_ascii_case(Each.as_str()))
-
 			{
 				return false;
 			}
@@ -290,23 +282,18 @@ impl Spec {
 	/// active, so resources whose markers are all filtered out are omitted.
 	pub(crate) fn DropsEmptyResources(&self) -> bool {
 		self.Sources.is_some()
-
 			|| self.Codes.is_some()
-
 			|| self.Tags.is_some()
-
 			|| !self.Suppression.is_empty()
 	}
 }
 
 fn URIKeyOf(URIValue:&Value) -> Result<String, Error_Common::Enum> {
-
 	crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
 		.map(|URL| URL.to_string())
 }
 
 fn StringList(Raw:Option<&Value>) -> Option<Vec<String>> {
-
 	let mut List:Vec<String> = Vec::new();
 
 	match Raw? {
@@ -331,7 +318,6 @@ fn StringList(Raw:Option<&Value>) -> Option<Vec<String>> {
 }
 
 fn CodeList(Raw:Option<&Value>) -> Option<Vec<String>> {
-
 	let Raw = Raw?;
 
 	let mut List:Vec<String> = Vec::new();
@@ -360,7 +346,6 @@ fn CodeList(Raw:Option<&Value>) -> Option<Vec<String>> {
 }
 
 fn TagList(Raw:Option<&Value>) -> Option<Vec<u32>> {
-
 	let Raw = Raw?;
 
 	let mut List:Vec<u32> = Vec::new();
@@ -391,7 +376,6 @@ fn TagList(Raw:Option<&Value>) -> Option<Vec<u32>> {
 fn HistoryQueryOf(
 	Raw:&Value,
 ) -> Result<Option<HistoryQuery>, Error_Common::Enum> {
-
 	match Raw {
 		Value::Null => Ok(None),
 
@@ -427,7 +411,6 @@ fn HistoryQueryOf(
 }
 
 fn SplitURI(URI:&str) -> (&str, &str) {
-
 	let (Scheme, Rest) = match URI.split_once(':') {
 		Some((Scheme, Rest)) => (Scheme, Rest),
 
@@ -442,7 +425,6 @@ fn SplitURI(URI:&str) -> (&str, &str) {
 
 	(
 		Scheme,
-
 		match Rest.find(|Character| {
 			Character == '/' || Character == '?' || Character == '#'
 		}) {
@@ -454,7 +436,6 @@ fn SplitURI(URI:&str) -> (&str, &str) {
 }
 
 fn URIUnder(URI:&str, Base:&str) -> bool {
-
 	if Base.is_empty() {
 		return true;
 	}
@@ -468,16 +449,13 @@ fn URIUnder(URI:&str, Base:&str) -> bool {
 	};
 
 	Base.ends_with('/')
-
 		|| Rest.starts_with('/')
-
 		|| Rest.starts_with('?')
-
 		|| Rest.starts_with('#')
 }
 
 use serde_json::Value;
-
-use Common::Error::Common as Error_Common;
-
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
+use Common::{
+	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,
+	Error::Common as Error_Common,
+};

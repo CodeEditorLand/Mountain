@@ -35,7 +35,6 @@ pub async fn MountainWorkSpaceOpenFolder(
 
 	paths:Vec<String>,
 ) -> Result<Vec<WorkSpaceFolderPayload::Struct>, String> {
-
 	if paths.is_empty() {
 		return Err("No paths provided".to_string());
 	}
@@ -54,7 +53,6 @@ pub async fn MountainWorkSpaceOpenFolder(
 
 				M!(Guard(
 					Path.is_dir(),
-
 					format!("Not a directory: {}", Path.display())
 				));
 
@@ -63,18 +61,15 @@ pub async fn MountainWorkSpaceOpenFolder(
 				Url::from_directory_path(&Canonical).map_err(|()| {
 					format!(
 						"Failed to build directory URL for {}",
-
 						Canonical.display()
 					)
 				})?
 			},
-
 			PathBuf::from(Raw)
 				.file_name()
 				.and_then(|N| N.to_str())
 				.map(str::to_string)
 				.unwrap_or_else(|| Raw.clone()),
-
 			Index,
 		)?);
 	}
@@ -82,33 +77,24 @@ pub async fn MountainWorkSpaceOpenFolder(
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-
 		state.inner(),
-
 		Folders.clone(),
-
 		true,
 	);
 
 	#[cfg(feature = "ReactorWorkspaceState")]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-
 		state.inner(),
-
 		Folders.clone(),
-
 		true,
 	)
 	.await;
 
 	dev_log!(
 		"lifecycle",
-
 		"[WorkSpaceFolderCommand] Opened {} folder(s); first URI={}",
-
 		Folders.len(),
-
 		Folders.first().map(|F| F.URI.as_str()).unwrap_or("")
 	);
 
@@ -118,7 +104,6 @@ pub async fn MountainWorkSpaceOpenFolder(
 use std::{path::PathBuf, sync::Arc};
 
 use tauri::{AppHandle, State};
-
 use url::Url;
 
 use crate::{
@@ -131,5 +116,4 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::WorkSpaceFolderPayload;

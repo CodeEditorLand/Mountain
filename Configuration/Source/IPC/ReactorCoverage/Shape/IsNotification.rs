@@ -29,29 +29,19 @@ pub const NOTIFICATION_NAMESPACES:&[&str] =
 /// Logger methods that emit an event instead of answering a query.
 pub const LOGGER_EVENT_METHODS:&[&str] = &[
 	"log",
-
 	"info",
-
 	"debug",
-
 	"trace",
-
 	"warn",
-
 	"error",
-
 	"critical",
-
 	"flush",
-
 	"onDidChangeLogLevel",
-
 	"logLevelChanged",
 ];
 
 /// Whether `command` is an event/notification rather than a request.
 pub fn Fn(command:&str) -> bool {
-
 	let (namespace, method) = super::Split::Fn(command);
 
 	if NOTIFICATION_NAMESPACES.contains(&namespace) {
@@ -59,26 +49,17 @@ pub fn Fn(command:&str) -> bool {
 	}
 
 	if (namespace == "logger" || namespace == "log")
-
 		&& LOGGER_EVENT_METHODS.contains(&method)
-
 	{
 		return true;
 	}
 
 	method.starts_with("onDid")
-
 		|| method.starts_with("$on")
-
 		|| method.starts_with("notify")
-
 		|| method.starts_with("emit")
-
 		|| method.starts_with("fire")
-
 		|| method.ends_with("Changed")
-
 		|| method.ends_with("Event")
-
 		|| method.ends_with("Notification")
 }

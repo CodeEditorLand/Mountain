@@ -16,11 +16,11 @@
 //!   empty, then clear `worker_active` and remove the empty lane.
 //! - `process` MUST hand a job for a disconnected sidecar to
 //!   `Transport::enqueue_offline` (counting `queued_offline`), otherwise run
-//!   `Hosted::Execution::BestEffort::Attempt::run_with` under the configured bounded
-//!   policy and `Transport::is_retryable`: success counts `delivered`, failure
-//!   counts `failed` and records a bounded `Failed` gap with the attempts
-//!   spent; both add `attempts - 1` to `retried`. It MUST NOT return early on
-//!   failure in a way that stops the lane.
+//!   `Hosted::Execution::BestEffort::Attempt::run_with` under the configured
+//!   bounded policy and `Transport::is_retryable`: success counts `delivered`,
+//!   failure counts `failed` and records a bounded `Failed` gap with the
+//!   attempts spent; both add `attempts - 1` to `retried`. It MUST NOT return
+//!   early on failure in a way that stops the lane.
 //! - `release_worker` MUST clear a stale `worker_active` mark when a worker
 //!   unwinds and respawn a worker if jobs remain and a runtime is available.
 //! - `metrics()` MUST return an owned `BestEffortMetrics` snapshot.
@@ -51,7 +51,6 @@ use super::{
 
 /// A bounded per-sidecar fire-and-forget notification proactor.
 pub struct Proactor<T:Transport> {
-
 	/// The delivery port (Vine in production, an in-memory double in tests).
 	transport:Arc<T>,
 
@@ -63,7 +62,6 @@ pub struct Proactor<T:Transport> {
 }
 
 impl<T:Transport> Proactor<T> {
-
 	/// Build a proactor over `transport` with `config`.
 	pub fn new(transport:Arc<T>, config:Config) -> Arc<Self> {
 		Arc::new(Self {
@@ -82,7 +80,6 @@ impl<T:Transport> Proactor<T> {
 
 			return Outcome::degraded(
 				(),
-
 				"no Tokio runtime; notification not scheduled",
 			);
 		}
@@ -115,24 +112,19 @@ impl<T:Transport> Proactor<T> {
 
 			(
 				spawn_worker,
-
 				match evicted {
 					Some(evicted) => {
 						state.dropped = state.dropped.saturating_add(1);
 
 						Some(state.record_gap(
 							GapKind::Dropped,
-
 							&evicted.sidecar,
-
 							&evicted.method,
-
 							format!(
 								"per-sidecar queue capacity {} exceeded; dropped \
 							 oldest notification",
 								capacity
 							),
-
 							0,
 						))
 					},
@@ -195,7 +187,6 @@ impl<T:Transport> Proactor<T> {
 
 		let _Joined = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::Enum::Background,
-
 			async move {
 				let _guard =
 					WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());
@@ -254,9 +245,7 @@ impl<T:Transport> Proactor<T> {
 
 		let attempted = Attempt::run_with(
 			self.config.policy,
-
 			|error| transport.is_retryable(error),
-
 			|_attempt| {
 				let transport = Arc::clone(&transport);
 
@@ -297,13 +286,9 @@ impl<T:Transport> Proactor<T> {
 
 					state.record_gap(
 						GapKind::Failed,
-
 						&job.sidecar,
-
 						&job.method,
-
 						detail,
-
 						attempts,
 					)
 				};

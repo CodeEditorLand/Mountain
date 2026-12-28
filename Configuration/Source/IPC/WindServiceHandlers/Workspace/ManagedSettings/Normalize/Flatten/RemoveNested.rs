@@ -6,7 +6,6 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 
 	Dotted:&str,
 ) {
-
 	let Some(Dot) = Dotted.find('.') else {
 		if let Some(Map) = Object.as_object_mut() {
 			Map.remove(Dotted);

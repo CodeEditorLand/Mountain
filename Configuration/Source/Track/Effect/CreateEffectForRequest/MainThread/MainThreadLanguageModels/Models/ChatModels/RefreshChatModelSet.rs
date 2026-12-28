@@ -4,7 +4,6 @@
 /// changed, mirroring vanilla `MainThreadLanguageModels`' `equalSets` guard
 /// that keeps metadata-only provider re-publishes from spinning listeners.
 pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
-
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -33,7 +32,6 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	crate::MainThreadWrite!(
 		State.SelectedModels,
-
 		Insert("chatModelIds".to_string(), json!(IDs))
 	);
 

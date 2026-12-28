@@ -2,7 +2,6 @@
 
 /// Parses `Text` as a URI, falling back to a filesystem path.
 pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::Enum> {
-
 	if let Ok(Parsed) = Url::parse(Text) {
 		return Ok(Parsed);
 	}
@@ -25,13 +24,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

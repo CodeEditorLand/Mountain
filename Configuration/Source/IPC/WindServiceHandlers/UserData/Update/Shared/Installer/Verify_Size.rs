@@ -7,7 +7,6 @@
 /// download is then accepted here and left to the optional `.sha256` sidecar
 /// check in `Verify_Installer`.
 pub fn Fn(Actual:u64, Declared:u64) -> bool {
-
 	Declared == 0 || Actual == Declared
 }
 

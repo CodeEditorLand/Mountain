@@ -10,7 +10,6 @@ pub(crate) async fn Fn(
 
 	Message:&Value,
 ) {
-
 	let Debug = &Environment.ApplicationState.Feature.Debug;
 
 	let MessageType = Message.get("type").and_then(Value::as_str).unwrap_or("");
@@ -95,13 +94,11 @@ pub(crate) async fn Fn(
 		}
 	} else if MessageType == "response"
 		&& Message.get("command").and_then(Value::as_str) == Some("stackTrace")
-
 	{
 		if let Some(Frame) = Body
 			.and_then(|Body| Body.get("stackFrames"))
 			.and_then(Value::as_array)
 			.and_then(|Frames| Frames.first())
-
 		{
 			let StackItem = Some(json!({
 				"column": Frame
@@ -155,7 +152,6 @@ pub(crate) async fn Fn(
 
 	let Method = format!(
 		"{}$acceptDebugSessionCustomEvent",
-
 		Target::Enum::ExtHostDebugService.GetTargetPrefix()
 	);
 
@@ -166,9 +162,7 @@ pub(crate) async fn Fn(
 	}
 	.SendNotificationToSideCar(
 		SideCar,
-
 		Method,
-
 		json!([
 			SessionDTO,
 
@@ -182,9 +176,7 @@ pub(crate) async fn Fn(
 	{
 		dev_log!(
 			"debug",
-
 			"warn: [DebugProvider] custom event fan-out failed: {:?}",
-
 			Error
 		);
 	}
@@ -200,13 +192,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{
@@ -221,7 +209,6 @@ use crate::{
 	IPC::WindServiceHandlers::SourceControl::Debug::BreakpointEntries,
 	dev_log,
 };
-
 use super::{
 	IsStandardDAPEvent::Fn as IsStandardDAPEvent,
 	ResolveDAPResponse::Fn as ResolveDAPResponse,

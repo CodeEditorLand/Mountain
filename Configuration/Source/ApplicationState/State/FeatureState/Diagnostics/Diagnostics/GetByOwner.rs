@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
-
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
 		&self,
@@ -24,7 +23,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
-
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
 		&self,
@@ -50,12 +48,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::{
-		State::FeatureState::Diagnostics::Diagnostics::Struct,
-	},
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
 	dev_log,
 };
-
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

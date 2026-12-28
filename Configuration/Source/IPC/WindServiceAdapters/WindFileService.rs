@@ -29,7 +29,6 @@ pub mod StatFile;
 
 /// Wind-shaped file service backed by reader and writer providers.
 pub struct Struct {
-
 	/// Reader provider used by `ReadFile` and `StatFile`.
 	pub(in crate::IPC::WindServiceAdapters) reader:Arc<dyn Reader::Trait>,
 
@@ -43,5 +42,4 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{Reader, Writer},
 };
-
 use serde_json::json;

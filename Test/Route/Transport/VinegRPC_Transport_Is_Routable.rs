@@ -2,40 +2,31 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		Transport::As_Str::Fn(Transport::Enum::Enum::VinegRPC),
-
 		"VinegRPC"
 	);
 
 	assert_eq!(
 		Transport::From_Str::Fn("VinegRPC"),
-
 		Some(Transport::Enum::Enum::VinegRPC)
 	);
 
 	for (Preset_Name, Workbench_Value) in [
 		("Sidecar", Workbench::Enum::Enum::Static),
-
 		("Bundled", Workbench::Enum::Enum::Bundled),
-
 		("Sky", Workbench::Enum::Enum::Sky),
-
 		("Embedded", Workbench::Enum::Enum::Embedded),
 	] {
 		let Route = Resolution::From_Pairs::Fn(&[
 			("LandRoute", Preset_Name),
-
 			("LandTransport", "VinegRPC"),
 		])
 		.expect("VinegRPC override parses");
 
 		assert_eq!(
 			Route.Transport,
-
 			Transport::Enum::Enum::VinegRPC,
-
 			"{Preset_Name}"
 		);
 
@@ -43,9 +34,7 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
-
 			Ok(()),
-
 			"{Preset_Name}: VinegRPC must validate"
 		);
 	}
@@ -53,31 +42,22 @@ fn Fn() {
 	for (Label, Pairs) in [
 		(
 			"Browser shell",
-
 			&[
 				("LandRoute", "Static"),
-
 				("LandShell", "Browser"),
-
 				("LandTransport", "VinegRPC"),
 			][..],
 		),
-
 		(
 			"Server workbench",
-
 			&[("LandRoute", "Server"), ("LandTransport", "VinegRPC")][..],
 		),
-
 		(
 			"Desktop workbench",
-
 			&[("LandRoute", "Electron"), ("LandTransport", "VinegRPC")][..],
 		),
-
 		(
 			"Headless workbench",
-
 			&[("LandRoute", "Headless"), ("LandTransport", "VinegRPC")][..],
 		),
 	] {
@@ -88,7 +68,6 @@ fn Fn() {
 
 		assert!(
 			Refusal.starts_with("Invalid_Route: "),
-
 			"{Label}: unexpected refusal {Refusal}"
 		);
 	}

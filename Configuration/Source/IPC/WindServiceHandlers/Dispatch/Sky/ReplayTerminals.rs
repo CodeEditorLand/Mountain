@@ -8,7 +8,6 @@
 pub(super) fn Fn<F>(Terminals:&TerminalState, Emit:F) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	let mut Count:usize = 0;
 
 	let mut Payloads:Vec<Value> = Vec::new();

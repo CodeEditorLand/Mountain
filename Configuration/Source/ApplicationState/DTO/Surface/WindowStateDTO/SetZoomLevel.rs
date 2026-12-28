@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::SetZoomLevel: SetZoomLevel
 
 impl Struct {
-
 	/// Sets the zoom level with validation.
 	///
 	/// # Errors
@@ -11,7 +10,6 @@ impl Struct {
 		if ZoomLevel < MinZoomLevel || ZoomLevel > MaxZoomLevel {
 			return Err(format!(
 				"Zoom level must be between {} and {}, got {}",
-
 				MinZoomLevel, MaxZoomLevel, ZoomLevel
 			));
 		}

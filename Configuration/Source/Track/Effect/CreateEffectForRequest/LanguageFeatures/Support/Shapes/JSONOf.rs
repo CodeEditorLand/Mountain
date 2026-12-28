@@ -15,7 +15,6 @@
 pub fn Fn<T:Serialize>(
 	Outcome:Result<Option<T>, Common::Error::Common::Enum>,
 ) -> Result<Value, String> {
-
 	match Outcome {
 		Ok(Some(Value_)) => {
 			serde_json::to_value(Value_).map_err(|Error| Error.to_string())
@@ -28,5 +27,4 @@ pub fn Fn<T:Serialize>(
 }
 
 use serde::Serialize;
-
 use serde_json::Value;

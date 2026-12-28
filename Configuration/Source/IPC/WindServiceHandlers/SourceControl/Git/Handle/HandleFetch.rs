@@ -20,7 +20,6 @@
 /// Returns an error string when `repoPath` is empty, when `git` cannot run,
 /// or when `git fetch` exits non-zero.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let OperationID = ArgString(&Arguments, 0);
 
 	let RepoPath = ArgString(&Arguments, 1);

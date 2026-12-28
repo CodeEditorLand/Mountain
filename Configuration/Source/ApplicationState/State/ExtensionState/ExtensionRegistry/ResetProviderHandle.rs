@@ -18,7 +18,6 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
-
 	/// Resets the provider-handle counter to `1`.
 	///
 	/// Default mode only: synchronous relaxed atomic store.
@@ -27,7 +26,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Provider handle counter reset for a fresh \
 			 extension-host session"
 		);
@@ -36,7 +34,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
-
 	/// Resets the provider-handle counter to `1` through the owning actor.
 	///
 	/// # Reactor mode
@@ -48,7 +45,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Provider handle counter reset for a fresh \
 			 extension-host session"
 		);
@@ -67,10 +63,8 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -78,6 +72,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

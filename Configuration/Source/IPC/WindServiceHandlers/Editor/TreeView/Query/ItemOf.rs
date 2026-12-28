@@ -3,7 +3,6 @@
 /// Normalises one tree item to the wire shape the Sky renderer consumes while
 /// keeping every extra field the ext-host provider returned.
 pub(super) fn Fn(Item:&Value) -> Value {
-
 	let mut Object = match Item {
 		Value::Object(Map) => Map.clone(),
 
@@ -15,7 +14,6 @@ pub(super) fn Fn(Item:&Value) -> Value {
 
 	let _ = Object.insert(
 		"isCollapsed".to_string(),
-
 		json!(super::IsCollapsedOf::Fn(Item)),
 	);
 
@@ -30,7 +28,6 @@ pub(super) fn Fn(Item:&Value) -> Value {
 	// missing/unknown label falls back to the normalised string.
 	if !matches!(
 		Object.get("label"),
-
 		Some(Value::String(_)) | Some(Value::Object(_))
 	) {
 		let _ =
@@ -42,7 +39,6 @@ pub(super) fn Fn(Item:&Value) -> Value {
 	if !Object.contains_key("collapsibleState") {
 		let _ = Object.insert(
 			"collapsibleState".to_string(),
-
 			json!(if super::IsCollapsedOf::Fn(Item) { 1 } else { 0 }),
 		);
 	}

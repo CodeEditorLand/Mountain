@@ -8,7 +8,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn Fn(
 	Value:&Value,
 ) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -17,14 +16,12 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn
 				.get("external")
 				.or_else(|| Object.get("value"))
 				.and_then(Value::as_str)
-
 			{
 				return Text.to_string();
 			}
 
 			if let (Some(Scheme), Some(Path)) = (
 				Object.get("scheme").and_then(Value::as_str),
-
 				Object.get("path").and_then(Value::as_str),
 			) {
 				let Authority = Object

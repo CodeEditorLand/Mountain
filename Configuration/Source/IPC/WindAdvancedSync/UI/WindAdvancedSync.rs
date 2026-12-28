@@ -19,7 +19,6 @@ pub mod Reactor;
 /// typed commands.
 #[derive(Clone)]
 pub struct Struct {
-
 	pub(in crate::IPC::WindAdvancedSync) runtime:Arc<ApplicationRunTime>,
 
 	#[cfg(not(feature = "ReactorWindSync"))]
@@ -62,9 +61,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{

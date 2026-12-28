@@ -7,7 +7,6 @@
 /// Returns a message when `Rows` is missing, is not an array, has a malformed
 /// row, uses an unknown kind or repeats a row.
 pub fn Fn(Source:&syn::File) -> Result<Table, String> {
-
 	let Array = match Constant(Source)? {
 		syn::Expr::Reference(Each) => {
 			match &*Each.expr {

@@ -3,12 +3,10 @@
 /// Counts `feature = "..."` references per feature across
 /// `Configuration/Source`.
 pub fn Fn() -> BTreeMap<String, usize> {
-
 	let mut Files = Vec::new();
 
 	Rust_Files(
 		&Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source"),
-
 		&mut Files,
 	);
 
@@ -33,7 +31,6 @@ pub fn Fn() -> BTreeMap<String, usize> {
 					First.is_ascii_alphabetic() || First == b'_'
 				}) && Bytes.all(|Byte| {
 					Byte.is_ascii_alphanumeric()
-
 						|| matches!(Byte, b'_' | b'-' | b'+')
 				}) {
 					*Counts.entry(Name.to_string()).or_insert(0) += 1;

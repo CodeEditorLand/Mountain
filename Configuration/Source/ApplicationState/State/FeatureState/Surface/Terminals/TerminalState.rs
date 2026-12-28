@@ -52,7 +52,6 @@
 /// counter.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Single mutex guarding every terminal-state invariant.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	Inner:Arc<Mutex<Terminals>>,
@@ -139,7 +138,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

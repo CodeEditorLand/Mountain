@@ -4,7 +4,6 @@
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	InstalledAt:&Path,
 ) -> Result<(), InstallError::Enum> {
-
 	match InstalledAt.parent() {
 		Some(Parent) => {
 			fs::create_dir_all(Parent).map_err(|Error| {
@@ -27,9 +26,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

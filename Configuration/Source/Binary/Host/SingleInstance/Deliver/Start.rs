@@ -15,7 +15,6 @@
 
 /// Starts the background delivery flusher once.
 pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
-
 	if Started.swap(true, Ordering::SeqCst) {
 		return;
 	}
@@ -36,7 +35,6 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 				if AppState.Feature.Lifecycle.GetPhase() >= 3 {
 					if let Some(MainWindow) =
 						AppHandle.get_webview_window("main")
-
 					{
 						let _ = MainWindow.show();
 
@@ -81,9 +79,7 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 					Ok(()) => {
 						dev_log!(
 							"lifecycle",
-
 							"[SingleInstance] Delivered {:?}",
-
 							Target
 						);
 					},
@@ -91,9 +87,7 @@ pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [SingleInstance] Delivery failed: {}",
-
 							Error
 						);
 					},
@@ -115,7 +109,6 @@ use super::{
 	Queue,
 	Started::Static as Started,
 };
-
 use crate::{
 	ApplicationState::State::ApplicationState::Struct as ApplicationState,
 	dev_log,

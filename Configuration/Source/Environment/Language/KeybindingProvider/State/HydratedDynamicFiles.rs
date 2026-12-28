@@ -5,7 +5,6 @@
 /// environments and tests with different config directories stay independent.
 pub(crate) static Const:std::sync::OnceLock<
 	std::sync::Mutex<std::collections::HashSet<String>>,
-
 > = std::sync::OnceLock::new();
 
 use std::sync::Arc;
@@ -17,17 +16,12 @@ use Common::{
 	Keybinding,
 	Keybinding::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::Struct as KeybindingEntry,

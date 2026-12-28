@@ -17,7 +17,6 @@
 pub async fn mountain_ipc_get_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<ConnectionStatus, String> {
-
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
 			Ok(ConnectionStatus {
@@ -43,21 +42,15 @@ use std::{
 };
 
 use base64::{Engine, engine::general_purpose};
-
 use bbtree::BBTreeMap;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,

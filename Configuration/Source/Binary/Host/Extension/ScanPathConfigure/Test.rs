@@ -4,7 +4,6 @@
 /// probed before the canonical `Static/Application/extensions` copy.
 #[test]
 fn bundled_static_roots_are_probed_in_order() {
-
 	let Roots = super::BundledStaticRoots();
 
 	assert_eq!(Roots[0].1, "Static/extensions");

@@ -5,11 +5,9 @@
 /// `Server` loads the Node server URL, and Browser/Node/Electron shells have no
 /// Tauri localhost plugin.
 pub fn Fn(Route:&Struct) -> bool {
-
 	Route.Shell == Shell::Enum::Enum::Tauri
 		&& matches!(
 			Route.Workbench,
-
 			Workbench::Enum::Enum::Static
 				| Workbench::Enum::Enum::Sky
 				| Workbench::Enum::Enum::Bundled

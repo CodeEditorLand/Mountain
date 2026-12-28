@@ -3,7 +3,6 @@
 /// Prepares a caller value for storage: seals sensitive keys, compresses large
 /// values and wraps the result in an expiry envelope when requested.
 pub(crate) async fn Fn(Key:&str, Value:&Value, ExpiresAt:Option<u64>) -> Value {
-
 	let Sealed = SealStorageValueRef(Key, Value).await;
 
 	WrapStoredValueWithExpiry(CompressStoredValue(&Sealed), ExpiresAt)
@@ -23,24 +22,17 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{
@@ -53,5 +45,4 @@ use super::{
 	},
 	SealStorageValueRef::Fn as SealStorageValueRef,
 };
-
 use crate::dev_log;

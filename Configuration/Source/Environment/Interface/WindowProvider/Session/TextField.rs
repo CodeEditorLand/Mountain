@@ -2,7 +2,6 @@
 
 /// Reads a string field from a stored JSON record, trying each alias.
 pub(crate) fn Fn(Stored:&Value, Names:&[&str]) -> Option<String> {
-
 	let Object = Stored.as_object()?;
 
 	for Name in Names {
@@ -22,13 +21,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

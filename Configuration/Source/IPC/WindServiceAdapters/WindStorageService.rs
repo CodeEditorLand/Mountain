@@ -24,7 +24,6 @@ pub mod Set;
 
 /// Wind-shaped storage service backed by a storage provider.
 pub struct Struct {
-
 	/// Storage provider used for workspace-scope reads and writes.
 	pub(in crate::IPC::WindServiceAdapters) provider:
 		Arc<dyn Storage::Provider::Trait>,

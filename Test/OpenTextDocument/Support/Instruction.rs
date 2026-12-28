@@ -2,7 +2,6 @@
 
 /// The expected relay instruction for `URI`.
 pub fn Fn(URI:&str) -> String {
-
 	serde_json::json!({ "event":EVENT, "payload":{ "uri":URI } }).to_string()
 }
 

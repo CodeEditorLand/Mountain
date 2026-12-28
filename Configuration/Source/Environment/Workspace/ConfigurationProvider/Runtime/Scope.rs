@@ -3,7 +3,6 @@
 /// One configuration scope in precedence order (lowest to highest).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Scope {
-
 	/// Generated model defaults.
 	Default,
 
@@ -23,18 +22,13 @@ pub(crate) enum Scope {
 /// Scopes from lowest to highest precedence.
 pub(crate) const Precedence:&[Scope] = &[
 	Scope::Default,
-
 	Scope::User,
-
 	Scope::Workspace,
-
 	Scope::WorkspaceFolder,
-
 	Scope::Memory,
 ];
 
 impl Scope {
-
 	/// Stable wire/log label for the scope.
 	pub(crate) fn Label(self) -> &'static str {
 		match self {

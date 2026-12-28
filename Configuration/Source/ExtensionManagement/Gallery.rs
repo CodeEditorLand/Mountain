@@ -26,17 +26,17 @@
 //!   `ProductVersion` are set, `engines.vscode` is evaluated with
 //!   `Hosted::ExtensionCompatibility::Is_Engine_Compatible` and an incompatible
 //!   primary version falls back to the newest compatible version named by
-//!   `allVersions`.
-//!   `Options::Query_Options::Struct::From_Args` reads the options from
-//!   argument objects (`productVersion`, `preRelease`/`includePreRelease`,
-//!   `compatible`, including an extension envelope's `properties`).
+//!   `allVersions`. `Options::Query_Options::Struct::From_Args` reads the
+//!   options from argument objects (`productVersion`,
+//!   `preRelease`/`includePreRelease`, `compatible`, including an extension
+//!   envelope's `properties`).
 //! - Engine-range and version policy live in the one
 //!   `Hosted::ExtensionCompatibility` owner: `Is_Engine_Compatible`,
-//!   `Engine_Range_Allows`, their `_At` product-date forms,
-//!   `Is_PreRelease`, `Compare_Version`, `Platform_Rank`,
-//!   `Preferred_Platform`, `Current_Target_Platform` and
-//!   `Is_Safe_Registry_Segment` are imported directly by the gallery code and
-//!   by callers; Mountain keeps no parallel facade.
+//!   `Engine_Range_Allows`, their `_At` product-date forms, `Is_PreRelease`,
+//!   `Compare_Version`, `Platform_Rank`, `Preferred_Platform`,
+//!   `Current_Target_Platform` and `Is_Safe_Registry_Segment` are imported
+//!   directly by the gallery code and by callers; Mountain keeps no parallel
+//!   facade.
 //! - `Query::Fn(<IDs>) -> Result<Vec<Value>, String>` / `Query_With::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row

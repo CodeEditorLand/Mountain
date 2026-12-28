@@ -9,7 +9,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	mut Manifest:Value,
 ) -> Value {
-
 	let Location = crate::VSCode::base::common::uri::URI::revive::Fn(Some(
 		&Value::String(crate::VSCode::base::common::uri::URI::file::URL::Fn(
 			Directory,
@@ -54,7 +53,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -90,11 +88,9 @@ mod tests {
 	fn manifest_never_carries_a_string_extension_location() {
 		let Result = Fn(
 			"dbaeumer.vscode-eslint",
-
 			std::path::Path::new(
 				"C:/Users/user/.fiddee/extensions/dbaeumer.vscode-eslint-3.0.34",
 			),
-
 			json!({
 				"extensionLocation": "file:///C:/Users/user/.fiddee/extensions/dbaeumer.vscode-eslint-3.0.34",
 				"name": "vscode-eslint",
@@ -105,7 +101,6 @@ mod tests {
 
 		assert!(
 			Result["manifest"].get("extensionLocation").is_none(),
-
 			"ILocalExtension.manifest must stay an IExtensionManifest"
 		);
 

@@ -13,7 +13,6 @@ pub(crate) fn SelectLanguage(
 
 	ExistingHasOverride:bool,
 ) -> Option<String> {
-
 	let Requested = Requested.filter(|Identifier| !Identifier.is_empty());
 
 	match ScopeToLanguage {
@@ -43,7 +42,6 @@ pub(crate) fn HasLanguageOverride(
 
 	Key:&str,
 ) -> bool {
-
 	for (BlockKey, Block) in Root {
 		if !super::super::Loading::IsLanguageOverrideKey(BlockKey) {
 			continue;
@@ -52,7 +50,6 @@ pub(crate) fn HasLanguageOverride(
 		if !super::super::Loading::LanguageIdentifiersOfKey(BlockKey)
 			.iter()
 			.any(|Each| *Each == Language)
-
 		{
 			continue;
 		}
@@ -79,7 +76,6 @@ pub(crate) fn Apply(
 
 	Language:Option<&str>,
 ) {
-
 	match Language {
 		Some(LangID) => {
 			let ScopeKey = format!("[{}]", LangID);
@@ -87,7 +83,6 @@ pub(crate) fn Apply(
 			if Value_.is_null() {
 				if let Some(Block) =
 					Root.get_mut(&ScopeKey).and_then(Value::as_object_mut)
-
 				{
 					let _ =
 						super::super::Loading::RemoveDottedValue(Block, Key);
@@ -100,7 +95,6 @@ pub(crate) fn Apply(
 				.entry(ScopeKey)
 				.or_insert_with(|| Value::Object(Map::new()))
 				.as_object_mut()
-
 			{
 				super::super::Loading::SetDottedValue(Block, Key, Value_);
 			}

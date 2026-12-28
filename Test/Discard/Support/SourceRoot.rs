@@ -2,7 +2,6 @@
 
 /// Root of Mountain's hand-authored source tree.
 pub fn Fn() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source")

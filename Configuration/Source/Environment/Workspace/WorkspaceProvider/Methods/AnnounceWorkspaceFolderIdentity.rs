@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::AnnounceWorkspaceFolderIdentity: leaf
 
 impl MountainEnvironment {
-
 	/// Runs the edit-session identity creation path for one added workspace
 	/// folder: `$onWillCreateEditSessionIdentity` participants, then
 	/// `$getEditSessionIdentifier`, then `$provideEditSessionIdentityMatch`
@@ -13,11 +12,9 @@ impl MountainEnvironment {
 
 		if ProviderRegistration(
 			&State.EditSessionIdentityProviders,
-
 			Folder.scheme(),
 		)
 		.is_none()
-
 		{
 			return;
 		}
@@ -25,7 +22,6 @@ impl MountainEnvironment {
 		let _ = self
 			.WillCreateEditSessionIdentity(
 				Folder,
-
 				DefaultEditSessionIdentityTimeoutMilliseconds,
 			)
 			.await;
@@ -52,9 +48,7 @@ impl MountainEnvironment {
 				let _ = self
 					.MatchEditSessionIdentity(
 						Folder,
-
 						&Identity,
-
 						&PreviousIdentity,
 					)
 					.await;

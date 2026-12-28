@@ -7,7 +7,6 @@ pub(crate) fn Fn(
 
 	ActiveURI:Option<&str>,
 ) -> Vec<Window::DTO::Editor::TextEditor::Struct> {
-
 	let Registry =
 		&Environment.ApplicationState.Feature.MainThread.Editors.TextEditors;
 
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 				if ParseURI::Fn(Active)
 					.map(|Parsed| Parsed == Editor.DocumentURI)
 					.unwrap_or(false)
-
 				{
 					Editor.IsActive = true;
 				}
@@ -48,13 +46,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

@@ -21,7 +21,6 @@
 pub async fn MountainGetConfigurationStatus(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	crate::IPC::ConfigurationBridge::Commands::MountainGetConfigurationStatus::mountain_get_configuration_status(
 		app_handle,
 	)
@@ -29,5 +28,4 @@ pub async fn MountainGetConfigurationStatus(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

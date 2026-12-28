@@ -10,7 +10,6 @@
 /// Immutable legacy external URI opener mirror snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
-
 	/// Legacy opener registrations keyed by URI scheme.
 	pub ExternalURIOpeners:BTreeMap<String, ExternalURIOpenerRegistration>,
 }

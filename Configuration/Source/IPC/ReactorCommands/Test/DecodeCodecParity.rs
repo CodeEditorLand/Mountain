@@ -39,7 +39,6 @@ use crate::IPC::{
 
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind:ArgKind::Enum) -> Value {
-
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => {
 			json!("/tmp/land codec parity/plain.txt")
@@ -57,7 +56,6 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
 fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
-
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
@@ -73,7 +71,6 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 
 /// Place one argument value at the position named by `Spec.source`.
 fn Place(Args:&mut Vec<Value>, Spec:&ArgSpec::Struct, Value:Value) {
-
 	match Spec.source {
 		ArgSource::Enum::Positional(Index) => {
 			while Args.len() <= Index {
@@ -117,7 +114,6 @@ fn Place(Args:&mut Vec<Value>, Spec:&ArgSpec::Struct, Value:Value) {
 
 /// Build valid arguments for every declared argument of `Command`.
 fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
-
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Spec in Command.args {
@@ -129,18 +125,12 @@ fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
 
 /// The decoded path fields of a command in declaration order.
 fn Paths(Command:&Command::Enum) -> Vec<String> {
-
 	match Command {
 		Command::Enum::ReadFile { path }
-
 		| Command::Enum::Stat { path }
-
 		| Command::Enum::ReadDir { path }
-
 		| Command::Enum::Exists { path }
-
 		| Command::Enum::Realpath { path }
-
 		| Command::Enum::Mkdir { path } => vec![path.clone()],
 
 		Command::Enum::WriteFile { path, .. } => vec![path.clone()],
@@ -148,11 +138,8 @@ fn Paths(Command:&Command::Enum) -> Vec<String> {
 		Command::Enum::Delete { path, .. } => vec![path.clone()],
 
 		Command::Enum::Rename { source, target }
-
 		| Command::Enum::Move { source, target }
-
 		| Command::Enum::Copy { source, target }
-
 		| Command::Enum::CloneFile { source, target } => {
 			vec![source.clone(), target.clone()]
 		},
@@ -162,7 +149,6 @@ fn Paths(Command:&Command::Enum) -> Vec<String> {
 /// The exact error string the manual decoder returns for `Bad` at `Spec`, or
 /// `None` when the manual decoder accepts (coerces) the value.
 fn Expected_Invalid_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
-
 	match Spec.kind {
 		ArgKind::Enum::Path => Some(
 			"File path must be a string or URI object with path/fsPath field"
@@ -191,7 +177,6 @@ fn Expected_Invalid_Error(Spec:&ArgSpec::Struct, Bad:&Value) -> Option<String> {
 
 #[test]
 fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
-
 	let Commands = All::Fn();
 
 	assert_eq!(Commands.len(), 12);
@@ -206,7 +191,6 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 				})
 				.unwrap_or_else(|| panic!("{} must decode", Command.wire))
 				.wire(),
-
 			Command.wire
 		);
 
@@ -227,7 +211,6 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 					panic!("{} must decode with extras", Command.wire)
 				})
 				.wire(),
-
 			Command.wire
 		);
 
@@ -248,7 +231,6 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 						.unwrap_or_else(|Error| {
 							panic!(
 								"coerced arg rejected for {} ({}): {Error}",
-
 								Command.wire, Spec.name
 							)
 						})
@@ -256,7 +238,6 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 							panic!("{} must decode coerced", Command.wire)
 						})
 						.wire(),
-
 					Command.wire
 				);
 
@@ -270,13 +251,9 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 			assert_eq!(
 				Decode::Fn::Fn(Command.wire, &Bad_Args)
 					.expect_err("invalid arg must fail"),
-
 				Expected,
-
 				"wire {} arg {} value {Bad}",
-
 				Command.wire,
-
 				Spec.name
 			);
 		}
@@ -298,11 +275,8 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 			assert_eq!(
 				Decode::Fn::Fn(Command.wire, &Missing)
 					.expect_err("missing arg must fail"),
-
 				format!("Missing {}", Spec.name),
-
 				"wire {} missing arg at {Index}",
-
 				Command.wire
 			);
 		}
@@ -311,14 +285,10 @@ fn All_Twelve_Wires_Decode_Valid_And_Preserve_Invalid_Errors() {
 
 #[test]
 fn URI_And_Path_Objects_Decode_For_Every_Path_Argument() {
-
 	let Replacements = [
 		json!({"fsPath":"C:\\land codec parity\\file.txt","scheme":"file"}),
-
 		json!({"path":"/tmp/land codec parity/file.txt","scheme":"file"}),
-
 		json!({"external":"file:///tmp/land%20codec%20parity/file.txt"}),
-
 		json!({"fsPath":"/tmp/land codec parity/file.txt","path":"/ignored"}),
 	];
 
@@ -343,7 +313,6 @@ fn URI_And_Path_Objects_Decode_For_Every_Path_Argument() {
 							.unwrap_or_else(|Error| {
 								panic!(
 									"URI path rejected for {} ({}): {Error}",
-
 									Command.wire, Spec.name
 								)
 							})
@@ -351,15 +320,11 @@ fn URI_And_Path_Objects_Decode_For_Every_Path_Argument() {
 								panic!("{} must decode URI path", Command.wire)
 							})
 					)[Path_Ordinal],
-
 					ExtractPath(Replacement).unwrap_or_else(|Error| {
 						panic!("replacement must be a valid path: {Error}")
 					}),
-
 					"wire {} arg {} replacement {Replacement}",
-
 					Command.wire,
-
 					Spec.name
 				);
 			}
@@ -371,30 +336,20 @@ fn URI_And_Path_Objects_Decode_For_Every_Path_Argument() {
 
 #[test]
 fn WriteFile_Content_Variants_Match_BufferBytes() {
-
 	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
 
 	let Plain = "/tmp/land codec parity/write.txt";
 
 	let Shapes = [
 		json!("hello UTF-8 \u{00e9}"),
-
 		json!([0, 1, 255]),
-
 		json!([0, 1, 255, 256, -1, "dropped"]),
-
 		json!([]),
-
 		json!({ "buffer": [9, 8, 7] }),
-
 		json!({ "buffer": [true, "dropped", 256] }),
-
 		json!({ "buffer": "aGk=" }),
-
 		json!({ "buffer": "%%% not base64 %%%" }),
-
 		json!({ "key": "value" }),
-
 		json!(""),
 	];
 
@@ -418,15 +373,10 @@ fn WriteFile_Content_Variants_Match_BufferBytes() {
 
 	for Bad in [
 		json!(42),
-
 		json!(true),
-
 		json!(null),
-
 		json!({ "buffer": 42 }),
-
 		json!({ "buffer": true }),
-
 		json!({ "buffer": null }),
 	] {
 		let Expected = BufferBytes(&Bad).unwrap_err();
@@ -434,9 +384,7 @@ fn WriteFile_Content_Variants_Match_BufferBytes() {
 		assert_eq!(
 			Decode::Fn::Fn(Wire, &[json!(Plain), Bad.clone()])
 				.expect_err("invalid content must fail"),
-
 			Expected,
-
 			"content {Bad}"
 		);
 	}
@@ -444,38 +392,27 @@ fn WriteFile_Content_Variants_Match_BufferBytes() {
 
 #[test]
 fn Delete_Recursive_Field_Coercion_Is_Unchanged() {
-
 	let Dir = "/tmp/land codec parity/delete dir";
 
 	for (Arguments, Expected) in [
 		(vec![json!(Dir)], false),
-
 		(vec![json!(Dir), json!({})], false),
-
 		(vec![json!(Dir), json!({ "recursive": true })], true),
-
 		(vec![json!(Dir), json!({ "recursive": false })], false),
-
 		(vec![json!(Dir), json!({ "recursive": "yes" })], false),
-
 		(vec![json!(Dir), json!({ "recursive": 42 })], false),
-
 		(vec![json!(Dir), json!({ "recursive": null })], false),
-
 		(vec![json!(Dir), json!("not-an-object")], false),
-
 		(vec![json!(Dir), json!(42)], false),
 	] {
 		match Decode::Fn::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Delete,
-
 			&Arguments,
 		)
 		.unwrap_or_else(|Error| {
 			panic!("delete args {Arguments:?} rejected: {Error}")
 		})
 		.unwrap_or_else(|| panic!("delete must decode {Arguments:?}"))
-
 		{
 			Command::Enum::Delete { path, recursive } => {
 				assert_eq!(path, ExtractPath(&json!(Dir)).unwrap());
@@ -490,29 +427,20 @@ fn Delete_Recursive_Field_Coercion_Is_Unchanged() {
 
 #[test]
 fn Unsupported_Wires_Still_Decode_To_None() {
-
 	for Wire in [
 		"",
-
 		"file:read",
-
 		"file:write",
-
 		"file:readBinary",
-
 		"file:writeBinary",
-
 		"file:renameFileAtomic",
-
 		"file:notACommand",
 	] {
 		assert!(
 			matches!(
 				Decode::Fn::Fn(Wire, &[json!("/tmp/land codec parity/any")]),
-
 				Ok(None)
 			),
-
 			"wire {Wire} must not decode in ReactorCommands"
 		);
 	}
@@ -520,13 +448,11 @@ fn Unsupported_Wires_Still_Decode_To_None() {
 
 #[test]
 fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
-
 	super::Support::Run(async {
 		let Read = Store::Foundation::Vocabulary::IPC::File_Read_File;
 
 		assert_eq!(
 			crate::IPC::ReactorCommands::Dispatch::Try::Fn(Read, &[]).await,
-
 			Some(Err("Missing file path".to_string()))
 		);
 
@@ -543,11 +469,9 @@ fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
 		assert_eq!(
 			crate::IPC::ReactorCommands::Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 				&[json!("/tmp/land codec parity/never-written.txt"), json!(42)]
 			)
 			.await,
-
 			Some(Err("File content must be a string or VSBuffer".to_string()))
 		);
 	});

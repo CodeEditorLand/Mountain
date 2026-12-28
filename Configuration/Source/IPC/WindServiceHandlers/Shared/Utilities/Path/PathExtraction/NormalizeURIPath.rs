@@ -3,7 +3,6 @@
 /// Percent-decodes, remaps userdata/static prefixes and normalises Windows
 /// drive paths.
 pub(super) fn Fn(Path:&str) -> String {
-
 	let Decoded = PercentDecode(Path);
 
 	let Resolved = ResolveUserdataPath(&Decoded);

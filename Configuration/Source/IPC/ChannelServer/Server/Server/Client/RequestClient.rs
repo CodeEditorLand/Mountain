@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Encodes a server-initiated `Promise` request to a renderer channel.
 	pub fn Request_Client(
 		&mut self,
@@ -16,16 +15,11 @@ impl Struct {
 
 		(
 			ID,
-
 			Protocol::Encode::EncodeRequest::Fn(
 				RequestType::Promise::Const,
-
 				ID,
-
 				Channel,
-
 				Command,
-
 				Arg,
 			),
 		)

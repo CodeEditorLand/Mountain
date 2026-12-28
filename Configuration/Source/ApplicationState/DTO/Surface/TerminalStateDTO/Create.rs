@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::Create: Create
 
 impl Struct {
-
 	/// Creates a new `Struct` by parsing terminal options from a
 	/// `serde_json::Value` with validation.
 	///
@@ -23,7 +22,6 @@ impl Struct {
 		if Name.len() > MaxTerminalNameLength {
 			return Err(format!(
 				"Terminal name exceeds maximum length of {} bytes",
-
 				MaxTerminalNameLength
 			));
 		}
@@ -38,7 +36,6 @@ impl Struct {
 		if ShellPath.len() > MaxShellPathLength {
 			return Err(format!(
 				"Shell path exceeds maximum length of {} bytes",
-
 				MaxShellPathLength
 			));
 		}
@@ -55,7 +52,6 @@ impl Struct {
 				if Args.len() > MaxShellArguments {
 					return Err(format!(
 						"Shell arguments exceed maximum count of {}",
-
 						MaxShellArguments
 					));
 				}
@@ -65,7 +61,6 @@ impl Struct {
 					if Argument.len() > MaxArgumentLength {
 						return Err(format!(
 							"Shell argument exceeds maximum length of {} bytes",
-
 							MaxArgumentLength
 						));
 					}
@@ -89,7 +84,6 @@ impl Struct {
 				for (Key, Raw) in Map {
 					Variables.insert(
 						Key.to_string(),
-
 						match Raw {
 							Value::String(Text) => Some(Text.to_string()),
 
@@ -139,13 +133,9 @@ impl Struct {
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
-
 use portable_pty::MasterPty;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

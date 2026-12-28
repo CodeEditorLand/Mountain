@@ -11,7 +11,6 @@ pub(super) fn Fn(
 
 	Out:&mut Vec<String>,
 ) {
-
 	if Rows.is_empty() {
 		Out.push(format!("{}: empty evidence", Label));
 
@@ -29,11 +28,8 @@ pub(super) fn Fn(
 			Rest.chars().take_while(|Item| Item.is_ascii_digit()).collect();
 
 		if Path_Text.is_empty()
-
 			|| !Path_Text.ends_with(".rs")
-
 			|| Line_Text.is_empty()
-
 		{
 			Out.push(format!("{}: malformed evidence row: {}", Label, Row));
 
@@ -45,7 +41,6 @@ pub(super) fn Fn(
 		let Ok(Text) = std::fs::read_to_string(&Path) else {
 			Out.push(format!(
 				"{}: missing evidence file: {}",
-
 				Label, Path_Text
 			));
 
@@ -59,7 +54,6 @@ pub(super) fn Fn(
 		if Line == 0 || Line > Count {
 			Out.push(format!(
 				"{}: evidence line {} out of range ({} lines): {}",
-
 				Label, Line, Count, Path_Text
 			));
 
@@ -69,7 +63,6 @@ pub(super) fn Fn(
 		if Rest[Line_Text.len()..].trim().is_empty() {
 			Out.push(format!(
 				"{}: evidence row has no symbol description: {}",
-
 				Label, Row
 			));
 		}

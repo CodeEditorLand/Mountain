@@ -17,7 +17,6 @@ use super::Status::EntryStatus;
 /// Immutable tracked-invocation snapshot captured at one actor epoch.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Snapshot {
-
 	/// Actor epoch at capture time.
 	pub Epoch:u64,
 

@@ -66,7 +66,6 @@ pub mod WalkUpToProjectRoot;
 /// Non-existent / non-directory folder entries are dropped with a warning;
 /// canonicalisation is best-effort and falls back to the raw path.
 pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
-
 	let mut RequestedWorkspace:Option<PathBuf> = Workspace;
 
 	let mut RequestedFolders:Vec<PathBuf> = Vec::new();
@@ -149,9 +148,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 		if Hosted::Environment::Read::String("Walk")
 			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(true)
-
 			&& let Ok(CWD) = std::env::current_dir()
-
 		{
 			if !CWD.parent().is_none() {
 				Collected.push(WalkUpToProjectRoot::Fn(&CWD));
@@ -168,13 +165,9 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 	// Folder"; this just ensures something visible is there on first
 	// launch.
 	if ResolvedWorkspace.is_none()
-
 		&& Collected.is_empty()
-
 		&& let Some(Home) = dirs::home_dir()
-
 		&& Home.is_dir()
-
 	{
 		Collected.push(Home);
 	}
@@ -197,7 +190,6 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 			if !Path.is_dir() {
 				crate::debug_log!(
 					"workspace",
-
 					"[LandFix:WsInit] Skipping non-directory workspace \
 					 folder: {}",
 					Path.display()
@@ -223,7 +215,6 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 
 /// Reads and parses one `.code-workspace` file, normalising the stored path.
 fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::Struct)> {
-
 	let Canonical = Hosted::File::Canonical::Fn(Path);
 
 	let Contents = match std::fs::read_to_string(&Canonical) {
@@ -232,11 +223,8 @@ fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::Struct)> {
 		Err(Error) => {
 			crate::debug_log!(
 				"workspace",
-
 				"[LandFix:WsInit] Failed to read workspace file {}: {}",
-
 				Canonical.display(),
-
 				Error
 			);
 
@@ -250,9 +238,7 @@ fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::Struct)> {
 		None => {
 			crate::debug_log!(
 				"workspace",
-
 				"[LandFix:WsInit] Failed to parse workspace file {}",
-
 				Canonical.display()
 			);
 

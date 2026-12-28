@@ -19,7 +19,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 
 	AllOwners:&HashMap<String, HashMap<String, Vec<MarkerDataDTO>>>,
 ) -> Vec<Value> {
-
 	let mut Owners:Vec<&String> = AllOwners.keys().collect();
 
 	Owners.sort();
@@ -32,7 +31,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 				let Some(OwnerMarkers) = AllOwners
 					.get(*Owner)
 					.and_then(|Resources| Resources.get(URIKey))
-
 				else {
 					continue;
 				};
@@ -42,7 +40,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 						.iter()
 						.filter(|Marker| {
 							Marker.Origin.as_deref()
-
 								!= Some(ExtHostOrigin::Const)
 						})
 						.cloned(),
@@ -57,7 +54,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 use std::collections::HashMap;
 
 use serde_json::{Value, json};
-
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use super::super::{Origin::ExtHostOrigin, URI::URIComponentsOf};

@@ -23,9 +23,6 @@ pub mod Document;
 pub mod Navigation;
 
 pub use Code::*;
-
 pub use Completion::*;
-
 pub use Document::*;
-
 pub use Navigation::*;

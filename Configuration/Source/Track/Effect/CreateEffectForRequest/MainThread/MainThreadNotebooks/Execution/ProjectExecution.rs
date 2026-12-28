@@ -21,7 +21,6 @@ pub(in super::super) async fn Fn(
 
 	IncludeExecutionState:bool,
 ) -> Vec<Value> {
-
 	let NotebookKey = KeyText(Execution.get("uri").unwrap_or(&Value::Null));
 
 	if NotebookKey.is_empty() {
@@ -59,7 +58,6 @@ pub(in super::super) async fn Fn(
 	};
 
 	if Outputs.is_empty() && OutputItems.is_empty() && ExecutionState.is_empty()
-
 	{
 		return Vec::new();
 	}
@@ -70,10 +68,8 @@ pub(in super::super) async fn Fn(
 
 		crate::MainThreadWrite!(
 			State.Documents,
-
 			Insert(
 				NotebookKey.clone(),
-
 				json!({
 					"cells": [],
 					"dirty": false,
@@ -106,13 +102,11 @@ pub(in super::super) async fn Fn(
 
 	crate::MainThreadWrite!(
 		State.Documents,
-
 		UpdateEntry(&NotebookKey, move |Document| {
 			let mut RawEvents:Vec<Value> = Vec::new();
 
 			let Some(Cells) =
 				Document.get_mut("cells").and_then(Value::as_array_mut)
-
 			else {
 				return;
 			};
@@ -122,7 +116,6 @@ pub(in super::super) async fn Fn(
 			 -> Option<usize> {
 				if let Some(Index) = super::super::Cell::CellIndexForHandle::Fn(
 					Cells.as_slice(),
-
 					Handle,
 				) {
 					return Some(Index);
@@ -151,7 +144,6 @@ pub(in super::super) async fn Fn(
 
 				if let Some(Cell) =
 					Cells.get_mut(Index).and_then(Value::as_object_mut)
-
 				{
 					Cell.insert("outputs".to_string(), CellOutputs.clone());
 				}
@@ -172,7 +164,6 @@ pub(in super::super) async fn Fn(
 
 					let Some(OutputList) =
 						Object.get_mut("outputs").and_then(Value::as_array_mut)
-
 					else {
 						continue;
 					};
@@ -213,7 +204,6 @@ pub(in super::super) async fn Fn(
 				if let Some(Index) = EnsureCell(Cells, &CellHandle) {
 					if let Some(Cell) =
 						Cells.get_mut(Index).and_then(Value::as_object_mut)
-
 					{
 						let mut Summary = Cell
 							.get("executionSummary")
@@ -232,7 +222,6 @@ pub(in super::super) async fn Fn(
 
 						Cell.insert(
 							"executionSummary".to_string(),
-
 							Summary.clone(),
 						);
 
@@ -264,7 +253,6 @@ pub(in super::super) async fn Fn(
 
 			let Version =
 				Document.get("version").and_then(Value::as_u64).unwrap_or(1)
-
 					+ 1;
 
 			Document.insert("version".to_string(), json!(Version));

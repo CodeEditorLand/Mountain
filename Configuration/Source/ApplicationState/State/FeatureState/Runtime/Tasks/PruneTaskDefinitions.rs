@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
-
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	pub(crate) fn PruneTaskDefinitions(&self) {
@@ -41,7 +40,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
-
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	///
@@ -61,7 +59,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

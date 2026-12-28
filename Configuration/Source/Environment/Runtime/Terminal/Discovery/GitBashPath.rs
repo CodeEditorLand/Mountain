@@ -6,7 +6,6 @@
 /// non-Windows hosts or when no known location holds a Git Bash executable, so
 /// callers can fall back to a `PATH` lookup.
 pub(crate) fn Fn() -> Option<String> {
-
 	if !Hosted::Platform::Is_Windows::Const {
 		return None;
 	}

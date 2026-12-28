@@ -17,7 +17,6 @@
 //!   host are never returned to the next session.
 
 impl Struct {
-
 	/// Removes every registered language provider.
 	///
 	/// Default mode only: synchronous in-place removal of every handle.
@@ -45,7 +44,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ProviderRegistration] Cleared {} providers for a fresh \
 			 extension-host session",
 			Removed
@@ -71,7 +69,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ProviderRegistration] Cleared {} providers for a fresh \
 			 extension-host session",
 			Removed

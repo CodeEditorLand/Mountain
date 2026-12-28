@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::New: New
 
 impl Struct {
-
 	/// Creates a new `Struct`; `Text` may be empty for a
 	/// deletion.
 	///

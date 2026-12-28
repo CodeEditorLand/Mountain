@@ -5,7 +5,6 @@
 ///
 /// Always returns `Ok`.
 pub async fn Fn() -> Result<Value, String> {
-
 	match OSPropertiesCache.get() {
 		Some(Cached) => {
 			return Ok(Cached.clone());

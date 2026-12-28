@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
 	Payload:&Value,
 ) -> Vec<Position::Struct> {
-
 	Payload
 		.get("positions")
 		.and_then(Value::as_array)
@@ -21,11 +20,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

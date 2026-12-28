@@ -2,7 +2,6 @@
 
 /// Returns true when a top-level directory name is in the scan deny list.
 pub(in crate::ExtensionManagement::Scanner) fn Fn(Name:&str) -> bool {
-
 	ExtensionScan::Deny::DenyList::Const.iter().any(|Denied| *Denied == Name)
 }
 
@@ -18,11 +17,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

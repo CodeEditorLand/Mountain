@@ -8,20 +8,16 @@ pub async fn Fn(
 
 	Recursive:bool,
 ) -> Result<(), String> {
-
 	RequireWritable::Fn(Registration)?;
 
 	if !Recursive {
 		return Send::Fn(
 			Registration,
-
 			"fs.mkdir",
-
 			json!({
 				"handle": Registration.Handle,
 				"resource": Resource,
 			}),
-
 			WriteTimeoutMilliseconds::Const,
 		)
 		.await
@@ -37,14 +33,11 @@ pub async fn Fn(
 	if Segments.is_empty() {
 		return Send::Fn(
 			Registration,
-
 			"fs.mkdir",
-
 			json!({
 				"handle": Registration.Handle,
 				"resource": Resource,
 			}),
-
 			WriteTimeoutMilliseconds::Const,
 		)
 		.await
@@ -74,14 +67,11 @@ pub async fn Fn(
 
 		if let Err(Error) = Send::Fn(
 			Registration,
-
 			"fs.mkdir",
-
 			json!({
 				"handle": Registration.Handle,
 				"resource": Ancestor.clone(),
 			}),
-
 			WriteTimeoutMilliseconds::Const,
 		)
 		.await
@@ -113,9 +103,7 @@ pub async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::Type;
 
 use super::super::{

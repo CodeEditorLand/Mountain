@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Returns the focused stack item, if one is recorded.
 	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
 		self.ActiveStackItem.lock().clone()
@@ -11,7 +10,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Returns the focused stack item, if one is recorded.
 	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
 		self.Sessions.Read(|Snapshot| Snapshot.ActiveStackItem.clone())
@@ -27,7 +25,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

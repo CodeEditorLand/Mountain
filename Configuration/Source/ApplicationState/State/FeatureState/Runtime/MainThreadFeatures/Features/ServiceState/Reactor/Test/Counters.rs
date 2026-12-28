@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -31,9 +30,7 @@ fn Fn() {
 
 		assert_eq!(
 			Counters.len(),
-
 			13,
-
 			"every service-state counter must be covered"
 		);
 
@@ -69,9 +66,7 @@ fn Fn() {
 		for (Name, Counter) in &FreshCounters {
 			assert_eq!(
 				Counter.Next().await,
-
 				1,
-
 				"{Name}: independent first mint"
 			);
 		}

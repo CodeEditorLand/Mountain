@@ -20,7 +20,6 @@ use super::{
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct SearchReactor {
-
 	/// The search auxiliary state owned by this actor.
 	State:Snapshot,
 
@@ -29,7 +28,6 @@ pub struct SearchReactor {
 }
 
 impl SearchReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -41,7 +39,6 @@ impl SearchReactor {
 }
 
 impl Reactor for SearchReactor {
-
 	type Command = Command;
 
 	type Event = ();
@@ -88,7 +85,6 @@ impl Reactor for SearchReactor {
 				let mut Outcome = CancelOutcome::default();
 
 				if let Some(Flag) = self.State.SearchCancellationFlags.get(&id)
-
 				{
 					let _ = Flag.Cancel();
 

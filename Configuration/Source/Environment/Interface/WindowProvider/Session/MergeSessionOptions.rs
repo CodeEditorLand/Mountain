@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Source:&serde_json::Map<String, Value>,
 ) {
-
 	for (Name, Value_) in Source {
 		if Name == "id" || Name == "sessionId" {
 			continue;
@@ -40,13 +39,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

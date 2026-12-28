@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Derived = Derived_Profiles();
 
 	let mut Declared = Common::Domain::Route::Profiles::Const.to_vec();
@@ -15,7 +14,6 @@ fn Fn() {
 
 	assert_eq!(
 		Derived, Declared,
-
 		"Common::Domain::Route::Profiles::Const must equal the generated Kind: \"Profile\" rows"
 	);
 }

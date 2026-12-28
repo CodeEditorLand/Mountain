@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some(Binary) = Bundle_Binary() else {
 		eprintln!("[FirstLaunch] no built bundle binary; skipped");
 
@@ -41,9 +40,7 @@ fn Fn() {
 		if std::fs::read_to_string(&Log)
 			.unwrap_or_default()
 			.contains("tiny_http")
-
 			&& Start.elapsed() >= Duration::from_secs(3)
-
 		{
 			break;
 		}
@@ -61,20 +58,15 @@ fn Fn() {
 
 	assert!(
 		!Exited && Alive,
-
 		"Mountain exited before the first-launch check; log:\n{}",
-
 		Text
 	);
 
 	for Fatal in ["asset not found", "panicked", "[ERROR]"] {
 		assert!(
 			!Text.contains(Fatal),
-
 			"first-launch log contains '{}':\n{}",
-
 			Fatal,
-
 			Text
 		);
 	}
@@ -86,11 +78,9 @@ fn Fn() {
 
 	assert!(
 		Terminations <= 1,
-
 		"web content process terminated logged {} times (expected at most \
 		 one benign build-time line):\n{}",
 		Terminations,
-
 		Text
 	);
 

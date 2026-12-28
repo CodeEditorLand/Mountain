@@ -6,7 +6,6 @@ use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegist
 
 /// Typed commands accepted by the legacy external URI opener mirror reactor.
 pub enum Command {
-
 	/// Inserts or replaces the opener registration for a URI scheme.
 	Insert {
 		/// URI scheme key (for example `"https"`).

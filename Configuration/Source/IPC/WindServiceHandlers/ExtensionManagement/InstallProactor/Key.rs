@@ -33,7 +33,6 @@ use crate::ExtensionManagement::Gallery::Options::Query_Options;
 /// Which operation a flight performs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
-
 	/// Resolve, download, digest-verify and cache one gallery VSIX.
 	Download,
 
@@ -42,7 +41,6 @@ pub enum Kind {
 }
 
 impl Kind {
-
 	/// Stable lowercase label for snapshots and ledgers.
 	pub fn as_str(&self) -> &'static str {
 		match self {
@@ -56,7 +54,6 @@ impl Kind {
 /// Logical single-flight key of one install or download flight.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FlightKey {
-
 	/// Operation kind.
 	pub kind:Kind,
 
@@ -75,7 +72,6 @@ pub struct FlightKey {
 }
 
 impl FlightKey {
-
 	/// Build a normalized gallery key.
 	pub fn Gallery(
 		kind:Kind,
@@ -123,17 +119,12 @@ impl FlightKey {
 }
 
 impl fmt::Display for FlightKey {
-
 	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
 		write!(
 			formatter,
-
 			"{}:{}@{}",
-
 			self.kind.as_str(),
-
 			self.identifier,
-
 			match self.version.is_empty() {
 				true => "latest",
 
@@ -145,16 +136,11 @@ impl fmt::Display for FlightKey {
 
 /// Fold every version-selection option that can change the resolved VSIX.
 pub fn Options_Fingerprint(options:&Query_Options::Struct) -> String {
-
 	format!(
 		"pv={};pd={};pre={};compat={}",
-
 		options.ProductVersion,
-
 		options.ProductDate.as_deref().unwrap_or(""),
-
 		options.IncludePreRelease,
-
 		options.Compatible
 	)
 }

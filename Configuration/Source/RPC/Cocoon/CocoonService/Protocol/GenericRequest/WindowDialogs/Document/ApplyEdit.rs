@@ -37,7 +37,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Payload = PayloadOf::Fn(&Params);
 
 	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
@@ -72,9 +71,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

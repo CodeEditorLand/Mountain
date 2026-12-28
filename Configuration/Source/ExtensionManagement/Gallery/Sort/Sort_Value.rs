@@ -6,7 +6,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Key:&str,
 ) -> String {
-
 	Extension.get(Key).and_then(Value::as_str).unwrap_or("").to_lowercase()
 }
 

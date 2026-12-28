@@ -28,7 +28,6 @@ pub(crate) fn Fn(
 
 	PathToCheck:&Path,
 ) -> bool {
-
 	let Candidate = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
@@ -39,11 +38,8 @@ pub(crate) fn Fn(
 			.unwrap_or_else(|_| Root.clone());
 
 		Candidate.starts_with(&ResolvedRoot)
-
 			|| Candidate.starts_with(Root)
-
 			|| PathToCheck.starts_with(&ResolvedRoot)
-
 			|| PathToCheck.starts_with(Root)
 	})
 }

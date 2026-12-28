@@ -2,12 +2,9 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Actor::{Outbox, Proactor};
-
 		use serde_json::{Value, json};
-
 		use tokio::sync::oneshot;
 
 		use super::super::DomainProactor::{
@@ -28,13 +25,11 @@ fn Fn() {
 				outcome:Ok(json!({ "closed": true })),
 				reply:Reply,
 			},
-
 			&mut Out,
 		);
 
 		assert_eq!(
 			Response.await.expect("reply fulfilled"),
-
 			Ok(json!({ "closed": true }))
 		);
 
@@ -61,13 +56,11 @@ fn Fn() {
 				outcome:Err("boom".to_string()),
 				reply:Reply,
 			},
-
 			&mut Out,
 		);
 
 		assert_eq!(
 			Response.await.expect("reply fulfilled"),
-
 			Err("boom".to_string())
 		);
 

@@ -54,13 +54,11 @@ use super::Merge::Merge;
 /// Register every compiled domain command descriptor into `Into` (first id
 /// wins). Records no routing provenance.
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-
 	for Command in crate::IPC::ReactorDomainCommands::Descriptor::All::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
 		Merge(
 			Into,
-
 			Descriptor {
 				id:Command.wire.to_string(),
 				plane:Plane::Wind,
@@ -81,7 +79,6 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 /// Split a domain wire string into namespace and name at the first `:`, else
 /// the last `.`.
 pub fn Split_Wire(Wire:&str) -> (String, String) {
-
 	if let Some(Colon) = Wire.find(':') {
 		return (Wire[..Colon].to_string(), Wire[Colon + 1..].to_string());
 	}
@@ -97,7 +94,6 @@ pub fn Split_Wire(Wire:&str) -> (String, String) {
 pub fn Arg_Type(
 	Kind:crate::IPC::ReactorDomainCommands::Descriptor::ArgKind::Enum,
 ) -> &'static str {
-
 	use crate::IPC::ReactorDomainCommands::Descriptor::ArgKind::Enum;
 
 	match Kind {
@@ -119,7 +115,6 @@ pub fn Arg_Type(
 pub fn Signature_Of(
 	Command:&crate::IPC::ReactorDomainCommands::Descriptor::CommandDescriptor::Struct,
 ) -> Signature {
-
 	let Params:Vec<Param> = Command
 		.args
 		.iter()

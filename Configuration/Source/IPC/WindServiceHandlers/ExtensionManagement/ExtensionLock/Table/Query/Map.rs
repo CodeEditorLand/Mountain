@@ -2,9 +2,7 @@
 
 /// The process-wide lock table.
 pub fn Fn()
-
 -> &'static Mutex<bbtree::unsync::BBTreeMap<String, ExtensionState::Struct>> {
-
 	super::super::State::Table::Static
 		.get_or_init(|| Mutex::new(bbtree::unsync::BBTreeMap::new()))
 }

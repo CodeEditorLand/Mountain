@@ -5,7 +5,6 @@
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	InstalledAt:&Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError::Enum> {
-
 	let ManifestPath = InstalledAt.join("package.json");
 
 	let Raw = fs::read_to_string(&ManifestPath).map_err(|Error| {
@@ -29,7 +28,6 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	if Description.Identifier == Value::Null
 		|| Description.Identifier == Value::Object(Default::default())
-
 	{
 		let Identifier = if Description.Publisher.is_empty() {
 			Description.Name.clone()
@@ -69,9 +67,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

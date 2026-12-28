@@ -25,7 +25,6 @@
 /// Returns a string error when report generation, the performance update, the
 /// health check or the comprehensive emit fails.
 pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Reporting IPC status to Sky");
 
 	let Report = Generate::Report::Fn(Reporter).await?;
@@ -40,7 +39,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	match Reporter.runtime.Environment.ApplicationHandle.emit(
 		"ipc-status-report",
-
 		&ComprehensiveStatusReport {
 			basic_status:Report.clone(),
 
@@ -59,7 +57,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [StatusReporter] Failed to emit status report to Sky: \
 				 {}",
 				Error
@@ -74,14 +71,12 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		.Environment
 		.ApplicationHandle
 		.emit("ipc-performance-metrics", &PerformanceMetrics)
-
 	{
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [StatusReporter] Failed to emit performance metrics: \
 				 {}",
 				Error
@@ -94,16 +89,13 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 		.Environment
 		.ApplicationHandle
 		.emit("ipc-health-status", &HealthStatus)
-
 	{
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [StatusReporter] Failed to emit health status: {}",
-
 				Error
 			);
 		},

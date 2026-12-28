@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Read = |Relative:&str| {
@@ -15,7 +14,6 @@ fn Fn() {
 	assert!(
 		Initialize.contains("accept_http1(true)")
 			&& Initialize.contains("gRPCWebLayer"),
-
 		"Vine Initialize must accept HTTP/1.1 and mount gRPCWebLayer"
 	);
 
@@ -23,17 +21,11 @@ fn Fn() {
 
 	for Marker in [
 		"application/grpc-web",
-
 		"ACCESS_CONTROL_ALLOW_ORIGIN",
-
 		"ACCESS_CONTROL_ALLOW_HEADERS",
-
 		"grpc-status",
-
 		"TrailerFlag",
-
 		"gRPCWebLayer",
-
 		"gRPCWebBody",
 	] {
 		assert!(gRPCWeb.contains(Marker), "gRPCWeb.rs missing {Marker}");
@@ -45,16 +37,12 @@ fn Fn() {
 
 	for Marker in [
 		"__LAND_GRPC_ENDPOINT__",
-
 		"__LAND_GRPC_TOKEN__",
-
 		"__LAND_GRPC_SHELL__",
-
 		"Vine::Security::Token::SessionToken::Fn()",
 	] {
 		assert!(
 			WindowBuild.contains(Marker),
-
 			"WindowBuild.rs missing {Marker}"
 		);
 	}
@@ -68,7 +56,6 @@ fn Fn() {
 			&& Bridge.contains(
 				"CreategRPCChannelClient(ResolvegRPCClientOptions())"
 			),
-
 		"Sky LoadgRPCRendererClient must pass injected endpoint/token/shell"
 	);
 
@@ -80,7 +67,6 @@ fn Fn() {
 		gRPC_Client.contains("IsLoopbackgRPCEndpoint")
 			&& gRPC_Client
 				.contains("CaPath required for a non-loopback https endpoint"),
-
 		"NativeH2 TLS must restrict trust-all to loopback and require CaPath otherwise"
 	);
 }

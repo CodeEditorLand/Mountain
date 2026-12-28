@@ -2,6 +2,5 @@
 
 /// Generated file for `Surface`: `Configuration/Generated/Water/<Surface>.rs`.
 pub fn Fn(Surface:&str) -> String {
-
 	Common::Surface::Path::Build::GeneratedFile::Fn(Surface)
 }

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::GetAll: GetAll
 
 impl Struct {
-
 	/// Return all stored decorations as a cloned map.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn GetAll(&self) -> HashMap<String, Value> {

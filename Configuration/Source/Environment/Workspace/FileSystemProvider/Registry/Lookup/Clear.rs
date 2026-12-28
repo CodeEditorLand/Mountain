@@ -2,7 +2,6 @@
 
 /// Removes every registration.
 pub fn Fn() {
-
 	let mut Guard = Registry.write();
 
 	Guard.ByScheme.clear();
@@ -13,9 +12,7 @@ pub fn Fn() {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::{

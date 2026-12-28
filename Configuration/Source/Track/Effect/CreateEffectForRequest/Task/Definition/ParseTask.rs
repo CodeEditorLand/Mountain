@@ -24,7 +24,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	DefaultID:u64,
 ) -> Option<super::TaskSpec::Struct> {
-
 	// Accept `{ task: {...} }` and a bare task DTO. A bare DTO may carry both
 	// `definition` and `execution`; keeping `Raw` as the task is what lets the
 	// execution block be read (the previous `definition` fallback dropped it).
@@ -59,7 +58,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	// execution is direct; everything else with a command runs via the shell
 	// unless the task type says `process`.
 	let Shell = CommandLine.is_some()
-
 		|| (ProcessCommand.is_none()
 			&& Definition.get("type").and_then(Value::as_str).unwrap_or("")
 				!= "process");

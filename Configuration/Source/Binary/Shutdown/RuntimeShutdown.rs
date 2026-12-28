@@ -26,10 +26,8 @@
 pub async fn RuntimeShutdown(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<(), String> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[Shutdown] [Runtime] Shutting down ApplicationRunTime..."
 	);
 

@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{IDCounterCommand::Command, IDCounterReactor::IDCounterReactor};
@@ -21,7 +20,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// synchronously; `Next` is the typed async write returning the minted value.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable counter snapshot.
 	Snapshot:Latest<Arc<u64>>,
 
@@ -35,14 +33,12 @@ pub struct Handle {
 }
 
 impl Default for Handle {
-
 	/// A default counter starts at zero, matching the default
 	/// `Core::IDCounter::Struct` (`AtomicU64::default()`).
 	fn default() -> Self { Self::new(0) }
 }
 
 impl Handle {
-
 	/// Creates a counter starting at `Start`.
 	///
 	/// Outside a Tokio runtime this spawns nothing, so it is safe to call from
@@ -99,12 +95,9 @@ impl Handle {
 
 					Arc::clone(&*Snapshot)
 				},
-
 				ActorSnapshot,
 			),
-
 			CommandCapacity,
-
 			|_Event:()| {},
 		);
 
@@ -132,7 +125,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"mainthread",
-
 				"warn: [MainThreadFeatures] ID counter reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -159,9 +151,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						IDCounterReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

@@ -2,14 +2,11 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/FileSystemProvider/WriteOperations",
 		),
-
 		"WriteOperations.rs",
-
 		&["MoveItemToTrash", "tmp-", "WriteFileImpl", "DeleteImpl"],
 	);
 
@@ -17,9 +14,7 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/FileSystemProvider/Bridge",
 		),
-
 		"Bridge.rs",
-
 		&["CapabilityTrash", "useTrash"],
 	);
 }
@@ -27,7 +22,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

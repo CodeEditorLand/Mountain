@@ -2,7 +2,6 @@
 
 /// Sends one notebook acceptance notification to the extension host.
 pub(in super::super) async fn Fn(Method:&str, Parameters:Value) {
-
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
@@ -18,9 +17,7 @@ pub(in super::super) async fn Fn(Method:&str, Parameters:Value) {
 	{
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			Method.to_string(),
-
 			Parameters,
 		)
 		.await
@@ -30,9 +27,7 @@ pub(in super::super) async fn Fn(Method:&str, Parameters:Value) {
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			},

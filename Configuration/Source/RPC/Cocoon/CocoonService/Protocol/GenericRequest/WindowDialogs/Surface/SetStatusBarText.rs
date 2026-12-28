@@ -27,18 +27,14 @@ pub fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://statusbar/update",
-
 		json!({ "id": super::super::super::Parameters::Text::Fn(&Params, "itemId", 0), "text": super::super::super::Parameters::Text::Fn(&Params, "text", 1) }),
 	) {
 		Ok(()) => {
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
-
 				&json!({ "success": true }),
 			)
 		},
@@ -46,9 +42,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("statusbar.setText: {}", Error),
 			)
 		},
@@ -56,9 +50,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

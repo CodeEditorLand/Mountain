@@ -15,7 +15,6 @@
 /// One lifecycle run state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum State {
-
 	/// No run has begun yet (or the previous run is terminal and a new `Begin`
 	/// has not been applied).
 	Idle,
@@ -31,7 +30,6 @@ pub enum State {
 }
 
 impl State {
-
 	/// Reports whether the run is in a terminal state.
 	pub const fn Is_Terminal(&self) -> bool {
 		matches!(self, Self::Ready | Self::Failed)

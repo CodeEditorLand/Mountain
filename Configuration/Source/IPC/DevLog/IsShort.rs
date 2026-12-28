@@ -13,7 +13,6 @@
 
 /// Whether `Trace` includes the `short` mode.
 pub fn Fn() -> bool {
-
 	*Const::Static.get_or_init(|| {
 		IsEnabled::EnabledTags::Fn().iter().any(|T| T == "short")
 	})

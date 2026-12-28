@@ -23,31 +23,25 @@
 
 /// Returns whether `Domain` is `editor.land` or a subdomain of it.
 fn In_Editor_Land(Domain:&str) -> bool {
-
 	let Trimmed = Domain.trim().trim_end_matches('.');
 
 	Trimmed.eq_ignore_ascii_case("editor.land")
-
 		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(Trimmed, ".editor.land")
 }
 
 /// Returns whether `Domain` is `update.editor.land` or a subdomain of it.
 fn In_Update_Editor_Land(Domain:&str) -> bool {
-
 	let Trimmed = Domain.trim().trim_end_matches('.');
 
 	Trimmed.eq_ignore_ascii_case("update.editor.land")
-
 		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(
 			Trimmed,
-
 			".update.editor.land",
 		)
 }
 
 /// Builds the diagnostic answer for `Domain` (no server-port check).
 pub(super) fn Answer(Domain:&str) -> DNSResolutionResult {
-
 	if In_Update_Editor_Land(Domain) {
 		return DNSResolutionResult {
 			addresses:vec!["192.0.2.1".to_string()],
@@ -106,7 +100,6 @@ pub fn dns_resolve(
 
 	dns_port:State<DNSPort>,
 ) -> Result<DNSResolutionResult, String> {
-
 	if dns_port.0 == 0 {
 		return Err("DNS server is not running".to_string());
 	}
@@ -165,7 +158,6 @@ mod Test {
 
 		assert_eq!(
 			Result.error.as_deref(),
-
 			Some("Domain not in forward allowlist")
 		);
 	}

@@ -2,7 +2,6 @@
 
 /// Every test of an undeclared feature, with its location.
 pub fn Fn(Root:&Path) -> Result<Vec<Struct>, Vec<String>> {
-
 	let Declared = Declared(Root)?;
 
 	let Base = Root.join(SOURCE);

@@ -10,7 +10,6 @@
 //! - Reads the stored flag only; does not verify the certificate.
 
 impl Struct {
-
 	/// Check if a service uses TLS
 	///
 	/// # Parameters

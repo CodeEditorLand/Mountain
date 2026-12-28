@@ -32,20 +32,15 @@ pub async fn Fn(
 
 	Request:DisposeWebviewPanelRequest,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] dispose_webview_panel: handle={}",
-
 		Request.handle
 	);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
-
 		"sky://webview/dispose",
-
 		json!({ "panelID": Request.handle }),
 	);
 
@@ -53,9 +48,7 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{DisposeWebviewPanelRequest, Empty};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

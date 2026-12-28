@@ -12,7 +12,6 @@ pub(crate) async fn Fn(
 
 	path:&PathBuf,
 ) -> Result<Vec<(String, Type::Enum)>, Error_Common::Enum> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	let Port = Async::Adapter::New(Local::Struct::New());
@@ -25,12 +24,10 @@ pub(crate) async fn Fn(
 
 	M!(Guard(
 		Metadata.Is_Directory(),
-
 		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!(
 				"Cannot read directory: path is not a directory: {}",
-
 				path.display()
 			),
 		}
@@ -65,7 +62,6 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
-
 use Hosted::File::Port::{Async, Async::Trait as _, Entry_Kind, Local};
 
 use super::super::super::super::{

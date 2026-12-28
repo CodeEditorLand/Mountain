@@ -2,7 +2,6 @@
 
 /// Releases every lock and waiter owned by one window.
 pub fn Fn(WindowID:&str) {
-
 	#[cfg(not(feature = "ReactorExtensionLock"))]
 	{
 		let mut Table = Map::Fn().lock();

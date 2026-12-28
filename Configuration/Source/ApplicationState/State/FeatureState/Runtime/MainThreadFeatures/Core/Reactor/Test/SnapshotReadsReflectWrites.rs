@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -28,15 +27,12 @@ fn Fn() {
 					Object.insert("value".to_string(), json!(2));
 				})
 				.await,
-
 			true
 		);
 
 		assert_eq!(
 			State.Get("change"),
-
 			Some(json!({ "value":2 })),
-
 			"snapshot reads must reflect the completed write"
 		);
 
@@ -44,7 +40,6 @@ fn Fn() {
 
 		assert_eq!(
 			After.get("change").map(|Entry| (**Entry).clone()),
-
 			Some(json!({ "value":2 }))
 		);
 
@@ -52,7 +47,6 @@ fn Fn() {
 		// value in `Before`.
 		assert_eq!(
 			Before.get("change").map(|Entry| (**Entry).clone()),
-
 			Some(json!({ "value":1 }))
 		);
 
@@ -62,17 +56,14 @@ fn Fn() {
 		assert!(
 			std::sync::Arc::ptr_eq(
 				BeforeKeep,
-
 				After.get("keep").expect("keep in after")
 			),
-
 			"untouched entries must be shared across snapshots"
 		);
 
 		// The touched entry is a fresh `Arc`, never a mutation of the old one.
 		assert!(!std::sync::Arc::ptr_eq(
 			Before.get("change").expect("change in before"),
-
 			After.get("change").expect("change in after"),
 		));
 

@@ -46,7 +46,6 @@ pub async fn Fn(
 
 	RunTime:std::sync::Arc<crate::RunTime::ApplicationRunTime::Struct>,
 ) -> Result<Value, String> {
-
 	let ScanPaths:Vec<std::path::PathBuf> = RunTime
 		.Environment
 		.ApplicationState
@@ -62,13 +61,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
-
 		"getEnvironmentPaths: userDataDir={} logsPath={} homeDir={}",
-
 		Descriptor.user_data_dir,
-
 		Descriptor.logs_path,
-
 		Descriptor.home_dir
 	);
 
@@ -78,5 +73,4 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

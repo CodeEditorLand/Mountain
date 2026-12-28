@@ -16,7 +16,6 @@
 /// Why a forward attempt did not complete.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// The primary is not listening (or dropped the connection): the lockfile
 	/// is stale and may be replaced.
 	Stale,

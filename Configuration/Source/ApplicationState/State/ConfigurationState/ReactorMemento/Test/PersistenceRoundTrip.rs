@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -11,9 +10,7 @@ fn Fn() {
 	Runtime.block_on(async {
 		let Unique = format!(
 			"land-memento-roundtrip-{}-{}",
-
 			std::process::id(),
-
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.expect("clock")
@@ -26,11 +23,8 @@ fn Fn() {
 
 		let Original = HashMap::from([
 			("alpha".to_string(), json!({"n": 1})),
-
 			("beta".to_string(), json!([1, 2, 3])),
-
 			("gamma".to_string(), json!("text")),
-
 			("null".to_string(), Value::Null),
 		]);
 
@@ -57,19 +51,16 @@ fn Fn() {
 
 		assert_eq!(
 			Raw.get("format").and_then(Value::as_str),
-
 			Some(Hosted::Persistence::Record::Format)
 		);
 
 		assert_eq!(
 			Raw.get("schema").and_then(Value::as_str),
-
 			Some(MementoStore::Schema)
 		);
 
 		assert_eq!(
 			Raw.get("version").and_then(Value::as_u64),
-
 			Some(u64::from(Hosted::Persistence::Record::CurrentVersion))
 		);
 
@@ -135,7 +126,6 @@ use std::collections::HashMap;
 use serde_json::{Value, json};
 
 use super::super::Handle::Handle;
-
 use crate::ApplicationState::{
 	Internal::Persistence::MementoStore,
 	State::ConfigurationState::Struct as ConfigurationState,

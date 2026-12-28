@@ -20,10 +20,8 @@
 
 /// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
-
 	for Row in
 		ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Fnm::Const)
-
 	{
 		let Some(Directory) = ToolInstall::Query::Dir::Fn(Row) else {
 			continue;

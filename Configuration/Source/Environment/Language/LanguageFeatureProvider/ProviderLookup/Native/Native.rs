@@ -3,7 +3,6 @@
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
-
 	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
 }
 
@@ -13,7 +12,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use url::Url;
 
 use crate::{
@@ -21,5 +19,4 @@ use crate::{
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
 use self::Fn as Native;

@@ -29,16 +29,13 @@
 pub async fn vine_subscribe_notifications(
 	channel:Channel<NotificationFramePayload::Struct>,
 ) -> Result<usize, String> {
-
 	let mut Receiver = SubscribeNotifications();
 
 	let SubscriberCount = Vine::Client::Lifecycle::SubscriberCount::Fn();
 
 	dev_log!(
 		"grpc",
-
 		"[VineSubscribe] webview subscribed; total_subscribers={}",
-
 		SubscriberCount
 	);
 
@@ -58,7 +55,6 @@ pub async fn vine_subscribe_notifications(
 							// subscription. Exit the drain task.
 							dev_log!(
 								"grpc",
-
 								"[VineSubscribe] channel closed ({}); ending \
 								 drain task",
 								Error
@@ -90,9 +86,7 @@ pub async fn vine_subscribe_notifications(
 }
 
 use tauri::ipc::Channel;
-
 use Vine::Client::Dispatch::SubscribeNotifications::Fn as SubscribeNotifications;
 
 use super::NotificationFramePayload;
-
 use crate::dev_log;

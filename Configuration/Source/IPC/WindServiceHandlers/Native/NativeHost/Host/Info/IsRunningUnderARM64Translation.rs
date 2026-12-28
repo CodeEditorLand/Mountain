@@ -24,7 +24,6 @@
 /// Reports whether the process runs under Rosetta 2 (macOS) or ARM64
 /// translation (Windows).
 pub async fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		// sysctl.proc_translated is stable for the process lifetime.
@@ -72,9 +71,7 @@ pub async fn Fn() -> Result<Value, String> {
 				let Succeeded = unsafe {
 					IsWow64Process2(
 						GetCurrentProcess(),
-
 						&mut ProcessMachine,
-
 						&mut NativeMachine,
 					)
 				};

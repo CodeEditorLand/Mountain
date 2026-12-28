@@ -2,14 +2,12 @@
 
 #[test]
 fn Fn() {
-
 	let Grove = Lookup::Preset::Fn("Grove").expect("grove preset");
 
 	assert_eq!(Grove.ExtensionHost, ExtensionHost::Enum::Enum::GroveWASM);
 
 	assert!(
 		!Route::Branch::Predicate::Extension_Host_Available::Fn(&Grove),
-
 		"GroveWASM has no runnable Grove host launch path; the route is structurally valid but its extension host is experimental/unavailable"
 	);
 
@@ -19,7 +17,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Extension_Host_Available::Fn(&GroveWeb),
-
 		"GroveWeb selects the same unavailable GroveWASM host"
 	);
 
@@ -28,7 +25,6 @@ fn Fn() {
 
 		assert!(
 			Route::Branch::Predicate::Extension_Host_Available::Fn(&Route),
-
 			"{Name}: Cocoon extension host keeps its launch path"
 		);
 	}
@@ -38,7 +34,6 @@ fn Fn() {
 
 		assert!(
 			Route::Branch::Predicate::Extension_Host_Available::Fn(&Route),
-
 			"{Name}: WebWorker extension host keeps its in-workbench launch path"
 		);
 	}
@@ -48,7 +43,6 @@ fn Fn() {
 
 		assert!(
 			Route::Branch::Predicate::Extension_Host_Available::Fn(&Route),
-
 			"{Name}: routes without GroveWASM are not marked unavailable"
 		);
 	}

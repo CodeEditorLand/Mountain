@@ -31,7 +31,6 @@ pub async fn MountainWebviewPostMessageFromGuest(
 
 	Message:Value,
 ) -> Result<(), String> {
-
 	match {
 		let Eliminated:Arc<dyn IPC::Provider::Trait> = {
 			let RunTime = ApplicationHandle
@@ -46,9 +45,7 @@ pub async fn MountainWebviewPostMessageFromGuest(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".into(),
-
 		"$onDidReceiveMessage".into(),
-
 		json!([Handle, Message]),
 	)
 	.await
@@ -56,7 +53,6 @@ pub async fn MountainWebviewPostMessageFromGuest(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
-
 				"error: [Track/Webview] Failed to forward webview message to \
 				 Cocoon: {}",
 				Error
@@ -78,9 +74,7 @@ use Common::{
 	IPC,
 	IPC::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, command};
 
 use crate::{

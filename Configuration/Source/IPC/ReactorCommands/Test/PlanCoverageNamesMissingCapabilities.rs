@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	use Reactor::Capability::{Capability, Fallback, Plan, Requirement, Route};
 
 	use super::super::Plan as CommandPlan;
@@ -37,12 +36,9 @@ fn Fn() {
 
 	assert_eq!(
 		Coverage.missing_capabilities,
-
 		vec![
 			Capability::new("file.read"),
-
 			Capability::new("file.stat"),
-
 			Capability::new("file.write"),
 		]
 	);
@@ -55,19 +51,16 @@ fn Fn() {
 
 	assert_eq!(
 		LegacyPlan.resolve(Capability::new("file.exists")),
-
 		Some(Route::Native)
 	);
 
 	assert_eq!(
 		LegacyPlan.resolve(Capability::new("file.realpath")),
-
 		Some(Route::Native)
 	);
 
 	assert_eq!(
 		LegacyPlan.resolve(Capability::new("file.readdir")),
-
 		Some(Route::Native)
 	);
 
@@ -110,31 +103,25 @@ fn Fn() {
 
 	assert_eq!(
 		Coverage.missing_capabilities,
-
 		vec![
 			Capability::new("file.read"),
-
 			Capability::new("file.stat"),
-
 			Capability::new("file.write"),
 		]
 	);
 
 	assert_eq!(
 		MixedPlan.resolve(Capability::new("file.read")),
-
 		Some(Route::Unavailable)
 	);
 
 	assert_eq!(
 		MixedPlan.resolve(Capability::new("file.stat")),
-
 		Some(Route::Degraded)
 	);
 
 	assert_eq!(
 		MixedPlan.resolve(Capability::new("file.write")),
-
 		Some(Route::Legacy)
 	);
 

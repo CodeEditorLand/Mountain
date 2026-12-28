@@ -22,15 +22,12 @@
 /// Seeds Cocoon's open-document state with documents already open in the
 /// workbench.
 pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-
 	let OpenDocs = Environment.ApplicationState.Feature.Documents.GetAll();
 
 	if !OpenDocs.is_empty() {
 		dev_log!(
 			"exthost",
-
 			"[CocoonManagement] Seeding {} open document(s) to Cocoon",
-
 			OpenDocs.len()
 		);
 
@@ -89,7 +86,6 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome;
-
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	#[test]
@@ -100,7 +96,6 @@ mod Test {
 
 		let Detail = Describe(&Outcome::degraded(
 			(),
-
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");

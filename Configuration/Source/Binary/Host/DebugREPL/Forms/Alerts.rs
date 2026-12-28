@@ -12,7 +12,6 @@
 
 /// Answers the `alerts` form.
 pub fn Fn() -> String {
-
 	let Records = super::super::Alerts::List();
 
 	Reply::Ok(json!({

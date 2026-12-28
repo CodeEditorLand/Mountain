@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let State = DebugState::default();
 
 	// Breakpoints: insert replaces by id and reads return raw payloads in key
@@ -51,7 +50,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetBreakpoints(),
-
 		vec![Bp1Replacement.raw.clone(), Bp2.raw.clone()]
 	);
 
@@ -108,7 +106,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetDebugSession("session-a").map(|Session| Session.SessionID),
-
 		Some("session-a".to_string())
 	);
 
@@ -138,7 +135,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.ClearActiveDebugSession("session-b").await.as_deref(),
-
 		Some("session-a")
 	);
 
@@ -155,7 +151,6 @@ async fn Fn() {
 			.UnregisterDebugSession("session-b")
 			.await
 			.map(|Session| Session.SessionID),
-
 		Some("session-b".to_string())
 	);
 
@@ -215,13 +210,11 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetDebugSessionIDByAdapterHandle(7),
-
 		Some("s3".to_string())
 	);
 
 	assert_eq!(
 		State.GetDebugSessionIDByAdapterHandle(9),
-
 		Some("s2".to_string())
 	);
 
@@ -235,7 +228,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetDebugSessionIDByAdapterHandle(7),
-
 		Some("s3".to_string())
 	);
 
@@ -245,7 +237,6 @@ async fn Fn() {
 
 	assert_eq!(
 		ConsoleOne,
-
 		json!({
 			"lines": [{ "category": "console", "output": "one" }],
 			"sessionId": "s1",
@@ -256,7 +247,6 @@ async fn Fn() {
 
 	assert_eq!(
 		ConsoleTwo,
-
 		json!({
 			"lines": [
 				{ "category": "console", "output": "one" },

@@ -5,7 +5,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
 	Text:&str,
 ) -> String {
-
 	match Text.find("://") {
 		Some(Index) => {
 			let AfterAuthority = &Text[Index + 3..];

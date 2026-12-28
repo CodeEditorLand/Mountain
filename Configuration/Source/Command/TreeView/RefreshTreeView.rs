@@ -37,7 +37,6 @@ pub async fn RefreshTreeView(
 
 	ItemsToRefresh:Option<Vec<String>>,
 ) -> Result<Value, String> {
-
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainCommandProgress,
 
@@ -92,9 +91,7 @@ pub async fn RefreshTreeView(
 use std::sync::Arc;
 
 use Common::{TreeView, TreeView::Provider::Trait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

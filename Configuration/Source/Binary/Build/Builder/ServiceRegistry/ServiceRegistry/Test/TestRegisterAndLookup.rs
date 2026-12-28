@@ -8,14 +8,11 @@
 /// Proves a registered service round-trips through lookup.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
 	registry.register(
 		"test.service.land".to_string(),
-
 		8080,
-
 		Some("/health".to_string()),
 	);
 

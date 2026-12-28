@@ -8,7 +8,6 @@ mod List;
 
 /// In-memory profile registry: profiles by id plus workspace associations.
 pub(super) struct Struct {
-
 	pub(super) Profiles:BBTreeMap<String, Value>,
 
 	/// Profile ids in insertion order (lists `Profiles`).
@@ -20,5 +19,4 @@ pub(super) struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;

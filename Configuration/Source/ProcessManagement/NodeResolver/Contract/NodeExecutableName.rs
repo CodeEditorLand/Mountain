@@ -12,6 +12,5 @@
 
 /// Returns the platform-specific Node executable filename.
 pub fn Fn() -> &'static str {
-
 	if Hosted::Platform::Is_Windows::Const { "node.exe" } else { "node" }
 }

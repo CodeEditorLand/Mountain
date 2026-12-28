@@ -17,9 +17,7 @@
 /// Problem severity classification.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
-
 enum Enum {
-
 	/// An error (VS Code marker severity 8).
 	Error,
 
@@ -31,7 +29,6 @@ enum Enum {
 }
 
 impl Enum {
-
 	/// Maps severity capture text case-insensitively, or returns `None`.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn FromText(
 		Text:&str,

@@ -5,7 +5,6 @@
 pub(crate) fn Fn(
 	Stored:&Value,
 ) -> Option<Window::DTO::Editor::TextEditor::Struct> {
-
 	let Text = Stored
 		.get("uri")
 		.or_else(|| Stored.get("documentURI"))
@@ -53,13 +52,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

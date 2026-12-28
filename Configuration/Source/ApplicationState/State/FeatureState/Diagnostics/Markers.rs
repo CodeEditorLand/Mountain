@@ -15,7 +15,6 @@
 /// Marker-related state containing custom documents, status bar, and SCM state.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Active custom documents organized by ID.
 	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub ActiveCustomDocuments:Arc<BBTreeMap<String, CustomDocumentStateDTO>>,
@@ -51,7 +50,6 @@ pub mod Reactor;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::StatusBar::DTO::Struct as StatusBarDTO;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO;

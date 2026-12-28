@@ -1,7 +1,6 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::Filters_Compatibility: Filters_Compatibility
 
 impl Struct {
-
 	/// Whether `engines.vscode` filtering is active.
 	pub(in crate::ExtensionManagement::Gallery) fn Filters_Compatibility(
 		&self,

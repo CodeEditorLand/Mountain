@@ -3,7 +3,6 @@
 /// Transport values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Vanilla `IMainProcessService`/`ChannelClient` over WebSocket.
 	ServerWS,
 

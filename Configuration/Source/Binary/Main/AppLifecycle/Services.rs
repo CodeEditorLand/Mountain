@@ -28,7 +28,6 @@ pub fn Fn(
 
 	Route:&crate::Route::Record::Struct,
 ) -> Arc<MountainEnvironment> {
-
 	// -------------------------------------------------------------------------
 	// [Backend] [Environment] Mountain environment
 	// -------------------------------------------------------------------------
@@ -41,7 +40,6 @@ pub fn Fn(
 
 	let Environment = Arc::new(MountainEnvironment::Create(
 		app_handle.clone(),
-
 		app_state.clone(),
 	));
 
@@ -64,7 +62,6 @@ pub fn Fn(
 
 	let Runtime = Arc::new(ApplicationRunTime::Create(
 		scheduler.clone(),
-
 		Environment.clone(),
 	));
 
@@ -158,7 +155,6 @@ pub fn Fn(
 use std::sync::Arc;
 
 use tauri::Manager;
-
 use Echo::Scheduler::Struct as Scheduler;
 
 use crate::{

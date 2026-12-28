@@ -33,7 +33,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Source_Raw =
 		super::super::super::Parameters::URI_Field::Fn(&Params, "source", 0);
 
@@ -65,11 +64,9 @@ pub async fn Fn(
 
 	match (SourceScheme, TargetScheme) {
 		(Some(SourceScheme), Some(TargetScheme))
-
 			if SourceScheme == TargetScheme =>
 		{
 			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme)
-
 			{
 				Ok(Registration) => Registration,
 
@@ -98,11 +95,8 @@ pub async fn Fn(
 
 			return match Bridge::Copy::Fn(
 				&Registration,
-
 				Registry::Components::ResourceFrom::Fn(SourceRaw, &Source_Raw),
-
 				Registry::Components::ResourceFrom::Fn(TargetRaw, &Target_Raw),
-
 				serde_json::json!({ "overwrite": Overwrite }),
 			)
 			.await
@@ -120,9 +114,7 @@ pub async fn Fn(
 		(Some(SourceScheme), Some(TargetScheme)) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
-
 				"copy",
-
 				format!(
 					"Cannot copy from scheme '{}' to scheme '{}': only \
 					 same-scheme provider operations are bridged",
@@ -134,9 +126,7 @@ pub async fn Fn(
 		(Some(SourceScheme), None) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
-
 				"copy",
-
 				format!(
 					"Cannot copy from scheme '{}' to a local file path: \
 					 only same-scheme provider operations are bridged",
@@ -148,9 +138,7 @@ pub async fn Fn(
 		(None, Some(TargetScheme)) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
-
 				"copy",
-
 				format!(
 					"Cannot copy from a local file path to scheme '{}': \
 					 only same-scheme provider operations are bridged",
@@ -178,11 +166,8 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::FileSystem::Writer::Trait as _;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::{

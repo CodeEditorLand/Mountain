@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -38,7 +37,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![7, 9]
 		);
 
@@ -48,7 +46,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![3]
 		);
 
@@ -80,7 +77,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![9]
 		);
 
@@ -90,7 +86,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![7]
 		);
 
@@ -122,7 +117,6 @@ fn Fn() {
 			State
 				.LanguageProviders
 				.read(&3u64, |Key, Provider| { (*Key, Provider.Handle) }),
-
 			Some((3, 3))
 		);
 
@@ -130,7 +124,6 @@ fn Fn() {
 			State
 				.LanguageProviders
 				.read(&404u64, |_, Provider| Provider.Handle),
-
 			None
 		);
 
@@ -146,7 +139,6 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			Some(7)
 		);
 
@@ -160,7 +152,6 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			None
 		);
 
@@ -178,7 +169,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -187,7 +177,6 @@ use crate::ApplicationState::{
 };
 
 fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
 	ProviderRegistrationDTO {
 		ExtensionIdentifier:json!("ext.one"),
 

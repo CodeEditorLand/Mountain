@@ -14,7 +14,6 @@
 
 /// Whether DevTools may be enabled for a webview.
 pub fn Fn() -> bool {
-
 	if cfg!(debug_assertions) {
 		return true;
 	}
@@ -22,10 +21,10 @@ pub fn Fn() -> bool {
 	Hosted::Environment::Read::String(
 		Common::Probe::Diagnostics::Disable::Variable_Inspect::Const,
 	)
-		.map(|Value| {
-			let Value = Value.trim();
+	.map(|Value| {
+		let Value = Value.trim();
 
-			!Value.is_empty() && Value != "0"
-		})
-		.unwrap_or(false)
+		!Value.is_empty() && Value != "0"
+	})
+	.unwrap_or(false)
 }

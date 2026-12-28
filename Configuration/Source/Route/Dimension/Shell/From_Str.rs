@@ -2,7 +2,6 @@
 
 /// Parses the env spelling.
 pub fn Fn(Text:&str) -> Option<Enum> {
-
 	match Text {
 		"Tauri" => Some(Enum::Tauri),
 

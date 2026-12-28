@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::ResolveCustomEditorDetailed: leaf
 
 impl MountainEnvironment {
-
 	/// Resolves a custom editor with vanilla init data and position.
 	pub async fn ResolveCustomEditorDetailed(
 		&self,
@@ -18,9 +17,7 @@ impl MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		ValidateCustomEditorCall(
 			&ViewType,
-
 			&ResourceURI,
-
 			Some(&WebviewPanelHandle),
 		)?;
 
@@ -37,22 +34,15 @@ impl MountainEnvironment {
 		}
 		.SendNotificationToSideCar(
 			Sidecar,
-
 			format!(
 				"{}$resolveCustomEditor",
-
 				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 			),
-
 			json!([
 				json!({ "external": Resource }),
-
 				WebviewPanelHandle.clone(),
-
 				ViewType.clone(),
-
 				Init.clone(),
-
 				Position
 			]),
 		)
@@ -60,15 +50,10 @@ impl MountainEnvironment {
 
 		if let Some(State) = NoteCustomEditorResolved(
 			&self.ApplicationHandle,
-
 			&ViewType,
-
 			&Resource,
-
 			&WebviewPanelHandle,
-
 			Init,
-
 			Position,
 		) {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -148,7 +133,6 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -157,13 +141,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -176,7 +156,6 @@ use super::super::super::super::{
 	Registry::ProviderCapabilitiesOf::Fn as ProviderCapabilitiesOf,
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

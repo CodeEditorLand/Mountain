@@ -45,7 +45,6 @@ pub mod Fn;
 
 /// Shared `IPC` status aggregator handed to the `mountain_*` status commands.
 pub struct Struct {
-
 	/// Application runtime used to reach the Tauri application handle.
 	pub(super) runtime:Arc<ApplicationRunTime>,
 

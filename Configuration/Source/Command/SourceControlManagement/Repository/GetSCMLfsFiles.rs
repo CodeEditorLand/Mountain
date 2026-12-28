@@ -33,12 +33,9 @@ pub async fn GetSCMLfsFiles(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading LFS files for provider: {}",
-
 		ProviderIdentifier
 	);
 
@@ -51,9 +48,7 @@ pub async fn GetSCMLfsFiles(
 
 	if ExitCode != 0 {
 		return match Stderr.contains("is not a git command")
-
 			|| Stderr.contains("git-lfs")
-
 		{
 			true => Ok(json!({ "available": false, "files": [] })),
 
@@ -106,7 +101,6 @@ pub async fn GetSCMLfsFiles(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

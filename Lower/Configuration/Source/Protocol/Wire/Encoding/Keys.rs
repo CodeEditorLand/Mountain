@@ -2,7 +2,6 @@
 
 /// Collect `"key":` pairs at any depth.
 pub(crate) fn Fn(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
-
 	let mut Index = 0;
 
 	while Index < Tokens.len() {
@@ -15,7 +14,6 @@ pub(crate) fn Fn(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
 
 						Eliminated
 					},
-
 					Out,
 				);
 			},
@@ -29,11 +27,8 @@ pub(crate) fn Fn(Tokens:&[proc_macro2::TokenTree], Out:&mut Vec<String>) {
 
 						Some(proc_macro2::TokenTree::Punct(Punct)) if Punct.as_char() == ':'
 					),
-
 					Text.len() > 1,
-
 					Text.starts_with('"'),
-
 					Text.ends_with('"'),
 				) {
 					(true, true, true, true) => {

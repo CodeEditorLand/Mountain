@@ -20,7 +20,6 @@
 /// Returns an error if `std::env::current_exe` fails.
 #[tauri::command]
 pub async fn process_get_exec_path() -> Result<String, String> {
-
 	M!(std::env::current_exe()
 		.map(|P| M!(P |> Lossy))
 		|> Context("Failed to get exec path"))

@@ -12,7 +12,6 @@ pub(crate) fn Fn(
 
 	Context:&Context<'_>,
 ) -> String {
-
 	let Name = Snake(&Operation.Name);
 
 	match (&Operation.Kind, Context.Collide.contains(&Name)) {

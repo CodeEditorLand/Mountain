@@ -12,7 +12,6 @@
 /// True when the gate's scope handle has been cancelled - the dispatch
 /// task's first boundary check.
 pub fn Fn(Token:&Option<Cancellation>) -> bool {
-
 	Token.as_ref().map(|Token| Token.Is_Cancelled()).unwrap_or(false)
 }
 

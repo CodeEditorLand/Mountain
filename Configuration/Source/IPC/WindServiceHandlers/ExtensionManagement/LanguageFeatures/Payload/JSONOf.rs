@@ -3,11 +3,9 @@
 /// Serialises a provider outcome; errors become `null` after a warning.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn<
 	T:Serialize,
-
 >(
 	Outcome:Result<Option<T>, Error_Common::Enum>,
 ) -> Result<Value, String> {
-
 	match Outcome {
 		Ok(Some(Value_)) => {
 			serde_json::to_value(Value_).map_err(|Error| Error.to_string())
@@ -18,9 +16,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 		Err(Error) => {
 			dev_log!(
 				"language",
-
 				"warn: language feature provider error: {}",
-
 				Error
 			);
 
@@ -38,11 +34,8 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

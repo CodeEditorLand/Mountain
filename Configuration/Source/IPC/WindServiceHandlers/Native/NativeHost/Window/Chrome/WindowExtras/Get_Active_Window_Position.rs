@@ -4,7 +4,6 @@
 /// `{ x, y, width, height }`, or `null` when there is no window or the
 /// platform cannot report its position or size.
 pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-
 	let Window = match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => Window,
 

@@ -7,7 +7,6 @@
 /// Proves a second registration overwrites the first.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
 	registry.register("test.service.land".to_string(), 8080, None);

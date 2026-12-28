@@ -15,7 +15,6 @@
 /// Immutable snapshot of the test-provider aggregate state.
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot {
-
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
 	pub Controllers:
 		bbtree::unsync::BBTreeMap<String, TestControllerState::Struct>,

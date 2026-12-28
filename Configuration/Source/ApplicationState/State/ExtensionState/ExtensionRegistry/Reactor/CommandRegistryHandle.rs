@@ -10,18 +10,14 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use tauri::Wry;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
 	CommandRegistryCommand::CommandRegistryCommand,
 	CommandRegistryReactor::CommandRegistryReactor,
 };
-
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;
 
 /// Bounded capacity of the command registry actor's command mailbox.
@@ -35,7 +31,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// the owning actor.
 #[derive(Clone)]
 pub struct CommandRegistryHandle {
-
 	/// Latest immutable snapshot of the command map.
 	Snapshot:Latest<Arc<BBTreeMap<String, CommandHandler<Wry>>>>,
 
@@ -45,7 +40,6 @@ pub struct CommandRegistryHandle {
 }
 
 impl CommandRegistryHandle {
-
 	/// Creates a handle whose snapshot is an empty command map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -99,7 +93,6 @@ impl CommandRegistryHandle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
@@ -122,7 +115,6 @@ impl CommandRegistryHandle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
@@ -172,12 +164,9 @@ impl CommandRegistryHandle {
 					let (Actor, _Task) = spawn(
 						CommandRegistryReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 
@@ -202,7 +191,6 @@ impl CommandRegistryHandle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionRegistry] Command registry reactor is not \
 				 accepting commands; write skipped"
 			);

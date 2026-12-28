@@ -3,7 +3,6 @@
 /// Outcome of one main-window focus event.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Updated main-window state.
 	pub State:WindowStateDTO,
 

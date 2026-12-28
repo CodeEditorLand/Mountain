@@ -15,7 +15,6 @@
 /// One typed lifecycle event.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	/// Begin a new generation at the first planned phase.
 	Begin,
 
@@ -42,7 +41,6 @@ pub enum Event {
 }
 
 impl Event {
-
 	/// Stable event label used in logs and records.
 	pub fn Label(&self) -> &'static str {
 		match self {

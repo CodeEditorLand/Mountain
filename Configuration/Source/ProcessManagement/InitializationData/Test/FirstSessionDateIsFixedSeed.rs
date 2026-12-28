@@ -13,7 +13,6 @@
 /// extension API `env.isNewAppInstall` false.
 #[test]
 fn FirstSessionDateIsFixedSeed() {
-
 	assert_eq!(FirstSessionDate::Const, "2024-01-01T00:00:00.000Z");
 }
 

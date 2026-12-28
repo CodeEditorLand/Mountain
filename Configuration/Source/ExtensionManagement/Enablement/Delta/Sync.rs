@@ -3,7 +3,6 @@
 /// Diff the current disabled set against what the extension host holds and
 /// send the matching `$deltaExtensions`.
 pub fn Fn(Environment:&MountainEnvironment) {
-
 	let New = Disabled::Fn(Environment);
 
 	let Old = match Applied::Const.lock() {
@@ -76,7 +75,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

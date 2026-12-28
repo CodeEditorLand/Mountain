@@ -7,13 +7,9 @@ pub(crate) static Const:Lazy<RwLock<State>> =
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::dev_log;
-
 use super::super::Types::State::Struct as State;
-
 use self::Const as Registry;

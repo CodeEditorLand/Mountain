@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::GetSerializer: GetSerializer
 
 impl Struct {
-
 	/// Returns the panel serializer registered for `ViewType`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetSerializer(
@@ -32,7 +31,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

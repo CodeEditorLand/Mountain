@@ -15,7 +15,6 @@
 
 /// Writes argument 0 as clipboard text, returning `null`.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
 	super::ClipboardText::Write::Fn(Arguments, "NativeHost:ClipboardWriteText")
 		.await
 }

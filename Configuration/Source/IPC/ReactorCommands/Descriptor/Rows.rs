@@ -23,7 +23,6 @@ use super::{ArgKind, ArgSource, ArgSpec, Row};
 /// The authored rows, in strict ascending wire order.
 pub const ROWS:&[Row::Struct] = &[
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileCloneFile,
 
 		args:&[
@@ -36,7 +35,6 @@ pub const ROWS:&[Row::Struct] = &[
 
 				required:true,
 			},
-
 			ArgSpec::Struct {
 				name:"target path",
 
@@ -54,9 +52,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.clone",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileCopy,
 
 		args:&[
@@ -69,7 +65,6 @@ pub const ROWS:&[Row::Struct] = &[
 
 				required:true,
 			},
-
 			ArgSpec::Struct {
 				name:"target path",
 
@@ -87,9 +82,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.copy",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileDelete,
 
 		args:&[
@@ -102,7 +95,6 @@ pub const ROWS:&[Row::Struct] = &[
 
 				required:true,
 			},
-
 			ArgSpec::Struct {
 				name:"recursive",
 
@@ -120,9 +112,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.delete",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileExists,
 
 		args:&[ArgSpec::Struct {
@@ -141,9 +131,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.exists",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileMkdir,
 
 		args:&[ArgSpec::Struct {
@@ -162,9 +150,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.mkdir",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileMove,
 
 		args:&[
@@ -177,7 +163,6 @@ pub const ROWS:&[Row::Struct] = &[
 
 				required:true,
 			},
-
 			ArgSpec::Struct {
 				name:"target path",
 
@@ -195,9 +180,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.move",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileReadFile,
 
 		args:&[ArgSpec::Struct {
@@ -216,9 +199,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.read",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileReaddir,
 
 		args:&[ArgSpec::Struct {
@@ -237,9 +218,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.readdir",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileRealpath,
 
 		args:&[ArgSpec::Struct {
@@ -258,9 +237,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.realpath",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileRename,
 
 		args:&[
@@ -273,7 +250,6 @@ pub const ROWS:&[Row::Struct] = &[
 
 				required:true,
 			},
-
 			ArgSpec::Struct {
 				name:"target path",
 
@@ -291,9 +267,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.rename",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileStat,
 
 		args:&[ArgSpec::Struct {
@@ -312,9 +286,7 @@ pub const ROWS:&[Row::Struct] = &[
 
 		capability:"file.stat",
 	},
-
 	Row::Struct {
-
 		channel:Common::IPC::Channel::Enum::FileWriteFile,
 
 		args:&[
@@ -327,7 +299,6 @@ pub const ROWS:&[Row::Struct] = &[
 
 				required:true,
 			},
-
 			ArgSpec::Struct {
 				name:"file content",
 

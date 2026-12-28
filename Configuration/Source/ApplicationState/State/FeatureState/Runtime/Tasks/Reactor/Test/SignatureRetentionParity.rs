@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -29,7 +28,6 @@ fn Fn() {
 			State.Reactor.Read(|Snapshot| {
 				Snapshot.TaskSignatures.range_cloned::<String, _>(..).count()
 			}),
-
 			MaxRetainedSignatures
 		);
 
@@ -47,7 +45,6 @@ fn Fn() {
 			State.Reactor.Read(|Snapshot| {
 				Snapshot.TaskSignatures.range_cloned::<String, _>(..).count()
 			}),
-
 			MaxRetainedSignatures
 		);
 

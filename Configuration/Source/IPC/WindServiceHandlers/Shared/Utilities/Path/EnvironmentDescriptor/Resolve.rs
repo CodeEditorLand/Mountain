@@ -41,7 +41,6 @@ pub fn Fn(
 
 	ScanPaths:&[std::path::PathBuf],
 ) -> Result<super::Schema::Struct, String> {
-
 	let PathResolver = ApplicationHandle.path();
 
 	// The built-in extensions root is whatever the scan-path configuration
@@ -94,9 +93,7 @@ pub fn Fn(
 	if let Err(Error) = std::fs::create_dir_all(&SessionLogWindowDir) {
 		dev_log!(
 			"config",
-
 			"warn: getEnvironmentPaths: cannot create log directory {}: {Error}",
-
 			SessionLogWindowDir.display()
 		);
 	}
@@ -131,5 +128,4 @@ pub fn Fn(
 }
 
 use tauri::Manager;
-
 use Common::Probe::Diagnostics;

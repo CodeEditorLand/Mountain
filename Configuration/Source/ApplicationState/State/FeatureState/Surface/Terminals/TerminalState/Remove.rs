@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Remove: Remove
 
 impl Struct {
-
 	/// Removes a terminal by its ID.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn Remove(&self, id:u64) {
@@ -13,9 +12,7 @@ impl Struct {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal removed with ID: {}",
-
 			id
 		);
 	}
@@ -33,9 +30,7 @@ impl Struct {
 	pub async fn Remove(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal removed with ID: {}",
-
 			id
 		);
 
@@ -47,7 +42,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadAutoReplies: ReadAutoReplies
 
 impl Struct {
-
 	/// Runs `Access` with the session-wide auto-reply rules.
 	///
 	/// Synchronous in both modes. Default mode locks the shared state for the
@@ -34,7 +33,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

@@ -11,7 +11,6 @@
 
 /// Base64-encoded native window handle bytes for `Window`, when available.
 pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) -> Option<String> {
-
 	#[cfg(target_os = "windows")]
 	{
 		let Handle = Window.hwnd().ok()?;

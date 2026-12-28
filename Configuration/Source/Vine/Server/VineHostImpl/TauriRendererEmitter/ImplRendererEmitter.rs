@@ -13,7 +13,6 @@
 //!   `Result` is dropped after `LogSkyEmit` has logged and accounted for it.
 
 impl Vine::Host::RendererEmitter::Trait for Struct {
-
 	/// Emits an event on the given Tauri channel with the provided payload.
 	fn Emit(&self, Channel:&str, Payload:Value) {
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(&self.Handle, Channel, Payload);

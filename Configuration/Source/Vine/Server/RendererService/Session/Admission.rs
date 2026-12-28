@@ -25,7 +25,6 @@
 /// Result of trying to admit one request into a renderer session.
 #[derive(Debug)]
 pub enum Outcome {
-
 	/// The request was admitted and owns this cancellation token.
 	Admitted(tokio_util::sync::CancellationToken),
 
@@ -42,7 +41,6 @@ pub enum Outcome {
 /// Bounded per-session admission and cancellation table.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Maximum number of admitted in-flight requests.
 	Capacity:usize,
 
@@ -55,7 +53,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Builds an open session admitting at most `Capacity` requests (minimum
 	/// one).
 	pub fn New(Capacity:usize) -> Self {

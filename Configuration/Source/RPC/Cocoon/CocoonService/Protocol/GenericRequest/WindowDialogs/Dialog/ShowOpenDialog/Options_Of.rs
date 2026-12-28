@@ -5,7 +5,6 @@
 /// Accepts Cocoon's positional shape `[options]`, the legacy wrapper
 /// `{ "options": {...} }` and a bare options object.
 pub(crate) fn Fn(Params:&Value) -> &Value {
-
 	match Params {
 		Value::Array(Items) => {
 			Items

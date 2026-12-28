@@ -4,12 +4,9 @@
 /// directory backup alike, and a missing path is a no-op.
 #[test]
 fn removes_backup_files_and_directories() {
-
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-remove-path-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -48,12 +45,9 @@ fn removes_backup_files_and_directories() {
 /// treats an already-absent path as success.
 #[test]
 fn uninstalls_directory_file_slot_and_missing_path() {
-
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-uninstall-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())

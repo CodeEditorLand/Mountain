@@ -37,7 +37,6 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"remoteTunnel:getTunnelStatus"
 		| "remoteTunnel:initialize"
@@ -89,13 +88,11 @@ mod Test {
 			Route("remoteTunnel:getTunnelStatus", &[])
 				.expect("status arm")
 				.unwrap(),
-
 			json!({ "type": "disconnected" })
 		);
 
 		assert_eq!(
 			Route("remoteTunnel:getMode", &[]).expect("mode arm").unwrap(),
-
 			json!({ "active": false })
 		);
 
@@ -107,7 +104,6 @@ mod Test {
 			Route("remoteTunnel:getTunnelName", &[])
 				.expect("tunnel name arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -115,7 +111,6 @@ mod Test {
 			Route("remoteTunnel:getAccount", &[])
 				.expect("account arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -123,7 +118,6 @@ mod Test {
 			Route("remoteTunnel:getSessionToken", &[])
 				.expect("session token arm")
 				.unwrap(),
-
 			Value::Null
 		);
 

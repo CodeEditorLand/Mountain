@@ -1,7 +1,6 @@
 /// Real-time updates manager
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Updates recorded by the manager.
 	pub Updates:Vec<RealTimeUpdate>,
 
@@ -22,9 +21,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{

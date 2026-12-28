@@ -15,7 +15,6 @@
 
 /// Maps a wire command to its Echo scheduler priority.
 pub fn Fn(Command:&str) -> EchoPriority {
-
 	use std::str::FromStr;
 
 	match Common::IPC::Channel::Enum::from_str(Command) {

@@ -3,7 +3,6 @@
 /// The process-local lifecycle registry.
 #[derive(Default)]
 pub(crate) struct Struct {
-
 	/// Registered providers by handle.
 	pub(crate) Providers:bbtree::unsync::BBTreeMap<u32, Provider>,
 
@@ -17,11 +16,9 @@ pub(crate) struct Struct {
 use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::{
 	InlineList::Struct as InlineList,
 	Kind::Enum as Kind,

@@ -6,7 +6,6 @@ use crate::IPC::WindAdvancedSync::UI::RealTimeUpdate::Struct as RealTimeUpdate;
 
 /// Typed commands accepted by the real-time updates reactor.
 pub enum Command {
-
 	/// Appends `subscriber` to `target`'s subscriber list.
 	SubscribeToUpdates {
 		/// Target name subscribers register under.

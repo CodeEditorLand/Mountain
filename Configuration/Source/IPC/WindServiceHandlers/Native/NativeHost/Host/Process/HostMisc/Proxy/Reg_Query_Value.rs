@@ -7,7 +7,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Name:&str,
 ) -> Option<String> {
-
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 

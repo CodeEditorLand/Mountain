@@ -46,9 +46,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::json;
-
 use Common::IPC::SkyEvent;
 
 use super::{
@@ -68,7 +66,6 @@ use super::{
 /// One coalesced update waiting for the flush timer or an end.
 #[derive(Debug, Clone)]
 struct PendingUpdate {
-
 	/// Latest message reported in the pending window.
 	Message:String,
 
@@ -78,7 +75,6 @@ struct PendingUpdate {
 
 /// One active progress item owned by the actor.
 struct ActiveItem {
-
 	/// Generation minted when this item began.
 	Generation:u64,
 
@@ -103,7 +99,6 @@ struct ActiveItem {
 
 /// Single-owner actor for notification progress state.
 pub struct NotificationProgressActor {
-
 	/// Active items keyed by progress id.
 	Active:BTreeMap<String, ActiveItem>,
 
@@ -130,7 +125,6 @@ pub struct NotificationProgressActor {
 }
 
 impl NotificationProgressActor {
-
 	/// Creates an actor with `Config` (non-duration ceilings clamped to at
 	/// least one) publishing status to `Status`.
 	pub fn new(Settings:Config, Status:Latest<Arc<Status>>) -> Self {
@@ -287,7 +281,6 @@ impl NotificationProgressActor {
 			.iter()
 			.min_by_key(|(_, Item)| Item.StartedSeq)
 			.map(|(ID, _)| ID.clone())
-
 		else {
 			return false;
 		};
@@ -319,7 +312,6 @@ impl NotificationProgressActor {
 }
 
 impl Reactor for NotificationProgressActor {
-
 	type Command = Command;
 
 	type Event = Event;
@@ -382,7 +374,6 @@ impl Reactor for NotificationProgressActor {
 
 				self.Active.insert(
 					ID.clone(),
-
 					ActiveItem {
 						Generation,
 

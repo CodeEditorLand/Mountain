@@ -22,7 +22,6 @@ pub use Hosted::Execution::Capacity::{Background, Interactive, Normal};
 
 /// Returns the compiled default permit count for `Lane`.
 pub fn Base(Lane:Lane) -> usize {
-
 	Hosted::Execution::Capacity::Base(Lane.Class())
 }
 

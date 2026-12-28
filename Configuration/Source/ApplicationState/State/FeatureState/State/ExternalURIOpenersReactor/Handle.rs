@@ -38,7 +38,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// directly.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the opener mirror.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -52,7 +51,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty opener mirror.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -99,7 +97,6 @@ impl Handle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		self.Read(|Map| {
 			Map.ExternalURIOpeners
@@ -120,12 +117,10 @@ impl Handle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		self.Read(|Map| {
 			for (Scheme, Registration) in
 				Map.ExternalURIOpeners.range::<Q, _>(range)
-
 			{
 				if let ControlFlow::Break(Value) = f(Scheme, Registration) {
 					return Some(Value);
@@ -141,7 +136,6 @@ impl Handle {
 	pub fn contains_key<Q>(&self, key:&Q) -> bool
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		self.Read(|Map| Map.ExternalURIOpeners.contains_key(key))
 	}
@@ -213,7 +207,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"url",
-
 				"warn: [ExternalURIOpeners] opener mirror reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -237,12 +230,9 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						ExternalURIOpenersReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

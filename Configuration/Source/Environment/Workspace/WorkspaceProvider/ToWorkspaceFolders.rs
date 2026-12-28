@@ -37,7 +37,6 @@ pub fn Fn(
 
 	WorkspaceConfigFile:&Url,
 ) -> Vec<Folder::Struct> {
-
 	let RelativeTo = Dirname(WorkspaceConfigFile);
 
 	let mut Result:Vec<Folder::Struct> = Vec::new();
@@ -108,7 +107,6 @@ pub fn Fn(
 /// Returns the index just past a `/X:` Windows drive prefix on a `file` URI
 /// path, when the prefix is the whole path or is followed by `/`.
 fn WindowsDriveEnd(Path:&str) -> Option<usize> {
-
 	let End = Hosted::Path::Drive_End::Fn(Path)?;
 
 	let Bytes = Path.as_bytes();
@@ -119,7 +117,6 @@ fn WindowsDriveEnd(Path:&str) -> Option<usize> {
 /// Mirrors `extUri.dirname`: the parent URI of `URI`, preserving scheme,
 /// authority, query and fragment.
 fn Dirname(URI:&Url) -> Url {
-
 	let Path = URI.path();
 
 	if Path.is_empty() {
@@ -151,11 +148,8 @@ fn Dirname(URI:&Url) -> Url {
 			let Directory = PosixDirname(Path);
 
 			if !URI.authority().is_empty()
-
 				&& !Directory.is_empty()
-
 				&& !Directory.starts_with('/')
-
 			{
 				"/".to_string()
 			} else {
@@ -169,7 +163,6 @@ fn Dirname(URI:&Url) -> Url {
 
 /// POSIX `dirname` over a URL path.
 fn PosixDirname(Path:&str) -> String {
-
 	let Trimmed = Path.trim_end_matches('/');
 
 	if Trimmed.is_empty() {
@@ -188,7 +181,6 @@ fn PosixDirname(Path:&str) -> String {
 /// Mirrors `extUri.resolvePath`: resolves `Path` against `Base`, preserving
 /// the base scheme, authority, query and fragment.
 fn ResolvePath(Base:&Url, Path:&str) -> Url {
-
 	let mut Result = Base.clone();
 
 	if Base.scheme() == "file" {
@@ -204,7 +196,6 @@ fn ResolvePath(Base:&Url, Path:&str) -> Url {
 
 /// Resolves a configured `path` for a `file` base URL path.
 fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
-
 	let Configured = Hosted::Path::Slash::Fn(Configured);
 
 	if let Some(DriveEnd) = WindowsDriveEnd(BasePath) {
@@ -222,7 +213,6 @@ fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
 
 		if Bytes.len() >= 2
 			&& Bytes[0].is_ascii_alphabetic()
-
 			&& Bytes[1] == b':'
 		{
 			if Bytes.len() == 2 || Bytes[2] == b'/' {
@@ -230,12 +220,9 @@ fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
 
 				return PosixResolve(
 					"/",
-
 					&format!(
 						"/{}:{}",
-
 						(Bytes[0] as char).to_ascii_lowercase(),
-
 						if Tail.is_empty() { "/" } else { Tail }
 					),
 				);
@@ -255,17 +242,14 @@ fn ResolveFilePath(BasePath:&str, Configured:&str) -> String {
 /// Mirrors `extpath.toPosixPath`: converts a Windows path into a POSIX path
 /// and roots drive-letter paths.
 fn ToPosixPath(Path:&str) -> String {
-
 	let mut Path = Hosted::Path::Slash::Fn(Path);
 
 	let Bytes = Path.as_bytes();
 
 	if Bytes.len() >= 2
 		&& Bytes[0].is_ascii_alphabetic()
-
 		&& Bytes[1] == b':'
 		&& (Bytes.len() == 2 || Bytes[2] == b'/')
-
 	{
 		Path.insert(0, '/');
 	}
@@ -275,7 +259,6 @@ fn ToPosixPath(Path:&str) -> String {
 
 /// POSIX `resolve` over URL paths, returning an absolute normalized path.
 fn PosixResolve(Base:&str, Path:&str) -> String {
-
 	let Combined = if Path.starts_with('/') {
 		Path.to_string()
 	} else {
@@ -303,7 +286,6 @@ fn PosixResolve(Base:&str, Path:&str) -> String {
 	if Bytes.len() == 3
 		&& Bytes[0] == b'/'
 		&& Bytes[1].is_ascii_alphabetic()
-
 		&& Bytes[2] == b':'
 	{
 		format!("{Normalized}/")
@@ -315,7 +297,6 @@ fn PosixResolve(Base:&str, Path:&str) -> String {
 /// Parses a raw URI folder string and ensures its path starts with `/`, as
 /// `toWorkspaceFolders` does before deduplicating.
 fn ParseAbsoluteURI(Text:&str) -> Option<Url> {
-
 	let mut URI = Url::parse(Text).ok()?;
 
 	if !URI.path().starts_with('/') {
@@ -326,13 +307,9 @@ fn ParseAbsoluteURI(Text:&str) -> Option<Url> {
 		if URI.path() != NewPath {
 			let Rebuilt = Hosted::URL::Build_Reference::Fn(
 				URI.scheme(),
-
 				"",
-
 				&NewPath,
-
 				URI.query().unwrap_or(""),
-
 				URI.fragment().unwrap_or(""),
 			);
 
@@ -345,14 +322,12 @@ fn ParseAbsoluteURI(Text:&str) -> Option<Url> {
 
 /// Mirrors `extUriBiasedIgnorePathCase.ignorePathCasing`.
 fn IgnorePathCasing(URI:&Url) -> bool {
-
 	if URI.scheme() == "file" { Hosted::Path::Ignore_Case::Const } else { true }
 }
 
 /// Mirrors `extUri.getComparisonKey(uri)` for the biased-ignore-path-case
 /// policy used by the VS Code tests.
 fn ComparisonKey(URI:&Url) -> String {
-
 	let mut Key = URI.clone();
 
 	if IgnorePathCasing(URI) {
@@ -365,7 +340,6 @@ fn ComparisonKey(URI:&Url) -> String {
 /// Mirrors `extUri.basenameOrAuthority`: the decoded last path segment, or the
 /// authority when that segment is empty.
 fn BasenameOrAuthority(URI:&Url) -> String {
-
 	let Decoded =
 		crate::VSCode::base::common::uri::URI::percentDecode::Fn(URI.path());
 
@@ -386,5 +360,4 @@ mod Test;
 use std::collections::HashSet;
 
 use serde_json::Value;
-
 use url::Url;

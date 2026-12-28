@@ -3,7 +3,6 @@
 /// A single registered dynamic keybinding entry.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Command identifier (e.g. "workbench.action.files.save").
 	#[serde(rename = "CommandID", alias = "CommandId")]
 	pub CommandID:String,
@@ -27,7 +26,6 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
-
 use serde::{Deserialize, Serialize};
 
 use crate::dev_log;

@@ -3,7 +3,6 @@
 /// How a command participates in cooperative cancellation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
-
 	/// One-shot work that is never cancelled cooperatively.
 	None,
 

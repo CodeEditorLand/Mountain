@@ -68,7 +68,6 @@ pub fn Fn(
 
 	SignatureArchivePath:&Path,
 ) -> Result<SignatureReport::Struct, InstallError::Enum> {
-
 	if !VSIXPath.exists() {
 		return Err(InstallError::Enum::SourceMissing(VSIXPath.to_path_buf()));
 	}
@@ -83,14 +82,12 @@ pub fn Fn(
 		ZipArchive::new(File::open(SignatureArchivePath).map_err(|Error| {
 			InstallError::Enum::SignatureArchiveInvalid(format!(
 				"{}: {Error}",
-
 				SignatureArchivePath.display()
 			))
 		})?)
 		.map_err(|Error| {
 			InstallError::Enum::SignatureArchiveInvalid(format!(
 				"{} is not a readable zip: {Error}",
-
 				SignatureArchivePath.display()
 			))
 		})?;
@@ -98,9 +95,7 @@ pub fn Fn(
 	if Archive.len() > MAX_SIGNATURE_ARCHIVE_ENTRIES {
 		return Err(InstallError::Enum::SignatureArchiveInvalid(format!(
 			"{} has {} entries (limit {MAX_SIGNATURE_ARCHIVE_ENTRIES})",
-
 			SignatureArchivePath.display(),
-
 			Archive.len()
 		)));
 	}
@@ -111,7 +106,6 @@ pub fn Fn(
 		let Entry = Archive.by_name(MANIFEST_ENTRY).map_err(|Error| {
 			InstallError::Enum::SignatureManifestMissing(format!(
 				"{}: {MANIFEST_ENTRY} is missing: {Error}",
-
 				SignatureArchivePath.display()
 			))
 		})?;
@@ -119,7 +113,6 @@ pub fn Fn(
 		if Entry.size() > MAX_MANIFEST_BYTES {
 			return Err(InstallError::Enum::SignatureManifestInvalid(format!(
 				"{MANIFEST_ENTRY} is {} bytes (limit {MAX_MANIFEST_BYTES})",
-
 				Entry.size()
 			)));
 		}
@@ -146,7 +139,6 @@ pub fn Fn(
 		let Entry = Archive.by_name(SIGNATURE_ENTRY).map_err(|Error| {
 			InstallError::Enum::SignatureMissing(format!(
 				"{}: {SIGNATURE_ENTRY} is missing: {Error}",
-
 				SignatureArchivePath.display()
 			))
 		})?;
@@ -154,7 +146,6 @@ pub fn Fn(
 		if Entry.size() > MAX_SIGNATURE_BYTES {
 			return Err(InstallError::Enum::SignatureInvalid(format!(
 				"{SIGNATURE_ENTRY} is {} bytes (limit {MAX_SIGNATURE_BYTES})",
-
 				Entry.size()
 			)));
 		}
@@ -184,7 +175,6 @@ pub fn Fn(
 	let PackageBytes = fs::read(VSIXPath).map_err(|Error| {
 		InstallError::Enum::ArchiveRead(format!(
 			"{}: {Error}",
-
 			VSIXPath.display()
 		))
 	})?;

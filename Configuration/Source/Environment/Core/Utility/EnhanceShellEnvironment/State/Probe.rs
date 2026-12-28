@@ -5,7 +5,6 @@
 /// init, log-sink open, `.env.Land` probing); [`Probe::Finish`] joins it
 /// with a bounded deadline and merges the result into `std::env`.
 pub struct Struct {
-
 	/// Spawned interactive shell process.
 	pub(crate) Child:std::process::Child,
 

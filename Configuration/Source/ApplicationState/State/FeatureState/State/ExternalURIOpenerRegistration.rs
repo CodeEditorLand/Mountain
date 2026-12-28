@@ -3,7 +3,6 @@
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
 	pub Scheme:String,
 
@@ -20,7 +19,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use crate::{

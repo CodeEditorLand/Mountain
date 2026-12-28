@@ -37,7 +37,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::WorkspaceTrust` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::WorkspaceTrust";
 
 	#[cfg(feature = "ReactorWorkspaceState")]
@@ -56,7 +55,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let State = "VSCode::WorkspaceTrust::State";
@@ -69,11 +67,8 @@ pub fn Fn() -> Suite {
 		// value.
 		Checks.push(Verify(
 			"fresh-workspace-is-untrusted",
-
 			State,
-
 			Family,
-
 			|| {
 				assert!(!WorkspaceState::default().GetTrustStatus());
 			},
@@ -84,11 +79,8 @@ pub fn Fn() -> Suite {
 		// true)`). Granting trust makes the workspace report trusted.
 		Checks.push(Verify(
 			"grant-trust-sets-status-true",
-
 			State,
-
 			Family,
-
 			|| {
 				let Workspace = WorkspaceState::default();
 
@@ -105,11 +97,8 @@ pub fn Fn() -> Suite {
 		// false)`). Revoking trust makes the workspace report untrusted.
 		Checks.push(Verify(
 			"revoke-trust-sets-status-false",
-
 			State,
-
 			Family,
-
 			|| {
 				let Workspace = WorkspaceState::default();
 
@@ -133,11 +122,8 @@ pub fn Fn() -> Suite {
 		// the status unchanged.
 		Checks.push(Verify(
 			"repeated-trust-writes-are-idempotent",
-
 			State,
-
 			Family,
-
 			|| {
 				let Workspace = WorkspaceState::default();
 
@@ -164,11 +150,8 @@ pub fn Fn() -> Suite {
 		// trust flag in both directions.
 		Checks.push(Verify(
 			"clones-observe-same-trust-flag",
-
 			State,
-
 			Family,
-
 			|| {
 				let Workspace = WorkspaceState::default();
 
@@ -194,19 +177,14 @@ pub fn Fn() -> Suite {
 		// those fields untouched.
 		Checks.push(Verify(
 			"unrelated-workspace-writes-leave-trust-unchanged",
-
 			"VSCode::WorkspaceTrust::Independence",
-
 			Family,
-
 			|| {
 				let Workspace = WorkspaceState::default();
 
 				let Folder = WorkSpaceFolderStateDTO::New(
 					Url::parse("file:///work/main").expect("folder URI"),
-
 					"main".to_string(),
-
 					0,
 				)
 				.expect("folder DTO");
@@ -237,19 +215,16 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Workspace.GetWorkSpaceFolders(),
-
 						vec![Folder.clone()]
 					);
 
 					assert_eq!(
 						Workspace.GetConfigurationPath(),
-
 						Some(Configuration.clone())
 					);
 
 					assert_eq!(
 						Workspace.GetActiveDocumentURI(),
-
 						Some(Document.clone())
 					);
 
@@ -263,13 +238,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Workspace.GetConfigurationPath(),
-
 						Some(Configuration)
 					);
 
 					assert_eq!(
 						Workspace.GetActiveDocumentURI(),
-
 						Some(Document)
 					);
 
@@ -285,16 +258,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::WorkspaceTrust",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::WorkspaceTrust/feature-off",
-
 				"VSCode::WorkspaceTrust::State",
-
 				Family,
-
 				"ReactorWorkspaceState not compiled: no workspace-state reactor is available to exercise",
 			)],
 		)

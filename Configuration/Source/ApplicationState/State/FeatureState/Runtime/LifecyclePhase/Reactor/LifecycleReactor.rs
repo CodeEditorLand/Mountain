@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use tokio::sync::Notify;
 
 use super::{Command::Command, Snapshot::Snapshot, Transition::Transition};
-
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::Type as Phase,
 	dev_log,
@@ -24,7 +22,6 @@ use crate::{
 /// waiters and only then replies. Lower or equal phases are ignored and never
 /// publish, notify or reply with a transition.
 pub struct LifecycleReactor {
-
 	/// Current phase owned by this actor.
 	State:Phase,
 
@@ -36,7 +33,6 @@ pub struct LifecycleReactor {
 }
 
 impl LifecycleReactor {
-
 	/// Creates a reactor seeded from `Initial`, publishing snapshots to
 	/// `Snapshot` and waking `Notify` on every actual forward transition.
 	pub fn new(
@@ -62,11 +58,8 @@ impl LifecycleReactor {
 
 		dev_log!(
 			"lifecycle",
-
 			"[LifecyclePhaseState] Phase advanced: {} → {}",
-
 			Previous,
-
 			NewPhase
 		);
 
@@ -82,7 +75,6 @@ impl LifecycleReactor {
 }
 
 impl Reactor for LifecycleReactor {
-
 	type Command = Command;
 
 	type Event = ();

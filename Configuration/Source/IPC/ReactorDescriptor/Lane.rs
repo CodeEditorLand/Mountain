@@ -14,7 +14,6 @@
 /// The scheduling lanes a command descriptor can declare.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
-
 	/// Direct user action.
 	High,
 

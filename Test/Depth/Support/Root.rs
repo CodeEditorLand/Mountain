@@ -6,7 +6,6 @@ pub fn Fn() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

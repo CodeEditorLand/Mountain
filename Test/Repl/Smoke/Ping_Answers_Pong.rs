@@ -9,7 +9,6 @@
 
 #[test]
 fn Fn() {
-
 	let Some(mut Repl) = Connect() else {
 		return;
 	};
@@ -18,7 +17,6 @@ fn Fn() {
 
 	assert_eq!(
 		Reply, "ok pong",
-
 		"`ping` must reply exactly `ok pong`, got {Reply:?}"
 	);
 }

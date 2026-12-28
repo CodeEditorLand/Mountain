@@ -26,7 +26,6 @@ use super::{super::Canonical::Canonical, Support};
 
 #[test]
 fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
-
 	let First = Canonical::Build();
 
 	let Second = Canonical::Build();
@@ -55,7 +54,6 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 
 	assert_eq!(
 		Some(Canonical::find(&Example).expect("example API descriptor")),
-
 		Current.find(&Example)
 	);
 
@@ -64,7 +62,6 @@ fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 
 #[test]
 fn IDs_Are_Sorted_Unique_And_Findable() {
-
 	let Current = Canonical::Current();
 
 	let IDs:Vec<&str> =
@@ -81,9 +78,7 @@ fn IDs_Are_Sorted_Unique_And_Findable() {
 	for Window in IDs.windows(2) {
 		assert!(
 			Window[0] < Window[1],
-
 			"ids not strictly ascending: {:?}",
-
 			Window
 		);
 	}
@@ -99,7 +94,6 @@ fn IDs_Are_Sorted_Unique_And_Findable() {
 
 #[test]
 fn Summary_Agrees_With_Descriptors_And_Facts() {
-
 	let Current = Canonical::Current();
 
 	let Summary = Current.summary();
@@ -130,19 +124,16 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.by_plane.iter().map(|(_, Count)| *Count).sum::<usize>(),
-
 		Summary.total
 	);
 
 	assert_eq!(
 		Summary.by_mechanism.iter().map(|(_, Count)| *Count).sum::<usize>(),
-
 		Summary.total
 	);
 
 	assert_eq!(
 		Summary.with_signature,
-
 		Current
 			.iter()
 			.filter(|Descriptor| Descriptor.signature.is_some())
@@ -151,7 +142,6 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.without_signature,
-
 		Current
 			.iter()
 			.filter(|Descriptor| Descriptor.signature.is_none())
@@ -160,13 +150,11 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.with_signature + Summary.without_signature,
-
 		Summary.total
 	);
 
 	assert_eq!(
 		Summary.events,
-
 		Current
 			.iter()
 			.filter(|Descriptor| Descriptor.contract.kind == Kind::Event)
@@ -177,7 +165,6 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.thenables,
-
 		Current
 			.iter()
 			.filter(|Descriptor| {
@@ -190,7 +177,6 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.descriptors_with_capability,
-
 		Current
 			.iter()
 			.filter(|Descriptor| Descriptor.capability.is_some())
@@ -199,7 +185,6 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 	assert_eq!(
 		Summary.descriptors_with_capability,
-
 		Support::Expected_Capability_Count()
 	);
 
@@ -216,7 +201,6 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 
 		assert_eq!(
 			Filtered,
-
 			Current
 				.iter()
 				.filter(|Descriptor| Descriptor.namespace == *Namespace)
@@ -244,7 +228,6 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 			Mechanism::ExtHostRPC => {
 				assert!(matches!(
 					Descriptor.plane,
-
 					Plane::ExtHostRPC | Plane::RendererMain | Plane::Unknown
 				))
 			},

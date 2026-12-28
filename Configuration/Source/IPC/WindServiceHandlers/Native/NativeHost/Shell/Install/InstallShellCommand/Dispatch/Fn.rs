@@ -13,7 +13,6 @@
 /// write fails for a non-permission reason, the macOS elevation attempt fails,
 /// or the Windows user `Path` update fails.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
 	let ExePath = std::env::current_exe().map_err(|E| {
 		format!("installShellCommand: cannot get exe path: {E}")
 	})?;
@@ -36,11 +35,8 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"shell-cmd",
-
 		"installShellCommand: {} → {}",
-
 		Target.display(),
-
 		ExePath.display()
 	);
 
@@ -49,7 +45,6 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		std::fs::create_dir_all(Parent).map_err(|E| {
 			format!(
 				"installShellCommand: cannot create {}: {E}",
-
 				Parent.display()
 			)
 		})?;
@@ -103,7 +98,6 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					if Installed {
 						dev_log!(
 							"shell-cmd",
-
 							"installShellCommand: wrapper written (elevated)"
 						);
 

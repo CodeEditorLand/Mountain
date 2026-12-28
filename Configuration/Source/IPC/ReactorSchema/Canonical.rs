@@ -34,7 +34,6 @@ use super::Provenance::Provenance as ProvenanceMap;
 
 /// Schema and routing provenance compiled together once per process.
 struct Compiled {
-
 	/// Canonical descriptors sorted by id.
 	schema:Schema,
 
@@ -47,7 +46,6 @@ struct Compiled {
 pub struct Canonical;
 
 impl Canonical {
-
 	/// Compile the canonical schema and routing provenance in one pass over
 	/// every compiled fact source.
 	fn Compile() -> (Schema, ProvenanceMap) {

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMementoKeysForTarget: GetWorkSpaceMementoKeysForTarget
 
 impl Struct {
-
 	/// Returns the keys present in workspace memento storage whose recorded
 	/// storage target is `target`, ascending.
 	pub fn GetWorkSpaceMementoKeysForTarget(

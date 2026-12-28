@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Server = Lookup::Preset::Fn("Server").expect("server");
 
 	assert!(Route::Branch::Predicate::Server_Branch::Fn(&Server));

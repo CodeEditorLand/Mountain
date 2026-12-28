@@ -1,5 +1,4 @@
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			connection_attempts:0,

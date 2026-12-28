@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
-
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::Dispatch;
@@ -14,11 +12,8 @@ fn Fn() {
 
 		let (A, B, C, D) = tokio::join!(
 			Dispatch::Try::Fn(Wire::Configuration_On_Did_Change, &[]),
-
 			Dispatch::Try::Fn(Wire::Storage_Close, &[]),
-
 			Dispatch::Try::Fn(Wire::Search_On_Did_Change_Result, &[]),
-
 			Dispatch::Try::Fn(Wire::Storage_Log_Storage, &LogArgs),
 		);
 

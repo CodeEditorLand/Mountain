@@ -16,7 +16,6 @@ use super::IDCounterCommand::Command;
 /// the default `AtomicU64::fetch_add`, publishes the new value as an immutable
 /// snapshot, then replies.
 pub struct IDCounterReactor {
-
 	/// Current counter value owned by this actor.
 	Value:u64,
 
@@ -25,7 +24,6 @@ pub struct IDCounterReactor {
 }
 
 impl IDCounterReactor {
-
 	/// Creates a reactor starting at `*Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<u64>, Snapshot:Latest<Arc<u64>>) -> Self {
@@ -37,7 +35,6 @@ impl IDCounterReactor {
 }
 
 impl Reactor for IDCounterReactor {
-
 	type Command = Command;
 
 	type Event = ();

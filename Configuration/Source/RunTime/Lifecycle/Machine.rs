@@ -30,7 +30,6 @@ pub const HISTORY_CAPACITY:usize = 64;
 
 /// Pure ordered reload/restart lifecycle state machine.
 pub struct Machine {
-
 	/// Flow owned by this machine.
 	Flow:Flow,
 
@@ -54,7 +53,6 @@ pub struct Machine {
 }
 
 impl Machine {
-
 	/// Creates an idle machine for `Flow` at generation `0`.
 	pub fn New(Flow:Flow) -> Self {
 		Self {

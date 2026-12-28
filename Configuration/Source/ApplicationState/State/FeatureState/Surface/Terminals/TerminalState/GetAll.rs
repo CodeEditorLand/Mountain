@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::GetAll: GetAll
 
 impl Struct {
-
 	/// Gets all active terminals.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetAll(&self) -> HashMap<u64, TerminalStateDTO> {
@@ -35,7 +34,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

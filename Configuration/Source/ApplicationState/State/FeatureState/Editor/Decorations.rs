@@ -55,9 +55,7 @@ pub mod DecorationsState;
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::Value;
 
 use crate::dev_log;

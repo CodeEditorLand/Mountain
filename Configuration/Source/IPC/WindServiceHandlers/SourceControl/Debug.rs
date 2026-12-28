@@ -96,13 +96,11 @@ mod Test {
 			FileURI.as_str().is_some_and(|Text| {
 				Text.starts_with("file://") && Text.contains("main.ts")
 			}),
-
 			"file source resolves: {FileURI}"
 		);
 
 		assert_eq!(
 			SourceURI(&json!({ "sourceReference": 3 }), "session-a"),
-
 			json!("debug:sourceReference?sourceReference=3&session=session-a")
 		);
 

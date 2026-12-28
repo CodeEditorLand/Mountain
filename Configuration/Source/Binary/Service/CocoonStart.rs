@@ -23,12 +23,10 @@ pub async fn Fn(
 
 	Environment:&std::sync::Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-
 	match InitializeCocoon(ApplicationHandle, Environment).await {
 		Ok(()) => {
 			dev_log!(
 				"cocoon",
-
 				"[Cocoon] [Start] Cocoon sidecar started successfully."
 			);
 
@@ -38,9 +36,7 @@ pub async fn Fn(
 		Err(e) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [Cocoon] [Start] Cocoon unavailable (degraded mode): {}",
-
 				e
 			);
 

@@ -2,7 +2,6 @@
 
 /// Returns the refusal for one malformed claim table.
 pub(crate) fn Fn(Source:&str) -> String {
-
 	let File = syn::parse_file(Source).expect("the fixture must parse");
 
 	match Claims::Fn::Fn(&File) {

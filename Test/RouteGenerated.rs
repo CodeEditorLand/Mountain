@@ -11,9 +11,9 @@
 //!   and dimensions and validates; every generated profile name exists in
 //!   `Common::Domain::Route::Profiles::Const`.
 //! - `Generated_Overlay_Rows_Match_Mountain_OVERLAYS`: every Water-emitted
-//!   `Kind: "Overlay"` row exists in `Common::Domain::Route::Overlays::Const`; `Route:
-//!   "Unchanged"` rows imply `None` (tier-only), mapped rows imply the same
-//!   preset and dimensions.
+//!   `Kind: "Overlay"` row exists in `Common::Domain::Route::Overlays::Const`;
+//!   `Route: "Unchanged"` rows imply `None` (tier-only), mapped rows imply the
+//!   same preset and dimensions.
 //! - `Derived_Profile_Table_Equals_Generated_Route_Rows`: the profile -> preset
 //!   table derived from the generated `Kind: "Profile"` rows equals
 //!   `Common::Domain::Route::Profiles::Const` exactly (39 rows).

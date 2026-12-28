@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::SetAll: SetAll
 
 impl Struct {
-
 	/// Sets all scanned extensions.
 	///
 	/// Default mode only: removes every existing key one at a time, then
@@ -38,9 +37,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
-
 			Count
 		);
 	}
@@ -67,9 +64,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
-
 			Count
 		);
 	}

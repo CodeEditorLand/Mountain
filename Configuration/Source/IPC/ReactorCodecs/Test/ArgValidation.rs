@@ -15,14 +15,12 @@
 //!   suites.
 
 use Reactor::{Codec::Shape, Schema::ReturnKind};
-
 use serde_json::{Map, Value, json};
 
 use super::super::{CallCodec, MethodCodec, ParamCodec};
 
 /// Build one parameter codec.
 fn Param(Name:&str, Shape:Shape, Optional:bool, Rest:bool) -> ParamCodec {
-
 	ParamCodec {
 		name:Name.to_string(),
 
@@ -36,7 +34,6 @@ fn Param(Name:&str, Shape:Shape, Optional:bool, Rest:bool) -> ParamCodec {
 
 /// Build a synthetic method codec.
 fn Make_Method(Params:Vec<ParamCodec>, Returns:Shape) -> MethodCodec {
-
 	MethodCodec {
 		id:"test.call".to_string(),
 
@@ -50,28 +47,22 @@ fn Make_Method(Params:Vec<ParamCodec>, Returns:Shape) -> MethodCodec {
 
 /// Build a JSON object map from a value.
 fn Map_Of(Value:Value) -> Map<String, Value> {
-
 	Value.as_object().cloned().expect("object literal")
 }
 
 /// A path from string segments.
 fn Path(Segments:&[&str]) -> Vec<String> {
-
 	Segments.iter().map(|Segment| Segment.to_string()).collect()
 }
 
 #[test]
 fn Validate_Args_Required_Optional_And_Rest() {
-
 	let Method = Make_Method(
 		vec![
 			Param("a", Shape::String, false, false),
-
 			Param("b", Shape::Number, true, false),
-
 			Param("rest", Shape::Array(Box::new(Shape::String)), false, true),
 		],
-
 		Shape::Any,
 	);
 
@@ -109,7 +100,6 @@ fn Validate_Args_Required_Optional_And_Rest() {
 
 	assert_eq!(
 		Error.to_string(),
-
 		"at args: expected at least 1 argument, got 0 arguments: missing required argument \"a\""
 	);
 
@@ -145,7 +135,6 @@ fn Validate_Args_Required_Optional_And_Rest() {
 	// A non-array rest type validates each remaining value against the shape.
 	let Scalar_Rest = Make_Method(
 		vec![Param("rest", Shape::Number, false, true)],
-
 		Shape::Any,
 	);
 
@@ -163,14 +152,11 @@ fn Validate_Args_Required_Optional_And_Rest() {
 
 #[test]
 fn Validate_Args_Arity_Errors() {
-
 	let Fixed = Make_Method(
 		vec![
 			Param("a", Shape::String, false, false),
-
 			Param("b", Shape::Number, false, false),
 		],
-
 		Shape::Any,
 	);
 
@@ -209,7 +195,6 @@ fn Validate_Args_Arity_Errors() {
 
 	assert_eq!(
 		Error.to_string(),
-
 		"at args: expected at most 2 arguments, got 3 arguments: too many arguments: expected at most 2, got 3"
 	);
 
@@ -232,10 +217,8 @@ fn Validate_Args_Arity_Errors() {
 	let Optional = Make_Method(
 		vec![
 			Param("a", Shape::String, true, false),
-
 			Param("b", Shape::Number, true, false),
 		],
-
 		Shape::Any,
 	);
 
@@ -257,10 +240,8 @@ fn Validate_Args_Arity_Errors() {
 	let Trailing_Required = Make_Method(
 		vec![
 			Param("a", Shape::String, true, false),
-
 			Param("b", Shape::Number, false, false),
 		],
-
 		Shape::Any,
 	);
 
@@ -270,7 +251,6 @@ fn Validate_Args_Arity_Errors() {
 
 	assert_eq!(
 		Trailing_Required.Validate_Args(&[]).unwrap_err().message,
-
 		"missing required argument \"b\""
 	);
 
@@ -287,16 +267,12 @@ fn Validate_Args_Arity_Errors() {
 
 #[test]
 fn Validate_Named_Args_And_Result() {
-
 	let Method = Make_Method(
 		vec![
 			Param("a", Shape::String, false, false),
-
 			Param("b", Shape::Number, true, false),
-
 			Param("rest", Shape::Array(Box::new(Shape::String)), false, true),
 		],
-
 		Shape::Parse("{ ok: boolean; count?: number }"),
 	);
 
@@ -392,7 +368,6 @@ fn Validate_Named_Args_And_Result() {
 
 	assert_eq!(
 		Method.Validate_Result(&json!([])).unwrap_err().path,
-
 		Vec::<String>::new()
 	);
 
@@ -415,36 +390,24 @@ fn Validate_Named_Args_And_Result() {
 
 #[test]
 fn Opaque_Parameters_Accept_Any_Value() {
-
 	let Method = Make_Method(
 		vec![
 			Param("any", Shape::Any, false, false),
-
 			Param("unknown", Shape::Unknown, false, false),
-
 			Param("uri", Shape::UnknownNamed("URI".to_string()), false, false),
-
 			Param(
 				"thenable",
-
 				Shape::Thenable(Box::new(Shape::String)),
-
 				false,
-
 				false,
 			),
-
 			Param(
 				"callback",
-
 				Shape::Function(vec![Shape::String], Box::new(Shape::Void)),
-
 				false,
-
 				false,
 			),
 		],
-
 		Shape::Unknown,
 	);
 
@@ -455,17 +418,12 @@ fn Opaque_Parameters_Accept_Any_Value() {
 			Method
 				.Validate_Args(&vec![
 					Value.clone(),
-
 					Value.clone(),
-
 					Value.clone(),
-
 					Value.clone(),
-
 					Value.clone(),
 				])
 				.is_ok(),
-
 			"value: {Value}"
 		);
 	}

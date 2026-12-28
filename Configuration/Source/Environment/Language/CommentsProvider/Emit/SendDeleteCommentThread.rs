@@ -25,7 +25,6 @@ pub async fn Fn(
 
 	ThreadHandle:u32,
 ) -> Result<(), String> {
-
 	let Some(_RunTime) = RuntimeOf::Fn(Environment) else {
 		return Err(
 			"ApplicationRunTime is not managed; cannot reach ExtHostComments"
@@ -35,9 +34,7 @@ pub async fn Fn(
 
 	crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostComments$deleteCommentThread".to_string(),
-
 		json!([ControllerHandle, ThreadHandle]),
 	)
 	.await

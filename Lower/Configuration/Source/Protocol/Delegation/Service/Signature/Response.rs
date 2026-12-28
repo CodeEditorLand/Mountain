@@ -5,7 +5,6 @@
 /// The declared type is `Result<Response<X>, Status>`, so the name wanted is
 /// the type `Response` carries.
 pub(crate) fn Fn(Signature:&syn::Signature) -> Option<String> {
-
 	let syn::ReturnType::Type(_, Type) = &Signature.output else {
 		return None;
 	};

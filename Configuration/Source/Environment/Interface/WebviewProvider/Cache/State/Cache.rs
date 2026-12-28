@@ -2,7 +2,6 @@
 
 /// Returns the process-wide cache map.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Entry>> {
-
 	static Store:OnceLock<Mutex<BBTreeMap<String, Entry>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(BBTreeMap::new()))
@@ -25,5 +24,4 @@ use super::{
 	CacheCapacity::Const as CacheCapacity,
 	Entry::Struct as Entry,
 };
-
 use self::Fn as Cache;

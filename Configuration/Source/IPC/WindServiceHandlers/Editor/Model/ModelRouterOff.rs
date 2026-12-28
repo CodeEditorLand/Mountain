@@ -31,7 +31,6 @@ pub(crate) async fn route(
 
 	_Arguments:Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		Store::Foundation::Vocabulary::IPC::Text_File_Read
 		| Store::Foundation::Vocabulary::IPC::Text_File_Write

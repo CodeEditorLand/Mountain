@@ -9,12 +9,9 @@ pub(crate) async fn Fn(
 
 	value:String,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"output",
-
 		"[OutputProvider] Appending to channel: '{}'",
-
 		channel_identifier
 	);
 
@@ -36,22 +33,16 @@ pub(crate) async fn Fn(
 	#[cfg(not(feature = "ReactorOutput"))]
 	let Result = AppendToChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
-
 		&channel_identifier,
-
 		&value,
-
 		Emit,
 	);
 
 	#[cfg(feature = "ReactorOutput")]
 	let Result = AppendToChannel_With(
 		&env.ApplicationState.Feature.OutputChannels.OutputChannels,
-
 		&channel_identifier,
-
 		&value,
-
 		Emit,
 	)
 	.await;
@@ -62,11 +53,8 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -74,5 +62,4 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Operations::AppendToChannel_With::Fn as AppendToChannel_With;

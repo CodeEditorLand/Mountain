@@ -5,7 +5,6 @@
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Struct {
-
 	/// Matching line text, trimmed of its newline and capped at 512 bytes.
 	pub(crate) preview:String,
 
@@ -43,17 +42,11 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -62,13 +55,9 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::{
@@ -76,5 +65,4 @@ use super::{
 	CaptureGroup::Struct as CaptureGroup,
 	ColumnRange::Struct as ColumnRange,
 };
-
 use crate::dev_log;

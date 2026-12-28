@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let (Declared, Default) = Features();
 
 	let Counts = Cfg_Features();
@@ -10,25 +9,19 @@ fn Fn() {
 	for Feature in ROUTE_FEATURES {
 		assert!(
 			Declared.contains(*Feature),
-
 			"route feature {} is not declared",
-
 			Feature
 		);
 
 		assert!(
 			!Default.contains(*Feature),
-
 			"route feature {} is emitted by the build script, not `default`",
-
 			Feature
 		);
 
 		assert!(
 			Counts.get(*Feature).copied().unwrap_or(0) > 0,
-
 			"route feature {} gates no cfg site",
-
 			Feature
 		);
 	}
@@ -41,14 +34,12 @@ fn Fn() {
 
 	assert!(
 		Build.contains("Emit_Route_Features"),
-
 		"the build script must emit the Route* cfg features"
 	);
 
 	for Feature in ROUTE_FEATURES {
 		assert!(
 			Build.contains(&format!("\"{Feature}\"")),
-
 			"the build script must know the route feature {Feature}"
 		);
 	}

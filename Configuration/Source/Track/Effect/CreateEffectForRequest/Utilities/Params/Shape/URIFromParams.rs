@@ -3,7 +3,6 @@
 /// Extracts a URI parameter that may arrive as `[uri]`, `{uri: ...}`, or
 /// bare; returns the input when no `uri` key is present.
 pub fn Fn(p:&Value) -> Value {
-
 	if p.is_array() {
 		M!(p |> Key(0) |> Clone |> Null)
 	} else {

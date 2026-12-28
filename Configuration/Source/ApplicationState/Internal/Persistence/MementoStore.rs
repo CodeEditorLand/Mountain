@@ -36,18 +36,14 @@ pub const Schema:&str = "memento";
 
 /// Best-effort memento load returning the entry map.
 pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
-
 	let Store = match Store_Of(StorageFilePath) {
 		Ok(Store) => Store,
 
 		Err(Cause) => {
 			dev_log!(
 				"storage",
-
 				"error: [MementoStore] Failed to open '{}': {}",
-
 				StorageFilePath.display(),
-
 				Cause
 			);
 
@@ -61,17 +57,20 @@ pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
 		Err(Cause) => {
 			dev_log!(
 				"storage",
-
 				"error: [MementoStore] Failed to load '{}': {}",
-
 				StorageFilePath.display(),
-
 				Cause
 			);
 
 			if let Some(Parent) = StorageFilePath.parent() {
 				if !Parent.as_os_str().is_empty() && !Parent.exists() {
-					let _ = std::fs::create_dir_all(Parent);
+					if let Err(Why) = std::fs::create_dir_all(Parent) {
+						dev_log!(
+							"storage",
+							"error: [MementoStore] Failed to create directory '{}': {Why}",
+							Parent.display()
+						);
+					}
 				}
 			}
 
@@ -84,7 +83,6 @@ pub fn Load(StorageFilePath:&Path) -> HashMap<String, Value> {
 pub fn Load_Result(
 	StorageFilePath:&Path,
 ) -> Result<HashMap<String, Value>, Error_Common::Enum> {
-
 	let Store = Store_Of(StorageFilePath)?;
 
 	let Loaded =
@@ -99,7 +97,6 @@ pub fn Save(
 
 	Data:&HashMap<String, Value>,
 ) -> Result<(), Error_Common::Enum> {
-
 	let Store = Store_Of(StorageFilePath)?;
 
 	let Entries:BTreeMap<String, Value> =
@@ -108,11 +105,8 @@ pub fn Save(
 	Store.Save(&Entries).map(|_| ()).map_err(|Cause| {
 		dev_log!(
 			"storage",
-
 			"error: [MementoStore] Failed to save memento to '{}': {}",
-
 			StorageFilePath.display(),
-
 			Cause
 		);
 
@@ -125,7 +119,6 @@ pub fn Save(
 /// drains the pending snapshot, matching the previous debouncer's latest-map
 /// semantics.
 pub fn Queue(StorageFilePath:&Path, Map:Arc<BBTreeMap<String, Value>>) {
-
 	match Store_Of(StorageFilePath) {
 		Ok(Store) => {
 			Store.Queue_Lazy(move || -> BTreeMap<String, Value> {
@@ -136,11 +129,8 @@ pub fn Queue(StorageFilePath:&Path, Map:Arc<BBTreeMap<String, Value>>) {
 		Err(Cause) => {
 			dev_log!(
 				"storage",
-
 				"error: [MementoStore] Failed to open '{}' for queued write: {}",
-
 				StorageFilePath.display(),
-
 				Cause
 			);
 		},
@@ -149,7 +139,6 @@ pub fn Queue(StorageFilePath:&Path, Map:Arc<BBTreeMap<String, Value>>) {
 
 /// Flushes any queued snapshot for `StorageFilePath` now.
 pub fn Flush(StorageFilePath:&Path) -> Result<(), Error_Common::Enum> {
-
 	let Store = Store_Of(StorageFilePath)?;
 
 	Store.Flush().map(|_| ()).map_err(|Cause| Map_Error(Cause, StorageFilePath))
@@ -157,26 +146,21 @@ pub fn Flush(StorageFilePath:&Path) -> Result<(), Error_Common::Enum> {
 
 /// Flushes every live `Hosted::Persistence` store now.
 pub fn Flush_All() {
-
 	if let Err(Cause) = HostedStore::Flush_All() {
 		dev_log!(
 			"storage",
-
 			"error: [MementoStore] Failed to flush pending memento writes: {}",
-
 			Cause
 		);
 	}
 }
 
 fn Store_Of(StorageFilePath:&Path) -> Result<HostedStore, Error_Common::Enum> {
-
 	HostedStore::Open(StorageFilePath, HostedOptions::New(Schema))
 		.map_err(|Cause| Map_Error(Cause, StorageFilePath))
 }
 
 fn Map_Error(Cause:HostedError, Path:&Path) -> Error_Common::Enum {
-
 	let Description = Cause.to_string();
 
 	match Cause {
@@ -199,11 +183,8 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
-
 use Common::Error::Common as Error_Common;
-
 use Hosted::Persistence::{
 	Error::Error as HostedError,
 	Options::Options as HostedOptions,

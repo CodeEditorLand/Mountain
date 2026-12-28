@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Increment: Increment
 
 impl Legacy {
-
 	/// Increments the numeric value stored under `Key` by one (starting at
 	/// zero when missing or non-numeric) and returns the new value.
 	pub fn Increment(&self, Key:impl Into<String>) -> u64 {

@@ -2,7 +2,6 @@
 
 #[test]
 fn Generated_Model_Is_Sorted_And_Findable() {
-
 	assert!(super::Property::IsSorted());
 
 	assert_eq!(PROPERTIES.len(), PROPERTY_COUNT);
@@ -12,11 +11,8 @@ fn Generated_Model_Is_Sorted_And_Findable() {
 	for Row in PROPERTIES {
 		assert_eq!(
 			super::Property::Find(Row.Key).map(|Found| Found.Key),
-
 			Some(Row.Key),
-
 			"generated property {} must be findable",
-
 			Row.Key
 		);
 	}
@@ -26,32 +22,27 @@ fn Generated_Model_Is_Sorted_And_Findable() {
 
 #[test]
 fn Generated_Defaults_Resolve_And_Validate() {
-
 	let Defaults = super::Defaults::Fn().expect("generated defaults");
 
 	assert_eq!(
 		super::Lookup::Dotted(&Defaults, "css.lint.hexColorLength"),
-
 		Some(&json!("error"))
 	);
 
 	assert_eq!(
 		super::Lookup::Dotted(&Defaults, "[css].editor.suggest.insertMode"),
-
 		Some(&json!("replace"))
 	);
 
 	assert_eq!(
 		super::Defaults::ResolveProperty("css.lint.hexColorLength")
 			.expect("generated property default"),
-
 		Some(json!("error"))
 	);
 
 	assert_eq!(
 		super::Defaults::ResolveProperty("not.generated")
 			.expect("unknown property default"),
-
 		None
 	);
 
@@ -60,7 +51,6 @@ fn Generated_Defaults_Resolve_And_Validate() {
 
 #[test]
 fn Validate_Accepts_Null_And_Unknown_Keys_And_Rejects_Type_And_Enum() {
-
 	assert!(
 		super::Validate::Value("css.lint.hexColorLength", &json!("error"))
 			.is_ok()
@@ -68,13 +58,11 @@ fn Validate_Accepts_Null_And_Unknown_Keys_And_Rejects_Type_And_Enum() {
 
 	assert!(matches!(
 		super::Validate::Value("css.lint.hexColorLength", &json!("nope")),
-
 		Err(super::Validate::Issue::Enum { .. })
 	));
 
 	assert!(matches!(
 		super::Validate::Value("css.validate", &json!("yes")),
-
 		Err(super::Validate::Issue::Type { .. })
 	));
 
@@ -88,19 +76,13 @@ fn Validate_Accepts_Null_And_Unknown_Keys_And_Rejects_Type_And_Enum() {
 
 #[test]
 fn Scope_Precedence_Is_Default_Through_Memory() {
-
 	assert_eq!(
 		super::Scope::Precedence,
-
 		&[
 			super::Scope::Scope::Default,
-
 			super::Scope::Scope::User,
-
 			super::Scope::Scope::Workspace,
-
 			super::Scope::Scope::WorkspaceFolder,
-
 			super::Scope::Scope::Memory,
 		][..]
 	);
@@ -109,13 +91,11 @@ fn Scope_Precedence_Is_Default_Through_Memory() {
 
 	assert_eq!(
 		super::Scope::Scope::OfTarget(Target::Enum::UserLocal),
-
 		Some(super::Scope::Scope::User)
 	);
 
 	assert_eq!(
 		super::Scope::Scope::OfTarget(Target::Enum::WorkspaceFolder),
-
 		Some(super::Scope::Scope::WorkspaceFolder)
 	);
 
@@ -124,7 +104,6 @@ fn Scope_Precedence_Is_Default_Through_Memory() {
 
 #[test]
 fn Layers_Merge_Applies_Override_Precedence() {
-
 	let Layers = super::Layers::Layers {
 		Default:json!({
 			"editor.fontSize": 12,
@@ -150,9 +129,7 @@ fn Layers_Merge_Applies_Override_Precedence() {
 
 	let Overlaid = super::Layers::Layers::Overlay(
 		&json!({ "editor": { "fontSize": 12 } }),
-
 		&json!({ "editor": { "fontSize": 16 } }),
-
 		&json!({ "editor": { "fontSize": 18 } }),
 	);
 
@@ -161,7 +138,6 @@ fn Layers_Merge_Applies_Override_Precedence() {
 
 #[test]
 fn Get_Resolves_Section_And_Language_Overlay() {
-
 	let Root = json!({
 		"[rust]": { "editor": { "fontSize": 16 } },
 		"[rust][typescript]": { "editor": { "wordWrap": "on" } },
@@ -172,19 +148,16 @@ fn Get_Resolves_Section_And_Language_Overlay() {
 
 	assert_eq!(
 		super::Get::Fn(&Root, Some("editor.fontSize"), Some("rust")),
-
 		json!(16)
 	);
 
 	assert_eq!(
 		super::Get::Fn(&Root, Some("editor.wordWrap"), Some("rust")),
-
 		json!("on")
 	);
 
 	assert_eq!(
 		super::Get::Fn(&Root, Some("editor.missing"), None),
-
 		Value::Null
 	);
 
@@ -197,7 +170,6 @@ fn Get_Resolves_Section_And_Language_Overlay() {
 
 #[test]
 fn Inspect_Resolves_Scopes_And_Effective_Precedence() {
-
 	let Layers = super::Layers::Layers {
 		Default:json!({
 			"[rust]": { "editor.tabSize": 3 },
@@ -245,7 +217,6 @@ fn Inspect_Resolves_Scopes_And_Effective_Precedence() {
 
 	assert_eq!(
 		Result.LanguageIdentifiers,
-
 		Some(vec!["rust".to_string(), "typescript".to_string()])
 	);
 
@@ -259,7 +230,6 @@ fn Inspect_Resolves_Scopes_And_Effective_Precedence() {
 
 #[test]
 fn Update_Applies_Base_And_Language_Writes_And_Removals() {
-
 	let mut Root = Map::new();
 
 	super::Update::Apply(&mut Root, "editor.fontSize", json!(14), None);
@@ -268,7 +238,6 @@ fn Update_Applies_Base_And_Language_Writes_And_Removals() {
 
 	assert_eq!(
 		Root.get("editor").and_then(|Each| Each.get("fontSize")),
-
 		Some(&json!(16))
 	);
 
@@ -278,17 +247,13 @@ fn Update_Applies_Base_And_Language_Writes_And_Removals() {
 		Root.get("[rust]")
 			.and_then(|Each| Each.get("editor"))
 			.and_then(|Each| Each.get("fontSize")),
-
 		Some(&json!(18))
 	);
 
 	super::Update::Apply(
 		&mut Root,
-
 		"editor.fontSize",
-
 		Value::Null,
-
 		Some("rust"),
 	);
 
@@ -300,19 +265,16 @@ fn Update_Applies_Base_And_Language_Writes_And_Removals() {
 
 	assert_eq!(
 		super::Update::SelectLanguage(Some(false), Some("rust"), true),
-
 		None
 	);
 
 	assert_eq!(
 		super::Update::SelectLanguage(Some(true), Some("rust"), false),
-
 		Some("rust".to_string())
 	);
 
 	assert_eq!(
 		super::Update::SelectLanguage(None, Some("rust"), true),
-
 		Some("rust".to_string())
 	);
 
@@ -324,32 +286,25 @@ fn Update_Applies_Base_And_Language_Writes_And_Removals() {
 
 	assert!(super::Update::HasLanguageOverride(
 		Existing,
-
 		"rust",
-
 		"editor.fontSize"
 	));
 
 	assert!(!super::Update::HasLanguageOverride(
 		Existing,
-
 		"rust",
-
 		"editor.tabSize"
 	));
 
 	assert!(!super::Update::HasLanguageOverride(
 		Existing,
-
 		"go",
-
 		"editor.fontSize"
 	));
 }
 
 #[test]
 fn ChangedKeys_Diffs_Flattened_Documents() {
-
 	let Previous = json!({
 		"editor": { "fontSize": 12, "tabSize": 4 },
 		"files": { "exclude": { "*.js": true } },
@@ -363,14 +318,10 @@ fn ChangedKeys_Diffs_Flattened_Documents() {
 
 	assert_eq!(
 		super::ChangedKeys::Fn(&Previous, &Current),
-
 		vec![
 			"editor.fontSize".to_string(),
-
 			"files.exclude".to_string(),
-
 			"files.exclude.*.js".to_string(),
-
 			"new.key".to_string(),
 		]
 	);
@@ -378,7 +329,6 @@ fn ChangedKeys_Diffs_Flattened_Documents() {
 
 #[test]
 fn Change_Payload_Matches_Vanilla_Shape() {
-
 	let Language =
 		super::Change::Change::ForLanguage("editor.fontSize", Some("rust"));
 
@@ -388,7 +338,6 @@ fn Change_Payload_Matches_Vanilla_Shape() {
 
 	assert_eq!(
 		Language.Payload(),
-
 		json!({
 			"keys": ["editor.fontSize"],
 			"overrides": [["rust", ["editor.fontSize"]]],
@@ -408,7 +357,6 @@ fn Change_Payload_Matches_Vanilla_Shape() {
 
 #[test]
 fn ModelOf_Builds_Vanilla_Model_With_Overrides() {
-
 	let Model = super::ModelOf::Fn(&json!({
 		"[typescript]": { "editor.tabSize": 2 },
 		"editor.fontSize": 14,
@@ -417,7 +365,6 @@ fn ModelOf_Builds_Vanilla_Model_With_Overrides() {
 
 	assert_eq!(
 		Model["contents"],
-
 		json!({
 			"editor": { "fontSize": 14 },
 			"files": { "exclude": { "**/.git": true } },
@@ -436,19 +383,15 @@ fn ModelOf_Builds_Vanilla_Model_With_Overrides() {
 
 	assert_eq!(
 		Keys,
-
 		vec![
 			"[typescript]".to_string(),
-
 			"editor.fontSize".to_string(),
-
 			"files.exclude.**/.git".to_string(),
 		]
 	);
 
 	assert_eq!(
 		Model["overrides"],
-
 		json!([{
 			"contents": { "editor": { "tabSize": 2 } },
 			"identifiers": ["typescript"],
@@ -459,16 +402,13 @@ fn ModelOf_Builds_Vanilla_Model_With_Overrides() {
 
 #[test]
 fn OverrideIdentifiers_Parses_Multi_Identifier_Keys() {
-
 	assert_eq!(
 		super::OverrideIdentifiers::Fn("[typescript]"),
-
 		Some(vec!["typescript".to_string()])
 	);
 
 	assert_eq!(
 		super::OverrideIdentifiers::Fn("[javascript][typescript]"),
-
 		Some(vec!["javascript".to_string(), "typescript".to_string()])
 	);
 
@@ -482,7 +422,6 @@ fn OverrideIdentifiers_Parses_Multi_Identifier_Keys() {
 }
 
 use Common::Configuration::DTO::Target;
-
 use serde_json::{Map, Value, json};
 
 use crate::Generated_ConfigurationModel::{

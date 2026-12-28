@@ -11,12 +11,10 @@ pub(crate) fn Fn(
 
 	TargetScheme:Option<String>,
 ) -> Result<Option<String>, Error_Common::Enum> {
-
 	match (SourceScheme, TargetScheme) {
 		(None, None) => Ok(None),
 
 		(Some(SourceScheme), Some(TargetScheme))
-
 			if SourceScheme == TargetScheme =>
 		{
 			Ok(Some(SourceScheme))
@@ -47,13 +45,9 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::CrossSchemeRefusal::Fn as CrossSchemeRefusal;

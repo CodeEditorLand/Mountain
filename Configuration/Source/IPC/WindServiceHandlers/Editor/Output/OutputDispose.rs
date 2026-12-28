@@ -22,14 +22,11 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::OutputDispose.AsStr(),
-
 		OutputDisposeDTO { channel:ChannelName },
 	);
 
@@ -42,7 +39,5 @@ use Common::{
 	Generated::Contract::CrossLanguage::OutputDisposeDTO,
 	IPC::SkyEvent,
 };
-
 use serde_json::Value;
-
 use tauri::AppHandle;

@@ -23,7 +23,6 @@ pub async fn MountainAddDocumentForSync(
 
 	document_data:Value,
 ) -> Result<Value, String> {
-
 	crate::IPC::WindAdvancedSync::Commands::MountainAddDocumentForSync::mountain_add_document_for_sync(
 		app_handle,
 
@@ -69,7 +68,6 @@ pub async fn MountainAddDocumentForSync(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

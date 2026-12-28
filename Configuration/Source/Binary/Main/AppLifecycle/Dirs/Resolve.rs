@@ -21,7 +21,6 @@ pub fn Fn(
 
 	app_state:&Arc<ApplicationState>,
 ) -> tauri::async_runtime::JoinHandle<()> {
-
 	// -------------------------------------------------------------------------
 	// Unified core: every flavor compiles the window, server and embedded
 	// capabilities, so the runtime route adapter decides which userdata
@@ -35,7 +34,6 @@ pub fn Fn(
 
 	let Ensures_Application_Directories = Opens_Window
 		|| crate::Route::Branch::Predicate::Server_Branch::Fn(&Active_Route)
-
 		|| crate::Route::Branch::Predicate::Embedded_Branch::Fn(&Active_Route);
 
 	// -------------------------------------------------------------------------
@@ -125,9 +123,7 @@ pub fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Dirs] Static application root: {}",
-
 		SkyTargetDir.display()
 	);
 
@@ -144,7 +140,6 @@ pub fn Fn(
 	// until `Workspaces::EnterWorkSpace` publishes it.
 	let _ = super::super::super::Support::MementoWorkSpace::Boot(
 		app_state,
-
 		&AppDataDir,
 	);
 
@@ -188,11 +183,8 @@ pub fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
-
 						Directory.display(),
-
 						Error
 					);
 				},
@@ -211,11 +203,8 @@ pub fn Fn(
 				if let Err(Error) = std::fs::write(&FilePath, DefaultContent) {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [Lifecycle] [Dirs] Failed to write {}: {}",
-
 						FilePath.display(),
-
 						Error
 					);
 				}
@@ -273,26 +262,29 @@ pub fn Fn(
 					if let Some(Obj) = Parsed.as_object_mut() {
 						Obj.insert(
 							TrustKey.to_string(),
-
 							serde_json::Value::Bool(false),
 						);
 					}
 
 					if let Ok(Serialized) =
 						serde_json::to_string_pretty(&Parsed)
-
 					{
-						let _ = std::fs::write(&SettingsPath, Serialized);
-
-						dev_log!(
-							"lifecycle",
-
-							"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
-
-							TrustKey,
-
-							SettingsPath.display()
-						);
+						if let Err(Why) =
+							std::fs::write(&SettingsPath, Serialized)
+						{
+							dev_log!(
+								"lifecycle",
+								"[Lifecycle] [Dirs] Failed to write {}: {Why}",
+								SettingsPath.display()
+							);
+						} else {
+							dev_log!(
+								"lifecycle",
+								"[Lifecycle] [Dirs] Injected default '{}' = false into {}",
+								TrustKey,
+								SettingsPath.display()
+							);
+						}
 					}
 				}
 			}
@@ -300,9 +292,7 @@ pub fn Fn(
 
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] [Dirs] Userdata directories ensured at {}",
-
 			AppDataDir.display()
 		);
 	})

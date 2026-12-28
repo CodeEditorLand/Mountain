@@ -92,7 +92,6 @@
 
 #[async_trait]
 impl Chat::Trait for MountainEnvironment {
-
 	/// Registers a chat participant keyed by `ParticipantID`.
 	async fn RegisterChatParticipant(
 		&self,
@@ -108,27 +107,21 @@ impl Chat::Trait for MountainEnvironment {
 		if ParticipantID.is_empty() {
 			return Err(Invalid::Fn(
 				"ParticipantID",
-
 				"A chat participant requires a non-empty id".to_string(),
 			));
 		}
 
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("participant:{}", ParticipantID),
-
 			&SideCarIdentifier,
-
 			"ChatParticipant",
 		)?;
 
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Chat).Agents,
-
 			Insert(
 				ParticipantID.clone(),
-
 				json!({
 					"extensionId": Options
 				.as_ref()
@@ -172,7 +165,6 @@ impl Chat::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.Agents,
-
 			Remove(&ParticipantID)
 		);
 
@@ -191,11 +183,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("sessionItem:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatSessionItemProvider",
 		)?;
 
@@ -205,10 +194,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Chat
 				.SessionItemControllers,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"chatSessionType": ProviderID,
 
@@ -240,11 +227,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("sessionContent:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatSessionContentProvider",
 		)?;
 
@@ -254,10 +238,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Chat
 				.SessionContentProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -287,20 +269,15 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("outputRenderer:{}", ViewType),
-
 			&SideCarIdentifier,
-
 			"ChatOutputRenderer",
 		)?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.OutputRenderers,
-
 			Insert(
 				ViewType.clone(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -328,20 +305,15 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("debugLog:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatDebugLogProvider",
 		)?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.DebugLogProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -367,25 +339,17 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("context:{}", ProviderHandle),
-
 			"cocoon-main",
-
 			"ChatResourceContextProvider",
 		)?;
 
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			"cocoon-main".to_string(),
-
 			"resource",
-
 			Value::Null,
 		);
 
@@ -405,18 +369,14 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				"A custom-agent provider requires a non-empty id".to_string(),
 			));
 		}
 
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Services.Registrations,
-
 			&format!("customAgent:{}", ProviderID),
-
 			&SideCarIdentifier,
-
 			"ChatCustomAgentProvider",
 		)?;
 
@@ -426,10 +386,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.ChatCustomAgentProviders,
-
 			Insert(
 				ProviderID.clone(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -458,18 +416,14 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				"An instructions provider requires a non-empty id".to_string(),
 			));
 		}
 
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Services.Registrations,
-
 			&format!("instructions:{}", ProviderID),
-
 			&SideCarIdentifier,
-
 			"ChatInstructionsProvider",
 		)?;
 
@@ -479,10 +433,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.ChatInstructionsProviders,
-
 			Insert(
 				ProviderID.clone(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -510,20 +462,15 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("promptFile:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatPromptFileProvider",
 		)?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.PromptFileProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -554,18 +501,14 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				"A skill provider requires a non-empty id".to_string(),
 			));
 		}
 
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Services.Registrations,
-
 			&format!("skill:{}", ProviderID),
-
 			&SideCarIdentifier,
-
 			"ChatSkillProvider",
 		)?;
 
@@ -575,10 +518,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.ChatSkillProviders,
-
 			Insert(
 				ProviderID.clone(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -607,27 +548,21 @@ impl Chat::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				"A hook provider requires a non-empty id".to_string(),
 			));
 		}
 
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Services.Registrations,
-
 			&format!("hook:{}", ProviderID),
-
 			&SideCarIdentifier,
-
 			"ChatHookProvider",
 		)?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ChatHookProviders,
-
 			Insert(
 				ProviderID.clone(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -653,11 +588,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("participantDetection:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatParticipantDetectionProvider",
 		)?;
 
@@ -667,10 +599,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Chat
 				.ParticipantDetectionProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -698,11 +628,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("sessionCustomization:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatSessionCustomizationProvider",
 		)?;
 
@@ -712,10 +639,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Chat
 				.SessionCustomizationProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"chatSessionType": SessionType,
 
@@ -747,11 +672,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("sessionItemController:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatSessionItemController",
 		)?;
 
@@ -761,10 +683,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Chat
 				.SessionItemControllers,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"chatSessionType": ProviderID,
 
@@ -796,25 +716,17 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("context:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatWorkspaceContextProvider",
 		)?;
 
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"workspace",
-
 			Value::Null,
 		);
 
@@ -833,25 +745,17 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("context:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatAttachContextProvider",
 		)?;
 
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"attach",
-
 			Value::Null,
 		);
 
@@ -870,25 +774,17 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("context:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatExplicitContextProvider",
 		)?;
 
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"explicit",
-
 			Value::Null,
 		);
 
@@ -909,25 +805,17 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Chat.Registrations,
-
 			&format!("context:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatTabContextProvider",
 		)?;
 
 		InsertContextProvider::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat,
-
 			ProviderID,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
-
 			"tab",
-
 			SelectorDTO,
 		);
 
@@ -954,7 +842,6 @@ impl Chat::Trait for MountainEnvironment {
 							.map(|Text| Text == ProviderID.as_str())
 					})
 					.unwrap_or(false)
-
 			{
 				let _ = State.Registrations.Release_Chat(&Key);
 
@@ -979,11 +866,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Services.Registrations,
-
 			&format!("mappedEdits:v1:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatMappedEditsProvider",
 		)?;
 
@@ -993,10 +877,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.ChatMappedEditsProviders,
-
 			Insert(
 				format!("v1:{}", ProviderHandle),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -1024,11 +906,8 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterChatProvider(
 			&self.ApplicationState.Feature.MainThread.Services.Registrations,
-
 			&format!("mappedEdits:v2:{}", ProviderHandle),
-
 			&SideCarIdentifier,
-
 			"ChatMappedEditsProvider2",
 		)?;
 
@@ -1038,10 +917,8 @@ impl Chat::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.ChatMappedEditsProviders,
-
 			Insert(
 				format!("v2:{}", ProviderHandle),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -1072,7 +949,6 @@ impl Chat::Trait for MountainEnvironment {
 		if Name.is_empty() {
 			return Err(Invalid::Fn(
 				"Name",
-
 				"A remote agent host requires a non-empty name".to_string(),
 			));
 		}
@@ -1080,17 +956,14 @@ impl Chat::Trait for MountainEnvironment {
 		if Address.is_empty() {
 			return Err(Invalid::Fn(
 				"Address",
-
 				"A remote agent host requires a non-empty address".to_string(),
 			));
 		}
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.RemoteAgentHosts,
-
 			Insert(
 				Name.clone(),
-
 				json!({
 					"address": Address,
 
@@ -1122,10 +995,8 @@ impl Chat::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.StatusEntries,
-
 			Insert(
 				Handle.to_string(),
-
 				json!({
 					"accessibilityInformation": Value::Null,
 
@@ -1166,7 +1037,6 @@ impl Chat::Trait for MountainEnvironment {
 		if !State.StatusEntries.Contains(&Key) {
 			return Err(Invalid::Fn(
 				"Handle",
-
 				format!("Unknown chat status item {}", Handle),
 			));
 		}
@@ -1179,7 +1049,6 @@ impl Chat::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.StatusEntries,
-
 			UpdateEntry(&Key, move |Entry| {
 				if let Some(Object) = Serialized.as_object() {
 					for (Name, Value_) in Object {
@@ -1204,7 +1073,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Chat.StatusEntries,
-
 			Remove(&Handle.to_string())
 		);
 
@@ -1227,7 +1095,6 @@ impl Chat::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Quotas,
-
 			Insert("current".to_string(), Serialized.clone())
 		);
 
@@ -1235,7 +1102,6 @@ impl Chat::Trait for MountainEnvironment {
 			for (Name, Value_) in Object {
 				crate::MainThreadWrite!(
 					State.Quotas,
-
 					Insert(Name.clone(), Value_.clone())
 				);
 			}
@@ -1249,13 +1115,10 @@ impl Chat::Trait for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<Chat::DTO::Resource::ChatCustomAgent::Struct>,
-
 		Error_Common::Enum,
-
 	> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.CustomAgents,
-
 			"Chat.CustomAgents",
 		)
 	}
@@ -1265,13 +1128,10 @@ impl Chat::Trait for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<Chat::DTO::Resource::ChatInstruction::Struct>,
-
 		Error_Common::Enum,
-
 	> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Instructions,
-
 			"Chat.Instructions",
 		)
 	}
@@ -1283,7 +1143,6 @@ impl Chat::Trait for MountainEnvironment {
 	{
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Skills,
-
 			"Chat.Skills",
 		)
 	}
@@ -1293,13 +1152,10 @@ impl Chat::Trait for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<Chat::DTO::Resource::ChatSlashCommand::Struct>,
-
 		Error_Common::Enum,
-
 	> {
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.SlashCommands,
-
 			"Chat.SlashCommands",
 		)
 	}
@@ -1311,7 +1167,6 @@ impl Chat::Trait for MountainEnvironment {
 	{
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Hooks,
-
 			"Chat.Hooks",
 		)
 	}
@@ -1323,7 +1178,6 @@ impl Chat::Trait for MountainEnvironment {
 	{
 		ParseRegistry::Fn(
 			&self.ApplicationState.Feature.MainThread.Chat.Plugins,
-
 			"Chat.Plugins",
 		)
 	}
@@ -1336,7 +1190,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeCustomAgents",
-
 			ListenerHandle,
 		);
 
@@ -1351,7 +1204,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeInstructions",
-
 			ListenerHandle,
 		);
 
@@ -1366,7 +1218,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeSkills",
-
 			ListenerHandle,
 		);
 
@@ -1381,7 +1232,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeSlashCommands",
-
 			ListenerHandle,
 		);
 
@@ -1396,7 +1246,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeHooks",
-
 			ListenerHandle,
 		);
 
@@ -1411,7 +1260,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangePlugins",
-
 			ListenerHandle,
 		);
 
@@ -1426,7 +1274,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeChatQuotas",
-
 			ListenerHandle,
 		);
 
@@ -1441,7 +1288,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidChangeChatSessions",
-
 			ListenerHandle,
 		);
 
@@ -1456,7 +1302,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidReceiveChatDebugEvent",
-
 			ListenerHandle,
 		);
 
@@ -1471,7 +1316,6 @@ impl Chat::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"chat.onDidDisposeChatSession",
-
 			ListenerHandle,
 		);
 
@@ -1503,7 +1347,6 @@ fn RegisterChatProvider(
 
 	ProviderType:&str,
 ) -> Result<(), Error_Common::Enum> {
-
 	Registrations.Replace_Chat(ID, Owner).map(|_| ()).map_err(|Refusal| {
 		Error_Common::Enum::ProviderRegistration {
 			ProviderType:ProviderType.to_string(),

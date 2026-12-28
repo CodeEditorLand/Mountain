@@ -100,7 +100,6 @@ use std::{
 };
 
 use Reactor::{Conformance::Report as Conformance_Report, Routing::Fidelity};
-
 use serde_json::json;
 
 /// Environment variable that enables rewriting the committed manifest.
@@ -111,7 +110,6 @@ pub const Schema_Version:u32 = 1;
 
 /// Path of the committed certificate manifest under the crate root.
 pub fn Artifact() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")
 		.join("Source")
@@ -123,7 +121,6 @@ pub fn Artifact() -> PathBuf {
 
 /// Sorted unique surfaces whose fidelity in `Report` is `Exact`.
 pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
-
 	Report
 		.certificates()
 		.into_iter()
@@ -138,7 +135,6 @@ pub fn Exact_Surfaces(Report:&Conformance_Report) -> Vec<String> {
 
 /// Renders a deterministic certificate manifest for `Report`.
 pub fn Of(Report:&Conformance_Report) -> String {
-
 	let mut Certificates = Report.certificates();
 
 	Certificates.sort_by(|Left, Right| {
@@ -239,7 +235,6 @@ pub fn JSON() -> String { Of(super::Current()) }
 
 /// Writes the current manifest to `Target`, creating parent directories.
 pub fn Write(Target:&FSPath) -> std::io::Result<()> {
-
 	if let Some(Parent) = Target.parent() {
 		std::fs::create_dir_all(Parent)?;
 	}
@@ -249,7 +244,6 @@ pub fn Write(Target:&FSPath) -> std::io::Result<()> {
 
 /// Writes the current manifest to the committed artifact path.
 pub fn Write_Committed() -> std::io::Result<PathBuf> {
-
 	let Target = Artifact();
 
 	Write(&Target)?;
@@ -259,7 +253,6 @@ pub fn Write_Committed() -> std::io::Result<PathBuf> {
 
 /// Writes the committed manifest only when `LAND_CONFORMANCE_WRITE=1`.
 pub fn Write_Requested() -> Option<PathBuf> {
-
 	if std::env::var(Write_Environment).ok().as_deref() != Some("1") {
 		return None;
 	}

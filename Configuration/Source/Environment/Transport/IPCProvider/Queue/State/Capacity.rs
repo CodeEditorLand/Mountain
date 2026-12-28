@@ -9,7 +9,6 @@ use std::{
 };
 
 use serde_json::Value;
-
 use Vine::Client;
 
 use crate::dev_log;

@@ -29,16 +29,16 @@ sidecars. This document details the concrete modules behind the
 
 ## Core Architecture Principles 🏗️
 
-| Principle                         | Description                                                                                                                                                      | Key Components Involved                                                                                                            |
-| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **Native Service Implementation** | Provide concrete implementations of the abstract service `trait`s defined in the [`Common`][Common] 🧑🏻‍🏭 crate.                                                  | `Environment/*` providers                                                                                                          |
-| **Effect System Execution**       | Execute declarative `ActionEffect`s through `ApplicationRunTime`, which bridges effect descriptions with native capabilities and the [`Echo`][Echo] 📣 scheduler. | `RunTime/*`, `Track/*`, [`Common`][Common] 🧑🏻‍🏭                                                                                    |
-| **Centralized State Management**  | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for consistency across the application lifecycle.                                    | `ApplicationState/*`                                                                                                               |
+| Principle                         | Description                                                                                                                                                       | Key Components Involved                                                                                                            |
+| :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| **Native Service Implementation** | Provide concrete implementations of the abstract service `trait`s defined in the [`Common`][Common] 🧑🏻‍🏭 crate.                                                     | `Environment/*` providers                                                                                                          |
+| **Effect System Execution**       | Execute declarative `ActionEffect`s through `ApplicationRunTime`, which bridges effect descriptions with native capabilities and the [`Echo`][Echo] 📣 scheduler. | `RunTime/*`, `Track/*`, [`Common`][Common] 🧑🏻‍🏭                                                                                      |
+| **Centralized State Management**  | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for consistency across the application lifecycle.                                     | `ApplicationState/*`                                                                                                               |
 | **gRPC-Powered IPC**              | Use `tonic`-based gRPC for communication with the [`Cocoon`][Cocoon] 🦋 sidecar and the renderer, with a shared loopback, token-authenticated router.             | `Vine/*`, `RPC/*`, `Transport/*`                                                                                                   |
-| **Tauri Integration**             | Use `Tauri` for windowing, system integration, menus, tray, deep links and secure renderer communication.                                                        | `Binary/*`, Tauri plugins                                                                                                          |
-| **Sidecar Orchestration**         | Launch, manage, monitor and connect the [`Cocoon`][Cocoon] 🦋 Node.js extension host and the optional [`Air`][Air] 🪁 daemon.                                      | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
-| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override tree and the Water-generated tree, with a Passthrough relay fallback.               | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
-| **Product-Plane Boundary**        | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                         | `Boundary/*`                                                                                                                       |
+| **Tauri Integration**             | Use `Tauri` for windowing, system integration, menus, tray, deep links and secure renderer communication.                                                         | `Binary/*`, Tauri plugins                                                                                                          |
+| **Sidecar Orchestration**         | Launch, manage, monitor and connect the [`Cocoon`][Cocoon] 🦋 Node.js extension host and the optional [`Air`][Air] 🪁 daemon.                                     | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
+| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override tree and the Water-generated tree, with a Passthrough relay fallback.                | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
+| **Product-Plane Boundary**        | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                          | `Boundary/*`                                                                                                                       |
 
 ---
 
@@ -87,11 +87,11 @@ sequenceDiagram
 
 `Configuration/Source/RunTime/Execute` contains the execution strategies:
 
-| Module                                                   | Behaviour                                                                                                                      |
-| :------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| Module                                                   | Behaviour                                                                                                                       |
+| :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
 | `Configuration/Source/RunTime/Execute/Run.rs`            | Applies the effect inline on an [`Echo`][Echo] 📣 worker, otherwise submits it at `Priority::Normal` and awaits a oneshot reply |
-| `Configuration/Source/RunTime/Execute/RunWithRetry.rs`   | Retries a failing effect up to a maximum count, doubling the initial delay after each failure                                  |
-| `Configuration/Source/RunTime/Execute/RunWithTimeout.rs` | Bounds effect execution with a timeout                                                                                         |
+| `Configuration/Source/RunTime/Execute/RunWithRetry.rs`   | Retries a failing effect up to a maximum count, doubling the initial delay after each failure                                   |
+| `Configuration/Source/RunTime/Execute/RunWithTimeout.rs` | Bounds effect execution with a timeout                                                                                          |
 
 `Configuration/Source/RunTime/Shutdown` owns graceful shutdown.
 `ShutdownWithRecovery` runs [Cocoon][Cocoon] 🦋 shutdown, terminal disposal,
@@ -240,9 +240,9 @@ The router:
 
 ### Ports 🔌
 
-| Endpoint                | Default           | Source                                                                                |
-| :---------------------- | :---------------- | :------------------------------------------------------------------------------------ |
-| MountainService         | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
+| Endpoint                 | Default           | Source                                                                                |
+| :----------------------- | :---------------- | :------------------------------------------------------------------------------------ |
+| MountainService          | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
 | [Cocoon][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoongRPCPort.rs`  |
 | [Air][Air] 🪁 gRPC       | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
 
@@ -270,17 +270,17 @@ subscribes to notifications.
 
 ### Launch Sequence 🚀
 
-| Step              | Module                                                                                                                | Notes                                                                                                                                  |
-| :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| Step              | Module                                                                                                                | Notes                                                                                                                                   |
+| :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
 | Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for [Cocoon][Cocoon] 🦋's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
-| Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                                      |
-| Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                                       |
-| Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                                   |
-| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnCocoonIOForwarders.rs`                           | Forwards stdout and stderr into the dev log                                                                                            |
-| Connect           | `Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs`                                                     | Connects as `cocoon-main` to `http://127.0.0.1:50052`                                                                                  |
-| Monitor           | `Configuration/Source/ProcessManagement/CocoonManagement/Health/MonitorCocoonHealthTask`                              | Polls health and schedules restarts                                                                                                    |
-| Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                                 |
-| Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                               |
+| Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                                       |
+| Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                                        |
+| Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                                    |
+| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnCocoonIOForwarders.rs`                           | Forwards stdout and stderr into the dev log                                                                                             |
+| Connect           | `Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs`                                                     | Connects as `cocoon-main` to `http://127.0.0.1:50052`                                                                                   |
+| Monitor           | `Configuration/Source/ProcessManagement/CocoonManagement/Health/MonitorCocoonHealthTask`                              | Polls health and schedules restarts                                                                                                     |
+| Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                                  |
+| Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                                |
 
 ### [Cocoon][Cocoon] 🦋 Runtime Model 🧵
 
@@ -302,9 +302,9 @@ environment map includes:
 | `CocoonSessionID`               | Shares [Mountain][Mountain] ⛰️'s session identity with the extension host |
 | `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC       |
 | `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                          |
-| `MOUNTAIN_GRPC_PORT`            | [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 port                             |
-| `COCOON_GRPC_PORT`              | [Cocoon][Cocoon] 🦋's own gRPC port                                        |
-| `VINE_AUTH_TOKEN`               | Per-session shared secret for [Vine][Vine] 🌿 authentication               |
+| `MOUNTAIN_GRPC_PORT`            | [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 port                            |
+| `COCOON_GRPC_PORT`              | [Cocoon][Cocoon] 🦋's own gRPC port                                       |
+| `VINE_AUTH_TOKEN`               | Per-session shared secret for [Vine][Vine] 🌿 authentication              |
 | `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`            |
 | `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                          |
 | `PATH`, `HOME`                  | Host paths forwarded to the child                                         |
@@ -315,7 +315,7 @@ environment map includes:
 
 | Constant                          | Value    | Meaning                                            |
 | :-------------------------------- | :------- | :------------------------------------------------- |
-| `HealthCheckIntervalSeconds`      | `5`      | Interval between [Cocoon][Cocoon] 🦋 health polls   |
+| `HealthCheckIntervalSeconds`      | `5`      | Interval between [Cocoon][Cocoon] 🦋 health polls  |
 | `gRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
 | `gRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
 | `gRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
@@ -363,12 +363,12 @@ Failure is non-fatal: the workbench continues without [Air][Air] 🪁.
 `Configuration/Source/ProcessManagement/InitializationData` builds the startup
 payloads:
 
-| Builder                               | Module                                                                                                                | Consumer                                 |
-| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------------------- |
+| Builder                               | Module                                                                                                                | Consumer                                  |
+| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
 | `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | [Sky][Sky] 🌌 workbench frontend          |
 | `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | [Cocoon][Cocoon] 🦋 extension host        |
 | `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | [Cocoon][Cocoon] 🦋 configuration service |
-| Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                            |
+| Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                             |
 
 `ConstructSandboxConfiguration` builds the `ISandboxConfiguration` payload from
 the application handle and state: host paths, platform and architecture mapping,
@@ -447,20 +447,20 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 
 **Domain subdirectories** under `Configuration/Source/IPC/WindServiceHandlers/`:
 
-| Directory                                                           | Responsibility                                                                                                                                                                                                                                   |
-| :------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [Sky][Sky] 🌌 dispatch helpers                                                                                                                                                                             |
-| `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                                              |
-| `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                                          |
-| `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIPCInvoke`, `MountainIPCInvokeCorrelated` and `RegisterWindIPCHandlers`                                                                                                                                                                 |
+| Directory                                                           | Responsibility                                                                                                                                                                                                                                     |
+| :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [Sky][Sky] 🌌 dispatch helpers                                                                                                                                                                              |
+| `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                                                |
+| `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                                            |
+| `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIPCInvoke`, `MountainIPCInvokeCorrelated` and `RegisterWindIPCHandlers`                                                                                                                                                                   |
 | `Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/` | [`Cocoon`][Cocoon] 🦋, `Extension`, `ExtensionGalleryManifest`, `ExtensionHost`, `ExtensionLock`, `Extensions`, `ExtensionTipsService`, [`Grove`][Grove] 🌳, `LanguageDetection`, `LanguageFeatures`, `LanguagePacks`, `SharedWebContentExtractor` |
-| `Configuration/Source/IPC/WindServiceHandlers/Native/`              | External terminal, file system, keyboard layout, native dialog, native host, terminal and watcher handlers                                                                                                                                       |
-| `Configuration/Source/IPC/WindServiceHandlers/Process/`             | `MCP`, `Playwright`, `ProcessTunnel`, `RemoteTunnel`, `UtilityProcessWorker`                                                                                                                                                                     |
-| `Configuration/Source/IPC/WindServiceHandlers/Shared/`              | Channels, encryption, logger registry, platform opener, policy, signing, URL handler, URL service and utilities                                                                                                                                  |
-| `Configuration/Source/IPC/WindServiceHandlers/SourceControl/`       | Debug, diagnostic and Git handlers                                                                                                                                                                                                               |
-| `Configuration/Source/IPC/WindServiceHandlers/Telemetry/`           | Browser view group, diagnostics, telemetry, test results and V8 inspect profiling                                                                                                                                                                |
-| `Configuration/Source/IPC/WindServiceHandlers/UserData/`            | Download, update, user data profiles, user data sync and sync utilities                                                                                                                                                                          |
-| `Configuration/Source/IPC/WindServiceHandlers/Workspace/`           | History, keybinding, label, lifecycle, managed settings, navigation, notification and themes                                                                                                                                                     |
+| `Configuration/Source/IPC/WindServiceHandlers/Native/`              | External terminal, file system, keyboard layout, native dialog, native host, terminal and watcher handlers                                                                                                                                         |
+| `Configuration/Source/IPC/WindServiceHandlers/Process/`             | `MCP`, `Playwright`, `ProcessTunnel`, `RemoteTunnel`, `UtilityProcessWorker`                                                                                                                                                                       |
+| `Configuration/Source/IPC/WindServiceHandlers/Shared/`              | Channels, encryption, logger registry, platform opener, policy, signing, URL handler, URL service and utilities                                                                                                                                    |
+| `Configuration/Source/IPC/WindServiceHandlers/SourceControl/`       | Debug, diagnostic and Git handlers                                                                                                                                                                                                                 |
+| `Configuration/Source/IPC/WindServiceHandlers/Telemetry/`           | Browser view group, diagnostics, telemetry, test results and V8 inspect profiling                                                                                                                                                                  |
+| `Configuration/Source/IPC/WindServiceHandlers/UserData/`            | Download, update, user data profiles, user data sync and sync utilities                                                                                                                                                                            |
+| `Configuration/Source/IPC/WindServiceHandlers/Workspace/`           | History, keybinding, label, lifecycle, managed settings, navigation, notification and themes                                                                                                                                                       |
 
 ### Request Entry Points 🚪
 

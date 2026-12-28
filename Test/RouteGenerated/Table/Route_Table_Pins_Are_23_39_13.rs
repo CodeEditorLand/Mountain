@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(Common::Domain::Route::Presets::Const.len(), 23, "23 presets");
 
 	assert_eq!(Common::Domain::Route::Profiles::Const.len(), 39, "39 profiles");

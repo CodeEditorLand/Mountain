@@ -8,7 +8,6 @@ use ::Reactor::{
 };
 
 use super::{Command::Command, Snapshot::Struct as Snapshot};
-
 use crate::ApplicationState::{
 	DTO::{
 		Surface::WindowStateDTO::Struct as WindowStateDTO,
@@ -24,7 +23,6 @@ use crate::ApplicationState::{
 /// actor-owned aggregate, swaps in a new immutable `Arc<Snapshot>` and
 /// publishes it to the shared `Latest` before replying.
 pub struct WorkspaceStateReactor {
-
 	/// The workspace aggregate owned by this actor.
 	State:Arc<Snapshot>,
 
@@ -33,7 +31,6 @@ pub struct WorkspaceStateReactor {
 }
 
 impl WorkspaceStateReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -52,7 +49,6 @@ impl WorkspaceStateReactor {
 }
 
 impl Reactor for WorkspaceStateReactor {
-
 	type Command = Command;
 
 	type Event = ();

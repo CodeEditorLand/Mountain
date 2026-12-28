@@ -19,7 +19,6 @@ use Reactor::{Coverage::GapEntry, Routing::ObservationReport};
 /// Bounded diagnostics snapshot for inbound RPC/notification observation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DiagnosticsSnapshot {
-
 	/// Request outcomes retained by the request ledger and its cumulative
 	/// counters.
 	pub requests:ObservationReport,
@@ -48,7 +47,6 @@ pub struct DiagnosticsSnapshot {
 }
 
 impl DiagnosticsSnapshot {
-
 	/// Retained repeat count for one gap method, or zero when not retained.
 	pub fn gap_count(&self, method:&str) -> u64 {
 		self.gaps

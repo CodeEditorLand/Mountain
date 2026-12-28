@@ -9,7 +9,6 @@ use Reactor::{
 
 #[test]
 fn Fn() {
-
 	let Families = crate::IPC::ReactorConformance::State::Families();
 
 	let State_Suites = crate::IPC::ReactorConformance::State::Suites();
@@ -29,19 +28,16 @@ fn Fn() {
 
 	assert_eq!(
 		First.suites().len(),
-
 		2 + Families.len() + VSCode_Suites.len() + 3
 	);
 
 	assert_eq!(
 		First.suite("FileSystem::Differential").map(|Suite| Suite.len()),
-
 		Some(First.suites()[0].len())
 	);
 
 	assert_eq!(
 		First.suite("Routing::Policy").map(|Suite| Suite.len()),
-
 		Some(First.suites()[1].len())
 	);
 
@@ -60,25 +56,21 @@ fn Fn() {
 	// suites.
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len()],
-
 		DomainCommands_Suite
 	);
 
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len() + 1],
-
 		Providers_Suite
 	);
 
 	assert_eq!(
 		First.suites()[2 + Families.len() + VSCode_Suites.len() + 2],
-
 		RPC_Suite
 	);
 
 	assert_eq!(
 		DomainCommands_Suite.name,
-
 		"DomainCommands::DescriptorsAndProactor"
 	);
 
@@ -114,7 +106,6 @@ fn Fn() {
 
 	assert_eq!(
 		First.total_checks(),
-
 		First.passed() + First.failed() + First.unsupported() + First.gaps()
 	);
 
@@ -154,15 +145,10 @@ fn Fn() {
 			(Pair[0].surface < Pair[1].surface
 				|| (Pair[0].surface == Pair[1].surface
 					&& Pair[0].family < Pair[1].family)),
-
 			"certificates out of order: ({}, {}) then ({}, {})",
-
 			Pair[0].surface,
-
 			Pair[0].family,
-
 			Pair[1].surface,
-
 			Pair[1].family
 		);
 	}
@@ -172,7 +158,6 @@ fn Fn() {
 		.map(|Certificate| {
 			(
 				Certificate.surface.to_ascii_lowercase(),
-
 				Certificate.family.to_ascii_lowercase(),
 			)
 		})
@@ -180,9 +165,7 @@ fn Fn() {
 
 	assert_eq!(
 		Folded_Pairs.len(),
-
 		Certificates.len(),
-
 		"one canonical certificate per ASCII case-insensitive (surface, family) group"
 	);
 
@@ -219,7 +202,6 @@ fn Fn() {
 			+ VSCode_Certificates.len()
 			+ Providers_Certificates.len()
 			+ RPC_Certificates.len(),
-
 		Certificates.len()
 	);
 
@@ -284,46 +266,28 @@ fn Fn() {
 	{
 		for Family in [
 			"DomainCommands",
-
 			"LifecyclePhase",
-
 			"TestProviderState",
-
 			"TreeViews",
-
 			"Webviews",
-
 			"ScannedExtensions",
-
 			"ProviderRegistration",
-
 			"Providers",
-
 			"RPC",
-
 			"MainThreadCore",
-
 			"EditorState",
-
 			"TestingState",
-
 			"ChatState",
-
 			"LanguageModelState",
-
 			"NotebookState",
-
 			"ServiceState",
-
 			"Mementos",
-
 			"ExtensionMetadata",
 		] {
 			assert!(
 				Expected
 					.iter()
 					.any(|Surface| Surface.starts_with(&format!("{Family}::"))),
-
 				"expected exact surfaces must include {Family}"
 			);
 		}
@@ -333,9 +297,7 @@ fn Fn() {
 	// explicitly unsupported when their reactor feature is not compiled.
 	for (Family, Suite) in [
 		("DomainCommands", &DomainCommands_Suite),
-
 		("Providers", &Providers_Suite),
-
 		("RPC", &RPC_Suite),
 	] {
 		let Family_Certificates = First.certificates_for_family(Family);
@@ -368,7 +330,6 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(&Certificate.surface),
-
 					Fidelity::Exact
 				);
 			} else {
@@ -380,7 +341,6 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(&Certificate.surface),
-
 					Fidelity::Unverified
 				);
 			}
@@ -391,22 +351,17 @@ fn Fn() {
 	{
 		for (Family, Suite) in [
 			("DomainCommands", &DomainCommands_Suite),
-
 			("Providers", &Providers_Suite),
-
 			("RPC", &RPC_Suite),
 		] {
 			assert!(
 				Suite.certifies(),
-
 				"{Family} must certify under ReactorBackend"
 			);
 
 			assert!(
 				Suite.len() >= 8,
-
 				"{Family} has only {} behavioural checks",
-
 				Suite.len()
 			);
 
@@ -418,16 +373,13 @@ fn Fn() {
 
 			assert!(
 				Surfaces.len() >= 3,
-
 				"{Family} covers only {} surfaces",
-
 				Surfaces.len()
 			);
 
 			for Surface in &Surfaces {
 				assert!(
 					Surface.starts_with(&format!("{Family}::")),
-
 					"{Family} surface {Surface} is not namespaced by family"
 				);
 			}
@@ -439,7 +391,6 @@ fn Fn() {
 	assert!(Routing_Certificates.iter().all(|Certificate| {
 		Certificate.oracle == OracleKind::Structural
 			&& !Certificate.is_exact()
-
 			&& Certificate.fidelity() == Fidelity::Unverified
 	}));
 
@@ -463,9 +414,7 @@ fn Fn() {
 
 			assert!(
 				Wires.contains(Certificate.surface.as_str()),
-
 				"unexpected behavioural certificate surface {}",
-
 				Certificate.surface
 			);
 
@@ -487,13 +436,11 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.surface),
-
 				Fidelity::Exact
 			);
 
 			assert_eq!(
 				First.fidelity_for(Certificate.surface.as_str()),
-
 				Fidelity::Exact
 			);
 		}
@@ -567,7 +514,6 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.surface),
-
 				Fidelity::Exact
 			);
 		} else {
@@ -579,7 +525,6 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(&Certificate.surface),
-
 				Fidelity::Unverified
 			);
 		}
@@ -612,11 +557,8 @@ fn Fn() {
 
 			assert_eq!(
 				First.fidelity_for(Entry.surface),
-
 				Fidelity::Unverified,
-
 				"non-behavioural surface {} must stay Unverified",
-
 				Entry.surface
 			);
 
@@ -629,20 +571,15 @@ fn Fn() {
 
 			assert!(
 				!Surface_Certificates.is_empty(),
-
 				"catalog surface {} has no routing certificate",
-
 				Entry.surface
 			);
 
 			for Certificate in Surface_Certificates {
 				assert_eq!(
 					Certificate.oracle,
-
 					OracleKind::Structural,
-
 					"{} must only have structural coverage",
-
 					Entry.surface
 				);
 
@@ -654,7 +591,6 @@ fn Fn() {
 
 		assert!(
 			Checked > 0,
-
 			"catalog has no non-behavioural surfaces to check"
 		);
 
@@ -671,11 +607,8 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Method.Surface),
-
 					Fidelity::Unverified,
-
 					"generated RPC method surface {} must stay Unverified",
-
 					Method.Surface
 				);
 			}
@@ -689,11 +622,8 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Handler.Surface),
-
 					Fidelity::Unverified,
-
 					"generated RPC handler surface {} must stay Unverified",
-
 					Handler.Surface
 				);
 			}
@@ -707,11 +637,8 @@ fn Fn() {
 
 				assert_eq!(
 					First.fidelity_for(Dispatch.Surface),
-
 					Fidelity::Unverified,
-
 					"generated RPC dispatch surface {} must stay Unverified",
-
 					Dispatch.Surface
 				);
 			}
@@ -728,7 +655,6 @@ fn Fn() {
 
 	assert_eq!(
 		Cached,
-
 		crate::IPC::ReactorConformance::Report::Current().certificates()
 	);
 

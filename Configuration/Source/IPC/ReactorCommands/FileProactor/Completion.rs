@@ -2,7 +2,6 @@
 
 /// A finished file command outcome plus the caller's reply channel.
 pub struct Struct {
-
 	/// Wire method string of the completed command.
 	pub wire:&'static str,
 
@@ -14,5 +13,4 @@ pub struct Struct {
 }
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;

@@ -29,7 +29,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Pairs = Support::Dts_Pairs();
@@ -71,7 +70,6 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.contract,
-
 				(if Name.starts_with("onDid") {
 					Contract::Event()
 				} else {
@@ -87,7 +85,6 @@ fn Fn() {
 
 	assert_eq!(
 		Dts_Only,
-
 		Unique.iter().filter(|ID| !API.contains(*ID)).cloned().collect()
 	);
 
@@ -96,7 +93,6 @@ fn Fn() {
 
 	assert_eq!(
 		Current.by_mechanism(Mechanism::VSCodeAPI).count(),
-
 		Expected_VSCode
 	);
 
@@ -106,7 +102,6 @@ fn Fn() {
 			.by_mechanism(Mechanism::VSCodeAPI)
 			.filter(|Descriptor| Descriptor.signature.is_none())
 			.count(),
-
 		Dts_Only.len()
 	);
 

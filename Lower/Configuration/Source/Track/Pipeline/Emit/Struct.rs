@@ -3,7 +3,6 @@
 /// One emission: the generated source and the files it was derived from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
-
 	/// The generated Rust.
 	pub Text:String,
 

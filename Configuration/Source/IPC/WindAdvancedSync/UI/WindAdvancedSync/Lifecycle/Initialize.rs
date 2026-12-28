@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Initialize the synchronization service
 	pub async fn initialize(&self) -> Result<(), String> {
 		dev_log!("ipc", "Initializing Wind Advanced Sync service");

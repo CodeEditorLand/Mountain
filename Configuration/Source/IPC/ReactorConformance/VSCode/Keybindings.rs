@@ -33,7 +33,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Keybindings` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Keybindings";
 
 	#[cfg(feature = "ReactorKeybindings")]
@@ -56,17 +55,13 @@ pub fn Fn() -> Suite {
 		// does not).
 		Checks.push(Verify(
 			"registered-rule-resolves-command",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = KeybindingState::default();
 
 				assert_eq!(
 					State.LookupKeybinding("workbench.action.files.save"),
-
 					None
 				);
 
@@ -76,22 +71,18 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"workbench.action.files.save".to_string(),
-
 							"ctrl+s".to_string(),
-
 							None,
 						)
 						.await;
 
 					assert_eq!(
 						State.LookupKeybinding("workbench.action.files.save"),
-
 						Some("ctrl+s".to_string())
 					);
 
 					assert_eq!(
 						State.LookupKeybinding("workbench.action.files.saveAs"),
-
 						None
 					);
 
@@ -101,7 +92,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Entries[0].CommandID,
-
 						"workbench.action.files.save"
 					);
 
@@ -120,11 +110,8 @@ pub fn Fn() -> Suite {
 		// the command).
 		Checks.push(Verify(
 			"multiple-keybindings-for-one-command-are-retained",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = KeybindingState::default();
 
@@ -132,9 +119,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"second".to_string(),
-
 							"ctrl+x".to_string(),
-
 							None,
 						)
 						.await;
@@ -142,11 +127,8 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybindingFromSource(
 							"second".to_string(),
-
 							"ctrl+z".to_string(),
-
 							None,
-
 							"ext.one".to_string(),
 						)
 						.await;
@@ -181,11 +163,8 @@ pub fn Fn() -> Suite {
 		// :141-153 (`removal with matching keybinding and when` leaves `yes2`).
 		Checks.push(Verify(
 			"unconditional-removal-removes-command-regardless-of-when",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = KeybindingState::default();
 
@@ -193,9 +172,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"yes1".to_string(),
-
 							"ctrl+a".to_string(),
-
 							Some("1 == a".to_string()),
 						)
 						.await;
@@ -203,16 +180,13 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"yes2".to_string(),
-
 							"ctrl+b".to_string(),
-
 							Some("2 == b".to_string()),
 						)
 						.await;
 
 					assert_eq!(
 						State.LookupKeybinding("yes1"),
-
 						Some("ctrl+a".to_string())
 					);
 
@@ -222,7 +196,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.LookupKeybinding("yes2"),
-
 						Some("ctrl+b".to_string())
 					);
 
@@ -239,11 +212,8 @@ pub fn Fn() -> Suite {
 		// defaults and overrides are preserved).
 		Checks.push(Verify(
 			"sourced-removal-removes-only-that-source",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = KeybindingState::default();
 
@@ -251,9 +221,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"cmd.user".to_string(),
-
 							"ctrl+u".to_string(),
-
 							None,
 						)
 						.await;
@@ -261,11 +229,8 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybindingFromSource(
 							"cmd.a".to_string(),
-
 							"ctrl+a".to_string(),
-
 							None,
-
 							"ext.one".to_string(),
 						)
 						.await;
@@ -273,11 +238,8 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybindingFromSource(
 							"cmd.b".to_string(),
-
 							"ctrl+b".to_string(),
-
 							None,
-
 							"ext.one".to_string(),
 						)
 						.await;
@@ -285,18 +247,14 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybindingFromSource(
 							"cmd.c".to_string(),
-
 							"ctrl+c".to_string(),
-
 							None,
-
 							"ext.two".to_string(),
 						)
 						.await;
 
 					assert_eq!(
 						State.RemoveKeybindingsBySource("ext.one").await,
-
 						2
 					);
 
@@ -306,13 +264,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.LookupKeybinding("cmd.user"),
-
 						Some("ctrl+u".to_string())
 					);
 
 					assert_eq!(
 						State.LookupKeybinding("cmd.c"),
-
 						Some("ctrl+c".to_string())
 					);
 
@@ -333,11 +289,8 @@ pub fn Fn() -> Suite {
 		// registered does not disturb registered rules).
 		Checks.push(Verify(
 			"removing-absent-entries-is-a-noop",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = KeybindingState::default();
 
@@ -345,16 +298,13 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"cmd.user".to_string(),
-
 							"ctrl+u".to_string(),
-
 							None,
 						)
 						.await;
 
 					assert_eq!(
 						State.RemoveKeybindingsBySource("missing").await,
-
 						0
 					);
 
@@ -362,7 +312,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.LookupKeybinding("cmd.user"),
-
 						Some("ctrl+u".to_string())
 					);
 
@@ -370,7 +319,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetAllKeybindings()[0].CommandID,
-
 						"cmd.user"
 					);
 				});
@@ -383,11 +331,8 @@ pub fn Fn() -> Suite {
 		// leaves one extension entry carrying the new keybinding).
 		Checks.push(Verify(
 			"same-source-re-registration-replaces-previous",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = KeybindingState::default();
 
@@ -395,9 +340,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybinding(
 							"cmd.a".to_string(),
-
 							"ctrl+a".to_string(),
-
 							None,
 						)
 						.await;
@@ -405,11 +348,8 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybindingFromSource(
 							"cmd.a".to_string(),
-
 							"ctrl+shift+a".to_string(),
-
 							None,
-
 							"ext.one".to_string(),
 						)
 						.await;
@@ -417,11 +357,8 @@ pub fn Fn() -> Suite {
 					State
 						.AddKeybindingFromSource(
 							"cmd.a".to_string(),
-
 							"ctrl+shift+b".to_string(),
-
 							None,
-
 							"ext.one".to_string(),
 						)
 						.await;
@@ -445,7 +382,6 @@ pub fn Fn() -> Suite {
 								Entry.Source.as_deref() == Some("ext.one")
 							})
 							.count(),
-
 						1
 					);
 				});
@@ -459,16 +395,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Keybindings",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::Keybindings::Registry/feature-off",
-
 				"VSCode::Keybindings::Registry",
-
 				Family,
-
 				"ReactorKeybindings not compiled: no keybinding-state reactor is available to exercise",
 			)],
 		)

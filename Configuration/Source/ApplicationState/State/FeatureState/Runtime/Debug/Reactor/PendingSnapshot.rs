@@ -9,7 +9,6 @@ use bbtree::unsync::BBTreeSet;
 /// pending set without touching a waiter.
 #[derive(Clone, Debug)]
 pub struct PendingSnapshot {
-
 	/// Pending awaited DAP responses keyed by request `seq`.
 	pub PendingDAPRequests:BBTreeSet<u64>,
 

@@ -20,7 +20,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 	Error:Option<&str>,
 ) {
-
 	let CandidateRows:Vec<Value> = Candidates
 		.iter()
 		.map(|Candidate| {
@@ -47,10 +46,8 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 	let _ = crate::MainThreadWriteSync!(
 		(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
 			.URIOpenAttempts,
-
 		Insert(
 			URI.to_string(),
-
 			json!({
 				"at": NowMillis::Fn(),
 				"candidates": CandidateRows,
@@ -74,5 +71,4 @@ use super::super::{
 	Contract::{OpenerCandidate, OpenerEvaluation},
 	URI::NowMillis,
 };
-
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

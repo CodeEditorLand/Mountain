@@ -20,7 +20,6 @@
 
 /// Returns the default shell path for the current platform.
 pub async fn Fn() -> Result<Value, String> {
-
 	#[cfg(unix)]
 	{
 		Ok(json!(
@@ -41,7 +40,6 @@ pub async fn Fn() -> Result<Value, String> {
 	{
 		let PwshPath = Terminal::WindowsPath::WindowsPathWithFallback::Fn(
 			&Terminal::WindowsRows::PowerShell7Row::Const,
-
 			"",
 		);
 
@@ -61,5 +59,4 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use Common::Probe::Terminal;

@@ -14,7 +14,6 @@
 /// at compile time.
 pub(crate) const Const:u16 = Port::Fn(
 	option_env!("NetworkMountainPort"),
-
 	Vine::Policy::Endpoint::MountainPort::Const,
 );
 

@@ -5,10 +5,8 @@
 
 /// Returns the platform default shell profile.
 pub fn Fn(Platform:&str) -> Option<ResolvedProfile> {
-
 	Common::Terminal::Resolve::PlatformDefaultProfile(
 		&super::super::Discovery::HostProbe::HostProbe,
-
 		Common::Terminal::Platform::Parse(Platform),
 	)
 }

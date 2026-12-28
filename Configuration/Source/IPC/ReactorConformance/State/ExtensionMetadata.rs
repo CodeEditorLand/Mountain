@@ -28,7 +28,6 @@ use super::Unsupported;
 
 /// Builds the `ExtensionMetadata` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorExtensionMetadata")]
 	{
 		use std::{
@@ -40,7 +39,6 @@ pub fn Fn() -> Suite {
 		};
 
 		use bbtree::BBTreeMap;
-
 		use serde_json::{Map, Value, json};
 
 		use crate::{
@@ -50,7 +48,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "ExtensionMetadata";
@@ -67,9 +64,7 @@ pub fn Fn() -> Suite {
 
 			format!(
 				"conformance.wave6.{Prefix}.{}.{}",
-
 				std::process::id(),
-
 				NEXT.fetch_add(1, Ordering::Relaxed)
 			)
 		}
@@ -94,17 +89,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::ExtensionMetadata",
-
 			Family,
-
 			vec![
 				Verify(
 					"merge-creates-and-shallow-merges",
-
 					"ExtensionMetadata::Merge",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -121,17 +111,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "pinned":true, "preRelease":false }),
-
 								"merge into a missing identifier creates the entry"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&First),
-
 								Some(Merged),
-
 								"merged entry is readable"
 							);
 
@@ -145,9 +131,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "pinned":true, "preRelease":true, "uuid":"u-1" }),
-
 								"shallow merge keeps existing fields, overwrites overlaps and adds new fields"
 							);
 
@@ -159,9 +143,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "pinned":true, "preRelease":true, "uuid":"u-1" }),
-
 								"merging an empty object leaves the entry unchanged"
 							);
 
@@ -178,7 +160,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "keep":1, "nested":{ "a":1, "b":2 } })
 							);
 
@@ -192,9 +173,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "keep":1, "nested":{ "a":9 } }),
-
 								"nested objects replace the stored one whole"
 							);
 
@@ -202,24 +181,19 @@ pub fn Fn() -> Suite {
 
 							let Merged = ExtensionMetadata::Merge::Fn(
 								&Empty_Entry,
-
 								&Empty,
 							)
 							.await;
 
 							assert_eq!(
 								Merged,
-
 								json!({}),
-
 								"merging an empty object into a missing identifier stores an empty object"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&Empty_Entry),
-
 								Some(json!({})),
-
 								"empty merged entry is stored"
 							);
 
@@ -239,15 +213,12 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								ExtensionMetadata::Get::Fn(&Case).is_some(),
-
 								"identifiers are stored verbatim"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&Lower),
-
 								None,
-
 								"identifiers are case-sensitive"
 							);
 
@@ -259,14 +230,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"get-returns-detached-latest-values",
-
 					"ExtensionMetadata::Get",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -275,9 +242,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&ID),
-
 								None,
-
 								"a missing identifier reads None"
 							);
 
@@ -290,9 +255,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&ID),
-
 								Some(Merged.clone()),
-
 								"get returns the merged object"
 							);
 
@@ -303,9 +266,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&ID),
-
 								Some(Merged),
-
 								"mutating a returned clone must not change the store"
 							);
 
@@ -317,17 +278,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "pinned":false, "uuid":"u-1" }),
-
 								"merge overwrites the overlapping field"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&ID),
-
 								Some(json!({ "pinned":false, "uuid":"u-1" })),
-
 								"get observes the latest write"
 							);
 
@@ -337,38 +294,28 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&ID),
-
 								Some(json!({ "pinned":false, "uuid":"u-1" })),
-
 								"mutating a merge reply must not change the store"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Remove::Fn(&ID).await,
-
 								true,
-
 								"cleanup remove reports the entry existed"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&ID),
-
 								None,
-
 								"a removed identifier reads None"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"remove-reports-existence-and-drops-only-that-entry",
-
 					"ExtensionMetadata::Remove",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -389,25 +336,19 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								ExtensionMetadata::Remove::Fn(&Drop_).await,
-
 								true,
-
 								"first remove reports the entry existed"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&Drop_),
-
 								None,
-
 								"removed entry is gone"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Remove::Fn(&Drop_).await,
-
 								false,
-
 								"second remove reports absence"
 							);
 
@@ -415,23 +356,18 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								ExtensionMetadata::Remove::Fn(&Missing).await,
-
 								false,
-
 								"removing a missing identifier reports absence"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&Keep),
-
 								Some(json!({ "pinned":true })),
-
 								"removing one entry leaves siblings intact"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Remove::Fn(&Keep).await,
-
 								true
 							);
 
@@ -439,14 +375,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"clear-reports-removed-count-and-empties-store",
-
 					"ExtensionMetadata::Clear",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -470,23 +402,18 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Removed >= 2,
-
 								"clear must report at least the two seeded entries, got {Removed}"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&First),
-
 								None,
-
 								"first cleared entry is gone"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&Second),
-
 								None,
-
 								"second cleared entry is gone"
 							);
 
@@ -502,28 +429,21 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Removed >= 1,
-
 								"clear must report the re-seeded entry, got {Removed}"
 							);
 
 							assert_eq!(
 								ExtensionMetadata::Get::Fn(&Third),
-
 								None,
-
 								"re-seeded entry is gone"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"snapshot-reads-reflect-writes-and-stay-immutable",
-
 					"ExtensionMetadata::Snapshot",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -547,7 +467,6 @@ pub fn Fn() -> Suite {
 							let Merged = State
 								.Merge(
 									"acme.b",
-
 									&Fields(json!({ "pinned":true })),
 								)
 								.await
@@ -558,7 +477,6 @@ pub fn Fn() -> Suite {
 							let Merged = State
 								.Merge(
 									"acme.a",
-
 									&Fields(json!({ "preRelease":true })),
 								)
 								.await
@@ -570,13 +488,11 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								!Arc::ptr_eq(&Empty, &First),
-
 								"a write publishes a fresh snapshot"
 							);
 
 							assert!(
 								Empty.is_empty(),
-
 								"the old snapshot must stay immutable"
 							);
 
@@ -586,25 +502,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get("acme.a"),
-
 								Some(json!({ "preRelease":true }))
 							);
 
 							assert_eq!(
 								State.Get("acme.b"),
-
 								Some(json!({ "pinned":true }))
 							);
 
 							assert_eq!(
 								Keys(&First),
-
 								vec![
 									"acme.a".to_string(),
-
 									"acme.b".to_string()
 								],
-
 								"entries are ordered by ascending identifier"
 							);
 
@@ -614,7 +525,6 @@ pub fn Fn() -> Suite {
 							let Merged = State
 								.Merge(
 									"acme.a",
-
 									&Fields(
 										json!({ "pinned":true, "preRelease":false }),
 									),
@@ -624,7 +534,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "preRelease":false, "pinned":true })
 							);
 
@@ -635,16 +544,13 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								First
 									.read("acme.a", |_, Stored| Stored.clone()),
-
 								Some(json!({ "preRelease":true })),
-
 								"the previous snapshot keeps its old value"
 							);
 
 							assert_eq!(
 								Second
 									.read("acme.a", |_, Stored| Stored.clone()),
-
 								Some(
 									json!({ "preRelease":false, "pinned":true })
 								)
@@ -656,7 +562,6 @@ pub fn Fn() -> Suite {
 							// snapshot is intact.
 							assert_eq!(
 								State.Remove("acme.b").await,
-
 								Some(true)
 							);
 
@@ -667,7 +572,6 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								Second
 									.read("acme.b", |_, Stored| Stored.clone()),
-
 								Some(json!({ "pinned":true }))
 							);
 
@@ -677,7 +581,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Remove("acme.b").await,
-
 								Some(false)
 							);
 
@@ -685,7 +588,6 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								!Arc::ptr_eq(&Third, &Fourth),
-
 								"remove publishes a fresh snapshot even when absent"
 							);
 
@@ -701,7 +603,6 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								Fourth
 									.read("acme.a", |_, Stored| Stored.clone()),
-
 								Some(
 									json!({ "preRelease":false, "pinned":true })
 								)
@@ -718,7 +619,6 @@ pub fn Fn() -> Suite {
 							let _ = State
 								.Merge(
 									"acme.c",
-
 									&Fields(json!({ "pinned":true })),
 								)
 								.await;
@@ -730,22 +630,16 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get("acme.c"),
-
 								Some(json!({ "pinned":true })),
-
 								"mutating a snapshot read must not change the store"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"typed-read-commands-match-snapshot-reads",
-
 					"ExtensionMetadata::Handle",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -754,13 +648,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetAsync("acme.missing").await,
-
 								None
 							);
 
 							assert_eq!(
 								State.ContainsAsync("acme.missing").await,
-
 								Some(false)
 							);
 
@@ -777,7 +669,6 @@ pub fn Fn() -> Suite {
 							let Merged = State
 								.Merge(
 									"acme.typed",
-
 									&Fields(json!({ "pinned":true })),
 								)
 								.await
@@ -787,13 +678,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetAsync("acme.typed").await,
-
 								Some(json!({ "pinned":true }))
 							);
 
 							assert_eq!(
 								State.ContainsAsync("acme.typed").await,
-
 								Some(true)
 							);
 
@@ -806,7 +695,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Keys(&All),
-
 								vec!["acme.typed".to_string()]
 							);
 
@@ -814,7 +702,6 @@ pub fn Fn() -> Suite {
 								All.read("acme.typed", |_, Stored| {
 									Stored.clone()
 								}),
-
 								Some(json!({ "pinned":true }))
 							);
 
@@ -823,7 +710,6 @@ pub fn Fn() -> Suite {
 							let Merged = State
 								.Merge(
 									"acme.typed",
-
 									&Fields(json!({ "preRelease":true })),
 								)
 								.await
@@ -831,13 +717,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Merged,
-
 								json!({ "pinned":true, "preRelease":true })
 							);
 
 							assert_eq!(
 								State.GetAsync("acme.typed").await,
-
 								Some(
 									json!({ "pinned":true, "preRelease":true })
 								)
@@ -847,19 +731,16 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Remove("acme.typed").await,
-
 								Some(true)
 							);
 
 							assert_eq!(
 								State.GetAsync("acme.typed").await,
-
 								None
 							);
 
 							assert_eq!(
 								State.ContainsAsync("acme.typed").await,
-
 								Some(false)
 							);
 
@@ -875,14 +756,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"cloned-handles-share-actor-and-concurrent-merges-survive",
-
 					"ExtensionMetadata::Handle",
-
 					Family,
-
 					|| {
 						let _Guard = GlobalGuard();
 
@@ -894,17 +771,14 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Clone.Snapshot(),
-
 									&State.Snapshot()
 								),
-
 								"clones must share the latest snapshot"
 							);
 
 							let Merged = Clone
 								.Merge(
 									"acme.clone",
-
 									&Fields(json!({ "pinned":true })),
 								)
 								.await
@@ -914,9 +788,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get("acme.clone"),
-
 								Some(json!({ "pinned":true })),
-
 								"clone write must be visible through the original handle"
 							);
 
@@ -935,7 +807,6 @@ pub fn Fn() -> Suite {
 									let Merged = State
 										.Merge(
 											&ID,
-
 											&Fields(
 												json!({ "index":Index, "pinned":Index % 2 == 0 }),
 											),
@@ -945,15 +816,12 @@ pub fn Fn() -> Suite {
 
 									assert_eq!(
 										Merged.get("index"),
-
 										Some(&json!(Index))
 									);
 
 									assert_eq!(
 										State.Get(&ID),
-
 										Some(Merged),
-
 										"the reply is sent after the snapshot is published"
 									);
 								}));
@@ -984,7 +852,6 @@ pub fn Fn() -> Suite {
 
 									Metadata.insert(
 										format!("field{Index}"),
-
 										json!(Index),
 									);
 
@@ -1008,18 +875,14 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								SharedFields.len(),
-
 								16,
-
 								"every concurrent merge field must survive"
 							);
 
 							for Index in 0..16u32 {
 								assert_eq!(
 									SharedFields.get(&format!("field{Index}")),
-
 									Some(&json!(Index)),
-
 									"missing concurrent field{Index}"
 								);
 							}
@@ -1046,7 +909,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Removed, 18,
-
 								"concurrent clears must partition the removed entries"
 							);
 
@@ -1064,9 +926,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::ExtensionMetadata",
-
 			"ExtensionMetadata",
-
 			"ReactorExtensionMetadata",
 		)
 	}

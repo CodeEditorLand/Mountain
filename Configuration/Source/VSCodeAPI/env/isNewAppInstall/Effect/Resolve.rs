@@ -10,7 +10,6 @@
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
 pub fn Fn(Args:&str) -> Result<String, String> {
-
 	let _Parsed:Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 

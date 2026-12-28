@@ -9,7 +9,6 @@
 /// legacy scheme-keyed `Feature.ExternalURIOpeners` mirror is cleared too so a
 /// stale opener cannot survive a reconnect after `URIOpeners` is emptied.
 pub async fn Fn(Environment:&MountainEnvironment) {
-
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	crate::MainThreadWrite!(Services.URIOpeners, Clear());
@@ -33,11 +32,9 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 
 	let _ = Registration.LanguageProviders.scan::<u64, ()>(
 		..,
-
 		|Handle, Provider| {
 			if matches!(
 				&Provider.ProviderType,
-
 				ProviderType::Enum::FileDecoration
 			) {
 				DecorationHandles.push(*Handle);
@@ -57,13 +54,9 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

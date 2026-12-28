@@ -10,7 +10,6 @@ pub(super) fn Fn(
 
 	Tabs:&[TabSnapshot],
 ) -> Value {
-
 	json!({
 		"groupId": GroupID,
 		"isActive": IsActive,

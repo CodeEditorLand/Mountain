@@ -13,6 +13,5 @@
 pub(in crate::Command::Bootstrap::Commands::VSCodeOpen) fn Fn(
 	URI:&str,
 ) -> String {
-
 	URI.splitn(2, ':').next().unwrap_or("").trim().to_lowercase()
 }

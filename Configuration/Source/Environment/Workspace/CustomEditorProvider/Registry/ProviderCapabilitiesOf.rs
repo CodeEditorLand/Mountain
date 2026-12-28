@@ -3,7 +3,6 @@
 /// Provider capability flags relevant to custom-editor navigation resolution.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Provider advertises `capabilities.supportsOutline`.
 	pub SupportsOutline:bool,
 
@@ -13,7 +12,6 @@ pub struct Struct {
 
 /// Reads the capability flags from stored provider options.
 fn Flags(Options:&Value) -> Struct {
-
 	let Capabilities = match Options.get("capabilities") {
 		Some(Nested) if Nested.is_object() => Nested,
 
@@ -33,7 +31,6 @@ fn Flags(Options:&Value) -> Struct {
 
 /// Returns the capability flags stored for a registered provider.
 pub fn Fn(ViewType:&str) -> Struct {
-
 	let Options =
 		GetCustomEditorProviderOptions(ViewType).unwrap_or(Value::Null);
 
@@ -87,7 +84,6 @@ use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Registry::GetCustomEditorProviderOptions::Fn as GetCustomEditorProviderOptions,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

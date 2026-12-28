@@ -10,9 +10,7 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::super::super::Types::Registry::Struct as Registry;

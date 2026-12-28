@@ -5,24 +5,18 @@
 /// carries it and `isUntitled` is false.
 #[test]
 fn WorkspaceWireIdentifierPrefersConfigurationPath() {
-
 	let State = crate::ApplicationState::State::WorkspaceState::WorkspaceState::Struct::default();
 
 	let Folders = vec![
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work/a").unwrap(),
-
 			"a".to_string(),
-
 			0,
 		)
 		.unwrap(),
-
 		WorkSpaceFolderStateDTO::New(
 			url::Url::parse("file:///work/b").unwrap(),
-
 			"b".to_string(),
-
 			1,
 		)
 		.unwrap(),
@@ -67,7 +61,6 @@ fn WorkspaceWireIdentifierPrefersConfigurationPath() {
 }
 
 fn Identifier(Key:&str) -> String {
-
 	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
 
 	Key.hash(&mut Hasher);
@@ -78,9 +71,7 @@ fn Identifier(Key:&str) -> String {
 use std::hash::{Hash, Hasher};
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

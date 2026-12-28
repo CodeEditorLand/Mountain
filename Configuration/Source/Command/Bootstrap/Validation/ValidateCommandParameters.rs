@@ -29,7 +29,6 @@
 /// Returns a message naming the command and the expected argument shape when
 /// the argument does not satisfy the command's contract.
 pub(crate) fn Fn(CommandName:&str, Argument:&Value) -> Result<(), String> {
-
 	// Argument contracts are keyed by the generated command gateway's
 	// `Arguments` contract key (the route handler key), not by a local
 	// command-id table: routed native commands get their contract from the

@@ -17,7 +17,6 @@
 ///
 /// Returns an error when the command registry cannot list its commands.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
 	use Common::Command::{Executor, Executor::Trait as _};
 
 	Ok(json!(M!(RunTime

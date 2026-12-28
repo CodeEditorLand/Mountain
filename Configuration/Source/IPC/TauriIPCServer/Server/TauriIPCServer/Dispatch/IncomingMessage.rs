@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Invokes every listener registered for the message's channel; listener
 	/// errors and a missing channel are logged.
 	///
@@ -19,9 +18,7 @@ impl Struct {
 	) -> Result<(), String> {
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] Received Message on channel: {}",
-
 			Message.channel
 		);
 
@@ -31,19 +28,14 @@ impl Struct {
 
 			super::Fanout::Fn(
 				&self.listeners,
-
 				Channel,
-
 				Message.data,
-
 				|Error| {
 					dev_log!(
 						"ipc",
-
 						"error: [TauriIPCServer] Error in listener for \
 						 channel {}: {}",
 						Channel,
-
 						Error
 					);
 				},

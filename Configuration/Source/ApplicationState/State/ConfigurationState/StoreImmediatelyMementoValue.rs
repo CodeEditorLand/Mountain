@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyMementoValue: StoreImmediatelyMementoValue
 
 impl Struct {
-
 	/// VS Code `storeImmediately`: writes `Value` under `Key` in `Scope`
 	/// (recording `Target` metadata), or removes the key when `Value` is
 	/// `None`, then awaits `FlushMemento` so persistence hooks run before

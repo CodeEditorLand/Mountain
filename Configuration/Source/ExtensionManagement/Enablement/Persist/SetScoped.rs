@@ -10,7 +10,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 
 	Workspace:bool,
 ) {
-
 	let mut Normalized:Vec<String> =
 		IDs.iter().map(|ID| ID.to_lowercase()).collect();
 
@@ -33,7 +32,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 				.Configuration
 				.SetWorkSpaceMementoValue(
 					Key.to_string(),
-
 					Value::String(Text.clone()),
 				);
 
@@ -43,7 +41,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 				.Configuration
 				.SetWorkSpaceMementoValue(
 					Key.to_string(),
-
 					Value::String(Text.clone()),
 				)
 				.await;
@@ -53,7 +50,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 			#[cfg(not(feature = "ReactorMementos"))]
 			Environment.ApplicationState.Configuration.SetGlobalMementoValue(
 				Key.to_string(),
-
 				Value::String(Text.clone()),
 			);
 
@@ -63,7 +59,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 				.Configuration
 				.SetGlobalMementoValue(
 					Key.to_string(),
-
 					Value::String(Text.clone()),
 				)
 				.await;
@@ -81,13 +76,9 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 	{
 		dev_log!(
 			"extensions",
-
 			"warn: [Enablement] failed to persist {} (workspace={}): {}",
-
 			Key,
-
 			Workspace,
-
 			Error
 		);
 	}
@@ -100,7 +91,6 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

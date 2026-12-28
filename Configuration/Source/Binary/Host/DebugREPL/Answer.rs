@@ -29,7 +29,6 @@
 
 /// Answers one request line: legacy forms here, structured forms via `Forms`.
 pub(in super::super) fn Fn(Line:&str) -> String {
-
 	let Request = match Request::Parse(Line) {
 		Ok(Each) => Each,
 
@@ -45,7 +44,6 @@ pub(in super::super) fn Fn(Line:&str) -> String {
 
 /// Answers the legacy plain forms; `None` for any other form.
 fn Legacy(Request:&Request::Struct) -> Option<String> {
-
 	match Request.Form.as_str() {
 		"ping" => Some(String::from("ok pong")),
 
@@ -54,21 +52,15 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 				"ok pid={} uptime_ms={} watches={} debugserver={} route={} \
 				 features={} ready={}",
 				std::process::id(),
-
 				Booted::Fn().elapsed().as_millis(),
-
 				Buffer::Fn()
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.len(),
-
 				std::env::var("DebugServer")
 					.unwrap_or_else(|_| String::from("off")),
-
 				Forms::Gates::Route(),
-
 				Forms::Gates::Names().join(","),
-
 				(Handles::Get::Fn().is_some()
 					&& Handles::Runtime::Fn().is_ok()),
 			))
@@ -149,7 +141,6 @@ fn Legacy(Request:&Request::Struct) -> Option<String> {
 		"live" => {
 			Some(format!(
 				"ok live {}",
-
 				Fn(&(match &Request.JSON {
 					Some(JSON) => {
 						JSON.get("target")

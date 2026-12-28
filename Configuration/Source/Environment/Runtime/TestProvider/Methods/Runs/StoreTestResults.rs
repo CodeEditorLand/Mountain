@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreTestResults: leaf
 
 impl MountainEnvironment {
-
 	/// Inserts per-test results into an active run, keyed by test identifier.
 	///
 	/// # Errors
@@ -65,11 +64,8 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -79,7 +75,6 @@ use super::super::super::super::{
 	},
 	TestResult,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

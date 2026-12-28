@@ -19,7 +19,6 @@
 
 /// OTLP collector endpoint from the compile-time `Pipe` environment variable.
 pub const Const:&str = match option_env!("Pipe") {
-
 	Some(Value) => Value,
 
 	None => "http://127.0.0.1:4318",

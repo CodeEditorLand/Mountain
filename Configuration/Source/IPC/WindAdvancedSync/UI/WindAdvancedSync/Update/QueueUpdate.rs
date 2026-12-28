@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Queue real-time update
 	pub async fn QueueUpdate(
 		&self,

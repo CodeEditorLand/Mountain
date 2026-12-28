@@ -18,12 +18,10 @@
 /// Initializes the scheme handler's process-wide cache and default registry.
 #[inline]
 pub fn Fn() {
-
 	crate::Binary::Build::Builder::Scheme::Cache::InitCache::Fn();
 
 	if crate::Binary::Build::Builder::Scheme::Registry::GetServiceRegistry::Fn()
 		.is_none()
-
 	{
 		crate::Binary::Build::Builder::Scheme::Registry::InitServiceRegistry::Fn(
 			crate::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct::new(),

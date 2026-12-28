@@ -18,7 +18,6 @@
 pub async fn MountainGetCollaborationSessions(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
-
 	let sessions =
 		crate::IPC::AdvancedFeatures::Sessions::mountain_get_collaboration_sessions(
 			app_handle,
@@ -30,5 +29,4 @@ pub async fn MountainGetCollaborationSessions(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

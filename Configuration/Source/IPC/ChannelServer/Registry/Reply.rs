@@ -4,7 +4,6 @@ pub mod Plain;
 /// Result of one channel call: the JSON reply plus events to publish.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Struct {
-
 	/// JSON reply returned to the caller.
 	pub Value:Value,
 

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Apply a state transition; ignored when `new_state` equals the current
 	/// state. Leaving `Connected` adds the time since `last_connected` to
 	/// `total_uptime`; entering `Connected` sets `last_connected` and

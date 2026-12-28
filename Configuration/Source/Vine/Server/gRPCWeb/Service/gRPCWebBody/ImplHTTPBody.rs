@@ -12,7 +12,6 @@
 //! - Buffers only the trailer frame; data frames stream as they arrive.
 
 impl HTTPBody for Struct {
-
 	type Data = Bytes;
 
 	type Error = tonic::Status;
@@ -46,7 +45,6 @@ impl HTTPBody for Struct {
 
 						This.Trailer = Some(EncodeTrailerFrame::Fn(
 							&Frame.into_trailers().unwrap_or_default(),
-
 							Initial,
 						));
 
@@ -86,7 +84,6 @@ use std::{
 };
 
 use bytes::Bytes;
-
 use http_body::{Body as HTTPBody, Frame};
 
 use super::{

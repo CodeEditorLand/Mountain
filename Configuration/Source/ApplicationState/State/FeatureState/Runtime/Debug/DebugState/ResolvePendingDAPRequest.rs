@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
-
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
 	pub fn ResolvePendingDAPRequest(
@@ -22,7 +21,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
-
 	/// Resolves the pending DAP request for `seq` with `Message`; returns
 	/// whether a waiter existed.
 	pub async fn ResolvePendingDAPRequest(
@@ -45,7 +43,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

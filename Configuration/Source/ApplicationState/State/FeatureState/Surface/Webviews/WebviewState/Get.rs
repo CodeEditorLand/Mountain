@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Get: Get
 
 impl Struct {
-
 	/// Gets a webview by its ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Get(&self, id:&str) -> Option<WebviewStateDTO> {
@@ -20,7 +19,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

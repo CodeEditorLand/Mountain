@@ -2,7 +2,6 @@
 
 /// Reads the URI/path text, preferring the requested extractor.
 pub fn Fn(Params:&Value, PreferURI:bool) -> String {
-
 	let (Preferred, Fallback) = match PreferURI {
 		true => (Parameters::URI::Fn(Params), Parameters::Path::Fn(Params)),
 

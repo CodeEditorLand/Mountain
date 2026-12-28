@@ -23,12 +23,10 @@
 /// A shared registry of the three bounded execution lanes.
 #[derive(Clone)]
 pub struct Handle {
-
 	Inner:Hosted::Execution::Handle::Handle,
 }
 
 impl Handle {
-
 	/// Builds a handle with explicit `[Interactive, Normal, Background]`
 	/// capacities.
 	///
@@ -59,7 +57,6 @@ impl Handle {
 	) -> JoinHandle<F::Output>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		self.Inner.Submit(Lane.Class(), Operation).await
 	}
@@ -74,7 +71,6 @@ impl Handle {
 	) -> Result<JoinHandle<F::Output>, Overloaded>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		self.Inner.Try_Submit(Lane.Class(), Operation)
 	}
@@ -89,7 +85,6 @@ impl Handle {
 	) -> JoinHandle<T>
 	where
 		F: FnOnce() -> T + Send + 'static,
-
 		T: Send + 'static, {
 		self.Inner.Submit_Blocking(Lane.Class(), Work).await
 	}
@@ -104,7 +99,6 @@ impl Handle {
 	) -> Result<JoinHandle<T>, Overloaded>
 	where
 		F: FnOnce() -> T + Send + 'static,
-
 		T: Send + 'static, {
 		self.Inner.Try_Submit_Blocking(Lane.Class(), Work)
 	}
@@ -132,7 +126,6 @@ impl Handle {
 	) -> Option<JoinHandle<F::Output>>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		self.Inner.Owned(Lane.Class(), Operation)
 	}
@@ -146,7 +139,6 @@ impl Handle {
 use std::future::Future;
 
 use tokio::task::JoinHandle;
-
 pub use Hosted::Execution::Handle::{Overloaded, Unavailable};
 
 use super::Lane::Enum as Lane;

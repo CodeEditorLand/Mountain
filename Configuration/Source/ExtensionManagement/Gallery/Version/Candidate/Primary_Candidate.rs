@@ -4,10 +4,11 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Entry:&Value,
 ) -> Option<Version_Candidate::Struct> {
-
 	let Version = Entry.get("version").and_then(Value::as_str)?;
 
-	if Version.is_empty() || !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Version) {
+	if Version.is_empty()
+		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Version)
+	{
 		return None;
 	}
 
@@ -45,7 +46,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.get("preRelease")
 		.and_then(Value::as_bool)
 		.or_else(|| Entry.get("isPreReleaseVersion").and_then(Value::as_bool))
-		.unwrap_or_else(|| Hosted::ExtensionCompatibility::Is_PreRelease(Version));
+		.unwrap_or_else(|| {
+			Hosted::ExtensionCompatibility::Is_PreRelease(Version)
+		});
 
 	let (Signature, Translations) = Version_Assets::Fn(Entry);
 
@@ -72,10 +75,8 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::{
-	Version::Candidate::{
-		Version_Assets,
-		Version_Candidate,
-		Version_Candidates,
-	},
+use crate::ExtensionManagement::Gallery::Version::Candidate::{
+	Version_Assets,
+	Version_Candidate,
+	Version_Candidates,
 };

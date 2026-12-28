@@ -6,7 +6,6 @@
 /// empty.
 #[test]
 fn Fn() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Water = Root.join("..").join("Water").join("Target");
@@ -24,7 +23,6 @@ fn Fn() {
 	for Key in ["observed", "policySkipped", "unobservable", "control"] {
 		for Item in
 			Route.get(Key).and_then(Value::as_array).expect("route array")
-
 		{
 			if let Some(Name) = Item.as_str() {
 				Classified.insert(Name.to_string());
@@ -57,15 +55,12 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Passthrough_Unclassified, Expected,
-
 		"unclassified Passthrough rows"
 	);
 
 	assert_eq!(
 		Summary.Passthrough_Classified,
-
 		374 - Expected.len(),
-
 		"classified Passthrough rows"
 	);
 
@@ -79,7 +74,6 @@ fn Fn() {
 
 	assert!(
 		Detail.contains(&format!("unclassified {}", Expected.len())),
-
 		"{Detail}"
 	);
 
@@ -90,9 +84,7 @@ fn Fn() {
 
 		assert_eq!(
 			Check(Root, &Water).expect("gate passes"),
-
 			Detail,
-
 			"Check detail equals Report detail"
 		);
 	} else {
@@ -104,7 +96,6 @@ fn Fn() {
 
 		assert!(
 			Refusal.contains(&format!("unclassified {}", Expected.len())),
-
 			"{Refusal}"
 		);
 	}
@@ -113,9 +104,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use LibraryMountain::{
 	Generated::{
 		Index::Surfaces::{Row as Surface_Row, SURFACES},

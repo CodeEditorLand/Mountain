@@ -26,7 +26,6 @@
 /// human-readable, `fields` carries optional extras such as `id` or `method`.
 #[derive(Debug)]
 pub struct Failure {
-
 	/// Stable machine tag (`parse`, `usage`, `not_ready`, `timeout`, ...).
 	pub kind:&'static str,
 
@@ -38,7 +37,6 @@ pub struct Failure {
 }
 
 impl Failure {
-
 	/// Builds a failure with no extra fields.
 	pub fn New(kind:&'static str, message:impl Into<String>) -> Self {
 		Self { kind, message:message.into(), fields:Vec::new() }
@@ -60,7 +58,6 @@ impl Failure {
 
 /// Renders a success reply: `ok <compact JSON>`.
 pub fn Ok(Value:Value) -> String {
-
 	match serde_json::to_string(&Value) {
 		std::result::Result::Ok(Text) => format!("ok {Text}"),
 
@@ -74,7 +71,6 @@ pub fn Ok(Value:Value) -> String {
 
 /// Renders an error reply: `err <compact JSON>`.
 pub fn Err(Failure:Failure) -> String {
-
 	let mut Object = serde_json::Map::new();
 
 	Object.insert(String::from("error"), Value::String(Failure.message));
@@ -99,7 +95,6 @@ pub fn Err(Failure:Failure) -> String {
 
 /// Renders the legacy refusal line for unknown forms and sources.
 pub fn Refused(Message:impl Into<String>) -> String {
-
 	format!("refused: {}", Message.into())
 }
 

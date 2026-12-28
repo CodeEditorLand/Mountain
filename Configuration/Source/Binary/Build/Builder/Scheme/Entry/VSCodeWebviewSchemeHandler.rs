@@ -30,7 +30,6 @@ pub fn Fn<R:tauri::Runtime>(
 
 	Request:&tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-
 	let Result = catch_unwind(AssertUnwindSafe(|| {
 		super::super::VSCodeWebviewSchemeHandlerInner::Fn(AppHandle, Request)
 	}));
@@ -50,15 +49,12 @@ pub fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
-
 			"error: [LandFix:VSCodeWebview] caught panic in scheme handler: {}",
-
 			Info
 		);
 
 		super::super::super::State::Response::BuildErrorResponse::Fn(
 			500,
-
 			&format!("Internal Server Error (caught panic: {})", Info),
 		)
 	}))

@@ -24,7 +24,6 @@ pub async fn Fn(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
-
 	match MethodName {
 		"tasks:executeTask" | "tasks.executeTask" => {
 			let Raw = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -84,7 +83,6 @@ pub async fn Fn(
 						.first()
 						.and_then(super::Commands::ProviderHandleOf::Fn)
 				})
-
 			else {
 				return Some(Err(
 					"tasks.registerTaskProvider: missing handle".to_string()
@@ -125,7 +123,6 @@ pub async fn Fn(
 						.first()
 						.and_then(super::Commands::ProviderHandleOf::Fn)
 				})
-
 			else {
 				return Some(Err(
 					"tasks.unregisterTaskProvider: missing handle".to_string(),
@@ -171,5 +168,4 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::Tasks::Trait as _;
-
 use serde_json::{Value, json};

@@ -33,7 +33,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Location = ArgStringOr(&Arguments, 0, "notification");
 
 	let Title = ArgString(&Arguments, 1);
@@ -44,9 +43,7 @@ pub async fn Fn(
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::ProgressBegin.AsStr(),
-
 		json!({
 			"cancellable": Cancellable,
 			"id": ID,
@@ -59,9 +56,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use Common::IPC::SkyEvent;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::{

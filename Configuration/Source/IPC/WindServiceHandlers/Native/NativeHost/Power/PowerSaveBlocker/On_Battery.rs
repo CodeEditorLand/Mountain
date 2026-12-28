@@ -10,13 +10,11 @@
 
 /// `nativeHost:isOnBatteryPower`.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		match crate::ProcessManagement::HiddenCommand::Std("pmset")
 			.args(["-g", "batt"])
 			.output()
-
 		{
 			Ok(Output) => {
 				Ok(json!(

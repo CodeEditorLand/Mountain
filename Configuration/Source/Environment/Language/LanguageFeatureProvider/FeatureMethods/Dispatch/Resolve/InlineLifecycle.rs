@@ -7,14 +7,11 @@
 /// and the sidecar call is fire-and-forget. They are not provider invocations
 /// and stay on `SendLifecycleNotification` under `ReactorProviders`.
 pub(crate) async fn Fn(Method:&str, Arguments:Vec<Value>) -> Value {
-
 	let PID = Arguments.get(1).and_then(Value::as_u64);
 
 	match (
 		Method,
-
 		Arguments.first().and_then(Value::as_u64).map(|Value_| Value_ as u32),
-
 		PID,
 	) {
 		("$freeInlineCompletionsList", Some(Handle), Some(PID)) => {
@@ -26,21 +23,15 @@ pub(crate) async fn Fn(Method:&str, Arguments:Vec<Value>) -> Value {
 			| "$handleInlineCompletionPartialAccept"
 			| "$handleInlineCompletionEndOfLifetime"
 			| "$handleInlineCompletionRejection",
-
 			Some(Handle),
-
 			Some(PID),
 		) => {
 			if !Lifecycle::InlineListAlive(Handle, PID) {
 				dev_log!(
 					"language",
-
 					"warn: [Resolve] '{}' for unknown inline completion list handle={} pid={}",
-
 					Method,
-
 					Handle,
-
 					PID
 				);
 			}
@@ -58,11 +49,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-
 use super::SendLifecycleNotification;

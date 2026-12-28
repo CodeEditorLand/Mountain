@@ -1,7 +1,6 @@
 /// Component version strings for the host and embedded runtime.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct Struct {
-
 	/// Mountain version string.
 	pub mountain:String,
 

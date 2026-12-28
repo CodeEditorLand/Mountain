@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Progress::Trait for MountainEnvironment {
-
 	/// Begins a progress report and returns its handle.
 	async fn BeginProgress(
 		&self,
@@ -17,10 +16,8 @@ impl Progress::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			Services.ProgressReports,
-
 			Insert(
 				Handle.to_string(),
-
 				json!({
 					"handle": Handle,
 					"location": Location,
@@ -31,9 +28,7 @@ impl Progress::Trait for MountainEnvironment {
 
 		if let Err(Error) = self.ApplicationHandle.emit_to(
 			"main",
-
 			"sky://progress/start",
-
 			json!({
 				"cancellable": Options
 			.get("cancellable")
@@ -47,11 +42,8 @@ impl Progress::Trait for MountainEnvironment {
 		) {
 			crate::dev_log!(
 				"progress",
-
 				"warn: [Progress] sky://progress/start emit failed handle={}: {}",
-
 				Handle,
-
 				Error
 			);
 		}
@@ -76,12 +68,10 @@ impl Progress::Trait for MountainEnvironment {
 
 		let Known = crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
-
 			Update(&Handle.to_string(), move |Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"lastReport".to_string(),
-
 						ReportForUpdate.clone(),
 					);
 				}
@@ -91,9 +81,7 @@ impl Progress::Trait for MountainEnvironment {
 		if Known {
 			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-update",
-
 				json!({
 					"id": Handle.to_string(),
 					"increment": M!(Float(Report, "increment", 0.0)),
@@ -102,11 +90,9 @@ impl Progress::Trait for MountainEnvironment {
 			) {
 				crate::dev_log!(
 					"progress",
-
 					"warn: [Progress] sky://notification/progress-update \
 					 emit failed handle={}: {}",
 					Handle,
-
 					Error
 				);
 			}
@@ -119,7 +105,6 @@ impl Progress::Trait for MountainEnvironment {
 	async fn EndProgress(&self, Handle:u32) -> Result<(), Error_Common::Enum> {
 		let Removed = crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
-
 			Remove(&Handle.to_string())
 		)
 		.is_some();
@@ -127,18 +112,14 @@ impl Progress::Trait for MountainEnvironment {
 		if Removed {
 			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-end",
-
 				json!({ "id": Handle.to_string() }),
 			) {
 				crate::dev_log!(
 					"progress",
-
 					"warn: [Progress] sky://notification/progress-end emit \
 					 failed handle={}: {}",
 					Handle,
-
 					Error
 				);
 			}
@@ -149,13 +130,9 @@ impl Progress::Trait for MountainEnvironment {
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

@@ -3,7 +3,6 @@
 /// Asserts emitted events reconcile with the declared registry.
 #[test]
 fn Fn() {
-
 	let (Undeclared, Unemitted) =
 		match crate::Protocol::Wire::Event::Missing::Fn(&Root()) {
 			Ok(Each) => Each,
@@ -21,13 +20,9 @@ fn Fn() {
 
 	println!(
 		"declared={} emitted={} undeclared={} unemitted={}",
-
 		Declared.len(),
-
 		Emitted.len(),
-
 		Undeclared.len(),
-
 		Unemitted.len()
 	);
 
@@ -38,7 +33,6 @@ fn Fn() {
 
 	assert_eq!(
 		(Emitted.len() - Undeclared.len()) + Unemitted.len(),
-
 		Declared.len()
 	);
 }

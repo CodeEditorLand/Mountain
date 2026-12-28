@@ -2,7 +2,6 @@
 
 /// Encodes bytes as lowercase hex.
 pub fn Fn(Bytes:&[u8]) -> String {
-
 	Bytes.iter().map(|Byte| format!("{:02x}", Byte)).collect()
 }
 
@@ -15,7 +14,6 @@ use std::{
 };
 
 use serde_json::json;
-
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

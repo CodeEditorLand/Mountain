@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
-
 	/// Clears all diagnostics for a specific owner.
 	pub fn ClearByOwner(&self, owner:&str) {
 		self.DiagnosticsMap.remove(owner);
@@ -11,9 +10,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
-
 			owner
 		);
 	}
@@ -21,7 +18,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
-
 	/// Clears all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -35,9 +31,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics cleared for owner: {}",
-
 			owner
 		);
 	}
@@ -46,12 +40,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::{
-		State::FeatureState::Diagnostics::Diagnostics::Struct,
-	},
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
 	dev_log,
 };
-
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

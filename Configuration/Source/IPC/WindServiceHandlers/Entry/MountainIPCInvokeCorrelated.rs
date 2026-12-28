@@ -36,7 +36,6 @@ pub async fn Fn(
 
 	CorrelationID:Option<String>,
 ) -> Result<serde_json::Value, String> {
-
 	#[cfg(feature = "ReactorObservation")]
 	let ObservedCommand = command.clone();
 
@@ -55,9 +54,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorObservation")]
 	crate::IPC::ReactorObservation::Record::Invoke(
 		&ObservedCommand,
-
 		Outcome.is_ok(),
-
 		Outcome.as_ref().err().map(String::as_str),
 	);
 

@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
-
 	/// Sets all diagnostics for a specific owner.
 	pub fn SetByOwner(
 		&self,
@@ -19,7 +18,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}
@@ -27,7 +25,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
-
 	/// Sets all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -47,7 +44,6 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}
@@ -56,12 +52,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 use crate::{
-	ApplicationState::{
-		State::FeatureState::Diagnostics::Diagnostics::Struct,
-	},
+	ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Struct,
 	dev_log,
 };
-
-use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

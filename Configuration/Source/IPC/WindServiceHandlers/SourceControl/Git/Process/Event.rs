@@ -17,7 +17,6 @@ use super::Outcome::TerminalOutcome;
 /// Typed events emitted by `GitProcessActor`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
-
 	/// The invocation was admitted with a free concurrency slot.
 	Admitted { Token:u64, Generation:u64 },
 

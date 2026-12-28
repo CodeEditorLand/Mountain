@@ -23,7 +23,6 @@
 /// Register an output channel and tell the renderer it exists.
 #[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	// Cocoon's `outputChannel.create` uses `handle`/`name` instead of `id`.
@@ -76,9 +75,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			.OutputChannels
 			.update_or_insert(
 				ID.clone(),
-
 				OutputChannelStateDTO::default(),
-
 				|_, Entry, _| {
 					if Entry.Name.is_empty() {
 						Entry.Name = Name.clone();
@@ -89,9 +86,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/create",
-
 		OutputCreateDTO { id:ID, name:Name },
 	) {
 		Hosted::Diagnostic_Log!(
@@ -115,7 +110,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// `sky://output/create`.
 #[cfg(feature = "ReactorOutput")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	// Cocoon's `outputChannel.create` uses `handle`/`name` instead of `id`.
@@ -172,9 +166,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/create",
-
 		OutputCreateDTO { id:ID, name:Name },
 	) {
 		Hosted::Diagnostic_Log!(
@@ -195,9 +187,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use Common::Generated::Contract::CrossLanguage::OutputCreateDTO;
 
 use crate::{

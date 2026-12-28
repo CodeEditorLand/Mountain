@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
-
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	pub fn AddKeybinding(
@@ -29,9 +28,7 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding added for: {}",
-
 			CommandID
 		);
 	}
@@ -39,7 +36,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
-
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	///
@@ -62,9 +58,7 @@ impl Struct {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding added for: {}",
-
 			CommandID
 		);
 	}

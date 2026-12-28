@@ -15,6 +15,5 @@
 
 /// Runs `Future` on the shared long-lived Tokio runtime.
 pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
-
 	Hosted::Execution::Runtime::Shared().block_on(Future)
 }

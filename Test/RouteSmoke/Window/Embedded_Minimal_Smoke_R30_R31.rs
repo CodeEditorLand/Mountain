@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Embedded = Resolution::From_Pairs::Fn(&[("LandRoute", "Embedded")])
 		.expect("embedded route");
 
@@ -18,7 +17,6 @@ fn Fn() {
 
 	assert_eq!(
 		Embedded.Compile,
-
 		vec!["Static".to_string(), "ExtensionHost".to_string()]
 	);
 
@@ -32,7 +30,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Uses_Localhost::Fn(&Embedded),
-
 		"R30 loads Tauri assets"
 	);
 
@@ -40,9 +37,7 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&Embedded, "http://localhost:4000", "", ""),
-
 		"",
-
 		"R30 uses WebviewUrl::App"
 	);
 
@@ -65,7 +60,6 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&Minimal),
-
 		"R31 has no extension host"
 	);
 
@@ -79,7 +73,6 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&Minimal, "http://localhost:4000", "", ""),
-
 		""
 	);
 
@@ -107,9 +100,7 @@ fn Fn() {
 			&std::fs::read_to_string(Root.join("tauri.conf.prod.json"))
 				.expect("tauri.conf.prod.json"),
 		)["build"]["frontendDist"],
-
 		serde_json::json!("../Sky/Target"),
-
 		"legacy tauri.conf.prod.json must still point frontendDist at \
 		 ../Sky/Target (not selected by Maintain)"
 	);
@@ -119,9 +110,7 @@ fn Fn() {
 			&std::fs::read_to_string(Root.join("tauri.conf.json"))
 				.expect("tauri.conf.json"),
 		)["build"]["frontendDist"],
-
 		serde_json::Value::Null,
-
 		"base config keeps frontendDist null (Maintain's TauriConfigOverride \
 		 supplies the per-host value)"
 	);

@@ -5,7 +5,6 @@
 //! carries a one-shot reply completed after the new snapshot is published.
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;
 
 /// Closure applied to one stored JSON value by `Command::Update`.
@@ -17,7 +16,6 @@ pub type EntryChange =
 
 /// Typed commands accepted by the MainThread registry reactor.
 pub enum Command {
-
 	/// Stores `value` under `key`, replying with the replaced value.
 	Insert {
 		/// Registry key.

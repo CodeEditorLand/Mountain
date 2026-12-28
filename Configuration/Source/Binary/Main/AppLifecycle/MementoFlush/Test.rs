@@ -2,7 +2,6 @@
 
 #[test]
 fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -27,9 +26,7 @@ fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
 			.Configuration
 			.StoreImmediatelyGlobalMementoValue(
 				"global.key".to_string(),
-
 				Some(json!("global-value")),
-
 				Target::Machine,
 			)
 			.await;
@@ -38,22 +35,18 @@ fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
 			.Configuration
 			.StoreImmediatelyWorkSpaceMementoValue(
 				"workspace.key".to_string(),
-
 				Some(json!({ "n":1 })),
-
 				Target::User,
 			)
 			.await;
 
 		assert_eq!(
 			ReadMap(&GlobalPath).get("global.key"),
-
 			Some(&json!("global-value"))
 		);
 
 		assert_eq!(
 			ReadMap(&WorkSpacePath).get("workspace.key"),
-
 			Some(&json!({ "n":1 }))
 		);
 
@@ -65,16 +58,13 @@ fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
 			.Configuration
 			.StoreImmediatelyGlobalMementoValue(
 				"global.after".to_string(),
-
 				Some(json!(2)),
-
 				Target::Machine,
 			)
 			.await;
 
 		assert_eq!(
 			State.Configuration.GetGlobalMementoValue("global.after"),
-
 			Some(json!(2))
 		);
 
@@ -86,7 +76,6 @@ fn hook_persists_global_and_workspace_snapshots_until_guard_drops() {
 
 #[test]
 fn hook_skips_empty_global_and_missing_workspace_paths() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -107,9 +96,7 @@ fn hook_skips_empty_global_and_missing_workspace_paths() {
 			.Configuration
 			.StoreImmediatelyGlobalMementoValue(
 				"global.skipped".to_string(),
-
 				Some(json!(1)),
-
 				Target::Machine,
 			)
 			.await;
@@ -118,9 +105,7 @@ fn hook_skips_empty_global_and_missing_workspace_paths() {
 			.Configuration
 			.StoreImmediatelyWorkSpaceMementoValue(
 				"workspace.skipped".to_string(),
-
 				Some(json!(1)),
-
 				Target::User,
 			)
 			.await;
@@ -135,9 +120,7 @@ fn hook_skips_empty_global_and_missing_workspace_paths() {
 			.Configuration
 			.StoreImmediatelyWorkSpaceMementoValue(
 				"workspace.key".to_string(),
-
 				Some(json!(7)),
-
 				Target::User,
 			)
 			.await;
@@ -158,7 +141,6 @@ fn hook_skips_empty_global_and_missing_workspace_paths() {
 
 /// Creates a unique temporary directory for one test.
 fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
-
 	static Next:AtomicU64 = AtomicU64::new(0);
 
 	let ID = Next.fetch_add(1, Ordering::Relaxed);
@@ -173,7 +155,6 @@ fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 
 /// Reads a persisted memento file into a map.
 fn ReadMap(Path:&std::path::Path) -> HashMap<String, Value> {
-
 	crate::ApplicationState::Internal::Persistence::MementoStore::Load_Result(
 		Path,
 	)
@@ -191,7 +172,6 @@ use std::{
 use serde_json::{Value, json};
 
 use super::Register;
-
 use crate::ApplicationState::State::{
 	ApplicationState::Struct as ApplicationState,
 	ConfigurationState::MementoChange::Target::Enum as Target,

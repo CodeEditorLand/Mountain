@@ -14,7 +14,6 @@
 pub(crate) fn Fn(
 	Key:&str,
 ) -> Result<std::collections::BTreeMap<String, (String, String)>, String> {
-
 	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
 		.args(["query", Key])
 		.output()
@@ -25,7 +24,6 @@ pub(crate) fn Fn(
 	if !Output.status.success() {
 		return Err(format!(
 			"nativeHost: reg query '{Key}' exited with {}",
-
 			Output.status
 		));
 	}

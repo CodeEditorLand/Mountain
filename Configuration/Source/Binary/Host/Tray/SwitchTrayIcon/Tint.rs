@@ -18,7 +18,6 @@
 
 /// Returns the theme-tinted RGBA bytes for one icon.
 pub(super) fn Fn(RGBA:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
-
 	let (Red, Green, Blue) =
 		if Is_Dark_Mode { (255u8, 255u8, 255u8) } else { (20u8, 20u8, 20u8) };
 
@@ -46,7 +45,6 @@ pub(super) fn Optional(
 
 	Preserve_Colors:bool,
 ) -> Vec<u8> {
-
 	if Preserve_Colors { RGBA.to_vec() } else { Fn(RGBA, Is_Dark_Mode) }
 }
 
@@ -73,7 +71,6 @@ mod Test {
 	fn Light_Mode_Is_Near_Black_And_Preserves_Alpha() {
 		assert_eq!(
 			Tint(&vec![10u8, 20, 30, 200], false),
-
 			vec![20, 20, 20, 200]
 		);
 	}

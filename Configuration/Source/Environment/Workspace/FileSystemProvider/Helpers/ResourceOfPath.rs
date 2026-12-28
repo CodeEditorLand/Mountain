@@ -2,7 +2,6 @@
 
 /// Builds URI components for a provider-scheme path.
 pub(crate) fn Fn(Path:&PathBuf) -> Value {
-
 	Registry::Components::Components::Fn(&Path.to_string_lossy())
 }
 
@@ -17,11 +16,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::{

@@ -2,7 +2,6 @@
 
 /// Dispatches one `extensionGalleryManifest:*` command, or `None` when unknown.
 pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
 	match Command {
 		"extensionGalleryManifest:setExtensionGalleryManifest" => {
 			let Payload = match match Arguments.first() {

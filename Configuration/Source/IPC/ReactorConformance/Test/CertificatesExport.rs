@@ -9,7 +9,6 @@ use Reactor::{
 
 #[test]
 fn Fn() {
-
 	let Current_Report = crate::IPC::ReactorConformance::Report::Current();
 
 	let Current_Certificates:Vec<Certificate> = Current_Report.certificates();
@@ -26,19 +25,15 @@ fn Fn() {
 		crate::IPC::ReactorConformance::Report::Export::Of(
 			&crate::IPC::ReactorConformance::Report::Fn()
 		),
-
 		crate::IPC::ReactorConformance::Report::Export::Of(
 			&crate::IPC::ReactorConformance::Report::Fn()
 		),
-
 		"equal reports must render byte-identical manifests"
 	);
 
 	assert_eq!(
 		JSON,
-
 		crate::IPC::ReactorConformance::Report::Export::Of(Current_Report),
-
 		"JSON must equal the pure export of the current report"
 	);
 
@@ -51,7 +46,6 @@ fn Fn() {
 
 	assert_eq!(
 		Manifest["generator"],
-
 		serde_json::json!("Mountain::IPC::ReactorConformance::Report::Export")
 	);
 
@@ -59,43 +53,36 @@ fn Fn() {
 
 	assert_eq!(
 		Report_Node["exact"],
-
 		serde_json::json!(Current_Report.is_exact())
 	);
 
 	assert_eq!(
 		Report_Node["fidelity"],
-
 		serde_json::json!(Current_Report.fidelity().as_str())
 	);
 
 	assert_eq!(
 		Report_Node["suites"],
-
 		serde_json::json!(Current_Report.suites().len())
 	);
 
 	assert_eq!(
 		Report_Node["checks"],
-
 		serde_json::json!(Current_Report.total_checks())
 	);
 
 	assert_eq!(
 		Report_Node["passed"],
-
 		serde_json::json!(Current_Report.passed())
 	);
 
 	assert_eq!(
 		Report_Node["failed"],
-
 		serde_json::json!(Current_Report.failed())
 	);
 
 	assert_eq!(
 		Report_Node["unsupported"],
-
 		serde_json::json!(Current_Report.unsupported())
 	);
 
@@ -115,35 +102,29 @@ fn Fn() {
 	let mut Exact_Certificates = 0usize;
 
 	for (Entry, Certificate) in Entries.iter().zip(Current_Certificates.iter())
-
 	{
 		assert_eq!(
 			Entry["surface"],
-
 			serde_json::json!(Certificate.surface.as_str())
 		);
 
 		assert_eq!(
 			Entry["family"],
-
 			serde_json::json!(Certificate.family.as_str())
 		);
 
 		assert_eq!(
 			Entry["suite"],
-
 			serde_json::json!(Certificate.suite.as_str())
 		);
 
 		assert_eq!(
 			Entry["oracle"],
-
 			serde_json::json!(Certificate.oracle.as_str())
 		);
 
 		assert_eq!(
 			Entry["fidelity"],
-
 			serde_json::json!(Certificate.fidelity().as_str())
 		);
 
@@ -157,7 +138,6 @@ fn Fn() {
 
 		assert_eq!(
 			Entry["unsupported"],
-
 			serde_json::json!(Certificate.unsupported)
 		);
 
@@ -176,7 +156,6 @@ fn Fn() {
 
 	assert_eq!(
 		Pairs, Sorted_Pairs,
-
 		"certificates must be sorted by surface then family"
 	);
 
@@ -191,9 +170,7 @@ fn Fn() {
 
 	assert_eq!(
 		Folded_Pairs.len(),
-
 		Pairs.len(),
-
 		"certificates must have one canonical group per ASCII case-insensitive (surface, family)"
 	);
 
@@ -211,9 +188,7 @@ fn Fn() {
 
 	assert_eq!(
 		Unique_Surfaces.len(),
-
 		Exact_Surfaces.len(),
-
 		"exactSurfaces must be unique"
 	);
 
@@ -246,36 +221,23 @@ fn Fn() {
 	{
 		for Required in [
 			"ScannedExtensions",
-
 			"ProviderRegistration",
-
 			"Providers",
-
 			"RPC",
-
 			"MainThreadCore",
-
 			"EditorState",
-
 			"TestingState",
-
 			"ChatState",
-
 			"LanguageModelState",
-
 			"NotebookState",
-
 			"ServiceState",
-
 			"Mementos",
-
 			"ExtensionMetadata",
 		] {
 			assert!(
 				Expected_Families
 					.iter()
 					.any(|Family| Family.as_str() == Required),
-
 				"expected certificate families must include {Required}"
 			);
 
@@ -283,7 +245,6 @@ fn Fn() {
 				Exact_Surfaces.iter().any(|Surface| {
 					Surface.starts_with(&format!("{Required}::"))
 				}),
-
 				"expected exact surfaces must include {Required}"
 			);
 		}
@@ -294,19 +255,16 @@ fn Fn() {
 
 	assert_eq!(
 		Counts["certificates"],
-
 		serde_json::json!(Current_Certificates.len())
 	);
 
 	assert_eq!(
 		Counts["exactCertificates"],
-
 		serde_json::json!(Exact_Certificates)
 	);
 
 	assert_eq!(
 		Counts["exactSurfaces"],
-
 		serde_json::json!(Expected_Exact.len())
 	);
 
@@ -321,18 +279,15 @@ fn Fn() {
 
 		assert!(
 			!Matching.is_empty(),
-
 			"exact surface {Surface} has no certificate"
 		);
 
 		assert!(
 			Matching.iter().any(|Certificate| {
 				Certificate.is_exact()
-
 					&& Certificate.oracle == OracleKind::Behavioural
 					&& Certificate.fidelity() == Fidelity::Exact
 			}),
-
 			"exact surface {Surface} must have an exact behavioural certificate"
 		);
 	}
@@ -355,7 +310,6 @@ fn Fn() {
 	for Certificate in Current_Certificates
 		.iter()
 		.filter(|Certificate| Certificate.oracle == OracleKind::Structural)
-
 	{
 		assert!(!Certificate.is_exact());
 
@@ -366,7 +320,6 @@ fn Fn() {
 			.find(|Entry| {
 				Entry["surface"]
 					== serde_json::json!(Certificate.surface.as_str())
-
 					&& Entry["family"]
 						== serde_json::json!(Certificate.family.as_str())
 			})
@@ -387,13 +340,11 @@ fn Fn() {
 
 	assert_eq!(
 		Empty_Manifest["certificates"].as_array().map(Vec::len),
-
 		Some(0)
 	);
 
 	assert_eq!(
 		Empty_Manifest["exactSurfaces"].as_array().map(Vec::len),
-
 		Some(0)
 	);
 
@@ -401,7 +352,6 @@ fn Fn() {
 
 	assert_eq!(
 		Empty_Manifest["report"]["fidelity"],
-
 		serde_json::json!("Unverified")
 	);
 
@@ -417,13 +367,11 @@ fn Fn() {
 
 	assert_eq!(
 		std::fs::read_to_string(&Target).expect("read written manifest"),
-
 		JSON
 	);
 
 	assert_eq!(
 		std::fs::read(&Target).expect("read manifest bytes"),
-
 		JSON.as_bytes()
 	);
 
@@ -433,7 +381,6 @@ fn Fn() {
 	)
 	.ok()
 	.as_deref()
-
 	{
 		Some("1") => {
 			let Requested =
@@ -442,14 +389,12 @@ fn Fn() {
 
 			assert_eq!(
 				Requested,
-
 				crate::IPC::ReactorConformance::Report::Export::Artifact()
 			);
 
 			assert_eq!(
 				std::fs::read_to_string(&Requested)
 					.expect("read refreshed committed manifest"),
-
 				JSON
 			);
 		},
@@ -458,7 +403,6 @@ fn Fn() {
 			assert_eq!(
 				crate::IPC::ReactorConformance::Report::Export::Write_Requested(
 				),
-
 				None
 			);
 		},
@@ -479,9 +423,7 @@ fn Fn() {
 					Artifact.display()
 				)
 			}),
-
 			JSON,
-
 			"committed certificate manifest is stale; refresh it with \
 			 LAND_CONFORMANCE_WRITE=1"
 		);

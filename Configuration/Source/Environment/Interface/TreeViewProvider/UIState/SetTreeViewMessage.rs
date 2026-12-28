@@ -25,21 +25,16 @@ pub(crate) async fn Fn(
 
 	message:Option<String>,
 ) -> Result<(), Error_Common::Enum> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Setting message for view '{}': {:?}",
-
 		view_identifier,
-
 		message
 	);
 
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
-
 		|_, view_state| {
 			view_state.Message = message.clone();
 		},
@@ -61,7 +56,6 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetMessage.AsStr(),
-
 			json!({ "message": message, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -72,9 +66,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

@@ -18,7 +18,6 @@ use super::Unsupported;
 
 /// Builds the `WorkspaceState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorWorkspaceState")]
 	{
 		use std::path::PathBuf;
@@ -35,7 +34,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "WorkspaceState";
@@ -46,9 +44,7 @@ pub fn Fn() -> Suite {
 			WorkSpaceFolderStateDTO::New(
 				Url::parse(&format!("file:///work/{Name}"))
 					.expect("folder URI"),
-
 				Name.to_string(),
-
 				Index,
 			)
 			.expect("folder DTO")
@@ -56,9 +52,7 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::WorkspaceState",
-
 			Family,
-
 			vec![
 				Verify("folder-delta-compares-by-uri", Delta, Family, || {
 					let State = WorkspaceState::default();
@@ -71,7 +65,6 @@ pub fn Fn() -> Suite {
 						let (Added, Removed) = State
 							.SetWorkSpaceFoldersReturnDelta(vec![
 								A.clone(),
-
 								B.clone(),
 							])
 							.await;
@@ -87,7 +80,6 @@ pub fn Fn() -> Suite {
 						let (Added, Removed) = State
 							.SetWorkSpaceFoldersReturnDelta(vec![
 								BReindexed.clone(),
-
 								C.clone(),
 							])
 							.await;
@@ -98,15 +90,12 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetWorkSpaceFolders(),
-
 							vec![BReindexed, C]
 						);
 
 						let BRenamed = WorkSpaceFolderStateDTO::New(
 							Url::parse("file:///work/b").expect("folder URI"),
-
 							"renamed".to_string(),
-
 							0,
 						)
 						.expect("folder DTO");
@@ -114,7 +103,6 @@ pub fn Fn() -> Suite {
 						let (Added, Removed) = State
 							.SetWorkSpaceFoldersReturnDelta(vec![
 								BRenamed,
-
 								Folder("c", 1),
 							])
 							.await;
@@ -125,19 +113,14 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetWorkSpaceFolders()[0].Name,
-
 							"renamed"
 						);
 					});
 				}),
-
 				Verify(
 					"empty-replacement-removes-every-folder",
-
 					Delta,
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -158,14 +141,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"plain-replacement-writes-list",
-
 					"WorkspaceState::SetWorkSpaceFolders",
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -180,7 +159,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceFolders(),
-
 								vec![A.clone(), B]
 							);
 
@@ -190,14 +168,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"trust-toggles-both-ways",
-
 					"WorkspaceState::SetTrustStatus",
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -214,14 +188,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"replacement-keeps-every-window-field",
-
 					"WorkspaceState::SetWindowState",
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -244,14 +214,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"focus-transitions-derive-active",
-
 					"WorkspaceState::SetWindowFocused",
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -296,14 +262,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"set-and-clear-active-document",
-
 					"WorkspaceState::SetActiveDocumentURI",
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -318,7 +280,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetActiveDocumentURI(),
-
 								Some("file:///work/a.rs".to_string())
 							);
 
@@ -328,14 +289,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"set-and-clear-configuration-path",
-
 					"WorkspaceState::SetConfigurationPath",
-
 					Family,
-
 					|| {
 						let State = WorkspaceState::default();
 
@@ -351,7 +308,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetConfigurationPath(),
-
 								Some(Path)
 							);
 
@@ -369,9 +325,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::WorkspaceState",
-
 			"WorkspaceState",
-
 			"ReactorWorkspaceState",
 		)
 	}

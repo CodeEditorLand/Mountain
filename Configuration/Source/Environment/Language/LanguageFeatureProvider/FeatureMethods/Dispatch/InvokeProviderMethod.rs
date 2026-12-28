@@ -44,7 +44,6 @@ pub(crate) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, Error_Common::Enum> {
-
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
 	// task-local, then fall back to the renderer-supplied request id at
 	// argument index 3.
@@ -70,11 +69,8 @@ pub(crate) async fn Fn(
 
 		let Invocation = BuildInvocation(
 			registration,
-
 			method,
-
 			&arguments,
-
 			RequestIdentifier,
 		);
 
@@ -100,13 +96,9 @@ pub(crate) async fn Fn(
 			Box::pin(async move {
 				super::super::InvokeProvider::ForwardCancellable(
 					SideCar,
-
 					Method,
-
 					Arguments,
-
 					Cancellations,
-
 					RequestID,
 				)
 				.await
@@ -121,17 +113,13 @@ pub(crate) async fn Fn(
 	{
 		super::super::InvokeProvider::ForwardCancellable(
 			registration.SideCarIdentifier.clone(),
-
 			method.to_string(),
-
 			json!(arguments),
-
 			Environment
 				.ApplicationState
 				.Feature
 				.LanguageProviderCancellations
 				.clone(),
-
 			RequestIdentifier,
 		)
 		.await
@@ -150,7 +138,6 @@ fn BuildInvocation(
 	request_id:Option<String>,
 ) -> crate::Environment::Language::ReactorProviders::Proactor::Invocation::Invocation
 {
-
 	crate::Environment::Language::ReactorProviders::Proactor::Invocation::Invocation {
 		kind:registration.ProviderType,
 
@@ -169,7 +156,6 @@ fn BuildInvocation(
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -186,9 +172,7 @@ mod Test {
 	};
 
 	use Common::LanguageFeature::DTO::ProviderType;
-
 	use Reactor::Capability::Fallback;
-
 	use serde_json::json;
 
 	use crate::{
@@ -201,7 +185,6 @@ mod Test {
 			Shared,
 		},
 	};
-
 	use super::BuildInvocation;
 
 	/// Minimal registration carrying only the fields the invocation uses.
@@ -236,19 +219,14 @@ mod Test {
 
 		let arguments = vec![
 			json!(7),
-
 			json!("file:///workspace/main.rs"),
-
 			json!({ "lineNumber":1, "column":1 }),
 		];
 
 		let invocation = BuildInvocation(
 			&registration,
-
 			"$prepareCallHierarchy",
-
 			&arguments,
-
 			Some("request-1".to_string()),
 		);
 
@@ -266,11 +244,8 @@ mod Test {
 
 		let without = BuildInvocation(
 			&registration,
-
 			"$provideCallHierarchyIncomingCalls",
-
 			&arguments,
-
 			None,
 		);
 
@@ -288,19 +263,14 @@ mod Test {
 
 			let registration = Registration(
 				ProviderType::Enum::CallHierarchy,
-
 				11,
-
 				"cocoon-main",
 			);
 
 			let invocation = BuildInvocation(
 				&registration,
-
 				"$prepareCallHierarchy",
-
 				&[json!(11), json!("file:///workspace/main.rs")],
-
 				Some("req-hierarchy".to_string()),
 			);
 
@@ -330,7 +300,6 @@ mod Test {
 
 			assert_eq!(
 				runtime.Invoke(invocation, invoker).await,
-
 				Outcome::Delivered(json!([{ "name":"main" }]))
 			);
 
@@ -388,18 +357,13 @@ mod Test {
 					.Invoke(
 						BuildInvocation(
 							&registration,
-
 							"$resolveCompletionItem",
-
 							&arguments,
-
 							Some("req-resolve".to_string()),
 						),
-
 						counting(legacy_calls.clone()),
 					)
 					.await,
-
 				Outcome::Delivered(json!({ "label":"resolved" }))
 			);
 
@@ -419,21 +383,16 @@ mod Test {
 				.Invoke(
 					BuildInvocation(
 						&registration,
-
 						"$resolveCompletionItem",
-
 						&arguments,
-
 						None,
 					),
-
 					counting(unavailable_calls.clone()),
 				)
 				.await;
 
 			assert_eq!(
 				outcome,
-
 				Outcome::Gap(ProviderGap::UnknownInvocation {
 					kind:"Completion".to_string(),
 

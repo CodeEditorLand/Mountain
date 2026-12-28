@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Event: one routed completion
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Reactor::RequestKey;
 
 use super::Outcome::Outcome;
@@ -10,7 +9,6 @@ use super::Outcome::Outcome;
 /// completion broadcast channel.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CompletionEvent {
-
 	/// Generational operation key for a settled operation, `None` for a
 	/// pre-admission gap.
 	pub key:Option<RequestKey>,

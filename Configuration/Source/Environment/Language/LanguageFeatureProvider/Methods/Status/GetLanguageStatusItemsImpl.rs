@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::GetLanguageStatusItemsImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Returns every language status item.
 	pub(crate) async fn GetLanguageStatusItemsImpl(
 		&self,
@@ -19,7 +18,6 @@ impl MountainEnvironment {
 		for Item in Items {
 			if let Ok(Parsed) =
 				serde_json::from_value::<LanguageStatusItem::Struct>(Item)
-
 			{
 				Result.push(Parsed);
 			}
@@ -48,13 +46,9 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -1,7 +1,6 @@
 /// UI state synchronization
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Active editor identifier, if any.
 	pub active_editor:Option<String>,
 
@@ -28,9 +27,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{

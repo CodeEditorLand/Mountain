@@ -46,7 +46,6 @@ pub async fn Fn(
 
 	Request:StatRequest,
 ) -> Result<Response<StatResponse>, Status> {
-
 	let RawURI =
 		Request.uri.as_ref().map(|URI| URI.value.as_str()).unwrap_or("");
 
@@ -58,7 +57,6 @@ pub async fn Fn(
 
 		let Reply = Bridge::Stat::Fn(
 			&Registration,
-
 			Registry::Components::Components::Fn(RawURI),
 		)
 		.await
@@ -87,11 +85,8 @@ pub async fn Fn(
 	let Metadata = tokio::fs::metadata(&Path).await.map_err(|Error| {
 		dev_log!(
 			"cocoon",
-
 			"warn: [CocoonService] stat failed for {:?}: {}",
-
 			Path,
-
 			Error
 		);
 
@@ -116,9 +111,7 @@ pub async fn Fn(
 use std::time::UNIX_EPOCH;
 
 use Common::FileSystem::DTO::Type;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{StatRequest, StatResponse};
 
 use crate::{

@@ -1,7 +1,6 @@
 //! # LibraryMountain::FileSystem::Struct::CreateTreeItemDTO: tree item builder
 
 impl super::Struct {
-
 	/// Builds one VS Code-shaped tree item for a file or directory.
 	pub(in crate::FileSystem) fn CreateTreeItemDTO(
 		&self,
@@ -32,7 +31,5 @@ impl super::Struct {
 }
 
 use Common::FileSystem::DTO::Type;
-
 use serde_json::{Value, json};
-
 use url::Url;

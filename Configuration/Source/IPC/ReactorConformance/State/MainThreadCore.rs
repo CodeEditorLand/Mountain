@@ -23,7 +23,6 @@ use super::Unsupported;
 
 /// Builds the `MainThreadCore` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorMainThread")]
 	{
 		use std::sync::Arc;
@@ -51,17 +50,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::MainThreadCore",
-
 			Family,
-
 			vec![
 				Verify(
 					"registry-full-crud-vocabulary",
-
 					Registry_Surface,
-
 					Family,
-
 					|| {
 						let State = Registry::default();
 
@@ -70,14 +64,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"snapshot-reads-reflect-writes-and-stay-immutable",
-
 					Registry_Surface,
-
 					Family,
-
 					|| {
 						let State = Registry::default();
 
@@ -95,20 +85,16 @@ pub fn Fn() -> Suite {
 									.UpdateEntry("change", |Object| {
 										Object.insert(
 											"value".to_string(),
-
 											json!(2),
 										);
 									})
 									.await,
-
 								"update entry must apply"
 							);
 
 							assert_eq!(
 								State.Get("change"),
-
 								Some(json!({ "value":2 })),
-
 								"snapshot reads must reflect the completed write"
 							);
 
@@ -118,9 +104,7 @@ pub fn Fn() -> Suite {
 								After
 									.get("change")
 									.map(|Entry| (**Entry).clone()),
-
 								Some(json!({ "value":2 })),
-
 								"new snapshot carries the write"
 							);
 
@@ -128,9 +112,7 @@ pub fn Fn() -> Suite {
 								Before
 									.get("change")
 									.map(|Entry| (**Entry).clone()),
-
 								Some(json!({ "value":1 })),
-
 								"old snapshot must stay immutable"
 							);
 
@@ -142,7 +124,6 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Arc::ptr_eq(Before_Keep, After_Keep),
-
 								"untouched entries must be shared across snapshots"
 							);
 
@@ -151,10 +132,8 @@ pub fn Fn() -> Suite {
 									Before
 										.get("change")
 										.expect("change before"),
-
 									After.get("change").expect("change after"),
 								),
-
 								"touched entries must be fresh Arcs"
 							);
 
@@ -168,9 +147,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Remove("change").await,
-
 								Some(json!({ "value":2 })),
-
 								"remove returns the removed value"
 							);
 
@@ -180,9 +157,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								After.len(),
-
 								2,
-
 								"old snapshot keeps removed entry"
 							);
 
@@ -190,36 +165,27 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								State.IsEmpty(),
-
 								"clear empties the latest snapshot"
 							);
 
 							assert_eq!(
 								After.len(),
-
 								2,
-
 								"old snapshot keeps cleared entries"
 							);
 
 							assert_eq!(
 								Before.len(),
-
 								2,
-
 								"oldest snapshot stays intact"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"cloned-handles-share-actor-and-snapshot",
-
 					Registry_Surface,
-
 					Family,
-
 					|| {
 						let State = Registry::default();
 
@@ -229,10 +195,8 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Clone.Snapshot(),
-
 									&State.Snapshot()
 								),
-
 								"clones must share the latest snapshot Arc"
 							);
 
@@ -242,9 +206,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get("shared"),
-
 								Some(json!({ "handle":"clone" })),
-
 								"clone write must be visible through the original handle"
 							);
 
@@ -255,23 +217,17 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Clone.Snapshot(),
-
 									&State.Snapshot()
 								),
-
 								"clones keep sharing the published snapshot"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-writers-retain-every-update",
-
 					Registry_Surface,
-
 					Family,
-
 					|| {
 						let State = Registry::default();
 
@@ -280,14 +236,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"detached-writes-apply-in-call-order",
-
 					Registry_Surface,
-
 					Family,
-
 					|| {
 						Run(async {
 							let State = Registry::default();
@@ -304,11 +256,9 @@ pub fn Fn() -> Suite {
 
 							State.UpdateEntryDetached(
 								"object",
-
 								move |Object| {
 									Object.insert(
 										"flag".to_string(),
-
 										json!(true),
 									);
 								},
@@ -324,46 +274,34 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get("barrier"),
-
 								Some(json!(true)),
-
 								"barrier write must apply"
 							);
 
 							assert_eq!(
 								State.Get("key"),
-
 								None,
-
 								"detached remove must be applied after detached inserts"
 							);
 
 							assert_eq!(
 								State.Get("list"),
-
 								Some(json!(["a", "b"])),
-
 								"detached appends must apply in call order"
 							);
 
 							assert_eq!(
 								State.Get("object"),
-
 								Some(json!({ "flag":true })),
-
 								"detached UpdateEntry must be applied"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"counter-mints-from-configured-start-and-default-zero",
-
 					Counter_Surface,
-
 					Family,
-
 					|| {
 						Run(async {
 							let Counter = IDCounter::new(1);
@@ -374,9 +312,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Counter.Peek(),
-
 								2,
-
 								"peek after first mint"
 							);
 
@@ -384,9 +320,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Counter.Peek(),
-
 								3,
-
 								"peek after second mint"
 							);
 
@@ -394,45 +328,34 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Zero.Peek(),
-
 								0,
-
 								"default counter starts at zero"
 							);
 
 							assert_eq!(
 								Zero.Next().await,
-
 								0,
-
 								"default first mint"
 							);
 
 							assert_eq!(
 								Zero.Peek(),
-
 								1,
-
 								"default peek after mint"
 							);
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-counter-mints-are-unique-and-contiguous",
-
 					Counter_Surface,
-
 					Family,
-
 					|| {
 						Run(async {
 							let Counter = IDCounter::new(1);
 
 							ConcurrentCounter(
 								&Counter,
-
 								"MainThreadCore.IDCounter",
 							)
 							.await;
@@ -447,9 +370,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::MainThreadCore",
-
 			"MainThreadCore",
-
 			"ReactorMainThread",
 		)
 	}

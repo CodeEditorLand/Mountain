@@ -13,16 +13,12 @@ pub(crate) async fn Fn(
 
 	Configuration:Value,
 ) -> Result<String, Error_Common::Enum> {
-
 	let SessionID = Hosted::Identity::UUID::Mint();
 
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Starting debug session '{}' with config: {:?}",
-
 		SessionID,
-
 		Configuration
 	);
 
@@ -30,9 +26,7 @@ pub(crate) async fn Fn(
 	// resolve it against cached provider configurations and launch.json.
 	let Configuration = ResolveNamedConfiguration::Fn(
 		Environment,
-
 		FolderURI.as_ref(),
-
 		Configuration,
 	);
 
@@ -73,9 +67,7 @@ pub(crate) async fn Fn(
 	// 1. Resolve configuration (Reverse-RPC to Cocoon)
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Resolving debug configuration for type '{}'",
-
 		DebugType
 	);
 
@@ -97,23 +89,16 @@ pub(crate) async fn Fn(
 		let Resolved =
 			crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 				&IPCProvider,
-
 				&Registration.SideCarIdentifier,
-
 				&format!(
 					"{}$resolveDebugConfiguration",
-
 					Target::Enum::ExtHostDebugService.GetTargetPrefix()
 				),
-
 				json!([
 					Registration.ProviderHandle,
-
 					FolderURIValue,
-
 					Configuration.clone(),
 				]),
-
 				5000,
 			)
 			.await?;
@@ -138,7 +123,6 @@ pub(crate) async fn Fn(
 	if !ResolveCalled {
 		dev_log!(
 			"exthost",
-
 			"warn: [DebugProvider] No debug configuration provider with \
 			 resolveDebugConfiguration for type '{}' - using the raw \
 			 configuration.",
@@ -172,17 +156,12 @@ pub(crate) async fn Fn(
 	let SubstitutedConfig =
 		match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 			&IPCProvider,
-
 			&ActiveSideCar,
-
 			&format!(
 				"{}$substituteVariables",
-
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
-
 			json!([FolderURIValue, ResolvedConfig.clone()]),
-
 			15000,
 		)
 		.await
@@ -194,11 +173,9 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"exthost",
-
 					"warn: [DebugProvider] $substituteVariables failed for type \
 				 '{}' - using the unsubstituted configuration: {:?}",
 					DebugType,
-
 					Error
 				);
 
@@ -311,17 +288,12 @@ pub(crate) async fn Fn(
 		Some(Registration) => {
 			crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 				&IPCProvider,
-
 				&TargetSideCar,
-
 				&format!(
 					"{}$provideDebugAdapter",
-
 					Target::Enum::ExtHostDebugService.GetTargetPrefix()
 				),
-
 				json!([Registration.FactoryHandle, SessionDTO.clone()]),
-
 				5000,
 			)
 			.await?
@@ -330,7 +302,6 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] No debug adapter descriptor factory \
 				 registered for type '{}' - continuing without a descriptor.",
 				ResolvedType
@@ -343,9 +314,7 @@ pub(crate) async fn Fn(
 	// 3. Spawn the Debug Adapter process based on the descriptor.
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Spawning Debug Adapter based on descriptor: {:?}",
-
 		Descriptor
 	);
 
@@ -373,11 +342,8 @@ pub(crate) async fn Fn(
 		"executable" => {
 			let (Sender, PID) = super::super::SpawnExecutableAdapter::Fn(
 				Environment,
-
 				&Descriptor,
-
 				&SessionID,
-
 				&TargetSideCar,
 			)
 			.await?;
@@ -391,11 +357,8 @@ pub(crate) async fn Fn(
 			AdapterStdinSender = Some(
 				super::super::ConnectServerAdapter::Fn(
 					Environment,
-
 					&Descriptor,
-
 					&SessionID,
-
 					&TargetSideCar,
 				)
 				.await?,
@@ -408,11 +371,8 @@ pub(crate) async fn Fn(
 			AdapterStdinSender = Some(
 				super::super::ConnectPipeServerAdapter::Fn(
 					Environment,
-
 					&Descriptor,
-
 					&SessionID,
-
 					&TargetSideCar,
 				)
 				.await?,
@@ -507,7 +467,6 @@ pub(crate) async fn Fn(
 
 			dev_log!(
 				"exthost",
-
 				"[DebugProvider] Inline implementation adapter for session \
 				 '{}' - DAP frames travel via Cocoon reverse-RPC.",
 				SessionID
@@ -521,11 +480,9 @@ pub(crate) async fn Fn(
 		_ => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] Unknown adapter descriptor type '{}' \
 				 for session '{}' - registering session without spawn.",
 				DescriptorType,
-
 				SessionID
 			);
 
@@ -579,11 +536,9 @@ pub(crate) async fn Fn(
 		Err(RegError) => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] Failed to register session '{}' in \
 				 DebugState: {}",
 				SessionID,
-
 				RegError
 			);
 		},
@@ -612,10 +567,8 @@ pub(crate) async fn Fn(
 
 	let _ = crate::MainThreadWrite!(
 		Environment.ApplicationState.Feature.MainThread.Services.DebugSessions,
-
 		Merge(
 			SessionID.clone(),
-
 			json!({
 				"configuration": ResolvedConfig.clone(),
 				"folderUri": FolderURIValue,
@@ -636,13 +589,10 @@ pub(crate) async fn Fn(
 	match IPCProvider
 		.SendNotificationToSideCar(
 			TargetSideCar.clone(),
-
 			format!(
 				"{}$acceptDebugSessionStarted",
-
 				Target::Enum::ExtHostDebugService.GetTargetPrefix()
 			),
-
 			json!([SessionDTO.clone()]),
 		)
 		.await
@@ -650,11 +600,9 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] StartDebugging notification failed for \
 				 '{}': {:?}",
 				SessionID,
-
 				error
 			);
 		},
@@ -671,7 +619,6 @@ pub(crate) async fn Fn(
 	// `emit` path and a failed emit is logged rather than silently discarded.
 	if let Err(Error) = Environment.ApplicationHandle.emit(
 		"sky://debug/sessionStart",
-
 		json!({
 			"configuration": ResolvedConfig.clone(),
 			"sessionId": SessionID.clone(),
@@ -680,20 +627,16 @@ pub(crate) async fn Fn(
 	) {
 		dev_log!(
 			"exthost",
-
 			"warn: [DebugProvider] sky://debug/sessionStart emit failed for \
 			 '{}': {}",
 			SessionID,
-
 			Error
 		);
 	}
 
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Debug session '{}' started.",
-
 		SessionID
 	);
 
@@ -708,13 +651,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::ResolveNamedConfiguration;

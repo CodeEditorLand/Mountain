@@ -39,7 +39,6 @@ mod Test;
 /// Manages a root CA certificate and generates server certificates as needed.
 /// The CA certificate is persisted in the OS keyring for security.
 pub struct Struct {
-
 	/// Application identifier for keyring storage
 	app_id:String,
 

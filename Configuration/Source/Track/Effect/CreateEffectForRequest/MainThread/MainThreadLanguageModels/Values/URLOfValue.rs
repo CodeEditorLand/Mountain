@@ -2,7 +2,6 @@
 
 /// Parses a URI string or component record into a `URL`.
 pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
-
 	match Raw {
 		Value::String(Text) => Url::parse(Text).ok(),
 
@@ -45,5 +44,4 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 }
 
 use serde_json::Value;
-
 use url::Url;

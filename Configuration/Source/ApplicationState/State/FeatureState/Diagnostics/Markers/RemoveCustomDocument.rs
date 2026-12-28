@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
-
 	/// Removes a custom document by its ID.
 	pub fn RemoveCustomDocument(&self, id:&str) {
 		self.ActiveCustomDocuments.remove(id);
@@ -13,7 +12,6 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
-
 	/// Removes a custom document by its ID.
 	///
 	/// # Reactor mode

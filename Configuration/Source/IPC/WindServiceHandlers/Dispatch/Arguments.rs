@@ -33,13 +33,11 @@ mod Test {
 
 		assert_eq!(
 			ID_Of(&json!({ "name": "filesystem" })),
-
 			Some("filesystem".to_string())
 		);
 
 		assert_eq!(
 			ID_Of(&json!({ "id": "a", "name": "b" })),
-
 			Some("a".to_string())
 		);
 
@@ -47,7 +45,6 @@ mod Test {
 
 		assert_eq!(
 			Name_Of(&json!({ "id": "a", "name": "b" })),
-
 			Some("b".to_string())
 		);
 
@@ -60,7 +57,5 @@ mod Test {
 }
 
 pub use Text::Fn as Text;
-
 pub use ID_Of::Fn as ID_Of;
-
 pub use Name_Of::Fn as Name_Of;

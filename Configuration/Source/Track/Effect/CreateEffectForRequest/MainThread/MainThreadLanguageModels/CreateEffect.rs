@@ -20,7 +20,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"registerLanguageModelProvider" => {
 			effect!(run_time, {
@@ -36,10 +35,8 @@ pub fn Fn<R:Runtime>(
 				if !Vendor.is_empty() {
 					crate::MainThreadWrite!(
 						State.Providers,
-
 						Insert(
 							Vendor.clone(),
-
 							json!({
 								"registeredAt": NowMillis(),
 								"vendor": Vendor,
@@ -70,11 +67,9 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Providers,
-
 					UpdateEntry(&Vendor, |Provider| {
 						Provider.insert(
 							"changedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -117,10 +112,8 @@ pub fn Fn<R:Runtime>(
 				if !RequestID.is_empty() {
 					crate::MainThreadWrite!(
 						State.ChatRequests,
-
 						Insert(
 							RequestID.clone(),
-
 							json!({
 								"from": From,
 								"messages": Messages.clone(),
@@ -142,21 +135,14 @@ pub fn Fn<R:Runtime>(
 					// `reportResponsePart`/`reportResponseDone`.
 					let Start = ReverseRequest(
 						&run_time,
-
 						"ExtHostChatProvider$startChatRequest",
-
 						json!([
 							ModelID,
-
 							HandleValue(&RequestID),
-
 							From,
-
 							MessagesRaw,
-
 							Options,
 						]),
-
 						15000,
 					)
 					.await;
@@ -168,23 +154,19 @@ pub fn Fn<R:Runtime>(
 
 						crate::MainThreadWrite!(
 							State.ChatRequests,
-
 							UpdateEntry(&RequestID, move |Request| {
 								Request.insert(
 									"error".to_string(),
-
 									json!(ErrorForUpdate.clone()),
 								);
 
 								Request.insert(
 									"status".to_string(),
-
 									json!("errored"),
 								);
 
 								Request.insert(
 									"finishedAt".to_string(),
-
 									json!(NowMillis()),
 								);
 							})
@@ -192,7 +174,6 @@ pub fn Fn<R:Runtime>(
 
 						return Err(format!(
 							"tryStartChatRequest failed: {}",
-
 							Error
 						));
 					}
@@ -227,14 +208,12 @@ pub fn Fn<R:Runtime>(
 					for Part in &Parts {
 						crate::MainThreadWrite!(
 							State.Responses,
-
 							Append(RequestID.clone(), Part.clone())
 						);
 					}
 
 					crate::MainThreadWrite!(
 						State.ChatRequests,
-
 						UpdateEntry(&RequestID, |Request| {
 							let Cancelled = Request
 								.get("cancelled")
@@ -248,14 +227,12 @@ pub fn Fn<R:Runtime>(
 
 							let Terminal = matches!(
 								Status,
-
 								"done" | "errored" | "cancelled"
 							);
 
 							if !Cancelled && !Terminal {
 								Request.insert(
 									"status".to_string(),
-
 									json!("streaming"),
 								);
 							}
@@ -264,7 +241,6 @@ pub fn Fn<R:Runtime>(
 								.get("partCount")
 								.and_then(Value::as_u64)
 								.unwrap_or(0)
-
 								+ 1;
 
 							Request
@@ -984,7 +960,6 @@ pub fn Fn<R:Runtime>(
 									if let Some(Value_) = Source.get(Key) {
 										Object.insert(
 											Key.to_string(),
-
 											Value_.clone(),
 										);
 									}
@@ -993,18 +968,15 @@ pub fn Fn<R:Runtime>(
 								if let Some(Flag) = Source
 									.get("ignoreAll")
 									.and_then(Value::as_bool)
-
 								{
 									Object.insert(
 										"ignoreAll".to_string(),
-
 										json!(Flag),
 									);
 								}
 							} else if let Some(Array) = Options.as_array() {
 								Object.insert(
 									"patterns".to_string(),
-
 									Value::Array(Array.clone()),
 								);
 							}
@@ -1013,7 +985,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.FileIgnoreProviders,
-
 						Insert(Handle, Entry)
 					);
 				}
@@ -1033,7 +1004,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.FileIgnoreProviders,
-
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1058,10 +1028,8 @@ pub fn Fn<R:Runtime>(
 				if !ID.is_empty() {
 					crate::MainThreadWrite!(
 						State.Tools,
-
 						Insert(
 							ID.clone(),
-
 							json!({
 								"displayName": ID,
 								"id": ID,
@@ -1116,7 +1084,6 @@ pub fn Fn<R:Runtime>(
 
 						Object.insert(
 							"registeredAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					}
@@ -1144,7 +1111,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Tools,
-
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1177,7 +1143,6 @@ pub fn Fn<R:Runtime>(
 				if !State.Tools.Contains(&ToolID) {
 					return Err(format!(
 						"Unknown language model tool: {}",
-
 						ToolID
 					));
 				}
@@ -1191,10 +1156,8 @@ pub fn Fn<R:Runtime>(
 				if !CallID.is_empty() {
 					crate::MainThreadWrite!(
 						State.ToolInvocations,
-
 						Insert(
 							CallID.clone(),
-
 							json!({
 								"callId": CallID,
 								"chatRequestId": Request.get("chatRequestId").cloned().unwrap_or(Value::Null),
@@ -1213,11 +1176,8 @@ pub fn Fn<R:Runtime>(
 				// the serialized `LanguageModelToolResult` DTO.
 				let Result = ReverseRequest(
 					&run_time,
-
 					"ExtHostLanguageModelTools$invokeTool",
-
 					json!([Request]),
-
 					15000,
 				)
 				.await;
@@ -1233,23 +1193,19 @@ pub fn Fn<R:Runtime>(
 
 							crate::MainThreadWrite!(
 								State.ToolInvocations,
-
 								UpdateEntry(&CallID, move |Invocation| {
 									Invocation.insert(
 										"error".to_string(),
-
 										json!(ErrorForUpdate.clone()),
 									);
 
 									Invocation.insert(
 										"status".to_string(),
-
 										json!("failed"),
 									);
 
 									Invocation.insert(
 										"finishedAt".to_string(),
-
 										json!(NowMillis()),
 									);
 								},)
@@ -1263,17 +1219,14 @@ pub fn Fn<R:Runtime>(
 				if !CallID.is_empty() {
 					crate::MainThreadWrite!(
 						State.ToolInvocations,
-
 						UpdateEntry(&CallID, |Invocation| {
 							Invocation.insert(
 								"status".to_string(),
-
 								json!("completed"),
 							);
 
 							Invocation.insert(
 								"finishedAt".to_string(),
-
 								json!(NowMillis()),
 							);
 						})
@@ -1300,17 +1253,14 @@ pub fn Fn<R:Runtime>(
 				if !CallID.is_empty() {
 					crate::MainThreadWrite!(
 						State.ToolInvocations,
-
 						UpdateEntry(&CallID, move |Invocation| {
 							Invocation.insert(
 								"progress".to_string(),
-
 								Progress.clone(),
 							);
 
 							Invocation.insert(
 								"progressUpdatedAt".to_string(),
-
 								json!(NowMillis()),
 							);
 						})
@@ -1348,10 +1298,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.EmbeddingProviders,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"handle": Handle,
 								"model": KeyAt(&Parameters, 1),
@@ -1383,7 +1331,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.EmbeddingProviders,
-
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1419,15 +1366,11 @@ pub fn Fn<R:Runtime>(
 						.Get(&Key)
 						.map(|Entry| {
 							Entry.get("model").and_then(Value::as_str)
-
 								== Some(Model.as_str())
-
 								|| Entry.get("modelId").and_then(Value::as_str)
-
 									== Some(Model.as_str())
 						})
 						.unwrap_or(false)
-
 						|| Key == Model;
 
 					if Matches {
@@ -1447,21 +1390,16 @@ pub fn Fn<R:Runtime>(
 							.Get(&Key)
 							.map(|Entry| {
 								Entry.get("model").and_then(Value::as_str)
-
 									== Some(Model.as_str())
 							})
 							.unwrap_or(false)
-
 							|| Key == Model;
 
 						if Matches {
 							let Answer = ReverseRequest(
 								&run_time,
-
 								"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
-
 								json!([HandleValue(&Key), Input.clone()]),
-
 								15000,
 							)
 							.await
@@ -1486,7 +1424,6 @@ pub fn Fn<R:Runtime>(
 								.map(|Vector| {
 									match Vector {
 										Value::Object(Object)
-
 											if Object
 												.contains_key("values") =>
 										{
@@ -1500,10 +1437,8 @@ pub fn Fn<R:Runtime>(
 
 							crate::MainThreadWrite!(
 								State.Embeddings,
-
 								Insert(
 									Model,
-
 									json!({
 										"count": Wrapped.len(),
 										"computedAt": NowMillis(),
@@ -1531,11 +1466,8 @@ pub fn Fn<R:Runtime>(
 				// `computeEmbeddings` API expects.
 				let Answer = ReverseRequest(
 					&run_time,
-
 					"ExtHostEmbeddings$provideEmbeddings",
-
 					json!([HandleValue(&Handle), Input]),
-
 					15000,
 				)
 				.await
@@ -1551,10 +1483,8 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Embeddings,
-
 					Insert(
 						Model,
-
 						json!({
 							"count": Vectors.len(),
 							"computedAt": NowMillis(),
@@ -1584,10 +1514,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.AIEmbeddingVectorProviders,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"handle": Handle,
 								"model": Model,
@@ -1612,7 +1540,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.AIEmbeddingVectorProviders,
-
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1634,10 +1561,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.RelatedInformationProviders,
-
 						Insert(
 							Handle.clone(),
-
 							json!({
 								"handle": Handle,
 								"registeredAt": NowMillis(),
@@ -1662,7 +1587,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.RelatedInformationProviders,
-
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1690,10 +1614,8 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.RelatedInformation,
-
 					Append(
 						"queries",
-
 						json!({
 							"query": Query,
 							"types": TypesRaw,
@@ -1725,7 +1647,6 @@ pub fn Fn<R:Runtime>(
 						.RelatedInformationProviders
 						.Get(&Handle)
 						.and_then(|Entry| Entry.get("type").cloned())
-
 					{
 						Some(Value::Array(Items)) => {
 							Items.iter().map(KeyText).any(|ItemType| {
@@ -1755,11 +1676,8 @@ pub fn Fn<R:Runtime>(
 					// `Promise.allSettled` + per-provider try/catch.
 					let Ok(Answer) = ReverseRequest(
 						&run_time,
-
 						"ExtHostAiRelatedInformation$provideAiRelatedInformation",
-
 						json!([HandleValue(&Handle), Query]),
-
 						10000,
 					)
 					.await
@@ -1799,10 +1717,8 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.SettingsSearchProviders,
-
 						Insert(
 							Handle.clone(),
-
 							json!({ "handle": Handle.clone(), "registeredAt": NowMillis() }),
 						)
 					);
@@ -1810,16 +1726,12 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://aiSettingsSearch/providerRegistered",
-
 							json!({ "handle": Handle }),
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -1842,13 +1754,11 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.SettingsSearchProviders,
-
 					Remove(&Handle)
 				);
 
 				crate::MainThreadWrite!(
 					State.SettingsSearchResults,
-
 					Remove(&Handle)
 				);
 
@@ -1856,16 +1766,12 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://aiSettingsSearch/providerUnregistered",
-
 							json!({ "handle": Handle }),
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -1889,16 +1795,13 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.SettingsSearchResults,
-
 						Append(Handle.clone(), ValueAt(&Parameters, 1))
 					);
 
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://aiSettingsSearch/result",
-
 							json!({
 								"handle": Handle,
 								"result": ValueAt(&Parameters, 1),
@@ -1906,9 +1809,7 @@ pub fn Fn<R:Runtime>(
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -2005,11 +1906,8 @@ pub fn Fn<R:Runtime>(
 
 				let Started = super::SettingsSearch::StartAISettingsSearch::Fn(
 					&run_time,
-
 					Query.clone(),
-
 					Option,
-
 					if SearchID.is_empty() {
 						None
 					} else {
@@ -2021,9 +1919,7 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					run_time.Environment.ApplicationHandle.emit_to(
 						"main",
-
 						"sky://aiSettingsSearch/started",
-
 						json!({
 							"providers": Started.clone(),
 							"query": Query.clone(),
@@ -2032,9 +1928,7 @@ pub fn Fn<R:Runtime>(
 					) {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 						Error
 					);
 				}

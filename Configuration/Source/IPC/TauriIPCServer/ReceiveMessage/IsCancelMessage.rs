@@ -3,7 +3,6 @@
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 	Message:&TauriIPCMessage,
 ) -> bool {
-
 	match M!(Message.data |> Key("Kind") |> Texted) {
 		Some("Cancel") => true,
 

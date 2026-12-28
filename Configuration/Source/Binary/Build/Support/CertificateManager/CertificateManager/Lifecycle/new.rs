@@ -10,7 +10,6 @@
 //! - Never returns `Err`; the `Result` matches the async constructor signature.
 
 impl Struct {
-
 	/// Create a new CertificateManager instance
 	///
 	/// # Arguments
@@ -44,7 +43,6 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
 
 use super::super::Struct;

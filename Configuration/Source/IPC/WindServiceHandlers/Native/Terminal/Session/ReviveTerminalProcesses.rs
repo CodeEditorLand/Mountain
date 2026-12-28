@@ -27,7 +27,6 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let States:Vec<Value> =
 		match Arguments.get(1).or_else(|| Arguments.first()).and_then(|Each| {
 			match Each {
@@ -41,7 +40,6 @@ pub async fn Fn(
 			None => {
 				dev_log!(
 					"terminal",
-
 					"warn: [ReviveTerminalProcesses] unexpected argument shape: \
 				 {:?}",
 					Arguments.first()
@@ -65,9 +63,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"terminal",
-
 		"[ReviveTerminalProcesses] reviving {} terminals",
-
 		States.len()
 	);
 
@@ -80,7 +76,6 @@ pub async fn Fn(
 		if Executable.is_empty() {
 			dev_log!(
 				"terminal",
-
 				"warn: [ReviveTerminalProcesses] skipping entry with empty \
 				 executable"
 			);
@@ -176,7 +171,6 @@ pub async fn Fn(
 						.Feature
 						.Terminals
 						.ReadTerminal(NewID, Clone::clone)
-
 					{
 						Restored.Columns = Columns;
 
@@ -208,11 +202,9 @@ pub async fn Fn(
 
 				dev_log!(
 					"terminal",
-
 					"[ReviveTerminalProcesses] revived terminal old_id={} \
 					 new_id={}",
 					OldID,
-
 					NewID
 				);
 
@@ -239,11 +231,9 @@ pub async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"terminal",
-
 					"warn: [ReviveTerminalProcesses] failed to revive \
 					 terminal old_id={}: {}",
 					OldID,
-
 					Error
 				);
 			},
@@ -260,7 +250,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{Terminal, Terminal::Provider::Trait as _};
-
 use serde_json::{Value, json};
 
 use crate::{

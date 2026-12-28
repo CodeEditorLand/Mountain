@@ -31,14 +31,12 @@
 const Capacity:usize = 64;
 
 struct State {
-
 	Entries:Vec<(u64, Value)>,
 
 	Generation:u64,
 }
 
 fn Shared() -> &'static Mutex<State> {
-
 	static SharedCache:OnceLock<Mutex<State>> = OnceLock::new();
 
 	SharedCache
@@ -50,7 +48,6 @@ pub(crate) fn Generation() -> u64 { M!(Locked(Shared())).Generation }
 
 /// Returns the cached value for `Key`, if present.
 pub(crate) fn Get(Key:u64) -> Option<Value> {
-
 	M!(Locked(Shared()))
 		.Entries
 		.iter()
@@ -61,12 +58,10 @@ pub(crate) fn Get(Key:u64) -> Option<Value> {
 /// Stores `Cached` under `Key`, replacing an existing entry or evicting the
 /// oldest entry when the cache is full.
 pub(crate) fn Put(Key:u64, Cached:Value) {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	if let Some(Existing) =
 		Guard.Entries.iter_mut().find(|(Stored, _)| *Stored == Key)
-
 	{
 		Existing.1 = Cached;
 
@@ -82,7 +77,6 @@ pub(crate) fn Put(Key:u64, Cached:Value) {
 
 /// Drops every cached entry and bumps the generation.
 pub(crate) fn Invalidate() {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Entries.clear();
@@ -91,7 +85,6 @@ pub(crate) fn Invalidate() {
 }
 
 fn HashOptionalValue(State:&mut DefaultHasher, Raw:&Option<Value>) {
-
 	match Raw {
 		Some(Value) => {
 			1u8.hash(State);
@@ -104,7 +97,6 @@ fn HashOptionalValue(State:&mut DefaultHasher, Raw:&Option<Value>) {
 }
 
 fn HashValue(State:&mut DefaultHasher, Raw:&Value) {
-
 	match Raw {
 		Value::Null => 0u8.hash(State),
 
@@ -157,7 +149,6 @@ fn HashValue(State:&mut DefaultHasher, Raw:&Value) {
 }
 
 fn HashMarker(State:&mut DefaultHasher, Marker:&MarkerDataDTO) {
-
 	Marker.Severity.hash(State);
 
 	Marker.Message.hash(State);
@@ -193,7 +184,6 @@ pub(crate) fn KeyOf(
 
 	Generation:u64,
 ) -> u64 {
-
 	let mut Hasher = DefaultHasher::new();
 
 	Generation.hash(&mut Hasher);
@@ -244,5 +234,4 @@ use std::{
 };
 
 use serde_json::Value;
-
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

@@ -18,7 +18,6 @@ use super::Job;
 
 /// One sidecar's bounded FIFO queue and worker-ownership flag.
 pub(super) struct Lane {
-
 	/// Jobs retained for this sidecar, oldest-first.
 	pub queue:Ring<Job>,
 
@@ -27,7 +26,6 @@ pub(super) struct Lane {
 }
 
 impl Lane {
-
 	/// Build an empty lane bounded to `capacity`.
 	pub(super) fn new(capacity:usize) -> Self {
 		Self { queue:Ring::new(capacity), worker_active:false }

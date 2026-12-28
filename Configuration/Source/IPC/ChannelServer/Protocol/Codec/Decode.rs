@@ -7,7 +7,6 @@
 ///
 /// Returns a string error naming the malformed part or unknown frame type.
 pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
-
 	if Expect_Context {
 		let mut Pos = 0usize;
 

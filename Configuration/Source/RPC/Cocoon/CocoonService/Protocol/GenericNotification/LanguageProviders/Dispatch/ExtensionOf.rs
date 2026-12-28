@@ -4,7 +4,6 @@
 /// `extension_id` fields only, so a positional scheme argument is never
 /// mistaken for an extension identifier.
 pub(super) fn Fn(Params:&Value) -> String {
-
 	match Params {
 		Value::Object(Object) => {
 			Object

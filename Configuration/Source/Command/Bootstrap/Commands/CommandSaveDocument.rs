@@ -36,7 +36,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		Hosted::Diagnostic_Verbose!(
 			Hosted::Diagnostic::Code::MountainCommandProgress,
@@ -82,7 +81,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		let NotebookKey = crate::Track::Effect::CreateEffectForRequest::MainThread::Utilities::KeyText::Fn(&URIVal);
 
 		let IsNotebook = !NotebookKey.is_empty()
-
 			&& RunTime
 				.Environment
 				.ApplicationState
@@ -97,12 +95,9 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// hung extension host can't block the user's save gesture.
 		match tokio::time::timeout(
 			std::time::Duration::from_millis(1500),
-
 			crate::Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"document.willSave".to_string(),
-
 				json!({ "notebook": IsNotebook, "reason": 1, "uri": URIVal }),
 			),
 		)
@@ -205,7 +200,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

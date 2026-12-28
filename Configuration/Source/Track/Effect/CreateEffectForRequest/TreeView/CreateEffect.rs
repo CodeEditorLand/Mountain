@@ -52,7 +52,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$tree:register"
 		| "tree.register"
@@ -92,11 +91,8 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"tree-view",
-
 					"[TreeView] register view={} result={}",
-
 					ViewID,
-
 					if Result.is_ok() { "ok" } else { "err" }
 				);
 
@@ -163,9 +159,7 @@ pub fn Fn<R:Runtime>(
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string(),
-
 						Handle,
-
 						Parameters
 							.get("options")
 							.cloned()
@@ -174,9 +168,7 @@ pub fn Fn<R:Runtime>(
 				} else {
 					(
 						StringAt(&Parameters, 0),
-
 						StringAt(&Parameters, 1),
-
 						ValAt(&Parameters, 2),
 					)
 				};
@@ -189,9 +181,7 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"tree-view",
-
 							"warn: [TreeView] reveal emit failed: {}",
-
 							Error
 						);
 					},
@@ -314,12 +304,10 @@ pub fn Fn<R:Runtime>(
 								.and_then(Value::as_str)
 								.unwrap_or("")
 								.to_string(),
-
 							Parameters
 								.get("requestID")
 								.cloned()
 								.unwrap_or(Value::Null),
-
 							Parameters
 								.get("dataItemId")
 								.cloned()
@@ -328,9 +316,7 @@ pub fn Fn<R:Runtime>(
 					} else {
 						(
 							StringAt(&Parameters, 0),
-
 							Parameters.get(1).cloned().unwrap_or(Value::Null),
-
 							Parameters.get(2).cloned().unwrap_or(Value::Null),
 						)
 					};
@@ -386,9 +372,7 @@ use Common::{
 	TreeView,
 	TreeView::Provider::Trait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

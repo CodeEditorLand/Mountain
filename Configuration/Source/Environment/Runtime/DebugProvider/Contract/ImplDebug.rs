@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Debug::Trait for MountainEnvironment {
-
 	/// Registers a debug configuration provider for `DebugType`.
 	async fn RegisterDebugConfigurationProvider(
 		&self,
@@ -15,11 +14,8 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterDebugConfigurationProvider::Fn(
 			self,
-
 			DebugType,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
 		)
 		.await
@@ -37,11 +33,8 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
-
 			DebugType,
-
 			FactoryHandle,
-
 			SideCarIdentifier,
 		)
 		.await
@@ -57,9 +50,7 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<String, Error_Common::Enum> {
 		let SessionID = StartDebugging::Fn::Fn(
 			self,
-
 			FolderURI.clone(),
-
 			Configuration.clone(),
 		)
 		.await?;
@@ -67,18 +58,14 @@ impl Debug::Trait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorDebug"))]
 		self.RecordStartedSession(
 			&SessionID,
-
 			FolderURI.as_ref(),
-
 			&Configuration,
 		);
 
 		#[cfg(feature = "ReactorDebug")]
 		self.RecordStartedSession(
 			&SessionID,
-
 			FolderURI.as_ref(),
-
 			&Configuration,
 		)
 		.await;
@@ -131,9 +118,7 @@ impl Debug::Trait for MountainEnvironment {
 
 		if let Some(Item) = State.GetActiveStackItem() {
 			if Item.get("sessionId").and_then(Value::as_str)
-
 				== Some(SessionID.as_str())
-
 			{
 				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetActiveStackItem(None);
@@ -161,7 +146,6 @@ impl Debug::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
-
 			UpdateEntry(&SessionID, |Session| {
 				Session.insert("terminated".to_string(), json!(true));
 
@@ -334,10 +318,8 @@ impl Debug::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.DebugTrackerFactories,
-
 			Insert(
 				format!("{}:{}", DebugType, FactoryHandle),
-
 				json!({
 					"debugType": DebugType,
 					"handle": FactoryHandle,
@@ -362,10 +344,8 @@ impl Debug::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugVisualizers,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"debugType": DebugType,
 					"handle": ProviderHandle,
@@ -394,10 +374,8 @@ impl Debug::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.DebugVisualizerTrees,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"debugType": DebugType,
 					"handle": ProviderHandle,
@@ -426,16 +404,13 @@ impl Debug::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.Debug;
 
 		if State.GetDebugSession(&SessionID).is_none()
-
 			&& State.GetDebugAdapterHandle(&SessionID).is_none()
-
 		{
 			return Err(Error_Common::Enum::InvalidArgument {
 				ArgumentName:"SessionID".to_string(),
 
 				Reason:format!(
 					"No active debug session '{}' for evaluate",
-
 					SessionID
 				),
 			});
@@ -491,9 +466,7 @@ impl Debug::Trait for MountainEnvironment {
 			if let Some(Session) = State.GetDebugSession(&ActiveID) {
 				return Ok(Some(SessionValue(
 					self,
-
 					&Session,
-
 					Some(ActiveID.as_str()),
 				)));
 			}
@@ -517,9 +490,7 @@ impl Debug::Trait for MountainEnvironment {
 
 				return Ok(Some(SessionValue(
 					self,
-
 					Session,
-
 					Some(ID.as_str()),
 				)));
 			}
@@ -677,7 +648,6 @@ impl Debug::Trait for MountainEnvironment {
 				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetResolvedConfiguration(
 					&DebugType,
-
 					Configuration.clone(),
 				);
 
@@ -861,13 +831,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{
@@ -886,7 +852,6 @@ use super::super::{
 	StartDebugging,
 	StopDebugging,
 };
-
 use crate::{
 	ApplicationState::State::{
 		ApplicationState::Struct as ApplicationState,

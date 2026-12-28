@@ -33,7 +33,6 @@ use super::{
 /// One completion observed at the proactor sink or broadcast channel.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CompletionEvent {
-
 	/// Generational operation key that settled, when one existed.
 	pub key:Option<RequestKey>,
 
@@ -56,7 +55,6 @@ pub struct CompletionEvent {
 /// One bounded ledger record of a settlement or stale completion drop.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LedgerEntry {
-
 	/// Logical flight key, when known.
 	pub key:Option<FlightKey>,
 
@@ -79,7 +77,6 @@ pub struct LedgerEntry {
 /// Last settlement recorded in the snapshot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LastSettlement {
-
 	/// Logical flight key that settled.
 	pub flight:FlightKey,
 
@@ -96,7 +93,6 @@ pub struct LastSettlement {
 /// Observable view of one active or queued flight.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FlightView {
-
 	/// Logical single-flight key.
 	pub key:FlightKey,
 
@@ -119,7 +115,6 @@ pub struct FlightView {
 /// Point-in-time immutable snapshot of the proactor.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Snapshot {
-
 	/// Monotonic publish sequence; increases on every state transition.
 	pub sequence:u64,
 

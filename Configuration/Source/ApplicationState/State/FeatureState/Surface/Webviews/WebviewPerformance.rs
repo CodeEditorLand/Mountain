@@ -3,7 +3,6 @@
 /// Performance and activity counters for one webview panel.
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
-
 	/// Creation time in unix milliseconds.
 	pub CreatedAtMs:u64,
 
@@ -35,7 +34,6 @@ pub struct Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

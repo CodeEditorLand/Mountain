@@ -9,5 +9,4 @@ use std::{
 };
 
 use parking_lot::Mutex;
-
 use serde_json::{Value, json};

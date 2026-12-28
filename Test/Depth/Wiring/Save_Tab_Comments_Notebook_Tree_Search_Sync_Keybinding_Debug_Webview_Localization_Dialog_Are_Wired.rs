@@ -2,19 +2,14 @@
 
 #[test]
 fn Fn() {
-
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace",
 		),
-
 		"Track Workspace.rs",
-
 		&[
 			".get(\"saveAs\")",
-
 			"\"sky://workspace/saveAs\"",
-
 			"let SavedURI = if SaveResult.is_null()",
 		],
 	);
@@ -23,34 +18,23 @@ fn Fn() {
 		&Read(
 			"../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 		),
-
 		"CELExposeAccessor.ts",
-
 		&[
 			"TextFile: Resolve(InstantiationService, ITextFileService)",
-
 			"TextFileService: Resolve(InstantiationService, ITextFileService)",
-
 			"textFileService: Resolve(InstantiationService, ITextFileService)",
-
 			"WorkspaceSymbolProviderRegistry: WorkspaceSymbolProviderRegistry,",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts"),
-
 		"InstallEditorAndOutput.ts",
-
 		&[
 			"ExtractSaveURIArg",
-
 			"ResolveSaveResource",
-
 			"Services?.TextFileService ??",
-
 			"TextFileService.save(Resource, {",
-
 			"TextFileService.saveAs(Resource)",
 		],
 	);
@@ -59,54 +43,33 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadEditors",
 		),
-
 		"MainThreadEditors.rs",
-
 		&[
 			"\"sky://editor/tab-close\"",
-
 			"\"sky://editor/tab-group-close\"",
-
 			"\"tabIDs\": Requested",
-
 			"\"tabs\": CloseEntries",
-
 			"\"groupIDs\": Requested",
-
 			"\"groups\": CloseGroups",
-
 			"\"preserveFocus\": PreserveFocus",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
-
 		"InstallEditorOperations.ts",
-
 		&[
 			"await Register(\"sky://editor/tab-close\"",
-
 			"await Register(\"sky://editor/tab-group-close\"",
-
 			"ResolveEditorGroups",
-
 			"closeEditors(Editors, Options)",
-
 			"closeAllEditors()",
-
 			"EditorGroups.removeGroup(Group)",
-
 			"const TabInputKind = {",
-
 			"const DescribeTabInput =",
-
 			"input: DescribeTabInput(E, URI)",
-
 			"kind: TabInputKind.TextMerge",
-
 			"kind: TabInputKind.NotebookInput",
-
 			"kind: TabInputKind.Unknown",
 		],
 	);
@@ -115,22 +78,14 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
 		),
-
 		"DispatchMatch.rs",
-
 		&[
 			"Input:Option<Value>",
-
 			"DTO[\"input\"] = Input.clone()",
-
 			"NormalizedTab[\"input\"] = Input.clone()",
-
 			"Entry[\"input\"] = Input.clone()",
-
 			"fn tab_snapshot_dto_preserves_input_descriptor()",
-
 			"\"sky:comments:snapshot\"",
-
 			"CommentsSnapshot::Fn(",
 		],
 	);
@@ -139,20 +94,13 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/EditorFlow/State/Value/TabInputKind.ts",
 		),
-
 		"EditorFlow TabInputKind.ts",
-
 		&[
 			"const TabInputKind = {",
-
 			"NotebookInput:",
-
 			"NotebookDiff:",
-
 			"TextDiff:",
-
 			"MultiDiffEditor:",
-
 			"Unknown:",
 		],
 	);
@@ -161,20 +109,13 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabInput.ts",
 		),
-
 		"EditorFlow NormalizeTabInput.ts",
-
 		&[
 			"export default (",
-
 			"case TabInputKind.NotebookInput:",
-
 			"case TabInputKind.NotebookDiff:",
-
 			"case TabInputKind.TextDiff:",
-
 			"case TabInputKind.MultiDiffEditor:",
-
 			"kind: TabInputKind.Unknown",
 		],
 	);
@@ -183,31 +124,23 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/EditorFlow/Normalize/Tab/Function/NormalizeTabDTO.ts",
 		),
-
 		"EditorFlow NormalizeTabDTO.ts",
-
 		&["RawInput !== undefined", "kind: TabInputKind.Unknown"],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts"),
-
 		"InstallLanguageFeatures.ts",
-
 		&[
 			"const WorkspaceSymbolRegistry =",
-
 			"RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);",
-
 			"Registry.register(Provider);",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/Services.d.ts"),
-
 		"Services.d.ts",
-
 		&[
 			"WorkspaceSymbolProviderRegistry?: CelWorkspaceSymbolProviderRegistryLike;",
 		],
@@ -217,38 +150,25 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/CommentsProvider",
 		),
-
 		"CommentsProvider.rs",
-
 		&[
 			"pub fn Fn(",
-
 			"\"activeThread\": ActiveThread",
-
 			"\"controllers\": Controllers",
-
 			"\"threads\": Threads",
-
 			"CommentingRanges",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallComments.ts"),
-
 		"InstallComments.ts",
-
 		&[
 			"\"sky:comments:snapshot\"",
-
 			"const FetchSnapshot =",
-
 			"ApplySeed(Answer, true)",
-
 			"await FetchSnapshot();",
-
 			"\"cel:services-ready\"",
-
 			"\"cel:comments:refresh\"",
 		],
 	);
@@ -257,40 +177,26 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadNotebooks",
 		),
-
 		"MainThreadNotebooks.rs",
-
 		&[
 			"EmitNotebookEditorProperties::Fn",
-
 			"\"sky://notebook/editor-properties-changed\"",
-
 			"EmitNotebookDocumentChanged::Fn",
-
 			"\"sky://notebook/document-changed\"",
-
 			"\"rawEvents\": RawEvents",
-
 			"\"versionId\"",
 		],
 	);
 
 	Contains_All(
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts"),
-
 		"InstallNotebooks.ts",
-
 		&[
 			"\"sky://notebook/editor-properties-changed\"",
-
 			"\"sky://notebook/document-changed\"",
-
 			"ForwardEditorProperties",
-
 			"ExtHostNotebookEditors$acceptEditorPropertiesChanged",
-
 			"ExtHostNotebookEditors$acceptEditorViewColumns",
-
 			"ExtHostNotebookDocuments$acceptModelChanged",
 		],
 	);
@@ -299,14 +205,10 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/Reverse/Notebook/Function/NormalizeNotebookChangeEvents.ts",
 		),
-
 		"Reverse NormalizeNotebookChangeEvents.ts",
-
 		&[
 			"NormalizeNotebookChangeEvents",
-
 			"ExtHostNotebookDocuments$acceptModelChanged",
-
 			"NormalizeNotebookItem(Item)",
 		],
 	);
@@ -315,9 +217,7 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookDocumentChangeRoute.ts",
 		),
-
 		"Reverse NotebookDocumentChangeRoute.ts",
-
 		&["NotebookDocumentChangeRoute", "WrapSerializable({"],
 	);
 
@@ -325,22 +225,16 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/Reverse/Notebook/Route/NotebookModelChangeRoute.ts",
 		),
-
 		"Reverse NotebookModelChangeRoute.ts",
-
 		&["NotebookModelChangeRoute", "WrapSerializable({"],
 	);
 
 	Contains_All(
 		&Read("../Cocoon/Source/Protocol/Reverse/Tree/Function/TreeItemOf.ts"),
-
 		"Reverse TreeItemOf.ts",
-
 		&[
 			"const IconPair =",
-
 			"(\"light\" in Item.icon || \"dark\" in Item.icon)",
-
 			"iconDark: IconDark.length > 0 ? IconDark : undefined,",
 		],
 	);
@@ -349,9 +243,7 @@ fn Fn() {
 		&Read(
 			"../Cocoon/Source/Protocol/Reverse/Route/Value/ReverseNotifications.ts",
 		),
-
 		"Reverse ReverseNotifications.ts",
-
 		&["ExtHostNotebookDocuments$acceptModelChanged"],
 	);
 
@@ -359,36 +251,24 @@ fn Fn() {
 		&Read(
 			"../Sky/Source/Function/Sky/Bridge/InstallTreeView/Function/InstallTreeView.ts",
 		),
-
 		"InstallTreeView.ts",
-
 		&[
 			"const IconDarkName =",
-
 			"const DarkIcon = ResolveIcon(IconDarkName);",
-
 			"dark: DarkIcon.Components,",
-
 			"light: LightIcon.Components,",
-
 			"icon: IconComponents,",
-
 			"iconDark: DarkIcon.Components,",
-
 			"iconDarkName: IconDarkName,",
 		],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Workspace/SearchProvider"),
-
 		"SearchProvider.rs",
-
 		&[
 			"Pagination is applied after the deterministic resource sort below.",
-
 			"FinalMatches.sort_by(|Left, Right| Left.resource.cmp(&Right.resource));",
-
 			".skip(Offset).take(MaxResults)",
 		],
 	);
@@ -397,20 +277,13 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/KeybindingProvider",
 		),
-
 		"KeybindingProvider.rs",
-
 		&[
 			"serde_json::from_slice::<Vec<Value>>(&Content)",
-
 			"SkippedEntries += 1;",
-
 			"skipping malformed entry in",
-
 			"\"keybindings-malformed-entries\"",
-
 			"\"keybindings-malformed\"",
-
 			"UserKeybindingsPath.with_extension(\"json.bak\")",
 		],
 	);
@@ -419,34 +292,23 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/SynchronizationProvider",
 		),
-
 		"SynchronizationProvider.rs",
-
 		&[
 			"PushUserData expects a JSON object payload",
-
 			"Hosted::Persistence::Options::Options::New(SnapshotPath::Schema)",
-
 			"Persistence_Store.Save(&Entries)",
-
 			"\"sync snapshot {} not replaced: {Error}\"",
-
 			"\"sync snapshot {} unreadable: {Error}\"",
-
 			"MaxSnapshotBytes",
-
 			"pub(crate) const Schema:&str = \"sync-userdata\";",
 		],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Runtime/DebugProvider"),
-
 		"DebugProvider.rs",
-
 		&[
 			"pub(crate) async fn Fn(",
-
 			"ResolveDAPResponse(&Environment.ApplicationState, Message);",
 		],
 	);
@@ -455,9 +317,7 @@ fn Fn() {
 		&Read(
 			"Configuration/Source/Environment/Runtime/DebugProvider/SpawnExecutableAdapter.rs",
 		),
-
 		"SpawnExecutableAdapter.rs",
-
 		&["ObserveDAPMessage(&StdoutEnvironment, &StdoutSessionID, &Parsed)"],
 	);
 
@@ -465,9 +325,7 @@ fn Fn() {
 		&Read(
 			"Configuration/Source/Environment/Runtime/DebugProvider/ConnectServerAdapter.rs",
 		),
-
 		"ConnectServerAdapter.rs",
-
 		&["ObserveDAPMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"],
 	);
 
@@ -475,14 +333,10 @@ fn Fn() {
 		&Read(
 			"Configuration/Source/Environment/Runtime/DebugProvider/ConnectPipeServerAdapter.rs",
 		),
-
 		"ConnectPipeServerAdapter.rs",
-
 		&[
 			"ObserveDAPMessage(",
-
 			"&PipeReaderEnvironment",
-
 			"&PipeReaderSessionID",
 		],
 	);
@@ -491,9 +345,7 @@ fn Fn() {
 		&Read(
 			"../Common/Configuration/Source/Services/Surface/Webview/Provider.rs",
 		),
-
 		"Common Webview/Provider.rs",
-
 		&["async fn RegisterWebviewPanelSerializer(", "Options:Option<Value>,"],
 	);
 
@@ -501,16 +353,11 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Interface/WebviewProvider",
 		),
-
 		"WebviewProvider.rs",
-
 		&[
 			"async fn RegisterWebviewPanelSerializer(",
-
 			"Options:Option<Value>,",
-
 			"Options:Options.clone(),",
-
 			"\"options\": Options",
 		],
 	);
@@ -519,16 +366,11 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Language/LocalizationProvider",
 		),
-
 		"LocalizationProvider.rs",
-
 		&[
 			"Common::Localization::Resolver::Substitute_Arguments(",
-
 			"Template, &Args,",
-
 			"Localization_Default_Bundle_Path",
-
 			"Locale_Label(&ID)",
 		],
 	);
@@ -537,16 +379,11 @@ fn Fn() {
 		&Read(
 			"../Common/Configuration/Source/Workbench/Localization/Resolver.rs",
 		),
-
 		"Localization Resolver.rs",
-
 		&[
 			"pub fn Substitute_Arguments(",
-
 			"Inner.bytes().all(|Byte| Byte.is_ascii_digit())",
-
 			"if let Some(Argument) = Args.get(Position)",
-
 			"Result.push_str(Argument);",
 		],
 	);
@@ -555,14 +392,10 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Interface/UserInterfaceProvider",
 		),
-
 		"UserInterfaceProvider.rs",
-
 		&[
 			"\"Open dialog returned a non-path result\"",
-
 			"\"Save dialog returned a non-path result\"",
-
 			"match Picked.into_path()",
 		],
 	);
@@ -571,20 +404,13 @@ fn Fn() {
 		&Read(
 			"../Air/Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs",
 		),
-
 		"Air UpdateManager.rs",
-
 		&[
 			"async fn VerifySignature(",
-
 			"LAND_UPDATE_PUBLIC_KEY",
-
 			"refusing to verify a signed update",
-
 			"ring::signature::UnparsedPublicKey::new",
-
 			"&ring::signature::ED25519",
-
 			"Update signature did not verify for {:?}",
 		],
 	);
@@ -593,7 +419,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 
@@ -28,11 +26,9 @@ impl Default for Struct {
 /// lazily on the first async write.
 #[cfg(feature = "ReactorKeybindings")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 

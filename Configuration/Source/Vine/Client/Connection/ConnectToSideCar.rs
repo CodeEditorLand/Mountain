@@ -25,7 +25,6 @@ pub async fn Fn(
 
 	Address:String,
 ) -> Result<(), VineError> {
-
 	Vine::Client::Connection::ConnectToSideCar::Fn(SideCarIdentifier, Address)
 		.await
 }

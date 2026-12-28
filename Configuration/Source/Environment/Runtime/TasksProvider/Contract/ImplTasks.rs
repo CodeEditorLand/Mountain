@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Tasks::Trait for MountainEnvironment {
-
 	async fn RegisterTaskProvider(
 		&self,
 
@@ -27,13 +26,10 @@ impl Tasks::Trait for MountainEnvironment {
 
 		dev_log!(
 			"task",
-
 			"[TasksProvider] Registered task provider type='{}' handle={} \
 			 sidecar='{}'",
 			TaskType,
-
 			ProviderHandle,
-
 			SideCarIdentifier
 		);
 
@@ -59,7 +55,6 @@ impl Tasks::Trait for MountainEnvironment {
 			None => {
 				dev_log!(
 					"task",
-
 					"warn: [TasksProvider] No task provider registered for \
 					 type '{}'",
 					TaskType
@@ -105,7 +100,6 @@ impl Tasks::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		TaskFlow::Execution::TerminateTask::Fn(
 			&self.RunTimeOf()?,
-
 			json!(TaskExecutionID),
 		)
 		.await
@@ -128,9 +122,7 @@ impl Tasks::Trait for MountainEnvironment {
 			Executions.push(
 				serde_json::to_value(TaskExecutionDTOOf(
 					&format!("task-{}", ID),
-
 					&Entry,
-
 					Task.as_ref(),
 				))
 				.unwrap_or(Value::Null),
@@ -148,7 +140,6 @@ impl Tasks::Trait for MountainEnvironment {
 		State.Reactor.Read(|Snapshot| {
 			for (ID, Entry) in
 				Snapshot.ActiveExecutions.range_cloned::<u64, _>(..)
-
 			{
 				let Task = Snapshot
 					.TaskDefinitions
@@ -169,7 +160,6 @@ impl Tasks::Trait for MountainEnvironment {
 		TaskExecutionID:String,
 	) -> Result<Option<TaskExecution>, Error_Common::Enum> {
 		let Some(ID) = TaskFlow::Commands::ParseTaskID::Fn(&TaskExecutionID)
-
 		else {
 			return Ok(None);
 		};
@@ -184,9 +174,7 @@ impl Tasks::Trait for MountainEnvironment {
 
 		Ok(Some(TaskExecutionDTOOf(
 			&TaskExecutionID,
-
 			&Entry,
-
 			TaskValue.as_ref(),
 		)))
 	}
@@ -264,18 +252,14 @@ use Common::{
 		},
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	DTO::TaskExecutionDTOOf::Fn as TaskExecutionDTOOf,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Task as TaskFlow,

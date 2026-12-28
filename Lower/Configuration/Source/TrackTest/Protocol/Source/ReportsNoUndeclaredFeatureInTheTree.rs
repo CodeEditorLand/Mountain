@@ -4,14 +4,10 @@
 /// undeclared feature is still reported.
 #[test]
 fn Fn() {
-
 	let Undeclared = M!(Take_Ok(
 		crate::Protocol::Source::Feature::Report::Undeclared::Fn(&Root()),
-
 		Each,
-
 		Each,
-
 		{ panic!("the feature sets must be readable:\n{}", Each.join("\n")) }
 	));
 
@@ -28,27 +24,21 @@ fn Fn() {
 
 	Write(
 		&Fixture.join("Configuration/Source/Probe.rs"),
-
 		"#[cfg(feature = \"Missing\")]\nfn Probe() {}\n",
 	);
 
 	assert_eq!(
 		M!(Take_Ok(
 			crate::Protocol::Source::Feature::Report::Undeclared::Fn(&Fixture),
-
 			Each,
-
 			Each,
-
 			{
 				panic!(
 					"the fixture feature sets must be readable:\n{}",
-
 					Each.join("\n")
 				)
 			}
 		)),
-
 		vec!["Missing".to_string()]
 	);
 }

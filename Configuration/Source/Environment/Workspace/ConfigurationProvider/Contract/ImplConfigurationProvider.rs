@@ -4,7 +4,6 @@
 impl Configuration::Provider::Trait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
-
 	/// Reads a configuration value for `Section` with `Overrides`.
 	async fn GetConfigurationValue(
 		&self,
@@ -32,15 +31,10 @@ impl Configuration::Provider::Trait
 	) -> Result<(), Error_Common::Enum> {
 		UpdateValue::UpdateConfigurationValue::Fn(
 			self,
-
 			Key,
-
 			Value,
-
 			Target,
-
 			Overrides,
-
 			ScopeToLanguage,
 		)
 		.await
@@ -71,7 +65,6 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
 
 use super::super::{GetValue, UpdateValue};

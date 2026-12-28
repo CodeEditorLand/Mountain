@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Initializing default navigation history \
 			 state..."
 		);
@@ -23,11 +21,9 @@ impl Default for Struct {
 /// write.
 #[cfg(feature = "ReactorNavigation")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Initializing default navigation history \
 			 state..."
 		);

@@ -4,7 +4,6 @@
 /// `Workbench` is not `None`; Browser/Node/Electron shells never build a Tauri
 /// window).
 pub fn Fn(Route:&Struct) -> bool {
-
 	Route.Shell == Shell::Enum::Enum::Tauri
 		&& Route.Workbench != Workbench::Enum::Enum::None
 }

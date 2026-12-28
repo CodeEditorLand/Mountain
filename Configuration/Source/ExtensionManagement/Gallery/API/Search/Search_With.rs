@@ -20,22 +20,14 @@ pub async fn Fn(
 
 	TargetPlatform:&str,
 ) -> Result<Value, String> {
-
 	Search_With_Options::Fn(
 		Query,
-
 		Offset,
-
 		Size,
-
 		SortBy,
-
 		SortOrder,
-
 		Category,
-
 		TargetPlatform,
-
 		&Query_Options::Struct::default(),
 	)
 	.await

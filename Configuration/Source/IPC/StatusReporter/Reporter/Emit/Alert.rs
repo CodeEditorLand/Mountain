@@ -34,7 +34,6 @@ pub(crate) fn Fn<F>(
 ) -> Result<(), String>
 where
 	F: Fn(&str, &HealthMonitor) -> Result<(), String>, {
-
 	if Score >= Threshold {
 		return Ok(());
 	}

@@ -12,17 +12,14 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Fn(
 	Arg:&str,
 ) -> String {
-
 	if Arg.is_empty() {
 		return "\"\"".to_string();
 	}
 
 	if Arg.chars().any(|Character| {
 		Character.is_whitespace()
-
 			|| matches!(
 				Character,
-
 				'"' | '\'' | '&' | '|' | '<' | '>' | '^' | '%'
 			)
 	}) {

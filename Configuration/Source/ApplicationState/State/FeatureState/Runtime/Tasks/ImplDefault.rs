@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Initializing default task execution state..."
 		);
 
@@ -31,11 +29,9 @@ impl Default for Struct {
 /// actor starts lazily on the first async write through the handle.
 #[cfg(feature = "ReactorTasks")]
 impl Default for Struct {
-
 	fn default() -> Self {
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Initializing default task execution state..."
 		);
 
@@ -53,7 +49,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

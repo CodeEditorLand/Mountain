@@ -12,7 +12,6 @@ pub(crate) async fn Fn(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, Error_Common::Enum> {
-
 	let rpc_method = ResolveMethod(registration.ProviderType)?;
 
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
@@ -74,13 +73,9 @@ pub(crate) async fn Fn(
 			Box::pin(async move {
 				ForwardCancellable(
 					SideCar,
-
 					Method,
-
 					Arguments,
-
 					Cancellations,
-
 					RequestID,
 				)
 				.await
@@ -95,17 +90,13 @@ pub(crate) async fn Fn(
 	{
 		ForwardCancellable(
 			registration.SideCarIdentifier.clone(),
-
 			rpc_method,
-
 			json!(arguments),
-
 			Environment
 				.ApplicationState
 				.Feature
 				.LanguageProviderCancellations
 				.clone(),
-
 			RequestIdentifier,
 		)
 		.await
@@ -118,16 +109,12 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use tokio::sync::watch;
-
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
 	Error::VineError::Enum as VineError,
 };
-
 use bbtree::BBTreeMap;
 
 use crate::{
@@ -135,7 +122,6 @@ use crate::{
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
-
 use super::{
 	ForwardCancellable::Fn as ForwardCancellable,
 	ResolveMethod::Fn as ResolveMethod,

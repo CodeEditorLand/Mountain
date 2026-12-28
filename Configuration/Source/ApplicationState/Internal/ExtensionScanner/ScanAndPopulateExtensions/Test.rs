@@ -10,7 +10,6 @@
 /// empty. `InstallScanned` runs the state update unconditionally.
 #[test]
 fn install_scanned_populates_state_without_logging() {
-
 	let State =
 		crate::ApplicationState::State::ExtensionState::State::Struct::default(
 		);

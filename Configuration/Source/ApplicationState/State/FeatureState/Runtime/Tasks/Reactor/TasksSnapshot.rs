@@ -3,7 +3,6 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 /// Immutable snapshot of the task registry's read-visible state.
@@ -14,7 +13,6 @@ use serde_json::Value;
 /// the latest `Arc<TasksSnapshot>` without taking a mutex.
 #[derive(Clone, Default)]
 pub struct TasksSnapshot {
-
 	/// Executions: run-ID → full execution state JSON.
 	pub ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
 

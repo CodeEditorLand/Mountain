@@ -24,7 +24,6 @@ use Reactor::{
 };
 
 use crate::IPC::ReactorCommands::Descriptor::All;
-
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -35,7 +34,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Rows = All::Fn();
@@ -88,7 +86,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.contract,
-
 			(if Read_Only {
 				Contract::ReadOnlyRequest()
 			} else {
@@ -108,7 +105,6 @@ fn Fn() {
 
 		for (Param, Argument) in
 			Signature.params.iter().zip(Command.args.iter())
-
 		{
 			assert_eq!(Param.name, Argument.name);
 
@@ -123,7 +119,6 @@ fn Fn() {
 
 		assert_eq!(
 			Signature.return_kind,
-
 			ReturnKind::Classify(Command.result_layout)
 		);
 
@@ -145,7 +140,6 @@ fn Fn() {
 
 	assert_eq!(
 		Current.by_mechanism(Mechanism::Descriptor).count(),
-
 		Expected_Descriptor_Total
 	);
 
@@ -156,13 +150,11 @@ fn Fn() {
 
 	assert_eq!(
 		Current.summary().descriptors_with_capability,
-
 		Expected_Descriptor_Total
 	);
 
 	assert_eq!(
 		Current.summary().descriptors_with_capability,
-
 		Support::Expected_Capability_Count()
 	);
 }

@@ -13,7 +13,6 @@
 /// Returns `Err` when `Arguments[0]` is not `microphone`, `camera` or
 /// `screen`.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
 	let MediaType =
 		Arguments.first().and_then(Value::as_str).unwrap_or("").to_lowercase();
 

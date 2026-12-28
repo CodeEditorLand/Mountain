@@ -14,13 +14,10 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let Some(Payload) = Payload::Fn(Arguments) else {
 		return Ok(ResultOf::Fn(
 			false,
-
 			None,
-
 			Some("missing update payload".to_string()),
 		));
 	};
@@ -28,9 +25,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	let Some(Service_ID) = ServiceID::Fn(&Payload) else {
 		return Ok(ResultOf::Fn(
 			false,
-
 			None,
-
 			Some("update payload requires serviceID".to_string()),
 		));
 	};
@@ -38,9 +33,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	let Some(Raw) = Payload.get("registration") else {
 		return Ok(ResultOf::Fn(
 			false,
-
 			Some(Service_ID),
-
 			Some("update payload requires registration".to_string()),
 		));
 	};
@@ -56,9 +49,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	let Ok(mut Services) = Registry::Fn().lock() else {
 		return Ok(ResultOf::Fn(
 			false,
-
 			Some(Service_ID),
-
 			Some("grove registry lock poisoned".to_string()),
 		));
 	};
@@ -77,9 +68,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		None => {
 			Ok(ResultOf::Fn(
 				false,
-
 				Some(Service_ID.clone()),
-
 				Some(format!("Unknown service: {}", Service_ID)),
 			))
 		},

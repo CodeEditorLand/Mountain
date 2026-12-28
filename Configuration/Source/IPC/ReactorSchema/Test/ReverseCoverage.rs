@@ -28,7 +28,6 @@ use Reactor::{
 };
 
 use crate::Generated_Transport;
-
 use super::{
 	super::{Canonical::Canonical, Reverse::Contract_Of},
 	Support,
@@ -36,7 +35,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Provenance = Canonical::Provenance();
@@ -60,13 +58,11 @@ fn Fn() {
 
 		assert!(
 			Manifest_IDs.insert(ID.clone()),
-
 			"duplicate reverse manifest id {ID}"
 		);
 
 		assert!(
 			ID.ends_with("/Request") || ID.ends_with("/Notification"),
-
 			"unexpected reverse id suffix {ID}"
 		);
 
@@ -96,7 +92,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.contract,
-
 			(if ID.ends_with("/Request") {
 				Requests += 1;
 
@@ -112,7 +107,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.provider,
-
 			Entry
 				.Proxy
 				.as_ref()
@@ -130,9 +124,7 @@ fn Fn() {
 
 		assert_eq!(
 			Provenance.get(&ID),
-
 			None,
-
 			"reverse route {ID} must not enter the routing catalog"
 		);
 	}
@@ -159,9 +151,7 @@ fn Fn() {
 		if Descriptor.id.starts_with("Reverse/") {
 			assert!(
 				Manifest_IDs.contains(&Descriptor.id),
-
 				"extra reverse descriptor {}",
-
 				Descriptor.id
 			);
 

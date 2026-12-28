@@ -8,7 +8,6 @@ pub fn Fn(
 
 	Upstream:Option<&Path>,
 ) -> Result<String, String> {
-
 	let Input = Model
 		.Input
 		.iter()
@@ -53,7 +52,6 @@ pub fn Fn(
 			Some(
 				crate::Protocol::Wire::Capability::Fn::Fn(
 					Editor,
-
 					&Model.Provider,
 				)
 				.map_err(|Each| Each.join("\n"))?,
@@ -95,7 +93,6 @@ pub fn Fn(
 		match Capability
 			.as_ref()
 			.and_then(|Rows| Rows.iter().find(|One| One.Wire == Each.Wire))
-
 		{
 			Some(Found) => {
 				Row["Semantic"] = json!(Found.API);
@@ -263,11 +260,9 @@ pub fn Fn(
 	let Contract = match Root
 		.join(crate::Protocol::Wire::Contract::Source::Const)
 		.exists()
-
 	{
 		true => {
 			match crate::Protocol::Wire::Contract::Fn::Fn(Root, &Model.Provider)
-
 			{
 				Ok((MountainOnly, CallerOnly)) => {
 					for Each in &MountainOnly {
@@ -334,7 +329,6 @@ pub fn Fn(
 	let Channel = match Root
 		.join(crate::Protocol::Wire::Channel::Source::Const)
 		.exists()
-
 	{
 		true => {
 			let Operation:Vec<String> = Model
@@ -543,5 +537,4 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::{Digest::Fn as Digest, Schema::Const as SCHEMA};
-
 use crate::Track::Model::Record;

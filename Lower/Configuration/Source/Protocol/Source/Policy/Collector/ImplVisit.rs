@@ -1,7 +1,6 @@
 //! # Protocol::Source::Policy::Collector::ImplVisit: the syn visitor for policy calls.
 
 impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
-
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		// `Duration::from_millis(500)` is a path call, not a method call; the
 		// first version of this reader missed every timeout because of it.
@@ -79,7 +78,6 @@ impl<'ast> syn::visit::Visit<'ast> for Collector<'_> {
 						match Text
 							.chars()
 							.all(|Each| Each.is_ascii_digit() || Each == '_')
-
 						{
 							true => {
 								self.Out.push(Struct {

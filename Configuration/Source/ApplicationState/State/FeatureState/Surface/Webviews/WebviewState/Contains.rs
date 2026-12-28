@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Contains: Contains
 
 impl Struct {
-
 	/// Checks if a webview exists.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Contains(&self, id:&str) -> bool {
@@ -18,7 +17,6 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

@@ -2,7 +2,6 @@
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Reporter:&Struct,
 ) -> f64 {
-
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
@@ -12,7 +11,6 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 
 	let Recent:Vec<
 		&crate::IPC::StatusReporter::Report::IPCStatusReport::Struct,
-
 	> = History.iter().rev().take(10).collect();
 
 	let Total:f64 = Recent

@@ -14,7 +14,6 @@ static Product_Flavor:LazyLock<String> = LazyLock::new(|| {
 /// The frozen product identity value for `Field`, preferring the row that
 /// matches the `ProductFlavor` environment value.
 pub(super) fn Fn(Field:&str) -> Option<String> {
-
 	let Variant = Product_Flavor.as_str();
 
 	let mut Fallback:Option<&'static str> = None;

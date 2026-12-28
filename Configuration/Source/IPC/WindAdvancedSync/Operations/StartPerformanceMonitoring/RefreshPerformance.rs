@@ -7,14 +7,12 @@
 #[cfg(not(feature = "ReactorWindSync"))]
 pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartPerformanceMonitoring) fn Fn<
 	F,
-
 >(
 	Stats:&Arc<Mutex<PerformanceStats>>,
 
 	Emit:F,
 ) where
 	F: Fn(&str, Value) -> bool, {
-
 	match {
 		let Eliminated:Option<Value> = {
 			let Ok(mut StatsGuard) = Stats.lock() else {
@@ -51,7 +49,6 @@ pub(in crate::IPC::WindAdvancedSync) async fn Fn<F>(
 	Emit:F,
 ) where
 	F: Fn(&str, Value) -> bool, {
-
 	if let Some(Payload) = Stats.Tick().await {
 		let _ = Emit("mountain_performance_update", Payload);
 	}

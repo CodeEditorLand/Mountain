@@ -31,7 +31,6 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let SourceRaw = super::super::super::Parameters::At::Fn(&Params, "from", 0)
 		.or_else(|| {
 			super::super::super::Parameters::At::Fn(&Params, "source", 0)
@@ -99,20 +98,16 @@ pub async fn Fn(
 
 	match (SourceScheme, TargetScheme) {
 		(Some(SourceScheme), Some(TargetScheme))
-
 			if SourceScheme == TargetScheme =>
 		{
 			let Registration = match Bridge::RegistrationFor::Fn(&SourceScheme)
-
 			{
 				Ok(Registration) => Registration,
 
 				Err(Message) => {
 					return super::super::ProviderForward::ForwardError::Fn(
 						RequestID,
-
 						"fs.rename",
-
 						Message,
 					);
 				},
@@ -120,19 +115,14 @@ pub async fn Fn(
 
 			return match Bridge::Rename::Fn(
 				&Registration,
-
 				Registry::Components::ResourceFrom::Fn(
 					SourceRaw.as_ref(),
-
 					&SourceText,
 				),
-
 				Registry::Components::ResourceFrom::Fn(
 					TargetRaw.as_ref(),
-
 					&TargetText,
 				),
-
 				serde_json::json!({ "overwrite": Overwrite }),
 			)
 			.await
@@ -142,9 +132,7 @@ pub async fn Fn(
 				Err(Message) => {
 					super::super::ProviderForward::ForwardError::Fn(
 						RequestID,
-
 						"fs.rename",
-
 						Message,
 					)
 				},
@@ -154,9 +142,7 @@ pub async fn Fn(
 		(Some(SourceScheme), Some(TargetScheme)) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
-
 				"fs.rename",
-
 				format!(
 					"Cannot rename from scheme '{}' to scheme '{}': only \
 					 same-scheme provider operations are bridged",
@@ -168,9 +154,7 @@ pub async fn Fn(
 		(Some(SourceScheme), None) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
-
 				"fs.rename",
-
 				format!(
 					"Cannot rename from scheme '{}' to a local file path: \
 					 only same-scheme provider operations are bridged",
@@ -182,9 +166,7 @@ pub async fn Fn(
 		(None, Some(TargetScheme)) => {
 			return super::super::ProviderForward::ForwardError::Fn(
 				RequestID,
-
 				"fs.rename",
-
 				format!(
 					"Cannot rename from a local file path to scheme '{}': \
 					 only same-scheme provider operations are bridged",
@@ -208,9 +190,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("fs.rename: {}", Error),
 			)
 		},
@@ -218,11 +198,8 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::FileSystem::Writer::Trait as _;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::{

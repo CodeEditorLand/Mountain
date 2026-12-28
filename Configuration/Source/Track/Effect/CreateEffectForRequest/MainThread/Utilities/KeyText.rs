@@ -3,7 +3,6 @@
 /// Reads a handle-ish value (string, number, boolean or an object carrying one
 /// of the known key fields) into its string form.
 pub fn Fn(Value:&Value) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 

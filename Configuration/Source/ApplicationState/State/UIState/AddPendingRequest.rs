@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl Struct {
-
 	/// Adds a pending user interface request.
 	pub fn AddPendingRequest(
 		&self,
@@ -11,7 +10,6 @@ impl Struct {
 
 		sender:tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::Enum>,
-
 		>,
 	) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -24,7 +22,6 @@ impl Struct {
 
 #[cfg(feature = "ReactorUIState")]
 impl Struct {
-
 	/// Adds a pending user interface request.
 	///
 	/// # Reactor mode
@@ -41,7 +38,6 @@ impl Struct {
 
 		sender:tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::Enum>,
-
 		>,
 	) {
 		self.PendingUserInterfaceRequest.Add(id, sender).await;
@@ -55,7 +51,6 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
-
 use Common::Error::Common as Error_Common;
 
 use crate::{ApplicationState::State::UIState::Struct, dev_log};

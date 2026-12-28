@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetMementoKeys: GetMementoKeys
 
 impl Struct {
-
 	/// Returns every key present in `Scope`, ascending, regardless of storage
 	/// target metadata. Mirrors VS Code `keys(scope)` without a target.
 	pub fn GetMementoKeys(&self, Scope:MementoScope) -> Vec<String> {

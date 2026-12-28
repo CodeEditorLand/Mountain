@@ -30,7 +30,6 @@ pub(crate) async fn Fn(
 
 	TargetArgument:&Value,
 ) {
-
 	let Ok(TargetPath) = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		TargetArgument,
 	) else {
@@ -59,7 +58,6 @@ pub(crate) async fn Fn(
 	// writes so whole-file, rename and buffered descriptor saves cannot drift.
 	super::PublishConfigurationChange::ReloadAndPublish(
 		Environment,
-
 		super::super::Runtime::Change::Change::FromKeys(Keys),
 	)
 	.await;
@@ -68,7 +66,6 @@ pub(crate) async fn Fn(
 /// Parses one settings document, stripping JSONC comments first; malformed
 /// text yields `Null` so the key diff treats it as an empty document.
 fn Parse(Text:&str) -> Value {
-
 	let Clean =
 		crate::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC::Fn(
 			Text,

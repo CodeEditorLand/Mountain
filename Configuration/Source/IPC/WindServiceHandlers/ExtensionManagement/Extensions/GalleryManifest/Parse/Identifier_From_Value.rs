@@ -6,7 +6,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Value:&Value,
 ) -> Option<String> {
-
 	match Value {
 		Value::String(ID) => Some(ID.clone()),
 
@@ -19,7 +18,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 				.get("identifier")
 				.and_then(|Identifier| Identifier.get("id"))
 				.and_then(Value::as_str)
-
 			{
 				return Some(ID.to_string());
 			}
@@ -29,7 +27,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 					.get("publisher")
 					.and_then(|Publisher| Publisher.get("publisherName"))
 					.and_then(Value::as_str),
-
 				Other.get("name").and_then(Value::as_str),
 			) {
 				return Some(format!("{Publisher}.{Name}"));

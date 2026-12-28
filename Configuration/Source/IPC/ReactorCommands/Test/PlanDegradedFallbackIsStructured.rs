@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{
 			Capability,
@@ -11,7 +10,6 @@ fn Fn() {
 			Requirement,
 			Route,
 		};
-
 		use serde_json::json;
 
 		use super::super::{Dispatch, Plan as CommandPlan};
@@ -53,9 +51,7 @@ fn Fn() {
 
 		let Outcome = Dispatch::TryWithPlan::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Stat,
-
 			&[json!("/nonexistent/plan-degraded")],
-
 			&Plan,
 		)
 		.await;
@@ -76,13 +72,10 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Exists,
-
 				&[json!(TempPath)],
-
 				&Plan,
 			)
 			.await,
-
 			Some(Ok(json!(true)))
 		);
 	});

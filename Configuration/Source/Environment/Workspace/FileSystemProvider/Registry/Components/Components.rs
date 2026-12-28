@@ -3,7 +3,6 @@
 /// Builds URI components from a URI string; a string without a parseable
 /// scheme yields an empty-scheme object.
 pub fn Fn(Text:&str) -> Value {
-
 	let Trimmed = Text.trim();
 
 	match url::Url::parse(Trimmed) {
@@ -92,9 +91,7 @@ pub fn Fn(Text:&str) -> Value {
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::dev_log;

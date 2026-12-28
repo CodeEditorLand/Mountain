@@ -48,7 +48,6 @@
 
 #[async_trait]
 impl Localization::Trait for MountainEnvironment {
-
 	/// Returns the registered bundle, or the extension's `l10n` file when one
 	/// exists.
 	async fn GetBundle(
@@ -126,7 +125,6 @@ impl Localization::Trait for MountainEnvironment {
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.LocalizationBundles
 				.Get(&BundleID)
-
 		{
 			if let Some(URI) = Entry.get("uri").and_then(Value::as_str) {
 				if URI.is_empty() {
@@ -216,7 +214,6 @@ impl Localization::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.LocalizationBundles,
-
 			Insert(
 				Bundle
 					.URI
@@ -224,7 +221,6 @@ impl Localization::Trait for MountainEnvironment {
 					.filter(|URI| !URI.is_empty())
 					.unwrap_or_else(|| "default".to_string())
 					.clone(),
-
 				json!({
 					"contents": Bundle.Contents,
 
@@ -246,7 +242,6 @@ impl Localization::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"l10n.onDidChangeLocale",
-
 			ListenerHandle,
 		);
 

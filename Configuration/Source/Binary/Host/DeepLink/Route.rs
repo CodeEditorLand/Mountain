@@ -66,7 +66,6 @@ pub fn Fn(
 
 	Target:&Target,
 ) -> Result<(), String> {
-
 	match Target {
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path),
 
@@ -87,7 +86,6 @@ pub async fn Fn(
 
 	Target:&Target,
 ) -> Result<(), String> {
-
 	match Target {
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path).await,
 
@@ -98,5 +96,4 @@ pub async fn Fn(
 use tauri::AppHandle;
 
 use super::Parse::Target::Enum as Target;
-
 use crate::ApplicationState::State::ApplicationState::Struct as ApplicationState;

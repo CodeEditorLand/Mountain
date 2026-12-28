@@ -17,7 +17,6 @@ pub(crate) async fn Fn(
 
 	content_options_value:Value,
 ) -> Result<String, Error_Common::Enum> {
-
 	let handle = Hosted::Identity::UUID::Mint();
 
 	let ExtensionIdentifier = M!(extension_data_value
@@ -32,11 +31,8 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Creating WebviewPanel with handle: {}, viewType: {}",
-
 		handle,
-
 		view_type
 	);
 
@@ -132,7 +128,6 @@ pub(crate) async fn Fn(
 	let InitialStateScript =
 		Script!("Environment/Interface/WebviewProvider/InitialState").replace(
 			"__LAND_INITIAL_STATE__",
-
 			&serde_json::to_string(&InitialState)
 				.unwrap_or_else(|_| String::from("null")),
 		);
@@ -140,9 +135,7 @@ pub(crate) async fn Fn(
 	let WebviewWindow = WebviewNative::Configure::Fn(
 		WebviewWindowBuilder::new(
 			&env.ApplicationHandle,
-
 			&handle,
-
 			WebviewHostURL
 				.parse::<url::Url>()
 				.map(tauri::WebviewUrl::External)
@@ -154,9 +147,7 @@ pub(crate) async fn Fn(
 		.on_navigation(move |URL| {
 			super::super::Runtime::IsNavigationAllowed::Fn(
 				&WebviewsForNavigation,
-
 				&HandleForNavigation,
-
 				URL,
 			)
 		})
@@ -166,9 +157,7 @@ pub(crate) async fn Fn(
 	.map_err(|error| {
 		dev_log!(
 			"extensions",
-
 			"error: [WebviewProvider] Failed to create Webview window: {}",
-
 			error
 		);
 
@@ -189,9 +178,7 @@ pub(crate) async fn Fn(
 
 		super::super::Runtime::StartVisibilityMonitor::Fn(
 			env,
-
 			handle.clone(),
-
 			WebviewWindow.clone(),
 		);
 	}
@@ -202,9 +189,7 @@ pub(crate) async fn Fn(
 
 		super::super::Runtime::StartVisibilityMonitor::Fn(
 			env,
-
 			handle.clone(),
-
 			WebviewWindow.clone(),
 		)
 		.await;
@@ -261,9 +246,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use crate::{
@@ -271,7 +254,6 @@ use crate::{
 	Binary::Build::Support::WebviewNative,
 	dev_log,
 };
-
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,

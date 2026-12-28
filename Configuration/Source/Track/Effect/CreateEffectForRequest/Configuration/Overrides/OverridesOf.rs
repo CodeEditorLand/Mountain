@@ -4,7 +4,6 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
 	Value:Option<&Value>,
 ) -> Overrides::Struct {
-
 	match Value {
 		Some(Raw) if Raw.is_object() => {
 			serde_json::from_value(Raw.clone()).unwrap_or_default()
@@ -23,5 +22,4 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 }
 
 use Common::Configuration::DTO::Overrides;
-
 use serde_json::Value;

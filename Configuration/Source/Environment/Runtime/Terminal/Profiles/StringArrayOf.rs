@@ -4,7 +4,6 @@
 
 /// Reads a JSON string array (for example a profile's `args`).
 pub(crate) fn Fn(Value:Option<&Value>) -> Vec<String> {
-
 	Common::Terminal::Resolve::StringArrayOf(Value)
 }
 

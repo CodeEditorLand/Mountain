@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMemento: SetWorkSpaceMemento
 
 impl Struct {
-
 	/// Sets all workspace memento storage.
 	///
 	/// Default mode replaces the entries of the shared concurrent map in
@@ -21,9 +20,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage updated ({} keys)",
-
 			Count
 		);
 	}
@@ -43,9 +40,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage updated ({} keys)",
-
 			Count
 		);
 	}

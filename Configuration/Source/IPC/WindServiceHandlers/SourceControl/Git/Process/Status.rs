@@ -17,7 +17,6 @@ use std::collections::VecDeque;
 /// Lifecycle state of one tracked invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EntryState {
-
 	/// Waiting in the bounded FIFO queue for a concurrency slot.
 	Queued,
 
@@ -32,7 +31,6 @@ pub enum EntryState {
 /// Per-invocation summary exposed in the actor status snapshot.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntryStatus {
-
 	/// Actor token supplied by the handle (never reused).
 	pub Token:u64,
 
@@ -58,7 +56,6 @@ pub struct EntryStatus {
 /// Saturating lifecycle counters owned by the git process actor.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Metrics {
-
 	/// `Begin` commands received (including later refusals).
 	pub Submitted:u64,
 
@@ -123,7 +120,6 @@ pub struct Metrics {
 /// Closed vocabulary of recorded actor outcomes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LedgerKind {
-
 	/// Admitted with a free slot.
 	Admitted,
 
@@ -182,7 +178,6 @@ pub enum LedgerKind {
 /// One entry of the bounded recent-outcome ledger.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LedgerEntry {
-
 	/// Monotonic ledger sequence minted by the actor.
 	pub Sequence:u64,
 
@@ -199,7 +194,6 @@ pub struct LedgerEntry {
 /// Immutable status snapshot published through `Reactor::Latest`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Status {
-
 	/// Tracked invocations ordered by arrival.
 	pub Entries:Vec<EntryStatus>,
 

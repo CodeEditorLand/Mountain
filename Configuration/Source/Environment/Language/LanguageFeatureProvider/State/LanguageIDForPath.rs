@@ -47,9 +47,7 @@ pub(crate) fn Fn(
 
 	Path:&Path,
 ) -> String {
-
 	let Some(Filename) = Path.file_name().and_then(std::ffi::OsStr::to_str)
-
 	else {
 		return "plaintext".to_string();
 	};
@@ -75,14 +73,12 @@ fn Offer_Scanned(
 
 	Scanned:&crate::ApplicationState::State::ExtensionState::ScannedExtensions::Struct,
 ) {
-
 	let _ = Scanned.ScannedExtensions.scan::<String, ()>(.., |_, Extension| {
 		let Some(Entries) = Extension
 			.Contributes
 			.as_ref()
 			.and_then(|Contributes| Contributes.get("languages"))
 			.and_then(Value::as_array)
-
 		else {
 			return ControlFlow::Continue(());
 		};
@@ -94,7 +90,6 @@ fn Offer_Scanned(
 
 			if let Some(Filenames) =
 				Entry.get("filenames").and_then(Value::as_array)
-
 			{
 				for Name in Filenames.iter().filter_map(Value::as_str) {
 					Selection.Offer_Filename(Name, ID);
@@ -103,7 +98,6 @@ fn Offer_Scanned(
 
 			if let Some(Patterns) =
 				Entry.get("filenamePatterns").and_then(Value::as_array)
-
 			{
 				for Pattern in Patterns.iter().filter_map(Value::as_str) {
 					Selection.Offer_Pattern(Pattern, ID);
@@ -112,7 +106,6 @@ fn Offer_Scanned(
 
 			if let Some(Extensions) =
 				Entry.get("extensions").and_then(Value::as_array)
-
 			{
 				for Extension in Extensions.iter().filter_map(Value::as_str) {
 					Selection.Offer_Extension(Extension, ID);

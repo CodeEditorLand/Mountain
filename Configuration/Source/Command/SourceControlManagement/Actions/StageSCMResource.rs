@@ -40,14 +40,10 @@ pub async fn StageSCMResource(
 
 	Staged:bool,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"staging resource: {}, staged: {}",
-
 		ResourceURI,
-
 		Staged
 	);
 
@@ -83,9 +79,7 @@ pub async fn StageSCMResource(
 		if Staged {
 			Common::Effect::Ledger::Record(
 				Common::Effect::Ledger::Kind::FileStaged,
-
 				&Path,
-
 				&Path,
 			);
 		}
@@ -103,7 +97,6 @@ pub async fn StageSCMResource(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::SetDirty: SetDirty
 
 impl Struct {
-
 	/// Mark a URI as dirty or clean.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn SetDirty(&self, URI:&str, Dirty:bool) {
@@ -12,9 +11,7 @@ impl Struct {
 
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked dirty: {}",
-
 				URI
 			);
 		} else {
@@ -22,9 +19,7 @@ impl Struct {
 
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked clean: {}",
-
 				URI
 			);
 		}
@@ -38,17 +33,13 @@ impl Struct {
 		if Dirty {
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked dirty: {}",
-
 				URI
 			);
 		} else {
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked clean: {}",
-
 				URI
 			);
 		}

@@ -6,7 +6,6 @@ pub(crate) fn Fn(
 
 	Stored:&Value,
 ) -> Result<Comments::DTO::Thread::CommentThread::Struct, Error_Common::Enum> {
-
 	let URI = Stored.get("uri").map(URIText).unwrap_or_default();
 
 	let Range = Stored.get("range").cloned().unwrap_or(Value::Null);
@@ -14,13 +13,11 @@ pub(crate) fn Fn(
 	let CommentList = match Stored.get("comments") {
 		Some(Value::Array(Items)) => serde_json::from_value::<
 			Vec<Comments::DTO::Content::Comment::Struct>,
-
 		>(Value::Array(Items.clone()))
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"CommentThreads['{}'].comments: {}",
-
 					Key, Error
 				),
 			}
@@ -34,13 +31,11 @@ pub(crate) fn Fn(
 			Some(Value_) if !Value_.is_null() => Some(
 				serde_json::from_value::<
 					Comments::DTO::Thread::CommentThreadCollapsibleState::Enum,
-
 				>(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"CommentThreads['{}'].collapsibleState: {}",
-
 							Key, Error
 						),
 					}
@@ -55,13 +50,11 @@ pub(crate) fn Fn(
 			Some(
 				serde_json::from_value::<
 					Comments::DTO::Thread::CommentThreadState::Enum,
-
 				>(Value_.clone())
 				.map_err(|Error| {
 					Error_Common::Enum::SerializationError {
 						Description:format!(
 							"CommentThreads['{}'].state: {}",
-
 							Key, Error
 						),
 					}
@@ -88,13 +81,11 @@ pub(crate) fn Fn(
 				Some(
 					serde_json::from_value::<
 						Comments::DTO::Thread::CommentThreadApplicability::Enum,
-
 					>(Value_.clone())
 					.map_err(|Error| {
 						Error_Common::Enum::SerializationError {
 							Description:format!(
 								"CommentThreads['{}'].applicability: {}",
-
 								Key, Error
 							),
 						}

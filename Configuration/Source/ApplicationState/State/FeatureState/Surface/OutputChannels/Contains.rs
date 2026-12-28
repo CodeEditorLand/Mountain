@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Contains: Contains
 
 impl Struct {
-
 	/// Checks if an output channel exists.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Contains(&self, id:&str) -> bool {

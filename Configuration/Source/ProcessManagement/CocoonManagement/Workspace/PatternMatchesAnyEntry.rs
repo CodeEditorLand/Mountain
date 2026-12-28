@@ -16,11 +16,9 @@
 
 /// Returns true when any entry matches the `workspaceContains:` pattern.
 pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
-
 	if !(Pattern.contains('*')
 		|| Pattern.contains('?')
 		|| Pattern.contains('\\'))
-
 	{
 		return Entries.iter().any(|E| E == Pattern);
 	}
@@ -30,7 +28,6 @@ pub(crate) fn Fn(Pattern:&str, Entries:&[String]) -> bool {
 	Entries.iter().any(|E| {
 		Hosted::Glob::Match_Segments::Fn(
 			&PatternSegments,
-
 			&E.split('/').collect::<Vec<_>>(),
 		)
 	})
@@ -44,11 +41,8 @@ mod Tests {
 	fn Entries() -> Vec<String> {
 		vec![
 			"src/main.rs".to_string(),
-
 			"package.json".to_string(),
-
 			"docs/a.md".to_string(),
-
 			"a*b.txt".to_string(),
 		]
 	}

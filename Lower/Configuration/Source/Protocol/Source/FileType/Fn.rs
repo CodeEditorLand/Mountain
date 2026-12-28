@@ -2,7 +2,6 @@
 
 /// The declared members, in source order.
 pub fn Fn(Editor:&Path) -> Result<Vec<Struct>, Vec<String>> {
-
 	let Path = Editor.join(SOURCE);
 
 	let Text = M!(Take_Ok(std::fs::read_to_string(&Path), Each, Each, {

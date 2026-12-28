@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -28,7 +27,6 @@ fn Fn() {
 				// writer immediately observes its own update.
 				assert_eq!(
 					Handle.GetValue(&Key),
-
 					Some(json!({"index": Index}))
 				);
 			}));
@@ -43,9 +41,7 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				Handle.GetValue(&format!("key-{Index}")),
-
 				Some(json!({"index": Index})),
-
 				"missing key-{Index}"
 			);
 		}
@@ -72,9 +68,7 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				Handle.GetValue(&format!("key-{Index}")).is_some(),
-
 				Index % 2 == 1,
-
 				"unexpected presence for key-{Index}"
 			);
 		}
@@ -119,7 +113,6 @@ fn Fn() {
 		for Index in 0..4u32 {
 			assert_eq!(
 				All.get(&format!("round-{Winner}-{Index}")),
-
 				Some(&json!(Winner))
 			);
 		}

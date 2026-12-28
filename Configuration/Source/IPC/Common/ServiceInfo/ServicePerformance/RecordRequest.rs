@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Record one request and fold its response time into the average.
 	pub fn RecordRequest(&mut self, ResponseTimeMs:f64) {
 		self.RequestCount += 1;
@@ -10,7 +9,6 @@ impl Struct {
 			self.AverageResponseTimeMs = (self.AverageResponseTimeMs
 				* (self.RequestCount - 1) as f64
 				+ ResponseTimeMs)
-
 				/ self.RequestCount as f64;
 		}
 

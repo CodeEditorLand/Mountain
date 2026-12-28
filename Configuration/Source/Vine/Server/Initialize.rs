@@ -70,7 +70,6 @@ pub fn Fn(
 
 	CocoonAddressString:String,
 ) -> Result<(), VineError> {
-
 	dev_log!("grpc", "[VineServer] Initializing Vine gRPC servers...");
 
 	dev_log!("grpc", "initializing Vine gRPC servers");
@@ -78,39 +77,30 @@ pub fn Fn(
 	// Validate and parse socket addresses
 	let MountainAddress = Vine::Server::ValidateSocketAddress::Fn(
 		&MountainAddressString,
-
 		"MountainService",
 	)?;
 
 	let CocoonAddress = Vine::Server::ValidateSocketAddress::Fn(
 		&CocoonAddressString,
-
 		"CocoonService",
 	)?;
 
 	dev_log!(
 		"grpc",
-
 		"[VineServer] MountainService will bind to: {}",
-
 		MountainAddress
 	);
 
 	dev_log!(
 		"grpc",
-
 		"[VineServer] Cocoon expected on: {} (started by Cocoon process)",
-
 		CocoonAddress
 	);
 
 	dev_log!(
 		"grpc",
-
 		"Mountain={} Cocoon(remote)={}",
-
 		MountainAddress,
-
 		CocoonAddress
 	);
 
@@ -134,7 +124,6 @@ pub fn Fn(
 	// Mountain)
 	let MountainService = MountainVinegRPCService::Create(
 		ApplicationHandle.clone(),
-
 		RunTime.clone(),
 	);
 
@@ -162,9 +151,7 @@ pub fn Fn(
 
 	Vine::Route::Guard::Assert_Bind::Fn(
 		MountainAddress,
-
 		"MountainService",
-
 		&RoutePolicy,
 	)?;
 
@@ -178,7 +165,6 @@ pub fn Fn(
 			Server::builder().tls_config(TLS).map_err(|Error| {
 				VineError::RPCError(format!(
 					"Failed to configure Vine TLS: {}",
-
 					Error
 				))
 			})?
@@ -214,9 +200,7 @@ pub fn Fn(
 
 	dev_log!(
 		"grpc",
-
 		"[VineServer] Session authentication enabled; TLS={}",
-
 		Vine::Security::TLS::TLSEnabled::Fn()
 	);
 
@@ -234,7 +218,6 @@ pub fn Fn(
 					.max_encoding_message_size(
 						Vine::Server::Constants::MaxMessageSize::Const,
 					),
-
 				Interceptor.clone(),
 			)),
 		)
@@ -247,7 +230,6 @@ pub fn Fn(
 					.max_encoding_message_size(
 						Vine::Server::Constants::MaxMessageSize::Const,
 					),
-
 				Interceptor.clone(),
 			)),
 		)
@@ -260,16 +242,13 @@ pub fn Fn(
 					.max_encoding_message_size(
 						Vine::Server::Constants::MaxMessageSize::Const,
 					),
-
 				Interceptor,
 			)),
 		);
 
 	let _ServerHandle = Vine::Server::SpawnBindTask::Fn(
 		"MountainService".to_string(),
-
 		MountainAddress,
-
 		Router,
 	)?;
 
@@ -285,9 +264,7 @@ pub fn Fn(
 	// binds 50052.
 	dev_log!(
 		"grpc",
-
 		"[VineServer] MountainService gRPC server initialized on {}",
-
 		MountainAddress
 	);
 
@@ -297,11 +274,8 @@ pub fn Fn(
 use std::sync::Arc;
 
 use tauri::{AppHandle, Manager};
-
 use tonic::{service::interceptor::InterceptedService, transport::Server};
-
 use tower::Layer as _;
-
 use Vine::{
 	Error::VineError::Enum as VineError,
 	Generated::{
@@ -316,7 +290,6 @@ use super::{
 	RendererService::Service::RendererService::Struct as RendererService,
 	gRPCWeb::Service::gRPCWebLayer::Struct as gRPCWebLayer,
 };
-
 use crate::{
 	RPC::Cocoon::CocoonService::Struct as CocoonServiceImpl,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

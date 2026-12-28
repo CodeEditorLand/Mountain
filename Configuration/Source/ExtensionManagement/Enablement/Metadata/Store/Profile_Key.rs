@@ -6,14 +6,12 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 
 	ProfileLocation:&str,
 ) -> String {
-
 	format!("{}@{}", ID.to_lowercase(), ProfileLocation)
 }
 
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

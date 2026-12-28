@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -14,7 +13,6 @@ fn Fn() {
 		State
 			.InsertExternalURIOpener(
 				"https".to_string(),
-
 				Registration("https", "ext.one", "opener-a"),
 			)
 			.await;
@@ -22,7 +20,6 @@ fn Fn() {
 		State
 			.InsertExternalURIOpener(
 				"http".to_string(),
-
 				Registration("http", "ext.one", "opener-a"),
 			)
 			.await;
@@ -30,7 +27,6 @@ fn Fn() {
 		State
 			.InsertExternalURIOpener(
 				"mailto".to_string(),
-
 				Registration("mailto", "ext.two", "opener-b"),
 			)
 			.await;
@@ -41,7 +37,6 @@ fn Fn() {
 			State.ExternalURIOpeners.read(&"https".to_string(), |_, Entry| {
 				Entry.OpenerID.clone()
 			}),
-
 			Some("opener-a".to_string())
 		);
 
@@ -83,7 +78,6 @@ fn Registration(
 
 	OpenerID:&str,
 ) -> ExternalURIOpenerRegistration {
-
 	ExternalURIOpenerRegistration {
 		Scheme:Scheme.to_string(),
 

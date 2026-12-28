@@ -2,45 +2,30 @@
 
 #[test]
 fn Fn() {
-
 	let Cases:[(&str, &[(&str, &str)], &str); 5] = [
 		(
 			"unknown route",
-
 			&[("LandRoute", "Moon")],
-
 			"Invalid_Route: LandRoute=Moon:",
 		),
-
 		(
 			"unknown profile",
-
 			&[("LandProfile", "nope")],
-
 			"Invalid_Route: LandProfile=nope:",
 		),
-
 		(
 			"unknown shell",
-
 			&[("LandShell", "Qt")],
-
 			"Invalid_Route: LandShell=Qt:",
 		),
-
 		(
 			"unknown workbench",
-
 			&[("LandWorkbench", "Magma")],
-
 			"Invalid_Route: LandWorkbench=Magma:",
 		),
-
 		(
 			"unknown transport",
-
 			&[("LandTransport", "Carrier_Pigeon")],
-
 			"Invalid_Route: LandTransport=Carrier_Pigeon:",
 		),
 	];
@@ -50,7 +35,6 @@ fn Fn() {
 
 		assert!(
 			Refusal.starts_with(Expected),
-
 			"{Label}: expected `{Expected}`, got `{Refusal}`"
 		);
 	}

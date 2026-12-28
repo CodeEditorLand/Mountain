@@ -7,7 +7,6 @@
 /// tree; this gate only reads it.
 #[test]
 fn Fn() {
-
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Path =
@@ -16,7 +15,6 @@ fn Fn() {
 	let Text = std::fs::read_to_string(&Path).unwrap_or_else(|Error| {
 		panic!(
 			"read {}: {Error} (run Maintain Build or Maintain Codegen Sync)",
-
 			Path.display()
 		)
 	});
@@ -30,17 +28,13 @@ fn Fn() {
 
 	assert_eq!(
 		Document["Total"].as_u64().unwrap_or(0) as usize,
-
 		Rows.len(),
-
 		"Total must equal the row count"
 	);
 
 	assert_eq!(
 		Document["Source"].as_str(),
-
 		Some("Element/Maintain/Configuration/Source/Codegen/Sync.rs"),
-
 		"producer stamp"
 	);
 
@@ -57,14 +51,12 @@ fn Fn() {
 			File.starts_with(
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/"
 			),
-
 			"File outside the handler tree: {File}"
 		);
 
 		assert!(
 			Root.join(File.strip_prefix("Element/Mountain/").unwrap_or(&File))
 				.is_file(),
-
 			"vocabulary file must exist: {File}"
 		);
 
@@ -72,7 +64,6 @@ fn Fn() {
 			assert!(
 				(LastReason.as_str(), LastFile.as_str())
 					<= (Reason.as_str(), File.as_str()),
-
 				"rows must be sorted by (Reason, File): {Reason} after {LastReason}"
 			);
 		}

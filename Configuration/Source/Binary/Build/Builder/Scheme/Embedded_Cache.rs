@@ -39,7 +39,6 @@ const MAX_ENTRIES:usize = 4096;
 
 /// Return the cached decompressed bytes for `Path`, if present.
 pub(crate) fn Get(Path:&str) -> Option<std::sync::Arc<[u8]>> {
-
 	let Guard = Store().lock().ok()?;
 
 	Guard.get(Path).cloned()
@@ -47,7 +46,6 @@ pub(crate) fn Get(Path:&str) -> Option<std::sync::Arc<[u8]>> {
 
 /// Store the decompressed bytes of `Path`, keeping the cache within budget.
 pub(crate) fn Insert(Path:&str, Bytes:std::sync::Arc<[u8]>) {
-
 	if Bytes.len() > MAX_ENTRY {
 		return;
 	}
@@ -70,15 +68,11 @@ pub(crate) fn Insert(Path:&str, Bytes:std::sync::Arc<[u8]>) {
 /// The process-wide decompressed-asset map.
 fn Store() -> &'static std::sync::Mutex<
 	std::collections::HashMap<String, std::sync::Arc<[u8]>>,
-
 > {
-
 	static STORE:std::sync::OnceLock<
 		std::sync::Mutex<
 			std::collections::HashMap<String, std::sync::Arc<[u8]>>,
-
 		>,
-
 	> = std::sync::OnceLock::new();
 
 	STORE

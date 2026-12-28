@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = ExtensionMetadata::TestGuard();
 
 	// A local handle can be built and read outside any Tokio runtime: no task
@@ -53,7 +52,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("publisher.outside"),
-
 			Some(json!({"pinned": true}))
 		);
 
@@ -71,17 +69,14 @@ fn Fn() {
 		assert_eq!(
 			ExtensionMetadata::Merge::Fn(
 				"publisher.global-outside",
-
 				&Fields(json!({"pinned": true})),
 			)
 			.await,
-
 			json!({"pinned": true})
 		);
 
 		assert_eq!(
 			ExtensionMetadata::Get::Fn("publisher.global-outside"),
-
 			Some(json!({"pinned": true}))
 		);
 
@@ -95,7 +90,6 @@ fn Fn() {
 
 		assert_eq!(
 			ExtensionMetadata::Get::Fn("publisher.global-outside"),
-
 			None
 		);
 	});
@@ -104,7 +98,6 @@ fn Fn() {
 use serde_json::json;
 
 use super::{super::Handle::Handle, Support::Fields};
-
 use crate::ApplicationState::State::FeatureState::ExtensionMetadata::{
 	self,
 	Store::Fn as Store,

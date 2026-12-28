@@ -126,7 +126,6 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"registerTestController" => {
 			effect!(run_time, {
@@ -149,10 +148,8 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Controllers,
-
 					Insert(
 						ControllerID.clone(),
-
 						json!({
 							"capabilities": Capabilities,
 							"controllerID": ControllerID,
@@ -175,7 +172,6 @@ pub fn Fn<R:Runtime>(
 
 					ProviderState.Controllers.insert(
 						ControllerID.clone(),
-
 						TestControllerState::Struct {
 							ControllerIdentifier:ControllerID.clone(),
 
@@ -206,7 +202,6 @@ pub fn Fn<R:Runtime>(
 					ProviderState
 						.InsertController(
 							ControllerID.clone(),
-
 							TestControllerState::Struct {
 								ControllerIdentifier:ControllerID.clone(),
 
@@ -229,9 +224,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://tests/controller-created",
-
 					json!({
 						"capabilities": Capabilities,
 						"controllerID": ControllerID,
@@ -260,7 +253,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Controllers,
-
 					Remove(&ControllerID)
 				);
 
@@ -300,13 +292,10 @@ pub fn Fn<R:Runtime>(
 
 						if let Some(ProfileID) =
 							Key.strip_prefix(&ProfilePrefix)
-
 						{
 							let _ = crate::IPC::SkyEmit::LogSkyEmit(
 								&run_time.Environment.ApplicationHandle,
-
 								"sky://tests/profile-removed",
-
 								json!({
 									"controllerID": ControllerID,
 									"profileId": ProfileID,
@@ -368,7 +357,6 @@ pub fn Fn<R:Runtime>(
 
 							!matches!(
 								Status,
-
 								"passed"
 									| "failed"
 									| "skipped"
@@ -383,7 +371,6 @@ pub fn Fn<R:Runtime>(
 							.Environment
 							.SendTestingNotification(
 								"cancelExtensionTestRun",
-
 								json!([RunID.clone(), Value::Null]),
 							)
 							.await;
@@ -428,10 +415,8 @@ pub fn Fn<R:Runtime>(
 				if !State.Controllers.Contains(&ControllerID) {
 					crate::MainThreadWrite!(
 						State.Controllers,
-
 						Insert(
 							ControllerID.clone(),
-
 							json!({ "controllerID": ControllerID }),
 						)
 					);
@@ -439,7 +424,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Controllers,
-
 					Merge(ControllerID, Update)
 				);
 
@@ -479,44 +463,36 @@ pub fn Fn<R:Runtime>(
 					if let Some(Object) = StoredProfile.as_object_mut() {
 						Object.insert(
 							"controllerId".to_string(),
-
 							json!(ControllerID.clone()),
 						);
 
 						Object.insert(
 							"controllerID".to_string(),
-
 							json!(ControllerID.clone()),
 						);
 
 						Object.insert(
 							"profileId".to_string(),
-
 							ProfileIDValue.clone(),
 						);
 
 						Object.insert(
 							"profileID".to_string(),
-
 							ProfileIDValue.clone(),
 						);
 					}
 
 					crate::MainThreadWrite!(
 						State.Profiles,
-
 						Insert(
 							format!("{}/{}", ControllerID, ProfileID),
-
 							StoredProfile.clone(),
 						)
 					);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/profile",
-
 						json!({ "profile": StoredProfile }),
 					);
 
@@ -551,9 +527,7 @@ pub fn Fn<R:Runtime>(
 				if !ControllerID.is_empty() {
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/profile-removed",
-
 						json!({
 							"controllerId": ControllerID,
 							"controllerID": ControllerID,
@@ -591,7 +565,6 @@ pub fn Fn<R:Runtime>(
 				if State.Profiles.Contains(&Key) {
 					crate::MainThreadWrite!(
 						State.Profiles,
-
 						Merge(Key.clone(), Update.clone())
 					);
 				}
@@ -599,13 +572,11 @@ pub fn Fn<R:Runtime>(
 				if State.RunConfigs.Contains(&Key) {
 					crate::MainThreadWrite!(
 						State.RunConfigs,
-
 						Merge(Key, Update.clone())
 					);
 				} else {
 					crate::MainThreadWrite!(
 						State.RunConfigs,
-
 						Insert(Key, Update.clone())
 					);
 				}
@@ -613,9 +584,7 @@ pub fn Fn<R:Runtime>(
 				if !ControllerID.is_empty() {
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/profile-updated",
-
 						json!({
 							"controllerId": ControllerID,
 							"controllerID": ControllerID,
@@ -667,13 +636,11 @@ pub fn Fn<R:Runtime>(
 				for TargetRequest in Targets {
 					let ControllerID = ReadTextField(
 						&TargetRequest,
-
 						&["controllerId", "controllerID"],
 					);
 
 					let mut ProfileID = ReadTextField(
 						&TargetRequest,
-
 						&["profileId", "profileID"],
 					);
 
@@ -699,16 +666,13 @@ pub fn Fn<R:Runtime>(
 
 					let RunID = format!(
 						"test-run-{}",
-
 						crate::MainThreadNext!(State.NextRunID)
 					);
 
 					crate::MainThreadWrite!(
 						State.Runs,
-
 						Insert(
 							RunID.clone(),
-
 							json!({
 								"controllerID": ControllerID,
 								"exclude": Exclude,
@@ -728,9 +692,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-started",
-
 						json!({
 							"continuous": false,
 							"controllerID": ControllerID,
@@ -770,13 +732,9 @@ pub fn Fn<R:Runtime>(
 
 					let Response = ProxyCocoon(
 						&run_time,
-
 						IPCTarget::Enum::ExtHostTesting,
-
 						"runControllerTests",
-
 						RPCParams,
-
 						300000,
 					)
 					.await;
@@ -847,7 +805,6 @@ pub fn Fn<R:Runtime>(
 
 							crate::MainThreadWrite!(
 								State.Runs,
-
 								UpdateEntry(&RunID, move |Run| {
 									let Results = Run
 										.entry("results".to_string())
@@ -855,11 +812,9 @@ pub fn Fn<R:Runtime>(
 
 									if let Some(Object) =
 										Results.as_object_mut()
-
 									{
 										Object.insert(
 											TestIDForUpdate.clone(),
-
 											RecordForUpdate.clone(),
 										);
 									}
@@ -896,9 +851,7 @@ pub fn Fn<R:Runtime>(
 					if !ErrorUpdates.is_empty() {
 						let _ = crate::IPC::SkyEmit::LogSkyEmit(
 							&run_time.Environment.ApplicationHandle,
-
 							"sky://tests/run-updated",
-
 							json!({
 								"controllerID": ControllerID,
 								"runId": RunID,
@@ -921,18 +874,15 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Runs,
-
 						Update(&RunID, move |Entry| {
 							if let Some(Object) = Entry.as_object_mut() {
 								Object.insert(
 									"status".to_string(),
-
 									Value::String(Status.to_string()),
 								);
 
 								Object.insert(
 									"finishedAt".to_string(),
-
 									json!(NowMillis()),
 								);
 							}
@@ -941,9 +891,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-ended",
-
 						json!({
 							"controllerID": ControllerID,
 							"results": Results,
@@ -1027,10 +975,8 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Runs,
-
 					Insert(
 						RunID.clone(),
-
 						json!({
 							"continuous": Continuous,
 							"controllerID": ControllerID,
@@ -1051,9 +997,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://tests/run-started",
-
 					json!({
 						"continuous": Continuous,
 						"controllerID": ControllerID,
@@ -1101,18 +1045,15 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Runs,
-
 					Update(&RunID, move |Entry| {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"status".to_string(),
-
 								Value::String(Status.to_string()),
 							);
 
 							Object.insert(
 								"finishedAt".to_string(),
-
 								json!(NowMillis()),
 							);
 						}
@@ -1121,9 +1062,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://tests/run-ended",
-
 					json!({
 						"controllerID": ControllerID,
 						"results": Results,
@@ -1167,7 +1106,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Runs,
-
 						UpdateEntry(&RunID, move |Run| {
 							let Tasks = Run
 								.entry("tasks".to_string())
@@ -1176,7 +1114,6 @@ pub fn Fn<R:Runtime>(
 							if let Some(Object) = Tasks.as_object_mut() {
 								Object.insert(
 									TaskIDForUpdate.clone(),
-
 									TaskForUpdate.clone(),
 								);
 							}
@@ -1185,9 +1122,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/task-started",
-
 						json!({
 							"runId": RunID,
 							"task": Task,
@@ -1217,12 +1152,10 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Runs,
-
 						UpdateEntry(&RunID, move |Run| {
 							if let Some(Tasks) = Run
 								.get_mut("tasks")
 								.and_then(Value::as_object_mut)
-
 							{
 								Tasks.remove(&TaskIDForUpdate);
 							}
@@ -1231,9 +1164,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/task-finished",
-
 						json!({
 							"runId": RunID,
 							"taskId": TaskID,
@@ -1285,7 +1216,6 @@ pub fn Fn<R:Runtime>(
 							// both and emit the normalized record.
 							let TestID = ReadTextField(
 								Update,
-
 								&["testId", "testID", "id"],
 							);
 
@@ -1312,7 +1242,6 @@ pub fn Fn<R:Runtime>(
 
 								crate::MainThreadWrite!(
 									State.Runs,
-
 									UpdateEntry(&RunID, move |Run| {
 										let Results = Run
 											.entry("results".to_string())
@@ -1320,11 +1249,9 @@ pub fn Fn<R:Runtime>(
 
 										if let Some(Object) =
 											Results.as_object_mut()
-
 										{
 											Object.insert(
 												TestIDForUpdate.clone(),
-
 												RecordForUpdate.clone(),
 											);
 										}
@@ -1332,26 +1259,21 @@ pub fn Fn<R:Runtime>(
 								);
 
 								if let Some(Object) = Normalized.as_object_mut()
-
 								{
 									Object.insert(
 										"taskId".to_string(),
-
 										json!(TaskID.clone()),
 									);
 
 									Object.insert(
 										"testID".to_string(),
-
 										json!(TestID.clone()),
 									);
 								}
 
 								let _ = crate::IPC::SkyEmit::LogSkyEmit(
 									&run_time.Environment.ApplicationHandle,
-
 									"sky://tests/result",
-
 									json!({
 										"controllerID": ControllerID,
 										"duration": Update.get("duration").cloned().unwrap_or(Value::Null),
@@ -1371,7 +1293,6 @@ pub fn Fn<R:Runtime>(
 
 							crate::MainThreadWrite!(
 								State.Outputs,
-
 								Append(RunID.clone(), Normalized.clone())
 							);
 						},
@@ -1381,7 +1302,6 @@ pub fn Fn<R:Runtime>(
 
 							crate::MainThreadWrite!(
 								State.Messages,
-
 								Append(RunID.clone(), Normalized.clone())
 							);
 						},
@@ -1391,7 +1311,6 @@ pub fn Fn<R:Runtime>(
 
 							if let Some(Tests) =
 								Update.get("tests").and_then(Value::as_array)
-
 							{
 								for Test in Tests {
 									// Upstream `ITestItem.Serialized` spells
@@ -1399,7 +1318,6 @@ pub fn Fn<R:Runtime>(
 									// too.
 									let TestID = ReadTextField(
 										Test,
-
 										&["extId", "extID", "id", "testID"],
 									);
 
@@ -1408,30 +1326,25 @@ pub fn Fn<R:Runtime>(
 
 										if let Some(Object) =
 											Stored.as_object_mut()
-
 										{
 											Object.insert(
 												"controllerID".to_string(),
-
 												json!(ControllerID),
 											);
 
 											Object.insert(
 												"extId".to_string(),
-
 												json!(TestID),
 											);
 
 											Object.insert(
 												"extID".to_string(),
-
 												json!(TestID),
 											);
 										}
 
 										crate::MainThreadWrite!(
 											State.Items,
-
 											Insert(TestID, Stored.clone())
 										);
 
@@ -1443,7 +1356,6 @@ pub fn Fn<R:Runtime>(
 							if let Some(Object) = Normalized.as_object_mut() {
 								Object.insert(
 									"tests".to_string(),
-
 									Value::Array(NormalizedTests),
 								);
 							}
@@ -1452,7 +1364,6 @@ pub fn Fn<R:Runtime>(
 						"markRetired" => {
 							if let Some(TestIDs) =
 								Update.get("testIDs").and_then(Value::as_array)
-
 							{
 								for TestID in TestIDs {
 									let Key = KeyText(TestID);
@@ -1460,7 +1371,6 @@ pub fn Fn<R:Runtime>(
 									if !Key.is_empty() {
 										crate::MainThreadWrite!(
 											State.Retired,
-
 											Insert(Key, json!(true))
 										);
 									}
@@ -1476,9 +1386,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://tests/run-updated",
-
 					json!({
 						"controllerID": ControllerID,
 						"runId": RunID,
@@ -1520,7 +1428,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Outputs,
-
 						Append(RunID.clone(), Update.clone())
 					);
 
@@ -1532,9 +1439,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-updated",
-
 						json!({
 							"controllerID": ControllerID,
 							"runId": RunID,
@@ -1565,10 +1470,8 @@ pub fn Fn<R:Runtime>(
 				if !RunID.is_empty() {
 					crate::MainThreadWrite!(
 						State.Coverage,
-
 						Append(
 							RunID.clone(),
-
 							json!({
 								"coverage": Coverage,
 								"taskId": TaskID,
@@ -1584,9 +1487,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/coverage",
-
 						json!({
 							"controllerID": ControllerID,
 							"coverage": Coverage,
@@ -1627,7 +1528,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Messages,
-
 						Append(RunID.clone(), Update.clone())
 					);
 
@@ -1639,9 +1539,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-updated",
-
 						json!({
 							"controllerID": ControllerID,
 							"runId": RunID,
@@ -1684,7 +1582,6 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Runs,
-
 						UpdateEntry(&RunID, move |Run| {
 							let Results = Run
 								.entry("results".to_string())
@@ -1693,7 +1590,6 @@ pub fn Fn<R:Runtime>(
 							if let Some(Object) = Results.as_object_mut() {
 								Object.insert(
 									TestIDForUpdate.clone(),
-
 									json!({
 										"duration": DurationForUpdate,
 										"state": TestStateValue,
@@ -1713,9 +1609,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/result",
-
 						json!({
 							"controllerID": ControllerID,
 							"duration": Duration,
@@ -1729,9 +1623,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-updated",
-
 						json!({
 							"controllerID": ControllerID,
 							"runId": RunID,
@@ -1792,7 +1684,6 @@ pub fn Fn<R:Runtime>(
 				for Test in &Items {
 					let TestID = ReadTextField(
 						Test,
-
 						&["extId", "extID", "id", "testID"],
 					);
 
@@ -1813,7 +1704,6 @@ pub fn Fn<R:Runtime>(
 
 						crate::MainThreadWrite!(
 							State.Items,
-
 							Insert(TestID, Stored.clone())
 						);
 
@@ -1824,9 +1714,7 @@ pub fn Fn<R:Runtime>(
 				if !RunID.is_empty() {
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-updated",
-
 						json!({
 							"controllerID": ControllerID,
 							"runId": RunID,
@@ -1865,7 +1753,6 @@ pub fn Fn<R:Runtime>(
 					if !Key.is_empty() {
 						crate::MainThreadWrite!(
 							State.Retired,
-
 							Insert(Key, json!(true))
 						);
 					}
@@ -1905,15 +1792,12 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Diffs,
-
 						Insert(ControllerID.clone(), Value::Array(Accumulated),)
 					);
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/diff",
-
 						json!({
 							"controllerID": ControllerID,
 							"diff": Diff,
@@ -1936,7 +1820,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.DiffSubscribers,
-
 					Insert("active".to_string(), json!(true))
 				);
 
@@ -1956,7 +1839,6 @@ pub fn Fn<R:Runtime>(
 
 					let TestID = ReadTextField(
 						&Item,
-
 						&["extId", "extID", "id", "testID"],
 					);
 
@@ -2041,7 +1923,6 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.DiffSubscribers,
-
 					Insert("active".to_string(), json!(false))
 				);
 
@@ -2086,7 +1967,6 @@ pub fn Fn<R:Runtime>(
 
 							None => {
 								TaskID.is_empty()
-
 									|| Entry
 										.get("taskId")
 										.map(KeyText)
@@ -2119,7 +1999,6 @@ pub fn Fn<R:Runtime>(
 								|| (StoredURI.get("path").is_some()
 									&& StoredURI.get("path")
 										== URIArg.get("path"))
-
 								|| (StoredURI.get("external").is_some()
 									&& StoredURI.get("external")
 										== URIArg.get("external"))
@@ -2141,13 +2020,9 @@ pub fn Fn<R:Runtime>(
 							if !CoverageID.is_empty() {
 								if let Ok(Value::Array(Items)) = ProxyCocoon(
 									&run_time,
-
 									IPCTarget::Enum::ExtHostTesting,
-
 									"getCoverageDetails",
-
 									json!([CoverageID, Value::Null,]),
-
 									15000,
 								)
 								.await
@@ -2162,7 +2037,6 @@ pub fn Fn<R:Runtime>(
 								if let Some(Detailed) = Coverage
 									.get("detailedCoverage")
 									.and_then(Value::as_array)
-
 								{
 									Details.extend(Detailed.iter().cloned());
 								}
@@ -2215,13 +2089,11 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.SendTestingNotification(
 						"cancelExtensionTestRun",
-
 						json!([
 							RunOption
 								.clone()
 								.map(Value::String)
 								.unwrap_or(Value::Null),
-
 							TaskOption
 								.clone()
 								.map(Value::String)
@@ -2249,10 +2121,8 @@ pub fn Fn<R:Runtime>(
 											.unwrap_or("");
 
 										Run.get("finishedAt").is_none()
-
 											&& !matches!(
 												Status,
-
 												"passed"
 													| "failed"
 													| "skipped"
@@ -2288,30 +2158,25 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Runs,
-
 						Update(&RunKey, move |Entry| {
 							if let Some(Object) = Entry.as_object_mut() {
 								Object.insert(
 									"cancelledAt".to_string(),
-
 									json!(CancelledAt),
 								);
 
 								Object.insert(
 									"finishedAt".to_string(),
-
 									json!(CancelledAt),
 								);
 
 								Object.insert(
 									"phase".to_string(),
-
 									json!("Cancelled"),
 								);
 
 								Object.insert(
 									"status".to_string(),
-
 									json!("cancelled"),
 								);
 							}
@@ -2320,9 +2185,7 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
-
 						"sky://tests/run-ended",
-
 						json!({
 							"controllerID": ControllerID,
 							"results": Results,
@@ -2382,7 +2245,6 @@ pub fn Fn<R:Runtime>(
 
 /// Reads the first non-empty text-ish field from `Value` using `Keys`.
 fn ReadTextField(Value:&Value, Keys:&[&str]) -> String {
-
 	for Key in Keys {
 		if let Some(Field) = Value.get(*Key) {
 			let Text = KeyText(Field);
@@ -2398,7 +2260,6 @@ fn ReadTextField(Value:&Value, Keys:&[&str]) -> String {
 
 /// Normalizes `testId`/`testID` and `taskId`/`taskID` on one run update.
 fn NormalizeTestUpdate(Normalized:&mut Value, Update:&Value) {
-
 	let TestID = ReadTextField(Update, &["testId", "testID", "id"]);
 
 	let TaskID = ReadTextField(Update, &["taskId", "taskID"]);
@@ -2417,9 +2278,7 @@ fn NormalizeTestUpdate(Normalized:&mut Value, Update:&Value) {
 }
 
 use Common::IPC::DTO::Target as IPCTarget;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -2432,7 +2291,6 @@ use crate::{
 		MappedEffectType::MappedEffect::Type as MappedEffect,
 	},
 };
-
 use super::{
 	super::super::Utilities::{
 		KeyAt::Fn as KeyAt,

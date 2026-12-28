@@ -16,7 +16,6 @@ pub mod ImplService;
 /// Service produced by `gRPCWebLayer`.
 #[derive(Clone)]
 pub struct Struct<S> {
-
 	pub(super) Inner:S,
 }
 

@@ -15,7 +15,6 @@
 
 /// Builds the renderer unregistration payload for one command identifier.
 pub fn Payload(CommandIdentifier:&str) -> Value {
-
 	json!({
 		"commandID": CommandIdentifier,
 		"id": CommandIdentifier,
@@ -24,22 +23,18 @@ pub fn Payload(CommandIdentifier:&str) -> Value {
 
 /// Mirrors one unregistered command identifier to the renderer workbench.
 pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>, CommandIdentifier:&str) {
-
 	if CommandIdentifier.is_empty() {
 		return;
 	}
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		ApplicationHandle,
-
 		"sky://command/unregister",
-
 		Payload(CommandIdentifier),
 	);
 }
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Runtime};
 
 #[cfg(test)]

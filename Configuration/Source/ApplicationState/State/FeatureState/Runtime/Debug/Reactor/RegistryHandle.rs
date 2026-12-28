@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -18,7 +15,6 @@ use super::{
 	RegistryReactor::RegistryReactor,
 	RegistrySnapshot::RegistrySnapshot,
 };
-
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
 		DebugAdapterDescriptorFactoryRegistration::Struct as DebugAdapterDescriptorFactoryRegistration,
@@ -39,7 +35,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<RegistrySnapshot>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the registry state.
 	Snapshot:Latest<Arc<RegistrySnapshot>>,
 
@@ -49,7 +44,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is empty.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -121,11 +115,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 register provider skipped"
 			);
@@ -167,18 +159,15 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 set provider capabilities skipped"
 			);
 
 			return Err(format!(
 				"debug configuration provider not registered for type '{}'",
-
 				debug_type
 			));
 		}
@@ -189,7 +178,6 @@ impl Handle {
 			Err(_) => {
 				Err(format!(
 					"debug configuration provider not registered for type '{}'",
-
 					debug_type
 				))
 			},
@@ -215,11 +203,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 unregister provider skipped"
 			);
@@ -257,11 +243,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 register factory skipped"
 			);
@@ -291,11 +275,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 unregister factory skipped"
 			);
@@ -329,11 +311,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 set provided configurations skipped"
 			);
@@ -367,11 +347,9 @@ impl Handle {
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Registry reactor is not accepting commands; \
 				 set resolved configuration skipped"
 			);
@@ -394,9 +372,7 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						RegistryReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

@@ -14,7 +14,6 @@
 /// Running server state.
 #[derive(Default)]
 pub(crate) struct Struct {
-
 	pub(crate) Supervisor:Option<Hosted::Platform::Process::Supervisor::Handle>,
 
 	pub(crate) PID:Option<u32>,

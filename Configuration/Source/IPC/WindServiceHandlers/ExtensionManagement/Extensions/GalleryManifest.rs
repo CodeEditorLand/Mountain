@@ -19,7 +19,8 @@
 //!   - `search`: `Gallery::Search_With_Options` with the workbench's positional
 //!     `[text, pageSize, offset, ...]` shape or one options object;
 //!   - `download`: `Gallery::Download_With_Options`;
-//!   - `getTargetPlatform`: `Hosted::ExtensionCompatibility::Current_Target_Platform()`;
+//!   - `getTargetPlatform`:
+//!     `Hosted::ExtensionCompatibility::Current_Target_Platform()`;
 //!   - `getExtensionsControlManifest`: `Gallery::ControlManifest()`;
 //!   - `getGalleryManifest`: the static `extensionsGallery` product object;
 //!   - `getReadme` / `getChangelog`: fetch `README.md` / `CHANGELOG.md` from
@@ -76,7 +77,6 @@ mod Test {
 
 		assert!(
 			Platform.as_str().is_some_and(|Text| !Text.is_empty()),
-
 			"{Platform}"
 		);
 
@@ -97,7 +97,6 @@ mod Test {
 
 		assert!(
 			Error.contains("product.json has no extensionsGallery object"),
-
 			"{Error}"
 		);
 	}

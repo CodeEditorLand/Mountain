@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Empty the issue list, reset the score to 100 and stamp `LastCheck`.
 	pub fn ClearIssues(&mut self) {
 		self.Issues.clear();

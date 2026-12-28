@@ -1,7 +1,6 @@
 //! # Protocol::Wire::Codec::Found::ImplVisit: the syn visitor for one handler.
 
 impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
-
 	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
 		match (
 			match &*Node.receiver {
@@ -9,7 +8,6 @@ impl<'ast> syn::visit::Visit<'ast> for Found<'_> {
 
 				_ => false,
 			},
-
 			match (Node.method == "get", Node.args.len(), Node.args.first()) {
 				(true, 1, Some(syn::Expr::Lit(Each))) => {
 					match &Each.lit {

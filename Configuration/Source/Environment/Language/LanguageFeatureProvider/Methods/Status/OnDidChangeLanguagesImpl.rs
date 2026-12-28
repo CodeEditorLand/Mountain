@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeLanguagesImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Subscribes to language registration changes.
 	pub(crate) async fn OnDidChangeLanguagesImpl(
 		&self,
@@ -37,13 +36,9 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

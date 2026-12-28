@@ -28,7 +28,6 @@ pub(super) async fn Fn(
 
 	args:&[Value],
 ) -> Result<Value, String> {
-
 	match method {
 		"dialog:showOpenDialog" | "showOpenDialog" => {
 			let Response =
@@ -76,7 +75,6 @@ pub(super) async fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

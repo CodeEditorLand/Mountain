@@ -34,13 +34,11 @@ mod Test {
 
 		SyncKeys().Insert(
 			RegistryKey(true, GlobalExtension),
-
 			vec!["test-clear-sync-keys:one".to_string()],
 		);
 
 		SyncKeys().Insert(
 			RegistryKey(false, WorkSpaceExtension),
-
 			vec!["test-clear-sync-keys:two".to_string()],
 		);
 
@@ -61,7 +59,6 @@ mod Test {
 		// A reattached host registers its own keys after the reset.
 		SyncKeys().Insert(
 			RegistryKey(true, GlobalExtension),
-
 			vec!["test-clear-sync-keys:three".to_string()],
 		);
 

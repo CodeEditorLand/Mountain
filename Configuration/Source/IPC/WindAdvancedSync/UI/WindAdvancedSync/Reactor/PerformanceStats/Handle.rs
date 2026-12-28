@@ -6,16 +6,13 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
 	Command::Command,
 	PerformanceStatsReactor::PerformanceStatsReactor,
 };
-
 use crate::{
 	IPC::AdvancedFeatures::PerformanceStats::Struct as PerformanceStats,
 	dev_log,
@@ -32,7 +29,6 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<PerformanceStats>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the performance-stats aggregate.
 	Snapshot:Latest<Arc<PerformanceStats>>,
 
@@ -42,7 +38,6 @@ pub struct Handle {
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the zeroed performance stats.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -122,7 +117,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] Performance stats reactor is not \
 				 accepting commands; tick skipped"
 			);
@@ -147,12 +141,9 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						PerformanceStatsReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
 						|_Event:()| {},
 					);
 

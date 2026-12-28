@@ -10,7 +10,6 @@ pub(crate) async fn Fn(
 
 	Resource:Option<&Value>,
 ) -> Result<Value, Error_Common::Enum> {
-
 	let Global =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
@@ -23,7 +22,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::Value;
 
 use super::LoadFolderLayerForRead::Fn as LoadFolderLayerForRead;

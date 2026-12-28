@@ -22,7 +22,6 @@
 
 /// Begins the workspace-reload flow and flushes queued persistence.
 pub fn Begin() -> Result<Run, Refusal> {
-
 	let mut Lifecycle = Run::Begin(Flow::Workspace_Reload)?;
 
 	Lifecycle.Complete(Phase::Quiesce)?;
@@ -36,17 +35,14 @@ pub fn Begin() -> Result<Run, Refusal> {
 
 /// Records the `Start` phase after the new configuration path is recorded.
 pub fn Start(Lifecycle:&mut Run) -> Result<(), Refusal> {
-
 	Lifecycle.Complete(Phase::Start).map(|_| ())
 }
 
 /// Records the `Restore` phase after the new workspace is hydrated and
 /// published.
 pub fn Restore(Lifecycle:&mut Run) -> Result<(), Refusal> {
-
 	Lifecycle.Complete(Phase::Restore).map(|_| ())
 }
 
 use crate::ApplicationState::Internal::Persistence::MementoStore;
-
 use super::{Flow, Phase, Refusal, Run};

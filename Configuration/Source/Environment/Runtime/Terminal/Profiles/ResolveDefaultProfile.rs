@@ -17,22 +17,15 @@ pub fn Fn(
 
 	Profiles:Option<&Value>,
 ) -> ResolvedProfile {
-
 	Common::Terminal::Resolve::ResolveDefaultProfile(
 		&super::super::Discovery::HostProbe::HostProbe,
-
 		Common::Terminal::Platform::Parse(Platform),
-
 		LegacyShell,
-
 		LegacyShellArgs,
-
 		DefaultProfileName,
-
 		Profiles,
 	)
 }
 
 use serde_json::Value;
-
 use Common::Terminal::Resolve::Resolved as ResolvedProfile;

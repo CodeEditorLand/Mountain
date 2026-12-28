@@ -7,7 +7,6 @@ pub fn Fn(
 
 	Arguments:&[Value],
 ) -> Result<Value, String> {
-
 	let ID = super::ID_From_Args::Fn(Arguments);
 
 	let Signal = match Arguments.get(1) {
@@ -33,7 +32,6 @@ pub fn Fn(
 		.Terminals
 		.Get(ID)
 		.and_then(|State| State.OSProcessIdentifier)
-
 	{
 		#[cfg(unix)]
 		{

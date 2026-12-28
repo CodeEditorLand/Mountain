@@ -6,7 +6,6 @@
 /// tracking access order per entry while keeping memory bounded under
 /// sustained workbench traffic.
 pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
-
 	let Ok(mut Cache) = FindFilesCache().lock() else {
 		return;
 	};

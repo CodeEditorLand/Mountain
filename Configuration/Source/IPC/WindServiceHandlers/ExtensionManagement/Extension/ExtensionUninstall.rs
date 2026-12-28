@@ -36,7 +36,6 @@ pub async fn Fn(
 
 	Args:Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match Args.first().and_then(|Each| {
@@ -76,7 +75,6 @@ pub async fn Fn(
 				.GetAll()
 				.into_iter()
 				.find(|(Key, _)| Key.eq_ignore_ascii_case(&Identifier))
-
 			{
 				Some((Key, Description)) => (Key, Some(Description)),
 
@@ -171,9 +169,7 @@ pub async fn Fn(
 	if !RemovedDescriptor.is_null() {
 		NotifyCocoonDeltaExtensions(
 			Vec::new(),
-
 			vec![RemovedDescriptor],
-
 			Runtime.Environment.KnownLanguageIDs(),
 		);
 	}
@@ -202,9 +198,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/uninstalled: {}",
-
 				Error
 			);
 		},

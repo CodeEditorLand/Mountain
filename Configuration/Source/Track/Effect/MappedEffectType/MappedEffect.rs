@@ -19,10 +19,8 @@ pub type Type = Box<
 	dyn FnOnce(
 			Arc<ApplicationRunTime>,
 		)
-
 			-> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>
 		+ Send,
-
 >;
 
 use std::{future::Future, pin::Pin, sync::Arc};

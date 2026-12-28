@@ -17,7 +17,6 @@ use super::Support::{FakeTransport, config, job, proactor, wait_until};
 
 #[tokio::test]
 async fn Per_Sidecar_Order_Is_Fifo() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	let proactor = proactor(&transport, config(16, 8, 1));
@@ -65,7 +64,6 @@ async fn Per_Sidecar_Order_Is_Fifo() {
 
 #[tokio::test]
 async fn Single_Sidecar_Retains_Submission_Order() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	let proactor = proactor(&transport, config(8, 8, 1));
@@ -78,7 +76,6 @@ async fn Single_Sidecar_Retains_Submission_Order() {
 
 	assert_eq!(
 		transport.delivered_methods(),
-
 		vec!["m-0", "m-1", "m-2", "m-3", "m-4", "m-5", "m-6", "m-7"]
 	);
 }

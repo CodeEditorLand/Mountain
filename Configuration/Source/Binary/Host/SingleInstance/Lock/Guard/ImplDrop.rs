@@ -9,7 +9,6 @@
 //! - Release errors are ignored by `Release::Fn`.
 
 impl Drop for Struct {
-
 	fn drop(&mut self) { Release::Fn(); }
 }
 

@@ -13,7 +13,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Services:&mut BTreeMap<String, Registered::Struct>,
 ) {
-
 	let Now = Hosted::Time::Now_Millis::Fn();
 
 	Services.retain(|_, Entry| {

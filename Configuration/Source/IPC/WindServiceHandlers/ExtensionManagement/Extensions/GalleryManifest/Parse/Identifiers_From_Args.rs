@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Arguments:&[Value],
 ) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in Arguments {
@@ -26,7 +25,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 						for Item in Items {
 							if let Some(ID) =
 								super::Identifier_From_Value::Fn(Item)
-
 							{
 								Out.push(ID);
 							}
@@ -35,7 +33,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 					None => {
 						if let Some(ID) = super::Identifier_From_Value::Fn(Each)
-
 						{
 							Out.push(ID);
 						}

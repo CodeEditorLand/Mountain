@@ -25,7 +25,6 @@ pub mod UpdateValue;
 
 /// Wind-shaped configuration service backed by a configuration provider.
 pub struct Struct {
-
 	/// Configuration provider used for reads and writes.
 	pub(in crate::IPC::WindServiceAdapters) provider:
 		Arc<dyn Configuration::Provider::Trait>,

@@ -10,7 +10,6 @@
 
 /// The boot values prepared before Tauri builder construction.
 pub struct Struct {
-
 	/// Shared application state managed by Tauri.
 	pub AppStateArc:SharedApplicationState,
 

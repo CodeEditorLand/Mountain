@@ -2,14 +2,12 @@
 /// entry, preferring one that ends with the binary signature.
 pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn() -> Option<String>
 {
-
 	let Home =
 		std::env::var(Common::Probe::ToolInstall::Environment::HomeEnv::Const)
 			.ok()?;
 
 	let Base = Common::Probe::Root::Lookup::Resolve::Fn(
 		std::path::Path::new(&Home),
-
 		Common::Probe::Root::Root::MacAppSupport::Const,
 	);
 

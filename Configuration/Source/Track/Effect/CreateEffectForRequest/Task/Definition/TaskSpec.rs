@@ -13,10 +13,8 @@
 
 /// A task definition flattened into what a local process spawn needs.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
-
 struct Struct
 {
-
 	/// Run id used in `ApplicationState.Feature.Tasks` and lifecycle events.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) RunID:
 		u64,

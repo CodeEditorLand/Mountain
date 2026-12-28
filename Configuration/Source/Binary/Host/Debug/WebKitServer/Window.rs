@@ -16,5 +16,4 @@ pub(super) static Static:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
 use std::sync::{Arc, Mutex};
 
 use once_cell::sync::Lazy;
-
 use tauri::{WebviewWindow, Wry};

@@ -4,7 +4,6 @@
 /// and `Order` equal to position.
 #[test]
 fn Fn() {
-
 	let Model = Model();
 
 	assert_eq!(Model.Domain.len(), 29);
@@ -20,7 +19,6 @@ fn Fn() {
 	for Each in &Model.Domain {
 		assert_eq!(
 			Each.Order as usize,
-
 			Model.Domain.iter().position(|One| One.Name == Each.Name).unwrap()
 		);
 	}

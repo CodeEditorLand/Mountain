@@ -37,7 +37,6 @@
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Entry {
-
 	/// Monotonic sequence number assigned when the snapshot was recorded.
 	pub Sequence:u64,
 
@@ -63,7 +62,6 @@ pub(crate) struct Entry {
 /// Bounded in-memory history state.
 #[derive(Debug, Clone)]
 pub(crate) struct State {
-
 	/// Recorded entries ordered oldest-first.
 	pub(crate) Entries:Vec<Entry>,
 
@@ -78,7 +76,6 @@ pub(crate) struct State {
 }
 
 impl Default for State {
-
 	fn default() -> Self {
 		Self {
 			Entries:Vec::new(),
@@ -109,7 +106,6 @@ pub(crate) fn Record(
 
 	TimestampMillis:u64,
 ) -> u64 {
-
 	let Sequence = History.NextSequence;
 
 	History.NextSequence = History.NextSequence.wrapping_add(1);
@@ -140,7 +136,6 @@ pub(crate) fn Record(
 		let mut Index = 0;
 
 		while Owned > History.PerOwnerCapacity && Index < History.Entries.len()
-
 		{
 			if History.Entries[Index].Owner.as_str() == Owner {
 				History.Entries.remove(Index);
@@ -171,7 +166,6 @@ pub(crate) fn Query(
 
 	Limit:usize,
 ) -> Vec<Entry> {
-
 	if Limit == 0 {
 		return Vec::new();
 	}
@@ -181,7 +175,6 @@ pub(crate) fn Query(
 	for Each in History.Entries.iter().rev() {
 		if let Some(Owners) = Owners {
 			if !Owners.iter().any(|Owner| Owner.as_str() == Each.Owner.as_str())
-
 			{
 				continue;
 			}
@@ -210,7 +203,6 @@ pub(crate) fn Query(
 }
 
 fn Shared() -> &'static Mutex<State> {
-
 	static SharedHistory:OnceLock<Mutex<State>> = OnceLock::new();
 
 	SharedHistory.get_or_init(|| Mutex::new(State::default()))
@@ -230,7 +222,6 @@ pub(crate) fn StoreRecord(
 
 	Kind:&str,
 ) -> u64 {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Record(&mut Guard, Owner, URI, Markers, Truncated, Kind, NowMillis())
@@ -246,7 +237,6 @@ pub(crate) fn StoreQuery(
 
 	Limit:usize,
 ) -> Vec<Entry> {
-
 	let Guard = M!(Locked(Shared()));
 
 	Query(&Guard, Owners, URI, SinceSequence, Limit)
@@ -255,7 +245,6 @@ pub(crate) fn StoreQuery(
 /// Clears the process-wide history and resets its sequence counter.
 #[allow(dead_code)]
 pub(crate) fn StoreClear() {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Entries.clear();
@@ -266,5 +255,4 @@ pub(crate) fn StoreClear() {
 use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
-
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

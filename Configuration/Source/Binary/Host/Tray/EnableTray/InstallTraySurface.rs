@@ -14,7 +14,6 @@
 
 /// Installs the Show/Hide/Quit menu and handlers on an existing tray icon.
 pub(super) fn Fn(Tray:&TrayIcon, AppHandle:&AppHandle) -> Result<(), String> {
-
 	let ShowItem = M!((MenuItem::with_id(
 		AppHandle,
 
@@ -108,5 +107,4 @@ use super::{
 	MenuShowID,
 	RevealMainWindow,
 };
-
 use crate::dev_log;

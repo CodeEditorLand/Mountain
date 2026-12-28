@@ -7,7 +7,6 @@ pub(crate) fn Fn(
 
 	Scopes:&[String],
 ) -> Authentication::DTO::Session::AuthenticationSession::Struct {
-
 	Authentication::DTO::Session::AuthenticationSession::Struct {
 		ID:"fake-session".to_string(),
 

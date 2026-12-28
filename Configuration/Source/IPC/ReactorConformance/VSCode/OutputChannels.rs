@@ -35,7 +35,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::OutputChannels` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::OutputChannels";
 
 	#[cfg(feature = "ReactorOutput")]
@@ -47,7 +46,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::OutputChannels::Registry";
@@ -61,11 +59,8 @@ pub fn Fn() -> Suite {
 		// returns the descriptor for an id or undefined).
 		Checks.push(Verify(
 			"register-distinct-channels",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -78,7 +73,6 @@ pub fn Fn() -> Suite {
 				Run(async {
 					let First = OutputChannelStateDTO::Create(
 						"First",
-
 						Some("plaintext".to_string()),
 					)
 					.expect("create first channel");
@@ -104,7 +98,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.LanguageIdentifier,
-
 						Some("plaintext".to_string())
 					);
 
@@ -117,14 +110,12 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("out.first")
 							.map(|Channel| Channel.Name.as_str()),
-
 						Some("First")
 					);
 
 					assert_eq!(
 						All.get("out.second")
 							.map(|Channel| Channel.Name.as_str()),
-
 						Some("Second")
 					);
 				});
@@ -137,11 +128,8 @@ pub fn Fn() -> Suite {
 		// preserves another open channel).
 		Checks.push(Verify(
 			"remove-channel-keeps-siblings",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -149,7 +137,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.first".to_string(),
-
 							OutputChannelStateDTO::Create("First", None)
 								.expect("create first channel"),
 						)
@@ -158,7 +145,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.second".to_string(),
-
 							OutputChannelStateDTO::Create("Second", None)
 								.expect("create second channel"),
 						)
@@ -174,7 +160,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get("out.second").expect("second channel").Name,
-
 						"Second"
 					);
 
@@ -195,11 +180,8 @@ pub fn Fn() -> Suite {
 		// `registry.getChannel(channel.id)` is undefined).
 		Checks.push(Verify(
 			"clear-empties-the-registry",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -207,7 +189,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.first".to_string(),
-
 							OutputChannelStateDTO::Create("First", None)
 								.expect("create first channel"),
 						)
@@ -216,7 +197,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.second".to_string(),
-
 							OutputChannelStateDTO::Create("Second", None)
 								.expect("create second channel"),
 						)
@@ -237,7 +217,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.after".to_string(),
-
 							OutputChannelStateDTO::Create("After", None)
 								.expect("create channel after clear"),
 						)
@@ -250,7 +229,6 @@ pub fn Fn() -> Suite {
 							.Get("out.after")
 							.expect("channel after clear")
 							.Name,
-
 						"After"
 					);
 				});
@@ -264,17 +242,13 @@ pub fn Fn() -> Suite {
 		// model).
 		Checks.push(Verify(
 			"append-accumulates-in-order",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
 				let mut Channel = OutputChannelStateDTO::Create(
 					"Build",
-
 					Some("log".to_string()),
 				)
 				.expect("create channel");
@@ -299,7 +273,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.GetBufferSize(),
-
 						"hello worldline\n".len()
 					);
 				});
@@ -312,11 +285,8 @@ pub fn Fn() -> Suite {
 		// empty buffer.
 		Checks.push(Verify(
 			"clear-empties-buffer-and-allows-append",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -365,11 +335,8 @@ pub fn Fn() -> Suite {
 		// appending the new content.
 		Checks.push(Verify(
 			"clear-then-append-replaces-buffer",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -407,16 +374,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::OutputChannels",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::OutputChannels::Registry/feature-off",
-
 				"VSCode::OutputChannels::Registry",
-
 				Family,
-
 				"ReactorOutput not compiled: no output-channel state reactor is available to exercise",
 			)],
 		)

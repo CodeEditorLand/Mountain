@@ -27,7 +27,6 @@ const MaxLine:usize = 1024 * 1024;
 /// Serves one client: reads lines until EOF and writes one reply per non-empty
 /// line.
 pub(in super::super) fn Fn(mut Stream:TcpStream) {
-
 	let mut Reader = BufReader::new(match Stream.try_clone() {
 		Ok(It) => It,
 
@@ -41,7 +40,6 @@ pub(in super::super) fn Fn(mut Stream:TcpStream) {
 			Some(Err(())) => {
 				let Reply = Reply::Err(Reply::Failure::New(
 					"limit",
-
 					format!("line exceeds {MaxLine} bytes; request discarded"),
 				));
 
@@ -83,7 +81,6 @@ pub(in super::super) fn Fn(mut Stream:TcpStream) {
 /// exceeded `MaxLine` (already drained), `Some(Ok(bytes))` without the line
 /// terminator.
 fn ReadLine(Reader:&mut BufReader<TcpStream>) -> Option<Result<Vec<u8>, ()>> {
-
 	let mut Line:Vec<u8> = Vec::new();
 
 	let mut Overflow = false;

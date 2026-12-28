@@ -5,7 +5,6 @@
 /// either argument object.
 #[test]
 fn recognises_signature_verification_requests() {
-
 	assert!(!Requests_Signature_Verification(&[]));
 
 	assert!(!Requests_Signature_Verification(&[json!({})]));
@@ -74,13 +73,11 @@ fn recognises_signature_verification_requests() {
 
 	assert!(Requests_Signature_Verification(&[
 		json!("C:/cache/extension.vsix"),
-
 		json!({ "verifySignature": true }),
 	]));
 
 	assert!(!Requests_Signature_Verification(&[
 		json!("C:/cache/extension.vsix"),
-
 		json!({ "signatureArchivePath": null }),
 	]));
 }
@@ -90,12 +87,10 @@ fn recognises_signature_verification_requests() {
 /// nested `{ path }` value; blank, null and non-object values yield `None`.
 #[test]
 fn reads_signature_archive_path_from_camel_and_pascal_fields() {
-
 	assert_eq!(
 		Signature_Archive_Path(&[json!({
 			"signatureArchivePath": "signed.signature.zip"
 		})]),
-
 		Some(PathBuf::from("signed.signature.zip"))
 	);
 
@@ -103,7 +98,6 @@ fn reads_signature_archive_path_from_camel_and_pascal_fields() {
 		Signature_Archive_Path(&[json!({
 			"SignatureArchivePath": "pascal-path.signature.zip"
 		})]),
-
 		Some(PathBuf::from("pascal-path.signature.zip"))
 	);
 
@@ -111,7 +105,6 @@ fn reads_signature_archive_path_from_camel_and_pascal_fields() {
 		Signature_Archive_Path(&[json!({
 			"signatureArchive": "camel.signature.zip"
 		})]),
-
 		Some(PathBuf::from("camel.signature.zip"))
 	);
 
@@ -119,17 +112,14 @@ fn reads_signature_archive_path_from_camel_and_pascal_fields() {
 		Signature_Archive_Path(&[json!({
 			"SignatureArchive": "pascal.signature.zip"
 		})]),
-
 		Some(PathBuf::from("pascal.signature.zip"))
 	);
 
 	assert_eq!(
 		Signature_Archive_Path(&[
 			json!("C:/cache/extension.vsix"),
-
 			json!({ "signatureArchivePath": "options.signature.zip" }),
 		]),
-
 		Some(PathBuf::from("options.signature.zip"))
 	);
 
@@ -137,19 +127,16 @@ fn reads_signature_archive_path_from_camel_and_pascal_fields() {
 		Signature_Archive_Path(&[json!({
 			"signatureArchive": { "path": "nested.signature.zip" }
 		})]),
-
 		Some(PathBuf::from("nested.signature.zip"))
 	);
 
 	assert_eq!(
 		Signature_Archive_Path(&[json!({ "signatureArchivePath": "   " })]),
-
 		None
 	);
 
 	assert_eq!(
 		Signature_Archive_Path(&[json!({ "signatureArchive": null })]),
-
 		None
 	);
 
@@ -162,7 +149,6 @@ fn reads_signature_archive_path_from_camel_and_pascal_fields() {
 /// archive verification to the strict variant.
 #[test]
 fn decides_signature_plan_for_requests_and_archives() {
-
 	assert_eq!(Signature_Plan(&[]), Plan::Skip);
 
 	assert_eq!(Signature_Plan(&[json!("extension.vsix")]), Plan::Skip);
@@ -175,65 +161,54 @@ fn decides_signature_plan_for_requests_and_archives() {
 			"requireTrusted": false,
 			"requireSignature": false
 		})]),
-
 		Plan::Skip
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "verifySignature": true })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "VerifySignature": true })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "signatureVerification": true })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "requireSignature": true })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "RequireSignature": true })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "requireTrusted": true })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "signature": "abc" })]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[
 			json!("C:/cache/extension.vsix"),
-
 			json!({ "verifySignature": true }),
 		]),
-
 		Plan::SinglePath
 	);
 
 	assert_eq!(
 		Signature_Plan(&[json!({ "signatureArchivePath": "" })]),
-
 		Plan::SinglePath
 	);
 
@@ -241,17 +216,14 @@ fn decides_signature_plan_for_requests_and_archives() {
 		Signature_Plan(&[json!({
 			"signatureArchivePath": "signed.signature.zip"
 		})]),
-
 		Plan::Archive(PathBuf::from("signed.signature.zip"))
 	);
 
 	assert_eq!(
 		Signature_Plan(&[
 			json!("C:/cache/extension.vsix"),
-
 			json!({ "signatureArchivePath": "signed.signature.zip" }),
 		]),
-
 		Plan::Archive(PathBuf::from("signed.signature.zip"))
 	);
 
@@ -260,7 +232,6 @@ fn decides_signature_plan_for_requests_and_archives() {
 			"signatureArchive": "signed.signature.zip",
 			"verifySignature": true
 		})]),
-
 		Plan::Archive(PathBuf::from("signed.signature.zip"))
 	);
 
@@ -269,7 +240,6 @@ fn decides_signature_plan_for_requests_and_archives() {
 			"signatureArchive": "signed.signature.zip",
 			"requireSignature": true
 		})]),
-
 		Plan::Archive(PathBuf::from("signed.signature.zip"))
 	);
 
@@ -278,7 +248,6 @@ fn decides_signature_plan_for_requests_and_archives() {
 			"signatureArchive": "signed.signature.zip",
 			"requireTrusted": true
 		})]),
-
 		Plan::RequireTrusted(PathBuf::from("signed.signature.zip"))
 	);
 
@@ -287,20 +256,17 @@ fn decides_signature_plan_for_requests_and_archives() {
 			"SignatureArchivePath": "pascal.signature.zip",
 			"RequireTrusted": true
 		})]),
-
 		Plan::RequireTrusted(PathBuf::from("pascal.signature.zip"))
 	);
 
 	assert_eq!(
 		Signature_Plan(&[
 			json!("C:/cache/extension.vsix"),
-
 			json!({
 				"SignatureArchive": "options.signature.zip",
 				"RequireTrusted": true
 			}),
 		]),
-
 		Plan::RequireTrusted(PathBuf::from("options.signature.zip"))
 	);
 
@@ -309,7 +275,6 @@ fn decides_signature_plan_for_requests_and_archives() {
 			"signatureArchive": "signed.signature.zip",
 			"verifySignature": false
 		})]),
-
 		Plan::Archive(PathBuf::from("signed.signature.zip"))
 	);
 }
@@ -317,7 +282,6 @@ fn decides_signature_plan_for_requests_and_archives() {
 /// Only `requireTrusted` selects the strict trusted-signer variant.
 #[test]
 fn requires_trusted_signer_only_for_require_trusted_flag() {
-
 	assert!(!Requires_Trusted_Signer(&[]));
 
 	assert!(!Requires_Trusted_Signer(&[json!({
@@ -342,7 +306,6 @@ fn requires_trusted_signer_only_for_require_trusted_flag() {
 
 	assert!(Requires_Trusted_Signer(&[
 		json!("C:/cache/extension.vsix"),
-
 		json!({ "requireTrusted": true }),
 	]));
 }
@@ -352,81 +315,57 @@ fn requires_trusted_signer_only_for_require_trusted_flag() {
 /// the same message for signature variants and the existing prefix otherwise.
 #[test]
 fn maps_every_signature_install_error_to_actionable_refusal() {
-
 	let Cases:Vec<(InstallError::Enum, &str)> = vec![
 		(
 			InstallError::Enum::SignatureArchiveRequired(
 				"C:/cache/extension.vsix".to_string(),
 			),
-
 			"signatureArchivePath",
 		),
-
 		(
 			InstallError::Enum::SignatureArchiveInvalid(
 				"not a zip".to_string(),
 			),
-
 			"vsce-sign",
 		),
-
 		(
 			InstallError::Enum::SignatureManifestMissing("missing".to_string()),
-
 			".signature.manifest",
 		),
-
 		(
 			InstallError::Enum::SignatureManifestInvalid("bad".to_string()),
-
 			".signature.manifest",
 		),
-
 		(
 			InstallError::Enum::SignatureMissing("missing".to_string()),
-
 			".signature.p7s",
 		),
-
 		(
 			InstallError::Enum::SignatureInvalid("bad cms".to_string()),
-
 			".signature.p7s",
 		),
-
 		(
 			InstallError::Enum::SignatureUnsupported("ecdsa".to_string()),
-
 			".signature.p7s",
 		),
-
 		(
 			InstallError::Enum::SignaturePackageMismatch("size".to_string()),
-
 			"do not match the signed manifest",
 		),
-
 		(
 			InstallError::Enum::SignatureEntryMissing("a.js".to_string()),
-
 			"do not match the signed manifest",
 		),
-
 		(
 			InstallError::Enum::SignatureEntryTampered("b.js".to_string()),
-
 			"do not match the signed manifest",
 		),
-
 		(
 			InstallError::Enum::SignatureEntryUnlisted("c.js".to_string()),
-
 			"do not match the signed manifest",
 		),
-
 		(
 			InstallError::Enum::SignatureUntrusted("no anchor".to_string()),
-
 			"requireTrusted",
 		),
 	];
@@ -465,7 +404,6 @@ fn maps_every_signature_install_error_to_actionable_refusal() {
 
 	assert_eq!(
 		Install_Error_Message(&Other),
-
 		format!("extensions:install failed: {Other}")
 	);
 }
@@ -475,7 +413,6 @@ use std::path::PathBuf;
 use serde_json::json;
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
 use super::{
 	Install_Error_Message::Fn as Install_Error_Message,
 	Requests_Signature_Verification::Fn as Requests_Signature_Verification,

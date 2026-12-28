@@ -27,7 +27,6 @@ pub async fn MountainSubscribeToUpdates(
 
 	subscription_data:Value,
 ) -> Result<Value, String> {
-
 	crate::IPC::WindAdvancedSync::Commands::MountainSubscribeToUpdates::mountain_subscribe_to_updates(
 		app_handle,
 
@@ -74,7 +73,6 @@ pub async fn MountainSubscribeToUpdates(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

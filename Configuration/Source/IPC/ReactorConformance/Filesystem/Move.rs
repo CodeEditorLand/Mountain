@@ -17,6 +17,5 @@ use super::{super::Runtime::TempDir, Relocate};
 
 /// Builds every `file:move` detached-path check.
 pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
-
 	Relocate::Rename_Cases(Dir, Wire, "move").await
 }

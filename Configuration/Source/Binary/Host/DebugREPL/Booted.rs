@@ -10,7 +10,6 @@
 
 /// Process start, for `uptime_ms`.
 pub(in super::super) fn Fn() -> &'static Instant {
-
 	static Booted:OnceLock<Instant> = OnceLock::new();
 
 	Booted.get_or_init(Instant::now)

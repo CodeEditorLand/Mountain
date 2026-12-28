@@ -30,20 +30,15 @@ pub async fn Fn(
 
 	Request:TerminalClosedNotification,
 ) -> Result<Response<Empty>, Status> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Terminal closed: {}",
-
 		Request.terminal_id
 	);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
-
 		"sky://terminal/exit",
-
 		json!({ "id": Request.terminal_id }),
 	);
 
@@ -51,9 +46,7 @@ pub async fn Fn(
 }
 
 use serde_json::json;
-
 use tonic::{Response, Status};
-
 use Vine::Generated::{Empty, TerminalClosedNotification};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

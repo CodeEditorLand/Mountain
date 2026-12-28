@@ -8,7 +8,6 @@
 /// itself. Anything else - an extra statement, a different call shape - is
 /// `Special`, because a generator cannot assume it.
 pub(crate) fn Fn(Body:&syn::Block) -> (String, String) {
-
 	let Special = (String::from("Special"), Written(Body));
 
 	let [Statement] = Body.stmts.as_slice() else {
@@ -64,7 +63,6 @@ pub(crate) fn Fn(Body:&syn::Block) -> (String, String) {
 			};
 
 			match (Each.method == "into_inner", Each.args.is_empty(), Consumes)
-
 			{
 				(true, true, true) => (String::from("Uniform"), Written),
 

@@ -49,7 +49,6 @@
 //!   (a drift guard, not a second decoder).
 
 use serde_json::Value;
-
 use Reactor::Codec::{CodecError, Shape};
 
 use super::{DescriptorArg, DescriptorArgSource};
@@ -57,7 +56,6 @@ use super::{DescriptorArg, DescriptorArgSource};
 /// Validation posture for [`DescriptorCodec::Validate_Args_With`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Validation {
-
 	/// Every declared argument that is present must satisfy its structural
 	/// shape.
 	Strict,
@@ -70,7 +68,6 @@ pub enum Validation {
 /// Structural argument codec derived from one command descriptor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DescriptorCodec {
-
 	/// Wire method string, for example `file:readFile`.
 	pub wire:String,
 
@@ -85,14 +82,12 @@ pub struct DescriptorCodec {
 }
 
 impl DescriptorCodec {
-
 	/// Derive the codec for one wire, or `None` when the wire is unsupported
 	/// by every compiled descriptor table.
 	pub fn For(Wire:&str) -> Option<Self> {
 		#[cfg(feature = "ReactorCommands")]
 		if let Some(Command) =
 			crate::IPC::ReactorCommands::Descriptor::Find::Fn(Wire)
-
 		{
 			return Some(Self::From_Descriptor(Command));
 		}
@@ -100,7 +95,6 @@ impl DescriptorCodec {
 		#[cfg(feature = "ReactorDomainCommands")]
 		if let Some(Command) =
 			crate::IPC::ReactorDomainCommands::Descriptor::Find::Fn(Wire)
-
 		{
 			return Some(Self::From_Domain_Descriptor(Command));
 		}
@@ -249,7 +243,6 @@ impl DescriptorCodec {
 							"[0]".to_string(),
 							Key.to_string(),
 						],
-
 						Args.first()
 							.and_then(Value::as_object)
 							.and_then(|Map| Map.get(Key)),
@@ -260,12 +253,9 @@ impl DescriptorCodec {
 					(
 						vec![
 							"args".to_string(),
-
 							format!("[{index}]"),
-
 							key.to_string(),
 						],
-
 						Args.get(index)
 							.and_then(Value::as_object)
 							.and_then(|Map| Map.get(key)),
@@ -288,11 +278,8 @@ impl DescriptorCodec {
 				None if Arg.required => {
 					return Err(CodecError::new(
 						&Path,
-
 						&Arg.shape.Describe(),
-
 						"missing",
-
 						&format!("missing required argument \"{}\"", Arg.name),
 					));
 				},

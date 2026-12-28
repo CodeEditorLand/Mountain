@@ -4,7 +4,6 @@
 /// keys plus `preview`, the stable id and the resolved `input` descriptor
 /// when Sky sent one).
 pub(super) fn Fn(Tab:&TabSnapshot, GroupID:&str, Index:usize) -> Value {
-
 	let mut Entry = json!({
 		"active": Tab.IsActive,
 		"dirty": Tab.IsDirty,

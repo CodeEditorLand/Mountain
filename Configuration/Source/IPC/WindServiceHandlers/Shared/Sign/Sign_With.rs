@@ -2,7 +2,6 @@
 
 /// Signs `Value` with `Key`, returning standard base64.
 pub fn Fn(Key:&[u8], Value:&str) -> String {
-
 	STANDARD.encode(Hmac_SHA256::Fn(Key, Value.as_bytes()))
 }
 

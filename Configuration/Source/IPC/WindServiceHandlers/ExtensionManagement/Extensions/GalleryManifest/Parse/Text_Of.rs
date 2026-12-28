@@ -4,7 +4,6 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
 	Value:&Value,
 ) -> String {
-
 	Value.as_str().unwrap_or("").to_string()
 }
 

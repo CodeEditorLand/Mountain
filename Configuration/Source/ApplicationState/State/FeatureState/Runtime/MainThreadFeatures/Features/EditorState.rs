@@ -2,7 +2,6 @@
 
 /// Editor registries: tabs, groups, insets, decorations and text editors.
 pub struct Struct {
-
 	/// Stable tab id -> `{ id, groupId, index, uri, label, active, dirty,
 	/// pinned, preview }`.
 	pub Tabs:Registry,

@@ -5,18 +5,15 @@
 /// blanket "unsupported"), and a missing path is still a missing source.
 #[test]
 fn signature_verification_requires_detached_archive() {
-
 	let Existing = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	assert!(matches!(
 		Verify_Signature::Fn(Existing),
-
 		Err(InstallError::Enum::SignatureArchiveRequired(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature::Fn(&Existing.join("land-test-missing.vsix")),
-
 		Err(InstallError::Enum::SourceMissing(_))
 	));
 }

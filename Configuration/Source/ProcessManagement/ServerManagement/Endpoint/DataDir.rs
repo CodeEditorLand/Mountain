@@ -11,7 +11,6 @@
 
 /// Server data directory (`LandServerDataDir` or `<app data dir>/Server`).
 pub fn Fn(ApplicationHandle:&AppHandle) -> PathBuf {
-
 	if let Ok(Text) = std::env::var("LandServerDataDir") {
 		if !Text.trim().is_empty() {
 			return PathBuf::from(Text);

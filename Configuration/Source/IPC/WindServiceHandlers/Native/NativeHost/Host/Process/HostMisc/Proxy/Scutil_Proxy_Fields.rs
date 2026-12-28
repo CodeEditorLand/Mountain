@@ -5,7 +5,6 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Text:&str,
 ) -> std::collections::BTreeMap<String, String> {
-
 	let mut Fields = std::collections::BTreeMap::new();
 
 	for Line in Text.lines() {
