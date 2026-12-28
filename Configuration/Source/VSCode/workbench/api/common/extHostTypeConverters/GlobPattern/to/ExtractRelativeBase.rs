@@ -22,7 +22,6 @@
 /// `{ baseUri, pattern }`. When present, the file walk is restricted to
 /// `base`. Returns `None` for plain glob strings.
 pub(crate) fn Fn(Pattern:&Value) -> Option<String> {
-
 	let Obj = Pattern.as_object()?;
 
 	match M!(Obj |> Key("base") |> Texted) {
@@ -43,9 +42,7 @@ pub(crate) fn Fn(Pattern:&Value) -> Option<String> {
 			}
 
 			if B.is_object()
-
 				&& (B.get("scheme").is_some() || B.get("authority").is_some())
-
 			{
 				return Some(
 					crate::VSCode::base::common::uri::URI::fsPath::Fn(B),

@@ -35,6 +35,9 @@ pub struct Struct {
 	/// Per-handle ignore flags (primary, alias and deferred registrations).
 	/// Missing entries default to no ignore flags.
 	pub Filters:Arc<Mutex<BBTreeMap<String, WatchFilter>>>,
+
+	/// Shared monotonic clock used for the per-event debounce window.
+	pub Clock:Hosted::Time::System_Clock,
 }
 
 pub mod Get;

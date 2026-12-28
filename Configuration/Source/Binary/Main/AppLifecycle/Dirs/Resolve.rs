@@ -59,7 +59,7 @@ pub fn Fn(
 	// stats under it, so the created `window1` dir must live there, not in
 	// Tauri's `app_log_dir()`. Only the window route creates `window1`.
 	let LogDir = AppDataDir
-		.join("logs")
+		.join(Common::Profile::Layout::Runtime::LogsDirectory::Const)
 		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 	let HomeDir = M!(PathResolver.home_dir() |> Default);

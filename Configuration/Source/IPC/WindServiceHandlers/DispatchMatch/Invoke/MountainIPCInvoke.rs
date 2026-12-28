@@ -5379,29 +5379,10 @@ fn SubmitCocoonNotification(Sidecar:String, Method:String, Payload:Value) {
 /// (`Queued`/`Delivered`).
 #[cfg(feature = "ReactorBestEffort")]
 fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
-	match Submitted {
-		Outcome::Queued { .. } | Outcome::Delivered { .. } => None,
-
-		Other => {
-			let Detail = Other.detail().unwrap_or("notification not accepted");
-
-			let mut End = Detail.len().min(NOTIFY_DETAIL_LIMIT);
-
-			while End > 0 && !Detail.is_char_boundary(End) {
-				End -= 1;
-			}
-
-			Some(format!(
-				"{} (kind={})",
-				(if End < Detail.len() {
-					format!("{}…", &Detail[..End])
-				} else {
-					Detail.to_string()
-				}),
-				Other.kind()
-			))
-		},
-	}
+	Hosted::Execution::Recovery::Outcome::Describe_Clipped(
+		Submitted,
+		NOTIFY_DETAIL_LIMIT,
+	)
 }
 
 /// OTLP span name for one IPC invocation outcome: the shared

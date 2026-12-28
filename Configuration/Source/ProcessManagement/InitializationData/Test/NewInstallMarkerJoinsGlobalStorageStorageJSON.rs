@@ -16,7 +16,7 @@ fn NewInstallMarkerJoinsGlobalStorageStorageJSON() {
 
 	assert_eq!(
 		NewInstallMarker::Fn(&Root),
-		Root.join(Storage::GlobalStorageDir::Const).join("storage.json")
+		Root.join(Storage::InstallMarkerFile::Const)
 	);
 }
 

@@ -65,9 +65,9 @@ pub async fn ResolveUIRequest(
 		},
 
 		None => {
-			dev_log!(
-				"ipc",
-				"warn: [Track/UIRequest] Received a result for an unknown or \
+			Hosted::Diagnostic_Log!(
+				Hosted::Diagnostic::Code::MountainIPCRequestFallback,
+				"[Track/UIRequest] Received a result for an unknown or \
 				 timed-out UI request ID: {}",
 				RequestID
 			);

@@ -15,6 +15,10 @@
 //!   used by the Mountain invoke gate
 //!   (`Binary/Main/Entry/TauriInvokeGate::Fn`); `Is_Granted_Permission` and
 //!   `Csp_Directive` expose the generated permission/CSP facts to consumers.
+//! - Both allowlist checks are thin adapters over the single authorization
+//!   evaluator (`Hosted::Authorization::Permits`): `Authorization_Policy`
+//!   snapshots the active generated command and permission tables, and the
+//!   evaluator owns the allow/deny rule and the audit reason.
 //! - `Verify::Commands` / `Verify::Csp` compare the generated table with the
 //!   ACL/CSP Tauri actually embedded for the active feature/profile build;
 //!   `Binary/Main/Entry/TauriSecurity::Fn` runs that comparison at startup.
@@ -249,21 +253,42 @@ const _:() = {
 	assert!(Profile_Surfaces_Are_Well_Formed());
 };
 
+/// The authorization policy snapshot for the active generated Tauri surface:
+/// the active command allowlist and plugin permission grants.
+pub fn Authorization_Policy() -> Hosted::Authorization::Policy<'static> {
+	Hosted::Authorization::Policy {
+		TauriAllowedCommands:Active_Allowed_Commands(),
+
+		TauriGrantedPermissions:Active_Permissions(),
+
+		..Default::default()
+	}
+}
+
 /// Whether `Wire` is an application Tauri command wire name allowed by the
 /// generated `permissions/default.toml`.
 ///
-/// Allocation-free binary search over the compile-time sorted
-/// `ALLOWED_COMMANDS` table (strict ascending is asserted at compile time).
-/// Case-sensitive, matching Tauri's verbatim wire-name matching. Plugin
-/// commands (`plugin:<name>|<command>`) are not part of this table.
+/// Delegates to `Hosted::Authorization::Permits` over the compile-time sorted
+/// `ALLOWED_COMMANDS` table (strict ascending is asserted at compile time), so
+/// the evaluator owns the decision and its denial reason. Case-sensitive,
+/// matching Tauri's verbatim wire-name matching. Plugin commands
+/// (`plugin:<name>|<command>`) are not part of this table.
 pub fn Is_Allowed_Command(Wire:&str) -> bool {
-	Active_Allowed_Commands().binary_search(&Wire).is_ok()
+	Hosted::Authorization::Permits(
+		&[Hosted::Authorization::Requirement::TauriCommand(Wire)],
+		&Authorization_Policy(),
+	)
 }
 
 /// Whether `Permission` is a webview plugin permission granted by the
 /// generated capability (`PERMISSIONS`, sorted at compile time).
+///
+/// Delegates to `Hosted::Authorization::Permits` for the allow/deny rule.
 pub fn Is_Granted_Permission(Permission:&str) -> bool {
-	Active_Permissions().binary_search(&Permission).is_ok()
+	Hosted::Authorization::Permits(
+		&[Hosted::Authorization::Requirement::TauriPermission(Permission)],
+		&Authorization_Policy(),
+	)
 }
 
 /// The generated CSP value for `Name`, or `None` when the directive is absent.

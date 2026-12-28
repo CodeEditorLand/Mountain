@@ -35,7 +35,10 @@ pub const DETAIL_LIMIT:usize = 160;
 /// (`Queued`/`Delivered`). The shared recovery owner owns the clipping and
 /// kind suffix; this wrapper keeps the notification-specific byte limit.
 pub fn Detail(Submitted:&Outcome<()>) -> Option<String> {
-	Hosted::Execution::Recovery::Outcome::Describe_Clipped(Submitted, DETAIL_LIMIT)
+	Hosted::Execution::Recovery::Outcome::Describe_Clipped(
+		Submitted,
+		DETAIL_LIMIT,
+	)
 }
 
 /// Submit one fire-and-forget Cocoon notification to the bounded best-effort

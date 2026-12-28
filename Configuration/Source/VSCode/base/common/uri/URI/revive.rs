@@ -31,10 +31,8 @@
 /// Normalises `Raw` into a tagged URI payload, falling back to
 /// `file:///extensions/unknown`.
 pub fn Fn(Raw:Option<&Value>) -> Value {
-
 	match Raw {
 		Some(Value::Object(Map))
-
 			if Map.contains_key("scheme") || Map.contains_key("$mid") =>
 		{
 			let mut Normalized = Map.clone();
@@ -66,7 +64,6 @@ pub fn Fn(Raw:Option<&Value>) -> Value {
 /// Applies `components[Field] || ''`: missing, `null`, `false` and numeric
 /// zero become the empty string; every other value is kept.
 fn Default(Field:&str, Map:&mut serde_json::Map<String, Value>) {
-
 	let Replace = match Map.get(Field) {
 		None | Some(Value::Null) => true,
 

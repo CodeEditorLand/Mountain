@@ -4,6 +4,8 @@ pub mod FindExecutable;
 
 pub mod GitBashPath;
 
+pub mod HostProbe;
+
 pub mod PlatformKey;
 
 pub mod ResolveNamedShell;

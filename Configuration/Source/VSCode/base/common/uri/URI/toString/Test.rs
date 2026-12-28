@@ -18,7 +18,6 @@
 /// drive letter.
 #[test]
 fn FileUriRendering() {
-
 	assert_eq!(Fn(&file::Fn("c:/win/path")), "file:///c%3A/win/path");
 
 	assert_eq!(Fn(&file::Fn("C:/win/path")), "file:///c%3A/win/path");
@@ -31,7 +30,6 @@ fn FileUriRendering() {
 
 	assert_eq!(
 		Fn(&file::Fn("file://path/to/file")),
-
 		"file:///file%3A//path/to/file"
 	);
 }
@@ -40,7 +38,6 @@ fn FileUriRendering() {
 #[cfg(windows)]
 #[test]
 fn WindowsBackslashRendering() {
-
 	assert_eq!(Fn(&file::Fn("c:\\win\\path")), "file:///c%3A/win/path");
 
 	assert_eq!(Fn(&file::Fn("c:\\win/path")), "file:///c%3A/win/path");
@@ -49,31 +46,26 @@ fn WindowsBackslashRendering() {
 
 	assert_eq!(
 		Fn(&file::Fn("\\\\shäres\\path\\c#\\plugin.json")),
-
 		"file://sh%C3%A4res/path/c%23/plugin.json"
 	);
 
 	assert_eq!(
 		Fn(&file::Fn("\\\\localhost\\c$\\GitDevelopment\\express")),
-
 		"file://localhost/c%24/GitDevelopment/express"
 	);
 
 	assert_eq!(
 		Fn(&file::Fn("c:\\test with %\\path")),
-
 		"file:///c%3A/test%20with%20%25/path"
 	);
 
 	assert_eq!(
 		Fn(&file::Fn("c:\\test with %25\\path")),
-
 		"file:///c%3A/test%20with%20%2525/path"
 	);
 
 	assert_eq!(
 		Fn(&file::Fn("c:\\test with %25\\c#code")),
-
 		"file:///c%3A/test%20with%20%2525/c%23code"
 	);
 }
@@ -81,12 +73,10 @@ fn WindowsBackslashRendering() {
 /// `http` rendering: host lowercased, port kept, query/fragment encoded.
 #[test]
 fn HttpRendering() {
-
 	assert_eq!(
 		Fn(
 			&json!({ "scheme": "http", "authority": "www.example.com", "path": "/my/path" })
 		),
-
 		"http://www.example.com/my/path"
 	);
 
@@ -94,13 +84,11 @@ fn HttpRendering() {
 		Fn(
 			&json!({ "scheme": "http", "authority": "www.EXAMPLE.com", "path": "/my/path" })
 		),
-
 		"http://www.example.com/my/path"
 	);
 
 	assert_eq!(
 		Fn(&json!({ "scheme": "http", "authority": "", "path": "/my/path" })),
-
 		"http:/my/path"
 	);
 
@@ -108,7 +96,6 @@ fn HttpRendering() {
 		Fn(
 			&json!({ "scheme": "http", "authority": "example.com", "path": "/", "query": "test=true" })
 		),
-
 		"http://example.com/?test%3Dtrue"
 	);
 
@@ -116,7 +103,6 @@ fn HttpRendering() {
 		Fn(
 			&json!({ "scheme": "http", "authority": "example.com", "path": "/", "query": "", "fragment": "test=true" })
 		),
-
 		"http://example.com/#test%3Dtrue"
 	);
 
@@ -124,7 +110,6 @@ fn HttpRendering() {
 		Fn(
 			&json!({ "scheme": "http", "authority": "example.com", "path": "/", "query": "test=true" })
 		),
-
 		"http://example.com/?test%3Dtrue"
 	);
 }
@@ -133,34 +118,27 @@ fn HttpRendering() {
 /// the fragment raw.
 #[test]
 fn SkipEncodingMinimal() {
-
 	assert_eq!(
 		Fn_With(
 			&json!({ "scheme": "http", "authority": "example.com", "path": "/", "query": "test=true" }),
-
 			true
 		),
-
 		"http://example.com/?test=true"
 	);
 
 	assert_eq!(
 		Fn_With(
 			&json!({ "scheme": "http", "authority": "example.com", "path": "/", "query": "", "fragment": "test=true" }),
-
 			true
 		),
-
 		"http://example.com/#test=true"
 	);
 
 	assert_eq!(
 		Fn_With(
 			&json!({ "scheme": "http", "path": "/api/files/test.me", "query": "t=1234" }),
-
 			true
 		),
-
 		"http:/api/files/test.me?t=1234"
 	);
 
@@ -189,49 +167,30 @@ fn SkipEncodingMinimal() {
 /// (`uri.test.ts:93-121`).
 #[test]
 fn MinimalEncodingPreservesDelimitersAndRuns() {
-
 	let Suffix = "segment/".repeat(32);
 
 	for (Path, Expected) in [
 		("", ""),
-
 		("a", "a"),
-
 		("plain/path", "plain/path"),
-
 		("?", "%3F"),
-
 		("#", "%23"),
-
 		("?#", "%3F%23"),
-
 		("#?", "%23%3F"),
-
 		("??##", "%3F%3F%23%23"),
-
 		("?tail", "%3Ftail"),
-
 		("#tail", "%23tail"),
-
 		("head?", "head%3F"),
-
 		("head#", "head%23"),
-
 		("before?between#after", "before%3Fbetween%23after"),
-
 		("before#between?after", "before%23between%3Fafter"),
-
 		("before??##after", "before%3F%3F%23%23after"),
-
 		("%23/%3F?raw#", "%23/%3F%3Fraw%23"),
-
 		("é/🐱?終#", "é/🐱%3F終%23"),
 	] {
 		assert_eq!(
 			Fn_With(&json!({ "scheme": "test", "path": Path }), true),
-
 			format!("test:{Expected}"),
-
 			"path {Path}"
 		);
 	}
@@ -239,10 +198,8 @@ fn MinimalEncodingPreservesDelimitersAndRuns() {
 	assert_eq!(
 		Fn_With(
 			&json!({ "scheme": "test", "path": format!("prefix?{Suffix}#tail") }),
-
 			true
 		),
-
 		format!("test:prefix%3F{Suffix}%23tail")
 	);
 }
@@ -251,7 +208,6 @@ fn MinimalEncodingPreservesDelimitersAndRuns() {
 /// (`uri.test.ts:123-143`).
 #[test]
 fn NormalAndMinimalSerializationAreIndependent() {
-
 	let Components = json!({
 		"authority": "us?er:pa#ss@EXAMPLE.com:8080",
 		"fragment": "fragment?#",
@@ -277,10 +233,8 @@ fn NormalAndMinimalSerializationAreIndependent() {
 /// (`uri.test.ts:408-437`, `710-715`).
 #[test]
 fn AuthorityUserInfoPortAndIpv6() {
-
 	assert_eq!(
 		Fn(&parse::Fn("http://localhost:8080/far")),
-
 		"http://localhost:8080/far"
 	);
 
@@ -288,31 +242,26 @@ fn AuthorityUserInfoPortAndIpv6() {
 		Fn(
 			&json!({ "scheme": "http", "authority": "löcalhost:8080", "path": "/far" })
 		),
-
 		"http://l%C3%B6calhost:8080/far"
 	);
 
 	assert_eq!(
 		Fn(&parse::Fn("http://foo:bar@localhost/far")),
-
 		"http://foo:bar@localhost/far"
 	);
 
 	assert_eq!(
 		Fn(&parse::Fn("http://foo@localhost/far")),
-
 		"http://foo@localhost/far"
 	);
 
 	assert_eq!(
 		Fn(&parse::Fn("http://foo:bAr@localhost:8080/far")),
-
 		"http://foo:bAr@localhost:8080/far"
 	);
 
 	assert_eq!(
 		Fn(&parse::Fn("http://foo@localhost:8080/far")),
-
 		"http://foo@localhost:8080/far"
 	);
 
@@ -320,19 +269,16 @@ fn AuthorityUserInfoPortAndIpv6() {
 		Fn(
 			&json!({ "scheme": "http", "authority": "föö:bör@löcalhost:8080", "path": "/far" })
 		),
-
 		"http://f%C3%B6%C3%B6:b%C3%B6r@l%C3%B6calhost:8080/far"
 	);
 
 	assert_eq!(
 		Fn(&parse::Fn("http://foo:pa:ss@localhost/far")),
-
 		"http://foo:pa%3Ass@localhost/far"
 	);
 
 	assert_eq!(
 		parse::Fn(&Fn(&parse::Fn("http://foo:pa:ss@localhost/far")))["authority"],
-
 		json!("foo:pa:ss@localhost")
 	);
 
@@ -340,7 +286,6 @@ fn AuthorityUserInfoPortAndIpv6() {
 		Fn(&parse::Fn(
 			"http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html"
 		)),
-
 		"http://[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html"
 	);
 
@@ -348,7 +293,6 @@ fn AuthorityUserInfoPortAndIpv6() {
 		Fn(&parse::Fn(
 			"http://user@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html"
 		)),
-
 		"http://user@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html"
 	);
 
@@ -356,7 +300,6 @@ fn AuthorityUserInfoPortAndIpv6() {
 		Fn(&parse::Fn(
 			"http://us[er@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html"
 		)),
-
 		"http://us%5Ber@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html"
 	);
 }
@@ -365,16 +308,13 @@ fn AuthorityUserInfoPortAndIpv6() {
 /// for HTTP(S) (`uri.test.ts:377-400`).
 #[test]
 fn DriveLetterNormalization() {
-
 	assert_eq!(
 		Fn(&parse::Fn("untitled:c:/Users/jrieken/Code/abc.txt")),
-
 		"untitled:c%3A/Users/jrieken/Code/abc.txt"
 	);
 
 	assert_eq!(
 		Fn(&parse::Fn("untitled:C:/Users/jrieken/Code/abc.txt")),
-
 		"untitled:c%3A/Users/jrieken/Code/abc.txt"
 	);
 
@@ -393,9 +333,7 @@ fn DriveLetterNormalization() {
 	for Scheme in ["file", "untitled", "vscode-remote", "custom"] {
 		assert_eq!(
 			Fn_With(&parse::Fn(&format!("{Scheme}://server/C:/Secret")), true),
-
 			format!("{Scheme}://server/c:/Secret"),
-
 			"{Scheme}"
 		);
 	}
@@ -404,12 +342,10 @@ fn DriveLetterNormalization() {
 /// Encoding all reserved and non-ASCII bits (`uri.test.ts:402-406`, `367-375`).
 #[test]
 fn EscapingAndRoundTrip() {
-
 	assert_eq!(
 		Fn(&file::Fn(
 			"/Users/jrieken/Code/_samples/18500/Mödel + Other Thîngß/model.js"
 		)),
-
 		"file:///Users/jrieken/Code/_samples/18500/M%C3%B6del%20%2B%20Other%20Th%C3%AEng%C3%9F/model.js"
 	);
 
@@ -417,7 +353,6 @@ fn EscapingAndRoundTrip() {
 
 	assert_eq!(
 		Fn(&parse::Fn("file://sh%c3%a4res/path")),
-
 		"file://sh%C3%A4res/path"
 	);
 
@@ -427,13 +362,11 @@ fn EscapingAndRoundTrip() {
 
 	assert_eq!(
 		parse::Fn(&Fn(&file::Fn("/foo/%A0.txt")))["path"],
-
 		json!("/foo/%A0.txt")
 	);
 
 	assert_eq!(
 		parse::Fn(&Fn(&file::Fn("/foo/%2e.txt")))["path"],
-
 		json!("/foo/%2e.txt")
 	);
 }
@@ -442,12 +375,10 @@ fn EscapingAndRoundTrip() {
 /// (`uri.test.ts:455-478`).
 #[test]
 fn QueryAndFragmentRoundTrip() {
-
 	let Uri = parse::Fn("https://go.microsoft.com/fwlink/?LinkId=518008");
 
 	assert_eq!(
 		Fn_With(&Uri, true),
-
 		"https://go.microsoft.com/fwlink/?LinkId=518008"
 	);
 
@@ -460,29 +391,24 @@ fn QueryAndFragmentRoundTrip() {
 
 	assert_eq!(
 		Fn_With(&Uri, true),
-
 		"https://go.microsoft.com/fwlink/?LinkId=518008&foö&ké¥=üü"
 	);
 
 	assert_eq!(
 		Fn(&Uri),
-
 		"https://go.microsoft.com/fwlink/?LinkId%3D518008%26fo%C3%B6%26k%C3%A9%C2%A5%3D%C3%BC%C3%BC"
 	);
 
 	assert_eq!(
 		parse::Fn(&Fn(&Uri))["query"],
-
 		json!("LinkId=518008&foö&ké¥=üü")
 	);
 
 	assert_eq!(
 		Fn_With(
 			&parse::Fn("https://twitter.com/search?src=typd&q=%23tag"),
-
 			true
 		),
-
 		"https://twitter.com/search?src=typd&q=%23tag"
 	);
 }
@@ -491,7 +417,6 @@ fn QueryAndFragmentRoundTrip() {
 /// components (`uri.test.ts:481-508`).
 #[test]
 fn FileWithoutAuthorityAndHashQuery() {
-
 	let Parsed = parse::Fn("file:foo/bar");
 
 	assert_eq!(Parsed["path"], json!("/foo/bar"));
@@ -521,18 +446,12 @@ fn FileWithoutAuthorityAndHashQuery() {
 /// `(de)serialize` values (`uri.test.ts:616-644`).
 #[test]
 fn ParseToStringRoundTrip() {
-
 	for Value in [
 		parse::Fn("http://localhost:8080/far"),
-
 		file::Fn("c:\\test with %25\\c#code"),
-
 		file::Fn("\\\\shäres\\path\\c#\\plugin.json"),
-
 		parse::Fn("http://api/files/test.me?t=1234"),
-
 		parse::Fn("http://api/files/test.me?t=1234#fff"),
-
 		parse::Fn("http://api/files/test.me#fff"),
 	] {
 		let Rendered = Fn(&Value);
@@ -550,5 +469,4 @@ fn ParseToStringRoundTrip() {
 use serde_json::json;
 
 use crate::VSCode::base::common::uri::URI::{file, parse};
-
 use super::{Fn, Fn_With};

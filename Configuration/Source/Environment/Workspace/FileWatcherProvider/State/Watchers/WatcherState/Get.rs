@@ -20,6 +20,7 @@ impl WatcherState {
 
 				let state = Arc::new(WatcherState {
 					Aliases:Arc::new(Mutex::new(BBTreeMap::new())),
+					Clock:Hosted::Time::System_Clock::New(),
 					DedupIndex:Arc::new(Mutex::new(BBTreeMap::new())),
 					Deferred:Arc::new(Mutex::new(BBTreeMap::new())),
 					Entries:Arc::new(Mutex::new(BBTreeMap::new())),
@@ -64,10 +65,10 @@ impl WatcherState {
 								Some(Root) => Root,
 
 								None => {
-									dev_log!(
-										"filewatcher",
-										"warn: [FileWatcherProvider] dropping event \
-									 for unknown handle={} kind={} path={:?}",
+									Hosted::Diagnostic_Log!(
+										Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+										"[FileWatcherProvider] dropping event for \
+										 unknown handle={} kind={} path={:?}",
 										Handle,
 										Kind.AsString(),
 										Path
@@ -78,11 +79,10 @@ impl WatcherState {
 							};
 
 						if !PathWithinRoot(&Root, &Path) {
-							dev_log!(
-								"filewatcher",
-								"warn: [FileWatcherProvider] dropping event \
-								 outside watcher root handle={} root={} \
-								 path={:?}",
+							Hosted::Diagnostic_Log!(
+								Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+								"[FileWatcherProvider] dropping event outside \
+								 watcher root handle={} root={} path={:?}",
 								Handle,
 								Root.display(),
 								Path
@@ -136,10 +136,10 @@ impl WatcherState {
 								&state_clone,
 								&RecipientHandle,
 							) {
-								dev_log!(
-									"filewatcher",
-									"warn: [FileWatcherProvider] dropping \
-									 event for unknown recipient handle={}",
+								Hosted::Diagnostic_Log!(
+									Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+									"[FileWatcherProvider] dropping event for \
+									 unknown recipient handle={}",
 									RecipientHandle
 								);
 
@@ -176,9 +176,9 @@ impl WatcherState {
 								&SkyPayload,
 							) {
 								Err(Error) => {
-									dev_log!(
-										"filewatcher",
-										"warn: [FileWatcherProvider] \
+									Hosted::Diagnostic_Log!(
+										Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+										"[FileWatcherProvider] \
 										 sky://vfs/fileChange emit failed: {}",
 										Error
 									);
@@ -240,10 +240,10 @@ impl WatcherState {
 									.await
 								{
 									Err(error) => {
-										dev_log!(
-											"filewatcher",
-											"warn: [FileWatcherProvider] Failed \
-											 to forward event handle={} kind={} \
+										Hosted::Diagnostic_Log!(
+											Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+											"[FileWatcherProvider] Failed to \
+											 forward event handle={} kind={} \
 											 path={:?}: {:?}",
 											RecipientForLog,
 											KindRef,

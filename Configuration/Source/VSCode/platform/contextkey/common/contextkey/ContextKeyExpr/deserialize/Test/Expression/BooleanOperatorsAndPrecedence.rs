@@ -3,7 +3,6 @@
 /// Asserts `&&` binds tighter than `||` and `!` negates.
 #[test]
 fn BooleanOperatorsAndPrecedence() {
-
 	let Context = json!({ "a": true, "b": false, "c": true });
 
 	assert!(EvaluateClause(Some("a && c"), &Context));

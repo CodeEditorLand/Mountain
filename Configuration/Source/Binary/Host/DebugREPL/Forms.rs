@@ -5,8 +5,9 @@
 //! - `Fn(<Request>) -> String`: dispatches the structured forms `help`, `call`,
 //!   `alert`, `alerts`, `last-alert`, `eval`, `ui`, `gates` / `features`,
 //!   `availability` / `capabilities`, `app`, `window`, `workspace`, `dto`,
-//!   `extensions`, `icons`, `config` / `configuration` and `commands`; an
-//!   unknown form returns `refused: unknown form \`<form>\``.
+//!   `extensions`, `icons`, `config` / `configuration`, `commands` and
+//!   `effects` / `effect-ledger`; an unknown form returns
+//!   `refused: unknown form \`<form>\``.
 //! - Every structured form answers `ok <compact JSON>` or `err <compact JSON>`
 //!   (see `Reply`), never a panic.
 //!
@@ -37,6 +38,10 @@ pub mod Alerts;
 /// `last-alert` most recent alert record.
 #[path = "Forms/LastAlert.rs"]
 pub mod LastAlert;
+
+/// `effects` / `effect-ledger` runtime effect ledger snapshot.
+#[path = "Forms/EffectLedger.rs"]
+pub mod EffectLedger;
 
 /// `eval <js>` live WebView evaluation with a bounded result wait.
 #[path = "Forms/Eval.rs"]
@@ -72,6 +77,8 @@ pub fn Fn(Request:&Request::Struct) -> String {
 		"alerts" => Alerts::Fn(),
 
 		"last-alert" => LastAlert::Fn(),
+
+		"effects" | "effect-ledger" => EffectLedger::Fn(),
 
 		"eval" => Eval::Fn(Request),
 

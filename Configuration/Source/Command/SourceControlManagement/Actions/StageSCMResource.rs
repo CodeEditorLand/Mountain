@@ -73,6 +73,17 @@ pub async fn StageSCMResource(
 		RunGit::Fn::Fn("scm:stage", &Args, Some(&CWD)).await?;
 
 	if ExitCode == 0 {
+		// Runtime effect ledger: a successful stage is one user-visible
+		// FileStaged effect correlated by the staged path. Unstage restores
+		// the index and is not a staged-file effect.
+		if Staged {
+			Common::Effect::Ledger::Record(
+				Common::Effect::Ledger::Kind::FileStaged,
+				&Path,
+				&Path,
+			);
+		}
+
 		Ok(json!({ "success": true }))
 	} else {
 		Err(if Stderr.trim().is_empty() {

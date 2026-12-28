@@ -16,6 +16,9 @@
 //! - `With_Anchors(VSIXPath, SignatureArchivePath, Anchors)` is the same
 //!   decision with an explicit pin list, so tests need not mutate the process
 //!   environment.
+//! - The trust decision is delegated to `Hosted::Authorization::Evaluate`
+//!   (`Requirement::TrustedSignature`); the detailed refusal message stays
+//!   here so existing `InstallError::SignatureUntrusted` text is unchanged.
 //!
 //! ## Limits
 //!
@@ -57,15 +60,41 @@ pub(crate) fn With_Anchors(
 ) -> Result<SignatureReport::Struct, InstallError::Enum> {
 	let Report = Verify_Signature_Archive::Fn(VSIXPath, SignatureArchivePath)?;
 
-	if Report.SignerCertificateValid
-		&& Trusted_Signer_SHA256::Matches(&Report.CertificateSHA256, Anchors)
-	{
+	// Signature trust is decided by the single authorization evaluator: the
+	// report state maps to one `SignatureTrust` value and the evaluator owns
+	// the allow/deny rule. Only a valid certificate matching a configured pin
+	// is trusted; everything else is refused below with the existing detail.
+	let SignatureTrust = if !Report.SignerCertificateValid {
+		Hosted::Authorization::SignatureTrust::Untrusted
+	} else if Trusted_Signer_SHA256::Matches(
+		&Report.CertificateSHA256,
+		Anchors,
+	) {
+		Hosted::Authorization::SignatureTrust::Trusted
+	} else {
+		Hosted::Authorization::SignatureTrust::IntegrityVerified
+	};
+
+	let Policy = Hosted::Authorization::Policy {
+		SignatureTrust,
+
+		..Default::default()
+	};
+
+	let Outcome = Hosted::Authorization::Evaluate(
+		&[Hosted::Authorization::Requirement::TrustedSignature],
+		&Policy,
+	);
+
+	if Outcome.Decision.Is_Allowed() {
 		return Ok(SignatureReport::Struct {
 			Trust:SignatureReport::Trust::TrustedAnchor,
 
 			..Report
 		});
 	}
+
+	let _ = Outcome.Audit.Record();
 
 	let Reason = match Report.SignerCertificateValid {
 		false => {

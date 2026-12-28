@@ -3,42 +3,28 @@
 /// Resolves the UI language: the CLI `--locale` override wins, then an
 /// explicit configured `locale`, then `VSCODE_NLS_CONFIG`
 /// (`resolvedLanguage`, `userLocale`, `locale`), then `VSLANG`, `LC_ALL`,
-/// `LC_MESSAGES` and `LANG` (POSIX precedence); every candidate is normalized
-/// through `NormalizeLanguage`, and the fallback is `en`.
+/// `LC_MESSAGES` and `LANG` (POSIX precedence); the shared
+/// `Common::Localization::ResolveLanguage` owner normalizes every candidate and
+/// defaults to `en`. Environment reads go through `Hosted::Environment::Read`.
 pub fn Fn(Configured:Option<&str>) -> String {
-	if let Some(Locale) = crate::CLI::LaunchOverrides::Get().Locale.as_deref() {
-		if !Locale.trim().is_empty() {
-			return NormalizeLanguage::Fn(Locale);
-		}
-	}
+	let Cli = crate::CLI::LaunchOverrides::Get().Locale.clone();
 
-	if let Some(Locale) = Configured {
-		if !Locale.trim().is_empty() {
-			return NormalizeLanguage::Fn(Locale);
-		}
-	}
+	let Chosen = Cli
+		.as_deref()
+		.filter(|Locale| !Locale.trim().is_empty())
+		.or(Configured);
 
-	if let Ok(Config) = std::env::var("VSCODE_NLS_CONFIG") {
-		if let Ok(Parsed) = serde_json::from_str::<Value>(&Config) {
-			for Key in ["resolvedLanguage", "userLocale", "locale"] {
-				if let Some(Locale) = Parsed.get(Key).and_then(Value::as_str) {
-					if !Locale.trim().is_empty() {
-						return NormalizeLanguage::Fn(Locale);
-					}
-				}
-			}
-		}
-	}
+	let Environment = Common::Localization::Language_Environment {
+		VSCODE_NLS_CONFIG:Hosted::Environment::Read::String(
+			"VSCODE_NLS_CONFIG",
+		),
+		VSLANG:Hosted::Environment::Read::String("VSLANG"),
+		LC_ALL:Hosted::Environment::Read::String("LC_ALL"),
+		LC_MESSAGES:Hosted::Environment::Read::String("LC_MESSAGES"),
+		LANG:Hosted::Environment::Read::String("LANG"),
+	};
 
-	for Key in ["VSLANG", "LC_ALL", "LC_MESSAGES", "LANG"] {
-		if let Ok(Raw) = std::env::var(Key) {
-			if !Raw.trim().is_empty() {
-				return NormalizeLanguage::Fn(&Raw);
-			}
-		}
-	}
-
-	"en".to_string()
+	Common::Localization::ResolveLanguage(Chosen, &Environment, None)
 }
 
 use std::{

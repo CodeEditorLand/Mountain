@@ -1148,3 +1148,26 @@ fn Bound_Port_Is_A_Once_Record() {
 		assert_eq!(Config::BoundPort::Get(), First);
 	}
 }
+
+#[test]
+fn Effect_Ledger_Form_Reports_The_Ledger_Snapshot() {
+	let Line = Answer::Fn("effects");
+
+	assert!(Line.starts_with("ok "), "effects form: {Line}");
+
+	let Snapshot = Payload(&Line);
+
+	assert_eq!(Snapshot["schema"], "land.effect-ledger/1");
+
+	assert!(Snapshot["entries"].is_array());
+
+	assert!(Snapshot["counters"].is_array());
+
+	assert!(Snapshot["duplicates"].is_array());
+
+	assert!(Snapshot["capacity"].as_u64().is_some());
+
+	let Alias = Answer::Fn("effect-ledger");
+
+	assert!(Alias.starts_with("ok "), "effect-ledger form: {Alias}");
+}

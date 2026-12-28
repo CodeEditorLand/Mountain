@@ -1,8 +1,14 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::HasContentSecurityPolicy: fn
+//!
+//! Thin adapter over `Hosted::Authorization::ContentSecurityPolicy::Detect`,
+//! which owns the case-insensitive `content-security-policy` token scan.
 
 /// Returns whether `HTML` mentions a Content-Security-Policy token.
 pub(crate) fn Fn(HTML:&str) -> bool {
-	HTML.to_ascii_lowercase().contains("content-security-policy")
+	matches!(
+		Hosted::Authorization::ContentSecurityPolicy::Detect(HTML),
+		Hosted::Authorization::ContentSecurityPolicy::Present
+	)
 }
 
 use std::{collections::HashMap, sync::Arc};

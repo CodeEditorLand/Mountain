@@ -16,38 +16,11 @@ pub async fn Fn(
 
 	let LegacyShell = match ConfigurationText::Fn(
 		Environment,
-		&format!("terminal.integrated.shell{}", Suffix),
-	)
-	.await
-	{
-		Some(Each) => Some(Each),
-
-		None => {
-			ConfigurationText::Fn(Environment, "terminal.integrated.shell")
-				.await
-		},
-	};
-
-	let LegacyShellArgs = match ConfigurationTextArray::Fn(
-		Environment,
-		&format!("terminal.integrated.shellArgs{}", Suffix),
-	)
-	.await
-	{
-		Some(Each) => Some(Each),
-
-		None => {
-			ConfigurationTextArray::Fn(
-				Environment,
-				"terminal.integrated.shellArgs",
-			)
-			.await
-		},
-	};
-
-	let DefaultProfileName = match ConfigurationText::Fn(
-		Environment,
-		&format!("terminal.integrated.defaultProfile{}", Suffix),
+		&format!(
+			"{}{}",
+			Common::Generated::TerminalRegistry::Setting_Shell,
+			Suffix
+		),
 	)
 	.await
 	{
@@ -56,7 +29,49 @@ pub async fn Fn(
 		None => {
 			ConfigurationText::Fn(
 				Environment,
-				"terminal.integrated.defaultProfile",
+				Common::Generated::TerminalRegistry::Setting_Shell,
+			)
+			.await
+		},
+	};
+
+	let LegacyShellArgs = match ConfigurationTextArray::Fn(
+		Environment,
+		&format!(
+			"{}{}",
+			Common::Generated::TerminalRegistry::Setting_ShellArgs,
+			Suffix
+		),
+	)
+	.await
+	{
+		Some(Each) => Some(Each),
+
+		None => {
+			ConfigurationTextArray::Fn(
+				Environment,
+				Common::Generated::TerminalRegistry::Setting_ShellArgs,
+			)
+			.await
+		},
+	};
+
+	let DefaultProfileName = match ConfigurationText::Fn(
+		Environment,
+		&format!(
+			"{}{}",
+			Common::Generated::TerminalRegistry::Setting_DefaultProfile,
+			Suffix
+		),
+	)
+	.await
+	{
+		Some(Each) => Some(Each),
+
+		None => {
+			ConfigurationText::Fn(
+				Environment,
+				Common::Generated::TerminalRegistry::Setting_DefaultProfile,
 			)
 			.await
 		},
@@ -64,21 +79,11 @@ pub async fn Fn(
 
 	let Profiles = match ConfigurationLookup::Fn(
 		Environment,
-		&format!("terminal.integrated.profiles{}", Suffix),
-	)
-	.await
-	{
-		Some(Each) => Some(Each),
-
-		None => {
-			ConfigurationLookup::Fn(Environment, "terminal.integrated.profiles")
-				.await
-		},
-	};
-
-	let Automation = match ConfigurationLookup::Fn(
-		Environment,
-		&format!("terminal.integrated.automationProfile{}", Suffix),
+		&format!(
+			"{}{}",
+			Common::Generated::TerminalRegistry::Setting_Profiles,
+			Suffix
+		),
 	)
 	.await
 	{
@@ -87,7 +92,28 @@ pub async fn Fn(
 		None => {
 			ConfigurationLookup::Fn(
 				Environment,
-				"terminal.integrated.automationProfile",
+				Common::Generated::TerminalRegistry::Setting_Profiles,
+			)
+			.await
+		},
+	};
+
+	let Automation = match ConfigurationLookup::Fn(
+		Environment,
+		&format!(
+			"{}{}",
+			Common::Generated::TerminalRegistry::Setting_AutomationProfile,
+			Suffix
+		),
+	)
+	.await
+	{
+		Some(Each) => Some(Each),
+
+		None => {
+			ConfigurationLookup::Fn(
+				Environment,
+				Common::Generated::TerminalRegistry::Setting_AutomationProfile,
 			)
 			.await
 		},

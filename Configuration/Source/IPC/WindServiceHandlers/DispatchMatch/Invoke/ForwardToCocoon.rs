@@ -626,46 +626,40 @@ pub mod Forward {
 					Payload,
 				);
 
-			match &Submitted {
-				::Reactor::BestEffort::Outcome::Queued { .. }
-				| ::Reactor::BestEffort::Outcome::Delivered { .. } => {
-					crate::dev_log!(
-						"ipc",
-						"{}: notification {} accepted by the Cocoon \
-						 best-effort proactor",
-						Domain,
-						Command
-					);
+			if let Some(Detail) =
+				Hosted::Execution::Recovery::Outcome::Failure_Detail(
+					&Submitted,
+					"notification not accepted by proactor",
+				) {
+				let ReasonCode = match Submitted.kind() {
+					::Reactor::BestEffort::OutcomeKind::Degraded => {
+						"CocoonNotificationDegraded"
+					},
 
-					Failure::NotificationAccepted()
-				},
+					::Reactor::BestEffort::OutcomeKind::Dropped => {
+						"CocoonNotificationDropped"
+					},
 
-				Other => {
-					let ReasonCode = match Other.kind() {
-						::Reactor::BestEffort::OutcomeKind::Degraded => {
-							"CocoonNotificationDegraded"
-						},
+					::Reactor::BestEffort::OutcomeKind::Skipped => {
+						"CocoonNotificationSkipped"
+					},
 
-						::Reactor::BestEffort::OutcomeKind::Dropped => {
-							"CocoonNotificationDropped"
-						},
+					_ => "CocoonNotificationFailed",
+				};
 
-						::Reactor::BestEffort::OutcomeKind::Skipped => {
-							"CocoonNotificationSkipped"
-						},
+				Failure::NotificationDegraded(
+					Domain, Command, ReasonCode, &Detail,
+				)
+			} else {
+				crate::dev_log!(
+					"ipc",
+					"{}: notification {} accepted by the Cocoon \
+					 best-effort proactor",
+					Domain,
+					Command
+				);
 
-						_ => "CocoonNotificationFailed",
-					};
-
-					Failure::NotificationDegraded(
-						Domain,
-						Command,
-						ReasonCode,
-						Other
-							.detail()
-							.unwrap_or("notification not accepted by proactor"),
-					)
-				},
+				Failure::NotificationAccepted()
 			}
 		} else if crate::Vine::Client::Connection::IsClientConnected::Fn(
 			"cocoon-main",

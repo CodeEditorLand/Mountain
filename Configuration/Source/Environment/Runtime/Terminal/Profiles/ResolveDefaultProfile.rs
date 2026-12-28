@@ -1,4 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ResolveDefaultProfile: leaf
+//!
+//! Thin adapter over `Common::Terminal::Resolve::ResolveDefaultProfile`: the
+//! one resolution owner in Common owns legacy-shell, configured-profile,
+//! named-shell, platform-default and fallback precedence.
 
 /// Resolves the default profile from legacy shell settings, the configured
 /// default profile name and platform defaults.
@@ -13,63 +17,16 @@ pub fn Fn(
 
 	Profiles:Option<&Value>,
 ) -> ResolvedProfile {
-	if let Some(Path) = LegacyShell.filter(|Each| !Each.is_empty()) {
-		return ResolvedProfile {
-			Args:LegacyShellArgs.map(|Each| Each.to_vec()).unwrap_or_default(),
-
-			Name:ShellName(Path),
-
-			Path:Path.to_string(),
-		};
-	}
-
-	if let Some(Name) = DefaultProfileName.filter(|Each| !Each.is_empty()) {
-		if let Some(Profile) = ProfileEntry(Profiles, Name) {
-			return Profile;
-		}
-
-		if let Some(Path) = ResolveNamedShell(Name) {
-			return ResolvedProfile {
-				Args:Vec::new(),
-
-				Name:Name.to_string(),
-
-				Path,
-			};
-		}
-	}
-
-	PlatformDefaultProfile(Platform).unwrap_or_else(|| {
-		if Platform == "windows" {
-			ResolvedProfile {
-				Args:Vec::new(),
-				Name:"Command Prompt".to_string(),
-				Path:"cmd.exe".to_string(),
-			}
-		} else {
-			ResolvedProfile {
-				Args:Vec::new(),
-				Name:"sh".to_string(),
-				Path:"sh".to_string(),
-			}
-		}
-	})
+	Common::Terminal::Resolve::ResolveDefaultProfile(
+		&super::super::Discovery::HostProbe::HostProbe,
+		Common::Terminal::Platform::Parse(Platform),
+		LegacyShell,
+		LegacyShellArgs,
+		DefaultProfileName,
+		Profiles,
+	)
 }
 
-use std::path::{Path, PathBuf};
-
 use serde_json::Value;
-use tauri::{AppHandle, Manager};
 
-use crate::dev_log;
-use super::{
-	super::{
-		Discovery::{
-			ResolveNamedShell::Fn as ResolveNamedShell,
-			ShellName::Fn as ShellName,
-		},
-		Types::ResolvedProfile::Struct as ResolvedProfile,
-	},
-	PlatformDefaultProfile::Fn as PlatformDefaultProfile,
-	ProfileEntry::Fn as ProfileEntry,
-};
+use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;

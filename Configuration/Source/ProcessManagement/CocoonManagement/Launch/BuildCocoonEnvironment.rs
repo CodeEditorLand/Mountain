@@ -178,23 +178,45 @@ pub(crate) fn Fn(ApplicationHandle:&AppHandle) -> HashMap<String, String> {
 	// env wins for dev overrides; the fallback is the resolved
 	// profile/overlay value baked into the generated Environment table.
 
-	if cfg!(feature = "MistWebSocket")
-		&& crate::LandFixTier::Resolve("TierWebSocket")
-			.as_deref()
-			.unwrap_or("Disabled")
-			!= "Disabled"
-	{
-		super::super::WebSocket::InitializeWsConfig::Fn();
+	if cfg!(feature = "MistWebSocket") {
+		// The profile capability is decided by the single authorization
+		// evaluator: `TierWebSocket` resolves to `Disabled` or an enabled
+		// transport value (`Mountain`/`Mist`), and only an enabled value opens
+		// the Cocoon WebSocket configuration.
+		let WebSocketTier = crate::LandFixTier::Resolve("TierWebSocket")
+			.unwrap_or_else(|| String::from("Disabled"));
 
-		let WSPort = super::super::WebSocket::WSPort::Fn();
+		let Capability = [Hosted::Authorization::ProfileCapability {
+			Name:"WebSocket",
 
-		if WSPort > 0 {
-			Environment.insert("COCOON_WS_PORT".into(), WSPort.to_string());
+			Value:&WebSocketTier,
+		}];
 
-			Environment.insert(
-				"COCOON_WS_SECRET".into(),
-				super::super::WebSocket::WSSecretHex::Fn(),
-			);
+		let Policy = Hosted::Authorization::Policy {
+			ProfileCapabilities:&Capability,
+
+			..Default::default()
+		};
+
+		if Hosted::Authorization::Permits(
+			&[Hosted::Authorization::Requirement::ProfileCapabilityEnabled(
+				"WebSocket",
+			)],
+			&Policy,
+		) {
+			super::super::WebSocket::InitializeWsConfig::Fn();
+
+			let WSPort = super::super::WebSocket::WSPort::Fn();
+
+			if WSPort > 0 {
+				Environment
+					.insert("COCOON_WS_PORT".into(), WSPort.to_string());
+
+				Environment.insert(
+					"COCOON_WS_SECRET".into(),
+					super::super::WebSocket::WSSecretHex::Fn(),
+				);
+			}
 		}
 	}
 

@@ -85,7 +85,7 @@ pub fn Fn(
 	// DevLog) and VS Code's `window1/output/*.log` files (written into
 	// `logsPath`) share one directory per session.
 	let SessionLogRoot = AppDataDir
-		.join("logs")
+		.join(Common::Profile::Layout::Runtime::LogsDirectory::Const)
 		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 	let SessionLogWindowDir = SessionLogRoot.join("window1");

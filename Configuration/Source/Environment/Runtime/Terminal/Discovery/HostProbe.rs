@@ -1,0 +1,23 @@
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::HostProbe: leaf
+//!
+//! The host filesystem/environment probe supplied to
+//! `Common::Terminal::Resolve`, which owns profile resolution.
+
+/// Host probe backed by the existing Mountain discovery functions.
+pub(crate) struct HostProbe;
+
+impl Common::Terminal::Resolve::Probe for HostProbe {
+	fn FindExecutable(&self, Name:&str) -> Option<String> {
+		super::FindExecutable::Fn(Name)
+	}
+
+	fn GitBashPath(&self) -> Option<String> { super::GitBashPath::Fn() }
+
+	fn Environment(&self, Key:&str) -> Option<String> {
+		std::env::var(Key).ok()
+	}
+
+	fn IsFile(&self, Path:&str) -> bool {
+		std::path::Path::new(Path).is_file()
+	}
+}

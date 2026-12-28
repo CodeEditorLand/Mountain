@@ -2,7 +2,6 @@
 
 /// Extracts the include-untitled flag from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> bool {
-
 	match Args {
 		Value::Array(Items) => {
 			Items.first().and_then(Value::as_bool).unwrap_or(false)

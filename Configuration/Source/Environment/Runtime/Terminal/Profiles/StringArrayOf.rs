@@ -1,18 +1,10 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Profiles::StringArrayOf: leaf
+//!
+//! Thin adapter over `Common::Terminal::Resolve::StringArrayOf`.
 
 /// Reads a JSON string array (for example a profile's `args`).
 pub(crate) fn Fn(Value:Option<&Value>) -> Vec<String> {
-	Value
-		.and_then(Value::as_array)
-		.map(|Items| {
-			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
-		})
-		.unwrap_or_default()
+	Common::Terminal::Resolve::StringArrayOf(Value)
 }
 
-use std::path::{Path, PathBuf};
-
 use serde_json::Value;
-use tauri::{AppHandle, Manager};
-
-use crate::dev_log;

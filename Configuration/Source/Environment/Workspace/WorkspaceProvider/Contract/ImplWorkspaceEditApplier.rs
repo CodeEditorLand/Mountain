@@ -67,6 +67,16 @@ impl Workspace::EditApplier::Trait for MountainEnvironment {
 				}),
 			);
 
+			// Runtime effect ledger: one WorkspaceEdit effect per URI the
+			// applier dispatches, correlated by that URI. The renderer's
+			// EditApplied record and this WorkspaceEdit record are distinct
+			// kinds, so the dual-tier apply is not counted as one kind twice.
+			Common::Effect::Ledger::Record(
+				Common::Effect::Ledger::Kind::WorkspaceEdit,
+				&URIString,
+				&URIString,
+			);
+
 			// Tier 2: if the document mirror doesn't know this URI,
 			// also splice the edits to disk so refactors that touch
 			// closed files actually mutate them. The renderer's

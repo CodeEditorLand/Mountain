@@ -15,6 +15,5 @@ pub(super) fn Fn(
 
 	SkipEncoding:bool,
 ) -> String {
-
 	Hosted::URL::PercentEncode::Fn_With(Text, IsPath, IsAuthority, SkipEncoding)
 }

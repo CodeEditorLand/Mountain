@@ -3,7 +3,6 @@
 /// Relational comparison operator in a when-clause expression.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Enum {
-
 	/// `<`.
 	Less,
 

@@ -27,17 +27,19 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 	> = OnceLock::new();
 
 	let Query = || -> Option<String> {
-		let Output = crate::ProcessManagement::HiddenCommand::Std(NodePath)
-			.arg("--version")
-			.output()
-			.ok()?;
+		let Outcome = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New(NodePath)
+				.With_Arguments(["--version"]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.ok()?;
 
-		if !Output.status.success() {
+		if !Outcome.Success {
 			return None;
 		}
 
 		let Reported =
-			String::from_utf8(Output.stdout).ok()?.trim().to_string();
+			String::from_utf8(Outcome.Stdout.Bytes).ok()?.trim().to_string();
 
 		if Reported.is_empty() { None } else { Some(Reported) }
 	};

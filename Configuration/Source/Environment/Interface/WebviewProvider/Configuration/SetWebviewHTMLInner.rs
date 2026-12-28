@@ -56,7 +56,24 @@ pub(crate) async fn Fn(
 		);
 	}
 
-	if !HasContentSecurityPolicy::Fn(&html) {
+	// Webview CSP is decided by the single authorization evaluator: a missing
+	// policy prompts (the extension is notified through `onMissingCsp`, as
+	// before), and the prompt is audited.
+	let Policy = Hosted::Authorization::Policy {
+		WebviewContentSecurityPolicy:
+			Hosted::Authorization::ContentSecurityPolicy::Detect(&html),
+
+		..Default::default()
+	};
+
+	let Outcome = Hosted::Authorization::Evaluate(
+		&[Hosted::Authorization::Requirement::WebviewContentSecurityPolicy],
+		&Policy,
+	);
+
+	if !Outcome.Decision.Is_Allowed() {
+		let _ = Outcome.Audit.Record();
+
 		if let Some(Webview) =
 			env.ApplicationState.Feature.Webviews.Get(&handle)
 		{
@@ -115,11 +132,8 @@ use Common::{
 use serde_json::{Value, json};
 use tauri::{Emitter, Manager};
 
-use super::{
-	super::super::super::super::{
-		MountainEnvironment::MountainEnvironment,
-		Utility,
-	},
-	HasContentSecurityPolicy,
+use super::super::super::super::super::{
+	MountainEnvironment::MountainEnvironment,
+	Utility,
 };
 use crate::dev_log;

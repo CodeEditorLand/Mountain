@@ -2,14 +2,12 @@
 
 /// Extracts `(message, items)` from JSON call arguments.
 pub(super) fn Fn(Args:&Value) -> (String, Value) {
-
 	match Args {
 		Value::Array(Items) => {
 			let Rest:Vec<Value> = Items.iter().skip(1).cloned().collect();
 
 			(
 				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
-
 				if Rest.is_empty() { Value::Null } else { Value::Array(Rest) },
 			)
 		},
@@ -24,7 +22,6 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-
 				Items,
 			)
 		},

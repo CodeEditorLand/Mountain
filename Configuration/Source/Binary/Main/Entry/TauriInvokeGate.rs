@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(Handler) -> impl Fn(Invoke<Wry>) -> bool`: wraps Tauri's generated
-//!   invoke handler. Every application command is checked against the
-//!   compile-time generated `Tables::TauriSecurity::ALLOWED_COMMANDS` table
-//!   (strictly sorted, allocation-free binary search) before the generated
-//!   dispatcher runs.
+//!   invoke handler. Every application command is evaluated through
+//!   `Hosted::Authorization` against the compile-time generated
+//!   `Tables::TauriSecurity::ALLOWED_COMMANDS` table (strictly sorted,
+//!   allocation-free binary search on allow) before the generated dispatcher
+//!   runs; a refusal records the evaluator's audit diagnostic.
 //! - A command absent from the generated allowlist is rejected with Tauri's own
 //!   release-mode ACL error text (`Command <name> not allowed by ACL`) and
 //!   never dispatched.
@@ -33,9 +34,18 @@ where
 	Handler: Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static,
 {
 	move |Invoke:tauri::ipc::Invoke<tauri::Wry>| {
-		if !crate::Tables::TauriSecurity::Is_Allowed_Command(
-			Invoke.message.command(),
-		) {
+		let Policy = crate::Tables::TauriSecurity::Authorization_Policy();
+
+		let Outcome = Hosted::Authorization::Evaluate(
+			&[Hosted::Authorization::Requirement::TauriCommand(
+				Invoke.message.command(),
+			)],
+			&Policy,
+		);
+
+		if !Outcome.Decision.Is_Allowed() {
+			let _ = Outcome.Audit.Record();
+
 			let Message = Rejection_Message(Invoke.message.command());
 
 			Invoke.resolver.reject(Message);

@@ -78,7 +78,7 @@ pub async fn Fn(
 	// URI.file(undefined).fsPath=undefined → path.join(undefined,"...") →
 	// "The path argument must be of type string".
 	let LogsPath = AppDataDir
-		.join("logs")
+		.join(Common::Profile::Layout::Runtime::LogsDirectory::Const)
 		.join(crate::IPC::DevLog::SessionTimestamp::Fn());
 
 	M!(std::fs::create_dir_all(&LogsPath) |> Best_Effort(|Error| dev_log!(

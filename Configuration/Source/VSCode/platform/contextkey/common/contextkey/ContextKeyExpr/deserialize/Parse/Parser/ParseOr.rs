@@ -1,7 +1,6 @@
 //! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParseOr: disjunction
 
 impl Struct {
-
 	/// `orExpr := andExpr ('||' andExpr)*`
 	pub(in super::super) fn ParseOr(
 		&mut self,

@@ -129,6 +129,8 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 		let entries = state.Entries.clone();
 
+		let Clock = state.Clock;
+
 		let mut watcher = notify::recommended_watcher(
 			move |event_result:notify::Result<notify::Event>| {
 				let Ok(event) = event_result else { return };
@@ -187,10 +189,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 					return;
 				};
 
-				let now = Instant::now();
+				let now = Clock.Uptime();
 
 				entry.LastSeen.retain(|_, instant| {
-					now.duration_since(*instant) < Duration::from_secs(10)
+					now.saturating_sub(*instant) < Duration::from_secs(10)
 				});
 
 				for path in matched_paths {
@@ -198,7 +200,7 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 
 					if match entry.LastSeen.get(&key) {
 						Some(previous)
-							if now.duration_since(*previous)
+							if now.saturating_sub(*previous)
 								< DebounceWindow =>
 						{
 							false
@@ -428,10 +430,10 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 				.unwrap_or_default();
 
 			if !AliasList.is_empty() {
-				dev_log!(
-					"filewatcher",
-					"warn: [FileWatcherProvider] primary handle={} \
-					 unregistered with {} aliases; disposing aliases",
+				Hosted::Diagnostic_Log!(
+					Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+					"[FileWatcherProvider] primary handle={} unregistered with \
+					 {} aliases; disposing aliases",
 					Handle,
 					AliasList.len()
 				);
@@ -453,10 +455,9 @@ impl Common::FileSystem::Watcher::Trait for MountainEnvironment {
 		} else {
 			// Unknown handles stay a no-op for idempotent disposal, but the
 			// drop is explicit in the log instead of silent.
-			dev_log!(
-				"filewatcher",
-				"warn: [FileWatcherProvider] UnregisterWatcher: unknown \
-				 handle={}",
+			Hosted::Diagnostic_Log!(
+				Hosted::Diagnostic::Code::MountainFileWatcherWarning,
+				"[FileWatcherProvider] UnregisterWatcher: unknown handle={}",
 				Handle
 			);
 		}

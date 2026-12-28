@@ -148,6 +148,13 @@ pub fn Catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 			 via eval, falling back to Mountain's ExtensionRegistry command \
 			 names.",
 		),
+		(
+			"effects",
+			"effects | effect-ledger",
+			"Runtime effect ledger snapshot (`land.effect-ledger/1`): entries, \
+			 per-correlation counters, duplicate targets and evictions for \
+			 Mountain's user-visible effects.",
+		),
 	]
 }
 

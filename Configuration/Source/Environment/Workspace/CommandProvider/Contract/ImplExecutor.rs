@@ -35,6 +35,21 @@ impl Executor::Trait for MountainEnvironment {
 			}
 		}
 
+		// Runtime effect ledger: one CommandExecuted effect per user-visible
+		// command execution, correlated by the command identifier (the only
+		// stable request key available on every executor arm). Internal
+		// underscore-prefixed commands and context-key retention are not
+		// user-visible effects and stay out of the ledger.
+		if !CommandIdentifier.starts_with('_')
+			&& CommandIdentifier != "setContext"
+		{
+			Common::Effect::Ledger::Record(
+				Common::Effect::Ledger::Kind::CommandExecuted,
+				&CommandIdentifier,
+				&CommandIdentifier,
+			);
+		}
+
 		let HandlerInfoOption = self
 			.ApplicationState
 			.Extension

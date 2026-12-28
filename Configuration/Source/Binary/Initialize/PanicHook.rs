@@ -96,7 +96,8 @@ pub fn Install() {
 /// stderr are closed must still leave a durable record.
 fn Persist(Line:&str) {
 	let Directory = match crate::IPC::DevLog::Path::AppDataPrefix::Fn() {
-		Some(Prefix) => std::path::PathBuf::from(Prefix).join("logs"),
+		Some(Prefix) => std::path::PathBuf::from(Prefix)
+			.join(Common::Profile::Layout::Runtime::LogsDirectory::Const),
 
 		None => std::env::temp_dir().join("land-editor-logs"),
 	};

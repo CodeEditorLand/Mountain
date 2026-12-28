@@ -3,7 +3,6 @@
 /// Asserts bare keys use JavaScript truthiness and missing keys are false.
 #[test]
 fn BareKeyTruthiness() {
-
 	let Context =
 		json!({ "count": 0, "editorTextFocus": true, "emptyText": "" });
 

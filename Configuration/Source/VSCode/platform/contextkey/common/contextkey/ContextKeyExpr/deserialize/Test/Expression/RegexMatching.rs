@@ -3,7 +3,6 @@
 /// Asserts `=~` regex matching honours the `i` flag.
 #[test]
 fn RegexMatching() {
-
 	let Context = json!({ "resourceFilename": "Main.RS" });
 
 	assert!(EvaluateClause(Some("resourceFilename =~ /\\.rs$/i"), &Context));

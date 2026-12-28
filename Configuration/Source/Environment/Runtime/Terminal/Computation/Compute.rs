@@ -1,4 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Computation::Compute: leaf
+//!
+//! Thin adapter over `Common::Terminal::Table::ShellRows` integration recipes:
+//! the registry owns which shell families receive shell integration and how.
 
 /// Computes the `Injection` for `shell_path`.
 ///
@@ -6,10 +9,15 @@
 /// the shell is unsupported, its script is missing, or the zsh temp directory
 /// or `.zshrc` cannot be written.
 pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
-	if std::env::var("LAND_SHELL_INTEGRATION").as_deref() == Ok("0") {
+	let Gate = Common::Terminal::Table::EnvironmentOfSymbol(
+		"LandShellIntegrationGate",
+	)?;
+
+	if std::env::var(Gate.Key).as_deref() == Ok(Gate.Value) {
 		dev_log!(
 			"terminal",
-			"[ShellIntegration] disabled via LAND_SHELL_INTEGRATION=0"
+			"[ShellIntegration] disabled via {}=0",
+			Gate.Key
 		);
 
 		return None;
@@ -24,13 +32,42 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 		ShellPath
 	);
 
-	match Shell.as_str() {
-		"bash" => {
-			let Script = ScriptPath(AppHandle, "bash.rc")?;
+	let Integration =
+		Common::Terminal::Table::ShellOfID(&Shell).and_then(|Row| Row.Integration);
+
+	let Some(Integration) = Integration else {
+		dev_log!(
+			"terminal",
+			"[ShellIntegration] unsupported shell '{}' - no injection",
+			Shell
+		);
+
+		return None;
+	};
+
+	let EnvRow = Common::Terminal::Table::EnvironmentOfSymbol(
+		"VSCodeShellIntegration",
+	)?;
+
+	let IntegrationEnvironment = |Extra:Vec<(String, String)>| {
+		let mut Environment = vec![(
+			EnvRow.Key.to_string(),
+			EnvRow.Value.to_string(),
+		)];
+
+		Environment.extend(Extra);
+
+		Environment
+	};
+
+	match Integration.Kind {
+		Common::Terminal::Shell::InjectionKind::ArgsAfter => {
+			let Script = ScriptPath(AppHandle, Integration.Script)?;
 
 			dev_log!(
 				"terminal",
-				"[ShellIntegration] bash: --init-file {}",
+				"[ShellIntegration] {}: --init-file {}",
+				Shell,
 				Script.display()
 			);
 
@@ -39,20 +76,41 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 					"--init-file".into(),
 					Script.to_string_lossy().into_owned(),
 				],
-				EnvironmentVariables:vec![(
-					"VSCODE_SHELL_INTEGRATION".into(),
-					"1".into(),
-				)],
+				EnvironmentVariables:IntegrationEnvironment(Vec::new()),
 				PrependArgs:Vec::new(),
 			})
 		},
 
-		"zsh" => {
-			let Script = ScriptPath(AppHandle, "zsh.zsh")?;
+		Common::Terminal::Shell::InjectionKind::InitCommand => {
+			let Script = ScriptPath(AppHandle, Integration.Script)?;
 
 			dev_log!(
 				"terminal",
-				"[ShellIntegration] zsh: ZDOTDIR injection script={}",
+				"[ShellIntegration] {}: --init-command source {}",
+				Shell,
+				Script.display()
+			);
+
+			Some(Injection {
+				AppendArgs:vec![
+					"--init-command".into(),
+					format!(
+						"source \"{}\"",
+						Script.to_string_lossy().replace('"', "\\\"")
+					),
+				],
+				EnvironmentVariables:IntegrationEnvironment(Vec::new()),
+				PrependArgs:Vec::new(),
+			})
+		},
+
+		Common::Terminal::Shell::InjectionKind::ZdotDir => {
+			let Script = ScriptPath(AppHandle, Integration.Script)?;
+
+			dev_log!(
+				"terminal",
+				"[ShellIntegration] {}: ZDOTDIR injection script={}",
+				Shell,
 				Script.display()
 			);
 
@@ -67,7 +125,6 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			}
 
 			// Write a minimal .zshrc that forwards to our integration script.
-
 			// Do not set `LAND_SHELL_INTEGRATION_ACTIVE` here: the
 			// integration script sets that guard itself before sourcing
 			// the user's `.zshrc`. Setting it first made `zsh.zsh` return
@@ -87,41 +144,16 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 
 			Some(Injection {
 				AppendArgs:Vec::new(),
-				EnvironmentVariables:vec![
-					("ZDOTDIR".into(), TmpDir.to_string_lossy().into_owned()),
-					("VSCODE_SHELL_INTEGRATION".into(), "1".into()),
-				],
+				EnvironmentVariables:IntegrationEnvironment(vec![(
+					"ZDOTDIR".into(),
+					TmpDir.to_string_lossy().into_owned(),
+				)]),
 				PrependArgs:Vec::new(),
 			})
 		},
 
-		"fish" => {
-			let Script = ScriptPath(AppHandle, "fish.fish")?;
-
-			dev_log!(
-				"terminal",
-				"[ShellIntegration] fish: --init-command source {}",
-				Script.display()
-			);
-
-			Some(Injection {
-				AppendArgs:vec![
-					"--init-command".into(),
-					format!(
-						"source \"{}\"",
-						Script.to_string_lossy().replace('"', "\\\"")
-					),
-				],
-				EnvironmentVariables:vec![(
-					"VSCODE_SHELL_INTEGRATION".into(),
-					"1".into(),
-				)],
-				PrependArgs:Vec::new(),
-			})
-		},
-
-		"powershell" | "pwsh" => {
-			let Script = ScriptPath(AppHandle, "powershell.ps1")?;
+		Common::Terminal::Shell::InjectionKind::PowerShell => {
+			let Script = ScriptPath(AppHandle, Integration.Script)?;
 
 			dev_log!(
 				"terminal",
@@ -139,22 +171,9 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 						Script.to_string_lossy().replace('"', "\\\"")
 					),
 				],
-				EnvironmentVariables:vec![(
-					"VSCODE_SHELL_INTEGRATION".into(),
-					"1".into(),
-				)],
+				EnvironmentVariables:IntegrationEnvironment(Vec::new()),
 				PrependArgs:Vec::new(),
 			})
-		},
-
-		Other => {
-			dev_log!(
-				"terminal",
-				"[ShellIntegration] unsupported shell '{}' - no injection",
-				Other
-			);
-
-			None
 		},
 	}
 }

@@ -73,7 +73,25 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	if !ApplicationState.Workspace.GetTrustStatus() {
+	// Workspace trust is decided by the single authorization evaluator; a
+	// prompt (untrusted or unknown workspace) is enforced as the same refusal
+	// this gate has always returned, and the refusal is audited.
+	let Trusted = ApplicationState.Workspace.GetTrustStatus();
+
+	let Policy = Hosted::Authorization::Policy {
+		WorkspaceTrusted:Some(Trusted),
+
+		..Default::default()
+	};
+
+	let Outcome = Hosted::Authorization::Evaluate(
+		&[Hosted::Authorization::Requirement::WorkspaceTrust],
+		&Policy,
+	);
+
+	if !Outcome.Decision.Is_Allowed() {
+		let _ = Outcome.Audit.Record();
+
 		return Err(Error_Common::Enum::FileSystemPermissionDenied {
 			Path:PathToCheck.to_path_buf(),
 			Reason:"Workspace is not trusted. File access is denied."

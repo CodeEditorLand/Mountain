@@ -101,10 +101,10 @@ pub fn Fn<R:Runtime>(
 				{
 					Ok(Value) => Ok(Value),
 					Err(Error) => {
-						dev_log!(
-							"ipc",
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainIPCRequestFallback,
 
-							"warn: [showTextDocument] Sky did not answer ({:?}); returning null",
+							"[showTextDocument] Sky did not answer ({:?}); returning null",
 
 							Error
 						);
@@ -443,19 +443,19 @@ pub fn Fn<R:Runtime>(
 					Ok(Ok(())) => {},
 
 					Ok(Err(Error)) => {
-						crate::dev_log!(
-							"ipc",
-							"warn: [Workspace.Save] document.willSave \
-							 notification failed: {:?}",
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainIPCRequestFallback,
+							"[Workspace.Save] document.willSave notification \
+							 failed: {:?}",
 							Error
 						);
 					},
 
 					Err(Elapsed) => {
-						crate::dev_log!(
-							"ipc",
-							"warn: [Workspace.Save] document.willSave \
-							 notification timed out: {}",
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainIPCRequestFallback,
+							"[Workspace.Save] document.willSave notification \
+							 timed out: {}",
 							Elapsed
 						);
 					},
@@ -478,7 +478,11 @@ pub fn Fn<R:Runtime>(
 						}
 					},
 					Err(Error) => {
-						dev_log!("ipc", "warn: [Workspace.Save] Sky did not answer ({:?}); ok", Error);
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainIPCRequestFallback,
+							"[Workspace.Save] Sky did not answer ({:?}); ok",
+							Error
+						);
 
 						URIVal.clone()
 					},
@@ -532,9 +536,9 @@ pub fn Fn<R:Runtime>(
 						Ok(()) => {},
 
 						Err(Error) => {
-							crate::dev_log!(
-								"ipc",
-								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+							Hosted::Diagnostic_Log!(
+								Hosted::Diagnostic::Code::MountainIPCRequestFallback,
+								"[SkyEmit] Cocoon notification failed: {:?}",
 								Error
 							);
 						},
@@ -605,7 +609,11 @@ pub fn Fn<R:Runtime>(
 				{
 					Ok(Result) => Ok(Result),
 					Err(Error) => {
-						dev_log!("ipc", "warn: [saveAll] Sky did not answer ({:?}); ok", Error);
+						Hosted::Diagnostic_Log!(
+							Hosted::Diagnostic::Code::MountainIPCRequestFallback,
+							"[saveAll] Sky did not answer ({:?}); ok",
+							Error
+						);
 
 						Ok(serde_json::json!(null))
 					},

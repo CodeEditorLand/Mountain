@@ -26,9 +26,9 @@ pub mod Name {
 	//! - Nothing at this level: one constant; `Fn` joins it to the home
 	//!   directory.
 
-	/// The leaf directory name projected from the generated product identity.
-	pub const Const:&str =
-		Common::Generated::ProductIdentity::ProductDataFolderName;
+	/// The leaf directory name projected from the generated product identity
+	/// through the one path-layout owner.
+	pub const Const:&str = Common::Profile::Layout::Home::DataDirectory::Const;
 }
 
 /// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a

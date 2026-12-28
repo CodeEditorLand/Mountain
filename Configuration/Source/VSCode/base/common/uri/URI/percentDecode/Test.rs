@@ -13,7 +13,6 @@
 /// Valid single- and multi-byte escapes still decode.
 #[test]
 fn ValidEscapesDecode() {
-
 	assert_eq!(Fn("/some/a%20b.txt"), "/some/a b.txt");
 
 	assert_eq!(Fn("%C3%BC"), "ü");
@@ -28,7 +27,6 @@ fn ValidEscapesDecode() {
 		Fn(
 			"/c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins/c%23/plugin.json"
 		),
-
 		"/c:/Source/Zürich or Zurich (ˈzjʊərɪk,/Code/resources/app/plugins/c#/plugin.json"
 	);
 
@@ -38,7 +36,6 @@ fn ValidEscapesDecode() {
 /// Malformed UTF-8 escapes stay literal instead of becoming U+FFFD.
 #[test]
 fn MalformedUTF8EscapesStayLiteral() {
-
 	assert_eq!(Fn("/some/%A0.txt"), "/some/%A0.txt");
 
 	assert_eq!(Fn("file://some/%A0.txt"), "file://some/%A0.txt");
@@ -49,7 +46,6 @@ fn MalformedUTF8EscapesStayLiteral() {
 /// A run with a later bad escape retries from its first triplet.
 #[test]
 fn MixedRunsRetryFromFirstTriplet() {
-
 	assert_eq!(Fn("%41%2G"), "%41%2G");
 
 	assert_eq!(Fn("%2G%41"), "%2GA");
@@ -62,7 +58,6 @@ fn MixedRunsRetryFromFirstTriplet() {
 /// Malformed `%` sequences and trailing fragments pass through verbatim.
 #[test]
 fn MalformedPercentSyntaxPassesThrough() {
-
 	assert_eq!(Fn("/some/%.txt"), "/some/%.txt");
 
 	assert_eq!(Fn("%"), "%");
