@@ -8,7 +8,9 @@
 //!   `removeLanguageStatus`. The tokenization queries
 //!   `computeFullSyntaxHighlighting` and `tokensAtPosition` are retired from
 //!   Mountain's claims so the upstream `MainThreadLanguages` original serves
-//!   the vanilla ext-host RPC path.
+//!   them: `GenericRequest::Dispatcher::Routes` forwards both wire names to
+//!   `GenericRequest::Languages::{ComputeFullSyntaxHighlighting, TokensAtPosition}`,
+//!   which await Sky's round-trip to the upstream workbench implementation.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the effect that merges contributed languages from all
 //!   scanned extensions into one list.

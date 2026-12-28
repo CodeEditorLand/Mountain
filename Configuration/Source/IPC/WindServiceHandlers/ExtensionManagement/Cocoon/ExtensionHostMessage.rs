@@ -3,18 +3,22 @@
 //! ## Contract
 //!
 //! - `Fn(_ApplicationHandle:AppHandle, Arguments:Vec<Value>) -> Result<Value,
-//!   String>`: logs the byte length of `Arguments[0].data`, spawns a task that
-//!   sends the `extensionHostMessage` notification to `cocoon-main` with
-//!   `Arguments[0]` as payload, and returns `Value::Null`.
-//! - `MUST` return without awaiting the spawned notification (mechanism:
-//!   `tokio::spawn`).
+//!   String>`: logs the byte length of `Arguments[0].data`, awaits the
+//!   `extensionHostMessage` notification to `cocoon-main` with `Arguments[0]`
+//!   as payload, and returns `Value::Null`.
+//! - `MUST` await the notification before returning (mechanism: direct
+//!   `.await`), so the caller's `MountainIPCInvoke` settles only after Cocoon
+//!   accepted the frame. Wind's `AcquireExtensionHostPort` relies on that
+//!   completion to keep renderer RPC frames ordered.
 //! - `MUST` log notification failures and still return `Ok(Value::Null)`
-//!   (mechanism: `match` on the task's `Result`).
+//!   (mechanism: `match` on the send's `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not guarantee delivery, ordering or a reply; the protocol is
-//!   fire-and-forget.
+//! - Ordering across concurrent callers is not guaranteed here; Wind serializes
+//!   renderer frames so at most one notification is in flight. The payload is
+//!   delivered to Cocoon before the reply, but Cocoon's handling of the frame
+//!   is otherwise fire-and-forget.
 //! - Does not validate the payload; the logged byte count reads
 //!   `Arguments[0].data` and defaults to 0 when absent.
 //! - Never returns `Err`.
@@ -39,25 +43,23 @@ pub async fn Fn(
 
 	let Payload = M!(Arguments |> Key(0) |> Clone |> Null);
 
-	tokio::spawn(async move {
-		match crate::Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-			"extensionHostMessage".to_string(),
-			Payload,
-		)
-		.await
-		{
-			Err(Error) => {
-				dev_log!(
-					"exthost",
-					"cocoon:extensionHostMessage forward failed: {}",
-					Error
-				);
-			},
+	match crate::Vine::Client::Dispatch::SendNotification::Fn(
+		"cocoon-main".to_string(),
+		"extensionHostMessage".to_string(),
+		Payload,
+	)
+	.await
+	{
+		Err(Error) => {
+			dev_log!(
+				"exthost",
+				"cocoon:extensionHostMessage forward failed: {}",
+				Error
+			);
+		},
 
-			Ok(_) => {},
-		}
-	});
+		Ok(_) => {},
+	}
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(

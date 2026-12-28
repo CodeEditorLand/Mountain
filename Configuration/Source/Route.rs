@@ -41,11 +41,14 @@
 //!   + `Validate`.
 //! - Branches (`Branch`): `Server_Branch` (`Workbench=Server`),
 //!   `Embedded_Branch` (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost`
-//!   is `CocoonNode` or `CocoonInProcess`), `Uses_Shims` (`Workbench` is
-//!   `Static`, `Sky`, `Bundled` or `Embedded`; `Server`/`RemoteWeb`/`None` skip
-//!   the Wind/Sky shims), `Uses_Localhost` (`Workbench` is not `Embedded`),
-//!   `Opens_Window`, `Uses_Channel_Server`, `Uses_gRPC_Renderer` and
-//!   `Initial_URL(Route, LocalhostURL, ServerURL, Query)`.
+//!   is `CocoonNode` or `CocoonInProcess`), `Extension_Host_Available`
+//!   (`GroveWASM` has no runnable Grove host launch path, so it is
+//!   experimental/unavailable; every other extension host keeps its path),
+//!   `Uses_Shims` (`Workbench` is `Static`, `Sky`, `Bundled` or `Embedded`;
+//!   `Server`/`RemoteWeb`/`None` skip the Wind/Sky shims), `Uses_Localhost`
+//!   (`Workbench` is not `Embedded`), `Opens_Window`, `Uses_Channel_Server`,
+//!   `Uses_gRPC_Renderer` and `Initial_URL(Route, LocalhostURL, ServerURL,
+//!   Query)`.
 //! - `URL::Dev_URL::Fn() -> String`: reads `LandDevURL` (trimmed, empty when
 //!   unset); `URL::Initial_URL::Fn` returns `<LandDevURL>/` (or
 //!   `<LandDevURL>/?<Query>` when `Query` is non-empty) before delegating to

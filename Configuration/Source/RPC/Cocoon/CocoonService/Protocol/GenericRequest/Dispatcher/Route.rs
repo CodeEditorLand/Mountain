@@ -155,4 +155,10 @@ pub(super) enum Enum {
 
 	/// Acknowledge a MainThread decoration change notification.
 	DecorationsChanged,
+
+	/// Forward `MainThreadLanguagesShape.$computeFullSyntaxHighlighting` to Sky.
+	ComputeFullSyntaxHighlighting,
+
+	/// Forward `MainThreadLanguagesShape.$tokensAtPosition` to Sky.
+	TokensAtPosition,
 }

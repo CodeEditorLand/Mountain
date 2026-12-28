@@ -53,6 +53,12 @@
 //!   model-id set changed, replying `{ removed: true, success: true }`; every
 //!   other payload falls through to `FileSystem::UnregisterProvider` (the
 //!   shared wire name is disambiguated by payload shape).
+//! - Routes `computeFullSyntaxHighlighting` and `tokensAtPosition` (with the
+//!   `$`-prefixed and `MainThreadLanguagesShape.*` aliases) to
+//!   `Languages::ComputeFullSyntaxHighlighting` and `Languages::TokensAtPosition`,
+//!   which await Sky's round-trip to the upstream workbench
+//!   `MainThreadLanguages`; they are explicit routes because the Track
+//!   `Languages` domain does not claim tokenization.
 //! - Refuses a failed file-system, command, secret or workspace call: returns
 //!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //! - Under `ReactorRPC`, every finished request is observed through
@@ -728,6 +734,19 @@ pub async fn Fn(
 		Enum::DecorationsChanged => {
 			Providers::DecorationsChanged::Fn(RequestID, Params, Environment)
 		},
+
+		Enum::ComputeFullSyntaxHighlighting => {
+			Languages::ComputeFullSyntaxHighlighting::Fn(
+				RequestID,
+				Params,
+				Environment,
+			)
+			.await
+		},
+
+		Enum::TokensAtPosition => {
+			Languages::TokensAtPosition::Fn(RequestID, Params, Environment).await
+		},
 	});
 
 	crate::otel_span!(
@@ -761,6 +780,7 @@ use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 use super::{
 	Commands,
 	FileSystem,
+	Languages,
 	Passthrough,
 	Providers,
 	Secrets,

@@ -140,6 +140,36 @@ pub(super) static Const:Lazy<HashMap<&'static str, Route>> = Lazy::new(|| {
 		("prepareCallHierarchy", Route::CallHierarchy),
 		("$provideTypeHierarchyItems", Route::TypeHierarchy),
 		("prepareTypeHierarchy", Route::TypeHierarchy),
+		// ---- MainThreadLanguages tokenization queries ----
+		// Cocoon's Relay strips the `$` from
+		// `MainThreadLanguagesShape.$computeFullSyntaxHighlighting` and
+		// `$tokensAtPosition`; the bare names are what the wire carries.
+		// These routes are explicit because the Track `Languages` domain no
+		// longer claims tokenization, and the upstream workbench
+		// `MainThreadLanguages` is only reachable in the renderer.
+		("computeFullSyntaxHighlighting", Route::ComputeFullSyntaxHighlighting),
+		(
+			"$computeFullSyntaxHighlighting",
+			Route::ComputeFullSyntaxHighlighting,
+		),
+		(
+			"MainThreadLanguagesShape.computeFullSyntaxHighlighting",
+			Route::ComputeFullSyntaxHighlighting,
+		),
+		(
+			"MainThreadLanguagesShape.$computeFullSyntaxHighlighting",
+			Route::ComputeFullSyntaxHighlighting,
+		),
+		("tokensAtPosition", Route::TokensAtPosition),
+		("$tokensAtPosition", Route::TokensAtPosition),
+		(
+			"MainThreadLanguagesShape.tokensAtPosition",
+			Route::TokensAtPosition,
+		),
+		(
+			"MainThreadLanguagesShape.$tokensAtPosition",
+			Route::TokensAtPosition,
+		),
 	])
 });
 

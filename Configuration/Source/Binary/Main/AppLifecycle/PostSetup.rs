@@ -9,7 +9,10 @@
 //!   as a detached task, then the Cocoon sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
 //!   lifecycle phase to Ready and schedules the 8 s / 15 s Restored/Eventually
-//!   fallbacks.
+//!   fallbacks. A route whose extension host is unavailable
+//!   (`Extension_Host_Available::Fn` is false, currently `GroveWASM`) logs an
+//!   explicit experimental/unavailable warning and records a `grove` fallback
+//!   notice instead of implying an extension host was started.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //!
 //! ## Limits
@@ -221,6 +224,22 @@ pub fn Fn(
 		// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
 		if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute)
 		{
+			if !crate::Route::Branch::Predicate::Extension_Host_Available::Fn(
+				&PostSetupRoute,
+			) {
+				dev_log!(
+					"lifecycle",
+					"warn: [Route] ExtensionHost=GroveWASM is experimental/unavailable: no runnable Grove host is launched (the Grove crate has no gRPC server or extension-host protocol client and Mountain has no Grove spawn path); extensions are disabled"
+				);
+
+				crate::FeatureAvailability::Fallback::Observe(
+					"grove",
+					Common::Domain::FeatureAvailability::Availability::Availability::Unavailable,
+					Common::Domain::FeatureAvailability::Availability::Availability::Unavailable,
+					"GroveWASM extension host is experimental/unavailable: no runnable Grove host is launched",
+				);
+			}
+
 			dev_log!(
 				"cocoon",
 				"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",

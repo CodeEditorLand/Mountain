@@ -1135,13 +1135,24 @@ defineCheck('menu.checkbox-ticks', 'menus', 'Menu checkboxes draw exactly one vi
     const last = await readView();
     return { ok: false, attempts, final: last.wordWrap };
   };
-  let configBefore = null; try { configBefore = await repl.evalFn(() => { try { return globalThis.__CEL_SERVICES__.Configuration.getValue('editor.wordWrap'); } catch (e) { return 'ERR:' + e.message; } }); } catch { /* ignore */ }
+  // Baseline follows the ACTIVE editor's effective wrapping, not only the global default:
+  // language-specific configurationDefaults (e.g. [markdown] editor.wordWrap = "on") make the
+  // View > Word Wrap checkbox correctly checked while Configuration.getValue('editor.wordWrap') is "off".
+  const effectiveBefore = await (async () => { try { return await repl.evalFn(() => { try { const S = globalThis.__CEL_SERVICES__ || {}; const out = { config: null, rawWordWrap: null, wrappingColumn: null, contextKey: null, languageID: null }; try { out.config = S.Configuration && typeof S.Configuration.getValue === 'function' ? S.Configuration.getValue('editor.wordWrap') : null; } catch (e) {} try { const ed = S.EditorService && S.EditorService.activeTextEditorControl; if (ed) { if (typeof ed.getRawOptions === 'function') { const raw = ed.getRawOptions() || {}; out.rawWordWrap = raw.wordWrap ?? null; out.wrappingColumn = raw.wrappingColumn ?? null; } const model = ed.getModel && ed.getModel(); if (model && typeof model.getLanguageId === 'function') out.languageID = model.getLanguageId(); } } catch (e) {} try { const ck = S.ContextKey; if (ck) { if (typeof ck.getContextKeyValue === 'function') out.contextKey = ck.getContextKeyValue('editorWordWrap'); else if (typeof ck.getValue === 'function') out.contextKey = ck.getValue('editorWordWrap'); else if (typeof ck.getContext === 'function') out.contextKey = ck.getContext('editorWordWrap'); } } catch (e) {} return out; } catch (e) { return { error: String(e && e.message || e) }; } }); } catch (e) { return { error: String(e && e.message || e) }; } })();
+  const configBefore = effectiveBefore && effectiveBefore.config !== undefined ? effectiveBefore.config : null;
+  const effectiveWrap = (() => {
+    if (!effectiveBefore || effectiveBefore.error) return null;
+    if (typeof effectiveBefore.contextKey === 'boolean') return effectiveBefore.contextKey;
+    if (effectiveBefore.rawWordWrap === 'on') return true;
+    if (effectiveBefore.rawWordWrap === 'off') return false;
+    if (typeof effectiveBefore.wrappingColumn === 'number') return effectiveBefore.wrappingColumn !== -1;
+    return null;
+  })();
   const initial = await readView();
-  if (!initial.opened || !initial.wordWrap) return { pass: false, evidence: { stage: 'initial-read', configBefore, initial }, dependsOn: ['View menu Word Wrap checkbox rendered'], owner: 'menus / workbench CSS' };
+  if (!initial.opened || !initial.wordWrap) return { pass: false, evidence: { stage: 'initial-read', configBefore, effectiveBefore, initial }, dependsOn: ['View menu Word Wrap checkbox rendered'], owner: 'menus / workbench CSS' };
   const originalChecked = isChecked(initial);
-  // Intended baseline: follow explicit editor.wordWrap config ("on"/"off"); for other values keep the observed state.
-  // If config is off but a previous run left the menu checked, normalize to off before asserting and leave it off.
-  const baseline = configBefore === 'on' ? true : configBefore === 'off' ? false : originalChecked;
+  // Baseline = the active editor's effective wrapping when readable; otherwise the global explicit config.
+  const baseline = typeof effectiveWrap === 'boolean' ? effectiveWrap : (configBefore === 'on' ? true : configBefore === 'off' ? false : originalChecked);
   let normalizedBefore = null;
   if (originalChecked !== baseline) normalizedBefore = await setWordWrap(baseline);
   // State A: baseline.
@@ -1162,7 +1173,7 @@ defineCheck('menu.checkbox-ticks', 'menus', 'Menu checkboxes draw exactly one vi
     && (!normalizedBefore || normalizedBefore.ok);
   const slim = (ev, st) => ({ ariaChecked: st.wordWrap?.ariaChecked ?? null, checkedClass: st.wordWrap?.checkedClass ?? null, tickElementCount: st.wordWrap?.tickElementCount ?? null, visibleTicks: st.wordWrap?.visibleTicks ?? null, tickClasses: st.wordWrap?.tickClasses ?? null, plainItems: ev.plain.length, plainItemsWithVisibleTick: ev.plain.filter(i => i.visibleTicks > 0).length, offenders: ev.offenders.slice(0, 8) });
   return { pass, evidence: {
-    menu: 'View', configBefore, configAfter, originalMenuChecked: originalChecked, baselineChecked: baseline,
+    menu: 'View', configBefore, configAfter, effectiveBefore, effectiveBaseline: effectiveWrap, baselineSource: typeof effectiveWrap === 'boolean' ? 'active-editor-effective-wrapping' : 'global-configuration', originalMenuChecked: originalChecked, baselineChecked: baseline,
     normalizedBefore: normalizedBefore ? { ok: normalizedBefore.ok, from: normalizedBefore.before?.ariaChecked ?? null, to: normalizedBefore.final?.ariaChecked ?? null } : null,
     baselineState: { ...slim(evalA, stateA), closed: stateA.closed },
     toggledState: { expectedChecked: !baseline, toggleOk: toB.ok, ...slim(evalB, stateB), closed: stateB.closed },
@@ -1372,7 +1383,8 @@ defineCheck('lsp.language-ids', 'lsp', 'Opened TS/JS/JSON files get their langua
 
 defineCheck('lsp.hover', 'lsp', 'Hover on src/index.ts shows TypeScript type information', async () => {
   const ts = path.join(S.scratchDir, 'src', 'index.ts'); await openFileViaCommand(ts, true);
-  const setup = await cdp.evalFn(pfSetCursor, 11, 10); await sleep(300);
+  // Line 11 is `\tfor (let i = 0; i < n; i++) {`; column 11 is the loop variable `i` (column 10 was whitespace).
+  const setup = await cdp.evalFn(pfSetCursor, 11, 11); await sleep(300);
   const reply = await repl.ui('editor.action.showHover', undefined, 12000);
   const r = await poll(async () => cdp.evalFn(pfLSPState), v => v.hoverVisible, 6000, 350);
   await pressEscape(); await sleep(250);
@@ -1424,17 +1436,20 @@ defineCheck('search.view', 'search', 'Search view runs a workspace text search a
 
 defineCheck('terminal.create-output', 'terminal', 'Integrated terminal creates a PowerShell instance and echoes a command', async () => {
   const before = await terminalInstances();
+  const beforeIDs = new Set(before.map(i => i.id));
   const marker = `LAND_SMOKE_TERMINAL_${Date.now().toString(36)}`;
   const created = await repl.ui('workbench.action.terminal.new', undefined, 20000);
-  const inst = await poll(terminalInstances, list => list.length > before.length && list.some(i => i.pid), 9000, 350);
-  const list = inst.value || []; const ours = list.find(i => !before.some(b => b.id === i.id)) || null;
+  // Wait for the NEW terminal instance's own pid and title: a restored terminal from an earlier run
+  // already has a pid and must not satisfy the poll while the new terminal is still initializing.
+  const inst = await poll(terminalInstances, list => { const fresh = list.find(i => !beforeIDs.has(i.id)); return !!fresh && !!fresh.pid && !!fresh.title; }, 15000, 350);
+  const list = inst.value || []; const ours = list.find(i => !beforeIDs.has(i.id)) || null;
   if (ours) { S.createdTerminalIDs.add(ours.id); if (ours.pid) S.createdTerminalPIDs.add(ours.pid); }
   const dom0 = await cdp.evalFn(pfTerminalDom);
   let sendReply = null;
   if (ours) sendReply = await repl.ui('workbench.action.terminal.sendSequence', [{ text: `echo ${marker}\r` }], 15000);
   const seen = ours ? await poll(async () => { const buf = await terminalBuffer(ours.id); const dom = await cdp.evalFn(pfTerminalDom); const text = JSON.stringify(buf) + ' ' + JSON.stringify(dom); return { buffer: buf.buffer, dom, hasMarker: text.includes(marker) }; }, v => v.hasMarker, 7000, 500) : { ok: false, value: null };
   const v = seen.value || {};
-  const pass = created.ok && inst.ok && !!ours && !!ours.pid && dom0.xterms > 0 && !!seen.ok;
+  const pass = created.ok && inst.ok && !!ours && !!ours.pid && !!ours.title && dom0.xterms > 0 && !!seen.ok;
   return { pass, evidence: { createdReply: created, instance: ours, sendReply, xtermDom: { xterms: dom0.xterms, wrappers: dom0.wrappers, panelClass: dom0.panelClass }, bufferBefore: dom0.rows, bufferAfter: v.buffer || null, domRowsAfter: (v.dom?.rows || []).slice(-6), ariaAfter: (v.dom?.aria || '').slice(0, 160), markerSeen: !!seen.ok }, dependsOn: ['localPty createProcess/start, TerminalRouter output flow, Sky terminal bridge'], owner: 'terminal / Sky-Mountain pty bridge' };
 }, { owner: 'terminal / Sky-Mountain pty bridge' });
 
