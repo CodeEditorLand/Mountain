@@ -1702,6 +1702,7 @@ function pfScmTreeState() {
 				actions,
 				aria,
 				className: String(row.className || "").slice(0, 140),
+				hasResource: !!row.querySelector(".resource"),
 				groupLike:
 					/group/i.test(String(row.className || "")) ||
 					!!row.querySelector(".resource-group, .group, .scm-group") ||
@@ -1728,7 +1729,10 @@ function pfScmTreeState() {
 			(r) =>
 				!r.groupLike &&
 				(r.name || r.tooltip || r.aria) &&
-				(r.className.includes("resource") || r.name),
+				(r.hasResource ||
+					/Modified|Untracked|Index (?:Added|Modified|Deleted|Renamed)|Added|Deleted|Renamed|Conflict/i.test(
+						r.tooltip || r.aria || "",
+					)),
 		),
 		rows,
 		viewPresent: !!view,
@@ -5657,7 +5661,10 @@ defineCheck(
 			};
 		} finally {
 			try {
-				runGit(["reset", "-q", "--", stagedName, untrackedName]);
+				runGit(["reset", "-q", "--", stagedName]);
+			} catch {}
+			try {
+				runGit(["reset", "-q", "--", untrackedName]);
 			} catch {}
 			try {
 				if (fs.existsSync(stagedPath)) fs.unlinkSync(stagedPath);

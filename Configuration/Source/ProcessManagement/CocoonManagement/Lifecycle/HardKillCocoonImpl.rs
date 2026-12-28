@@ -12,6 +12,12 @@
 //!   (`Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn`):
 //!   the killed host owned every recorded listener handle, and the registry is
 //!   bookkeeping only (delivery is out-of-band).
+//! - Clears the shared extension-storage watch registry
+//!   (`Environment::Transport::StorageProvider::WatchExtensionStorage::Clear`)
+//!   and the extension sync-key registry
+//!   (`Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn`): the
+//!   killed host owned every watched extension id and every registered sync
+//!   key, so a later session cannot inherit them.
 //! - Refuses no stored child as a no-op (mechanism: `match` on `take()`);
 //!   kill/wait failures are logged (mechanism: `dev_log!`).
 //!
@@ -33,6 +39,13 @@ pub(crate) async fn Fn() {
 	// drop the reserved subscription bookkeeping as well.
 	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn(
 	);
+
+	// The extension host that owned every watched shared-storage extension and
+	// every registered sync key is gone; drop those session-scoped records so
+	// the next host cannot inherit them.
+	crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
+
+	crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
 
 	let mut State = super::super::super::State::CocoonState::Const.lock().await;
 

@@ -11,6 +11,11 @@
 //!   bypasses an exhausted budget and resets it. The budget also resets after
 //!   `Contract::RestartWindowSeconds::Const` without a restart. Returns `true`
 //!   while a child is still running and `false` when it exited or was absent.
+//! - On an observed exit, `MUST` clear the session-scoped extension-host
+//!   registries (`Environment::Transport::StorageProvider::WatchExtensionStorage::Clear`
+//!   and `Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn`)
+//!   before any restart is scheduled, so a crashed or deliberately stopped host
+//!   cannot leave watched extension ids or sync keys behind for the next one.
 //! - Refuses a missing child by logging once and returning `false`; check
 //!   errors are logged and recorded as `ProcessCheckError` (mechanism:
 //!   `match`).
@@ -69,6 +74,13 @@ pub(crate) async fn Fn(
 			let exit_code_num = exit_code.code().unwrap_or(-1);
 
 			Record_Exit::Fn(exit_code.code(), None);
+
+			// The exited extension host owned every watched shared-storage
+			// extension and every registered sync key; drop them as soon as
+			// the exit is observed, before any restart is scheduled.
+			crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
+
+			crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
 
 			dev_log!(
 				"cocoon",

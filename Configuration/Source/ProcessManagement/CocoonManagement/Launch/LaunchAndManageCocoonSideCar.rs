@@ -16,6 +16,12 @@
 //!   (`Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn`)
 //!   before spawning so a restarted or reloaded extension host starts with no
 //!   stale scheme entries or listener handles.
+//! - `MUST` also clear the shared extension-storage watch registry
+//!   (`Environment::Transport::StorageProvider::WatchExtensionStorage::Clear`)
+//!   and the extension sync-key registry
+//!   (`Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn`)
+//!   before spawning so the fresh host starts with no watched extension ids or
+//!   sync keys recorded by the previous host.
 //! - Spawns a detached task that calls
 //!   `Vine::Client::Connection::ConnectToSideCar::Fn("cocoon-main",
 //!   "http://127.0.0.1:<CocoongRPCPort>")`, letting the Vine client own the
@@ -75,6 +81,13 @@ pub(crate) async fn Fn(
 	// registry is bookkeeping only and does not deliver events.
 	crate::Environment::MountainEnvironment::SubscriptionProvider::ClearAll::Fn(
 	);
+
+	// A fresh extension host has not watched any shared extension storage and
+	// has not registered any sync keys yet: drop the previous session's entries
+	// so stale ids cannot over-notify or leak into sync payloads.
+	crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
+
+	crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
 
 	dev_log!(
 		"cocoon",
