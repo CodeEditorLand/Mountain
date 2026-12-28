@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `EditorState::default()` must be valid outside a Tokio runtime: every
 	// registry handle starts with an empty snapshot and every counter handle
 	// starts at 1, spawning nothing until an async write.

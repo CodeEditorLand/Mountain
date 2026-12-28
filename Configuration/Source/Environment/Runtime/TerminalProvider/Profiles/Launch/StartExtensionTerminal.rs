@@ -15,6 +15,7 @@ pub(crate) async fn Fn(
 
 	TerminalID:u64,
 ) {
+
 	if let Err(Error) = {
 		#[cfg(feature = "ReactorProviders")]
 		{
@@ -37,8 +38,11 @@ pub(crate) async fn Fn(
 			Provider
 				.SendRequestToSideCar(
 					"cocoon-main".to_string(),
+
 					"$startExtensionTerminal".to_string(),
+
 					json!([TerminalID]),
+
 					5000,
 				)
 				.await
@@ -46,8 +50,11 @@ pub(crate) async fn Fn(
 	} {
 		dev_log!(
 			"terminal",
+
 			"warn: [TerminalProvider] $startExtensionTerminal failed ID={}: {}",
+
 			TerminalID,
+
 			Error
 		);
 	}
@@ -59,6 +66,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -68,8 +76,11 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -77,14 +88,18 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

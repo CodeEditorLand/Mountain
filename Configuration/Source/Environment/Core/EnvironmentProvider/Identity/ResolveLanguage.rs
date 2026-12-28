@@ -7,6 +7,7 @@
 /// `Common::Localization::ResolveLanguage` owner normalizes every candidate and
 /// defaults to `en`. Environment reads go through `Hosted::Environment::Read`.
 pub fn Fn(Configured:Option<&str>) -> String {
+
 	let Cli = crate::CLI::LaunchOverrides::Get().Locale.clone();
 
 	let Chosen = Cli
@@ -18,9 +19,13 @@ pub fn Fn(Configured:Option<&str>) -> String {
 		VSCODE_NLS_CONFIG:Hosted::Environment::Read::String(
 			"VSCODE_NLS_CONFIG",
 		),
+
 		VSLANG:Hosted::Environment::Read::String("VSLANG"),
+
 		LC_ALL:Hosted::Environment::Read::String("LC_ALL"),
+
 		LC_MESSAGES:Hosted::Environment::Read::String("LC_MESSAGES"),
+
 		LANG:Hosted::Environment::Read::String("LANG"),
 	};
 
@@ -40,13 +45,18 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::Manager;
+
 use url::Url;
 
 use super::super::{
 	super::{MountainEnvironment, SubscriptionProvider},
 	NormalizeLanguage,
 };
+
 use crate::Environment::Terminal;

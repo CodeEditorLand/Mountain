@@ -260,10 +260,15 @@ pub mod Accounting {
 
 			Self::Push(
 				&mut State,
+
 				Domain,
+
 				Command,
+
 				Kind::Request,
+
 				Reason,
+
 				Detail,
 			);
 
@@ -296,10 +301,15 @@ pub mod Accounting {
 
 			Self::Push(
 				&mut State,
+
 				Domain,
+
 				Command,
+
 				Kind::Notification,
+
 				Reason,
+
 				Detail,
 			);
 
@@ -401,14 +411,23 @@ pub mod Classify {
 	/// Logger methods that emit an event instead of answering a query.
 	pub const LOGGER_EVENT_METHODS:&[&str] = &[
 		"log",
+
 		"info",
+
 		"debug",
+
 		"trace",
+
 		"warn",
+
 		"error",
+
 		"critical",
+
 		"flush",
+
 		"onDidChangeLogLevel",
+
 		"logLevelChanged",
 	];
 
@@ -416,6 +435,7 @@ pub mod Classify {
 	pub fn Split(Command:&str) -> (&str, &str) {
 		let Namespace = match Command
 			.find(|Character| Character == ':' || Character == '.')
+
 		{
 			Some(Index) => &Command[..Index],
 
@@ -424,6 +444,7 @@ pub mod Classify {
 
 		(
 			Namespace,
+
 			match Command
 				.rfind(|Character| Character == ':' || Character == '.')
 			{
@@ -454,18 +475,27 @@ pub mod Classify {
 			}
 
 			if (Namespace == "logger" || Namespace == "log")
+
 				&& LOGGER_EVENT_METHODS.contains(&Method)
+
 			{
 				return true;
 			}
 
 			Method.starts_with("onDid")
+
 				|| Method.starts_with("$on")
+
 				|| Method.starts_with("notify")
+
 				|| Method.starts_with("emit")
+
 				|| Method.starts_with("fire")
+
 				|| Method.ends_with("Changed")
+
 				|| Method.ends_with("Event")
+
 				|| Method.ends_with("Notification")
 		}
 	}
@@ -476,6 +506,7 @@ pub mod Classify {
 #[cfg(feature = "ReactorBestEffort")]
 pub mod Failure {
 	use serde_json::Value;
+
 	use Store::Foundation::Discard::{self, Reason::Struct as Reason};
 
 	use super::Accounting;
@@ -495,6 +526,7 @@ pub mod Failure {
 			VineError::ClientNotConnected(_) => "CocoonDisconnected",
 
 			VineError::ConnectionFailed { .. }
+
 			| VineError::ConnectionLost(_) => "CocoonConnectionLost",
 
 			VineError::RequestCanceled { .. } => "CocoonRequestCanceled",
@@ -531,15 +563,22 @@ pub mod Failure {
 
 		crate::dev_log!(
 			"ipc",
+
 			"warn: IPC forward to Cocoon failed: reason='{}' domain='{}' \
 			 command='{}' detail='{}' gap_total={} gap_retained={} \
 			 gaps_evicted={}",
 			ReasonCode,
+
 			Domain,
+
 			Command,
+
 			Detail,
+
 			Snapshot.metrics.total(),
+
 			Snapshot.last_gaps.len(),
+
 			Snapshot.gaps_evicted
 		);
 
@@ -548,11 +587,17 @@ pub mod Failure {
 			 command='{}' route='cocoon-main' kind=request detail='{}' \
 			 gap_total={} gap_retained={} gaps_evicted={}",
 			ReasonCode,
+
 			Domain,
+
 			Command,
+
 			Detail,
+
 			Snapshot.metrics.total(),
+
 			Snapshot.last_gaps.len(),
+
 			Snapshot.gaps_evicted
 		))
 	}
@@ -573,15 +618,22 @@ pub mod Failure {
 
 		crate::dev_log!(
 			"ipc",
+
 			"warn: IPC forward notification degraded: reason='{}' domain='{}' \
 			 command='{}' detail='{}' gap_total={} gap_retained={} \
 			 gaps_evicted={}",
 			ReasonCode,
+
 			Domain,
+
 			Command,
+
 			Detail,
+
 			Snapshot.metrics.total(),
+
 			Snapshot.last_gaps.len(),
+
 			Snapshot.gaps_evicted
 		);
 
@@ -629,18 +681,19 @@ pub mod Forward {
 			if let Some(Detail) =
 				Hosted::Execution::Recovery::Outcome::Failure_Detail(
 					&Submitted,
+
 					"notification not accepted by proactor",
 				) {
 				let ReasonCode = match Submitted.kind() {
-					::Reactor::BestEffort::OutcomeKind::Degraded => {
+					::Hosted::Execution::BestEffort::OutcomeKind::Degraded => {
 						"CocoonNotificationDegraded"
 					},
 
-					::Reactor::BestEffort::OutcomeKind::Dropped => {
+					::Hosted::Execution::BestEffort::OutcomeKind::Dropped => {
 						"CocoonNotificationDropped"
 					},
 
-					::Reactor::BestEffort::OutcomeKind::Skipped => {
+					::Hosted::Execution::BestEffort::OutcomeKind::Skipped => {
 						"CocoonNotificationSkipped"
 					},
 
@@ -653,9 +706,11 @@ pub mod Forward {
 			} else {
 				crate::dev_log!(
 					"ipc",
+
 					"{}: notification {} accepted by the Cocoon \
 					 best-effort proactor",
 					Domain,
+
 					Command
 				);
 
@@ -666,8 +721,11 @@ pub mod Forward {
 		) {
 			match crate::Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
+
 				Command.to_string(),
+
 				Payload,
+
 				10_000,
 			)
 			.await
@@ -679,8 +737,11 @@ pub mod Forward {
 
 					Failure::RequestFailed(
 						Domain,
+
 						Command,
+
 						Failure::ReasonOf(&Error),
+
 						&Detail,
 					)
 				},
@@ -688,16 +749,21 @@ pub mod Forward {
 		} else {
 			crate::dev_log!(
 				"ipc",
+
 				"{}: Cocoon disconnected - returning structured error for \
 				 request {}",
 				Domain,
+
 				Command
 			);
 
 			Failure::RequestFailed(
 				Domain,
+
 				Command,
+
 				"CocoonDisconnected",
+
 				"Cocoon sidecar 'cocoon-main' is not connected",
 			)
 		}
@@ -711,6 +777,7 @@ pub mod Deferred {
 	use std::fmt::Debug;
 
 	use serde_json::Value;
+
 	use Store::Foundation::Discard::{self, Reason::Struct as Reason};
 
 	/// Build the outcome for a deferred command Cocoon rejected.
@@ -733,20 +800,27 @@ pub mod Deferred {
 		if Flags.is_notification() {
 			Gaps.record(
 				Command,
+
 				::Reactor::Coverage::Decision::Delegate,
+
 				"CocoonDeferredNotificationDegraded",
 			);
 
 			crate::dev_log!(
 				"ipc",
+
 				"warn: [NodeDeferred] notification {} deferred but Cocoon \
 				 rejected: {:?} (reason=CocoonDeferredNotificationDegraded, \
 				 route=NodeDeferred, tier={}, flags=0x{:X}, gap_total={}) - \
 				 returning degraded ack",
 				Command,
+
 				Error,
+
 				Tier,
+
 				Flags.bits(),
+
 				Gaps.total()
 			);
 
@@ -754,7 +828,9 @@ pub mod Deferred {
 		} else {
 			Gaps.record(
 				Command,
+
 				::Reactor::Coverage::Decision::Delegate,
+
 				"CocoonDeferredRejected",
 			);
 
@@ -764,14 +840,20 @@ pub mod Deferred {
 
 			crate::dev_log!(
 				"ipc",
+
 				"warn: [NodeDeferred] request {} deferred but Cocoon rejected: \
 				 {:?} (reason=CocoonDeferredRejected, route=NodeDeferred, \
 				 tier={}, flags=0x{:X}, gap_total={}, gap_count={})",
 				Command,
+
 				Error,
+
 				Tier,
+
 				Flags.bits(),
+
 				GapTotal,
+
 				GapCount
 			);
 
@@ -780,10 +862,15 @@ pub mod Deferred {
 				 method='{}' route='NodeDeferred' tier='{}' flags=0x{:X} \
 				 gap_total={} gap_count={} error={:?}",
 				Command,
+
 				Tier,
+
 				Flags.bits(),
+
 				GapTotal,
+
 				GapCount,
+
 				Error
 			))
 		}
@@ -795,6 +882,7 @@ mod Test {
 	use serde_json::{Value, json};
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities;
+
 	use super::{Accounting, Classify, Failure, Forward};
 
 	#[test]
@@ -826,8 +914,11 @@ mod Test {
 
 		let Outcome = Failure::RequestFailed(
 			"file",
+
 			"file:readFile",
+
 			"CocoonRequestTimeout",
+
 			"request timed out after 10000ms",
 		);
 
@@ -863,10 +954,14 @@ mod Test {
 		assert_eq!(
 			Failure::NotificationDegraded(
 				"telemetry",
+
 				"telemetry:log",
+
 				"CocoonNotificationDegraded",
+
 				"no Tokio runtime; notification not scheduled",
 			),
+
 			Ok(Value::Null)
 		);
 
@@ -897,8 +992,11 @@ mod Test {
 		for Index in 0..Recorded {
 			Recorder.RecordRequestFailure(
 				"test",
+
 				&format!("test:request{}", Index),
+
 				"CocoonRPCError",
+
 				&Long,
 			);
 		}
@@ -917,6 +1015,7 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps[Accounting::GAP_CAPACITY - 1].command,
+
 			format!("test:request{}", Recorded - 1)
 		);
 
@@ -936,8 +1035,11 @@ mod Test {
 
 		Recorder.RecordNotificationDegraded(
 			"test",
+
 			"telemetry:log",
+
 			"CocoonNotificationDegraded",
+
 			"no Tokio runtime",
 		);
 
@@ -953,11 +1055,13 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps.last().map(|Gap| Gap.kind),
+
 			Some(Accounting::Kind::Notification)
 		);
 
 		assert_eq!(
 			Snapshot.last_gaps.last().map(|Gap| Gap.sequence),
+
 			Some((Recorded + 1) as u64)
 		);
 	}
@@ -974,11 +1078,13 @@ mod Test {
 
 				TimeoutMilliseconds:10_000,
 			}),
+
 			"CocoonRequestTimeout"
 		);
 
 		assert_eq!(
 			Failure::ReasonOf(&VineError::RPCError("boom".to_string())),
+
 			"CocoonRPCError"
 		);
 
@@ -986,6 +1092,7 @@ mod Test {
 			Failure::ReasonOf(&VineError::ClientNotConnected(
 				"cocoon-main".to_string()
 			)),
+
 			"CocoonDisconnected"
 		);
 	}
@@ -1021,6 +1128,7 @@ mod Test {
 	async fn notification_forward_returns_typed_ack() {
 		assert_eq!(
 			Forward::Send("telemetry", "telemetry:log", json!([{}])).await,
+
 			Ok(Value::Null)
 		);
 	}
@@ -1029,6 +1137,7 @@ mod Test {
 #[cfg(all(test, not(feature = "ReactorBestEffort")))]
 mod Test {
 	use serde_json::Value;
+
 	use Store::Foundation::Discard::{self, Reason::Struct as Reason};
 
 	use crate::{IPC::WindServiceHandlers::Shared::Utilities, dev_log};
@@ -1058,7 +1167,9 @@ mod DeferredTest {
 
 		let Outcome = Deferred::Rejected(
 			"cocoonforward:requestRejected",
+
 			"NodeDeferred",
+
 			&Error,
 		);
 
@@ -1083,9 +1194,12 @@ mod DeferredTest {
 		assert_eq!(
 			Deferred::Rejected(
 				"cocoonforward:onDidRejected",
+
 				"NodeDeferred",
+
 				&"Cocoon rejected the notification".to_string(),
 			),
+
 			Ok(Value::Null)
 		);
 

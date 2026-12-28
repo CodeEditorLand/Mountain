@@ -25,6 +25,7 @@ use super::{Engine, Languages, Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as Markdown.
 pub fn Fn(Source:&str, Sink:&mut Sink) {
+
 	let mut Lines:Vec<(usize, usize, usize)> = Vec::new();
 
 	let mut Offset = 0usize;
@@ -68,7 +69,9 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 				if IsClosingFence(
 					&ProbeLine[ProbeIndent..],
+
 					FenceChar,
+
 					FenceLen,
 				) {
 					CloseIndex = Some(Probe);
@@ -114,12 +117,14 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 				if CloseIndent > 0 {
 					Sink.PushScope(
 						Scope::Default,
+
 						&Source[CloseStart..CloseStart + CloseIndent],
 					);
 				}
 
 				Sink.PushScope(
 					Scope::Keyword,
+
 					&Source[CloseStart + CloseIndent..CloseEnd],
 				);
 
@@ -201,6 +206,7 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 /// Emits the line terminator (if any) as default text.
 fn PushNewline(Source:&str, Sink:&mut Sink, ContentEnd:usize, FullEnd:usize) {
+
 	if FullEnd > ContentEnd {
 		Sink.PushScope(Scope::Default, &Source[ContentEnd..FullEnd]);
 	}
@@ -208,6 +214,7 @@ fn PushNewline(Source:&str, Sink:&mut Sink, ContentEnd:usize, FullEnd:usize) {
 
 /// Number of leading space/tab bytes in a line.
 fn LeadingIndentLen(Line:&str) -> usize {
+
 	Line.as_bytes()
 		.iter()
 		.take_while(|Byte| matches!(**Byte, b' ' | b'\t'))
@@ -216,6 +223,7 @@ fn LeadingIndentLen(Line:&str) -> usize {
 
 /// Detects an opening code fence: returns `(fence char, fence length, info)`.
 fn FenceStart(Trimmed:&str) -> Option<(u8, usize, &str)> {
+
 	let Bytes = Trimmed.as_bytes();
 
 	let First = *Bytes.first()?;
@@ -240,6 +248,7 @@ fn FenceStart(Trimmed:&str) -> Option<(u8, usize, &str)> {
 /// Whether `Trimmed` closes a fence of at least `Len` `Char` characters and
 /// nothing else but whitespace.
 fn IsClosingFence(Trimmed:&str, Char:u8, Len:usize) -> bool {
+
 	let Bytes = Trimmed.as_bytes();
 
 	let mut Count = 0usize;
@@ -254,6 +263,7 @@ fn IsClosingFence(Trimmed:&str, Char:u8, Len:usize) -> bool {
 
 /// Language of a fence info string (first whitespace-separated token).
 fn LanguageOfInfo(Info:&str) -> Option<Languages::Language> {
+
 	let Token = Info.split_whitespace().next()?;
 
 	if Token.is_empty() {
@@ -265,6 +275,7 @@ fn LanguageOfInfo(Info:&str) -> Option<Languages::Language> {
 
 /// Length of an ATX heading prefix (`#`..`######` followed by space/tab/EOL).
 fn HeadingPrefix(Trimmed:&str) -> Option<usize> {
+
 	let Bytes = Trimmed.as_bytes();
 
 	let mut Count = 0usize;
@@ -289,6 +300,7 @@ fn HeadingPrefix(Trimmed:&str) -> Option<usize> {
 /// Whether `Trimmed` is a thematic break: three or more `-`, `*` or `_` with
 /// optional spaces/tabs between.
 fn IsThematicBreak(Trimmed:&str) -> bool {
+
 	let mut Marker:Option<u8> = None;
 
 	let mut Count = 0usize;
@@ -319,6 +331,7 @@ fn IsThematicBreak(Trimmed:&str) -> bool {
 /// Length of a list marker at the start of `Trimmed` (`- `, `* `, `+ `, `1. `,
 /// `1) `), including the trailing space.
 fn ListMarkerLen(Trimmed:&str) -> Option<usize> {
+
 	let Bytes = Trimmed.as_bytes();
 
 	let First = *Bytes.first()?;
@@ -335,17 +348,23 @@ fn ListMarkerLen(Trimmed:&str) -> Option<usize> {
 		let mut Cursor = 0usize;
 
 		while Cursor < Bytes.len()
+
 			&& Cursor < 9
 			&& Bytes[Cursor].is_ascii_digit()
+
 		{
 			Cursor += 1;
 		}
 
 		if Cursor < Bytes.len()
+
 			&& (Bytes[Cursor] == b'.' || Bytes[Cursor] == b')')
+
 		{
 			if Cursor + 1 < Bytes.len()
+
 				&& matches!(Bytes[Cursor + 1], b' ' | b'\t')
+
 			{
 				return Some(Cursor + 2);
 			}
@@ -357,6 +376,7 @@ fn ListMarkerLen(Trimmed:&str) -> Option<usize> {
 
 /// Lexes inline Markdown from `Cursor` to `End` (both char boundaries).
 fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
+
 	let Bytes = Source.as_bytes();
 
 	while Cursor < End {
@@ -368,9 +388,11 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 
 				if let Some(CloseStart) =
 					FindBacktickRun(Source, Cursor + RunLen, End, RunLen)
+
 				{
 					Sink.PushScope(
 						Scope::CodeSpan,
+
 						&Source[Cursor..CloseStart + RunLen],
 					);
 
@@ -378,6 +400,7 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 				} else {
 					Sink.PushScope(
 						Scope::Default,
+
 						&Source[Cursor..Cursor + RunLen],
 					);
 
@@ -395,13 +418,17 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 				if Double && AtWordBoundary {
 					if let Some(Close) = FindDelimiter(
 						Source,
+
 						Cursor + 2,
+
 						End,
+
 						if Byte == b'*' { "**" } else { "__" },
 					) {
 						if Close > Cursor + 2 {
 							Sink.PushScope(
 								Scope::Bold,
+
 								&Source[Cursor..Close + 2],
 							);
 
@@ -418,17 +445,23 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 					&& !Double
 					&& NextByte
 						.is_some_and(|Next| !Scan::IsWhitespaceByte(Next))
+
 				{
 					if let Some(Close) = FindSingleDelimiter(
 						Source,
+
 						Cursor + 1,
+
 						End,
+
 						Byte,
+
 						Byte == b'_',
 					) {
 						if Close > Cursor + 1 {
 							Sink.PushScope(
 								Scope::Italic,
+
 								&Source[Cursor..Close + 1],
 							);
 
@@ -447,10 +480,12 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 			b'~' if Cursor + 1 < End && Bytes[Cursor + 1] == b'~' => {
 				if let Some(Close) =
 					FindDelimiter(Source, Cursor + 2, End, "~~")
+
 				{
 					if Close > Cursor + 2 {
 						Sink.PushScope(
 							Scope::Strikethrough,
+
 							&Source[Cursor..Close + 2],
 						);
 
@@ -467,33 +502,39 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 
 			b'[' => {
 				if let Some((LabelEnd, DestEnd)) = LinkEnd(Source, Cursor, End)
+
 				{
 					Sink.PushScope(
 						Scope::Punctuation,
+
 						&Source[Cursor..Cursor + 1],
 					);
 
 					if LabelEnd > Cursor + 1 {
 						Sink.PushScope(
 							Scope::Link,
+
 							&Source[Cursor + 1..LabelEnd],
 						);
 					}
 
 					Sink.PushScope(
 						Scope::Punctuation,
+
 						&Source[LabelEnd..LabelEnd + 2],
 					);
 
 					if DestEnd > LabelEnd + 3 {
 						Sink.PushScope(
 							Scope::Link,
+
 							&Source[LabelEnd + 2..DestEnd - 1],
 						);
 					}
 
 					Sink.PushScope(
 						Scope::Punctuation,
+
 						&Source[DestEnd - 1..DestEnd],
 					);
 
@@ -510,12 +551,16 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 			b'<' => {
 				if let Some(Close) =
 					Source[Cursor..End].find('>').map(|Offset| Cursor + Offset)
+
 				{
 					let Inner = &Source[Cursor + 1..Close];
 
 					if Inner.starts_with("http://")
+
 						|| Inner.starts_with("https://")
+
 						|| Inner.starts_with("mailto:")
+
 					{
 						Sink.PushScope(Scope::Link, &Source[Cursor..Close + 1]);
 
@@ -544,6 +589,7 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 				while Next < End {
 					if matches!(
 						Bytes[Next],
+
 						b'`' | b'*' | b'_' | b'~' | b'[' | b'<' | b'\\'
 					) {
 						break;
@@ -562,6 +608,7 @@ fn LexInline(Source:&str, mut Cursor:usize, End:usize, Sink:&mut Sink) {
 
 /// Length of the run of `Byte` starting at `Start`.
 fn RunLength(Source:&str, Start:usize, End:usize, Byte:u8) -> usize {
+
 	let Bytes = Source.as_bytes();
 
 	let mut Pos = Start;
@@ -583,6 +630,7 @@ fn FindBacktickRun(
 
 	RunLen:usize,
 ) -> Option<usize> {
+
 	let Bytes = Source.as_bytes();
 
 	let mut Pos = From;
@@ -614,6 +662,7 @@ fn FindDelimiter(
 
 	Needle:&str,
 ) -> Option<usize> {
+
 	Source.get(From..End)?.find(Needle).map(|Offset| From + Offset)
 }
 
@@ -631,6 +680,7 @@ fn FindSingleDelimiter(
 
 	RequireBoundaryAfter:bool,
 ) -> Option<usize> {
+
 	let Bytes = Source.as_bytes();
 
 	let mut Pos = From;
@@ -641,6 +691,7 @@ fn FindSingleDelimiter(
 				|| Bytes
 					.get(Pos + 1)
 					.is_none_or(|Next| !Next.is_ascii_alphanumeric())
+
 			{
 				return Some(Pos);
 			}
@@ -655,6 +706,7 @@ fn FindSingleDelimiter(
 /// Parses `[label](url)` starting at `Open` (the `[`); returns
 /// `(index of ']', index just past ')')` when both delimiters are on the line.
 fn LinkEnd(Source:&str, Open:usize, End:usize) -> Option<(usize, usize)> {
+
 	let Bytes = Source.as_bytes();
 
 	let mut Cursor = Open + 1;

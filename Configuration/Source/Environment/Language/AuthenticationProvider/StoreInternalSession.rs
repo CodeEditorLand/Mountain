@@ -9,6 +9,7 @@ pub(crate) async fn Fn(
 
 	Session:&Authentication::DTO::Session::AuthenticationSession::Struct,
 ) -> Result<Value, Error_Common::Enum> {
+
 	let Serialized = SerializeSession::Fn(Session)?;
 
 	crate::MainThreadWrite!(
@@ -18,6 +19,7 @@ pub(crate) async fn Fn(
 			.MainThread
 			.Services
 			.AuthenticationSessions,
+
 		Insert(SessionKey::Fn(ProviderID, &Session.ID), Serialized.clone())
 	);
 

@@ -35,6 +35,7 @@ pub mod AddDependency;
 /// Live descriptor of one registered service.
 #[derive(Debug, Clone, Serialize)]
 pub struct Struct {
+
 	/// Registered service name; also the registry key.
 	pub Name:String,
 

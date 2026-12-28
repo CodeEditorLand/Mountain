@@ -7,10 +7,12 @@
 /// symlinks and Windows verbatim prefixes cannot escape the cache; a lexical
 /// prefix check is the fallback when the cache or target does not exist yet.
 pub fn Fn(Path:&Path) -> bool {
+
 	let Directory = super::Cache_Directory::Fn();
 
 	match (
 		Hosted::File::Canonical::Resolve(Path),
+
 		Hosted::File::Canonical::Resolve(&Directory),
 	) {
 		(Ok(Resolved), Ok(Root)) => Resolved.starts_with(Root),

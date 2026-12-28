@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Identifiers: Identifiers
 
 impl Struct {
+
 	/// Returns every active terminal identifier in ascending id order.
 	///
 	/// Synchronous in both modes: default mode scans the locked map; reactor
@@ -33,6 +34,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

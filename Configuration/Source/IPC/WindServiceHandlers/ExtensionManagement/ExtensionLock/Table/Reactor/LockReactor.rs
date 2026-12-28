@@ -3,12 +3,14 @@
 use std::collections::VecDeque;
 
 use ::Reactor::Actor::{Outbox, Reactor as ReactorActor};
+
 use tokio::sync::oneshot;
 
 use super::Command::{Command, Grant};
 
 /// One queued lock request owned by the extension reactor.
 struct Waiter {
+
 	/// Request id supplied to `acquire`.
 	RequestID:String,
 
@@ -21,6 +23,7 @@ struct Waiter {
 
 /// Sole owner of one extension id's lock state.
 pub struct LockReactor {
+
 	/// Extension id this actor owns.
 	ExtensionID:String,
 
@@ -35,6 +38,7 @@ pub struct LockReactor {
 }
 
 impl LockReactor {
+
 	/// Creates an idle lock reactor for `ExtensionID`.
 	pub fn New(ExtensionID:String) -> Self {
 		Self {
@@ -151,6 +155,7 @@ impl LockReactor {
 }
 
 impl ReactorActor for LockReactor {
+
 	type Command = Command;
 
 	type Event = ();

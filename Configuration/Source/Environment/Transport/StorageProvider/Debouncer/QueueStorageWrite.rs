@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	Map:Arc<BBTreeMap<String, Value>>,
 ) {
+
 	let PathOption = if IsGlobalScope {
 		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
 	} else {
@@ -24,6 +25,7 @@ pub(crate) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

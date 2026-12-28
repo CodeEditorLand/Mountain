@@ -59,8 +59,10 @@ use super::{Data, Matcher, Problem, Severity};
 
 /// Streaming per-run problem-matcher engine.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	Matchers:Vec<Matcher::Struct>,
 
 	States:Vec<State>,
@@ -74,6 +76,7 @@ struct Struct
 
 #[derive(Clone, Default)]
 struct State {
+
 	Active:bool,
 
 	Next:usize,
@@ -84,6 +87,7 @@ struct State {
 }
 
 impl Struct {
+
 	/// Builds an engine over the resolved matchers.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn New(
 		Matchers:Vec<Matcher::Struct>,
@@ -205,10 +209,12 @@ impl Struct {
 
 					if let Some(Problem) = BuildProblem(
 						Matcher,
+
 						Pattern.FileOnly
 							|| (Captured.Location.is_none()
 								&& Captured.Line.is_none()
 								&& Captured.File.is_some()),
+
 						&Captured,
 					) {
 						Emitted.push(Problem);
@@ -237,6 +243,7 @@ impl Struct {
 
 						if let Some(Problem) =
 							BuildProblem(Matcher, FileOnly, &Captured)
+
 						{
 							Emitted.push(Problem);
 						}
@@ -395,6 +402,7 @@ fn BuildProblem(
 
 	Data:&Data::Struct,
 ) -> Option<Problem::Struct> {
+
 	let File = Data
 		.File
 		.as_deref()
@@ -424,8 +432,11 @@ fn BuildProblem(
 			(Some(StartColumn), Some(EndColumn)) => {
 				(
 					StartLine,
+
 					StartColumn,
+
 					EndLine.unwrap_or(StartLine),
+
 					EndColumn,
 				)
 			},
@@ -467,12 +478,14 @@ fn BuildProblem(
 
 /// Parses a numeric capture into a `u32`, or returns `None`.
 fn NumberOf(Text:Option<&str>) -> Option<u32> {
+
 	Text?.trim().parse::<u32>().ok()
 }
 
 /// Parses VS Code's composite location text (`line`, `line,column` or
 /// `line,column,endLine,endColumn`).
 fn ParseLocation(Text:&str) -> Option<(u32, u32, u32, u32)> {
+
 	let Parts:Vec<&str> = Text.trim().split(',').collect();
 
 	if Parts.is_empty() || Parts.len() > 4 {
@@ -490,8 +503,11 @@ fn ParseLocation(Text:&str) -> Option<(u32, u32, u32, u32)> {
 	if Parts.len() > 3 {
 		Some((
 			StartLine,
+
 			StartColumn,
+
 			Parts[2].trim().parse::<u32>().ok()?,
+
 			Parts[3].trim().parse::<u32>().ok()?,
 		))
 	} else {

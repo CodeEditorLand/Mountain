@@ -3,6 +3,7 @@
 /// survives compilation while expression-position call sites stay valid.
 #[macro_export]
 macro_rules! dev_log {
+
 	($Tag:expr, $($Argument:tt)*) => {
 		()
 	};

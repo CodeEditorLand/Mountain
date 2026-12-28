@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
 	Value_:&Value,
 ) -> Vec<String> {
+
 	let mut Schemes:Vec<String> = Vec::new();
 
 	let mut Push = |Raw:&str| {

@@ -2,12 +2,15 @@
 
 /// Reads the platform machine identifier, returning `None` when unavailable.
 pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
+
 -> Option<String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		match crate::ProcessManagement::HiddenCommand::Std("ioreg")
 			.args(["-rd1", "-c", "IOPlatformExpertDevice"])
 			.output()
+
 		{
 			Ok(Out) => {
 				let S = String::from_utf8_lossy(&Out.stdout);
@@ -73,16 +76,21 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 		match crate::ProcessManagement::HiddenCommand::Std("reg")
 			.args([
 				"query",
+
 				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+
 				"/v",
+
 				"MachineGuid",
 			])
 			.output()
+
 		{
 			Ok(Out) => {
 				match String::from_utf8_lossy(&Out.stdout)
 					.lines()
 					.find(|L| L.contains("MachineGuid"))
+
 				{
 					Some(Line) => {
 						match Line.split_whitespace().last() {

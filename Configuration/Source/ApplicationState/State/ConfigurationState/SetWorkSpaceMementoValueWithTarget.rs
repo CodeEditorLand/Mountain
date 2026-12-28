@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMementoValueWithTarget: SetWorkSpaceMementoValueWithTarget
 
 impl Struct {
+
 	/// Writes a workspace memento value and records `Target` metadata,
 	/// emitting the scoped change events with `External: false`.
 	pub async fn SetWorkSpaceMementoValueWithTarget(
@@ -14,9 +15,13 @@ impl Struct {
 	) {
 		self.SetMementoValue(
 			MementoScope::WorkSpace,
+
 			key,
+
 			value,
+
 			Some(target),
+
 			false,
 		)
 		.await;

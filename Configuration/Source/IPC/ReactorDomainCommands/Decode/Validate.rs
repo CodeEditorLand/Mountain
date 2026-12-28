@@ -78,6 +78,7 @@
 /// `ReactorCodecs::DescriptorCodec` table; `None` when the compiled tables do
 /// not know the wire.
 pub fn Codec_For(Wire:&str) -> Option<DescriptorCodec> {
+
 	DescriptorCodec::For(Wire)
 }
 
@@ -89,6 +90,7 @@ pub fn Codec_For(Wire:&str) -> Option<DescriptorCodec> {
 /// Returns the structured `CodecError` when a declared argument is missing or
 /// does not match its derived shape under decode-compatible rules.
 pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
+
 	let Some(Codec) = Codec_For(Wire) else {
 		return Ok(());
 	};
@@ -100,6 +102,7 @@ pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
 mod Test;
 
 use serde_json::Value;
+
 use Reactor::Codec::CodecError;
 
 use crate::IPC::ReactorCodecs::DescriptorCodec;

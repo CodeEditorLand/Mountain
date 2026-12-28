@@ -2,16 +2,23 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/ConfigurationProvider/Loading",
 		),
+
 		"Loading.rs",
+
 		&[
 			"GetMemoryConfiguration",
+
 			"Runtime::Layers",
+
 			"MergeSettingsTrees",
+
 			"EffectiveConfigurationForRead",
+
 			"LanguageIdentifiersFor",
 		],
 	);
@@ -20,11 +27,16 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue",
 		),
+
 		"UpdateValue.rs",
+
 		&[
 			"Target::Enum::Memory",
+
 			"MemoryConfiguration",
+
 			"Runtime::Update::Apply",
+
 			"super::Loading::Fn",
 		],
 	);
@@ -33,7 +45,9 @@ fn Fn() {
 		&Read(
 			"Configuration/Source/Environment/Workspace/ConfigurationProvider/InspectValue.rs",
 		),
+
 		"InspectValue.rs",
+
 		&["Runtime::Inspect", "Runtime::Layers"],
 	);
 
@@ -41,19 +55,27 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Workspace/ConfigurationProvider/Runtime",
 		),
+
 		"Runtime.rs",
+
 		&[
 			"MemoryValue",
+
 			"LanguageIdentifiers",
+
 			"LanguageValueFor",
+
 			"ForLanguage",
+
 			"SelectLanguage",
 		],
 	);
 
 	Contains_All(
 		&Read_Tree("Configuration/Source/Environment/Core/EnvironmentProvider"),
+
 		"EnvironmentProvider.rs",
+
 		&["EffectiveConfigurationForRead"],
 	);
 
@@ -61,7 +83,9 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
 		),
+
 		"DispatchMatch.rs",
+
 		&["\"mountain_get_configuration\"", "EffectiveConfigurationForRead"],
 	);
 }
@@ -69,6 +93,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

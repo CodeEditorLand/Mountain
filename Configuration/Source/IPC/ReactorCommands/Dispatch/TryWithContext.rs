@@ -32,6 +32,7 @@ pub async fn Fn(
 
 	Context:&super::super::ExecutionContext::Struct,
 ) -> Option<Result<Value, String>> {
+
 	let Descriptor = super::super::Descriptor::Find::Fn(Wire)?;
 
 	match Plan.resolve(Descriptor.capability) {
@@ -41,6 +42,7 @@ pub async fn Fn(
 					Some(
 						super::super::Runtime::Dispatch::Fn(
 							Command,
+
 							Context.clone(),
 						)
 						.await,
@@ -56,7 +58,9 @@ pub async fn Fn(
 		Some(Route::Unavailable) => {
 			Some(Err(format!(
 				"{}: capability {} unavailable in the current reactor plan",
+
 				Descriptor.wire,
+
 				Descriptor.capability.as_str()
 			)))
 		},
@@ -64,7 +68,9 @@ pub async fn Fn(
 		Some(Route::Degraded) => {
 			Some(Err(format!(
 				"{}: degraded fallback for capability {} is not registered",
+
 				Descriptor.wire,
+
 				Descriptor.capability.as_str()
 			)))
 		},
@@ -74,4 +80,5 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
+
 use Reactor::Capability::Route;

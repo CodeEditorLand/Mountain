@@ -3,7 +3,9 @@
 /// Runs `scutil --proxy` and returns its stdout.
 #[cfg(target_os = "macos")]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
+
 -> Result<String, String> {
+
 	let Output = crate::ProcessManagement::HiddenCommand::Std("scutil")
 		.arg("--proxy")
 		.output()
@@ -14,6 +16,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	if !Output.status.success() {
 		return Err(format!(
 			"nativeHost: scutil --proxy exited with {}",
+
 			Output.status
 		));
 	}

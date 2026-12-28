@@ -31,6 +31,7 @@ const NAMESPACE:&str = "mountain-script";
 /// One record row: the unit digest that produced `Output`.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(super) struct Entry {
+
 	pub(super) Unit:String,
 
 	pub(super) Output:String,
@@ -38,11 +39,13 @@ pub(super) struct Entry {
 
 /// The manager root inside the build script's target directory.
 pub(super) fn Root(Target:&Path) -> PathBuf {
+
 	Target.join("land-build-reactor")
 }
 
 /// The shared manager over `Root` with no record count, age or byte cap.
 fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
+
 	let Limits = Hosted::Cache::Limits {
 		Temp_Grace:std::time::Duration::from_secs(300),
 
@@ -57,18 +60,21 @@ fn Manager_For(Root:&Path) -> Hosted::Cache::Manager::Manager {
 
 	Hosted::Cache::Manager::Manager::New(
 		Root,
+
 		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
 	)
 }
 
 /// The manager key for one relative script path and unit digest.
 fn Key_Of(Rel:&str, Unit:&str) -> Result<Hosted::Cache::Key::Key, String> {
+
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Rel, FORMAT, Unit)
 }
 
 /// Read the manifest as a relative-path map; missing or malformed records are
 /// absent and every such unit re-transpiles.
 pub(super) fn Read(Root:&Path, Target:&Path) -> BTreeMap<String, Entry> {
+
 	let Manager = Manager_For(Root);
 
 	let mut Entries = BTreeMap::new();
@@ -79,12 +85,15 @@ pub(super) fn Read(Root:&Path, Target:&Path) -> BTreeMap<String, Entry> {
 		}
 
 		let Ok(Row) = serde_json::from_value::<Entry>(Envelope.Payload.clone())
+
 		else {
 			continue;
 		};
 
 		if !Hosted::Digest::Is_Canonical::Fn(&Row.Unit)
+
 			|| !Hosted::Digest::Is_Canonical::Fn(&Row.Output)
+
 			|| Row.Unit != Envelope.Source
 		{
 			continue;
@@ -108,6 +117,7 @@ pub(super) fn Write(
 
 	Entries:&BTreeMap<String, Entry>,
 ) -> std::io::Result<()> {
+
 	let Manager = Manager_For(Root);
 
 	for Envelope in Manager.Entries() {
@@ -121,8 +131,11 @@ pub(super) fn Write(
 
 		if let Ok(Key) = Hosted::Cache::Key::Key::Of(
 			&Envelope.Namespace,
+
 			&Envelope.Name,
+
 			&Envelope.Producer,
+
 			&Envelope.Source,
 		) {
 			let _ = Manager.Evict(&Key);
@@ -147,10 +160,15 @@ pub(super) fn Write(
 /// Map a manifest-relative source path to its output under `Target`, refusing
 /// anything that could escape `Target`.
 pub(super) fn Output_Path(Rel:&str, Target:&Path) -> Option<PathBuf> {
+
 	if Rel.is_empty()
+
 		|| Rel.starts_with('/')
+
 		|| Rel.contains('\\')
+
 		|| Rel.contains(':')
+
 	{
 		return None;
 	}

@@ -10,6 +10,7 @@
 //! - Constant only.
 
 impl Struct {
+
 	/// Certificate validity period for server certs (1 year)
 	pub(crate) const ServerValidityDays:i64 = 365;
 }

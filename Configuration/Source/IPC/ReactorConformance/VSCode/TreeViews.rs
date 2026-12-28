@@ -40,6 +40,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::TreeViews` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::TreeViews";
 
 	#[cfg(feature = "ReactorSurfaceState")]
@@ -51,6 +52,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::TreeViews::Registry";
@@ -62,10 +64,15 @@ pub fn Fn() -> Suite {
 		let TreeView = |Identifier:&str| -> TreeViewStateDTO {
 			TreeViewStateDTO::New(
 				Identifier.to_string(),
+
 				None,
+
 				Some("cocoon-main".to_string()),
+
 				false,
+
 				false,
+
 				false,
 			)
 			.expect("tree view DTO")
@@ -78,8 +85,11 @@ pub fn Fn() -> Suite {
 		// has no views, no rows and no entry for a missing view id.
 		Checks.push(Verify(
 			"empty-registry-has-no-views",
+
 			Registry,
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
@@ -103,28 +113,41 @@ pub fn Fn() -> Suite {
 		// has no resolve support.
 		Checks.push(Verify(
 			"register-proxy-views-with-options",
+
 			Registry,
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
 				Run(async {
 					let Explorer = TreeViewStateDTO::New(
 						"workbench.view.explorer".to_string(),
+
 						None,
+
 						Some("cocoon-main".to_string()),
+
 						true,
+
 						true,
+
 						false,
 					)
 					.expect("explorer DTO");
 
 					let Outline = TreeViewStateDTO::New(
 						"workbench.view.outline".to_string(),
+
 						None,
+
 						Some("cocoon-main".to_string()),
+
 						false,
+
 						false,
+
 						true,
 					)
 					.expect("outline DTO");
@@ -132,6 +155,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							Explorer,
 						)
 						.await;
@@ -139,6 +163,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.outline".to_string(),
+
 							Outline,
 						)
 						.await;
@@ -157,11 +182,13 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.ViewIdentifier,
+
 						"workbench.view.explorer"
 					);
 
 					assert_eq!(
 						Stored.SideCarIdentifier,
+
 						Some("cocoon-main".to_string())
 					);
 
@@ -193,6 +220,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Outline.SideCarIdentifier,
+
 						Some("cocoon-main".to_string())
 					);
 
@@ -209,12 +237,14 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("workbench.view.explorer")
 							.map(|View| View.ViewIdentifier.as_str()),
+
 						Some("workbench.view.explorer")
 					);
 
 					assert_eq!(
 						All.get("workbench.view.outline")
 							.map(|View| View.ViewIdentifier.as_str()),
+
 						Some("workbench.view.outline")
 					);
 
@@ -233,8 +263,11 @@ pub fn Fn() -> Suite {
 		// leaves the count unchanged.
 		Checks.push(Verify(
 			"duplicate-registration-replaces-existing-view",
+
 			Registry,
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
@@ -242,16 +275,22 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
 
 					let mut Replaced = TreeViewStateDTO::New(
 						"workbench.view.explorer".to_string(),
+
 						None,
+
 						Some("cocoon-main".to_string()),
+
 						true,
+
 						false,
+
 						false,
 					)
 					.expect("replacement DTO");
@@ -263,6 +302,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							Replaced,
 						)
 						.await;
@@ -275,6 +315,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.Title,
+
 						Some("Explorer (Reopened)".to_string())
 					);
 
@@ -298,8 +339,11 @@ pub fn Fn() -> Suite {
 		// untouched).
 		Checks.push(Verify(
 			"remove-view-keeps-siblings",
+
 			Registry,
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
@@ -307,6 +351,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
@@ -314,6 +359,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.outline".to_string(),
+
 							TreeView("workbench.view.outline"),
 						)
 						.await;
@@ -330,6 +376,7 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.outline")
 							.map(|View| View.ViewIdentifier),
+
 						Some("workbench.view.outline".to_string())
 					);
 
@@ -366,6 +413,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							Identifier.to_string(),
+
 							TreeView(Identifier),
 						)
 						.await;
@@ -388,6 +436,7 @@ pub fn Fn() -> Suite {
 				State
 					.AddOrUpdate(
 						"workbench.view.explorer".to_string(),
+
 						TreeView("workbench.view.explorer"),
 					)
 					.await;
@@ -398,6 +447,7 @@ pub fn Fn() -> Suite {
 					State
 						.Get("workbench.view.explorer")
 						.map(|View| View.ViewIdentifier),
+
 					Some("workbench.view.explorer".to_string())
 				);
 			});
@@ -412,8 +462,11 @@ pub fn Fn() -> Suite {
 		// sibling hidden.
 		Checks.push(Verify(
 			"set-visible-updates-existing-view-only",
+
 			"VSCode::TreeViews::Visibility",
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
@@ -421,6 +474,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
@@ -428,6 +482,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.outline".to_string(),
+
 							TreeView("workbench.view.outline"),
 						)
 						.await;
@@ -436,6 +491,7 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
+
 						Some(false)
 					);
 
@@ -443,6 +499,7 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.outline")
 							.map(|View| View.IsVisible),
+
 						Some(false)
 					);
 
@@ -452,6 +509,7 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
+
 						Some(true)
 					);
 
@@ -459,6 +517,7 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.outline")
 							.map(|View| View.IsVisible),
+
 						Some(false)
 					);
 
@@ -467,6 +526,7 @@ pub fn Fn() -> Suite {
 							.GetAll()
 							.get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
+
 						Some(true)
 					);
 
@@ -476,6 +536,7 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
+
 						Some(false)
 					);
 
@@ -497,8 +558,11 @@ pub fn Fn() -> Suite {
 		// through the registry unchanged.
 		Checks.push(Verify(
 			"text-fields-persist-through-registry",
+
 			Presentation,
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
@@ -531,11 +595,13 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Explorer.Description,
+
 						Some("Workspace".to_string())
 					);
 
 					assert_eq!(
 						Explorer.Message,
+
 						Some("No folder open".to_string())
 					);
 
@@ -544,6 +610,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							Explorer,
 						)
 						.await;
@@ -556,11 +623,13 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.Description,
+
 						Some("Workspace".to_string())
 					);
 
 					assert_eq!(
 						Stored.Message,
+
 						Some("No folder open".to_string())
 					);
 
@@ -578,8 +647,11 @@ pub fn Fn() -> Suite {
 		// runs the mutation and never creates a row.
 		Checks.push(Verify(
 			"update-refreshes-only-an-existing-view",
+
 			Presentation,
+
 			Family,
+
 			|| {
 				let State = TreeViewsState::default();
 
@@ -587,6 +659,7 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
+
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
@@ -595,9 +668,11 @@ pub fn Fn() -> Suite {
 						State
 							.Update(
 								"workbench.view.explorer",
+
 								|Identifier, View| {
 									assert_eq!(
 										Identifier,
+
 										"workbench.view.explorer"
 									);
 
@@ -617,11 +692,13 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Refreshed.Title,
+
 						Some("Explorer Updated".to_string())
 					);
 
 					assert_eq!(
 						Refreshed.Description,
+
 						Some("Folder".to_string())
 					);
 
@@ -640,6 +717,7 @@ pub fn Fn() -> Suite {
 							.Update("workbench.view.missing", move |_, View| {
 								UpdateRan.store(
 									true,
+
 									std::sync::atomic::Ordering::SeqCst,
 								);
 
@@ -665,11 +743,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::TreeViews",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::TreeViews::Registry/feature-off",
+
 				"VSCode::TreeViews::Registry",
+
 				Family,
+
 				"ReactorSurfaceState not compiled: no tree-view state reactor is available to exercise",
 			)],
 		)

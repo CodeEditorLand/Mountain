@@ -20,6 +20,7 @@ use super::{Fallback, Select};
 
 /// Returns the process-wide runtime availability report for this build.
 pub fn Fn() -> &'static super::Report::Report {
+
 	static CURRENT:LazyLock<super::Report::Report> = LazyLock::new(|| {
 		let Selection = Select::Fn();
 
@@ -27,7 +28,9 @@ pub fn Fn() -> &'static super::Report::Report {
 			Some(Profile) => {
 				let Report = super::Report::Build(
 					Profile,
+
 					Selection.Source,
+
 					Selection.Ambiguous,
 				);
 

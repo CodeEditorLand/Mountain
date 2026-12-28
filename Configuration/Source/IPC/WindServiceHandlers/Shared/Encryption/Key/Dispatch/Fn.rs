@@ -8,6 +8,7 @@
 /// callers can propagate the failure instead of encrypting with a predictable
 /// constant.
 pub fn Fn() -> Result<[u8; 32], String> {
+
 	super::super::State::DerivedKey::Static
 		.get_or_init(super::super::Derive::ComputeKey::Fn)
 		.ok_or_else(|| {

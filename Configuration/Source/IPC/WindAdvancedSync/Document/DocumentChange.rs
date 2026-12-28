@@ -1,6 +1,7 @@
 /// Document change
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// Identifier of this change.
 	pub change_id:String,
 
@@ -24,7 +25,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

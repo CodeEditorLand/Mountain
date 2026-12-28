@@ -40,15 +40,23 @@ pub(crate) async fn Fn(
 
 	context_dto:Value,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	super::super::super::Forward::Request::Fn(
 		Environment,
+
 		ProviderType::Enum::StructuralDiff,
+
 		&modified_uri,
+
 		vec![
 			json!({ "external": original_uri.to_string(), "$mid": 1 }),
+
 			original_version_dto,
+
 			json!({ "external": modified_uri.to_string(), "$mid": 1 }),
+
 			modified_version_dto,
+
 			context_dto,
 		],
 	)
@@ -59,5 +67,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use url::Url;

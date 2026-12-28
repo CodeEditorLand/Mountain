@@ -12,6 +12,7 @@
 
 /// Whether a `watch` channel filter matches `Channel`.
 pub(in super::super) fn Fn(Filter:&str, Channel:&str) -> bool {
+
 	if Filter.is_empty() || Filter == "*" {
 		return true;
 	}

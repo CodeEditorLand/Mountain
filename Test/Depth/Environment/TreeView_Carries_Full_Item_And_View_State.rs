@@ -2,11 +2,14 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read(
 			"../Common/Configuration/Source/Services/Surface/TreeView/DTO/Item.rs",
 		),
+
 		"Common TreeView Item.rs",
+
 		&["pub CheckboxState:Option<Value>"],
 	);
 
@@ -14,11 +17,16 @@ fn Fn() {
 		&Read(
 			"Configuration/Source/ApplicationState/DTO/Surface/TreeViewStateDTO.rs",
 		),
+
 		"TreeViewStateDTO.rs",
+
 		&[
 			"pub Title:Option<String>",
+
 			"pub Description:Option<String>",
+
 			"pub Message:Option<String>",
+
 			"pub Badge:Option<String>",
 		],
 	);
@@ -27,10 +35,14 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Environment/Interface/TreeViewProvider",
 		),
+
 		"StatePersistence.rs",
+
 		&[
 			"pub mod PersistTreeViewState",
+
 			"pub mod RestoreTreeViewState",
+
 			"TreeViewRestoreState",
 		],
 	);
@@ -39,6 +51,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

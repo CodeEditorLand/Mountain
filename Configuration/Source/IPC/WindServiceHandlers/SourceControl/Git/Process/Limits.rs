@@ -19,6 +19,7 @@ use std::time::Duration;
 /// Bounds applied by `GitProcessActor` and its handle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
+
 	/// Maximum number of concurrently running `git` invocations.
 	pub MaxInFlight:usize,
 
@@ -36,6 +37,7 @@ pub struct Limits {
 }
 
 impl Default for Limits {
+
 	fn default() -> Self {
 		Self {
 			MaxInFlight:8,

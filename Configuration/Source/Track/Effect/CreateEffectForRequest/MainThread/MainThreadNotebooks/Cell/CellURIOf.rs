@@ -11,10 +11,12 @@ pub(in super::super) fn Fn(
 
 	Index:usize,
 ) -> Value {
+
 	if let Some(URI) = Cell
 		.get("document")
 		.or_else(|| Cell.get("documentUri"))
 		.or_else(|| Cell.get("uri"))
+
 	{
 		if URI.is_object() && URI.get("scheme").is_some() {
 			return URI.clone();

@@ -29,6 +29,7 @@
 ///
 /// Never returns `Err`; an unknown operation id is a logged no-op.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let OperationID = M!(Arguments
 		.get(0)
 		.and_then(|V| V.as_str())
@@ -95,7 +96,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			None => {
 				dev_log!(
 					"git",
+
 					"[Git] cancel op={} pid=<unknown>",
+
 					OperationID
 				);
 			},
@@ -110,6 +113,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 /// Terminates one spawned git PID (SIGTERM on Unix, `taskkill /T /F` on
 /// Windows), ignoring kill-command failures like the legacy handler did.
 fn KillPID(PID:u32) {
+
 	#[cfg(unix)]
 	{
 		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
@@ -134,4 +138,5 @@ use serde_json::Value;
 
 #[cfg(not(feature = "ReactorGitProcess"))]
 use crate::IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID;
+
 use crate::dev_log;

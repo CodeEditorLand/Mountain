@@ -1,5 +1,6 @@
 /// Maps a JSON value to its VQL form the way JS `serialize` would encode it.
 pub fn Fn(JSON:&serde_json::Value) -> Value {
+
 	match JSON {
 		serde_json::Value::String(Text) => Value::String(Text.clone()),
 

@@ -13,5 +13,6 @@
 
 /// Returns whether `MethodName` is a terminal method.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Matches("Terminal", MethodName)
 }

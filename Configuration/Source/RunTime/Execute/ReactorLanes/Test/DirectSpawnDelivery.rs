@@ -18,6 +18,7 @@ use super::super::{Handle::Handle, Lane::Enum as Lane, Submit};
 
 #[tokio::test]
 async fn DirectSpawnReturnsTypedOutput() {
+
 	let Lanes = Handle::New([2, 2, 1]);
 
 	assert_eq!(
@@ -26,6 +27,7 @@ async fn DirectSpawnReturnsTypedOutput() {
 			.await
 			.await
 			.expect("directly spawned task completes"),
+
 		"effect-result"
 	);
 
@@ -42,11 +44,13 @@ async fn DirectSpawnReturnsTypedOutput() {
 
 #[tokio::test]
 async fn GlobalSubmitDeliversResult() {
+
 	assert_eq!(
 		Submit::Fn(Lane::Normal, async { 42_u32 })
 			.await
 			.await
 			.expect("global lane task completes"),
+
 		42
 	);
 
@@ -61,6 +65,7 @@ async fn GlobalSubmitDeliversResult() {
 
 #[tokio::test]
 async fn LaneRunsUpToCapacityConcurrently() {
+
 	let Lanes = Handle::New([1, 2, 1]);
 
 	let Gate = Arc::new(Semaphore::new(0));

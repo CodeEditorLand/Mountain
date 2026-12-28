@@ -15,6 +15,7 @@ pub(crate) async fn Fn(
 
 	feature_type:ProviderType::Enum,
 ) -> Result<Option<ProviderRegistrationDTO>, Error_Common::Enum> {
+
 	ReconcileLifecycle(Environment);
 
 	let mut Providers = Vec::new();
@@ -50,6 +51,7 @@ pub(crate) async fn Fn(
 
 			LanguageIDForPath(
 				&Environment.ApplicationState.Extension.ScannedExtensions,
+
 				&FilePath,
 			)
 		});
@@ -66,9 +68,11 @@ pub(crate) async fn Fn(
 		if Provider.MatchesSelector(document_uri.as_str(), &LanguageID) {
 			if let Some(Kind) =
 				Lifecycle::Types::Kind::Enum::FromProvider(feature_type)
+
 			{
 				Lifecycle::Registry::Lifecycle::EnsureProvider::Fn(
 					Provider.Handle,
+
 					Kind,
 				);
 			}
@@ -85,12 +89,17 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"extensions",
+
 			"warn: [ProviderLookup] No registered {:?} provider for language \
 			 '{}'; generated surface '{}' ({}, {})",
 			feature_type,
+
 			LanguageID,
+
 			Resolution.Surface,
+
 			Resolution.Provider,
+
 			Resolution.State
 		);
 
@@ -99,9 +108,13 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"warn: [ProviderLookup] No {:?} provider for language '{}' (uri={})",
+
 		feature_type,
+
 		LanguageID,
+
 		document_uri
 	);
 
@@ -114,6 +127,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use url::Url;
 
 use crate::{
@@ -124,6 +138,7 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::{
 	super::{
 		Native::Handle::Fn as Handle,

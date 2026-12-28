@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -53,6 +54,7 @@ fn Fn() {
 		// Missing path argument error parity: the handler says "Missing path".
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[]).await,
+
 			Some(Err("Missing path".to_string()))
 		);
 

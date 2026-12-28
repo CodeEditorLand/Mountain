@@ -2,6 +2,7 @@
 
 /// Returns the string entries of an array-valued field on one ignore entry.
 pub(crate) fn Fn(Entry:&Value, Field:&str) -> Vec<String> {
+
 	Entry
 		.get(Field)
 		.and_then(Value::as_array)

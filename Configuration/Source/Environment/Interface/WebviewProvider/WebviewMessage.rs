@@ -16,6 +16,7 @@
 /// payload, and an optional source identifier.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Unique identifier for this message.
 	pub MessageIdentifier:String,
 
@@ -30,4 +31,5 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;

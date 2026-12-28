@@ -17,11 +17,13 @@ use super::Unsupported;
 
 /// Builds the `Markers` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorDiagnostics")]
 	{
 		use std::collections::HashMap;
 
 		use url::Url;
+
 		use Common::StatusBar::DTO::Struct as StatusBarDTO;
 
 		use crate::{
@@ -31,6 +33,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "Markers";
@@ -83,12 +86,17 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Markers",
+
 			Family,
+
 			vec![
 				Verify(
 					"custom-document-add-and-upsert",
+
 					"Markers::AddOrUpdateCustomDocument",
+
 					Family,
+
 					|| {
 						let State = MarkerState::default();
 
@@ -98,6 +106,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateCustomDocument(
 									"alpha".to_string(),
+
 									Document("one"),
 								)
 								.await;
@@ -105,6 +114,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateCustomDocument(
 									"beta".to_string(),
+
 									Document("two"),
 								)
 								.await;
@@ -117,6 +127,7 @@ pub fn Fn() -> Suite {
 								Documents
 									.get("alpha")
 									.map(|Document| Document.ViewType.as_str()),
+
 								Some("one")
 							);
 
@@ -124,12 +135,14 @@ pub fn Fn() -> Suite {
 								Documents
 									.get("beta")
 									.map(|Document| Document.ViewType.as_str()),
+
 								Some("two")
 							);
 
 							State
 								.AddOrUpdateCustomDocument(
 									"alpha".to_string(),
+
 									Document("updated"),
 								)
 								.await;
@@ -139,6 +152,7 @@ pub fn Fn() -> Suite {
 									.GetCustomDocuments()
 									.get("alpha")
 									.map(|Document| Document.ViewType.clone()),
+
 								Some("updated".to_string())
 							);
 
@@ -146,10 +160,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"custom-document-removal",
+
 					"Markers::RemoveCustomDocument",
+
 					Family,
+
 					|| {
 						let State = MarkerState::default();
 
@@ -157,6 +175,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateCustomDocument(
 									"alpha".to_string(),
+
 									Document("one"),
 								)
 								.await;
@@ -164,6 +183,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateCustomDocument(
 									"beta".to_string(),
+
 									Document("two"),
 								)
 								.await;
@@ -184,10 +204,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"status-item-add-and-upsert",
+
 					"Markers::AddOrUpdateStatusBarItem",
+
 					Family,
+
 					|| {
 						let State = MarkerState::default();
 
@@ -197,6 +221,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateStatusBarItem(
 									"left".to_string(),
+
 									StatusItem("hello"),
 								)
 								.await;
@@ -204,6 +229,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateStatusBarItem(
 									"right".to_string(),
+
 									StatusItem("world"),
 								)
 								.await;
@@ -216,12 +242,14 @@ pub fn Fn() -> Suite {
 								Items
 									.get("left")
 									.map(|Item| Item.Text.as_str()),
+
 								Some("hello")
 							);
 
 							State
 								.AddOrUpdateStatusBarItem(
 									"left".to_string(),
+
 									StatusItem("updated"),
 								)
 								.await;
@@ -231,6 +259,7 @@ pub fn Fn() -> Suite {
 									.GetStatusBarItems()
 									.get("left")
 									.map(|Item| Item.Text.clone()),
+
 								Some("updated".to_string())
 							);
 
@@ -238,10 +267,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"status-item-removal",
+
 					"Markers::RemoveStatusBarItem",
+
 					Family,
+
 					|| {
 						let State = MarkerState::default();
 
@@ -249,6 +282,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateStatusBarItem(
 									"left".to_string(),
+
 									StatusItem("hello"),
 								)
 								.await;
@@ -256,6 +290,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateStatusBarItem(
 									"right".to_string(),
+
 									StatusItem("world"),
 								)
 								.await;
@@ -276,10 +311,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"documents-and-status-items-are-independent",
+
 					"Markers::GetCustomDocuments",
+
 					Family,
+
 					|| {
 						let State = MarkerState::default();
 
@@ -287,6 +326,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateCustomDocument(
 									"alpha".to_string(),
+
 									Document("one"),
 								)
 								.await;
@@ -298,6 +338,7 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdateStatusBarItem(
 									"left".to_string(),
+
 									StatusItem("hello"),
 								)
 								.await;

@@ -6,7 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use serde_json::Value;
+
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -26,6 +28,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<TasksSnapshot>` snapshot.
 #[derive(Clone)]
 pub struct TasksHandle {
+
 	/// Latest immutable snapshot of the actor-owned read state.
 	Snapshot:Latest<Arc<TasksSnapshot>>,
 
@@ -35,6 +38,7 @@ pub struct TasksHandle {
 }
 
 impl TasksHandle {
+
 	/// Creates a handle whose snapshot has empty maps.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -170,7 +174,9 @@ impl TasksHandle {
 
 					let (Actor, _Task) = spawn(
 						TasksReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 
@@ -195,6 +201,7 @@ impl TasksHandle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"task",
+
 				"warn: [TaskExecutionState] Task reactor is not accepting \
 				 commands; write skipped"
 			);

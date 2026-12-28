@@ -29,9 +29,12 @@ pub async fn GetSCMStashes(
 
 	ProviderIdentifier:String,
 ) -> Result<Value, String> {
+
 	dev_log!(
 		"commands",
+
 		"reading stashes for provider: {}",
+
 		ProviderIdentifier
 	);
 
@@ -75,6 +78,7 @@ pub async fn GetSCMStashes(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{

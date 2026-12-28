@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
+
 	/// Return all registered dynamic keybinding entries.
 	pub fn GetAllKeybindings(&self) -> Vec<KeybindingEntry> {
 		self.Inner.lock().Entries.clone()
@@ -10,6 +11,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
+
 	/// Return all registered dynamic keybinding entries.
 	///
 	/// Reactor mode: synchronous clone of the entries from the latest immutable
@@ -25,6 +27,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

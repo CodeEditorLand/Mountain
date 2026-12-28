@@ -72,6 +72,7 @@ use super::{
 
 /// Record the outcome of one native invocation.
 pub fn Invoke(command:&str, succeeded:bool, error:Option<&str>) {
+
 	// The coverage fallback recorded this invocation once under its own route
 	// and published a receipt on this task; do not add a native observation.
 	if Invocation::Consume(command) {
@@ -83,6 +84,7 @@ pub fn Invoke(command:&str, succeeded:bool, error:Option<&str>) {
 
 /// Record the outcome of one native notification or event delivery.
 pub fn Notification(command:&str, succeeded:bool) {
+
 	State::Observe(command, true, succeeded, None);
 }
 
@@ -97,27 +99,32 @@ pub fn Fallback(
 
 	succeeded:bool,
 ) {
+
 	State::ObserveFallback(command, decision, notification, succeeded);
 }
 
 /// Record one structured gap for a circuit-open non-native coverage route.
 #[cfg(all(feature = "ReactorCoverage", feature = "ReactorParity"))]
 pub fn FallbackOpen(command:&str, decision:Reactor::Coverage::Decision) {
+
 	State::ObserveFallbackOpen(command, decision);
 }
 
 /// Latest structured observation attributes retained for `command`, if any.
 pub fn SpanAttributes(command:&str) -> Option<ObservationAttributes> {
+
 	Attributes::Lookup(command)
 }
 
 /// OTel-ready span attributes for `command`: `ipc.command` plus the latest
 /// retained observation labels when one exists.
 pub fn SpanLabels<'a>(command:&'a str) -> Vec<(&'static str, &'a str)> {
+
 	let mut Labels:Vec<(&'static str, &'a str)> = Vec::with_capacity(5);
 
 	Labels.push((
 		Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+
 		command,
 	));
 
@@ -156,10 +163,12 @@ pub fn SpanLabelsForOutcome<'a>(
 
 	ObservedFallback:Option<ObservationAttributes>,
 ) -> Vec<(&'static str, &'a str)> {
+
 	let mut Labels:Vec<(&'static str, &'a str)> = Vec::with_capacity(5);
 
 	Labels.push((
 		Common::Generated::TelemetrySchema::OTelAttributes::IPCCommand,
+
 		command,
 	));
 
@@ -180,5 +189,6 @@ pub fn SpanLabelsForOutcome<'a>(
 /// Only the clipped command name and the static reason are retained; arguments
 /// and payloads are never inspected or stored.
 pub fn Discard(command:&str, reason:&'static str) {
+
 	super::Discard::Fn(command, reason);
 }

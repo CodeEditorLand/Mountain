@@ -29,6 +29,7 @@ pub mod ImplCommandRelay;
 /// `Element/Sky/Source/Function/Sky/Bridge/InstallCommands.ts` maps onto
 /// `ICommandService.executeCommand`.
 pub struct Struct {
+
 	/// The application handle used to resolve the `main` webview per call.
 	ApplicationHandle:AppHandle<Wry>,
 }

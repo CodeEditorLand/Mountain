@@ -3,6 +3,7 @@
 /// One registration wire that registers a provider kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RegistrationWire {
+
 	/// Wire name from the Track registration table, for example
 	/// `registerHoverProvider` or `register_hover_provider`.
 	pub wire:&'static str,

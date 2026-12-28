@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::New: New
 
 impl Struct {
+
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -20,6 +21,7 @@ impl Struct {
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
+
 				MaxViewTypeLength
 			));
 		}
@@ -28,6 +30,7 @@ impl Struct {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
+
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -51,7 +54,9 @@ impl Struct {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+
 use url::Url;
+
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{

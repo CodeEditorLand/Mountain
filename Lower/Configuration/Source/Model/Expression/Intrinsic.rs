@@ -3,6 +3,7 @@
 /// A qualified intrinsic the consumer has a lowering for.
 #[derive(Deserialize)]
 pub(crate) enum Enum {
+
 	/// `Math.max(a, b)`
 	Max,
 

@@ -7,9 +7,12 @@
 /// behind a `std::sync::Mutex` (the same class fixed in Grove/Cache/Air). The
 /// lock is never held across an `.await`.
 pub(crate) fn Fn()
+
 -> &'static Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>> {
+
 	static Cache:OnceLock<
 		Mutex<BBTreeMap<FindFilesCacheKey, FindFilesCacheEntry>>,
+
 	> = OnceLock::new();
 
 	Cache.get_or_init(|| Mutex::new(BBTreeMap::new()))

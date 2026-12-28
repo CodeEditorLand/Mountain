@@ -6,8 +6,11 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -27,6 +30,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<SnapshotMap>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of this scope's map.
 	Snapshot:Latest<Arc<SnapshotMap>>,
 
@@ -40,6 +44,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty memento map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -273,6 +278,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"config",
+
 				"warn: [ConfigurationState] Memento reactor is not accepting \
 				 commands; command skipped"
 			);
@@ -295,7 +301,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						MementoReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

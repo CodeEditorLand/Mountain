@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::HasInputChannel: HasInputChannel
 
 impl Struct {
+
 	/// Checks if the terminal has an active PTY input channel.
 	pub fn HasInputChannel(&self) -> bool { self.PTYInputTransmitter.is_some() }
 }
@@ -8,9 +9,13 @@ impl Struct {
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
+
 use portable_pty::MasterPty;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

@@ -2,6 +2,7 @@
 
 /// Every path segment named in one file.
 pub(crate) fn Fn(Source:&syn::File) -> BBTreeSet<String> {
+
 	let mut Visitor = Found { Found:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Visitor, Source);

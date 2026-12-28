@@ -24,6 +24,7 @@ pub(crate) fn Fn(
 	ModifiedEnd:usize,
 ) -> Option<Vec<Common::Workspace::DTO::TextDiff::TextDiffInnerChange::Struct>>
 {
+
 	let Paired = OriginalEnd
 		.saturating_sub(OriginalStart)
 		.min(ModifiedEnd.saturating_sub(ModifiedStart));
@@ -50,7 +51,9 @@ pub(crate) fn Fn(
 		let mut Prefix = 0usize;
 
 		while Prefix < OriginalChars.len()
+
 			&& Prefix < ModifiedChars.len()
+
 			&& OriginalChars[Prefix] == ModifiedChars[Prefix]
 		{
 			Prefix += 1;
@@ -59,7 +62,9 @@ pub(crate) fn Fn(
 		let mut Suffix = 0usize;
 
 		while Suffix < OriginalChars.len().saturating_sub(Prefix)
+
 			&& Suffix < ModifiedChars.len().saturating_sub(Prefix)
+
 			&& OriginalChars[OriginalChars.len() - 1 - Suffix]
 				== ModifiedChars[ModifiedChars.len() - 1 - Suffix]
 		{

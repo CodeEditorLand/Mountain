@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
+
 	/// Current revision of the dynamic keybinding entries; cache stamps
 	/// carry it so a mutation invalidates any previously resolved list.
 	pub fn GetRevision(&self) -> u64 { self.Revision.load(Ordering::Acquire) }
@@ -9,6 +10,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
+
 	/// Current revision of the dynamic keybinding entries; cache stamps carry
 	/// it so a mutation invalidates any previously resolved list.
 	///

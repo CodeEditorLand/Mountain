@@ -14,6 +14,7 @@
 /// This must be called once during application setup before any land://
 /// requests.
 pub fn Fn(registry:ServiceRegistry) {
+
 	let Ok(mut registry_lock) = Registry.write() else {
 		dev_log!("lifecycle", "error: [Scheme] service registry lock poisoned");
 
@@ -24,6 +25,7 @@ pub fn Fn(registry:ServiceRegistry) {
 }
 
 use super::Registry::Static as Registry;
+
 use crate::{
 	Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry,
 	dev_log,

@@ -22,6 +22,7 @@
 /// Returns `Err(String)` when the path argument is missing, the directory
 /// cannot be opened, or an entry cannot be read.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,
 	)?;
@@ -76,6 +77,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
+
 use Hosted::File::Port::{Async, Async::Trait as _, Entry_Kind, Local};
 
 use crate::{

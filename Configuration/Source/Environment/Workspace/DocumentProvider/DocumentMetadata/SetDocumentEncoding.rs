@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::SetDocumentEncoding: leaf
 
 impl crate::Environment::MountainEnvironment::MountainEnvironment {
+
 	/// Updates the encoding of the open document at `URI` and notifies Cocoon
 	/// via `$acceptEncodingChanged`.
 	///
@@ -20,6 +21,7 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 }
 
 use Common::{Document, Document::Provider::Trait as _};
+
 use async_trait::async_trait;
 
 use super::super::Metadata;

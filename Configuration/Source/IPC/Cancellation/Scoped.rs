@@ -19,6 +19,7 @@ pub async fn Fn<F>(
 ) -> F::Output
 where
 	F: std::future::Future, {
+
 	match Scope {
 		Some((ID, Registry)) => {
 			CurrentRequest::Const.scope((ID, Registry), Future).await

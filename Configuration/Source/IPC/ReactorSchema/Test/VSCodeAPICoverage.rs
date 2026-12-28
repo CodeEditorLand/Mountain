@@ -22,6 +22,7 @@ use super::{super::Canonical::Canonical, Support};
 
 #[test]
 fn Fn() {
+
 	let Current = Canonical::Current();
 
 	let Rows = Support::API_Rows();
@@ -76,6 +77,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.contract,
+
 			(if Parsed.return_kind == ReturnKind::Event
 				|| Name.starts_with("onDid")
 			{
@@ -97,6 +99,7 @@ fn Fn() {
 	// Every API row carries a non-empty signature.
 	assert_eq!(
 		Signatures,
+
 		Rows.iter().filter(|Row| !Row.Signature.is_empty()).count()
 	);
 
@@ -106,6 +109,7 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.thenables,
+
 		Rows.iter()
 			.filter(|Row| {
 				Signature::Parse(Row.Signature).return_kind
@@ -141,6 +145,7 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.without_signature,
+
 		Summary.total - Summary.with_signature
 	);
 }

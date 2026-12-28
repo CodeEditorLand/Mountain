@@ -16,6 +16,7 @@ pub async fn Fn(
 
 	DirectoryPath:PathBuf,
 ) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
+
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
 	// bundle; the `~/.fiddee/extensions` root is user-space.
@@ -33,6 +34,7 @@ pub async fn Fn(
 		Ok(false) => {
 			dev_log!(
 				"extensions",
+
 				"[ExtensionScanner] Extension path '{}' does not exist, \
 				 skipping (no extensions installed here)",
 				DirectoryPath.display()
@@ -44,9 +46,11 @@ pub async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"extensions",
+
 				"[ExtensionScanner] Could not stat extension path '{}': {} - \
 				 skipping",
 				DirectoryPath.display(),
+
 				error
 			);
 
@@ -69,9 +73,11 @@ pub async fn Fn(
 				// Land-owned scan root directly.
 				dev_log!(
 					"extensions",
+
 					"warn: [ExtensionScanner] Runtime read of directory '{}' \
 				 failed ({}); falling back to std::fs",
 					DirectoryPath.display(),
+
 					Error
 				);
 
@@ -81,9 +87,11 @@ pub async fn Fn(
 					Err(FallbackError) => {
 						dev_log!(
 							"extensions",
+
 							"warn: [ExtensionScanner] Could not read directory \
 						 '{}': {} - skipping",
 							DirectoryPath.display(),
+
 							FallbackError
 						);
 
@@ -95,8 +103,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Directory '{}' contains {} top-level entries",
+
 		DirectoryPath.display(),
+
 		TopLevelEntries.len()
 	);
 
@@ -145,7 +156,9 @@ pub async fn Fn(
 			// `ext-scan` tag below.
 			dev_log!(
 				"ext-scan-verbose",
+
 				"[ExtensionScanner] Checking for package.json in: {}",
+
 				PotentialExtensionPath.display()
 			);
 
@@ -156,9 +169,11 @@ pub async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"extensions",
+
 							"warn: [ExtensionScanner] Runtime read of package.json \
 						 at '{}' failed ({}); falling back to std::fs",
 							PackageJSONPath.display(),
+
 							Error
 						);
 
@@ -170,17 +185,21 @@ pub async fn Fn(
 
 								dev_log!(
 									"extensions",
+
 									"warn: [ExtensionScanner] Could not read \
 								 package.json at '{}': {}",
 									PackageJSONPath.display(),
+
 									FallbackError
 								);
 
 								dev_log!(
 									"ext-scan",
+
 									"[ExtScan] skip path={} \
 								 reason=no-package-json err={}",
 									PotentialExtensionPath.display(),
+
 									FallbackError
 								);
 
@@ -198,6 +217,7 @@ pub async fn Fn(
 				// `%displayName%`, etc. in the Command Palette and menus.
 				let mut ManifestValue:Value = match serde_json::from_slice::<
 					Value,
+
 				>(
 					&PackageJSONContent
 				) {
@@ -208,9 +228,11 @@ pub async fn Fn(
 
 						dev_log!(
 							"extensions",
+
 							"warn: [ExtensionScanner] Failed to parse \
 									 package.json at '{}': {}",
 							PotentialExtensionPath.display(),
+
 							error
 						);
 
@@ -226,9 +248,13 @@ pub async fn Fn(
 				// generated bundle keep reading their installed bundles.
 				NLS::Resolve_Manifest(
 					&RunTime,
+
 					&PotentialExtensionPath,
+
 					&EntryName,
+
 					!IsUserPath,
+
 					&mut ManifestValue,
 				)
 				.await;
@@ -246,6 +272,7 @@ pub async fn Fn(
 				// install metadata.
 				let Parsed = Hosted::ExtensionManifest::Parse(
 					&EntryName,
+
 					&ManifestValue,
 				);
 
@@ -313,11 +340,15 @@ pub async fn Fn(
 
 						dev_log!(
 							"ext-scan",
+
 							"[ExtScan] accept path={} is_user={} \
 								 is_builtin={} id={}",
 							PotentialExtensionPath.display(),
+
 							IsUserPath,
+
 							Description.IsBuiltin,
+
 							M!(Description.Identifier
 									|> Key("value")
 									|> Texted
@@ -332,17 +363,21 @@ pub async fn Fn(
 
 						dev_log!(
 							"extensions",
+
 							"warn: [ExtensionScanner] Failed to parse \
 								 package.json for extension at '{}': {}",
 							PotentialExtensionPath.display(),
+
 							error
 						);
 
 						dev_log!(
 							"ext-scan",
+
 							"[ExtScan] skip path={} reason=parse-failure \
 								 err={}",
 							PotentialExtensionPath.display(),
+
 							error
 						);
 					},
@@ -371,7 +406,9 @@ pub async fn Fn(
 	// otherwise overwrite each other in an arbitrary order.
 	let mut By_Identifier:std::collections::BTreeMap<
 		String,
+
 		ExtensionDescriptionStateDTO,
+
 	> = std::collections::BTreeMap::new();
 
 	let mut duplicate_versions = 0usize;
@@ -385,6 +422,7 @@ pub async fn Fn(
 
 				Hosted::ExtensionCompatibility::Compare_Version(
 					&Description.Version,
+
 					&Existing.Version,
 				) == Ordering::Greater
 			},
@@ -402,16 +440,24 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"[ExtensionScanner] Directory '{}' scan done: {} kept, {} \
 		 duplicate-version(s) dropped, {} parse-failures, {} missing \
 		 package.json, {} denied-dirs, {} test-extensions-skipped (Test={})",
 		DirectoryPath.display(),
+
 		FoundExtensions.len(),
+
 		duplicate_versions,
+
 		parse_failures,
+
 		missing_package_json,
+
 		denied_directory_count,
+
 		test_extension_skips,
+
 		AllowTestExtensions,
 	);
 
@@ -423,6 +469,7 @@ pub async fn Fn(
 async fn ReadDirectoryFromDisk(
 	DirectoryPath:&std::path::Path,
 ) -> std::io::Result<Vec<(String, Type::Enum)>> {
+
 	let mut Reader = tokio::fs::read_dir(DirectoryPath).await?;
 
 	let mut Entries = Vec::new();
@@ -465,8 +512,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

@@ -13,10 +13,14 @@ pub(crate) async fn Fn(
 
 	encoding:&str,
 ) -> Result<bool, Error_Common::Enum> {
+
 	dev_log!(
 		"model",
+
 		"[DocumentProvider] Setting encoding={} for: {}",
+
 		encoding,
+
 		uri
 	);
 
@@ -66,7 +70,9 @@ pub(crate) async fn Fn(
 	if Changed {
 		super::Notifications::NotifyEncodingChanged::Fn(
 			Environment,
+
 			uri,
+
 			encoding,
 		)
 		.await;
@@ -76,6 +82,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
+
 use url::Url;
 
 use crate::{

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorEdits: leaf
 
 impl MountainEnvironment {
+
 	/// Disposes specific edit ids through `$disposeEdits`.
 	pub async fn DisposeCustomEditorEdits(
 		&self,
@@ -36,10 +37,13 @@ impl MountainEnvironment {
 		}
 		.SendNotificationToSideCar(
 			Sidecar,
+
 			format!(
 				"{}$disposeEdits",
+
 				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 			),
+
 			json!([json!({ "external": Resource }), ViewType.clone(), EditIDs]),
 		)
 		.await?;
@@ -63,6 +67,7 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -71,9 +76,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -84,6 +93,7 @@ use super::super::super::super::{
 		WithDocuments::Fn as WithDocuments,
 	},
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

@@ -25,6 +25,7 @@
 ///
 /// Never returns `Err`; a feed failure is reported in the `error` field.
 pub async fn Fn() -> Result<Value, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -32,9 +33,12 @@ pub async fn Fn() -> Result<Value, String> {
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateCheck.Id(),
+
 		Started,
+
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
+
 			"check"
 		)]
 	);
@@ -43,6 +47,7 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 async fn Run() -> Result<Value, String> {
+
 	let Current = Current_Version();
 
 	match Latest_Release().await {

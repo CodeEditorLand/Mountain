@@ -2,6 +2,7 @@
 
 /// Spawns the platform opener for `URI` without waiting for exit status.
 pub fn Fn(URI:&str) -> Result<(), String> {
+
 	match if Hosted::Platform::Is_MacOS::Const {
 		crate::ProcessManagement::HiddenCommand::Std("open").arg(URI).spawn()
 	} else if Hosted::Platform::Is_Windows::Const {

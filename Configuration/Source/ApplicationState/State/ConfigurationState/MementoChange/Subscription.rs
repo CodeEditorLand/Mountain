@@ -12,6 +12,7 @@ use super::Registry::Struct as Registry;
 /// Dropping the guard unsubscribes the callback or flush hook. `Unsubscribe`
 /// is idempotent and can be called explicitly.
 pub struct Struct {
+
 	/// Registry the subscription belongs to; `Weak` so the guard never keeps
 	/// the registry alive.
 	Registry:Weak<Registry>,
@@ -24,6 +25,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Creates an active guard for entry `ID` in `Registry`.
 	pub(crate) fn new(Registry:Weak<Registry>, ID:u64) -> Self {
 		Self { Registry, ID, Active:AtomicBool::new(true) }
@@ -40,5 +42,6 @@ impl Struct {
 }
 
 impl Drop for Struct {
+
 	fn drop(&mut self) { self.Unsubscribe(); }
 }

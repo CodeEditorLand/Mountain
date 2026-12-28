@@ -26,6 +26,7 @@ pub async fn Fn(
 
 	context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	let wire = command.wire();
 
 	let handle = Handle::Fn();
@@ -53,6 +54,7 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
+
 use tokio::sync::oneshot;
 
 use super::{

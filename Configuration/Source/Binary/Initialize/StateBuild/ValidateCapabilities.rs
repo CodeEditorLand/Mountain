@@ -24,6 +24,7 @@
 /// error to the caller, so a restricted sandbox or a permissions issue does
 /// not prevent the application from starting. Always returns `Ok(())`.
 pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
+
 	// Generated Tauri ACL/CSP facts compiled into the binary. Validate their
 	// shape here so a malformed regeneration is reported instead of silently
 	// producing an empty or unsorted capability view. `Tables::TauriSecurity`
@@ -36,25 +37,35 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 	let Tauri_Security_Valid =
 		!crate::Tables::TauriSecurity::Active_Capability_Identifier()
 			.is_empty()
+
 			&& !crate::Tables::TauriSecurity::Active_Permissions().is_empty()
+
 			&& !Active_Commands.is_empty()
+
 			&& !Active_Csp.is_empty()
+
 			&& Active_Commands.windows(2).all(|Pair| Pair[0] < Pair[1])
+
 			&& Active_Csp.iter().all(|(Name, _)| !Name.is_empty());
 
 	if !Tauri_Security_Valid {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [StateBuild] Generated Tauri security table failed validation"
 		);
 	} else {
 		dev_log!(
 			"lifecycle",
+
 			"[StateBuild] Tauri security table: capability={} permissions={} \
 			 commands={} csp_directives={}",
 			crate::Tables::TauriSecurity::Active_Capability_Identifier(),
+
 			crate::Tables::TauriSecurity::Active_Permissions().len(),
+
 			Active_Commands.len(),
+
 			Active_Csp.len()
 		);
 	}
@@ -66,7 +77,9 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 	) {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [StateBuild] Tauri security drift: {}",
+
 			Cause
 		);
 	}
@@ -102,8 +115,11 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [StateBuild] Cannot create app data dir {}: {}",
+
 				DataPath.display(),
+
 				Error
 			);
 
@@ -121,6 +137,7 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 
 			dev_log!(
 				"lifecycle",
+
 				"[StateBuild] App data dir write check passed."
 			);
 		},
@@ -128,9 +145,11 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [StateBuild] App data dir write check failed ({}): {}; \
 				 continuing in read-only mode",
 				ProbeFile.display(),
+
 				Error
 			);
 		},

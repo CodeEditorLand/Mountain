@@ -6,10 +6,12 @@ pub(crate) fn Fn(
 
 	Arguments:&[Value],
 ) -> Option<(&'static str, Value)> {
+
 	match Command {
 		"webview:findInFrame" => {
 			Some((
 				super::FindInFrame_Event::Const,
+
 				json!({
 					"id": Arguments.get(1).cloned().unwrap_or(Value::Null),
 					"options": Arguments.get(3).cloned().unwrap_or(Value::Null),
@@ -24,6 +26,7 @@ pub(crate) fn Fn(
 
 			Some((
 				super::StopFindInFrame_Event::Const,
+
 				json!({
 					"id": Arguments.get(1).cloned().unwrap_or(Value::Null),
 					"keepSelection": Options
@@ -46,6 +49,7 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

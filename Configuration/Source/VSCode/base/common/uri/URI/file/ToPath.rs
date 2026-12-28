@@ -23,6 +23,7 @@
 
 /// Converts a `file://` URI string (or a bare path) to a native path.
 pub fn Fn(Text:&str) -> std::path::PathBuf {
+
 	if Text.starts_with("file://") {
 		return std::path::PathBuf::from(
 			crate::VSCode::base::common::uri::URI::fsPath::Fn(

@@ -3,11 +3,13 @@
 /// Registers a fresh session for a reverse-bridged search invocation and
 /// returns its numeric session id.
 pub(crate) fn Fn(Handle:u64) -> u64 {
+
 	let Session = NextSearchSession.fetch_add(1, AtomicOrdering::Relaxed);
 
 	if let Ok(mut Invocations) = SearchInvocations().lock() {
 		Invocations.insert(
 			Session.to_string(),
+
 			SearchInvocation {
 				Batches:Vec::new(),
 				Handle,

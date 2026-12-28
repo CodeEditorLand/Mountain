@@ -2,6 +2,7 @@
 
 /// Drops a provider's phase entry when the registration is removed.
 pub(crate) fn Fn(Key:&str) {
+
 	let _ = TerminalProviderPhaseMap().remove(&Key.to_string());
 }
 
@@ -11,6 +12,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -20,8 +22,11 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -29,8 +34,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -40,6 +48,7 @@ use super::{
 	},
 	TerminalProviderPhaseMap::Fn as TerminalProviderPhaseMap,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

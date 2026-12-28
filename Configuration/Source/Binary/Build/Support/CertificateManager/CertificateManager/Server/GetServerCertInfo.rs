@@ -10,6 +10,7 @@
 //! - Does not generate or renew a certificate.
 
 impl Struct {
+
 	/// Get information about a server certificate
 	///
 	/// # Arguments
@@ -39,4 +40,5 @@ impl Struct {
 }
 
 use super::super::Struct;
+
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::Struct as CertificateInfo;

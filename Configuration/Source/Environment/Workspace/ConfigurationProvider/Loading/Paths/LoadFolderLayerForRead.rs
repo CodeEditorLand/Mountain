@@ -7,6 +7,7 @@ pub(crate) async fn Fn(
 
 	Resource:Option<&Value>,
 ) -> Result<Value, Error_Common::Enum> {
+
 	let mut Layer = Map::new();
 
 	for Path in FolderSettingsPathsForRead(Environment, Resource) {
@@ -14,6 +15,7 @@ pub(crate) async fn Fn(
 			ReadAndParseConfigurationFile(Environment, &Some(Path))
 				.await?
 				.as_object()
+
 		{
 			MergeSettingsTrees(&mut Layer, Object);
 		}
@@ -30,12 +32,15 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{
 	Effect::RunTime::Trait as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{
@@ -47,6 +52,7 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::{
 	super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees,
 	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,

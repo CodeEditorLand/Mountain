@@ -29,6 +29,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		// setContext fires on every UI state change (focus, view toggle,
 		// gitlens mode, SCM repo change). ~130 calls per session. Route
@@ -36,7 +37,9 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// flood the default log.
 		dev_log!(
 			"commands-verbose",
+
 			"[Native Command] setContext: {}",
+
 			Argument
 		);
 
@@ -55,6 +58,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 /// Build the `sky://command/execute` payload for the workbench `_setContext`
 /// command, preserving both positional and single-value argument shapes.
 fn Relay_Payload(Argument:&Value) -> Value {
+
 	let Args = match Argument {
 		Value::Null => json!([]),
 
@@ -69,6 +73,7 @@ fn Relay_Payload(Argument:&Value) -> Value {
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, WebviewWindow, Wry};
 
 use crate::{
@@ -84,16 +89,19 @@ mod Tests {
 	fn relay_payload_keeps_positional_and_scalar_arguments() {
 		assert_eq!(
 			Relay_Payload(&json!(["inDebugMode", true])),
+
 			json!({ "args": ["inDebugMode", true], "id": "_setContext" })
 		);
 
 		assert_eq!(
 			Relay_Payload(&json!("inDebugMode")),
+
 			json!({ "args": ["inDebugMode"], "id": "_setContext" })
 		);
 
 		assert_eq!(
 			Relay_Payload(&Value::Null),
+
 			json!({ "args": [], "id": "_setContext" })
 		);
 	}

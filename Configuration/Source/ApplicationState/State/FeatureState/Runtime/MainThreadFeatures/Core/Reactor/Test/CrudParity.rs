@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -29,16 +30,19 @@ fn Fn() {
 
 		assert_eq!(
 			Reactor.Insert("b", json!({ "n":1 })).await,
+
 			Legacy.Insert("b", json!({ "n":1 }))
 		);
 
 		assert_eq!(
 			Reactor.Insert("a", json!({ "n":2 })).await,
+
 			Legacy.Insert("a", json!({ "n":2 }))
 		);
 
 		assert_eq!(
 			Reactor.Insert("b", json!({ "n":3 })).await,
+
 			Legacy.Insert("b", json!({ "n":3 }))
 		);
 
@@ -52,6 +56,7 @@ fn Fn() {
 					Value_["n"] = json!(5);
 				})
 				.await,
+
 			Legacy.Update("a", |Value_| {
 				Value_["n"] = json!(5);
 			})
@@ -59,6 +64,7 @@ fn Fn() {
 
 		assert_eq!(
 			Reactor.Update("missing", |_| {}).await,
+
 			Legacy.Update("missing", |_| {})
 		);
 
@@ -68,6 +74,7 @@ fn Fn() {
 					Object.insert("flag".to_string(), json!(true));
 				})
 				.await,
+
 			Legacy.UpdateEntry("a", |Object| {
 				Object.insert("flag".to_string(), json!(true));
 			})
@@ -75,6 +82,7 @@ fn Fn() {
 
 		assert_eq!(
 			Reactor.UpdateEntry("missing", |_| {}).await,
+
 			Legacy.UpdateEntry("missing", |_| {})
 		);
 
@@ -88,6 +96,7 @@ fn Fn() {
 					Object.insert("x".to_string(), json!(1));
 				})
 				.await,
+
 			Legacy.UpdateEntry("scalar", |Object| {
 				Object.insert("x".to_string(), json!(1));
 			})
@@ -97,16 +106,19 @@ fn Fn() {
 
 		assert_eq!(
 			Reactor.Merge("a", json!({ "extra":4 })).await,
+
 			Legacy.Merge("a", json!({ "extra":4 }))
 		);
 
 		assert_eq!(
 			Reactor.Merge("fresh", json!({ "k":1 })).await,
+
 			Legacy.Merge("fresh", json!({ "k":1 }))
 		);
 
 		assert_eq!(
 			Reactor.Merge("scalar", json!({ "replaced":true })).await,
+
 			Legacy.Merge("scalar", json!({ "replaced":true }))
 		);
 
@@ -136,11 +148,13 @@ fn Fn() {
 
 		assert_eq!(
 			Reactor.SetField("object", "name", json!("named")).await,
+
 			Legacy.SetField("object", "name", json!("named"))
 		);
 
 		assert_eq!(
 			Reactor.SetField("missing", "name", json!("none")).await,
+
 			Legacy.SetField("missing", "name", json!("none"))
 		);
 

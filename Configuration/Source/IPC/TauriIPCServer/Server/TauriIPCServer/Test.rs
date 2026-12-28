@@ -17,6 +17,7 @@
 #[cfg(not(feature = "ReactorIPC"))]
 mod default_queue {
 	use super::super::MessageQueue;
+
 	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage;
 
 	fn message(channel:&str) -> TauriIPCMessage {
@@ -79,6 +80,7 @@ mod default_queue {
 #[cfg(feature = "ReactorIPC")]
 mod reactor_queue {
 	use super::super::{MaxQueuedMessages, MessageQueue};
+
 	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage;
 
 	fn message(index:usize) -> TauriIPCMessage {
@@ -131,6 +133,7 @@ mod reactor_queue {
 		for index in 1..=capacity {
 			assert_eq!(
 				queue.pop_front().expect("queued message").channel,
+
 				format!("channel-{index}")
 			);
 		}
@@ -167,11 +170,13 @@ mod reactor_queue {
 
 		assert_eq!(
 			queue.pop_front().expect("restored message").channel,
+
 			"channel-0"
 		);
 
 		assert_eq!(
 			queue.pop_front().expect("next message").channel,
+
 			"channel-1"
 		);
 	}
@@ -196,6 +201,7 @@ mod reactor_queue {
 
 		assert_eq!(
 			queue.pop_front().expect("queued after clear").channel,
+
 			"channel-2"
 		);
 	}

@@ -10,6 +10,7 @@ pub async fn Fn(
 
 	_Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	dev_log!("lifecycle", "nativeHost:reload - reloading webview");
 
 	// Best-effort webview panel snapshot before the renderer reload wipes
@@ -18,8 +19,11 @@ pub async fn Fn(
 	if crate::Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		let SerializeCall = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
+
 			"ExtHostWebviewPanels$serializeAllWebviewPanels".to_string(),
+
 			Value::Array(Vec::new()),
+
 			1500,
 		);
 
@@ -34,7 +38,9 @@ pub async fn Fn(
 							.Environment
 							.UpdateStorageValue(
 								true,
+
 								PanelStateKey.to_string(),
+
 								Some(Snapshot),
 							)
 							.await
@@ -42,6 +48,7 @@ pub async fn Fn(
 							Err(StoreError) => {
 								dev_log!(
 									"lifecycle",
+
 									"warn: [Reload] Failed to persist webview \
 									 panel snapshot: {:?}",
 									StoreError
@@ -63,7 +70,9 @@ pub async fn Fn(
 			Ok(Err(gRPCError)) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [Reload] serializeAllWebviewPanels failed: {:?}",
+
 					gRPCError
 				);
 			},
@@ -71,6 +80,7 @@ pub async fn Fn(
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [Reload] serializeAllWebviewPanels timed out - \
 					 proceeding without panel state"
 				);
@@ -95,10 +105,13 @@ pub async fn Fn(
 use std::{sync::Arc, time::Duration};
 
 use Common::{Storage, Storage::Provider::Trait as _};
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Manager};
 
 use super::PanelStateKey::Const as PanelStateKey;
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

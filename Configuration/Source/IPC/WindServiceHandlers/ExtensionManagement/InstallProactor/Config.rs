@@ -29,6 +29,7 @@ use std::time::Duration;
 /// proactor runtime.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
+
 	/// Maximum concurrent prepare/download operations admitted to
 	/// `Reactor::Operation::Operations`.
 	pub max_in_flight:usize,
@@ -64,6 +65,7 @@ pub struct Config {
 }
 
 impl Default for Config {
+
 	fn default() -> Self {
 		Self {
 			max_in_flight:2,
@@ -90,6 +92,7 @@ impl Default for Config {
 }
 
 impl Config {
+
 	/// Return a copy with a different prepare/download in-flight bound.
 	pub fn With_Max_In_Flight(mut self, max_in_flight:usize) -> Self {
 		self.max_in_flight = max_in_flight.max(1);
@@ -158,6 +161,7 @@ impl Config {
 
 		if let Some(value) =
 			Env_Positive("LAND_EXTENSION_INSTALL_MAX_IN_FLIGHT")
+
 		{
 			config.max_in_flight = value;
 		}
@@ -167,12 +171,14 @@ impl Config {
 		}
 
 		if let Some(value) = Env_Positive("LAND_EXTENSION_INSTALL_MAX_WAITERS")
+
 		{
 			config.max_waiters = value;
 		}
 
 		if let Some(value) =
 			Env_Positive("LAND_EXTENSION_INSTALL_COMMIT_CAPACITY")
+
 		{
 			config.commit_capacity = value;
 		}
@@ -188,6 +194,7 @@ impl Config {
 /// Read one positive `usize` environment variable; absent, non-numeric and
 /// zero values are ignored.
 fn Env_Positive(name:&str) -> Option<usize> {
+
 	std::env::var(name)
 		.ok()
 		.and_then(|value| value.trim().parse::<usize>().ok())

@@ -76,39 +76,67 @@ pub mod Types;
 mod Test;
 
 pub use Types::Registration::Struct as Registration;
+
 pub use Lookup::{
+
 	Queries::{
 		Clear::Fn as Clear,
+
 		Lookup::Fn as Lookup,
+
 		SchemeOf::Fn as SchemeOf,
+
 		Snapshot::Fn as Snapshot,
+
 		UnsupportedSchemeMessage::Fn as UnsupportedSchemeMessage,
 	},
+
 	Registration::{
 		Register::Fn as Register,
+
 		RegisterWithExtension::Fn as RegisterWithExtension,
+
 		UnregisterByHandle::Fn as UnregisterByHandle,
+
 		UnregisterByScheme::Fn as UnregisterByScheme,
 	},
 };
+
 pub(crate) use Components::{
+
 	Components::Fn as Components,
+
 	ComponentsFromObject::Fn as ComponentsFromObject,
+
 	FindURIObject::Fn as FindURIObject,
+
 	ResourceFrom::Fn as ResourceFrom,
 };
+
 pub(crate) use Constants::{
+
 	CapabilityFileFolderCopy::Const as CapabilityFileFolderCopy,
+
 	CapabilityFileReadWrite::Const as CapabilityFileReadWrite,
+
 	CapabilityPathCaseSensitive::Const as CapabilityPathCaseSensitive,
+
 	CapabilityReadonly::Const as CapabilityReadonly,
+
 	CapabilityTrash::Const as CapabilityTrash,
+
 	DefaultSideCarIdentifier::Const as DefaultSideCarIdentifier,
 };
+
 pub(crate) use Parameters::{
+
 	NumberAt::Fn as NumberAt,
+
 	NumberValue::Fn as NumberValue,
+
 	RegisterFromParams::Fn as RegisterFromParams,
+
 	TextField::Fn as TextField,
+
 	UnregisterFromParams::Fn as UnregisterFromParams,
 };

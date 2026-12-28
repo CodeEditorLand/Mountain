@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Returns the number of queued messages: the unbounded `Vec` length by
 	/// default, or at most `MaxQueuedMessages::Const` (1024) under
 	/// `ReactorIPC`, where the bounded `Reactor::Ring` drops the oldest message

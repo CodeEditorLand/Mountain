@@ -4,6 +4,7 @@
 /// the two unchecked stat atoms.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Named = |Domain:&str, Subject:&str| {
@@ -53,7 +54,9 @@ fn Fn() {
 				|| Each.Kind == "NoLocalCheckObserved"
 				|| Each.Kind == "Shadowed"
 				|| Each.Kind == "Unresolved",
+
 			"unknown finding kind: {}",
+
 			Each.Kind
 		);
 	}

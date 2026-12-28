@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -26,9 +27,12 @@ fn Fn() {
 		// `{ handle, type }` shape.
 		assert_eq!(
 			State.Providers(),
+
 			vec![
 				json!({ "handle": 2, "type": "shell" }),
+
 				json!({ "handle": 5, "type": "npm" }),
+
 				json!({ "handle": 9, "type": "npm" }),
 			]
 		);
@@ -45,9 +49,12 @@ fn Fn() {
 
 		assert_eq!(
 			State.Providers(),
+
 			vec![
 				json!({ "handle": 2, "type": "process" }),
+
 				json!({ "handle": 5, "type": "npm" }),
+
 				json!({ "handle": 9, "type": "npm" }),
 			]
 		);
@@ -61,8 +68,10 @@ fn Fn() {
 
 		assert_eq!(
 			State.Providers(),
+
 			vec![
 				json!({ "handle": 2, "type": "process" }),
+
 				json!({ "handle": 9, "type": "npm" }),
 			]
 		);

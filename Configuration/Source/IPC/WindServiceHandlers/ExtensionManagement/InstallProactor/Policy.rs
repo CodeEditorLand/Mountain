@@ -29,6 +29,7 @@ use super::{
 /// Attempt policy adapting `Config` to `Reactor::Operation::AttemptPolicy`.
 #[derive(Clone, Debug)]
 pub(crate) struct Policy {
+
 	/// Total attempt bound.
 	max_attempts:u32,
 
@@ -37,6 +38,7 @@ pub(crate) struct Policy {
 }
 
 impl Policy {
+
 	/// Build the policy from proactor configuration.
 	pub(crate) fn From_Config(config:&Config) -> Self {
 		Self { max_attempts:config.max_attempts.max(1), backoff:config.backoff }
@@ -44,6 +46,7 @@ impl Policy {
 }
 
 impl AttemptPolicy<Failure> for Policy {
+
 	fn max_attempts(&self) -> u32 { self.max_attempts }
 
 	fn backoff(&self) -> Duration { self.backoff }

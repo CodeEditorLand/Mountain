@@ -43,6 +43,7 @@ pub async fn Fn(
 
 	Context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	match Decoded {
 		Command::Enum::ReadFile { path } => {
 			FileReadNative::Fn(vec![Value::String(path)]).await
@@ -77,6 +78,7 @@ pub async fn Fn(
 
 			FileWriteNative::Fn(vec![
 				Resource,
+
 				Value::Array(content.into_iter().map(Value::from).collect()),
 			])
 			.await
@@ -87,6 +89,7 @@ pub async fn Fn(
 				Some(RunTime) => {
 					FileDeleteNative::Fn(
 						RunTime,
+
 						vec![Resource(&path), json!({ "recursive":recursive })],
 					)
 					.await
@@ -101,6 +104,7 @@ pub async fn Fn(
 				Some(RunTime) => {
 					FileRenameNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -115,6 +119,7 @@ pub async fn Fn(
 				Some(RunTime) => {
 					FileRenameNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -139,6 +144,7 @@ pub async fn Fn(
 				Some(RunTime) => {
 					FileCloneNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -153,6 +159,7 @@ pub async fn Fn(
 				Some(RunTime) => {
 					FileCloneNative::Fn(
 						RunTime,
+
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -167,6 +174,7 @@ pub async fn Fn(
 /// Reconstructs a decoded path argument so the native handler's
 /// `PathExtraction` returns it verbatim instead of normalising it again.
 fn Resource(Path:&str) -> Value {
+
 	if Path.is_empty() {
 		Value::String(String::new())
 	} else {
@@ -188,6 +196,7 @@ use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::{
 	FileStatNative,
 	FileWriteNative,
 };
+
 use super::{
 	super::{Command, ExecutionContext},
 	Detached,

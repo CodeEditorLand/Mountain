@@ -53,6 +53,7 @@
 
 /// Refuses a state-changing or sync operation that needs a provider.
 fn Refuse(Method:&str) -> Option<Result<Value, String>> {
+
 	Some(Err(format!(
 		"UserDataSync: {Method} is unavailable: Land has no sync provider, \
 		 store account or token, so nothing was changed"
@@ -65,6 +66,7 @@ pub fn Route(
 
 	_Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	match Command {
 		"userDataSync:_getInitialData" => Some(Ok(json!(["idle", [], null]))),
 
@@ -164,6 +166,7 @@ mod Test {
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
 				.unwrap(),
+
 			json!(["idle", [], null])
 		);
 
@@ -171,6 +174,7 @@ mod Test {
 			Route("userDataSync:hasPreviouslySynced", &[])
 				.expect("synced arm")
 				.unwrap(),
+
 			json!(false)
 		);
 
@@ -178,6 +182,7 @@ mod Test {
 			Route("userDataSync:hasLocalData", &[])
 				.expect("local data arm")
 				.unwrap(),
+
 			json!(false)
 		);
 
@@ -185,6 +190,7 @@ mod Test {
 			Route("userDataSync:resolveContent", &[])
 				.expect("resolve arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -192,6 +198,7 @@ mod Test {
 			Route("userDataSyncAccount:_getInitialData", &[])
 				.expect("account initial arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -199,6 +206,7 @@ mod Test {
 			Route("userDataSyncAccount:getAccount", &[])
 				.expect("account arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -206,6 +214,7 @@ mod Test {
 			Route("userDataSyncStoreManagement:_getInitialData", &[])
 				.expect("store arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -213,16 +222,19 @@ mod Test {
 			Route("userDataSyncMachines:getMachines", &[])
 				.expect("machines arm")
 				.unwrap(),
+
 			json!([])
 		);
 
 		assert_eq!(
 			Route(
 				"IUserDataSyncResourceProviderService:getLocalSyncedProfiles",
+
 				&[]
 			)
 			.expect("provider arm")
 			.unwrap(),
+
 			json!([])
 		);
 
@@ -230,6 +242,7 @@ mod Test {
 			Route("IUserDataSyncResourceProviderService:getMachineId", &[])
 				.expect("machine id arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -237,6 +250,7 @@ mod Test {
 			Route("IUserDataSyncResourceProviderService:resolveContent", &[])
 				.expect("provider resolve arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -251,23 +265,41 @@ mod Test {
 	fn UserDataSync_Refuses_Provider_Operations() {
 		for Command in [
 			"userDataSync:accept",
+
 			"userDataSync:replace",
+
 			"userDataSync:reset",
+
 			"userDataSync:resetRemote",
+
 			"userDataSync:resetLocal",
+
 			"userDataSync:cleanUpRemoteData",
+
 			"userDataSync:getRemoteActivityData",
+
 			"userDataSync:extractActivityData",
+
 			"userDataSync:createManualSyncTask",
+
 			"userDataSync:pull",
+
 			"userDataSync:turnOn",
+
 			"userDataSyncAccount:updateAccount",
+
 			"userDataSyncStoreManagement:switch",
+
 			"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
+
 			"userDataAutoSync:turnOn",
+
 			"userDataSyncMachines:addCurrentMachine",
+
 			"userDataSyncMachines:removeCurrentMachine",
+
 			"userDataSyncMachines:renameMachine",
+
 			"userDataSyncMachines:setEnablements",
 		] {
 			let Outcome = Route(Command, &[json!({})])
@@ -279,6 +311,7 @@ mod Test {
 
 			assert!(
 				Error.contains("no sync provider"),
+
 				"{Command} refusal must name the missing provider: {Error}"
 			);
 		}
@@ -292,6 +325,7 @@ mod Test {
 			Route("userDataAutoSync:triggerSync", &[json!(["settingsEditor"])])
 				.expect("trigger arm")
 				.unwrap(),
+
 			Value::Null
 		);
 
@@ -306,12 +340,16 @@ mod Test {
 	fn UserDataSync_Accepts_Stop_When_Nothing_Runs() {
 		for Command in [
 			"userDataSync:stop",
+
 			"userDataSync:turnOff",
+
 			"userDataAutoSync:turnOff",
 		] {
 			assert_eq!(
 				Route(Command, &[]).expect("stop arm").unwrap(),
+
 				Value::Null,
+
 				"{Command} must stay an idempotent no-op"
 			);
 		}

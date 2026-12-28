@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Get: Get
 
 impl Struct {
+
 	/// Gets an extension by its identifier.
 	pub fn Get(&self, identifier:&str) -> Option<ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions

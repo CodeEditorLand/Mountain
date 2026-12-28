@@ -20,6 +20,7 @@ pub async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Result<Value, String> {
+
 	let Trimmed = Identifier.trim();
 
 	let (Publisher, Name) = match Trimmed.split_once('.') {
@@ -42,6 +43,7 @@ pub async fn Fn(
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty() && !Is_Safe_Segment::Fn(Requested_Version)
+
 	{
 		return Err(format!(
 			"gallery: unsafe version `{Requested_Version}` for `{Identifier}`"
@@ -52,6 +54,7 @@ pub async fn Fn(
 		true => {
 			format!(
 				"{}/{Publisher}/{Name}/latest",
+
 				Common::Probe::Gallery::Service()
 			)
 		},
@@ -59,6 +62,7 @@ pub async fn Fn(
 		false => {
 			format!(
 				"{}/{Publisher}/{Name}/{Requested_Version}",
+
 				Common::Probe::Gallery::Service()
 			)
 		},
@@ -92,6 +96,7 @@ pub async fn Fn(
 			true => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Platform}/latest",
+
 					Common::Probe::Gallery::Service()
 				)
 			},
@@ -99,6 +104,7 @@ pub async fn Fn(
 			false => {
 				format!(
 					"{}/{Publisher}/{Name}/{Requested_Platform}/{Requested_Version}",
+
 					Common::Probe::Gallery::Service()
 				)
 			},
@@ -113,6 +119,7 @@ pub async fn Fn(
 				if Response.is_none() {
 					Metadata_Error = Some(format!(
 						"platform metadata answered {} at {PlatformURL}",
+
 						Retry.status()
 					));
 				}
@@ -132,6 +139,7 @@ pub async fn Fn(
 		Some(Response) => {
 			return Err(format!(
 				"gallery: metadata answered {} for `{Identifier}` at {MetaURL}",
+
 				Response.status()
 			));
 		},
@@ -139,6 +147,7 @@ pub async fn Fn(
 		None => {
 			return Err(format!(
 				"gallery: metadata request failed for `{Identifier}`: {}",
+
 				Metadata_Error.unwrap_or_default()
 			));
 		},
@@ -155,9 +164,13 @@ pub async fn Fn(
 
 			Eliminated
 		},
+
 		Publisher,
+
 		Name,
+
 		&Requested_Platform,
+
 		Options,
 	)
 	.await
@@ -201,6 +214,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"gallery: downloading `{Identifier}` v{Resolved} platform={Platform} \
 		 from {}",
 		Download_Parsed.host_str().unwrap_or(Download_Parsed.as_str())
@@ -271,7 +285,9 @@ pub async fn Fn(
 	}
 
 	let Looks_Like_Zip = Bytes.starts_with(b"PK\x03\x04")
+
 		|| Bytes.starts_with(b"PK\x05\x06")
+
 		|| Bytes.starts_with(b"PK\x07\x08");
 
 	if !Looks_Like_Zip {
@@ -281,6 +297,7 @@ pub async fn Fn(
 			"gallery: download for `{Identifier}` v{Resolved} is not a \
 			 VSIX/ZIP archive ({} bytes, content-type `{Content_Type}`): {}",
 			Bytes.len(),
+
 			Preview(&Body)
 		));
 	}
@@ -298,6 +315,7 @@ pub async fn Fn(
 
 			dev_log!(
 				"extensions",
+
 				"gallery: verified SHA-256 for `{Identifier}` v{Resolved}: \
 				 {Actual}"
 			);
@@ -306,6 +324,7 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"extensions",
+
 				"warn: gallery: no published SHA-256 for `{Identifier}` \
 				 v{Resolved}; {} downloaded bytes were not digest-verified",
 				Bytes.len()
@@ -338,6 +357,7 @@ pub async fn Fn(
 
 		return Err(format!(
 			"gallery: writing {} failed: {Error}",
+
 			Temp.display()
 		));
 	}
@@ -361,6 +381,7 @@ pub async fn Fn(
 
 				return Err(format!(
 					"gallery: moving previous {} aside failed: {First}; backup: {Error}",
+
 					Target.display()
 				));
 			},
@@ -373,6 +394,7 @@ pub async fn Fn(
 				if let Err(Error) = tokio::fs::rename(&Backup, &Target).await {
 					Rollback = Some(format!(
 						"; restoring backup {} failed: {Error}",
+
 						Backup.display()
 					));
 				}
@@ -382,7 +404,9 @@ pub async fn Fn(
 
 			return Err(format!(
 				"gallery: writing {} failed: {First}; retry: {Second}{}",
+
 				Target.display(),
+
 				Rollback.unwrap_or_default()
 			));
 		}
@@ -396,8 +420,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
+
 		"gallery: cached `{Identifier}` v{Resolved} ({} bytes) at {}",
+
 		Bytes.len(),
+
 		Target.display()
 	);
 

@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use super::Fn as LanguageIDForPath;
+
 use crate::ApplicationState::{
 	DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
 	State::ExtensionState::ScannedExtensions::Struct as ScannedExtensions,
@@ -15,10 +16,14 @@ fn Extension(
 
 	Languages:serde_json::Value,
 ) -> ExtensionDescriptionStateDTO {
+
 	let mut Description = ExtensionDescriptionStateDTO::CreateMinimal(
 		serde_json::json!({ "value": ID }),
+
 		ID.to_string(),
+
 		"1.0.0".to_string(),
+
 		"acme".to_string(),
 	)
 	.expect("minimal extension description");
@@ -32,17 +37,20 @@ fn Extension(
 /// Adds one extension in both storage modes (reactor writes are async).
 #[cfg(feature = "ReactorExtensionState")]
 async fn Add(State:&ScannedExtensions, ID:&str, Languages:serde_json::Value) {
+
 	State.AddOrUpdate(ID.to_string(), Extension(ID, Languages)).await;
 }
 
 /// Adds one extension in both storage modes (default writes are synchronous).
 #[cfg(not(feature = "ReactorExtensionState"))]
 async fn Add(State:&ScannedExtensions, ID:&str, Languages:serde_json::Value) {
+
 	State.AddOrUpdate(ID.to_string(), Extension(ID, Languages));
 }
 
 #[test]
 fn scanned_contributions_resolve_before_builtin_tables() {
+
 	let State = ScannedExtensions::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -53,7 +61,9 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 	Runtime.block_on(async {
 		Add(
 			&State,
+
 			"acme.one",
+
 			serde_json::json!([
 				{
 					"extensions": [".acme", ".acme.md"],
@@ -66,7 +76,9 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 
 		Add(
 			&State,
+
 			"acme.two",
+
 			serde_json::json!([
 				{ "extensions": [".acme.md"], "id": "other" },
 			]),
@@ -78,6 +90,7 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 	// case-insensitive.
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("dir/acmefile")),
+
 		"acmeLang"
 	);
 
@@ -92,6 +105,7 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 	// matches.
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("archive.d.ts")),
+
 		"typescript"
 	);
 
@@ -103,12 +117,14 @@ fn scanned_contributions_resolve_before_builtin_tables() {
 	// Unknown extensions fall back to plaintext, never to the raw extension.
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("src/unknown.xyz")),
+
 		"plaintext"
 	);
 }
 
 #[test]
 fn filename_patterns_and_priority_follow_vscode_rules() {
+
 	let State = ScannedExtensions::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -119,7 +135,9 @@ fn filename_patterns_and_priority_follow_vscode_rules() {
 	Runtime.block_on(async {
 		Add(
 			&State,
+
 			"acme.one",
+
 			serde_json::json!([
 				{
 					"extensions": [".json", ".acme"],
@@ -140,29 +158,34 @@ fn filename_patterns_and_priority_follow_vscode_rules() {
 	// register after built-ins).
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("package.json")),
+
 		"acmeLang"
 	);
 
 	// Scanned filename globs outrank extension suffixes.
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("notes.acme.json")),
+
 		"acmeLang"
 	);
 
 	// Path globs match the normalized path; a scanned exact filename wins.
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("repo/scanned/doc.md")),
+
 		"acmeLang"
 	);
 
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("dir/specialfile")),
+
 		"acmeLang"
 	);
 
 	// Built-in filename globs still apply when no scanned rule matches.
 	assert_eq!(
 		LanguageIDForPath(&State, Path::new("tsconfig.build.json")),
+
 		"jsonc"
 	);
 

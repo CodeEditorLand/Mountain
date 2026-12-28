@@ -5,6 +5,7 @@
 /// A projection names its own type in parameter and return positions, and that
 /// name is not in the primitive table: it is the struct being emitted.
 pub(crate) fn Fn(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
+
 	match Type.strip_prefix("Option:") {
 		Some(Inner) => {
 			let Inner = Fn(Inner, Context)?;
@@ -27,6 +28,7 @@ pub(crate) fn Fn(Type:&str, Context:&Context<'_>) -> Result<Token, String> {
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use super::{super::Contract::Context::Struct as Context, Rust::Fn as Rust};

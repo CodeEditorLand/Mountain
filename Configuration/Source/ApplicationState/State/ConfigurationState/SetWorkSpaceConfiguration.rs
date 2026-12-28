@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl Struct {
+
 	/// Sets the workspace configuration.
 	///
 	/// Default mode only: synchronous locked write. Under
@@ -16,6 +17,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace configuration updated"
 		);
 	}
@@ -23,6 +25,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl Struct {
+
 	/// Sets the workspace configuration.
 	///
 	/// # Reactor mode
@@ -36,6 +39,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Workspace configuration updated"
 		);
 	}
@@ -44,6 +48,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

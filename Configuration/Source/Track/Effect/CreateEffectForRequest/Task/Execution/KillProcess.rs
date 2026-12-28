@@ -17,6 +17,7 @@
 
 /// Kills a Mountain-spawned process by pid and reports the killer outcome.
 pub(super) async fn Fn(PID:u32) -> Result<(), String> {
+
 	if PID == 0 {
 		return Err("Task.KillProcess: refusing to kill pid 0 (no process id)"
 			.to_string());
@@ -42,6 +43,7 @@ pub(super) async fn Fn(PID:u32) -> Result<(), String> {
 		Err(Error) => {
 			Err(format!(
 				"Task.KillProcess: failed to launch killer for pid={}: {}",
+
 				PID, Error
 			))
 		},
@@ -57,11 +59,13 @@ pub(super) fn Classify(
 
 	Code:Option<i32>,
 ) -> Result<(), String> {
+
 	if Success {
 		Ok(())
 	} else {
 		Err(format!(
 			"Task.KillProcess: killer exited with code {:?} for pid={}",
+
 			Code, PID
 		))
 	}

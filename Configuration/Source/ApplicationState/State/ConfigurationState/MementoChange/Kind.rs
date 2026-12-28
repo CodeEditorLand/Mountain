@@ -3,6 +3,7 @@
 /// Kind of memento value change carried by an event.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// A key was written, including keys written by a whole-map replacement.
 	Set,
 

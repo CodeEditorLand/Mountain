@@ -22,14 +22,12 @@ use Reactor::{
 	Schema::{Descriptor, Mechanism, Plane},
 };
 
-use super::{
-	Facts,
-	Merge::{Merge, Unknown_Contract},
-};
+use super::Merge::{Merge, Unknown_Contract};
 
 /// Register every typed d.ts surface pair into `Into` (first id wins).
 pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
-	for Entry in Facts::DTS_Surface {
+
+	for Entry in crate::Generated_Fact_VSCodeDts::Surface {
 		let Contract = if Entry.Name.starts_with("onDid") {
 			Contract::Event()
 		} else {
@@ -38,6 +36,7 @@ pub fn Collect(Into:&mut BTreeMap<String, Descriptor>) {
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:format!("{}.{}", Entry.Namespace, Entry.Name),
 				plane:Plane::RendererExtHost,

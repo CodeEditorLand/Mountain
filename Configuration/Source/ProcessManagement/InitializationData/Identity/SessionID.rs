@@ -12,5 +12,6 @@
 
 /// Returns the process-wide session ID, generating it on first access.
 pub(crate) fn Fn() -> &'static str {
+
 	super::SessionCache::Const.get_or_init(Hosted::Identity::UUID::Mint)
 }

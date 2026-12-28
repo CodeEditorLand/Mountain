@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -24,6 +25,7 @@ fn Fn() {
 			State.ReadAutoReplies(|Rules| {
 				Rules.iter().map(|Rule| Rule.Answer.clone()).collect::<Vec<_>>()
 			}),
+
 			vec!["default-pw".to_string()]
 		);
 
@@ -37,6 +39,7 @@ fn Fn() {
 					.map(|Rule| (Rule.Answer.clone(), Rule.UseCustomAnswer))
 					.collect::<Vec<_>>()
 			}),
+
 			vec![("secret".to_string(), true)]
 		);
 
@@ -50,6 +53,7 @@ fn Fn() {
 					.map(|Rule| (Rule.Answer.clone(), Rule.UseCustomAnswer))
 					.collect::<Vec<_>>()
 			}),
+
 			vec![("secret".to_string(), true)]
 		);
 
@@ -65,9 +69,12 @@ fn Fn() {
 			State.ReadAutoReplies(|Rules| {
 				Rules.iter().map(|Rule| Rule.Match.clone()).collect::<Vec<_>>()
 			}),
+
 			vec![
 				"Password:".to_string(),
+
 				"Confirm:".to_string(),
+
 				"Other:".to_string()
 			]
 		);
@@ -76,9 +83,12 @@ fn Fn() {
 			State.ReadAutoReplies(|Rules| {
 				Rules.iter().map(|Rule| Rule.Answer.clone()).collect::<Vec<_>>()
 			}),
+
 			vec![
 				"secret".to_string(),
+
 				"always".to_string(),
+
 				"done".to_string()
 			]
 		);
@@ -91,9 +101,12 @@ fn Fn() {
 			State.ReadAutoReplies(|Rules| {
 				Rules.iter().map(|Rule| Rule.Answer.clone()).collect::<Vec<_>>()
 			}),
+
 			vec![
 				"secret".to_string(),
+
 				"always".to_string(),
+
 				"custom-done".to_string()
 			]
 		);

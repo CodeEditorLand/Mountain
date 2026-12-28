@@ -5,9 +5,12 @@
 
 /// Resolves a profile name to its executable.
 pub(crate) fn Fn(Name:&str) -> Option<String> {
+
 	Common::Terminal::Resolve::ResolveNamedShell(
 		&super::HostProbe::HostProbe,
+
 		Common::Terminal::Platform::Current(),
+
 		Name,
 	)
 }

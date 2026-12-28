@@ -7,8 +7,11 @@ pub(crate) fn Fn(
 	ProviderID:&str,
 ) -> Result<
 	Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
+
 	Error_Common::Enum,
+
 > {
+
 	let Prefix = format!("{}/", ProviderID);
 
 	let mut Sessions = Vec::new();
@@ -25,11 +28,13 @@ pub(crate) fn Fn(
 		Sessions.push(
 			serde_json::from_value::<
 				Authentication::DTO::Session::AuthenticationSession::Struct,
+
 			>(Stored)
 			.map_err(|Error| {
 				Error_Common::Enum::SerializationError {
 					Description:format!(
 						"AuthenticationSessions['{}']: {}",
+
 						Key, Error
 					),
 				}

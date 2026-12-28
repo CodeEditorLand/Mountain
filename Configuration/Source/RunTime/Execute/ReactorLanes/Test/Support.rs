@@ -12,6 +12,7 @@
 
 /// Yields until `Condition` holds, panicking after a bounded number of turns.
 pub async fn Until<F:FnMut() -> bool>(mut Condition:F) {
+
 	for _ in 0..1_000 {
 		if Condition() {
 			return;
@@ -22,6 +23,7 @@ pub async fn Until<F:FnMut() -> bool>(mut Condition:F) {
 
 	assert!(
 		Condition(),
+
 		"condition did not become true within the yield budget"
 	);
 }

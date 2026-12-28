@@ -3,6 +3,7 @@
 /// A `file://` `external` has the scheme stripped.
 #[test]
 fn Fn() {
+
 	assert_eq!(ExtractPath(&json!({ "external": "file:///x" })).unwrap(), "/x");
 }
 

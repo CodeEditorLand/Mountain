@@ -16,6 +16,7 @@
 
 /// Show a transient status-bar message through `sky://statusbar/set-message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Text = M!(Params |> Key("text") |> Texted |> Or("") |> Genic);
 
 	let Text = match Text.is_empty() {
@@ -44,6 +45,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

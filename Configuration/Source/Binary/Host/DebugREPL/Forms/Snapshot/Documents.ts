@@ -44,6 +44,7 @@
 						uri =
 							m && m.uri && m.uri.toString
 								? m.uri.toString()
+
 								: null;
 					} catch (e) {}
 
@@ -55,6 +56,7 @@
 						entry.language =
 							typeof m.getLanguageId === "function"
 								? m.getLanguageId()
+
 								: null;
 					} catch (e) {}
 
@@ -62,6 +64,7 @@
 						entry.line_count =
 							typeof m.getLineCount === "function"
 								? m.getLineCount()
+
 								: null;
 					} catch (e) {}
 
@@ -69,6 +72,7 @@
 						entry.version =
 							typeof m.getVersionId === "function"
 								? m.getVersionId()
+
 								: null;
 					} catch (e) {}
 
@@ -113,8 +117,10 @@
 							r =
 								ed && ed.resource
 									? ed.resource.toString()
+
 									: ed && typeof ed.getResource === "function"
 										? String(ed.getResource())
+
 										: null;
 						} catch (err) {}
 
@@ -130,6 +136,7 @@
 					out.active =
 						active && active.resource
 							? active.resource.toString()
+
 							: null;
 				} catch (e2) {}
 			}
@@ -142,11 +149,13 @@
 				var editor =
 					C && typeof C.getActiveCodeEditor === "function"
 						? C.getActiveCodeEditor()
+
 						: null;
 
 				var model =
 					editor && typeof editor.getModel === "function"
 						? editor.getModel()
+
 						: null;
 
 				if (model && model.uri) {
@@ -162,6 +171,7 @@
 				var eds2 =
 					C2 && typeof C2.listCodeEditors === "function"
 						? C2.listCodeEditors()
+
 						: [];
 
 				if (eds2 && eds2.length) {

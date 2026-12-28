@@ -25,17 +25,20 @@ use std::{
 
 /// Runs `Future` on the shared long-lived Tokio runtime.
 pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
+
 	Hosted::Execution::Runtime::Shared().block_on(Future)
 }
 
 /// A unique temporary directory removed when the guard drops.
 #[derive(Debug)]
 pub struct TempDir {
+
 	/// Absolute path of the created directory.
 	path:PathBuf,
 }
 
 impl TempDir {
+
 	/// Creates a fresh unique temporary directory tagged with `Tag`.
 	pub fn Fn(Tag:&str) -> Self {
 		static NEXT:AtomicU64 = AtomicU64::new(0);
@@ -44,8 +47,11 @@ impl TempDir {
 
 		let Dir = std::env::temp_dir().join(format!(
 			"land-reactor-conformance-{}-{}-{}",
+
 			std::process::id(),
+
 			Tag,
+
 			Unique
 		));
 
@@ -71,5 +77,6 @@ impl TempDir {
 }
 
 impl Drop for TempDir {
+
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.path); }
 }

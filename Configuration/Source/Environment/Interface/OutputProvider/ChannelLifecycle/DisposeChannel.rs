@@ -6,9 +6,12 @@ pub(crate) async fn Fn(
 
 	channel_identifier:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"output",
+
 		"[OutputProvider] Disposing channel: '{}'",
+
 		channel_identifier
 	);
 
@@ -36,6 +39,7 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::OutputDispose.AsStr(),
+
 			json!({ "channel": channel_identifier }),
 		)
 		.map_err(|Error| {
@@ -46,7 +50,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::{
@@ -54,6 +60,7 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
+
 use super::super::ChannelVisibility::{
 	Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel,
 	Operations::VisibleChannelOf::Fn as VisibleChannelOf,

@@ -20,12 +20,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use Reactor::Schema::{Mechanism, Plane};
 
 use super::{
-	super::{Canonical::Canonical, Facts, Merge::Unknown_Contract},
+	super::{Canonical::Canonical, Merge::Unknown_Contract},
 	Support,
 };
 
 #[test]
 fn Generated_Rows_Match_Embedded_Fact() {
+
 	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Target/Knowledge.redb");
 
@@ -38,6 +39,7 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 	for (Row, &(Domain, Method, Kind)) in
 		Document.iter().zip(crate::EffectClaims::Rows.iter())
+
 	{
 		assert_eq!(Row.Domain, Domain);
 
@@ -49,6 +51,7 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 #[test]
 fn Fn() {
+
 	let Current = Canonical::Current();
 
 	let mut First_Domain:BTreeMap<String, String> = BTreeMap::new();

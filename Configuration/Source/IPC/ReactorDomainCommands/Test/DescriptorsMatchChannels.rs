@@ -17,9 +17,11 @@
 
 #[test]
 fn Fn() {
+
 	use std::{collections::BTreeSet, str::FromStr};
 
 	use Common::IPC::Channel::Enum as Channel;
+
 	use Reactor::Routing::Contract;
 
 	use super::super::Descriptor::{
@@ -53,8 +55,11 @@ fn Fn() {
 	for Pair in Descriptors.windows(2) {
 		assert!(
 			Pair[0].wire < Pair[1].wire,
+
 			"descriptor table not sorted: {} then {}",
+
 			Pair[0].wire,
+
 			Pair[1].wire
 		);
 	}
@@ -81,6 +86,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.capability,
+
 			Reactor::Capability::Capability::new(Source.capability)
 		);
 
@@ -91,16 +97,19 @@ fn Fn() {
 
 		assert_eq!(
 			Channel::from_str(Descriptor.wire).unwrap(),
+
 			Descriptor.channel
 		);
 
 		assert_eq!(
 			Descriptor.lane,
+
 			Lane::Enum::from(Descriptor.channel.Priority())
 		);
 
 		assert_eq!(
 			Descriptor.lane,
+
 			Lane::Enum::From_Priority(Descriptor.channel.Priority())
 		);
 
@@ -120,11 +129,13 @@ fn Fn() {
 		// derivation must agree with the descriptor.
 		assert_eq!(
 			Descriptor.capability.as_str(),
+
 			Descriptor.wire.replace(':', ".").as_str()
 		);
 
 		assert!(Expand::Capability_Valid(
 			Descriptor.channel,
+
 			Descriptor.capability.as_str()
 		));
 
@@ -136,6 +147,7 @@ fn Fn() {
 
 		assert!(matches!(
 			Descriptor.context,
+
 			Context::Enum::Detached
 				| Context::Enum::Runtime
 				| Context::Enum::ApplicationHandle
@@ -145,8 +157,11 @@ fn Fn() {
 		assert!(
 			[
 				Contract::Request(),
+
 				Contract::ReadOnlyRequest(),
+
 				Contract::Event(),
+
 				Contract::Notification(),
 			]
 			.contains(&Descriptor.contract)
@@ -156,24 +171,31 @@ fn Fn() {
 		// resolves to this exact row.
 		assert!(
 			Seen_Wires.insert(Descriptor.wire),
+
 			"duplicate wire {}",
+
 			Descriptor.wire
 		);
 
 		assert!(
 			Seen_Channels.insert(Descriptor.channel.Name()),
+
 			"duplicate channel {}",
+
 			Descriptor.channel.Name()
 		);
 
 		assert!(
 			Seen_Capabilities.insert(Descriptor.capability.as_str()),
+
 			"duplicate capability {}",
+
 			Descriptor.capability.as_str()
 		);
 
 		assert!(std::ptr::eq(
 			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
+
 			Descriptor
 		));
 	}
@@ -195,6 +217,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Storage_Log_Storage,
+
 		Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -213,7 +236,9 @@ fn Fn() {
 	// Runtime-dependent argument shapes.
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Configuration_Get,
+
 		Store::Foundation::Vocabulary::IPC::Configuration_Get_Value,
+
 		Store::Foundation::Vocabulary::IPC::Configuration_Lookup,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -246,6 +271,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Configuration_Update,
+
 		Store::Foundation::Vocabulary::IPC::Configuration_Update_Value,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -269,6 +295,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Storage_Get,
+
 		Store::Foundation::Vocabulary::IPC::Storage_Delete,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -300,7 +327,9 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Storage_Get_Items,
+
 		Store::Foundation::Vocabulary::IPC::Storage_Is_Used,
+
 		Store::Foundation::Vocabulary::IPC::Storage_Update_Items,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -316,6 +345,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Workspaces_Add_Folder,
+
 		Store::Foundation::Vocabulary::IPC::Workspaces_Add_Work_Space_Folders,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -353,7 +383,9 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Search_File_Search,
+
 		Store::Foundation::Vocabulary::IPC::Search_Find_Files,
+
 		Store::Foundation::Vocabulary::IPC::Search_Search_File,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -369,7 +401,9 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Search_Find_In_Files,
+
 		Store::Foundation::Vocabulary::IPC::Search_Search_Text,
+
 		Store::Foundation::Vocabulary::IPC::Search_Text_Search,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -484,6 +518,7 @@ fn Fn() {
 	// Process, window and localPty argument shapes.
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Terminal_Create,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Spawn,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -506,6 +541,7 @@ fn Fn() {
 
 	assert_eq!(
 		CreateProcess.args[0].name,
+
 		"create options or positional arguments"
 	);
 
@@ -515,8 +551,11 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Terminal_Send_Text,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Input,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Process_Binary,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Write,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -542,8 +581,11 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Terminal_Dispose,
+
 		Store::Foundation::Vocabulary::IPC::Terminal_Hide,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Dispose,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -606,7 +648,9 @@ fn Fn() {
 	// Literal localPty atoms and debug:asDebugSourceUri argument shapes.
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_CWD,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_CWD,
+
 		Store::Foundation::Vocabulary::IPC::Local_PTY_Clear_Buffer,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -663,7 +707,9 @@ fn Fn() {
 	// Application-handle-only output, notification, progress and window rows.
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Output_Clear,
+
 		Store::Foundation::Vocabulary::IPC::Output_Dispose,
+
 		Store::Foundation::Vocabulary::IPC::Output_Show,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -692,6 +738,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Output_Append_Line,
+
 		Store::Foundation::Vocabulary::IPC::Output_Replace,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -715,6 +762,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Notification_End_Progress,
+
 		Store::Foundation::Vocabulary::IPC::Progress_End,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -766,6 +814,7 @@ fn Fn() {
 
 	assert_eq!(
 		NotificationShowProgress.args[1].source,
+
 		ArgSource::Enum::Positional(1)
 	);
 
@@ -789,6 +838,7 @@ fn Fn() {
 
 	assert_eq!(
 		NotificationUpdateProgress.args[1].source,
+
 		ArgSource::Enum::Positional(1)
 	);
 
@@ -798,6 +848,7 @@ fn Fn() {
 
 	assert_eq!(
 		NotificationUpdateProgress.args[2].source,
+
 		ArgSource::Enum::Positional(2)
 	);
 
@@ -880,6 +931,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Working_Copy_Is_Dirty,
+
 		Store::Foundation::Vocabulary::IPC::Working_Copy_Set_Dirty,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -902,6 +954,7 @@ fn Fn() {
 
 	assert_eq!(
 		WorkingCopySetDirty.args[1].source,
+
 		ArgSource::Enum::Positional(1)
 	);
 
@@ -913,12 +966,19 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Commands_Get_All,
+
 		Store::Foundation::Vocabulary::IPC::Commands_Get_Commands,
+
 		Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints,
+
 		Store::Foundation::Vocabulary::IPC::SCM_Get_Source_Controls,
+
 		Store::Foundation::Vocabulary::IPC::Themes_Get_Active,
+
 		Store::Foundation::Vocabulary::IPC::Themes_List,
+
 		Store::Foundation::Vocabulary::IPC::Working_Copy_Get_All_Dirty,
+
 		Store::Foundation::Vocabulary::IPC::Working_Copy_Get_Dirty_Count,
 	] {
 		assert!(ByWire(Wire).args.is_empty(), "{Wire} declares no arguments");
@@ -927,26 +987,44 @@ fn Fn() {
 	// Wires still served by the default dispatcher are not registered here.
 	for Unsupported in [
 		"storage:getFallbackApplicationStorageItems",
+
 		"terminal:layoutInfo",
+
 		"decorations:get",
+
 		"output:append",
+
 		"progress:report",
+
 		"themes:getColorTheme",
+
 		"commands:registerCommand",
+
 		"commands:unregisterCommand",
+
 		"commands:onDidRegisterCommand",
+
 		"commands:onDidExecuteCommand",
+
 		"auth:getSessions",
+
 		"scm:createSourceControl",
+
 		"debug:startDebugging",
+
 		"debug:getSessions",
+
 		"git:status",
+
 		"file:readFile",
+
 		"file:writeFile",
+
 		"bogus:wire",
 	] {
 		assert!(
 			Find::Fn(Unsupported).is_none(),
+
 			"{Unsupported} must stay on the default dispatcher"
 		);
 	}

@@ -19,21 +19,28 @@
 
 /// Show a fire-and-forget notification through `sky://notification/show`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://notification/show",
+
 		&Params,
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://notification/show",
+
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

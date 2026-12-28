@@ -37,6 +37,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -74,7 +75,9 @@ pub async fn Fn(
 
 		dev_log!(
 			"vfs",
+
 			"file:renameFileAtomic removed existing target {}",
+
 			Target
 		);
 	}

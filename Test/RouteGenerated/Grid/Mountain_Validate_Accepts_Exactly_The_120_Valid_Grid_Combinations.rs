@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Valid:BTreeSet<&str> = ROUTES
 		.iter()
 		.filter(|Row| Row.Kind == "Combination")
@@ -23,13 +24,21 @@ fn Fn() {
 			{
 				for Transport_Text in [
 					"ServerWS",
+
 					"TauriIPC",
+
 					"TauriChannel",
+
 					"TauriEvents",
+
 					"WebSocketDirect",
+
 					"VinegRPC",
+
 					"VinegRPCWeb",
+
 					"ElectronIPC",
+
 					"None",
 				] {
 					let ID = format!(
@@ -54,7 +63,9 @@ fn Fn() {
 
 						Compile:Compile_For(
 							Workbench_Text,
+
 							ExtensionHost_Text,
+
 							Transport_Text,
 						),
 					};
@@ -62,7 +73,9 @@ fn Fn() {
 					if Valid.contains(ID.as_str()) {
 						assert_eq!(
 							Resolution::Validate::Fn(&Generated),
+
 							Ok(()),
+
 							"valid grid combination {ID} must be accepted"
 						);
 
@@ -70,6 +83,7 @@ fn Fn() {
 					} else {
 						assert!(
 							Resolution::Validate::Fn(&Generated).is_err(),
+
 							"invalid grid combination {ID} must be refused"
 						);
 

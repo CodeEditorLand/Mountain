@@ -12,6 +12,7 @@
 
 /// Reads and parses the lockfile record.
 pub fn Fn(LockPath:&FSPath) -> Result<Record, ReadFailure> {
+
 	serde_json::from_slice::<Record>(&std::fs::read(LockPath).map_err(
 		|Error| {
 			match Error.kind() {

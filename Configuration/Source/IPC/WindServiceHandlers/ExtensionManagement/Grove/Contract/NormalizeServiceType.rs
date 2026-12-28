@@ -13,6 +13,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	Value:Option<&Value>,
 ) -> Result<String, String> {
+
 	match Value {
 		None | Some(Value::Null) => Ok("ExtensionHost".to_string()),
 

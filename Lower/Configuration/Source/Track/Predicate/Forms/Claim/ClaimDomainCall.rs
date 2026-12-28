@@ -3,6 +3,7 @@
 /// The domain of an `EffectClaims::Matches("Domain", MethodName)` call, when
 /// `Call` is one.
 pub(crate) fn Fn(Call:&syn::ExprCall) -> Option<String> {
+
 	let syn::Expr::Path(Func) = &*Call.func else {
 		return None;
 	};

@@ -38,6 +38,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$gitExec" => {
 			effect!(_run_time, {
@@ -94,9 +95,11 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"grpc",
+
 					"[$gitExec] Received gRPC Request: Method='$gitExec' \
 					 args={:?} cwd={}",
 					Args,
+
 					CWD.display()
 				);
 
@@ -106,6 +109,7 @@ pub fn Fn<R:Runtime>(
 				let (ExitCode, Stdout, Stderr) = {
 					let OutputResult = tokio::time::timeout(
 						Duration::from_secs(30),
+
 						crate::ProcessManagement::HiddenCommand::Tokio("git")
 							.args(&Args)
 							.current_dir(&CWD)
@@ -115,7 +119,9 @@ pub fn Fn<R:Runtime>(
 					.map_err(|_| {
 						format!(
 							"$gitExec timed out after 30s: args={:?} cwd={}",
+
 							Args,
+
 							CWD.display()
 						)
 					})?
@@ -159,10 +165,15 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"grpc",
+
 					"[$gitExec] exit={} elapsed={}ms stdout={}B stderr={}B",
+
 					ExitCode,
+
 					StartAt.elapsed().as_millis(),
+
 					Stdout.len(),
+
 					Stderr.len()
 				);
 
@@ -191,10 +202,13 @@ fn MapProcessError(
 
 	CWD:&std::path::Path,
 ) -> String {
+
 	if Error.starts_with("git exec timed out") {
 		return format!(
 			"$gitExec timed out after 30s: args={:?} cwd={}",
+
 			Args,
+
 			CWD.display()
 		);
 	}
@@ -222,27 +236,36 @@ mod Tests {
 		assert_eq!(
 			MapProcessError(
 				"git exec timed out after 30s: git status".to_string(),
+
 				&Args,
+
 				CWD
 			),
+
 			"$gitExec timed out after 30s: args=[\"status\"] cwd=C:/repo"
 		);
 
 		assert_eq!(
 			MapProcessError(
 				"git spawn failed: program not found".to_string(),
+
 				&Args,
+
 				CWD
 			),
+
 			"$gitExec failed to spawn git: program not found"
 		);
 
 		assert_eq!(
 			MapProcessError(
 				"git process overloaded: 8 in flight, 64 queued".to_string(),
+
 				&Args,
+
 				CWD
 			),
+
 			"$gitExec failed to run git: git process overloaded: 8 in \
 			 flight, 64 queued"
 		);
@@ -253,6 +276,7 @@ mod Tests {
 use std::time::Duration;
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::{

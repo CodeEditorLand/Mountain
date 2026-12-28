@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorOutput"))]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"output",
+
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 
@@ -17,9 +19,11 @@ impl Default for Struct {
 /// starts lazily on the first async write.
 #[cfg(feature = "ReactorOutput")]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"output",
+
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 

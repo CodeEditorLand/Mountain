@@ -4,6 +4,7 @@
 /// `universal`, `undefined`, `unknown` and unsafe values are treated as
 /// universal (`None`).
 pub(in crate::ExtensionManagement::Scanner) fn Fn(Raw:&str) -> Option<String> {
+
 	Hosted::ExtensionCompatibility::Normalize_Target_Platform(Raw)
 }
 
@@ -19,8 +20,11 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
+
 use futures::future::join_all;
+
 use serde_json::{Map, Value};
+
 use tauri::Manager;
 
 use crate::{

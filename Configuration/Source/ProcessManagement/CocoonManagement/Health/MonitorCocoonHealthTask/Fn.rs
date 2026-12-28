@@ -16,6 +16,7 @@
 /// Monitors the Cocoon child until it exits or the handle is absent, logging
 /// healthy ticks while it is ready.
 pub(crate) async fn Fn() {
+
 	loop {
 		tokio::time::sleep(Duration::from_secs(
 			HealthCheckIntervalSeconds::Const,
@@ -24,6 +25,7 @@ pub(crate) async fn Fn() {
 
 		let Some(Snapshot) =
 			Hosted::Platform::Process::Supervisor::Snapshot("cocoon")
+
 		else {
 			return;
 		};
@@ -32,7 +34,9 @@ pub(crate) async fn Fn() {
 			Hosted::Platform::Process::Supervisor::Phase::Ready => {
 				dev_log!(
 					"cocoon",
+
 					"[CocoonHealth] Cocoon process is healthy [PID: {}]",
+
 					Snapshot.PID.unwrap_or(0)
 				);
 			},

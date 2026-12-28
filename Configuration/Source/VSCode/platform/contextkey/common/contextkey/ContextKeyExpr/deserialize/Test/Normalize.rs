@@ -16,11 +16,13 @@
 
 /// Parses then serializes `Source` with VS Code's normalization.
 fn Normalized(Source:&str) -> String {
+
 	Serialize(&Parse(Source).expect("when clause must parse"))
 }
 
 /// Negates a parsed clause and serializes the normalized result.
 fn Negated(Source:&str) -> String {
+
 	let Parsed = Parse(Source).expect("when clause must parse");
 
 	Serialize(&Negate(&Parsed))
@@ -28,6 +30,7 @@ fn Negated(Source:&str) -> String {
 
 /// Negates a parsed clause twice.
 fn DoubleNegated(Source:&str) -> String {
+
 	let Parsed = Parse(Source).expect("when clause must parse");
 
 	Serialize(&Negate(&Negate(&Parsed)))
@@ -35,6 +38,7 @@ fn DoubleNegated(Source:&str) -> String {
 
 /// `implies(Parse(P), Parse(Q))`.
 fn Implies_Source(P:&str, Q:&str) -> bool {
+
 	let Left = Parse(P).expect("left clause must parse");
 
 	let Right = Parse(Q).expect("right clause must parse");
@@ -45,16 +49,26 @@ fn Implies_Source(P:&str, Q:&str) -> bool {
 /// Constants fold and `And`/`Or` normalize (`contextkey.test.ts:141-158`).
 #[test]
 fn SerializeFoldsConstants() {
+
 	for (Source, Expected) in [
 		("true", "true"),
+
 		("!true", "false"),
+
 		("false", "false"),
+
 		("!false", "true"),
+
 		("a && true", "a"),
+
 		("a && false", "false"),
+
 		("a || true", "true"),
+
 		("a || false", "a"),
+
 		("true && true", "true"),
+
 		("false || false", "false"),
 	] {
 		assert_eq!(Normalized(Source), Expected, "{Source}");
@@ -65,6 +79,7 @@ fn SerializeFoldsConstants() {
 /// (`contextkey.test.ts:278-310`).
 #[test]
 fn SerializeRemovesDuplicatesAndContradictions() {
+
 	assert_eq!(Normalized("A || B || A"), "A || B");
 
 	assert_eq!(Normalized("A && B && A"), "A && B");
@@ -82,12 +97,14 @@ fn SerializeRemovesDuplicatesAndContradictions() {
 /// (`contextkey.test.ts:160-172`, `224-276`).
 #[test]
 fn SerializeDistributesOr() {
+
 	assert_eq!(Normalized("a && b"), "a && b");
 
 	assert_eq!(Normalized("(a || b) && c"), "a && c || b && c");
 
 	assert_eq!(
 		Normalized("(a || b) && (c || d)"),
+
 		"a && c || a && d || b && c || b && d"
 	);
 
@@ -103,6 +120,7 @@ fn SerializeDistributesOr() {
 
 	assert_eq!(
 		Normalized("(a || b) && c in d"),
+
 		"a && c in 'd' || b && c in 'd'"
 	);
 
@@ -116,6 +134,7 @@ fn SerializeDistributesOr() {
 /// (`contextkey.test.ts:356-434`, parser tests).
 #[test]
 fn SerializeLeaves() {
+
 	assert_eq!(Normalized("foo.bar==enabled"), "foo.bar == 'enabled'");
 
 	assert_eq!(Normalized("foo.bar == 'enabled'"), "foo.bar == 'enabled'");
@@ -169,6 +188,7 @@ fn SerializeLeaves() {
 /// (`contextkey.test.ts:65-75`).
 #[test]
 fn BooleanEqualityNormalization() {
+
 	assert_eq!(Parse("key1 == true").unwrap(), Parse("key1").unwrap());
 
 	assert_eq!(Parse("key1 != false").unwrap(), Parse("key1").unwrap());
@@ -185,6 +205,7 @@ fn BooleanEqualityNormalization() {
 /// (`contextkey.test.ts:127-139`).
 #[test]
 fn NegateDeMorganAndDistribution() {
+
 	assert_eq!(Negated("true"), "false");
 
 	assert_eq!(Negated("false"), "true");
@@ -197,11 +218,13 @@ fn NegateDeMorganAndDistribution() {
 
 	assert_eq!(
 		Negated("!a && !b || !c && !d"),
+
 		"a && c || a && d || b && c || b && d"
 	);
 
 	assert_eq!(
 		Negated("!a && !b || !c && !d || !e && !f"),
+
 		"a && c && e || a && c && f || a && d && e || a && d && f || b && c && e || b && c && f || b && d && e || b && d && f"
 	);
 }
@@ -210,10 +233,12 @@ fn NegateDeMorganAndDistribution() {
 /// (`contextkey.test.ts:312-324`).
 #[test]
 fn NegateRoundTrip() {
+
 	assert_eq!(Normalized("A && (B1 || B2)"), "A && B1 || A && B2");
 
 	assert_eq!(
 		Negated("A && (B1 || B2)"),
+
 		"!A || !A && !B1 || !A && !B2 || !B1 && !B2"
 	);
 
@@ -226,19 +251,28 @@ fn NegateRoundTrip() {
 
 	for (A, B1, B2) in [
 		(false, false, false),
+
 		(false, false, true),
+
 		(false, true, false),
+
 		(false, true, true),
+
 		(true, false, false),
+
 		(true, false, true),
+
 		(true, true, false),
+
 		(true, true, true),
 	] {
 		let Context = json!({ "A": A, "B1": B1, "B2": B2 });
 
 		assert_eq!(
 			Evaluate(&Original, &Context),
+
 			Evaluate(&Twice, &Context),
+
 			"A={A} B1={B1} B2={B2}"
 		);
 	}
@@ -250,24 +284,42 @@ fn NegateRoundTrip() {
 /// negation wraps the match (`contextkey.test.ts:401-423`).
 #[test]
 fn NegateLeaves() {
+
 	for (Source, Expected) in [
 		("a > 1", "a <= 1"),
+
 		("a > 1.1", "a <= 1.1"),
+
 		("a > b", "a <= b"),
+
 		("a >= 1", "a < 1"),
+
 		("a >= 1.1", "a < 1.1"),
+
 		("a >= b", "a < b"),
+
 		("a < 1", "a >= 1"),
+
 		("a < 1.1", "a >= 1.1"),
+
 		("a < b", "a >= b"),
+
 		("a <= 1", "a > 1"),
+
 		("a <= 1.1", "a > 1.1"),
+
 		("a <= b", "a > b"),
+
 		("a in b", "a not in 'b'"),
+
 		("a not in b", "a in 'b'"),
+
 		("a == 'x'", "a != 'x'"),
+
 		("a != 'x'", "a == 'x'"),
+
 		("a =~ /x/i", "!(a =~ /x/i)"),
+
 		("!(a =~ /x/i)", "a =~ /x/i"),
 	] {
 		assert_eq!(Negated(Source), Expected, "{Source}");
@@ -279,23 +331,40 @@ fn NegateLeaves() {
 /// `implies` matches VS Code's expectations (`contextkey.test.ts:326-354`).
 #[test]
 fn ImpliesMatrix() {
+
 	for (P, Q, Expected) in [
 		("a && b", "a", true),
+
 		("a", "a && b", false),
+
 		("a", "a", true),
+
 		("a", "a || b", true),
+
 		("a", "a && b", false),
+
 		("a", "a && b || a && c", false),
+
 		("a && b", "a", true),
+
 		("a && b", "b", true),
+
 		("a && b", "a && b || c", true),
+
 		("a || b", "a || c", false),
+
 		("a || b", "a || b", true),
+
 		("a && b", "a && b", true),
+
 		("a || b", "a || b || c", true),
+
 		("c && a && b", "c && a", true),
+
 		("false", "a", true),
+
 		("a", "true", true),
+
 		("true", "a", false),
 	] {
 		assert_eq!(Implies_Source(P, Q), Expected, "{P} => {Q}");

@@ -6,6 +6,7 @@
 /// source; the conversion belongs here, once, rather than in every
 /// projection.
 pub(crate) fn Fn(Name:&str) -> String {
+
 	let mut Out = String::with_capacity(Name.len() + 4);
 
 	let mut Previous:Option<char> = None;
@@ -16,6 +17,7 @@ pub(crate) fn Fn(Name:&str) -> String {
 				match Previous {
 					Some(Last) => {
 						match Last.is_ascii_lowercase() || Last.is_ascii_digit()
+
 						{
 							true => Out.push('_'),
 

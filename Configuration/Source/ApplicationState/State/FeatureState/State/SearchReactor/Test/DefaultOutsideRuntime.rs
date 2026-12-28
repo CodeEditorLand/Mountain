@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with empty maps, the next search id at 1 and spawns nothing.
 	let State = FeatureState::default();

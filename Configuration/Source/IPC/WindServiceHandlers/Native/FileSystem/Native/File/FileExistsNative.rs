@@ -21,6 +21,7 @@
 /// Returns `Err(String)` when the path argument is missing or the existence
 /// probe fails.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -40,6 +41,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 use serde_json::{Value, json};
 
 use Hosted::File::Port::{Async, Local};
+
 use Hosted::File::Port::Async::Trait as _;
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as extract_path_from_arg;

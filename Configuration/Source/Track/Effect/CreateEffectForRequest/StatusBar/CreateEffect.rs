@@ -32,6 +32,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		// Temporary status-bar messages from the canonical channel family.
 		"$statusBar:set-message" => {
@@ -144,6 +145,7 @@ mod Test {
 	fn IDOf_Reads_Named_Aliases_And_Positional() {
 		assert_eq!(
 			IDOf::Fn(&json!({ "messageID": "m-1" }), &["id", "messageID"]),
+
 			"m-1"
 		);
 
@@ -162,11 +164,14 @@ mod Test {
 use std::sync::Arc;
 
 use Common::{Environment::Requires::Trait as _, StatusBar::Provider::Trait};
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::Type as MappedEffect,
 };
+
 use super::Parameters::IDOf;

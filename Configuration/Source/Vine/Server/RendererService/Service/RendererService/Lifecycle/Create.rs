@@ -11,6 +11,7 @@
 //!   `open_stream` / `watch`.
 
 impl Struct {
+
 	/// Builds the service with the unary connection registered.
 	pub fn Create(ApplicationHandle:AppHandle) -> Self {
 		let Transport = Arc::new(gRPCRendererTransport::Struct::New(
@@ -56,8 +57,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::{Mutex, RwLock};
+
 use tauri::AppHandle;
 
 use super::super::{super::super::Contract::RendererConnection, Struct};
+
 use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;

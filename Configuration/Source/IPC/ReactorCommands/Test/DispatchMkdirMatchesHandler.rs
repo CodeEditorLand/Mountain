@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -19,6 +20,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[json!(NestedText.clone())]).await,
+
 			Some(Ok(Value::Null))
 		);
 
@@ -27,6 +29,7 @@ fn Fn() {
 		// Re-creating an existing directory also succeeds.
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[json!(NestedText)]).await,
+
 			Some(Ok(Value::Null))
 		);
 
@@ -36,11 +39,13 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Wire,
+
 				&vec![
 					json!({ "scheme":"file", "fsPath":URIDir.to_string_lossy() })
 				]
 			)
 			.await,
+
 			Some(Ok(Value::Null))
 		);
 
@@ -64,12 +69,14 @@ fn Fn() {
 		assert!(
 			BlockedOutcome
 				.starts_with(&format!("Failed to mkdir: {} (", BlockedText)),
+
 			"unexpected mkdir error: {BlockedOutcome}"
 		);
 
 		// Missing and malformed directory argument errors match the handler.
 		assert_eq!(
 			Dispatch::Try::Fn(Wire, &[]).await,
+
 			Some(Err("Missing directory path".to_string()))
 		);
 

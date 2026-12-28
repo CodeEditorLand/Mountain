@@ -3,6 +3,7 @@
 /// Sends `ExtHostPower$onWillShutdown()` to the extension host. Called from
 /// Mountain's graceful-shutdown path (`Entry::Run`).
 pub async fn Fn() {
+
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
@@ -18,7 +19,9 @@ pub async fn Fn() {
 	{
 		match crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"ExtHostPower$onWillShutdown".to_string(),
+
 			json!([]),
 		)
 		.await
@@ -28,7 +31,9 @@ pub async fn Fn() {
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
+
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 					Error
 				);
 			},

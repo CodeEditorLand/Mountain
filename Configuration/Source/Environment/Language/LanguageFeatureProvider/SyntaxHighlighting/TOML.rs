@@ -17,6 +17,7 @@ use super::{Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as TOML.
 pub fn Fn(Source:&str, Sink:&mut Sink) {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -56,13 +57,21 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Scan::StartsWith(Source, Pos, "\"\"\"") {
 			Pos = Scan::DelimitedEnd(
 				Source,
+
 				Pos,
+
 				3,
+
 				"\"\"\"",
+
 				true,
+
 				true,
+
 				false,
+
 				Scope::String,
+
 				Sink,
 			);
 
@@ -72,13 +81,21 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Scan::StartsWith(Source, Pos, "'''") {
 			Pos = Scan::DelimitedEnd(
 				Source,
+
 				Pos,
+
 				3,
+
 				"'''",
+
 				true,
+
 				false,
+
 				false,
+
 				Scope::String,
+
 				Sink,
 			);
 
@@ -89,13 +106,21 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Byte == b'"' {
 			Pos = Scan::DelimitedEnd(
 				Source,
+
 				Pos,
+
 				1,
+
 				"\"",
+
 				false,
+
 				true,
+
 				false,
+
 				Scope::String,
+
 				Sink,
 			);
 
@@ -106,13 +131,21 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 		if Byte == b'\'' {
 			Pos = Scan::DelimitedEnd(
 				Source,
+
 				Pos,
+
 				1,
+
 				"'",
+
 				false,
+
 				false,
+
 				false,
+
 				Scope::String,
+
 				Sink,
 			);
 
@@ -158,14 +191,17 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 
 		// Numbers and dates.
 		if Byte.is_ascii_digit()
+
 			|| ((Byte == b'+' || Byte == b'-')
 				&& Bytes.get(Pos + 1).is_some_and(|Next| Next.is_ascii_digit()))
+
 		{
 			let mut End = Pos + 1;
 
 			while End < Length
 				&& (Bytes[End].is_ascii_alphanumeric()
 					|| matches!(Bytes[End], b'_' | b'.' | b':' | b'+' | b'-'))
+
 			{
 				End += 1;
 			}
@@ -185,6 +221,7 @@ pub fn Fn(Source:&str, Sink:&mut Sink) {
 				&& (Bytes[End].is_ascii_alphanumeric()
 					|| Bytes[End] == b'_'
 					|| Bytes[End] == b'-')
+
 			{
 				End += 1;
 			}

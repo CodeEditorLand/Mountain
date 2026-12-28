@@ -4,6 +4,7 @@
 /// `{ "$land.encrypted": <base64> }` envelope. Non-sensitive keys and sealing
 /// failures keep the plain value.
 pub(crate) async fn Fn(Key:&str, Value:&Value) -> Value {
+
 	if !IsSensitiveKey(Key) {
 		return Value.clone();
 	}
@@ -14,9 +15,11 @@ pub(crate) async fn Fn(Key:&str, Value:&Value) -> Value {
 		Err(Error) => {
 			dev_log!(
 				"storage",
+
 				"warn: [StorageProvider] failed to serialise sensitive value \
 				 for key '{}'; storing plain: {}",
 				Key,
+
 				Error
 			);
 
@@ -36,6 +39,7 @@ pub(crate) async fn Fn(Key:&str, Value:&Value) -> Value {
 
 					Envelope.insert(
 						EncryptedEnvelopeField.to_string(),
+
 						Value::String(Ciphertext.to_string()),
 					);
 
@@ -49,9 +53,11 @@ pub(crate) async fn Fn(Key:&str, Value:&Value) -> Value {
 		Err(Error) => {
 			dev_log!(
 				"storage",
+
 				"warn: [StorageProvider] encryption unavailable for key '{}'; \
 				 storing plain: {}",
 				Key,
+
 				Error
 			);
 
@@ -74,17 +80,24 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::super::{
@@ -92,4 +105,5 @@ use super::super::{
 	Constants::Envelope::EncryptedEnvelopeField::Const as EncryptedEnvelopeField,
 	Validation::IsSensitiveKey::Fn as IsSensitiveKey,
 };
+
 use crate::dev_log;

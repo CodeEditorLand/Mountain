@@ -13,5 +13,6 @@
 
 /// Helper function to convert ASN1Time to Unix timestamp
 pub(super) fn Fn(not_after:&x509_parser::time::ASN1Time) -> Option<i64> {
+
 	Some(not_after.timestamp())
 }

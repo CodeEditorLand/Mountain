@@ -12,5 +12,6 @@
 /// Returns `true` when `MethodName` is claimed by the `LanguageFeatures`
 /// domain.
 pub fn Fn(MethodName:&str) -> bool {
+
 	MethodName.starts_with("register_") && MethodName.ends_with("_provider")
 }

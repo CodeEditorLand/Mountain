@@ -21,6 +21,7 @@ use Reactor::{
 
 /// Conservative contract for generated surfaces whose shape is unclassified.
 pub const fn Unknown_Contract() -> Contract {
+
 	Contract {
 		kind:Kind::Unknown,
 
@@ -36,5 +37,6 @@ pub const fn Unknown_Contract() -> Contract {
 
 /// Insert `Descriptor` unless a descriptor with the same id is already present.
 pub fn Merge(Into:&mut BTreeMap<String, Descriptor>, Descriptor:Descriptor) {
+
 	Into.entry(Descriptor.id.clone()).or_insert(Descriptor);
 }

@@ -8,6 +8,7 @@
 ///
 /// A node not present in `Graph` has an empty impact.
 pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
+
 	let mut Seen = Vec::new();
 
 	if !Graph.Has(Target) {

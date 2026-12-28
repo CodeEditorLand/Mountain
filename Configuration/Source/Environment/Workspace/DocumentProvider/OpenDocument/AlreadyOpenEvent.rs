@@ -7,8 +7,10 @@
 /// already has the tab, so re-announcing `sky://documents/open` makes it
 /// treat an existing document as a new one.
 pub(crate) fn Fn(uri:&Url) -> (&'static str, Value) {
+
 	(
 		SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+
 		json!({ "uri": uri.as_str() }),
 	)
 }
@@ -24,8 +26,11 @@ use Common::{
 	IPC::{Provider::Trait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use url::Url;
 
 use crate::{

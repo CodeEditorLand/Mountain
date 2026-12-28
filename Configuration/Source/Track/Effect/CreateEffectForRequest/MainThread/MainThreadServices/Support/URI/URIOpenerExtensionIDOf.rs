@@ -2,6 +2,7 @@
 
 /// Reads an extension identifier (`"id"` or `{ "value": "id" }`) as text.
 pub(crate) fn Fn(Value_:&Value) -> String {
+
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 

@@ -4,6 +4,7 @@
 pub(crate) fn Fn(
 	Editor:&Window::DTO::Editor::TextEditor::Struct,
 ) -> Window::DTO::Tab::Tab::Struct {
+
 	let Label = Editor
 		.DocumentURI
 		.path()
@@ -40,9 +41,13 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

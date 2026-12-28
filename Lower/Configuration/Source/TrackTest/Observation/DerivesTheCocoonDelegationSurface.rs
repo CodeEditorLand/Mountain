@@ -4,6 +4,7 @@
 /// calls.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Count = |Kind:&str| {
@@ -32,6 +33,7 @@ fn Fn() {
 
 	assert_eq!(
 		Cancel.Call,
+
 		"Initialization::CancelOperation::Fn(self, request.into_inner())"
 	);
 
@@ -55,6 +57,7 @@ fn Fn() {
 
 	assert_eq!(
 		Notification.Call,
+
 		"GenericNotification::Dispatcher::Fn(self, request)"
 	);
 
@@ -65,6 +68,7 @@ fn Fn() {
 			.find(|Each| Each.Name == "open_channel_from_mountain")
 			.expect("open_channel_from_mountain must be a delegate")
 			.Kind,
+
 		"Special"
 	);
 }

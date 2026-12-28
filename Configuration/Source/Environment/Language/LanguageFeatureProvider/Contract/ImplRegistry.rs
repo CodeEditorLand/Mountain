@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Registry::Trait for MountainEnvironment {
+
 	/// Registers a language provider and returns its handle.
 	async fn RegisterProvider(
 		&self,
@@ -18,10 +19,15 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<u32, Error_Common::Enum> {
 		Registration::RegisterProvider::Fn(
 			self,
+
 			SideCarIdentifier,
+
 			ProviderType,
+
 			SelectorDTO,
+
 			ExtensionIdentifierDTO,
+
 			OptionsDTO,
 		)
 		.await
@@ -54,8 +60,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideCodeActions::Fn(
 			self,
+
 			DocumentURI,
+
 			RangeOrSelectionDTO,
+
 			ContextDTO,
 		)
 		.await
@@ -84,9 +93,13 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<CompletionList::Struct>, Error_Common::Enum> {
 		FeatureMethods::ProvideCompletions::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			ContextDTO,
+
 			CancellationTokenValue,
 		)
 		.await
@@ -149,7 +162,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentFormattingEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			OptionsDTO,
 		)
 		.await
@@ -165,7 +180,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentHighlights::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
 		)
 		.await
@@ -201,8 +218,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentRangeFormattingEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			Range,
+
 			OptionsDTO,
 		)
 		.await
@@ -231,8 +251,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<Location::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideReferences::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			ContextDTO,
 		)
 		.await
@@ -261,8 +284,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideRenameEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			NewName,
 		)
 		.await
@@ -298,8 +324,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideSignatureHelp::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			ContextDTO,
 		)
 		.await
@@ -346,8 +375,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentRangeSemanticTokens::Fn(
 			self,
+
 			DocumentURI,
+
 			RangeDTO,
+
 			None,
 		)
 		.await
@@ -363,7 +395,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideEvaluatableExpression::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
 		)
 		.await
@@ -381,8 +415,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideInlineValues::Fn(
 			self,
+
 			DocumentURI,
+
 			RangeDTO,
+
 			ContextDTO,
 		)
 		.await
@@ -471,7 +508,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideLinkedEditingRanges::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
 		)
 		.await
@@ -498,8 +537,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideInlineCompletionItems::Fn(
 			self,
+
 			DocumentURI,
+
 			PositionDTO_,
+
 			ContextDTO,
 		)
 		.await
@@ -519,9 +561,13 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideOnTypeFormattingEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			Character,
+
 			OptionsDTO,
 		)
 		.await
@@ -540,8 +586,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideNewSymbolNames::Fn(
 			self,
+
 			DocumentURI,
+
 			RangeDTO,
+
 			TriggerKindDTO,
 		)
 		.await
@@ -564,10 +613,15 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideStructuralDiff::Fn(
 			self,
+
 			OriginalURI,
+
 			OriginalVersionDTO,
+
 			ModifiedURI,
+
 			ModifiedVersionDTO,
+
 			ContextDTO,
 		)
 		.await
@@ -587,8 +641,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Vec<TextEdit::Struct>>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentRangesFormattingEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			RangesDTO,
+
 			OptionsDTO,
 		)
 		.await
@@ -605,7 +662,9 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideColorPresentations::Fn(
 			self,
+
 			DocumentURI,
+
 			ColorInfoDTO,
 		)
 		.await
@@ -625,8 +684,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideMultiDocumentHighlights::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			OtherDocumentsDTO,
 		)
 		.await
@@ -645,8 +707,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvideDocumentOnDropEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			Position,
+
 			DataTransferDTO,
 		)
 		.await
@@ -665,8 +730,11 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::PrepareDocumentPaste::Fn(
 			self,
+
 			DocumentURI,
+
 			RangesDTO,
+
 			DataTransferDTO,
 		)
 		.await
@@ -687,9 +755,13 @@ impl Registry::Trait for MountainEnvironment {
 	) -> Result<Option<Value>, Error_Common::Enum> {
 		FeatureMethods::ProvidePasteEdits::Fn(
 			self,
+
 			DocumentURI,
+
 			RangesDTO,
+
 			DataTransferDTO,
+
 			ContextDTO,
 		)
 		.await
@@ -867,10 +939,15 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+
 use super::super::Support::{FeatureMethods, Registration};

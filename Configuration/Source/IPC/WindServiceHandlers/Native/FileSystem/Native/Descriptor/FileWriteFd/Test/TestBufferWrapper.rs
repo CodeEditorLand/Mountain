@@ -3,8 +3,10 @@
 /// A `{buffer}` wrapper yields the wrapped bytes.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		ExtractBytes(&json!({ "buffer": [104, 105] })),
+
 		Some(vec![104, 105])
 	);
 }

@@ -15,6 +15,7 @@ pub(in super::super) async fn Fn(
 
 	Type:&str,
 ) -> bool {
+
 	let Provider = State.PromptFileProviders.Get(Handle).unwrap_or(Value::Null);
 
 	let ExtensionID =
@@ -22,13 +23,17 @@ pub(in super::super) async fn Fn(
 
 	let Items = match ProxyCocoon(
 		run_time,
+
 		IPCTarget::Enum::ExtHostChatProvider,
+
 		"providePromptFiles",
+
 		json!({
 			"context": {},
 			"handle": HandleValue(Handle),
 			"type": Type,
 		}),
+
 		15000,
 	)
 	.await
@@ -46,9 +51,13 @@ pub(in super::super) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"chat",
+
 				"[MainThreadChat] providePromptFiles '{}' ({}) failed: {}",
+
 				Handle,
+
 				Type,
+
 				Error
 			);
 
@@ -69,6 +78,7 @@ pub(in super::super) async fn Fn(
 			.Get(Handle)
 			.and_then(|Entry| Entry.get("resourceKeys").cloned())
 			.and_then(|Keys| Keys.as_array().cloned())
+
 		{
 			for Key in Previous {
 				if let Some(Key) = Key.as_str() {
@@ -83,6 +93,7 @@ pub(in super::super) async fn Fn(
 			if let Some(Key) = ResourceKey(Resource) {
 				crate::MainThreadWrite!(
 					Registry,
+
 					Insert(Key.clone(), Resource.clone())
 				);
 
@@ -92,11 +103,13 @@ pub(in super::super) async fn Fn(
 
 		crate::MainThreadWrite!(
 			State.PromptFileProviders,
+
 			UpdateEntry(Handle, move |Entry| {
 				Entry.insert("pulledAt".to_string(), json!(NowMillis()));
 
 				Entry.insert(
 					"resourceCount".to_string(),
+
 					json!(Resources.len()),
 				);
 
@@ -106,6 +119,7 @@ pub(in super::super) async fn Fn(
 	} else if Type == "prompt" {
 		crate::MainThreadWrite!(
 			State.PromptFiles,
+
 			Insert(format!("{}:resources", Handle), Value::Array(Resources))
 		);
 	} else {

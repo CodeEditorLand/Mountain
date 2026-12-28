@@ -32,8 +32,10 @@
 /// A resolved problem matcher definition.
 #[derive(Clone)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	/// Diagnostics owner (matcher `owner`, fallback to the task source).
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Owner:
 		String,
@@ -68,6 +70,7 @@ struct Struct
 }
 
 impl Struct {
+
 	/// Resolves one declared matcher definition.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Resolve(
 		Value:&Value,
@@ -76,7 +79,9 @@ impl Struct {
 	) -> Option<Self> {
 		Self::ResolveWith(
 			Value,
+
 			FallbackOwner,
+
 			&super::Contributions::Struct::default(),
 		)
 	}
@@ -114,8 +119,11 @@ impl Struct {
 
 				Self::ResolveDepth(
 					&Definition,
+
 					FallbackOwner,
+
 					Depth + 1,
+
 					Contributions,
 				)
 			},
@@ -132,8 +140,11 @@ impl Struct {
 					.and_then(|Definition| {
 						Self::ResolveDepth(
 							&Definition,
+
 							FallbackOwner,
+
 							Depth + 1,
+
 							Contributions,
 						)
 					});
@@ -245,7 +256,9 @@ impl Struct {
 							.collect();
 
 						if Compiled.len() == Entries.len()
+
 							&& !Compiled.is_empty()
+
 						{
 							Some(Compiled)
 						} else {

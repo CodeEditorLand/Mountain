@@ -26,6 +26,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"$terminal:create" => {
 			effect!(run_time, {
@@ -192,7 +193,9 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
+
 					"sky://terminal/data",
+
 					json!({ "data": Data, "id": ID }),
 				);
 
@@ -216,7 +219,9 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
+
 					"sky://terminal/exit",
+
 					json!({ "exitCode": ExitCode, "id": ID }),
 				);
 
@@ -309,7 +314,9 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
+
 					"sky://terminal/property-changed",
+
 					json!({ "id": ID, "property": Property }),
 				);
 
@@ -330,7 +337,9 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
+
 					"sky://terminal/processId",
+
 					json!({ "cwd": CWD, "id": ID, "pid": PID }),
 				);
 
@@ -363,6 +372,7 @@ pub fn Fn<R:Runtime>(
 					.filter(|DTO| {
 						matches!(
 							DTO.ProviderType,
+
 							ProviderType::Enum::TerminalProfile
 						)
 					})
@@ -395,6 +405,7 @@ pub fn Fn<R:Runtime>(
 					.filter(|DTO| {
 						matches!(
 							DTO.ProviderType,
+
 							ProviderType::Enum::TerminalLink
 						)
 					})
@@ -742,19 +753,23 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					Registry,
+
 					UpdateEntry(&Handle.to_string(), move |Entry| {
 						Entry.insert(
 							"extensionId".to_string(),
+
 							json!(ExtensionID),
 						);
 
 						Entry.insert(
 							"providerId".to_string(),
+
 							json!(ProviderIDForUpdate),
 						);
 
 						Entry.insert(
 							"triggerCharacters".to_string(),
+
 							json!(TriggerCharacters),
 						);
 					})
@@ -804,6 +819,7 @@ pub fn Fn<R:Runtime>(
 						.MainThread
 						.Services
 						.TerminalCompletionProviders,
+
 					Remove(&Handle.to_string())
 				);
 
@@ -851,14 +867,17 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					Registry,
+
 					UpdateEntry(&Handle.to_string(), move |Entry| {
 						Entry.insert(
 							"extensionId".to_string(),
+
 							json!(ExtensionID),
 						);
 
 						Entry.insert(
 							"providerId".to_string(),
+
 							json!(ProviderIDForUpdate),
 						);
 					})
@@ -908,6 +927,7 @@ pub fn Fn<R:Runtime>(
 						.MainThread
 						.Services
 						.TerminalQuickFixProviders,
+
 					Remove(&Handle.to_string())
 				);
 
@@ -974,6 +994,7 @@ pub fn Fn<R:Runtime>(
 					.filter(|(_, DTO)| {
 						matches!(
 							DTO.ProviderType,
+
 							ProviderType::Enum::TerminalLink
 						)
 					})
@@ -1072,6 +1093,7 @@ pub fn Fn<R:Runtime>(
 
 				TerminalEnvironmentCollection::Mutations::SetPersistent::Fn(
 					&ExtensionID,
+
 					Persistent,
 				);
 
@@ -1179,7 +1201,9 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -1198,6 +1222,7 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::{
 	Create::{
 		TerminalCreateArgumentsOf::Fn as TerminalCreateArgumentsOf,

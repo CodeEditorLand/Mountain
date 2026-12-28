@@ -26,6 +26,7 @@ pub async fn Fn(
 
 	Execution:Value,
 ) -> Result<Value, String> {
+
 	if let Some(TaskID) = super::super::Commands::ExecutionID::Fn(&Execution) {
 		let PID = super::RunningTaskMap::Fn()
 			.lock()
@@ -58,8 +59,11 @@ pub async fn Fn(
 
 					dev_log!(
 						"task",
+
 						"[Task.Terminate] killed local task id={} pid={}",
+
 						TaskID,
+
 						PID
 					);
 
@@ -69,10 +73,13 @@ pub async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"task",
+
 						"warn: [Task.Terminate] failed to kill local task \
 						 id={} pid={}: {}; leaving execution running",
 						TaskID,
+
 						PID,
+
 						Error
 					);
 
@@ -107,9 +114,13 @@ pub async fn Fn(
 
 	match ProxyCocoon(
 		RunTime,
+
 		Target::Enum::ExtHostTaskService,
+
 		"terminateTask",
+
 		Payload,
+
 		5000,
 	)
 	.await
@@ -140,6 +151,7 @@ pub async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [Task.Terminate] extension did not answer ({:?}); \
 				 returning explicit error",
 				error
@@ -158,6 +170,7 @@ pub(super) fn OutcomeOf(
 
 	KillResult:Result<(), String>,
 ) -> Result<Value, String> {
+
 	match KillResult {
 		Ok(()) => {
 			Ok(json!({
@@ -170,6 +183,7 @@ pub(super) fn OutcomeOf(
 		Err(Error) => {
 			Err(format!(
 				"Task.Terminate: failed to kill local task id={} pid={}: {}",
+
 				TaskID, PID, Error
 			))
 		},
@@ -200,7 +214,9 @@ mod Test {
 	fn FailedKillReportsExplicitError() {
 		let Error = OutcomeOf(
 			7,
+
 			42,
+
 			Err("Task.KillProcess: killer exited with code Some(1) for pid=42"
 				.to_string()),
 		)
@@ -208,7 +224,9 @@ mod Test {
 
 		assert!(
 			Error.contains("failed to kill"),
+
 			"unexpected error: {}",
+
 			Error
 		);
 
@@ -221,6 +239,7 @@ mod Test {
 use std::sync::Arc;
 
 use Common::IPC::DTO::Target;
+
 use serde_json::{Value, json};
 
 use crate::{

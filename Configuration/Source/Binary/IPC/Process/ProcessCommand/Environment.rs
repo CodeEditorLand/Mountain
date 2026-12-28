@@ -21,6 +21,7 @@
 #[tauri::command]
 pub async fn process_get_shell_env() -> Result<HashMap<String, String>, String>
 {
+
 	Ok(Hosted::Environment::Read::Vars().into_iter().collect())
 }
 

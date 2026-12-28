@@ -2,8 +2,10 @@
 
 /// Returns whether `MethodName` belongs to the service family.
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(
 		MethodName,
+
 		"getSystemIdleTime"
 			| "getSystemIdleState"
 			| "getCurrentThermalState"

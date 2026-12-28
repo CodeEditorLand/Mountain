@@ -79,6 +79,7 @@ mod Legacy;
 
 /// Runtime parity catalog projected from the canonical schema plane.
 pub struct Catalog {
+
 	/// Merged entries sorted by surface name.
 	entries:Vec<Entry>,
 
@@ -93,6 +94,7 @@ pub struct Catalog {
 }
 
 impl Catalog {
+
 	/// Build the catalog once per process and return the shared reference.
 	pub fn Current() -> &'static Self {
 		static CURRENT:OnceLock<Catalog> = OnceLock::new();
@@ -126,8 +128,11 @@ impl Catalog {
 				.map(|Entry| {
 					Surface::new(
 						Entry.surface,
+
 						Entry.owner,
+
 						Entry.contract,
+
 						Entry.candidates.clone(),
 					)
 					.requiring(Fidelity::Unverified)
@@ -179,6 +184,7 @@ impl Catalog {
 /// Project every routed entry from the canonical schema and its provenance.
 #[cfg(feature = "ReactorSchema")]
 fn From_Canonical() -> Vec<Entry> {
+
 	use crate::IPC::ReactorSchema::Canonical::Canonical;
 
 	let Schema = Canonical::Current();
@@ -232,16 +238,22 @@ fn From_Canonical() -> Vec<Entry> {
 fn Map_Sources(
 	Sources:crate::IPC::ReactorSchema::Provenance::Sources,
 ) -> Source {
+
 	use crate::IPC::ReactorSchema::Provenance::Sources as SchemaSources;
 
 	let mut Out = Source::None();
 
 	for (Schema, Parity) in [
 		(SchemaSources::EffectClaim, Source::EffectClaim),
+
 		(SchemaSources::RPCMethod, Source::RPCMethod),
+
 		(SchemaSources::RPCDispatch, Source::RPCDispatch),
+
 		(SchemaSources::RPCHandler, Source::RPCHandler),
+
 		(SchemaSources::RPCGap, Source::RPCGap),
+
 		(SchemaSources::Descriptor, Source::Descriptor),
 	] {
 		if Sources.contains(Schema) {
@@ -261,15 +273,19 @@ fn Candidates_Of(
 
 	Record:&crate::IPC::ReactorSchema::Provenance::Record,
 ) -> Vec<Candidate> {
+
 	let mut Candidates = Vec::new();
 
 	if Sources.contains(Source::Descriptor) {
 		if let Some(Capability) = Record.capability {
 			Push_Candidate(
 				&mut Candidates,
+
 				Candidate::new(
 					Route::Native,
+
 					"reactor-commands:native",
+
 					Fidelity::Exact,
 				)
 				.requiring(Capability),
@@ -278,6 +294,7 @@ fn Candidates_Of(
 
 		Push_Candidate(
 			&mut Candidates,
+
 			Candidate::new(Route::Legacy, "legacy:ipc", Fidelity::Unverified),
 		);
 	}
@@ -285,9 +302,12 @@ fn Candidates_Of(
 	if Sources.contains(Source::EffectClaim) {
 		Push_Candidate(
 			&mut Candidates,
+
 			Candidate::new(
 				Route::Legacy,
+
 				"effect-claims:track",
+
 				Fidelity::Unverified,
 			),
 		);
@@ -297,9 +317,12 @@ fn Candidates_Of(
 		if Has_Dispatch(Surface) {
 			Push_Candidate(
 				&mut Candidates,
+
 				Candidate::new(
 					Route::Native,
+
 					"water:dispatch",
+
 					Fidelity::Unverified,
 				),
 			);
@@ -307,6 +330,7 @@ fn Candidates_Of(
 
 		Push_Candidate(
 			&mut Candidates,
+
 			Side_Candidate(Record.side.unwrap_or("")),
 		);
 	}
@@ -314,9 +338,12 @@ fn Candidates_Of(
 	if Sources.contains(Source::RPCDispatch) {
 		Push_Candidate(
 			&mut Candidates,
+
 			Candidate::new(
 				Route::Native,
+
 				"water:dispatch",
+
 				Fidelity::Unverified,
 			),
 		);
@@ -325,6 +352,7 @@ fn Candidates_Of(
 	if Sources.contains(Source::RPCHandler) {
 		Push_Candidate(
 			&mut Candidates,
+
 			Side_Candidate(Record.side.unwrap_or("")),
 		);
 	}
@@ -335,6 +363,7 @@ fn Candidates_Of(
 /// Whether a generated dispatch row names `Surface`.
 #[cfg(all(feature = "ReactorSchema", feature = "Water_Generated"))]
 fn Has_Dispatch(Surface:&str) -> bool {
+
 	crate::Generated::RPC::Find_Dispatch(Surface).is_some()
 }
 
@@ -344,6 +373,7 @@ fn Has_Dispatch(_Surface:&str) -> bool { false }
 
 /// Conservative contract for generated surfaces whose shape is unclassified.
 const fn Unknown_Contract() -> Contract {
+
 	Contract {
 		kind:Kind::Unknown,
 
@@ -361,11 +391,13 @@ const fn Unknown_Contract() -> Contract {
 /// conservative (`Request`, mutating).
 #[cfg(any(feature = "ReactorSchema", feature = "ReactorCommands"))]
 fn Descriptor_Contract(Wire:&str) -> Contract {
+
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
 	if ["read", "stat", "exists", "realpath"]
 		.iter()
 		.any(|Prefix| Verb.starts_with(Prefix))
+
 	{
 		Contract::ReadOnlyRequest()
 	} else {
@@ -376,11 +408,14 @@ fn Descriptor_Contract(Wire:&str) -> Contract {
 /// Side-derived default candidate for generated RPC method and handler rows.
 #[cfg(any(feature = "ReactorSchema", feature = "Water_Generated"))]
 fn Side_Candidate(Side:&str) -> Candidate {
+
 	match Side {
 		"ExtHost" => {
 			Candidate::new(
 				Route::Delegate,
+
 				"water:ext-host",
+
 				Fidelity::Unverified,
 			)
 		},
@@ -388,7 +423,9 @@ fn Side_Candidate(Side:&str) -> Candidate {
 		"MainThread" => {
 			Candidate::new(
 				Route::Native,
+
 				"water:main-thread",
+
 				Fidelity::Unverified,
 			)
 		},
@@ -401,6 +438,7 @@ fn Side_Candidate(Side:&str) -> Candidate {
 
 /// Append `Candidate` unless `(route, implementation, capability)` is present.
 fn Push_Candidate(Candidates:&mut Vec<Candidate>, Candidate:Candidate) {
+
 	let Duplicate = Candidates.iter().any(|Existing| {
 		Existing.route == Candidate.route
 			&& Existing.implementation == Candidate.implementation

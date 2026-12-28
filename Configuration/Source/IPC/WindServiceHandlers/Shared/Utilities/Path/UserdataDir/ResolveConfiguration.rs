@@ -27,6 +27,7 @@
 pub fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<std::path::PathBuf, String> {
+
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
 	let Root = if let Some(Directory) = Overrides.UserDataDir.as_ref() {

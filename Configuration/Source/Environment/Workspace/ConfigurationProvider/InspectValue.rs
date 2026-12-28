@@ -42,6 +42,7 @@ pub(crate) async fn InspectConfigurationValue(
 
 	overrides:Overrides::Struct,
 ) -> Result<Option<InspectResult::Struct>, Error_Common::Enum> {
+
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
@@ -60,12 +61,14 @@ pub(crate) async fn InspectConfigurationValue(
 
 		User:super::Loading::ReadAndParseConfigurationFile(
 			Environment,
+
 			&user_settings_path,
 		)
 		.await?,
 
 		Workspace:super::Loading::ReadAndParseConfigurationFile(
 			Environment,
+
 			&workspace_settings_path,
 		)
 		.await?,
@@ -76,6 +79,7 @@ pub(crate) async fn InspectConfigurationValue(
 		// outside every open folder.
 		WorkspaceFolder:super::Loading::LoadFolderLayerForRead(
 			Environment,
+
 			overrides.Resource.as_ref(),
 		)
 		.await?,
@@ -90,7 +94,9 @@ pub(crate) async fn InspectConfigurationValue(
 
 	Ok(super::Runtime::Inspect::Fn(
 		&layers,
+
 		&key,
+
 		overrides.OverrideIdentifier.as_deref(),
 	))
 }

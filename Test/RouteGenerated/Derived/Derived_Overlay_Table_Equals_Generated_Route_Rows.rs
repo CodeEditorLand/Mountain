@@ -2,9 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	let mut Derived = Derived_Overlays();
 
-	let mut Declared = Route::Table::Overlays::Const.to_vec();
+	let mut Declared = Common::Domain::Route::Overlays::Const.to_vec();
 
 	assert_eq!(Derived.len(), 13, "13 generated overlay rows");
 
@@ -14,7 +15,8 @@ fn Fn() {
 
 	assert_eq!(
 		Derived, Declared,
-		"Route::Table::Overlays::Const must equal the generated Kind: \"Overlay\" rows"
+
+		"Common::Domain::Route::Overlays::Const must equal the generated Kind: \"Overlay\" rows"
 	);
 }
 

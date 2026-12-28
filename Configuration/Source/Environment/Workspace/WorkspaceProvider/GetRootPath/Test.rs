@@ -8,18 +8,23 @@
 use url::Url;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Struct as WorkSpaceFolderStateDTO;
+
 use super::Fn as GetRootPath;
 
 fn Folder(Text:&str, Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
+
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(Text).expect("folder URI"),
+
 		Name.to_string(),
+
 		Index,
 	)
 	.expect("folder DTO")
 }
 
 fn NativePath(Text:&str) -> String {
+
 	Url::parse(Text)
 		.expect("folder URI")
 		.to_file_path()
@@ -30,6 +35,7 @@ fn NativePath(Text:&str) -> String {
 
 #[test]
 fn SingleFileFolderIsTheRootPath() {
+
 	#[cfg(windows)]
 	let URI = "file:///C:/work/a";
 
@@ -41,24 +47,30 @@ fn SingleFileFolderIsTheRootPath() {
 
 #[test]
 fn EmptyFolderListHasNoRootPath() {
+
 	assert_eq!(GetRootPath(&[]), None);
 }
 
 #[test]
 fn MultipleFoldersHaveNoRootPath() {
+
 	assert_eq!(
 		GetRootPath(&[
 			Folder("file:///work/a", "a", 0),
+
 			Folder("file:///work/b", "b", 1)
 		]),
+
 		None
 	);
 }
 
 #[test]
 fn SingleNonFileFolderHasNoNativeRootPath() {
+
 	assert_eq!(
 		GetRootPath(&[Folder("untitled:Untitled-1", "Untitled", 0)]),
+
 		None
 	);
 }

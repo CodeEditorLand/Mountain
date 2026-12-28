@@ -3,20 +3,29 @@
 /// The expected nodes and typed edges are declared.
 #[test]
 fn Fn() {
+
 	let Graph = Wiring::Topology::Graph::Fn()
 		.expect("the wiring graph folds and validates");
 
 	for Expected in [
 		Node::Invocation(Wiring::Constants::Tile::Tile::Const.to_string()),
+
 		Node::Operation(Wiring::Constants::Graph::Family::Const.to_string()),
+
 		Node::Operation(Wiring::Constants::Graph::Dispatch::Const.to_string()),
+
 		Node::Binding(Wiring::Constants::Graph::Gaps::Const.to_string()),
+
 		Node::Binding(Wiring::Constants::Graph::Handlers::Const.to_string()),
+
 		Node::Binding(Wiring::Constants::Graph::Methods::Const.to_string()),
+
 		Node::Binding(
 			Wiring::Constants::Graph::Dispatch_Table::Const.to_string(),
 		),
+
 		Node::Capability(Wiring::Constants::Graph::Contract::Const.to_string()),
+
 		Node::Guard(Wiring::Constants::Graph::Gate::Const.to_string()),
 	] {
 		assert!(Graph.Has(&Expected), "node `{}` is present", Expected.Key());
@@ -24,28 +33,40 @@ fn Fn() {
 
 	Assert_Edge(
 		&Graph,
+
 		Wiring::Node::Tile::Fn(),
+
 		Edge::Uses,
+
 		Wiring::Node::Family::Fn(),
 	);
 
 	Assert_Edge(
 		&Graph,
+
 		Wiring::Node::Family::Fn(),
+
 		Edge::Uses,
+
 		Wiring::Node::Dispatcher::Fn(),
 	);
 
 	for Table in [
 		Wiring::Node::Gap_Table::Fn(),
+
 		Wiring::Node::Handler_Table::Fn(),
+
 		Wiring::Node::Method_Table::Fn(),
+
 		Wiring::Node::Dispatch_Table::Fn(),
 	] {
 		Assert_Edge(
 			&Graph,
+
 			Wiring::Node::Dispatcher::Fn(),
+
 			Edge::Requires,
+
 			Table.clone(),
 		);
 
@@ -54,15 +75,21 @@ fn Fn() {
 
 	Assert_Edge(
 		&Graph,
+
 		Wiring::Node::Tile::Fn(),
+
 		Edge::Binds,
+
 		Wiring::Node::Contract::Fn(),
 	);
 
 	for Guarded in [
 		Wiring::Node::Tile::Fn(),
+
 		Wiring::Node::Family::Fn(),
+
 		Wiring::Node::Dispatcher::Fn(),
+
 		Wiring::Node::Contract::Fn(),
 	] {
 		Assert_Edge(&Graph, Wiring::Node::Gate::Fn(), Edge::Guards, Guarded);
@@ -76,7 +103,9 @@ use Compositional::Graph::{
 	},
 	Vocabulary::{Edge::Enum as Edge, Node::Enum as Node},
 };
+
 use Composite::Structure::Atlas::Atlas::Struct as Atlas;
+
 use LibraryMountain::{
 	AtlasNodes,
 	ExtHostRPC::MainThreadCommandsShape::executeCommand,

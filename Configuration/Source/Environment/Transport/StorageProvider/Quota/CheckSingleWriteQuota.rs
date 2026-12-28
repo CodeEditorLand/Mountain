@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	ArgumentName:&str,
 ) -> Result<(), Error_Common::Enum> {
+
 	let Some(StoredValue) = StoredValue else {
 		return Ok(());
 	};
@@ -31,6 +32,7 @@ pub(crate) fn Fn(
 	if Projected > MaximumScopeBytes {
 		return Err(QuotaError(
 			ArgumentName,
+
 			format!(
 				"Storage quota exceeded: {} bytes would exceed the {} byte \
 				 scope limit",
@@ -48,6 +50,7 @@ pub(crate) fn Fn(
 	if OwnerProjected > MaximumExtensionBytes {
 		return Err(QuotaError(
 			ArgumentName,
+
 			format!(
 				"Extension storage quota exceeded for '{}': {} bytes would \
 				 exceed the {} byte per-extension limit",
@@ -73,17 +76,24 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::{
@@ -100,4 +110,5 @@ use super::{
 	QuotaError::Fn as QuotaError,
 	TotalEncodedBytes::Fn as TotalEncodedBytes,
 };
+
 use crate::dev_log;

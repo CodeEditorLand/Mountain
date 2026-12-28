@@ -16,6 +16,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Task:&Value,
 ) -> Value {
+
 	let mut Stored = Task.clone();
 
 	if !Stored.is_object() {
@@ -39,6 +40,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) a
 
 	Task:&Value,
 ) -> Value {
+
 	let mut Stored = Task.clone();
 
 	if !Stored.is_object() {

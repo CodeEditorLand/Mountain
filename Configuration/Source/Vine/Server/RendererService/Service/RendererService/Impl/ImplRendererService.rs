@@ -19,6 +19,7 @@
 
 #[tonic::async_trait]
 impl RendererServiceTrait for Struct {
+
 	type OpenStreamStream =
 		Pin<Box<dyn Stream<Item = Result<Envelope, Status>> + Send + 'static>>;
 
@@ -80,7 +81,9 @@ impl RendererServiceTrait for Struct {
 
 				dev_log!(
 					"grpc",
+
 					"[RendererService] Cancelled operation {}",
+
 					RequestID
 				);
 			},
@@ -88,6 +91,7 @@ impl RendererServiceTrait for Struct {
 			None => {
 				dev_log!(
 					"grpc",
+
 					"warn: [RendererService] Cannot cancel operation {}: not \
 					 found (may have already completed)",
 					RequestID
@@ -126,13 +130,17 @@ impl RendererServiceTrait for Struct {
 
 		dev_log!(
 			"grpc",
+
 			"[RendererService] open_stream channel_id={}",
+
 			ChannelID
 		);
 
 		SpawnRendererReadPump::Fn(
 			self.clone(),
+
 			Connection,
+
 			request.into_inner(),
 		);
 
@@ -158,11 +166,13 @@ impl RendererServiceTrait for Struct {
 		{
 			return Err(Status::invalid_argument(format!(
 				"Method name exceeds maximum length of {} characters",
+
 				ServiceConfig::MaxMethodNameLength::Const
 			)));
 		}
 
 		if Notification.parameter.len()
+
 			> ServiceConfig::MaxParameterBytes::Const
 		{
 			return Err(Status::resource_exhausted(
@@ -198,8 +208,11 @@ impl RendererServiceTrait for Struct {
 
 		dev_log!(
 			"grpc",
+
 			"[RendererService] watch channel_id={} filter={}",
+
 			ChannelID,
+
 			Filter
 		);
 
@@ -219,8 +232,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use futures_util::Stream;
+
 use tonic::{Request, Response, Status};
+
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
@@ -241,4 +257,5 @@ use super::super::{
 	},
 	Struct,
 };
+
 use crate::dev_log;

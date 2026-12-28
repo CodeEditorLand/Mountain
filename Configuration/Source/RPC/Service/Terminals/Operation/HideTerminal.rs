@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Terminals::HideTerminal: hide a terminal
 
 impl Struct {
+
 	/// Hides a terminal through the attached provider.
 	///
 	/// # Errors

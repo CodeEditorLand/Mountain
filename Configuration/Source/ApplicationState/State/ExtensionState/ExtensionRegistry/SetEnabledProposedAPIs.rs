@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
+
 	/// Sets the enabled proposed APIs.
 	///
 	/// Default mode only: synchronous in-place map replacement. Under
@@ -34,7 +35,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
+
 			Count
 		);
 	}
@@ -42,6 +45,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
+
 	/// Sets the enabled proposed APIs.
 	///
 	/// # Reactor mode
@@ -61,7 +65,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
+
 			Count
 		);
 	}
@@ -76,13 +82,16 @@ use std::{
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	},
 };
+
 #[cfg(feature = "ReactorRegistry")]
 use std::collections::HashMap;
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -90,5 +99,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::UpdateLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
+
 	/// Implementation helper for `Registry::Trait::UpdateLanguageStatusItem`.
 	///
 	/// The extension host assigns its own status-item handles through
@@ -19,6 +20,7 @@ impl MountainEnvironment {
 				.MainThread
 				.Services
 				.LanguageStatusItems,
+
 			Insert(Handle.to_string(), serde_json::to_value(&Item)?)
 		);
 
@@ -45,9 +47,13 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

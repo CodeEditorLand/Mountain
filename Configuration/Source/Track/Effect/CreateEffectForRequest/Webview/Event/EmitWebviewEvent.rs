@@ -2,6 +2,7 @@
 
 /// Emits one webview Sky event, logging (but not propagating) an emit failure.
 pub fn Fn(run_time:&Arc<ApplicationRunTime>, EventName:&str, Payload:Value) {
+
 	M!(LogSkyEmit(&run_time.Environment.ApplicationHandle, EventName, &Payload) |> Best_Effort(|Error| dev_log!(
 		"ipc",
 

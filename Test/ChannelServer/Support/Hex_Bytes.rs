@@ -2,6 +2,7 @@
 
 /// Decodes a lowercase hex string.
 pub fn Fn(Hex:&str) -> Vec<u8> {
+
 	(0..Hex.len())
 		.step_by(2)
 		.map(|At| u8::from_str_radix(&Hex[At..At + 2], 16).expect("hex"))
@@ -17,6 +18,7 @@ use std::{
 };
 
 use serde_json::json;
+
 use LibraryMountain::IPC::ChannelServer::{
 	Protocol::{
 		Codec::Decode,

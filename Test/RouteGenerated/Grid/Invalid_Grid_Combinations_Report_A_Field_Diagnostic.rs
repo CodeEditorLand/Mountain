@@ -14,6 +14,7 @@
 
 #[test]
 fn Fn() {
+
 	let Valid:BTreeSet<&str> = ROUTES
 		.iter()
 		.filter(|Row| Row.Kind == "Combination")
@@ -31,13 +32,21 @@ fn Fn() {
 			{
 				for Transport_Text in [
 					"ServerWS",
+
 					"TauriIPC",
+
 					"TauriChannel",
+
 					"TauriEvents",
+
 					"WebSocketDirect",
+
 					"VinegRPC",
+
 					"VinegRPCWeb",
+
 					"ElectronIPC",
+
 					"None",
 				] {
 					let ID = format!(
@@ -66,7 +75,9 @@ fn Fn() {
 
 						Compile:Compile_For(
 							Workbench_Text,
+
 							ExtensionHost_Text,
+
 							Transport_Text,
 						),
 					};
@@ -76,19 +87,25 @@ fn Fn() {
 
 					assert!(
 						Error.starts_with("Invalid_Route: "),
+
 						"{ID}: diagnostic must start with `Invalid_Route: `: {Error}"
 					);
 
 					assert!(
 						[
 							"Shell=",
+
 							"Workbench=",
+
 							"ExtensionHost=",
+
 							"Transport=",
+
 							"Compile=",
 						]
 						.iter()
 						.any(|Field| Error.contains(Field)),
+
 						"{ID}: diagnostic must name the offending field: {Error}"
 					);
 

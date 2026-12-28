@@ -25,7 +25,7 @@
 //! - Ordering is per-sidecar FIFO in the proactor lane, not global across
 //!   sidecars.
 
-use ::Reactor::BestEffort::Outcome;
+use ::Hosted::Execution::BestEffort::Outcome;
 
 /// Maximum bytes retained for a non-accepted notification's detail text.
 pub const DETAIL_LIMIT:usize = 160;
@@ -35,8 +35,10 @@ pub const DETAIL_LIMIT:usize = 160;
 /// (`Queued`/`Delivered`). The shared recovery owner owns the clipping and
 /// kind suffix; this wrapper keeps the notification-specific byte limit.
 pub fn Detail(Submitted:&Outcome<()>) -> Option<String> {
+
 	Hosted::Execution::Recovery::Outcome::Describe_Clipped(
 		Submitted,
+
 		DETAIL_LIMIT,
 	)
 }
@@ -44,6 +46,7 @@ pub fn Detail(Submitted:&Outcome<()>) -> Option<String> {
 /// Submit one fire-and-forget Cocoon notification to the bounded best-effort
 /// proactor and log any non-accepted outcome with its bounded detail and kind.
 pub fn Notify(Sidecar:&str, Method:&str, Payload:serde_json::Value) {
+
 	if let Some(Detail) = Detail(&crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 			Sidecar.to_string(),
 
@@ -67,7 +70,7 @@ pub fn Notify(Sidecar:&str, Method:&str, Payload:serde_json::Value) {
 
 #[cfg(test)]
 mod Test {
-	use ::Reactor::BestEffort::Outcome;
+	use ::Hosted::Execution::BestEffort::Outcome;
 
 	use super::{DETAIL_LIMIT, Detail};
 
@@ -82,6 +85,7 @@ mod Test {
 	fn non_accepted_outcomes_report_kind_and_detail() {
 		let Degraded = Detail(&Outcome::degraded(
 			(),
+
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");

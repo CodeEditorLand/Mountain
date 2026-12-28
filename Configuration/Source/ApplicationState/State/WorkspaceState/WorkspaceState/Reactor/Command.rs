@@ -12,6 +12,7 @@ use crate::ApplicationState::{
 
 /// Typed commands accepted by the workspace-state reactor.
 pub enum Command {
+
 	/// Replaces the folder list and replies with the URI-based
 	/// `(added, removed)` delta computed against the actor-owned list.
 	ReplaceFolders {
@@ -22,6 +23,7 @@ pub enum Command {
 		/// has been published.
 		reply: oneshot::Sender<(
 			Vec<WorkSpaceFolderStateDTO>,
+
 			Vec<WorkSpaceFolderStateDTO>,
 		)>,
 	},

@@ -3,6 +3,7 @@
 /// One phase of the provider/session state machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Enum {
+
 	/// The provider handle was registered.
 	ProviderRegistered,
 
@@ -25,9 +26,11 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::super::Registry::{
 	Lifecycle::ProviderRegistered::Fn as ProviderRegistered,
 	Sessions::{

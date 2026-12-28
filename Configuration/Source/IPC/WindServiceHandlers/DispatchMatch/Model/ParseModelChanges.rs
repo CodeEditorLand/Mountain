@@ -6,6 +6,7 @@
 /// Malformed entries reject the whole batch so the caller falls back to full
 /// text instead of applying a partial edit to the wrong coordinates.
 pub(super) fn Fn(Raw:&Value) -> Option<Vec<Value>> {
+
 	let Array = Raw.as_array()?;
 
 	let mut Changes = Vec::with_capacity(Array.len());
@@ -29,6 +30,7 @@ pub(super) fn Fn(Raw:&Value) -> Option<Vec<Value>> {
 
 		if StartLine > EndLine
 			|| (StartLine == EndLine && StartColumn > EndColumn)
+
 		{
 			return None;
 		}

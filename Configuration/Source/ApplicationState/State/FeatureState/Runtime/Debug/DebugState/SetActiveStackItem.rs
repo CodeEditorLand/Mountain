@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		*self.ActiveStackItem.lock() = Item;
@@ -10,6 +11,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
 	pub async fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
 		self.Sessions.SetActiveStackItem(Item).await;
@@ -25,6 +27,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

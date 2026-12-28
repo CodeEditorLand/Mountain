@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -24,6 +25,7 @@ fn Fn() {
 				State
 					.RegisterCommand(
 						CommandName.clone(),
+
 						CommandHandler::<Wry>::Proxied {
 							SideCarIdentifier:"cocoon-main".to_string(),
 							CommandIdentifier:CommandName,
@@ -40,6 +42,7 @@ fn Fn() {
 				State
 					.EnableProposedAPI(
 						format!("ext-{Index}"),
+
 						format!("api-{Index}"),
 					)
 					.await;
@@ -65,6 +68,7 @@ fn Fn() {
 		for Index in 0..32 {
 			assert!(
 				Commands.contains_key(&format!("cmd-{Index}")),
+
 				"missing cmd-{Index}"
 			);
 		}
@@ -76,6 +80,7 @@ fn Fn() {
 		for Index in 0..32 {
 			assert!(
 				Paths.contains(&PathBuf::from(format!("/ext/{Index}"))),
+
 				"missing /ext/{Index}"
 			);
 		}
@@ -87,7 +92,9 @@ fn Fn() {
 		for Index in 0..32 {
 			assert_eq!(
 				APIs.get(&format!("ext-{Index}")).cloned(),
+
 				Some(vec![format!("api-{Index}")]),
+
 				"missing ext-{Index}"
 			);
 		}
@@ -103,6 +110,7 @@ fn Fn() {
 				State
 					.EnableProposedAPI(
 						"shared".to_string(),
+
 						format!("shared-api-{Index}"),
 					)
 					.await;
@@ -124,6 +132,7 @@ fn Fn() {
 		for Index in 0..16 {
 			assert!(
 				Shared.contains(&format!("shared-api-{Index}")),
+
 				"missing shared-api-{Index}"
 			);
 		}

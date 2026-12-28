@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::SetDecoration: SetDecoration
 
 impl Struct {
+
 	/// Store or overwrite the decoration for a URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
 	pub fn SetDecoration(&self, URI:&str, Decoration:Value) {
@@ -8,7 +9,9 @@ impl Struct {
 
 		dev_log!(
 			"decorations",
+
 			"[DecorationsState] Decoration set for: {}",
+
 			URI
 		);
 	}
@@ -27,7 +30,9 @@ impl Struct {
 
 		dev_log!(
 			"decorations",
+
 			"[DecorationsState] Decoration set for: {}",
+
 			URI
 		);
 	}

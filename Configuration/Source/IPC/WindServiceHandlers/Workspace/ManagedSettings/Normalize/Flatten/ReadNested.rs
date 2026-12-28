@@ -3,11 +3,13 @@
 /// Read a (possibly nested) dot-separated key from an object.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn<
 	'A,
+
 >(
 	Object:&'A Value,
 
 	Dotted:&str,
 ) -> Option<&'A Value> {
+
 	let mut Current = Object;
 
 	for Segment in Dotted.split('.') {

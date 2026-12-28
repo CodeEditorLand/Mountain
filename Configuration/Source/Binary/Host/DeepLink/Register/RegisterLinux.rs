@@ -24,6 +24,7 @@ use std::path::{Path, PathBuf};
 
 /// Quotes one `Exec` argument per the Desktop Entry specification.
 fn Exec_Quote(Value:&str) -> String {
+
 	let Escaped = Value
 		.replace('\\', "\\\\")
 		.replace('"', "\\\"")
@@ -36,6 +37,7 @@ fn Exec_Quote(Value:&str) -> String {
 
 /// Builds the `.desktop` file body for `Exe` and `Schemes`.
 pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
+
 	let MIME:Vec<String> = Schemes
 		.iter()
 		.map(|Scheme| format!("x-scheme-handler/{Scheme}"))
@@ -43,13 +45,16 @@ pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
 
 	format!(
 		"[Desktop Entry]\nType=Application\nVersion=1.0\nName=Land\nComment=Land URL handler\nExec={} %u\nTerminal=false\nNoDisplay=true\nStartupNotify=false\nCategories=Utility;\nMimeType={};\n",
+
 		Exec_Quote(&Exe.to_string_lossy()),
+
 		MIME.join(";")
 	)
 }
 
 /// Registers `Schemes` for `Exe` in the per-user XDG application database.
 pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
+
 	const File_Name:&str = "land-url-handler.desktop";
 
 	let Data_Dir = std::env::var_os("XDG_DATA_HOME")
@@ -70,6 +75,7 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 	std::fs::create_dir_all(&Applications).map_err(|Error| {
 		format!(
 			"registerProtocol: cannot create {}: {Error}",
+
 			Applications.display()
 		)
 	})?;
@@ -93,12 +99,14 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 		match crate::ProcessManagement::HiddenCommand::Std("xdg-mime")
 			.args(["default", File_Name, MIME.as_str()])
 			.output()
+
 		{
 			Ok(Output) if Output.status.success() => {},
 
 			Ok(Output) => {
 				Failures.push(format!(
 					"{Scheme}: xdg-mime exited {}",
+
 					Output.status
 				));
 			},
@@ -141,6 +149,7 @@ mod Test {
 
 		assert_eq!(
 			Exec_Quote("/opt/a\"b$c`d\\e%f"),
+
 			"\"/opt/a\\\"b\\$c\\`d\\\\e%%f\""
 		);
 	}

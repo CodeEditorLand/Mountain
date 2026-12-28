@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	Context:&Context<'_>,
 ) -> Result<Token, String> {
+
 	let Name = Ident::new(&Snake(&Operation.Name), Span::call_site());
 
 	let Return = Named(&Operation.Return, Context)?;
@@ -73,9 +74,11 @@ pub(crate) fn Fn(
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use crate::Model::Operation::Operation::Struct as Operation;
+
 use super::super::{
 	Contract::Context::Struct as Context,
 	Type::{Named::Fn as Named, Snake::Fn as Snake},

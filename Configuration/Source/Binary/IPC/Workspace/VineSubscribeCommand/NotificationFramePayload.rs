@@ -15,6 +15,7 @@
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Originating sidecar identifier (e.g. `cocoon-main`).
 	pub side_car_identifier:String,
 
@@ -29,4 +30,5 @@ pub struct Struct {
 }
 
 use serde::Serialize;
+
 use serde_json::Value;

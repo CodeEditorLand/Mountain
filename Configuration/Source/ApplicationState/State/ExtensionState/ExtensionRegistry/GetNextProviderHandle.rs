@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
+
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// Default mode only: synchronous relaxed atomic fetch-add. Under
@@ -13,6 +14,7 @@ impl Struct {
 		if current > u32::MAX / 2 {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionRegistry] GetNextProviderHandle near \
 				 overflow ({}); wrap is about to degenerate IDs",
 				current
@@ -25,6 +27,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
+
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// # Reactor mode
@@ -40,6 +43,7 @@ impl Struct {
 		if current > u32::MAX / 2 {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionRegistry] GetNextProviderHandle near \
 				 overflow ({}); wrap is about to degenerate IDs",
 				current
@@ -62,8 +66,10 @@ use std::{
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -71,5 +77,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

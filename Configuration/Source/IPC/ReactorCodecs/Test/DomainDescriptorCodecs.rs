@@ -28,6 +28,7 @@
 use std::collections::BTreeSet;
 
 use Reactor::Codec::Shape;
+
 use serde_json::{Map, Value, json};
 
 use crate::IPC::{
@@ -47,6 +48,7 @@ use crate::IPC::{
 
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind:ArgKind::Enum) -> Value {
+
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => json!("/tmp/example"),
 
@@ -62,6 +64,7 @@ fn Valid_Value(Kind:ArgKind::Enum) -> Value {
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
 fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
+
 	match Kind {
 		ArgKind::Enum::Path | ArgKind::Enum::String => Some(json!(42)),
 
@@ -77,6 +80,7 @@ fn Invalid_Value(Kind:ArgKind::Enum) -> Option<Value> {
 
 /// The error path expected for a value read from `Source`.
 fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
+
 	match Source {
 		ArgSource::Enum::Positional(Index) => {
 			vec!["args".to_string(), format!("[{Index}]")]
@@ -94,6 +98,7 @@ fn Expected_Path(Source:ArgSource::Enum) -> Vec<String> {
 
 /// Ensure a JSON value is an object and return it mutably.
 fn Ensure_Object(Value:&mut Value) -> &mut Map<String, Value> {
+
 	if !Value.is_object() {
 		*Value = json!({});
 	}
@@ -103,6 +108,7 @@ fn Ensure_Object(Value:&mut Value) -> &mut Map<String, Value> {
 
 /// Place one argument value at the position named by `Source`.
 fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
+
 	match Source {
 		ArgSource::Enum::Positional(Index) => {
 			while Args.len() <= Index {
@@ -132,6 +138,7 @@ fn Place(Args:&mut Vec<Value>, Source:ArgSource::Enum, Value:Value) {
 
 /// Build valid arguments for every declared argument of `Command`.
 fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
+
 	let mut Args:Vec<Value> = Vec::new();
 
 	for Spec in Command.args {
@@ -143,11 +150,14 @@ fn Args_For(Command:&'static CommandDescriptor::Struct) -> Vec<Value> {
 
 #[test]
 fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
+
 	let Commands = Domain_All::Fn();
 
 	assert!(
 		Commands.len() >= 161,
+
 		"domain descriptor table unexpectedly shrank: {}",
+
 		Commands.len()
 	);
 
@@ -179,6 +189,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 	for Window in Wires.windows(2) {
 		assert!(
 			Window[0] < Window[1],
+
 			"wires not strictly ascending: {Window:?}"
 		);
 	}
@@ -189,16 +200,20 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 		assert_eq!(
 			&Found,
+
 			Codecs
 				.iter()
 				.find(|Codec| Codec.wire == Command.wire)
 				.unwrap_or_else(|| {
 					panic!(
 						"{} missing from DescriptorCodec::All()",
+
 						Command.wire
 					)
 				}),
+
 			"wire {}",
+
 			Command.wire
 		);
 
@@ -211,15 +226,22 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 		// Results are `Any`: every JSON value validates.
 		for Value in [
 			json!(null),
+
 			json!(true),
+
 			json!(1),
+
 			json!("x"),
+
 			json!([]),
+
 			json!({"any": [1]}),
 		] {
 			assert!(
 				Found.Validate_Result(&Value).is_ok(),
+
 				"wire {}",
+
 				Command.wire
 			);
 		}
@@ -231,16 +253,23 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 			assert_eq!(
 				Arg.source,
+
 				DescriptorArgSource::From_Domain_ArgSource(Spec.source),
+
 				"wire {}",
+
 				Command.wire
 			);
 
 			assert_eq!(
 				Arg.shape,
+
 				Shape_For_Domain_ArgKind(Spec.kind),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 		}
@@ -255,6 +284,7 @@ fn All_Domain_Wires_Have_Descriptor_Codecs_In_The_Central_Table() {
 
 #[test]
 fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
+
 	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::String), Shape::String);
 
 	assert_eq!(Shape_For_Domain_ArgKind(ArgKind::Enum::JSON), Shape::Any);
@@ -267,9 +297,13 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 
 	for Good in [
 		json!("/tmp/example"),
+
 		json!({"fsPath":"C:\\example"}),
+
 		json!({"path":"/tmp/example","scheme":"file"}),
+
 		json!({"external":"file:///tmp/example"}),
+
 		json!({"fsPath":"/tmp/a","path":"/tmp/a","scheme":"file"}),
 	] {
 		assert!(Path.Validate(&Good).is_ok(), "path {Good} rejected");
@@ -277,9 +311,13 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 
 	for Bad in [
 		json!(42),
+
 		json!({}),
+
 		json!({"path":42}),
+
 		json!({"fsPath":true}),
+
 		json!({"external":[]}),
 	] {
 		assert!(Path.Validate(&Bad).is_err(), "path {Bad} accepted");
@@ -289,11 +327,17 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 
 	for Good in [
 		json!("hello"),
+
 		json!([104, 105]),
+
 		json!([0, 1, 255, 256, -1, "dropped"]),
+
 		json!({"buffer": "aGk="}),
+
 		json!({"buffer": [104, 105]}),
+
 		json!({"key": "value"}),
+
 		json!(""),
 	] {
 		assert!(Content.Validate(&Good).is_ok(), "content {Good} rejected");
@@ -301,10 +345,15 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 
 	for Bad in [
 		json!(true),
+
 		json!(42),
+
 		json!({"buffer": true}),
+
 		json!({"buffer": 42}),
+
 		json!({"buffer": null}),
+
 		json!(null),
 	] {
 		assert!(Content.Validate(&Bad).is_err(), "content {Bad} accepted");
@@ -321,15 +370,22 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 
 		for (Domain, File) in [
 			(ArgKind::Enum::Path, File_ArgKind::Enum::Path),
+
 			(ArgKind::Enum::String, File_ArgKind::Enum::String),
+
 			(ArgKind::Enum::JSON, File_ArgKind::Enum::JSON),
+
 			(ArgKind::Enum::Bool, File_ArgKind::Enum::Bool),
+
 			(ArgKind::Enum::Number, File_ArgKind::Enum::Number),
+
 			(ArgKind::Enum::Content, File_ArgKind::Enum::Content),
 		] {
 			assert_eq!(
 				Shape_For_Domain_ArgKind(Domain),
+
 				Shape_For_ArgKind(File),
+
 				"kind {Domain:?}"
 			);
 		}
@@ -338,6 +394,7 @@ fn Domain_Arg_Kind_Shapes_Match_The_Shared_Mapping() {
 
 #[test]
 fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
+
 	for Command in Domain_All::Fn() {
 		let Codec = DescriptorCodec::For(Command.wire)
 			.unwrap_or_else(|| panic!("codec for {}", Command.wire));
@@ -347,6 +404,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 		if let Err(Error) = Codec.Validate_Args(&Args) {
 			panic!(
 				"valid args rejected for {}: {} (args: {:?})",
+
 				Command.wire, Error, Args
 			);
 		}
@@ -360,7 +418,9 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 
 		assert!(
 			Codec.Validate_Args(&Extra).is_ok(),
+
 			"extra args rejected for {}",
+
 			Command.wire
 		);
 
@@ -378,6 +438,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 				Ok(()) => {
 					panic!(
 						"invalid arg accepted for {} ({})",
+
 						Command.wire, Spec.name
 					)
 				},
@@ -387,17 +448,25 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 
 			assert_eq!(
 				Error.path,
+
 				Expected_Path(Spec.source),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
 			assert_eq!(
 				Error.expected,
+
 				Codec.args[Index].shape.Describe(),
+
 				"wire {} arg {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
@@ -405,8 +474,11 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 
 			assert_eq!(
 				Error,
+
 				Codec.Validate_Args(&Bad_Args).unwrap_err(),
+
 				"non-deterministic error for {}",
+
 				Command.wire
 			);
 		}
@@ -429,6 +501,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 				ArgSource::Enum::Field { index, key } => {
 					if let Some(Object) =
 						Missing.get_mut(index).and_then(Value::as_object_mut)
+
 					{
 						Object.remove(key);
 					}
@@ -437,6 +510,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 				ArgSource::Enum::Named(Key) => {
 					if let Some(Object) =
 						Missing.first_mut().and_then(Value::as_object_mut)
+
 					{
 						Object.remove(Key);
 					}
@@ -453,9 +527,13 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 
 			assert_eq!(
 				Error.path,
+
 				Expected_Path(Spec.source),
+
 				"wire {} missing {}",
+
 				Command.wire,
+
 				Spec.name
 			);
 
@@ -464,10 +542,14 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 			assert!(
 				Error.message.contains(&format!(
 					"missing required argument \"{}\"",
+
 					Spec.name
 				)),
+
 				"wire {}: {}",
+
 				Command.wire,
+
 				Error.message
 			);
 		}
@@ -476,6 +558,7 @@ fn Validate_Args_Accepts_Valid_And_Rejects_Invalid_For_Every_Domain_Wire() {
 
 #[test]
 fn Decode_Mode_Validation_Matches_Runtime_Coercion_For_Domain_Bool() {
+
 	// `terminal:show` declares an optional `preserve_focus` Bool at args[1].
 	let Show =
 		DescriptorCodec::For("terminal:show").expect("terminal:show codec");
@@ -488,28 +571,38 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion_For_Domain_Bool() {
 
 	for Value in [
 		json!(true),
+
 		json!(false),
+
 		json!("yes"),
+
 		json!(42),
+
 		json!(null),
+
 		json!([]),
+
 		json!({"nested": true}),
 	] {
 		let Args = vec![json!(5), Value.clone()];
 
 		assert!(
 			Show.Validate_Args_For_Decode(&Args).is_ok(),
+
 			"decode mode rejected preserve_focus {Value}"
 		);
 
 		assert!(
 			Show.Validate_Args_With(&Args, Validation::Decode).is_ok(),
+
 			"Validation::Decode rejected preserve_focus {Value}"
 		);
 
 		assert_eq!(
 			Show.Validate_Args_With(&Args, Validation::Strict).is_ok(),
+
 			Value.is_boolean(),
+
 			"strict mode disagreed for preserve_focus {Value}"
 		);
 	}
@@ -536,7 +629,9 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion_For_Domain_Bool() {
 		Begin
 			.Validate_Args_For_Decode(&[
 				json!("notification"),
+
 				json!("title"),
+
 				json!(7),
 			])
 			.is_ok()

@@ -12,10 +12,12 @@ pub(crate) fn Fn(
 
 	Context:&str,
 ) -> Result<Vec<Vec<f32>>, Error_Common::Enum> {
+
 	let Value::Array(Rows) = Answer else {
 		return Err(Error_Common::Enum::SerializationError {
 			Description:format!(
 				"{}: ext host returned a non-array reply",
+
 				Context
 			),
 		});
@@ -30,6 +32,7 @@ pub(crate) fn Fn(
 			Value::Object(Object) => {
 				let Some(Values) =
 					Object.get("values").and_then(Value::as_array)
+
 				else {
 					return Err(Error_Common::Enum::SerializationError {
 						Description:format!(
@@ -47,6 +50,7 @@ pub(crate) fn Fn(
 				return Err(Error_Common::Enum::SerializationError {
 					Description:format!(
 						"{}: ext host returned a non-array vector",
+
 						Context
 					),
 				});
@@ -60,6 +64,7 @@ pub(crate) fn Fn(
 				return Err(Error_Common::Enum::SerializationError {
 					Description:format!(
 						"{}: embedding vector contains a non-numeric value",
+
 						Context
 					),
 				});
@@ -87,6 +92,7 @@ mod Test {
 		assert_eq!(
 			Fn(&json!([[0.25, 0.5], [1.0, -2.0]]), "aiEmbeddingVector")
 				.expect("plain vectors"),
+
 			vec![vec![0.25_f32, 0.5_f32], vec![1.0_f32, -2.0_f32]]
 		);
 
@@ -97,9 +103,11 @@ mod Test {
 
 					{ "values": [1.0, -2.0] }
 				]),
+
 				"embeddings"
 			)
 			.expect("values-wrapped vectors"),
+
 			vec![vec![0.25_f32, 0.5_f32], vec![1.0_f32, -2.0_f32]]
 		);
 

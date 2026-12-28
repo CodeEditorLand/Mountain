@@ -62,6 +62,7 @@ pub mod Identity;
 
 /// Configuration bridge that handles Wind's desktop configuration needs
 pub struct Struct {
+
 	/// Runtime handle used to reach the configuration provider and IPC server.
 	runtime:Arc<ApplicationRunTime>,
 }
@@ -80,7 +81,9 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::Manager;
 
 use crate::{

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UnregisterViewProvider: UnregisterViewProvider
 
 impl Struct {
+
 	/// Removes and returns the view provider registered for `ViewID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UnregisterViewProvider(
@@ -15,7 +16,9 @@ impl Struct {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
+
 				"[WebviewState] View provider removed: {}",
+
 				ViewID
 			);
 		}
@@ -41,7 +44,9 @@ impl Struct {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
+
 				"[WebviewState] View provider removed: {}",
+
 				ViewID
 			);
 		}
@@ -53,6 +58,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

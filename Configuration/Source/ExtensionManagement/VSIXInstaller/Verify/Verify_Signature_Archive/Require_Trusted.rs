@@ -39,9 +39,12 @@ pub fn Fn(
 
 	SignatureArchivePath:&Path,
 ) -> Result<SignatureReport::Struct, InstallError::Enum> {
+
 	With_Anchors(
 		VSIXPath,
+
 		SignatureArchivePath,
+
 		&Trusted_Signer_SHA256::Collect(),
 	)
 }
@@ -58,6 +61,7 @@ pub(crate) fn With_Anchors(
 
 	Anchors:&[String],
 ) -> Result<SignatureReport::Struct, InstallError::Enum> {
+
 	let Report = Verify_Signature_Archive::Fn(VSIXPath, SignatureArchivePath)?;
 
 	// Signature trust is decided by the single authorization evaluator: the
@@ -67,6 +71,7 @@ pub(crate) fn With_Anchors(
 	let SignatureTrust = if !Report.SignerCertificateValid {
 		Hosted::Authorization::SignatureTrust::Untrusted
 	} else if Trusted_Signer_SHA256::Matches(&Report.CertificateSHA256, Anchors)
+
 	{
 		Hosted::Authorization::SignatureTrust::Trusted
 	} else {
@@ -78,6 +83,7 @@ pub(crate) fn With_Anchors(
 
 	let Outcome = Hosted::Authorization::Evaluate(
 		&[Hosted::Authorization::Requirement::TrustedSignature],
+
 		&Policy,
 	);
 
@@ -95,6 +101,7 @@ pub(crate) fn With_Anchors(
 		false => {
 			format!(
 				"signer certificate '{}' (SHA-256 {}) is outside its validity window",
+
 				Report.SignerSubject, Report.CertificateSHA256
 			)
 		},
@@ -102,8 +109,11 @@ pub(crate) fn With_Anchors(
 		true => {
 			format!(
 				"signer certificate '{}' (SHA-256 {}) is not in the configured trust-anchor list ({} pin(s) configured)",
+
 				Report.SignerSubject,
+
 				Report.CertificateSHA256,
+
 				Anchors.len()
 			)
 		},
@@ -111,6 +121,7 @@ pub(crate) fn With_Anchors(
 
 	Err(InstallError::Enum::SignatureUntrusted(format!(
 		"{}: signature integrity verified, but {Reason}; requireTrusted needs the signer certificate's SHA-256 pinned in LAND_EXTENSION_TRUST_ANCHOR_SHA256 or product.json extensionsGallery.trustedSignerSHA256",
+
 		VSIXPath.display()
 	)))
 }

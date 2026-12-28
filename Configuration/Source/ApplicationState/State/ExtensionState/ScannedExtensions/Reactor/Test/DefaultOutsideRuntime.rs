@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the reactor handle
 	// starts with an empty snapshot and spawns nothing.
 	let State = ScannedExtensions::default();
@@ -32,6 +33,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("acme.one").map(|Extension| Extension.Name),
+
 			Some("One".to_string())
 		);
 
@@ -51,10 +53,14 @@ use crate::ApplicationState::{
 };
 
 fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
+
 	ExtensionDescriptionStateDTO::CreateMinimal(
 		json!({ "value": Identifier }),
+
 		Name.to_string(),
+
 		"1.0.0".to_string(),
+
 		"acme".to_string(),
 	)
 	.expect("minimal extension")

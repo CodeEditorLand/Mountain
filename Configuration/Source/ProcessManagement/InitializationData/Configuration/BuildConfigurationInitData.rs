@@ -24,6 +24,7 @@ pub(crate) fn Fn(
 
 	Folders:&[(Value, Value)],
 ) -> Value {
+
 	let Empty = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
 	let FoldersWire:Vec<Value> = Folders
@@ -31,6 +32,7 @@ pub(crate) fn Fn(
 		.map(|(URI, Settings)| {
 			json!([
 				URI,
+
 				crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(
 					Settings
 				)

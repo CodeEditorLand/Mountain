@@ -19,6 +19,7 @@
 /// Returns `Err` when the path or contents are missing or unsupported, or the
 /// write fails.
 pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
+
 	let path = extract_path(args.first().ok_or("file:write missing path")?)?;
 
 	let Bytes = crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::BufferBytes::Fn(

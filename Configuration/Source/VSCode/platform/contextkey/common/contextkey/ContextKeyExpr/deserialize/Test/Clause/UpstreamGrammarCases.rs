@@ -20,26 +20,31 @@
 
 /// Parses then serializes `Source` with VS Code's normalization.
 fn Normalized(Source:&str) -> String {
+
 	Serialize(&Parse(Source).expect("when clause must parse"))
 }
 
 /// Upstream scanner/parser cases normalize to VS Code's canonical text.
 #[test]
 fn UpstreamGrammarCases() {
+
 	assert_eq!(Normalized(" foo"), "foo");
 
 	assert_eq!(
 		Normalized("foo || (foo =~ /bar/ && baz)"),
+
 		"foo || baz && foo =~ /bar/"
 	);
 
 	assert_eq!(
 		Normalized("foo || (foo =~ /bar/ || baz)"),
+
 		"baz || foo || foo =~ /bar/"
 	);
 
 	assert_eq!(
 		Normalized("(foo || bar) && (jee || jar)"),
+
 		"bar && jar || bar && jee || foo && jar || foo && jee"
 	);
 
@@ -47,6 +52,7 @@ fn UpstreamGrammarCases() {
 
 	assert_eq!(
 		Normalized("foo.bar:zed==completed"),
+
 		"foo.bar:zed == 'completed'"
 	);
 
@@ -54,6 +60,7 @@ fn UpstreamGrammarCases() {
 
 	assert_eq!(
 		Normalized("fooBar && baz.jar && fee.bee<K-loo+1>"),
+
 		"baz.jar && fee.bee<K-loo+1> && fooBar"
 	);
 
@@ -69,12 +76,14 @@ fn UpstreamGrammarCases() {
 			"view == vsc-packages-activitybar-folders\u{00A0}&& \
 			 vsc-packages-folders-loaded"
 		),
+
 		"vsc-packages-folders-loaded && view == \
 		 'vsc-packages-activitybar-folders'"
 	);
 
 	assert_eq!(
 		Normalized("!cmake:hideBuildCommand && cmake:enableFullFeatureSet"),
+
 		"cmake:enableFullFeatureSet && !cmake:hideBuildCommand"
 	);
 
@@ -82,6 +91,7 @@ fn UpstreamGrammarCases() {
 
 	assert_eq!(
 		Normalized("!(foo && bar || boar) || deer"),
+
 		"deer || !bar && !boar || !boar && !foo"
 	);
 
@@ -90,6 +100,7 @@ fn UpstreamGrammarCases() {
 	// issue #111899: context keys can use `<` or `>`.
 	assert_eq!(
 		Normalized("editorTextFocus && vim.active && vim.use<C-r>"),
+
 		"editorTextFocus && vim.active && vim.use<C-r>"
 	);
 
@@ -101,6 +112,7 @@ fn UpstreamGrammarCases() {
 			"view =~ '/(servers)/' && viewItem =~ \
 			 '/^(Starting|Started|Debugging|Stopping|Stopped)/'"
 		),
+
 		"view =~ /(servers)/ && viewItem =~ \
 		 /^(Starting|Started|Debugging|Stopping|Stopped)/"
 	);
@@ -114,6 +126,7 @@ fn UpstreamGrammarCases() {
 	// behaviour).
 	assert_eq!(
 		Normalized("debugState == \"stopped\""),
+
 		"debugState == '\"stopped\"'"
 	);
 }
@@ -121,22 +134,38 @@ fn UpstreamGrammarCases() {
 /// Upstream malformed clauses are refused by `Parse`.
 #[test]
 fn UpstreamParserRejectsMalformed() {
+
 	for Source in [
 		"foo === bar'",
+
 		"foo === '",
+
 		"foo && 'bar",
+
 		"foo|bar",
+
 		"!b == 'true'",
+
 		"!foo &&  in bar",
+
 		"config.foo &&  &&bar =~ /^foo$|^bar-foo$|^joo$|^jar$/ && !foo",
+
 		"!foo == 'test'",
+
 		"!!foo",
+
 		"/foo",
+
 		"viewItem == VSCode WorkSpace",
+
 		"vim<c-r> == 1 && vim<2<=3",
+
 		"foo =~ bar",
+
 		"foo =~ /unterminated",
+
 		"a & b",
+
 		"a &&",
 	] {
 		assert!(Parse(Source).is_err(), "{Source}");
@@ -146,6 +175,7 @@ fn UpstreamParserRejectsMalformed() {
 /// `ContextKeyExpr.equals` ignores term order (`contextkey.test.ts:22-50`).
 #[test]
 fn UpstreamEqualsIsOrderInsensitive() {
+
 	let Left = Parse(
 		"a1 && and.a && a2 && d3 =~ /d.*/ && d4 =~ /\\*\\*3*/ && \
 		 b1 == bb1 && b2 == bb2 && c1 != cc1 && c2 != cc2 && !d1 && !d2",

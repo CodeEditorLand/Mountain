@@ -2,6 +2,7 @@
 
 /// Decodes the PNG payload and writes it to the clipboard as an image.
 pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let Bytes = Bytes_From_Args(&Arguments);
 
 	if Bytes.is_empty() {
@@ -14,6 +15,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	if let Some((Width, Height, RGBA)) =
 		super::super::ClipboardPNG::Decode::Fn(&Bytes)
+
 	{
 		if let Ok(mut Clipboard) = arboard::Clipboard::new() {
 			let _ = Clipboard.set_image(arboard::ImageData {

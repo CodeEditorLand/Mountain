@@ -7,6 +7,7 @@
 /// Proves an unknown domain resolves to `None`.
 #[test]
 fn Fn() {
+
 	assert!(
 		ServiceRegistry::new().lookup("nonexistent.service.land").is_none()
 	);

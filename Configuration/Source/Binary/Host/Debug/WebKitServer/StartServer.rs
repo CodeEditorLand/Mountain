@@ -13,12 +13,15 @@
 /// Main server loop listening for TCP connections; logs and returns when the
 /// listener cannot bind.
 pub(super) fn Fn() {
+
 	let port = DebugServer::MountainPort();
 
 	let listener = M!(Take_Ok(TcpListener::bind(("127.0.0.1", port)), l, e, {
 		Hosted::BestEffort_Stderr!(
 			"[WebkitDebug] Failed to bind to 127.0.0.1:{}: {}",
+
 			port,
+
 			e
 		);
 
@@ -29,6 +32,7 @@ pub(super) fn Fn() {
 		"[WebkitDebug] Mountain layer listening on http://127.0.0.1:{} \
 		 (mode={:?})",
 		port,
+
 		DebugServer::Mode()
 	);
 
@@ -42,6 +46,7 @@ pub(super) fn Fn() {
 						Err(e) => {
 							Hosted::BestEffort_Stderr!(
 								"[WebkitDebug] Connection error: {}",
+
 								e
 							);
 						},

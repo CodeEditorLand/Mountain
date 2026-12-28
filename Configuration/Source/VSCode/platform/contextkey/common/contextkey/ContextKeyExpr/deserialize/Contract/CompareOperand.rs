@@ -7,6 +7,7 @@
 /// `false` but still serializes and negates with its original text).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Enum {
+
 	/// Numeric operand (`parseFloat` succeeded).
 	Number(f64),
 

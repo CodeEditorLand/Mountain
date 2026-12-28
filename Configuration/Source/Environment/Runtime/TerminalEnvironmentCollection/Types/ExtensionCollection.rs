@@ -6,6 +6,7 @@
 /// with persistence and description metadata.
 #[derive(Clone, Default)]
 pub struct Struct {
+
 	/// Whether these mutations survive a window reload.
 	pub Persistent:bool,
 
@@ -19,6 +20,7 @@ pub struct Struct {
 use std::{collections::HashMap, sync::OnceLock};
 
 use bbtree::BBTreeMap;
+
 use serde_json::{Value, json};
 
 use super::Mutator::Struct as Mutator;

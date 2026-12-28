@@ -46,6 +46,7 @@
 /// Drives the dirty dot in editor tabs and the explorer badge count.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// URIs currently marked dirty, behind a shared mutex in default mode.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	DirtyURIs:Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>,

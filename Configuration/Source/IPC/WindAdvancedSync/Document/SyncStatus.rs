@@ -1,6 +1,7 @@
 /// Synchronization status
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct Struct {
+
 	/// Number of tracked documents.
 	pub total_documents:u32,
 
@@ -25,7 +26,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

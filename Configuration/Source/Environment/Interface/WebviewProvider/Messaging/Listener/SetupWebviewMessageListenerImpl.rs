@@ -12,9 +12,12 @@ pub(crate) async fn Fn(
 
 	handle:String,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[WebviewProvider] Setting up message listener for Webview: {}",
+
 		handle
 	);
 
@@ -80,7 +83,9 @@ pub(crate) async fn Fn(
 				// `VSBuffer` entries; a payload without buffers stays `[]`.
 				let (Message, Buffers) = match Parsed.as_object() {
 					Some(Object)
+
 						if Object.contains_key("message")
+
 							&& (Object.contains_key("buffers")
 								|| Object.contains_key("transfer")
 								|| Object.contains_key("arrayBuffers")) =>
@@ -97,6 +102,7 @@ pub(crate) async fn Fn(
 								.get("message")
 								.cloned()
 								.unwrap_or(Value::Null),
+
 							Buffers,
 						)
 					},
@@ -107,7 +113,9 @@ pub(crate) async fn Fn(
 				tokio::spawn(async move {
 					match crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"webview.message".to_string(),
+
 						serde_json::json!({
 							"buffers": Buffers,
 							"handle": H2,
@@ -119,9 +127,11 @@ pub(crate) async fn Fn(
 						Err(E) => {
 							dev_log!(
 								"extensions",
+
 								"warn: [WebviewProvider] webview.message \
 								 notify failed handle={}: {}",
 								H2,
+
 								E
 							);
 						},
@@ -133,7 +143,9 @@ pub(crate) async fn Fn(
 
 			dev_log!(
 				"extensions",
+
 				"[WebviewProvider] Message listener installed for handle={}",
+
 				handle
 			);
 		},
@@ -141,6 +153,7 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"extensions",
+
 				"warn: [WebviewProvider] Webview window not found for \
 				 handle={}, listener skipped",
 				handle
@@ -154,11 +167,17 @@ pub(crate) async fn Fn(
 use std::collections::HashMap;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use tauri::{Emitter, Listener, Manager};
+
 use uuid::Uuid;
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::dev_log;

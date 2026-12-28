@@ -20,6 +20,7 @@ use super::Unsupported;
 
 /// Builds the `Terminals` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorTerminalState")]
 	{
 		use std::path::PathBuf;
@@ -36,6 +37,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "Terminals";
@@ -56,16 +58,22 @@ pub fn Fn() -> Suite {
 
 		let First = TerminalStateDTO::Create(
 			1,
+
 			"pwsh".to_string(),
+
 			&json!({ "cwd": "/work" }),
+
 			"/bin/pwsh".to_string(),
 		)
 		.expect("first terminal DTO");
 
 		let Second = TerminalStateDTO::Create(
 			2,
+
 			"bash".to_string(),
+
 			&json!({ "shellArgs": ["-l"] }),
+
 			"/bin/bash".to_string(),
 		)
 		.expect("second terminal DTO");
@@ -82,7 +90,9 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Terminals",
+
 			Family,
+
 			vec![
 				Verify("add-replace-and-reads", AddOrUpdate, Family, || {
 					let State = TerminalState::default();
@@ -102,6 +112,7 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.Get(1).map(|Terminal| Terminal.Name),
+
 							Some("pwsh".to_string())
 						);
 
@@ -109,6 +120,7 @@ pub fn Fn() -> Suite {
 							State.ReadTerminal(1, |Terminal| {
 								Terminal.Name.clone()
 							}),
+
 							Some("pwsh".to_string())
 						);
 
@@ -124,6 +136,7 @@ pub fn Fn() -> Suite {
 							State
 								.Get(2)
 								.map(|Terminal| Terminal.ShellArguments),
+
 							Some(vec!["-l".to_string()])
 						);
 
@@ -131,6 +144,7 @@ pub fn Fn() -> Suite {
 							State.Get(1).and_then(|Terminal| {
 								Terminal.CurrentWorkingDirectory
 							}),
+
 							Some(PathBuf::from("/work"))
 						);
 
@@ -140,6 +154,7 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetArc(1).map(|Terminal| Terminal.Identifier),
+
 							Some(1)
 						);
 
@@ -149,6 +164,7 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							All.get(&1).map(|Terminal| Terminal.Name.clone()),
+
 							Some("pwsh".to_string())
 						);
 
@@ -156,8 +172,11 @@ pub fn Fn() -> Suite {
 						// DTO.
 						let Replacement = TerminalStateDTO::Create(
 							1,
+
 							"pwsh-renamed".to_string(),
+
 							&json!({}),
+
 							"/bin/pwsh".to_string(),
 						)
 						.expect("replacement DTO");
@@ -168,10 +187,12 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.Get(1).map(|Terminal| Terminal.Name),
+
 							Some("pwsh-renamed".to_string())
 						);
 					});
 				}),
+
 				Verify("remove-drops-only-target", Remove, Family, || {
 					let State = TerminalState::default();
 
@@ -193,21 +214,27 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.Count(), 1);
 					});
 				}),
+
 				Verify(
 					"clear-empties-registry-keeps-counter",
+
 					Clear,
+
 					Family,
+
 					|| {
 						let State = TerminalState::default();
 
 						Run(async {
 							assert_eq!(
 								State.GetNextTerminalIdentifier().await,
+
 								1
 							);
 
 							assert_eq!(
 								State.GetNextTerminalIdentifier().await,
+
 								2
 							);
 
@@ -223,40 +250,52 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetNextTerminalIdentifier().await,
+
 								3
 							);
 						});
 					},
 				),
+
 				Verify(
 					"identifier-starts-at-one-and-increments",
+
 					"Terminals::GetNextTerminalIdentifier",
+
 					Family,
+
 					|| {
 						let State = TerminalState::default();
 
 						Run(async {
 							assert_eq!(
 								State.GetNextTerminalIdentifier().await,
+
 								1
 							);
 
 							assert_eq!(
 								State.GetNextTerminalIdentifier().await,
+
 								2
 							);
 
 							assert_eq!(
 								State.GetNextTerminalIdentifier().await,
+
 								3
 							);
 						});
 					},
 				),
+
 				Verify(
 					"update-title-existing-only",
+
 					UpdateTitle,
+
 					Family,
+
 					|| {
 						let State = TerminalState::default();
 
@@ -271,6 +310,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get(1).map(|Terminal| Terminal.Title),
+
 								Some("renamed".to_string())
 							);
 
@@ -284,10 +324,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"update-shell-type-existing-only",
+
 					UpdateShellType,
+
 					Family,
+
 					|| {
 						let State = TerminalState::default();
 
@@ -304,6 +348,7 @@ pub fn Fn() -> Suite {
 								State
 									.Get(1)
 									.and_then(|Terminal| Terminal.ShellType),
+
 								Some("bash".to_string())
 							);
 
@@ -317,6 +362,7 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify("update-cwd-existing-only", UpdateCWD, Family, || {
 					let State = TerminalState::default();
 
@@ -331,6 +377,7 @@ pub fn Fn() -> Suite {
 							State.Get(1).and_then(|Terminal| {
 								Terminal.CurrentWorkingDirectory
 							}),
+
 							Some(PathBuf::from("/tmp"))
 						);
 
@@ -341,10 +388,14 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.Count(), 1);
 					});
 				}),
+
 				Verify(
 					"auto-reply-custom-replaces-default-in-place",
+
 					InstallAutoReply,
+
 					Family,
+
 					|| {
 						let State = TerminalState::default();
 
@@ -352,7 +403,9 @@ pub fn Fn() -> Suite {
 							State
 								.InstallAutoReply(Rule(
 									"Password:",
+
 									"default-pw",
+
 									false,
 								))
 								.await;
@@ -364,6 +417,7 @@ pub fn Fn() -> Suite {
 										.map(|Rule| Rule.Answer.clone())
 										.collect::<Vec<_>>()
 								}),
+
 								vec!["default-pw".to_string()]
 							);
 
@@ -372,7 +426,9 @@ pub fn Fn() -> Suite {
 							State
 								.InstallAutoReply(Rule(
 									"Password:",
+
 									"secret",
+
 									true,
 								))
 								.await;
@@ -382,7 +438,9 @@ pub fn Fn() -> Suite {
 							State
 								.InstallAutoReply(Rule(
 									"Password:",
+
 									"overwrite",
+
 									false,
 								))
 								.await;
@@ -394,11 +452,13 @@ pub fn Fn() -> Suite {
 										.map(|Rule| {
 											(
 												Rule.Answer.clone(),
+
 												Rule.UseCustomAnswer,
 											)
 										})
 										.collect::<Vec<_>>()
 								}),
+
 								vec![("secret".to_string(), true)]
 							);
 
@@ -424,7 +484,9 @@ pub fn Fn() -> Suite {
 							State
 								.InstallAutoReply(Rule(
 									"Other:",
+
 									"custom-done",
+
 									true,
 								))
 								.await;
@@ -436,9 +498,12 @@ pub fn Fn() -> Suite {
 										.map(|Rule| Rule.Match.clone())
 										.collect::<Vec<_>>()
 								}),
+
 								vec![
 									"Password:".to_string(),
+
 									"Confirm:".to_string(),
+
 									"Other:".to_string()
 								]
 							);
@@ -450,9 +515,12 @@ pub fn Fn() -> Suite {
 										.map(|Rule| Rule.Answer.clone())
 										.collect::<Vec<_>>()
 								}),
+
 								vec![
 									"secret".to_string(),
+
 									"always".to_string(),
+
 									"custom-done".to_string()
 								]
 							);
@@ -461,6 +529,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.ReadAutoReplies(|Rules| Rules.len()),
+
 								0
 							);
 
@@ -469,7 +538,9 @@ pub fn Fn() -> Suite {
 							State
 								.InstallAutoReply(Rule(
 									"Password:",
+
 									"again",
+
 									false,
 								))
 								.await;
@@ -478,15 +549,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.ReadAutoReplies(|Rules| Rules.len()),
+
 								1
 							);
 						});
 					},
 				),
+
 				Verify(
 					"revived-mappings-pop-once-and-replace",
+
 					"Terminals::InsertRevivedID",
+
 					Family,
+
 					|| {
 						let State = TerminalState::default();
 

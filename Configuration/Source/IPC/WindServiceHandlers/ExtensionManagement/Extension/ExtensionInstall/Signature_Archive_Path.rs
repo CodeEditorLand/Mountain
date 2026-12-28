@@ -8,6 +8,7 @@
 /// `signatureArchivePath`/`signatureArchive` and their PascalCase variants.
 /// A `file:` URI or VS Code URI path is converted with `URI::file::ToPath`.
 pub(super) fn Fn(Args:&[Value]) -> Option<PathBuf> {
+
 	for Arg in Args.iter().take(2) {
 		let Some(Fields) = Arg.as_object() else {
 			continue;
@@ -15,8 +16,11 @@ pub(super) fn Fn(Args:&[Value]) -> Option<PathBuf> {
 
 		for Key in [
 			"signatureArchivePath",
+
 			"SignatureArchivePath",
+
 			"signatureArchive",
+
 			"SignatureArchive",
 		] {
 			let Some(Field) = Fields.get(Key) else {
@@ -37,6 +41,7 @@ pub(super) fn Fn(Args:&[Value]) -> Option<PathBuf> {
 
 			let Some(Text) =
 				Text.map(str::trim).filter(|Text| !Text.is_empty())
+
 			else {
 				continue;
 			};

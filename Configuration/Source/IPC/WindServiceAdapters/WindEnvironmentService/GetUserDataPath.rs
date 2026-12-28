@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Reads the `USER_DATA_PATH` environment variable.
 	///
 	/// # Errors
@@ -8,6 +9,7 @@ impl Struct {
 	pub async fn GetUserDataPath(&self) -> Result<String, String> {
 		if let Some(Directory) =
 			crate::CLI::LaunchOverrides::Get().UserDataDir.as_ref()
+
 		{
 			return Ok(Directory.to_string_lossy().into_owned());
 		}

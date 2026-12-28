@@ -13,19 +13,32 @@
 /// Known extensions map to their language identifiers.
 #[test]
 fn KnownExtensions() {
+
 	for (Path, Expected) in [
 		("a.js", "javascript"),
+
 		("a.mjs", "javascript"),
+
 		("a.cjs", "javascript"),
+
 		("a.ts", "typescript"),
+
 		("a.mts", "typescript"),
+
 		("a.cts", "typescript"),
+
 		("a.jsx", "javascriptreact"),
+
 		("a.tsx", "typescriptreact"),
+
 		("a.rs", "rust"),
+
 		("README.md", "markdown"),
+
 		("package.json", "json"),
+
 		("index.html", "html"),
+
 		("style.css", "css"),
 	] {
 		assert_eq!(Fn(Path::new(Path)), Expected, "{Path}");
@@ -35,6 +48,7 @@ fn KnownExtensions() {
 /// Extension matching is case-insensitive and uses the last extension.
 #[test]
 fn CaseInsensitiveAndMultiDot() {
+
 	assert_eq!(Fn(Path::new("src/main.RS")), "rust");
 
 	assert_eq!(Fn(Path::new("Component.TSX")), "typescriptreact");
@@ -48,6 +62,7 @@ fn CaseInsensitiveAndMultiDot() {
 /// `languagesAssociations.ts` rules.
 #[test]
 fn BuiltInAssociations() {
+
 	// Exact filename associations win over extension suffixes.
 	assert_eq!(Fn(Path::new("Dockerfile")), "dockerfile");
 
@@ -85,6 +100,7 @@ fn BuiltInAssociations() {
 /// Missing or unknown extensions fall back to `"plaintext"`.
 #[test]
 fn UnknownExtensionsFallBackToPlaintext() {
+
 	assert_eq!(Fn(Path::new("Makefile")), "makefile");
 
 	assert_eq!(Fn(Path::new("src/unknown")), "plaintext");
@@ -102,6 +118,7 @@ fn UnknownExtensionsFallBackToPlaintext() {
 /// built-in tables.
 #[test]
 fn FilenamePatternsAndSupplementalLanguages() {
+
 	assert_eq!(Fn(Path::new("Dockerfile.dev")), "dockerfile");
 
 	assert_eq!(Fn(Path::new("Containerfile.prod")), "dockerfile");

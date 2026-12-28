@@ -18,6 +18,7 @@ use Reactor::Operation::MetricsSnapshot;
 /// Point-in-time counters of one extension install/download proactor.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Metrics {
+
 	/// Underlying operation runtime counters (submitted, active, completed,
 	/// failed, degraded, timed_out, cancelled, rejected, stale_completions,
 	/// retries).

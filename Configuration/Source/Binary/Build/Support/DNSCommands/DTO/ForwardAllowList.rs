@@ -13,6 +13,7 @@
 /// returned by `dns_get_forward_allowlist`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Allowed external domains, with trailing dot.
 	pub domains:Vec<String>,
 }

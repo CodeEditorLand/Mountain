@@ -46,6 +46,7 @@
 				check:
 					document.fonts && typeof document.fonts.check === "function"
 						? document.fonts.check("16px codicon")
+
 						: null,
 				faces: faces,
 				size:

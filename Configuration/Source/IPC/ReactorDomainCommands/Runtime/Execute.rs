@@ -274,6 +274,7 @@ pub async fn Fn(
 
 	Context:ExecutionContext::Struct,
 ) -> Result<Value, String> {
+
 	let CommandWire = Decoded.wire();
 
 	match Decoded {
@@ -1613,6 +1614,7 @@ pub async fn Fn(
 
 /// A typed intentional null acknowledgement with the given static reason.
 fn Ack(Reason:&'static str) -> Result<Value, String> {
+
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::Struct::New(Reason),
 	)
@@ -1623,13 +1625,16 @@ fn Ack(Reason:&'static str) -> Result<Value, String> {
 /// `null` (the `debug:asDebugSourceUri` route arm is pure and ignores its
 /// runtime and handle, so the row is detached).
 fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
+
 	let SourceReference =
 		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
 
 	if SourceReference > 0 {
 		return json!(format!(
 			"debug:sourceReference?sourceReference={}{}",
+
 			SourceReference,
+
 			(match SessionID.is_empty() {
 				true => String::new(),
 
@@ -1642,6 +1647,7 @@ fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
 		.get("path")
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.is_empty())
+
 	else {
 		return Value::Null;
 	};
@@ -1672,6 +1678,7 @@ async fn TerminalCommand(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
@@ -1698,6 +1705,7 @@ async fn WorkspacesCommand(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
@@ -1719,12 +1727,14 @@ async fn GitCommand(
 
 	arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
 
 	Store::Foundation::Discard::Routed::Fn(
 		GitRoute(Handle, RunTime, Wire, arguments).await,
+
 		Wire,
 	)
 }
@@ -1741,10 +1751,12 @@ async fn TaskCommand(
 
 	Payload:Value,
 ) -> Result<Value, String> {
+
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	Store::Foundation::Discard::Routed::Fn(
 		TaskRouteCommand(&RunTime, Wire, &[Payload]).await,
+
 		Wire,
 	)
 }
@@ -1755,6 +1767,7 @@ fn RequireRuntime(
 
 	Wire:&str,
 ) -> Result<Arc<ApplicationRunTime>, String> {
+
 	Context.RunTime().cloned().ok_or_else(|| {
 		format!("{}: requires an application runtime context", Wire)
 	})
@@ -1767,6 +1780,7 @@ fn RequireHandle(
 
 	Wire:&str,
 ) -> Result<AppHandle<Wry>, String> {
+
 	Context.ApplicationHandle().cloned().ok_or_else(|| {
 		format!("{}: requires an application handle context", Wire)
 	})
@@ -1779,8 +1793,11 @@ use Common::{
 	Environment::Requires::Trait as _,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Manager, Wry};
+
 use Store::Foundation::Vocabulary::IPC as Wire;
 
 use crate::{
@@ -1897,4 +1914,5 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	Track::Effect::CreateEffectForRequest::Task::RouteCommand::Fn as TaskRouteCommand,
 };
+
 use super::super::{Command, ExecutionContext};

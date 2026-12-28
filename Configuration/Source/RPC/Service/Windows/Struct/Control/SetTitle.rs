@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::SetTitle: set a window title
 
 impl Struct {
+
 	/// Sets a window's title, reporting whether the label existed.
 	pub fn SetTitle(&self, Label:&str, Title:String) -> bool {
 		let mut Guard =

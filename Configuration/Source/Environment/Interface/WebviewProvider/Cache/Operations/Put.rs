@@ -2,6 +2,7 @@
 
 /// Stores `HTML` for the pair, evicting the oldest entry at capacity.
 pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
+
 	let Ok(mut Guard) = Cache().lock() else {
 		return;
 	};
@@ -13,6 +14,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 			.iter()
 			.min_by_key(|(_, Entry)| Entry.StoredAt)
 			.map(|(Key, _)| Key.clone())
+
 		{
 			let _ = Guard.remove(&OldestKey);
 		}
@@ -38,4 +40,5 @@ use super::{
 	Get::Fn as Get,
 	KeyOf::Fn as KeyOf,
 };
+
 use self::Fn as Put;

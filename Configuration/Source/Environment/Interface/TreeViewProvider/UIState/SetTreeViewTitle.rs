@@ -27,17 +27,23 @@ pub(crate) async fn Fn(
 
 	description:Option<String>,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Setting title/description for view '{}': {:?} {:?}",
+
 		view_identifier,
+
 		title,
+
 		description
 	);
 
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
+
 		|_, view_state| {
 			view_state.Title = title.clone();
 
@@ -65,6 +71,7 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetTitle.AsStr(),
+
 			json!({
 				"description": description,
 				"title": title,
@@ -79,7 +86,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::dev_log;

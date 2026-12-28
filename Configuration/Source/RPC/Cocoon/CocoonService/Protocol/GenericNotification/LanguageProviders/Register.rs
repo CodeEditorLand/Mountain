@@ -19,6 +19,7 @@
 
 /// Registers a language feature provider with the Cocoon service.
 pub fn Fn(Params:Value, Service:&Struct, ProvType:ProviderType::Enum) {
+
 	let Options = match &Params {
 		Value::Object(Object) => {
 			Object
@@ -33,14 +34,19 @@ pub fn Fn(Params:Value, Service:&Struct, ProvType:ProviderType::Enum) {
 
 	Service.RegisterProviderWithOptions(
 		M!(Params |> Key("handle") |> Numbered |> Or(0)) as u32,
+
 		ProvType,
+
 		M!(Params |> Key("language_selector") |> Texted |> Or("*")),
+
 		M!(Params |> Key("extension_id") |> Texted |> Or("")),
+
 		Options,
 	);
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::RPC::CocoonService::Struct;

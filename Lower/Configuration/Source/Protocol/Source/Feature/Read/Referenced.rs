@@ -2,6 +2,7 @@
 
 /// The features the source tests, read from parsed attributes.
 pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	let Base = Root.join(SOURCE);
 
 	let Files = Hosted::Walk::Files::Fn(&Base, Some("rs"));
@@ -16,6 +17,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 
 		syn::visit::Visit::visit_file(
 			&mut Found,
+
 			&M!(Take_Ok_Or(syn::parse_file(&Text), Each, _, continue)),
 		);
 	}
@@ -30,6 +32,7 @@ pub fn Fn(Root:&Path) -> Result<BBTreeSet<String>, Vec<String>> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
+
 use quote::ToTokens;
 
 use super::{

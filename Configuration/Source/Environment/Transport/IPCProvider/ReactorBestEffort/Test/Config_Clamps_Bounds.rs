@@ -14,12 +14,13 @@
 
 use std::time::Duration;
 
-use ::Reactor::BestEffort::RetryPolicy;
+use ::Hosted::Execution::BestEffort::RetryPolicy;
 
 use super::super::Config;
 
 #[test]
 fn Config_Defaults_And_Clamps_Capacities() {
+
 	let default = Config::default();
 
 	assert_eq!(default.per_sidecar_capacity, 256);

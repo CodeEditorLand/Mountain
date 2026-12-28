@@ -2,26 +2,38 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/Utilities",
 		),
+
 		"MainThread/Utilities.rs",
+
 		&[
 			"pub mod KeyText;",
+
 			"pub mod KeyAt;",
+
 			"pub mod ValueAt;",
+
 			"pub mod NowMillis;",
+
 			"pub mod HandleValue;",
+
 			"pub async fn Fn(",
 		],
 	);
 
 	for Name in [
 		"MainThreadChat",
+
 		"MainThreadLanguageModels",
+
 		"MainThreadNotebooks",
+
 		"MainThreadTesting",
+
 		"MainThreadServices",
 	] {
 		let Source = Read_Tree(&format!(
@@ -30,6 +42,7 @@ fn Fn() {
 
 		assert!(
 			Source.contains("Utilities::"),
+
 			"{Name}: imports the shared MainThread helpers"
 		);
 
@@ -38,6 +51,7 @@ fn Fn() {
 		{
 			assert!(
 				!Source.contains(Helper),
+
 				"{Name}: local {Helper} duplicate must be gone"
 			);
 		}
@@ -93,17 +107,26 @@ fn Fn() {
 
 	for Owned in [
 		"\"registerAgent\"",
+
 		"\"tryCreateNotebook\"",
+
 		"\"registerTestController\"",
+
 		"\"registerLanguageModelProvider\"",
+
 		"\"registerCommentController\"",
+
 		"\"updateCommentThread\"",
+
 		"\"publishTestRunProfile\"",
+
 		"\"registerNotebookSerializer\"",
+
 		"\"provideCustomAgents\"",
 	] {
 		assert!(
 			!MainThread.contains(Owned),
+
 			"MainThread.rs: family-owned arm {Owned} must not be duplicated"
 		);
 	}
@@ -112,6 +135,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

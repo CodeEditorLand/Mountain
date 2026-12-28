@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ActiveIdentities: ActiveIdentities
 
 impl Struct {
+
 	/// Returns `(id, name, pid)` for every active terminal in ascending id
 	/// order.
 	///
@@ -20,6 +21,7 @@ impl Struct {
 			Rows.push((
 				*ID,
 				State.Name.clone(),
+
 				State.OSProcessIdentifier.unwrap_or(0),
 			));
 
@@ -41,6 +43,7 @@ impl Struct {
 					(
 						*ID,
 						Terminal.Name.clone(),
+
 						Terminal.OSProcessIdentifier.unwrap_or(0),
 					)
 				})
@@ -53,6 +56,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

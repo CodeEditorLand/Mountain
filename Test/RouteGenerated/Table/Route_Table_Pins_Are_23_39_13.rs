@@ -2,11 +2,12 @@
 
 #[test]
 fn Fn() {
-	assert_eq!(Route::Table::Presets::Const.len(), 23, "23 presets");
 
-	assert_eq!(Route::Table::Profiles::Const.len(), 39, "39 profiles");
+	assert_eq!(Common::Domain::Route::Presets::Const.len(), 23, "23 presets");
 
-	assert_eq!(Route::Table::Overlays::Const.len(), 13, "13 overlays");
+	assert_eq!(Common::Domain::Route::Profiles::Const.len(), 39, "39 profiles");
+
+	assert_eq!(Common::Domain::Route::Overlays::Const.len(), 13, "13 overlays");
 }
 
 use LibraryMountain::{

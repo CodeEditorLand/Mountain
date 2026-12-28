@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl CustomEditor::Trait for MountainEnvironment {
+
 	/// Registers a custom editor provider for `ViewType`.
 	async fn RegisterCustomEditorProvider(
 		&self,
@@ -12,7 +13,9 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Registering provider for view type: {}",
+
 			ViewType
 		);
 
@@ -38,10 +41,13 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] {} provider registered: viewType={} \
 			 sidecar={}",
 			if IsNew { "New" } else { "Updated" },
+
 			ViewType,
+
 			SidecarID
 		);
 
@@ -56,7 +62,9 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
+
 			ViewType
 		);
 
@@ -68,7 +76,9 @@ impl CustomEditor::Trait for MountainEnvironment {
 			if let Some(Handle) = &State.Handle {
 				EmitSky(
 					&self.ApplicationHandle,
+
 					"sky://webview/dispose",
+
 					json!({ "handle": Handle }),
 				);
 			}
@@ -76,12 +86,14 @@ impl CustomEditor::Trait for MountainEnvironment {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
 			self.RemoveCustomEditorDocumentMirror(
 				&State.ViewType,
+
 				&State.Resource,
 			);
 
 			#[cfg(feature = "ReactorDiagnostics")]
 			self.RemoveCustomEditorDocumentMirror(
 				&State.ViewType,
+
 				&State.Resource,
 			)
 			.await;
@@ -89,9 +101,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Provider unregistered: viewType={} \
 			 (was_present={})",
 			ViewType,
+
 			Removed
 		);
 
@@ -108,9 +122,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
 			 '{}'",
 			ViewType,
+
 			ResourceURI
 		);
 
@@ -127,9 +143,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 			Ok(_) => {
 				dev_log!(
 					"extensions",
+
 					"[CustomEditorProvider] OnSaveCustomDocument completed \
 					 for '{}' at '{}'",
 					ViewType,
+
 					ResourceURI
 				);
 
@@ -139,10 +157,13 @@ impl CustomEditor::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"warn: [CustomEditorProvider] OnSaveCustomDocument failed \
 					 for '{}' at '{}': {:?}",
 					ViewType,
+
 					ResourceURI,
+
 					Error
 				);
 
@@ -164,9 +185,11 @@ impl CustomEditor::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[CustomEditorProvider] Resolving custom editor for '{}' on \
 			 resource '{}'",
 			ViewType,
+
 			ResourceURI
 		);
 
@@ -174,14 +197,18 @@ impl CustomEditor::Trait for MountainEnvironment {
 		// registered for this view type.
 		self.ResolveCustomEditorDetailed(
 			ViewType,
+
 			ResourceURI,
+
 			WebviewPanelHandle,
+
 			json!({
 				"active": false,
 				"contentOptions": {},
 				"options": {},
 				"title": "",
 			}),
+
 			0,
 		)
 		.await
@@ -191,6 +218,7 @@ impl CustomEditor::Trait for MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -199,9 +227,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::{
@@ -216,6 +248,7 @@ use super::super::{
 	},
 	State::GetRegistry::Fn as GetRegistry,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

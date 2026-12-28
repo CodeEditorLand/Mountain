@@ -20,6 +20,7 @@
 pub fn Fn<'de, D>(DeserializerInstance:D) -> Result<Url, D::Error>
 where
 	D: Deserializer<'de>, {
+
 	let string_value = String::deserialize(DeserializerInstance)?;
 
 	dev_log!("ipc", "[URLDeserializer] Deserializing URL: {}", string_value);
@@ -28,6 +29,7 @@ where
 }
 
 use serde::{Deserializer, de::Deserialize};
+
 use url::Url;
 
 use crate::dev_log;

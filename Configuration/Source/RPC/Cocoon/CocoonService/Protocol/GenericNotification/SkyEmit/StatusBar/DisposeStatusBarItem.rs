@@ -17,6 +17,7 @@
 
 /// Emits `sky://statusbar/dispose` with the item id to the main window.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
 
@@ -37,6 +38,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

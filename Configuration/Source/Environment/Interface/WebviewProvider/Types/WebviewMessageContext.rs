@@ -3,6 +3,7 @@
 /// Webview message handler context; unused here (`Messaging.rs` declares its
 /// own).
 pub(crate) struct Struct {
+
 	/// Webview window handle.
 	pub(crate) Handle:String,
 

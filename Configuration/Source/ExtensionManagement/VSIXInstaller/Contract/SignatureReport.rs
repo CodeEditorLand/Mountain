@@ -3,6 +3,7 @@
 /// Trust classification of the signer of a VSIX whose integrity checks passed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Trust {
+
 	/// The CMS/PKCS#7 signature over `.signature.manifest` verified against an
 	/// embedded signer certificate and every manifest digest matched the
 	/// package, but the certificate chain was not anchored in a trust store
@@ -24,6 +25,7 @@ pub enum Trust {
 /// integrity checks all passed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Subject distinguished name of the embedded signer certificate.
 	pub SignerSubject:String,
 

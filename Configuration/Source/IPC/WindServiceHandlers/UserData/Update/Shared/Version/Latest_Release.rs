@@ -9,6 +9,7 @@
 /// unreachable, answers a non-success status, or returns a body without
 /// `tag_name`.
 pub async fn Fn() -> Result<Value, String> {
+
 	let Response = M!((reqwest::Client::builder()
 		.user_agent(format!(
 			"Land/{}",
@@ -26,6 +27,7 @@ pub async fn Fn() -> Result<Value, String> {
 	if !Response.status().is_success() {
 		return Err(format!(
 			"update: release feed answered {}",
+
 			Response.status()
 		));
 	}

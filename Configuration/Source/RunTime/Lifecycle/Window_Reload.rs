@@ -18,13 +18,16 @@
 
 /// Runs the window-reload flow and returns the command's success envelope.
 pub fn Fn(Window:&WebviewWindow<Wry>) -> Value {
+
 	let mut Lifecycle = match Run::Begin(Flow::Window_Reload) {
 		Ok(Run) => Run,
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [WindowReload] lifecycle begin refused: {}",
+
 				Error
 			);
 
@@ -35,7 +38,9 @@ pub fn Fn(Window:&WebviewWindow<Wry>) -> Value {
 	if let Err(Error) = Lifecycle.Complete(Phase::Quiesce) {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [WindowReload] quiesce refused: {}",
+
 			Error
 		);
 
@@ -48,7 +53,9 @@ pub fn Fn(Window:&WebviewWindow<Wry>) -> Value {
 	if let Err(Error) = Lifecycle.Complete(Phase::Save_Persistence) {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [WindowReload] save-persistence refused: {}",
+
 			Error
 		);
 
@@ -63,7 +70,9 @@ pub fn Fn(Window:&WebviewWindow<Wry>) -> Value {
 		Err(Error) => {
 			dev_log!(
 				"commands",
+
 				"warn: [Native Command] Reload Window eval failed: {}",
+
 				Error
 			);
 		},
@@ -81,7 +90,9 @@ pub fn Fn(Window:&WebviewWindow<Wry>) -> Value {
 	if let Err(Error) = Lifecycle.Complete(Phase::Restore) {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [WindowReload] restore refused: {}",
+
 			Error
 		);
 	}
@@ -90,7 +101,9 @@ pub fn Fn(Window:&WebviewWindow<Wry>) -> Value {
 }
 
 use serde_json::{Value, json};
+
 use tauri::{WebviewWindow, Wry};
 
 use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};
+
 use super::{Flow, Phase, Run};

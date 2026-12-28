@@ -14,18 +14,32 @@
 /// authority separator, not the path).
 pub(super) const Const:&[&str] = &[
 	"Volumes/",
+
 	"Users/",
+
 	"Library/",
+
 	"System/",
+
 	"Applications/",
+
 	"private/",
+
 	"tmp/",
+
 	"var/",
+
 	"etc/",
+
 	"opt/",
+
 	"home/",
+
 	"usr/",
+
 	"srv/",
+
 	"mnt/",
+
 	"root/",
 ];

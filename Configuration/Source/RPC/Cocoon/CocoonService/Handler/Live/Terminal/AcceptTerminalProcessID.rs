@@ -29,16 +29,22 @@ pub async fn Fn(
 
 	Request:TerminalProcessIDNotification,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] Terminal PID: {} for terminal {}",
+
 		Request.process_id,
+
 		Request.terminal_id
 	);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
+
 		"sky://terminal/processId",
+
 		json!({ "id": Request.terminal_id, "pid": Request.process_id }),
 	);
 
@@ -46,7 +52,9 @@ pub async fn Fn(
 }
 
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, TerminalProcessIDNotification};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

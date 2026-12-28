@@ -10,6 +10,7 @@ use crate::IPC::WindAdvancedSync::UI::{
 
 #[test]
 fn test_ui_update_queue_subscription() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -123,12 +124,14 @@ fn test_ui_update_queue_subscription() {
 		assert_eq!(
 			Updates
 				.Read(|Manager| Manager.Subscribers.get("target-a").cloned()),
+
 			Some(vec!["sub-1".to_string(), "sub-2".to_string()])
 		);
 
 		assert_eq!(
 			Updates
 				.Read(|Manager| Manager.Subscribers.get("target-b").cloned()),
+
 			Some(vec!["sub-3".to_string()])
 		);
 

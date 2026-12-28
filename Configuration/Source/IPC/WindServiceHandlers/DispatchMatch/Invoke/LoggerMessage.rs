@@ -4,6 +4,7 @@
 /// the logger id, the rest are the message parts; a single string argument is
 /// the message itself.
 pub(super) fn Fn(Arguments:&[Value]) -> String {
+
 	if Arguments.len() >= 2 {
 		{
 			let Eliminated:Vec<String> = Arguments

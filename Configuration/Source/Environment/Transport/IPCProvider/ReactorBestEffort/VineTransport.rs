@@ -30,12 +30,14 @@ use Vine::{
 };
 
 use super::{super::Queue, Gap, Job, Transport};
+
 use crate::dev_log;
 
 /// The production `Transport` backed by Vine and the existing offline queue.
 pub struct VineTransport;
 
 impl Transport for VineTransport {
+
 	type Error = VineError;
 
 	fn is_connected(&self, sidecar:&str) -> bool {
@@ -45,7 +47,9 @@ impl Transport for VineTransport {
 	async fn deliver(&self, job:Job) -> Result<(), Self::Error> {
 		Client::Dispatch::SendNotification::Fn(
 			job.sidecar,
+
 			job.method,
+
 			job.parameters,
 		)
 		.await
@@ -56,15 +60,19 @@ impl Transport for VineTransport {
 
 		let depth = Queue::Operations::Enqueue::Fn(
 			&sidecar,
+
 			job.method,
+
 			job.parameters,
 		);
 
 		dev_log!(
 			"ipc",
+
 			"sidecar '{}' not connected; best-effort proactor parked \
 			 notification in the offline queue (depth {})",
 			sidecar,
+
 			depth
 		);
 
@@ -74,6 +82,7 @@ impl Transport for VineTransport {
 	fn is_retryable(&self, error:&Self::Error) -> bool {
 		matches!(
 			error,
+
 			VineError::ClientNotConnected(_)
 				| VineError::ConnectionFailed { .. }
 				| VineError::ConnectionLost(_)
@@ -87,12 +96,17 @@ impl Transport for VineTransport {
 	fn note_gap(&self, gap:&Gap) {
 		dev_log!(
 			"ipc",
+
 			"warn: best-effort notification gap ({}) for sidecar '{}' method \
 			 '{}': {} (attempts {})",
 			gap.kind.as_str(),
+
 			gap.sidecar,
+
 			gap.method,
+
 			gap.detail,
+
 			gap.attempts
 		);
 	}

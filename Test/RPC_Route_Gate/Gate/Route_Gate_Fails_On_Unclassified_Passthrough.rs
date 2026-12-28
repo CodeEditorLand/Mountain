@@ -3,9 +3,12 @@
 /// Proves unclassified `Passthrough` rows fail with the exact count.
 #[test]
 fn Fn() {
+
 	let Dispatch = [Dispatch_Fn(
 		"ExtHostRPC/MainThreadAlphaShape/$a",
+
 		"MainThreadAlphaShape",
+
 		"$a",
 	)];
 
@@ -13,6 +16,7 @@ fn Fn() {
 
 	let Surfaces = [
 		Surface_Fn("VSCodeAPI/alpha", "Passthrough"),
+
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
@@ -24,6 +28,7 @@ fn Fn() {
 
 	let Summary = Evaluate(
 		&Input,
+
 		&Fixture_Lookup {
 			Resolve_Dispatch:true,
 			Resolve_Gap:true,
@@ -41,7 +46,9 @@ fn Fn() {
 
 	assert!(
 		Summary.Detail().contains("unclassified 1"),
+
 		"{}",
+
 		Summary.Detail()
 	);
 }
@@ -49,7 +56,9 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
+
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	Generated::{
 		Index::Surfaces::{Row as Surface_Row, SURFACES},

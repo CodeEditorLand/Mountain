@@ -1,6 +1,7 @@
 /// Editor layout state
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// Editor group identifiers.
 	pub editor_groups:Vec<String>,
 
@@ -18,7 +19,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

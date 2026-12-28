@@ -26,6 +26,7 @@
 ///
 /// Always returns `Ok` with a PAC string or `"DIRECT"`.
 pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
+
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
 	let Env:std::collections::BTreeMap<String, String> =
@@ -44,8 +45,10 @@ mod Test {
 	fn HTTPS_Uses_HTTPS_Variable_And_Strips_Scheme() {
 		let Env:BTreeMap<String, String> = [
 			("HTTP_PROXY".to_string(), "http://10.0.0.1:3128".to_string()),
+
 			(
 				"HTTPS_PROXY".to_string(),
+
 				"http://user:secret@10.0.0.2:8443/".to_string(),
 			),
 		]
@@ -54,11 +57,13 @@ mod Test {
 
 		assert_eq!(
 			Env_Proxy("https://example.com/path", &Env),
+
 			"PROXY 10.0.0.2:8443"
 		);
 
 		assert_eq!(
 			Env_Proxy("http://example.com", &Env),
+
 			"PROXY 10.0.0.1:3128"
 		);
 	}
@@ -72,6 +77,7 @@ mod Test {
 
 		assert_eq!(
 			Env_Proxy("https://example.com", &Env),
+
 			"SOCKS 127.0.0.1:1080"
 		);
 	}
@@ -80,6 +86,7 @@ mod Test {
 	fn No_Proxy_Makes_Resolved_Result_Direct() {
 		let Env:BTreeMap<String, String> = [
 			("HTTPS_PROXY".to_string(), "http://10.0.0.2:8443".to_string()),
+
 			("no_proxy".to_string(), "localhost, .corp.internal".to_string()),
 		]
 		.into_iter()
@@ -89,6 +96,7 @@ mod Test {
 
 		assert_eq!(
 			Env_Proxy("https://example.com", &Env),
+
 			"PROXY 10.0.0.2:8443"
 		);
 	}

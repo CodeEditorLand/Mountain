@@ -3,6 +3,7 @@
 /// Memento storage scope that owns a key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Enum {
+
 	/// Global (application-wide) memento storage.
 	Global,
 
@@ -11,6 +12,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Lower-case scope name used in logs and event payloads, matching the
 	/// existing `sky://storage/changed` payload.
 	pub fn AsStr(&self) -> &'static str {

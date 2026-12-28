@@ -3,6 +3,7 @@
 /// The outcome of applying a set of changes to a document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The changes were newer than the stored version and have been applied.
 	Applied,
 
@@ -13,9 +14,13 @@ pub enum Enum {
 pub mod ShouldNotify;
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{

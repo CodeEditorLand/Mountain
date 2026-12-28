@@ -3,6 +3,7 @@
 /// One lock's worth of workspace state: the folder list, configuration path,
 /// window state and active document URI are read and written together.
 pub(crate) struct Struct {
+
 	/// Currently open workspace folders.
 	pub(crate) WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
 

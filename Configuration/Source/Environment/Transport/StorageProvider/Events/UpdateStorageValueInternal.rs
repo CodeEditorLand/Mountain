@@ -15,6 +15,7 @@ pub(crate) async fn Fn(
 
 	ExpiresAt:Option<u64>,
 ) -> Result<(), Error_Common::Enum> {
+
 	let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 	// Per-key updates fire at every workbench state change (sidebar view
@@ -26,8 +27,11 @@ pub(crate) async fn Fn(
 	} else {
 		dev_log!(
 			"storage-verbose",
+
 			"[StorageProvider] Updating value in {} scope for key: {}",
+
 			ScopeName,
+
 			Key
 		);
 	}
@@ -83,8 +87,11 @@ pub(crate) async fn Fn(
 
 	CheckSingleWriteQuota(
 		&StorageMap,
+
 		&Key,
+
 		StoredValue.as_ref(),
+
 		"ValueToSet",
 	)?;
 
@@ -114,9 +121,13 @@ pub(crate) async fn Fn(
 
 	EmitStorageChanged(
 		env,
+
 		IsGlobalScope,
+
 		Some(Key.as_str()),
+
 		Deleted,
+
 		if Deleted { None } else { ValueToSet.as_ref() },
 	);
 
@@ -141,17 +152,24 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::{
@@ -168,4 +186,5 @@ use super::{
 	EmitStorageChanged::Fn as EmitStorageChanged,
 	NotifyExtHostStorageValue::Fn as NotifyExtHostStorageValue,
 };
+
 use crate::dev_log;

@@ -32,7 +32,9 @@ pub fn Fn<Handler>(
 ) -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static
 where
 	Handler: Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static,
+
 {
+
 	move |Invoke:tauri::ipc::Invoke<tauri::Wry>| {
 		let Policy = crate::Tables::TauriSecurity::Authorization_Policy();
 
@@ -65,6 +67,7 @@ where
 /// Kept identical so the additive static gate does not introduce a new wire
 /// error shape.
 pub fn Rejection_Message(Command:&str) -> String {
+
 	format!("Command {Command} not allowed by ACL")
 }
 

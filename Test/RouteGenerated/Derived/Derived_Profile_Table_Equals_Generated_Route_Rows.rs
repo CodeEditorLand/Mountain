@@ -2,9 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	let mut Derived = Derived_Profiles();
 
-	let mut Declared = Route::Table::Profiles::Const.to_vec();
+	let mut Declared = Common::Domain::Route::Profiles::Const.to_vec();
 
 	assert_eq!(Derived.len(), 39, "39 generated profile rows");
 
@@ -14,7 +15,8 @@ fn Fn() {
 
 	assert_eq!(
 		Derived, Declared,
-		"Route::Table::Profiles::Const must equal the generated Kind: \"Profile\" rows"
+
+		"Common::Domain::Route::Profiles::Const must equal the generated Kind: \"Profile\" rows"
 	);
 }
 

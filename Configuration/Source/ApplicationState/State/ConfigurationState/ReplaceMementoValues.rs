@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReplaceMementoValues: ReplaceMementoValues
 
 impl Struct {
+
 	/// Default-mode synchronous core: replaces the scope map and records the
 	/// per-key change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
@@ -72,6 +73,7 @@ use serde_json::Value;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use crate::ApplicationState::State::ConfigurationState::ReplaceMemento;
+
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::Enum as MementoScope,
 	Struct,

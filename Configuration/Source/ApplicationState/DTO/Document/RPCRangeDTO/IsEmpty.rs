@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::IsEmpty: IsEmpty
 
 impl Struct {
+
 	/// Checks if this is an empty range (start equals end).
 	pub fn IsEmpty(&self) -> bool {
 		self.StartLineNumber == self.EndLineNumber

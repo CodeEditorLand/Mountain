@@ -134,12 +134,15 @@ pub fn Decode(
 
 	Arguments:&[Value],
 ) -> Result<Option<Command::Enum>, String> {
+
 	Ok(match Wire {
 		IPC::Commands_Execute => {
 			Some(Command::Enum::CommandsExecute {
 				command_id:RequiredText(
 					Arguments,
+
 					0,
+
 					"commands:execute requires string command_id as first argument",
 				)?,
 
@@ -151,7 +154,9 @@ pub fn Decode(
 			Some(Command::Enum::CommandsExecuteCommand {
 				command_id:RequiredText(
 					Arguments,
+
 					0,
+
 					"commands:execute requires string command_id as first argument",
 				)?,
 
@@ -189,7 +194,9 @@ pub fn Decode(
 			Some(Command::Enum::DecorationsClear {
 				uri:RequiredText(
 					Arguments,
+
 					0,
+
 					"decorations:clear requires uri",
 				)?,
 			})
@@ -253,13 +260,17 @@ pub fn Decode(
 			Some(Command::Enum::KeybindingAdd {
 				command_id:RequiredText(
 					Arguments,
+
 					0,
+
 					"keybinding:add requires commandID",
 				)?,
 
 				keybinding:RequiredText(
 					Arguments,
+
 					1,
+
 					"keybinding:add requires keybinding",
 				)?,
 
@@ -290,7 +301,9 @@ pub fn Decode(
 			Some(Command::Enum::KeybindingLookup {
 				command_id:RequiredText(
 					Arguments,
+
 					0,
+
 					"keybinding:lookup requires commandID",
 				)?,
 			})
@@ -300,7 +313,9 @@ pub fn Decode(
 			Some(Command::Enum::KeybindingRemove {
 				command_id:RequiredText(
 					Arguments,
+
 					0,
+
 					"keybinding:remove requires commandID",
 				)?,
 			})
@@ -310,7 +325,9 @@ pub fn Decode(
 			Some(Command::Enum::KeybindingResolve {
 				key_expression:RequiredText(
 					Arguments,
+
 					0,
+
 					"keybinding:resolve requires a key expression",
 				)?,
 
@@ -496,7 +513,9 @@ pub fn Decode(
 			Some(Command::Enum::ThemesSet {
 				theme_id:RequiredText(
 					Arguments,
+
 					0,
+
 					"themes:set requires themeID as first argument",
 				)?,
 			})
@@ -546,6 +565,7 @@ fn RequiredText(
 
 	Error:&str,
 ) -> Result<String, String> {
+
 	Arguments
 		.get(Index)
 		.and_then(Value::as_str)
@@ -555,46 +575,54 @@ fn RequiredText(
 
 /// Every positional argument after the leading command id, verbatim.
 fn Rest(Arguments:&[Value]) -> Vec<Value> {
+
 	Arguments.iter().skip(1).cloned().collect()
 }
 
 /// The unsigned integer at `Index`, or `0` when absent or not a `u64`.
 fn U64At(Arguments:&[Value], Index:usize) -> u64 {
+
 	Arguments.get(Index).and_then(Value::as_u64).unwrap_or(0)
 }
 
 /// The signed integer at `Index`, or `None` when absent or not an `i64`.
 fn SignedAt(Arguments:&[Value], Index:usize) -> Option<i64> {
+
 	Arguments.get(Index).and_then(Value::as_i64)
 }
 
 /// The signed integer at `Index`, or `0` when absent or not an `i64`,
 /// matching `Signed |> Default`.
 fn SignedOrZero(Arguments:&[Value], Index:usize) -> i64 {
+
 	SignedAt(Arguments, Index).unwrap_or_default()
 }
 
 /// The string at `Index`, or the empty string when absent or not a string,
 /// matching `Texted |> Default`.
 fn TextAt(Arguments:&[Value], Index:usize) -> String {
+
 	Arguments.get(Index).and_then(Value::as_str).unwrap_or_default().to_owned()
 }
 
 /// The first positional argument, or `Value::Null` when absent, matching
 /// `ArgVal(0)` and `First |> Clone |> Default`.
 fn FirstOrNull(Arguments:&[Value]) -> Value {
+
 	Arguments.first().cloned().unwrap_or(Value::Null)
 }
 
 /// The elements of the array at position 0, or an empty vector when absent or
 /// not an array, matching `First |> Listed |> Default`.
 fn EntriesAt(Arguments:&[Value]) -> Vec<Value> {
+
 	Arguments.first().and_then(Value::as_array).cloned().unwrap_or_default()
 }
 
 /// The signal text at `Index`: a string verbatim, an unsigned number as its
 /// decimal text, anything else empty, matching `Send_Signal`.
 fn SignalAt(Arguments:&[Value], Index:usize) -> String {
+
 	match Arguments.get(Index) {
 		Some(Value::String(Text)) => Text.clone(),
 
@@ -608,6 +636,7 @@ fn SignalAt(Arguments:&[Value], Index:usize) -> String {
 
 /// The string elements of the URI array at position 0; anything else is empty.
 fn URIs(Arguments:&[Value]) -> Vec<String> {
+
 	Arguments
 		.first()
 		.and_then(Value::as_array)
@@ -621,6 +650,7 @@ fn URIs(Arguments:&[Value]) -> Vec<String> {
 }
 
 use serde_json::{Value, json};
+
 use Store::Foundation::Vocabulary::IPC;
 
 use super::Command;

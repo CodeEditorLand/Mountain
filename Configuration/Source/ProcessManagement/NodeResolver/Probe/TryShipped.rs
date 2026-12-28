@@ -21,6 +21,7 @@
 pub fn Fn<R:Runtime>(
 	ApplicationHandle:&AppHandle<R>,
 ) -> Option<ResolvedNode::Struct> {
+
 	let ExecutableName = NodeExecutableName::Fn();
 
 	let RelativeToResource =
@@ -29,6 +30,7 @@ pub fn Fn<R:Runtime>(
 	match ApplicationHandle
 		.path()
 		.resolve(RelativeToResource, BaseDirectory::Resource)
+
 	{
 		Ok(Resolved) => {
 			if Resolved.exists() {
@@ -73,6 +75,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use Common::Probe::ToolInstall;
+
 use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 
 use crate::ProcessManagement::NodeResolver::Contract::{

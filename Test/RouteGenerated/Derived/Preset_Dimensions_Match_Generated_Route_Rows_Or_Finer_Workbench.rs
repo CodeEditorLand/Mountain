@@ -2,47 +2,64 @@
 
 #[test]
 fn Fn() {
+
 	let mut Matched = 0usize;
 
 	let mut Finer = 0usize;
 
-	for Preset_Row in Route::Table::Presets::Const {
+	for Preset_Row in Common::Domain::Route::Presets::Const {
 		let Mountain = Lookup::Preset::Fn(Preset_Row.0).expect("preset exists");
 
 		assert!(
 			ROUTES.iter().any(|Row| {
 				Row.Shell == Shell::As_Str::Fn(Mountain.Shell)
+
 					&& Row.Workbench
 						== Workbench::As_Str::Fn(Mountain.Workbench)
+
 					&& Row.ExtensionHost
 						== ExtensionHost::As_Str::Fn(Mountain.ExtensionHost)
+
 					&& Row.Transport
 						== Transport::As_Str::Fn(Mountain.Transport)
+
 					&& Row.Compile == Mountain.Compile.join(",")
 			}),
+
 			"preset {} ({:?}/{:?}/{:?}/{:?}/{:?}) must match a generated ROUTES row",
+
 			Preset_Row.0,
+
 			Mountain.Shell,
+
 			Mountain.Workbench,
+
 			Mountain.ExtensionHost,
+
 			Mountain.Transport,
+
 			Mountain.Compile
 		);
 
 		let Combination =
 			ROUTES.iter().filter(|Row| Row.Kind == "Combination").any(|Row| {
 				Row.Shell == Shell::As_Str::Fn(Mountain.Shell)
+
 					&& Row.Workbench
 						== Workbench::As_Str::Fn(Mountain.Workbench)
+
 					&& Row.ExtensionHost
 						== ExtensionHost::As_Str::Fn(Mountain.ExtensionHost)
+
 					&& Row.Transport
 						== Transport::As_Str::Fn(Mountain.Transport)
+
 					&& Row.Compile == Mountain.Compile.join(",")
 			});
 
 		if matches!(
 			Mountain.Workbench,
+
 			Workbench::Enum::Enum::Embedded | Workbench::Enum::Enum::RemoteWeb
 		) {
 			// Water's Combination grid covers the core Workbench values only;
@@ -54,12 +71,19 @@ fn Fn() {
 
 		assert!(
 			Combination,
+
 			"preset {} ({:?}/{:?}/{:?}/{:?}/{:?}) must match a generated Combination row",
+
 			Preset_Row.0,
+
 			Mountain.Shell,
+
 			Mountain.Workbench,
+
 			Mountain.ExtensionHost,
+
 			Mountain.Transport,
+
 			Mountain.Compile
 		);
 
@@ -68,6 +92,7 @@ fn Fn() {
 
 	assert_eq!(
 		Finer, 3,
+
 		"Embedded/Minimal/Remote are the finer-workbench presets"
 	);
 

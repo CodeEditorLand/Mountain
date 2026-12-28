@@ -17,6 +17,7 @@
 //!   state one.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+
 	Identity::Emit::Standard::Fn()?;
 
 	Ok(())

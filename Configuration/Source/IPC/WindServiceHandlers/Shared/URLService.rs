@@ -37,12 +37,14 @@ mod Test {
 		assert_eq!(
 			Local_Route(
 				"url:create",
+
 				&[
 					json!({ "authority": "file", "path": "/tmp/a.rs", "scheme": "vscode" }),
 				],
 			)
 			.expect("create arm")
 			.expect("create ok"),
+
 			json!("vscode://file/tmp/a.rs")
 		);
 

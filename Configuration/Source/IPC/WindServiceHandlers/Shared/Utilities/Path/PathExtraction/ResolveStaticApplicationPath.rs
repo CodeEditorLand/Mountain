@@ -9,6 +9,7 @@
 /// `file:read`; without this branch `tokio::fs::read` would receive a relative
 /// path and fail with ENOENT.
 pub(super) fn Fn(Path:&str) -> String {
+
 	// Other `/Static/...` assets live under the Sky Target's `Static/`
 	// directory beside `Static/Application`.
 	if Path.starts_with("/Static/") || Path.starts_with("Static/") {
@@ -28,10 +29,12 @@ pub(super) fn Fn(Path:&str) -> String {
 	}
 
 	let Normalized = if Path.starts_with("/Static/Application/")
+
 		|| Path == "/Static/Application"
 	{
 		Path.to_string()
 	} else if Path.starts_with("Static/Application/")
+
 		|| Path == "Static/Application"
 	{
 		format!("/{}", Path)
@@ -43,7 +46,9 @@ pub(super) fn Fn(Path:&str) -> String {
 		Some(Root) => {
 			let Resolved = format!(
 				"{}/Static/Application{}",
+
 				Root,
+
 				Normalized.strip_prefix("/Static/Application").unwrap_or("")
 			);
 
@@ -57,4 +62,5 @@ pub(super) fn Fn(Path:&str) -> String {
 }
 
 use crate::dev_log;
+
 use super::super::ApplicationRoot::Get::Fn as get_static_application_root;

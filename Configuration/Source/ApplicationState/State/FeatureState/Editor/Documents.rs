@@ -48,6 +48,7 @@
 /// Open documents state containing documents by URI.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Open documents organized by URI.
 	///
 	/// Default mode: shared map mutated through interior mutability.

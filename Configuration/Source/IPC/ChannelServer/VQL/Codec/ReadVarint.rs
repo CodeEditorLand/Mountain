@@ -4,6 +4,7 @@ pub(in crate::IPC::ChannelServer::VQL) fn Fn(
 
 	Pos:&mut usize,
 ) -> Result<u32, String> {
+
 	let mut Value:u32 = 0;
 
 	let mut Shift:u32 = 0;

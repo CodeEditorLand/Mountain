@@ -35,15 +35,20 @@ pub async fn Fn(
 
 	Request:UpdateConfigurationRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	dev_log!(
 		"cocoon",
+
 		"[CocoonService] update_configuration: {} changed keys",
+
 		Request.changed_keys.len()
 	);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
+
 		"sky://configuration/changed",
+
 		json!({ "keys": Request.changed_keys }),
 	);
 
@@ -51,7 +56,9 @@ pub async fn Fn(
 }
 
 use serde_json::json;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{Empty, UpdateConfigurationRequest};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

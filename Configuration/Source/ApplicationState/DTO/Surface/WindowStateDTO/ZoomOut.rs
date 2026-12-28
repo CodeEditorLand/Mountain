@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::ZoomOut: ZoomOut
 
 impl Struct {
+
 	/// Decreases the zoom level by a step.
 	///
 	/// # Errors

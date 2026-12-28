@@ -6,6 +6,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Text:&str,
 ) -> String {
+
 	Hosted::Escape::XML::Fn(Text)
 }
 

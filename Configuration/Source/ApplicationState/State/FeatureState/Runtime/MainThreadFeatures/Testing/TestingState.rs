@@ -2,6 +2,7 @@
 
 /// Testing registries: controllers, item tree, runs, profiles and run payloads.
 pub struct Struct {
+
 	/// Controller id -> `{ label, capabilities, ... }`.
 	pub Controllers:Registry,
 

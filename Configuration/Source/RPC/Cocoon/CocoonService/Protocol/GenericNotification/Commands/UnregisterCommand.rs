@@ -19,6 +19,7 @@
 
 /// Unregisters a command from notification parameters, logging any failure.
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let SideCar = super::SideCarOf::Fn(&Params);
 
 	let CommandID = M!(Params |> Key("commandID") |> Texted |> Or("") |> Genic);
@@ -35,9 +36,11 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
+
 				"warn: [CocoonService] notification: unregisterCommand '{}' \
 				 failed: {:?}",
 				CommandID,
+
 				Error
 			)
 		},
@@ -45,6 +48,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::Value;
+
 use Common::Command::{Executor, Executor::Trait as _};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

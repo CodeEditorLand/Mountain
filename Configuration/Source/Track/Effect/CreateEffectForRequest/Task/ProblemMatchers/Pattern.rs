@@ -29,8 +29,10 @@
 /// One compiled problem pattern.
 #[derive(Clone)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	/// Original regexp source text, kept for the resolved definition report.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Source:
 		String,
@@ -85,6 +87,7 @@ struct Struct
 }
 
 impl Struct {
+
 	/// Parses and compiles one pattern object, applying single-line defaults
 	/// when `Defaults` is true.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Compile(
@@ -116,9 +119,12 @@ impl Struct {
 
 		let Regexp = Hosted::Regex::Compile::With_Options::Fn(
 			&Source,
+
 			&Hosted::Regex::Compile::Options::Struct::New(
 				Flags.contains('i'),
+
 				Flags.contains('m'),
+
 				Flags.contains('s'),
 			),
 		)
@@ -178,6 +184,7 @@ impl Struct {
 	/// Runs the compiled regular expression against one output line.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Match<
 		'a,
+
 	>(
 		&'a self,
 
@@ -266,10 +273,12 @@ impl Struct {
 /// Reads one capture group, trimmed, or `None` when the index is absent or the
 /// group did not participate.
 fn CaptureOf(Captures:&regex::Captures, Index:Option<usize>) -> Option<String> {
+
 	let Index = Index?;
 
 	Captures.get(Index).map(|Matched| Matched.as_str().trim().to_string())
 }
 
 use serde_json::{Value, json};
+
 use regex::Regex;

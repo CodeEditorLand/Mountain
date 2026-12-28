@@ -18,6 +18,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 
 	Task:&mut Value,
 ) -> u64 {
+
 	let State = &RunTime.Environment.ApplicationState.Feature.Tasks;
 
 	let Signature = super::TaskSignature::Fn(Task);
@@ -35,6 +36,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) f
 	if let Some(Object) = Task.as_object_mut() {
 		Object.insert(
 			"_id".to_string(),
+
 			json!(super::super::Commands::TaskEventID::Fn(ID)),
 		);
 	}
@@ -57,12 +59,14 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) a
 
 	Task:&mut Value,
 ) -> u64 {
+
 	let State = &RunTime.Environment.ApplicationState.Feature.Tasks;
 
 	let Signature = super::TaskSignature::Fn(Task);
 
 	let ID = match super::super::Commands::ExecutionID::Fn(Task)
 		.or_else(|| State.TaskIDForSignature(&Signature))
+
 	{
 		Some(ID) => ID,
 
@@ -78,6 +82,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) a
 	if let Some(Object) = Task.as_object_mut() {
 		Object.insert(
 			"_id".to_string(),
+
 			json!(super::super::Commands::TaskEventID::Fn(ID)),
 		);
 	}

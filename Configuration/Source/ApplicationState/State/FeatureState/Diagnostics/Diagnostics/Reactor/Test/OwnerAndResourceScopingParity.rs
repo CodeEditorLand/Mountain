@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -20,11 +21,13 @@ fn Fn() {
 
 		let OwnerA = HashMap::from([
 			("file:///shared.rs".to_string(), vec![Marker("a-shared")]),
+
 			("file:///a.rs".to_string(), vec![Marker("a-only")]),
 		]);
 
 		let OwnerB = HashMap::from([(
 			"file:///shared.rs".to_string(),
+
 			vec![Marker("b-shared")],
 		)]);
 
@@ -35,12 +38,14 @@ fn Fn() {
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-a", "file:///shared.rs")[0]
 				.Message,
+
 			"a-shared"
 		);
 
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-b", "file:///shared.rs")[0]
 				.Message,
+
 			"b-shared"
 		);
 
@@ -60,6 +65,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-a", "file:///a.rs")[0].Message,
+
 			"a-only"
 		);
 
@@ -69,8 +75,10 @@ fn Fn() {
 		State
 			.SetByOwner(
 				"owner-a".to_string(),
+
 				HashMap::from([(
 					"file:///fresh.rs".to_string(),
+
 					vec![Marker("fresh")],
 				)]),
 			)
@@ -83,6 +91,7 @@ fn Fn() {
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-a", "file:///fresh.rs")[0]
 				.Message,
+
 			"fresh"
 		);
 
@@ -124,6 +133,7 @@ fn Fn() {
 use std::collections::HashMap;
 
 use crate::ApplicationState::{
-	DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
 	State::FeatureState::Diagnostics::Diagnostics::Struct as DiagnosticsState,
 };
+
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

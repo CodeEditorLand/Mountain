@@ -30,6 +30,7 @@ pub type Struct =
 /// callers that deliberately stay synchronous.
 #[derive(Default)]
 pub struct Legacy {
+
 	/// Current counter value.
 	Value:AtomicU64,
 }
@@ -46,4 +47,5 @@ use std::{
 };
 
 use parking_lot::Mutex;
+
 use serde_json::{Value, json};

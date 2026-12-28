@@ -12,6 +12,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Source = Root.join("Configuration/Source");
@@ -25,16 +26,19 @@ fn Fn() {
 
 	assert!(
 		Configure.contains(".browser_accelerator_keys(false)"),
+
 		"Configure must disable WebView2 browser accelerator keys"
 	);
 
 	assert!(
 		Configure.contains(".zoom_hotkeys_enabled(false)"),
+
 		"Configure must disable native zoom hotkeys"
 	);
 
 	assert!(
 		Configure.contains(".devtools(DevTools_Allowed::Fn())"),
+
 		"Configure must gate DevTools through DevTools_Allowed::Fn()"
 	);
 
@@ -47,16 +51,19 @@ fn Fn() {
 
 	assert!(
 		Gate.contains("cfg!(debug_assertions)"),
+
 		"DevTools gate must keep debug builds enabled"
 	);
 
 	assert!(
 		Gate.contains("Variable_Inspect::Const"),
+
 		"DevTools gate must read Inspect"
 	);
 
 	assert!(
 		Gate.contains("\"0\""),
+
 		"DevTools gate must treat Inspect=0 as disabled"
 	);
 
@@ -69,16 +76,19 @@ fn Fn() {
 
 	assert!(
 		WindowBuild.contains("WebviewNative::Configure::Fn(WindowBuilder)"),
+
 		"main window builder must apply WebviewNative::Configure::Fn"
 	);
 
 	assert!(
 		!WindowBuild.contains(".zoom_hotkeys_enabled(true)"),
+
 		"main window must not re-enable native zoom hotkeys"
 	);
 
 	assert!(
 		!WindowBuild.contains(".devtools(true)"),
+
 		"main window must not bypass the DevTools gate"
 	);
 }

@@ -23,11 +23,13 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Task.Fetch" | "fetchTasks" => {
 			effect!(run_time, {
 				super::Execution::FetchTasks::Fn(
 					&run_time,
+
 					ValAt(&Parameters, 0),
 				)
 				.await
@@ -39,6 +41,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				super::Execution::ExecuteTask::Fn(
 					&run_time,
+
 					ValAt(&Parameters, 0),
 				)
 				.await
@@ -54,6 +57,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				super::Execution::TerminateTask::Fn(
 					&run_time,
+
 					ValAt(&Parameters, 0),
 				)
 				.await
@@ -156,8 +160,10 @@ pub fn Fn<R:Runtime>(
 				if !ID.is_empty() {
 					crate::MainThreadWrite!(
 						State.CustomExecutions,
+
 						Insert(
 							ID.clone(),
+
 							json!({
 								"completedAt": std::time::SystemTime::now()
 									.duration_since(std::time::UNIX_EPOCH)
@@ -194,7 +200,9 @@ pub fn Fn<R:Runtime>(
 
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
+
 						"sky://task/completed",
+
 						json!({
 							"exitCode": ExitCode,
 							"id": TaskID.unwrap_or(0),
@@ -260,12 +268,14 @@ pub fn Fn<R:Runtime>(
 				#[cfg(not(feature = "ReactorTasks"))]
 				let Resolved = super::Commands::GetTaskExecution::Fn(
 					&run_time,
+
 					ValAt(&Parameters, 0),
 				);
 
 				#[cfg(feature = "ReactorTasks")]
 				let Resolved = super::Commands::GetTaskExecution::Fn(
 					&run_time,
+
 					ValAt(&Parameters, 0),
 				)
 				.await;
@@ -287,8 +297,10 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.TaskSupportedExecutions,
+
 					Insert(
 						"flags".to_string(),
+
 						json!({
 							"custom": ValAt(&Parameters, 0),
 							"process": ValAt(&Parameters, 2),
@@ -317,6 +329,7 @@ pub fn Fn<R:Runtime>(
 				if !Key.is_empty() {
 					crate::MainThreadWrite!(
 						State.TaskSystems,
+
 						Insert(Key, ValAt(&Parameters, 1))
 					);
 				}
@@ -388,6 +401,7 @@ mod Test {
 		assert!(
 			ParseTask(
 				&json!({ "definition": { "type": "npm" }, "name": "x" }),
+
 				1
 			)
 			.is_none()
@@ -460,6 +474,7 @@ mod Test {
 				"problemMatchers": ["$tsc", { "owner": "custom" }],
 				"source": "workspace"
 			}),
+
 			1,
 		)
 		.expect("shell task must parse");
@@ -481,10 +496,12 @@ mod Test {
 					"name": "lint",
 					"source": "workspace"
 				}),
+
 				2,
 			)
 			.expect("shell task must parse")
 			.ProblemMatchers,
+
 			vec![json!("$eslint-stylish")]
 		);
 
@@ -495,6 +512,7 @@ mod Test {
 					"name": "plain",
 					"source": "workspace"
 				}),
+
 				3,
 			)
 			.expect("shell task must parse")
@@ -525,7 +543,9 @@ use Common::{
 	Environment::Requires::Trait as _,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::Track::Effect::{

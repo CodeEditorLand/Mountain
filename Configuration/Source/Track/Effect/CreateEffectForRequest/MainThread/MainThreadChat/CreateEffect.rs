@@ -6,6 +6,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"registerAgent" => {
 			effect!(run_time, {
@@ -29,8 +30,10 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Agents,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"dynamicProps": DynamicProps.clone(),
 								"extensionId": ExtensionID.clone(),
@@ -50,7 +53,9 @@ pub fn Fn<R:Runtime>(
 					// MainThread side, so it announces the registration.
 					EmitChatEvent(
 						&run_time,
+
 						SkyEvent::Enum::ChatAgentRegistered.AsStr(),
+
 						json!({
 							"dynamicProps": DynamicProps,
 							"extensionId": ExtensionID,
@@ -81,6 +86,7 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() && State.Agents.Contains(&Handle) {
 					crate::MainThreadWrite!(
 						State.Agents,
+
 						UpdateEntry(&Handle, move |Agent| {
 							let Metadata = Agent
 								.entry("metadata".to_string())
@@ -88,6 +94,7 @@ pub fn Fn<R:Runtime>(
 
 							if let (Some(Target), Some(Source)) =
 								(Metadata.as_object_mut(), Update.as_object())
+
 							{
 								for (Name, Value_) in Source {
 									Target.insert(Name.clone(), Value_.clone());
@@ -101,7 +108,9 @@ pub fn Fn<R:Runtime>(
 					if let Some(Agent) = State.Agents.Get(&Handle) {
 						EmitChatEvent(
 							&run_time,
+
 							SkyEvent::Enum::ChatAgentUpdated.AsStr(),
+
 							json!({
 								"handle": ValueAt(&Parameters, 0),
 								"id": Agent.get("id").cloned().unwrap_or(Value::Null),
@@ -133,6 +142,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.AgentCompletionsProviders,
+
 					Remove(&Handle)
 				);
 
@@ -141,7 +151,9 @@ pub fn Fn<R:Runtime>(
 				// workbench chat UI.
 				EmitChatEvent(
 					&run_time,
+
 					SkyEvent::Enum::ChatAgentUnregistered.AsStr(),
+
 					json!({ "handle": ValueAt(&Parameters, 0) }),
 				);
 
@@ -163,8 +175,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.AgentCompletionsProviders,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"handle": Handle,
 								"id": KeyAt(&Parameters, 1),
@@ -189,6 +203,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.AgentCompletionsProviders,
+
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -210,6 +225,7 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.ParticipantDetectionProviders,
+
 						Insert(Handle.clone(), json!({ "handle": Handle }))
 					);
 				}
@@ -229,6 +245,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.ParticipantDetectionProviders,
+
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -250,8 +267,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.SessionCustomizationProviders,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"chatSessionType": KeyAt(&Parameters, 1),
 								"extensionId": ValueAt(&Parameters, 3),
@@ -279,6 +298,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.SessionCustomizationProviders,
+
 					Remove(&Handle)
 				);
 
@@ -302,6 +322,7 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.Customizations,
+
 						Increment(Handle)
 					);
 				}
@@ -326,8 +347,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.PromptFileProviders,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"extensionId": ValueAt(&Parameters, 2),
 								"handle": Handle,
@@ -375,11 +398,13 @@ pub fn Fn<R:Runtime>(
 						if let Some(Keys) = Provider
 							.get("resourceKeys")
 							.and_then(Value::as_array)
+
 						{
 							for Key in Keys {
 								if let Some(Key) = Key.as_str() {
 									crate::MainThreadWrite!(
 										Registry,
+
 										Remove(Key)
 									);
 								}
@@ -390,6 +415,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.PromptFileProviders,
+
 					Remove(&Handle)
 				);
 
@@ -397,6 +423,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.PromptFiles,
+
 					Remove(&format!("{}:resources", Handle))
 				);
 
@@ -418,6 +445,7 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.PromptFiles,
+
 						Increment(Handle.clone())
 					);
 
@@ -475,8 +503,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.ContextProviders,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"handle": Handle,
 								"id": KeyAt(&Parameters, 1),
@@ -504,6 +534,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.ContextProviders,
+
 					Remove(&Handle)
 				);
 
@@ -527,8 +558,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.ContextItems,
+
 						Insert(
 							Handle,
+
 							json!({
 								"items": ValueAt(&Parameters, 1),
 								"updatedAt": NowMillis(),
@@ -555,8 +588,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.ContextItems,
+
 						Append(
 							"commands",
+
 							json!({ "itemHandle": Handle, "at": NowMillis() }),
 						)
 					);
@@ -580,8 +615,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.SessionContentProviders,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"handle": Handle,
 								"scheme": KeyAt(&Parameters, 1),
@@ -605,6 +642,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.SessionContentProviders,
+
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -631,8 +669,10 @@ pub fn Fn<R:Runtime>(
 					if !State.Sessions.Contains(&Resource) {
 						crate::MainThreadWrite!(
 							State.Sessions,
+
 							Insert(
 								Resource.clone(),
+
 								json!({ "resource": Resource }),
 							)
 						);
@@ -640,6 +680,7 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.Sessions,
+
 						UpdateEntry(&Resource, move |Session| {
 							let Options = Session
 								.entry("options".to_string())
@@ -657,6 +698,7 @@ pub fn Fn<R:Runtime>(
 										if !OptionID.is_empty() {
 											Object.insert(
 												OptionID,
+
 												Update
 													.get("value")
 													.cloned()
@@ -669,6 +711,7 @@ pub fn Fn<R:Runtime>(
 
 							Session.insert(
 								"optionsProvider".to_string(),
+
 								json!(Handle),
 							);
 						})
@@ -693,9 +736,11 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.SessionContentProviders,
+
 						UpdateEntry(&Handle, |Provider| {
 							Provider.insert(
 								"optionsChangedAt".to_string(),
+
 								json!(NowMillis()),
 							);
 						},)
@@ -720,8 +765,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.SessionItemControllers,
+
 						Insert(
 							Handle.clone(),
+
 							json!({
 								"chatSessionType": KeyAt(&Parameters, 1),
 								"handle": Handle,
@@ -751,6 +798,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.SessionItemControllers,
+
 					Remove(&Handle)
 				);
 
@@ -766,6 +814,7 @@ pub fn Fn<R:Runtime>(
 					if Key.starts_with(&Prefix) {
 						crate::MainThreadWrite!(
 							State.SessionInputStates,
+
 							Remove(&Key)
 						);
 					}
@@ -791,6 +840,7 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					if let Some(Array) =
 						Delta.get("addedOrUpdated").and_then(Value::as_array)
+
 					{
 						for Item in Array {
 							let Resource = Item
@@ -803,6 +853,7 @@ pub fn Fn<R:Runtime>(
 
 								crate::MainThreadWrite!(
 									State.Sessions,
+
 									Insert(Key, Item.clone())
 								);
 							}
@@ -811,6 +862,7 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Array) =
 						Delta.get("removed").and_then(Value::as_array)
+
 					{
 						for Resource in Array {
 							let Key =
@@ -818,6 +870,7 @@ pub fn Fn<R:Runtime>(
 
 							crate::MainThreadWrite!(
 								State.Sessions,
+
 								Remove(&Key)
 							);
 						}
@@ -847,6 +900,7 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() && !Resource.is_empty() {
 					crate::MainThreadWrite!(
 						State.Sessions,
+
 						Insert(format!("{}/{}", Handle, Resource), Item)
 					);
 				}
@@ -875,12 +929,15 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Item) =
 						crate::MainThreadWrite!(State.Sessions, Remove(&OldKey))
+
 					{
 						if !Modified.is_empty() {
 							crate::MainThreadWrite!(
 								State.Sessions,
+
 								Insert(
 									format!("{}/{}", Handle, Modified),
+
 									Item,
 								)
 							);
@@ -908,8 +965,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() && !Resource.is_empty() {
 					crate::MainThreadWrite!(
 						State.SessionInputStates,
+
 						Insert(
 							format!("{}/{}", Handle, Resource),
+
 							json!({
 								"groups": ValueAt(&Parameters, 2),
 								"updatedAt": NowMillis(),
@@ -935,9 +994,11 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.SessionItemControllers,
+
 					UpdateEntry(&Handle, move |Controller| {
 						Controller.insert(
 							"hasHandler".to_string(),
+
 							json!(
 								ValueAt(&Parameters, 1)
 									.as_bool()
@@ -965,8 +1026,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.DebugLogProviders,
+
 						Insert(
 							Handle.clone(),
+
 							json!({ "handle": Handle, "registeredAt": NowMillis() }),
 						)
 					);
@@ -989,6 +1052,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.DebugLogProviders,
+
 					Remove(&Handle)
 				);
 
@@ -998,6 +1062,7 @@ pub fn Fn<R:Runtime>(
 					if Key.starts_with(&Prefix) {
 						crate::MainThreadWrite!(
 							State.DebugEvents,
+
 							Remove(&Key)
 						);
 					}
@@ -1028,8 +1093,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.DebugEvents,
+
 						Append(
 							format!("{}:{}", Handle, SessionResource),
+
 							Event,
 						)
 					);
@@ -1050,6 +1117,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.CoreDebugSubscriptions,
+
 					Insert("active".to_string(), json!(true))
 				);
 
@@ -1068,6 +1136,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.CoreDebugSubscriptions,
+
 					Insert("active".to_string(), json!(false))
 				);
 
@@ -1089,8 +1158,10 @@ pub fn Fn<R:Runtime>(
 				if !ViewType.is_empty() {
 					crate::MainThreadWrite!(
 						State.OutputRenderers,
+
 						Insert(
 							ViewType.clone(),
+
 							json!({
 								"extensionId": ValueAt(&Parameters, 1),
 								"extensionLocation": ValueAt(&Parameters, 2),
@@ -1115,6 +1186,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.OutputRenderers,
+
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1136,8 +1208,10 @@ pub fn Fn<R:Runtime>(
 				if !ID.is_empty() {
 					crate::MainThreadWrite!(
 						State.StatusEntries,
+
 						Insert(
 							ID.clone(),
+
 							json!({ "id": ID, "state": ValueAt(&Parameters, 1) }),
 						)
 					);
@@ -1158,6 +1232,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.StatusEntries,
+
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1180,12 +1255,14 @@ pub fn Fn<R:Runtime>(
 					for (Key, Quota) in Object {
 						crate::MainThreadWrite!(
 							State.Quotas,
+
 							Insert(Key.clone(), Quota.clone())
 						);
 					}
 				} else if !Quotas.is_null() {
 					crate::MainThreadWrite!(
 						State.Quotas,
+
 						Insert("current".to_string(), Quotas)
 					);
 				}
@@ -1211,8 +1288,10 @@ pub fn Fn<R:Runtime>(
 				if !ID.is_empty() {
 					crate::MainThreadWrite!(
 						State.Notifications,
+
 						Insert(
 							ID.clone(),
+
 							json!({ "id": ID, "state": Notification }),
 						)
 					);
@@ -1233,6 +1312,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.Notifications,
+
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
@@ -1258,8 +1338,10 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.DebugEvents,
+
 						Append(
 							format!("anchor:{}", RequestID),
+
 							json!({
 								"resolveId": ResolveID.clone(),
 								"resolved": Resolved.clone(),
@@ -1272,7 +1354,9 @@ pub fn Fn<R:Runtime>(
 					// `MainThreadChatAgents2.$handleAnchorResolve`.
 					EmitChatEvent(
 						&run_time,
+
 						SkyEvent::Enum::ChatAnchorResolve.AsStr(),
+
 						json!({
 							"anchor": Resolved,
 							"handle": ResolveID,
@@ -1301,8 +1385,10 @@ pub fn Fn<R:Runtime>(
 
 					crate::MainThreadWrite!(
 						State.DebugEvents,
+
 						Append(
 							format!("progress:{}", RequestID),
+
 							json!({ "chunks": Chunks.clone() }),
 						)
 					);
@@ -1313,7 +1399,9 @@ pub fn Fn<R:Runtime>(
 					// progress callback.
 					EmitChatEvent(
 						&run_time,
+
 						SkyEvent::Enum::ChatProgress.AsStr(),
+
 						json!({
 							"chunks": Chunks,
 							"requestId": RequestID,
@@ -1339,8 +1427,10 @@ pub fn Fn<R:Runtime>(
 				if !Handle.is_empty() {
 					crate::MainThreadWrite!(
 						State.DebugEvents,
+
 						Append(
 							format!("progressComplete:{}", Handle),
+
 							json!({
 								"kind": ValueAt(&Parameters, 2),
 								"sessionResource": ValueAt(&Parameters, 1),
@@ -1350,7 +1440,9 @@ pub fn Fn<R:Runtime>(
 
 					EmitChatEvent(
 						&run_time,
+
 						SkyEvent::Enum::ChatProgressComplete.AsStr(),
+
 						json!({
 							"kind": ValueAt(&Parameters, 2),
 							"requestId": Handle,
@@ -1374,8 +1466,10 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					State.ActiveChatSession,
+
 					Insert(
 						"workspace".to_string(),
+
 						json!({
 							"transferredAt": NowMillis(),
 							"workspace": ValueAt(&Parameters, 0),
@@ -1484,10 +1578,13 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
+
 use tauri::Runtime;
+
 use Common::IPC::SkyEvent;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;
+
 use super::{
 	super::super::Utilities::{
 		KeyAt::Fn as KeyAt,

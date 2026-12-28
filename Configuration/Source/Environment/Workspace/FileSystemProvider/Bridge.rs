@@ -73,6 +73,7 @@ mod Test {
 
 		assert_eq!(
 			DecodeBytes::Fn(&json!({ "buffer": Encoded })),
+
 			Ok(vec![1, 2, 3])
 		);
 
@@ -128,6 +129,7 @@ mod Test {
 				Permissions:None,
 				Size:0,
 			}),
+
 			json!({
 				"is_directory": true,
 				"is_file": false,
@@ -159,11 +161,13 @@ mod Test {
 	fn type_from_bits_prefers_symbolic_link() {
 		assert_eq!(
 			TypeFromBits::Fn(Type::Bits::SymbolicLink),
+
 			Type::Enum::SymbolicLink
 		);
 
 		assert_eq!(
 			TypeFromBits::Fn(Type::Bits::Directory),
+
 			Type::Enum::Directory
 		);
 
@@ -173,6 +177,7 @@ mod Test {
 
 		assert_eq!(
 			TypeFromBits::Fn(Type::Bits::File | Type::Bits::Directory),
+
 			Type::Enum::Directory
 		);
 	}
@@ -183,11 +188,13 @@ mod Test {
 	fn directory_entries_accepts_pairs_and_objects() {
 		assert_eq!(
 			DirectoryEntries::Fn(&json!([["a", 1], ["b", 2]])),
+
 			Ok(vec![("a".to_string(), 1), ("b".to_string(), 2)])
 		);
 
 		assert_eq!(
 			DirectoryEntries::Fn(&json!([{ "name": "c", "type": 2 }])),
+
 			Ok(vec![("c".to_string(), 2)])
 		);
 
@@ -206,20 +213,26 @@ mod Test {
 	fn registration_for_returns_registration_or_message() {
 		let Entry = Registry::Register(
 			"landtest-bridge",
+
 			501,
+
 			Registry::CapabilityFileReadWrite,
+
 			None,
+
 			"cocoon-bridge",
 		)
 		.expect("register");
 
 		assert_eq!(
 			RegistrationFor::Fn("LANDTEST-BRIDGE").map(|Found| Found.Handle),
+
 			Ok(501)
 		);
 
 		assert_eq!(
 			RegistrationFor::Fn("landtest-missing").err(),
+
 			Some(Registry::UnsupportedSchemeMessage("landtest-missing"))
 		);
 
@@ -227,6 +240,7 @@ mod Test {
 	}
 
 	use Common::FileSystem::DTO::{Stat, Type};
+
 	use serde_json::json;
 
 	use super::*;
@@ -241,10 +255,15 @@ pub mod Write;
 pub mod Watch;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::{Value, json};
+
 pub use Request::*;
+
 pub use Read::*;
+
 pub use Write::*;
+
 pub use Watch::*;
 
 use super::Registry::{self, Registration};

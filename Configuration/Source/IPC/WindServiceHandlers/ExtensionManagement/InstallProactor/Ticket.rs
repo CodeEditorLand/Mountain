@@ -22,6 +22,7 @@
 //!   in the bounded per-flight waiter list until it drops.
 
 use Reactor::RequestKey;
+
 use tokio::sync::oneshot;
 
 use super::{
@@ -31,6 +32,7 @@ use super::{
 
 /// Caller handle to one submitted flight.
 pub struct Ticket {
+
 	/// Logical single-flight key of the flight.
 	key:FlightKey,
 
@@ -45,6 +47,7 @@ pub struct Ticket {
 }
 
 impl Ticket {
+
 	/// Build one ticket for a caller attached to a flight.
 	pub(crate) fn New(
 		key:FlightKey,

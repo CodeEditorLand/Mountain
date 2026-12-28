@@ -19,8 +19,10 @@
 /// One matched problem marker.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	/// Diagnostics owner.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Owner:
 		String,
@@ -71,6 +73,7 @@ struct Struct
 }
 
 impl Struct {
+
 	/// Serializes the marker for the task execution state and end event.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn ToJSON(
 		&self,

@@ -3,6 +3,7 @@
 /// Where an argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
+
 	/// Read `arguments[index]`.
 	Positional(usize),
 

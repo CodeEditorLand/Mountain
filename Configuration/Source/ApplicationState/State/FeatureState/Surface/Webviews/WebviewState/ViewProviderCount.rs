@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::ViewProviderCount: ViewProviderCount
 
 impl Struct {
+
 	/// Returns how many view providers are registered.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn ViewProviderCount(&self) -> usize {
@@ -18,6 +19,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

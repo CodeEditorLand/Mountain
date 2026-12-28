@@ -10,6 +10,7 @@
 /// `activeThread` is the first stored thread flagged `visible: true`, or
 /// `null` when none is revealed.
 pub fn Fn(Environment:&MountainEnvironment) -> Value {
+
 	let State = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	let mut Controllers:Vec<Value> = Vec::new();
@@ -64,7 +65,9 @@ pub fn Fn(Environment:&MountainEnvironment) -> Value {
 		};
 
 		if ActiveThread.is_none()
+
 			&& Stored.get("visible").and_then(Value::as_bool) == Some(true)
+
 		{
 			ActiveThread = Some(json!({
 				"controllerHandle": ControllerHandle.clone(),

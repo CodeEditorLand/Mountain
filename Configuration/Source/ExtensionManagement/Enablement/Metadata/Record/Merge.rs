@@ -8,6 +8,7 @@
 /// Merges `Fields` into the persisted object for `ID` and returns the merged
 /// object.
 pub fn Fn(ID:&str, Fields:&Map<String, Value>) -> Value {
+
 	let Key = ID.to_lowercase();
 
 	let Store = match Open::Fn() {
@@ -16,8 +17,11 @@ pub fn Fn(ID:&str, Fields:&Map<String, Value>) -> Value {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionMetadata] failed to open {}: {}",
+
 				Path::Fn().display(),
+
 				Error
 			);
 
@@ -48,8 +52,11 @@ pub fn Fn(ID:&str, Fields:&Map<String, Value>) -> Value {
 		Err(Error) => {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionMetadata] failed to write {}: {}",
+
 				Path::Fn().display(),
+
 				Error
 			);
 
@@ -65,6 +72,7 @@ pub fn Fn(ID:&str, Fields:&Map<String, Value>) -> Value {
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
+
 use serde_json::{Map, Value, json};
 
 use crate::{

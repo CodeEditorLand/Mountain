@@ -3,6 +3,7 @@
 /// Builds the session registry key `ProviderID/SessionID`. Shared with the
 /// authentication effect, which used to carry an identical copy.
 pub(crate) fn Fn(ProviderID:&str, SessionID:&str) -> String {
+
 	format!("{}/{}", ProviderID, SessionID)
 }
 

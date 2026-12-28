@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub fn RegisterDebugAdapterHandle(
 		&self,
@@ -18,6 +19,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub async fn RegisterDebugAdapterHandle(
 		&self,
@@ -41,6 +43,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

@@ -3,9 +3,11 @@
 /// Locks one process-local map, recovering from a poisoned lock.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn<
 	T,
+
 >(
 	Map:&'static Mutex<T>,
 ) -> std::sync::MutexGuard<'static, T> {
+
 	match Map.lock() {
 		Ok(Guard) => Guard,
 

@@ -3,12 +3,18 @@
 /// Sensitive-key markers are case-insensitive and conservative.
 #[test]
 fn sensitive_keys_are_detected_case_insensitively() {
+
 	for Key in [
 		"api_key",
+
 		"API-KEY",
+
 		"password",
+
 		"userToken",
+
 		"private_key",
+
 		"authorization",
 	] {
 		assert!(IsSensitiveKey(Key), "{Key}");
@@ -22,6 +28,7 @@ fn sensitive_keys_are_detected_case_insensitively() {
 /// Encoded size counts the JSON bytes and the scope total includes keys.
 #[test]
 fn encoded_size_counts_json_bytes() {
+
 	assert_eq!(EncodedSize(&json!("abc")), 5);
 
 	assert_eq!(EncodedSize(&json!(1)), 1);
@@ -39,18 +46,22 @@ fn encoded_size_counts_json_bytes() {
 /// value; a non-sensitive value stays plain.
 #[tokio::test]
 async fn sensitive_value_round_trips_through_the_envelope() {
+
 	let Plain = json!({ "token": "s3cret" });
 
 	let Sealed = SealStorageValue("api_key", Plain.clone()).await;
 
 	assert!(
 		Sealed.get(EncryptedEnvelopeField).is_some(),
+
 		"a sensitive value must seal: {Sealed}"
 	);
 
 	assert_eq!(
 		OpenStorageValue("api_key", &Sealed).await,
+
 		Some(Plain),
+
 		"the sealed value must open back to the plain value"
 	);
 
@@ -64,12 +75,15 @@ async fn sensitive_value_round_trips_through_the_envelope() {
 /// A tampered envelope is omitted rather than returned as ciphertext.
 #[tokio::test]
 async fn unopenable_envelope_is_omitted() {
+
 	assert_eq!(
 		OpenStorageValue(
 			"api_key",
+
 			&json!({ "$land.encrypted": "not-a-valid-ciphertext" })
 		)
 		.await,
+
 		None
 	);
 }
@@ -88,17 +102,24 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 use bbtree::BBTreeMap;
+
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::fs;
 
 use super::{
@@ -116,4 +137,5 @@ use super::{
 	Validation::IsSensitiveKey::Fn as IsSensitiveKey,
 	*,
 };
+
 use crate::dev_log;

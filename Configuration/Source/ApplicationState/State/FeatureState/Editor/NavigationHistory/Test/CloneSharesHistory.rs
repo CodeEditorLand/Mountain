@@ -3,6 +3,7 @@
 /// Clones share the same locked history.
 #[test]
 fn test_clone_shares_history() {
+
 	let State = NavigationHistoryState::default();
 
 	let Clone = State.clone();

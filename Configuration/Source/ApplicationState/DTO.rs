@@ -19,9 +19,6 @@ pub mod Document;
 /// Extension description and provider registration DTOs.
 pub mod Extension;
 
-/// Diagnostic marker DTOs.
-pub mod Marker;
-
 /// Output channel, terminal, tree view, webview and window DTOs.
 pub mod Surface;
 

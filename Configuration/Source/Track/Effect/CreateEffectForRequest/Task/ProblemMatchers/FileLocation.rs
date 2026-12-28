@@ -16,6 +16,7 @@
 /// Captured file path resolution mode of one resolved matcher.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Absolute paths pass through, relative paths resolve against the task
 	/// cwd.
 	#[default]
@@ -32,6 +33,7 @@ pub enum Enum {
 }
 
 impl Enum {
+
 	/// Parses the matcher `fileLocation` schema value.
 	pub fn FromText(Text:&str) -> Option<Self> {
 		match Text {

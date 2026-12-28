@@ -249,6 +249,7 @@ macro_rules! MainThreadWriteSync {
 ///   feature.
 #[macro_export]
 macro_rules! MainThreadNext {
+
 	($Counter:expr) => {{
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{
@@ -268,4 +269,5 @@ use std::{
 };
 
 use parking_lot::Mutex;
+
 use serde_json::{Value, json};

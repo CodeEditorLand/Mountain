@@ -22,13 +22,17 @@
 
 #[tonic::async_trait]
 impl MountainService for Struct {
+
 	type OpenChannelFromCocoonStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
+
 				> + Send
 				+ 'static,
+
 		>,
+
 	>;
 
 	/// Opens a bidirectional streaming channel from Cocoon.
@@ -57,14 +61,19 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc",
+
 			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={}",
+
 			ChannelID
 		);
 
 		SpawnCocoonChannelReadPump::Fn(
 			self.clone(),
+
 			ChannelID,
+
 			request.into_inner(),
+
 			OutTx,
 		);
 
@@ -99,14 +108,19 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc-verbose",
+
 			"[MountainVinegRPCService] recv id={} method={} size={}B",
+
 			RequestIdentifier,
+
 			MethodName,
+
 			RequestData.parameter.len()
 		);
 
 		let IsHotRPC = matches!(
 			MethodName.as_str(),
+
 			"$tree:register"
 				| "tree.register"
 				| "Configuration.Inspect"
@@ -116,10 +130,15 @@ impl MountainService for Struct {
 		if IsHotRPC {
 			dev_log!(
 				"rpc-latency",
+
 				"[LandFix:RPC] grpc-recv method={} id={} size={} t_ns={}",
+
 				MethodName,
+
 				RequestIdentifier,
+
 				RequestData.parameter.len(),
+
 				std::time::SystemTime::now()
 					.duration_since(std::time::UNIX_EPOCH)
 					.map(|D| D.as_nanos())
@@ -131,6 +150,7 @@ impl MountainService for Struct {
 			Err(status) => {
 				dev_log!(
 					"grpc",
+
 					"warn: [MountainVinegRPCService] Request validation \
 					 failed: {}",
 					status
@@ -143,8 +163,11 @@ impl MountainService for Struct {
 
 				return Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
+
 					-32602,
+
 					status.message().to_string(),
+
 					ErrorData,
 				)));
 			},
@@ -188,8 +211,11 @@ impl MountainService for Struct {
 
 					return Ok(Response::new(Self::CreateErrorResponse(
 						RequestIdentifier,
+
 						-32700,
+
 						msg,
+
 						ErrorData,
 					)));
 				}))
@@ -204,9 +230,13 @@ impl MountainService for Struct {
 
 		let DispatchFuture = Track::SideCarRequest::Fn(
 			self.ApplicationHandle.clone(),
+
 			self.RunTime.clone(),
+
 			"cocoon-main",
+
 			MethodName.clone(),
+
 			ParametersValue,
 		);
 
@@ -250,15 +280,20 @@ impl MountainService for Struct {
 				if IsHotRPC {
 					dev_log!(
 						"rpc-latency",
+
 						"[LandFix:RPC] dispatched method={} id={} elapsed={}ms",
+
 						MethodName,
+
 						RequestIdentifier,
+
 						ReceiveInstant.elapsed().as_millis()
 					);
 				}
 
 				dev_log!(
 					"grpc-verbose",
+
 					"[MountainVinegRPCService] Request [ID: {}] completed \
 					 successfully",
 					RequestIdentifier
@@ -266,6 +301,7 @@ impl MountainService for Struct {
 
 				Ok(Response::new(Self::CreateSuccessResponse(
 					RequestIdentifier,
+
 					&SuccessfulResult,
 				)))
 			},
@@ -276,6 +312,7 @@ impl MountainService for Struct {
 				let LooksLike404 = (MethodName == "FileSystem.ReadFile"
 					|| MethodName == "FileSystem.Stat"
 					|| MethodName == "FileSystem.ReadDirectory")
+
 					&& (LowerError.contains("resource not found")
 						|| LowerError.contains("not found")
 						|| LowerError.contains("enoent")
@@ -292,18 +329,23 @@ impl MountainService for Struct {
 				if LooksLike404 {
 					dev_log!(
 						"grpc-verbose",
+
 						"[LandFix:MountainVinegRPC] Request [ID: {}] {} 404 \
 						 (benign): {}",
 						RequestIdentifier,
+
 						MethodName,
+
 						ErrorString
 					);
 				} else {
 					dev_log!(
 						"grpc",
+
 						"error: [MountainVinegRPCService] Request [ID: {}] \
 						 failed: {}",
 						RequestIdentifier,
+
 						ErrorString
 					);
 				}
@@ -317,8 +359,11 @@ impl MountainService for Struct {
 
 				Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
+
 					ErrorCode,
+
 					ErrorString,
+
 					ErrorData,
 				)))
 			},
@@ -337,13 +382,16 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc-verbose",
+
 			"[MountainVinegRPCService] Received gRPC Notification: Method='{}'",
+
 			MethodName
 		);
 
 		if MethodName.is_empty() {
 			dev_log!(
 				"grpc",
+
 				"warn: [MountainVinegRPCService] Received notification with \
 				 empty method name"
 			);
@@ -371,7 +419,7 @@ impl MountainService for Struct {
 
 				Rows: {
 					"extensionHostMessage" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							Common::IPC::Channel::Wire::CocoonExtensionHostReply,
@@ -385,7 +433,7 @@ impl MountainService for Struct {
 					},
 
 					"ExtensionActivated" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							Common::IPC::Channel::Wire::CocoonExtensionActivated,
@@ -477,7 +525,7 @@ impl MountainService for Struct {
 					},
 
 					"languages.setDocumentLanguage" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://languages/setDocumentLanguage",
@@ -491,7 +539,7 @@ impl MountainService for Struct {
 					},
 
 					"workspace.applyEdit" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://workspace/applyEdit",
@@ -505,7 +553,7 @@ impl MountainService for Struct {
 					},
 
 					"window.showTextDocument" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://window/showTextDocument",
@@ -568,7 +616,7 @@ impl MountainService for Struct {
 					},
 
 					"tree.refresh" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://tree-view/refresh",
@@ -703,7 +751,7 @@ impl MountainService for Struct {
 					},
 
 					"unregister_authentication_provider" => {
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -713,7 +761,7 @@ impl MountainService for Struct {
 					},
 
 					"unregister_debug_adapter" => {
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -723,7 +771,7 @@ impl MountainService for Struct {
 					},
 
 					"unregister_debug_configuration_provider" => {
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -733,7 +781,7 @@ impl MountainService for Struct {
 					},
 
 					"unregister_external_uri_opener" => {
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -743,7 +791,7 @@ impl MountainService for Struct {
 					},
 
 					"unregister_remote_authority_resolver" => {
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -753,7 +801,7 @@ impl MountainService for Struct {
 					},
 
 					"unregister_task_provider" => {
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self, &Parameter, "task",
 						);
 
@@ -826,7 +874,7 @@ impl MountainService for Struct {
 							Removed.is_some()
 						);
 
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -844,7 +892,7 @@ impl MountainService for Struct {
 							M!(Parameter |> Key("scheme") |> Texted |> Or(""))
 						);
 
-						Vine::Server::Notification::Support::UnregisterByHandle::Fn(
+						::Vine::Server::Notification::Support::UnregisterByHandle::Fn(
 							self,
 
 							&Parameter,
@@ -854,7 +902,7 @@ impl MountainService for Struct {
 					},
 
 					"progress.update" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://notification/progress-update",
@@ -868,7 +916,7 @@ impl MountainService for Struct {
 					},
 
 					"progress.complete" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://progress/complete",
@@ -896,7 +944,7 @@ impl MountainService for Struct {
 					},
 
 					"tests.controller_created" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://tests/controller-created",
@@ -910,7 +958,7 @@ impl MountainService for Struct {
 					},
 
 					"tests.run_started" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://tests/run-started",
@@ -924,7 +972,7 @@ impl MountainService for Struct {
 					},
 
 					"tests.run_ended" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://tests/run-ended",
@@ -938,7 +986,7 @@ impl MountainService for Struct {
 					},
 
 					"tests.result" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://tests/result",
@@ -952,7 +1000,7 @@ impl MountainService for Struct {
 					},
 
 					"output.create" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/create",
@@ -966,7 +1014,7 @@ impl MountainService for Struct {
 					},
 
 					"output.append" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/append",
@@ -987,7 +1035,7 @@ impl MountainService for Struct {
 					},
 
 					"output.clear" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/clear",
@@ -1001,7 +1049,7 @@ impl MountainService for Struct {
 					},
 
 					"output.show" | "output.reveal" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/show",
@@ -1015,7 +1063,7 @@ impl MountainService for Struct {
 					},
 
 					"output.dispose" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/dispose",
@@ -1046,7 +1094,7 @@ impl MountainService for Struct {
 					},
 
 					"outputChannel.create" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/create",
@@ -1067,7 +1115,7 @@ impl MountainService for Struct {
 					},
 
 					"outputChannel.clear" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/clear",
@@ -1081,7 +1129,7 @@ impl MountainService for Struct {
 					},
 
 					"outputChannel.replace" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/replace",
@@ -1095,7 +1143,7 @@ impl MountainService for Struct {
 					},
 
 					"outputChannel.show" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/show",
@@ -1126,7 +1174,7 @@ impl MountainService for Struct {
 					},
 
 					"outputChannel.dispose" => {
-						Vine::Server::Notification::Support::RelayToSky::Fn(
+						::Vine::Server::Notification::Support::RelayToSky::Fn(
 							self,
 
 							"sky://output/dispose",
@@ -1614,6 +1662,7 @@ impl MountainService for Struct {
 
 		dev_log!(
 			"grpc",
+
 			"[MountainVinegRPCService] Received CancelOperation request for \
 			 RequestID: {}",
 			RequestIdentifierToCancel
@@ -1627,6 +1676,7 @@ impl MountainService for Struct {
 
 				dev_log!(
 					"grpc",
+
 					"[MountainVinegRPCService] Successfully initiated \
 					 cancellation for operation {}",
 					RequestIdentifierToCancel
@@ -1638,6 +1688,7 @@ impl MountainService for Struct {
 			None => {
 				dev_log!(
 					"grpc",
+
 					"warn: [MountainVinegRPCService] Cannot cancel operation \
 					 {}: operation not found (may have already completed)",
 					RequestIdentifierToCancel
@@ -1650,7 +1701,9 @@ impl MountainService for Struct {
 }
 
 use serde_json::{Value, json};
+
 use tonic::{Request, Response, Status};
+
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
@@ -1662,4 +1715,5 @@ use Vine::Generated::{
 };
 
 use super::super::{super::SpawnCocoonChannelReadPump, Struct};
+
 use crate::{Track, dev_log};

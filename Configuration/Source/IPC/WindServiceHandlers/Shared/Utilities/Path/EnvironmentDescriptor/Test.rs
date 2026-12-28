@@ -13,6 +13,7 @@
 /// nullability.
 #[test]
 fn SerializesTypedWireKeys() {
+
 	let Descriptor = super::Schema::Struct {
 		schema:super::Schema::Const.to_string(),
 
@@ -50,6 +51,7 @@ fn SerializesTypedWireKeys() {
 
 	assert_eq!(
 		Object.get("schema"),
+
 		Some(&serde_json::json!("Land.EnvironmentDescriptor/1"))
 	);
 
@@ -57,6 +59,7 @@ fn SerializesTypedWireKeys() {
 
 	assert_eq!(
 		Object.get("logsPath"),
+
 		Some(&serde_json::json!("/ud/logs/session"))
 	);
 
@@ -66,11 +69,13 @@ fn SerializesTypedWireKeys() {
 
 	assert_eq!(
 		Object.get("builtinExtensionsPath"),
+
 		Some(&serde_json::json!("/app/extensions"))
 	);
 
 	assert_eq!(
 		Object.get("extensionsPath"),
+
 		Some(&serde_json::json!("/lodge/extensions"))
 	);
 
@@ -89,10 +94,12 @@ fn SerializesTypedWireKeys() {
 /// projection.
 #[test]
 fn RendersCheckedInTypeScriptProjection() {
+
 	let Rendered = super::Project::Fn();
 
 	assert_eq!(
 		Rendered,
+
 		include_str!(
 			"../../../../../../../../../Common/TypeScript/Generated/EnvironmentDescriptor.ts"
 		)

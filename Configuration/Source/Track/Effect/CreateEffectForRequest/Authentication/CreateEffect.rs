@@ -17,6 +17,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"Authentication.GetSession" => {
 			effect!(run_time, {
@@ -28,15 +29,20 @@ pub fn Fn<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
+
 					Target::Enum::ExtHostAuthentication,
+
 					"getSession",
+
 					json!([provider_id, scopes, options]),
+
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
+
 						"warn: [Authentication.GetSession] extension did not \
 						 answer ({:?}); returning null",
 						error
@@ -57,15 +63,20 @@ pub fn Fn<R:Runtime>(
 
 				ProxyCocoon(
 					&run_time,
+
 					Target::Enum::ExtHostAuthentication,
+
 					"getAccounts",
+
 					json!([provider_id]),
+
 					5000,
 				)
 				.await
 				.or_else(|error| {
 					dev_log!(
 						"ipc",
+
 						"warn: [Authentication.GetAccounts] extension did not \
 						 answer ({:?}); returning []",
 						error
@@ -115,11 +126,14 @@ pub fn Fn<R:Runtime>(
 								.get("id")
 								.and_then(Value::as_str)
 								.filter(|Text| !Text.is_empty())
+
 							{
 								crate::MainThreadWrite!(
 									State.AuthenticationSessions,
+
 									Insert(
 										SessionKey(&provider_id, SessionID),
+
 										Session.clone(),
 									)
 								);
@@ -133,11 +147,14 @@ pub fn Fn<R:Runtime>(
 								.get("id")
 								.and_then(Value::as_str)
 								.filter(|Text| !Text.is_empty())
+
 							{
 								crate::MainThreadWrite!(
 									State.AuthenticationSessions,
+
 									Remove(&SessionKey(
 										&provider_id,
+
 										SessionID
 									),)
 								);
@@ -161,7 +178,9 @@ pub fn Fn<R:Runtime>(
 
 				match crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$onDidChangeAuthenticationSessions".to_string(),
+
 					Payload,
 				)
 				.await
@@ -169,6 +188,7 @@ pub fn Fn<R:Runtime>(
 					Ok(()) => {
 						dev_log!(
 							"ipc",
+
 							"[Authentication.OnSessionsChange] notified \
 							 Cocoon: provider={}",
 							provider_id
@@ -184,6 +204,7 @@ pub fn Fn<R:Runtime>(
 					Err(error) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [Authentication.OnSessionsChange] Cocoon \
 							 notification failed ({:?})",
 							error
@@ -217,14 +238,18 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.GetSession(
 						ProviderID,
+
 						super::Parameters::ScopesOf::Fn(&Parameters),
+
 						super::Parameters::SessionOptionsOf::Fn(&Parameters),
 					)
 					.await
 					.map_err(|Error| {
 						dev_log!(
 							"ipc",
+
 							"warn: [getSession] provider lookup failed ({})",
+
 							Error
 						);
 
@@ -252,7 +277,9 @@ pub fn Fn<R:Runtime>(
 					.map_err(|Error| {
 						dev_log!(
 							"ipc",
+
 							"warn: [getAccounts] provider lookup failed ({})",
+
 							Error
 						);
 
@@ -311,9 +338,13 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.RegisterAuthenticationProvider(
 						ProviderID,
+
 						Label,
+
 						Handle,
+
 						"cocoon-main".to_string(),
+
 						Some(Details),
 					)
 					.await
@@ -359,6 +390,7 @@ pub fn Fn<R:Runtime>(
 				if !Known && !ProviderID.starts_with("__") {
 					dev_log!(
 						"ipc",
+
 						"warn: [ensureProvider] provider '{}' is not \
 						 registered; Mountain cannot activate extensions",
 						ProviderID
@@ -404,11 +436,13 @@ pub fn Fn<R:Runtime>(
 
 				let Key = super::Secrets::DynamicSessionsKey::Fn(
 					&ProviderID,
+
 					&ClientID,
 				);
 
 				match super::Secrets::ReadSecret::Fn(
 					&run_time.Environment,
+
 					&Key,
 				)
 				.await
@@ -420,6 +454,7 @@ pub fn Fn<R:Runtime>(
 							_ => {
 								dev_log!(
 									"ipc",
+
 									"warn: [getSessionsForDynamicAuthProvider] \
 								 invalid token array for '{}'",
 									Key
@@ -535,6 +570,7 @@ pub fn Fn<R:Runtime>(
 				if let Some(ClientSecret) = ClientSecret {
 					Registration.insert(
 						"clientSecret".to_string(),
+
 						json!(ClientSecret),
 					);
 				}
@@ -593,6 +629,7 @@ pub fn Fn<R:Runtime>(
 
 				let Key = format!(
 					"mcp.oauth.clientSecret:{}:{}",
+
 					Resource, ResourceClientID
 				);
 
@@ -602,6 +639,7 @@ pub fn Fn<R:Runtime>(
 						.DeleteSecret(
 							super::Secrets::AuthSecretNamespace::Const
 								.to_string(),
+
 							Key.clone(),
 						)
 						.await
@@ -611,7 +649,9 @@ pub fn Fn<R:Runtime>(
 						.StoreSecret(
 							super::Secrets::AuthSecretNamespace::Const
 								.to_string(),
+
 							Key.clone(),
+
 							Secret.clone(),
 						)
 						.await
@@ -697,9 +737,13 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.RegisterAuthenticationProvider(
 						ProviderID.clone(),
+
 						Label.clone(),
+
 						Handle,
+
 						"cocoon-main".to_string(),
+
 						Some(ProviderOptions),
 					)
 					.await
@@ -720,7 +764,9 @@ pub fn Fn<R:Runtime>(
 
 				super::Secrets::WriteSecret::Fn(
 					&run_time.Environment,
+
 					&Key,
+
 					&Serialized,
 				)
 				.await?;
@@ -773,6 +819,7 @@ pub fn Fn<R:Runtime>(
 
 				let Existing = match super::Secrets::ReadSecret::Fn(
 					&run_time.Environment,
+
 					&Key,
 				)
 				.await
@@ -837,13 +884,16 @@ pub fn Fn<R:Runtime>(
 
 				super::Secrets::WriteSecret::Fn(
 					&run_time.Environment,
+
 					&Key,
+
 					&Serialized,
 				)
 				.await?;
 
 				crate::MainThreadWrite!(
 					State.AuthenticationProviders,
+
 					UpdateEntry(&ProviderID, move |Entry| {
 						Entry.insert("clientId".to_string(), json!(ClientID));
 
@@ -854,6 +904,7 @@ pub fn Fn<R:Runtime>(
 						if !AuthorizationServer.is_null() {
 							Entry.insert(
 								"authorizationServer".to_string(),
+
 								AuthorizationServer.clone(),
 							);
 						}
@@ -894,6 +945,7 @@ pub fn Fn<R:Runtime>(
 
 				let Key = super::Secrets::DynamicSessionsKey::Fn(
 					&ProviderID,
+
 					&ClientID,
 				);
 
@@ -903,7 +955,9 @@ pub fn Fn<R:Runtime>(
 
 				super::Secrets::WriteSecret::Fn(
 					&run_time.Environment,
+
 					&Key,
+
 					&Serialized,
 				)
 				.await?;
@@ -956,6 +1010,7 @@ pub fn Fn<R:Runtime>(
 					for Key in ["added", "changed"] {
 						if let Some(Items) =
 							Event.get(Key).and_then(Value::as_array)
+
 						{
 							for Session in Items {
 								if !super::IsSessionDTO::Fn(Session) {
@@ -966,11 +1021,14 @@ pub fn Fn<R:Runtime>(
 									.get("id")
 									.and_then(Value::as_str)
 									.filter(|Text| !Text.is_empty())
+
 								{
 									crate::MainThreadWrite!(
 										State.AuthenticationSessions,
+
 										Insert(
 											SessionKey(&ProviderID, SessionID),
+
 											Session.clone(),
 										)
 									);
@@ -981,15 +1039,18 @@ pub fn Fn<R:Runtime>(
 
 					if let Some(Items) =
 						Event.get("removed").and_then(Value::as_array)
+
 					{
 						for Session in Items {
 							if let Some(SessionID) = Session
 								.get("id")
 								.and_then(Value::as_str)
 								.filter(|Text| !Text.is_empty())
+
 							{
 								crate::MainThreadWrite!(
 									State.AuthenticationSessions,
+
 									Remove(&SessionKey(&ProviderID, SessionID),)
 								);
 							}
@@ -1013,7 +1074,9 @@ pub fn Fn<R:Runtime>(
 
 				match crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$onDidChangeAuthenticationSessions".to_string(),
+
 					Payload,
 				)
 				.await
@@ -1023,6 +1086,7 @@ pub fn Fn<R:Runtime>(
 					Err(error) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [sendDidChangeSessions] Cocoon \
 							 notification failed ({:?})",
 							error
@@ -1132,6 +1196,7 @@ pub fn Fn<R:Runtime>(
 					Ok(Err(Error)) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [showDeviceCodeModal] clipboard copy \
 							 failed: {}",
 							Error
@@ -1143,6 +1208,7 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [showDeviceCodeModal] clipboard task \
 							 failed: {}",
 							Error
@@ -1158,6 +1224,7 @@ pub fn Fn<R:Runtime>(
 
 				match run_time.Environment.ApplicationHandle.emit(
 					SkyEvent::Enum::NativeOpenExternal.AsStr(),
+
 					json!({ "url": VerificationURI }),
 				) {
 					Ok(()) => Ok(json!(true)),
@@ -1165,7 +1232,9 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"ipc",
+
 							"warn: [showDeviceCodeModal] open URI failed: {}",
+
 							Error
 						);
 
@@ -1181,6 +1250,7 @@ pub fn Fn<R:Runtime>(
 			effect!(_run_time, {
 				dev_log!(
 					"ipc",
+
 					"warn: [waitForUriHandler] unsupported: Mountain has no \
 					 URI-callback dispatch channel; returning null"
 				);
@@ -1199,7 +1269,9 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Runtime};
 
 use crate::{

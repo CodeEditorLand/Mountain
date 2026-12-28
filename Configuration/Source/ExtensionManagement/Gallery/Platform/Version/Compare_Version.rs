@@ -5,6 +5,7 @@
 /// Delegates to `Hosted::ExtensionCompatibility::Compare_Version`, shared with
 /// the scanner so duplicate-version selection uses one ordering.
 pub(crate) fn Fn(Left:&str, Right:&str) -> Ordering {
+
 	Hosted::ExtensionCompatibility::Compare_Version(Left, Right)
 }
 

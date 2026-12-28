@@ -10,13 +10,16 @@ use super::Rejection_Message;
 /// The rejection text is Tauri's release-mode ACL text, verbatim.
 #[test]
 fn RejectionMessageMatchesTauriReleaseACLText() {
+
 	assert_eq!(
 		Rejection_Message("MountainIPCInvoke"),
+
 		"Command MountainIPCInvoke not allowed by ACL"
 	);
 
 	assert_eq!(
 		Rejection_Message("NotARealCommand"),
+
 		"Command NotARealCommand not allowed by ACL"
 	);
 }

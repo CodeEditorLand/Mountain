@@ -15,6 +15,7 @@ pub(crate) fn Fn(
 
 	Language:Option<&str>,
 ) -> Value {
+
 	let base_value = match Section {
 		None => Root.clone(),
 
@@ -37,6 +38,7 @@ pub(crate) fn Fn(
 					if let Some(base_map) = merged.as_object_mut() {
 						super::super::Loading::MergeSettingsTrees(
 							base_map,
+
 							&language_layer,
 						);
 					}
@@ -53,6 +55,7 @@ pub(crate) fn Fn(
 
 							super::super::Loading::MergeValues(
 								&mut merged,
+
 								lang_value.clone(),
 							);
 

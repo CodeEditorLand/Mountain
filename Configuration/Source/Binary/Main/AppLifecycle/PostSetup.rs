@@ -32,6 +32,7 @@ pub fn Fn(
 
 	DirsReady:tauri::async_runtime::JoinHandle<()>,
 ) {
+
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [PostSetup] Async initialization work
 	// -------------------------------------------------------------------------
@@ -58,6 +59,7 @@ pub fn Fn(
 		{
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Route] Shell=Electron is a legacy Electron-compat label: no Electron runtime is launched, no window is opened and no ElectronIPC renderer transport is constructed; this profile is unsupported at runtime"
 			);
 		}
@@ -110,6 +112,7 @@ pub fn Fn(
 					ConfigStart
 				);
 			},
+
 			async {
 				// [Extensions] [ScanPaths]
 				#[cfg(feature = "Telemetry")]
@@ -124,6 +127,7 @@ pub fn Fn(
 				// [Extensions] [Scan]
 				let _ = ExtensionPopulateFn(
 					PostSetupAppHandle.clone(),
+
 					&AppStateForSetup,
 				)
 				.await;
@@ -168,6 +172,7 @@ pub fn Fn(
 					ConfigRemergeStart
 				);
 			},
+
 			async {
 				// [Vine] [gRPC]
 				#[cfg(feature = "RouteCocoon")]
@@ -178,8 +183,10 @@ pub fn Fn(
 
 						let _ = VineStartFn(
 							PostSetupAppHandle.clone(),
+
 							Common::Generated::Endpoint::MountainGRPC_DefaultAddress
 								.to_string(),
+
 							Common::Generated::Endpoint::CocoonGRPC_DefaultAddress
 								.to_string(),
 						)
@@ -193,6 +200,7 @@ pub fn Fn(
 					} else {
 						dev_log!(
 							"lifecycle",
+
 							"[Vine] [gRPC] skipped (route does not use the Vine server)"
 						);
 					}
@@ -206,6 +214,7 @@ pub fn Fn(
 
 					dev_log!(
 						"lifecycle",
+
 						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
 					);
 				}
@@ -223,6 +232,7 @@ pub fn Fn(
 				if Gate::IsLandDisabled() {
 					dev_log!(
 						"grpc",
+
 						"[Air] [Start] Disable=true: Air spawn SKIPPED"
 					);
 				} else {
@@ -257,12 +267,14 @@ pub fn Fn(
 		// bisecting whether typing-input regressions originate in
 		// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
 		if !crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute)
+
 		{
 			if !crate::Route::Branch::Predicate::Extension_Host_Available::Fn(
 				&PostSetupRoute,
 			) {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [Route] ExtensionHost=GroveWASM is experimental/unavailable: no runnable Grove host is launched (the Grove crate has no gRPC server or extension-host protocol client and Mountain has no Grove spawn path); extensions are disabled"
 				);
 
@@ -279,7 +291,9 @@ pub fn Fn(
 
 			dev_log!(
 				"cocoon",
+
 				"[Route] ExtensionHost={}: Cocoon spawn SKIPPED",
+
 				crate::Route::Dimension::ExtensionHost::As_Str::Fn(
 					PostSetupRoute.ExtensionHost
 				)
@@ -287,6 +301,7 @@ pub fn Fn(
 		} else if Gate::IsLandDisabled() {
 			dev_log!(
 				"cocoon",
+
 				"[Cocoon] [Start] Disable=true: Cocoon spawn SKIPPED \
 				 (workbench will run without extensions)"
 			);
@@ -300,6 +315,7 @@ pub fn Fn(
 			otel_span!(
 				Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart
 					.Id(),
+
 				CocoonStart
 			);
 		}
@@ -367,6 +383,7 @@ pub fn Fn(
 			if LifecycleStateClone.GetPhase() < 3 {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Fallback] Sky did not advance to Restored \
 					 within 8s; Mountain auto-advancing (current phase={})",
 					LifecycleStateClone.GetPhase()
@@ -405,6 +422,7 @@ pub fn Fn(
 			if LifecycleStateClone.GetPhase() < 4 {
 				dev_log!(
 					"lifecycle",
+
 					"[Lifecycle] [Fallback] Sky did not advance to Eventually \
 					 within 23s total; Mountain auto-advancing (current \
 					 phase={})",
@@ -450,6 +468,7 @@ pub fn Fn(
 
 		dev_log!(
 			"lifecycle",
+
 			"[Lifecycle] [PostSetup] Complete. System ready."
 		);
 	});
@@ -472,6 +491,8 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
+
 #[cfg(feature = "RouteCocoon")]
 use crate::Binary::Service::VineStart::Fn as VineStartFn;
+
 use super::super::Support::Gate;

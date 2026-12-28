@@ -31,6 +31,7 @@ use super::Unsupported;
 
 /// Builds the `NotebookState` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorMainThread")]
 	{
 		use std::sync::Arc;
@@ -54,28 +55,38 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::NotebookState",
+
 			Family,
+
 			vec![
 				Verify(
 					"documents-full-crud-vocabulary",
+
 					"NotebookState::Documents",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Documents,
+
 								"NotebookState.Documents",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"kernels-full-crud-vocabulary",
+
 					"NotebookState::Kernels",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
@@ -85,42 +96,56 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"executions-full-crud-vocabulary",
+
 					"NotebookState::Executions",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Executions,
+
 								"NotebookState.Executions",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"kernel-messages-full-crud-vocabulary",
+
 					"NotebookState::KernelMessages",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.KernelMessages,
+
 								"NotebookState.KernelMessages",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"all-registries-support-reactor-round-trip",
+
 					"NotebookState::AllRegistries",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
@@ -131,29 +156,35 @@ pub fn Fn() -> Suite {
 								("Kernels", &State.Kernels),
 								(
 									"KernelDetectionTasks",
+
 									&State.KernelDetectionTasks,
 								),
 								(
 									"KernelSourceActionProviders",
+
 									&State.KernelSourceActionProviders,
 								),
 								(
 									"KernelSourceActions",
+
 									&State.KernelSourceActions,
 								),
 								("Executions", &State.Executions),
 								(
 									"NotebookExecutions",
+
 									&State.NotebookExecutions,
 								),
 								("Variables", &State.Variables),
 								("Serializers", &State.Serializers),
 								(
 									"CellStatusBarProviders",
+
 									&State.CellStatusBarProviders,
 								),
 								(
 									"CellStatusBarEvents",
+
 									&State.CellStatusBarEvents,
 								),
 								("KernelMessages", &State.KernelMessages),
@@ -166,58 +197,77 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"next-editor-id-mints-contiguously-from-one",
+
 					"NotebookState::NextEditorID",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Counter(
 								&State.NextEditorID,
+
 								"NotebookState.NextEditorID",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"next-document-id-mints-contiguously-from-one",
+
 					"NotebookState::NextDocumentID",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Counter(
 								&State.NextDocumentID,
+
 								"NotebookState.NextDocumentID",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"next-messaging-id-mints-contiguously-from-one",
+
 					"NotebookState::NextMessagingID",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Counter(
 								&State.NextMessagingID,
+
 								"NotebookState.NextMessagingID",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"cloned-handles-share-actor-and-registries-stay-independent",
+
 					"NotebookState::Documents",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
@@ -227,21 +277,26 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Documents.Snapshot(),
+
 									&State.Documents.Snapshot()
 								),
+
 								"NotebookState.Documents: clones must share the latest snapshot"
 							);
 
 							Documents
 								.Insert(
 									"file:///shared.ipynb",
+
 									json!({ "uri":"file:///shared.ipynb" }),
 								)
 								.await;
 
 							assert_eq!(
 								State.Documents.Get("file:///shared.ipynb"),
+
 								Some(json!({ "uri":"file:///shared.ipynb" })),
+
 								"NotebookState.Documents: clone write must be visible through the original handle"
 							);
 
@@ -249,7 +304,9 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Renderers.Len(),
+
 								0,
+
 								"NotebookState.Renderers: registries must be independent actors"
 							);
 
@@ -259,32 +316,42 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"concurrent-writers-retain-every-update",
+
 					"NotebookState::Documents",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							Concurrent(
 								&State.Documents,
+
 								"NotebookState.Documents",
 							)
 							.await;
 						});
 					},
 				),
+
 				Verify(
 					"concurrent-counter-mints-are-unique-and-contiguous",
+
 					"NotebookState::NextDocumentID",
+
 					Family,
+
 					|| {
 						let State = NotebookState::default();
 
 						Run(async move {
 							ConcurrentCounter(
 								&State.NextDocumentID,
+
 								"NotebookState.NextDocumentID",
 							)
 							.await;
@@ -299,7 +366,9 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::NotebookState",
+
 			"NotebookState",
+
 			"ReactorMainThread",
 		)
 	}

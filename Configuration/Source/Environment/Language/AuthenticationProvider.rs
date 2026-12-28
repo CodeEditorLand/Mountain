@@ -118,6 +118,7 @@
 
 #[async_trait]
 impl Authentication::Trait for MountainEnvironment {
+
 	/// Returns the first stored session matching `Scopes`, or asks the
 	/// extension host when the provider is registered.
 	async fn GetSession(
@@ -148,6 +149,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if let Some(Session) = Sessions
 			.into_iter()
 			.find(|Session| ScopesMatch::Fn(Session, &Scopes))
+
 		{
 			return Ok(Some(SerializeSession::Fn(&Session)?));
 		}
@@ -170,8 +172,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"getSession",
+
 			json!([ProviderID, Scopes, OptionsValue]),
 		)
 		.await
@@ -179,6 +184,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.GetSession failed: {}",
+
 					Error
 				),
 			}
@@ -190,13 +196,17 @@ impl Authentication::Trait for MountainEnvironment {
 
 		if let Ok(Session) = serde_json::from_value::<
 			Authentication::DTO::Session::AuthenticationSession::Struct,
+
 		>(Answer.clone())
+
 		{
 			if let Ok(Serialized) = serde_json::to_value(&Session) {
 				crate::MainThreadWrite!(
 					State.AuthenticationSessions,
+
 					Insert(
 						SessionKey::Fn(&ProviderID, &Session.ID),
+
 						Serialized,
 					)
 				);
@@ -237,6 +247,7 @@ impl Authentication::Trait for MountainEnvironment {
 								Error_Common::Enum::SerializationError {
 									Description:format!(
 										"AuthenticationAccount: {}",
+
 										Error
 									),
 								}
@@ -263,8 +274,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"getAccounts",
+
 			json!([ProviderID]),
 		)
 		.await
@@ -272,6 +286,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.GetAccounts failed: {}",
+
 					Error
 				),
 			}
@@ -297,6 +312,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
+
 				"An authentication provider requires a non-empty id"
 					.to_string(),
 			));
@@ -308,8 +324,10 @@ impl Authentication::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.AuthenticationProviders,
+
 			Insert(
 				ProviderID.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 
@@ -341,6 +359,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.AuthenticationProviders,
+
 			Remove(&ProviderID)
 		);
 
@@ -355,6 +374,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 			if let Some(Stored) = crate::MainThreadWrite!(
 				State.AuthenticationSessions,
+
 				Remove(&Key)
 			) {
 				Removed.push(Stored);
@@ -396,6 +416,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid::Fn(
 				"ProviderID",
+
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
@@ -414,8 +435,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"createSession",
+
 			json!([ProviderID, Scopes, OptionsValue]),
 		)
 		.await
@@ -423,6 +447,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.CreateSession failed: {}",
+
 					Error
 				),
 			}
@@ -440,11 +465,13 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Session = serde_json::from_value::<
 			Authentication::DTO::Session::AuthenticationSession::Struct,
+
 		>(Answer.clone())
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Created authentication session: {}",
+
 					Error
 				),
 			}
@@ -458,12 +485,15 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.AuthenticationSessions,
+
 			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
 		);
 
 		NotifySessionsChanged::Fn(
 			&ProviderID,
+
 			vec![Answer.clone()],
+
 			Vec::new(),
 		)
 		.await;
@@ -489,7 +519,9 @@ impl Authentication::Trait for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !IsInternalProvider::Fn(&ProviderID)
+
 			&& State.AuthenticationProviders.Contains(&ProviderID)
+
 		{
 			let Some(RunTime) = RuntimeOf::Fn(self) else {
 				return Err(Error_Common::Enum::IPCError {
@@ -502,8 +534,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 			ProxyAuthentication(
 				self,
+
 				&RunTime,
+
 				"removeSession",
+
 				json!([ProviderID, SessionID]),
 			)
 			.await
@@ -511,6 +546,7 @@ impl Authentication::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Authentication.RemoveSession failed: {}",
+
 						Error
 					),
 				}
@@ -519,6 +555,7 @@ impl Authentication::Trait for MountainEnvironment {
 
 		if let Some(Removed) = crate::MainThreadWrite!(
 			State.AuthenticationSessions,
+
 			Remove(&SessionKey::Fn(&ProviderID, &SessionID))
 		) {
 			NotifySessionsChanged::Fn(&ProviderID, Vec::new(), vec![Removed])
@@ -545,6 +582,7 @@ impl Authentication::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		let Sessions = SessionsFor::Fn(
 			&self.ApplicationState.Feature.MainThread.Services,
+
 			&ProviderID,
 		)?;
 
@@ -574,13 +612,16 @@ impl Authentication::Trait for MountainEnvironment {
 		Options:Option<Value>,
 	) -> Result<
 		Vec<Authentication::DTO::Session::AuthenticationSession::Struct>,
+
 		Error_Common::Enum,
+
 	> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if IsInternalProvider::Fn(&ProviderID) {
 			if let Some(Session) =
 				SessionsFor::Fn(State, &ProviderID)?.into_iter().next()
+
 			{
 				return Ok(vec![Session]);
 			}
@@ -598,13 +639,16 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Stored:Vec<
 			Authentication::DTO::Session::AuthenticationSession::Struct,
+
 		> = SessionsFor::Fn(State, &ProviderID)?
 			.into_iter()
 			.filter(|Session| ScopesMatch::Fn(Session, &Scopes))
 			.collect();
 
 		if !Stored.is_empty()
+
 			|| !State.AuthenticationProviders.Contains(&ProviderID)
+
 		{
 			return Ok(Stored);
 		}
@@ -623,8 +667,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"getSessions",
+
 			json!([ProviderID, Scopes, OptionsValue]),
 		)
 		.await
@@ -632,6 +679,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.GetSessions failed: {}",
+
 					Error
 				),
 			}
@@ -643,13 +691,17 @@ impl Authentication::Trait for MountainEnvironment {
 			for Raw in Items {
 				if let Ok(Session) = serde_json::from_value::<
 					Authentication::DTO::Session::AuthenticationSession::Struct,
+
 				>(Raw.clone())
+
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
 						crate::MainThreadWrite!(
 							State.AuthenticationSessions,
+
 							Insert(
 								SessionKey::Fn(&ProviderID, &Session.ID),
+
 								Serialized,
 							)
 						);
@@ -680,6 +732,7 @@ impl Authentication::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		SubscriptionProvider::Subscribe::Fn(
 			"authentication.onDidChangeSessions",
+
 			ListenerHandle,
 		);
 
@@ -702,6 +755,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid::Fn(
 				"ProviderID",
+
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
@@ -720,8 +774,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"getSessionsFromChallenges",
+
 			json!([ProviderID, Constraint, OptionsValue]),
 		)
 		.await
@@ -729,6 +786,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.GetSessionsFromChallenges failed: {}",
+
 					Error
 				),
 			}
@@ -740,13 +798,17 @@ impl Authentication::Trait for MountainEnvironment {
 			for Raw in Items {
 				if let Ok(Session) = serde_json::from_value::<
 					Authentication::DTO::Session::AuthenticationSession::Struct,
+
 				>(Raw.clone())
+
 				{
 					if let Ok(Serialized) = serde_json::to_value(&Session) {
 						crate::MainThreadWrite!(
 							State.AuthenticationSessions,
+
 							Insert(
 								SessionKey::Fn(&ProviderID, &Session.ID),
+
 								Serialized,
 							)
 						);
@@ -785,6 +847,7 @@ impl Authentication::Trait for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid::Fn(
 				"ProviderID",
+
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
@@ -803,8 +866,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"createSessionFromChallenges",
+
 			json!([ProviderID, Constraint, OptionsValue]),
 		)
 		.await
@@ -812,6 +878,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.CreateSessionFromChallenges failed: {}",
+
 					Error
 				),
 			}
@@ -829,11 +896,13 @@ impl Authentication::Trait for MountainEnvironment {
 
 		let Session = serde_json::from_value::<
 			Authentication::DTO::Session::AuthenticationSession::Struct,
+
 		>(Answer.clone())
 		.map_err(|Error| {
 			Error_Common::Enum::SerializationError {
 				Description:format!(
 					"Created authentication session from challenges: {}",
+
 					Error
 				),
 			}
@@ -847,12 +916,15 @@ impl Authentication::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.AuthenticationSessions,
+
 			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
 		);
 
 		NotifySessionsChanged::Fn(
 			&ProviderID,
+
 			vec![Answer.clone()],
+
 			Vec::new(),
 		)
 		.await;
@@ -913,8 +985,11 @@ impl Authentication::Trait for MountainEnvironment {
 
 		ProxyAuthentication(
 			self,
+
 			&RunTime,
+
 			"registerDynamicAuthProvider",
+
 			Payload,
 		)
 		.await
@@ -922,6 +997,7 @@ impl Authentication::Trait for MountainEnvironment {
 			Error_Common::Enum::IPCError {
 				Description:format!(
 					"Authentication.RegisterDynamicAuthProvider failed: {}",
+
 					Error
 				),
 			}
@@ -934,8 +1010,10 @@ impl Authentication::Trait for MountainEnvironment {
 					.MainThread
 					.Services
 					.AuthenticationProviders,
+
 				Insert(
 					ProviderID.clone(),
+
 					json!({
 						"dynamic": true,
 						"handle": 0,
@@ -974,6 +1052,7 @@ impl Authentication::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Authentication.RegisterXaaAuthProvider failed: {}",
+
 						Error
 					),
 				}
@@ -1002,8 +1081,10 @@ impl Authentication::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens"
 				.to_string(),
+
 			json!([ProviderID, ClientID, Tokens]),
 		)
 		.await
@@ -1035,6 +1116,7 @@ async fn ProxyAuthentication(
 
 	Arguments:Value,
 ) -> Result<Value, String> {
+
 	#[cfg(feature = "ReactorProviders")]
 	{
 		let _ = RunTime;
@@ -1053,9 +1135,13 @@ async fn ProxyAuthentication(
 	{
 		ProxyCocoon(
 			RunTime,
+
 			Target::Enum::ExtHostAuthentication,
+
 			Method,
+
 			Arguments,
+
 			5000,
 		)
 		.await

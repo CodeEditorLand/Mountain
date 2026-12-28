@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty-object snapshot and spawns nothing.
 	let State = ConfigurationState::default();
@@ -24,16 +25,19 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
+
 			json!({ "editor": { "fontSize": 16 } })
 		);
 
 		assert_eq!(
 			State.with_global(|Config| Config["editor"]["fontSize"].clone()),
+
 			json!(16)
 		);
 
 		assert_eq!(
 			State.GetGlobalValue("editor"),
+
 			Some(json!({ "fontSize": 16 }))
 		);
 
@@ -45,6 +49,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
+
 			json!({ "files.autoSave": "onFocusChange" })
 		);
 
@@ -52,11 +57,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetMemoryConfiguration(),
+
 			json!({ "editor.fontSize": 20 })
 		);
 
 		assert_eq!(
 			State.with_memory(|Config| Config["editor.fontSize"].clone()),
+
 			json!(20)
 		);
 
@@ -68,6 +75,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetWorkSpaceConfiguration(),
+
 			json!({ "workbench.colorTheme": "Default Dark+" })
 		);
 
@@ -75,6 +83,7 @@ fn Fn() {
 			State.with_workspace(|Config| {
 				Config["workbench.colorTheme"].clone()
 			}),
+
 			json!("Default Dark+")
 		);
 	});

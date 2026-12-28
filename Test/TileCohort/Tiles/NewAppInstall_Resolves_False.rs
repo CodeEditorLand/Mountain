@@ -2,13 +2,16 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		NewInstall_Tile::Effect::Resolve::Fn("[]").expect("empty args"),
+
 		"false"
 	);
 
 	assert_eq!(
 		NewInstall_Tile::Effect::Resolve::Fn("{}").expect("object args"),
+
 		"false"
 	);
 
@@ -20,16 +23,19 @@ fn Fn() {
 
 	assert_eq!(
 		NewInstall_Tile::Contract::TILE::Const,
+
 		"Mountain/VSCodeAPI/env/isNewAppInstall"
 	);
 
 	assert_eq!(
 		NewInstall_Tile::Contract::SURFACE::Const,
+
 		"VSCodeAPI/env/isNewAppInstall"
 	);
 
 	assert_eq!(
 		NewInstall_Tile::Struct::SURFACE,
+
 		"VSCodeAPI/env/isNewAppInstall"
 	);
 
@@ -79,6 +85,7 @@ fn Fn() {
 }
 
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	ExtHostRPC::MainThreadCommandsShape::executeCommand as RPC_Tile,
 	Generated::Index::Contract::Surface,

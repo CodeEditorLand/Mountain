@@ -9,6 +9,7 @@ pub(crate) async fn Fn(
 
 	Locale:&str,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	let Extension =
 		match Environment.GetExtension(ExtensionID.to_string()).await {
 			Ok(Some(Extension)) => Extension,
@@ -29,6 +30,7 @@ pub(crate) async fn Fn(
 
 	for Path in Common::Localization::Resolver::Localization_Bundle_Paths(
 		&ExtensionPath,
+
 		Locale,
 	) {
 		if !Path.is_file() {
@@ -43,8 +45,11 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"l10n",
+
 							"warn: [LocalizationProvider] cannot read {}: {}",
+
 							Path.display(),
+
 							Error
 						);
 
@@ -56,7 +61,9 @@ pub(crate) async fn Fn(
 				Error_Common::Enum::SerializationError {
 					Description:format!(
 						"Localization bundle '{}': {}",
+
 						Path.display(),
+
 						Error
 					),
 				}

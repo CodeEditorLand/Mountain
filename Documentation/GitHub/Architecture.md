@@ -77,15 +77,15 @@ sequenceDiagram
 - It serves the renderer through `Tauri` IPC and the authenticated
   [`Vine`][Vine] 🌿 gRPC router
 
-| Attribute    | Value                                                                                                                                                                                                        |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Language     | `Rust` (edition 2024)                                                                                                                                                                                        |
-| Framework    | `Tauri` v2                                                                                                                                                                                                   |
-| gRPC         | `tonic` + `prost`                                                                                                                                                                                            |
+| Attribute    | Value                                                                                                                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | `Rust` (edition 2024)                                                                                                                                                                                       |
+| Framework    | `Tauri` v2                                                                                                                                                                                                  |
+| gRPC         | `tonic` + `prost`                                                                                                                                                                                           |
 | Dependencies | [`Common`][Common] 🧑🏻‍🏭, [`Echo`][Echo] 📣, [`Mist`][Mist] 🌫️, [`Vine`][Vine] 🌿, [`Cache`][Cache] 📦, `tauri`, `tauri-plugin-dialog`, `tauri-plugin-fs`, `tonic`, `prost`, `keyring`, `portable-pty`, `tokio` |
-| Sidecars     | [`Cocoon`][Cocoon] 🦋 (`Node.js`), [`Air`][Air] 🪁 (`Rust` daemon, optional behind `AirIntegration`)                                                                                                         |
-| Crate root   | `Configuration/Source/Library.rs`                                                                                                                                                                            |
-| Binary root  | `Configuration/Source/Main.rs`                                                                                                                                                                               |
+| Sidecars     | [`Cocoon`][Cocoon] 🦋 (`Node.js`), [`Air`][Air] 🪁 (`Rust` daemon, optional behind `AirIntegration`)                                                                                                          |
+| Crate root   | `Configuration/Source/Library.rs`                                                                                                                                                                           |
+| Binary root  | `Configuration/Source/Main.rs`                                                                                                                                                                              |
 
 ---
 
@@ -273,19 +273,19 @@ provider trait from [`Common`][Common] 🧑🏻‍🏭. Each capability has a 
 provider under one of the six `Environment` groups:
 
 | Provider                     | [Common][Common] 🧑🏻‍🏭 Trait | Implementation                    |
-| ---------------------------- | ------------------------- | --------------------------------- |
-| `FileSystemProvider`         | `FileSystem`              | tokio native file operations      |
-| `ConfigurationProvider`      | `Configuration`           | JSON read/write with merge        |
-| `TerminalProvider`           | `Terminal`                | portable-pty PTY management       |
-| `UserInterfaceProvider`      | `UserInterface`           | quick pick, input box, dialogs    |
-| `CommandProvider`            | `Command::Executor`       | Command registry + dispatch       |
-| `DocumentProvider`           | `Document::Provider`      | Text document management          |
-| `ExtensionManagementService` | `ExtensionManagement`     | VSIX install + manifest scan      |
-| `SearchProvider`             | `Search`                  | ripgrep-based search              |
-| `SecretProvider`             | `Secret`                  | OS keyring (`keyring` crate)      |
-| `StorageProvider`            | `Storage`                 | JSON key-value with quotas        |
-| `WorkspaceProvider`          | `Workspace`               | Folder, trust and edit management |
-| `IPCProvider`                | `IPC::Provider`           | gRPC proxy to [Cocoon][Cocoon] 🦋 |
+| ---------------------------- | --------------------------- | --------------------------------- |
+| `FileSystemProvider`         | `FileSystem`                | tokio native file operations      |
+| `ConfigurationProvider`      | `Configuration`             | JSON read/write with merge        |
+| `TerminalProvider`           | `Terminal`                  | portable-pty PTY management       |
+| `UserInterfaceProvider`      | `UserInterface`             | quick pick, input box, dialogs    |
+| `CommandProvider`            | `Command::Executor`         | Command registry + dispatch       |
+| `DocumentProvider`           | `Document::Provider`        | Text document management          |
+| `ExtensionManagementService` | `ExtensionManagement`       | VSIX install + manifest scan      |
+| `SearchProvider`             | `Search`                    | ripgrep-based search              |
+| `SecretProvider`             | `Secret`                    | OS keyring (`keyring` crate)      |
+| `StorageProvider`            | `Storage`                   | JSON key-value with quotas        |
+| `WorkspaceProvider`          | `Workspace`                 | Folder, trust and edit management |
+| `IPCProvider`                | `IPC::Provider`             | gRPC proxy to [Cocoon][Cocoon] 🦋  |
 
 Provider groups:
 
@@ -423,9 +423,9 @@ injects the endpoint, session token and shell into `window.__LAND_GRPC_*`.
 
 ### Port Map 🔌
 
-| Endpoint                 | Default address   | Owner                                                          |
-| ------------------------ | ----------------- | -------------------------------------------------------------- |
-| MountainService          | `127.0.0.1:50051` | `Configuration/Source/Vine/Server/Initialize.rs`               |
+| Endpoint                | Default address   | Owner                                                          |
+| ----------------------- | ----------------- | -------------------------------------------------------------- |
+| MountainService         | `127.0.0.1:50051` | `Configuration/Source/Vine/Server/Initialize.rs`               |
 | [Cocoon][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | [Cocoon][Cocoon] process, connected by [Mountain][Mountain] ⛰️ |
 | [Air][Air] 🪁 gRPC       | `[::1]:50053`     | [Air][Air] process, connected by [Mountain][Mountain] ⛰️       |
 
@@ -625,7 +625,7 @@ call pays the scan cost and later calls reuse the cached result.
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
+| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

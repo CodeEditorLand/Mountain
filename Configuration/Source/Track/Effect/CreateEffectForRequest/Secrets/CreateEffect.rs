@@ -38,6 +38,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	match MethodName {
 		"secrets.get" => {
 			effect!(run_time, {
@@ -189,10 +190,13 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Runtime;
 
 use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
+
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::Type as MappedEffect,

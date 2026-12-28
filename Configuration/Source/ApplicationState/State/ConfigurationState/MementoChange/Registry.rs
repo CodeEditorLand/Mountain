@@ -36,7 +36,9 @@ use std::{
 };
 
 use parking_lot::{Mutex, RwLock};
+
 use serde_json::Value;
+
 use bbtree::unsync::BBTreeMap;
 
 use super::{
@@ -57,6 +59,7 @@ pub type TargetCallback = Arc<dyn Fn(Scope) + Send + Sync>;
 
 /// One value-change listener entry.
 struct ValueListener {
+
 	/// Scope the listener filters on.
 	Scope:Scope,
 
@@ -69,6 +72,7 @@ struct ValueListener {
 
 /// One target-change listener entry.
 struct TargetListener {
+
 	/// Optional scope filter; `None` receives both scopes.
 	Scope:Option<Scope>,
 
@@ -78,6 +82,7 @@ struct TargetListener {
 
 /// Shared per-`ConfigurationState` memento change registry.
 pub struct Struct {
+
 	/// Next identifier handed to a listener, flush hook or subscription.
 	NextID:AtomicU64,
 
@@ -100,6 +105,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Creates an empty registry.
 	pub fn new() -> Self {
 		Self {
@@ -561,6 +567,7 @@ impl Struct {
 /// JSON value) into key-to-target metadata. Invalid JSON or markers yield an
 /// empty map, matching VS Code's graceful `loadKeyTargets` fallback.
 fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
+
 	let Parsed:Option<Value> = match Marker {
 		Value::String(Raw) => serde_json::from_str::<Value>(Raw).ok(),
 
@@ -578,6 +585,7 @@ fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
 			.as_u64()
 			.and_then(|Number| u8::try_from(Number).ok())
 			.and_then(Target::FromMarker)
+
 		{
 			let _ = Targets.insert(Key, Target);
 		}

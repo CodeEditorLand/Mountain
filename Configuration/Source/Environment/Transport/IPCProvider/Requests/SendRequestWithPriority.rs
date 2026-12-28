@@ -13,12 +13,16 @@ pub(crate) async fn Fn(
 
 	Priority:u8,
 ) -> Result<Value, Error_Common::Enum> {
+
 	let Permit = AcquirePrioritySlot(SideCarIdentifier, Priority).await?;
 
 	let Outcome = SendRequestRaw(
 		SideCarIdentifier,
+
 		Method,
+
 		Parameters,
+
 		TimeoutMilliseconds,
 	)
 	.await;
@@ -39,9 +43,13 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, IPC, IPC::Provider::Trait as _};
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
+
 use Vine::Client;
 
 use super::{
@@ -49,4 +57,5 @@ use super::{
 	AcquirePrioritySlot::Fn as AcquirePrioritySlot,
 	SendRequestRaw::Fn as SendRequestRaw,
 };
+
 use crate::dev_log;

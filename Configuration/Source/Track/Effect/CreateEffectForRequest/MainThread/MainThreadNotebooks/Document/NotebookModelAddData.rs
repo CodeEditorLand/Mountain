@@ -9,6 +9,7 @@ pub(in super::super) fn Fn(
 
 	DocumentKey:&str,
 ) -> Value {
+
 	let Cells:Vec<Value> = Document
 		.get("cells")
 		.and_then(Value::as_array)
@@ -19,8 +20,11 @@ pub(in super::super) fn Fn(
 				.map(|(Index, Cell)| {
 					super::super::Cell::NotebookCellDTOOf::Fn(
 						Cell,
+
 						Index,
+
 						URI,
+
 						DocumentKey,
 					)
 				})

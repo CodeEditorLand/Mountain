@@ -2,6 +2,7 @@
 
 /// Collects every `*.rs` file under `Dir` into `Out`.
 pub fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	let Ok(Entries) = std::fs::read_dir(Dir) else {
 		return;
 	};

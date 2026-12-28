@@ -2,6 +2,7 @@
 
 /// `nativeHost:clearToasts`: forgets every live toast id.
 pub fn Fn() -> Result<Value, String> {
+
 	let mut Guard = match super::super::State::Live_Toasts::Fn().lock() {
 		Ok(Guard) => Guard,
 

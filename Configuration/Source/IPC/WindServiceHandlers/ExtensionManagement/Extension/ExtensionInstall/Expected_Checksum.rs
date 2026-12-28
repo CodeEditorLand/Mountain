@@ -2,6 +2,7 @@
 
 /// A SHA-256 digest supplied by the install argument object, when present.
 pub(super) fn Fn(Args:&[Value]) -> Option<String> {
+
 	let First = Args.first()?;
 
 	for Key in ["sha256", "checksum", "hash"] {

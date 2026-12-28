@@ -16,6 +16,7 @@ pub(crate) fn Fn(
 
 	RPCChange:&[RPCModelContentChangeDTO],
 ) -> Vec<String> {
+
 	// If no changes, return original lines without touching the text.
 	if RPCChange.is_empty() {
 		return Lines.to_vec();
@@ -26,7 +27,9 @@ pub(crate) fn Fn(
 	let IsLineLocal = RPCChange.iter().all(|Change| {
 		Change.Range.StartLineNumber == Change.Range.EndLineNumber
 			&& Change.Range.StartLineNumber < Lines.len()
+
 			&& !Change.Text.contains('\n')
+
 			&& !Change.Text.contains('\r')
 	});
 
@@ -50,15 +53,21 @@ pub(crate) fn Fn(
 		// Convert (line, column) to byte offset
 		let StartOffset = PositionToOffset(
 			&ResultText,
+
 			EOL,
+
 			&Change.Range.StartLineNumber,
+
 			&Change.Range.StartColumn,
 		);
 
 		let EndOffset = PositionToOffset(
 			&ResultText,
+
 			EOL,
+
 			&Change.Range.EndLineNumber,
+
 			&Change.Range.EndColumn,
 		);
 
@@ -66,10 +75,13 @@ pub(crate) fn Fn(
 		if StartOffset > EndOffset {
 			dev_log!(
 				"model",
+
 				"error: invalid range: start ({}) > end ({}) for text length \
 				 {}",
 				StartOffset,
+
 				EndOffset,
+
 				ResultText.len()
 			);
 
@@ -81,10 +93,13 @@ pub(crate) fn Fn(
 		if StartOffset > TextLength || EndOffset > TextLength {
 			dev_log!(
 				"model",
+
 				"error: out of bounds: start ({}) or end ({}) exceeds text \
 				 length {}",
 				StartOffset,
+
 				EndOffset,
+
 				TextLength
 			);
 
@@ -98,7 +113,9 @@ pub(crate) fn Fn(
 		ResultText = String::from_utf8_lossy(
 			&[
 				&OldText[..StartOffset],
+
 				Change.Text.as_bytes(),
+
 				&OldText[EndOffset..],
 			]
 			.concat(),
@@ -111,9 +128,13 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{

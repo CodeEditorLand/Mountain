@@ -6,6 +6,7 @@
 /// work the caller performs before `Finish()` counts toward the
 /// shell's budget instead of extending it.
 pub fn Fn() -> Option<Probe> {
+
 	// TTY = launched from terminal = already has the user's shell env.
 	if IsTTY() {
 		return None;
@@ -15,6 +16,7 @@ pub fn Fn() -> Option<Probe> {
 		.ok()
 		.filter(|Value| !Value.trim().is_empty())
 		.or_else(DefaultShell)
+
 	else {
 		return None;
 	};
@@ -30,6 +32,7 @@ pub fn Fn() -> Option<Probe> {
 		.stdout(std::process::Stdio::piped())
 		.stderr(std::process::Stdio::null())
 		.spawn()
+
 	{
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,
 		// blocking `read`) doesn't stall boot. 800 ms from spawn keeps

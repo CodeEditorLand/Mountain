@@ -16,6 +16,7 @@
 /// Loaded → Visible / Hidden → Disposed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Webview has been created but no content is loaded yet.
 	Unloaded,
 

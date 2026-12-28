@@ -14,6 +14,7 @@
 
 #[test]
 fn Fn() {
+
 	use std::{collections::BTreeSet, str::FromStr};
 
 	use Common::IPC::Channel::Enum as Channel;
@@ -48,8 +49,11 @@ fn Fn() {
 	for Pair in Descriptors.windows(2) {
 		assert!(
 			Pair[0].wire < Pair[1].wire,
+
 			"descriptor table not sorted: {} then {}",
+
 			Pair[0].wire,
+
 			Pair[1].wire
 		);
 	}
@@ -70,6 +74,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.capability,
+
 			Reactor::Capability::Capability::new(Source.capability)
 		);
 
@@ -80,16 +85,19 @@ fn Fn() {
 
 		assert_eq!(
 			Channel::from_str(Descriptor.wire).unwrap(),
+
 			Descriptor.channel
 		);
 
 		assert_eq!(
 			Descriptor.lane,
+
 			Lane::Enum::from(Descriptor.channel.Priority())
 		);
 
 		assert_eq!(
 			Descriptor.lane,
+
 			Lane::Enum::From_Priority(Descriptor.channel.Priority())
 		);
 
@@ -111,24 +119,30 @@ fn Fn() {
 
 		assert!(Expand::Capability_Valid(
 			Descriptor.channel,
+
 			Descriptor.capability.as_str()
 		));
 
 		// Wires and channels are unique, and every wire resolves to this row.
 		assert!(
 			Seen_Wires.insert(Descriptor.wire),
+
 			"duplicate wire {}",
+
 			Descriptor.wire
 		);
 
 		assert!(
 			Seen_Channels.insert(Descriptor.channel.Name()),
+
 			"duplicate channel {}",
+
 			Descriptor.channel.Name()
 		);
 
 		assert!(std::ptr::eq(
 			Find::Fn(Descriptor.wire).expect("descriptor found by wire"),
+
 			Descriptor
 		));
 	}
@@ -136,6 +150,7 @@ fn Fn() {
 	for Descriptor in Descriptors {
 		let Two_Path = matches!(
 			Descriptor.channel,
+
 			Channel::FileCloneFile
 				| Channel::FileCopy
 				| Channel::FileMove
@@ -144,6 +159,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.args.len(),
+
 			if Two_Path
 				|| Descriptor.channel == Channel::FileWriteFile
 				|| Descriptor.channel == Channel::FileDelete
@@ -162,6 +178,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.args[0].name,
+
 			match Descriptor.channel {
 				Channel::FileReaddir | Channel::FileMkdir => "directory path",
 
@@ -183,6 +200,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.args[1].source,
+
 				ArgSource::Enum::Positional(1)
 			);
 
@@ -196,6 +214,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.args[1].source,
+
 				ArgSource::Enum::Positional(1)
 			);
 
@@ -209,6 +228,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.args[1].source,
+
 				ArgSource::Enum::Field { index:1, key:"recursive" }
 			);
 
@@ -219,15 +239,22 @@ fn Fn() {
 	// Wires still served by the default dispatcher are not registered here.
 	for Unsupported in [
 		"file:write",
+
 		"file:read",
+
 		"file:readBinary",
+
 		"file:writeBinary",
+
 		"file:renameFileAtomic",
+
 		"file:open",
+
 		"file:close",
 	] {
 		assert!(
 			Find::Fn(Unsupported).is_none(),
+
 			"{Unsupported} must stay on the default dispatcher"
 		);
 	}
@@ -237,33 +264,47 @@ fn Fn() {
 /// verb shortenings, and rejects every other spelling.
 #[test]
 fn Capability_Policy_Matches_File_Wires() {
+
 	use Common::IPC::Channel::Enum as Channel;
 
 	use super::super::Descriptor::Expand;
 
 	for Channel in [
 		Channel::FileCloneFile,
+
 		Channel::FileCopy,
+
 		Channel::FileDelete,
+
 		Channel::FileExists,
+
 		Channel::FileMkdir,
+
 		Channel::FileMove,
+
 		Channel::FileReadFile,
+
 		Channel::FileReaddir,
+
 		Channel::FileRealpath,
+
 		Channel::FileRename,
+
 		Channel::FileStat,
+
 		Channel::FileWriteFile,
 	] {
 		let Wire = Channel.AsStr();
 
 		assert!(
 			Expand::Capability_Valid(Channel, &Wire.replace(':', ".")),
+
 			"{Wire} accepts its dotted wire as capability"
 		);
 
 		assert!(
 			!Expand::Capability_Valid(Channel, "bogus.capability"),
+
 			"{Wire} rejects an unrelated capability"
 		);
 	}
@@ -276,6 +317,7 @@ fn Capability_Policy_Matches_File_Wires() {
 
 	assert!(!Expand::Capability_Valid(
 		Channel::FileCloneFile,
+
 		"file.cloneFile"
 	));
 
@@ -285,6 +327,7 @@ fn Capability_Policy_Matches_File_Wires() {
 
 	assert!(!Expand::Capability_Valid(
 		Channel::FileWriteFile,
+
 		"file.writeFile"
 	));
 

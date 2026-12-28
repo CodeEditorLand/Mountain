@@ -28,6 +28,7 @@ use std::{
 };
 
 use sha2::{Digest as _, Sha256};
+
 use zip::ZipArchive;
 
 use crate::ExtensionManagement::VSIXInstaller::{
@@ -50,10 +51,13 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 	PackageBytes:&[u8],
 ) -> Result<usize, InstallError::Enum> {
+
 	if PackageBytes.len() as u64 != Manifest.PackageSize {
 		return Err(InstallError::Enum::SignaturePackageMismatch(format!(
 			"manifest records {} bytes, package is {} bytes",
+
 			Manifest.PackageSize,
+
 			PackageBytes.len()
 		)));
 	}
@@ -63,6 +67,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	if !ActualPackageSHA256.eq_ignore_ascii_case(&Manifest.PackageSHA256) {
 		return Err(InstallError::Enum::SignaturePackageMismatch(format!(
 			"manifest records sha256 {}, package is {}",
+
 			Manifest.PackageSHA256, ActualPackageSHA256
 		)));
 	}
@@ -88,6 +93,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		if ZipEntry.is_dir() {
 			return Err(InstallError::Enum::SignatureEntryMissing(format!(
 				"{} is a directory in the archive but a file in the manifest",
+
 				Entry.Path
 			)));
 		}
@@ -102,6 +108,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			let Read = ZipEntry.read(&mut Buffer).map_err(|Error| {
 				InstallError::Enum::SignatureEntryTampered(format!(
 					"{}: archive entry is unreadable: {Error}",
+
 					Entry.Path
 				))
 			})?;
@@ -119,9 +126,11 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 		if Total != Entry.Size
 			|| !ActualSHA256.eq_ignore_ascii_case(&Entry.SHA256)
+
 		{
 			return Err(InstallError::Enum::SignatureEntryTampered(format!(
 				"{}: manifest records {} bytes / sha256 {}, archive has {} bytes / sha256 {}",
+
 				Entry.Path, Entry.Size, Entry.SHA256, Total, ActualSHA256
 			)));
 		}

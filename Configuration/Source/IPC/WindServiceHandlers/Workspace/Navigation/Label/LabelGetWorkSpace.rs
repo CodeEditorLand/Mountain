@@ -18,6 +18,7 @@
 ///
 /// Always returns `Ok`.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	Ok(Value::String(M!(RunTime
 		.Environment
 		.ApplicationState

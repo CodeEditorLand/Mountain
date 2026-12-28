@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -18,7 +19,9 @@ fn Fn() {
 
 				State.OnDidChangeMementoValue(
 					Scope::Global,
+
 					None,
+
 					move |Event| {
 						Sink.lock().expect("events lock").push(Event.clone());
 					},
@@ -37,20 +40,29 @@ fn Fn() {
 					First
 						.SetMementoValue(
 							Scope::Global,
+
 							"race".to_string(),
+
 							json!({"writer": 1}),
+
 							Some(Target::Machine),
+
 							false,
 						)
 						.await;
 				}),
+
 				tokio::spawn(async move {
 					Second
 						.SetMementoValue(
 							Scope::Global,
+
 							"race".to_string(),
+
 							json!({"writer": 2}),
+
 							Some(Target::Machine),
+
 							false,
 						)
 						.await;
@@ -82,6 +94,7 @@ fn Fn() {
 
 			assert_eq!(
 				Replaced.OldValue, Created.NewValue,
+
 				"the replacing write's old value must equal the value the first \
 			 write stored"
 			);
@@ -100,6 +113,7 @@ fn Fn() {
 			// announced.
 			assert_eq!(
 				State.GetGlobalMementoValue("race"),
+
 				Replaced.NewValue.clone()
 			);
 		});

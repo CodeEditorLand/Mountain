@@ -16,6 +16,7 @@
 
 /// Decide what to do with a given method name.
 pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
+
 	for Row in crate::Generated_Transport_DispatchGraph::ROWS {
 		if !Row.Key.starts_with("Swallow/") {
 			continue;
@@ -58,6 +59,7 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 			"DISCARD" => {
 				return (
 					SwallowAction::Enum::Discard,
+
 					RedirectTarget::Enum::None,
 				);
 			},

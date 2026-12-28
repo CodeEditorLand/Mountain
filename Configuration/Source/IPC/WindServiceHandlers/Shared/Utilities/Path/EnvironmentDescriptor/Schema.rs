@@ -20,6 +20,7 @@ pub const Const:&str = "Land.EnvironmentDescriptor/1";
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
+
 	/// Schema identifier (`Const`).
 	pub schema:String,
 
@@ -48,12 +49,19 @@ pub struct Struct {
 /// Wire field names paired with their TypeScript projection kind.
 pub const Fields:&[(&str, &str)] = &[
 	("schema", "string"),
+
 	("userDataDir", "string"),
+
 	("logsPath", "string"),
+
 	("homeDir", "string"),
+
 	("tmpDir", "string"),
+
 	("builtinExtensionsPath", "string"),
+
 	("extensionsPath", "string"),
+
 	("devLog", "nullable-string"),
 ];
 

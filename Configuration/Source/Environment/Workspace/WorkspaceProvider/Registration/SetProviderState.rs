@@ -12,6 +12,7 @@ pub(crate) fn Fn(
 
 	Value:Value,
 ) {
+
 	// The detached reactor command closure must own its captures, so the
 	// borrowed `State`/`Field` labels become owned strings first.
 	let State = State.to_string();
@@ -20,6 +21,7 @@ pub(crate) fn Fn(
 
 	let _ = crate::MainThreadWriteSync!(
 		Registry,
+
 		UpdateEntry(Scheme, move |Entry| {
 			Entry.insert("state".to_string(), json!(State));
 

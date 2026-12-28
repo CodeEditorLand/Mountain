@@ -71,6 +71,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Result<MappedEffect, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let EffectStart = crate::Diagnostics::NowNano::Fn();
 
@@ -95,10 +96,14 @@ pub fn Fn<R:Runtime>(
 
 				return Finish::Fn(
 					MethodName,
+
 					EffectStart,
+
 					Err(format!(
 						"{}: {} matched method but did not return a handler",
+
 						MethodName,
+
 						stringify!($Module)
 					)),
 				);
@@ -118,6 +123,7 @@ pub fn Fn<R:Runtime>(
 			if $Module::Matches::Fn(MethodName) {
 				match $Module::CreateEffect::Fn::<R>(
 					MethodName,
+
 					Parameters.clone(),
 				) {
 					Some(Result) => {
@@ -136,13 +142,17 @@ pub fn Fn<R:Runtime>(
 	if !crate::EffectClaims::Claimed(MethodName) {
 		dev_log!(
 			"ipc",
+
 			"warn: [EffectCreation] Unknown method: {}",
+
 			MethodName
 		);
 
 		return Finish::Fn(
 			MethodName,
+
 			EffectStart,
+
 			Err(format!("Unknown method: {}", MethodName)),
 		);
 	}
@@ -153,13 +163,17 @@ pub fn Fn<R:Runtime>(
 	if crate::EffectClaims::Domain(MethodName) == Some("MainThread") {
 		if let Some((_Owner, RawRelay, MountainForward, _SideEffect)) =
 			crate::MainThreadOwnership::Row(MethodName)
+
 		{
 			if !MountainForward {
 				return Finish::Fn(
 					MethodName,
+
 					EffectStart,
+
 					Err(format!(
 						"Method '{}' is owned by the stock renderer (generated MainThread ownership: RawRelay={}, MountainForward=false); Mountain forwarding is refused",
+
 						MethodName, RawRelay
 					)),
 				);
@@ -227,20 +241,30 @@ pub fn Fn<R:Runtime>(
 
 	Finish::Fn(
 		MethodName,
+
 		EffectStart,
+
 		Err(format!("Unknown method: {}", MethodName)),
 	)
 }
 
 pub use Domains::{
+
 	Editor::*,
+
 	Files::*,
+
 	Host::*,
+
 	Interface::*,
+
 	Runtime::*,
+
 	Workspace::*,
 };
+
 use serde_json::Value;
+
 use tauri::{AppHandle, Runtime};
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

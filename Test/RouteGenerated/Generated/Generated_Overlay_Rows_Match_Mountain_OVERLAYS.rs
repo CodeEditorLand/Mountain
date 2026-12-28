@@ -22,7 +22,7 @@ fn Fn() {
 		let Overlay = Row.ID.strip_prefix("Overlay/").unwrap_or(Row.ID);
 
 		assert!(
-			Route::Table::Overlays::Const.iter().any(|Known| Known.0 == Overlay),
+			Common::Domain::Route::Overlays::Const.iter().any(|Known| Known.0 == Overlay),
 			"overlay {} must be preserved in Mountain OVERLAYS",
 			Overlay
 		);

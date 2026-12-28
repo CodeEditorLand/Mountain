@@ -16,12 +16,14 @@
 //!   contract instead of invoking the native handler.
 
 use Reactor::Conformance::Check;
+
 use serde_json::json;
 
 use super::{super::Runtime::TempDir, Detached};
 
 /// Builds every `file:delete` detached-path check.
 pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
+
 	let Sub = Dir.join("delete");
 
 	std::fs::create_dir(&Sub).expect("create delete fixture directory");
@@ -67,6 +69,7 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!(Text.clone()), json!({ "recursive": true })],
 		)
 		.await;
@@ -92,6 +95,7 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		let Outcome = Detached::Try(
 			Wire,
+
 			&[json!({
 				"fsPath": Path.to_string_lossy(),
 				"scheme": "file",
@@ -125,15 +129,21 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
+
 			"missing-file",
+
 			"Failed to delete: ",
+
 			&mut Problems,
 		);
 
 		Detached::Expect_Error_Contains(
 			&Outcome,
+
 			"missing-file",
+
 			&[Text.as_str()],
+
 			&mut Problems,
 		);
 
@@ -157,8 +167,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
+
 			"non-recursive-directory-refused",
+
 			"Failed to delete: ",
+
 			&mut Problems,
 		);
 
@@ -171,7 +184,9 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"non-recursive-directory-refused",
+
 			Problems,
 		));
 	}
@@ -184,8 +199,11 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"missing-path-argument",
+
 			"Missing file path",
+
 			&mut Problems,
 		);
 
@@ -200,14 +218,19 @@ pub(super) async fn Cases(Dir:&TempDir, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error(
 			&Outcome,
+
 			"malformed-path-argument",
+
 			"File path must be a string or URI object with path/fsPath field",
+
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
+
 			"malformed-path-argument",
+
 			Problems,
 		));
 	}

@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Reader::Trait for MountainEnvironment {
+
 	/// Reads the full contents of a file at the given path.
 	async fn ReadFile(
 		&self,
@@ -11,6 +12,7 @@ impl Reader::Trait for MountainEnvironment {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::ReadFile::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
+
 				ResourceOfPath(path),
 			)
 			.await
@@ -80,8 +82,11 @@ use Common::{
 		Writer,
 	},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use super::super::{

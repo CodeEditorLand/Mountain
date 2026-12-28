@@ -51,6 +51,7 @@ pub fn Route(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	let Method = Command.trim_start_matches("sign:");
 
 	match Method {
@@ -97,7 +98,9 @@ pub fn Route(
 
 			Some(Ok(Value::Bool(Validate_With::Fn(
 				Key::Fn(),
+
 				&Value,
+
 				&Signature,
 			))))
 		},
@@ -111,7 +114,11 @@ pub fn Route(
 mod Test;
 
 use serde_json::Value;
+
 pub use Sign_With::Fn as Sign_With;
+
 pub use Validate_With::Fn as Validate_With;
+
 pub use New_Message_With::Fn as New_Message_With;
+
 pub use Key::Fn as Key;

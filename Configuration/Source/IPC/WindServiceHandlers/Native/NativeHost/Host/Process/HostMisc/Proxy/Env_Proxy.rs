@@ -32,6 +32,7 @@ pub(crate) fn Fn(
 
 	Env:&std::collections::BTreeMap<String, String>,
 ) -> String {
+
 	if Bypassed(Url, Env) {
 		return String::from("DIRECT");
 	}
@@ -61,6 +62,7 @@ pub(crate) fn Bypassed(
 
 	Env:&std::collections::BTreeMap<String, String>,
 ) -> bool {
+
 	let (_, Host, Port) = Parse_URL(Url);
 
 	["NO_PROXY", "no_proxy"]
@@ -71,6 +73,7 @@ pub(crate) fn Bypassed(
 
 /// Converts one proxy environment value into a PAC entry.
 pub(crate) fn Pac_Entry(Value:&str) -> Option<String> {
+
 	let Value = Value.trim();
 
 	if Value.is_empty() {
@@ -105,6 +108,7 @@ pub(crate) fn Pac_Entry(Value:&str) -> Option<String> {
 
 /// Extracts `(lowercased scheme, host, effective port)` from a URL.
 pub(crate) fn Parse_URL(Url:&str) -> (String, String, u16) {
+
 	let Lower = Url.trim().to_ascii_lowercase();
 
 	let (Scheme, Rest) = match Lower.split_once("://") {
@@ -128,7 +132,9 @@ pub(crate) fn Parse_URL(Url:&str) -> (String, String, u16) {
 		if let Some((Host, Rest)) = After.split_once(']') {
 			return (
 				Scheme,
+
 				Host.to_string(),
+
 				Rest.strip_prefix(':')
 					.and_then(|Text| Text.parse::<u16>().ok())
 					.unwrap_or(Default_Port),
@@ -138,13 +144,18 @@ pub(crate) fn Parse_URL(Url:&str) -> (String, String, u16) {
 
 	match Host_Port.rsplit_once(':') {
 		Some((Host, Port))
+
 			if !Host.contains(':')
+
 				&& !Port.is_empty()
+
 				&& Port.chars().all(|C| C.is_ascii_digit()) =>
 		{
 			(
 				Scheme,
+
 				Host.to_string(),
+
 				Port.parse::<u16>().unwrap_or(Default_Port),
 			)
 		},
@@ -170,6 +181,7 @@ mod Test {
 	fn Scheme_Specific_Variable_Wins() {
 		let Map = Env(&[
 			("HTTP_PROXY", "http://10.0.0.1:3128"),
+
 			("HTTPS_PROXY", "http://10.0.0.2:8443"),
 		]);
 
@@ -183,8 +195,10 @@ mod Test {
 		assert_eq!(
 			Resolve(
 				"https://example.com",
+
 				&Env(&[("ALL_PROXY", "socks5h://user:pass@127.0.0.1:1080/")])
 			),
+
 			"SOCKS 127.0.0.1:1080"
 		);
 	}
@@ -193,6 +207,7 @@ mod Test {
 	fn No_Proxy_Bypasses_Matching_Host() {
 		let Map = Env(&[
 			("HTTPS_PROXY", "http://10.0.0.2:8443"),
+
 			("NO_PROXY", ".internal,localhost"),
 		]);
 
@@ -207,6 +222,7 @@ mod Test {
 
 		assert_eq!(
 			Resolve("https://example.com", &Env(&[("HTTPS_PROXY", "  ")])),
+
 			"DIRECT"
 		);
 	}
@@ -215,11 +231,13 @@ mod Test {
 	fn Parse_URL_Extracts_Port_And_Host() {
 		assert_eq!(
 			super::Parse_URL("https://User:Pass@Example.COM:9443/a?b=1"),
+
 			(String::from("https"), String::from("example.com"), 9443)
 		);
 
 		assert_eq!(
 			super::Parse_URL("http://example.com"),
+
 			(String::from("http"), String::from("example.com"), 80)
 		);
 	}

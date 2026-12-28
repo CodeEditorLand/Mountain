@@ -26,6 +26,7 @@ pub(super) async fn MountainChannelFrameCommand(
 
 	frame:Vec<u8>,
 ) -> Result<crate::IPC::ChannelServer::Contract::ChannelReply::Struct, String> {
+
 	crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame(
 		App, frame,
 	)
@@ -41,6 +42,7 @@ pub(super) async fn MountainChannelFrameCommand(
 
 	frame:Vec<u8>,
 ) -> Result<serde_json::Value, String> {
+
 	let _ = frame;
 
 	Err("ChannelServer is not compiled in this build (RouteIPC feature off)"

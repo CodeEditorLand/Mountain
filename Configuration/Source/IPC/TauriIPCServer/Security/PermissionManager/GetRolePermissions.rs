@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Get permissions for a role
 	pub(in crate::IPC::TauriIPCServer) async fn GetRolePermissions(
 		&self,

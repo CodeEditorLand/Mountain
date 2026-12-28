@@ -2,9 +2,12 @@
 
 #[test]
 fn Fn() {
+
 	for (Name, Workbench_Value) in [
 		("Sidecar", Workbench::Enum::Enum::Static),
+
 		("Sky", Workbench::Enum::Enum::Sky),
+
 		("Bundled", Workbench::Enum::Enum::Bundled),
 	] {
 		let Route = Route::Lookup::Preset::Fn(Name)
@@ -12,7 +15,9 @@ fn Fn() {
 
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
+
 			Ok(()),
+
 			"{Name} must validate"
 		);
 
@@ -22,7 +27,9 @@ fn Fn() {
 
 		assert_eq!(
 			Route.ExtensionHost,
+
 			ExtensionHost::Enum::Enum::CocoonNode,
+
 			"{Name}"
 		);
 
@@ -30,12 +37,15 @@ fn Fn() {
 
 		assert_eq!(
 			Route.Compile,
+
 			vec!["Static".to_string(), "ExtensionHost".to_string()],
+
 			"{Name}"
 		);
 
 		assert!(
 			Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route),
+
 			"{Name} must spawn Cocoon"
 		);
 
@@ -51,11 +61,13 @@ fn Fn() {
 		if Workbench_Value == Workbench::Enum::Enum::Sky {
 			assert!(
 				!Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route),
+
 				"{Name}"
 			);
 		} else {
 			assert!(
 				Route::Branch::Predicate::Uses_Channel_Server::Fn(&Route),
+
 				"{Name}"
 			);
 		}
@@ -64,17 +76,23 @@ fn Fn() {
 
 		assert!(
 			!Route::Branch::Predicate::Embedded_Branch::Fn(&Route),
+
 			"{Name}"
 		);
 
 		assert_eq!(
 			Route::URL::Initial_URL::Fn(
 				&Route,
+
 				"http://localhost:4000",
+
 				"",
+
 				""
 			),
+
 			"http://localhost:4000/index.html",
+
 			"{Name}"
 		);
 	}
@@ -83,6 +101,7 @@ fn Fn() {
 
 	assert!(
 		Candidates.iter().any(|Path| Path.exists()),
+
 		"Cocoon bootstrap entry not found. Tried: {}. Build the Cocoon sidecar \
 		 before running the R3 smoke gate.",
 		Candidates

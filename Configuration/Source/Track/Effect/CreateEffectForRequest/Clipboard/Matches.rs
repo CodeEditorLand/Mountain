@@ -14,5 +14,6 @@
 /// Returns `true` when `MethodName` is `Clipboard.Read` or
 /// `Clipboard.Write`.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Clipboard").contains(&MethodName)
 }

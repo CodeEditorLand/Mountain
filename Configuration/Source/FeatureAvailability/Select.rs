@@ -28,6 +28,7 @@ use crate::Generated_FeatureCore::{ProfileSnapshot, Runtime};
 /// The selected profile snapshot and how it was chosen.
 #[derive(Clone, Copy, Debug)]
 pub struct Selection {
+
 	/// The chosen generated profile snapshot, if any.
 	pub Profile:Option<&'static ProfileSnapshot>,
 
@@ -41,6 +42,7 @@ pub struct Selection {
 
 /// Selects the generated profile snapshot for the running build.
 pub fn Fn() -> Selection {
+
 	let Flavor = crate::LandFixTier::Resolve("ProductFlavor");
 
 	match Runtime::Profile::Select(Flavor.as_deref()) {

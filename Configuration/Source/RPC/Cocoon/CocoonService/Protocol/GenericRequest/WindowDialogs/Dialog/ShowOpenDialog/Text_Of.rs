@@ -3,6 +3,7 @@
 /// Reads a non-empty string field from `<Options>` (unwrapping `{ "value": ...
 /// }`).
 pub(crate) fn Fn(Options:&Value, Key:&str) -> Option<String> {
+
 	Options
 		.get(Key)
 		.and_then(|Each| Each.get("value").or(Some(Each)))

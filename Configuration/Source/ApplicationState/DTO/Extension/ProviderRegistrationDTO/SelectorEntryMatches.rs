@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	LanguageIdentifier:&str,
 ) -> bool {
+
 	match Entry {
 		// Plain string selector: a language id or `*`.
 		Value::String(Language) => {
@@ -30,6 +31,7 @@ pub(crate) fn Fn(
 				if let Some(Scheme) = Filter.get("scheme") {
 					if !SelectorValueMatches(
 						Scheme,
+
 						ParsedURI
 							.as_ref()
 							.map(|URI| URI.scheme())
@@ -49,6 +51,7 @@ pub(crate) fn Fn(
 						.build()
 						.ok()
 						.map(|Glob| Glob.compile_matcher())
+
 					else {
 						return false;
 					};
@@ -61,8 +64,11 @@ pub(crate) fn Fn(
 					let TrimmedPath = Path.trim_start_matches('/');
 
 					if !Matcher.is_match(&Path)
+
 						&& !Matcher.is_match(TrimmedPath)
+
 						&& !Matcher.is_match(DocumentURI)
+
 					{
 						return false;
 					}

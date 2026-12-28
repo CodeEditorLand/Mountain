@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Reads the value of `key` with default overrides.
 	///
 	/// # Errors

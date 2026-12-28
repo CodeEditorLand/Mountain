@@ -25,10 +25,12 @@
 pub async fn MountainGetWindDesktopConfiguration(
 	app_handle:AppHandle,
 ) -> Result<Value, String> {
+
 	let config = crate::IPC::ConfigurationBridge::Commands::MountainGetWindDesktopConfiguration::mountain_get_wind_desktop_configuration(app_handle).await?;
 
 	M!(to_value(&config) |> Context("Failed to serialize configuration"))
 }
 
 use serde_json::{Value, to_value};
+
 use tauri::AppHandle;

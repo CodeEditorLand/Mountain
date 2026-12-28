@@ -14,5 +14,6 @@
 
 /// Returns `true` when `MethodName` is one of the diagnostics effect wires.
 pub fn Fn(MethodName:&str) -> bool {
+
 	crate::EffectClaims::Claims("Diagnostics").contains(&MethodName)
 }

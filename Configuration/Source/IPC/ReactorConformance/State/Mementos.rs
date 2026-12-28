@@ -22,6 +22,7 @@ use super::Unsupported;
 
 /// Builds the `Mementos` behavioural suite.
 pub fn Fn() -> Suite {
+
 	#[cfg(feature = "ReactorMementos")]
 	{
 		use std::{collections::HashMap, sync::Arc};
@@ -38,6 +39,7 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::{Run, TempDir},
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Family = "Mementos";
@@ -48,12 +50,17 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::Mementos",
+
 			Family,
+
 			vec![
 				Verify(
 					"global-and-workspace-scopes-are-independent",
+
 					Global_Surface,
+
 					Family,
+
 					|| {
 						let State = ConfigurationState::default();
 
@@ -65,6 +72,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetGlobalMementoValue(
 									"shared".to_string(),
+
 									json!("global"),
 								)
 								.await;
@@ -72,6 +80,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetWorkSpaceMementoValue(
 									"shared".to_string(),
+
 									json!("workspace"),
 								)
 								.await;
@@ -79,6 +88,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetGlobalMementoValue(
 									"global-only".to_string(),
+
 									json!(1),
 								)
 								.await;
@@ -86,17 +96,20 @@ pub fn Fn() -> Suite {
 							State
 								.SetWorkSpaceMementoValue(
 									"workspace-only".to_string(),
+
 									json!(2),
 								)
 								.await;
 
 							assert_eq!(
 								State.GetGlobalMementoValue("shared"),
+
 								Some(json!("global"))
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("shared"),
+
 								Some(json!("workspace"))
 							);
 
@@ -106,11 +119,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("workspace-only"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("global-only"),
+
 								None
 							);
 
@@ -122,11 +137,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("shared"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("shared"),
+
 								Some(json!("workspace"))
 							);
 
@@ -137,6 +154,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetGlobalMementoValue(
 									"global-again".to_string(),
+
 									json!("kept"),
 								)
 								.await;
@@ -144,6 +162,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetWorkSpaceMemento(HashMap::from([
 									("k".to_string(), json!(1)),
+
 									("other".to_string(), json!(2)),
 								]))
 								.await;
@@ -154,6 +173,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("global-again"),
+
 								Some(json!("kept"))
 							);
 
@@ -163,16 +183,19 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("k"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("other"),
+
 								Some(json!(2))
 							);
 
 							assert_eq!(
 								State.GetGlobalMementoValue("global-again"),
+
 								Some(json!("kept"))
 							);
 
@@ -181,6 +204,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetGlobalMemento(HashMap::from([(
 									"g".to_string(),
+
 									json!(true),
 								)]))
 								.await;
@@ -189,16 +213,19 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("g"),
+
 								Some(json!(true))
 							);
 
 							assert_eq!(
 								State.GetGlobalMementoValue("global-again"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("other"),
+
 								Some(json!(2))
 							);
 
@@ -210,20 +237,26 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("other"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetGlobalMementoValue("g"),
+
 								Some(json!(true))
 							);
 						});
 					},
 				),
+
 				Verify(
 					"global-set-get-replace-all-and-clear-parity",
+
 					Global_Surface,
+
 					Family,
+
 					|| {
 						let State = ConfigurationState::default();
 
@@ -232,6 +265,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("missing"),
+
 								None
 							);
 
@@ -254,19 +288,23 @@ pub fn Fn() -> Suite {
 								State
 									.SetGlobalMementoValue(
 										Key.to_string(),
+
 										Value_.clone(),
 									)
 									.await;
 
 								assert_eq!(
 									State.GetGlobalMementoValue(Key),
+
 									Some(Value_.clone()),
+
 									"global memento value for {Key}"
 								);
 							}
 
 							assert_eq!(
 								State.GetGlobalMemento().len(),
+
 								Shapes.len()
 							);
 
@@ -275,17 +313,20 @@ pub fn Fn() -> Suite {
 							State
 								.SetGlobalMementoValue(
 									"text".to_string(),
+
 									json!("overwritten"),
 								)
 								.await;
 
 							assert_eq!(
 								State.GetGlobalMementoValue("text"),
+
 								Some(json!("overwritten"))
 							);
 
 							assert_eq!(
 								State.GetGlobalMemento().len(),
+
 								Shapes.len()
 							);
 
@@ -299,22 +340,26 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("injected"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetGlobalMementoValue("text"),
+
 								Some(json!("overwritten"))
 							);
 
 							assert_eq!(
 								State.GetGlobalMemento().len(),
+
 								Shapes.len()
 							);
 
 							// Typed read commands are linearized with writes.
 							assert_eq!(
 								Handle.GetValueAsync("count").await,
+
 								Some(json!(42))
 							);
 
@@ -331,9 +376,12 @@ pub fn Fn() -> Suite {
 							// installs the new map.
 							let Replacement = HashMap::from([
 								("gamma".to_string(), json!(true)),
+
 								("delta".to_string(), Value::Null),
+
 								(
 									"alpha".to_string(),
+
 									json!({ "replaced":true }),
 								),
 							]);
@@ -344,16 +392,19 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("null"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetGlobalMementoValue("text"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetGlobalMementoValue("alpha"),
+
 								Some(json!({ "replaced":true }))
 							);
 
@@ -364,6 +415,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("alpha"),
+
 								None
 							);
 
@@ -373,10 +425,14 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
+
 				Verify(
 					"workspace-set-get-clear-replace-parity",
+
 					"Mementos::WorkSpaceMemento",
+
 					Family,
+
 					|| {
 						let State = ConfigurationState::default();
 
@@ -385,12 +441,14 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("missing"),
+
 								None
 							);
 
 							State
 								.SetWorkSpaceMementoValue(
 									"alpha".to_string(),
+
 									json!({ "n":1 }),
 								)
 								.await;
@@ -398,6 +456,7 @@ pub fn Fn() -> Suite {
 							State
 								.SetWorkSpaceMementoValue(
 									"beta".to_string(),
+
 									json!([1, 2, 3]),
 								)
 								.await;
@@ -405,22 +464,26 @@ pub fn Fn() -> Suite {
 							State
 								.SetWorkSpaceMementoValue(
 									"gamma".to_string(),
+
 									Value::Null,
 								)
 								.await;
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("alpha"),
+
 								Some(json!({ "n":1 }))
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("beta"),
+
 								Some(json!([1, 2, 3]))
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("gamma"),
+
 								Some(Value::Null)
 							);
 
@@ -429,12 +492,14 @@ pub fn Fn() -> Suite {
 							State
 								.SetWorkSpaceMementoValue(
 									"alpha".to_string(),
+
 									json!("overwritten"),
 								)
 								.await;
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("alpha"),
+
 								Some(json!("overwritten"))
 							);
 
@@ -444,6 +509,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("beta"),
+
 								None
 							);
 
@@ -458,11 +524,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("gamma"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("alpha"),
+
 								Some(json!("overwritten"))
 							);
 
@@ -472,11 +540,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("injected"),
+
 								None
 							);
 
 							let Replacement = HashMap::from([
 								("only".to_string(), json!(true)),
+
 								("other".to_string(), json!({ "k":1 })),
 							]);
 
@@ -486,16 +556,19 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMemento(),
+
 								Replacement
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("alpha"),
+
 								None
 							);
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("only"),
+
 								Some(json!(true))
 							);
 
@@ -505,15 +578,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetWorkSpaceMementoValue("only"),
+
 								None
 							);
 						});
 					},
 				),
+
 				Verify(
 					"snapshot-reads-reflect-writes-and-stay-immutable",
+
 					Snapshot_Surface,
+
 					Family,
+
 					|| {
 						let State = ConfigurationState::default();
 
@@ -530,6 +608,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.GetValue("alpha"),
+
 								Some(json!({ "n":1 }))
 							);
 
@@ -541,6 +620,7 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Before.is_empty(),
+
 								"published snapshot must stay immutable"
 							);
 
@@ -548,11 +628,13 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								!Arc::ptr_eq(&Before, &After),
+
 								"a write must publish a fresh snapshot"
 							);
 
 							assert_eq!(
 								After.read("alpha", |_, Value_| Value_.clone()),
+
 								Some(json!({ "n":1 }))
 							);
 
@@ -564,22 +646,27 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.GetValue("alpha"),
+
 								Some(json!({ "n":2 }))
 							);
 
 							assert_eq!(
 								After.read("alpha", |_, Value_| Value_.clone()),
+
 								Some(json!({ "n":1 })),
+
 								"overwrite must not mutate the old snapshot"
 							);
 
 							assert_eq!(
 								Handle.GetValueAsync("alpha").await,
+
 								Some(json!({ "n":2 }))
 							);
 
 							assert_eq!(
 								Handle.GetAllAsync().await.map(|All| All.len()),
+
 								Some(1)
 							);
 
@@ -597,18 +684,22 @@ pub fn Fn() -> Suite {
 
 							let _ = Working.insert(
 								"alpha".to_string(),
+
 								json!({ "working":true }),
 							);
 
 							assert_eq!(
 								Published
 									.read("alpha", |_, Value_| Value_.clone()),
+
 								Some(json!({ "n":2 })),
+
 								"working copy must not mutate the published snapshot"
 							);
 
 							assert_eq!(
 								Handle.GetValue("alpha"),
+
 								Some(json!({ "n":2 }))
 							);
 
@@ -616,6 +707,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.GetValue("alpha"),
+
 								Some(json!({ "working":true }))
 							);
 
@@ -626,7 +718,9 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								Published
 									.read("alpha", |_, Value_| Value_.clone()),
+
 								Some(json!({ "n":2 })),
+
 								"old published snapshot intact after replace"
 							);
 
@@ -645,16 +739,22 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								Published
 									.read("alpha", |_, Value_| Value_.clone()),
+
 								Some(json!({ "n":2 })),
+
 								"old published snapshot intact after clear"
 							);
 						});
 					},
 				),
+
 				Verify(
 					"boot-seeding-and-running-handle-replacement",
+
 					Snapshot_Surface,
+
 					Family,
+
 					|| {
 						Run(async {
 							let Handle = MementoHandle::new();
@@ -663,11 +763,13 @@ pub fn Fn() -> Suite {
 
 							let Initial = HashMap::from([
 								("alpha".to_string(), json!({ "n":1 })),
+
 								("beta".to_string(), json!([1, 2])),
 							]);
 
 							assert!(
 								Handle.SeedInitial(Initial.clone()),
+
 								"a fresh handle accepts boot seeding"
 							);
 
@@ -680,6 +782,7 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								Seeded
 									.read("alpha", |_, Value_| Value_.clone()),
+
 								Some(json!({ "n":1 }))
 							);
 
@@ -693,11 +796,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.GetValue("alpha"),
+
 								Some(json!({ "n":1 }))
 							);
 
 							assert_eq!(
 								Handle.GetValue("gamma"),
+
 								Some(json!(true))
 							);
 
@@ -706,8 +811,10 @@ pub fn Fn() -> Suite {
 							assert!(
 								!Handle.SeedInitial(HashMap::from([(
 									"other".to_string(),
+
 									json!(0),
 								)])),
+
 								"a running handle refuses SeedInitial"
 							);
 
@@ -719,6 +826,7 @@ pub fn Fn() -> Suite {
 							// persisted map on a running handle.
 							let Replacement = HashMap::from([(
 								"only".to_string(),
+
 								json!("replaced"),
 							)]);
 
@@ -734,15 +842,20 @@ pub fn Fn() -> Suite {
 								Seeded
 									.read("alpha", |_, Value_| Value_.clone())
 									.is_some(),
+
 								"seeded snapshot stays intact"
 							);
 						});
 					},
 				),
+
 				Verify(
 					"concurrent-writes-keep-every-key",
+
 					Global_Surface,
+
 					Family,
+
 					|| {
 						let State = ConfigurationState::default();
 
@@ -758,6 +871,7 @@ pub fn Fn() -> Suite {
 									Shared
 										.SetValue(
 											format!("key{Index}"),
+
 											json!(Index),
 										)
 										.await;
@@ -770,14 +884,18 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.Len(),
+
 								16,
+
 								"every concurrent memento write must survive"
 							);
 
 							for Index in 0..16u32 {
 								assert_eq!(
 									Handle.GetValue(&format!("key{Index}")),
+
 									Some(json!(Index)),
+
 									"concurrent memento key{Index} must be readable"
 								);
 							}
@@ -786,15 +904,20 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GetGlobalMementoValue("key7"),
+
 								Some(json!(7))
 							);
 						});
 					},
 				),
+
 				Verify(
 					"persistence-round-trip-through-saver-and-loaders",
+
 					"Mementos::Persistence",
+
 					Family,
+
 					|| {
 						let Dir = TempDir::Fn("mementos");
 
@@ -803,8 +926,11 @@ pub fn Fn() -> Suite {
 
 							let Original = HashMap::from([
 								("alpha".to_string(), json!({ "n":1 })),
+
 								("beta".to_string(), json!([1, 2, 3])),
+
 								("gamma".to_string(), json!("text")),
+
 								("null".to_string(), Value::Null),
 							]);
 
@@ -832,11 +958,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Raw.get("format").and_then(Value::as_str),
+
 								Some(Hosted::Persistence::Record::Format)
 							);
 
 							assert_eq!(
 								Raw.get("schema").and_then(Value::as_str),
+
 								Some(MementoStore::Schema)
 							);
 
@@ -875,7 +1003,9 @@ pub fn Fn() -> Suite {
 							for (Key, Value_) in &Original {
 								assert_eq!(
 									Restored.GetValue(Key),
+
 									Some(Value_.clone()),
+
 									"restored memento value for {Key}"
 								);
 							}
@@ -889,6 +1019,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								MementoStore::Load(&SecondPath),
+
 								Original
 							);
 

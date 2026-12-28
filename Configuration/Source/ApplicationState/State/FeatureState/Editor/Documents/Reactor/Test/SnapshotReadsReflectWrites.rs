@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty-map snapshot and spawns nothing.
 	let State = Documents::default();
@@ -24,7 +25,9 @@ fn Fn() {
 	Runtime.block_on(async {
 		let First = DocumentStateDTO::Create(
 			Url::parse("file:///b.rs").expect("uri"),
+
 			Some("rust".to_string()),
+
 			"fn b() {}".to_string(),
 		)
 		.expect("document");
@@ -57,6 +60,7 @@ fn Fn() {
 				.Get("file:///b.rs")
 				.expect("stored document")
 				.LanguageIdentifier,
+
 			"rust"
 		);
 
@@ -92,11 +96,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("file:///b.rs").expect("updated document").Version,
+
 			3
 		);
 
 		assert_eq!(
 			State.OpenDocuments.update("file:///missing.rs", |_, _| 1).await,
+
 			None
 		);
 
@@ -126,9 +132,12 @@ fn Fn() {
 		State
 			.AddOrUpdate(
 				"file:///a.rs".to_string(),
+
 				DocumentStateDTO::Create(
 					Url::parse("file:///a.rs").expect("uri"),
+
 					Some("rust".to_string()),
+
 					"fn a() {}".to_string(),
 				)
 				.expect("document"),
@@ -138,9 +147,12 @@ fn Fn() {
 		State
 			.AddOrUpdate(
 				"file:///c.rs".to_string(),
+
 				DocumentStateDTO::Create(
 					Url::parse("file:///c.rs").expect("uri"),
+
 					Some("rust".to_string()),
+
 					"fn c() {}".to_string(),
 				)
 				.expect("document"),

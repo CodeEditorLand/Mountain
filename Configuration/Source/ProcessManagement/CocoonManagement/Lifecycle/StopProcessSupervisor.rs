@@ -21,6 +21,7 @@
 
 /// Stops the supervised `"cocoon"` child and clears the mirrored PID.
 pub(crate) async fn Fn() {
+
 	match Hosted::Platform::Process::Supervisor::Snapshot("cocoon") {
 		Some(Snapshot) => {
 			use Hosted::Platform::Process::Supervisor::Phase;
@@ -32,6 +33,7 @@ pub(crate) async fn Fn() {
 					if Snapshot.Phase != Phase::Stopping {
 						dev_log!(
 							"cocoon",
+
 							"[CocoonShutdown] Child PID {} still alive after \
 							 $shutdown; sending SIGKILL.",
 							PID
@@ -43,6 +45,7 @@ pub(crate) async fn Fn() {
 
 					let _ = tokio::time::timeout(
 						std::time::Duration::from_secs(2),
+
 						Hosted::Platform::Process::Supervisor::Wait_Stopped(
 							"cocoon",
 						),
@@ -59,6 +62,7 @@ pub(crate) async fn Fn() {
 
 					dev_log!(
 						"cocoon",
+
 						"[CocoonShutdown] Child PID {} already exited; \
 						 clearing handle.",
 						PID

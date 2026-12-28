@@ -16,12 +16,14 @@ pub fn Fn(ID:&str) -> bool { Store().lock().remove(&ID.to_string()).is_some() }
 /// whether an entry existed. The default mode signature is synchronous.
 #[cfg(feature = "ReactorExtensionMetadata")]
 pub async fn Fn(ID:&str) -> bool {
+
 	match Store().Remove(ID).await {
 		Some(Removed) => Removed,
 
 		None => {
 			dev_log!(
 				"extensions",
+
 				"warn: [ExtensionMetadata] metadata reactor is not accepting \
 				 commands; remove skipped"
 			);
@@ -34,9 +36,12 @@ pub async fn Fn(ID:&str) -> bool {
 use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
+
 use serde_json::{Map, Value, json};
 
 use crate::ApplicationState::State::FeatureState::ExtensionMetadata::Store::Fn as Store;
+
 #[cfg(feature = "ReactorExtensionMetadata")]
 use crate::dev_log;

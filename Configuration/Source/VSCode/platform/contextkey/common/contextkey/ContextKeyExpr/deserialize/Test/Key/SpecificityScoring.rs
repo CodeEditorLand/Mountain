@@ -3,8 +3,10 @@
 /// Asserts specificity counts leaf terms and is zero for an empty clause.
 #[test]
 fn SpecificityScoring() {
+
 	assert_eq!(
 		SpecificityOf(&Parse("editorTextFocus && !inQuickOpen").unwrap()),
+
 		2
 	);
 

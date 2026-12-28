@@ -11,6 +11,7 @@
 
 #[cfg(feature = "Water_Generated")]
 impl crate::Generated::Index::Contract::Surface for super::Struct {
+
 	const TILE:&'static str = super::Contract::TILE::Const;
 
 	const SURFACE:&'static str = super::Contract::SURFACE::Const;

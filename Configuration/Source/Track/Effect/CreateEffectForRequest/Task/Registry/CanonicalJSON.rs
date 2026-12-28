@@ -13,6 +13,7 @@
 /// Serializes a JSON value with object keys sorted so equal task DTOs always
 /// produce the same signature.
 pub(super) fn Fn(Value:&Value) -> String {
+
 	match Value {
 		Value::Object(Map) => {
 			let mut Keys:Vec<&String> = Map.keys().collect();
@@ -25,7 +26,9 @@ pub(super) fn Fn(Value:&Value) -> String {
 					Map.get(Key).map(|Inner| {
 						format!(
 							"{}:{}",
+
 							serde_json::to_string(Key).unwrap_or_default(),
+
 							Fn(Inner)
 						)
 					})

@@ -4,6 +4,7 @@ use tokio::sync::{oneshot, watch};
 
 /// Typed commands accepted by the language-provider cancellations reactor.
 pub enum Command {
+
 	/// Inserts or replaces the cancellation sender for a request id.
 	Register {
 		/// Renderer-supplied request identifier.

@@ -3,6 +3,7 @@
 /// Proves `ZoneRecord` JSON round-trip preserves name, type, TTL and data.
 #[test]
 fn Fn() {
+
 	let record = ZoneRecord {
 		data:"127.0.0.1".to_string(),
 

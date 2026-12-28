@@ -16,6 +16,7 @@
 ///
 /// Returns `Err` when the path is missing or invalid, or removal fails.
 pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
+
 	let path = extract_path(args.first().ok_or("file:delete missing path")?)?;
 
 	dev_log!("nativebus", "file:delete {}", path);

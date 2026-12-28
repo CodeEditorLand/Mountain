@@ -15,5 +15,6 @@
 ///
 /// Returns true for CSS, JS, images, fonts, and other static assets.
 pub(crate) fn Fn(path:&str) -> bool {
+
 	crate::Binary::Build::Builder::Scheme::Handlers::AssetTable::Is_Cacheable_Path(path)
 }

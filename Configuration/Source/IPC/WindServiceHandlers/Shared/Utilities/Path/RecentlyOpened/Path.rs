@@ -19,6 +19,7 @@ pub(crate) const Schema:&str = "recently-opened";
 /// The file is a typed versioned record owned by `Hosted::Persistence`
 /// (schema `recently-opened`); legacy bare-map files migrate on read.
 pub fn Fn() -> std::path::PathBuf {
+
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::FiddeeRoot::Fn()
 		.join("workspaces")
 		.join("RecentlyOpened.json")

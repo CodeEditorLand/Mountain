@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::State::ImplDefault: ImplDefault
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			Chat:Default::default(),

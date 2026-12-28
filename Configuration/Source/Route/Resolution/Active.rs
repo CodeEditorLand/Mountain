@@ -11,6 +11,7 @@ pub fn Set(Route:&Struct) { let _ = Published.set(Route.clone()); }
 /// build-time default preset (`LAND_BUILD_ROUTE`, else `Sidecar`), which is
 /// always a valid preset.
 pub fn Fn() -> Struct {
+
 	if let Some(Route) = Published.get() {
 		return Route.clone();
 	}

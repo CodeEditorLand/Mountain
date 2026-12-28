@@ -14,8 +14,10 @@
 /// Raw captured text for one in-flight problem.
 #[derive(Clone, Debug, Default)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	/// Captured file path text.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) File:
 		Option<String>,

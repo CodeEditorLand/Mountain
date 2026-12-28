@@ -1,6 +1,7 @@
 //! # LibraryMountain::IPC::ReactorDomainCommands::Command::Descriptor: command to descriptor lookup
 
 impl super::Enum {
+
 	/// The static descriptor describing this command.
 	pub fn descriptor(&self) -> &'static CommandDescriptorStruct {
 		FindDescriptor(self.wire())

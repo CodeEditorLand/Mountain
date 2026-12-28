@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Route = Resolution::From_Pairs::Fn(&[("LandRoute", "Static")])
 		.expect("static route");
 
@@ -19,6 +20,7 @@ fn Fn() {
 
 	assert!(
 		!Route::Branch::Predicate::Spawns_Cocoon::Fn(&Route),
+
 		"R4 must not spawn Cocoon"
 	);
 
@@ -36,23 +38,30 @@ fn Fn() {
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(&Route, "http://localhost:4000", "", ""),
+
 		"http://localhost:4000/index.html"
 	);
 
 	assert_eq!(
 		Route::URL::Initial_URL::Fn(
 			&Route,
+
 			"http://localhost:4000",
+
 			"",
+
 			"folder=%2Ftmp"
 		),
+
 		"http://localhost:4000/?folder=%2Ftmp"
 	);
 
 	// R4 is also reachable as Sidecar with ExtensionHost=None.
 	let Variant = Resolution::From_Pairs::Fn(&[
 		("LandRoute", "Sidecar"),
+
 		("LandExtensionHost", "None"),
+
 		("LandCompile", "Static"),
 	])
 	.expect("sidecar no-ext-host variant");

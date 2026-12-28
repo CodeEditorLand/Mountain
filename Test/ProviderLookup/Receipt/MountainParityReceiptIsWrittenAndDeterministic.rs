@@ -4,6 +4,7 @@
 /// and input digests; reruns must be byte-identical.
 #[test]
 fn Fn() {
+
 	let Value = ReceiptValue();
 
 	let Receipt = WaterTarget().join("receipts").join("Mountain.json");
@@ -30,7 +31,9 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		fs::read(&Receipt).expect("read receipt again"),
+
 		"receipt bytes are deterministic"
 	);
 
@@ -57,6 +60,7 @@ fn Fn() {
 
 	assert_eq!(
 		Written["counts"]["generatedPassthroughRows"].as_u64(),
+
 		Some(374)
 	);
 
@@ -77,6 +81,7 @@ fn Fn() {
 	assert_eq!(Written["counts"]["overrideRows"].as_u64(), Some(195));
 
 	for (Key, Digest) in Written["digests"].as_object().expect("digests object")
+
 	{
 		let Text = Digest.as_str().expect("digest string");
 
@@ -86,6 +91,7 @@ fn Fn() {
 			Text.chars().all(|Char| {
 				Char.is_ascii_hexdigit() && !Char.is_ascii_uppercase()
 			}),
+
 			"lowercase hex digest for {Key}"
 		);
 	}
@@ -97,8 +103,11 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Common::LanguageFeature::Contract::DTO::ProviderType;
+
 use serde_json::{Value, json};
+
 use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,

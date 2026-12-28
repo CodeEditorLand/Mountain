@@ -23,13 +23,16 @@ use std::collections::BTreeSet;
 
 use Reactor::Schema::{ReturnKind, Signature};
 
-use super::super::{Facts, Merge::Unknown_Contract};
+use super::super::Merge::Unknown_Contract;
 
 /// The live typed API projection rows.
-pub fn API_Rows() -> &'static [Facts::APIRow] { Facts::API_Rows }
+pub fn API_Rows() -> &'static [crate::Generated_Fact_VSCodeAPI::Row] {
+	crate::Generated_Fact_VSCodeAPI::Rows
+}
 
 /// The non-empty `Key` values of the typed API rows.
 pub fn API_Keys() -> BTreeSet<String> {
+
 	API_Rows()
 		.iter()
 		.map(|Row| Row.Key.to_string())
@@ -42,6 +45,7 @@ pub fn API_Name(Key:&str) -> &str { Key.rsplit('.').next().unwrap_or(Key) }
 
 /// API keys whose descriptor contract must be `Event`.
 pub fn API_Event_IDs() -> BTreeSet<String> {
+
 	API_Rows()
 		.iter()
 		.filter_map(|Row| {
@@ -55,6 +59,7 @@ pub fn API_Event_IDs() -> BTreeSet<String> {
 
 			if Parsed.return_kind == ReturnKind::Event
 				|| API_Name(Key).starts_with("onDid")
+
 			{
 				Some(Key.to_string())
 			} else {
@@ -66,7 +71,8 @@ pub fn API_Event_IDs() -> BTreeSet<String> {
 
 /// The `[namespace, name]` pairs of the typed d.ts surface projection.
 pub fn Dts_Pairs() -> Vec<(String, String)> {
-	Facts::DTS_Surface
+
+	crate::Generated_Fact_VSCodeDts::Surface
 		.iter()
 		.map(|Entry| (Entry.Namespace.to_string(), Entry.Name.to_string()))
 		.collect()
@@ -74,6 +80,7 @@ pub fn Dts_Pairs() -> Vec<(String, String)> {
 
 /// Unique ids of the typed d.ts surface pairs.
 pub fn Dts_IDs() -> BTreeSet<String> {
+
 	Dts_Pairs()
 		.iter()
 		.map(|(Namespace, Name)| format!("{Namespace}.{Name}"))
@@ -82,6 +89,7 @@ pub fn Dts_IDs() -> BTreeSet<String> {
 
 /// d.ts ids not already declared by the typed API rows.
 pub fn Dts_Only_IDs() -> BTreeSet<String> {
+
 	let API = API_Keys();
 
 	Dts_IDs().into_iter().filter(|ID| !API.contains(ID)).collect()
@@ -89,6 +97,7 @@ pub fn Dts_Only_IDs() -> BTreeSet<String> {
 
 /// Unique method ids of the generated effect claim table.
 pub fn Effect_Methods() -> BTreeSet<String> {
+
 	crate::EffectClaims::Rows
 		.iter()
 		.map(|&(_, Method, _)| Method.to_string())
@@ -97,6 +106,7 @@ pub fn Effect_Methods() -> BTreeSet<String> {
 
 /// IDs registered before the effect claim source: API rows and dts pairs.
 pub fn Earlier_Than_Effect() -> BTreeSet<String> {
+
 	let mut IDs = API_Keys();
 
 	IDs.extend(Dts_IDs());
@@ -106,6 +116,7 @@ pub fn Earlier_Than_Effect() -> BTreeSet<String> {
 
 /// IDs registered before the Water RPC source.
 pub fn Earlier_Than_RPC() -> BTreeSet<String> {
+
 	let mut IDs = Earlier_Than_Effect();
 
 	IDs.extend(Effect_Methods());
@@ -116,6 +127,7 @@ pub fn Earlier_Than_RPC() -> BTreeSet<String> {
 /// Every `Surface` of the generated Water RPC tables.
 #[cfg(feature = "Water_Generated")]
 pub fn RPC_Surfaces() -> BTreeSet<String> {
+
 	use crate::Generated::RPC;
 
 	let mut Surfaces:BTreeSet<String> = BTreeSet::new();
@@ -142,6 +154,7 @@ pub fn RPC_Surfaces() -> BTreeSet<String> {
 /// Every compiled command descriptor wire.
 #[cfg(feature = "ReactorCommands")]
 pub fn Descriptor_Wires() -> BTreeSet<String> {
+
 	crate::IPC::ReactorCommands::Descriptor::All::Fn()
 		.iter()
 		.map(|Command| Command.wire.to_string())
@@ -151,6 +164,7 @@ pub fn Descriptor_Wires() -> BTreeSet<String> {
 /// Every compiled domain command descriptor wire, or the empty set when
 /// `ReactorDomainCommands` is disabled.
 pub fn Domain_Wires() -> BTreeSet<String> {
+
 	#[cfg(feature = "ReactorDomainCommands")]
 	{
 		crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
@@ -167,6 +181,7 @@ pub fn Domain_Wires() -> BTreeSet<String> {
 
 /// IDs registered before the descriptor source.
 pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
+
 	let mut IDs = Earlier_Than_RPC();
 
 	#[cfg(feature = "Water_Generated")]
@@ -178,6 +193,7 @@ pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
 /// IDs registered before the domain descriptor source: every earlier source,
 /// including compiled file command descriptors.
 pub fn Earlier_Than_Domain() -> BTreeSet<String> {
+
 	let mut IDs = Earlier_Than_Descriptors();
 
 	#[cfg(feature = "ReactorCommands")]
@@ -188,6 +204,7 @@ pub fn Earlier_Than_Domain() -> BTreeSet<String> {
 
 /// Domain command descriptor wires not claimed by an earlier source.
 pub fn New_Domain_Wires() -> BTreeSet<String> {
+
 	let Earlier = Earlier_Than_Domain();
 
 	Domain_Wires().into_iter().filter(|Wire| !Earlier.contains(Wire)).collect()
@@ -195,6 +212,7 @@ pub fn New_Domain_Wires() -> BTreeSet<String> {
 
 /// File and domain command descriptor wires not claimed by an earlier source.
 pub fn New_Descriptor_Wires() -> BTreeSet<String> {
+
 	let mut IDs = New_Domain_Wires();
 
 	#[cfg(feature = "ReactorCommands")]
@@ -213,6 +231,7 @@ pub fn New_Descriptor_Wires() -> BTreeSet<String> {
 
 /// Every manifest row id of a generated reverse transport route.
 pub fn Reverse_IDs() -> BTreeSet<String> {
+
 	crate::Generated_Transport::Entries()
 		.into_iter()
 		.filter(|Entry| Entry.ID.starts_with("Reverse/"))
@@ -223,6 +242,7 @@ pub fn Reverse_IDs() -> BTreeSet<String> {
 /// IDs registered before the reverse transport source: every earlier source,
 /// including compiled file and domain command descriptors.
 pub fn Earlier_Than_Reverse() -> BTreeSet<String> {
+
 	let mut IDs = Earlier_Than_Domain();
 
 	IDs.extend(Domain_Wires());
@@ -232,6 +252,7 @@ pub fn Earlier_Than_Reverse() -> BTreeSet<String> {
 
 /// Expected canonical descriptor count: the union of every source id.
 pub fn Expected_Total() -> usize {
+
 	let mut IDs = Earlier_Than_RPC();
 
 	#[cfg(feature = "Water_Generated")]
@@ -249,6 +270,7 @@ pub fn Expected_Total() -> usize {
 
 /// Expected `Event` contract count of the API and dts facts alone.
 pub fn Expected_API_Events() -> usize {
+
 	let mut Events = API_Event_IDs().len();
 
 	for ID in Dts_Only_IDs() {
@@ -265,6 +287,7 @@ pub fn Expected_API_Events() -> usize {
 /// `Contract::Notification()` for `/Notification` rows, so they do not
 /// contribute here.
 pub fn Expected_Events() -> usize {
+
 	let mut Events = Expected_API_Events();
 
 	#[cfg(feature = "ReactorDomainCommands")]
@@ -272,9 +295,11 @@ pub fn Expected_Events() -> usize {
 		let Earlier = Earlier_Than_Domain();
 
 		for Command in crate::IPC::ReactorDomainCommands::Descriptor::All::Fn()
+
 		{
 			if Command.contract.kind == Reactor::Routing::Kind::Event
 				&& !Earlier.contains(Command.wire)
+
 			{
 				Events += 1;
 			}
@@ -290,6 +315,7 @@ pub fn Expected_Capability_Count() -> usize { New_Descriptor_Wires().len() }
 
 /// The conservative unknown contract, restated independently of the builder.
 pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {
+
 	Reactor::Routing::Contract {
 		kind:Reactor::Routing::Kind::Unknown,
 
@@ -306,6 +332,7 @@ pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {
 /// Assert the builder's conservative contract equals the independent
 /// expectation.
 pub fn Assert_Unknown_Contract(Contract:Reactor::Routing::Contract) {
+
 	assert_eq!(Contract, Expected_Unknown_Contract());
 
 	assert_eq!(Contract, Unknown_Contract());

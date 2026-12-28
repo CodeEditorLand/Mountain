@@ -5,6 +5,7 @@
 /// (providers ordered by handle). Using one global legend keeps every reply's
 /// `_legend` and the aggregate `RegistrationMetadata.legend` index-compatible.
 pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
+
 	let Canonical = CanonicalLegend::Fn();
 
 	let mut Types = LegendStrings::Fn(&Canonical, "tokenTypes");
@@ -24,6 +25,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 	for (_, DTO) in Providers {
 		if !matches!(
 			&DTO.ProviderType,
+
 			ProviderType::Enum::SemanticTokens
 				| ProviderType::Enum::DocumentRangeSemanticTokens
 		) {
@@ -56,12 +58,14 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Value {
 use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
+
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,
 	Environment::MountainEnvironment::MountainEnvironment,
 };
+
 use super::{
 	super::{CanonicalLegend, LegendStrings, OptionsOf},
 	LegendOf::Fn as LegendOf,

@@ -2,6 +2,7 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl Struct {
+
 	/// Installs an auto-reply rule through the registry reactor.
 	///
 	/// Applies the same precedence as the default closure path: a custom rule
@@ -16,6 +17,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::RedoCustomEditor: leaf
 
 impl MountainEnvironment {
+
 	/// Sends `$redo` and records the resulting dirty state.
 	pub async fn RedoCustomEditor(
 		&self,
@@ -21,14 +22,21 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
+
 			&Sidecar,
+
 			"redo",
+
 			json!([
 				json!({ "external": Resource }),
+
 				ViewType.clone(),
+
 				EditID,
+
 				IsDirty
 			]),
+
 			30_000,
 		)
 		.await
@@ -36,9 +44,13 @@ impl MountainEnvironment {
 
 		if let Some(State) = NoteCustomEditorRedone(
 			&self.ApplicationHandle,
+
 			&ViewType,
+
 			&Resource,
+
 			EditID,
+
 			IsDirty,
 		) {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -55,6 +67,7 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -63,9 +76,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::{
@@ -77,6 +94,7 @@ use super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

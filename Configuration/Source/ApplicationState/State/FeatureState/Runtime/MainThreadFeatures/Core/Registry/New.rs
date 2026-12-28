@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::New: new
 
 impl Legacy {
+
 	/// Creates an empty registry.
 	pub fn new() -> Self { Self::default() }
 }

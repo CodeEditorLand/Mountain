@@ -18,6 +18,7 @@
 /// `TestProviderState::Struct::ActiveRuns` for the run duration.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Unique identifier for this test run.
 	pub RunIdentifier:String,
 

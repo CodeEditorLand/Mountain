@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Remove: Remove
 
 impl Legacy {
+
 	/// Removes and returns the value stored under `Key`.
 	pub fn Remove(&self, Key:&str) -> Option<Value> {
 		self.Entries.lock().remove(Key)

@@ -26,8 +26,10 @@
 /// Extension-contributed named problem matchers and patterns.
 #[derive(Clone, Default)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	/// Named matcher definitions keyed without the leading `$`.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Matchers:
 		bbtree::unsync::BBTreeMap<String, Value>,
@@ -38,6 +40,7 @@ struct Struct
 }
 
 impl Struct {
+
 	/// Collects the named matchers and patterns from `contributes` objects.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn FromContributes(
 		Contributions:&[Value],
@@ -51,9 +54,11 @@ impl Struct {
 
 			if let Some(Entries) =
 				Map.get("problemMatchers").and_then(Value::as_array)
+
 			{
 				for Entry in Entries {
 					let Some(Name) = Entry.get("name").and_then(Value::as_str)
+
 					else {
 						continue;
 					};
@@ -71,9 +76,11 @@ impl Struct {
 
 			if let Some(Entries) =
 				Map.get("problemPatterns").and_then(Value::as_array)
+
 			{
 				for Entry in Entries {
 					let Some(Name) = Entry.get("name").and_then(Value::as_str)
+
 					else {
 						continue;
 					};

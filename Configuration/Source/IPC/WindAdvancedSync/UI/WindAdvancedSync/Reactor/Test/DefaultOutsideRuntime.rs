@@ -15,6 +15,7 @@ use crate::IPC::WindAdvancedSync::{
 
 #[test]
 fn test_default_outside_runtime() {
+
 	// No Tokio runtime is active here: the four handles that
 	// `WindAdvancedSync::new` builds must not spawn a task, and synchronous
 	// snapshot reads must work.
@@ -30,6 +31,7 @@ fn test_default_outside_runtime() {
 
 	assert!(Documents.Read(|State| {
 		State.synchronized_documents.is_empty()
+
 			&& State.pending_changes.is_empty()
 	}));
 
@@ -51,6 +53,7 @@ fn test_default_outside_runtime() {
 
 			applied:false,
 		}),
+
 		Ok(())
 	);
 

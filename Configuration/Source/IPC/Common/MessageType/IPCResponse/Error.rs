@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build a failure response for `CorrelationID` with `Error` text.
 	pub fn Error(
 		CorrelationID:impl Into<String>,

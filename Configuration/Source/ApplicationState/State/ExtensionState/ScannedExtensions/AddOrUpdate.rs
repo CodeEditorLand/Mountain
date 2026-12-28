@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::AddOrUpdate: AddOrUpdate
 
 impl Struct {
+
 	/// Adds or updates an extension.
 	///
 	/// Default mode only: synchronous in-place insert under the identifier.

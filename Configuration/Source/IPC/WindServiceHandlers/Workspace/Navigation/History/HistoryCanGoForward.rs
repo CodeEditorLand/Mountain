@@ -15,6 +15,7 @@
 ///
 /// Always returns `Ok`; the history is only read.
 pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
+
 	Ok(Value::Bool(
 		RunTime
 			.Environment

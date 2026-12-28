@@ -10,6 +10,7 @@
 //! - Thin read only; clone the `Arc` when keeping it across an `.await`.
 
 impl Struct {
+
 	/// Accessor for the shared `ApplicationRunTime`. Notification atoms
 	/// reach `Environment.ApplicationState.*` (provider registry, extension
 	/// registry, scheduler) through this. Clone from `Arc` when the atom
@@ -20,4 +21,5 @@ impl Struct {
 use std::sync::Arc;
 
 use super::super::Struct;
+
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

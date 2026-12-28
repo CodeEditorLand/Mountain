@@ -16,6 +16,7 @@ use super::{Command::Command, Snapshot::Snapshot};
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct LanguageProviderCancellationsReactor {
+
 	/// The cancellation map owned by this actor.
 	State:Snapshot,
 
@@ -24,6 +25,7 @@ pub struct LanguageProviderCancellationsReactor {
 }
 
 impl LanguageProviderCancellationsReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
@@ -35,6 +37,7 @@ impl LanguageProviderCancellationsReactor {
 }
 
 impl Reactor for LanguageProviderCancellationsReactor {
+
 	type Command = Command;
 
 	type Event = ();

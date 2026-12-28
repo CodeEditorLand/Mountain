@@ -55,6 +55,7 @@ pub mod SendJSON;
 /// the window handle (so `/eval` keeps working for proxy requests) but
 /// skips starting the Mountain HTTP listener.
 pub fn Fn(window:&WebviewWindow<Wry>) {
+
 	// Always store the window: even in cocoon-only mode the eval pipeline
 	// stays useful for tests that imported this module directly.
 	let mut guard = M!(Locked(self::Window::Static));
@@ -80,4 +81,5 @@ pub fn Fn(window:&WebviewWindow<Wry>) {
 use std::sync::Arc;
 
 use tauri::{WebviewWindow, Wry};
+
 use Common::Probe::DebugServer;

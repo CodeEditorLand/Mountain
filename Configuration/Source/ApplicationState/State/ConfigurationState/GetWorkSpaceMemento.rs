@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMemento: GetWorkSpaceMemento
 
 impl Struct {
+
 	/// Gets all workspace memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let State = ExtensionRegistry::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -17,6 +18,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetExtensionScanPaths(),
+
 			vec![PathBuf::from("/a"), PathBuf::from("/a")]
 		);
 
@@ -43,11 +45,13 @@ fn Fn() {
 
 		assert_eq!(
 			APIs.get("ext.a").cloned(),
+
 			Some(vec!["api.one".to_string(), "api.two".to_string()])
 		);
 
 		assert_eq!(
 			APIs.get("ext.b").cloned(),
+
 			Some(vec!["api.three".to_string()])
 		);
 
@@ -68,6 +72,7 @@ fn Fn() {
 
 		assert_eq!(
 			APIs.get("ext.c").cloned(),
+
 			Some(vec!["api.four".to_string()])
 		);
 	});

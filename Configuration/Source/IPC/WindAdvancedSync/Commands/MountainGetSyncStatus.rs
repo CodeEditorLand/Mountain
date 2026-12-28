@@ -7,6 +7,7 @@
 pub async fn mountain_get_sync_status(
 	app_handle:tauri::AppHandle,
 ) -> Result<SyncStatus, String> {
+
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -25,7 +26,9 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::time::interval;
+
 use tauri::Manager;
 
 use crate::{

@@ -32,6 +32,7 @@ mod Test {
 			Route("v8InspectProfiling:startProfiling", &[])
 				.expect("start arm")
 				.unwrap(),
+
 			json!("")
 		);
 

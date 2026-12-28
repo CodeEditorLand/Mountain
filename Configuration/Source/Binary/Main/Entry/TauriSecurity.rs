@@ -29,6 +29,7 @@
 /// Compare the generated Tauri security table with the ACL/CSP embedded in
 /// this binary and the feature-gated handlers this build compiled in.
 pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
+
 	use crate::Tables::TauriSecurity;
 
 	let Live_ACL = Handle.acl_app_commands();
@@ -56,10 +57,13 @@ pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 	if Drift.Is_Clean() {
 		dev_log!(
 			"lifecycle",
+
 			"[TauriSecurity] verified: capability={} {} static commands == \
 			 embedded ACL, {} CSP directives == embedded config",
 			TauriSecurity::Active_Capability_Identifier(),
+
 			Static_Commands.len(),
+
 			Static_Csp.len()
 		);
 
@@ -72,6 +76,7 @@ pub fn Fn(Handle:&tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
 /// Wire names of handlers that `Window/Build.rs` gates inside
 /// `generate_handler!` and that this build actually compiled in.
 fn Active_Gated_Commands() -> Vec<&'static str> {
+
 	let mut Commands:Vec<&'static str> = Vec::new();
 
 	if crate::Generated_FeatureCore::Runtime::Feature::DebugREPL {
@@ -81,11 +86,17 @@ fn Active_Gated_Commands() -> Vec<&'static str> {
 	if crate::Generated_FeatureCore::Runtime::Feature::MistDNS {
 		Commands.extend_from_slice(&[
 			"dns_get_forward_allowlist",
+
 			"dns_get_health_status",
+
 			"dns_get_server_info",
+
 			"dns_get_zone_info",
+
 			"dns_health_check",
+
 			"dns_resolve",
+
 			"dns_test_resolution",
 		]);
 	}
@@ -97,6 +108,7 @@ fn Active_Gated_Commands() -> Vec<&'static str> {
 /// the same value spelling `Tools::TauriSurface` used for the generated table
 /// (inline strings verbatim, lists joined by a single space).
 fn Csp_Pairs(Csp:&tauri::utils::config::Csp) -> Vec<(String, String)> {
+
 	use tauri::utils::config::{Csp as Csp_Enum, CspDirectiveSources};
 
 	let mut Pairs:Vec<(String, String)> = match Csp {

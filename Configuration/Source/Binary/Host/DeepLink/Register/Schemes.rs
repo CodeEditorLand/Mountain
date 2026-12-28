@@ -12,6 +12,7 @@
 
 /// Returns the schemes to register: `land` plus the product URL protocol.
 pub(crate) fn Fn() -> Vec<String> {
+
 	let mut Schemes =
 		vec![Common::Generated::URISchemeRegistry::Land.to_string()];
 

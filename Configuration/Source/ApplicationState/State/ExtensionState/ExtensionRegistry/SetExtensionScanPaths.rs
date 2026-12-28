@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl Struct {
+
 	/// Sets the extension scan paths.
 	///
 	/// Default mode only: synchronous locked replacement. Under
@@ -13,7 +14,9 @@ impl Struct {
 		*guard = paths;
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan paths updated ({} paths)",
+
 			guard.len()
 		);
 	}
@@ -21,6 +24,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorRegistry")]
 impl Struct {
+
 	/// Sets the extension scan paths.
 	///
 	/// # Reactor mode
@@ -36,7 +40,9 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
+
 			"[ExtensionRegistry] Extension scan paths updated ({} paths)",
+
 			Count
 		);
 	}
@@ -51,13 +57,16 @@ use std::{
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
 	},
 };
+
 #[cfg(feature = "ReactorRegistry")]
 use std::path::PathBuf;
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -65,5 +74,6 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::Struct,
 	dev_log,
 };
+
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::Enum as CommandHandler;

@@ -2,9 +2,12 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::json;
+
 		use tokio::sync::{mpsc, oneshot};
+
 		use Reactor::Actor::{ProactorHandle, spawn_proactor};
 
 		use super::super::DomainProactor::{
@@ -58,7 +61,9 @@ fn Fn() {
 		for (Index, Wire, Outcome, Response) in Replies {
 			assert_eq!(
 				Response.await.expect("reply fulfilled by proactor"),
+
 				Outcome,
+
 				"reply {Index} for {Wire}"
 			);
 		}

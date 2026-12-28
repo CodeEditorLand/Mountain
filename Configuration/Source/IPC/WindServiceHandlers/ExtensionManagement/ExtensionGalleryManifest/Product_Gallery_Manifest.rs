@@ -4,6 +4,7 @@
 /// (the file the workbench loads as its product configuration; the source copy
 /// lives at `Sky/Public/product.json`).
 pub(super) fn Fn() -> Option<Value> {
+
 	let Root =
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()?;
 

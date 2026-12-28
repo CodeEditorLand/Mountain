@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -21,6 +22,7 @@ fn Fn() {
 		]
 		.into_iter()
 		.enumerate()
+
 		{
 			let Source = Dir.join(format!("source-{Index}.bin"));
 
@@ -40,10 +42,13 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn(
 					Wire,
+
 					&[json!(SourceText.clone()), json!(TargetText.clone())]
 				)
 				.await,
+
 				Some(Ok(Value::Null)),
+
 				"{Wire}"
 			);
 
@@ -55,13 +60,17 @@ fn Fn() {
 			// native handler.
 			assert_eq!(
 				Dispatch::Try::Fn(Wire, &[]).await,
+
 				Some(Err("Missing source path".to_string())),
+
 				"{Wire}"
 			);
 
 			assert_eq!(
 				Dispatch::Try::Fn(Wire, &[json!(SourceText.clone())]).await,
+
 				Some(Err("Missing target path".to_string())),
+
 				"{Wire}"
 			);
 
@@ -69,20 +78,26 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn(
 					Wire,
+
 					&[json!(42), json!(TargetText.clone())]
 				)
 				.await,
+
 				Some(Err(Invalid.to_string())),
+
 				"{Wire} source"
 			);
 
 			assert_eq!(
 				Dispatch::Try::Fn(
 					Wire,
+
 					&[json!(SourceText.clone()), json!(42)]
 				)
 				.await,
+
 				Some(Err(Invalid.to_string())),
+
 				"{Wire} target"
 			);
 
@@ -93,6 +108,7 @@ fn Fn() {
 
 			let MissingOutcome = Dispatch::Try::Fn(
 				Wire,
+
 				&[json!(MissingText.clone()), json!(TargetText.clone())],
 			)
 			.await
@@ -102,8 +118,10 @@ fn Fn() {
 			assert!(
 				MissingOutcome.starts_with(&format!(
 					"Failed to clone: {} -> {} (",
+
 					MissingText, TargetText
 				)),
+
 				"unexpected missing-source copy error: {MissingOutcome}"
 			);
 
@@ -119,6 +137,7 @@ fn Fn() {
 
 			let BlockedOutcome = Dispatch::Try::Fn(
 				Wire,
+
 				&[json!(SourceText.clone()), json!(BlockedText)],
 			)
 			.await
@@ -128,8 +147,10 @@ fn Fn() {
 			assert!(
 				BlockedOutcome.starts_with(&format!(
 					"Failed to create target dir {}: ",
+
 					Blocker.display()
 				)),
+
 				"unexpected blocked-target copy error: {BlockedOutcome}"
 			);
 
@@ -143,13 +164,17 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn(
 					Wire,
+
 					&vec![
 						json!({ "scheme":"file", "fsPath":URISource.to_string_lossy() }),
+
 						json!({ "scheme":"file", "fsPath":URITarget.to_string_lossy() }),
 					]
 				)
 				.await,
+
 				Some(Ok(Value::Null)),
+
 				"{Wire} URI"
 			);
 

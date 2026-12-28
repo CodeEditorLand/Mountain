@@ -22,6 +22,7 @@
 /// One file entry recorded in a `.signature.manifest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+
 	/// Decoded archive path, for example `extension/package.json`.
 	pub Path:String,
 
@@ -35,6 +36,7 @@ pub struct Entry {
 /// Parsed `.signature.manifest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Recorded total VSIX file size in bytes.
 	pub PackageSize:u64,
 
@@ -50,6 +52,7 @@ pub struct Struct {
 const MAX_MANIFEST_BYTES:usize = 32 * 1024 * 1024;
 
 fn Invalid(Reason:String) -> InstallError::Enum {
+
 	InstallError::Enum::SignatureManifestInvalid(Reason)
 }
 
@@ -60,6 +63,7 @@ fn Digest_Hex(
 
 	What:&str,
 ) -> Result<String, InstallError::Enum> {
+
 	let Digests = Value.and_then(Value::as_object).ok_or_else(|| {
 		Invalid(format!("{What}: `digests` object is missing"))
 	})?;
@@ -75,6 +79,7 @@ fn Digest_Hex(
 	if Decoded.len() != 32 {
 		return Err(Invalid(format!(
 			"{What}: `digests.sha256` decodes to {} bytes, expected 32",
+
 			Decoded.len()
 		)));
 	}
@@ -92,6 +97,7 @@ fn Digest_Hex(
 /// non-base64 or non-UTF-8 entry key, a duplicate decoded path, or an empty
 /// entry map.
 pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
+
 	if Bytes.is_empty() {
 		return Err(Invalid(String::from(".signature.manifest is empty")));
 	}
@@ -99,6 +105,7 @@ pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
 	if Bytes.len() > MAX_MANIFEST_BYTES {
 		return Err(Invalid(format!(
 			".signature.manifest is {} bytes (limit {MAX_MANIFEST_BYTES})",
+
 			Bytes.len()
 		)));
 	}
@@ -183,6 +190,7 @@ pub fn Fn(Bytes:&[u8]) -> Result<Struct, InstallError::Enum> {
 use std::collections::BTreeSet;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::Value;
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;

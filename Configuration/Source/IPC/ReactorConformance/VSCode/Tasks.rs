@@ -42,6 +42,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Tasks` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::Tasks";
 
 	#[cfg(feature = "ReactorTasks")]
@@ -52,6 +53,7 @@ pub fn Fn() -> Suite {
 			ApplicationState::State::FeatureState::Runtime::Tasks::Struct as TasksState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Providers = "VSCode::Tasks::Providers";
@@ -64,10 +66,13 @@ pub fn Fn() -> Suite {
 			|Listed:&[Value], Handle:u32| -> Option<(u64, String)> {
 				Listed.iter().find_map(|Provider| {
 					if Provider.get("handle").and_then(Value::as_u64)
+
 						== Some(u64::from(Handle))
+
 					{
 						Some((
 							u64::from(Handle),
+
 							Provider
 								.get("type")
 								.and_then(Value::as_str)
@@ -88,8 +93,11 @@ pub fn Fn() -> Suite {
 		// resolved task definitions and no signature ids.
 		Checks.push(Verify(
 			"empty-registry-has-no-providers-or-executions",
+
 			Providers,
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -114,8 +122,11 @@ pub fn Fn() -> Suite {
 		// carries its type and is removed by handle on dispose).
 		Checks.push(Verify(
 			"registers-provider-handles-with-types",
+
 			Providers,
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -134,16 +145,19 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						ProviderEntry(&Listed, 2),
+
 						Some((2, "shell".to_string()))
 					);
 
 					assert_eq!(
 						ProviderEntry(&Listed, 5),
+
 						Some((5, "npm".to_string()))
 					);
 
 					assert_eq!(
 						ProviderEntry(&Listed, 9),
+
 						Some((9, "grunt".to_string()))
 					);
 
@@ -165,6 +179,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						ProviderEntry(&Listed, 2),
+
 						Some((2, "process".to_string()))
 					);
 
@@ -181,8 +196,11 @@ pub fn Fn() -> Suite {
 		// (disposing a registration unregisters its handle).
 		Checks.push(Verify(
 			"unregisters-only-target-handle",
+
 			Providers,
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -201,6 +219,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						ProviderEntry(&Listed, 2),
+
 						Some((2, "shell".to_string()))
 					);
 
@@ -233,8 +252,11 @@ pub fn Fn() -> Suite {
 		// ended without one) and a completion timestamp.
 		Checks.push(Verify(
 			"process-start-state-and-end-exit-code",
+
 			Executions,
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -242,6 +264,7 @@ pub fn Fn() -> Suite {
 					State
 						.Insert(
 							7,
+
 							json!({
 								"pid": 4242,
 								"state": "running",
@@ -289,6 +312,7 @@ pub fn Fn() -> Suite {
 					State
 						.Insert(
 							8,
+
 							json!({
 								"state": "running",
 								"taskId": "tsc: watch"
@@ -316,8 +340,11 @@ pub fn Fn() -> Suite {
 		// that id from `_taskExecutions` while other executions stay listed).
 		Checks.push(Verify(
 			"remove-drops-only-that-execution",
+
 			Executions,
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -325,6 +352,7 @@ pub fn Fn() -> Suite {
 					State
 						.Insert(
 							1,
+
 							json!({ "state": "running", "taskId": "one" }),
 						)
 						.await;
@@ -332,6 +360,7 @@ pub fn Fn() -> Suite {
 					State
 						.Insert(
 							2,
+
 							json!({ "state": "running", "taskId": "two" }),
 						)
 						.await;
@@ -342,6 +371,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get(2),
+
 						Some(json!({ "state": "running", "taskId": "two" }))
 					);
 
@@ -350,6 +380,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get(2),
+
 						Some(json!({ "state": "running", "taskId": "two" }))
 					);
 				});
@@ -364,8 +395,11 @@ pub fn Fn() -> Suite {
 		// resolving again replaces it, and an unknown run id has none.
 		Checks.push(Verify(
 			"resolved-task-definition-is-stored-per-run-id",
+
 			"VSCode::Tasks::Definitions",
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -409,8 +443,11 @@ pub fn Fn() -> Suite {
 		// lookup, while a different signature keeps its own id.
 		Checks.push(Verify(
 			"task-signature-resolves-minted-id",
+
 			"VSCode::Tasks::Signatures",
+
 			Family,
+
 			|| {
 				let State = TasksState::default();
 
@@ -427,6 +464,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.TaskIDForSignature("npm: build"),
+
 						Some(10)
 					);
 
@@ -442,6 +480,7 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.TaskIDForSignature("npm: build"),
+
 						Some(12)
 					);
 
@@ -457,11 +496,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Tasks",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::Tasks::Executions/feature-off",
+
 				"VSCode::Tasks::Executions",
+
 				Family,
+
 				"ReactorTasks not compiled: no task-execution reactor is available to exercise",
 			)],
 		)

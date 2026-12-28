@@ -4,6 +4,7 @@
 pub fn Fn<Set:crate::TileSet::Trait::Trait>(
 	mut Visit:impl FnMut(&'static Set::Row),
 ) {
+
 	for Row in Set::rows() {
 		Visit(Row);
 	}

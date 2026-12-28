@@ -2,6 +2,7 @@
 
 /// Maps a provider run status to the extHost `TestResultState` number.
 pub(crate) fn Fn(Status:&TestRunStatus::Enum) -> u64 {
+
 	match Status {
 		TestRunStatus::Enum::Queued => 1,
 
@@ -26,8 +27,11 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use crate::{

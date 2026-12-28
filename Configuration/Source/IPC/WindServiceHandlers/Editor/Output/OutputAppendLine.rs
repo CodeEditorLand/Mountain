@@ -25,13 +25,16 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ChannelName = ArgString(&Arguments, 0);
 
 	let Line = format!("{}\n", ArgString(&Arguments, 1));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
+
 		SkyEvent::Enum::OutputAppend.AsStr(),
+
 		OutputAppendDTO { channel:ChannelName, value:Line },
 	);
 

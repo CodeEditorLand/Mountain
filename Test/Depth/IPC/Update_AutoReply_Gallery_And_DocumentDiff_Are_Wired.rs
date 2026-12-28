@@ -2,15 +2,21 @@
 
 #[test]
 fn Fn() {
+
 	Contains_All(
 		&Read(
 			"Configuration/Source/IPC/WindServiceHandlers/Native/Terminal/TerminalRouter.rs",
 		),
+
 		"TerminalRouter.rs",
+
 		&[
 			"Local_PTY_Install_Auto_Reply",
+
 			"useCustomAnswer",
+
 			"UseCustomAnswer:UseCustom",
+
 			"A default answer never replaces a custom one",
 		],
 	);
@@ -19,13 +25,20 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Extensions/GalleryManifest",
 		),
+
 		"GalleryManifest.rs",
+
 		&[
 			"\"getReadme\"",
+
 			"\"getChangelog\"",
+
 			"\"getAsset\"",
+
 			"\"getAssetUri\"",
+
 			"unsafe asset path",
+
 			"resourceUrlTemplate",
 		],
 	);
@@ -34,17 +47,28 @@ fn Fn() {
 		&Read_Tree(
 			"Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices",
 		),
+
 		"MainThreadServices.rs",
+
 		&[
 			"\"computeDocumentDiff\"",
+
 			"\"changes\": Changes",
+
 			"\"identical\": Identical",
+
 			"\"moves\": []",
+
 			"\"quitEarly\": QuitEarly",
+
 			"\"innerChanges\": InnerChanges",
+
 			"\"modifiedRange\"",
+
 			"\"originalRange\"",
+
 			"DocumentDiffLcs::Fn",
+
 			"DocumentDiffCoarse::Fn",
 		],
 	);
@@ -53,6 +77,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use serde_json::json;
+
 use LibraryMountain::ApplicationState::{
 	DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	State::ConfigurationState::Struct as ConfigurationState,

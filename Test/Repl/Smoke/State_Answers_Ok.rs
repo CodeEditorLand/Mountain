@@ -11,6 +11,7 @@
 
 #[test]
 fn Fn() {
+
 	let Some(mut Repl) = Connect() else {
 		return;
 	};
@@ -21,6 +22,7 @@ fn Fn() {
 
 	assert!(
 		!Reply.contains('\n') && !Reply.contains('\r'),
+
 		"`state` reply must be one line, got {Reply:?}"
 	);
 
@@ -31,6 +33,7 @@ fn Fn() {
 
 		assert!(
 			Value.parse::<u64>().is_ok(),
+
 			"`state` `{Key}` must be numeric, got {Value:?} in {Reply:?}"
 		);
 	}
@@ -40,6 +43,7 @@ fn Fn() {
 			.and_then(|Each| Each.parse::<u32>().ok())
 			.unwrap_or(0)
 			> 0,
+
 		"`state` pid must be a positive process id: {Reply:?}"
 	);
 }

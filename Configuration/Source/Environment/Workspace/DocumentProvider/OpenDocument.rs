@@ -41,13 +41,17 @@ mod Test {
 
 		assert_ne!(
 			Channel,
+
 			SkyEvent::Enum::DocumentsOpen.AsStr(),
+
 			"an already-open document must not be re-announced as opened"
 		);
 
 		assert_eq!(
 			Channel,
+
 			SkyEvent::Enum::WindowShowTextDocument.AsStr(),
+
 			"an already-open document is focused"
 		);
 
@@ -74,8 +78,11 @@ use Common::{
 	IPC::{Provider::Trait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
+
 use url::Url;
 
 use crate::{

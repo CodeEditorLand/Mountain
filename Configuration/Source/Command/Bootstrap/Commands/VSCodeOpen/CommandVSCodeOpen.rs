@@ -40,6 +40,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 	Argument:Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
+
 	Box::pin(async move {
 		let URIRaw = if Argument.is_array() {
 			M!(Argument |> Key(0) |> Clone |> Null)
@@ -58,8 +59,11 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// position }`; `position` is the ext-host 0-based group column).
 		let (ViewColumn, PreserveFocus, Selection, Pinned):(
 			Option<i64>,
+
 			bool,
+
 			Option<Value>,
+
 			Option<bool>,
 		) = match &ColumnRaw {
 			Value::Number(Number) => (Number.as_i64(), false, None, None),
@@ -79,11 +83,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 								.and_then(VSCodeOpenViewColumnFromPosition::Fn)
 						},
 					),
+
 					PreserveFocus,
+
 					Object
 						.get("selection")
 						.cloned()
 						.filter(|Each| !Each.is_null()),
+
 					Object.get("pinned").and_then(Value::as_bool).or_else(
 						|| {
 							Object
@@ -118,9 +125,13 @@ pub(in crate::Command::Bootstrap) fn Fn(
 							Some(Scheme) if !Scheme.is_empty() => {
 								Hosted::URL::Build::Fn(
 									Scheme,
+
 									M!(Object |> Key("authority") |> Texted |> Or("")),
+
 									M!(Object |> Key("path") |> Texted |> Or("")),
+
 									M!(Object |> Key("query") |> Texted |> Or("")),
+
 									M!(Object |> Key("fragment") |> Texted |> Or("")),
 								)
 							},
@@ -162,6 +173,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 										match M!(Object
 											|> Key("path")
 											|> Texted)
+
 										{
 											Some(Path) => Path.to_string(),
 
@@ -232,10 +244,12 @@ pub(in crate::Command::Bootstrap) fn Fn(
 
 			match ApplicationHandle
 				.emit("sky://window/showTextDocument", Payload)
+
 			{
 				Err(Error) => {
 					dev_log!(
 						"commands",
+
 						"warn: [vscode.open] sky://window/showTextDocument \
 						 emit failed: {}",
 						Error
@@ -253,6 +267,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use super::{
@@ -260,6 +275,7 @@ use super::{
 	VSCodeOpenScheme,
 	VSCodeOpenViewColumnFromPosition,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

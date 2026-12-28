@@ -4,6 +4,7 @@
 /// checks and representations.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Find = |Name:&str| {
@@ -47,7 +48,9 @@ fn Fn() {
 
 	assert_eq!(
 		Links.len(),
+
 		4,
+
 		"the four realisations must not share one policy"
 	);
 }

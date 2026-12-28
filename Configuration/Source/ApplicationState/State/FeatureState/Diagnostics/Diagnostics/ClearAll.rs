@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
+
 	/// Clears all diagnostics.
 	pub fn ClearAll(&self) {
 		let mut Owners = Vec::new();
@@ -26,6 +27,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
+
 	/// Clears all diagnostics.
 	///
 	/// # Reactor mode
@@ -49,8 +51,9 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
 		State::FeatureState::Diagnostics::Diagnostics::Struct,
 	},
 	dev_log,
 };
+
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

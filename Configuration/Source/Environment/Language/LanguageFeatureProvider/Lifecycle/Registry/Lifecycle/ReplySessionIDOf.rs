@@ -2,6 +2,7 @@
 
 /// Extracts the session id carried by a provide reply.
 pub(crate) fn Fn(Kind:Kind, Reply:&Value) -> Option<u64> {
+
 	match Reply {
 		Value::Object(Object) => {
 			(match Kind {
@@ -48,9 +49,11 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::{
 	super::super::Types::Kind::Enum as Kind,
 	SessionIDOf::Fn as SessionIDOf,

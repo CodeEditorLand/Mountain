@@ -49,25 +49,33 @@
 /// - Module targets are compressed to their final segment
 /// - Long app-data paths are aliased to `$APP`
 pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
+
 	tauri_plugin_log::Builder::new()
+
 		// Configure output targets
 		.targets([
 			Target::new(TargetKind::Stdout),
+
 			Target::new(TargetKind::LogDir {
 				file_name:Some("Mountain.log".into()),
 			}),
+
 			Target::new(TargetKind::Webview),
 		])
+
 		// Configure file rotation and timezone
 		.timezone_strategy(TimezoneStrategy::UseLocal)
 		.rotation_strategy(RotationStrategy::KeepAll)
+
 		// Set base log level
 		.level(LogLevel)
+
 		// Cap very noisy dependencies at Info level
 		.level_for("hyper", LevelFilter::Info)
 		.level_for("mio", LevelFilter::Info)
 		.level_for("tao", LevelFilter::Info)
 		.level_for("tracing", LevelFilter::Info)
+
 		// `ignore` and `globset` (used by Mountain's extension scanner and
 		// file walking) emit a DEBUG line per `.gitignore` opened, per glob
 		// compiled and per file whitelisted/ignored, drowning out extension
@@ -77,11 +85,13 @@ pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 		.level_for("ignore::walk", LevelFilter::Warn)
 		.level_for("ignore::gitignore", LevelFilter::Warn)
 		.level_for("globset", LevelFilter::Warn)
+
 		// `keyring` (used by Mountain's secret-storage path) emits a 3-line
 		// DEBUG block per `get_password` call - "creating entry", "created
 		// entry", "get password from entry" - per refresh tick. Cap to Warn
 		// alongside the other dependency mutes.
 		.level_for("keyring", LevelFilter::Warn)
+
 		// Tauri's asset manager logs every fallback probe (`asset.html`,
 		// `asset/index.html`, etc.) at DEBUG and then a single ERROR when the
 		// asset is not in the bundled resources. Missing sourcemap and module
@@ -91,12 +101,16 @@ pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 		.level_for("tauri::manager::asset", LevelFilter::Warn)
 		.level_for("tauri::webview", LevelFilter::Info)
 		.level_for("wry", LevelFilter::Info)
+
 		// Filter out extremely noisy targets
 		.filter(|Metadata| {
 			!Metadata.target().starts_with("polling")
+
 				&& !Metadata.target().starts_with("tokio_reactor")
+
 				&& !Metadata.target().starts_with("want")
 		})
+
 		// Format logs with category-like structure: [LEVEL] [TARGET] message
 		.format(|out, message, record| {
 			if DevLog::IsShort::Fn() {
@@ -104,15 +118,21 @@ pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 
 				out.finish(format_args!(
 					"[{:<5}] [{}] {}",
+
 					record.level(),
+
 					ShortTarget,
+
 					DevLog::Path::AliasPath::Fn(&format!("{}", message))
 				))
 			} else {
 				out.finish(format_args!(
 					"[{:<5}] [{}] {}",
+
 					record.level(),
+
 					record.target(),
+
 					message
 				))
 			}
@@ -121,7 +141,9 @@ pub fn Fn<R:tauri::Runtime>(LogLevel:LevelFilter) -> TauriPlugin<R> {
 }
 
 use log::LevelFilter;
+
 use tauri::plugin::TauriPlugin;
+
 use tauri_plugin_log::{
 	RotationStrategy,
 	Target,
@@ -130,4 +152,5 @@ use tauri_plugin_log::{
 };
 
 use crate::IPC::DevLog;
+
 use super::CompressTarget;

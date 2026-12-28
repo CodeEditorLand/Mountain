@@ -13,6 +13,7 @@
 // provider.
 #[async_trait]
 impl Terminal::Provider::Trait for MountainEnvironment {
+
 	/// Creates a new terminal instance, spawns a PTY, and manages its I/O.
 	async fn CreateTerminal(
 		&self,
@@ -48,6 +49,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				.get("executable")
 				.and_then(Value::as_str)
 				.filter(|Text| !Text.is_empty())
+
 			{
 				if let Some(Object) = StateOptions.as_object_mut() {
 					Object.insert("shellPath".to_string(), json!(Executable));
@@ -85,12 +87,16 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		}
 
 		if StateOptions.get("shellPath").is_none()
+
 			&& StateOptions.get("shellArgs").is_none()
+
 			&& !DefaultProfile.Args.is_empty()
+
 		{
 			if let Some(Object) = StateOptions.as_object_mut() {
 				Object.insert(
 					"shellArgs".to_string(),
+
 					json!(DefaultProfile.Args),
 				);
 			}
@@ -123,8 +129,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				dev_log!(
 					"terminal",
+
 					"[TerminalProvider] Reusing terminal ID {} for ext host terminal {}",
+
 					ExistingID,
+
 					ExtHostID
 				);
 
@@ -149,6 +158,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			let _ = ExtensionTerminalMap().insert(
 				ExtensionID,
+
 				ExtensionTerminal {
 					ExtHostTerminalID:ExtHostTerminalID.clone(),
 				},
@@ -162,20 +172,29 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			AnnounceDefaultProfile(
 				self,
+
 				&DefaultProfile,
+
 				&AutomationProfile,
+
 				false,
 			)
 			.await;
 
 			SendCocoonNotification(
 				&IPCProvider,
+
 				"$acceptTerminalOpened",
+
 				OpenedPayloadOf(
 					ExtensionID,
+
 					&Name,
+
 					Some(-1),
+
 					ExtHostTerminalID.as_deref(),
+
 					&OptionsValue,
 				),
 			)
@@ -204,15 +223,19 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 				match LogSkyEmit(
 					&CreateAppHandle,
+
 					SkyEvent::Enum::TerminalCreate.AsStr(),
+
 					CreatePayload,
 				) {
 					Err(Error) => {
 						dev_log!(
 							"terminal",
+
 							"warn: [TerminalProvider] sky://terminal/create emit \
 							 failed for extension terminal ID {}: {}",
 							CreateTermID,
+
 							Error
 						);
 					},
@@ -223,8 +246,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 			dev_log!(
 				"terminal",
+
 				"[TerminalProvider] extension terminal created ID: {}, Name: '{}'",
+
 				ExtensionID,
+
 				Name
 			);
 
@@ -241,15 +267,21 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"terminal",
+
 			"[TerminalProvider] Creating terminal ID: {}, Name: '{}'",
+
 			TerminalIdentifier,
+
 			Name
 		);
 
 		let mut TerminalState = TerminalStateDTO::Create(
 			TerminalIdentifier,
+
 			Name.clone(),
+
 			&StateOptions,
+
 			DefaultShell.clone(),
 		)
 		.map_err(|e| {
@@ -304,6 +336,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			} else {
 				super::super::super::super::Terminal::Computation::Compute::Fn(
 					&self.ApplicationHandle,
+
 					&TerminalState.ShellPath,
 				)
 			};
@@ -321,7 +354,9 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// reports.
 		let ShellIntegrationNonce = format!(
 			"{:016x}{:016x}",
+
 			rand::random::<u64>(),
+
 			rand::random::<u64>()
 		);
 
@@ -334,14 +369,19 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 		// launch overrides, in that order.
 		let Merged = Common::Terminal::Environment::Merge(
 			Common::Terminal::Platform::Current(),
+
 			std::env::vars(),
+
 			|Environment| {
 				super::super::super::super::TerminalEnvironmentCollection::Apply::ApplyToEnvironment::Fn(
 					Environment,
 				);
 			},
+
 			&IntegrationEnvironment,
+
 			&ShellIntegrationNonce,
+
 			TerminalState.EnvironmentVariables.as_ref(),
 		);
 
@@ -399,6 +439,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::IPCError {
 					Description:format!(
 						"Failed to spawn shell process: {}",
+
 						Error
 					),
 				}
@@ -435,9 +476,11 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 					Err(Error) => {
 						dev_log!(
 							"terminal",
+
 							"error: [TerminalProvider] PTY write failed for \
 							 ID {}: {}",
 							TerminalIdentifier,
+
 							Error
 						);
 
@@ -454,6 +497,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 				Error_Common::Enum::FileSystemIO {
 					Description:format!(
 						"Failed to clone PTY reader: {}",
+
 						Error
 					),
 
@@ -478,6 +522,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 			self.ApplicationState.Feature.Terminals.with_active_mut(|Map| {
 				Map.insert(
 					TerminalIdentifier,
+
 					Arc::new(Mutex::new(TerminalState.clone())),
 				)
 			});
@@ -508,20 +553,29 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		AnnounceDefaultProfile(
 			self,
+
 			&DefaultProfile,
+
 			&AutomationProfile,
+
 			false,
 		)
 		.await;
 
 		SendCocoonNotification(
 			&IPCProvider,
+
 			"$acceptTerminalOpened",
+
 			OpenedPayloadOf(
 				TerminalIdentifier,
+
 				&Name,
+
 				TerminalState.OSProcessIdentifier.map(|PID| i64::from(PID)),
+
 				ExtHostTerminalID.as_deref(),
+
 				&OptionsValue,
 			),
 		)
@@ -551,6 +605,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 						if ChunkSender
 							.blocking_send(Buffer[..count].to_vec())
 							.is_err()
+
 						{
 							break;
 						}

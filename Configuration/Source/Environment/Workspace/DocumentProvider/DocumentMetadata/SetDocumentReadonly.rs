@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::SetDocumentReadonly: leaf
 
 impl crate::Environment::MountainEnvironment::MountainEnvironment {
+
 	/// Updates the read-only flag of the open document at `URI` and notifies
 	/// Cocoon via `$acceptReadonlyStateChanged`.
 	///
@@ -19,6 +20,7 @@ impl crate::Environment::MountainEnvironment::MountainEnvironment {
 }
 
 use Common::{Document, Document::Provider::Trait as _};
+
 use async_trait::async_trait;
 
 use super::super::Metadata;

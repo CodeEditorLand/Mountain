@@ -14,6 +14,7 @@
 /// Reads `(logger, visible)` from `setVisibility` arguments, stores it, and
 /// returns it; logs a warning and returns `None` without a logger name.
 pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
+
 	let First = Arguments.first()?;
 
 	let Some(Name) =
@@ -25,9 +26,11 @@ pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 					.filter(|Path| !Path.is_empty())
 					.map(String::from)
 			})
+
 	else {
 		dev_log!(
 			"vscode-log",
+
 			"warn: [LoggerRegistry] setVisibility without a logger name"
 		);
 
@@ -44,4 +47,5 @@ pub fn Fn(Arguments:&[Value]) -> Option<(String, bool)> {
 use serde_json::Value;
 
 use super::SetVisibility;
+
 use crate::dev_log;

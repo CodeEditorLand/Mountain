@@ -2,6 +2,7 @@
 
 /// Returns the extension-pseudoterminal registry.
 pub(crate) fn Fn() -> &'static BBTreeMap<u64, ExtensionTerminal> {
+
 	ExtensionTerminals.get_or_init(BBTreeMap::new)
 }
 
@@ -11,6 +12,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	Environment::Requires::Trait as _,
 	Error::Common as Error_Common,
@@ -20,8 +22,11 @@ use Common::{
 	Terminal,
 	Terminal::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use parking_lot::Mutex;
+
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -29,8 +34,11 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -41,6 +49,7 @@ use super::{
 	ExtensionTerminal::Struct as ExtensionTerminal,
 	ExtensionTerminals::Const as ExtensionTerminals,
 };
+
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::Struct as ProviderRegistrationDTO,

@@ -5,6 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
 	Value:&Value,
 ) -> Position::Struct {
+
 	let Line = Value
 		.get("line")
 		.or_else(|| Value.get("lineNumber"))
@@ -18,8 +19,11 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 		.unwrap_or(0);
 
 	let (LineNumber, Column) = match Value.get("line").is_none()
+
 		&& Value.get("character").is_none()
+
 		&& (Value.get("lineNumber").is_some() || Value.get("column").is_some())
+
 	{
 		true => {
 			(Line.saturating_sub(1) as u32, Character.saturating_sub(1) as u32)
@@ -40,8 +44,11 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use serde::Serialize;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{

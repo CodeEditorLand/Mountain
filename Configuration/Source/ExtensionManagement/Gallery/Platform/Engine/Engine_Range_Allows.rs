@@ -5,5 +5,6 @@
 /// and the `<1.0.0` compatibility rule). No product date is supplied, so a
 /// range's `notBefore` suffix is not enforced.
 pub fn Fn(Range:&str, ProductVersion:&str) -> bool {
+
 	Hosted::ExtensionCompatibility::Engine_Range_Allows(Range, ProductVersion)
 }

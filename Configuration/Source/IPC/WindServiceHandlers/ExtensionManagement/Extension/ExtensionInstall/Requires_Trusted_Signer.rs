@@ -8,6 +8,7 @@
 /// `requireTrusted` selects `Verify_Signature_Archive::Require_Trusted::Fn`,
 /// which refuses an integrity-only result with `SignatureUntrusted`.
 pub(super) fn Fn(Args:&[Value]) -> bool {
+
 	for Arg in Args.iter().take(2) {
 		let Some(Fields) = Arg.as_object() else {
 			continue;

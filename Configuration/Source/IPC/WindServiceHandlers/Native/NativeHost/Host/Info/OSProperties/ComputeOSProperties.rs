@@ -3,6 +3,7 @@
 /// Computes the Electron-shaped OS properties from platform commands and
 /// sysinfo.
 pub(super) fn Fn() -> Value {
+
 	let OSType = match std::env::consts::OS {
 		"macos" => "Darwin",
 

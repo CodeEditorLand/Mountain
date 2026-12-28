@@ -1,6 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::From_Args: From_Args
 
 impl Struct {
+
 	/// Reads the options from every object argument in order, later objects
 	/// overriding earlier ones.
 	pub fn From_Args(Arguments:&[Value]) -> Self {

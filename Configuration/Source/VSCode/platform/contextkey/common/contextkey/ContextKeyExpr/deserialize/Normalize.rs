@@ -31,14 +31,20 @@
 
 /// Recursively normalizes an expression.
 pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
+
 	match Expression {
 		WhenExpression::True
 		| WhenExpression::False
 		| WhenExpression::Defined(_)
+
 		| WhenExpression::Equals(..)
+
 		| WhenExpression::NotEquals(..)
+
 		| WhenExpression::Matches(..)
+
 		| WhenExpression::Compare(..)
+
 		| WhenExpression::In(..) => Expression,
 
 		WhenExpression::Not(Inner) => {
@@ -55,6 +61,7 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 
 					Eliminated
 				},
+
 				true,
 			)
 		},
@@ -67,6 +74,7 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 
 					Eliminated
 				},
+
 				true,
 			)
 		},
@@ -79,6 +87,7 @@ pub(crate) fn NormalizeAnd(
 
 	ExtraRedundantCheck:bool,
 ) -> WhenExpression {
+
 	let mut Expr:Vec<WhenExpression> = Vec::new();
 
 	let mut HasTrue = false;
@@ -125,6 +134,7 @@ pub(crate) fn NormalizeAnd(
 		let OrIndex = match Expr
 			.iter()
 			.rposition(|Each| matches!(Each, WhenExpression::Or(_)))
+
 		{
 			Some(Index) => Index,
 
@@ -152,6 +162,7 @@ pub(crate) fn NormalizeAnd(
 					.map(|Element| {
 						NormalizeAnd(
 							vec![Element, SecondToLast.clone()],
+
 							ExtraRedundantCheck,
 						)
 					})
@@ -159,6 +170,7 @@ pub(crate) fn NormalizeAnd(
 
 				Eliminated
 			},
+
 			Expr.is_empty(),
 		);
 
@@ -219,6 +231,7 @@ pub(crate) fn NormalizeOr(
 
 	ExtraRedundantCheck:bool,
 ) -> WhenExpression {
+
 	let mut Expr:Vec<WhenExpression> = Vec::new();
 
 	let mut HasFalse = false;
@@ -280,6 +293,7 @@ pub(crate) fn NormalizeOr(
 
 /// Removes adjacent duplicate terms from a sorted list.
 fn Dedup(Expr:Vec<WhenExpression>) -> Vec<WhenExpression> {
+
 	let mut Deduped:Vec<WhenExpression> = Vec::with_capacity(Expr.len());
 
 	for Each in Expr {

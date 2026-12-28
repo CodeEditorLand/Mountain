@@ -51,54 +51,100 @@ pub(crate) fn Fn(
 
 	ScanPaths:&[PathBuf],
 ) -> HashMap<String, String> {
+
 	// Exact-name environment variables forwarded to Cocoon besides prefix
 	// matches.
 	const LandEnvironmentAllowList:&[&str] = &[
 		"Authorize",
+
 		"Beam",
+
 		"Report",
+
 		"Brand",
+
 		"Replay",
+
 		"Ask",
+
 		"Throttle",
+
 		"Buffer",
+
 		"Batch",
+
 		"Cap",
+
 		"Capture",
+
 		"Pipe",
+
 		"Emit",
+
 		"Pick",
+
 		"Require",
+
 		"Lodge",
+
 		"Extend",
+
 		"Probe",
+
 		"Ship",
+
 		"Wire",
+
 		"Install",
+
 		"Mute",
+
 		"Skip",
+
 		"Spawn",
+
 		"Render",
+
 		"Walk",
+
 		Variable_Trace::Const,
+
 		Variable_Record::Const,
+
 		"Profile",
+
 		"Diagnose",
+
 		"Resolve",
+
 		"Open",
+
 		"Warn",
+
 		"Catch",
+
 		"Source",
+
 		"Track",
+
 		"Defer",
+
 		"Boot",
+
 		"Pack",
+
 		"DebugServer",
+
 		"DebugServerPortMountain",
+
 		"DebugServerPortCocoon",
+
 		"VSCODE_NLS_CONFIG",
+
 		"VSLANG",
+
 		"LC_ALL",
+
 		"LANG",
 	];
 
@@ -116,6 +162,7 @@ pub(crate) fn Fn(
 	// session identity even before the extension-host handshake lands.
 	Environment.insert(
 		"CocoonSessionID".into(),
+
 		crate::ProcessManagement::InitializationData::Identity::SessionID::Fn()
 			.to_string(),
 	);
@@ -158,8 +205,10 @@ pub(crate) fn Fn(
 	if let Ok(Descriptor) =
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::EnvironmentDescriptor::Resolve::Fn(
 			ApplicationHandle,
+
 			ScanPaths,
 		)
+
 	{
 		if let Ok(Serialized) = serde_json::to_string(&Descriptor) {
 			Environment.insert("LAND_ENVIRONMENT_DESCRIPTOR".into(), Serialized);
@@ -173,17 +222,20 @@ pub(crate) fn Fn(
 	if let Some(Out) = ResolveRestOut(ApplicationHandle) {
 		Environment.insert(
 			"LAND_VSCODE_OUT".into(),
+
 			Out.to_string_lossy().into_owned(),
 		);
 	}
 
 	Environment.insert(
 		"MOUNTAIN_GRPC_PORT".into(),
+
 		super::super::Contract::MountaingRPCPort::Const.to_string(),
 	);
 
 	Environment.insert(
 		"COCOON_GRPC_PORT".into(),
+
 		super::super::Contract::CocoongRPCPort::Const.to_string(),
 	);
 
@@ -191,6 +243,7 @@ pub(crate) fn Fn(
 	// SessionToken so sidecar clients can authenticate to the Vine server.
 	Environment.insert(
 		Vine::Security::Env::AuthTokenEnv::Const.into(),
+
 		Vine::Security::Token::SessionToken::Fn().to_string(),
 	);
 
@@ -226,6 +279,7 @@ pub(crate) fn Fn(
 			&[Hosted::Authorization::Requirement::ProfileCapabilityEnabled(
 				"WebSocket",
 			)],
+
 			&Policy,
 		) {
 			super::super::WebSocket::InitializeWsConfig::Fn();
@@ -237,6 +291,7 @@ pub(crate) fn Fn(
 
 				Environment.insert(
 					"COCOON_WS_SECRET".into(),
+
 					super::super::WebSocket::WSSecretHex::Fn(),
 				);
 			}
@@ -263,18 +318,31 @@ pub(crate) fn Fn(
 	#[cfg(windows)]
 	for Key in [
 		"SystemRoot",
+
 		"WINDIR",
+
 		"USERPROFILE",
+
 		"APPDATA",
+
 		"LOCALAPPDATA",
+
 		"TEMP",
+
 		"TMP",
+
 		"COMSPEC",
+
 		"PATHEXT",
+
 		"PROGRAMFILES",
+
 		"PROGRAMFILES(X86)",
+
 		"PROGRAMDATA",
+
 		"HOMEDRIVE",
+
 		"HOMEPATH",
 	] {
 		if let Ok(Value) = std::env::var(Key) {
@@ -294,9 +362,13 @@ pub(crate) fn Fn(
 
 	for (Key, Value) in std::env::vars() {
 		if Key.starts_with("Product")
+
 			|| Key.starts_with("Tier")
+
 			|| Key.starts_with("Network")
+
 			|| LandEnvironmentAllowList.contains(&Key.as_str())
+
 		{
 			Environment.insert(Key, Value);
 		}
@@ -324,6 +396,7 @@ pub(crate) fn Fn(
 	// the extension host spawns.
 	let CompileCacheDisabled = matches!(
 		std::env::var("LAND_COCOON_COMPILE_CACHE").as_deref(),
+
 		Ok("0") | Ok("false")
 	);
 
@@ -332,6 +405,7 @@ pub(crate) fn Fn(
 			if std::fs::create_dir_all(&CacheDirectory).is_ok() {
 				Environment.insert(
 					"NODE_COMPILE_CACHE".into(),
+
 					CacheDirectory.to_string_lossy().into_owned(),
 				);
 			}
@@ -348,6 +422,7 @@ use std::collections::HashMap;
 /// `Static/Application`, executable-relative and cwd-relative packaged/dev
 /// layouts.
 fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
+
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	if let Ok(Explicit) = std::env::var("LAND_VSCODE_OUT") {
@@ -358,6 +433,7 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 
 	if let Ok(Resource) = ApplicationHandle.path().resolve(
 		crate::ResourcePath::Frontend::Static_Application,
+
 		BaseDirectory::Resource,
 	) {
 		Candidates.push(Resource);
@@ -426,6 +502,7 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 /// beside the other per-user Tauri caches (`app_cache_dir`, falling back to
 /// `app_data_dir`) so clearing the app cache clears it too.
 fn CompileCacheDirectory(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
+
 	if let Ok(Explicit) = std::env::var("COCOON_COMPILE_CACHE") {
 		if !Explicit.is_empty() {
 			return Some(PathBuf::from(Explicit));
@@ -452,6 +529,7 @@ fn CompileCacheDirectory(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 /// loader misparses `\\?\` entry paths as a drive root and fails with
 /// `EISDIR: lstat 'D:'`; the Cocoon child must receive ordinary paths.
 pub(crate) fn NativePath(Path:PathBuf) -> PathBuf {
+
 	let Raw = Path.to_string_lossy().into_owned();
 
 	if let Some(Rest) = Raw.strip_prefix("\\\\?\\UNC\\") {
@@ -466,4 +544,5 @@ pub(crate) fn NativePath(Path:PathBuf) -> PathBuf {
 use std::path::PathBuf;
 
 use Common::Probe::Diagnostics::Trace::{Variable_Record, Variable_Trace};
+
 use tauri::{AppHandle, Manager, path::BaseDirectory};

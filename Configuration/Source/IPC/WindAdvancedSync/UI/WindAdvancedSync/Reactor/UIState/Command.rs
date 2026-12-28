@@ -6,6 +6,7 @@ use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::Struct as UIStateS
 
 /// Typed commands accepted by the UI-state reactor.
 pub enum Command {
+
 	/// Replaces the actor-owned UI state with `state` and publishes a new
 	/// immutable snapshot.
 	UpdateUIState {

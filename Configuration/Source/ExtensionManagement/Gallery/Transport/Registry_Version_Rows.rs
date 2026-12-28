@@ -22,6 +22,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> Option<Value> {
+
 	const Page_Size:usize = 100;
 
 	// 40 pages cover 4000 versions, well above any registry extension today.
@@ -45,6 +46,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"extensions",
+
 						"gallery: version history request failed for \
 						 {Publisher}.{Name}: {Error}"
 					);
@@ -56,6 +58,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			if !Response.status().is_success() {
 				dev_log!(
 					"extensions",
+
 					"gallery: version history for {Publisher}.{Name} \
 					 answered {}",
 					Response.status()
@@ -93,6 +96,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				}
 
 				let Some(Version) = Row.get("version").and_then(Value::as_str)
+
 				else {
 					continue;
 				};
@@ -105,6 +109,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.is_empty()
+
 				{
 					continue;
 				}
@@ -116,9 +121,11 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				if Candidates
 					.iter()
 					.any(|Candidate| Candidate_Accepted::Fn(Candidate, Options))
+
 				{
 					dev_log!(
 						"extensions",
+
 						"gallery: version history picked {Publisher}.{Name} \
 						 v{Version} for platform {Platform}"
 					);
@@ -129,6 +136,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 			let Total =
 				Body.get("totalSize").and_then(Value::as_u64).unwrap_or(0)
+
 					as usize;
 
 			Offset += Rows.len();
@@ -155,8 +163,10 @@ fn Page_URL(
 
 	Page_Size:usize,
 ) -> Option<String> {
+
 	let mut Url = url::Url::parse(&format!(
 		"{}/-/query",
+
 		Common::Probe::Gallery::Service()
 	))
 	.ok()?;

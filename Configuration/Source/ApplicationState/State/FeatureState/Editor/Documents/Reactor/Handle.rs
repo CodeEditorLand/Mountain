@@ -10,10 +10,13 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, DocumentReactor::DocumentReactor};
+
 use crate::ApplicationState::DTO::Document::DocumentStateDTO::Struct as DocumentStateDTO;
 
 /// Bounded capacity of the document actor's command mailbox.
@@ -27,6 +30,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<BBTreeMap<...>>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the open-document map.
 	Snapshot:Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
 
@@ -41,6 +45,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty document map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -76,6 +81,7 @@ impl Handle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
+
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
@@ -88,6 +94,7 @@ impl Handle {
 	pub fn contains_key<Q>(&self, key:&Q) -> bool
 	where
 		String: Borrow<Q>,
+
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
@@ -106,6 +113,7 @@ impl Handle {
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
+
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
@@ -138,9 +146,11 @@ impl Handle {
 			.send(Command::Remove { uri:uri.to_owned(), reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"model",
+
 				"warn: [DocumentState] Document reactor is not accepting \
 				 commands; remove skipped"
 			);
@@ -163,6 +173,7 @@ impl Handle {
 		if Actor.send(Command::Clear { reply:Reply }).await.is_err() {
 			dev_log!(
 				"model",
+
 				"warn: [DocumentState] Document reactor is not accepting \
 				 commands; clear skipped"
 			);
@@ -213,7 +224,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						DocumentReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 
@@ -234,9 +247,11 @@ impl Handle {
 			.send(Command::AddOrUpdate { uri, document, reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"model",
+
 				"warn: [DocumentState] Document reactor is not accepting \
 				 commands; add/update skipped"
 			);

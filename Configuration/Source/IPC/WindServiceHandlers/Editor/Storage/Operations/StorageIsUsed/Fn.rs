@@ -10,6 +10,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let Requested = Arguments
 		.first()
 		.and_then(|Argument| Argument.get("payload"))
@@ -32,6 +33,7 @@ pub async fn Fn(
 					.parent()
 					.map(|Parent| Parent.to_path_buf())
 			}),
+
 			({
 				RunTime
 					.Environment
@@ -57,4 +59,5 @@ use std::{path::Path, sync::Arc};
 use serde_json::{Value, json};
 
 use super::{Contains::Fn as Contains, Normalize::Fn as Normalize};
+
 use crate::RunTime::ApplicationRunTime::Struct as ApplicationRunTime;

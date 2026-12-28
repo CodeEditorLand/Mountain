@@ -2,6 +2,7 @@
 
 /// The generated dispatch table node.
 pub fn Fn() -> Node {
+
 	Node::Binding(
 		crate::Wiring::Constants::Graph::Dispatch_Table::Const.to_string(),
 	)

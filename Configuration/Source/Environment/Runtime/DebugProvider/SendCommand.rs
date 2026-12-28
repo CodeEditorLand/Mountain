@@ -40,12 +40,16 @@ pub(crate) async fn Fn(
 
 	Arguments:Value,
 ) -> Result<Value, Error_Common::Enum> {
+
 	dev_log!(
 		"exthost",
+
 		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
 		 {:?})",
 		SessionID,
+
 		Command,
+
 		Arguments
 	);
 
@@ -131,6 +135,7 @@ pub(crate) async fn Fn(
 					// response; a timeout falls back to the transport ack.
 					match tokio::time::timeout(
 						std::time::Duration::from_millis(15000),
+
 						Receiver,
 					)
 					.await
@@ -175,11 +180,13 @@ pub(crate) async fn Fn(
 		.Feature
 		.Debug
 		.GetDebugAdapterHandle(&SessionID)
+
 	{
 		let IPCProvider:Arc<dyn IPC::Provider::Trait> = Environment.Require();
 
 		let SendMethod = format!(
 			"{}$sendDAMessage",
+
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
@@ -192,7 +199,9 @@ pub(crate) async fn Fn(
 		match IPCProvider
 			.SendNotificationToSideCar(
 				TargetSidecar.clone(),
+
 				SendMethod,
+
 				json!([AdapterHandle, DAPRequest.clone()]),
 			)
 			.await
@@ -200,6 +209,7 @@ pub(crate) async fn Fn(
 			Ok(_) => {
 				match tokio::time::timeout(
 					std::time::Duration::from_millis(15000),
+
 					Receiver,
 				)
 				.await
@@ -232,9 +242,11 @@ pub(crate) async fn Fn(
 
 				dev_log!(
 					"exthost",
+
 					"warn: [DebugProvider] $sendDAMessage failed for \
 					 session {}: {:?}",
 					SessionID,
+
 					Error
 				);
 
@@ -249,6 +261,7 @@ pub(crate) async fn Fn(
 	// `RegisterDebugSession` has landed).
 	let SendDAPMethod = format!(
 		"{}$sendDAPRequest",
+
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
@@ -256,8 +269,11 @@ pub(crate) async fn Fn(
 
 	match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 		&IPCProvider,
+
 		&TargetSidecar,
+
 		&SendDAPMethod,
+
 		json!([{
 			"handle": Environment
 				.ApplicationState
@@ -267,6 +283,7 @@ pub(crate) async fn Fn(
 			"request": DAPRequest,
 			"sessionId": SessionID,
 		}]),
+
 		15000,
 	)
 	.await
@@ -276,9 +293,11 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"exthost",
+
 				"warn: [DebugProvider] reverse-RPC SendCommand failed for \
 				 session {}: {:?}",
 				SessionID,
+
 				Error
 			);
 
@@ -295,6 +314,7 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

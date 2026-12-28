@@ -18,6 +18,7 @@
 
 /// Returns the bare MIME type for a file path by suffix.
 pub(crate) fn Fn(Path:&str) -> &'static str {
+
 	crate::Binary::Build::Builder::Scheme::Handlers::AssetTable::MIME_For_Path(
 		Path,
 	)

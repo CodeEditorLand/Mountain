@@ -4,6 +4,7 @@
 /// including `compatible`, while a top-level value still wins.
 #[test]
 fn reads_envelope_options() {
+
 	let Options = Query_Options::Struct::From_Args(&[json!({
 		"properties": {
 			"compatible": true,

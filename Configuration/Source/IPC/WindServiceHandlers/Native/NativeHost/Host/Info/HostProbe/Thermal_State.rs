@@ -23,6 +23,7 @@
 
 /// Maps a macOS `CPU_Speed_Limit` percentage to a thermal state.
 pub(super) fn From_CPU_Speed_Limit(Limit:u32) -> &'static str {
+
 	match Limit {
 		100 => "nominal",
 
@@ -34,11 +35,13 @@ pub(super) fn From_CPU_Speed_Limit(Limit:u32) -> &'static str {
 
 /// Maps the Windows battery-saver flag to a thermal state.
 pub(super) fn From_Battery_Saver(Saver:bool) -> &'static str {
+
 	if Saver { "fair" } else { "nominal" }
 }
 
 /// Maps a Linux thermal-zone temperature in millidegrees Celsius to a state.
 pub(super) fn From_Temperature_Millidegrees(Temperature:i64) -> &'static str {
+
 	if Temperature >= 95_000 {
 		"critical"
 	} else if Temperature >= 85_000 {
@@ -52,11 +55,13 @@ pub(super) fn From_Temperature_Millidegrees(Temperature:i64) -> &'static str {
 
 /// `nativeHost:getCurrentThermalState`.
 pub fn Fn() -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		match crate::ProcessManagement::HiddenCommand::Std("pmset")
 			.args(["-g", "therm"])
 			.output()
+
 		{
 			Ok(Output) => {
 				Ok(json!(From_CPU_Speed_Limit(

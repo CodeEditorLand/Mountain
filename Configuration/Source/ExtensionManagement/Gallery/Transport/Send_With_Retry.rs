@@ -8,6 +8,7 @@
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	Url:&str,
 ) -> Result<reqwest::Response, String> {
+
 	const Attempts:usize = 3;
 
 	let Client = Client::Fn()?;
@@ -20,6 +21,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				let Status = Response.status();
 
 				let Retryable = matches!(Status.as_u16(), 408 | 425 | 429)
+
 					|| Status.is_server_error();
 
 				if !Retryable || Attempt + 1 >= Attempts {

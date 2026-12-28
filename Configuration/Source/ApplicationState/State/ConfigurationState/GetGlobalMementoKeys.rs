@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalMementoKeys: GetGlobalMementoKeys
 
 impl Struct {
+
 	/// Returns every key present in global memento storage, ascending,
 	/// regardless of storage target metadata.
 	pub fn GetGlobalMementoKeys(&self) -> Vec<String> {

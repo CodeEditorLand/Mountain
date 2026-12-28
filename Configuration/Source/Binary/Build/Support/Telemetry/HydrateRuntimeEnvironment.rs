@@ -18,13 +18,16 @@
 /// Hydrates unset telemetry environment variables from baked constants in
 /// debug builds.
 pub fn Fn() {
+
 	if !cfg!(debug_assertions) {
 		return;
 	}
 
 	for (Key, Value) in [
 		("Pipe", Constants::Endpoint::Const),
+
 		("Emit", Constants::OTLP::Const),
+
 		("Capture", Constants::Capture::Const),
 	] {
 		if Value.is_empty() {
@@ -46,10 +49,13 @@ pub fn Fn() {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Telemetry] Hydrated runtime env from baked Constants (Pipe={}, \
 		 Capture={}, Emit={})",
 		Constants::Endpoint::Const,
+
 		Constants::Capture::Const,
+
 		Constants::OTLP::Const,
 	);
 }

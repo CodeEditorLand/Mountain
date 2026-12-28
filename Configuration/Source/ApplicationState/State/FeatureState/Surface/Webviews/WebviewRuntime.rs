@@ -3,6 +3,7 @@
 /// Per-panel runtime state that is not part of the serialisable panel DTO.
 #[derive(Clone, Default)]
 pub struct Struct {
+
 	/// Panel handle this runtime entry belongs to.
 	pub Handle:String,
 
@@ -28,6 +29,7 @@ pub struct Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::GetEditSessionIdentifier: leaf
 
 impl MountainEnvironment {
+
 	/// Sends `ExtHostWorkspace$getEditSessionIdentifier(workspaceFolder,
 	/// token)` to the identity provider sidecar registered for the folder
 	/// scheme, records the reply and stores the identity per folder URI.
@@ -20,16 +21,23 @@ impl MountainEnvironment {
 
 		SetProviderState(
 			&State.EditSessionIdentityProviders,
+
 			Scheme,
+
 			"requested",
+
 			"lastRequest",
+
 			Request.clone(),
 		);
 
 		match crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
+
 			"ExtHostWorkspace$getEditSessionIdentifier".to_string(),
+
 			Request,
+
 			EditSessionIdentityRequestTimeoutMilliseconds,
 		)
 		.await
@@ -48,21 +56,25 @@ impl MountainEnvironment {
 
 				let _ = crate::MainThreadWrite!(
 					State.EditSessionIdentityProviders,
+
 					UpdateEntry(Scheme, move |Entry| {
 						Entry.insert("state".to_string(), json!("replied"));
 
 						Entry.insert(
 							"lastIdentity".to_string(),
+
 							IdentityValue.clone(),
 						);
 
 						match Entry
 							.get_mut("identities")
 							.and_then(Value::as_object_mut)
+
 						{
 							Some(Identities) => {
 								Identities.insert(
 									FolderForUpdate.as_str().to_string(),
+
 									IdentityValue,
 								);
 							},
@@ -72,11 +84,13 @@ impl MountainEnvironment {
 
 								Identities.insert(
 									FolderForUpdate.as_str().to_string(),
+
 									IdentityValue,
 								);
 
 								Entry.insert(
 									"identities".to_string(),
+
 									Value::Object(Identities),
 								);
 							},
@@ -90,17 +104,23 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"workspaces",
+
 					"warn: [WorkspaceProvider] \
 					 ExtHostWorkspace$getEditSessionIdentifier failed for {}: {}",
 					Folder,
+
 					Error
 				);
 
 				SetProviderState(
 					&State.EditSessionIdentityProviders,
+
 					Scheme,
+
 					"failed",
+
 					"lastError",
+
 					json!(Error.to_string()),
 				);
 

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Get: Get
 
 impl Legacy {
+
 	/// Returns a clone of the value stored under `Key`.
 	pub fn Get(&self, Key:&str) -> Option<Value> {
 		self.Entries.lock().get(Key).cloned()

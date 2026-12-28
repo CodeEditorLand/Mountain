@@ -32,6 +32,7 @@ pub mod SyncOnce;
 /// Spawns the 5 s document-sync tick loop for `Sync`.
 #[cfg(not(feature = "ReactorWindSync"))]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let document_sync = Sync.document_sync.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -68,6 +69,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// loop, and the Tauri emit runs after the actor reply.
 #[cfg(feature = "ReactorWindSync")]
 pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
+
 	let document_sync = Sync.document_sync.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -116,6 +118,7 @@ mod Test {
 			},
 			synchronized_documents:HashMap::from([(
 				"a.rs".to_string(),
+
 				SynchronizedDocument {
 					content_hash:"0".to_string(),
 					document_id:"a.rs".to_string(),
@@ -162,6 +165,7 @@ mod Test {
 				.await
 				.expect("sync tick held document_sync across emit")
 				.expect("sync tick thread panicked"),
+
 			1
 		);
 	}
@@ -175,6 +179,7 @@ mod Test {
 	use serde_json::Value;
 
 	use super::SyncOnce::Fn as SyncOnce;
+
 	use crate::IPC::WindAdvancedSync::Document::{
 		DocumentSynchronization::Struct as DocumentSynchronization,
 		SyncState::Enum as SyncState,
@@ -189,7 +194,9 @@ use std::{
 };
 
 use serde_json::Value;
+
 use tauri::Emitter;
+
 use tokio::time::interval;
 
 use crate::{

@@ -2,9 +2,11 @@
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
+
 			"[TerminalState] Initializing default terminal state..."
 		);
 
@@ -28,9 +30,11 @@ impl Default for Struct {
 /// write.
 #[cfg(feature = "ReactorTerminalState")]
 impl Default for Struct {
+
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
+
 			"[TerminalState] Initializing default terminal state..."
 		);
 
@@ -42,6 +46,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

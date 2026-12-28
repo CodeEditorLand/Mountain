@@ -18,6 +18,7 @@
 /// Returns `Err` when the path is missing or invalid, or the directory cannot
 /// be read.
 pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
+
 	let path = extract_path(args.first().ok_or("file:readdir missing path")?)?;
 
 	dev_log!("nativebus", "file:readdir {}", path);
@@ -49,6 +50,7 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 
 		result.push((
 			name,
+
 			(if is_symlink {
 				64
 			} else if is_dir {

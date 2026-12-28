@@ -5,6 +5,7 @@
 /// number exists.
 #[cfg(not(all(feature = "trace", debug_assertions)))]
 pub(in crate::IPC::SkyEmit) fn Fn<P:Serialize>(Payload:&P) -> usize {
+
 	let _ = Payload;
 
 	0

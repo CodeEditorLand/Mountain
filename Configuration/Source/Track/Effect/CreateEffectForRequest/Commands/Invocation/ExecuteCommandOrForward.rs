@@ -21,6 +21,7 @@ pub(crate) async fn Fn(
 
 	LogLabel:&str,
 ) -> Result<Value, String> {
+
 	let command_executor:Arc<dyn Executor::Trait> =
 		run_time.Environment.Require();
 
@@ -29,21 +30,28 @@ pub(crate) async fn Fn(
 	let Args = Invocation.Args;
 
 	match M!(command_executor.ExecuteCommand(CommandID.clone(), Args).await |> Text)
+
 	{
 		Err(E) if super::IsCommandNotFound::Fn(&E) => {
 			dev_log!(
 				"commands",
+
 				"[{}] '{}' missing from Mountain registry; forwarding to \
 				 Cocoon extension host.",
 				LogLabel,
+
 				CommandID
 			);
 
 			ProxyCocoon(
 				run_time,
+
 				Target::Enum::ExtHostCommands,
+
 				&Invocation.FallbackMethod,
+
 				Invocation.FallbackParams,
+
 				Invocation.FallbackTimeout,
 			)
 			.await
@@ -60,6 +68,7 @@ use Common::{
 	Environment::Requires::Trait as _,
 	IPC::DTO::Target,
 };
+
 use serde_json::Value;
 
 use crate::{

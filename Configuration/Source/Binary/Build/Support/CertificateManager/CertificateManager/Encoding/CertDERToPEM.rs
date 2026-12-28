@@ -10,6 +10,7 @@
 //! - Encoding cannot fail in practice; the `Result` is preserved.
 
 impl Struct {
+
 	/// Convert DER certificate to PEM format
 	pub(crate) fn CertDERToPEM(der:&[u8]) -> Result<Vec<u8>> {
 		let pem = pem::Pem::new("CERTIFICATE".to_string(), der.to_vec());

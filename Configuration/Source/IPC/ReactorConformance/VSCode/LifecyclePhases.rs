@@ -27,6 +27,7 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::LifecyclePhases` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::LifecyclePhases";
 
 	#[cfg(feature = "ReactorLifecycle")]
@@ -39,6 +40,7 @@ pub fn Fn() -> Suite {
 			IPC::ReactorConformance::Runtime::Run,
 			Lifecycle::{Eventually, Ready, Restored, Starting},
 		};
+
 		use super::Check::Fn as Verify;
 
 		let Values = "VSCode::LifecyclePhases::Values";
@@ -51,8 +53,11 @@ pub fn Fn() -> Suite {
 		// Ready = 2, Restored = 3, Eventually = 4).
 		Checks.push(Verify(
 			"phase-values-match-upstream-enum",
+
 			Values,
+
 			Family,
+
 			|| {
 				assert_eq!(Starting, 1);
 
@@ -68,8 +73,11 @@ pub fn Fn() -> Suite {
 		// `LifecyclePhase.Starting` and the `phase` getter returns it).
 		Checks.push(Verify(
 			"fresh-state-starts-at-starting",
+
 			Values,
+
 			Family,
+
 			|| {
 				let State = Lifecycle::default();
 
@@ -84,8 +92,11 @@ pub fn Fn() -> Suite {
 		// are reached in that order).
 		Checks.push(Verify(
 			"forward-transitions-advance-phase",
+
 			Transitions,
+
 			Family,
+
 			|| {
 				let State = Lifecycle::default();
 
@@ -110,8 +121,11 @@ pub fn Fn() -> Suite {
 		// phase requests leave the phase unchanged.
 		Checks.push(Verify(
 			"equal-phase-requests-are-idempotent",
+
 			Transitions,
+
 			Family,
+
 			|| {
 				let State = Lifecycle::default();
 
@@ -135,8 +149,11 @@ pub fn Fn() -> Suite {
 		// Ready, Restored and Eventually to those exact names).
 		Checks.push(Verify(
 			"phase-labels-match-upstream-names",
+
 			"VSCode::LifecyclePhases::Labels",
+
 			Family,
+
 			|| {
 				assert_eq!(PhaseLabel(Starting), "Starting");
 
@@ -155,11 +172,16 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::LifecyclePhases",
+
 			Family,
+
 			vec![Check::Unsupported(
 				"VSCode::LifecyclePhases/feature-off",
+
 				"VSCode::LifecyclePhases::Values",
+
 				Family,
+
 				"ReactorLifecycle not compiled: no lifecycle-phase reactor is available to exercise",
 			)],
 		)

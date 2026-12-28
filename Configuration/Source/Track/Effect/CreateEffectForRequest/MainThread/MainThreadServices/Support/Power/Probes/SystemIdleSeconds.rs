@@ -3,6 +3,7 @@
 /// OS idle time in seconds since the last user input event.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() -> u64 {
+
 	#[repr(C)]
 	struct LastInputInfo {
 		Size:u32,

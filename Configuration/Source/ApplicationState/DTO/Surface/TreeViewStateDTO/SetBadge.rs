@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::SetBadge: SetBadge
 
 impl Struct {
+
 	/// Sets the badge with validation.
 	///
 	/// # Errors
@@ -10,6 +11,7 @@ impl Struct {
 		if Badge.len() > MaxBadgeLength {
 			return Err(format!(
 				"Badge exceeds maximum length of {} bytes",
+
 				MaxBadgeLength
 			));
 		}
@@ -23,6 +25,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use Common::{TreeView, TreeView::Provider::Trait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{

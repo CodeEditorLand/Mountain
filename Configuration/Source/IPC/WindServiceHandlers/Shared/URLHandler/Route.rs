@@ -2,6 +2,7 @@
 
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.
 pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+
 	match Command {
 		"urlHandler:registerHandler" => {
 			Some(Store::Foundation::Discard::Ack::Fn(

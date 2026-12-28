@@ -22,9 +22,12 @@ use std::path::PathBuf;
 use super::{Fn, IsWorkspaceFile};
 
 fn UniqueRoot(Tag:&str) -> PathBuf {
+
 	let Root = std::env::temp_dir().join(format!(
 		"land-cli-parse-{}-{}",
+
 		Tag,
+
 		std::process::id()
 	));
 
@@ -36,6 +39,7 @@ fn UniqueRoot(Tag:&str) -> PathBuf {
 }
 
 fn WriteWorkspace(Root:&std::path::Path) -> PathBuf {
+
 	for Name in ["public", "routes", "views"] {
 		std::fs::create_dir_all(Root.join(Name)).expect("create folder");
 	}
@@ -60,6 +64,7 @@ fn WriteWorkspace(Root:&std::path::Path) -> PathBuf {
 
 	std::fs::write(
 		&ConfigurationPath,
+
 		serde_json::to_string(&Document).expect("serialize workspace"),
 	)
 	.expect("write workspace");
@@ -69,6 +74,7 @@ fn WriteWorkspace(Root:&std::path::Path) -> PathBuf {
 
 #[test]
 fn Resolves_Workspace_File_Folders_And_Name() {
+
 	let Root = UniqueRoot("workspace");
 
 	let ConfigurationPath = WriteWorkspace(&Root);
@@ -83,6 +89,7 @@ fn Resolves_Workspace_File_Folders_And_Name() {
 			.as_deref()
 			.and_then(|Path| Path.file_name())
 			.and_then(|Name| Name.to_str()),
+
 		Some("smoketest.code-workspace")
 	);
 
@@ -105,6 +112,7 @@ fn Resolves_Workspace_File_Folders_And_Name() {
 
 #[test]
 fn Keeps_Single_Folder_Mode_For_Explicit_Directory() {
+
 	let Root = UniqueRoot("folder");
 
 	let Project = Root.join("project");
@@ -121,6 +129,7 @@ fn Keeps_Single_Folder_Mode_For_Explicit_Directory() {
 
 	assert_eq!(
 		Outcome.Folders[0].file_name().and_then(|Name| Name.to_str()),
+
 		Some("project")
 	);
 
@@ -129,6 +138,7 @@ fn Keeps_Single_Folder_Mode_For_Explicit_Directory() {
 
 #[test]
 fn Promotes_Workspace_File_Passed_As_Folder() {
+
 	let Root = UniqueRoot("promote");
 
 	let ConfigurationPath = WriteWorkspace(&Root);
@@ -146,6 +156,7 @@ fn Promotes_Workspace_File_Passed_As_Folder() {
 
 #[test]
 fn Recognises_Workspace_File_Only_For_Existing_Files() {
+
 	let Root = UniqueRoot("predicate");
 
 	let ConfigurationPath = WriteWorkspace(&Root);

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TerminalStateDTO::GetWorkingDirectory: GetWorkingDirectory
 
 impl Struct {
+
 	/// Returns the working directory as a string, or an empty string if unset.
 	pub fn GetWorkingDirectory(&self) -> String {
 		self.CurrentWorkingDirectory
@@ -14,9 +15,13 @@ impl Struct {
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use parking_lot::Mutex;
+
 use portable_pty::MasterPty;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

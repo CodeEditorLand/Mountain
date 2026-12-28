@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Windows::Struct::SetFocused: set window focus flag
 
 impl Struct {
+
 	/// Sets a window's focus flag, reporting whether the label existed.
 	pub fn SetFocused(&self, Label:&str, Focused:bool) -> bool {
 		let mut Guard =

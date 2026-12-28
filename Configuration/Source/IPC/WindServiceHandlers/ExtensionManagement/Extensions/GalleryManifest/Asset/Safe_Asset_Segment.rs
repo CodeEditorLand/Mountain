@@ -7,13 +7,16 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Allow_Slashes:bool,
 ) -> bool {
+
 	if Text.is_empty() || Text.contains("..") {
 		return false;
 	}
 
 	Text.chars().all(|Character| {
 		Character.is_ascii_alphanumeric()
+
 			|| matches!(Character, '.' | '-' | '_' | '+')
+
 			|| (Allow_Slashes && Character == '/')
 	})
 }

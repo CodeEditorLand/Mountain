@@ -8,6 +8,7 @@
 
 /// Recursive-descent parser over a tokenized when clause.
 pub(super) struct Struct {
+
 	/// Token stream.
 	pub(super) Tokens:Vec<Token>,
 

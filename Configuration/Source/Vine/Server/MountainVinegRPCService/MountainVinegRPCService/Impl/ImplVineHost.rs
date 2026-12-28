@@ -17,6 +17,7 @@
 //!   `false` for an unknown provider type.
 
 impl Vine::Host::VineHost::Trait for Struct {
+
 	fn ApplicationState(
 		&self,
 	) -> &dyn Vine::Host::ApplicationStateAccess::Trait {
@@ -26,7 +27,9 @@ impl Vine::Host::VineHost::Trait for Struct {
 	fn EmitToRenderer(&self, Channel:&str, Payload:serde_json::Value) {
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
+
 			Channel,
+
 			Payload,
 		);
 	}
@@ -91,6 +94,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 					.Registry
 					.RegisterCommand(
 						CommandID.clone(),
+
 						CommandHandler::<Wry>::Proxied {
 							CommandIdentifier:CommandID,
 							SideCarIdentifier,
@@ -109,6 +113,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 				.Registry
 				.RegisterCommand(
 					CommandID.to_string(),
+
 					CommandHandler::<Wry>::Proxied {
 						CommandIdentifier:CommandID.to_string(),
 						SideCarIdentifier:SideCarIdentifier.to_string(),
@@ -355,6 +360,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 					"providerId",
 					serde_json::json!("")
 				)) }]),
+
 					Some(serde_json::json!({
 						"label": M!(Alias_Valued(
 							Payload,
@@ -381,6 +387,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 			ProviderType::Enum::Task => {
 				(
 					serde_json::json!([{ "language": "*" }]),
+
 					Some(serde_json::json!({ "type": M!(Alias_Valued(
 					Payload,
 					"type",
@@ -393,8 +400,11 @@ impl Vine::Host::VineHost::Trait for Struct {
 			ProviderType::Enum::FileSystem => {
 				let Scheme = M!(Alias_Valued(
 					Payload,
+
 					"scheme",
+
 					"scheme",
+
 					serde_json::json!("")
 				));
 
@@ -406,6 +416,7 @@ impl Vine::Host::VineHost::Trait for Struct {
 
 						_ => serde_json::json!([{ "language": "*" }]),
 					},
+
 					Some(serde_json::json!({ "scheme": Scheme })),
 				)
 			},
@@ -413,8 +424,11 @@ impl Vine::Host::VineHost::Trait for Struct {
 			_ => {
 				let Selector = M!(Alias_Valued(
 					Payload,
+
 					"languageSelector",
+
 					"language_selector",
+
 					serde_json::json!([{"language":"*"}])
 				));
 
@@ -436,8 +450,11 @@ impl Vine::Host::VineHost::Trait for Struct {
 		let DTO = ProviderRegistrationDTO {
 			ExtensionIdentifier:M!(Alias_Valued(
 				Payload,
+
 				"extensionId",
+
 				"extension_id",
+
 				serde_json::Value::Null
 			)),
 

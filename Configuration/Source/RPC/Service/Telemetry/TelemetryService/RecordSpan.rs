@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::RecordSpan: record a span
 
 impl Struct {
+
 	/// Records one trace span when the gate is open.
 	///
 	/// With the `Telemetry` feature and a non-negative `start_time` the span
@@ -14,13 +15,19 @@ impl Struct {
 
 		dev_log!(
 			"telemetry",
+
 			"[TelemetryService] span={} trace={} spanId={} parent={:?} \
 			 start={} end={:?}",
 			Span.name,
+
 			Span.trace_id,
+
 			Span.span_id,
+
 			Span.parent_span_id,
+
 			Span.start_time,
+
 			Span.end_time
 		);
 
@@ -34,12 +41,18 @@ impl Struct {
 
 				crate::Diagnostics::Emit::EmitSpan::Fn(
 					Span.name.as_str(),
+
 					Span.start_time as u64,
+
 					&[
 						("telemetry.kind", "span"),
+
 						("telemetry.trace_id", Span.trace_id.as_str()),
+
 						("telemetry.span_id", Span.span_id.as_str()),
+
 						("telemetry.parent_span_id", Parent),
+
 						("telemetry.end_time", End.as_str()),
 					],
 				);
@@ -49,4 +62,5 @@ impl Struct {
 }
 
 use crate::dev_log;
+
 use super::{super::TraceSpan, Struct};

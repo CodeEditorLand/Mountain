@@ -6,5 +6,6 @@
 /// must not exist under `Configuration/Source`.
 #[cfg(feature = "Water_Generated")]
 pub fn Fn(Text:&str) -> Vec<(usize, String)> {
+
 	Common::Boundary::Scan::Facades_Of::Fn(Text)
 }

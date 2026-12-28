@@ -37,6 +37,7 @@ pub mod GetConfigurationService;
 
 /// Factory for Wind's service interfaces over Mountain's runtime.
 pub struct Struct {
+
 	/// Runtime whose environment resolves the required providers.
 	pub(in crate::IPC::WindServiceAdapters) runtime:Arc<ApplicationRunTime>,
 }

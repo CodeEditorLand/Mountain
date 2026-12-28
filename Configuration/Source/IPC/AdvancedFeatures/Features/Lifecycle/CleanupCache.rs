@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Every 60 seconds, drop entries whose `timestamp + ttl` has passed and
 	/// refresh `cache_size`.
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn CleanupCache(
@@ -21,7 +22,9 @@ impl Struct {
 
 			dev_log!(
 				"lifecycle",
+
 				"Cache cleaned, {} entries remaining",
+
 				cache.cache_size
 			);
 		}

@@ -11,6 +11,7 @@ const UMBRELLA:&str = "ReactorBackend";
 
 #[test]
 fn Fn() {
+
 	let Table = Reactor_Table();
 
 	let Counts = Cfg_Features();
@@ -54,7 +55,9 @@ fn Fn() {
 		}
 
 		if !NO_REACTOR_DEP.contains(&Feature.as_str())
+
 			&& !Value.iter().any(|Token| Token == "dep:Reactor")
+
 		{
 			Missing_Dep.push(Feature.clone());
 		}
@@ -62,6 +65,7 @@ fn Fn() {
 
 	assert!(
 		Unwired.is_empty(),
+
 		"Reactor* features declared in Cargo.toml but gating no \
 		 `cfg(feature = ...)` site in Configuration/Source: {:?}. Wire the \
 		 feature behind its gate or remove it from Cargo.toml and \
@@ -71,19 +75,25 @@ fn Fn() {
 
 	assert!(
 		Build_Only_Missing.is_empty(),
+
 		"build-only Reactor features with no cfg site in Configuration/Build: {:?}",
+
 		Build_Only_Missing
 	);
 
 	assert!(
 		Now_Runtime.is_empty(),
+
 		"build-only allowlist entries that now gate runtime code (remove them from BUILD_ONLY): {:?}",
+
 		Now_Runtime
 	);
 
 	assert!(
 		Missing_Dep.is_empty(),
+
 		"runtime Reactor* features that do not enable `dep:Reactor`: {:?}",
+
 		Missing_Dep
 	);
 }

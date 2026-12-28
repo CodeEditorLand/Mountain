@@ -16,6 +16,7 @@ pub(crate) async fn Fn(
 
 	IDArgs:Vec<Value>,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	crate::Environment::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
 	let Some(Registration) = Environment
@@ -23,11 +24,15 @@ pub(crate) async fn Fn(
 		.Extension
 		.ProviderRegistration
 		.GetProvider(Handle)
+
 	else {
 		dev_log!(
 			"language",
+
 			"warn: [Resolve] '{}' requested for unregistered provider handle {}",
+
 			Method,
+
 			Handle
 		);
 
@@ -41,10 +46,15 @@ pub(crate) async fn Fn(
 	if Registration.ProviderType != ProviderKind {
 		dev_log!(
 			"language",
+
 			"warn: [Resolve] '{}' requested with kind {:?} for provider handle {} registered as {:?}",
+
 			Method,
+
 			ProviderKind,
+
 			Handle,
+
 			Registration.ProviderType
 		);
 
@@ -77,8 +87,11 @@ pub(crate) async fn Fn(
 
 	let Response = super::super::super::InvokeProviderMethod::Fn(
 		Environment,
+
 		&Registration,
+
 		Method,
+
 		Args,
 	)
 	.await?;
@@ -98,8 +111,11 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
+
 use super::{super::Annotation::Annotate, SessionIDOfArgument};

@@ -3,6 +3,7 @@
 /// One tracked window's metadata.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Stable window label (Tauri's window label / VS Code's window id).
 	pub Label:String,
 

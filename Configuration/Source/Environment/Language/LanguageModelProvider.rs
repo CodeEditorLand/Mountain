@@ -114,6 +114,7 @@
 
 #[async_trait]
 impl LanguageModel::Trait for MountainEnvironment {
+
 	/// Returns registered chat providers matching `Selector`.
 	async fn SelectChatModels(
 		&self,
@@ -133,8 +134,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.SelectedModels,
+
 			Insert(
 				"selector".to_string(),
+
 				json!({
 					"selectedAt": NowMillis::Fn(),
 					"selector": Selector,
@@ -172,6 +175,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 				crate::MainThreadWrite!(
 					State.SelectedModels,
+
 					Insert("accessRequesters".to_string(), json!(Requesters),)
 				);
 			}
@@ -196,6 +200,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.unwrap_or_else(|| VendorKey.clone());
 
 			if !Vendor.is_empty()
+
 				&& EntryVendor != Vendor
 				&& VendorKey != Vendor
 			{
@@ -204,8 +209,11 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 			let Ok(Answer) = ReverseRequest::Fn(
 				self,
+
 				"ExtHostChatProvider$provideLanguageModelChatInfo",
+
 				json!([EntryVendor, { "silent": true }]),
+
 				15000,
 			)
 			.await
@@ -227,8 +235,11 @@ impl LanguageModel::Trait for MountainEnvironment {
 					.unwrap_or("");
 
 				if !ModelID.is_empty()
+
 					&& Metadata.get("id").and_then(Value::as_str).unwrap_or("")
+
 						!= ModelID.as_str()
+
 				{
 					continue;
 				}
@@ -239,9 +250,11 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 				if let Some(Identifier) =
 					Model.get("identifier").and_then(Value::as_str)
+
 				{
 					crate::MainThreadWrite!(
 						State.SelectedModels,
+
 						Insert(Identifier.to_string(), Model.clone())
 					);
 				}
@@ -262,9 +275,12 @@ impl LanguageModel::Trait for MountainEnvironment {
 						.get("auth")
 						.map(|Auth| !Auth.is_null())
 						.unwrap_or(false)
+
 						&& !ProviderExtension.is_empty()
+
 						&& ProviderExtension != Requester
 						&& !AccessSeen.contains(&ProviderExtension)
+
 					{
 						if let Some(RunTime) = RuntimeOf::Fn(self) {
 							if crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Models::ChatModels::HasAuthSession::Fn(
@@ -362,8 +378,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
+
 			Insert(
 				ToolName.clone(),
+
 				json!({
 					"displayName": ToolName,
 					"handle": ProviderHandle,
@@ -409,8 +427,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.ToolInvocations,
+
 			Insert(
 				CallID.clone(),
+
 				json!({
 					"callId": CallID,
 					"chatRequestId": Value::Null,
@@ -425,12 +445,15 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		match ReverseRequest::Fn(
 			self,
+
 			"ExtHostLanguageModelTools$invokeTool",
+
 			json!([json!({
 				"callId": CallID,
 				"parameters": Input.clone(),
 				"toolId": ToolName,
 			})]),
+
 			15000,
 		)
 		.await
@@ -438,12 +461,14 @@ impl LanguageModel::Trait for MountainEnvironment {
 			Ok(Result) => {
 				crate::MainThreadWrite!(
 					State.ToolInvocations,
+
 					UpdateEntry(&CallID, |Invocation| {
 						Invocation
 							.insert("status".to_string(), json!("completed"));
 
 						Invocation.insert(
 							"finishedAt".to_string(),
+
 							json!(NowMillis::Fn()),
 						);
 					})
@@ -459,6 +484,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 				crate::MainThreadWrite!(
 					State.ToolInvocations,
+
 					UpdateEntry(&CallID, move |Invocation| {
 						Invocation
 							.insert("error".to_string(), json!(ErrorForUpdate));
@@ -468,6 +494,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 						Invocation.insert(
 							"finishedAt".to_string(),
+
 							json!(NowMillis::Fn()),
 						);
 					})
@@ -496,11 +523,15 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.Get(&Key)
 				.map(|Entry| {
 					Entry.get("model").and_then(Value::as_str)
+
 						== Some(ModelID.as_str())
+
 						|| Entry.get("modelId").and_then(Value::as_str)
+
 							== Some(ModelID.as_str())
 				})
 				.unwrap_or(false)
+
 				|| Key == ModelID;
 
 			if Matches {
@@ -519,16 +550,21 @@ impl LanguageModel::Trait for MountainEnvironment {
 					.Get(&Key)
 					.map(|Entry| {
 						Entry.get("model").and_then(Value::as_str)
+
 							== Some(ModelID.as_str())
 					})
 					.unwrap_or(false)
+
 					|| Key == ModelID;
 
 				if Matches {
 					let Answer = ReverseRequest::Fn(
 						self,
+
 						"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
+
 						json!([HandleValue::Fn(&Key), Inputs.clone()]),
+
 						15000,
 					)
 					.await?;
@@ -537,8 +573,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 					crate::MainThreadWrite!(
 						State.Embeddings,
+
 						Insert(
 							ModelID.clone(),
+
 							json!({
 								"computedAt": NowMillis::Fn(),
 								"count": Vectors.len(),
@@ -564,16 +602,21 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		let Answer = ReverseRequest::Fn(
 			self,
+
 			"ExtHostEmbeddings$provideEmbeddings",
+
 			json!([HandleValue::Fn(&Handle), Inputs]),
+
 			15000,
 		)
 		.await?;
 
 		crate::MainThreadWrite!(
 			State.Embeddings,
+
 			Insert(
 				ModelID,
+
 				json!({ "computedAt": NowMillis::Fn(), "count": Count }),
 			)
 		);
@@ -650,8 +693,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels)
 				.MCPServerDefinitionProviders,
+
 			Insert(
 				ProviderID.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 					"providerId": ProviderID,
@@ -675,8 +720,10 @@ impl LanguageModel::Trait for MountainEnvironment {
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels)
 				.ProxyProviders,
+
 			Insert(
 				ProviderHandle.to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 					"registeredAt": NowMillis::Fn(),
@@ -754,6 +801,7 @@ impl LanguageModel::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.LanguageModels).Tools,
+
 			Insert(Definition.Name.clone(), Entry)
 		);
 
@@ -772,13 +820,16 @@ impl LanguageModel::Trait for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<DTO::Tool::LanguageModelToolInformation::Struct>,
+
 		Error_Common::Enum,
+
 	> {
 		let mut Tools = Vec::new();
 
 		for Entry in (&self.ApplicationState.Feature.MainThread.LanguageModels)
 			.Tools
 			.Values()
+
 		{
 			let Name = Entry
 				.get("name")
@@ -837,14 +888,18 @@ impl LanguageModel::Trait for MountainEnvironment {
 				.Get(&Key)
 				.and_then(|Entry| Entry.get("handle").cloned())
 				.is_some()
+
 			{
 				continue;
 			}
 
 			if let Ok(Answer) = ReverseRequest::Fn(
 				self,
+
 				"ExtHostChatProvider$isFileIgnored",
+
 				json!([HandleValue::Fn(&Key), URIValue.clone()]),
+
 				5000,
 			)
 			.await

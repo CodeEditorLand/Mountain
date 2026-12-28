@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Whether the service is operational, heartbeating within 30 s and at
 	/// most 10% errors.
 	pub fn IsHealthy(&self) -> bool {

@@ -31,10 +31,14 @@ pub(crate) async fn Fn(
 
 	badge:Option<serde_json::Value>,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"extensions",
+
 		"[TreeViewProvider] Setting badge for view '{}': {:?}",
+
 		view_identifier,
+
 		badge
 	);
 
@@ -42,6 +46,7 @@ pub(crate) async fn Fn(
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
+
 		|_, view_state| {
 			// Store the badge as its JSON string form.
 			match &badge {
@@ -50,8 +55,11 @@ pub(crate) async fn Fn(
 						Err(e) => {
 							dev_log!(
 								"extensions",
+
 								"warn: Failed to set badge for view '{}': {}",
+
 								view_identifier,
+
 								e
 							);
 						},
@@ -82,8 +90,11 @@ pub(crate) async fn Fn(
 							Err(e) => {
 								dev_log!(
 									"extensions",
+
 									"warn: Failed to set badge for view '{}': {}",
+
 									ViewIDForUpdate,
+
 									e
 								);
 							},
@@ -102,6 +113,7 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetBadge.AsStr(),
+
 			json!({ "badge": badge, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
@@ -112,7 +124,9 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
+
 use serde_json::json;
+
 use tauri::Emitter;
 
 use crate::dev_log;

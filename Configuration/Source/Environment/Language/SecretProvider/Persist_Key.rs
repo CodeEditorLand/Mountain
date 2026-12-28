@@ -8,10 +8,12 @@
 
 /// Records or forgets one key name in the persisted key index.
 pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
+
 	let Target = Keys_Path();
 
 	let Store = match Hosted::Persistence::Store::Store::Open(
 		&Target,
+
 		Hosted::Persistence::Options::Options::New(Keys_Schema),
 	) {
 		Ok(Store) => Store,
@@ -19,8 +21,11 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 		Err(Error) => {
 			dev_log!(
 				"storage-verbose",
+
 				"warn: [SecretProvider] failed to open key index {}: {}",
+
 				Target.display(),
+
 				Error
 			);
 
@@ -37,9 +42,11 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 			.or_insert_with(|| json!({ "keys": [] }))
 			.get_mut("keys")
 			.and_then(|Keys| Keys.as_array_mut())
+
 		{
 			if Present {
 				if !Array.iter().any(|Existing| Existing.as_str() == Some(Key))
+
 				{
 					Array.push(json!(Key));
 				}
@@ -54,8 +61,11 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 	}) {
 		dev_log!(
 			"storage-verbose",
+
 			"warn: [SecretProvider] failed to write {}: {}",
+
 			Target.display(),
+
 			Error
 		);
 	}
@@ -66,12 +76,16 @@ use Common::{
 	Secret,
 	Secret::Provider::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use keyring_core::{Entry, Error as KeyringError};
+
 use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Keys_Path::{Fn as Keys_Path, Schema as Keys_Schema},
 };
+
 use crate::dev_log;

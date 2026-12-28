@@ -24,6 +24,7 @@
 /// The five reload/restart flows that share the ordered lifecycle phases.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Flow {
+
 	/// Reload the renderer webview (`workbench.action.reloadWindow`).
 	Window_Reload,
 
@@ -42,12 +43,17 @@ pub enum Flow {
 }
 
 impl Flow {
+
 	/// Every flow in stable declaration order.
 	pub const ALL:[Flow; 5] = [
 		Self::Window_Reload,
+
 		Self::Extension_Host_Restart,
+
 		Self::Debug_Service_Reload,
+
 		Self::Update_Restart,
+
 		Self::Workspace_Reload,
 	];
 
@@ -72,8 +78,11 @@ impl Flow {
 			Self::Window_Reload => {
 				&[
 					Phase::Quiesce,
+
 					Phase::Save_Persistence,
+
 					Phase::Start,
+
 					Phase::Restore,
 				]
 			},
@@ -81,11 +90,17 @@ impl Flow {
 			Self::Extension_Host_Restart => {
 				&[
 					Phase::Quiesce,
+
 					Phase::Save_Persistence,
+
 					Phase::Stop_Process_Supervisor,
+
 					Phase::Release_Session_Scope,
+
 					Phase::Start,
+
 					Phase::Readiness,
+
 					Phase::Restore,
 				]
 			},
@@ -93,10 +108,15 @@ impl Flow {
 			Self::Debug_Service_Reload => {
 				&[
 					Phase::Quiesce,
+
 					Phase::Save_Persistence,
+
 					Phase::Stop_Process_Supervisor,
+
 					Phase::Start,
+
 					Phase::Readiness,
+
 					Phase::Restore,
 				]
 			},
@@ -104,9 +124,13 @@ impl Flow {
 			Self::Update_Restart => {
 				&[
 					Phase::Quiesce,
+
 					Phase::Save_Persistence,
+
 					Phase::Stop_Process_Supervisor,
+
 					Phase::Release_Session_Scope,
+
 					Phase::Start,
 				]
 			},
@@ -114,8 +138,11 @@ impl Flow {
 			Self::Workspace_Reload => {
 				&[
 					Phase::Quiesce,
+
 					Phase::Save_Persistence,
+
 					Phase::Start,
+
 					Phase::Restore,
 				]
 			},

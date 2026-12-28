@@ -3,6 +3,7 @@
 /// Normalizes the ext-host `filters` map/array and the DTO `filterList` into
 /// `FileFilter` entries.
 pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
+
 	let Raw = Options.get("filters").or_else(|| Options.get("filterList"))?;
 
 	let mut Filters:Vec<FileFilter::Struct> = Vec::new();
@@ -74,4 +75,5 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::Struct>> {
 }
 
 use serde_json::Value;
+
 use Common::UserInterface::DTO::FileFilter;

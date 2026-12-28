@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Clone sync for async tasks
 	pub(in crate::IPC::WindAdvancedSync) fn CloneSync(
 		&self,

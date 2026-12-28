@@ -11,7 +11,7 @@
 //!   every listener, and callbacks run after the read latch is released, so a
 //!   callback may register, remove or re-read listeners without deadlocking.
 //! - With `ReactorTauriFanout` every fanout is also accounted through
-//!   `Reactor::BestEffort`: a message delivered to at least one listener counts
+//!   `Hosted::Execution::BestEffort`: a message delivered to at least one listener counts
 //!   `delivered`; a channel with no listeners counts `dropped` with a
 //!   `NoListeners` gap; each failing listener counts `failed` with a
 //!   `ListenerFailed` gap. `Diagnostics::Snapshot()` exposes the counters and
@@ -37,6 +37,7 @@ pub(super) fn Fn(
 
 	Data:serde_json::Value,
 ) {
+
 	if Listeners
 		.read(Channel, |_, ChannelListeners| {
 			for Callback in ChannelListeners {
@@ -44,9 +45,11 @@ pub(super) fn Fn(
 					Err(e) => {
 						dev_log!(
 							"ipc",
+
 							"error: [TauriIPCServer] Error in listener for \
 							 channel {}: {}",
 							Channel,
+
 							e
 						);
 					},
@@ -56,10 +59,13 @@ pub(super) fn Fn(
 			}
 		})
 		.is_none()
+
 	{
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] No listeners found for channel: {}",
+
 			Channel
 		);
 	}
@@ -80,13 +86,16 @@ pub(super) fn Fn(
 
 	mut ReportError:impl FnMut(String),
 ) {
+
 	let Callbacks =
 		Listeners.read(Channel, |_, ChannelListeners| ChannelListeners.clone());
 
 	let Some(Callbacks) = Callbacks else {
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] No listeners found for channel: {}",
+
 			Channel
 		);
 
@@ -130,7 +139,7 @@ use super::*;
 ///
 /// The fanout still returns `()` and reports listener errors through the
 /// existing callback, so callers keep their shape; loss is now also visible
-/// through `Reactor::BestEffort` counters and a bounded gap ring instead of
+/// through `Hosted::Execution::BestEffort` counters and a bounded gap ring instead of
 /// only a `dev_log!` line that release builds compile out.
 #[cfg(feature = "ReactorTauriFanout")]
 pub mod Diagnostics {

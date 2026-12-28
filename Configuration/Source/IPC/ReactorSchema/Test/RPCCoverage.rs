@@ -22,6 +22,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use Reactor::Schema::{Mechanism, Plane};
 
 use crate::Generated::RPC;
+
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -33,6 +34,7 @@ use super::{
 
 #[test]
 fn Fn() {
+
 	let Current = Canonical::Current();
 
 	let Earlier = Support::Earlier_Than_RPC();
@@ -59,6 +61,7 @@ fn Fn() {
 
 	assert_eq!(
 		First.keys().cloned().collect::<BTreeSet<String>>(),
+
 		Support::RPC_Surfaces()
 	);
 
@@ -172,6 +175,7 @@ fn Fn() {
 
 	assert_eq!(
 		Current.by_mechanism(Mechanism::ExtHostRPC).count(),
+
 		New + Reverse_New
 	);
 }

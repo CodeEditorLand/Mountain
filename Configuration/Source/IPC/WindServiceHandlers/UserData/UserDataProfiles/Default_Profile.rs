@@ -2,6 +2,7 @@
 
 /// The built-in `default` profile.
 pub(super) fn Fn() -> Value {
+
 	json!({
 		"id": "default",
 		"isDefault": true,

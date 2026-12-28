@@ -8,9 +8,10 @@ pub fn Fn(
 
 	Default:&ResolvedProfile,
 ) -> ResolvedProfile {
+
 	Common::Terminal::Resolve::ResolveAutomationProfile(Automation, Default)
 }
 
 use serde_json::Value;
 
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
+use Common::Terminal::Resolve::Resolved as ResolvedProfile;

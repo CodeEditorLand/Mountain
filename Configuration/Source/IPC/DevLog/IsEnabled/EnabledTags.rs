@@ -1,5 +1,6 @@
 /// Borrow the cached, lowercased `Trace` tag list.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Vec<String> {
+
 	TagCache.get_or_init(|| {
 		match std::env::var(Diagnostics::Trace::Variable_Trace::Const) {
 			Ok(Val) => {

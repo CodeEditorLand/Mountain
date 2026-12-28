@@ -97,6 +97,7 @@ mod Walk;
 
 /// Run the Maintain-owned Mountain composition, then Tauri's build hook.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let IsDev = tauri_build::is_dev();
@@ -130,9 +131,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// watched so a changed resolved value reruns this script.
 	for (Key, Default) in [
 		("TierShim", "None"),
+
 		("Trace", ""),
+
 		("Emit", "false"),
+
 		("Pipe", "http://127.0.0.1:4318"),
+
 		("Capture", "false"),
 	] {
 		let Value = Hosted::Environment::Read::String(Key)
@@ -153,9 +158,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// reuse a cached script output and keep the previous baked value.
 	const RESOLVED_PROFILE_KEYS:&[&str] = &[
 		"ProductFlavor",
+
 		"TierIPC",
+
 		"TierWebSocket",
+
 		"TierCommandEventBroadcast",
+
 		"MistDNS",
 	];
 
@@ -203,8 +212,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// data tables for added or removed files.
 	for Each in [
 		"Configuration/Source/VSCodeAPI",
+
 		"Configuration/Source/ExtHostRPC",
+
 		"Configuration/Source/VSCode",
+
 		"Configuration/Generated/Water/Surfaces.rs",
 	] {
 		println!("cargo:rerun-if-changed={}", Root.join(Each).display());
@@ -226,11 +238,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				.ok_or(std::env::VarError::NotPresent)?,
 		)
 			.join("ResourcePath.rs"),
+
 		Resource_Constants,
 	)?;
 
 	println!(
 		"cargo:rerun-if-changed={}",
+
 		Root.join("../Rest/Configuration/Source/Bundle/ResourceTable")
 			.display()
 	);
@@ -247,6 +261,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 		println!(
 			"cargo:rustc-env=MOUNTAIN_TAURI_CONFIG_HASH={:016x}",
+
 			Hasher.finish()
 		);
 	}
@@ -270,6 +285,7 @@ use std::{
 /// dependency; a `option_env!` mentioned in a doc comment is harmless because
 /// a key is only baked when the build environment actually sets it.
 fn Option_Env_Keys(At:&Path) -> Vec<String> {
+
 	let mut Out = std::collections::BTreeSet::new();
 
 	let mut Pending = vec![At.to_path_buf()];
@@ -306,6 +322,7 @@ fn Option_Env_Keys(At:&Path) -> Vec<String> {
 				let mut Index = From + At + Needle.len();
 
 				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
+
 				{
 					Index += 1;
 				}
@@ -315,6 +332,7 @@ fn Option_Env_Keys(At:&Path) -> Vec<String> {
 				}
 
 				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
+
 				{
 					Index += 1;
 				}
@@ -330,6 +348,7 @@ fn Option_Env_Keys(At:&Path) -> Vec<String> {
 
 					if End > Start {
 						if let Ok(Key) = std::str::from_utf8(&Bytes[Start..End])
+
 						{
 							Out.insert(Key.to_string());
 						}
@@ -348,5 +367,6 @@ fn Option_Env_Keys(At:&Path) -> Vec<String> {
 
 /// First occurrence of `Needle` in `Haystack`.
 fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
+
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }

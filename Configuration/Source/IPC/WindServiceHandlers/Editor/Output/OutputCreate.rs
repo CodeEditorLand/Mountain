@@ -27,6 +27,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let ChannelName =
 		M!(Arguments |> Key(0) |> Texted |> Or("Output") |> Genic);
 
@@ -37,7 +38,9 @@ pub async fn Fn(
 		Some(_) => {
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
+
 				"sky://output/create",
+
 				OutputCreateDTO {
 					id:ChannelName.clone(),
 					name:ChannelName.clone(),
@@ -52,7 +55,9 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Manager};
+
 use Common::Generated::Contract::CrossLanguage::OutputCreateDTO;
 
 use crate::dev_log;

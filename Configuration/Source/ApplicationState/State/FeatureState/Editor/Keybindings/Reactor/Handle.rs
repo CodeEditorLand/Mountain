@@ -31,6 +31,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the keybinding aggregate.
 	Snapshot:Latest<Arc<Snapshot>>,
 
@@ -40,6 +41,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is the empty keybinding aggregate.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -176,6 +178,7 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"keybinding",
+
 				"warn: [KeybindingState] Keybinding reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -198,7 +201,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						KeybindingsReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

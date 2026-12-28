@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
+
 	/// Returns the id remembered for a canonical task signature.
 	pub fn TaskIDForSignature(&self, signature:&str) -> Option<u64> {
 		self.TaskSignatures.read(signature, |_, ID| *ID)
@@ -10,6 +11,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
+
 	/// Returns the id remembered for a canonical task signature.
 	///
 	/// # Reactor mode
@@ -28,6 +30,7 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

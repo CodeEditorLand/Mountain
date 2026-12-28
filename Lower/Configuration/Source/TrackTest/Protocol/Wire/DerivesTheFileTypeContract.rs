@@ -4,6 +4,7 @@
 /// absent.
 #[test]
 fn Fn() {
+
 	let Editor = Root().join("../../../Dependency/Microsoft/Dependency/Editor");
 
 	if !Editor.join(crate::Protocol::Source::FileType::Source::Const).exists() {
@@ -12,8 +13,11 @@ fn Fn() {
 
 	let Rows = M!(Take_Ok(
 		crate::Protocol::Source::FileType::Fn::Fn(&Editor),
+
 		Each,
+
 		Each,
+
 		{ panic!("the declaration must be readable:\n{}", Each.join("\n")) }
 	));
 

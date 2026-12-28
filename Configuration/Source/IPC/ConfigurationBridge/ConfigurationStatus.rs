@@ -1,6 +1,7 @@
 /// Configuration status structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Whether the configuration value is non-null.
 	pub is_valid:bool,
 
@@ -21,7 +22,9 @@ use Common::{
 	},
 	Environment::Requires::Trait as _,
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::Manager;
 
 use crate::{

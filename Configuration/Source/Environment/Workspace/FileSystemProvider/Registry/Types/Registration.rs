@@ -3,6 +3,7 @@
 /// One registered extension file-system provider.
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// URI scheme served by this provider (normalized lowercase).
 	pub Scheme:String,
 
@@ -34,7 +35,9 @@ pub mod HasCapability;
 use std::collections::HashMap;
 
 use once_cell::sync::Lazy;
+
 use parking_lot::RwLock;
+
 use serde_json::{Value, json};
 
 use crate::dev_log;

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replaces both keys with a freshly generated pair.
 	///
 	/// # Errors

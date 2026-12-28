@@ -5,6 +5,7 @@
 /// unreadable rather than a wildcard.
 #[test]
 fn Fn() {
+
 	let Table = ClaimTable(
 		"pub const Rows:&[(&str, &str, &str)] = &[(\"A\", \"one\", \"Exact\"), \
 		 (\"A\", \"two\", \"Exact\"), (\"B\", \"pre\", \"Prefix\"), \
@@ -17,10 +18,13 @@ fn Fn() {
 			&Expression(
 				r#"crate::EffectClaims::Claims("A").contains(&MethodName)"#
 			),
+
 			&Table,
 		),
+
 		Predicate::Any(vec![
 			Predicate::Exact("one".to_string()),
+
 			Predicate::Exact("two".to_string()),
 		])
 	);
@@ -28,11 +32,15 @@ fn Fn() {
 	assert_eq!(
 		Forms::With::Fn(
 			&Expression(r#"crate::EffectClaims::Matches("B", MethodName)"#),
+
 			&Table,
 		),
+
 		Predicate::Any(vec![
 			Predicate::Prefix("pre".to_string()),
+
 			Predicate::Suffix("suf".to_string()),
+
 			Predicate::Exact("exact".to_string()),
 		])
 	);
@@ -43,16 +51,20 @@ fn Fn() {
 			&Expression(
 				r#"crate::EffectClaims::Claims("B").contains(&MethodName)"#
 			),
+
 			&Table,
 		),
+
 		Predicate::Any(vec![Predicate::Exact("exact".to_string())])
 	);
 
 	assert!(matches!(
 		Forms::With::Fn(
 			&Expression(r#"crate::EffectClaims::Matches("C", MethodName)"#),
+
 			&Table,
 		),
+
 		Predicate::Unsupported(_)
 	));
 }

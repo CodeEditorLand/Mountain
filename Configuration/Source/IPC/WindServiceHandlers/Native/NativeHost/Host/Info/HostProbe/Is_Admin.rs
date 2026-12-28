@@ -4,11 +4,13 @@
 /// 0); on Windows whether the current token is a member of the built-in
 /// Administrators group (`IsUserAnAdmin`); `false` elsewhere.
 pub fn Fn() -> Result<Value, String> {
+
 	#[cfg(unix)]
 	{
 		match crate::ProcessManagement::HiddenCommand::Std("id")
 			.arg("-u")
 			.output()
+
 		{
 			Ok(Output) => {
 				Ok(json!(String::from_utf8_lossy(&Output.stdout).trim() == "0"))

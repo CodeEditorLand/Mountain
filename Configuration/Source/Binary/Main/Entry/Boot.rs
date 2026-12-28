@@ -32,6 +32,7 @@
 /// builder with plugins/URI schemes/invoke handler, `AppLifecycleSetup`, and
 /// the event loop with startup timing and graceful shutdown.
 pub fn Fn() {
+
 	// Record the wall-clock start time (ms since UNIX epoch) for boot
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including keyring init and env loading.
@@ -72,7 +73,9 @@ pub fn Fn() {
 	Runtime.block_on(async move {
 		let Some(Prepared) = super::State::Prepare::Fn(
 			Boot.InitialFolders,
+
 			Boot.WorkSpaceConfigurationPath,
+
 			Boot.Route,
 		)
 		.await

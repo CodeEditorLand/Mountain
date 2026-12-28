@@ -6,7 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use bbtree::unsync::BBTreeSet;
+
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, WorkingCopyReactor::WorkingCopyReactor};
@@ -22,6 +24,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<BBTreeSet<String>>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable snapshot of the dirty-URI set.
 	Snapshot:Latest<Arc<BBTreeSet<String>>>,
 
@@ -35,6 +38,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle whose snapshot is an empty dirty-URI set.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -97,9 +101,11 @@ impl Handle {
 			.send(Command::SetDirty { uri:uri.to_owned(), dirty, reply:Reply })
 			.await
 			.is_err()
+
 		{
 			dev_log!(
 				"workingcopy",
+
 				"warn: [WorkingCopyState] Working-copy reactor is not \
 				 accepting commands; set-dirty skipped"
 			);
@@ -122,7 +128,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						WorkingCopyReactor::new(Initial, self.Snapshot.clone()),
+
 						CommandCapacity,
+
 						|_Event:()| {},
 					);
 

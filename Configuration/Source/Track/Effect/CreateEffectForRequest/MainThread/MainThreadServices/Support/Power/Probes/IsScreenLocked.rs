@@ -7,6 +7,7 @@
 /// other platform has no probe here and reports unlocked.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() -> bool {
+
 	#[link(name = "user32")]
 	unsafe extern "system" {
 		fn OpenInputDesktop(

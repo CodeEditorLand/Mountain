@@ -75,6 +75,7 @@ mod Proxies {
 
 /// Whether `method` is a provider-style callback name.
 pub(crate) fn Is_Provider_Callback(method:&str) -> bool {
+
 	let lower = method.to_ascii_lowercase();
 
 	["$provide", "$invoke", "$compute", "$register", "$resolve"]
@@ -95,16 +96,22 @@ pub(crate) fn Is_Provider_Callback(method:&str) -> bool {
 /// never invent a method or promote a notification to a request.
 pub(crate) const Provider_Reverse_Request_Wires:&[&str] = &[
 	"ExtHostChatProvider$provideLanguageModelChatInfo",
+
 	"ExtHostChatProvider$isFileIgnored",
+
 	"ExtHostLanguageModelTools$invokeTool",
+
 	"ExtHostEmbeddings$provideEmbeddings",
+
 	"ExtHostAiEmbeddingVector$provideAiEmbeddingVector",
+
 	"ExtHostAiSettingsSearch$startSearch",
 ];
 
 /// Whether `protocol` carries a manifest-declared request method that a
 /// provider-family sender issues (see `Provider_Reverse_Request_Wires`).
 pub(crate) fn Serves_Provider_Request(protocol:&ProtocolDescriptor) -> bool {
+
 	protocol.methods.iter().any(|method| {
 		method.request
 			&& Provider_Reverse_Request_Wires.contains(&method.wire.as_str())
@@ -114,6 +121,7 @@ pub(crate) fn Serves_Provider_Request(protocol:&ProtocolDescriptor) -> bool {
 /// Normalize a Water shape interface name: keep it when it already ends with
 /// `Shape`, otherwise append `Shape` (manifest interfaces sometimes omit it).
 fn Shape_Name(target:&str, interface:&str) -> String {
+
 	let base = if interface.is_empty() { target } else { interface };
 
 	if base.ends_with("Shape") {
@@ -125,6 +133,7 @@ fn Shape_Name(target:&str, interface:&str) -> String {
 
 /// Split a camelCase/snake_case name into lowercase ASCII alphanumeric words.
 pub(crate) fn Words(text:&str) -> Vec<String> {
+
 	let characters:Vec<char> = text.chars().collect();
 
 	let mut words = Vec::new();
@@ -148,8 +157,11 @@ pub(crate) fn Words(text:&str) -> Vec<String> {
 				.is_some_and(|next| next.is_ascii_lowercase());
 
 			if previous.is_ascii_lowercase()
+
 				|| previous.is_ascii_digit()
+
 				|| (previous.is_ascii_uppercase() && next_is_lower)
+
 			{
 				words.push(std::mem::take(&mut current));
 			}
@@ -167,20 +179,25 @@ pub(crate) fn Words(text:&str) -> Vec<String> {
 
 /// Whether two lowercase words are equal up to a trailing plural `s`.
 fn Word_Matches(left:&str, right:&str) -> bool {
+
 	left == right
 		|| (left.len() >= 4 && right.strip_suffix('s') == Some(left))
+
 		|| (right.len() >= 4 && left.strip_suffix('s') == Some(right))
 }
 
 /// Build every `ExtHost*` protocol descriptor from the Rest `Proxies` table,
 /// the transport manifest reverse routes and the Water RPC method table.
 pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
+
 	let mut manifest_targets_by_shape:BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	let mut manifest_methods:BBTreeMap<
 		String,
+
 		BBTreeMap<String, ProtocolMethod>,
+
 	> = BBTreeMap::new();
 
 	for entry in crate::Generated_Transport::Entries() {
@@ -259,6 +276,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 					.and_then(|targets| targets.iter().next())
 					.cloned()
 			})
+
 		else {
 			continue;
 		};
@@ -283,6 +301,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 
 				methods.insert(
 					name.clone(),
+
 					ProtocolMethod {
 						name:name.clone(),
 
@@ -325,6 +344,7 @@ pub(crate) fn Match_Protocol(
 
 	protocols:&[ProtocolDescriptor],
 ) -> Option<String> {
+
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
 	let member = stripped.strip_suffix("Provider").unwrap_or(stripped);
@@ -376,6 +396,7 @@ pub(crate) fn Match_Protocol(
 		});
 
 		if !protocol.has_provider_callback()
+
 			&& candidate != key_token
 			&& !key_head_matches
 		{
@@ -408,6 +429,7 @@ pub(crate) fn Match_Protocol(
 
 		for word in &candidate_words {
 			if method_words.iter().any(|evidence| Word_Matches(word, evidence))
+
 			{
 				method_score += word.len();
 			}
@@ -420,7 +442,9 @@ pub(crate) fn Match_Protocol(
 		let head_bonus = if head_matches_key { 100 } else { 0 };
 
 		let score = if contains_candidate { 1000 } else { 0 }
+
 			+ if candidate == key_token { 500 } else { 0 }
+
 			+ head_bonus
 			+ method_score * 10
 			+ key_score * 10;

@@ -17,6 +17,7 @@
 //!   cannot await.
 
 impl Struct {
+
 	/// Spawns a typed `RegisterProvider` write on Tauri's async runtime.
 	///
 	/// Use from synchronous boundaries that cannot await; async callers should
@@ -30,6 +31,7 @@ impl Struct {
 	) {
 		let _ = self.Registrations.Replace_LanguageFeature(
 			&format!("handle:{}", handle),
+
 			&provider.SideCarIdentifier,
 		);
 

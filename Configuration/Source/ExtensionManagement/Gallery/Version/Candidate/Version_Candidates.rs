@@ -5,6 +5,7 @@
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Entry:&Value,
 ) -> Vec<Version_Candidate::Struct> {
+
 	let mut Out:Vec<Version_Candidate::Struct> = Vec::new();
 
 	match Entry.get("allVersions") {
@@ -35,7 +36,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 					_ => {
 						Push_Candidate::Fn(
 							&mut Out,
+
 							Key.as_str(),
+
 							&Value::Null,
 						);
 					},

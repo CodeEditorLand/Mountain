@@ -34,18 +34,25 @@ pub fn Collect(
 
 	Provenance:&mut ProvenanceMap,
 ) {
+
 	for &(Domain, Method, _Kind) in crate::EffectClaims::Rows {
 		Provenance.record(
 			Method,
+
 			Sources::EffectClaim,
+
 			Domain,
+
 			None,
+
 			None,
+
 			None,
 		);
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:Method.to_string(),
 				plane:Plane::Unknown,

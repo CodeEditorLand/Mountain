@@ -2,6 +2,7 @@
 
 /// Returns the process-wide per-sidecar queue map.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Entry>> {
+
 	static Queues:OnceLock<Mutex<BBTreeMap<String, Entry>>> = OnceLock::new();
 
 	Queues.get_or_init(|| Mutex::new(BBTreeMap::new()))
@@ -13,8 +14,11 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use serde_json::Value;
+
 use Vine::Client;
 
 use crate::dev_log;
+
 use super::Entry::Struct as Entry;

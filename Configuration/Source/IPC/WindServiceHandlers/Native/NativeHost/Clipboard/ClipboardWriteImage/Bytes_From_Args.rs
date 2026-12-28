@@ -2,6 +2,7 @@
 
 /// The byte array in the first argument: a bare array or `{ buffer: array }`.
 pub(super) fn Fn(Arguments:&[Value]) -> Vec<u8> {
+
 	let Collect = |Item:&Vec<Value>| -> Vec<u8> {
 		Item.iter()
 			.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))

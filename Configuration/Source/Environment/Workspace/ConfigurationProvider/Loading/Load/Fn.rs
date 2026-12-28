@@ -14,8 +14,10 @@
 pub async fn Fn(
 	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<(), Error_Common::Enum> {
+
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Re-initializing and merging all \
 		 configurations..."
 	);
@@ -53,6 +55,7 @@ pub async fn Fn(
 		if let Some(Folder) = Folders.first() {
 			ReadAndParseConfigurationFile(
 				Environment,
+
 				&FolderSettingsPath(Folder),
 			)
 			.await?
@@ -108,6 +111,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
+
 		"[ConfigurationProvider] Configuration merged successfully with {} \
 		 top-level keys.",
 		configuration_size
@@ -117,12 +121,14 @@ pub async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::{Map, Value};
 
 use crate::{
 	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::Struct as MergedConfigurationStateDTO,
 	dev_log,
 };
+
 use super::super::Paths::{
 	FolderSettingsPath::Fn as FolderSettingsPath,
 	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,

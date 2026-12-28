@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ClearExternalURIOpeners: ClearExternalURIOpeners
 
 impl Struct {
+
 	/// Removes every legacy external URI opener mirror row.
 	///
 	/// Called when a new Cocoon channel opens so a stale opener cannot survive

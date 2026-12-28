@@ -15,6 +15,7 @@
 /// Authoritative-zone snapshot returned by `dns_get_zone_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Zone origin name, e.g. `editor.land.`.
 	pub origin:String,
 

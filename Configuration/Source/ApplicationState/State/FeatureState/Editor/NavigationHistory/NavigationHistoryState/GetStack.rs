@@ -2,12 +2,14 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Struct {
+
 	/// Return all URIs in the stack (oldest first).
 	pub fn GetStack(&self) -> Vec<String> { self.Inner.lock().Stack.clone() }
 }
 
 #[cfg(feature = "ReactorNavigation")]
 impl Struct {
+
 	/// Return all URIs in the stack (oldest first).
 	///
 	/// Reactor mode: synchronous clone of the stack from the latest immutable

@@ -25,6 +25,7 @@ use super::Support::{
 
 #[tokio::test]
 async fn Transient_Failure_Retries_Then_Delivers() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next([FakeError::Transient("temporary")]);
@@ -62,6 +63,7 @@ async fn Transient_Failure_Retries_Then_Delivers() {
 
 #[tokio::test]
 async fn First_Attempt_Success_Does_Not_Count_Retry() {
+
 	let transport = Arc::new(FakeTransport::new());
 
 	let proactor = proactor(&transport, config(8, 8, 3));

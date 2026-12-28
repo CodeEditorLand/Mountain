@@ -15,6 +15,7 @@
 
 /// Returns the `Pick` override path when it exists.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
+
 	let Raw = std::env::var("Pick").ok()?;
 
 	let Expanded = ExpandHome::Fn(&Raw);
@@ -27,7 +28,9 @@ pub fn Fn() -> Option<ResolvedNode::Struct> {
 	} else {
 		dev_log!(
 			"cocoon",
+
 			"warn: [NodeResolver] Pick={} does not exist; ignoring",
+
 			Raw
 		);
 

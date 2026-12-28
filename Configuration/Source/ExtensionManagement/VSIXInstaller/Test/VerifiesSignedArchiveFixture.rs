@@ -29,6 +29,7 @@ const P7S_WITH_ATTRIBUTES_BASE64:&str = "MIIF4wYJKoZIhvcNAQcCoIIF1DCCBdACAQExDTA
 /// integrity-only result as untrusted.
 #[test]
 fn verifies_signed_fixture_and_reports_tampering() {
+
 	let Vsix = STANDARD.decode(VSIX_BASE64).expect("fixture vsix base64");
 
 	let Manifest =
@@ -38,7 +39,9 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-signature-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -55,8 +58,10 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&ArchivePath,
+
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
+
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -80,13 +85,17 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(
 		Report.SignerSubject.contains("Land Test Signer"),
+
 		"unexpected subject: {}",
+
 		Report.SignerSubject
 	);
 
 	assert!(
 		Report.SignerIssuer.contains("Land Test Signer"),
+
 		"unexpected issuer: {}",
+
 		Report.SignerIssuer
 	);
 
@@ -97,6 +106,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// Strict entry point: integrity verified, signer not anchored -> untrusted.
 	assert!(matches!(
 		Require_Trusted::Fn(&VsixPath, &ArchivePath),
+
 		Err(InstallError::Enum::SignatureUntrusted(_))
 	));
 
@@ -105,21 +115,27 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// own SHA-256 pin is accepted as `TrustedAnchor`.
 	assert!(matches!(
 		Require_Trusted::With_Anchors(&VsixPath, &ArchivePath, &[]),
+
 		Err(InstallError::Enum::SignatureUntrusted(_))
 	));
 
 	assert!(matches!(
 		Require_Trusted::With_Anchors(
 			&VsixPath,
+
 			&ArchivePath,
+
 			&["c".repeat(64)]
 		),
+
 		Err(InstallError::Enum::SignatureUntrusted(_))
 	));
 
 	let Anchored = Require_Trusted::With_Anchors(
 		&VsixPath,
+
 		&ArchivePath,
+
 		&[Report.CertificateSHA256.clone()],
 	)
 	.expect("pinned signer certificate is accepted");
@@ -139,6 +155,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&TamperedPath, &ArchivePath),
+
 		Err(InstallError::Enum::SignaturePackageMismatch(_))
 	));
 
@@ -153,8 +170,10 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&BadManifestArchive,
+
 		Archive_With(&[
 			(".signature.manifest", BadManifest.as_slice()),
+
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -162,6 +181,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadManifestArchive),
+
 		Err(InstallError::Enum::SignatureInvalid(_))
 	));
 
@@ -170,8 +190,10 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&BadP7sArchive,
+
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
+
 			(".signature.p7s", b"not a CMS structure".as_slice()),
 		]),
 	)
@@ -179,6 +201,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadP7sArchive),
+
 		Err(InstallError::Enum::SignatureInvalid(_))
 	));
 
@@ -187,12 +210,14 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&NoManifest,
+
 		Archive_With(&[(".signature.p7s", P7s.as_slice())]),
 	)
 	.expect("write archive without manifest");
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &NoManifest),
+
 		Err(InstallError::Enum::SignatureManifestMissing(_))
 	));
 
@@ -200,12 +225,14 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&NoSignature,
+
 		Archive_With(&[(".signature.manifest", Manifest.as_slice())]),
 	)
 	.expect("write archive without p7s");
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &NoSignature),
+
 		Err(InstallError::Enum::SignatureMissing(_))
 	));
 
@@ -216,19 +243,23 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &Garbage),
+
 		Err(InstallError::Enum::SignatureArchiveInvalid(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(
 			&VsixPath,
+
 			&Root.join("absent.signature.zip")
 		),
+
 		Err(InstallError::Enum::SourceMissing(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&Root.join("absent.vsix"), &ArchivePath),
+
 		Err(InstallError::Enum::SourceMissing(_))
 	));
 
@@ -236,6 +267,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 }
 
 fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
+
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
 
 	let Options = zip::write::SimpleFileOptions::default();
@@ -254,6 +286,7 @@ fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
 /// either the messageDigest attribute or the RSA signature.
 #[test]
 fn verifies_signed_attributes_fixture() {
+
 	let Vsix = STANDARD.decode(VSIX_BASE64).expect("fixture vsix base64");
 
 	let Manifest =
@@ -265,7 +298,9 @@ fn verifies_signed_attributes_fixture() {
 
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-signature-attrs-{}-{}",
+
 		std::process::id(),
+
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -282,8 +317,10 @@ fn verifies_signed_attributes_fixture() {
 
 	std::fs::write(
 		&ArchivePath,
+
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
+
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -298,7 +335,9 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(
 		Report.SignerSubject.contains("Land Test Signer Two"),
+
 		"unexpected subject: {}",
+
 		Report.SignerSubject
 	);
 
@@ -314,8 +353,10 @@ fn verifies_signed_attributes_fixture() {
 
 	std::fs::write(
 		&BadArchive,
+
 		Archive_With(&[
 			(".signature.manifest", BadManifest.as_slice()),
+
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -323,6 +364,7 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadArchive),
+
 		Err(InstallError::Enum::SignatureInvalid(_))
 	));
 
@@ -337,8 +379,10 @@ fn verifies_signed_attributes_fixture() {
 
 	std::fs::write(
 		&BadSignatureArchive,
+
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
+
 			(".signature.p7s", BadP7s.as_slice()),
 		]),
 	)
@@ -346,6 +390,7 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadSignatureArchive),
+
 		Err(InstallError::Enum::SignatureInvalid(_))
 	));
 

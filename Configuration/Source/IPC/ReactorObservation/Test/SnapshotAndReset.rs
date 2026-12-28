@@ -15,17 +15,21 @@
 //!   module's `Reset`.
 
 use super::Serial;
+
 use crate::IPC::ReactorObservation::{Record, Reset, Snapshot};
 
 #[test]
 fn Fn() {
+
 	let _Guard = Serial();
 
 	Record::Notification("ReactorObservationTest:reset-notification", true);
 
 	Record::Invoke(
 		"ReactorObservationTest:reset-failure",
+
 		false,
+
 		Some("error text"),
 	);
 

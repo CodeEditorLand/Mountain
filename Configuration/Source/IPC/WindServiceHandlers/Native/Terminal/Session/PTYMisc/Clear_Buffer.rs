@@ -3,6 +3,7 @@
 /// `localPty:clearBuffer(id)`: drop the recent-output replay buffer for `id`.
 #[cfg(not(feature = "ReactorTerminal"))]
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let ID = super::ID_From_Args::Fn(Arguments);
 
 	if ID > 0 {
@@ -20,6 +21,7 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 /// by a replay cannot observe the cleared bytes.
 #[cfg(feature = "ReactorTerminal")]
 pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	let ID = super::ID_From_Args::Fn(Arguments);
 
 	if ID > 0 {

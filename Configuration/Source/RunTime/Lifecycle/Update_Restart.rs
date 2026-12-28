@@ -24,6 +24,7 @@
 
 /// Runs the update-restart flow and restarts the process.
 pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
+
 	let mut Lifecycle = Run::Begin(Flow::Update_Restart).map_err(To_Error)?;
 
 	dev_log!("lifecycle", "[Lifecycle] flow=update-restart phase=quiesce");
@@ -55,10 +56,12 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 }
 
 fn To_Error(Error:Refusal) -> String {
+
 	format!("update restart lifecycle refused: {Error}")
 }
 
 use serde_json::Value;
+
 use tauri::AppHandle;
 
 use crate::{
@@ -70,4 +73,5 @@ use crate::{
 	},
 	dev_log,
 };
+
 use super::{Flow, Phase, Refusal, Run};

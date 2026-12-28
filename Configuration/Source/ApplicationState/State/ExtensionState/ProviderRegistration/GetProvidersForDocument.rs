@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvidersForDocument: GetProvidersForDocument
 
 impl Struct {
+
 	/// Gets every provider whose selector accepts `DocumentURI` for
 	/// `Language`.
 	///

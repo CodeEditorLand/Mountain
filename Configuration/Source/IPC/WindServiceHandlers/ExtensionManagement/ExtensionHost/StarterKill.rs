@@ -29,11 +29,14 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let HostID = ArgString(&Arguments, 0);
 
 	dev_log!(
 		"exthost",
+
 		"extensionHostStarter:kill host={} - restarting Cocoon",
+
 		match HostID.is_empty() {
 			true => "-",
 

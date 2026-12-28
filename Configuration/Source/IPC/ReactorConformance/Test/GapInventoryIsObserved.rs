@@ -32,30 +32,43 @@ use Reactor::Conformance::Suite;
 const FILESYSTEM:[(&str, &str); 7] = [
 	(
 		"VSCode::FileSystem::URI.percentDecode/malformed-utf8-escape-preserved",
+
 		"VSCode::FileSystem::URI.percentDecode",
 	),
+
 	(
 		"VSCode::FileSystem::URI.parse/query-component",
+
 		"VSCode::FileSystem::URI.parse",
 	),
+
 	(
 		"VSCode::FileSystem::URI.parse/authority-without-slashes",
+
 		"VSCode::FileSystem::URI.parse",
 	),
+
 	(
 		"VSCode::FileSystem::URI.parse/fragment-in-file-uri",
+
 		"VSCode::FileSystem::URI.parse",
 	),
+
 	(
 		"VSCode::FileSystem::URI.file/relative-path-leading-slash",
+
 		"VSCode::FileSystem::URI.file",
 	),
+
 	(
 		"VSCode::FileSystem::URI.file/uppercase-drive-lowercased",
+
 		"VSCode::FileSystem::URI.file",
 	),
+
 	(
 		"VSCode::FileSystem::URI.file/path-is-not-parsed-as-uri",
+
 		"VSCode::FileSystem::URI.file",
 	),
 ];
@@ -64,14 +77,19 @@ const FILESYSTEM:[(&str, &str); 7] = [
 const CONFIGURATION:[(&str, &str); 3] = [
 	(
 		"VSCode::Configuration::NormalizeSettingsTree/null-intermediate-ignores-dotted-child",
+
 		"VSCode::Configuration::NormalizeSettingsTree",
 	),
+
 	(
 		"VSCode::Configuration::MergeValues/merge-without-overwrite",
+
 		"VSCode::Configuration::MergeValues",
 	),
+
 	(
 		"VSCode::Configuration::MergeChanges/mergeChanges/merge-change-sets",
+
 		"VSCode::Configuration::MergeChanges",
 	),
 ];
@@ -80,10 +98,13 @@ const CONFIGURATION:[(&str, &str); 3] = [
 const WORKSPACE:[(&str, &str); 2] = [
 	(
 		"VSCode::Workspace::toWorkspaceFolders/relative-resolution-and-dedupe",
+
 		"VSCode::Workspace::toWorkspaceFolders",
 	),
+
 	(
 		"VSCode::Workspace::getWorkspaceScope/workspace-file-or-folder-or-empty",
+
 		"VSCode::Workspace::getWorkspaceScope",
 	),
 ];
@@ -92,20 +113,26 @@ const WORKSPACE:[(&str, &str); 2] = [
 const STORAGE:[(&str, &str); 3] = [
 	(
 		"VSCode::Storage::StorageService/target-filtered-keys",
+
 		"VSCode::Storage::StorageService",
 	),
+
 	(
 		"VSCode::Storage::StorageService/change-events",
+
 		"VSCode::Storage::StorageService",
 	),
+
 	(
 		"VSCode::Storage::StorageService/store-immediately",
+
 		"VSCode::Storage::StorageService",
 	),
 ];
 
 /// Assert one delegated gap suite preserves its entries and surfaces.
 fn Assert_Entries(Suite:&Suite, Expected:&[(&str, &str)], Family:&str) {
+
 	assert_eq!(Suite.family, Family);
 
 	assert_eq!(Suite.len(), Expected.len());
@@ -121,6 +148,7 @@ fn Assert_Entries(Suite:&Suite, Expected:&[(&str, &str)], Family:&str) {
 
 #[test]
 fn Fn() {
+
 	let Suites = crate::IPC::ReactorConformance::VSCode::GapSuites();
 
 	let Names:Vec<&str> =
@@ -128,10 +156,14 @@ fn Fn() {
 
 	assert_eq!(
 		Names,
+
 		vec![
 			"VSCode::FileSystemGaps",
+
 			"VSCode::ConfigurationGaps",
+
 			"VSCode::WorkspaceGaps",
+
 			"VSCode::StorageGaps",
 		]
 	);
@@ -143,8 +175,11 @@ fn Fn() {
 	for Check in FileSystem.checks() {
 		assert!(
 			Check.is_passed(),
+
 			"filesystem gap entry {} did not observe a passing real oracle: {:?}",
+
 			Check.name,
+
 			Check.verdict
 		);
 	}
@@ -156,8 +191,11 @@ fn Fn() {
 	for Check in Configuration.checks() {
 		assert!(
 			Check.is_passed(),
+
 			"configuration gap entry {} did not observe a passing real oracle: {:?}",
+
 			Check.name,
+
 			Check.verdict
 		);
 	}
@@ -169,8 +207,11 @@ fn Fn() {
 	for Check in Workspace.checks() {
 		assert!(
 			Check.is_passed(),
+
 			"workspace gap entry {} did not observe a passing real oracle: {:?}",
+
 			Check.name,
+
 			Check.verdict
 		);
 	}
@@ -183,16 +224,22 @@ fn Fn() {
 		#[cfg(feature = "ReactorMementos")]
 		assert!(
 			Check.is_passed(),
+
 			"storage gap entry {} did not observe a passing real oracle: {:?}",
+
 			Check.name,
+
 			Check.verdict
 		);
 
 		#[cfg(not(feature = "ReactorMementos"))]
 		assert!(
 			Check.is_unsupported(),
+
 			"storage gap entry {} must be Unsupported without ReactorMementos: {:?}",
+
 			Check.name,
+
 			Check.verdict
 		);
 	}
@@ -206,6 +253,7 @@ fn Fn() {
 	for Name in &Names {
 		assert!(
 			!Certifying.contains(Name),
+
 			"gap suite {Name} must stay excluded from VSCode::Suites()"
 		);
 	}

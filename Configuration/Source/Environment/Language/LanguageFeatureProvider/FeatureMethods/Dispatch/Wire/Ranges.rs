@@ -2,6 +2,7 @@
 
 /// Normalises each range in an array through `Range`.
 pub(crate) fn Fn(Value:&Value) -> Value {
+
 	match Value.as_array() {
 		Some(Items) => Value::Array(Items.iter().map(Range).collect()),
 
@@ -15,7 +16,9 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
+
 use serde_json::{Map, Value, json};
+
 use url::Url;
 
 use super::Range::Fn as Range;

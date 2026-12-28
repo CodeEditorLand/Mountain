@@ -3,6 +3,7 @@
 /// Asserts every unclaimed handler is absent from the provider table.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Unclaimed:Vec<&str> = Model
@@ -17,6 +18,7 @@ fn Fn() {
 	for Each in &Unclaimed {
 		assert!(
 			!Model.Provider.iter().any(|One| One.Wire == *Each),
+
 			"`{Each}` is unclaimed and must not become a registration row"
 		);
 	}

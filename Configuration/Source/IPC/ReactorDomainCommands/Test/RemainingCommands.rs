@@ -2,9 +2,12 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Route};
+
 		use serde_json::{Value, json};
+
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{
@@ -27,11 +30,15 @@ fn Fn() {
 		let Cases:[(&str, Vec<Value>, Command::Enum); 59] = [
 			(
 				Wire::Commands_Execute,
+
 				vec![
 					json!("workbench.action.openSettings"),
+
 					json!("editor.fontSize"),
+
 					json!({ "nested":true }),
 				],
+
 				Command::Enum::CommandsExecute {
 					command_id:"workbench.action.openSettings".to_string(),
 					arguments:vec![
@@ -42,7 +49,9 @@ fn Fn() {
 			),
 			(
 				Wire::Commands_Execute_Command,
+
 				vec![json!("workbench.action.reloadWindow")],
+
 				Command::Enum::CommandsExecuteCommand {
 					command_id:"workbench.action.reloadWindow".to_string(),
 					arguments:Vec::new(),
@@ -50,18 +59,24 @@ fn Fn() {
 			),
 			(
 				Wire::Themes_Set,
+
 				vec![json!("Default Dark Modern")],
+
 				Command::Enum::ThemesSet {
 					theme_id:"Default Dark Modern".to_string(),
 				},
 			),
 			(
 				Wire::Keybinding_Add,
+
 				vec![
 					json!("land.test"),
+
 					json!("ctrl+k"),
+
 					json!("editorTextFocus"),
 				],
+
 				Command::Enum::KeybindingAdd {
 					command_id:"land.test".to_string(),
 					keybinding:"ctrl+k".to_string(),
@@ -70,26 +85,34 @@ fn Fn() {
 			),
 			(
 				Wire::Keybinding_Remove,
+
 				vec![json!("land.test")],
+
 				Command::Enum::KeybindingRemove {
 					command_id:"land.test".to_string(),
 				},
 			),
 			(
 				Wire::Keybinding_Lookup,
+
 				vec![json!("land.test")],
+
 				Command::Enum::KeybindingLookup {
 					command_id:"land.test".to_string(),
 				},
 			),
 			(
 				Wire::Keybinding_Get_All,
+
 				Vec::new(),
+
 				Command::Enum::KeybindingGetAll,
 			),
 			(
 				Wire::Keybinding_Resolve,
+
 				vec![json!("ctrl+k"), json!({ "editorTextFocus":true })],
+
 				Command::Enum::KeybindingResolve {
 					key_expression:"ctrl+k".to_string(),
 					context:json!({ "editorTextFocus":true }),
@@ -97,10 +120,13 @@ fn Fn() {
 			),
 			(
 				Wire::Keybinding_Evaluate_When,
+
 				vec![
 					json!("editorTextFocus"),
+
 					json!({ "editorTextFocus":true }),
 				],
+
 				Command::Enum::KeybindingEvaluateWhen {
 					clause:Some("editorTextFocus".to_string()),
 					context:Some(json!({ "editorTextFocus":true })),
@@ -108,30 +134,38 @@ fn Fn() {
 			),
 			(
 				Wire::Local_PTY_Attach_To_Process,
+
 				vec![json!({ "id":7 })],
+
 				Command::Enum::LocalPTYAttachToProcess {
 					arguments:vec![json!({ "id":7 })],
 				},
 			),
 			(
 				Wire::Local_PTY_Detach_From_Process,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYDetachFromProcess {
 					arguments:vec![json!(7)],
 				},
 			),
 			(
 				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+
 				vec![json!("workspace"), json!(7)],
+
 				Command::Enum::LocalPTYGetRevivedPTYNewID { old_id:7 },
 			),
 			(
 				Wire::Local_PTY_Install_Auto_Reply,
+
 				vec![json!({
 					"match":"Password:",
 					"answer":"secret",
 					"useCustomAnswer":true,
 				})],
+
 				Command::Enum::LocalPTYInstallAutoReply {
 					arguments:vec![json!({
 						"match":"Password:",
@@ -142,7 +176,9 @@ fn Fn() {
 			),
 			(
 				Wire::Local_PTY_Refresh_Property,
+
 				vec![json!(7), json!(1)],
+
 				Command::Enum::LocalPTYRefreshProperty {
 					terminal_id:7,
 					property_id:1,
@@ -150,23 +186,31 @@ fn Fn() {
 			),
 			(
 				Wire::Local_PTY_Uninstall_All_Auto_Replies,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYUninstallAllAutoReplies,
 			),
 			(
 				Wire::Decorations_Clear,
+
 				vec![json!("file:///tmp/land/a.rs")],
+
 				Command::Enum::DecorationsClear {
 					uri:"file:///tmp/land/a.rs".to_string(),
 				},
 			),
 			(
 				Wire::Decorations_Get_Many,
+
 				vec![json!([
 					"file:///tmp/land/a.rs",
+
 					7,
+
 					"file:///tmp/land/b.rs"
 				])],
+
 				Command::Enum::DecorationsGetMany {
 					uris:vec![
 						"file:///tmp/land/a.rs".to_string(),
@@ -176,7 +220,9 @@ fn Fn() {
 			),
 			(
 				Wire::Decorations_Set,
+
 				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
+
 				Command::Enum::DecorationsSet {
 					uri:"file:///tmp/land/a.rs".to_string(),
 					decoration:json!({ "badge":"x" }),
@@ -184,12 +230,16 @@ fn Fn() {
 			),
 			(
 				Wire::Git_Cancel,
+
 				vec![json!("op-1")],
+
 				Command::Enum::GitCancel { arguments:vec![json!("op-1")] },
 			),
 			(
 				Wire::Git_Checkout,
+
 				vec![json!("op-1"), json!("/repo"), json!("main"), json!(true)],
+
 				Command::Enum::GitCheckout {
 					arguments:vec![
 						json!("op-1"),
@@ -201,12 +251,17 @@ fn Fn() {
 			),
 			(
 				Wire::Git_Clone,
+
 				vec![
 					json!("op-1"),
+
 					json!("https://example.invalid/repo.git"),
+
 					json!("/tmp/repo"),
+
 					json!("main"),
 				],
+
 				Command::Enum::GitClone {
 					arguments:vec![
 						json!("op-1"),
@@ -218,11 +273,13 @@ fn Fn() {
 			),
 			(
 				Wire::Git_Exec,
+
 				vec![json!({
 					"Arguments":["status"],
 					"cwd":"/repo",
 					"operationId":"op-1",
 				})],
+
 				Command::Enum::GitExec {
 					arguments:vec![json!({
 						"Arguments":["status"],
@@ -233,30 +290,40 @@ fn Fn() {
 			),
 			(
 				Wire::Git_Fetch,
+
 				vec![json!("op-1"), json!("/repo")],
+
 				Command::Enum::GitFetch {
 					arguments:vec![json!("op-1"), json!("/repo")],
 				},
 			),
 			(
 				Wire::Git_Is_Available,
+
 				Vec::new(),
+
 				Command::Enum::GitIsAvailable { arguments:Vec::new() },
 			),
 			(
 				Wire::Git_Pull,
+
 				vec![json!("op-1"), json!("/repo")],
+
 				Command::Enum::GitPull {
 					arguments:vec![json!("op-1"), json!("/repo")],
 				},
 			),
 			(
 				Wire::Git_Push,
+
 				vec![
 					json!("op-1"),
+
 					json!("/repo"),
+
 					json!(["--force-with-lease"]),
 				],
+
 				Command::Enum::GitPush {
 					arguments:vec![
 						json!("op-1"),
@@ -267,7 +334,9 @@ fn Fn() {
 			),
 			(
 				Wire::Git_Rev_List_Count,
+
 				vec![json!("/repo"), json!("main"), json!("HEAD")],
+
 				Command::Enum::GitRevListCount {
 					arguments:vec![
 						json!("/repo"),
@@ -278,38 +347,49 @@ fn Fn() {
 			),
 			(
 				Wire::Git_Rev_Parse,
+
 				vec![json!("/repo"), json!("HEAD")],
+
 				Command::Enum::GitRevParse {
 					arguments:vec![json!("/repo"), json!("HEAD")],
 				},
 			),
 			(
 				Wire::Tasks_Execute_Task,
+
 				vec![
 					json!({ "task":{ "label":"build" } }),
+
 					json!("ignored trailing argument"),
 				],
+
 				Command::Enum::TasksExecuteTask {
 					task:json!({ "task":{ "label":"build" } }),
 				},
 			),
 			(
 				Wire::Tasks_Get_Task_Execution,
+
 				vec![json!({ "taskId":7 })],
+
 				Command::Enum::TasksGetTaskExecution {
 					request:json!({ "taskId":7 }),
 				},
 			),
 			(
 				Wire::Tasks_Get_Tasks,
+
 				vec![json!({ "filter":{ "type":"npm" } })],
+
 				Command::Enum::TasksGetTasks {
 					filter:json!({ "filter":{ "type":"npm" } }),
 				},
 			),
 			(
 				Wire::Debug_As_Debug_Source_URI,
+
 				vec![json!({ "path":"/tmp/land/a.rs" })],
+
 				Command::Enum::DebugAsDebugSourceURI {
 					source:json!({ "path":"/tmp/land/a.rs" }),
 					session_id:String::new(),
@@ -317,37 +397,51 @@ fn Fn() {
 			),
 			(
 				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYAcceptDetachInstanceReply,
 			),
 			(
 				Wire::Local_PTY_Clear_Buffer,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYClearBuffer { terminal_id:7 },
 			),
 			(
 				Wire::Local_PTY_Get_CWD,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYGetCWD { terminal_id:7 },
 			),
 			(
 				Wire::Local_PTY_Get_Initial_CWD,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYGetInitialCWD { terminal_id:7 },
 			),
 			(
 				Wire::Local_PTY_Get_WSL_Path,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYGetWslPath,
 			),
 			(
 				Wire::Local_PTY_Request_Detach_Instance,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYRequestDetachInstance,
 			),
 			(
 				Wire::Local_PTY_Send_Signal,
+
 				vec![json!(7), json!("SIGINT")],
+
 				Command::Enum::LocalPTYSendSignal {
 					terminal_id:7,
 					signal:"SIGINT".to_string(),
@@ -355,44 +449,60 @@ fn Fn() {
 			),
 			(
 				Wire::Local_PTY_Set_Next_Command_ID,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYSetNextCommandID,
 			),
 			(
 				Wire::Local_PTY_Set_Parent_Window,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYSetParentWindow,
 			),
 			(
 				Wire::Local_PTY_Set_Unicode_Version,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYSetUnicodeVersion,
 			),
 			(
 				Wire::Local_PTY_Shutdown_All,
+
 				Vec::new(),
+
 				Command::Enum::LocalPTYShutdownAll,
 			),
 			(
 				Wire::Local_PTY_Free_Port_Kill_Process,
+
 				vec![json!(70000)],
+
 				Command::Enum::LocalPTYFreePortKillProcess { port:70000 },
 			),
 			(
 				Wire::Local_PTY_Revive_Terminal_Processes,
+
 				vec![json!([{ "id":7 }]), json!("en-US")],
+
 				Command::Enum::LocalPTYReviveTerminalProcesses {
 					arguments:vec![json!([{ "id":7 }]), json!("en-US")],
 				},
 			),
 			(
 				Wire::Local_PTY_Set_Active,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYSetActive { terminal_id:Some(7) },
 			),
 			(
 				Wire::Local_PTY_Set_CWD,
+
 				vec![json!(7), json!("/tmp/land")],
+
 				Command::Enum::LocalPTYSetCWD {
 					terminal_id:7,
 					cwd:"/tmp/land".to_string(),
@@ -400,40 +510,52 @@ fn Fn() {
 			),
 			(
 				Wire::Local_PTY_Set_Interacted,
+
 				vec![json!({ "id":7, "interactedWith":true })],
+
 				Command::Enum::LocalPTYSetInteracted {
 					payload:json!({ "id":7, "interactedWith":true }),
 				},
 			),
 			(
 				Wire::Local_PTY_Set_Shell_Integration_Active,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYSetShellIntegrationActive {
 					terminal_id:7,
 				},
 			),
 			(
 				Wire::Local_PTY_Shell_Execution_End,
+
 				vec![json!({ "exitCode":0, "id":7 })],
+
 				Command::Enum::LocalPTYShellExecutionEnd {
 					payload:json!({ "exitCode":0, "id":7 }),
 				},
 			),
 			(
 				Wire::Local_PTY_Shell_Execution_Start,
+
 				vec![json!({ "commandLine":"ls", "id":7 })],
+
 				Command::Enum::LocalPTYShellExecutionStart {
 					payload:json!({ "commandLine":"ls", "id":7 }),
 				},
 			),
 			(
 				Wire::Local_PTY_Start,
+
 				vec![json!(7)],
+
 				Command::Enum::LocalPTYStart { terminal_id:7 },
 			),
 			(
 				Wire::Local_PTY_Update_Property,
+
 				vec![json!(7), json!(2), json!("build")],
+
 				Command::Enum::LocalPTYUpdateProperty {
 					terminal_id:7,
 					property_id:2,
@@ -442,10 +564,12 @@ fn Fn() {
 			),
 			(
 				Wire::Workspaces_Add_Recently_Opened,
+
 				vec![json!([{
 					"folderUri":"file:///tmp/land",
 					"label":"land",
 				}])],
+
 				Command::Enum::WorkspacesAddRecentlyOpened {
 					entries:vec![json!({
 						"folderUri":"file:///tmp/land",
@@ -455,31 +579,41 @@ fn Fn() {
 			),
 			(
 				Wire::Workspaces_Clear_Recently_Opened,
+
 				Vec::new(),
+
 				Command::Enum::WorkspacesClearRecentlyOpened,
 			),
 			(
 				Wire::Workspaces_Create_Untitled_Workspace,
+
 				Vec::new(),
+
 				Command::Enum::WorkspacesCreateUntitledWorkspace,
 			),
 			(
 				Wire::Workspaces_Delete_Untitled_Workspace,
+
 				vec![json!({ "configPath":"/tmp/Untitled.code-workspace" })],
+
 				Command::Enum::WorkspacesDeleteUntitledWorkspace {
 					target:json!({ "configPath":"/tmp/Untitled.code-workspace" }),
 				},
 			),
 			(
 				Wire::Workspaces_Enter_Workspace,
+
 				vec![json!("file:///tmp/land.code-workspace")],
+
 				Command::Enum::WorkspacesEnterWorkspace {
 					target:json!("file:///tmp/land.code-workspace"),
 				},
 			),
 			(
 				Wire::Workspaces_Remove_Recently_Opened,
+
 				vec![json!("file:///tmp/land")],
+
 				Command::Enum::WorkspacesRemoveRecentlyOpened {
 					uri:"file:///tmp/land".to_string(),
 				},
@@ -495,6 +629,7 @@ fn Fn() {
 
 			assert_eq!(
 				Decoded, Expected,
+
 				"{WireName} decodes to its typed command"
 			);
 
@@ -509,7 +644,9 @@ fn Fn() {
 
 			assert_eq!(
 				Current.resolve(Descriptor.capability),
+
 				Some(Route::Native),
+
 				"{WireName} capability is native"
 			);
 		}
@@ -536,6 +673,7 @@ fn Fn() {
 			// Extra post-id arguments survive verbatim in order.
 			assert_eq!(
 				DecodeOk(WireName, &[json!("cmd"), json!(1), json!("two")]),
+
 				if WireName == Wire::Commands_Execute {
 					Command::Enum::CommandsExecute {
 						command_id:"cmd".to_string(),
@@ -553,25 +691,30 @@ fn Fn() {
 		for Arguments in [Vec::new(), vec![json!(7)], vec![json!(null)]] {
 			assert_eq!(
 				Remaining::Decode(Wire::Themes_Set, &Arguments),
+
 				Err("themes:set requires themeID as first argument".to_string())
 			);
 		}
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Add, &[]),
+
 			Err("keybinding:add requires commandID".to_string())
 		);
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Add, &[json!("cmd")]),
+
 			Err("keybinding:add requires keybinding".to_string())
 		);
 
 		assert_eq!(
 			DecodeOk(
 				Wire::Keybinding_Add,
+
 				&[json!("cmd"), json!("ctrl+k"), json!(7)]
 			),
+
 			Command::Enum::KeybindingAdd {
 				command_id:"cmd".to_string(),
 				keybinding:"ctrl+k".to_string(),
@@ -581,24 +724,29 @@ fn Fn() {
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Remove, &[]),
+
 			Err("keybinding:remove requires commandID".to_string())
 		);
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Lookup, &[json!(7)]),
+
 			Err("keybinding:lookup requires commandID".to_string())
 		);
 
 		assert_eq!(
 			Remaining::Decode(Wire::Keybinding_Resolve, &[]),
+
 			Err("keybinding:resolve requires a key expression".to_string())
 		);
 
 		assert_eq!(
 			DecodeOk(
 				Wire::Keybinding_Resolve,
+
 				&[json!("ctrl+k"), json!("not-an-object")]
 			),
+
 			Command::Enum::KeybindingResolve {
 				key_expression:"ctrl+k".to_string(),
 				context:json!({}),
@@ -607,19 +755,23 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(Wire::Keybinding_Evaluate_When, &[]),
+
 			Command::Enum::KeybindingEvaluateWhen { clause:None, context:None }
 		);
 
 		assert_eq!(
 			DecodeOk(
 				Wire::Keybinding_Evaluate_When,
+
 				&[json!(7), json!("not-an-object")]
 			),
+
 			Command::Enum::KeybindingEvaluateWhen { clause:None, context:None }
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Refresh_Property, &[]),
+
 			Command::Enum::LocalPTYRefreshProperty {
 				terminal_id:0,
 				property_id:0,
@@ -629,8 +781,10 @@ fn Fn() {
 		assert_eq!(
 			DecodeOk(
 				Wire::Local_PTY_Refresh_Property,
+
 				&[json!("7"), json!(-1)]
 			),
+
 			Command::Enum::LocalPTYRefreshProperty {
 				terminal_id:0,
 				property_id:0,
@@ -639,29 +793,35 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Get_Revived_PTY_New_ID, &[]),
+
 			Command::Enum::LocalPTYGetRevivedPTYNewID { old_id:0 }
 		);
 
 		assert_eq!(
 			DecodeOk(
 				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+
 				&[json!("workspace"), json!("7")]
 			),
+
 			Command::Enum::LocalPTYGetRevivedPTYNewID { old_id:0 }
 		);
 
 		assert_eq!(
 			Remaining::Decode(Wire::Decorations_Clear, &[]),
+
 			Err("decorations:clear requires uri".to_string())
 		);
 
 		assert_eq!(
 			Remaining::Decode(Wire::Decorations_Set, &[]),
+
 			Err("decorations:set requires uri".to_string())
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Decorations_Set, &[json!("file:///tmp/a")]),
+
 			Command::Enum::DecorationsSet {
 				uri:"file:///tmp/a".to_string(),
 				decoration:Value::Null,
@@ -670,11 +830,13 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(Wire::Decorations_Get_Many, &[]),
+
 			Command::Enum::DecorationsGetMany { uris:Vec::new() }
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Decorations_Get_Many, &[json!("not-an-array")]),
+
 			Command::Enum::DecorationsGetMany { uris:Vec::new() }
 		);
 
@@ -682,11 +844,13 @@ fn Fn() {
 		// owns shape validation and its own error strings.
 		assert_eq!(
 			DecodeOk(Wire::Git_Exec, &[json!(7), json!("two")]),
+
 			Command::Enum::GitExec { arguments:vec![json!(7), json!("two")] }
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Git_Is_Available, &[]),
+
 			Command::Enum::GitIsAvailable { arguments:Vec::new() }
 		);
 
@@ -694,14 +858,17 @@ fn Fn() {
 		// to `null` when absent, exactly like the Task router.
 		assert_eq!(
 			DecodeOk(Wire::Tasks_Execute_Task, &[]),
+
 			Command::Enum::TasksExecuteTask { task:Value::Null }
 		);
 
 		assert_eq!(
 			DecodeOk(
 				Wire::Tasks_Execute_Task,
+
 				&[json!({ "task":{ "label":"build" } }), json!("ignored")]
 			),
+
 			Command::Enum::TasksExecuteTask {
 				task:json!({ "task":{ "label":"build" } }),
 			}
@@ -709,11 +876,13 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(Wire::Tasks_Get_Task_Execution, &[]),
+
 			Command::Enum::TasksGetTaskExecution { request:Value::Null }
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Tasks_Get_Tasks, &[]),
+
 			Command::Enum::TasksGetTasks { filter:Value::Null }
 		);
 
@@ -750,11 +919,13 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Get_CWD, &[json!(7), json!("ignored")]),
+
 			Command::Enum::LocalPTYGetCWD { terminal_id:7 }
 		);
 
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Send_Signal, &[]),
+
 			Command::Enum::LocalPTYSendSignal {
 				terminal_id:0,
 				signal:String::new(),
@@ -763,6 +934,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
+
 			Command::Enum::LocalPTYSendSignal {
 				terminal_id:7,
 				signal:"2".to_string(),
@@ -774,6 +946,7 @@ fn Fn() {
 		{
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Send_Signal, &[json!(7), Signal]),
+
 				Command::Enum::LocalPTYSendSignal {
 					terminal_id:7,
 					signal:String::new(),
@@ -784,8 +957,10 @@ fn Fn() {
 		assert_eq!(
 			DecodeOk(
 				Wire::Local_PTY_Send_Signal,
+
 				&[json!("7"), json!("SIGTERM")]
 			),
+
 			Command::Enum::LocalPTYSendSignal {
 				terminal_id:0,
 				signal:"SIGTERM".to_string(),
@@ -795,23 +970,28 @@ fn Fn() {
 		for (WireName, Expected) in [
 			(
 				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+
 				Command::Enum::LocalPTYAcceptDetachInstanceReply,
 			),
 			(Wire::Local_PTY_Get_WSL_Path, Command::Enum::LocalPTYGetWslPath),
 			(
 				Wire::Local_PTY_Request_Detach_Instance,
+
 				Command::Enum::LocalPTYRequestDetachInstance,
 			),
 			(
 				Wire::Local_PTY_Set_Next_Command_ID,
+
 				Command::Enum::LocalPTYSetNextCommandID,
 			),
 			(
 				Wire::Local_PTY_Set_Parent_Window,
+
 				Command::Enum::LocalPTYSetParentWindow,
 			),
 			(
 				Wire::Local_PTY_Set_Unicode_Version,
+
 				Command::Enum::LocalPTYSetUnicodeVersion,
 			),
 			(Wire::Local_PTY_Shutdown_All, Command::Enum::LocalPTYShutdownAll),
@@ -820,12 +1000,14 @@ fn Fn() {
 
 			assert_eq!(
 				DecodeOk(WireName, &[json!("ignored"), json!(7)]),
+
 				Expected
 			);
 		}
 
 		assert_eq!(
 			DecodeOk(Wire::Debug_As_Debug_Source_URI, &[]),
+
 			Command::Enum::DebugAsDebugSourceURI {
 				source:Value::Null,
 				session_id:String::new(),
@@ -835,11 +1017,13 @@ fn Fn() {
 		assert_eq!(
 			DecodeOk(
 				Wire::Debug_As_Debug_Source_URI,
+
 				&[json!({
 					"source":{ "path":"/tmp/a.rs" },
 					"sessionId":"s1",
 				})]
 			),
+
 			Command::Enum::DebugAsDebugSourceURI {
 				source:json!({ "path":"/tmp/a.rs" }),
 				session_id:"s1".to_string(),
@@ -849,8 +1033,10 @@ fn Fn() {
 		assert_eq!(
 			DecodeOk(
 				Wire::Debug_As_Debug_Source_URI,
+
 				&[json!({ "source":"not-an-object", "session":"s2" })]
 			),
+
 			Command::Enum::DebugAsDebugSourceURI {
 				source:json!({ "source":"not-an-object", "session":"s2" }),
 				session_id:"s2".to_string(),
@@ -860,8 +1046,10 @@ fn Fn() {
 		assert_eq!(
 			DecodeOk(
 				Wire::Debug_As_Debug_Source_URI,
+
 				&[json!({ "sourceReference":5 }), json!("s3")]
 			),
+
 			Command::Enum::DebugAsDebugSourceURI {
 				source:json!({ "sourceReference":5 }),
 				session_id:"s3".to_string(),
@@ -880,11 +1068,13 @@ fn Fn() {
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Start, &Arguments),
+
 				Command::Enum::LocalPTYStart { terminal_id:Expected }
 			);
 
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Free_Port_Kill_Process, &Arguments),
+
 				Command::Enum::LocalPTYFreePortKillProcess { port:Expected }
 			);
 		}
@@ -900,6 +1090,7 @@ fn Fn() {
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Set_Active, &Arguments),
+
 				Command::Enum::LocalPTYSetActive { terminal_id:Expected }
 			);
 		}
@@ -915,8 +1106,10 @@ fn Fn() {
 			assert_eq!(
 				DecodeOk(
 					Wire::Local_PTY_Set_Shell_Integration_Active,
+
 					&Arguments
 				),
+
 				Command::Enum::LocalPTYSetShellIntegrationActive {
 					terminal_id:Expected,
 				}
@@ -930,12 +1123,15 @@ fn Fn() {
 			(vec![json!(7), json!(42)], 7, String::new()),
 			(
 				vec![json!(7), json!("/tmp/land"), json!("ignored")],
+
 				7,
+
 				"/tmp/land".to_string(),
 			),
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Set_CWD, &Arguments),
+
 				Command::Enum::LocalPTYSetCWD {
 					terminal_id:ExpectedTerminal,
 					cwd:ExpectedCWD,
@@ -956,6 +1152,7 @@ fn Fn() {
 			] {
 				assert_eq!(
 					DecodeOk(WireName, &Arguments),
+
 					(match WireName {
 						Wire::Local_PTY_Set_Interacted => {
 							Command::Enum::LocalPTYSetInteracted {
@@ -986,19 +1183,26 @@ fn Fn() {
 			(vec![json!(7), json!(2), json!(42)], 7, 2, String::new()),
 			(
 				vec![json!(-1), json!("2"), json!("build")],
+
 				0,
+
 				0,
+
 				"build".to_string(),
 			),
 			(
 				vec![json!(7), json!(2), json!("build"), json!("ignored")],
+
 				7,
+
 				2,
+
 				"build".to_string(),
 			),
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Update_Property, &Arguments),
+
 				Command::Enum::LocalPTYUpdateProperty {
 					terminal_id:ExpectedTerminal,
 					property_id:ExpectedProperty,
@@ -1014,6 +1218,7 @@ fn Fn() {
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Local_PTY_Revive_Terminal_Processes, &Arguments),
+
 				Command::Enum::LocalPTYReviveTerminalProcesses {
 					arguments:Arguments.clone(),
 				}
@@ -1027,15 +1232,18 @@ fn Fn() {
 			(vec![json!(null)], Value::Null),
 			(
 				vec![json!("file:///tmp/land"), json!("ignored")],
+
 				json!("file:///tmp/land"),
 			),
 			(
 				vec![json!({ "path":"/tmp/land" })],
+
 				json!({ "path":"/tmp/land" }),
 			),
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Workspaces_Enter_Workspace, &Arguments),
+
 				Command::Enum::WorkspacesEnterWorkspace {
 					target:Expected.clone()
 				}
@@ -1044,8 +1252,10 @@ fn Fn() {
 			assert_eq!(
 				DecodeOk(
 					Wire::Workspaces_Delete_Untitled_Workspace,
+
 					&Arguments
 				),
+
 				Command::Enum::WorkspacesDeleteUntitledWorkspace {
 					target:Expected,
 				}
@@ -1059,11 +1269,13 @@ fn Fn() {
 			(vec![json!([])], Vec::new()),
 			(
 				vec![json!([{ "folderUri":"file:///tmp/a" }, 7])],
+
 				vec![json!({ "folderUri":"file:///tmp/a" }), json!(7)],
 			),
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Workspaces_Add_Recently_Opened, &Arguments),
+
 				Command::Enum::WorkspacesAddRecentlyOpened { entries:Expected }
 			);
 		}
@@ -1075,11 +1287,13 @@ fn Fn() {
 			(vec![json!("")], String::new()),
 			(
 				vec![json!("file:///tmp/a"), json!("ignored")],
+
 				"file:///tmp/a".to_string(),
 			),
 		] {
 			assert_eq!(
 				DecodeOk(Wire::Workspaces_Remove_Recently_Opened, &Arguments),
+
 				Command::Enum::WorkspacesRemoveRecentlyOpened { uri:Expected }
 			);
 		}
@@ -1100,6 +1314,7 @@ fn Fn() {
 
 			assert_eq!(
 				DecodeOk(WireName, &[json!("ignored"), json!(7)]),
+
 				Expected
 			);
 		}
@@ -1135,6 +1350,7 @@ fn Fn() {
 			("keybinding.resolve", Wire::Keybinding_Resolve),
 			(
 				"localPty.acceptDetachInstanceReply",
+
 				Wire::Local_PTY_Accept_Detach_Instance_Reply,
 			),
 			("localPty.attachToProcess", Wire::Local_PTY_Attach_To_Process),
@@ -1144,6 +1360,7 @@ fn Fn() {
 			("localPty.getInitialCwd", Wire::Local_PTY_Get_Initial_CWD),
 			(
 				"localPty.getRevivedPtyNewId",
+
 				Wire::Local_PTY_Get_Revived_PTY_New_ID,
 			),
 			("localPty.getWslPath", Wire::Local_PTY_Get_WSL_Path),
@@ -1151,6 +1368,7 @@ fn Fn() {
 			("localPty.refreshProperty", Wire::Local_PTY_Refresh_Property),
 			(
 				"localPty.requestDetachInstance",
+
 				Wire::Local_PTY_Request_Detach_Instance,
 			),
 			("localPty.sendSignal", Wire::Local_PTY_Send_Signal),
@@ -1160,6 +1378,7 @@ fn Fn() {
 			("localPty.shutdownAll", Wire::Local_PTY_Shutdown_All),
 			(
 				"localPty.uninstallAllAutoReplies",
+
 				Wire::Local_PTY_Uninstall_All_Auto_Replies,
 			),
 			("tasks.executeTask", Wire::Tasks_Execute_Task),
@@ -1168,10 +1387,12 @@ fn Fn() {
 			("themes.set", Wire::Themes_Set),
 			(
 				"localPty.freePortKillProcess",
+
 				Wire::Local_PTY_Free_Port_Kill_Process,
 			),
 			(
 				"localPty.reviveTerminalProcesses",
+
 				Wire::Local_PTY_Revive_Terminal_Processes,
 			),
 			("localPty.setActive", Wire::Local_PTY_Set_Active),
@@ -1179,34 +1400,41 @@ fn Fn() {
 			("localPty.setInteracted", Wire::Local_PTY_Set_Interacted),
 			(
 				"localPty.setShellIntegrationActive",
+
 				Wire::Local_PTY_Set_Shell_Integration_Active,
 			),
 			("localPty.shellExecutionEnd", Wire::Local_PTY_Shell_Execution_End),
 			(
 				"localPty.shellExecutionStart",
+
 				Wire::Local_PTY_Shell_Execution_Start,
 			),
 			("localPty.start", Wire::Local_PTY_Start),
 			("localPty.updateProperty", Wire::Local_PTY_Update_Property),
 			(
 				"workspaces.addRecentlyOpened",
+
 				Wire::Workspaces_Add_Recently_Opened,
 			),
 			(
 				"workspaces.clearRecentlyOpened",
+
 				Wire::Workspaces_Clear_Recently_Opened,
 			),
 			(
 				"workspaces.createUntitledWorkspace",
+
 				Wire::Workspaces_Create_Untitled_Workspace,
 			),
 			(
 				"workspaces.deleteUntitledWorkspace",
+
 				Wire::Workspaces_Delete_Untitled_Workspace,
 			),
 			("workspaces.enterWorkspace", Wire::Workspaces_Enter_Workspace),
 			(
 				"workspaces.removeRecentlyOpened",
+
 				Wire::Workspaces_Remove_Recently_Opened,
 			),
 		] {
@@ -1216,11 +1444,13 @@ fn Fn() {
 
 			assert_eq!(
 				Current.resolve(Descriptor.capability),
+
 				Some(Route::Native)
 			);
 
 			assert_eq!(
 				Descriptor.fallback,
+
 				Reactor::Capability::Fallback::Legacy
 			);
 		}
@@ -1234,10 +1464,12 @@ fn Fn() {
 		for (WireName, Arguments) in [
 			(
 				Wire::Commands_Execute,
+
 				vec![json!("workbench.action.reloadWindow")],
 			),
 			(
 				Wire::Commands_Execute_Command,
+
 				vec![json!("workbench.action.reloadWindow")],
 			),
 			(Wire::Themes_Set, vec![json!("Default Dark Modern")]),
@@ -1251,10 +1483,12 @@ fn Fn() {
 			(Wire::Local_PTY_Detach_From_Process, vec![json!(1)]),
 			(
 				Wire::Local_PTY_Get_Revived_PTY_New_ID,
+
 				vec![json!("workspace"), json!(1)],
 			),
 			(
 				Wire::Local_PTY_Install_Auto_Reply,
+
 				vec![json!({ "match":"x", "answer":"y" })],
 			),
 			(Wire::Local_PTY_Refresh_Property, vec![json!(1), json!(0)]),
@@ -1266,27 +1500,34 @@ fn Fn() {
 			(Wire::Decorations_Clear, vec![json!("file:///tmp/land/a.rs")]),
 			(
 				Wire::Decorations_Get_Many,
+
 				vec![json!(["file:///tmp/land/a.rs"])],
 			),
 			(
 				Wire::Decorations_Set,
+
 				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
 			),
 			(Wire::Git_Cancel, vec![json!("op-1")]),
 			(
 				Wire::Git_Checkout,
+
 				vec![json!("op-1"), json!("/repo"), json!("main"), json!(true)],
 			),
 			(
 				Wire::Git_Clone,
+
 				vec![
 					json!("op-1"),
+
 					json!("https://example.invalid/repo.git"),
+
 					json!("/tmp/repo"),
 				],
 			),
 			(
 				Wire::Git_Exec,
+
 				vec![json!({ "Arguments":["status"], "cwd":"/repo" })],
 			),
 			(Wire::Git_Fetch, vec![json!("op-1"), json!("/repo")]),
@@ -1295,11 +1536,13 @@ fn Fn() {
 			(Wire::Git_Push, vec![json!("op-1"), json!("/repo")]),
 			(
 				Wire::Git_Rev_List_Count,
+
 				vec![json!("/repo"), json!("main"), json!("HEAD")],
 			),
 			(Wire::Git_Rev_Parse, vec![json!("/repo"), json!("HEAD")]),
 			(
 				Wire::Tasks_Execute_Task,
+
 				vec![json!({ "task":{ "label":"build" } })],
 			),
 			(Wire::Tasks_Get_Task_Execution, vec![json!({ "taskId":7 })]),
@@ -1307,6 +1550,7 @@ fn Fn() {
 			(Wire::Local_PTY_Free_Port_Kill_Process, vec![json!(70000)]),
 			(
 				Wire::Local_PTY_Revive_Terminal_Processes,
+
 				vec![json!([{ "id":7 }])],
 			),
 			(Wire::Local_PTY_Set_Active, vec![json!(7)]),
@@ -1318,6 +1562,7 @@ fn Fn() {
 			(Wire::Local_PTY_Start, vec![json!(7)]),
 			(
 				Wire::Local_PTY_Update_Property,
+
 				vec![json!(7), json!(2), json!("build")],
 			),
 			// Workspace lifecycle/recently-opened rows are exercised only with
@@ -1326,20 +1571,24 @@ fn Fn() {
 			// data or `RecentlyOpened.json` under the user's home directory.
 			(
 				Wire::Workspaces_Add_Recently_Opened,
+
 				vec![json!([{ "folderUri":"file:///tmp/land" }])],
 			),
 			(Wire::Workspaces_Clear_Recently_Opened, Vec::new()),
 			(Wire::Workspaces_Create_Untitled_Workspace, Vec::new()),
 			(
 				Wire::Workspaces_Delete_Untitled_Workspace,
+
 				vec![json!({ "configPath":"/tmp/Untitled.code-workspace" })],
 			),
 			(
 				Wire::Workspaces_Enter_Workspace,
+
 				vec![json!("file:///tmp/land.code-workspace")],
 			),
 			(
 				Wire::Workspaces_Remove_Recently_Opened,
+
 				vec![json!("file:///tmp/land")],
 			),
 		] {
@@ -1348,20 +1597,26 @@ fn Fn() {
 					WireName, &Arguments, FullPlan, &Detached
 				)
 				.await,
+
 				None,
+
 				"{WireName} must fall through while detached"
 			);
 
 			assert_eq!(
 				Runtime::Execute::Fn(
 					DecodeOk(WireName, &Arguments),
+
 					Detached.clone()
 				)
 				.await,
+
 				Err(format!(
 					"{}: requires an application runtime context",
+
 					WireName
 				)),
+
 				"{WireName} executed detached reports the missing runtime"
 			);
 		}
@@ -1371,7 +1626,9 @@ fn Fn() {
 		for (WireName, Arguments, Expected) in [
 			(
 				Wire::Local_PTY_Accept_Detach_Instance_Reply,
+
 				Vec::new(),
+
 				Value::Null,
 			),
 			(Wire::Local_PTY_Clear_Buffer, vec![json!(7)], Value::Null),
@@ -1382,7 +1639,9 @@ fn Fn() {
 			(Wire::Local_PTY_Set_Unicode_Version, Vec::new(), Value::Null),
 			(
 				Wire::Debug_As_Debug_Source_URI,
+
 				vec![json!({ "sessionId":"s1", "sourceReference":7 })],
+
 				json!("debug:sourceReference?sourceReference=7&session=s1"),
 			),
 		] {
@@ -1391,17 +1650,22 @@ fn Fn() {
 					WireName, &Arguments, FullPlan, &Detached
 				)
 				.await,
+
 				Some(Ok(Expected.clone())),
+
 				"{WireName} runs detached with its native acknowledgement"
 			);
 
 			assert_eq!(
 				Runtime::Execute::Fn(
 					DecodeOk(WireName, &Arguments),
+
 					Detached.clone()
 				)
 				.await,
+
 				Ok(Expected),
+
 				"{WireName} executes detached without a runtime"
 			);
 		}

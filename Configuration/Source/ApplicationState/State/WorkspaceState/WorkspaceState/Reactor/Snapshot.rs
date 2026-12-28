@@ -6,6 +6,7 @@
 /// latest published `Arc<Struct>` and clone only the field they need.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Currently open workspace folders.
 	pub(crate) WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
 
@@ -23,6 +24,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Empty workspace aggregate: no folders, untrusted, no configuration path,
 	/// default window state and no active document.
 	pub fn new() -> Self {

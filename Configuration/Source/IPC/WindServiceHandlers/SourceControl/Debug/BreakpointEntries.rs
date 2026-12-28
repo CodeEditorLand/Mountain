@@ -5,6 +5,7 @@
 pub(crate) fn Fn(
 	RawBreakpoints:&[Value],
 ) -> Vec<crate::ApplicationState::State::FeatureState::Runtime::Debug::BreakpointEntry::Struct>{
+
 	RawBreakpoints
 		.iter()
 		.filter_map(|Raw| {

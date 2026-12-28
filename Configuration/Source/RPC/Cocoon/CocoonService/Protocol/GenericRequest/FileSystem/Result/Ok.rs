@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Value:&impl serde::Serialize,
 ) -> Response<GenericResponse> {
+
 	Response::new(GenericResponse {
 		error:None,
 		request_identifier:RequestID,
@@ -28,5 +29,7 @@ pub(crate) fn Fn(
 }
 
 use serde_json::Value;
+
 use tonic::Response;
+
 use Vine::Generated::GenericResponse;

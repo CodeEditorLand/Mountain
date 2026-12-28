@@ -1,6 +1,7 @@
 /// One VQL value.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {
+
 	/// DataType 0.
 	Undefined,
 

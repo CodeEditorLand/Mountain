@@ -30,6 +30,7 @@ pub async fn CheckoutSCMBranch(
 
 	BranchName:String,
 ) -> Result<Value, String> {
+
 	dev_log!("commands", "checking out branch: {}", BranchName);
 
 	if BranchName.trim().is_empty() {
@@ -57,6 +58,7 @@ pub async fn CheckoutSCMBranch(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
+
 use tauri::{State, command};
 
 use crate::{

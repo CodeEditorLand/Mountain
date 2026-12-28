@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Struct {
+
 	/// Cache a resolved rule list under the stamp it was built from.
 	pub fn SetResolvedCache(
 		&self,
@@ -17,6 +18,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl Struct {
+
 	/// Cache a resolved rule list under the stamp it was built from.
 	///
 	/// # Reactor mode
@@ -43,6 +45,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -19,6 +19,7 @@
 
 /// Publishes one outgoing notification frame on Vine's broadcast channel.
 pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
+
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
 		NotificationFrame::Struct {
 			Direction:NotificationFrame::Direction::Enum::Outbound,
@@ -53,6 +54,7 @@ mod Test {
 
 		assert_eq!(
 			Frame.Direction,
+
 			NotificationFrame::Direction::Enum::Outbound
 		);
 
@@ -65,7 +67,9 @@ mod Test {
 		// The mux helper delegates to the same broadcast.
 		super::super::PublishNotificationFromMux::Fn(
 			"cocoon-main",
+
 			"$onMux",
+
 			&json!({}),
 		);
 
@@ -75,6 +79,7 @@ mod Test {
 
 		assert_eq!(
 			Mux_Frame.Direction,
+
 			NotificationFrame::Direction::Enum::Outbound
 		);
 	}
@@ -85,6 +90,7 @@ mod Test {
 }
 
 use serde_json::Value;
+
 use Vine::{
 	Client::{Contract::NotificationFrame, State::Shared},
 	DevLog,

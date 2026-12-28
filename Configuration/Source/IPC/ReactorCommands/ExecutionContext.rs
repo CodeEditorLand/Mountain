@@ -23,6 +23,7 @@
 /// Optional runtime handles threaded into descriptor-backed dispatch.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Shared application runtime, when one is available.
 	RunTime:Option<Arc<ApplicationRunTime>>,
 
@@ -31,6 +32,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Builds a context carrying the application runtime and Tauri handle.
 	pub fn Create(
 		RunTime:Arc<ApplicationRunTime>,

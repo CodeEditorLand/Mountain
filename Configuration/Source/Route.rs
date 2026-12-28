@@ -18,9 +18,8 @@
 //!   existing build profile and `.env.Land.*` overlay is preserved as a mapping
 //!   onto a preset (tier-only overlays return `None` and keep the route
 //!   unchanged); no configuration is discarded.
-//! - Source Of Truth: `Table::Presets::Const`, `Table::Profiles::Const` and
-//!   `Table::Overlays::Const` re-export the one authored tables in
-//!   `Common::Domain::Route`; Mountain keeps no parallel literal copy. The
+//! - Source Of Truth: `Common::Domain::Route::{Presets, Profiles, Overlays}::Const`
+//!   are the one authored tables; Mountain keeps no parallel literal copy. The
 //!   profile and overlay lookups derive their rows from the Water-generated
 //!   `Generated::Index::Route::ROUTES` table (`Kind: "Profile"` and `Kind:
 //!   "Overlay"`) when `Water_Generated` is on; the Common rows are the
@@ -78,7 +77,8 @@
 //!   `RemoteWeb` keep `ServerWS`, `Desktop` keeps `ElectronIPC`, `None` keeps
 //!   `WebSocketDirect`/`None`, and Node routes keep `WebSocketDirect`/`None`
 //!   (Browser routes also accept `VinegRPCWeb`).
-//! - `Table::Presets::Const` stays authored in Common: Water's generated table
+//! - `Common::Domain::Route::Presets::Const` stays authored in Common: Water's
+//!   generated table
 //!   emits named route rows only for `R1`/`R2`/`R3`/`R42` and its Combination
 //!   grid omits `Embedded` and `RemoteWeb`, so the 23 named presets have no
 //!   generated source. The literal `Profiles`/`Overlays` tuples stay in Common
@@ -88,7 +88,7 @@
 //!
 //! - `Dimension`: `Shell`, `Workbench`, `ExtensionHost`, `Transport`.
 //! - `Record`: the resolved route record.
-//! - `Table`: `Presets`, `Profiles`, `Overlays`, `Default_Route`.
+//! - `Table`: `Default_Route`.
 //! - `Lookup`: `Preset`, `Profile_Route`, `Overlay_Route`.
 //! - `Resolution`: `From_Pairs`, `From_Env`, `Validate`, `Resolve`.
 //! - `Branch`: `Predicate`, `Feature`, `Path`.

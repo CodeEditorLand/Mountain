@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -25,6 +26,7 @@ fn Fn() {
 
 		let Fast = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Readdir,
+
 			&Arguments,
 		)
 		.await;
@@ -47,9 +49,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Readdir,
+
 				&[]
 			)
 			.await,
+
 			Some(Err("Missing directory path".to_string()))
 		);
 
@@ -62,6 +66,7 @@ fn Fn() {
 
 		let FastMissing = Dispatch::Try::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Readdir,
+
 			&MissingArgs,
 		)
 		.await;

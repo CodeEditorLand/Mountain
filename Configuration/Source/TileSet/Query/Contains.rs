@@ -2,5 +2,6 @@
 
 /// Whether `Set` has a row for `Surface`.
 pub fn Fn<Set:crate::TileSet::Trait::Trait>(Surface:&str) -> bool {
+
 	Set::find(Surface).is_some()
 }

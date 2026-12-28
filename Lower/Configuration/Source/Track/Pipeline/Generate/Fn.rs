@@ -2,6 +2,7 @@
 
 /// Lower one record into Rust source.
 pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
+
 	let Order = Model.Domain.iter().map(|Each| Each.Name.as_str());
 
 	let Declining = Model.Domain.iter().map(|Each| {
@@ -128,7 +129,9 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 }
 
 use proc_macro2::{Ident, Span, TokenStream as Token};
+
 use quote::quote;
 
 use super::Form::Fn as Form;
+
 use crate::Track::Model::Record;

@@ -6,10 +6,13 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+
 use serde_json::{Value, json};
+
 use bbtree::unsync::BBTreeMap;
 
 use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};
+
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 	BreakpointEntry::Struct as BreakpointEntry,
 	DebugSessionEntry::Struct as DebugSessionEntry,
@@ -22,6 +25,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// `Arc<SessionSnapshot>` before replying, so readers observe whole-value
 /// snapshots without a mutex.
 pub struct SessionReactor {
+
 	/// Active debug sessions indexed by session id.
 	DebugSessions:BBTreeMap<String, DebugSessionEntry>,
 
@@ -45,6 +49,7 @@ pub struct SessionReactor {
 }
 
 impl SessionReactor {
+
 	/// Creates a reactor owning the state in `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
@@ -88,6 +93,7 @@ impl SessionReactor {
 }
 
 impl Reactor for SessionReactor {
+
 	type Command = SessionCommand;
 
 	type Event = ();
@@ -117,7 +123,9 @@ impl Reactor for SessionReactor {
 					let _ = self.DebugConsoles.remove(&session_id);
 
 					if self.ActiveDebugSessionID.as_deref()
+
 						== Some(session_id.as_str())
+
 					{
 						self.ActiveDebugSessionID = None;
 
@@ -138,6 +146,7 @@ impl Reactor for SessionReactor {
 						.and_then(Value::as_str)
 						.map(str::to_string)
 						.as_deref()
+
 						== Some(session_id.as_str());
 
 					if StackOwnedBySession {
@@ -202,7 +211,9 @@ impl Reactor for SessionReactor {
 
 			SessionCommand::ClearActiveSession { session_id, reply } => {
 				if self.ActiveDebugSessionID.as_deref()
+
 					== Some(session_id.as_str())
+
 				{
 					self.ActiveDebugSessionID = None;
 				}

@@ -2,6 +2,7 @@
 
 #[test]
 fn FindFiles_Cache_Accepts_Heap_Keys() {
+
 	let Key = FindFilesCacheKey {
 		Cap:10,
 
@@ -20,12 +21,15 @@ fn FindFiles_Cache_Accepts_Heap_Keys() {
 
 	FindFilesCachePut(
 		Key.clone(),
+
 		vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
 	);
 
 	assert_eq!(
 		FindFilesCacheGet(&Key).map(|Results| Results.len()),
+
 		Some(1),
+
 		"heap-keyed find-files cache must store and read"
 	);
 

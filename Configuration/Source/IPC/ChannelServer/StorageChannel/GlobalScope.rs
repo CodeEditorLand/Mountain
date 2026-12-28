@@ -1,5 +1,6 @@
 /// Provider scope flag for `Arg` (`true` = global, `false` = workspace).
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(Arg:&Value) -> bool {
+
 	!Is_Workspace(Arg)
 }
 
@@ -8,7 +9,9 @@ use Common::{
 	Storage,
 	Storage::Provider::Trait as _,
 };
+
 use serde_json::{Value, json};
+
 use tauri::Manager;
 
 use crate::{

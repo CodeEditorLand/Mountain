@@ -9,6 +9,7 @@ pub(crate) async fn Fn(
 
 	TargetSideCarHint:Option<String>,
 ) {
+
 	let TargetSideCar = SessionDTO
 		.as_ref()
 		.and_then(|DTO| DTO.get("id").and_then(Value::as_str))
@@ -21,6 +22,7 @@ pub(crate) async fn Fn(
 
 	let Method = format!(
 		"{}$acceptDebugSessionActiveChanged",
+
 		Target::Enum::ExtHostDebugService.GetTargetPrefix()
 	);
 
@@ -34,7 +36,9 @@ pub(crate) async fn Fn(
 	{
 		dev_log!(
 			"debug",
+
 			"warn: [DebugProvider] active session fan-out failed: {:?}",
+
 			Error
 		);
 	}
@@ -50,9 +54,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
 
 use crate::{

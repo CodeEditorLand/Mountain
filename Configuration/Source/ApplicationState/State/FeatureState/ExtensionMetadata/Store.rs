@@ -5,6 +5,7 @@
 /// Default mode: the mutex-guarded map behind the `OnceLock`.
 #[cfg(not(feature = "ReactorExtensionMetadata"))]
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
+
 	ExtensionMetadataStore.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
 
@@ -16,6 +17,7 @@ pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {
 #[cfg(feature = "ReactorExtensionMetadata")]
 pub(crate) fn Fn() -> &'static crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle::Handle
 {
+
 	ExtensionMetadataStore.get_or_init(
 		crate::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle::Handle::new,
 	)

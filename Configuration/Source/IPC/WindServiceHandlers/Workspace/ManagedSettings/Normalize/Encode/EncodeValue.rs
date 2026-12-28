@@ -6,6 +6,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 
 	Kind:Encode::Enum,
 ) -> Option<Value> {
+
 	match Kind {
 		Encode::Enum::Pass => Some(Value.clone()),
 
@@ -33,6 +34,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 					for (Key, Child) in Map {
 						if matches!(
 							Key.as_str(),
+
 							"__proto__" | "constructor" | "prototype"
 						) {
 							continue;
@@ -42,6 +44,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 							Value::String(Text) => {
 								Out.insert(
 									Key.clone(),
+
 									Value::String(Text.clone()),
 								);
 							},
@@ -49,6 +52,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 							Value::Number(Number) => {
 								Out.insert(
 									Key.clone(),
+
 									Value::String(Number.to_string()),
 								);
 							},
@@ -56,6 +60,7 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 							Value::Bool(Flag) => {
 								Out.insert(
 									Key.clone(),
+
 									Value::String(Flag.to_string()),
 								);
 							},

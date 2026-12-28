@@ -1,6 +1,7 @@
 //! # LibraryMountain::IPC::ReactorDomainCommands::DomainProactor::ImplProactor: Proactor trait implementation
 
 impl ::Reactor::Actor::Proactor for super::Struct {
+
 	type Completion = super::Completion::Struct;
 
 	type Event = super::Event::Enum;

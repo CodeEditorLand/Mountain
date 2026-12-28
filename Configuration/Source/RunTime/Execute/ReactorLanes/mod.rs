@@ -14,17 +14,18 @@
 //!   worker hop on the admitting path.
 //! - `Handle` tracks admitted tasks in the shared owner's in-flight gauge and
 //!   updates per-lane metrics on completion, panic or drop.
-//! - `InLane::Fn()` reports whether the current task is an admitted lane task;
-//!   every spawned operation runs inside `InLane::Scope`. `Run` uses this to
-//!   apply nested effects inline, mirroring Echo's `InWorker` rule so nested
-//!   work cannot exhaust the lane its caller already holds.
+//! - `Hosted::Execution::InLane::Fn()` reports whether the current task is an
+//!   admitted lane task; every spawned operation runs inside
+//!   `Hosted::Execution::InLane::Scope`. `Run` uses this to apply nested
+//!   effects inline, mirroring Echo's `InWorker` rule so nested work cannot
+//!   exhaust the lane its caller already holds.
 //! - Lane priority is admission ordering only: a lane gates how many awaiting
 //!   tasks of that class may run at once. Tokio schedules all continuations;
 //!   this module is not a work-stealing scheduler and never reorders polls.
 //! - This directory is a thin Mountain adapter: `Lane::Enum` maps Echo and
 //!   Common priorities to `Hosted::Execution::Lane::Enum`; `Capacity`,
-//!   `Handle`, `Global`, `InLane`, `Metrics` and `Submit` delegate to the one
-//!   owner.
+//!   `Handle`, `Global` and `Submit` delegate to the one owner, and callers
+//!   import `Hosted::Execution::{InLane, Metrics}` directly.
 //!
 //! ## Limits
 //!
@@ -49,11 +50,7 @@ pub mod Global;
 
 pub mod Handle;
 
-pub mod InLane;
-
 pub mod Lane;
-
-pub mod Metrics;
 
 pub mod Submit;
 

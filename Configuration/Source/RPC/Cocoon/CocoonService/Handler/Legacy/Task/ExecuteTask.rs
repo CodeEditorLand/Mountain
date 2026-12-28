@@ -35,6 +35,7 @@ pub async fn Fn(
 
 	Request:ExecuteTaskRequest,
 ) -> Result<Response<ExecuteTaskResponse>, Status> {
+
 	// Allocate a stable run-ID from the execution registry.
 	#[cfg(not(feature = "ReactorTasks"))]
 	let TaskID = Service.Environment.ApplicationState.Feature.Tasks.NextID();
@@ -45,9 +46,13 @@ pub async fn Fn(
 
 	dev_log!(
 		"task",
+
 		"[CocoonService] execute_task: id={} name={} source={}",
+
 		TaskID,
+
 		Request.name,
+
 		Request.source
 	);
 
@@ -92,6 +97,7 @@ pub async fn Fn(
 	// Notify Sky to start the task in the workbench.
 	match Service.Environment.ApplicationHandle.emit(
 		"sky://task/execute",
+
 		json!({
 			"definition": Definition,
 			"id":         TaskID,
@@ -113,8 +119,11 @@ pub async fn Fn(
 }
 
 use serde_json::json;
+
 use tauri::Emitter;
+
 use tonic::{Response, Status};
+
 use Vine::Generated::{ExecuteTaskRequest, ExecuteTaskResponse};
 
 use crate::{RPC::CocoonService::Struct, dev_log};

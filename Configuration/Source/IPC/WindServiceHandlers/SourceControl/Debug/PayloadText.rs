@@ -3,6 +3,7 @@
 /// Reads a text payload field from either an object payload or a positional
 /// argument.
 pub(super) fn Fn(Arguments:&[Value], Name:&str, Position:usize) -> String {
+
 	match super::PayloadValue::Fn(Arguments, Name, Position) {
 		Some(Value::String(Text)) => Text,
 

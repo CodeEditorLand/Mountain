@@ -13,12 +13,14 @@
 //! - A thin entry point only; bounds, retry and gap recording live in the
 //!   proactor.
 
-use ::Reactor::BestEffort::Outcome;
+use ::Hosted::Execution::BestEffort::Outcome;
+
 use serde_json::Value;
 
 use super::{Global, Job};
 
 /// Submit one fire-and-forget notification job to the shared proactor.
 pub fn Fn(sidecar:String, method:String, parameters:Value) -> Outcome<()> {
+
 	Global::Shared().submit(Job::new(sidecar, method, parameters))
 }

@@ -45,20 +45,27 @@ pub fn Collect(
 
 	Provenance:&mut ProvenanceMap,
 ) {
+
 	use crate::Generated::RPC;
 
 	for Method in RPC::METHODS {
 		Provenance.record(
 			Method.Surface,
+
 			Sources::RPCMethod,
+
 			Method.Shape,
+
 			Some(Method.Side),
+
 			None,
+
 			None,
 		);
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:Method.Surface.to_string(),
 				plane:Side_Plane(Method.Side),
@@ -78,15 +85,21 @@ pub fn Collect(
 	for Dispatch in RPC::DISPATCH {
 		Provenance.record(
 			Dispatch.Surface,
+
 			Sources::RPCDispatch,
+
 			Dispatch.Shape,
+
 			Some(Shape_Side(Dispatch.Shape)),
+
 			None,
+
 			None,
 		);
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:Dispatch.Surface.to_string(),
 				plane:Side_Plane(Shape_Side(Dispatch.Shape)),
@@ -106,15 +119,21 @@ pub fn Collect(
 	for Handler in RPC::HANDLERS {
 		Provenance.record(
 			Handler.Surface,
+
 			Sources::RPCHandler,
+
 			Handler.Shape,
+
 			Some(Handler.Side),
+
 			None,
+
 			None,
 		);
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:Handler.Surface.to_string(),
 				plane:Side_Plane(Handler.Side),
@@ -134,15 +153,21 @@ pub fn Collect(
 	for Gap in RPC::GAPS {
 		Provenance.record(
 			Gap.Surface,
+
 			Sources::RPCGap,
+
 			Gap.Shape,
+
 			Some(Shape_Side(Gap.Shape)),
+
 			None,
+
 			None,
 		);
 
 		Merge(
 			Into,
+
 			Descriptor {
 				id:Gap.Surface.to_string(),
 				plane:Side_Plane(Shape_Side(Gap.Shape)),
@@ -162,6 +187,7 @@ pub fn Collect(
 
 /// Map a generated row `Side` label to its schema plane.
 pub fn Side_Plane(Side:&str) -> Plane {
+
 	match Side {
 		"ExtHost" => Plane::ExtHostRPC,
 
@@ -173,6 +199,7 @@ pub fn Side_Plane(Side:&str) -> Plane {
 
 /// Derive the side label from a shape name prefix.
 pub fn Shape_Side(Shape:&str) -> &'static str {
+
 	if Shape.starts_with("MainThread") {
 		"MainThread"
 	} else if Shape.starts_with("ExtHost") {

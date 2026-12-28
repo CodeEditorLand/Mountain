@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetVisible: SetVisible
 
 impl Struct {
+
 	/// Sets the visibility flag of the active webview `id` through the owning
 	/// reactor.
 	///
@@ -14,6 +15,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

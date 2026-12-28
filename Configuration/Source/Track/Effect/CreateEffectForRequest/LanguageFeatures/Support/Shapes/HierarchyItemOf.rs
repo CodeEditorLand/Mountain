@@ -15,15 +15,22 @@
 /// `[handle, sessionId, itemId, token]` / `[handle, item]` shape or a named
 /// object, preserving the provider handle and any `uri` for lookup.
 pub fn Fn(Parameters:&Value) -> Value {
+
 	let mut Item = serde_json::Map::new();
 
 	let Keys = [
 		"handle",
+
 		"sessionId",
+
 		"itemId",
+
 		"uri",
+
 		"resource",
+
 		"_sessionId",
+
 		"_itemId",
 	];
 

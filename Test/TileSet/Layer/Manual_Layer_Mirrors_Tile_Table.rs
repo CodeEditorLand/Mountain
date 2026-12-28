@@ -2,13 +2,16 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Manual::Struct::rows().len(),
+
 		Tile::Registry::Tiles::Const.len()
 	);
 
 	for (Layer_Row, Tile_Surface) in
 		Manual::Struct::rows().iter().zip(Tile::Registry::Tiles::Const.iter())
+
 	{
 		assert_eq!(*Layer_Row, *Tile_Surface);
 	}
@@ -18,6 +21,7 @@ fn Fn() {
 			Manual::Struct::surface(
 				Manual::Struct::find(Surface).expect("manual row")
 			),
+
 			Surface
 		);
 

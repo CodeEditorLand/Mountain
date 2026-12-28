@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyGlobalMementoValue: StoreImmediatelyGlobalMementoValue
 
 impl Struct {
+
 	/// Writes or removes (`None`) a global memento value with `Target`
 	/// metadata, then awaits `FlushMemento`.
 	pub async fn StoreImmediatelyGlobalMementoValue(
@@ -14,8 +15,11 @@ impl Struct {
 	) {
 		self.StoreImmediatelyMementoValue(
 			MementoScope::Global,
+
 			key,
+
 			value,
+
 			target,
 		)
 		.await;

@@ -14,6 +14,7 @@
 
 /// Outcome of the startup single-instance claim.
 pub enum Enum {
+
 	/// This process is the primary; the guard releases the lockfile on drop.
 	Primary(Guard),
 

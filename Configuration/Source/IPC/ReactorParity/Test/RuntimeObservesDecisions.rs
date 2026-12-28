@@ -6,6 +6,7 @@ use super::super::Runtime;
 
 #[test]
 fn Fn() {
+
 	// Isolate the process-wide delegate circuit from any other test.
 	Runtime::Reset(Decision::Delegate);
 
@@ -32,8 +33,11 @@ fn Fn() {
 	// it records a success that closes the delegate circuit.
 	Runtime::Observe(
 		"ReactorParityTest/synthetic-notification",
+
 		Decision::Delegate,
+
 		true,
+
 		true,
 	);
 
@@ -78,6 +82,7 @@ fn Fn() {
 			.expect("circuit gap surface retained")
 			.1
 			.gaps,
+
 		1
 	);
 

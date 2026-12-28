@@ -2,6 +2,7 @@
 
 /// The type one generic wrapper carries.
 pub(crate) fn Fn(Type:&syn::Type) -> Option<&syn::Type> {
+
 	let syn::Type::Path(Path) = Type else {
 		return None;
 	};

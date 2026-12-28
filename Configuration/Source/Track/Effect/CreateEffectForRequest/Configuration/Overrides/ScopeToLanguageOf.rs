@@ -4,6 +4,7 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
 	Value:Option<&Value>,
 ) -> Option<bool> {
+
 	Value.and_then(Value::as_bool)
 }
 

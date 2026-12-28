@@ -45,6 +45,7 @@
 ///
 /// Never returns `Err`; failures are reported in the `error` field.
 pub async fn Fn() -> Result<Value, String> {
+
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -52,9 +53,12 @@ pub async fn Fn() -> Result<Value, String> {
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateDownload.Id(),
+
 		Started,
+
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
+
 			"download"
 		)]
 	);
@@ -63,6 +67,7 @@ pub async fn Fn() -> Result<Value, String> {
 }
 
 async fn Run() -> Result<Value, String> {
+
 	let Current = Current_Version();
 
 	match Latest_Release().await {
@@ -114,6 +119,7 @@ async fn Run() -> Result<Value, String> {
 			// by `-`; the cache-side sidecar path mirrors that placement.
 			let SidecarPath = Cache_Directory().join(format!(
 				"{}.sha256",
+
 				Name.rsplit('/').next().unwrap_or(&Name).replace(' ', "-")
 			));
 
@@ -122,8 +128,10 @@ async fn Run() -> Result<Value, String> {
 					if DeclaredSize > 0 {
 						match std::fs::metadata(&Path) {
 							Ok(Metadata)
+
 								if Verify_Size(
 									Metadata.len(),
+
 									DeclaredSize,
 								) => {},
 
@@ -235,6 +243,7 @@ fn Asset_Details(
 
 	SidecarName:&str,
 ) -> (u64, Option<String>) {
+
 	let DeclaredSize = Assets
 		.iter()
 		.find(|Each| Each.get("name").and_then(Value::as_str) == Some(Name))
@@ -264,6 +273,7 @@ mod Test {
 				"size": 4096,
 				"url": "https://example.invalid/installer",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sha256",
 				"size": 64,
@@ -273,7 +283,9 @@ mod Test {
 
 		let (Size, Sidecar) = super::Asset_Details(
 			&Assets,
+
 			"Land_1.2.3_x64-setup.exe",
+
 			"Land_1.2.3_x64-setup.exe.sha256",
 		);
 
@@ -292,6 +304,7 @@ mod Test {
 				"size": 4096,
 				"url": "https://example.invalid/installer",
 			}),
+
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sha256",
 				"url": "https://example.invalid/sidecar",
@@ -300,7 +313,9 @@ mod Test {
 
 		let (Size, Sidecar) = super::Asset_Details(
 			&Assets,
+
 			"land_1.2.3_x64-setup.exe",
+
 			"land_1.2.3_x64-setup.exe.sha256",
 		);
 
@@ -319,7 +334,9 @@ mod Test {
 
 		let (Size, Sidecar) = super::Asset_Details(
 			&Assets,
+
 			"Land_1.2.3_x64-setup.exe",
+
 			"Land_1.2.3_x64-setup.exe.sha256",
 		);
 

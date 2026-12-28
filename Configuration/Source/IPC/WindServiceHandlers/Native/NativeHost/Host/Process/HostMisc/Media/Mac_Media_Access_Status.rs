@@ -7,6 +7,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	MediaType:&str,
 ) -> &'static str {
+
 	if MediaType == "screen" {
 		return match super::Run_Osascript_Jxa::Fn("ObjC.import('CoreGraphics'); $.CGPreflightScreenCaptureAccess() ? 'granted' : 'not-determined'").as_deref() {
 			Some("granted") => "granted",

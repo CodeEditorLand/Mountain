@@ -11,6 +11,7 @@
 
 /// Store a response in the cache
 pub(crate) fn Fn(path:&str, entry:CacheEntry) {
+
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
@@ -25,6 +26,7 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 						.iter()
 						.min_by_key(|(_, entry)| entry.cached_at)
 						.map(|(key, _)| key.clone())
+
 					{
 						cache.remove(&oldest);
 					}

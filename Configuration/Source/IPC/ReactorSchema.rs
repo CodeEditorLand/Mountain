@@ -103,8 +103,6 @@
 
 pub mod Canonical;
 
-pub mod Facts;
-
 pub mod Merge;
 
 pub mod Provenance;

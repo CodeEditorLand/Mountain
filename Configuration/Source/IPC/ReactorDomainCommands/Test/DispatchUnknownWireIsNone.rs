@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::json;
 
@@ -35,18 +36,23 @@ fn Fn() {
 		] {
 			assert!(
 				Find::Fn(Unsupported).is_none(),
+
 				"{Unsupported} is not in the descriptor table"
 			);
 
 			assert_eq!(
 				Decode::Fn::Fn(Unsupported, &[json!("x")]),
+
 				Ok(None),
+
 				"{Unsupported} does not decode"
 			);
 
 			assert_eq!(
 				Dispatch::Try::Fn(Unsupported, &[json!("x")]).await,
+
 				None,
+
 				"{Unsupported} must fall through to the default dispatcher"
 			);
 		}

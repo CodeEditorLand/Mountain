@@ -10,14 +10,17 @@ pub(crate) async fn Fn(
 
 	TextEdits:&[Value],
 ) -> Result<(), Error_Common::Enum> {
+
 	// A `file://` URI must be decoded through `URL::to_file_path` so percent
 	// escapes and the Windows `/C:/...` drive form become a native path; a
 	// bare absolute path is accepted as-is.
 	let RawPath:PathBuf = if URIString.starts_with("file://") {
 		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(URIString)
 	} else if URIString.starts_with('/')
+
 		|| (Hosted::Platform::Is_Windows::Const
 			&& Path::new(URIString).is_absolute())
+
 	{
 		PathBuf::from(URIString)
 	} else {
@@ -25,6 +28,7 @@ pub(crate) async fn Fn(
 			ArgumentName:"uri".into(),
 			Reason:format!(
 				"ApplyWorkSpaceEdit: unsupported scheme in {}",
+
 				URIString
 			),
 		});
@@ -35,7 +39,9 @@ pub(crate) async fn Fn(
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(
 			Error,
+
 			Path.to_path_buf(),
+
 			"ApplyWorkSpaceEdit.Read",
 		)
 	})?;
@@ -74,7 +80,9 @@ pub(crate) async fn Fn(
 
 		WithOffsets.push((
 			LinePosToOffset::Fn(&LineOffsets, &Original, StartLine, StartChar),
+
 			LinePosToOffset::Fn(&LineOffsets, &Original, EndLine, EndChar),
+
 			NewText,
 		));
 	}
@@ -95,14 +103,18 @@ pub(crate) async fn Fn(
 	// if the process is killed mid-mutation.
 	let TempPath = Path.with_extension(format!(
 		"{}.land-tmp-{}",
+
 		Path.extension().and_then(|E| E.to_str()).unwrap_or("tmp"),
+
 		std::process::id()
 	));
 
 	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(
 			Error,
+
 			TempPath.clone(),
+
 			"ApplyWorkSpaceEdit.Write",
 		)
 	})?;
@@ -110,7 +122,9 @@ pub(crate) async fn Fn(
 	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
 		Error_Common::Enum::FromStandardIOError(
 			Error,
+
 			Path.to_path_buf(),
+
 			"ApplyWorkSpaceEdit.Rename",
 		)
 	})?;

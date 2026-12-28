@@ -9,6 +9,7 @@ pub async fn Fn(
 
 	URI:&Value,
 ) -> Result<bool, String> {
+
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
@@ -28,9 +29,12 @@ pub async fn Fn(
 	// payloads to the upstream `ExtHostNotebookDocumentSaveParticipant`.
 	match tokio::time::timeout(
 		std::time::Duration::from_millis(1500),
+
 		crate::Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
+
 			"document.willSave".to_string(),
+
 			json!({ "notebook": true, "reason": 1, "uri": URI }),
 		),
 	)
@@ -39,6 +43,7 @@ pub async fn Fn(
 		Err(_) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [trySaveNotebook] document.willSave timed out after 1500 ms"
 			);
 		},
@@ -46,7 +51,9 @@ pub async fn Fn(
 		Ok(Err(Error)) => {
 			dev_log!(
 				"ipc",
+
 				"warn: [trySaveNotebook] document.willSave failed: {}",
+
 				Error
 			);
 		},
@@ -70,6 +77,7 @@ pub async fn Fn(
 
 	let Serialized = if let Some((Handle, _)) =
 		super::super::Serializer::SerializerFor::Fn(State, &ViewType, &Key)
+
 	{
 		let Cells:Vec<Value> = Document
 			.get("cells")
@@ -84,9 +92,12 @@ pub async fn Fn(
 
 		ReverseRequest(
 			run_time,
+
 			"ExtHostNotebook$notebookToData",
+
 			json!([
 				HandleValue(&Handle),
+
 				json!({
 					"cells": Cells,
 					"metadata": Document
@@ -95,6 +106,7 @@ pub async fn Fn(
 						.unwrap_or_else(|| json!({})),
 				})
 			]),
+
 			15000,
 		)
 		.await
@@ -141,6 +153,7 @@ pub async fn Fn(
 
 	crate::MainThreadWrite!(
 		State.Documents,
+
 		UpdateEntry(&Key, move |Document| {
 			Document.insert("dirty".to_string(), json!(false));
 
@@ -148,6 +161,7 @@ pub async fn Fn(
 
 			let Version =
 				Document.get("version").and_then(Value::as_u64).unwrap_or(0)
+
 					+ 1;
 
 			Document.insert("version".to_string(), json!(Version));
@@ -161,12 +175,14 @@ pub async fn Fn(
 
 	super::super::Transport::NotifyExtHost::Fn(
 		"ExtHostNotebookDocuments$acceptDirtyStateChanged",
+
 		json!([URI, false]),
 	)
 	.await;
 
 	super::super::Transport::NotifyExtHost::Fn(
 		"ExtHostNotebookDocuments$acceptModelSaved",
+
 		json!([URI]),
 	)
 	.await;
@@ -182,6 +198,7 @@ use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };
+
 use super::super::super::super::Utilities::{
 	HandleValue::Fn as HandleValue,
 	KeyText::Fn as KeyText,

@@ -10,6 +10,7 @@
 
 /// Parses a numeric or `task-<n>` task id.
 pub fn Fn(Text:&str) -> Option<u64> {
+
 	Text.parse::<u64>().ok().or_else(|| {
 		Text.strip_prefix("task-").and_then(|Rest| Rest.parse::<u64>().ok())
 	})

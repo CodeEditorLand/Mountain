@@ -25,13 +25,16 @@ use Reactor::{
 	Codec::Shape,
 	Schema::{Mechanism, ReturnKind},
 };
+
 use serde_json::json;
 
 use crate::IPC::{ReactorCodecs::Codecs, ReactorSchema::Canonical::Canonical};
+
 use super::Support;
 
 #[test]
 fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
+
 	let Schema = Canonical::Current();
 
 	let Expected = Schema.summary();
@@ -58,6 +61,7 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 	for Window in IDs.windows(2) {
 		assert!(
 			Window[0] < Window[1],
+
 			"ids not strictly ascending: {Window:?}"
 		);
 	}
@@ -73,13 +77,17 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 		assert_eq!(
 			Method.params.len(),
+
 			Signature.params.len(),
+
 			"{}",
+
 			Method.id
 		);
 
 		for (Param, Declared) in
 			Method.params.iter().zip(Signature.params.iter())
+
 		{
 			assert_eq!(Param.name, Declared.name, "{}", Method.id);
 
@@ -91,17 +99,24 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 			// yields the same shape.
 			assert_eq!(
 				Shape::Parse(&Param.shape.Describe()),
+
 				Param.shape,
+
 				"param {} of {}",
+
 				Param.name,
+
 				Method.id
 			);
 		}
 
 		assert_eq!(
 			Method.returns,
+
 			Shape::Parse(&Signature.returns),
+
 			"{}",
+
 			Method.id
 		);
 
@@ -109,8 +124,11 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 		assert_eq!(
 			Shape::Parse(&Method.returns.Describe()),
+
 			Method.returns,
+
 			"return of {}",
+
 			Method.id
 		);
 
@@ -142,6 +160,7 @@ fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 
 #[test]
 fn Summary_Matches_Recomputation_And_Is_Sorted() {
+
 	let Codecs = Codecs::From_Schema(Canonical::Current());
 
 	let Summary = Codecs.summary();
@@ -178,6 +197,7 @@ fn Summary_Matches_Recomputation_And_Is_Sorted() {
 
 	assert_eq!(
 		Summary.descriptor_codecs,
+
 		crate::IPC::ReactorCodecs::DescriptorCodec::All().len()
 	);
 
@@ -195,12 +215,18 @@ fn Summary_Matches_Recomputation_And_Is_Sorted() {
 
 	assert_eq!(
 		Lines,
+
 		vec![
 			format!("codecs={}", Summary.codecs),
+
 			format!("descriptor_codecs={}", Summary.descriptor_codecs),
+
 			format!("named_refs={}", Summary.named_refs),
+
 			format!("params={}", Summary.params),
+
 			format!("returns={}", Summary.returns),
+
 			format!("unknown_shapes={}", Summary.unknown_shapes),
 		]
 	);
@@ -212,6 +238,7 @@ fn Summary_Matches_Recomputation_And_Is_Sorted() {
 
 #[test]
 fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
+
 	let Codecs = Codecs::From_Schema(Canonical::Current());
 
 	let mut Checked_Args = 0usize;
@@ -243,19 +270,25 @@ fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
 
 		assert_eq!(
 			Method.Validate_Args(&[]).is_ok(),
+
 			Min == 0,
+
 			"{}",
+
 			Method.id
 		);
 
 		assert_eq!(
 			Method.Max_Args(),
+
 			if Method.params.iter().any(|Param| Param.rest) {
 				None
 			} else {
 				Some(Method.params.len())
 			},
+
 			"{}",
+
 			Method.id
 		);
 
@@ -263,6 +296,7 @@ fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
 			if let Err(Error) = Method.Validate_Args(&Args) {
 				panic!(
 					"generated valid args failed for {}: {} (args: {:?})",
+
 					Method.id, Error, Args
 				);
 			}
@@ -274,6 +308,7 @@ fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
 			if let Err(Error) = Method.Validate_Named_Args(&Named) {
 				panic!(
 					"generated valid named args failed for {}: {}",
+
 					Method.id, Error
 				);
 			}
@@ -285,6 +320,7 @@ fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
 			if let Err(Error) = Method.Validate_Result(&Sample) {
 				panic!(
 					"generated valid return sample failed for {}: {} (sample: {:?})",
+
 					Method.id, Error, Sample
 				);
 			}
@@ -302,6 +338,7 @@ fn Every_Canonical_Method_Validates_Generated_Values_Without_Panicking() {
 
 #[test]
 fn VSCode_API_Examples_Found_At_Runtime() {
+
 	let Schema = Canonical::Current();
 
 	let Codecs = Codecs::From_Schema(Schema);
@@ -392,6 +429,7 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 		Method
 			.Validate_Named_Args(&Support::Named_Args(&[(
 				Param_Name.as_str(),
+
 				json!("value")
 			)]))
 			.is_ok()
@@ -400,6 +438,7 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 	let Error = Method
 		.Validate_Named_Args(&Support::Named_Args(&[(
 			Param_Name.as_str(),
+
 			json!(1),
 		)]))
 		.unwrap_err();
@@ -437,6 +476,7 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 			Method
 				.Validate_Named_Args(&Support::Named_Args(&[(
 					"providerId",
+
 					json!("github")
 				)]))
 				.is_ok()
@@ -446,6 +486,7 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 
 		assert_eq!(
 			Method.returns,
+
 			Shape::Thenable(Box::new(Shape::Array(Box::new(
 				Shape::UnknownNamed(
 					"AuthenticationSessionAccountInformation".to_string()
@@ -464,6 +505,7 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 	let Scalar = Codecs.iter().find(|Method| {
 		matches!(
 			&Method.returns,
+
 			Shape::Number | Shape::String | Shape::Boolean
 		)
 	});

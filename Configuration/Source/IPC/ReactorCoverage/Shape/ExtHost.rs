@@ -22,6 +22,7 @@ pub const TIER_CAPABILITIES:&[&str] =
 
 /// Whether a Tier row marks `namespace` as ext-host owned.
 pub fn Namespace(namespace:&str) -> bool {
+
 	Common::IPC::Channel::Route::Tier.iter().any(|&(prefix, capability)| {
 		prefix == namespace && TIER_CAPABILITIES.contains(&capability)
 	})

@@ -33,6 +33,7 @@ pub(super) fn Fn(
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Started = std::time::Instant::now();
 
 	let Manifest_Root = Manifest::Root(Target);
@@ -97,6 +98,7 @@ pub(super) fn Fn(
 						.ok_or_else(|| {
 							format!(
 								"reactor lost the fresh output for {}",
+
 								Each.Rel
 							)
 						})?
@@ -105,6 +107,7 @@ pub(super) fn Fn(
 
 		Next.insert(
 			Each.Rel.clone(),
+
 			Manifest::Entry { Unit:Each.Digest.clone(), Output:Output_Digest },
 		);
 	}
@@ -144,14 +147,23 @@ pub(super) fn Fn(
 	if Hosted::Environment::Read::String("LAND_BUILD_TRACE").as_deref() == Some("1") {
 		Hosted::BestEffort_Stderr!(
 			"land-build-reactor: units={} fresh={} transpiled={} written={} removed={} workers={} transpile_ms={} write_ms={} total_ms={}",
+
 			Units.len(),
+
 			Units.len() - Stale.len(),
+
 			Stale.len(),
+
 			Written,
+
 			Removed,
+
 			Workers,
+
 			Transpile_Elapsed.as_millis(),
+
 			Write_Elapsed.as_millis(),
+
 			Started.elapsed().as_millis(),
 		);
 	}
@@ -162,6 +174,7 @@ pub(super) fn Fn(
 /// One discovered script unit with its relative path, source bytes and
 /// content digest.
 struct Unit {
+
 	Rel:String,
 
 	Path:PathBuf,
@@ -181,6 +194,7 @@ fn Discover(
 
 	Target:&Path,
 ) -> Result<Vec<Unit>, Box<dyn std::error::Error>> {
+
 	let mut Units = Vec::with_capacity(Tree.Files.len());
 
 	for Each in &Tree.Files {
@@ -224,8 +238,11 @@ fn Discover(
 		if Pair[0].Out == Pair[1].Out {
 			return Err(format!(
 				"script reactor: {} and {} both emit {}",
+
 				Pair[0].Rel,
+
 				Pair[1].Rel,
+
 				Pair[1].Out.display()
 			)
 			.into());

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -23,8 +24,11 @@ fn Fn() {
 				State
 					.AddKeybindingFromSource(
 						format!("cmd.{Index}"),
+
 						format!("ctrl+{Index}"),
+
 						Some(format!("when{Index}")),
+
 						"ext.shared".to_string(),
 					)
 					.await;
@@ -42,6 +46,7 @@ fn Fn() {
 		for Index in 0..32 {
 			assert_eq!(
 				State.LookupKeybinding(&format!("cmd.{Index}")),
+
 				Some(format!("ctrl+{Index}"))
 			);
 		}
@@ -83,7 +88,9 @@ fn Fn() {
 				State
 					.AddKeybinding(
 						"cmd.shared".to_string(),
+
 						format!("ctrl+{Index}"),
+
 						None,
 					)
 					.await;
@@ -100,6 +107,7 @@ fn Fn() {
 				State
 					.SetResolvedCache(
 						Stamp,
+
 						serde_json::json!([{ "key":"ctrl+0" }]),
 					)
 					.await;

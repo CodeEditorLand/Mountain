@@ -4,6 +4,7 @@
 /// shape VS Code's `debug:addBreakpoints` IPC argument carries.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
+
 	/// Opaque identifier assigned by VS Code (a UUID string).
 	pub id:String,
 
@@ -42,6 +43,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::dev_log;

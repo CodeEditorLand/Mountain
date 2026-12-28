@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Appends `callback` to the listeners registered for `channel`.
 	///
 	/// # Errors
@@ -16,7 +17,9 @@ impl Struct {
 		// first listener must be part of the inserted value or it is dropped.
 		let _ = self.listeners.update_or_insert(
 			channel.to_string(),
+
 			vec![callback],
+
 			|_, List, New| {
 				List.extend(New);
 			},
@@ -24,7 +27,9 @@ impl Struct {
 
 		dev_log!(
 			"ipc",
+
 			"[TauriIPCServer] Listener registered for channel: {}",
+
 			channel
 		);
 

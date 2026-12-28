@@ -3,9 +3,11 @@
 use std::time::Duration;
 
 use serde_json::json;
+
 use tokio::{sync::oneshot, time::timeout};
 
 use super::Run;
+
 use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
 	Acquire::{Contract::Guard::Struct as Guard, Dispatch::Fn::Fn as Acquire},
 	Release::Fn::Fn as Release,
@@ -13,6 +15,7 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
 };
 
 fn Request(Extension:&str, RequestID:&str) -> Vec<serde_json::Value> {
+
 	vec![json!(RequestID), json!(Extension)]
 }
 
@@ -20,6 +23,7 @@ fn Request(Extension:&str, RequestID:&str) -> Vec<serde_json::Value> {
 /// lets the next request acquire it.
 #[test]
 fn guard_drop_releases_held_lock() {
+
 	Run(async {
 		let Extension = "ext.reactor.guard.held";
 
@@ -42,6 +46,7 @@ fn guard_drop_releases_held_lock() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
+
 				Acquire(Request(Extension, "guard-held-next"))
 			)
 			.await
@@ -57,6 +62,7 @@ fn guard_drop_releases_held_lock() {
 /// queued acquire resolves cancelled and never holds the lock.
 #[test]
 fn guard_drop_releases_queued_waiter() {
+
 	Run(async {
 		let Extension = "ext.reactor.guard.waiter";
 
@@ -105,6 +111,7 @@ fn guard_drop_releases_queued_waiter() {
 				.await
 				.expect("waiter resolves after guard cleanup")
 				.is_err(),
+
 			"guard cleanup dropped the queued waiter"
 		);
 
@@ -113,6 +120,7 @@ fn guard_drop_releases_queued_waiter() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
+
 				Acquire(Request(Extension, "guard-waiter-fresh"))
 			)
 			.await
@@ -127,6 +135,7 @@ fn guard_drop_releases_queued_waiter() {
 /// A disarmed guard (one whose acquire resolved) must not release the lock.
 #[test]
 fn disarmed_guard_drop_leaves_held_lock() {
+
 	Run(async {
 		let Extension = "ext.reactor.guard.disarmed";
 
@@ -150,6 +159,7 @@ fn disarmed_guard_drop_leaves_held_lock() {
 
 		assert!(
 			!Waiter.is_finished(),
+
 			"disarmed guard must not release the held lock"
 		);
 

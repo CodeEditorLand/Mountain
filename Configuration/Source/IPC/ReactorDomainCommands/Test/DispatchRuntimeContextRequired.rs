@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use serde_json::{Value, json};
+
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{
@@ -158,13 +160,17 @@ fn Fn() {
 			// runtime-dependent row can never run without its runtime.
 			assert_eq!(
 				Dispatch::Try::Fn(WireName, &Valid).await,
+
 				None,
+
 				"{WireName} must fall through from Dispatch::Try"
 			);
 
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn(WireName, &Valid, FullPlan).await,
+
 				None,
+
 				"{WireName} must fall through from Dispatch::TryWithPlan"
 			);
 
@@ -173,7 +179,9 @@ fn Fn() {
 					WireName, &Valid, FullPlan, &Detached
 				)
 				.await,
+
 				None,
+
 				"{WireName} must fall through from detached TryWithContext"
 			);
 
@@ -183,12 +191,17 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::TryWithContext::Fn(
 					WireName,
+
 					&[],
+
 					FullPlan,
+
 					&Detached
 				)
 				.await,
+
 				None,
+
 				"{WireName} must gate on context before decoding"
 			);
 
@@ -197,6 +210,7 @@ fn Fn() {
 			// wire, never a panic.
 			let Command = match Decode::Fn::Fn(WireName, &Valid)
 				.expect("valid arguments decode")
+
 			{
 				Some(Command) => Command,
 
@@ -211,10 +225,12 @@ fn Fn() {
 
 			assert_eq!(
 				Runtime::Execute::Fn(Command, Detached.clone()).await,
+
 				(match Descriptor.context {
 					Need::Enum::ApplicationHandle => {
 						Err(format!(
 							"{}: requires an application handle context",
+
 							WireName
 						))
 					},
@@ -222,12 +238,14 @@ fn Fn() {
 					Need::Enum::Runtime | Need::Enum::RuntimeAndHandle => {
 						Err(format!(
 							"{}: requires an application runtime context",
+
 							WireName
 						))
 					},
 
 					Need::Enum::Detached => unreachable!(),
 				}),
+
 				"{WireName} executed detached reports the missing handle"
 			);
 		}

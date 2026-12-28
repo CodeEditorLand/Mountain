@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionSnapshot: SessionSnapshot
 
 use serde_json::Value;
+
 use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
@@ -14,6 +15,7 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// it synchronously through `SessionHandle::Read` / `SessionHandle::Snapshot`.
 #[derive(Clone)]
 pub struct SessionSnapshot {
+
 	/// Active debug sessions indexed by session id.
 	pub DebugSessions:BBTreeMap<String, DebugSessionEntry>,
 

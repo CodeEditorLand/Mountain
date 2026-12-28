@@ -8,9 +8,10 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Option<ResolvedProfile> {
+
 	Common::Terminal::Resolve::ProfileEntry(Profiles, Name)
 }
 
 use serde_json::Value;
 
-use super::super::Types::ResolvedProfile::Struct as ResolvedProfile;
+use Common::Terminal::Resolve::Resolved as ResolvedProfile;

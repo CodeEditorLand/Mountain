@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RunProxiedTests: leaf
 
 impl MountainEnvironment {
+
 	/// Runs a registered test run through the sidecar and stores its results.
 	///
 	/// # Errors
@@ -22,14 +23,19 @@ impl MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[TestProvider] Running proxied tests for run '{}' on sidecar '{}'",
+
 			RunIdentifier,
+
 			SideCarIdentifier
 		);
 
 		let _ = Self::UpdateRunStatus(
 			self,
+
 			RunIdentifier,
+
 			TestRunStatus::Enum::Running,
 		)
 		.await;
@@ -73,11 +79,15 @@ impl MountainEnvironment {
 		let Response = IPCProvider
 			.SendRequestToSideCar(
 				SideCarIdentifier.to_string(),
+
 				format!(
 					"{}$runControllerTests",
+
 					Target::Enum::ExtHostTesting.GetTargetPrefix()
 				),
+
 				RPCParams,
+
 				300000,
 			)
 			.await
@@ -101,6 +111,7 @@ impl MountainEnvironment {
 						.unwrap_or(false)
 				})
 				.unwrap_or(false)
+
 			{
 				break;
 			}
@@ -118,7 +129,9 @@ impl MountainEnvironment {
 					Ok(Results) => {
 						let _ = Self::StoreTestResults(
 							self,
+
 							RunIdentifier,
+
 							Results.clone(),
 						)
 						.await;
@@ -126,14 +139,18 @@ impl MountainEnvironment {
 						#[cfg(not(feature = "ReactorMainThread"))]
 						Self::StoreMainThreadResults(
 							self,
+
 							RunIdentifier,
+
 							&Results,
 						);
 
 						#[cfg(feature = "ReactorMainThread")]
 						Self::StoreMainThreadResults(
 							self,
+
 							RunIdentifier,
+
 							&Results,
 						)
 						.await;
@@ -172,7 +189,9 @@ impl MountainEnvironment {
 
 							let _ = crate::IPC::SkyEmit::LogSkyEmit(
 								&self.ApplicationHandle,
+
 								"sky://tests/run-updated",
+
 								json!({
 									"controllerID": ControllerIdentifier,
 									"runId": RunIdentifier,
@@ -187,6 +206,7 @@ impl MountainEnvironment {
 
 						dev_log!(
 							"extensions",
+
 							"error: [TestProvider] Failed to parse test \
 							 results for run '{}'",
 							RunIdentifier
@@ -198,7 +218,9 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"error: [TestProvider] Failed to run tests: {}",
+
 					Error
 				);
 			},
@@ -224,6 +246,7 @@ impl MountainEnvironment {
 					.and_then(Value::as_str)
 					.unwrap_or(ControllerIdentifier)
 					.to_string(),
+
 				Results,
 			)
 		};
@@ -248,10 +271,12 @@ impl MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Testing.Runs,
+
 			Update(RunIdentifier, move |Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"status".to_string(),
+
 						Value::String(StatusName.to_string()),
 					);
 
@@ -262,7 +287,9 @@ impl MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
+
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
+
 			json!({
 				"controllerID": Controller,
 				"results": Results,
@@ -296,8 +323,11 @@ impl MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[TestProvider] Test run '{}' completed with status {:?}",
+
 			RunIdentifier,
+
 			FinalStatus
 		);
 
@@ -318,8 +348,11 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -335,6 +368,7 @@ use super::super::super::super::{
 	TestResult,
 	TestRunStatus,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

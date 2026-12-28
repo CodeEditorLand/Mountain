@@ -32,6 +32,7 @@ pub(crate) async fn Fn(
 
 	context:&SecurityContext,
 ) -> Result<(), String> {
+
 	// Check if operation requires specific permissions
 	let required_permissions =
 		PermissionManager::Required_Permissions(operation);
@@ -51,6 +52,7 @@ pub(crate) async fn Fn(
 	for required in required_permissions {
 		M!(Guard(
 			user_permissions.iter().any(|p| p == required),
+
 			format!("Missing permission: {}", required)
 		));
 	}
@@ -60,6 +62,7 @@ pub(crate) async fn Fn(
 		.LogSecurityEvent(SecurityEvent {
 			details:Some(format!(
 				"Access granted for operation: {}",
+
 				operation
 			)),
 			event_type:SecurityEventType::AccessGranted,

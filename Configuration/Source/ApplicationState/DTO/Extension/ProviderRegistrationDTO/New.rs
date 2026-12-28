@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::New: New
 
 impl Struct {
+
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -21,6 +22,7 @@ impl Struct {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
+
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -37,7 +39,9 @@ impl Struct {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{

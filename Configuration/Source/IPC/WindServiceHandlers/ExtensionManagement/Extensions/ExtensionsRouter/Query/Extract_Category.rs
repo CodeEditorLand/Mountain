@@ -8,6 +8,7 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
 	Text:&str,
 ) -> (String, Option<String>) {
+
 	let Lower = Text.to_ascii_lowercase();
 
 	let Some(Index) = Lower.find("category:") else {
@@ -49,6 +50,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::Trait as _;
+
 use serde_json::{Value, json};
 
 use crate::{

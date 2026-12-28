@@ -13,6 +13,7 @@
 //! - Plain HTTP only; no TLS or timeout beyond the Tokio defaults.
 
 impl Struct {
+
 	/// Performs an HTTP health check against a registered service.
 	///
 	/// Sends a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
@@ -39,9 +40,13 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"[ServiceRegistry] Performing health check for {} at {}:{}",
+
 			name,
+
 			addr,
+
 			health_path
 		);
 
@@ -51,6 +56,7 @@ impl Struct {
 				// Send simple HTTP GET request
 				let request = format!(
 					"GET {} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n",
+
 					health_path, service.port
 				);
 
@@ -66,11 +72,13 @@ impl Struct {
 
 								let is_healthy = response
 									.contains("HTTP/1.1 200")
+
 									|| response.contains("HTTP/1.0 200");
 
 								if is_healthy {
 									dev_log!(
 										"lifecycle",
+
 										"[ServiceRegistry] Service {} is \
 										 healthy",
 										name
@@ -78,6 +86,7 @@ impl Struct {
 								} else {
 									dev_log!(
 										"lifecycle",
+
 										"warn: [ServiceRegistry] Service {} \
 										 health check failed: not 200",
 										name
@@ -90,9 +99,11 @@ impl Struct {
 							Err(e) => {
 								dev_log!(
 									"lifecycle",
+
 									"warn: [ServiceRegistry] Service {} \
 									 health check failed to read: {}",
 									name,
+
 									e
 								);
 
@@ -104,9 +115,11 @@ impl Struct {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [ServiceRegistry] Service {} health check \
 							 failed to write: {}",
 							name,
+
 							e
 						);
 
@@ -118,9 +131,11 @@ impl Struct {
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [ServiceRegistry] Service {} health check failed \
 					 to connect: {}",
 					name,
+
 					e
 				);
 
@@ -136,4 +151,5 @@ use tokio::{
 };
 
 use super::Struct;
+
 use crate::dev_log;

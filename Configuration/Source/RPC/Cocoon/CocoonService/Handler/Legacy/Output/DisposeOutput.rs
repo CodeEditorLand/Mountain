@@ -33,9 +33,12 @@ pub async fn Fn(
 
 	Request:DisposeOutputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
+
 		"sky://output/dispose",
+
 		OutputDisposeDTO { channel:Request.channel_id },
 	);
 
@@ -43,7 +46,9 @@ pub async fn Fn(
 }
 
 use tonic::{Response, Status};
+
 use Vine::Generated::{DisposeOutputRequest, Empty};
+
 use Common::Generated::Contract::CrossLanguage::OutputDisposeDTO;
 
 use crate::RPC::CocoonService::Struct;

@@ -27,6 +27,7 @@
 /// Completes a pending `eval` callback slot from the live WebView.
 #[tauri::command]
 pub fn DebugREPLResult(id:u64, payload:Value) -> Result<Value, String> {
+
 	super::Callbacks::Complete(id, super::Outcome::Decode(&payload));
 
 	Ok(json!({ "accepted": true }))

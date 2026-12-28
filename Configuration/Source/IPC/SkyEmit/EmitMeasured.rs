@@ -5,7 +5,7 @@
 /// and records what a real emit costs.
 ///
 /// Under `ReactorBestEffort` every call is also counted as a
-/// `Reactor::BestEffort::Outcome` (`Delivered` or `Failed`); a failed emit
+/// `Hosted::Execution::BestEffort::Outcome` (`Delivered` or `Failed`); a failed emit
 /// records a bounded gap carrying the channel and error text in
 /// [`Diagnostics`]. Both the delivered trace and the delivery failure are
 /// structured diagnostic events: the trace is compile-time gated on
@@ -21,7 +21,9 @@ pub(in crate::IPC::SkyEmit) fn Fn<P, E>(
 ) -> Result<(), String>
 where
 	P: Serialize,
+
 	E: FnOnce(&str, P) -> Result<(), String>, {
+
 	let Bytes = PayloadBytes(&Payload);
 
 	match Emit(Channel, Payload) {

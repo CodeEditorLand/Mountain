@@ -13,6 +13,7 @@
 /// override entry with `identifiers`, `keys` and `contents`.
 #[test]
 fn ConfigurationModelExtractsLanguageOverrides() {
+
 	let Model = ConfigurationModelOf::Fn(&json!({
 		"[javascript][typescript]": { "editor.tabSize": 4 },
 		"[typescript]": { "editor.tabSize": 2 },
@@ -21,6 +22,7 @@ fn ConfigurationModelExtractsLanguageOverrides() {
 
 	assert_eq!(
 		Model["contents"]["[typescript]"],
+
 		json!({ "editor": { "tabSize": 2 } })
 	);
 
@@ -46,6 +48,7 @@ fn ConfigurationModelExtractsLanguageOverrides() {
 				Each["identifiers"] == json!(["javascript", "typescript"])
 			})
 			.expect("combined override")["contents"],
+
 		json!({ "editor": { "tabSize": 4 } })
 	);
 }

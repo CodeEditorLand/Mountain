@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -66,16 +67,19 @@ fn Fn() {
 
 			assert_eq!(
 				State.GetTask(ID),
+
 				Some(json!({ "name": format!("task-{Index}") }))
 			);
 
 			assert_eq!(
 				State.TaskIDForSignature(&format!("sig-{Index:02}")),
+
 				Some(ID)
 			);
 
 			assert_eq!(
 				State.ProviderHandleForType(&format!("type-{Index}")),
+
 				Some(Index as u32)
 			);
 		}

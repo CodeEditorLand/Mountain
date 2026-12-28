@@ -5,15 +5,25 @@
 /// key with `dataFolderName`, matching the boot initialization data.
 pub(super) const Const:&[(&str, &str)] = &[
 	("applicationName", "ProductApplicationName"),
+
 	("commit", "ProductCommit"),
+
 	("dataFolderName", "ProductDataFolderName"),
+
 	("embedderIdentifier", "ProductEmbedderIdentifier"),
+
 	("nameLong", "ProductNameLong"),
+
 	("nameShort", "ProductNameShort"),
+
 	("quality", "ProductQuality"),
+
 	("serverApplicationName", "ProductServerApplicationName"),
+
 	("sharedDataFolderName", "ProductDataFolderName"),
+
 	("urlProtocol", "ProductURLProtocol"),
+
 	("version", "ProductVersion"),
 ];
 

@@ -11,6 +11,7 @@
 //!   exists.
 
 impl Struct {
+
 	/// Returns the workspace root this handle was constructed with.
 	pub fn root(&self) -> Option<&std::path::Path> {
 		self.workspace_root.as_deref()
@@ -32,6 +33,7 @@ mod Test {
 
 		assert_eq!(
 			Rooted.root(),
+
 			Some(std::path::Path::new("/tmp/land-workspace"))
 		);
 	}

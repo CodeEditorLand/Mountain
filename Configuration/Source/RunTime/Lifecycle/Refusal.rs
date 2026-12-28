@@ -15,6 +15,7 @@
 /// Why a lifecycle event was refused.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Refusal {
+
 	/// `Begin` was applied while a run is already active.
 	Already_Active,
 
@@ -59,6 +60,7 @@ pub enum Refusal {
 }
 
 impl std::fmt::Display for Refusal {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Already_Active => {
@@ -78,8 +80,11 @@ impl std::fmt::Display for Refusal {
 			Self::Phase_Mismatch { Expected, Received } => {
 				write!(
 					Formatter,
+
 					"phase mismatch: expected {}, received {}",
+
 					Expected.Label(),
+
 					Received.Label()
 				)
 			},
@@ -87,8 +92,11 @@ impl std::fmt::Display for Refusal {
 			Self::Phase_Not_Planned { Flow, Phase } => {
 				write!(
 					Formatter,
+
 					"phase {} is not planned for flow {}",
+
 					Phase.Label(),
+
 					Flow.Label()
 				)
 			},
@@ -96,6 +104,7 @@ impl std::fmt::Display for Refusal {
 			Self::Stale_Generation { Supplied, Current } => {
 				write!(
 					Formatter,
+
 					"stale lifecycle generation {Supplied} (current {Current})"
 				)
 			},

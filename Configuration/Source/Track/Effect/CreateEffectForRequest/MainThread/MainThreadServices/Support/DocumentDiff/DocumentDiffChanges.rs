@@ -8,6 +8,7 @@ pub(crate) fn Fn(
 
 	Pairs:&[(usize, usize)],
 ) -> Vec<Value> {
+
 	let mut Changes:Vec<Value> = Vec::new();
 
 	let mut OriginalStart = 0usize;
@@ -18,10 +19,15 @@ pub(crate) fn Fn(
 		if OriginalStart < OriginalMatch || ModifiedStart < ModifiedMatch {
 			Changes.push(DocumentDiffChange(
 				Original,
+
 				Modified,
+
 				OriginalStart,
+
 				OriginalMatch,
+
 				ModifiedStart,
+
 				ModifiedMatch,
 			));
 		}
@@ -34,10 +40,15 @@ pub(crate) fn Fn(
 	if OriginalStart < Original.len() || ModifiedStart < Modified.len() {
 		Changes.push(DocumentDiffChange(
 			Original,
+
 			Modified,
+
 			OriginalStart,
+
 			Original.len(),
+
 			ModifiedStart,
+
 			Modified.len(),
 		));
 	}

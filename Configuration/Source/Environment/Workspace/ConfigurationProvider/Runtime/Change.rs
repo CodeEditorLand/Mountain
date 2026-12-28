@@ -4,6 +4,7 @@
 /// `{ keys, overrides }`).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Change {
+
 	/// Changed dotted keys.
 	pub Keys:Vec<String>,
 
@@ -12,6 +13,7 @@ pub(crate) struct Change {
 }
 
 impl Change {
+
 	/// Builds the change for one key written to the base layer or to the
 	/// `[<language>]` block.
 	pub(crate) fn ForLanguage(Key:&str, Language:Option<&str>) -> Change {

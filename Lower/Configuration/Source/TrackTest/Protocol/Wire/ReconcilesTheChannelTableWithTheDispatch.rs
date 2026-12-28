@@ -4,16 +4,22 @@
 /// non-empty.
 #[test]
 fn Fn() {
+
 	let (Declared, Dispatched, Undispatched) = M!(Take_Ok(
 		crate::Protocol::Wire::Channel::Missing::Fn(&Root()),
+
 		Each,
+
 		Each,
+
 		{ panic!("the channel sets must be readable:\n{}", Each.join("\n")) }
 	));
 
 	println!(
 		"declared={Declared} dispatch-only={} undispatched={}",
+
 		Dispatched.len(),
+
 		Undispatched.len()
 	);
 

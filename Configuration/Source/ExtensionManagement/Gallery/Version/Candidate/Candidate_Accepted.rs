@@ -6,6 +6,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Options:&Query_Options::Struct,
 ) -> bool {
+
 	if Options.Filters_PreRelease() && Candidate.PreRelease {
 		return false;
 	}
@@ -14,7 +15,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		if let Some(Engines) = &Candidate.Engines {
 			if !Hosted::ExtensionCompatibility::Is_Engine_Compatible_At(
 				Engines,
+
 				&Options.ProductVersion,
+
 				Options.ProductDate.as_deref(),
 			) {
 				return false;

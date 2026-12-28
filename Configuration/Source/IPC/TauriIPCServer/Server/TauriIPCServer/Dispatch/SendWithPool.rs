@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Acquires a handle from a fresh connection pool, sends the message and
 	/// releases the handle.
 	///

@@ -1,6 +1,7 @@
 //! # LibraryMountain::VSCode::platform/contextkey/common/contextkey/ContextKeyExpr::deserialize::Parse::Parser::ParsePrimary: primary expression
 
 impl Struct {
+
 	/// `primary := '(' orExpr ')' | 'true' | 'false' | key (operator operand)?`
 	///
 	/// Mirrors VS Code's `Parser._primary`: unquoted `key == true` /
@@ -96,8 +97,10 @@ impl Struct {
 									(Some(Start), Some(End)) if Start < End => {
 										Ok(WhenExpression::Matches(
 											Key,
+
 											Serialized[Start + 1..End]
 												.to_string(),
+
 											if Serialized[End + 1..]
 												.starts_with('i')
 											{
@@ -129,7 +132,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::Less,
+
 							self.ParseNumber()?,
 						))
 					},
@@ -139,7 +144,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::LessOrEqual,
+
 							self.ParseNumber()?,
 						))
 					},
@@ -149,7 +156,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::Greater,
+
 							self.ParseNumber()?,
 						))
 					},
@@ -159,7 +168,9 @@ impl Struct {
 
 						Ok(WhenExpression::Compare(
 							Key,
+
 							CompareOperator::GreaterOrEqual,
+
 							self.ParseNumber()?,
 						))
 					},

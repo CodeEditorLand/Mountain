@@ -26,6 +26,7 @@ use super::Outcome::{
 
 /// Typed commands accepted by `NotificationProgressActor`.
 pub enum Command {
+
 	/// Start one notification progress item.
 	Begin {
 		ID:String,

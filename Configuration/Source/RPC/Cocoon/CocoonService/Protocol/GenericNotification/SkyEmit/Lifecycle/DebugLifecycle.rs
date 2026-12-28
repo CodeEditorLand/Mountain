@@ -23,6 +23,7 @@
 
 /// Forward a `debug.*` notification to its Sky channel.
 pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
+
 	let Suffix = Method.strip_prefix("debug.").unwrap_or(Method);
 
 	match Suffix {
@@ -47,13 +48,18 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		"session.stopped" => {
 			if let Err(Error) = Environment.ApplicationHandle.emit_to(
 				"main",
+
 				"sky://debug/stopped",
+
 				&Params,
 			) {
 				crate::dev_log!(
 					"sky-emit",
+
 					"[SkyEmit] fail target=main channel={} error={}",
+
 					"sky://debug/stopped",
+
 					Error
 				);
 			}
@@ -62,7 +68,9 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 		Other => {
 			dev_log!(
 				"grpc",
+
 				"warn: [SkyEmit::DebugLifecycle] unknown debug suffix '{}'",
+
 				Other
 			);
 		},
@@ -83,9 +91,13 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 
 		dev_log!(
 			"grpc",
+
 			"[SkyEmit::DebugLifecycle] fan-back debug.{} added={} removed={}",
+
 			Suffix,
+
 			Added.len(),
+
 			Removed.len()
 		);
 
@@ -116,7 +128,9 @@ pub fn Fn(Method:&str, Params:Value, Environment:&MountainEnvironment) {
 }
 
 use Common::IPC::Provider::Trait as _;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

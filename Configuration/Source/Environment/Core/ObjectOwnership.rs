@@ -49,6 +49,7 @@ pub static Objects:Registry = Registry::New();
 /// Returns the typed `Hosted::Object::Rejection::Rejection` (duplicate,
 /// invalid key or invalid owner) without mutating the family's payload map.
 pub fn Register(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
+
 	Objects.Register(Family, Id, Owner::New(Owner), ()).map(|_| ())
 }
 
@@ -59,6 +60,7 @@ pub fn Register(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
 /// Returns `Rejection::Duplicate` when another owner owns the key and
 /// `Rejection::Invalid_Key`/`Rejection::Invalid_Owner` for malformed input.
 pub fn Upsert(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
+
 	Objects.Upsert(Family, Id, Owner::New(Owner), ()).map(|_| ())
 }
 
@@ -69,11 +71,13 @@ pub fn Upsert(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
 /// Returns `Rejection::Unknown` for an unregistered key and
 /// `Rejection::Not_Owner` for another owner.
 pub fn Dispose(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
+
 	Objects.Dispose(Family, Id, &Owner::New(Owner)).map(|_| ())
 }
 
 /// Disposes every object owned by `Owner`; returns how many were removed.
 pub fn Dispose_Owner(Owner:&str) -> usize {
+
 	Objects.Dispose_Owner(&Owner::New(Owner))
 }
 
@@ -92,6 +96,7 @@ pub fn Attach_Dom(
 
 	Handle:&str,
 ) -> Result<(), Rejection> {
+
 	Objects.Attach_Dom(Family, Id, &Owner::New(Owner), Handle)
 }
 
@@ -107,16 +112,19 @@ pub fn Detach_Dom(
 
 	Owner:&str,
 ) -> Result<Option<String>, Rejection> {
+
 	Objects.Detach_Dom(Family, Id, &Owner::New(Owner))
 }
 
 /// Returns the owner text of a registered object, if any.
 pub fn Owner_Of(Family:&str, Id:&str) -> Option<String> {
+
 	Objects.Owner_Of(Family, Id).map(|Owner| Owner.As_Str().to_string())
 }
 
 /// Compares observed DOM handles with the registered associations.
 pub fn Audit_Dom(Observed:&[String]) -> Dom_Audit {
+
 	Objects.Audit_Dom(Observed)
 }
 
@@ -128,6 +136,7 @@ pub fn Clear() -> usize { Objects.Clear() }
 
 /// The owner of a status bar entry owned by `ExtensionIdentifier`.
 pub fn Status_Owner(ExtensionIdentifier:&str) -> String {
+
 	let Trimmed = ExtensionIdentifier.trim();
 
 	if Trimmed.is_empty() {
@@ -139,18 +148,25 @@ pub fn Status_Owner(ExtensionIdentifier:&str) -> String {
 
 /// Upserts the ownership record of a status bar entry.
 pub fn Upsert_Status_Item(EntryIdentifier:&str, ExtensionIdentifier:&str) {
+
 	let Owner = Status_Owner(ExtensionIdentifier);
 
 	if let Err(Cause) = Upsert(
 		Common::Generated::ObjectOwnership::StatusItem,
+
 		EntryIdentifier,
+
 		&Owner,
 	) {
 		crate::dev_log!(
 			"object-ownership",
+
 			"[ObjectOwnership] status item `{}` refused: {} ({})",
+
 			EntryIdentifier,
+
 			Cause,
+
 			Cause.Code()
 		);
 	}
@@ -167,6 +183,7 @@ pub fn Dispose_Status_Item(
 
 	ExtensionIdentifier:Option<&str>,
 ) {
+
 	let Family = Common::Generated::ObjectOwnership::StatusItem;
 
 	let Recorded = Objects.Owner_Of(Family, EntryIdentifier);
@@ -183,9 +200,13 @@ pub fn Dispose_Status_Item(
 		Some(Expected) => {
 			crate::dev_log!(
 				"object-ownership",
+
 				"[ObjectOwnership] status item `{}` disposal owner mismatch: recorded {} attempted {}",
+
 				EntryIdentifier,
+
 				Recorded.As_Str(),
+
 				Expected
 			);
 
@@ -198,9 +219,13 @@ pub fn Dispose_Status_Item(
 	if let Err(Cause) = Objects.Dispose(Family, EntryIdentifier, &Owner) {
 		crate::dev_log!(
 			"object-ownership",
+
 			"[ObjectOwnership] status item `{}` disposal refused: {} ({})",
+
 			EntryIdentifier,
+
 			Cause,
+
 			Cause.Code()
 		);
 	}
@@ -208,16 +233,23 @@ pub fn Dispose_Status_Item(
 
 /// Registers a native command id under `mountain:command`.
 pub fn Register_Command(Command:&str) {
+
 	if let Err(Cause) = Register(
 		Common::Generated::ObjectOwnership::Command,
+
 		Command,
+
 		"mountain:command",
 	) {
 		crate::dev_log!(
 			"object-ownership",
+
 			"[ObjectOwnership] command `{}` registration refused: {} ({})",
+
 			Command,
+
 			Cause,
+
 			Cause.Code()
 		);
 	}
@@ -225,16 +257,23 @@ pub fn Register_Command(Command:&str) {
 
 /// Disposes a native command id owned by `mountain:command`.
 pub fn Dispose_Command(Command:&str) {
+
 	if let Err(Cause) = Dispose(
 		Common::Generated::ObjectOwnership::Command,
+
 		Command,
+
 		"mountain:command",
 	) {
 		crate::dev_log!(
 			"object-ownership",
+
 			"[ObjectOwnership] command `{}` disposal refused: {} ({})",
+
 			Command,
+
 			Cause,
+
 			Cause.Code()
 		);
 	}

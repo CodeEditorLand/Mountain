@@ -23,10 +23,12 @@
 
 /// Reads, mutates and writes back `RecentlyOpened.json`.
 pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
+
 	let Target = super::Path::Fn();
 
 	let Store = match Hosted::Persistence::Store::Store::Open(
 		&Target,
+
 		Hosted::Persistence::Options::Options::New(super::Path::Schema),
 	) {
 		Ok(Store) => Store,
@@ -34,8 +36,11 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 		Err(Error) => {
 			dev_log!(
 				"workspace",
+
 				"warn: [RecentlyOpened] open failed for {}: {}",
+
 				Target.display(),
+
 				Error
 			);
 
@@ -63,8 +68,11 @@ pub fn Fn<F:FnOnce(&mut serde_json::Map<String, Value>)>(Apply:F) {
 	}) {
 		dev_log!(
 			"workspace",
+
 			"warn: [RecentlyOpened] write failed for {}: {}",
+
 			Target.display(),
+
 			Error
 		);
 	}

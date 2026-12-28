@@ -3,6 +3,7 @@
 /// Resolves a tunnel's local address from an object or a URL/`host:port`
 /// string.
 pub fn Fn(Tunnel:&Value) -> Option<(String, u16)> {
+
 	match Tunnel.get("localAddress") {
 		Some(Value::Object(_)) => {
 			super::AddressOf::Fn(Tunnel.get("localAddress")?)
@@ -31,4 +32,5 @@ pub fn Fn(Tunnel:&Value) -> Option<(String, u16)> {
 }
 
 use serde_json::Value;
+
 use url::Url;

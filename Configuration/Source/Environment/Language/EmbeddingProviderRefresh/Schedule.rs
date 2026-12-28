@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	HandleText:&str,
 ) -> bool {
+
 	if !super::Should_Schedule::Fn(!HandleText.is_empty(), true) {
 		return false;
 	}

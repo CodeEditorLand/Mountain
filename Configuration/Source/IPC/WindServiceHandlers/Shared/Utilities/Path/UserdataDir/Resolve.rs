@@ -24,6 +24,7 @@
 pub fn Fn(
 	ApplicationHandle:&tauri::AppHandle,
 ) -> Result<std::path::PathBuf, String> {
+
 	if let Some(Directory) = super::Base::Const.get() {
 		return Ok(std::path::PathBuf::from(Directory));
 	}

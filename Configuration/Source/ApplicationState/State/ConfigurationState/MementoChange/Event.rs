@@ -7,6 +7,7 @@ use super::{Kind::Enum as Kind, Scope::Enum as Scope, Target::Enum as Target};
 /// One scoped memento value-change notification.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// Scope whose map changed.
 	pub Scope:Scope,
 

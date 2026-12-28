@@ -1,6 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadEditors::SnippetContext::Path: URI path portion
 
 impl Struct {
+
 	/// The path portion of the URI, without a leading `file://`.
 	pub(crate) fn Path(&self) -> String {
 		Hosted::Path::Slash::Fn(

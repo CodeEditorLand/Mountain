@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Terminals::DisposeTerminal: dispose a terminal
 
 impl Struct {
+
 	/// Disposes a terminal through the attached provider.
 	///
 	/// # Errors

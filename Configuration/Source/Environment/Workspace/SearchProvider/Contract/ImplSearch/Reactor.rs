@@ -47,6 +47,7 @@
 
 #[async_trait]
 impl Search::Trait for MountainEnvironment {
+
 	/// Runs a text search over the open workspace folders and returns the
 	/// matching files as a JSON array of `FileMatch` objects.
 	///
@@ -68,7 +69,9 @@ impl Search::Trait for MountainEnvironment {
 
 		dev_log!(
 			"search",
+
 			"[SearchProvider] Performing text search for: {:?}",
+
 			Query
 		);
 
@@ -148,6 +151,7 @@ impl Search::Trait for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"search",
+
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
@@ -323,6 +327,7 @@ impl Search::Trait for MountainEnvironment {
 								if CancelFlag
 									.as_ref()
 									.is_some_and(|F| F.Is_Cancelled())
+
 								{
 									return ignore::WalkState::Quit;
 								}
@@ -331,7 +336,9 @@ impl Search::Trait for MountainEnvironment {
 								#[cfg(feature = "ReactorBestEffort")]
 								if Degradation::NoteDeadline(
 									Deadline,
+
 									Instant::now(),
+
 									&TimedOut,
 								) {
 									return ignore::WalkState::Quit;
@@ -349,6 +356,7 @@ impl Search::Trait for MountainEnvironment {
 										if Entry
 											.file_type()
 											.map_or(false, |ft| ft.is_file())
+
 										{
 											let EntryPath = Entry.path();
 
@@ -367,6 +375,7 @@ impl Search::Trait for MountainEnvironment {
 											// include.
 
 											if !ExcludePatterns.is_empty()
+
 												&& ExcludePatterns.iter().any(
 													|P| P.is_match(&*RelPath),
 												) {
@@ -385,6 +394,7 @@ impl Search::Trait for MountainEnvironment {
 											if let Some(Cap) = MaxFileSize {
 												if let Ok(Meta) =
 													Entry.metadata()
+
 												{
 													if Meta.len() > Cap {
 														return ignore::WalkState::Continue;
@@ -409,9 +419,11 @@ impl Search::Trait for MountainEnvironment {
 												Err(Error) => {
 													dev_log!(
 														"search",
+
 														"warn: [SearchProvider] Error \
 														 searching path {}: {}",
 														EntryPath.display(),
+
 														Error
 													);
 
@@ -448,7 +460,9 @@ impl Search::Trait for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"search",
+
 					"warn: [SearchProvider] search walk task failed: {}",
+
 					Error
 				);
 
@@ -481,10 +495,13 @@ impl Search::Trait for MountainEnvironment {
 
 		dev_log!(
 			"search",
+
 			"[SearchProvider] returned {} files / {} line-matches for \
 			 pattern={:?}",
 			FinalMatches.len(),
+
 			TotalLineMatches,
+
 			Query.pattern
 		);
 
@@ -499,15 +516,21 @@ impl Search::Trait for MountainEnvironment {
 					"search walk hit timeout_ms={:?} after {} ms; returning \
 					 {} retained file(s) as a partial page",
 					TimeoutMs,
+
 					ElapsedMillis,
+
 					FinalMatches.len()
 				);
 
 				Degradation::Diagnostics::Shared().RecordTimeout(
 					&Query.pattern,
+
 					Options.client_id.as_deref(),
+
 					FinalMatches.len(),
+
 					ElapsedMillis,
+
 					&Detail,
 				);
 
@@ -515,6 +538,7 @@ impl Search::Trait for MountainEnvironment {
 			} else if CancelFlagOutcome
 				.as_ref()
 				.is_some_and(|F| F.Is_Cancelled())
+
 			{
 				Degradation::Diagnostics::Shared()
 					.RecordCancelled(&Query.pattern, FinalMatches.len());
@@ -528,6 +552,7 @@ impl Search::Trait for MountainEnvironment {
 /// Serialize each claimed file once and emit one progress batch outside the
 /// collection lock.
 fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
+
 	if Batch.is_empty() {
 		return;
 	}
@@ -538,18 +563,24 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 	{
 		if let Err(Error) = Handle.emit(
 			"sky://search/progress",
+
 			json!({ "clientID": ClientID, "files": Files }),
 		) {
 			Degradation::Diagnostics::Shared().RecordProgressEmitFailed(
 				ClientID,
+
 				Batch.len(),
+
 				&Error.to_string(),
 			);
 
 			dev_log!(
 				"search",
+
 				"warn: [SearchProvider] progress emit failed for client {}: {}",
+
 				ClientID,
+
 				Error
 			);
 		}
@@ -559,7 +590,9 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 	{
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			Handle,
+
 			"sky://search/progress",
+
 			json!({ "clientID": ClientID, "files": Files }),
 		);
 	}
@@ -576,13 +609,21 @@ use std::{
 };
 
 use Common::{Error::Common as Error_Common, Search, Search::Trait as _};
+
 use Hosted::Time::Cancellation;
+
 use async_trait::async_trait;
+
 use globset::{Glob, GlobMatcher};
+
 use grep_regex::RegexMatcherBuilder;
+
 use grep_searcher::SearcherBuilder;
+
 use ignore::WalkBuilder;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::{
@@ -840,6 +881,7 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
+
 				Gap {
 					kind:GapKind::Timeout,
 
@@ -876,6 +918,7 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
+
 				Gap {
 					kind:GapKind::Cancelled,
 
@@ -915,6 +958,7 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
+
 				Gap {
 					kind:GapKind::WalkFailed,
 
@@ -953,6 +997,7 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
+
 				Gap {
 					kind:GapKind::FileError,
 
@@ -1000,6 +1045,7 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
+
 				Gap {
 					kind:GapKind::ProgressEmitFailed,
 
@@ -1016,8 +1062,10 @@ pub mod Degradation {
 					detail:Clip(
 						&format!(
 							"progress batch of {} file(s) not emitted: {}",
+
 							BatchFiles, Error
 						),
+
 						TEXT_LIMIT,
 					),
 
@@ -1124,7 +1172,9 @@ mod Test {
 
 		assert!(!Degradation::NoteDeadline(
 			Some(Now + Duration::from_secs(5)),
+
 			Now,
+
 			&Flag
 		));
 
@@ -1142,9 +1192,13 @@ mod Test {
 
 		Recorder.RecordTimeout(
 			"needle",
+
 			Some("client-1"),
+
 			3,
+
 			42,
+
 			"search walk hit timeout_ms=5; partial page",
 		);
 
@@ -1211,11 +1265,13 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps[1].kind,
+
 			Degradation::GapKind::WalkFailed
 		);
 
 		assert_eq!(
 			Snapshot.last_gaps[2].kind,
+
 			Degradation::GapKind::ProgressEmitFailed
 		);
 
@@ -1233,7 +1289,9 @@ mod Test {
 		for Index in 0..(Degradation::GAP_CAPACITY as u64 + Extra) {
 			Recorder.RecordFileError(
 				"needle",
+
 				&format!("C:/workspace/file-{Index}.ts"),
+
 				"permission denied",
 			);
 		}
@@ -1242,6 +1300,7 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.file_errors,
+
 			Degradation::GAP_CAPACITY as u64 + Extra
 		);
 
@@ -1272,6 +1331,7 @@ mod Test {
 
 		assert_eq!(
 			Degradation::Snapshot(),
+
 			Degradation::Diagnostics::Shared().Snapshot()
 		);
 	}

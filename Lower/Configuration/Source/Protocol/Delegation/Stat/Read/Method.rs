@@ -10,6 +10,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<BBTreeSet<String>, Vec<String>> {
+
 	// The subject may be a free function (`StatFileImpl` in the Common
 	// reader) or an impl method.
 	for Each in &Source.items {

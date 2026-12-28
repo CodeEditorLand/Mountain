@@ -75,7 +75,9 @@
 use std::sync::OnceLock;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Common::LanguageFeature::DTO::ProviderType;
+
 use Reactor::{
 	Capability::{
 		Capability,
@@ -111,6 +113,7 @@ const Relay_Providers:&[(&str, &str)] = &[(
 
 /// Facts-derived provider descriptor catalog.
 pub struct Catalog {
+
 	/// Provider kind descriptors sorted by discriminant.
 	descriptors:Vec<Descriptor>,
 
@@ -141,6 +144,7 @@ pub struct Catalog {
 
 /// Mutable accumulator for one provider kind while deriving its descriptor.
 struct KindBuilder {
+
 	/// Provider kind being accumulated.
 	kind:ProviderType::Enum,
 
@@ -149,6 +153,7 @@ struct KindBuilder {
 }
 
 impl Catalog {
+
 	/// The process-wide catalog, built once on first access.
 	pub fn Current() -> &'static Self {
 		static CURRENT:OnceLock<Catalog> = OnceLock::new();
@@ -250,7 +255,9 @@ impl Catalog {
 				candidates.push(
 					Candidate::new(
 						Route::Native,
+
 						"reactor-providers:proactor",
+
 						Fidelity::Unverified,
 					)
 					.requiring(capability),
@@ -258,7 +265,9 @@ impl Catalog {
 
 				candidates.push(Candidate::new(
 					Route::Legacy,
+
 					"legacy:language-feature-provider",
+
 					Fidelity::Unverified,
 				));
 			}
@@ -266,8 +275,11 @@ impl Catalog {
 			surfaces.push(
 				Surface::new(
 					surface_name,
+
 					"LanguageFeatureProvider",
+
 					Contract::Request(),
+
 					candidates,
 				)
 				.requiring(Fidelity::Unverified),
@@ -378,6 +390,7 @@ impl Catalog {
 
 /// Enrich one provider kind builder into a descriptor.
 fn Describe_Kind(builder:KindBuilder) -> Descriptor {
+
 	let kind = builder.kind;
 
 	let label = format!("{kind:?}");
@@ -402,7 +415,9 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 				}
 
 				if !row.Method.starts_with("$provide")
+
 					&& !row.Method.starts_with("$prepare")
+
 				{
 					continue;
 				}
@@ -461,7 +476,9 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 				if Relay_Providers
 					.iter()
 					.any(|(declared, _)| *declared == *method)
+
 					&& Relay_Invocation_Is_Declared(method)
+
 				{
 					continue;
 				}
@@ -478,6 +495,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 	for wire in &builder.wires {
 		if wire.table == "MainThreadLanguageFeaturesShape"
 			&& wire.water_surface.is_none()
+
 		{
 			gaps.push(Gap::RegistrationWireNotListedInWater {
 				kind:label.clone(),
@@ -539,6 +557,7 @@ fn Collect_APIs(
 
 	protocols:&[ProtocolDescriptor],
 ) -> Vec<APIDescriptor> {
+
 	use crate::IPC::ReactorSchema::Facts;
 
 	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
@@ -567,7 +586,9 @@ fn Collect_APIs(
 
 		rows.entry(format!("{namespace}.{name}")).or_insert((
 			namespace.to_string(),
+
 			name.to_string(),
+
 			"vscode-dts".to_string(),
 		));
 	}
@@ -635,6 +656,7 @@ fn Collect_APIs(
 
 	_protocols:&[ProtocolDescriptor],
 ) -> Vec<APIDescriptor> {
+
 	Vec::new()
 }
 
@@ -642,6 +664,7 @@ fn Collect_APIs(
 /// `register*Provider` name.
 #[cfg(feature = "ReactorSchema")]
 fn Registration_API(key:&str) -> Option<(&str, &str)> {
+
 	let (namespace, name) = key.split_once('.')?;
 
 	if !Is_Registration_Name(name) {
@@ -654,8 +677,11 @@ fn Registration_API(key:&str) -> Option<(&str, &str)> {
 /// Whether `name` is a `register*Provider` member.
 #[cfg(feature = "ReactorSchema")]
 fn Is_Registration_Name(name:&str) -> bool {
+
 	name.starts_with("register")
+
 		&& name.ends_with("Provider")
+
 		&& name.len() > "registerProvider".len()
 }
 
@@ -667,6 +693,7 @@ fn Match_Kind(
 
 	descriptors:&[Descriptor],
 ) -> Option<ProviderType::Enum> {
+
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
 	let candidate =
@@ -689,6 +716,7 @@ fn Match_Kind(
 			if !(candidate == token
 				|| candidate.starts_with(&token)
 				|| token.starts_with(&candidate))
+
 			{
 				continue;
 			}
@@ -710,6 +738,7 @@ fn Match_Kind(
 /// `provider`/`support` (both spellings occur in camelCase and snake_case
 /// wires).
 fn Wire_Token(wire:&str) -> String {
+
 	let normalized = Normalize(wire);
 
 	let stripped = normalized.strip_prefix("register").unwrap_or(&normalized);
@@ -728,6 +757,7 @@ fn Wire_Token(wire:&str) -> String {
 /// Water facts (`Provide_Method`, `ILanguageFeaturesService` surfaces) plus
 /// the kind label and legacy wire tokens. No camelCase wire is listed by hand.
 fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
+
 	let mut kinds:Vec<ProviderType::Enum> = Vec::new();
 
 	for &(_, kind) in
@@ -742,6 +772,7 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 
 	for &(key, ..) in crate::MainThreadOwnership::Rows {
 		let Some(wire) = key.strip_prefix("MainThreadLanguageFeaturesShape.$")
+
 		else {
 			continue;
 		};
@@ -787,8 +818,10 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 /// wins the best score.
 fn Match_MainThread_Wire(
 	wire:&str,
+
 	kinds:&[ProviderType::Enum],
 ) -> Option<ProviderType::Enum> {
+
 	let token = Wire_Token(wire);
 
 	if token.is_empty() {
@@ -812,6 +845,7 @@ fn Match_MainThread_Wire(
 
 		if let Some(score) =
 			Word_Score(&wire_words, &Words(&format!("{kind:?}")))
+
 		{
 			Record_Best(&mut best, &mut ambiguous, score, kind);
 		}
@@ -828,10 +862,14 @@ fn Match_MainThread_Wire(
 /// match ambiguous.
 fn Record_Best(
 	best:&mut Option<(u32, ProviderType::Enum)>,
+
 	ambiguous:&mut bool,
+
 	score:u32,
+
 	kind:ProviderType::Enum,
 ) {
+
 	match best {
 		None => *best = Some((score, kind)),
 
@@ -851,6 +889,7 @@ fn Record_Best(
 /// registration wire token, and under `Water_Generated` its generated
 /// `Provide_Method` and feature-surface member.
 fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
+
 	let mut tokens:Vec<String> = Vec::new();
 
 	tokens.push(Normalize(&format!("{kind:?}")));
@@ -895,6 +934,7 @@ fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
 
 /// Legacy snake-case registration wire for one provider kind.
 fn Legacy_Wire(kind:ProviderType::Enum) -> Option<&'static str> {
+
 	crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Const
 		.iter()
 		.find_map(|&(wire, candidate)| (candidate == kind).then_some(wire))
@@ -905,17 +945,20 @@ fn Legacy_Wire(kind:ProviderType::Enum) -> Option<&'static str> {
 /// upstream-named registration wire whose token shares no substring with its
 /// kind label or generated provide method.
 fn Kind_Has_Provide_Method(kind:ProviderType::Enum) -> bool {
+
 	let token = Normalize(&format!("{kind:?}"));
 
 	crate::EffectClaims::Rows.iter().any(|&(domain, method, _)| {
 		domain == "MainThread"
 			&& (method.starts_with("provide") || method.starts_with("prepare"))
+
 			&& Normalize(method).contains(token.as_str())
 	})
 }
 
 /// Token match score: exact beats prefix, prefix beats containment.
 fn Match_Score(token:&str, candidate:&str) -> Option<u32> {
+
 	if token == candidate {
 		return Some(1000 + candidate.len() as u32);
 	}
@@ -942,6 +985,7 @@ fn Match_Score(token:&str, candidate:&str) -> Option<u32> {
 /// Word-set match score: a kind whose words are all in the wire scores above a
 /// wire whose words are all in the kind.
 fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
+
 	if wire_words.is_empty() || kind_words.is_empty() {
 		return None;
 	}
@@ -956,6 +1000,7 @@ fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
 
 	let overlap =
 		kind_words.iter().filter(|word| wire_words.contains(word)).count()
+
 			as u32;
 
 	if kind_subset {
@@ -967,6 +1012,7 @@ fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
 
 /// Lowercase words of a camelCase, PascalCase or snake_case identifier.
 fn Words(text:&str) -> Vec<String> {
+
 	let mut words = Vec::new();
 
 	let mut current = String::new();
@@ -999,6 +1045,7 @@ fn Words(text:&str) -> Vec<String> {
 /// Words of a registration wire without its leading `register` and trailing
 /// `provider`/`support`.
 fn Wire_Words(wire:&str) -> Vec<String> {
+
 	let mut words = Words(wire);
 
 	if words.first().is_some_and(|word| word == "register") {
@@ -1006,6 +1053,7 @@ fn Wire_Words(wire:&str) -> Vec<String> {
 	}
 
 	if words.last().is_some_and(|word| word == "provider" || word == "support")
+
 	{
 		words.pop();
 	}
@@ -1015,6 +1063,7 @@ fn Wire_Words(wire:&str) -> Vec<String> {
 
 /// Lowercase ASCII alphanumerics of `text`, dropping every other character.
 pub(crate) fn Normalize(text:&str) -> String {
+
 	text.chars()
 		.filter(|character| character.is_ascii_alphanumeric())
 		.map(|character| character.to_ascii_lowercase())
@@ -1024,6 +1073,7 @@ pub(crate) fn Normalize(text:&str) -> String {
 /// Provider kinds and camelCase registration wires derived from the
 /// manifest-declared relay invocations in `Relay_Providers`.
 fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
+
 	let mut kinds = Vec::new();
 
 	for &(wire, registration_wire) in Relay_Providers {
@@ -1034,12 +1084,14 @@ fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
 		let Some(token) = wire
 			.strip_prefix("$provide")
 			.or_else(|| wire.strip_prefix("$prepare"))
+
 		else {
 			continue;
 		};
 
 		let Ok(kind) =
 			serde_json::from_str::<ProviderType::Enum>(&format!("\"{token}\""))
+
 		else {
 			continue;
 		};
@@ -1057,11 +1109,13 @@ fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
 /// it (so the wire is a relay-level invocation rather than a Water
 /// `ExtHostLanguageFeaturesShape` method).
 fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
+
 	let expected = format!("Reverse/{wire}/Request");
 
 	if !crate::Generated_Transport::Entries()
 		.iter()
 		.any(|entry| entry.ID == expected && entry.Handler.Wire == wire)
+
 	{
 		return false;
 	}
@@ -1080,6 +1134,7 @@ fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 /// Whether a generated `VSCodeAPI/<namespace>/<registration_wire>` surface
 /// lists the relay kind's camelCase registration wire.
 fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		crate::Generated::Index::Surfaces::SURFACES.iter().any(|row| {
@@ -1104,9 +1159,11 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 /// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
 /// FileDecoration).
 fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		if let Some(surface) = crate::Generated::ILanguageFeaturesService(kind)
+
 		{
 			return Some(surface);
 		}
@@ -1145,6 +1202,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 /// Exact Water `VSCodeAPI/<namespace>/<member>` surface row for one API,
 /// when the generated `Surfaces` table lists it.
 fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let surface = format!("VSCodeAPI/{namespace}/{name}");
@@ -1168,6 +1226,7 @@ fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 /// the generated transport manifest instead (see
 /// `Relay_Invocation_Is_Declared`).
 fn Water_Invocation_Surface(method:&str) -> Option<String> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let surface =
@@ -1186,6 +1245,7 @@ fn Water_Invocation_Surface(method:&str) -> Option<String> {
 
 /// Exact Water method surface for a camelCase registration wire, when listed.
 fn Water_Registration_Surface(wire:&str) -> Option<String> {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let surface =
@@ -1205,6 +1265,7 @@ fn Water_Registration_Surface(wire:&str) -> Option<String> {
 /// Water invocation and registration method counts from the generated RPC
 /// method table.
 fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
+
 	#[cfg(feature = "Water_Generated")]
 	{
 		let mut invocations = Vec::new();
@@ -1215,12 +1276,14 @@ fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 			if row.Shape == "ExtHostLanguageFeaturesShape"
 				&& (row.Method.starts_with("$provide")
 					|| row.Method.starts_with("$prepare"))
+
 			{
 				invocations.push(row.Method);
 			}
 
 			if row.Shape == "MainThreadLanguageFeaturesShape"
 				&& row.Method.starts_with("$register")
+
 			{
 				registrations.push(row.Method);
 			}
@@ -1245,6 +1308,7 @@ fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 
 /// Whether the canonical schema plane holds a descriptor for `key`.
 fn Schema_Has(key:&str) -> bool {
+
 	#[cfg(feature = "ReactorSchema")]
 	{
 		crate::IPC::ReactorSchema::Canonical::Canonical::find(key).is_some()

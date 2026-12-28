@@ -8,6 +8,7 @@
 /// `SelectedModels["embeddingModelIds"]` so a re-registration that leaves the
 /// set unchanged does not spin listeners.
 pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
+
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -36,6 +37,7 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	crate::MainThreadWrite!(
 		State.SelectedModels,
+
 		Insert("embeddingModelIds".to_string(), json!(IDs.clone()))
 	);
 

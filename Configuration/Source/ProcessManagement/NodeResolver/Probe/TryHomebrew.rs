@@ -17,8 +17,10 @@
 
 /// Returns the first existing Homebrew Node binary.
 pub fn Fn() -> Option<ResolvedNode::Struct> {
+
 	for Row in
 		ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Homebrew::Const)
+
 	{
 		let Path =
 			ToolInstall::Query::Dir::Fn(Row)?.join(NodeExecutableName::Fn());

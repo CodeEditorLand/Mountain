@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::URIToPath: URI to filesystem path
 
 impl Struct {
+
 	/// Converts a `file://` URI or bare absolute path to a filesystem path.
 	///
 	/// Virtual schemes (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
@@ -26,11 +27,13 @@ impl Struct {
 
 		// Bare absolute path (Unix or Windows drive).
 		if value.starts_with('/')
+
 			|| (value.len() > 2
 				&& value.as_bytes()[1] == b':'
 				&& value.as_bytes()[0].is_ascii_alphabetic()
 				&& (value.as_bytes()[2] == b'\\'
 					|| value.as_bytes()[2] == b'/'))
+
 		{
 			return Some(std::path::PathBuf::from(value));
 		}
@@ -44,6 +47,7 @@ impl Struct {
 					.is_some_and(|B| B.is_ascii_alphabetic())
 					&& scheme.bytes().all(|B| {
 						B.is_ascii_alphanumeric()
+
 							|| B == b'+'
 							|| B == b'-'
 							|| B == b'.'
@@ -53,14 +57,19 @@ impl Struct {
 				}
 
 				if matches!(scheme, "untitled" | "output")
+
 					|| scheme.starts_with("vscode-")
+
 					|| scheme.starts_with("extension")
+
 				{
 					dev_log!(
 						"cocoon",
+
 						"[CocoonService] URIToPath: virtual scheme '{}' has \
 						 no filesystem path: {}",
 						scheme,
+
 						value
 					);
 
@@ -69,9 +78,11 @@ impl Struct {
 
 				dev_log!(
 					"cocoon",
+
 					"warn: [CocoonService] URIToPath: unknown scheme '{}' - \
 					 refusing to treat as disk path: {}",
 					scheme,
+
 					value
 				);
 
@@ -87,4 +98,5 @@ impl Struct {
 use Vine::Generated::URI;
 
 use crate::dev_log;
+
 use super::super::Struct;

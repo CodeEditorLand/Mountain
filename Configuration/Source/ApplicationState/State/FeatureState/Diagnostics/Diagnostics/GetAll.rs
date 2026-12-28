@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Struct {
+
 	/// Gets all diagnostics for all owners and resources.
 	pub fn GetAll(
 		&self,
@@ -15,6 +16,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl Struct {
+
 	/// Gets all diagnostics for all owners and resources.
 	pub fn GetAll(
 		&self,
@@ -25,6 +27,7 @@ impl Struct {
 				.map(|(Owner, Resources)| {
 					(
 						Owner.clone(),
+
 						Resources
 							.iter()
 							.map(|(Resource, Markers)| {
@@ -44,8 +47,9 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
-		DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
 		State::FeatureState::Diagnostics::Diagnostics::Struct,
 	},
 	dev_log,
 };
+
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

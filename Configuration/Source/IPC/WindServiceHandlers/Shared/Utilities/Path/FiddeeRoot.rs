@@ -34,6 +34,7 @@ pub mod Name {
 /// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a
 /// relative `.fiddee` when no home variable resolves.
 pub fn Fn() -> PathBuf {
+
 	match dirs::home_dir() {
 		Some(Home) => {
 			return Home.join(Name::Const);

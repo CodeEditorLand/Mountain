@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::ApplyChanges: ApplyChanges
 
 impl Struct {
+
 	/// Applies a set of changes to the document, as either a full-text
 	/// replacement or a collection of delta changes.
 	///
@@ -28,8 +29,11 @@ impl Struct {
 			Ok(RPCChange) => {
 				dev_log!(
 					"model",
+
 					"applying {} delta change(s) to document {}",
+
 					RPCChange.len(),
+
 					self.URI
 				);
 
@@ -80,9 +84,13 @@ impl Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
+
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
+
 use serde::{Deserialize, Serialize};
+
 use serde_json::Value;
+
 use url::Url;
 
 use crate::{

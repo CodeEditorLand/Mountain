@@ -7,6 +7,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Preferred:&str,
 ) {
+
 	Rows.sort_by(|Left, Right| {
 		let Left_Platform = M!(Texted(Left, "targetPlatform", "universal"));
 
@@ -14,6 +15,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 		Compare_Version::Fn(
 			M!(Texted(Right, "version", "")),
+
 			M!(Texted(Left, "version", "")),
 		)
 		.then_with(|| {
@@ -28,7 +30,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Rows.retain(|Row| {
 		Seen.insert(format!(
 			"{}@{}",
+
 			M!(Texted(Row, "version", "")),
+
 			M!(Texted(Row, "targetPlatform", ""))
 		))
 	});

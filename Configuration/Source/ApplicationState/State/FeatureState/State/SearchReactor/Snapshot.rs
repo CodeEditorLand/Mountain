@@ -10,6 +10,7 @@
 /// Immutable in-flight search auxiliary snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
+
 	/// Active text-search task abort handles, keyed by search id.
 	pub ActiveSearches:BTreeMap<u64, AbortHandle>,
 
@@ -23,4 +24,5 @@ pub struct Snapshot {
 use std::collections::BTreeMap;
 
 use tokio::task::AbortHandle;
+
 use Hosted::Time::Cancellation;

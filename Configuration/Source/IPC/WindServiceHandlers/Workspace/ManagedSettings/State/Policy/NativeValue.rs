@@ -18,11 +18,13 @@
 /// Read one watched definition from the OS-native policy store.
 #[cfg(target_os = "macos")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
 		let Ok(Output) =
 			crate::ProcessManagement::HiddenCommand::Std("defaults")
 				.args(["read", Domain, Key])
 				.output()
+
 		else {
 			continue;
 		};
@@ -33,6 +35,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 
 		if let Some(Parsed) =
 			ParseDefaults::Fn(&String::from_utf8_lossy(&Output.stdout), Kind)
+
 		{
 			return Some(Parsed);
 		}
@@ -44,6 +47,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+
 	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
 		.args(["query", WindowsRegistry::Const, "/v", Key])
 		.output()
@@ -66,6 +70,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 
 		let Some(Position) =
 			Parts.iter().position(|Part| Part.starts_with("REG_"))
+
 		else {
 			continue;
 		};
@@ -76,6 +81,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 			("REG_DWORD", _) => {
 				if let Ok(Number) = u64::from_str_radix(
 					Data.trim().trim_start_matches("0x"),
+
 					16,
 				) {
 					return Some(json!(Number));
@@ -110,6 +116,7 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 /// No native MDM policy store exists on other platforms.
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
+
 	let _ = (Key, Kind);
 
 	None
@@ -121,5 +128,6 @@ use super::{
 	super::Platform::{MacOSBundle, MacOSManagedPlist, WindowsRegistry},
 	Kind,
 };
+
 #[cfg(target_os = "macos")]
 use super::ParseDefaults;

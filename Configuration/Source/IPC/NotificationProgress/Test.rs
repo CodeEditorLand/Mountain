@@ -22,7 +22,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+
 use serde_json::{Value, json};
+
 use tokio::sync::oneshot;
 
 use super::{
@@ -42,6 +44,7 @@ use super::{
 };
 
 fn Small_Config() -> Config {
+
 	Config {
 		Window:Duration::from_millis(16),
 
@@ -58,6 +61,7 @@ fn Small_Config() -> Config {
 fn New_Actor(
 	Settings:Config,
 ) -> (NotificationProgressActor, Latest<Arc<Status>>) {
+
 	let LatestStatus = Latest::new(Arc::new(Status::default()));
 
 	let Actor = NotificationProgressActor::new(Settings, LatestStatus.clone());
@@ -70,6 +74,7 @@ async fn Wait_For(
 
 	Predicate:impl Fn(&[(String, Value)]) -> bool,
 ) {
+
 	tokio::time::timeout(Duration::from_secs(2), async {
 		loop {
 			let Ready = {
@@ -100,6 +105,7 @@ async fn Begin(
 
 	Now:u64,
 ) -> (BeginOutcome, Vec<Event>) {
+
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -112,6 +118,7 @@ async fn Begin(
 			Now,
 			Reply,
 		},
+
 		&mut Out,
 	);
 
@@ -129,6 +136,7 @@ async fn Update(
 
 	Now:u64,
 ) -> (UpdateOutcome, Vec<Event>) {
+
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -141,6 +149,7 @@ async fn Update(
 			Now,
 			Reply,
 		},
+
 		&mut Out,
 	);
 
@@ -154,6 +163,7 @@ async fn End(
 
 	Now:u64,
 ) -> (EndOutcome, Vec<Event>) {
+
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -170,6 +180,7 @@ async fn Cancel(
 
 	Now:u64,
 ) -> (CancelOutcome, Vec<Event>) {
+
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -188,10 +199,12 @@ fn Flush_Due(
 
 	Now:u64,
 ) -> Vec<Event> {
+
 	let mut Out = Outbox::<Event>::new();
 
 	Actor.handle(
 		Command::FlushDue { ID:ID.to_string(), Generation, Now },
+
 		&mut Out,
 	);
 
@@ -199,6 +212,7 @@ fn Flush_Due(
 }
 
 async fn Shutdown(Actor:&mut NotificationProgressActor) -> ShutdownOutcome {
+
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -210,6 +224,7 @@ async fn Shutdown(Actor:&mut NotificationProgressActor) -> ShutdownOutcome {
 
 #[tokio::test]
 async fn BeginEmitsExactLegacyPayload() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (Outcome, Events) =
@@ -253,6 +268,7 @@ async fn BeginEmitsExactLegacyPayload() {
 
 #[tokio::test]
 async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-2", "Indexing", false, 1000).await;
@@ -338,6 +354,7 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 
 #[tokio::test]
 async fn EndFlushesPendingUpdateBeforeEnd() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-3", "Indexing", false, 1000).await;
@@ -404,6 +421,7 @@ async fn EndFlushesPendingUpdateBeforeEnd() {
 
 #[tokio::test]
 async fn UnknownIDsReturnPassthroughWithoutEvents() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (Updated, Events) = Update(&mut Actor, "missing", "x", 1.0, 1000).await;
@@ -435,6 +453,7 @@ async fn UnknownIDsReturnPassthroughWithoutEvents() {
 
 #[tokio::test]
 async fn ExpiredItemsFlushPendingAndEmitEnd() {
+
 	let Config = Config { TtlMs:1000, ..Small_Config() };
 
 	let (mut Actor, LatestStatus) = New_Actor(Config);
@@ -496,6 +515,7 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 
 #[tokio::test]
 async fn MaxActiveEvictsOldestWithEndEvent() {
+
 	let Config = Config { MaxActive:2, ..Small_Config() };
 
 	let (mut Actor, LatestStatus) = New_Actor(Config);
@@ -536,6 +556,7 @@ async fn MaxActiveEvictsOldestWithEndEvent() {
 
 #[tokio::test]
 async fn CancelFlushesPendingAndRecordsHistory() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-6", "Indexing", true, 1000).await;
@@ -568,6 +589,7 @@ async fn CancelFlushesPendingAndRecordsHistory() {
 
 #[tokio::test]
 async fn ShutdownClearsStateAndRefusesFurtherWrites() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-7", "Indexing", false, 1000).await;
@@ -584,6 +606,7 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 
 	assert_eq!(
 		Applied.await.expect("shutdown reply"),
+
 		ShutdownOutcome::Closed { Active:1, Pending:1 }
 	);
 
@@ -638,6 +661,7 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 
 #[tokio::test]
 async fn HistoryIsBounded() {
+
 	let Config = Config { MaxHistory:2, ..Small_Config() };
 
 	let (mut Actor, LatestStatus) = New_Actor(Config);
@@ -662,6 +686,7 @@ async fn HistoryIsBounded() {
 
 #[tokio::test]
 async fn RestartedIDFlushesAndEndsOldGeneration() {
+
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (First, _) = Begin(&mut Actor, "progress-9", "One", false, 1000).await;
@@ -715,6 +740,7 @@ async fn RestartedIDFlushesAndEndsOldGeneration() {
 
 #[tokio::test]
 async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
+
 	let Collected:Arc<Mutex<Vec<(String, Value)>>> =
 		Arc::new(Mutex::new(Vec::new()));
 
@@ -742,16 +768,19 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		State
 			.Begin("progress-10".to_string(), "Indexing".to_string(), false)
 			.await,
+
 		Some(BeginOutcome::Started { .. })
 	));
 
 	assert!(matches!(
 		State.Update("progress-10".to_string(), "One".to_string(), 0.25).await,
+
 		Some(UpdateOutcome::Queued { .. })
 	));
 
 	assert!(matches!(
 		State.Update("progress-10".to_string(), "Two".to_string(), 0.25).await,
+
 		Some(UpdateOutcome::Merged { .. })
 	));
 
@@ -759,7 +788,9 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		Events.iter().any(|(Channel, Payload)| {
 			Channel == "sky://notification/progress-update"
 				&& Payload["id"] == json!("progress-10")
+
 				&& Payload["increment"] == json!(0.5)
+
 				&& Payload["message"] == json!("Two")
 		})
 	})
@@ -767,6 +798,7 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 
 	assert!(matches!(
 		State.End("progress-10".to_string()).await,
+
 		Some(EndOutcome::Ended { Flushed:false, .. })
 	));
 
@@ -810,6 +842,7 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 
 	assert!(matches!(
 		State.Shutdown().await,
+
 		Some(ShutdownOutcome::Closed { .. })
 	));
 }

@@ -2,6 +2,7 @@
 
 /// Dispatches one `test:*` command, or `None` when unknown.
 pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
+
 	match Command {
 		"test:addResult" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);

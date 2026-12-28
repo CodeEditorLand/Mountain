@@ -27,6 +27,7 @@
 use std::sync::OnceLock;
 
 use ::Reactor::Actor::{ReactorHandle, spawn};
+
 use tokio::sync::oneshot;
 
 use super::{
@@ -39,13 +40,16 @@ static Router:OnceLock<ReactorHandle<RouterCommand>> = OnceLock::new();
 
 /// Returns the initialized router handle without spawning anything.
 fn InitializedRouter() -> Option<&'static ReactorHandle<RouterCommand>> {
+
 	Router.get()
 }
 
 /// Returns the process-wide router handle, spawning it on the current Tokio
 /// runtime on first use.
 fn CurrentRouter() -> Result<&'static ReactorHandle<RouterCommand>, String> {
+
 	if Router.get().is_none() && tokio::runtime::Handle::try_current().is_err()
+
 	{
 		return Err(
 			"extension lock reactor requires a Tokio runtime".to_string()
@@ -65,6 +69,7 @@ fn CurrentRouter() -> Result<&'static ReactorHandle<RouterCommand>, String> {
 pub(crate) async fn ActorFor(
 	Extension:&str,
 ) -> Result<ReactorHandle<LockCommand>, String> {
+
 	let RouterHandle = CurrentRouter()?;
 
 	let (Reply, Response) = oneshot::channel();
@@ -87,6 +92,7 @@ pub(crate) async fn ActorFor(
 /// Returns every extension actor handle; an uninitialized or closed router has
 /// no actors, so release remains a no-op success.
 pub(crate) async fn AllActors() -> Vec<ReactorHandle<LockCommand>> {
+
 	let Some(RouterHandle) = InitializedRouter() else {
 		return Vec::new();
 	};
@@ -94,6 +100,7 @@ pub(crate) async fn AllActors() -> Vec<ReactorHandle<LockCommand>> {
 	let (Reply, Response) = oneshot::channel();
 
 	if RouterHandle.send(RouterCommand::Handles { reply:Reply }).await.is_err()
+
 	{
 		return Vec::new();
 	}
@@ -105,6 +112,7 @@ pub(crate) async fn AllActors() -> Vec<ReactorHandle<LockCommand>> {
 /// full, a Tokio task (or a blocking fallback outside Tokio) awaits capacity
 /// so a dropped guard never loses its cleanup command.
 pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
+
 	match Handle.try_send(Command) {
 		Ok(()) => {},
 
@@ -128,9 +136,11 @@ pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
 /// window-close hook. An uninitialized router means no extension actor exists
 /// yet, so there is nothing to release.
 pub(crate) fn ReleaseWindowSync(Window:&str) {
+
 	if let Some(RouterHandle) = InitializedRouter() {
 		SendSync(
 			RouterHandle,
+
 			RouterCommand::ReleaseWindow { window:Window.to_string() },
 		);
 	}

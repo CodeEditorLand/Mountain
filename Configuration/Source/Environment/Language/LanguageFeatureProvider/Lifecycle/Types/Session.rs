@@ -3,6 +3,7 @@
 /// One item/session entry.
 #[derive(Clone, Debug)]
 pub(crate) struct Struct {
+
 	/// Current phase.
 	pub(crate) Phase:Phase,
 
@@ -16,7 +17,9 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::Phase::Enum as Phase;

@@ -6,10 +6,12 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
+
 use bbtree::unsync::BBTreeMap;
 
 use super::{Command::Command, Snapshot::Type as SnapshotMap};
-use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO;
+
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;
 
 /// Typed reactor that solely owns the diagnostics map.
 ///
@@ -18,6 +20,7 @@ use crate::ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO
 /// new immutable snapshot through `Reactor::Latest`, then replies so a writer
 /// that awaits the reply can immediately observe it.
 pub struct DiagnosticsReactor {
+
 	/// The owner -> resource -> markers map owned by this actor.
 	Map:SnapshotMap,
 
@@ -26,6 +29,7 @@ pub struct DiagnosticsReactor {
 }
 
 impl DiagnosticsReactor {
+
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
@@ -41,6 +45,7 @@ impl DiagnosticsReactor {
 }
 
 impl Reactor for DiagnosticsReactor {
+
 	type Command = Command;
 
 	type Event = ();
@@ -50,6 +55,7 @@ impl Reactor for DiagnosticsReactor {
 			Command::SetByOwner { owner, diagnostics, reply } => {
 				self.Map.insert(
 					owner,
+
 					Arc::new({
 						let Eliminated:BBTreeMap<
 							String,

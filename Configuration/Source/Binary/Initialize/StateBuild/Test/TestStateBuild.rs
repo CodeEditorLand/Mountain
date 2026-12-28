@@ -12,10 +12,12 @@
 /// workspace memento path.
 #[test]
 fn Fn() {
+
 	let state = BuildMinimal::Fn(()).expect("minimal state should build");
 
 	assert_eq!(
 		state.GetWorkSpaceIdentifier().expect("workspace identifier resolves"),
+
 		"NO_WORKSPACE"
 	);
 

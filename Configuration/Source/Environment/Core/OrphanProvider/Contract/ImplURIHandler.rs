@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl URIHandler::Trait for MountainEnvironment {
+
 	/// Stores a URI handler for `Scheme` under `ProviderHandle`.
 	async fn RegisterURIHandler(
 		&self,
@@ -20,8 +21,10 @@ impl URIHandler::Trait for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+
 			Insert(
 				format!("uriHandler:{}", Handle),
+
 				json!({
 					"handle": Handle,
 					"kind": "uriHandler",
@@ -43,6 +46,7 @@ impl URIHandler::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+
 			Remove(&format!("uriHandler:{}", Handle))
 		);
 
@@ -65,8 +69,10 @@ impl URIHandler::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+
 			Insert(
 				OpenerID.clone(),
+
 				json!({
 					"extensionId": SideCarIdentifier,
 					"id": OpenerID,
@@ -89,6 +95,7 @@ impl URIHandler::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
+
 			Remove(&OpenerID)
 		);
 
@@ -123,9 +130,13 @@ impl URIHandler::Trait for MountainEnvironment {
 }
 
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::Emitter;
+
 use url::Url;
+
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

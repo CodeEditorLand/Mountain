@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CreateCustomEditorDocument: leaf
 
 impl MountainEnvironment {
+
 	/// Opens a custom document through the vanilla `$createCustomDocument`.
 	pub async fn CreateCustomEditorDocument(
 		&self,
@@ -23,15 +24,23 @@ impl MountainEnvironment {
 
 		let Result = ProxyCustomEditor(
 			&run_time,
+
 			&Sidecar,
+
 			"createCustomDocument",
+
 			json!([
 				json!({ "external": Resource }),
+
 				ViewType.clone(),
+
 				BackupID,
+
 				UntitledDocumentData.unwrap_or(Value::Null),
+
 				0
 			]),
+
 			30_000,
 		)
 		.await
@@ -39,8 +48,11 @@ impl MountainEnvironment {
 
 		let State = NoteCustomEditorDocumentOpened(
 			&ViewType,
+
 			&Resource,
+
 			&Sidecar,
+
 			Result.get("editable").and_then(Value::as_bool).unwrap_or(false),
 		);
 
@@ -57,6 +69,7 @@ impl MountainEnvironment {
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -65,9 +78,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::super::super::{
@@ -79,6 +96,7 @@ use super::super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

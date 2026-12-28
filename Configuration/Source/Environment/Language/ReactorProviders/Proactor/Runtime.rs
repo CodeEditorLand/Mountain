@@ -34,6 +34,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
+
 use Reactor::{
 	Capability::Fallback,
 	Operation::{OperationError, OperationHandle, Operations, SubmitError},
@@ -58,10 +59,12 @@ use super::{
 	Shared,
 	State::{ProviderFailure, ProviderProactor, ProviderReply, State},
 };
+
 use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
 
 /// One provider operation runtime bound to its completion proactor.
 pub struct Runtime {
+
 	/// Underlying `Reactor::Operation::Operations` handle.
 	operations:Operations<ProviderReply, ProviderFailure>,
 
@@ -74,6 +77,7 @@ pub struct Runtime {
 
 /// One admitted provider operation that has not settled yet.
 pub struct Pending {
+
 	/// Generational key in the operation runtime.
 	key:RequestKey,
 
@@ -85,6 +89,7 @@ pub struct Pending {
 }
 
 impl Pending {
+
 	/// The generational key for `Runtime::Cancel`.
 	pub fn Key(&self) -> RequestKey { self.key }
 
@@ -101,6 +106,7 @@ impl Pending {
 		// timed-out completions need the map entry until the proactor reads it.
 		if !matches!(
 			&result,
+
 			Err(OperationError::Cancelled) | Err(OperationError::TimedOut)
 		) {
 			self.state
@@ -131,6 +137,7 @@ impl Pending {
 }
 
 impl Runtime {
+
 	/// Build a runtime on the current Tokio runtime context.
 	pub fn New(config:Config) -> Self {
 		let state = Arc::new(State::New(&config));
@@ -139,8 +146,11 @@ impl Runtime {
 
 		let (operations, _task) = spawn_operations(
 			ProviderProactor { state:state.clone() },
+
 			config.capacity.max(1),
+
 			config.max_in_flight.max(1),
+
 			move |event:CompletionEvent| state_for_sink.Record_Event(&event),
 		);
 
@@ -176,7 +186,9 @@ impl Runtime {
 		if method.is_empty() {
 			return Err(self.Gap(
 				Target::Kind(kind),
+
 				&method,
+
 				ProviderGap::InvalidRequest {
 					reason:"empty invocation method".to_string(),
 				},
@@ -186,7 +198,9 @@ impl Runtime {
 		if invocation.sidecar.is_empty() {
 			return Err(self.Gap(
 				Target::Kind(kind),
+
 				&method,
+
 				ProviderGap::MissingExtHost {
 					kind:Kind_Label(kind),
 
@@ -200,7 +214,9 @@ impl Runtime {
 		let Some(descriptor) = Catalog::Current().descriptor(kind) else {
 			return Err(self.Gap(
 				Target::Kind(kind),
+
 				&method,
+
 				ProviderGap::Unsupported {
 					kind:Kind_Label(kind),
 
@@ -213,7 +229,9 @@ impl Runtime {
 		if !descriptor.has_invocation() {
 			return Err(self.Gap(
 				Target::Kind(kind),
+
 				&method,
+
 				ProviderGap::Unsupported {
 					kind:Kind_Label(kind),
 
@@ -229,10 +247,13 @@ impl Runtime {
 			.invocation_methods
 			.iter()
 			.any(|candidate| *candidate == method.as_str())
+
 		{
 			return Err(self.Gap(
 				Target::Kind(kind),
+
 				&method,
+
 				ProviderGap::UnknownInvocation {
 					kind:Kind_Label(kind),
 
@@ -305,7 +326,9 @@ impl Runtime {
 
 				Err(self.Gap(
 					Target::Kind(kind),
+
 					&method,
+
 					ProviderGap::Overloaded {
 						max_in_flight:self.config.max_in_flight.max(1),
 					},
@@ -359,7 +382,9 @@ impl Runtime {
 		if method.is_empty() {
 			return Err(self.Gap(
 				target,
+
 				&method,
+
 				ProviderGap::InvalidRequest {
 					reason:"empty invocation method".to_string(),
 				},
@@ -369,7 +394,9 @@ impl Runtime {
 		if invocation.sidecar.is_empty() {
 			return Err(self.Gap(
 				target,
+
 				&method,
+
 				ProviderGap::MissingExtHost {
 					kind:protocol.clone(),
 
@@ -383,7 +410,9 @@ impl Runtime {
 		let Some(descriptor) = Catalog::Current().protocol(&protocol) else {
 			return Err(self.Gap(
 				target,
+
 				&method,
+
 				ProviderGap::Unsupported {
 					kind:protocol.clone(),
 
@@ -396,7 +425,9 @@ impl Runtime {
 		let Some(entry) = descriptor.method(&method) else {
 			return Err(self.Gap(
 				target,
+
 				&method,
+
 				ProviderGap::UnknownInvocation {
 					kind:protocol.clone(),
 
@@ -413,7 +444,9 @@ impl Runtime {
 		if !entry.request {
 			return Err(self.Gap(
 				target,
+
 				&method,
+
 				ProviderGap::InvalidRequest {
 					reason:format!(
 						"protocol method {method} is a notification, not a \
@@ -471,7 +504,9 @@ impl Runtime {
 
 				Err(self.Gap(
 					target,
+
 					&method,
+
 					ProviderGap::Overloaded {
 						max_in_flight:self.config.max_in_flight.max(1),
 					},
@@ -528,7 +563,9 @@ impl Runtime {
 			Err(outcome) => {
 				self.Fallback_Protocol(
 					fallback_invocation,
+
 					fallback_invoker,
+
 					outcome,
 				)
 				.await
@@ -558,7 +595,9 @@ impl Runtime {
 			Err(outcome) => {
 				self.Fallback_Protocol(
 					fallback_invocation,
+
 					fallback_invoker,
+
 					outcome,
 				)
 				.await
@@ -661,7 +700,9 @@ impl Runtime {
 	pub fn ReportMissingProvider(&self, kind:ProviderType::Enum) -> Outcome {
 		self.Gap(
 			Target::Kind(kind),
+
 			"",
+
 			ProviderGap::MissingProvider { kind:Kind_Label(kind) },
 		)
 	}

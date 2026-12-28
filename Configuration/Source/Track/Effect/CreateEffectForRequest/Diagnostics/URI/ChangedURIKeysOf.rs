@@ -21,6 +21,7 @@
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
 	Entries:&Value,
 ) -> Vec<String> {
+
 	let mut Keys = Vec::new();
 
 	let mut Seen = std::collections::HashSet::new();
@@ -38,6 +39,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 					Map.get("uri")
 						.or_else(|| Map.get("resource"))
 						.or_else(|| Map.get("uriComponents")),
+
 					Map.get("markers").or_else(|| Map.get("diagnostics")),
 				)
 			},
@@ -58,6 +60,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 		}
 
 		let Ok(URI) = crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
+
 		else {
 			continue;
 		};

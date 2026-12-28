@@ -33,10 +33,12 @@ pub(crate) async fn Fn(
 
 	change:&DocumentChange,
 ) -> Result<(), String> {
+
 	// Check if document exists and has been modified since last sync
 	match M!(Locked(Sync.document_sync))
 		.synchronized_documents
 		.get(&change.document_id)
+
 	{
 		Some(document) => {
 			let current_time = M!(Since(SystemTime::now()));
@@ -46,7 +48,9 @@ pub(crate) async fn Fn(
 			if current_time - document.last_modified < 10 {
 				return Err(format!(
 					"Document {} was modified recently ({}s ago)",
+
 					document.document_id,
+
 					current_time - document.last_modified
 				));
 			}
@@ -55,6 +59,7 @@ pub(crate) async fn Fn(
 			if matches!(document.sync_state, SyncState::Conflicted) {
 				return Err(format!(
 					"Document {} is in conflicted state",
+
 					document.document_id
 				));
 			}
@@ -74,6 +79,7 @@ pub(crate) async fn Fn(
 
 	change:&DocumentChange,
 ) -> Result<(), String> {
+
 	Sync.document_sync.CheckForConflicts(change)
 }
 

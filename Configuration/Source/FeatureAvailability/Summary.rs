@@ -20,25 +20,39 @@ use super::Current;
 
 /// Logs the startup feature availability summary and warnings.
 pub fn Fn() {
+
 	let Report = Current::Fn();
 
 	dev_log!(
 		"lifecycle",
+
 		"[LandFix:Feature] schema={} profile={} base={} flavor={} reactor={} \
 		 selected_by={} features={} enabled={} reactor_features={} degraded={} \
 		 unavailable={} capabilities={} warnings={}",
 		Report.Schema,
+
 		Report.Profile,
+
 		Report.Base,
+
 		Report.Flavor,
+
 		Report.Reactor,
+
 		Report.SelectedBy,
+
 		Report.Counts.Features,
+
 		Report.Counts.Enabled,
+
 		Report.Counts.Reactor,
+
 		Report.Counts.Degraded,
+
 		Report.Counts.Unavailable,
+
 		Report.Counts.Capabilities,
+
 		Report.Counts.Warnings,
 	);
 
@@ -60,18 +74,28 @@ pub fn Fn() {
 
 		crate::Diagnostics::Emit::EmitEvent::Fn(
 			"mountain:feature:availability",
+
 			&[
 				("feature.profile", Report.Profile.as_str()),
+
 				("feature.base", Report.Base.as_str()),
+
 				("feature.flavor", Report.Flavor.as_str()),
+
 				(
 					"feature.reactor",
+
 					if Report.Reactor { "true" } else { "false" },
 				),
+
 				("feature.count", Features.as_str()),
+
 				("feature.reactor_count", Reactor.as_str()),
+
 				("feature.degraded_count", Degraded.as_str()),
+
 				("feature.unavailable_count", Unavailable.as_str()),
+
 				("feature.warning_count", Warnings.as_str()),
 			],
 		);

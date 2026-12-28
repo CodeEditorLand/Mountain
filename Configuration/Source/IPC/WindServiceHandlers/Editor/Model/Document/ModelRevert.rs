@@ -27,6 +27,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
+
 	let URI = Arguments
 		.first()
 		.and_then(Value::as_str)

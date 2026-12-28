@@ -6,6 +6,7 @@
 /// `path`/`external`); the registry keeps that object shape for the ext host's
 /// `URI.revive` on the way back, so the getters convert it at read time.
 pub(crate) fn Fn(Stored:&Value) -> Value {
+
 	let mut Record = Stored.clone();
 
 	if let Some(Object) = Record.as_object_mut() {
@@ -13,6 +14,7 @@ pub(crate) fn Fn(Stored:&Value) -> Value {
 			if !URI.is_string() {
 				Object.insert(
 					"uri".to_string(),
+
 					json!(
 						URI.get("external")
 							.and_then(Value::as_str)

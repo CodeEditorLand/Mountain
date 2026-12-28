@@ -21,6 +21,7 @@
 
 /// Post a method call into a webview panel via `sky://webview/message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let PanelID = M!(Params |> Key("panelID") |> Texted |> Or("") |> Genic);
 
 	let Handle = match PanelID.is_empty() {
@@ -41,6 +42,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 			// wrapper: forward the inner message so Sky does not post the
 			// wrapper object into the iframe.
 			let Wrapped = ParamsValue.get("message").is_some()
+
 				&& (ParamsValue.get("buffers").is_some()
 					|| ParamsValue.get("transfer").is_some()
 					|| ParamsValue.get("arrayBuffers").is_some());
@@ -67,7 +69,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://webview/message",
+
 		json!({
 			"buffers": Buffers.clone(),
 			"method": Method,
@@ -77,27 +81,36 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://webview/message",
+
 			Error
 		);
 	}
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://webview/post-message",
+
 		json!({ "buffers": Buffers, "handle": Handle, "message": Message }),
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://webview/post-message",
+
 			Error
 		);
 	}
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

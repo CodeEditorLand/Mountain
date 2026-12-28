@@ -31,9 +31,12 @@ pub async fn Fn(
 
 	Request:ClearOutputRequest,
 ) -> Result<Response<Empty>, Status> {
+
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
+
 		"sky://output/clear",
+
 		OutputClearDTO { channel:Request.channel_id },
 	);
 
@@ -41,7 +44,9 @@ pub async fn Fn(
 }
 
 use tonic::{Response, Status};
+
 use Vine::Generated::{ClearOutputRequest, Empty};
+
 use Common::Generated::Contract::CrossLanguage::OutputClearDTO;
 
 use crate::RPC::CocoonService::Struct;

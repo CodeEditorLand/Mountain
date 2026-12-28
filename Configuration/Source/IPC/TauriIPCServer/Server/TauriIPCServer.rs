@@ -31,6 +31,7 @@ pub(in crate::IPC::TauriIPCServer) type MessageQueue = Vec<TauriIPCMessage>;
 /// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Tauri app handle used to emit events to Wind.
 	pub(in crate::IPC::TauriIPCServer) app_handle:AppHandle,
 
@@ -88,15 +89,21 @@ use std::{
 };
 
 use base64::{Engine, engine::general_purpose};
+
 use bbtree::BBTreeMap;
+
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
+
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
+
 use serde::{Deserialize, Serialize};
+
 use tauri::{AppHandle, Emitter, Manager};
+
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,

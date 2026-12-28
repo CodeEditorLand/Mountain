@@ -3,6 +3,7 @@
 /// Reads the first element of an id array (`[sessionId, itemId]`) or a bare
 /// numeric id.
 pub(crate) fn Fn(Value:&Value) -> Option<u64> {
+
 	match Value {
 		Value::Number(Number) => Number.as_u64(),
 
@@ -20,7 +21,9 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
+
 use serde_json::Value;
 
 use crate::dev_log;
+
 use self::Fn as SessionIDOf;

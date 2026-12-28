@@ -2,13 +2,16 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
+
 	/// Sets the workspace configuration path.
 	pub fn SetConfigurationPath(&self, path:Option<std::path::PathBuf>) {
 		self.Inner.lock().WorkSpaceConfigurationPath = path.clone();
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Configuration path updated to: {:?}",
+
 			path
 		);
 	}
@@ -16,6 +19,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
+
 	/// Sets the workspace configuration path.
 	///
 	/// # Reactor mode
@@ -29,7 +33,9 @@ impl Struct {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Configuration path updated to: {:?}",
+
 			path
 		);
 	}

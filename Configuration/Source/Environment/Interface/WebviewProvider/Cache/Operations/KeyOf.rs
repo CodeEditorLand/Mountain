@@ -2,6 +2,7 @@
 
 /// Builds the cache key for one `(extension, view type)` pair.
 pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> String {
+
 	format!("{}\u{1f}{}", ExtensionIdentifier, ViewType)
 }
 
@@ -21,4 +22,5 @@ use super::{
 	Get::Fn as Get,
 	Put::Fn as Put,
 };
+
 use self::Fn as KeyOf;

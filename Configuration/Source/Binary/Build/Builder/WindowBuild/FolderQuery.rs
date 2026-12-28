@@ -27,6 +27,7 @@ use std::{
 
 /// The launch target resolved at boot (see `SetInitialWorkspace`).
 struct Initial {
+
 	/// `.code-workspace` file for multi-root mode, when launched with one.
 	WorkspaceFile:Option<PathBuf>,
 
@@ -48,12 +49,14 @@ pub fn SetInitialWorkspace(
 
 	Folder:Option<PathBuf>,
 ) {
+
 	let _ = Launch.set(Initial { WorkspaceFile, Folder });
 }
 
 /// Strips the Windows verbatim prefix (`\\?\`) while preserving UNC paths and
 /// drops trailing separators from non-root paths.
 fn NormalizeNativePath(NativePath:&Path) -> PathBuf {
+
 	let RawNative = NativePath.to_string_lossy().into_owned();
 
 	// Windows `canonicalize()` returns an extended-length path
@@ -62,6 +65,7 @@ fn NormalizeNativePath(NativePath:&Path) -> PathBuf {
 	// slashes`, leaving a blank window. Strip the Win32 prefix while
 	// preserving real UNC paths (`\\?\UNC\server\share` -> `\\server\share`).
 	let NativeText = if let Some(Rest) = RawNative.strip_prefix("\\\\?\\UNC\\")
+
 	{
 		format!("\\\\{Rest}")
 	} else if let Some(Rest) = RawNative.strip_prefix("\\\\?\\") {
@@ -84,6 +88,7 @@ fn NormalizeNativePath(NativePath:&Path) -> PathBuf {
 /// Builds `workspace=<encoded file: URI>` for a `.code-workspace` file, or
 /// `""` when the path is not a file or cannot become a `file:` URI.
 fn EncodeWorkspace(NativePath:&Path) -> String {
+
 	let Normalised = NormalizeNativePath(NativePath);
 
 	if !Normalised.is_file() {
@@ -104,6 +109,7 @@ fn EncodeWorkspace(NativePath:&Path) -> String {
 /// Builds `folder=<encoded>` for a native directory path, or `""` when the
 /// path is not a directory.
 fn Encode(NativePath:&Path) -> String {
+
 	// RecentlyOpened.json stores workspace URIs with a trailing slash
 	// (`file:///Volumes/.../Mountain/`). Drop it before encoding into
 	// the URL so the workbench-side `URI.revive({ scheme: "file",
@@ -133,6 +139,7 @@ fn Encode(NativePath:&Path) -> String {
 /// The returned string is already URL-encoded and safe to feed to
 /// `Route::URL::Initial_URL::Fn`.
 pub(super) fn Fn() -> String {
+
 	// Prefer the workspace resolved at boot: it already applies the full
 	// precedence (CLI `--Folder` -> `Open` env -> RecentlyOpened -> CWD
 	// walk-up -> HOME) and matches the folders seeded into ApplicationState.
@@ -191,7 +198,9 @@ pub(super) fn Fn() -> String {
 
 	let FolderPath = M!(Take_Some_Or(
 		Workspaces.iter().find_map(Probe),
+
 		Path,
+
 		return String::new()
 	));
 
@@ -209,7 +218,9 @@ pub(super) fn Fn() -> String {
 
 			if Text.len() >= 3
 				&& Text.starts_with('/')
+
 				&& Text.as_bytes()[1].is_ascii_alphabetic()
+
 				&& Text.as_bytes()[2] == b':'
 			{
 				std::path::PathBuf::from(&Text[1..])

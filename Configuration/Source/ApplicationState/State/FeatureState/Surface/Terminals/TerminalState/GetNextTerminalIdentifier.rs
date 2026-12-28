@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::GetNextTerminalIdentifier: GetNextTerminalIdentifier
 
 impl Struct {
+
 	/// Gets the next available unique identifier for a terminal instance.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetNextTerminalIdentifier(&self) -> u64 {
@@ -31,6 +32,7 @@ use std::{collections::HashMap, sync::Arc};
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
+
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -31,6 +32,7 @@ fn Fn() {
 		// Typed read commands observe the published writes.
 		assert_eq!(
 			State.GetAsync("acme.a").await,
+
 			Some(json!({"preRelease": true}))
 		);
 
@@ -46,16 +48,19 @@ fn Fn() {
 
 		assert_eq!(
 			Keys(&All),
+
 			vec!["acme.a".to_string(), "acme.b".to_string()]
 		);
 
 		assert_eq!(
 			All.read("acme.a", |_, Stored| Stored.clone()),
+
 			Some(json!({"preRelease": true}))
 		);
 
 		assert_eq!(
 			All.read("acme.b", |_, Stored| Stored.clone()),
+
 			Some(json!({"pinned": true}))
 		);
 
@@ -66,6 +71,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.ContainsAsync("acme.b").await,
+
 			Some(State.Contains("acme.b"))
 		);
 

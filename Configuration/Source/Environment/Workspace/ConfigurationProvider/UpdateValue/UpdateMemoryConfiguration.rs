@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	LanguageOverride:&mut Option<String>,
 ) {
+
 	let mut Guard =
 		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
 
@@ -63,6 +64,7 @@ pub(crate) async fn Fn(
 
 	LanguageOverride:&mut Option<String>,
 ) {
+
 	Environment
 		.ApplicationState
 		.Configuration
@@ -82,7 +84,9 @@ pub(crate) async fn Fn(
 
 			*LanguageOverride = SelectLanguage(
 				scope_to_language,
+
 				Requested.as_deref(),
+
 				Existing,
 			);
 

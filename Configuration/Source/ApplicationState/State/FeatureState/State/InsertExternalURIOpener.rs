@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::InsertExternalURIOpener: InsertExternalURIOpener
 
 impl Struct {
+
 	/// Mirrors one external URI opener registration into the legacy
 	/// scheme-keyed `ExternalURIOpeners` index (last registration per scheme
 	/// wins).

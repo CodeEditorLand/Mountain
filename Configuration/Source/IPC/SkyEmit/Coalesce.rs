@@ -50,8 +50,11 @@ use std::{
 };
 
 use Common::IPC::SkyEvent;
+
 use serde_json::{Value, json};
+
 use tauri::{AppHandle, Emitter, Runtime};
+
 use tokio::sync::mpsc::{Sender, channel, error::TrySendError};
 
 /// Pending envelopes accepted before `Submit` refuses and the caller emits
@@ -81,6 +84,7 @@ pub const DiagnosticsChannel:&str = SkyEvent::Wire::DiagnosticsChanged;
 type Emit = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 struct Envelope {
+
 	Emit:Emit,
 
 	Channel:String,
@@ -91,6 +95,7 @@ struct Envelope {
 }
 
 struct Pending {
+
 	Emit:Emit,
 
 	Channel:String,
@@ -106,6 +111,7 @@ static QueueSender:OnceLock<Sender<Envelope>> = OnceLock::new();
 /// coalescer buffers. Checked before any payload conversion so every other
 /// channel keeps the direct one-pass emit.
 pub fn Coalescable(Channel:&str) -> bool {
+
 	Common::Generated::TransportPolicy::ResolveCoalescing(Channel).is_some()
 }
 
@@ -119,6 +125,7 @@ pub fn Submit<R:Runtime>(
 
 	Payload:Value,
 ) -> Result<(), (String, Value)> {
+
 	if MergeKey(Channel, &Payload).is_none() {
 		return Err((Channel.to_string(), Payload));
 	}
@@ -138,6 +145,7 @@ pub fn Submit<R:Runtime>(
 		Ok(()) => Ok(()),
 
 		Err(TrySendError::Full(Rejected))
+
 		| Err(TrySendError::Closed(Rejected)) => {
 			Err((Rejected.Channel, Rejected.Payload))
 		},
@@ -146,6 +154,7 @@ pub fn Submit<R:Runtime>(
 
 /// The process-wide worker queue, starting the flusher on first use.
 fn Queue() -> &'static Sender<Envelope> {
+
 	QueueSender.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<Envelope>(Capacity);
 
@@ -220,15 +229,18 @@ fn Queue() -> &'static Sender<Envelope> {
 /// Buffer one envelope, folding it into the buffered tail when the merge key
 /// matches and the payloads merge; otherwise append it in arrival order.
 fn Fold(Buffer:&mut Vec<Pending>, Envelope:Envelope) {
+
 	let Key = MergeKey(&Envelope.Channel, &Envelope.Payload);
 
 	if let Some(Key) = &Key {
 		if let Some(Last) = Buffer.last_mut() {
 			if Last.Channel == Envelope.Channel
 				&& Last.Key.as_deref() == Some(Key.as_str())
+
 			{
 				if let Some(Merged) =
 					Merge(&Envelope.Channel, &Last.Payload, &Envelope.Payload)
+
 				{
 					Last.Payload = Merged;
 
@@ -252,6 +264,7 @@ fn Fold(Buffer:&mut Vec<Pending>, Envelope:Envelope) {
 /// Merge identity of one event, or `None` when the channel/payload is not
 /// coalescable and must be emitted inline.
 fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
+
 	match Channel {
 		DecorationsChannel => {
 			Some(format!("decorations:{}", FieldKey(Payload.get("handle"))))
@@ -260,6 +273,7 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 		DiagnosticsChannel => {
 			Some(format!(
 				"diagnostics:{}",
+
 				FieldKey(Payload.get("owner").or_else(|| Payload.get("Owner")))
 			))
 		},
@@ -270,6 +284,7 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 
 /// Stable textual identity of a handle field.
 fn FieldKey(Value:Option<&Value>) -> String {
+
 	match Value {
 		Some(Value::String(Text)) => Text.clone(),
 
@@ -281,6 +296,7 @@ fn FieldKey(Value:Option<&Value>) -> String {
 
 /// Merge `Next` into `Previous` for one channel; `None` keeps both separate.
 fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
+
 	match Channel {
 		DecorationsChannel => MergeDecorations(Previous, Next),
 
@@ -294,6 +310,7 @@ fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 /// refreshes are idempotent in Sky) and a `null` list supersedes them all
 /// because it means "every decoration for this provider changed".
 fn MergeDecorations(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let Handle = Next.get("handle").or_else(|| Previous.get("handle"))?.clone();
 
 	let Resources = match (Previous.get("resources"), Next.get("resources")) {
@@ -316,6 +333,7 @@ fn MergeDecorations(Previous:&Value, Next:&Value) -> Option<Value> {
 /// Diagnostics changes for one owner: union the changed URI lists and merge
 /// per-URI marker snapshots with the later snapshot winning.
 fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
+
 	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
 		return None;
 	};
@@ -338,6 +356,7 @@ fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
 
 /// Union two arrays of scalars/URIs, preserving first-seen order.
 fn UnionArrays(First:Option<&Value>, Second:Option<&Value>) -> Option<Value> {
+
 	let mut Merged:Vec<Value> = Vec::new();
 
 	let mut Seen = std::collections::HashSet::<String>::new();
@@ -368,6 +387,7 @@ fn MergeChangedURIs(
 
 	Second:Option<&Value>,
 ) -> Option<Value> {
+
 	let mut Order:Vec<String> = Vec::new();
 
 	let mut ByURI:std::collections::HashMap<String, Value> =
@@ -405,6 +425,7 @@ fn MergeChangedURIs(
 struct CountingSink(usize);
 
 impl std::io::Write for CountingSink {
+
 	fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
 		self.0 = self.0.saturating_add(Buffer.len());
 
@@ -420,6 +441,7 @@ impl std::io::Write for CountingSink {
 /// per coalescable event; the payload itself is serialised again only when
 /// Tauri emits the merged result.
 fn Estimate(Payload:&Value) -> usize {
+
 	let mut Sink = CountingSink(0);
 
 	match serde_json::to_writer(&mut Sink, Payload) {

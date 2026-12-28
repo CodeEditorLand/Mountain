@@ -8,6 +8,7 @@ pub fn Fn(
 
 	Has_ITerm:bool,
 ) -> Value {
+
 	let Windows = ComSpec
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
@@ -20,4 +21,5 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
+
 use Common::Probe::Terminal;

@@ -3,6 +3,7 @@
 /// Returns a clone of the named field when `Parameters` is an object, or the
 /// positional value at `Index` otherwise (`Null` when neither is present).
 pub fn Fn(Parameters:&Value, Name:&str, Index:usize) -> Value {
+
 	match Parameters.get(Name) {
 		Some(Value) => Value.clone(),
 

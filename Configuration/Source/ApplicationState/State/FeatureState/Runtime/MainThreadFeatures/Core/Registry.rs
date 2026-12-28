@@ -34,6 +34,7 @@ pub type Struct =
 /// callers that deliberately stay synchronous.
 #[derive(Default)]
 pub struct Legacy {
+
 	/// Entries keyed by a string identifier; values are opaque JSON.
 	Entries:Mutex<BTreeMap<String, Value>>,
 }
@@ -80,4 +81,5 @@ use std::{
 };
 
 use parking_lot::Mutex;
+
 use serde_json::{Value, json};

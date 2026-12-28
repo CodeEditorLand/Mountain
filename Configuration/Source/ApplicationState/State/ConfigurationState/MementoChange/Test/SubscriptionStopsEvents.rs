@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -23,9 +24,13 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
+
 				"a".to_string(),
+
 				json!(1),
+
 				Some(Target::Machine),
+
 				false,
 			)
 			.await;
@@ -37,9 +42,13 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
+
 				"b".to_string(),
+
 				json!(2),
+
 				Some(Target::Machine),
+
 				false,
 			)
 			.await;
@@ -59,7 +68,9 @@ fn Fn() {
 
 			let _Guard = State.OnDidChangeMementoValue(
 				Scope::Global,
+
 				Some("c"),
+
 				move |_| {
 					let _ = Counter.fetch_add(1, Ordering::SeqCst);
 				},
@@ -68,9 +79,13 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					Scope::Global,
+
 					"c".to_string(),
+
 					json!(3),
+
 					Some(Target::Machine),
+
 					false,
 				)
 				.await;
@@ -81,9 +96,13 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
+
 				"c".to_string(),
+
 				json!(4),
+
 				Some(Target::Machine),
+
 				false,
 			)
 			.await;

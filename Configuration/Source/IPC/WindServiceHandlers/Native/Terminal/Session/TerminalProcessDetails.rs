@@ -18,6 +18,7 @@ pub(crate) fn Fn(
 
 	WorkspaceName:&str,
 ) -> Value {
+
 	let Title = if Terminal.Title.is_empty() {
 		Terminal.Name.clone()
 	} else {

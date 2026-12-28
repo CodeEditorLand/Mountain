@@ -3,6 +3,7 @@
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]
 pub(crate) struct Struct {
+
 	/// Pending `(method, parameters)` notifications in FIFO order.
 	pub(crate) Queue:VecDeque<(String, Value)>,
 
@@ -16,6 +17,7 @@ use std::{
 };
 
 use serde_json::Value;
+
 use Vine::Client;
 
 use crate::dev_log;

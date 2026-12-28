@@ -6,6 +6,7 @@
 /// itself provisioned, not every file under `$HOME/Library/Application
 /// Support`.
 pub(crate) fn Fn(path:&Path) -> bool {
+
 	path.components().any(|Component| {
 		Component
 			.as_os_str()

@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::New: New
 
 impl Struct {
+
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -21,6 +22,7 @@ impl Struct {
 		if StartLineNumber > MaxLineNumber || EndLineNumber > MaxLineNumber {
 			return Err(format!(
 				"Line numbers exceed maximum of {}",
+
 				MaxLineNumber
 			));
 		}
@@ -29,6 +31,7 @@ impl Struct {
 		if StartColumn > MaxColumnNumber || EndColumn > MaxColumnNumber {
 			return Err(format!(
 				"Column numbers exceed maximum of {}",
+
 				MaxColumnNumber
 			));
 		}

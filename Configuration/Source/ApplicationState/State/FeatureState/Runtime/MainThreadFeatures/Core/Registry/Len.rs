@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Len: Len
 
 impl Legacy {
+
 	/// Returns the number of stored entries.
 	pub fn Len(&self) -> usize { self.Entries.lock().len() }
 }

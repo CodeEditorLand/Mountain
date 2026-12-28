@@ -21,6 +21,7 @@
 /// Append one newline-terminated line to an output channel.
 #[cfg(not(feature = "ReactorOutput"))]
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -43,6 +44,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Text = format!(
 		"{}\n",
+
 		(match Line.is_empty() {
 			true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
 
@@ -61,7 +63,9 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		) {
 			if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 				&Environment.ApplicationHandle,
+
 				Channel.clone(),
+
 				Text.clone(),
 			) {
 				return;
@@ -71,13 +75,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/append",
+
 		OutputAppendDTO { channel:Channel, value:Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://output/append",
+
 			Error
 		);
 	}
@@ -87,6 +96,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// the line to the coalescer or emitting it.
 #[cfg(feature = "ReactorOutput")]
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -109,6 +119,7 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	let Text = format!(
 		"{}\n",
+
 		(match Line.is_empty() {
 			true => M!(Params |> Key("text") |> Texted |> Or("") |> Genic),
 
@@ -125,7 +136,9 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		) {
 			if crate::Vine::Server::Notification::OutputChannelCoalesce::Fn(
 				&Environment.ApplicationHandle,
+
 				Channel.clone(),
+
 				Text.clone(),
 			) {
 				return;
@@ -135,20 +148,27 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://output/append",
+
 		OutputAppendDTO { channel:Channel, value:Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://output/append",
+
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
+
 use tauri::Emitter;
+
 use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

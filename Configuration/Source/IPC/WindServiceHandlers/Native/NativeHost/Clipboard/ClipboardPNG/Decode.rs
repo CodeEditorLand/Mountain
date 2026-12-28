@@ -13,6 +13,7 @@ const MAX_OUTPUT_BYTES:usize = 64 * 1024 * 1024;
 /// or one that yields fewer decompressed bytes than the expected scanlines.
 /// Decompression is bounded to the expected scanline byte count.
 pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
+
 	let Chunks = Read_Chunks(PNG)?;
 
 	let Header = Chunks.iter().find(|Each| &Each.Kind == b"IHDR")?;
@@ -23,15 +24,21 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let Width = u32::from_be_bytes([
 		Header.Data[0],
+
 		Header.Data[1],
+
 		Header.Data[2],
+
 		Header.Data[3],
 	]) as usize;
 
 	let Height = u32::from_be_bytes([
 		Header.Data[4],
+
 		Header.Data[5],
+
 		Header.Data[6],
+
 		Header.Data[7],
 	]) as usize;
 

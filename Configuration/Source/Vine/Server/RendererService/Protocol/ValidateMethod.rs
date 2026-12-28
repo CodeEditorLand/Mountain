@@ -12,6 +12,7 @@
 /// Validates a method name: non-empty and at most
 /// `ServiceConfig::MaxMethodNameLength` bytes.
 pub(in super::super) fn Fn(Method:&str) -> Result<(), String> {
+
 	if Method.is_empty() {
 		return Err("Method name cannot be empty".to_string());
 	}
@@ -19,6 +20,7 @@ pub(in super::super) fn Fn(Method:&str) -> Result<(), String> {
 	if Method.len() > ServiceConfig::MaxMethodNameLength::Const {
 		return Err(format!(
 			"Method name exceeds maximum length of {} characters",
+
 			ServiceConfig::MaxMethodNameLength::Const
 		));
 	}

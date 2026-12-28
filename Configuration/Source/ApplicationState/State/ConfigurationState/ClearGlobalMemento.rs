@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearGlobalMemento: ClearGlobalMemento
 
 impl Struct {
+
 	/// Clears global memento storage.
 	///
 	/// Default mode empties the shared concurrent map in place.
@@ -14,6 +15,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Global memento storage cleared"
 		);
 	}
@@ -25,6 +27,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[ConfigurationState] Global memento storage cleared"
 		);
 	}

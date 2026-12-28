@@ -19,6 +19,7 @@ pub fn Fn<R:Runtime>(
 
 	Parameters:Value,
 ) -> Option<Result<MappedEffect, String>> {
+
 	if !super::Matches::Fn(MethodName) {
 		return None;
 	}
@@ -38,6 +39,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::Value;
+
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::Type as MappedEffect;

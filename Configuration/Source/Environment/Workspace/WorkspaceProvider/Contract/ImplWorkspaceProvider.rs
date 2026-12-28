@@ -2,6 +2,7 @@
 
 #[async_trait]
 impl Workspace::Provider::Trait for MountainEnvironment {
+
 	/// Retrieves information about all currently open workspace folders.
 	///
 	/// # Errors
@@ -12,6 +13,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<Vec<(Url, String, usize)>, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceProvider] Getting workspace folders info."
 		);
 
@@ -42,7 +44,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			if URIStartsWithFolder(&URIToMatch, &Folder.URI) {
 				return Ok(Some((
 					Folder.URI.clone(),
+
 					Folder.Name.clone(),
+
 					Folder.Index,
 				)));
 			}
@@ -64,9 +68,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// the title the workbench derives from the configuration path.
 		if let Some(ConfigurationPath) =
 			self.ApplicationState.Workspace.GetConfigurationPath()
+
 		{
 			if let Some(Stem) =
 				ConfigurationPath.file_stem().and_then(|Stem| Stem.to_str())
+
 			{
 				if !Stem.is_empty() {
 					return Ok(Some(Stem.to_string()));
@@ -291,7 +297,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				{
 					match crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"$onDidChangeWorkspaceTrustedFolders".to_string(),
+
 						serde_json::json!({ "trusted": Persisted }),
 					)
 					.await
@@ -301,7 +309,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						Err(Error) => {
 							crate::dev_log!(
 								"ipc",
+
 								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 								Error
 							);
 						},
@@ -317,6 +327,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if self.ApplicationState.Workspace.GetTrustStatus() {
 			dev_log!(
 				"workspaces",
+
 				"[WorkspaceProvider] RequestWorkSpaceTrust: workspace already \
 				 trusted"
 			);
@@ -344,12 +355,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			.as_ref()
 			.and_then(|Each| Each.get("buttons"))
 			.and_then(Value::as_array)
+
 		{
 			for Button in Buttons {
 				let Some(Label) = Button
 					.get("label")
 					.and_then(Value::as_str)
 					.or_else(|| Button.as_str())
+
 				else {
 					continue;
 				};
@@ -358,6 +371,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 				Action.insert(
 					"title".to_string(),
+
 					Value::String(Label.to_string()),
 				);
 
@@ -372,6 +386,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Actions.is_empty() {
 			Actions = vec![
 				serde_json::json!({ "title": "Trust Workspace", "type": "Continue" }),
+
 				serde_json::json!({ "title": "Don't Trust", "type": "Cancel" }),
 			];
 		}
@@ -381,7 +396,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let Trusted = match self
 			.ShowMessage(
 				Severity::Enum::Info,
+
 				Message,
+
 				Some(serde_json::json!({
 					"actions": Actions.clone(),
 					"modal": true,
@@ -392,6 +409,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			Some(Title) => {
 				match Actions.iter().find(|Action| {
 					Action.get("title").and_then(Value::as_str)
+
 						== Some(Title.as_str())
 				}) {
 					Some(Action) => {
@@ -419,7 +437,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
+
 			"sky://workspace/trustChanged",
+
 			serde_json::json!({ "trusted": Trusted }),
 		);
 
@@ -444,7 +464,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				{
 					match crate::Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
+
 						"$onDidGrantWorkspaceTrust".to_string(),
+
 						serde_json::json!({}),
 					)
 					.await
@@ -454,7 +476,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						Err(Error) => {
 							crate::dev_log!(
 								"ipc",
+
 								"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 								Error
 							);
 						},
@@ -477,7 +501,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			{
 				match crate::Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
+
 					"$onDidChangeWorkspaceTrustedFolders".to_string(),
+
 					serde_json::json!({ "trusted": Trusted }),
 				)
 				.await
@@ -487,7 +513,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					Err(Error) => {
 						crate::dev_log!(
 							"ipc",
+
 							"warn: [SkyEmit] Cocoon notification failed: {:?}",
+
 							Error
 						);
 					},
@@ -497,12 +525,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceProvider] RequestWorkSpaceTrust: user answered \
 			 trusted={}",
 			Trusted
 		);
 
 		use Common::UserInterface::{DTO::Severity, Provider::Trait as _};
+
 		use tauri::Emitter;
 
 		Ok(Trusted)
@@ -549,6 +579,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<Vec<Url>, Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceProvider] FindFilesInWorkSpace called"
 		);
 
@@ -558,6 +589,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			_ => {
 				dev_log!(
 					"workspaces",
+
 					"[FindFilesInWorkSpace] empty include pattern → []"
 				);
 
@@ -577,8 +609,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		// `Path.strip_prefix(...)`.
 		dev_log!(
 			"workspaces",
+
 			"[FindFilesInWorkSpace] include={} dto_shape={}",
+
 			IncludePattern,
+
 			if IncludePatternDTO.is_string() {
 				"string"
 			} else if IncludePatternDTO.is_object() {
@@ -644,6 +679,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"workspaces",
+
 				"[FindFilesInWorkSpace] no workspace folders → []"
 			);
 
@@ -692,7 +728,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			Some(Cached) => {
 				dev_log!(
 					"workspaces",
+
 					"[FindFilesInWorkSpace] cache hit → {} match(es)",
+
 					Cached.len()
 				);
 
@@ -729,6 +767,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 							None => {
 								let _ = Guard.insert(
 									CacheKey.clone(),
+
 									LeaderNotify.clone(),
 								);
 
@@ -752,6 +791,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			SingleFlightRole::Follower(WaitNotify) => {
 				dev_log!(
 					"workspaces",
+
 					"[FindFilesInWorkSpace] singleflight wait - leader walk \
 					 in progress for include={}",
 					IncludePattern
@@ -840,6 +880,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						.lock()
 						.unwrap_or_else(Hosted::Poison::Recover::Fn)
 						.len()
+
 						>= Cap
 					{
 						return ignore::WalkState::Quit;
@@ -847,12 +888,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 					let Entry = M!(Take_Ok_Or(
 						EntryResult,
+
 						E,
+
 						_,
+
 						return ignore::WalkState::Continue
 					));
 
 					if !Entry.file_type().map(|T| T.is_file()).unwrap_or(false)
+
 					{
 						return ignore::WalkState::Continue;
 					}
@@ -882,8 +927,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 						Ok(FileURL) => {
 							let mut Guard = M!(Take_Ok_Or(
 								ResultsArc.lock(),
+
 								G,
+
 								_,
+
 								return ignore::WalkState::Quit
 							));
 
@@ -927,11 +975,15 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		dev_log!(
 			"workspaces",
+
 			"[FindFilesInWorkSpace] returned {} match(es) include={} \
 			 exclude={:?} roots={}",
 			Final.len(),
+
 			IncludePattern,
+
 			ExcludePattern,
+
 			CacheKey.Folders.len()
 		);
 
@@ -975,13 +1027,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	async fn OpenFile(&self, path:PathBuf) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceProvider] OpenFile called for: {:?}",
+
 			path
 		);
 
 		self.ApplicationHandle
 			.emit(
 				"sky://editor/openDocument",
+
 				serde_json::json!({
 							"uri": (match Url::from_file_path(&path) {
 					Ok(U) => U.to_string(),
@@ -1116,8 +1171,11 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Canonical != URI {
 			dev_log!(
 				"workspaces",
+
 				"[WorkspaceProvider] IsResourceTrusted canonical {} -> {}",
+
 				URI,
+
 				Canonical
 			);
 		}
@@ -1220,9 +1278,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		Common::FileSystem::Provider::Trait::RegisterFileSystemProvider(
 			self,
+
 			Scheme,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
+
 			Options,
 		)
 		.await
@@ -1377,9 +1439,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let _ = self
 			.RegisterProvider(
 				SideCarIdentifier,
+
 				ProviderType::Enum::TextDocumentContent,
+
 				json!({ "scheme": Scheme }),
+
 				json!({ "handle": ProviderHandle }),
+
 				None,
 			)
 			.await?;
@@ -1429,8 +1495,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Serializers,
+
 			Insert(
 				ProviderHandle.to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 					"notebookType": NotebookType,
@@ -1458,9 +1526,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		let _ = self
 			.RegisterProvider(
 				SideCarIdentifier,
+
 				ProviderType::Enum::RemoteAuthorityResolver,
+
 				json!({ "authorityPrefix": AuthorityPrefix }),
+
 				json!({ "handle": ProviderHandle }),
+
 				None,
 			)
 			.await?;
@@ -1482,8 +1554,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.ResourceLabelFormatters,
+
 			Insert(
 				FormatterID.clone(),
+
 				json!({
 					"formatterId": FormatterID,
 					"options": Options,
@@ -1510,8 +1584,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.FileSearchProviders,
+
 			Insert(
 				Scheme.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
@@ -1539,8 +1615,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.TextSearchProviders,
+
 			Insert(
 				Scheme.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
@@ -1562,8 +1640,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.TunnelProvider,
+
 			Insert(
 				"provider".to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
@@ -1590,8 +1670,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.CanonicalURIProviders,
+
 			Insert(
 				Scheme.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
@@ -1620,8 +1702,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.EditSessionIdentityProviders,
+
 			Insert(
 				Scheme.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
@@ -1650,8 +1734,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.PortsAttributesProviders,
+
 			Insert(
 				ProviderHandle.to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 					"portSelector": PortSelector,
@@ -1675,8 +1761,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.TimelineProviders,
+
 			Insert(
 				Scheme.clone(),
+
 				json!({
 					"handle": ProviderHandle,
 					"scheme": Scheme,
@@ -1702,8 +1790,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.WorkspaceTimelineProviders,
+
 			Insert(
 				ProviderHandle.to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
@@ -1728,8 +1818,10 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.AITextSearchProviders,
+
 			Insert(
 				ProviderHandle.to_string(),
+
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
@@ -1746,7 +1838,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		&self,
 	) -> Result<
 		Vec<Common::Workspace::DTO::Folder::WorkspaceFolder::Struct>,
+
 		Error_Common::Enum,
+
 	> {
 		Ok(self
 			.ApplicationState
@@ -1772,7 +1866,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		URI:Url,
 	) -> Result<
 		Option<Common::Workspace::DTO::Folder::WorkspaceFolder::Struct>,
+
 		Error_Common::Enum,
+
 	> {
 		Ok(self.GetWorkSpaceFolderInfo(URI).await?.map(|(URI, Name, Index)| {
 			Common::Workspace::DTO::Folder::WorkspaceFolder::Struct {
@@ -1794,10 +1890,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Option<
 			Common::Workspace::DTO::TextDiff::TextDiffOptions::Struct,
+
 		>,
 	) -> Result<
 		Common::Workspace::DTO::TextDiff::TextDiffResponse::Struct,
+
 		Error_Common::Enum,
+
 	> {
 		let OriginalText = WorkspaceDocumentText(self, &OriginalURI).await?;
 
@@ -1816,7 +1915,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let (Changes, MayBeIncomplete) = TextDiffChanges(
 			&SplitLines(&OriginalText),
+
 			&SplitLines(&ModifiedText),
+
 			IgnoreWhitespace,
 		);
 
@@ -1845,7 +1946,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		Authority:String,
 	) -> Result<
 		Option<Common::Workspace::DTO::Folder::RemoteExecServer::Struct>,
+
 		Error_Common::Enum,
+
 	> {
 		if Authority.trim().is_empty() {
 			return Ok(None);
@@ -1872,6 +1975,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Ok(DecodeWithEncoding(
 			&Bytes,
+
 			Options
 				.as_ref()
 				.and_then(|Each| Each.get("encoding"))
@@ -1920,6 +2024,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Options:Option<
 			Common::Workspace::DTO::Search::FindFiles2Options::Struct,
+
 		>,
 	) -> Result<Vec<Url>, Error_Common::Enum> {
 		let OptionsRef = Options.as_ref();
@@ -1963,9 +2068,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			let Found = self
 				.FindFilesInWorkSpace(
 					PatternValue,
+
 					Exclude.clone(),
+
 					MaxResults,
+
 					UseIgnoreFiles,
+
 					FollowSymlinks,
 				)
 				.await?;
@@ -1995,6 +2104,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		Steps:Vec<
 			Common::Workspace::DTO::Folder::WorkspaceEditUndoStep::Struct,
+
 		>,
 	) -> Result<bool, Error_Common::Enum> {
 		for Step in Steps {
@@ -2173,9 +2283,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			return self
 				.FindFilesInWorkSpace(
 					json!(Pattern),
+
 					Exclude,
+
 					Options.MaxResults.map(|Max| Max as usize),
+
 					Options.Search.UseIgnoreFiles,
+
 					Options.Search.FollowSymlinks,
 				)
 				.await;
@@ -2188,12 +2302,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.FileSearchProviders,
+
 			&Scheme,
 		)
 		.ok_or_else(|| {
 			Error_Common::Enum::FeatureNotAvailable {
 				FeatureName:format!(
 					"Workspace::InvokeFileSearchProvider('{}')",
+
 					Scheme
 				),
 			}
@@ -2225,11 +2341,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			}
 
 			if !IncludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
+
 			{
 				Object.insert("includePattern".to_string(), IncludeMap);
 			}
 
 			if !ExcludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
+
 			{
 				Object.insert("excludePattern".to_string(), ExcludeMap);
 			}
@@ -2241,13 +2359,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
+
 			"search.provideFileSearchResults".to_string(),
+
 			json!({
 				"handle": Handle,
 				"query": RawQuery,
 				"scheme": Scheme.clone(),
 				"session": Session,
 			}),
+
 			SearchInvocationTimeoutMilliseconds,
 		)
 		.await;
@@ -2261,6 +2382,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				Err(Error_Common::Enum::IPCError {
 					Description:format!(
 						"Workspace::InvokeFileSearchProvider('{}'): {}",
+
 						Scheme, Error
 					),
 				})
@@ -2283,6 +2405,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 		if Scheme == "file" || Scheme.is_empty() {
 			return Common::Search::Trait::TextSearch(
 				self,
+
 				json!({
 					"is_case_sensitive": Query.IsCaseSensitive,
 					"is_multiline": Query.IsMultiline,
@@ -2290,6 +2413,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 					"is_word_match": Query.IsWordMatch,
 					"pattern": Query.Pattern,
 				}),
+
 				json!({
 					"exclude": Options.Search.Excludes,
 					"follow_symlinks": Options.Search.FollowSymlinks,
@@ -2308,12 +2432,14 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.TextSearchProviders,
+
 			&Scheme,
 		)
 		.ok_or_else(|| {
 			Error_Common::Enum::FeatureNotAvailable {
 				FeatureName:format!(
 					"Workspace::InvokeTextSearchProvider('{}')",
+
 					Scheme
 				),
 			}
@@ -2321,7 +2447,9 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let FolderQueries = SearchFolderQueries(
 			self,
+
 			&Options.Search,
+
 			Options.Encoding.as_deref(),
 		);
 
@@ -2354,6 +2482,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			if let Some(Preview) = &Options.PreviewOptions {
 				Object.insert(
 					"previewOptions".to_string(),
+
 					json!({
 						"charsPerLine": Preview.CharsPerLine,
 						"matchLines": Preview.MatchLines,
@@ -2362,11 +2491,13 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 			}
 
 			if !IncludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
+
 			{
 				Object.insert("includePattern".to_string(), IncludeMap);
 			}
 
 			if !ExcludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
+
 			{
 				Object.insert("excludePattern".to_string(), ExcludeMap);
 			}
@@ -2378,13 +2509,16 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 
 		let Outcome = crate::Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
+
 			"search.provideTextSearchResults".to_string(),
+
 			json!({
 				"handle": Handle,
 				"query": RawQuery,
 				"scheme": Scheme.clone(),
 				"session": Session,
 			}),
+
 			SearchInvocationTimeoutMilliseconds,
 		)
 		.await;
@@ -2398,6 +2532,7 @@ impl Workspace::Provider::Trait for MountainEnvironment {
 				Err(Error_Common::Enum::IPCError {
 					Description:format!(
 						"Workspace::InvokeTextSearchProvider('{}'): {}",
+
 						Scheme, Error
 					),
 				})

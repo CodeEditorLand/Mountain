@@ -47,6 +47,7 @@ pub(crate) async fn Fn(
 
 	change:DocumentChange,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
 	let change_start = std::time::Instant::now();
@@ -79,9 +80,11 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [WindAdvancedSync] change {} targets unknown document \
 				 {}; marking applied without content",
 				change.change_id,
+
 				change.document_id
 			);
 
@@ -99,6 +102,7 @@ pub(crate) async fn Fn(
 						Some(Extra) => {
 							Some(format!(
 								"{}{}",
+
 								(if Tracked.file_path.is_empty() {
 									String::new()
 								} else {
@@ -111,10 +115,12 @@ pub(crate) async fn Fn(
 										Err(Error) => {
 											dev_log!(
 												"lifecycle",
+
 												"warn: [WindAdvancedSync] insert \
 										 could not read {}: {}; treating \
 										 as empty",
 												Tracked.file_path,
+
 												Error
 											);
 
@@ -122,6 +128,7 @@ pub(crate) async fn Fn(
 										},
 									}
 								}),
+
 								Extra
 							))
 						},
@@ -137,7 +144,9 @@ pub(crate) async fn Fn(
 				ChangeType::Move | ChangeType::Other => {
 					dev_log!(
 						"lifecycle",
+
 						"Unsupported change type: {:?}",
+
 						change.change_type
 					);
 
@@ -153,14 +162,18 @@ pub(crate) async fn Fn(
 				Writer
 					.WriteFile(
 						&PathBuf::from(&Tracked.file_path),
+
 						Content.clone().into_bytes(),
+
 						true,
+
 						true,
 					)
 					.await
 					.map_err(|Error| {
 						format!(
 							"ApplyDocumentChange: write failed for {}: {}",
+
 							Tracked.file_path, Error
 						)
 					})?;
@@ -172,6 +185,7 @@ pub(crate) async fn Fn(
 
 			if let Some(Entry) =
 				SyncGuard.synchronized_documents.get_mut(&change.document_id)
+
 			{
 				Entry.content_hash = ContentHash;
 
@@ -205,8 +219,11 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"ipc",
+
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
+
 		change_start.elapsed().as_millis(),
+
 		change.change_id
 	);
 
@@ -227,6 +244,7 @@ pub(crate) async fn Fn(
 
 	change:DocumentChange,
 ) -> Result<(), String> {
+
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
 	let change_start = std::time::Instant::now();
@@ -258,9 +276,11 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [WindAdvancedSync] change {} targets unknown document \
 				 {}; marking applied without content",
 				change.change_id,
+
 				change.document_id
 			);
 
@@ -278,6 +298,7 @@ pub(crate) async fn Fn(
 						Some(Extra) => {
 							Some(format!(
 								"{}{}",
+
 								(if Tracked.file_path.is_empty() {
 									String::new()
 								} else {
@@ -290,10 +311,12 @@ pub(crate) async fn Fn(
 										Err(Error) => {
 											dev_log!(
 												"lifecycle",
+
 												"warn: [WindAdvancedSync] insert \
 										 could not read {}: {}; treating \
 										 as empty",
 												Tracked.file_path,
+
 												Error
 											);
 
@@ -301,6 +324,7 @@ pub(crate) async fn Fn(
 										},
 									}
 								}),
+
 								Extra
 							))
 						},
@@ -316,7 +340,9 @@ pub(crate) async fn Fn(
 				ChangeType::Move | ChangeType::Other => {
 					dev_log!(
 						"lifecycle",
+
 						"Unsupported change type: {:?}",
+
 						change.change_type
 					);
 
@@ -335,14 +361,18 @@ pub(crate) async fn Fn(
 					Writer
 						.WriteFile(
 							&PathBuf::from(&Tracked.file_path),
+
 							Content.clone().into_bytes(),
+
 							true,
+
 							true,
 						)
 						.await
 						.map_err(|Error| {
 							format!(
 								"ApplyDocumentChange: write failed for {}: {}",
+
 								Tracked.file_path, Error
 							)
 						})?;
@@ -359,15 +389,20 @@ pub(crate) async fn Fn(
 	Sync.document_sync
 		.RecordAppliedChange(
 			change.document_id.clone(),
+
 			change.change_id.clone(),
+
 			AppliedContentHash,
 		)
 		.await;
 
 	dev_log!(
 		"ipc",
+
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
+
 		change_start.elapsed().as_millis(),
+
 		change.change_id
 	);
 

@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Struct {
+
 	/// Sets the workspace folders.
 	pub fn SetWorkSpaceFolders(&self, folders:Vec<WorkSpaceFolderStateDTO>) {
 		let mut guard = self.Inner.lock();
@@ -10,7 +11,9 @@ impl Struct {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Workspace folders updated ({} folders)",
+
 			guard.WorkSpaceFolders.len()
 		);
 	}
@@ -18,6 +21,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Struct {
+
 	/// Sets the workspace folders.
 	///
 	/// # Reactor mode
@@ -38,7 +42,9 @@ impl Struct {
 
 		dev_log!(
 			"workspaces",
+
 			"[WorkspaceState] Workspace folders updated ({} folders)",
+
 			Count
 		);
 	}

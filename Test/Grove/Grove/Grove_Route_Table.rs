@@ -2,16 +2,23 @@
 
 #[test]
 fn Fn() {
+
 	for Command in [
 		"grove:registerService",
+
 		"grove:updateService",
+
 		"grove:heartbeat",
+
 		"grove:unregisterService",
+
 		"grove:getServiceInfo",
+
 		"grove:getAllServices",
 	] {
 		assert!(
 			Route::Fn(Command, &[]).is_some(),
+
 			"{Command} must route to a handler"
 		);
 	}

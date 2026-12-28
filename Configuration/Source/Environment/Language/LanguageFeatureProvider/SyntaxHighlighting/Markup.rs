@@ -22,6 +22,7 @@ use super::{CSS, Code, Languages::Language, Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as HTML (`IsHTML`) or XML.
 pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -120,7 +121,9 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 			let Inner = Bytes[Cursor];
 
 			if Inner.is_ascii_alphanumeric()
+
 				|| matches!(Inner, b'_' | b':' | b'-' | b'.')
+
 			{
 				Cursor += 1;
 			} else {
@@ -186,13 +189,21 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 			if Inner == b'"' || Inner == b'\'' {
 				Cursor = Scan::DelimitedEnd(
 					Source,
+
 					Cursor,
+
 					1,
+
 					if Inner == b'"' { "\"" } else { "'" },
+
 					true,
+
 					false,
+
 					false,
+
 					Scope::String,
+
 					Sink,
 				);
 
@@ -200,7 +211,9 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 			}
 
 			if Inner.is_ascii_alphabetic()
+
 				|| matches!(Inner, b'_' | b':' | b'@')
+
 				|| Inner >= 0x80
 			{
 				let AttrStart = Cursor;
@@ -209,7 +222,9 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 					let Attr = Bytes[Cursor];
 
 					if Attr.is_ascii_alphanumeric()
+
 						|| matches!(Attr, b'_' | b':' | b'-' | b'.' | b'@')
+
 					{
 						Cursor += 1;
 					} else if Attr >= 0x80 {
@@ -231,6 +246,7 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 				let Value = Bytes[Cursor];
 
 				if Scan::IsWhitespaceByte(Value)
+
 					|| Value == b'>'
 					|| Value == b'/'
 				{
@@ -256,7 +272,9 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 			if LowerName == "script" || LowerName == "style" {
 				if let Some(Offset) = FindIgnoreASCIICase(
 					Source,
+
 					Cursor,
+
 					&format!("</{}", LowerName),
 				) {
 					let Inner = &Source[Cursor..Offset];
@@ -291,6 +309,7 @@ pub fn Fn(Source:&str, IsHTML:bool, Sink:&mut Sink) {
 /// End index of an entity reference (`&name;`, `&#123;`, `&#x1F;`) at `Pos`,
 /// or `None` when `Pos` does not start a complete reference.
 fn EntityEnd(Source:&str, Pos:usize) -> Option<usize> {
+
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -334,12 +353,14 @@ fn EntityEnd(Source:&str, Pos:usize) -> Option<usize> {
 
 /// End index just past the first occurrence of `Needle` at or after `From`.
 fn FindUntil(Source:&str, From:usize, Needle:&str) -> Option<usize> {
+
 	Source.get(From..)?.find(Needle).map(|Offset| From + Offset + Needle.len())
 }
 
 /// Absolute byte index of the first ASCII-case-insensitive occurrence of the
 /// already-lowercase `Needle` at or after `From`.
 fn FindIgnoreASCIICase(Source:&str, From:usize, Needle:&str) -> Option<usize> {
+
 	Source
 		.get(From..)?
 		.to_ascii_lowercase()

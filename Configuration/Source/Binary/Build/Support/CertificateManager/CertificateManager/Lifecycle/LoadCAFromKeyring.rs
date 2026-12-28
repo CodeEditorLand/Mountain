@@ -12,6 +12,7 @@
 //!   `anyhow::Error`.
 
 impl Struct {
+
 	/// Load CA certificate and key from keyring
 	///
 	/// Returns Some((cert_pem, key_pem)) if found, None otherwise.
@@ -20,6 +21,7 @@ impl Struct {
 	) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
+
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
@@ -28,6 +30,7 @@ impl Struct {
 
 		let keyring_entry_key = Entry::new(
 			Self::KeyringService,
+
 			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
@@ -44,6 +47,7 @@ impl Struct {
 
 				Err(e) => return Err(e.into()),
 			},
+
 			keyring_entry_key
 				.get_password()
 				.map_err(|e| {
@@ -55,7 +59,9 @@ impl Struct {
 }
 
 use anyhow::Result;
+
 use keyring_core::{Entry, Error as KeyringError};
 
 use super::super::Struct;
+
 use crate::dev_log;

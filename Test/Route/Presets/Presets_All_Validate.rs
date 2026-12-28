@@ -2,16 +2,21 @@
 
 #[test]
 fn Fn() {
-	for Row in Route::Table::Presets::Const {
+
+	for Row in Common::Domain::Route::Presets::Const {
 		let Route = Lookup::Preset::Fn(Row.0).expect("preset exists");
 
 		assert_eq!(Route.Route, Row.0);
 
 		assert_eq!(
 			Resolution::Validate::Fn(&Route),
+
 			Ok(()),
+
 			"preset {} must validate: {}",
+
 			Row.0,
+
 			Route::Describe::Fn(&Route)
 		);
 	}

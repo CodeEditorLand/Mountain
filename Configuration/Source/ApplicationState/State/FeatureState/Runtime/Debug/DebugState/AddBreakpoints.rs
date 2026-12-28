@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// The stored `raw` field is returned by `GetBreakpoints` for
 	/// round-tripping the payload shape VS Code expects.
@@ -14,6 +15,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Inserts or replaces breakpoints from a `debug:addBreakpoints` call.
 	/// The stored `raw` field is returned by `GetBreakpoints` for
 	/// round-tripping the payload shape VS Code expects.
@@ -31,6 +33,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

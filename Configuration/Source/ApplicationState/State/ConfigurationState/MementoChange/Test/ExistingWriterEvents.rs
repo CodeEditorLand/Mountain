@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -29,7 +30,9 @@ fn Fn() {
 
 			State.OnDidChangeMementoValue(
 				Scope::WorkSpace,
+
 				None,
+
 				move |Event| {
 					Sink.lock().expect("events lock").push(Event.clone());
 				},
@@ -70,6 +73,7 @@ fn Fn() {
 		{
 			State.SetGlobalMemento(HashMap::from([
 				("legacy".to_string(), json!(2)),
+
 				("added".to_string(), json!(3)),
 			]));
 		}
@@ -79,6 +83,7 @@ fn Fn() {
 			State
 				.SetGlobalMemento(HashMap::from([
 					("legacy".to_string(), json!(2)),
+
 					("added".to_string(), json!(3)),
 				]))
 				.await;
@@ -91,13 +96,17 @@ fn Fn() {
 
 			assert!(Events.iter().any(|Event| {
 				Event.Key.as_deref() == Some("legacy")
+
 					&& Event.OldValue == Some(json!(1))
+
 					&& Event.NewValue == Some(json!(2))
 			}));
 
 			assert!(Events.iter().any(|Event| {
 				Event.Key.as_deref() == Some("added")
+
 					&& Event.OldValue.is_none()
+
 					&& Event.NewValue == Some(json!(3))
 			}));
 		}
@@ -166,6 +175,7 @@ fn Fn() {
 		{
 			State.SetWorkSpaceMemento(HashMap::from([(
 				"w".to_string(),
+
 				json!("replaced"),
 			)]));
 
@@ -177,6 +187,7 @@ fn Fn() {
 			State
 				.SetWorkSpaceMemento(HashMap::from([(
 					"w".to_string(),
+
 					json!("replaced"),
 				)]))
 				.await;

@@ -11,8 +11,10 @@
 
 /// Returns whether `MethodName` belongs to the editor/tab/inset family.
 pub fn Fn(MethodName:&str) -> bool {
+
 	matches!(
 		MethodName,
+
 		"registerTextEditorDecorationType"
 			| "removeTextEditorDecorationType"
 			| "trySetDecorations"

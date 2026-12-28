@@ -37,6 +37,7 @@ pub(crate) fn Fn(
 
 	Deadline:Option<std::time::Instant>,
 ) -> (Vec<Value>, bool) {
+
 	let Regions = Hunks::Fn(Pairs, Original.len(), Modified.len());
 
 	let mut Candidates:Vec<Candidate> = Vec::new();
@@ -124,6 +125,7 @@ pub(crate) fn Fn(
 
 /// One replacement or insert/delete hunk between matched line pairs.
 struct Hunk {
+
 	OriginalStart:usize,
 
 	OriginalEnd:usize,
@@ -135,6 +137,7 @@ struct Hunk {
 
 /// One exact moved block candidate.
 struct Candidate {
+
 	Length:usize,
 
 	OriginalStart:usize,
@@ -146,6 +149,7 @@ struct Candidate {
 struct Hunks;
 
 impl Hunks {
+
 	fn Fn(
 		Pairs:&[(usize, usize)],
 
@@ -191,6 +195,7 @@ impl Hunks {
 struct Build;
 
 impl Build {
+
 	fn Fn(mut Candidates:Vec<Candidate>) -> Vec<Value> {
 		Candidates.sort_by(|Left, Right| {
 			Right
@@ -210,13 +215,19 @@ impl Build {
 			let Overlaps = Selected.iter().any(|Existing| {
 				RangesOverlap(
 					Candidate.OriginalStart,
+
 					OriginalEnd,
+
 					Existing.OriginalStart,
+
 					Existing.OriginalStart + Existing.Length,
 				) || RangesOverlap(
 					Candidate.ModifiedStart,
+
 					ModifiedEnd,
+
 					Existing.ModifiedStart,
+
 					Existing.ModifiedStart + Existing.Length,
 				)
 			});
@@ -255,6 +266,7 @@ impl Build {
 
 /// Half-open `[Start, End)` line range in the reply's 1-based DTO shape.
 fn LineRange(Start:usize, End:usize) -> Value {
+
 	json!({
 		"endColumn": 1,
 		"endLineNumber": End + 1,
@@ -273,6 +285,7 @@ fn RangesOverlap(
 
 	RightEnd:usize,
 ) -> bool {
+
 	LeftStart < RightEnd && RightStart < LeftEnd
 }
 

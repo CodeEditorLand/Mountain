@@ -40,6 +40,7 @@
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
 pub struct Struct {
+
 	/// Active tree views organized by ID.
 	///
 	/// Default mode: shared map mutated in place. `ReactorSurfaceState`:

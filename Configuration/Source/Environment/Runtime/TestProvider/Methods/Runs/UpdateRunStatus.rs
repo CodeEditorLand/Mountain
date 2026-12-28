@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::UpdateRunStatus: leaf
 
 impl MountainEnvironment {
+
 	/// Sets the status of an active run and emits `TestRunStatusChanged`.
 	///
 	/// # Errors
@@ -28,12 +29,14 @@ impl MountainEnvironment {
 					self.ApplicationHandle
 						.emit(
 							SkyEvent::Enum::TestRunStatusChanged.AsStr(),
+
 							json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 						)
 						.map_err(|Error| {
 							Error_Common::Enum::IPCError {
 								Description:format!(
 									"Failed to emit test status change event: {}",
+
 									Error
 								),
 							}
@@ -64,12 +67,14 @@ impl MountainEnvironment {
 			self.ApplicationHandle
 				.emit(
 					SkyEvent::Enum::TestRunStatusChanged.AsStr(),
+
 					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 				)
 				.map_err(|Error| {
 					Error_Common::Enum::IPCError {
 						Description:format!(
 							"Failed to emit test status change event: {}",
+
 							Error
 						),
 					}
@@ -91,8 +96,11 @@ use Common::{
 	Testing,
 	Testing::Trait as _,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -102,6 +110,7 @@ use super::super::super::super::{
 	},
 	TestRunStatus,
 };
+
 use crate::{
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,

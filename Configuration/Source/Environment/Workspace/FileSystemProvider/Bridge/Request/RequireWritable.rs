@@ -2,10 +2,12 @@
 
 /// Refuses a mutating call against a read-only provider.
 pub(crate) fn Fn(Registration:&Registration) -> Result<(), String> {
+
 	match Registration.ReadOnly {
 		true => {
 			let Base = format!(
 				"File system provider for scheme '{}' is read-only",
+
 				Registration.Scheme
 			);
 
@@ -36,7 +38,9 @@ pub(crate) fn Fn(Registration:&Registration) -> Result<(), String> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+
 use serde_json::{Value, json};
+
 use Common::FileSystem::DTO::{Stat, Type};
 
 use super::super::super::Registry::{self, Registration};

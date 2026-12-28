@@ -20,15 +20,18 @@ use std::collections::BTreeMap;
 use Reactor::Routing::{Candidate, Fidelity, Route};
 
 use super::{Push_Candidate, Unknown_Contract};
+
 use crate::IPC::ReactorParity::{Entry::Entry, Source::Source};
 
 /// Build the merged entries directly from the generated fact tables.
 pub fn Entries() -> Vec<Entry> {
+
 	let mut Entries:BTreeMap<&'static str, Entry> = BTreeMap::new();
 
 	for &(Domain, Method, _) in crate::EffectClaims::Rows {
 		Merge(
 			&mut Entries,
+
 			Entry {
 				surface:Method,
 				owner:Domain,
@@ -36,7 +39,9 @@ pub fn Entries() -> Vec<Entry> {
 				contract:Unknown_Contract(),
 				candidates:vec![Candidate::new(
 					Route::Legacy,
+
 					"effect-claims:track",
+
 					Fidelity::Unverified,
 				)],
 			},
@@ -64,6 +69,7 @@ pub fn Entries() -> Vec<Entry> {
 /// Merge every `Generated::RPC` table into `Entries`.
 #[cfg(feature = "Water_Generated")]
 fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
+
 	use crate::Generated::RPC;
 
 	for Method in RPC::METHODS {
@@ -72,7 +78,9 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 		if RPC::Dispatch_Method(Method.Shape, Method.Method).is_some() {
 			Candidates.push(Candidate::new(
 				Route::Native,
+
 				"water:dispatch",
+
 				Fidelity::Unverified,
 			));
 		}
@@ -81,6 +89,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 
 		Merge(
 			Entries,
+
 			Entry {
 				surface:Method.Surface,
 				owner:Method.Shape,
@@ -94,6 +103,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 	for Dispatch in RPC::DISPATCH {
 		Merge(
 			Entries,
+
 			Entry {
 				surface:Dispatch.Surface,
 				owner:Dispatch.Shape,
@@ -101,7 +111,9 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 				contract:Unknown_Contract(),
 				candidates:vec![Candidate::new(
 					Route::Native,
+
 					"water:dispatch",
+
 					Fidelity::Unverified,
 				)],
 			},
@@ -111,6 +123,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 	for Handler in RPC::HANDLERS {
 		Merge(
 			Entries,
+
 			Entry {
 				surface:Handler.Surface,
 				owner:Handler.Shape,
@@ -124,6 +137,7 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 	for Gap in RPC::GAPS {
 		Merge(
 			Entries,
+
 			Entry {
 				surface:Gap.Surface,
 				owner:Gap.Shape,
@@ -138,9 +152,11 @@ fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 /// Merge every compiled command descriptor into `Entries`.
 #[cfg(feature = "ReactorCommands")]
 fn Collect_Descriptors(Entries:&mut BTreeMap<&'static str, Entry>) {
+
 	for Descriptor in crate::IPC::ReactorCommands::Descriptor::All::Fn() {
 		Merge(
 			Entries,
+
 			Entry {
 				surface:Descriptor.wire,
 				owner:"ReactorCommands",
@@ -149,13 +165,17 @@ fn Collect_Descriptors(Entries:&mut BTreeMap<&'static str, Entry>) {
 				candidates:vec![
 					Candidate::new(
 						Route::Native,
+
 						"reactor-commands:native",
+
 						Fidelity::Exact,
 					)
 					.requiring(Descriptor.capability),
 					Candidate::new(
 						Route::Legacy,
+
 						"legacy:ipc",
+
 						Fidelity::Unverified,
 					),
 				],
@@ -166,6 +186,7 @@ fn Collect_Descriptors(Entries:&mut BTreeMap<&'static str, Entry>) {
 
 /// Merge one contribution into `Entries` by surface name.
 fn Merge(Entries:&mut BTreeMap<&'static str, Entry>, Contribution:Entry) {
+
 	use std::collections::btree_map::Entry as MapEntry;
 
 	match Entries.entry(Contribution.surface) {

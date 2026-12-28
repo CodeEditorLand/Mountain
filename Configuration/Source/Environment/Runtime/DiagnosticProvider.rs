@@ -117,6 +117,7 @@
 
 #[async_trait]
 impl Diagnostic::Manager::Trait for MountainEnvironment {
+
 	/// Sets or updates diagnostics for multiple resources from a specific
 	/// owner (`OwnerMarkersSet` / `MarkersChanged`). Empty marker arrays or
 	/// `None` clear diagnostics for that URI.
@@ -129,7 +130,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticProvider] Setting diagnostics for owner: {}",
+
 			Owner
 		);
 
@@ -160,9 +163,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		for Entry in Entries {
 			let Some((URIComponentsValue, MarkersOption, Truncated)) =
 				DiagnosticEntryOf::Fn(Entry)
+
 			else {
 				dev_log!(
 					"extensions",
+
 					"warn: [DiagnosticProvider] skipping malformed diagnostic \
 					 entry: {:?}",
 					Entry
@@ -188,9 +193,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [DiagnosticProvider] skipping diagnostic entry \
 						 with bad URI: {} (raw={:?})",
 						Error,
+
 						URIComponentsValue
 					);
 
@@ -202,6 +209,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				true => {
 					dev_log!(
 						"extensions",
+
 						"warn: [DiagnosticProvider] skipping diagnostic entry \
 						 with empty URI string"
 					);
@@ -234,7 +242,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 					{
 						let _ = DiagnosticsMap.update_or_insert(
 							Owner.clone(),
+
 							BBTreeMap::new(),
+
 							|_, OwnerMap, _| {
 								OwnerMap.insert(URIKey.clone(), Markers);
 							},
@@ -246,7 +256,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 						let _ = DiagnosticsMap
 							.SetByOwnerAndResource(
 								Owner.clone(),
+
 								URIKey.clone(),
+
 								Markers,
 							)
 							.await;
@@ -314,8 +326,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			History::StoreRecord(
 				&Owner,
+
 				URIKey,
+
 				Markers.clone(),
+
 				*Truncated,
 				Kind,
 			);
@@ -353,12 +368,15 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		// invisible.
 		match LogSkyEmit(
 			&self.ApplicationHandle,
+
 			SkyEvent::Enum::DiagnosticsChanged.AsStr(),
+
 			EventPayload,
 		) {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
+
 					"error: [DiagnosticProvider] Failed to emit \
 					 'diagnostics_changed': {}",
 					Error
@@ -398,7 +416,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticProvider] Emitted diagnostics changed for {} URI(s)",
+
 			ChangedURIKeys.len()
 		);
 
@@ -413,7 +433,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<(), Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticProvider] Clearing all diagnostics for owner: {}",
+
 			Owner
 		);
 
@@ -458,8 +480,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		if !ChangedURIKeys.is_empty() {
 			dev_log!(
 				"extensions",
+
 				"[DiagnosticProvider] Cleared {} diagnostics across {} URI(s)",
+
 				ClearedCount,
+
 				ChangedURIKeys.len()
 			);
 
@@ -483,12 +508,15 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			match LogSkyEmit(
 				&self.ApplicationHandle,
+
 				SkyEvent::Enum::DiagnosticsChanged.AsStr(),
+
 				EventPayload,
 			) {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
+
 						"error: [DiagnosticProvider] Failed to emit \
 						 'diagnostics_changed' on clear: {}",
 						Error
@@ -533,7 +561,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 	) -> Result<Value, Error_Common::Enum> {
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticProvider] Getting all diagnostics with filter: {:?}",
+
 			ResourceURIFilterOption
 		);
 
@@ -546,8 +576,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 			let Entries = History::StoreQuery(
 				Spec.Owners.as_deref(),
+
 				Spec.URIKey.as_deref(),
+
 				HistoryQuery.SinceSequence,
+
 				Limit,
 			);
 
@@ -591,8 +624,11 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			true => {
 				Some(Cache::KeyOf(
 					&Snapshot,
+
 					ResourceURIFilterOption.as_ref(),
+
 					Suppression::Revision(),
+
 					Cache::Generation(),
 				))
 			},
@@ -698,7 +734,9 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticProvider] Returning {} diagnostic collection(s)",
+
 			ResultList.len()
 		);
 
@@ -725,17 +763,21 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.DiagnosticCollections,
+
 			Insert(
 				Handle.to_string(),
+
 				json!({ "handle": Handle, "name": Name }),
 			)
 		);
 
 		dev_log!(
 			"extensions",
+
 			"[DiagnosticProvider] Created diagnostic collection handle={} \
 			 name='{}'",
 			Handle,
+
 			Name
 		);
 
@@ -756,6 +798,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 				.MainThread
 				.Services
 				.DiagnosticCollections,
+
 			Remove(&Key)
 		);
 
@@ -790,6 +833,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 		} else {
 			dev_log!(
 				"extensions",
+
 				"warn: [DiagnosticProvider] Dispose unknown diagnostic \
 				 collection handle={}",
 				Handle
@@ -815,6 +859,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			.Services
 			.DiagnosticCollections
 			.Get(&Key)
+
 		else {
 			return Ok(None);
 		};
@@ -824,6 +869,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 
 		let EntryCount =
 			self.ApplicationState.Feature.Diagnostics.GetByOwner(&Name).len()
+
 				as u32;
 
 		Ok(Some(DiagnosticCollection { EntryCount, Handle, Name }))
@@ -842,6 +888,7 @@ impl Diagnostic::Manager::Trait for MountainEnvironment {
 			.Services
 			.DiagnosticCollections
 			.Values()
+
 		{
 			let Handle =
 				Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
@@ -905,6 +952,7 @@ mod Test;
 use std::collections::HashMap;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use Common::{
 	Diagnostic,
 	Diagnostic::{
@@ -914,12 +962,16 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::MountainEnvironment;
+
 use crate::{
-	ApplicationState::DTO::Marker::MarkerDataDTO::Struct as MarkerDataDTO,
 	IPC::SkyEmit::LogSkyEmit,
 	dev_log,
 };
+
+use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

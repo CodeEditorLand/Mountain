@@ -35,12 +35,14 @@
 //!   parity belongs to `FileSystem::Differential`.
 
 use Reactor::Conformance::{Check, Suite};
+
 use serde_json::json;
 
 use super::Check::{Fn as Verify, Windows_Only};
 
 /// Builds the `VSCode::FileSystem` behavioural suite.
 pub fn Fn() -> Suite {
+
 	let Family = "VSCode::FileSystem";
 
 	let mut Checks:Vec<Check> = Vec::new();
@@ -81,13 +83,17 @@ pub fn Fn() -> Suite {
 	// literal percent sign in the URI path).
 	Checks.push(Verify(
 		"percent-25-decodes-to-percent",
+
 		"VSCode::FileSystem::URI.percentDecode",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					"/c:/test %25/path"
 				),
+
 				"/c:/test %/path"
 			);
 		},
@@ -100,8 +106,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:201-207.
 	Checks.push(Verify(
 		"file-drive-uri",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"file:///c:/test/me",
@@ -122,8 +131,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:209-215.
 	Checks.push(Verify(
 		"unc-share-uri",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"file://shares/files/c%23/p.cs",
@@ -175,8 +187,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:224-229.
 	Checks.push(Verify(
 		"literal-percent-path",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"file:///c:/test %25/path",
@@ -197,8 +212,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:231-236.
 	Checks.push(Verify(
 		"inmemory-empty-path",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload =
 				crate::VSCode::base::common::uri::URI::parse::Fn("inmemory:");
@@ -219,8 +237,11 @@ pub fn Fn() -> Suite {
 	// `+`, `-` and `.` are accepted; a colon-only path yields no authority).
 	Checks.push(Verify(
 		"scheme-special-characters",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			for (Input, Scheme) in [
 				("foo+bar:path", "foo+bar"),
@@ -247,8 +268,11 @@ pub fn Fn() -> Suite {
 	// 'http://localhost:8080/far')` is the first `(de)serialize` value).
 	Checks.push(Verify(
 		"http-port-and-path",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"http://localhost:8080/far",
@@ -270,8 +294,11 @@ pub fn Fn() -> Suite {
 	// keeps the malformed `%` escape literal; toString encodes it as `%25`).
 	Checks.push(Verify(
 		"malformed-percent-escape-passes-through",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"file://some/%.txt",
@@ -292,8 +319,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:292-296.
 	Checks.push(Windows_Only(
 		"windows-drive-path",
+
 		"VSCode::FileSystem::URI.file",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::file::Fn(
 				"c:\\test\\drive",
@@ -315,18 +345,23 @@ pub fn Fn() -> Suite {
 	// and a preserved trailing slash).
 	Checks.push(Windows_Only(
 		"windows-drive-forward-slash-and-trailing-slash",
+
 		"VSCode::FileSystem::URI.file",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::Fn("c:/win/path")
 					["path"],
+
 				json!("/c:/win/path")
 			);
 
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::Fn("c:/win/path/")
 					["path"],
+
 				json!("/c:/win/path/")
 			);
 		},
@@ -335,8 +370,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:306-312.
 	Checks.push(Windows_Only(
 		"windows-unc-localhost",
+
 		"VSCode::FileSystem::URI.file",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::file::Fn(
 				"\\\\localhost\\c$\\GitDevelopment\\express",
@@ -358,13 +396,17 @@ pub fn Fn() -> Suite {
 	// literal `%25` in a filesystem path are not percent-decoded by URI.file).
 	Checks.push(Windows_Only(
 		"windows-literal-percent-in-path",
+
 		"VSCode::FileSystem::URI.file",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::Fn(
 					"c:\\test with %\\path",
 				)["path"],
+
 				json!("/c:/test with %/path")
 			);
 
@@ -372,6 +414,7 @@ pub fn Fn() -> Suite {
 				crate::VSCode::base::common::uri::URI::file::Fn(
 					"c:\\test with %25\\path",
 				)["path"],
+
 				json!("/c:/test with %25/path")
 			);
 		},
@@ -384,13 +427,17 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:439-449.
 	Checks.push(Windows_Only(
 		"fs-path-drive",
+
 		"VSCode::FileSystem::URI.file.ToPath",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
 					"file:///c:/alex.txt",
 				),
+
 				std::path::PathBuf::from("c:\\alex.txt")
 			);
 		},
@@ -422,13 +469,17 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:451.
 	Checks.push(Windows_Only(
 		"fs-path-unc-share",
+
 		"VSCode::FileSystem::URI.file.ToPath",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
 					"file://monacotools/folder/isi.txt",
 				),
+
 				std::path::PathBuf::from("\\\\monacotools\\folder\\isi.txt")
 			);
 		},
@@ -441,8 +492,11 @@ pub fn Fn() -> Suite {
 	// Oracle: vs/base/test/common/uri.test.ts:194-199 (query is split out).
 	Checks.push(Verify(
 		"parse-splits-query-component",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"http://api/files/test.me?t=1234",
@@ -460,8 +514,11 @@ pub fn Fn() -> Suite {
 	// `%23` decodes into the path).
 	Checks.push(Verify(
 		"parse-splits-fragment-from-file-uri",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"file://shares/pröjects/c%23/#l12",
@@ -479,8 +536,11 @@ pub fn Fn() -> Suite {
 	// has no authority).
 	Checks.push(Verify(
 		"parse-authority-requires-double-slash",
+
 		"VSCode::FileSystem::URI.parse",
+
 		Family,
+
 		|| {
 			let Payload = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"foo:api/files/test",
@@ -496,11 +556,15 @@ pub fn Fn() -> Suite {
 	// gets a leading slash; the argument is a path, never parsed as a URI).
 	Checks.push(Verify(
 		"file-relative-path-gets-leading-slash",
+
 		"VSCode::FileSystem::URI.file",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::Fn("a.file")["path"],
+
 				json!("/a.file")
 			);
 
@@ -508,6 +572,7 @@ pub fn Fn() -> Suite {
 				crate::VSCode::base::common::uri::URI::file::Fn(
 					"file://path/to/file",
 				)["path"],
+
 				json!("/file://path/to/file")
 			);
 		},
@@ -518,12 +583,16 @@ pub fn Fn() -> Suite {
 	// literal).
 	Checks.push(Verify(
 		"file-drive-case-and-malformed-escape",
+
 		"VSCode::FileSystem::URI.file",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				crate::VSCode::base::common::uri::URI::file::Fn("C:/win/path")
 					["path"],
+
 				json!("/C:/win/path")
 			);
 
@@ -532,6 +601,7 @@ pub fn Fn() -> Suite {
 				crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
 					"/C:/win/path"
 				),
+
 				std::path::PathBuf::from("c:\\win\\path")
 			);
 
@@ -539,6 +609,7 @@ pub fn Fn() -> Suite {
 				crate::VSCode::base::common::uri::URI::percentDecode::Fn(
 					"/some/%A0.txt"
 				),
+
 				"/some/%A0.txt"
 			);
 		},
@@ -553,8 +624,11 @@ pub fn Fn() -> Suite {
 	// `http://localhost:8080/far`).
 	Checks.push(Verify(
 		"roundtrip-preserves-components",
+
 		"VSCode::FileSystem::URI.revive",
+
 		Family,
+
 		|| {
 			let Parsed = crate::VSCode::base::common::uri::URI::parse::Fn(
 				"http://localhost:8080/far",
@@ -590,8 +664,11 @@ pub fn Fn() -> Suite {
 	// missing or falsy component with `|| _empty`).
 	Checks.push(Verify(
 		"revive-empty-scheme-stays-empty",
+
 		"VSCode::FileSystem::URI.revive",
+
 		Family,
+
 		|| {
 			let Empty = revive::Fn(Some(&json!({ "scheme": "" })));
 
@@ -613,14 +690,18 @@ pub fn Fn() -> Suite {
 	// non-string value is kept verbatim.
 	Checks.push(Verify(
 		"revive-defaults-missing-and-falsy-components",
+
 		"VSCode::FileSystem::URI.revive",
+
 		Family,
+
 		|| {
 			assert_eq!(
 				revive::Fn(Some(&json!({
 					"path": "/x",
 					"scheme": "file"
 				}))),
+
 				json!({
 					"$mid": 1,
 					"scheme": "file",
@@ -655,8 +736,11 @@ pub fn Fn() -> Suite {
 	// existing `$mid` is preserved).
 	Checks.push(Verify(
 		"revive-preserves-cached-renderer-fields",
+
 		"VSCode::FileSystem::URI.revive",
+
 		Family,
+
 		|| {
 			let Tagged = json!({
 				"$mid": 1,
@@ -786,11 +870,15 @@ pub fn Fn() -> Suite {
 	// :710-715 (IPv6 literals keep `[`/`]`/`:` while the host is lowercased).
 	Checks.push(Verify(
 		"toString-authority-userinfo-port-ipv6",
+
 		ToString,
+
 		Family,
+
 		|| {
 			assert_eq!(
 				toString::Fn(&parse::Fn("http://localhost:8080/far")),
+
 				"http://localhost:8080/far"
 			);
 
@@ -800,27 +888,33 @@ pub fn Fn() -> Suite {
 					"authority": "löcalhost:8080",
 					"path": "/far"
 				})),
+
 				"http://l%C3%B6calhost:8080/far"
 			);
 
 			for (Input, Expected) in [
 				(
 					"http://foo:bar@localhost/far",
+
 					"http://foo:bar@localhost/far",
 				),
 				("http://foo@localhost/far", "http://foo@localhost/far"),
 				(
 					"http://foo:bAr@localhost:8080/far",
+
 					"http://foo:bAr@localhost:8080/far",
 				),
 				(
 					"http://foo@localhost:8080/far",
+
 					"http://foo@localhost:8080/far",
 				),
 			] {
 				assert_eq!(
 					toString::Fn(&parse::Fn(Input)),
+
 					Expected,
+
 					"{Input}"
 				);
 			}
@@ -831,11 +925,13 @@ pub fn Fn() -> Suite {
 					"authority": "föö:bör@löcalhost:8080",
 					"path": "/far"
 				})),
+
 				"http://f%C3%B6%C3%B6:b%C3%B6r@l%C3%B6calhost:8080/far"
 			);
 
 			assert_eq!(
 				toString::Fn(&parse::Fn("http://foo:pa:ss@localhost/far")),
+
 				"http://foo:pa%3Ass@localhost/far"
 			);
 
@@ -843,26 +939,32 @@ pub fn Fn() -> Suite {
 				parse::Fn(&toString::Fn(&parse::Fn(
 					"http://foo:pa:ss@localhost/far"
 				)))["authority"],
+
 				json!("foo:pa:ss@localhost")
 			);
 
 			for (Input, Expected) in [
 				(
 					"http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+
 					"http://[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html",
 				),
 				(
 					"http://user@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+
 					"http://user@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html",
 				),
 				(
 					"http://us[er@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+
 					"http://us%5Ber@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html",
 				),
 			] {
 				assert_eq!(
 					toString::Fn(&parse::Fn(Input)),
+
 					Expected,
+
 					"{Input}"
 				);
 			}
@@ -874,8 +976,11 @@ pub fn Fn() -> Suite {
 	// lowercase the drive letter).
 	Checks.push(Verify(
 		"toString-drive-letter-normalization",
+
 		ToString,
+
 		Family,
+
 		|| {
 			for Scheme in ["http", "https", "HtTp", "HTTPS"] {
 				let Parsed =
@@ -885,19 +990,25 @@ pub fn Fn() -> Suite {
 
 				assert_eq!(
 					toString::Fn(&Parsed),
+
 					format!("{Scheme}://example.test/C%3A/Secret"),
+
 					"{Scheme}"
 				);
 
 				assert_eq!(
 					toString::Fn_With(&Parsed, true),
+
 					Minimal,
+
 					"{Scheme}"
 				);
 
 				assert_eq!(
 					toString::Fn_With(&parse::Fn(&toString::Fn(&Parsed)), true),
+
 					Minimal,
+
 					"{Scheme}"
 				);
 			}
@@ -906,9 +1017,12 @@ pub fn Fn() -> Suite {
 				assert_eq!(
 					toString::Fn_With(
 						&parse::Fn(&format!("{Scheme}://server/C:/Secret")),
+
 						true
 					),
+
 					format!("{Scheme}://server/c:/Secret"),
+
 					"{Scheme}"
 				);
 			}
@@ -1277,26 +1391,33 @@ pub fn Fn() -> Suite {
 	// lowercases it).
 	Checks.push(Windows_Only(
 		"fs-path-keep-drive-letter-casing",
+
 		FSPath,
+
 		Family,
+
 		|| {
 			assert_eq!(
 				fsPath::Fn_With(&file::Fn("C:/win/path"), true),
+
 				"C:\\win\\path"
 			);
 
 			assert_eq!(
 				fsPath::Fn_With(&parse::Fn("file:///C:/alex.txt"), true),
+
 				"C:\\alex.txt"
 			);
 
 			assert_eq!(
 				fsPath::Fn_With(&parse::Fn("file:///c:/alex.txt"), true),
+
 				"c:\\alex.txt"
 			);
 
 			assert_eq!(
 				fsPath::Fn(&parse::Fn("file:///C:/alex.txt")),
+
 				"c:\\alex.txt"
 			);
 
@@ -1304,8 +1425,10 @@ pub fn Fn() -> Suite {
 			assert_eq!(
 				fsPath::Fn_With(
 					&parse::Fn("file://shares/files/c%23/p.cs"),
+
 					true
 				),
+
 				"\\\\shares\\files\\c#\\p.cs"
 			);
 		},
@@ -1317,16 +1440,21 @@ pub fn Fn() -> Suite {
 	// uri.test.ts:51-60, :338-341.
 	Checks.push(Windows_Only(
 		"fs-path-non-file-schemes-and-root",
+
 		FSPath,
+
 		Family,
+
 		|| {
 			assert_eq!(
 				fsPath::Fn(&parse::Fn("untitled:Untitled-1")),
+
 				"Untitled-1"
 			);
 
 			assert_eq!(
 				fsPath::Fn(&parse::Fn("git:/c:/repo/file.ts")),
+
 				"c:\\repo\\file.ts"
 			);
 
@@ -1336,6 +1464,7 @@ pub fn Fn() -> Suite {
 					"authority": "server",
 					"path": "/a/b"
 				})),
+
 				"\\a\\b"
 			);
 
@@ -1345,6 +1474,7 @@ pub fn Fn() -> Suite {
 					"authority": "server",
 					"path": "/"
 				})),
+
 				"\\"
 			);
 		},
@@ -1358,7 +1488,9 @@ pub fn Fn() -> Suite {
 /// File-service checks through the `ReactorCommands` fast path.
 #[cfg(feature = "ReactorCommands")]
 fn Service_Checks() -> Vec<Check> {
+
 	use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 	use serde_json::Value;
 
 	use crate::IPC::{
@@ -1386,6 +1518,7 @@ fn Service_Checks() -> Vec<Check> {
 
 		let Written = Dispatch_Try(
 			"file:writeFile",
+
 			&[json!(Roundtrip_Text.clone()), json!("contents")],
 		)
 		.await;
@@ -1395,11 +1528,15 @@ fn Service_Checks() -> Vec<Check> {
 
 		Checks.push(Verify(
 			"write-then-read-roundtrip",
+
 			"VSCode::FileSystem::file:writeFile",
+
 			Family,
+
 			|| {
 				assert!(
 					matches!(&Written, Some(Ok(_))),
+
 					"file:writeFile must succeed, got {Written:?}"
 				);
 
@@ -1414,6 +1551,7 @@ fn Service_Checks() -> Vec<Check> {
 							)
 					)
 					.expect("buffer must be valid base64"),
+
 					b"contents".to_vec()
 				);
 			},
@@ -1433,8 +1571,11 @@ fn Service_Checks() -> Vec<Check> {
 
 		Checks.push(Verify(
 			"reads-regular-file-bytes",
+
 			"VSCode::FileSystem::file:readFile",
+
 			Family,
+
 			|| {
 				assert_eq!(
 					B64.decode(
@@ -1448,6 +1589,7 @@ fn Service_Checks() -> Vec<Check> {
 							)
 					)
 					.expect("buffer must be valid base64"),
+
 					b"contents".to_vec()
 				);
 			},
@@ -1473,13 +1615,17 @@ fn Service_Checks() -> Vec<Check> {
 
 		Checks.push(Verify(
 			"exists-true-then-false-after-delete",
+
 			"VSCode::FileSystem::file:exists",
+
 			Family,
+
 			|| {
 				assert_eq!(Exists_Before, Some(Ok(json!(true))));
 
 				assert!(
 					matches!(&Deleted, Some(Ok(_))),
+
 					"file:delete must succeed, got {Deleted:?}"
 				);
 
@@ -1521,6 +1667,7 @@ fn Service_Checks() -> Vec<Check> {
 
 		let Mkdir = Dispatch_Try(
 			"file:mkdir",
+
 			&[json!(Nested.to_string_lossy().into_owned())],
 		)
 		.await;
@@ -1530,22 +1677,28 @@ fn Service_Checks() -> Vec<Check> {
 
 		let Listed = Dispatch_Try(
 			"file:readdir",
+
 			&[json!(Root.to_string_lossy().into_owned())],
 		)
 		.await;
 
 		Checks.push(Verify(
 			"creates-nested-directory-then-lists-file-types",
+
 			"VSCode::FileSystem::file:mkdir",
+
 			Family,
+
 			|| {
 				assert!(
 					matches!(&Mkdir, Some(Ok(_))),
+
 					"file:mkdir must succeed, got {Mkdir:?}"
 				);
 
 				assert!(
 					Nested.is_dir(),
+
 					"file:mkdir must create the nested directory"
 				);
 
@@ -1553,6 +1706,7 @@ fn Service_Checks() -> Vec<Check> {
 					Listed
 						.expect("file:readdir must be routed")
 						.expect("file:readdir must succeed"),
+
 					json!([["a.txt", 1], ["child", 2]])
 				);
 			},
@@ -1566,10 +1720,14 @@ fn Service_Checks() -> Vec<Check> {
 /// compiled.
 #[cfg(not(feature = "ReactorCommands"))]
 fn Service_Checks() -> Vec<Check> {
+
 	vec![Check::Unsupported(
 		"VSCode::FileSystem::file-service/feature-off",
+
 		"VSCode::FileSystem::file-service",
+
 		"VSCode::FileSystem",
+
 		"ReactorCommands not compiled: no file-service wires are available to exercise",
 	)]
 }

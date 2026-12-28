@@ -21,6 +21,7 @@
 /// Static metadata describing one runtime-dispatchable non-file IPC command.
 #[derive(Clone, Copy, Debug)]
 pub struct Struct {
+
 	/// Wire method string, e.g. `environment:get`.
 	pub wire:&'static str,
 

@@ -45,6 +45,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
+
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -63,6 +64,7 @@ use super::{
 	Snapshot::Snapshot as ProcessSnapshot,
 	Status::Status,
 };
+
 use crate::{
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCWD::Fn as ResolveCWD,
 	dev_log,
@@ -71,6 +73,7 @@ use crate::{
 /// Cheaply cloneable handle to the lazily started git process actor.
 #[derive(Clone)]
 pub struct Handle {
+
 	/// Latest immutable status snapshot.
 	Status:Latest<Arc<Status>>,
 
@@ -85,6 +88,7 @@ pub struct Handle {
 }
 
 impl Handle {
+
 	/// Creates a handle with the default bounds.
 	pub fn new() -> Self { Self::With_Limits(Limits::default()) }
 
@@ -140,6 +144,7 @@ impl Handle {
 			})
 			.await
 			.is_err()
+
 		{
 			return None;
 		}
@@ -179,6 +184,7 @@ impl Handle {
 			.send(Command::Started { Token, Generation, PID, Reply })
 			.await
 			.is_err()
+
 		{
 			return None;
 		}
@@ -204,6 +210,7 @@ impl Handle {
 			.send(Command::Complete { Token, Generation, Outcome, Reply })
 			.await
 			.is_err()
+
 		{
 			return None;
 		}
@@ -225,6 +232,7 @@ impl Handle {
 			})
 			.await
 			.is_err()
+
 		{
 			return None;
 		}
@@ -289,9 +297,13 @@ impl Handle {
 	) -> Result<(i32, String, String), String> {
 		dev_log!(
 			"git",
+
 			"[Git] exec-begin op={} cwd={} Arguments=[{}]",
+
 			OperationID,
+
 			CWD.unwrap_or("<inherit>"),
+
 			Args.join(" ")
 		);
 
@@ -315,6 +327,7 @@ impl Handle {
 			})
 			.await
 			.is_err()
+
 		{
 			dev_log!("git", "[Git] exec-actor-closed op={}", OperationID);
 
@@ -342,15 +355,21 @@ impl Handle {
 
 				dev_log!(
 					"git",
+
 					"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
+
 					OperationID,
+
 					Args.join(" "),
+
 					Seconds
 				);
 
 				return Err(format!(
 					"git exec timed out after {}s: git {}",
+
 					Seconds,
+
 					Args.join(" ")
 				));
 			},
@@ -364,7 +383,9 @@ impl Handle {
 			BeginOutcome::Cancelled { .. } => {
 				dev_log!(
 					"git",
+
 					"[Git] exec-cancelled-queued op={}",
+
 					OperationID
 				);
 
@@ -385,6 +406,7 @@ impl Handle {
 			BeginOutcome::Overloaded { MaxInFlight, MaxQueue } => {
 				return Err(format!(
 					"git process overloaded: {} in flight, {} queued",
+
 					MaxInFlight, MaxQueue
 				));
 			},
@@ -445,7 +467,9 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						GitProcessActor::new(Limits, self.Status.clone()),
+
 						Limits.CommandCapacity,
+
 						|_Event:super::Event::Event| {},
 					);
 
@@ -457,11 +481,13 @@ impl Handle {
 }
 
 impl Default for Handle {
+
 	fn default() -> Self { Self::new() }
 }
 
 /// One spawned worker task that owns the `git` child process for one token.
 struct Worker {
+
 	/// Clone of the actor handle used to report `Started`/`Complete`.
 	Actor:ReactorHandle<Command>,
 
@@ -494,6 +520,7 @@ struct Worker {
 }
 
 impl Worker {
+
 	/// Runs the subprocess to completion, cancellation or deadline and reports
 	/// the terminal outcome to the actor exactly once.
 	async fn Run(self) {
@@ -534,9 +561,13 @@ impl Worker {
 			Err(Error) => {
 				dev_log!(
 					"git",
+
 					"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
+
 					OperationID,
+
 					Args.join(" "),
+
 					Error
 				);
 
@@ -567,6 +598,7 @@ impl Worker {
 				.send(Command::Started { Token, Generation, PID, Reply })
 				.await
 				.is_err()
+
 			{
 				drop(Child);
 
@@ -579,7 +611,9 @@ impl Worker {
 				Ok(StartedOutcome::Recorded) => {},
 
 				Ok(StartedOutcome::CancelNow)
+
 				| Ok(StartedOutcome::Stale)
+
 				| Err(_) => {
 					// Cancellation was requested before the PID arrived, or
 					// the actor no longer tracks this token: kill the child by

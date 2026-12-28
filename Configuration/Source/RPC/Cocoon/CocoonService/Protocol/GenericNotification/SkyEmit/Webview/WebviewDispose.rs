@@ -15,23 +15,30 @@
 
 /// Tear down a webview panel by emitting `sky://webview/dispose`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
+
 	let PanelID = M!(Params |> Key("panelID") |> Texted |> Or("") |> Genic);
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
+
 		"sky://webview/dispose",
+
 		json!({ "handle": PanelID, "panelID": PanelID }),
 	) {
 		crate::dev_log!(
 			"sky-emit",
+
 			"[SkyEmit] fail target=main channel={} error={}",
+
 			"sky://webview/dispose",
+
 			Error
 		);
 	}
 }
 
 use serde_json::{Value, json};
+
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

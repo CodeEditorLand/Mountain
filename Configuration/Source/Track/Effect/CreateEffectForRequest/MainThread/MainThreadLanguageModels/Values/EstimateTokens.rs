@@ -2,6 +2,7 @@
 
 /// Estimates a token count from the serialized size of a value.
 pub(in super::super) fn Fn(Value:&Value) -> u64 {
+
 	let Length = match Value {
 		Value::String(Text) => Text.len(),
 

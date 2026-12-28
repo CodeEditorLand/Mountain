@@ -4,6 +4,7 @@
 /// counts, demand count and IStat fields.
 #[test]
 fn Fn() {
+
 	let Model = Model();
 
 	let Text =
@@ -35,6 +36,7 @@ fn Fn() {
 	// key mismatch from a value mismatch.
 	assert_eq!(
 		Value["Representation"]["IStat"]["Field"],
+
 		serde_json::json!(["type", "size", "mtime", "ctime"])
 	);
 }

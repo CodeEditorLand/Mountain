@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl Struct {
+
 	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
 	/// drops their stored task definitions. Active entries are never evicted.
 	pub(crate) fn PruneEndedExecutions(&self) {
@@ -30,6 +31,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorTasks")]
 impl Struct {
+
 	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
 	/// drops their stored task definitions. Active entries are never evicted.
 	///
@@ -49,6 +51,7 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

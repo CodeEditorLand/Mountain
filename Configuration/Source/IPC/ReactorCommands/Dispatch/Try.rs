@@ -34,6 +34,7 @@ pub async fn Fn(
 
 	Arguments:&[Value],
 ) -> Option<Result<Value, String>> {
+
 	TryWithPlan::Fn(Wire, Arguments, Current::Fn()).await
 }
 

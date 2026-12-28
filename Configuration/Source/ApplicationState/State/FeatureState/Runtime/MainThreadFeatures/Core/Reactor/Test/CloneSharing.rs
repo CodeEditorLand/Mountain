@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -19,6 +20,7 @@ fn Fn() {
 
 		assert!(
 			std::sync::Arc::ptr_eq(&State.Snapshot(), &Clone.Snapshot()),
+
 			"clones must share the same latest snapshot"
 		);
 

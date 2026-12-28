@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyWorkSpaceMementoValue: StoreImmediatelyWorkSpaceMementoValue
 
 impl Struct {
+
 	/// Writes or removes (`None`) a workspace memento value with `Target`
 	/// metadata, then awaits `FlushMemento`.
 	pub async fn StoreImmediatelyWorkSpaceMementoValue(
@@ -14,8 +15,11 @@ impl Struct {
 	) {
 		self.StoreImmediatelyMementoValue(
 			MementoScope::WorkSpace,
+
 			key,
+
 			value,
+
 			target,
 		)
 		.await;

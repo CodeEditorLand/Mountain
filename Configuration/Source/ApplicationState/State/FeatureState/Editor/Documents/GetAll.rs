@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::GetAll: GetAll
 
 impl Struct {
+
 	/// Gets all open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn GetAll(&self) -> HashMap<String, DocumentStateDTO> {

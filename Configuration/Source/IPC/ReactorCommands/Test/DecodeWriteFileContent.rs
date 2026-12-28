@@ -2,13 +2,16 @@
 
 #[test]
 fn Fn() {
+
 	use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+
 	use serde_json::json;
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities::{
 		Path::PathExtraction::Fn::Fn as ExtractPath,
 		Wire::BufferBytes::Fn as BufferBytes,
 	};
+
 	use super::super::{Command, Decode};
 
 	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
@@ -17,12 +20,19 @@ fn Fn() {
 
 	let Shapes = [
 		json!("hello UTF-8 \u{00e9}"),
+
 		json!([0, 1, 255]),
+
 		json!([0, 1, 255, 256, -1, "dropped"]),
+
 		json!({ "buffer":[9, 8, 7] }),
+
 		json!({ "buffer": B64.encode([1u8, 2, 3, 250, 251]) }),
+
 		json!({ "buffer":"%%% not base64 %%%" }),
+
 		json!({ "key":"value" }),
+
 		json!(""),
 	];
 
@@ -52,6 +62,7 @@ fn Fn() {
 	for Bad in [json!(42), json!(true), json!({ "buffer":42 })] {
 		assert_eq!(
 			Decode::Fn::Fn(Wire, &[json!(Plain), Bad.clone()]).unwrap_err(),
+
 			BufferBytes(&Bad).unwrap_err()
 		);
 	}
@@ -76,6 +87,7 @@ fn Fn() {
 	match Decode::Fn::Fn(Wire, &[WithExternal.clone(), json!("body")])
 		.unwrap()
 		.unwrap()
+
 	{
 		Command::Enum::WriteFile { path, content, external } => {
 			assert_eq!(path, ExtractPath(&WithExternal).unwrap());
@@ -99,6 +111,7 @@ fn Fn() {
 	match Decode::Fn::Fn(Wire, &[NonStringExternal.clone(), json!("body")])
 		.unwrap()
 		.unwrap()
+
 	{
 		Command::Enum::WriteFile { path, external, .. } => {
 			assert_eq!(path, ExtractPath(&NonStringExternal).unwrap());

@@ -13,6 +13,7 @@
 /// Returns `Error_Common::Enum::Unknown` when a generated default value is not
 /// valid JSON (the generated artifact should never contain one).
 pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
+
 	let mut Default_Configuration = Map::new();
 
 	for Property in crate::Generated_ConfigurationModel::PROPERTIES {
@@ -24,7 +25,9 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 
 		super::super::Loading::SetDottedValue(
 			&mut Default_Configuration,
+
 			Property.Key,
+
 			Default_Value,
 		);
 	}
@@ -35,7 +38,9 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 		if !super::super::Loading::IsLanguageOverrideKey(Row.Key) {
 			super::super::Loading::SetDottedValue(
 				&mut Default_Configuration,
+
 				Row.Key,
+
 				Row_Value,
 			);
 
@@ -64,7 +69,9 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 			for (Dotted_Key, Entry_Value) in Row_Object {
 				super::super::Loading::SetDottedValue(
 					Block_Map,
+
 					Dotted_Key,
+
 					Entry_Value.clone(),
 				);
 			}
@@ -79,6 +86,7 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
 pub(crate) fn ResolveProperty(
 	Key:&str,
 ) -> Result<Option<Value>, Error_Common::Enum> {
+
 	let Some(Row) = super::Property::Find(Key) else {
 		return Ok(None);
 	};
@@ -92,6 +100,7 @@ pub(crate) fn ResolveProperty(
 
 /// Decodes one canonical JSON text carried by the generated model.
 pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
+
 	serde_json::from_str(Text).map_err(|Why| {
 		Error_Common::Enum::Unknown {
 			Description:format!(
@@ -102,4 +111,5 @@ pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
 }
 
 use Common::Error::Common as Error_Common;
+
 use serde_json::{Map, Value};

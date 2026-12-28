@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Get Wind-compatible desktop configuration
 	///
 	/// # Errors
@@ -9,6 +10,7 @@ impl Struct {
 	) -> Result<WindDesktopConfiguration, String> {
 		dev_log!(
 			"config",
+
 			"[ConfigurationBridge] Getting Wind desktop configuration"
 		);
 

@@ -11,6 +11,7 @@
 
 /// Get a cached response if available
 pub(crate) fn Fn(path:&str) -> Option<CacheEntry> {
+
 	let mut cache = Cache.write().ok()?;
 
 	let entries = cache.as_mut()?;

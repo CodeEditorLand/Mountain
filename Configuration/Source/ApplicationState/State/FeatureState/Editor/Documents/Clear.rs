@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Clear: Clear
 
 impl Struct {
+
 	/// Clears all open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Clear(&self) {

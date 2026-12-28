@@ -6,6 +6,7 @@
 /// Every signature variant keeps its `Display` detail and adds an actionable
 /// hint; no variant is ever turned into a success.
 pub(super) fn Fn(Error:&InstallError::Enum) -> String {
+
 	let Detail = Error.to_string();
 
 	let Hint = match Error {
@@ -18,19 +19,25 @@ pub(super) fn Fn(Error:&InstallError::Enum) -> String {
 		},
 
 		InstallError::Enum::SignatureManifestMissing(_)
+
 		| InstallError::Enum::SignatureManifestInvalid(_) => {
 			"the signature archive's `.signature.manifest` is missing or malformed; re-download the `.signature.zip` produced by `vsce-sign`"
 		},
 
 		InstallError::Enum::SignatureMissing(_)
+
 		| InstallError::Enum::SignatureInvalid(_)
+
 		| InstallError::Enum::SignatureUnsupported(_) => {
 			"the signature archive's `.signature.p7s` is missing or its CMS signature is invalid or unsupported; re-download the signed VSIX and its `.signature.zip` from the publisher"
 		},
 
 		InstallError::Enum::SignaturePackageMismatch(_)
+
 		| InstallError::Enum::SignatureEntryMissing(_)
+
 		| InstallError::Enum::SignatureEntryTampered(_)
+
 		| InstallError::Enum::SignatureEntryUnlisted(_) => {
 			"the VSIX bytes do not match the signed manifest; the package was modified, is incomplete, or is not the package this signature archive signs"
 		},

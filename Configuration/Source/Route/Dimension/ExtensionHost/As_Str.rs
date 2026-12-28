@@ -2,6 +2,7 @@
 
 /// Spelling used in env and logs.
 pub fn Fn(Value:Enum) -> &'static str {
+
 	match Value {
 		Enum::ServerNode => "ServerNode",
 

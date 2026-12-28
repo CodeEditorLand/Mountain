@@ -17,6 +17,7 @@
 /// One canonical phase of a reload/restart lifecycle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Phase {
+
 	/// Stop admitting new work and let in-flight work drain.
 	Quiesce,
 
@@ -40,14 +41,21 @@ pub enum Phase {
 }
 
 impl Phase {
+
 	/// The single canonical phase order.
 	pub const ALL:[Phase; 7] = [
 		Self::Quiesce,
+
 		Self::Save_Persistence,
+
 		Self::Stop_Process_Supervisor,
+
 		Self::Release_Session_Scope,
+
 		Self::Start,
+
 		Self::Readiness,
+
 		Self::Restore,
 	];
 

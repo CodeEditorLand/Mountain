@@ -4,6 +4,7 @@
 /// and the bounded cache evicts the oldest insertion at capacity.
 #[test]
 fn put_get_replace_clear_and_evict() {
+
 	Clear();
 
 	assert_eq!(Get("ext", "view"), None);
@@ -36,7 +37,9 @@ fn put_get_replace_clear_and_evict() {
 
 	assert_eq!(
 		Get("ext", "view-new"),
+
 		Some("html-new".to_string()),
+
 		"new entry is stored"
 	);
 

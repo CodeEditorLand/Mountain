@@ -14,5 +14,6 @@
 
 /// Returns `true` when the baked tier is `Replace`, `Own` or `Preempt`.
 pub fn Fn() -> bool {
+
 	matches!(super::Tier::Const, "Replace" | "Own" | "Preempt")
 }

@@ -4,6 +4,7 @@
 pub(crate) fn Fn<R>(
 	F:impl FnOnce(&mut BBTreeMap<String, CustomEditorDocumentState>) -> R,
 ) -> R {
+
 	let mut Guard =
 		DocumentRegistry().lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
@@ -13,6 +14,7 @@ pub(crate) fn Fn<R>(
 use std::sync::{Arc, Mutex, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use Common::{
 	CustomEditor,
 	CustomEditor::Trait as _,
@@ -21,9 +23,13 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::Trait as _},
 };
+
 use async_trait::async_trait;
+
 use serde_json::{Value, json};
+
 use tauri::{Emitter, Manager};
+
 use url::Url;
 
 use super::super::{
@@ -33,6 +39,7 @@ use super::super::{
 	},
 	Registry::DocumentRegistry::Fn as DocumentRegistry,
 };
+
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::Struct as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,

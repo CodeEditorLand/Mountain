@@ -31,8 +31,10 @@
 /// One compiled begin/end pattern of a background matcher.
 #[derive(Clone)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Pattern
 {
+
 	/// Original regexp source text.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) Source:
 		String,
@@ -47,6 +49,7 @@ struct Pattern
 }
 
 impl Pattern {
+
 	/// Compiles one watching pattern from a string or `{ regexp, file }`.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn Compile(
 		Value:&Value,
@@ -114,8 +117,10 @@ impl Pattern {
 /// A matcher's background/watching phase monitor.
 #[derive(Clone)]
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task)
+
 struct Struct
 {
+
 	/// Whether the matcher starts active.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) ActiveOnStart:
 		bool,
@@ -130,6 +135,7 @@ struct Struct
 }
 
 impl Struct {
+
 	/// Parses the background/watching monitor of a matcher object.
 	pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Task) fn FromMatcher(
 		Map:&serde_json::Map<String, Value>,
@@ -144,6 +150,7 @@ impl Struct {
 
 		if let (Some(Begins), Some(Ends)) = (
 			LegacyBegins,
+
 			Map.get("watchedTaskEndsRegExp").and_then(Value::as_str).and_then(
 				|Text| Pattern::Compile(&Value::String(Text.to_string())),
 			),
@@ -183,6 +190,7 @@ impl Struct {
 /// Which way a watching matcher transitioned on one output line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+
 	/// Inactive -> active (`beginsPattern` matched).
 	Begin,
 
@@ -193,6 +201,7 @@ pub enum Kind {
 /// One watching phase transition emitted by the engine.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Transition {
+
 	/// Direction of the transition.
 	pub Kind:Kind,
 
@@ -210,4 +219,5 @@ pub struct Transition {
 }
 
 use regex::Regex;
+
 use serde_json::{Value, json};

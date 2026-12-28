@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
 
@@ -27,7 +28,9 @@ fn Fn() {
 		// existing handler byte for byte.
 		let Native = Dispatch::TryWithPlan::Fn(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 			&Arguments,
+
 			FullPlan,
 		)
 		.await
@@ -51,6 +54,7 @@ fn Fn() {
 
 			assert_eq!(
 				Plan.resolve(Descriptor.capability),
+
 				Some(Route::Legacy)
 			);
 
@@ -70,6 +74,7 @@ fn Fn() {
 
 			assert_eq!(
 				Coverage.missing_capabilities,
+
 				vec![Descriptor.capability]
 			);
 
@@ -78,16 +83,22 @@ fn Fn() {
 			// dispatcher receives the wire unchanged.
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn(Descriptor.wire, &[], &Plan).await,
+
 				None,
+
 				"{} must fall through to the legacy dispatcher",
+
 				Descriptor.wire
 			);
 
 			assert_eq!(
 				Dispatch::TryWithPlan::Fn(Descriptor.wire, &Arguments, &Plan)
 					.await,
+
 				None,
+
 				"{} must fall through with valid arguments",
+
 				Descriptor.wire
 			);
 
@@ -111,17 +122,22 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&Arguments,
+
 				&Plan::assemble(&CommandPlan::Requirements::Fn(), &WithoutRead),
 			)
 			.await,
+
 			None
 		);
 
 		let StillNative:Option<Result<Value, String>> =
 			Dispatch::TryWithPlan::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&Arguments,
+
 				FullPlan,
 			)
 			.await;
@@ -132,11 +148,13 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
+
 				&Arguments,
 			)
 			.await
 			.unwrap()
 			.unwrap(),
+
 			Legacy
 		);
 

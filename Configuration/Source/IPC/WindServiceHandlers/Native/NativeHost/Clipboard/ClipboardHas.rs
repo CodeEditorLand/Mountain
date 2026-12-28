@@ -25,6 +25,7 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
+
 	#[cfg(target_os = "windows")]
 	{
 		#[link(name = "user32")]

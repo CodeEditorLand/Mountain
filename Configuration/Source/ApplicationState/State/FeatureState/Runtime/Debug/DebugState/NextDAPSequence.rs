@@ -2,6 +2,7 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl Struct {
+
 	/// Allocates the next DAP request sequence number.
 	pub fn NextDAPSequence(&self) -> u64 {
 		self.NextDAPSeq.fetch_add(1, Ordering::SeqCst)
@@ -10,6 +11,7 @@ impl Struct {
 
 #[cfg(feature = "ReactorDebug")]
 impl Struct {
+
 	/// Allocates the next DAP request sequence number.
 	pub async fn NextDAPSequence(&self) -> u64 {
 		self.Pending.NextSequence().await
@@ -25,6 +27,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use parking_lot::Mutex;
 
 use crate::{

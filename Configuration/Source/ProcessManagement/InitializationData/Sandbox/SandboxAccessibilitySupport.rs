@@ -22,6 +22,7 @@
 
 /// Whether the sandbox payload advertises screen-reader accessibility support.
 pub fn Fn() -> bool {
+
 	if let Ok(Value) = std::env::var("LAND_ACCESSIBILITY_SUPPORT") {
 		if let Some(Enabled) = Override(&Value) {
 			return Enabled;
@@ -33,6 +34,7 @@ pub fn Fn() -> bool {
 
 /// The explicit environment override, or `None` when the probe decides.
 pub(crate) fn Override(Value:&str) -> Option<bool> {
+
 	match Value.trim().to_ascii_lowercase().as_str() {
 		"1" | "true" | "on" | "yes" | "enabled" => Some(true),
 
@@ -44,6 +46,7 @@ pub(crate) fn Override(Value:&str) -> Option<bool> {
 
 /// The OS screen-reader probe (Electron's `app.accessibilitySupportEnabled`).
 fn Probe() -> bool {
+
 	#[cfg(target_os = "windows")]
 	{
 		let mut Enabled:i32 = 0;

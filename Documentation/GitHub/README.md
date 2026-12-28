@@ -146,7 +146,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/RunTime`                  | `ApplicationRunTime`, effect execution, shutdown                                                                                                                                                      |
 | `Configuration/Source/Track`                    | Frontend, sidecar, UI and webview dispatch; effect routing and predicates                                                                                                                             |
 | `Configuration/Source/Vine`                     | gRPC server and client, gRPC-Web framing, security and route policy                                                                                                                                   |
-| `Configuration/Source/RPC`                      | `CocoonService`, generated dispatch, `Commands`, `Configuration`, `Telemetry`, `Terminals`, [`Vine`][Vine] 🌿, `Windows`, `Workspace`                                                                 |
+| `Configuration/Source/RPC`                      | `CocoonService`, generated dispatch, `Commands`, `Configuration`, `Telemetry`, `Terminals`, [`Vine`][Vine] 🌿, `Windows`, `Workspace`                                                                  |
 | `Configuration/Source/Transport`                | `RendererAdapter` over Tauri and gRPC renderer transports                                                                                                                                             |
 | `Configuration/Source/ProcessManagement`        | `CocoonManagement`, `InitializationData`, `NodeResolver`, `ServerManagement`, `ExtractDevTag`                                                                                                         |
 | `Configuration/Source/IPC`                      | `TauriIPCServer`, `WindServiceHandlers`, `SkyEmit`, `ChannelServer`, `AdvancedFeatures`, `Cancellation`, `ConfigurationBridge`, `StatusReporter`, `WindAdvancedSync`, `WindServiceAdapters`, `DevLog` |
@@ -162,7 +162,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/Route`                    | Route dimensions, presets, resolution and branches                                                                                                                                                    |
 | `Configuration/Source/Surface.rs`               | Derived-table store and walker over `Configuration/Generated/Rest/`                                                                                                                                   |
 | `Configuration/Source/Tile.rs`                  | Manual tile registry and evidence checks                                                                                                                                                              |
-| `Configuration/Source/TileSet.rs`               | [Water][Water] 💧 layer rows and precedence lookup                                                                                                                                                    |
+| `Configuration/Source/TileSet.rs`               | [Water][Water] 💧 layer rows and precedence lookup                                                                                                                                                     |
 | `Configuration/Source/FactTable.rs`             | Generic row sets over generated [Rest][Rest] ⛱️ tables                                                                                                                                                |
 | `Configuration/Source/Path.rs`                  | Surface id to manual, override and generated path mapping                                                                                                                                             |
 | `Configuration/Source/Relay.rs`                 | Generic `Passthrough` relay tile                                                                                                                                                                      |
@@ -217,11 +217,11 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 
 ## Documentation Index 📚
 
-| Document                                     | Contents                                                                                                                                                                                                                |
-| :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Architecture.md](Architecture.md)           | Overview, lifecycle, module map, state, providers, Tauri commands, [Vine][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
+| Document                                     | Contents                                                                                                                                                                                                             |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Architecture.md](Architecture.md)           | Overview, lifecycle, module map, state, providers, Tauri commands, [Vine][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                             |
 | [DeepDive.md](DeepDive.md)                   | Runtime and dispatch, state persistence, [Vine][Vine] 🌿 details, [Cocoon][Cocoon] 🦋 and [Air][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
-| [NamingConventions.md](NamingConventions.md) | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                     |
+| [NamingConventions.md](NamingConventions.md) | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                  |
 
 ---
 

@@ -30,11 +30,17 @@
 pub mod All;
 
 pub use crate::IPC::ReactorDescriptor::{
+
 	ArgKind,
+
 	ArgSource,
+
 	ArgSpec,
+
 	CancelPolicy,
+
 	Lane,
+
 	ResultKind,
 };
 

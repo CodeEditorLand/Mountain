@@ -13,6 +13,7 @@
 /// Query and fragment are split out of the path and decoded separately.
 #[test]
 fn QueryAndFragmentAreSplitFromPath() {
+
 	let Http = Fn("http://api/files/test.me?t=1234");
 
 	assert_eq!(Http["scheme"], json!("http"));
@@ -49,6 +50,7 @@ fn QueryAndFragmentAreSplitFromPath() {
 /// A scheme without `//` has no authority; its path is not slash-split.
 #[test]
 fn SchemeWithoutSlashesHasNoAuthority() {
+
 	let Foo = Fn("foo:api/files/test");
 
 	assert_eq!(Foo["scheme"], json!("foo"));
@@ -81,13 +83,20 @@ fn SchemeWithoutSlashesHasNoAuthority() {
 /// Hierarchical schemes resolve empty and relative paths to a leading slash.
 #[test]
 fn HierarchicalSchemesGetLeadingSlash() {
+
 	for (Input, Scheme, Path, Query, Fragment) in [
 		("file:?q", "file", "/", "q", ""),
+
 		("file:#d", "file", "/", "", "d"),
+
 		("file:foo/bar", "file", "/foo/bar", "", ""),
+
 		("file:", "file", "/", "", ""),
+
 		("http://api", "http", "/", "", ""),
+
 		("file://host", "file", "/", "", ""),
+
 		("f3ile:#d", "f3ile", "", "", "d"),
 	] {
 		let Payload = Fn(Input);
@@ -105,6 +114,7 @@ fn HierarchicalSchemesGetLeadingSlash() {
 /// Authority and path decoding match the existing file/UNC expectations.
 #[test]
 fn ExistingFileUriExpectationsStillHold() {
+
 	let Drive = Fn("file:///c:/test/me");
 
 	assert_eq!(Drive["authority"], json!(""));
@@ -119,6 +129,7 @@ fn ExistingFileUriExpectationsStillHold() {
 
 	assert_eq!(
 		Fn("file:///c:/test %25/path")["path"],
+
 		json!("/c:/test %/path")
 	);
 
@@ -139,6 +150,7 @@ fn ExistingFileUriExpectationsStillHold() {
 /// re-split the path.
 #[test]
 fn EncodedDelimitersStayInComponent() {
+
 	let Encoded = Fn("file://shares/a%3Fb/c%23d?q%3D1#f%232");
 
 	assert_eq!(Encoded["path"], json!("/a?b/c#d"));

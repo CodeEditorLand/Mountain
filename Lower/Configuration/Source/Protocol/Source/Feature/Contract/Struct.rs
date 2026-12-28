@@ -3,6 +3,7 @@
 /// One undeclared feature at the place it is tested.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The feature name.
 	pub Name:String,
 

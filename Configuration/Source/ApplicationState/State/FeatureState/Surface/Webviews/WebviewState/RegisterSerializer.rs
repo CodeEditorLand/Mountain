@@ -1,6 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::RegisterSerializer: RegisterSerializer
 
 impl Struct {
+
 	/// Stores the panel serializer registered for `ViewType`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RegisterSerializer(
@@ -12,11 +13,14 @@ impl Struct {
 	) {
 		if let Err(Refusal) = self.Registrations.Replace_Webview(
 			&format!("serializer:{ViewType}"),
+
 			&Registration.Sidecar,
 		) {
 			dev_log!(
 				"extensions",
+
 				"[WebviewState] Panel serializer registration refused: {}",
+
 				Refusal.Message
 			);
 
@@ -43,11 +47,14 @@ impl Struct {
 	) {
 		if let Err(Refusal) = self.Registrations.Replace_Webview(
 			&format!("serializer:{ViewType}"),
+
 			&Registration.Sidecar,
 		) {
 			dev_log!(
 				"extensions",
+
 				"[WebviewState] Panel serializer registration refused: {}",
+
 				Refusal.Message
 			);
 
@@ -63,6 +70,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde_json::Value;
 
 use crate::{

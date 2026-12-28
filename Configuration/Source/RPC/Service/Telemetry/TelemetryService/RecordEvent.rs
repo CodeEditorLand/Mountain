@@ -1,6 +1,7 @@
 //! # LibraryMountain::RPC::Service::Telemetry::TelemetryService::RecordEvent: record an event
 
 impl Struct {
+
 	/// Records one telemetry event when the gate is open.
 	///
 	/// With the `Telemetry` feature the event is also forwarded to the
@@ -13,8 +14,11 @@ impl Struct {
 
 		dev_log!(
 			"telemetry",
+
 			"[TelemetryService] event={} properties={}",
+
 			Name,
+
 			Properties
 		);
 
@@ -24,9 +28,12 @@ impl Struct {
 
 			crate::Diagnostics::Emit::EmitEvent::Fn(
 				Name,
+
 				&[
 					("telemetry.kind", "event"),
+
 					("telemetry.name", Name),
+
 					("telemetry.properties", Serialized.as_str()),
 				],
 			);
@@ -37,4 +44,5 @@ impl Struct {
 use serde_json::Value;
 
 use crate::dev_log;
+
 use super::Struct;

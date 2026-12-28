@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Every 30 seconds, prune idle sessions through `PublishActiveSessions`
 	/// and log the active count; an emit failure is logged.
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorCollaborationSessions(
@@ -11,7 +12,9 @@ impl Struct {
 
 			match PublishActiveSessions::Fn(
 				&self.collaboration_sessions,
+
 				M!(Since(SystemTime::now())),
+
 				|Event, Sessions| {
 					M!(self.runtime
 						.Environment
@@ -23,7 +26,9 @@ impl Struct {
 				Ok(Count) => {
 					dev_log!(
 						"lifecycle",
+
 						"Collaboration sessions monitored, {} active",
+
 						Count
 					);
 				},
@@ -31,6 +36,7 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"ipc",
+
 						"error: [AdvancedFeatures] Failed to emit \
 						 collaboration sessions: {}",
 						e

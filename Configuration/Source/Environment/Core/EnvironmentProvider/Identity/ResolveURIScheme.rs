@@ -4,6 +4,7 @@
 /// overrides the generated environment table), lowercased and validated,
 /// falling back to the generated `ProductURLProtocol` identity constant.
 pub fn Fn() -> String {
+
 	let Candidate = crate::LandFixTier::Resolve("ProductURLProtocol")
 		.unwrap_or_else(|| {
 			Common::Generated::ProductIdentity::ProductURLProtocol.to_string()
@@ -31,13 +32,18 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
+
 use async_trait::async_trait;
+
 use serde_json::Value;
+
 use tauri::Manager;
+
 use url::Url;
 
 use super::super::{
 	super::{MountainEnvironment, SubscriptionProvider},
 	IsScheme,
 };
+
 use crate::Environment::Terminal;

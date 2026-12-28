@@ -24,10 +24,14 @@ pub(super) fn Fn(
 
 	Path:&Path,
 ) -> Result<(), String> {
+
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		AppHandle,
+
 		AppState,
+
 		vec![FolderFor(Path)?],
+
 		true,
 	);
 
@@ -44,10 +48,14 @@ pub(super) async fn Fn(
 
 	Path:&Path,
 ) -> Result<(), String> {
+
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		AppHandle,
+
 		AppState,
+
 		vec![FolderFor(Path)?],
+
 		true,
 	)
 	.await;
@@ -57,14 +65,17 @@ pub(super) async fn Fn(
 
 /// Builds the single folder DTO for a directory path.
 fn FolderFor(Path:&Path) -> Result<WorkSpaceFolderStateDTO, String> {
+
 	WorkSpaceFolderStateDTO::New(
 		Url::from_directory_path(Path).map_err(|()| {
 			format!("cannot build a directory URL for {}", Path.display())
 		})?,
+
 		Path.file_name()
 			.and_then(|Name| Name.to_str())
 			.map(str::to_string)
 			.unwrap_or_else(|| Path.display().to_string()),
+
 		0,
 	)
 	.map_err(|Error| format!("workspace folder: {}", Error))
@@ -73,6 +84,7 @@ fn FolderFor(Path:&Path) -> Result<WorkSpaceFolderStateDTO, String> {
 use std::path::Path;
 
 use tauri::AppHandle;
+
 use url::Url;
 
 use crate::ApplicationState::{

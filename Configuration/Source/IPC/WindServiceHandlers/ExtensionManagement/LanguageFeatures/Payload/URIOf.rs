@@ -4,16 +4,19 @@
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
 	Payload:&Value,
 ) -> Option<Url> {
+
 	let Text = match Payload.get("uri").or_else(|| Payload.get("resource"))? {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
+
 			{
 				External.to_string()
 			} else if let Some(Value_) =
 				Object.get("value").and_then(Value::as_str)
+
 			{
 				Value_.to_string()
 			} else {
@@ -27,11 +30,14 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) f
 
 				format!(
 					"{}://{}{}",
+
 					Object
 						.get("scheme")
 						.and_then(Value::as_str)
 						.unwrap_or("file"),
+
 					Authority,
+
 					Path
 				)
 			}
@@ -56,8 +62,11 @@ use Common::{
 		Registry::Trait as _,
 	},
 };
+
 use serde::Serialize;
+
 use serde_json::{Value, json};
+
 use url::Url;
 
 use crate::{

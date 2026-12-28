@@ -9,17 +9,17 @@
 //! - `Generated_Profile_Rows_Match_Mountain_PROFILES`: every Water-emitted
 //!   `Kind: "Profile"` row maps through `Profile_Route` to the same preset name
 //!   and dimensions and validates; every generated profile name exists in
-//!   `Route::Table::Profiles::Const`.
+//!   `Common::Domain::Route::Profiles::Const`.
 //! - `Generated_Overlay_Rows_Match_Mountain_OVERLAYS`: every Water-emitted
-//!   `Kind: "Overlay"` row exists in `Route::Table::Overlays::Const`; `Route:
+//!   `Kind: "Overlay"` row exists in `Common::Domain::Route::Overlays::Const`; `Route:
 //!   "Unchanged"` rows imply `None` (tier-only), mapped rows imply the same
 //!   preset and dimensions.
 //! - `Derived_Profile_Table_Equals_Generated_Route_Rows`: the profile -> preset
 //!   table derived from the generated `Kind: "Profile"` rows equals
-//!   `Route::Table::Profiles::Const` exactly (39 rows).
+//!   `Common::Domain::Route::Profiles::Const` exactly (39 rows).
 //! - `Derived_Overlay_Table_Equals_Generated_Route_Rows`: the overlay ->
 //!   implied preset table derived from the generated `Kind: "Overlay"` rows
-//!   equals `Route::Table::Overlays::Const` exactly (13 rows).
+//!   equals `Common::Domain::Route::Overlays::Const` exactly (13 rows).
 //! - `Preset_Dimensions_Match_Generated_Route_Rows_Or_Finer_Workbench`: every
 //!   preset's dimensions match a generated `ROUTES` row; the 20 presets whose
 //!   workbench is a core value match a `Kind: "Combination"` row, while the 3

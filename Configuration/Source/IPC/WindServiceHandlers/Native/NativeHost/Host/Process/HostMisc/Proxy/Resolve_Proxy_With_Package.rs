@@ -12,10 +12,12 @@
 /// Returns `Err` when `scutil` fails or this host is neither macOS nor
 /// Windows.
 pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
+
 	#[cfg(target_os = "macos")]
 	{
 		Ok(json!(super::Proxy_Entries::Fn(
 			&super::Scutil_Proxy_Fields::Fn(&super::Scutil_Proxy_Output::Fn()?),
+
 			&Arguments
 				.first()
 				.and_then(Value::as_str)
@@ -38,7 +40,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		Ok(json!(super::Windows_Proxy_Settings::Entries(
 			&Settings,
+
 			&Env,
+
 			&Arguments
 				.first()
 				.and_then(Value::as_str)

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	// No Tokio runtime is entered here on purpose: `default()` must not spawn
 	// a task in either storage mode.
 	let State = Documents::default();
