@@ -20,6 +20,8 @@
 /// Master "disable Land customisations" gate. Returns `true` when the
 /// `Disable` env var is truthy (`Hosted::Text::Truthy`).
 pub fn IsLandDisabled() -> bool {
-	std::env::var(Common::Probe::Diagnostics::Disable::Variable_Disable::Const)
-		.is_ok_and(|Value| Hosted::Text::Truthy::Fn(&Value))
+	Hosted::Environment::Read::String(
+		Common::Probe::Diagnostics::Disable::Variable_Disable::Const,
+	)
+	.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }

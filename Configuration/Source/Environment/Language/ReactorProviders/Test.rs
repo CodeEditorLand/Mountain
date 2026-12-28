@@ -510,6 +510,66 @@ fn catalog_maps_range_formatting_and_water_feature_fallback() {
 	);
 }
 
+/// Every generated camelCase `MainThreadLanguageFeaturesShape` registration
+/// wire is attached to exactly one provider kind, including the wires whose
+/// upstream names differ from their provider kind labels.
+#[test]
+fn catalog_derives_all_main_thread_registration_wires() {
+	let catalog = Catalog::Current();
+
+	let mut wires:Vec<&str> = Vec::new();
+
+	for descriptor in catalog.descriptors() {
+		for wire in &descriptor.registration_wires {
+			if wire.table == "MainThreadLanguageFeaturesShape" {
+				wires.push(wire.wire);
+			}
+		}
+	}
+
+	assert_eq!(wires.len(), 35);
+
+	wires.sort_unstable();
+
+	wires.dedup();
+
+	assert_eq!(wires.len(), 35);
+
+	for (kind, wire) in [
+		(ProviderType::Enum::CodeAction, "registerCodeActionSupport"),
+		(ProviderType::Enum::Color, "registerDocumentColorProvider"),
+		(ProviderType::Enum::Completion, "registerCompletionsProvider"),
+		(
+			ProviderType::Enum::DocumentDropEdit,
+			"registerDocumentOnDropEditProvider",
+		),
+		(
+			ProviderType::Enum::DocumentFormatting,
+			"registerDocumentFormattingSupport",
+		),
+		(ProviderType::Enum::DocumentPasteEdit, "registerPasteEditProvider"),
+		(
+			ProviderType::Enum::DocumentRangeSemanticTokens,
+			"registerDocumentRangeSemanticTokensProvider",
+		),
+		(
+			ProviderType::Enum::InlineCompletion,
+			"registerInlineCompletionsSupport",
+		),
+		(ProviderType::Enum::WorkspaceSymbol, "registerNavigateTypeSupport"),
+	] {
+		let descriptor = catalog.descriptor(kind).expect("provider descriptor");
+
+		assert!(
+			descriptor.registration_wires.iter().any(|entry| {
+				entry.wire == wire
+					&& entry.table == "MainThreadLanguageFeaturesShape"
+			}),
+			"{kind:?} must own {wire}"
+		);
+	}
+}
+
 /// Every registration API outside the provider kinds maps to a derived
 /// protocol descriptor rather than staying unmapped. `FileDecoration` is a
 /// relay-derived kind covered by

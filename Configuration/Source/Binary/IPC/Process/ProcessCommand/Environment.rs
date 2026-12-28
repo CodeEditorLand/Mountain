@@ -21,7 +21,7 @@
 #[tauri::command]
 pub async fn process_get_shell_env() -> Result<HashMap<String, String>, String>
 {
-	Ok(std::env::vars().collect())
+	Ok(Hosted::Environment::Read::Vars().into_iter().collect())
 }
 
 use std::collections::HashMap;

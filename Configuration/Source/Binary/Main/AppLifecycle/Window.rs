@@ -227,7 +227,7 @@ pub fn Fn(
 	// work when needed.
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var(
+		if Hosted::Environment::Read::String(
 			Common::Probe::Diagnostics::Disable::Variable_Inspect::Const,
 		)
 		.map(|Value| !Value.is_empty() && Value != "0")

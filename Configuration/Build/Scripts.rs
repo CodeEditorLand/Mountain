@@ -30,7 +30,10 @@ pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 		.join("Configuration")
 		.join("Source");
 
-	let Target = PathBuf::from(std::env::var("OUT_DIR")?);
+	let Target = PathBuf::from(
+		Hosted::Environment::Typed::ReadOutDirectory()
+			.ok_or(std::env::VarError::NotPresent)?,
+	);
 
 	#[cfg(feature = "ReactorBuild")]
 	{

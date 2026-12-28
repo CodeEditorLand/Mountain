@@ -18,7 +18,9 @@ pub fn Fn() -> bool {
 		return true;
 	}
 
-	std::env::var(Common::Probe::Diagnostics::Disable::Variable_Inspect::Const)
+	Hosted::Environment::Read::String(
+		Common::Probe::Diagnostics::Disable::Variable_Inspect::Const,
+	)
 		.map(|Value| {
 			let Value = Value.trim();
 

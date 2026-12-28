@@ -68,8 +68,8 @@ pub fn Install() {
 
 		Persist(&Line);
 
-		match env::var("RUST_BACKTRACE") {
-			Ok(Value) if Value != "0" => {
+		match Hosted::Environment::Read::String("RUST_BACKTRACE") {
+			Some(Value) if Value != "0" => {
 				let Text = format!(
 					"[PANIC] backtrace:\n{}",
 					Backtrace::force_capture()

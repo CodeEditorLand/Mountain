@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Build()` reads the Track registration table, the generated Rest
-//!   ownership rows (`MainThreadOwnership::Rows` for the camelCase
+//! - `Build()` reads the Track registration table, the generated Rest ownership
+//!   rows (`MainThreadOwnership::Rows` for the camelCase
 //!   `MainThreadLanguageFeaturesShape` wires), the generated Water provider
-//!   tables (under `Water_Generated`), the generated transport manifest and
-//!   the embedded Rest registration facts (under `ReactorSchema`) and returns
-//!   one sorted descriptor per provider kind, one descriptor per derived
+//!   tables (under `Water_Generated`), the generated transport manifest and the
+//!   embedded Rest registration facts (under `ReactorSchema`) and returns one
+//!   sorted descriptor per provider kind, one descriptor per derived
 //!   non-`ProviderType` ExtHost protocol and one descriptor per
 //!   `register*Provider` API row.
 //! - Registration API rows map to a provider kind through normalized wire
@@ -30,13 +30,13 @@
 //!   already declare (a manifest request, and a reverse request handler not
 //!   listed by Water's RPC method table).
 //! - The camelCase `MainThreadLanguageFeaturesShape` `$register*` wires come
-//!   from the generated Rest ownership rows (`MainThreadOwnership::Rows`).
-//!   Each wire is paired with a provider kind by normalized-token and word
-//!   matching against the Track registration table, the generated
+//!   from the generated Rest ownership rows (`MainThreadOwnership::Rows`). Each
+//!   wire is paired with a provider kind by normalized-token and word matching
+//!   against the Track registration table, the generated
 //!   `Provide_Method`/`ILanguageFeaturesService` facts and the kind label; the
 //!   single upstream-named wire with no lexical match is paired with the one
-//!   remaining kind that has a generated `provide*`/`prepare*` effect claim.
-//!   No camelCase registration wire is listed by hand.
+//!   remaining kind that has a generated `provide*`/`prepare*` effect claim. No
+//!   camelCase registration wire is listed by hand.
 //! - Relay-only provider kinds (for example `FileDecoration`, whose reverse
 //!   invocation `$provideFileDecoration` lives on `ExtHostDecorations` and is
 //!   not listed by Water's `RPC::METHODS` table) come from `Relay_Providers`:
@@ -65,7 +65,7 @@
 //!
 //! - API rows need `ReactorSchema`; invocation/feature surfaces need
 //!   `Water_Generated`. Missing features contribute zero rows.
-//! - Kind enumeration comes from the Track registration tables plus the
+//! - Kind enumeration comes from the Track registration table plus the
 //!   manifest-validated `Relay_Providers` entries; generated tables alone
 //!   cannot enumerate `ProviderType` variants.
 //! - Without `Water_Generated` the relay invocation is still admitted from the
@@ -160,19 +160,18 @@ impl Catalog {
 	pub fn Build() -> Self {
 		let mut kinds:BBTreeMap<u8, KindBuilder> = BBTreeMap::new();
 
-		for (wire, kind) in MainThread_Registration() {
+		for (wire, kind) in Derive_MainThread_Registration() {
+			kinds
+				.entry(kind as u8)
+				.or_insert_with(|| KindBuilder { kind, wires:Vec::new() })
+				.wires
+				.push(RegistrationWire {
+					wire,
 
-			kinds.entry(kind as u8).or_insert_with(|| KindBuilder {
-				kind,
+					table:"MainThreadLanguageFeaturesShape",
 
-				wires:Vec::new(),
-			}).wires.push(RegistrationWire {
-				wire,
-
-				table:"MainThreadLanguageFeaturesShape",
-
-				water_surface:Water_Registration_Surface(wire),
-			});
+					water_surface:Water_Registration_Surface(wire),
+				});
 		}
 
 		for &(wire, kind) in
@@ -728,7 +727,7 @@ fn Wire_Token(wire:&str) -> String {
 /// registration table, and each wire's kind is matched through the generated
 /// Water facts (`Provide_Method`, `ILanguageFeaturesService` surfaces) plus
 /// the kind label and legacy wire tokens. No camelCase wire is listed by hand.
-fn MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
+fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 	let mut kinds:Vec<ProviderType::Enum> = Vec::new();
 
 	for &(_, kind) in
@@ -741,7 +740,7 @@ fn MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 
 	let mut wires:Vec<&'static str> = Vec::new();
 
-	for &(key, _, _, _, _) in crate::MainThreadOwnership::Rows {
+	for &(key, ..) in crate::MainThreadOwnership::Rows {
 		let Some(wire) = key.strip_prefix("MainThreadLanguageFeaturesShape.$")
 		else {
 			continue;
@@ -752,10 +751,8 @@ fn MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 		}
 	}
 
-	let mut assigned:Vec<Option<ProviderType::Enum>> = wires
-		.iter()
-		.map(|wire| Match_MainThread_Wire(wire, &kinds))
-		.collect();
+	let mut assigned:Vec<Option<ProviderType::Enum>> =
+		wires.iter().map(|wire| Match_MainThread_Wire(wire, &kinds)).collect();
 
 	let matched:Vec<ProviderType::Enum> =
 		assigned.iter().flatten().copied().collect();
@@ -769,7 +766,9 @@ fn MainThread_Registration() -> Vec<(&'static str, ProviderType::Enum)> {
 	let remaining:Vec<ProviderType::Enum> = kinds
 		.iter()
 		.copied()
-		.filter(|kind| !matched.contains(kind) && Kind_Has_Provide_Method(*kind))
+		.filter(|kind| {
+			!matched.contains(kind) && Kind_Has_Provide_Method(*kind)
+		})
 		.collect();
 
 	if unmatched.len() == 1 && remaining.len() == 1 {
@@ -811,7 +810,8 @@ fn Match_MainThread_Wire(
 			Record_Best(&mut best, &mut ambiguous, score, kind);
 		}
 
-		if let Some(score) = Word_Score(&wire_words, &Words(&format!("{kind:?}")))
+		if let Some(score) =
+			Word_Score(&wire_words, &Words(&format!("{kind:?}")))
 		{
 			Record_Best(&mut best, &mut ambiguous, score, kind);
 		}
@@ -875,11 +875,9 @@ fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
 
 		if let Some(surface) = Feature_Surface(kind) {
 			if let Some(member) = surface.rsplit('/').next() {
-				let member =
-					member.strip_prefix("register").unwrap_or(member);
+				let member = member.strip_prefix("register").unwrap_or(member);
 
-				let member =
-					member.strip_suffix("Provider").unwrap_or(member);
+				let member = member.strip_suffix("Provider").unwrap_or(member);
 
 				tokens.push(Normalize(member));
 			}
@@ -911,8 +909,7 @@ fn Kind_Has_Provide_Method(kind:ProviderType::Enum) -> bool {
 
 	crate::EffectClaims::Rows.iter().any(|&(domain, method, _)| {
 		domain == "MainThread"
-			&& (method.starts_with("provide")
-				|| method.starts_with("prepare"))
+			&& (method.starts_with("provide") || method.starts_with("prepare"))
 			&& Normalize(method).contains(token.as_str())
 	})
 }
@@ -949,20 +946,17 @@ fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
 		return None;
 	}
 
-	let kind_subset =
-		kind_words.iter().all(|word| wire_words.contains(word));
+	let kind_subset = kind_words.iter().all(|word| wire_words.contains(word));
 
-	let wire_subset =
-		wire_words.iter().all(|word| kind_words.contains(word));
+	let wire_subset = wire_words.iter().all(|word| kind_words.contains(word));
 
 	if !kind_subset && !wire_subset {
 		return None;
 	}
 
-	let overlap = kind_words
-		.iter()
-		.filter(|word| wire_words.contains(word))
-		.count() as u32;
+	let overlap =
+		kind_words.iter().filter(|word| wire_words.contains(word)).count()
+			as u32;
 
 	if kind_subset {
 		Some(300 + overlap * 10 + kind_words.len() as u32)
@@ -1011,9 +1005,7 @@ fn Wire_Words(wire:&str) -> Vec<String> {
 		words.remove(0);
 	}
 
-	if words
-		.last()
-		.is_some_and(|word| word == "provider" || word == "support")
+	if words.last().is_some_and(|word| word == "provider" || word == "support")
 	{
 		words.pop();
 	}

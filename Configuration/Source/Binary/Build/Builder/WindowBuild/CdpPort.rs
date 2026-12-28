@@ -16,8 +16,8 @@
 
 /// Returns the loopback CDP port WebView2 should expose, or `None`.
 pub(super) fn Fn() -> Option<u16> {
-	match std::env::var("CdpPort") {
-		Ok(Value) => {
+	match Hosted::Environment::Read::String("CdpPort") {
+		Some(Value) => {
 			let Value = Value.trim();
 
 			if Value.is_empty() {
@@ -51,7 +51,7 @@ pub(super) fn Fn() -> Option<u16> {
 			}
 		},
 
-		Err(_) => Default_Port(),
+		None => Default_Port(),
 	}
 }
 

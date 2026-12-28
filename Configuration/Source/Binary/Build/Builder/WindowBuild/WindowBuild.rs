@@ -343,8 +343,9 @@ pub fn Fn(
 			HasExtra = true;
 		}
 
-		if let Ok(Extra) =
-			std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")
+		if let Some(Extra) = Hosted::Environment::Read::String(
+			"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+		)
 		{
 			let Extra = Extra.trim();
 
@@ -393,7 +394,9 @@ pub fn Fn(
 
 	#[cfg(debug_assertions)]
 	{
-		if std::env::var(Common::Probe::DebugServer::Constants::Variable::Const)
+		if Hosted::Environment::Read::String(
+			Common::Probe::DebugServer::Constants::Variable::Const,
+		)
 			.map(|v| v != "0" && !v.is_empty())
 			.unwrap_or(false)
 		{
@@ -485,7 +488,7 @@ pub fn Fn(
 		// flash on the user's primary monitor. An external test launcher may
 		// place the window on a secondary display and show it with
 		// SW_SHOWNOACTIVATE.
-		let Automated = std::env::var("CdpPort")
+		let Automated = Hosted::Environment::Read::String("CdpPort")
 			.map(|Value| !Value.is_empty() && Value != "0")
 			.unwrap_or(false);
 

@@ -133,8 +133,8 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// relative probing chain. Useful for CI builds where the bundle layout
 	// differs from both the `.app` convention and the repo layout.
 	if !SkipBuiltins {
-		match std::env::var(ExtensionScan::Environment::ShipEnvKey::Const) {
-			Ok(Override) => {
+		match Hosted::Environment::Read::String(ExtensionScan::Environment::ShipEnvKey::Const) {
+			Some(Override) => {
 				let OverridePath = ExpandUserPath::Fn(&Override);
 
 				if OverridePath.exists() {
@@ -155,7 +155,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 				}
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 	}
 
@@ -412,7 +412,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 		.as_ref()
 		.map(|Path| Path.to_string_lossy().into_owned())
 		.or_else(|| {
-			std::env::var(ExtensionScan::Environment::LodgeEnvKey::Const).ok()
+			Hosted::Environment::Read::String(ExtensionScan::Environment::LodgeEnvKey::Const)
 		});
 
 	match LodgeOverride {
@@ -475,8 +475,8 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// Additional paths via `Extend`. Mirrors
 	// VS Code's `--extensions-dir=<a>:<b>:<c>` CLI. Platform-separator:
 	// semicolon on Windows (matches PATHEXT), colon elsewhere.
-	match std::env::var(ExtensionScan::Environment::ExtendEnvKey::Const) {
-		Ok(Extras) => {
+	match Hosted::Environment::Read::String(ExtensionScan::Environment::ExtendEnvKey::Const) {
+		Some(Extras) => {
 			let Separator = Hosted::Platform::Path_List_Separator::Const;
 
 			for Candidate in Extras.split(Separator) {
@@ -498,7 +498,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	// Development extensions path - the VS Code equivalent of
@@ -510,7 +510,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 		.as_ref()
 		.map(|Path| Path.to_string_lossy().into_owned())
 		.or_else(|| {
-			std::env::var(ExtensionScan::Environment::ProbeEnvKey::Const).ok()
+			Hosted::Environment::Read::String(ExtensionScan::Environment::ProbeEnvKey::Const)
 		});
 
 	match ProbeOverride {

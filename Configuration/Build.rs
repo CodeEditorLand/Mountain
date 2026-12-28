@@ -108,8 +108,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// (`Shell=Electron`, `Workbench=Desktop`) expects an external Electron
 	// host and skips Mountain's own window; the Tauri app that carries the
 	// desktop workbench page runs the `Sidecar` route instead.
-	let Preset = std::env::var("LandPreset")
-		.ok()
+	let Preset = Hosted::Environment::Read::String("LandPreset")
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty())
 		.unwrap_or_else(|| String::from("Sidecar"));
@@ -136,7 +135,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		("Pipe", "http://127.0.0.1:4318"),
 		("Capture", "false"),
 	] {
-		let Value = std::env::var(Key).unwrap_or_else(|_| Default.to_string());
+		let Value = Hosted::Environment::Read::String(Key)
+			.unwrap_or_else(|| Default.to_string());
 
 		println!("cargo:rustc-env={Key}={Value}");
 
@@ -188,7 +188,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			continue;
 		}
 
-		if let Ok(Value) = std::env::var(&Key) {
+		if let Some(Value) = Hosted::Environment::Read::String(&Key) {
 			println!("cargo:rustc-env={Key}={Value}");
 		}
 
@@ -221,7 +221,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let Resource_Constants = Rest::Bundle::ResourceTable::Render::Runtime::Fn();
 
 	std::fs::write(
-		std::path::PathBuf::from(std::env::var("OUT_DIR")?)
+		std::path::PathBuf::from(
+			Hosted::Environment::Typed::ReadOutDirectory()
+				.ok_or(std::env::VarError::NotPresent)?,
+		)
 			.join("ResourcePath.rs"),
 		Resource_Constants,
 	)?;
@@ -250,7 +253,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rerun-if-changed={}", Tauri_Config.display());
 
-	if std::env::var("CARGO_BUILDING_DOCS").is_err() && !IsDev {
+	if Hosted::Environment::Read::String("CARGO_BUILDING_DOCS").is_none() && !IsDev {
 		tauri_build::build();
 	}
 

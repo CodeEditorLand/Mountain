@@ -90,8 +90,8 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 	let mut Collected:Vec<PathBuf> = RequestedFolders;
 
 	if ResolvedWorkspace.is_none() && Collected.is_empty() {
-		match std::env::var("Open") {
-			Ok(EnvironmentValue) => {
+		match Hosted::Environment::Read::String("Open") {
+			Some(EnvironmentValue) => {
 				let Separator = Hosted::Platform::Path_List_Separator::Const;
 
 				for Piece in EnvironmentValue.split(Separator) {
@@ -113,7 +113,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 				}
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 	}
 
@@ -145,7 +145,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::Struct {
 		// returns `/` itself which would scan the entire disk. Skip
 		// that and fall through to the HOME fallback below.
 
-		if std::env::var("Walk")
+		if Hosted::Environment::Read::String("Walk")
 			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(true)
 			&& let Ok(CWD) = std::env::current_dir()
