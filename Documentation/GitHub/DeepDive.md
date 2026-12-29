@@ -643,7 +643,7 @@ endpoints, and route policy refuses non-loopback binds on loopback-only routes.
 ### Product-Plane Boundary 🧱
 
 `Boundary` is the product-plane gate. It scans `Configuration/Source`,
-`Configuration/Override/Water`, `Configuration/Generated/Water`,
+`Configuration/Override/Surface`, `Configuration/Generated/Surface`,
 `Configuration/Generated/Rest` and `Configuration/Build.rs` for:
 
 - forbidden research artifacts (`Keys.json`, `Keys.rs`, `Research`,
@@ -710,9 +710,9 @@ Rust handlers for redirected methods.
 1. Add the hand-authored file under `Configuration/Source/<Surface>.rs` or
    `Configuration/Source/<Surface>/...` for a manual tile
 2. Or add the authored override under
-   `Configuration/Override/Water/<Surface>.rs`
+   `Configuration/Override/Surface/<Surface>.rs`
 3. Let [`Water`][Water] 💧 emit the generated row under
-   `Configuration/Generated/Water/`; never edit generated files by hand
+   `Configuration/Generated/Surface/`; never edit generated files by hand
 4. Register the surface in the manual tile registry when it is a manual tile
 5. Verify the lookup order: manual -> `RPC::Family` -> override -> generated ->
    `Relay` Passthrough fallback

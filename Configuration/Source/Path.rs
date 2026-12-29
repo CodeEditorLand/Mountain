@@ -14,8 +14,8 @@
 //! - `MUST` keep one spelling of the tree roots, index file names and
 //!   `Mountain/` tile prefix; the roots are aliases of the Common constants.
 //! - Refuses paths outside the tree, paths without a `.rs` suffix, empty
-//!   surfaces, and `Module`/`Matrix`/`ILanguageFeaturesService` table files in
-//!   the Generated and Override trees with `None` (mechanism:
+//!   surfaces, and `Module`/`ILanguageFeaturesService` table files in the
+//!   Generated and Override trees with `None` (mechanism:
 //!   `Common::Surface::Path::From*`); `FromTile` refuses ids without the
 //!   `Mountain/` prefix or with an empty surface.
 //!

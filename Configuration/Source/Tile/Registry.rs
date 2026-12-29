@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - `Tiles::Const` and `Known::Fn` require `Water_Generated` (the generated
+//! - `Tiles::Const` and `Known::Fn` require `Surface_Generated` (the generated
 //!   tree).
 //! - Nothing at this level: declaration file; the children own the table and
 //!   the membership check.

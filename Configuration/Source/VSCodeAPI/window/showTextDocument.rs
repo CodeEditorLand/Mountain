@@ -10,7 +10,7 @@
 //!   returns the sky://window/showTextDocument event instruction with the
 //!   extracted URI.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
@@ -18,14 +18,14 @@
 //!
 //! - Pure decision only: it does not perform the provider call or emit; the
 //!   caller owns `RunTime.Environment` and performs it.
-//! - `Handle` and `Struct` exist only with `Water_Generated`.
+//! - `Handle` and `Struct` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! Configuration/Source/Track/Effect/CreateEffectForRequest/Workspace/
 //! CreateEffect.rs: 98-134.
 
 /// `Struct` implementation of the generated `Surface` contract.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 
 #[path = "showTextDocument/Contract.rs"]

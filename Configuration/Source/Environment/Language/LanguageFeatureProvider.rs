@@ -173,7 +173,7 @@ pub(crate) mod Lifecycle;
 pub(crate) mod DataTransfer;
 
 /// Resolves the matching provider registration for a document and exposes the
-/// generated `Water_Generated` surface/row resolution.
+/// generated `Surface_Generated` surface/row resolution.
 pub mod ProviderLookup;
 
 /// Reads provider registration metadata and re-encodes semantic-token legends.

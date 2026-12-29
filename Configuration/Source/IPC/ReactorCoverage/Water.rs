@@ -11,7 +11,7 @@
 //!   (or directly to a generated `Dispatch` row when no method row exists).
 //! - `Gap::Fn(command)` MUST return the `(Shape, Reason)` of the generated
 //!   `Gap` row for a gap shape, or `None`.
-//! - Every function MUST return `false`/`None` when the `Water_Generated`
+//! - Every function MUST return `false`/`None` when the `Surface_Generated`
 //!   feature is off, so the module compiles without the generated tree.
 //!
 //! ## Limits
@@ -35,5 +35,5 @@ pub mod MountainDispatch;
 
 pub mod MountainMethod;
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 mod Match;

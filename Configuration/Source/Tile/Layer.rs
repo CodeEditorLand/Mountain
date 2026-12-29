@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - `Handle` and `Dispatch` compile in both feature sets; `Handle` composes
-//!   through `TileSet::First` under `Water_Generated` and calls the manual
+//!   through `TileSet::First` under `Surface_Generated` and calls the manual
 //!   layer directly without it.
 //! - Pure decision only: the caller performs the transport side effects.
 //! - Nothing at this level: declaration file; the children own each layer.

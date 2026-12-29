@@ -5,7 +5,7 @@
 //! - `Fn()` emits one `Case` per compiled generated fact row, in table order:
 //!   every `EffectClaims::Rows` row, every `Generated::RPC::METHODS` row, every
 //!   `DISPATCH` row, every `HANDLERS` row, every `GAPS` row (all gated behind
-//!   `Water_Generated`) and every `ReactorCommands` descriptor row (gated
+//!   `Surface_Generated`) and every `ReactorCommands` descriptor row (gated
 //!   behind `ReactorCommands`).
 //! - `Iter()` is the owned iterator form of the same stream.
 //! - No surface name is written by hand here: the tables are the case source.
@@ -28,7 +28,7 @@ pub fn Fn() -> Vec<Case> {
 		Cases.push(Case::new(Method, Source::EffectClaim));
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		for Method in crate::Generated::RPC::METHODS {
 			Cases.push(Case::new(Method.Surface, Source::RPCMethod));

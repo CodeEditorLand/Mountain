@@ -51,13 +51,13 @@ fn Fn() {
 
 	assert_eq!(Written["counts"]["mapRows"].as_u64(), Some(403));
 
-	assert_eq!(Written["counts"]["generatedRows"].as_u64(), Some(402));
+	assert_eq!(Written["counts"]["generatedRows"].as_u64(), Some(403));
 
 	assert_eq!(Written["counts"]["generatedNativeRows"].as_u64(), Some(28));
 
 	assert_eq!(
 		Written["counts"]["generatedPassthroughRows"].as_u64(),
-		Some(374)
+		Some(375)
 	);
 
 	assert_eq!(Written["counts"]["generatedFiles"].as_u64(), Some(410));
@@ -105,7 +105,6 @@ use LibraryMountain::{
 };
 
 use crate::{
-	OverrideMatrix,
 	OverrideSurfaces,
 	Support::{
 		Digest::Fn as Digest,

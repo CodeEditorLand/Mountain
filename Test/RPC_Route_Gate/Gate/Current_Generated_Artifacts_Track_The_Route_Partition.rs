@@ -51,7 +51,7 @@ fn Fn() {
 
 	assert!(Summary.Gap_Missing.is_empty(), "{Summary:?}");
 
-	assert_eq!(Summary.Passthrough_Total, 374, "Passthrough rows");
+	assert_eq!(Summary.Passthrough_Total, 375, "Passthrough rows");
 
 	assert_eq!(
 		Summary.Passthrough_Unclassified, Expected,
@@ -60,7 +60,7 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Passthrough_Classified,
-		374 - Expected.len(),
+		375 - Expected.len(),
 		"classified Passthrough rows"
 	);
 

@@ -1,16 +1,16 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Handle: leaf
 
 /// Dispatches a surface through the manual tile registry, the authored
-/// override table (under `Water_Override`, selected by `TileSet::First::Fn`),
+/// override table (under `Surface_Override`, selected by `TileSet::First::Fn`),
 /// the generated registry (`Native` replay), and finally the generic `Relay`
 /// tile for a generated `Passthrough` row.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	if let Some(Result) = crate::Tile::Layer::Handle::Fn(Surface, Args) {
 		return Result;
 	}
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	if matches!(
 		crate::TileSet::First::Fn(Surface),
 		Some(crate::TileSet::Layer::Enum::Override)

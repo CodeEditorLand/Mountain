@@ -19,7 +19,7 @@
 //!      become plane `Unknown`, mechanism `EffectClaim`, namespace = `Domain`,
 //!      name = `Method`, conservative unknown contract, source
 //!      `effectClaims.json`.
-//!   4. `Generated::RPC` (`Water_Generated`): `METHODS`, `DISPATCH`, `HANDLERS`
+//!   4. `Generated::RPC` (`Surface_Generated`): `METHODS`, `DISPATCH`, `HANDLERS`
 //!      and `GAPS` rows keyed by `Surface`; plane from the row `Side`
 //!      (`ExtHost` -> `ExtHostRPC`, `MainThread` -> `RendererMain`, otherwise
 //!      `Unknown`; dispatch and gap rows derive the side from their
@@ -76,7 +76,7 @@
 //!   own provenance text is not unioned. For example an effect claim whose
 //!   method equals a `vscode.d.ts` id keeps the `VSCodeAPI` descriptor; the
 //!   routing tables that named it are still recorded in `Provenance`.
-//! - RPC facts compile only with `Water_Generated`; file descriptors only with
+//! - RPC facts compile only with `Surface_Generated`; file descriptors only with
 //!   `ReactorCommands`; domain descriptors only with `ReactorDomainCommands`.
 //!   Without them those sources contribute zero rows.
 //! - Domain descriptor signatures are synthesized metadata, not verbatim
@@ -115,7 +115,7 @@ pub mod EffectClaim;
 
 pub mod Reverse;
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub mod RPC;
 
 #[cfg(feature = "ReactorCommands")]

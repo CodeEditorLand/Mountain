@@ -61378,12 +61378,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAiEmbeddingVectorProvider",
             SchemaID: "MainThreadAiEmbeddingVectorShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiEmbeddingVectorShape/$registerAiEmbeddingVectorProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61403,12 +61403,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterAiEmbeddingVectorProvider",
             SchemaID: "MainThreadAiEmbeddingVectorShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiEmbeddingVectorShape/$unregisterAiEmbeddingVectorProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61428,12 +61428,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getAiRelatedInformation",
             SchemaID: "MainThreadAiRelatedInformationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiRelatedInformationShape/$getAiRelatedInformation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61453,12 +61453,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAiRelatedInformationProvider",
             SchemaID: "MainThreadAiRelatedInformationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiRelatedInformationShape/$registerAiRelatedInformationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61478,12 +61478,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterAiRelatedInformationProvider",
             SchemaID: "MainThreadAiRelatedInformationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiRelatedInformationShape/$unregisterAiRelatedInformationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61503,12 +61503,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleSearchResult",
             SchemaID: "MainThreadAiSettingsSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiSettingsSearchShape/$handleSearchResult",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61528,12 +61528,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAiSettingsSearchProvider",
             SchemaID: "MainThreadAiSettingsSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiSettingsSearchShape/$registerAiSettingsSearchProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61553,12 +61553,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterAiSettingsSearchProvider",
             SchemaID: "MainThreadAiSettingsSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiSettingsSearchShape/$unregisterAiSettingsSearchProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61578,12 +61578,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$ensureProvider",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$ensureProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61603,12 +61603,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getAccounts",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$getAccounts",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61628,12 +61628,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getSession",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$getSession",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61653,12 +61653,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getSessionsForDynamicAuthProvider",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$getSessionsForDynamicAuthProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61678,12 +61678,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$promptForClientRegistration",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$promptForClientRegistration",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61703,12 +61703,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$promptForResourceClientSecret",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$promptForResourceClientSecret",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61728,12 +61728,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAuthenticationProvider",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$registerAuthenticationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61753,12 +61753,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDynamicAuthenticationProvider",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$registerDynamicAuthenticationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61778,12 +61778,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeSession",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$removeSession",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61803,12 +61803,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendDidChangeDynamicProviderInfo",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$sendDidChangeDynamicProviderInfo",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61828,12 +61828,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendDidChangeSessions",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$sendDidChangeSessions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61853,12 +61853,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setSessionsForDynamicAuthProvider",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$setSessionsForDynamicAuthProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61878,12 +61878,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$showContinueNotification",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$showContinueNotification",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61903,12 +61903,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$showDeviceCodeModal",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$showDeviceCodeModal",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61928,12 +61928,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterAuthenticationProvider",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$unregisterAuthenticationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61953,12 +61953,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$waitForUriHandler",
             SchemaID: "MainThreadAuthenticationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape/$waitForUriHandler",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -61978,12 +61978,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$closeNetworkConnection",
             SchemaID: "MainThreadBrowserTunnelProxyShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowserTunnelProxyShape/$closeNetworkConnection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62003,12 +62003,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$endNetworkConnection",
             SchemaID: "MainThreadBrowserTunnelProxyShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowserTunnelProxyShape/$endNetworkConnection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62028,12 +62028,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$openNetworkConnection",
             SchemaID: "MainThreadBrowserTunnelProxyShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowserTunnelProxyShape/$openNetworkConnection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62053,12 +62053,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$readNetworkConnection",
             SchemaID: "MainThreadBrowserTunnelProxyShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowserTunnelProxyShape/$readNetworkConnection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62078,12 +62078,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$writeNetworkConnection",
             SchemaID: "MainThreadBrowserTunnelProxyShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowserTunnelProxyShape/$writeNetworkConnection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62103,12 +62103,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$closeBrowserTab",
             SchemaID: "MainThreadBrowsersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowsersShape/$closeBrowserTab",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62128,12 +62128,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$closeCDPSession",
             SchemaID: "MainThreadBrowsersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowsersShape/$closeCDPSession",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62153,12 +62153,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$openBrowserTab",
             SchemaID: "MainThreadBrowsersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowsersShape/$openBrowserTab",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62178,12 +62178,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendCDPMessage",
             SchemaID: "MainThreadBrowsersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowsersShape/$sendCDPMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62203,12 +62203,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startCDPSession",
             SchemaID: "MainThreadBrowsersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowsersShape/$startCDPSession",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62228,12 +62228,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryApplyWorkspaceEdit",
             SchemaID: "MainThreadBulkEditsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBulkEditsShape/$tryApplyWorkspaceEdit",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62253,12 +62253,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryApplyWorkspaceEditSequence",
             SchemaID: "MainThreadBulkEditsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadBulkEditsShape/$tryApplyWorkspaceEditSequence",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62278,12 +62278,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeCustomizations",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangeCustomizations",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62303,12 +62303,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangePromptFiles",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangePromptFiles",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62328,12 +62328,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$provideCustomAgents",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$provideCustomAgents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62353,12 +62353,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$provideHooks",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$provideHooks",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62378,12 +62378,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$provideInstructions",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$provideInstructions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62403,12 +62403,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$providePlugins",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$providePlugins",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62428,12 +62428,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$provideSkills",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$provideSkills",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62453,12 +62453,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$provideSlashCommands",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$provideSlashCommands",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62478,12 +62478,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAgent",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$registerAgent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62503,12 +62503,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAgentCompletionsProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$registerAgentCompletionsProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62528,12 +62528,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatParticipantDetectionProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62553,12 +62553,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatSessionCustomizationProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62578,12 +62578,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerPromptFileProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$registerPromptFileProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62603,12 +62603,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$transferActiveChatSession",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$transferActiveChatSession",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62628,12 +62628,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterAgent",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62653,12 +62653,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterAgentCompletionsProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgentCompletionsProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62678,12 +62678,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatParticipantDetectionProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatParticipantDetectionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62703,12 +62703,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatSessionCustomizationProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatSessionCustomizationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62728,12 +62728,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterPromptFileProvider",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$unregisterPromptFileProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62753,12 +62753,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateAgent",
             SchemaID: "MainThreadChatAgentsShape2",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2/$updateAgent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62778,12 +62778,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disableAutomation",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$disableAutomation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62803,12 +62803,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeDetails",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeDetails",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62828,12 +62828,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeIntegration",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeIntegration",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62853,12 +62853,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeProvider",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62878,12 +62878,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$reconcileAutomationRun",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$reconcileAutomationRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62903,12 +62903,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerProvider",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$registerProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62928,12 +62928,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$runAutomation",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$runAutomation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -62953,12 +62953,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProvider",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$unregisterProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -62975,12 +62975,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$writeAutomationState",
             SchemaID: "MainThreadChatArtifactIntegrationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$writeAutomationState",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63000,12 +63000,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$executeChatContextItemCommand",
             SchemaID: "MainThreadChatContextShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape/$executeChatContextItemCommand",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63025,12 +63025,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatExplicitContextProvider",
             SchemaID: "MainThreadChatContextShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape/$registerChatExplicitContextProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63050,12 +63050,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatResourceContextProvider",
             SchemaID: "MainThreadChatContextShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape/$registerChatResourceContextProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63075,12 +63075,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatWorkspaceContextProvider",
             SchemaID: "MainThreadChatContextShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape/$registerChatWorkspaceContextProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63100,12 +63100,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatContextProvider",
             SchemaID: "MainThreadChatContextShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape/$unregisterChatContextProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63125,12 +63125,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateWorkspaceContextItems",
             SchemaID: "MainThreadChatContextShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape/$updateWorkspaceContextItems",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63150,12 +63150,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acceptChatDebugEvent",
             SchemaID: "MainThreadChatDebugShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatDebugShape/$acceptChatDebugEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63175,12 +63175,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatDebugLogProvider",
             SchemaID: "MainThreadChatDebugShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatDebugShape/$registerChatDebugLogProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63200,12 +63200,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$subscribeToCoreDebugEvents",
             SchemaID: "MainThreadChatDebugShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatDebugShape/$subscribeToCoreDebugEvents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63225,12 +63225,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatDebugLogProvider",
             SchemaID: "MainThreadChatDebugShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatDebugShape/$unregisterChatDebugLogProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63250,12 +63250,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unsubscribeFromCoreDebugEvents",
             SchemaID: "MainThreadChatDebugShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatDebugShape/$unsubscribeFromCoreDebugEvents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63275,12 +63275,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeNotification",
             SchemaID: "MainThreadChatInputNotificationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatInputNotificationShape/$disposeNotification",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63300,12 +63300,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setNotification",
             SchemaID: "MainThreadChatInputNotificationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatInputNotificationShape/$setNotification",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63325,12 +63325,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatOutputRenderer",
             SchemaID: "MainThreadChatOutputRendererShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatOutputRendererShape/$registerChatOutputRenderer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63350,12 +63350,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatOutputRenderer",
             SchemaID: "MainThreadChatOutputRendererShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatOutputRendererShape/$unregisterChatOutputRenderer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63375,12 +63375,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateQuotas",
             SchemaID: "MainThreadChatQuotaShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatQuotaShape/$updateQuotas",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63400,12 +63400,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$addOrUpdateChatSessionItem",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$addOrUpdateChatSessionItem",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63425,12 +63425,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleAnchorResolve",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$handleAnchorResolve",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63450,12 +63450,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleProgressChunk",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$handleProgressChunk",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63475,12 +63475,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleProgressComplete",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$handleProgressComplete",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63500,12 +63500,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeChatSessionOptions",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$onDidChangeChatSessionOptions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63525,12 +63525,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeChatSessionProviderOptions",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$onDidChangeChatSessionProviderOptions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63550,12 +63550,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidCommitChatSessionItem",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$onDidCommitChatSessionItem",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63575,12 +63575,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatSessionContentProvider",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$registerChatSessionContentProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63600,12 +63600,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerChatSessionItemController",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$registerChatSessionItemController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63625,12 +63625,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatSessionContentProvider",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$unregisterChatSessionContentProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63650,12 +63650,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterChatSessionItemController",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$unregisterChatSessionItemController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63675,12 +63675,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateChatSessionInputState",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionInputState",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63700,12 +63700,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateChatSessionItemControllerCapabilities",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionItemControllerCapabilities",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63725,12 +63725,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateChatSessionItems",
             SchemaID: "MainThreadChatSessionsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionItems",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63750,12 +63750,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeEntry",
             SchemaID: "MainThreadChatStatusShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatStatusShape/$disposeEntry",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63775,12 +63775,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setEntry",
             SchemaID: "MainThreadChatStatusShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatStatusShape/$setEntry",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63800,12 +63800,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$readText",
             SchemaID: "MainThreadClipboardShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadClipboardShape/$readText",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63825,12 +63825,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$writeText",
             SchemaID: "MainThreadClipboardShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadClipboardShape/$writeText",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63850,12 +63850,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleProgress",
             SchemaID: "MainThreadCodeMapperShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCodeMapperShape/$handleProgress",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63875,12 +63875,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCodeMapperProvider",
             SchemaID: "MainThreadCodeMapperShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCodeMapperShape/$registerCodeMapperProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63900,12 +63900,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterCodeMapperProvider",
             SchemaID: "MainThreadCodeMapperShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCodeMapperShape/$unregisterCodeMapperProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63925,12 +63925,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$executeCommand",
             SchemaID: "MainThreadCommandsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommandsShape/$executeCommand",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63950,12 +63950,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$fireCommandActivationEvent",
             SchemaID: "MainThreadCommandsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommandsShape/$fireCommandActivationEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -63975,12 +63975,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getCommands",
             SchemaID: "MainThreadCommandsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommandsShape/$getCommands",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64000,12 +64000,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCommand",
             SchemaID: "MainThreadCommandsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommandsShape/$registerCommand",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64025,12 +64025,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterCommand",
             SchemaID: "MainThreadCommandsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommandsShape/$unregisterCommand",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64050,12 +64050,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createCommentThread",
             SchemaID: "MainThreadCommentThreadsViewShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentThreadsViewShape/$createCommentThread",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64075,12 +64075,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createCommentThreadsView",
             SchemaID: "MainThreadCommentThreadsViewShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentThreadsViewShape/$createCommentThreadsView",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64100,12 +64100,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeCommentThreadsView",
             SchemaID: "MainThreadCommentThreadsViewShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentThreadsViewShape/$disposeCommentThreadsView",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64125,12 +64125,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$runCommentThreadAction",
             SchemaID: "MainThreadCommentThreadsViewShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentThreadsViewShape/$runCommentThreadAction",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64150,12 +64150,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createCommentThread",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$createCommentThread",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64175,12 +64175,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$deleteCommentThread",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$deleteCommentThread",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64200,12 +64200,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$hideCommentThread",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$hideCommentThread",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64225,12 +64225,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCommentController",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$registerCommentController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64250,12 +64250,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$revealCommentThread",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$revealCommentThread",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64275,12 +64275,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterCommentController",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$unregisterCommentController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64300,12 +64300,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateCommentControllerFeatures",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$updateCommentControllerFeatures",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64325,12 +64325,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateCommentThread",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$updateCommentThread",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64350,12 +64350,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateCommentingRanges",
             SchemaID: "MainThreadCommentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape/$updateCommentingRanges",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64375,12 +64375,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeConfigurationOption",
             SchemaID: "MainThreadConfigurationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadConfigurationShape/$removeConfigurationOption",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64400,12 +64400,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateConfigurationOption",
             SchemaID: "MainThreadConfigurationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadConfigurationShape/$updateConfigurationOption",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64425,12 +64425,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$logExtensionHostMessage",
             SchemaID: "MainThreadConsoleShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64450,12 +64450,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onContentChange",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$onContentChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64475,12 +64475,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeCustomEditorOutline",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$onDidChangeCustomEditorOutline",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64500,12 +64500,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeCustomTextEditorSelection",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$onDidChangeCustomTextEditorSelection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64525,12 +64525,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidEdit",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$onDidEdit",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64550,12 +64550,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCustomEditorProvider",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$registerCustomEditorProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64575,12 +64575,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTextEditorProvider",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$registerTextEditorProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64600,12 +64600,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterEditorProvider",
             SchemaID: "MainThreadCustomEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape/$unregisterEditorProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64625,12 +64625,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acceptLinkPresentationProviderData",
             SchemaID: "MainThreadDataChannelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDataChannelsShape/$acceptLinkPresentationProviderData",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64650,12 +64650,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createLinkPresentationWatcher",
             SchemaID: "MainThreadDataChannelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDataChannelsShape/$createLinkPresentationWatcher",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64675,12 +64675,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeLinkPresentationWatcher",
             SchemaID: "MainThreadDataChannelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDataChannelsShape/$disposeLinkPresentationWatcher",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64700,12 +64700,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerLinkPresentationProvider",
             SchemaID: "MainThreadDataChannelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDataChannelsShape/$registerLinkPresentationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64725,12 +64725,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterLinkPresentationProvider",
             SchemaID: "MainThreadDataChannelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDataChannelsShape/$unregisterLinkPresentationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64750,12 +64750,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acceptDAError",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$acceptDAError",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64775,12 +64775,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acceptDAExit",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$acceptDAExit",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64800,12 +64800,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acceptDAMessage",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$acceptDAMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64825,12 +64825,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$appendDebugConsole",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$appendDebugConsole",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64850,12 +64850,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$customDebugAdapterRequest",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$customDebugAdapterRequest",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64875,12 +64875,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getDebugProtocolBreakpoint",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$getDebugProtocolBreakpoint",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64900,12 +64900,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerBreakpoints",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$registerBreakpoints",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64925,12 +64925,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDebugAdapterDescriptorFactory",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$registerDebugAdapterDescriptorFactory",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64950,12 +64950,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDebugConfigurationProvider",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$registerDebugConfigurationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -64975,12 +64975,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDebugTypes",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$registerDebugTypes",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65000,12 +65000,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDebugVisualizer",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$registerDebugVisualizer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65025,12 +65025,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDebugVisualizerTree",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$registerDebugVisualizerTree",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65050,12 +65050,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sessionCached",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$sessionCached",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65075,12 +65075,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setDebugSessionName",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$setDebugSessionName",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65100,12 +65100,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startDebugging",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$startDebugging",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65125,12 +65125,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$stopDebugging",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$stopDebugging",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65150,12 +65150,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterBreakpoints",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$unregisterBreakpoints",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65175,12 +65175,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterDebugAdapterDescriptorFactory",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugAdapterDescriptorFactory",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65200,12 +65200,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterDebugConfigurationProvider",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugConfigurationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65225,12 +65225,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterDebugVisualizer",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugVisualizer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65250,12 +65250,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterDebugVisualizerTree",
             SchemaID: "MainThreadDebugServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugVisualizerTree",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65275,12 +65275,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChange",
             SchemaID: "MainThreadDecorationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDecorationsShape/$onDidChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -65297,12 +65297,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDecorationProvider",
             SchemaID: "MainThreadDecorationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDecorationsShape/$registerDecorationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -65319,12 +65319,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterDecorationProvider",
             SchemaID: "MainThreadDecorationsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDecorationsShape/$unregisterDecorationProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -65341,12 +65341,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$showOpenDialog",
             SchemaID: "MainThreadDiaglogsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDiaglogsShape/$showOpenDialog",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65366,12 +65366,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$showSaveDialog",
             SchemaID: "MainThreadDiaglogsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDiaglogsShape/$showSaveDialog",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65391,12 +65391,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$changeMany",
             SchemaID: "MainThreadDiagnosticsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDiagnosticsShape/$changeMany",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65416,12 +65416,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$clear",
             SchemaID: "MainThreadDiagnosticsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDiagnosticsShape/$clear",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65441,12 +65441,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onVirtualDocumentChange",
             SchemaID: "MainThreadDocumentContentProvidersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentContentProvidersShape/$onVirtualDocumentChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65466,12 +65466,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTextContentProvider",
             SchemaID: "MainThreadDocumentContentProvidersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentContentProvidersShape/$registerTextContentProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -65488,12 +65488,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterTextContentProvider",
             SchemaID: "MainThreadDocumentContentProvidersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentContentProvidersShape/$unregisterTextContentProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -65510,12 +65510,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$computeDocumentDiff",
             SchemaID: "MainThreadDocumentDiffShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentDiffShape/$computeDocumentDiff",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65535,12 +65535,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryCreateDocument",
             SchemaID: "MainThreadDocumentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentsShape/$tryCreateDocument",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65560,12 +65560,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryOpenDocument",
             SchemaID: "MainThreadDocumentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentsShape/$tryOpenDocument",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65585,12 +65585,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySaveDocument",
             SchemaID: "MainThreadDocumentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentsShape/$trySaveDocument",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65610,12 +65610,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$download",
             SchemaID: "MainThreadDownloadServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadDownloadServiceShape/$download",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65635,12 +65635,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createEditorInset",
             SchemaID: "MainThreadEditorInsetsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorInsetsShape/$createEditorInset",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65660,12 +65660,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeEditorInset",
             SchemaID: "MainThreadEditorInsetsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorInsetsShape/$disposeEditorInset",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65685,12 +65685,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$postMessage",
             SchemaID: "MainThreadEditorInsetsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorInsetsShape/$postMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65710,12 +65710,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setHtml",
             SchemaID: "MainThreadEditorInsetsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorInsetsShape/$setHtml",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65735,12 +65735,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setOptions",
             SchemaID: "MainThreadEditorInsetsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorInsetsShape/$setOptions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65760,12 +65760,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$closeGroup",
             SchemaID: "MainThreadEditorTabsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorTabsShape/$closeGroup",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65785,12 +65785,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$closeTab",
             SchemaID: "MainThreadEditorTabsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorTabsShape/$closeTab",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65810,12 +65810,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$moveTab",
             SchemaID: "MainThreadEditorTabsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorTabsShape/$moveTab",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65835,12 +65835,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$computeEmbeddings",
             SchemaID: "MainThreadEmbeddingsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEmbeddingsShape/$computeEmbeddings",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65860,12 +65860,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerEmbeddingProvider",
             SchemaID: "MainThreadEmbeddingsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEmbeddingsShape/$registerEmbeddingProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65885,12 +65885,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterEmbeddingProvider",
             SchemaID: "MainThreadEmbeddingsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadEmbeddingsShape/$unregisterEmbeddingProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65910,12 +65910,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onUnexpectedError",
             SchemaID: "MainThreadErrorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadErrorsShape/$onUnexpectedError",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65935,12 +65935,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acquireExtensionLock",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$acquireExtensionLock",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65960,12 +65960,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$activateExtension",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$activateExtension",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -65985,12 +65985,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$asBrowserUri",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66010,12 +66010,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getExtension",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$getExtension",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66035,12 +66035,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidActivateExtension",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$onDidActivateExtension",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66060,12 +66060,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onExtensionActivationError",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$onExtensionActivationError",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66085,12 +66085,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onExtensionRuntimeError",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$onExtensionRuntimeError",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66110,12 +66110,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onWillActivateExtension",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$onWillActivateExtension",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66135,12 +66135,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$releaseExtensionLock",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$releaseExtensionLock",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66160,12 +66160,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setPerformanceMarks",
             SchemaID: "MainThreadExtensionServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape/$setPerformanceMarks",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66185,12 +66185,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unwatch",
             SchemaID: "MainThreadFileSystemEventServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemEventServiceShape/$unwatch",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66210,12 +66210,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$watch",
             SchemaID: "MainThreadFileSystemEventServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemEventServiceShape/$watch",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66235,12 +66235,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$copy",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$copy",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66260,12 +66260,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$delete",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$delete",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66285,12 +66285,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$ensureActivation",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$ensureActivation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66310,12 +66310,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$mkdir",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$mkdir",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -66332,12 +66332,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onFileSystemChange",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$onFileSystemChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66357,12 +66357,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$readFile",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$readFile",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66382,12 +66382,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$readdir",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$readdir",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -66404,12 +66404,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerFileSystemProvider",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$registerFileSystemProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -66426,12 +66426,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$rename",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$rename",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66451,12 +66451,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$stat",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$stat",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66476,12 +66476,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProvider",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$unregisterProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -66498,12 +66498,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$writeFile",
             SchemaID: "MainThreadFileSystemShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape/$writeFile",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66523,12 +66523,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createGist",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$createGist",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66548,12 +66548,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createGitHubPullRequest",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$createGitHubPullRequest",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66573,12 +66573,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createGitHubRepository",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$createGitHubRepository",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66598,12 +66598,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$forkGitHubRepository",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$forkGitHubRepository",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66623,12 +66623,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getAnonymousClient",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getAnonymousClient",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66648,12 +66648,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getClient",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getClient",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66673,12 +66673,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getGist",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getGist",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66698,12 +66698,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getGitHubCommitAuthor",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getGitHubCommitAuthor",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66723,12 +66723,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getGitHubRepository",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getGitHubRepository",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66748,12 +66748,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getGitHubRepositoryViewerInfo",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getGitHubRepositoryViewerInfo",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66773,12 +66773,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getGitHubUser",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$getGitHubUser",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66798,12 +66798,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$listGitHubAssignableUsers",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$listGitHubAssignableUsers",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66823,12 +66823,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$listGitHubBranches",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$listGitHubBranches",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66848,12 +66848,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$listGitHubPullRequests",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$listGitHubPullRequests",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66873,12 +66873,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$listGitHubRepositories",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$listGitHubRepositories",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66898,12 +66898,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$listGitHubRulesetConnection",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$listGitHubRulesetConnection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66923,12 +66923,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$releaseClient",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$releaseClient",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66948,12 +66948,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$searchGitHubRepositories",
             SchemaID: "MainThreadGitHubShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape/$searchGitHubRepositories",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66973,12 +66973,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerResourceLabelFormatter",
             SchemaID: "MainThreadLabelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLabelServiceShape/$registerResourceLabelFormatter",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -66998,12 +66998,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterResourceLabelFormatter",
             SchemaID: "MainThreadLabelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLabelServiceShape/$unregisterResourceLabelFormatter",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67023,12 +67023,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitCodeLensEvent",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitCodeLensEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67048,12 +67048,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitDocumentRangeSemanticTokensEvent",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitDocumentRangeSemanticTokensEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67073,12 +67073,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitDocumentSemanticTokensEvent",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitDocumentSemanticTokensEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67098,12 +67098,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitFoldingRangeEvent",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitFoldingRangeEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67123,12 +67123,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitInlayHintsEvent",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlayHintsEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67148,12 +67148,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitInlineCompletionModelInfoChange",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineCompletionModelInfoChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67173,12 +67173,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitInlineCompletionProviderOptionsChange",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineCompletionProviderOptionsChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67198,12 +67198,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitInlineCompletionsChange",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineCompletionsChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67223,12 +67223,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitInlineValuesEvent",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineValuesEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67248,12 +67248,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCallHierarchyProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCallHierarchyProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67273,12 +67273,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCodeActionSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCodeActionSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67298,12 +67298,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCodeLensSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCodeLensSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67323,12 +67323,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCompletionsProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCompletionsProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67348,12 +67348,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDeclarationSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDeclarationSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67373,12 +67373,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDefinitionSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDefinitionSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67398,12 +67398,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentColorProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentColorProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67423,12 +67423,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentFormattingSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentFormattingSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67448,12 +67448,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentHighlightProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentHighlightProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67473,12 +67473,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentLinkProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentLinkProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67498,12 +67498,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentOnDropEditProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentOnDropEditProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67523,12 +67523,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentRangeSemanticTokensProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentRangeSemanticTokensProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67548,12 +67548,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentSemanticTokensProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentSemanticTokensProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67573,12 +67573,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerDocumentSymbolProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentSymbolProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67598,12 +67598,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerEvaluatableExpressionProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerEvaluatableExpressionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67623,12 +67623,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerFoldingRangeProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerFoldingRangeProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67648,12 +67648,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerHoverProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerHoverProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67673,12 +67673,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerImplementationSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerImplementationSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67698,12 +67698,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerInlayHintsProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerInlayHintsProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67723,12 +67723,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerInlineCompletionsSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerInlineCompletionsSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67748,12 +67748,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerInlineValuesProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerInlineValuesProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67773,12 +67773,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerLinkedEditingRangeProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerLinkedEditingRangeProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67798,12 +67798,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerMultiDocumentHighlightProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerMultiDocumentHighlightProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67823,12 +67823,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerNavigateTypeSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerNavigateTypeSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67848,12 +67848,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerNewSymbolNamesProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerNewSymbolNamesProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67873,12 +67873,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerOnTypeFormattingSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerOnTypeFormattingSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67898,12 +67898,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerPasteEditProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerPasteEditProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67923,12 +67923,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerRangeFormattingSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerRangeFormattingSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67948,12 +67948,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerReferenceSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerReferenceSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67973,12 +67973,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerRenameSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerRenameSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -67998,12 +67998,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerSelectionRangeProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerSelectionRangeProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68023,12 +68023,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerSignatureHelpProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerSignatureHelpProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68048,12 +68048,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerStructuralDiffProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerStructuralDiffProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68073,12 +68073,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTypeDefinitionSupport",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerTypeDefinitionSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68098,12 +68098,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTypeHierarchyProvider",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$registerTypeHierarchyProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68123,12 +68123,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$resolveDocumentOnDropFileData",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$resolveDocumentOnDropFileData",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68148,12 +68148,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$resolvePasteFileData",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$resolvePasteFileData",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68173,12 +68173,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setLanguageConfiguration",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$setLanguageConfiguration",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68198,12 +68198,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregister",
             SchemaID: "MainThreadLanguageFeaturesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape/$unregister",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68223,12 +68223,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$acceptToolProgress",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$acceptToolProgress",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68248,12 +68248,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$countTokensForInvocation",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$countTokensForInvocation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68273,12 +68273,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getTools",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68298,12 +68298,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$invokeTool",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$invokeTool",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68323,12 +68323,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTool",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$registerTool",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68348,12 +68348,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerToolWithDefinition",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$registerToolWithDefinition",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68373,12 +68373,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterTool",
             SchemaID: "MainThreadLanguageModelToolsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape/$unregisterTool",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68398,12 +68398,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$cancelLanguageModelChatRequest",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$cancelLanguageModelChatRequest",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68423,12 +68423,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$countTokens",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$countTokens",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68448,12 +68448,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$fileIsIgnored",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$fileIsIgnored",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68473,12 +68473,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onLMProviderChange",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$onLMProviderChange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68498,12 +68498,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerFileIgnoreProvider",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$registerFileIgnoreProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68523,12 +68523,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerLanguageModelProvider",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$registerLanguageModelProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68548,12 +68548,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$reportResponseDone",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$reportResponseDone",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68573,12 +68573,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$reportResponsePart",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$reportResponsePart",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68598,12 +68598,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$selectChatModels",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$selectChatModels",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68623,12 +68623,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryStartChatRequest",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$tryStartChatRequest",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68648,12 +68648,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterFileIgnoreProvider",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$unregisterFileIgnoreProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68673,12 +68673,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProvider",
             SchemaID: "MainThreadLanguageModelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape/$unregisterProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -68695,12 +68695,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$changeLanguage",
             SchemaID: "MainThreadLanguagesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguagesShape/$changeLanguage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68720,12 +68720,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$computeFullSyntaxHighlighting",
             SchemaID: "MainThreadLanguagesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguagesShape/$computeFullSyntaxHighlighting",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -68742,12 +68742,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeLanguageStatus",
             SchemaID: "MainThreadLanguagesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguagesShape/$removeLanguageStatus",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68767,12 +68767,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setLanguageStatus",
             SchemaID: "MainThreadLanguagesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguagesShape/$setLanguageStatus",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68792,12 +68792,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tokensAtPosition",
             SchemaID: "MainThreadLanguagesShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguagesShape/$tokensAtPosition",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -68814,12 +68814,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$fetchBuiltInBundleUri",
             SchemaID: "MainThreadLocalizationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLocalizationShape/$fetchBuiltInBundleUri",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68839,12 +68839,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$fetchBundleContents",
             SchemaID: "MainThreadLocalizationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLocalizationShape/$fetchBundleContents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68864,12 +68864,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createLogger",
             SchemaID: "MainThreadLoggerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape/$createLogger",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68889,12 +68889,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$deregisterLogger",
             SchemaID: "MainThreadLoggerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape/$deregisterLogger",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68914,12 +68914,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$flush",
             SchemaID: "MainThreadLoggerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape/$flush",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68939,12 +68939,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$log",
             SchemaID: "MainThreadLoggerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape/$log",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68964,12 +68964,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerLogger",
             SchemaID: "MainThreadLoggerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape/$registerLogger",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -68989,12 +68989,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setVisibility",
             SchemaID: "MainThreadLoggerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape/$setVisibility",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69014,12 +69014,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidManagedSocketClose",
             SchemaID: "MainThreadManagedSocketsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketClose",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69039,12 +69039,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidManagedSocketEnd",
             SchemaID: "MainThreadManagedSocketsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketEnd",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69064,12 +69064,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidManagedSocketHaveData",
             SchemaID: "MainThreadManagedSocketsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketHaveData",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69089,12 +69089,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerSocketFactory",
             SchemaID: "MainThreadManagedSocketsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadManagedSocketsShape/$registerSocketFactory",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69114,12 +69114,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterSocketFactory",
             SchemaID: "MainThreadManagedSocketsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadManagedSocketsShape/$unregisterSocketFactory",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69139,12 +69139,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$checkMcpServerAllowed",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$checkMcpServerAllowed",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69164,12 +69164,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$deleteMcpCollection",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$deleteMcpCollection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69189,12 +69189,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getTokenForProviderId",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$getTokenForProviderId",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69214,12 +69214,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getTokenFromServerMetadata",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$getTokenFromServerMetadata",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69239,12 +69239,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$logMcpAuthSetup",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$logMcpAuthSetup",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69264,12 +69264,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeState",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$onDidChangeState",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69289,12 +69289,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidPublishLog",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$onDidPublishLog",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69314,12 +69314,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidReceiveMessage",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$onDidReceiveMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69339,12 +69339,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$upsertMcpCollection",
             SchemaID: "MainThreadMcpShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape/$upsertMcpCollection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69364,12 +69364,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$showMessage",
             SchemaID: "MainThreadMessageServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadMessageServiceShape/$showMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69389,12 +69389,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryCreateNotebook",
             SchemaID: "MainThreadNotebookDocumentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookDocumentsShape/$tryCreateNotebook",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69414,12 +69414,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryOpenNotebook",
             SchemaID: "MainThreadNotebookDocumentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookDocumentsShape/$tryOpenNotebook",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69439,12 +69439,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySaveNotebook",
             SchemaID: "MainThreadNotebookDocumentsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookDocumentsShape/$trySaveNotebook",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69464,12 +69464,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryRevealRange",
             SchemaID: "MainThreadNotebookEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookEditorsShape/$tryRevealRange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69489,12 +69489,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySetSelections",
             SchemaID: "MainThreadNotebookEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookEditorsShape/$trySetSelections",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69514,12 +69514,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryShowNotebookDocument",
             SchemaID: "MainThreadNotebookEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookEditorsShape/$tryShowNotebookDocument",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69539,12 +69539,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$addKernel",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$addKernel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69564,12 +69564,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$addKernelDetectionTask",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$addKernelDetectionTask",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69589,12 +69589,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$addKernelSourceActionProvider",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$addKernelSourceActionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69614,12 +69614,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$beginNotebookExecution",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$beginNotebookExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69639,12 +69639,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$completeExecution",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$completeExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69664,12 +69664,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$completeNotebookExecution",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$completeNotebookExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69689,12 +69689,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createExecution",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$createExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69714,12 +69714,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createNotebookExecution",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$createNotebookExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69739,12 +69739,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitNotebookKernelSourceActionsChangeEvent",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$emitNotebookKernelSourceActionsChangeEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69764,12 +69764,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$postMessage",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$postMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69789,12 +69789,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$receiveVariable",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$receiveVariable",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69814,12 +69814,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeKernel",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69839,12 +69839,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeKernelDetectionTask",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernelDetectionTask",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69864,12 +69864,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeKernelSourceActionProvider",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernelSourceActionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69889,12 +69889,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateExecution",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$updateExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69914,12 +69914,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateKernel",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$updateKernel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69939,12 +69939,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateNotebookPriority",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$updateNotebookPriority",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69964,12 +69964,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$variablesUpdated",
             SchemaID: "MainThreadNotebookKernelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape/$variablesUpdated",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -69989,12 +69989,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$postMessage",
             SchemaID: "MainThreadNotebookRenderersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookRenderersShape/$postMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70014,12 +70014,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitCellStatusBarEvent",
             SchemaID: "MainThreadNotebookShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookShape/$emitCellStatusBarEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70039,12 +70039,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerNotebookCellStatusBarItemProvider",
             SchemaID: "MainThreadNotebookShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookShape/$registerNotebookCellStatusBarItemProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70064,12 +70064,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerNotebookSerializer",
             SchemaID: "MainThreadNotebookShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookShape/$registerNotebookSerializer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70089,12 +70089,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterNotebookCellStatusBarItemProvider",
             SchemaID: "MainThreadNotebookShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookShape/$unregisterNotebookCellStatusBarItemProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70114,12 +70114,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterNotebookSerializer",
             SchemaID: "MainThreadNotebookShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookShape/$unregisterNotebookSerializer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70139,12 +70139,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$close",
             SchemaID: "MainThreadOutputServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadOutputServiceShape/$close",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -70161,12 +70161,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$dispose",
             SchemaID: "MainThreadOutputServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadOutputServiceShape/$dispose",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70186,12 +70186,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$register",
             SchemaID: "MainThreadOutputServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadOutputServiceShape/$register",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70211,12 +70211,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$reveal",
             SchemaID: "MainThreadOutputServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadOutputServiceShape/$reveal",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70236,12 +70236,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$update",
             SchemaID: "MainThreadOutputServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadOutputServiceShape/$update",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70261,12 +70261,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getCurrentThermalState",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$getCurrentThermalState",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70286,12 +70286,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getSystemIdleState",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$getSystemIdleState",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70311,12 +70311,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getSystemIdleTime",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$getSystemIdleTime",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70336,12 +70336,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$isOnBatteryPower",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$isOnBatteryPower",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70361,12 +70361,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$isPowerSaveBlockerStarted",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$isPowerSaveBlockerStarted",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70386,12 +70386,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startPowerSaveBlocker",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$startPowerSaveBlocker",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70411,12 +70411,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$stopPowerSaveBlocker",
             SchemaID: "MainThreadPowerShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape/$stopPowerSaveBlocker",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70436,12 +70436,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerProfileContentHandler",
             SchemaID: "MainThreadProfileContentHandlersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadProfileContentHandlersShape/$registerProfileContentHandler",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70461,12 +70461,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProfileContentHandler",
             SchemaID: "MainThreadProfileContentHandlersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadProfileContentHandlersShape/$unregisterProfileContentHandler",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70486,12 +70486,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$progressEnd",
             SchemaID: "MainThreadProgressShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadProgressShape/$progressEnd",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70511,12 +70511,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$progressReport",
             SchemaID: "MainThreadProgressShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadProgressShape/$progressReport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70536,12 +70536,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startProgress",
             SchemaID: "MainThreadProgressShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadProgressShape/$startProgress",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70561,12 +70561,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createSourceControlDiffInformation",
             SchemaID: "MainThreadQuickDiffShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickDiffShape/$createSourceControlDiffInformation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70586,12 +70586,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeSourceControlDiffInformation",
             SchemaID: "MainThreadQuickDiffShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickDiffShape/$disposeSourceControlDiffInformation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70611,12 +70611,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerQuickDiffProvider",
             SchemaID: "MainThreadQuickDiffShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickDiffShape/$registerQuickDiffProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70636,12 +70636,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterQuickDiffProvider",
             SchemaID: "MainThreadQuickDiffShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickDiffShape/$unregisterQuickDiffProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70661,12 +70661,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createOrUpdate",
             SchemaID: "MainThreadQuickOpenShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape/$createOrUpdate",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70686,12 +70686,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$dispose",
             SchemaID: "MainThreadQuickOpenShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape/$dispose",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70711,12 +70711,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$input",
             SchemaID: "MainThreadQuickOpenShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape/$input",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70736,12 +70736,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setError",
             SchemaID: "MainThreadQuickOpenShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape/$setError",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70761,12 +70761,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setItems",
             SchemaID: "MainThreadQuickOpenShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape/$setItems",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70786,12 +70786,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$show",
             SchemaID: "MainThreadQuickOpenShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape/$show",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70811,12 +70811,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerRemoteAgentHost",
             SchemaID: "MainThreadRemoteAgentHostsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadRemoteAgentHostsShape/$registerRemoteAgentHost",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70836,12 +70836,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterRemoteAgentHost",
             SchemaID: "MainThreadRemoteAgentHostsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadRemoteAgentHostsShape/$unregisterRemoteAgentHost",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70861,12 +70861,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeArtifacts",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$onDidChangeArtifacts",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70886,12 +70886,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeHistoryProviderCurrentHistoryItemRefs",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$onDidChangeHistoryProviderCurrentHistoryItemRefs",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70911,12 +70911,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onDidChangeHistoryProviderHistoryItemRefs",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$onDidChangeHistoryProviderHistoryItemRefs",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70936,12 +70936,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerGroups",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$registerGroups",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70961,12 +70961,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerSourceControl",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$registerSourceControl",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -70986,12 +70986,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setInputBoxEnablement",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$setInputBoxEnablement",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71011,12 +71011,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setInputBoxPlaceholder",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$setInputBoxPlaceholder",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71036,12 +71036,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setInputBoxValue",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$setInputBoxValue",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71061,12 +71061,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setInputBoxVisibility",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$setInputBoxVisibility",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71086,12 +71086,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setValidationProviderIsEnabled",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$setValidationProviderIsEnabled",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71111,12 +71111,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$showValidationMessage",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$showValidationMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71136,12 +71136,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$spliceResourceStates",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$spliceResourceStates",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71161,12 +71161,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterGroup",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$unregisterGroup",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71186,12 +71186,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterSourceControl",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$unregisterSourceControl",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71211,12 +71211,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateGroup",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$updateGroup",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71236,12 +71236,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateGroupLabel",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$updateGroupLabel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71261,12 +71261,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateSourceControl",
             SchemaID: "MainThreadSCMShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape/$updateSourceControl",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71286,12 +71286,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleFileMatch",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$handleFileMatch",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71311,12 +71311,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleKeywordResult",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$handleKeywordResult",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71336,12 +71336,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleTelemetry",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$handleTelemetry",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71361,12 +71361,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$handleTextMatch",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$handleTextMatch",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71386,12 +71386,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerAITextSearchProvider",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$registerAITextSearchProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71411,12 +71411,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerFileSearchProvider",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$registerFileSearchProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71436,12 +71436,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTextSearchProvider",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$registerTextSearchProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71461,12 +71461,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProvider",
             SchemaID: "MainThreadSearchShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape/$unregisterProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -71483,12 +71483,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$deletePassword",
             SchemaID: "MainThreadSecretStateShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSecretStateShape/$deletePassword",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71508,12 +71508,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getKeys",
             SchemaID: "MainThreadSecretStateShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSecretStateShape/$getKeys",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71533,12 +71533,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getPassword",
             SchemaID: "MainThreadSecretStateShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSecretStateShape/$getPassword",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71558,12 +71558,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setPassword",
             SchemaID: "MainThreadSecretStateShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSecretStateShape/$setPassword",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71583,12 +71583,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerShareProvider",
             SchemaID: "MainThreadShareShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadShareShape/$registerShareProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71608,12 +71608,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterShareProvider",
             SchemaID: "MainThreadShareShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadShareShape/$unregisterShareProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71633,12 +71633,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitKeywordRecognitionEvent",
             SchemaID: "MainThreadSpeechShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape/$emitKeywordRecognitionEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71658,12 +71658,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitSpeechToTextEvent",
             SchemaID: "MainThreadSpeechShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape/$emitSpeechToTextEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71683,12 +71683,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitTextToSpeechEvent",
             SchemaID: "MainThreadSpeechShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape/$emitTextToSpeechEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71708,12 +71708,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerProvider",
             SchemaID: "MainThreadSpeechShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape/$registerProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71733,12 +71733,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerVoiceLiveSessionProvider",
             SchemaID: "MainThreadSpeechShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape/$registerVoiceLiveSessionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71758,12 +71758,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProvider",
             SchemaID: "MainThreadSpeechShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape/$unregisterProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -71780,12 +71780,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeEntry",
             SchemaID: "MainThreadStatusBarShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadStatusBarShape/$disposeEntry",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71805,12 +71805,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setEntry",
             SchemaID: "MainThreadStatusBarShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadStatusBarShape/$setEntry",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71830,12 +71830,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$initializeExtensionStorage",
             SchemaID: "MainThreadStorageShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadStorageShape/$initializeExtensionStorage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71855,12 +71855,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerExtensionStorageKeysToSync",
             SchemaID: "MainThreadStorageShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadStorageShape/$registerExtensionStorageKeysToSync",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71880,12 +71880,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setValue",
             SchemaID: "MainThreadStorageShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadStorageShape/$setValue",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71905,12 +71905,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createTaskId",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$createTaskId",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71930,12 +71930,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$customExecutionComplete",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$customExecutionComplete",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71955,12 +71955,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$executeTask",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$executeTask",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -71980,12 +71980,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$fetchTasks",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$fetchTasks",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72005,12 +72005,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getTaskExecution",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$getTaskExecution",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72030,12 +72030,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerSupportedExecutions",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$registerSupportedExecutions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72055,12 +72055,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTaskProvider",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$registerTaskProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -72077,12 +72077,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTaskSystem",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$registerTaskSystem",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72102,12 +72102,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$terminateTask",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$terminateTask",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72127,12 +72127,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterTaskProvider",
             SchemaID: "MainThreadTaskShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape/$unregisterTaskProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -72149,12 +72149,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$publicLog",
             SchemaID: "MainThreadTelemetryShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTelemetryShape/$publicLog",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72174,12 +72174,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$publicLog2",
             SchemaID: "MainThreadTelemetryShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTelemetryShape/$publicLog2",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72199,12 +72199,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createTerminal",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$createTerminal",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72224,12 +72224,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$dispose",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$dispose",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72249,12 +72249,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$hide",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$hide",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72274,12 +72274,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCompletionProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$registerCompletionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72299,12 +72299,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerProcessSupport",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$registerProcessSupport",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72324,12 +72324,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerProfileProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$registerProfileProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72349,12 +72349,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerQuickFixProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$registerQuickFixProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72374,12 +72374,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendProcessData",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessData",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72399,12 +72399,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendProcessExit",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessExit",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72424,12 +72424,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendProcessProperty",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessProperty",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72449,12 +72449,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendProcessReady",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessReady",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72474,12 +72474,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$sendText",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$sendText",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72499,12 +72499,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setEnvironmentVariableCollection",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$setEnvironmentVariableCollection",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72524,12 +72524,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$show",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$show",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72549,12 +72549,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startLinkProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$startLinkProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72574,12 +72574,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startSendingCommandEvents",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$startSendingCommandEvents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72599,12 +72599,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startSendingDataEvents",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$startSendingDataEvents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72624,12 +72624,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$stopLinkProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$stopLinkProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72649,12 +72649,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$stopSendingCommandEvents",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$stopSendingCommandEvents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72674,12 +72674,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$stopSendingDataEvents",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$stopSendingDataEvents",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72699,12 +72699,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterCompletionProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$unregisterCompletionProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72724,12 +72724,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterProfileProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$unregisterProfileProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72749,12 +72749,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterQuickFixProvider",
             SchemaID: "MainThreadTerminalServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape/$unregisterQuickFixProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72774,12 +72774,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$executeCommand",
             SchemaID: "MainThreadTerminalShellIntegrationShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalShellIntegrationShape/$executeCommand",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72799,12 +72799,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$addTestsToRun",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$addTestsToRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72824,12 +72824,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$appendCoverage",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$appendCoverage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72849,12 +72849,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$appendOutputToRun",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$appendOutputToRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72874,12 +72874,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$appendTestMessagesInRun",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$appendTestMessagesInRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72899,12 +72899,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$applyTestRunUpdates",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$applyTestRunUpdates",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72924,12 +72924,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$finishedExtensionTestRun",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$finishedExtensionTestRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72949,12 +72949,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$finishedTestRunTask",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$finishedTestRunTask",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72974,12 +72974,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getCoverageDetails",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$getCoverageDetails",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -72999,12 +72999,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$markTestRetired",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$markTestRetired",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73024,12 +73024,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$publishDiff",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$publishDiff",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73049,12 +73049,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$publishTestRunProfile",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$publishTestRunProfile",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73074,12 +73074,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTestController",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$registerTestController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73099,12 +73099,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeTestProfile",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$removeTestProfile",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73124,12 +73124,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$runTests",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$runTests",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73149,12 +73149,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startedExtensionTestRun",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$startedExtensionTestRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73174,12 +73174,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startedTestRunTask",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$startedTestRunTask",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73199,12 +73199,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$subscribeToDiffs",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$subscribeToDiffs",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73224,12 +73224,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterTestController",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$unregisterTestController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73249,12 +73249,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unsubscribeFromDiffs",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$unsubscribeFromDiffs",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73274,12 +73274,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateController",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$updateController",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73299,12 +73299,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateTestRunConfig",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$updateTestRunConfig",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73324,12 +73324,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateTestStateInRun",
             SchemaID: "MainThreadTestingShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape/$updateTestStateInRun",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73349,12 +73349,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getDiffInformation",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$getDiffInformation",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73374,12 +73374,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTextEditorDecorationType",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$registerTextEditorDecorationType",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73399,12 +73399,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$removeTextEditorDecorationType",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$removeTextEditorDecorationType",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73424,12 +73424,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryApplyEdits",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$tryApplyEdits",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73449,12 +73449,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryHideEditor",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$tryHideEditor",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73474,12 +73474,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryInsertSnippet",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$tryInsertSnippet",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73499,12 +73499,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryRevealRange",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$tryRevealRange",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73524,12 +73524,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySetDecorations",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$trySetDecorations",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73549,12 +73549,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySetDecorationsFast",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$trySetDecorationsFast",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73574,12 +73574,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySetOptions",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$trySetOptions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73599,12 +73599,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$trySetSelections",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$trySetSelections",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73624,12 +73624,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryShowEditor",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$tryShowEditor",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73649,12 +73649,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$tryShowTextDocument",
             SchemaID: "MainThreadTextEditorsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape/$tryShowTextDocument",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -73671,12 +73671,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitTimelineChangeEvent",
             SchemaID: "MainThreadTimelineShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape/$emitTimelineChangeEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73696,12 +73696,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$emitWorkspaceTimelineChangeEvent",
             SchemaID: "MainThreadTimelineShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape/$emitWorkspaceTimelineChangeEvent",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73721,12 +73721,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTimelineProvider",
             SchemaID: "MainThreadTimelineShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape/$registerTimelineProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73746,12 +73746,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerWorkspaceTimelineProvider",
             SchemaID: "MainThreadTimelineShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape/$registerWorkspaceTimelineProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73771,12 +73771,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterTimelineProvider",
             SchemaID: "MainThreadTimelineShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape/$unregisterTimelineProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73796,12 +73796,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterWorkspaceTimelineProvider",
             SchemaID: "MainThreadTimelineShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape/$unregisterWorkspaceTimelineProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73821,12 +73821,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeTree",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$disposeTree",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73846,12 +73846,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$logResolveTreeNodeFailure",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$logResolveTreeNodeFailure",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73871,12 +73871,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$refresh",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$refresh",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73896,12 +73896,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerTreeViewDataProvider",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$registerTreeViewDataProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -73918,12 +73918,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$resolveDropFileData",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$resolveDropFileData",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73943,12 +73943,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$reveal",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$reveal",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73968,12 +73968,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setBadge",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$setBadge",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -73993,12 +73993,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setMessage",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$setMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74018,12 +74018,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setTitle",
             SchemaID: "MainThreadTreeViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape/$setTitle",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74043,12 +74043,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$closeTunnel",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$closeTunnel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74068,12 +74068,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getTunnels",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$getTunnels",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74093,12 +74093,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$hasTunnelProvider",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$hasTunnelProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74118,12 +74118,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$onFoundNewCandidates",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$onFoundNewCandidates",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74143,12 +74143,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$openTunnel",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$openTunnel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74168,12 +74168,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerPortsAttributesProvider",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$registerPortsAttributesProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74193,12 +74193,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setCandidateFilter",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$setCandidateFilter",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74218,12 +74218,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setCandidatePortSource",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$setCandidatePortSource",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74243,12 +74243,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setRemoteTunnelService",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$setRemoteTunnelService",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74268,12 +74268,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setTunnelProvider",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$setTunnelProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74293,12 +74293,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterPortsAttributesProvider",
             SchemaID: "MainThreadTunnelServiceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape/$unregisterPortsAttributesProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74318,12 +74318,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerUriOpener",
             SchemaID: "MainThreadUriOpenersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadUriOpenersShape/$registerUriOpener",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74343,12 +74343,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterUriOpener",
             SchemaID: "MainThreadUriOpenersShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadUriOpenersShape/$unregisterUriOpener",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74368,12 +74368,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createAppUri",
             SchemaID: "MainThreadUrlsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadUrlsShape/$createAppUri",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74393,12 +74393,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerUriHandler",
             SchemaID: "MainThreadUrlsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadUrlsShape/$registerUriHandler",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -74415,12 +74415,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterUriHandler",
             SchemaID: "MainThreadUrlsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadUrlsShape/$unregisterUriHandler",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -74437,12 +74437,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$createWebviewPanel",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$createWebviewPanel",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74462,12 +74462,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$disposeWebview",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$disposeWebview",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74487,12 +74487,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerSerializer",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$registerSerializer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74512,12 +74512,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$reveal",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$reveal",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74537,12 +74537,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setIconPath",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$setIconPath",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74562,12 +74562,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setTitle",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$setTitle",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74587,12 +74587,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterSerializer",
             SchemaID: "MainThreadWebviewPanelsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape/$unregisterSerializer",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74612,12 +74612,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerWebviewViewProvider",
             SchemaID: "MainThreadWebviewViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape/$registerWebviewViewProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74637,12 +74637,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setWebviewViewBadge",
             SchemaID: "MainThreadWebviewViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape/$setWebviewViewBadge",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74662,12 +74662,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setWebviewViewDescription",
             SchemaID: "MainThreadWebviewViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape/$setWebviewViewDescription",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74687,12 +74687,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setWebviewViewTitle",
             SchemaID: "MainThreadWebviewViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape/$setWebviewViewTitle",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74712,12 +74712,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$show",
             SchemaID: "MainThreadWebviewViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape/$show",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74737,12 +74737,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterWebviewViewProvider",
             SchemaID: "MainThreadWebviewViewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape/$unregisterWebviewViewProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74762,12 +74762,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$postMessage",
             SchemaID: "MainThreadWebviewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewsShape/$postMessage",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74787,12 +74787,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setHtml",
             SchemaID: "MainThreadWebviewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewsShape/$setHtml",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74812,12 +74812,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$setOptions",
             SchemaID: "MainThreadWebviewsShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewsShape/$setOptions",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74837,12 +74837,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$asExternalUri",
             SchemaID: "MainThreadWindowShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWindowShape/$asExternalUri",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74862,12 +74862,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getInitialState",
             SchemaID: "MainThreadWindowShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWindowShape/$getInitialState",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74887,12 +74887,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$openUri",
             SchemaID: "MainThreadWindowShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWindowShape/$openUri",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74912,12 +74912,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$checkExists",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$checkExists",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74937,12 +74937,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$getWorkspaceFolderLocations",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$getWorkspaceFolderLocations",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74962,12 +74962,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$isResourceTrusted",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$isResourceTrusted",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -74987,12 +74987,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$loadCertificates",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$loadCertificates",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75012,12 +75012,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$lookupAuthorization",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$lookupAuthorization",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75037,12 +75037,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$lookupKerberosAuthorization",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$lookupKerberosAuthorization",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75062,12 +75062,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerCanonicalUriProvider",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$registerCanonicalUriProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75087,12 +75087,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$registerEditSessionIdentityProvider",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$registerEditSessionIdentityProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75112,12 +75112,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$requestResourceTrust",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$requestResourceTrust",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75137,12 +75137,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$requestWorkspaceTrust",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$requestWorkspaceTrust",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75162,12 +75162,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$resolveDecoding",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$resolveDecoding",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75187,12 +75187,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$resolveEncoding",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$resolveEncoding",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75212,12 +75212,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$resolveProxy",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$resolveProxy",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75237,12 +75237,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$save",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$save",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75262,12 +75262,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$saveAll",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$saveAll",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75287,12 +75287,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startFileSearch",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$startFileSearch",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -75309,12 +75309,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$startTextSearch",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$startTextSearch",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: None,
@@ -75331,12 +75331,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterCanonicalUriProvider",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$unregisterCanonicalUriProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75356,12 +75356,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$unregisterEditSessionIdentityProvider",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$unregisterEditSessionIdentityProvider",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75381,12 +75381,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$updateWorkspaceFolders",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$updateWorkspaceFolders",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -75406,12 +75406,12 @@ pub const RAW_ENTRIES: &[CompactEntry] = &[
         Shape: Some(CompactShape {
             Name: "$validateDetectedEncoding",
             SchemaID: "MainThreadWorkspaceShape",
-            Source: ShapeSource::Water,
+            Source: ShapeSource::Protocol,
         }),
         Proxy: None,
         Handler: CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape/$validateDetectedEncoding",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Dispatch",
         },
         EffectClaim: Some(CompactEffectClaim {
@@ -77581,7 +77581,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostAiEmbeddingVectorShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77595,7 +77595,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostAiRelatedInformationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77609,7 +77609,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostAiSettingsSearchShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77634,7 +77634,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostAuthenticationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77648,7 +77648,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostBrowserTunnelProxyShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77669,7 +77669,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostBrowsersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77699,7 +77699,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostChatArtifactIntegrationsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77720,7 +77720,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostChatContextShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77741,7 +77741,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostChatDebugShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77755,7 +77755,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostChatOutputRendererShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77782,7 +77782,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostChatSessionsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77796,7 +77796,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostCodeMapperShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77810,7 +77810,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostCommandsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77824,7 +77824,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostCommentThreadsViewShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77846,7 +77846,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostCommentsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77860,7 +77860,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostConfigurationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77896,7 +77896,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostCustomEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77916,7 +77916,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDataChannelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77955,7 +77955,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDebugServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77969,7 +77969,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDecorationsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77983,7 +77983,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDiagnosticsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -77997,7 +77997,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDocumentContentProvidersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78011,7 +78011,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDocumentSaveParticipantShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78025,7 +78025,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDocumentsAndEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78046,7 +78046,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostDocumentsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78060,7 +78060,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostEditorInsetsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78078,7 +78078,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78092,7 +78092,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostEmbeddingsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78120,7 +78120,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostExtensionServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78134,7 +78134,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostFileSystemEventServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78148,7 +78148,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostFileSystemInfoShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78177,7 +78177,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostFileSystemShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78191,7 +78191,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostHeapServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78205,7 +78205,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostInteractiveShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78219,7 +78219,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostLabelServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78307,7 +78307,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostLanguageFeaturesShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78327,7 +78327,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostLanguageModelToolsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78351,7 +78351,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostLanguageModelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78365,7 +78365,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostLanguagesShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78379,7 +78379,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostLogLevelServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78398,7 +78398,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostManagedSocketsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78422,7 +78422,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostMcpShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78436,7 +78436,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostMeteredConnectionShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78450,7 +78450,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78464,7 +78464,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78482,7 +78482,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookDocumentsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78496,7 +78496,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78517,7 +78517,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookKernelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78531,7 +78531,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookRenderersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78552,7 +78552,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostNotebookShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78566,7 +78566,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostOutputServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78589,7 +78589,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostPowerShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78603,7 +78603,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostProfileContentHandlersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78617,7 +78617,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostProgressShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78631,7 +78631,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostQuickDiffShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78655,7 +78655,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostQuickOpenShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78685,7 +78685,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostSCMShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78706,7 +78706,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostSearchShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78720,7 +78720,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostSecretStateShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78734,7 +78734,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostShareShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78757,7 +78757,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostSpeechShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78771,7 +78771,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostStatusBarShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78785,7 +78785,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostStorageShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78812,7 +78812,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTaskShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78826,7 +78826,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTelemetryShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78868,7 +78868,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTerminalServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78890,7 +78890,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTerminalShellIntegrationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78922,7 +78922,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTestingShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78936,7 +78936,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostThemingShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78950,7 +78950,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTimelineShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78975,7 +78975,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTreeViewsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -78996,7 +78996,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostTunnelServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79010,7 +79010,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostUriOpenersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79024,7 +79024,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostUrlsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79042,7 +79042,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostWebviewPanelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79060,7 +79060,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostWebviewViewsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79074,7 +79074,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostWebviewsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79092,7 +79092,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostWindowShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79117,7 +79117,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/ExtHostWorkspaceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79131,7 +79131,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/IChatAgentProgressShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79149,7 +79149,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/IExtHostEditorTabsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79166,7 +79166,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiEmbeddingVectorShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79184,7 +79184,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiRelatedInformationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79202,7 +79202,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadAiSettingsSearchShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79233,7 +79233,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadAuthenticationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79253,7 +79253,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowserTunnelProxyShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79273,7 +79273,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadBrowsersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79287,7 +79287,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadBulkEditsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79322,7 +79322,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatAgentsShape2",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79346,7 +79346,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatArtifactIntegrationsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79367,7 +79367,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatContextShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79387,7 +79387,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatDebugShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79401,7 +79401,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatInputNotificationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79415,7 +79415,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatOutputRendererShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79429,7 +79429,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatQuotaShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79458,7 +79458,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatSessionsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79472,7 +79472,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadChatStatusShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79486,7 +79486,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadClipboardShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79504,7 +79504,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadCodeMapperShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79524,7 +79524,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommandsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79543,7 +79543,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentThreadsViewShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79567,7 +79567,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadCommentsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79581,7 +79581,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadConfigurationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79595,7 +79595,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadConsoleShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79617,7 +79617,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadCustomEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79637,7 +79637,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDataChannelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79673,7 +79673,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDebugServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79691,7 +79691,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDecorationsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79705,7 +79705,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDiaglogsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79719,7 +79719,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDiagnosticsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79737,7 +79737,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentContentProvidersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79751,7 +79751,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentDiffShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79765,7 +79765,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDocumentsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79779,7 +79779,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadDownloadServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79799,7 +79799,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorInsetsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79813,7 +79813,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadEditorTabsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79831,7 +79831,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadEmbeddingsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79845,7 +79845,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadErrorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79870,7 +79870,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadExtensionServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79884,7 +79884,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemEventServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79911,7 +79911,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadFileSystemShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79944,7 +79944,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadGitHubShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -79961,7 +79961,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLabelServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80024,7 +80024,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageFeaturesShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80046,7 +80046,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelToolsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80073,7 +80073,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguageModelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80093,7 +80093,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLanguagesShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80107,7 +80107,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLocalizationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80128,7 +80128,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadLoggerShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80148,7 +80148,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadManagedSocketsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80172,7 +80172,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadMcpShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80186,7 +80186,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadMessageServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80200,7 +80200,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookDocumentsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80214,7 +80214,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80247,7 +80247,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookKernelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80261,7 +80261,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookRenderersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80281,7 +80281,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadNotebookShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80295,7 +80295,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadOutputServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80317,7 +80317,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadPowerShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80331,7 +80331,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadProfileContentHandlersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80345,7 +80345,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadProgressShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80364,7 +80364,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickDiffShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80385,7 +80385,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadQuickOpenShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80399,7 +80399,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadRemoteAgentHostsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80431,7 +80431,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadSCMShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80454,7 +80454,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadSearchShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80468,7 +80468,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadSecretStateShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80482,7 +80482,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadShareShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80503,7 +80503,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadSpeechShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80517,7 +80517,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadStatusBarShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80535,7 +80535,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadStorageShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80560,7 +80560,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTaskShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80574,7 +80574,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTelemetryShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80612,7 +80612,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80626,7 +80626,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTerminalShellIntegrationShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80663,7 +80663,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTestingShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80691,7 +80691,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTextEditorsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80712,7 +80712,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTimelineShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80736,7 +80736,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTreeViewsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80762,7 +80762,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadTunnelServiceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80776,7 +80776,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadUriOpenersShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80790,7 +80790,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadUrlsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80812,7 +80812,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewPanelsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80833,7 +80833,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewViewsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80847,7 +80847,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadWebviewsShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80861,7 +80861,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadWindowShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },
@@ -80897,7 +80897,7 @@ pub const RAW_CHANNELS: &[CompactChannel] = &[
         Proxy: None,
         Handler: Some(CompactHandler {
             Wire: "ExtHostRPC/MainThreadWorkspaceShape",
-            Module: "Generated::Water::RPC",
+            Module: "Generated::Surface::RPC",
             Function: "Handler",
         }),
     },

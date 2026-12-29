@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::ReactorSchema::Test: canonical schema plane tests
 //!
 //! Leaves: `CanonicalShape`, `VSCodeAPICoverage`, `VSCodeDtsCoverage`,
-//! `EffectClaimsCoverage`, `RPCCoverage` (`Water_Generated`),
+//! `EffectClaimsCoverage`, `RPCCoverage` (`Surface_Generated`),
 //! `DescriptorCoverage` (`ReactorCommands`), `DomainCoverage`
 //! (`ReactorDomainCommands`), `ReverseCoverage` and the `Support` helpers.
 //!
@@ -29,7 +29,7 @@ mod VSCodeAPICoverage;
 
 mod VSCodeDtsCoverage;
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 mod RPCCoverage;
 
 #[cfg(feature = "ReactorCommands")]

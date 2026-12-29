@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveFeature: leaf
 
 /// Resolves the generated row for a `ProviderType` through the feature map.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(feature_type:ProviderType::Enum) -> Option<Resolution> {
 	ResolveRow(ResolveSurface(feature_type)?)
 }

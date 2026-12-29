@@ -15,7 +15,7 @@
 //!
 //! - `Evidence_Errors` checks the file and line range, not the semantic truth
 //!   of the description text.
-//! - Requires `Water_Generated` (the generated tree).
+//! - Requires `Surface_Generated` (the generated tree).
 //! - Nothing at this level: declaration file; the children own each check.
 
 pub mod Check_Rows;

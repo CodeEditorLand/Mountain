@@ -14,7 +14,7 @@
 //!   (install age under 24 hours; an unparsable date is false), not from
 //!   `initData.environment.isNewAppInstall`.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
@@ -31,7 +31,7 @@
 //!   extension-host `env.isNewAppInstall` API this tile mirrors computes from
 //!   `telemetryInfo.firstSessionDate`, which is the fixed 2024-01-01 seed. The
 //!   two fields are intentionally distinct and do not share a policy helper.
-//! - `Handle` and `Struct` exist only with `Water_Generated`.
+//! - `Handle` and `Struct` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! Configuration/Source/ProcessManagement/InitializationData.rs:121
@@ -40,7 +40,7 @@
 //! api.impl.ts:465 (vanilla API derivation).
 
 /// `Struct` implementation of the generated `Surface` contract.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 
 #[path = "isNewAppInstall/Contract.rs"]

@@ -5,7 +5,7 @@
 /// # Errors
 ///
 /// Returns the `Report` error or the refusal detail with every count.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
 	let Summary = super::Report::Fn(MountainRoot, WaterDir)?;
 
@@ -16,5 +16,5 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
 	}
 }
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 use std::path::Path;

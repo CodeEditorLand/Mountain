@@ -2,7 +2,7 @@
 
 /// Resolves the VS Code surface for a `ProviderType` from the generated
 /// `ILanguageFeaturesService` map.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(feature_type:ProviderType::Enum) -> Option<&'static str> {
 	crate::Generated::ILanguageFeaturesService(feature_type)
 }

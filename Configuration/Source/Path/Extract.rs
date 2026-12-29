@@ -5,8 +5,8 @@
 //! - `FromSource`, `FromGenerated`, `FromOverride`, `FromFile` and `FromTile`
 //!   delegate to `Common::Surface::Path` with `Mountain` as the Element.
 //! - Refuses paths outside the tree, paths without a `.rs` suffix, empty
-//!   surfaces, and `Module`/`Matrix`/`ILanguageFeaturesService` table files in
-//!   the Generated and Override trees with `None` (mechanism:
+//!   surfaces, and `Module`/`ILanguageFeaturesService` table files in the
+//!   Generated and Override trees with `None` (mechanism:
 //!   `Common::Surface::Path::From*`); `FromTile` refuses ids without the
 //!   `Mountain/` prefix or with an empty surface.
 //!

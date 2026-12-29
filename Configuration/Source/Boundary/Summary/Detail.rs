@@ -1,6 +1,6 @@
 //! # LibraryMountain::Boundary::Summary::Detail: boundary detail line
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 impl super::Struct {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {

@@ -80,8 +80,8 @@ default = [
 	# tables are the product contract (`Tile::Dispatch` -> `ProviderLookup::
 	# Handle`). `--no-default-features` builds omit them and fall back to the
 	# unconditional manual tiles + `Relay`.
-	"Water_Generated",
-	"Water_Override",
+	"Surface_Generated",
+	"Surface_Override",
 	# Tier flags and subsystem features are emitted by Build.rs from the
 	# resolved `.env.Land*` values; keeping them out of `default` makes the
 	# build script the single authority for what compiles in.
@@ -272,17 +272,18 @@ ReactorBackend = [
 	"ReactorBuild",
 ]
 
-# Water's generated tile tree (`Configuration/Generated/Water/`, written by
-# `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): `Module.rs`,
-# `Surfaces.rs` (ProductTile rows), `RPC.rs`, `Contract.rs`, `Matrix.rs` and the
-# per-surface modules. Part of `default` so the product build compiles the
-# ProductTile contract; `--no-default-features` builds skip it.
-Water_Generated = []
-# Mountain's authored override tree (`Configuration/Override/Water/`, indexed by
-# `Override/Water/Module.rs` + `Override/Water/Matrix.rs`): an override file wins
-# over the Water-generated file for the same surface. Implies `Water_Generated`
-# because the generated FeatureSurface map and tile tree are its fallback.
-Water_Override = ["Water_Generated"]
+# Maintain's generated surface tree (`Configuration/Generated/Surface/`, written
+# by `Maintain Codegen Surface`, `Maintain Codegen Protocol` and `Maintain
+# Codegen LanguageFeatureSurface`): `Module.rs`, `Surfaces.rs` (declared
+# ProductTile rows), `RPC.rs`, `Contract.rs` and `ILanguageFeaturesService.rs`.
+# Part of `default` so the product build compiles the surface contract;
+# `--no-default-features` builds skip it.
+Surface_Generated = []
+# Mountain's authored override table (`Configuration/Override/Surface/
+# Surfaces.rs`, emitted from the typed Maintain surface policy): an override
+# row wins over the generated row for the same surface. Implies
+# `Surface_Generated` because the generated surface table is its fallback.
+Surface_Override = ["Surface_Generated"]
 
 # Tier-gating feature flags - each mirrors a name in build.rs::IsDeclaredTierFeature
 cocoon = []
@@ -490,10 +491,6 @@ path = "Test/Route.rs"
 [[test]]
 name = "RouteCoreParity"
 path = "Test/RouteCoreParity.rs"
-
-[[test]]
-name = "RouteGenerated"
-path = "Test/RouteGenerated.rs"
 
 [[test]]
 name = "RouteSmoke"

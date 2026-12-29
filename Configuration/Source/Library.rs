@@ -17,8 +17,8 @@
 //!   `Tables::TauriConfig`, `Tables::Lifecycle`, `Tables::EffectClaims`,
 //!   `Tables::Walk`, `Tables::Find`): Rest-fact tables compiled into the binary
 //!   from `Configuration/Generated/Rest/`.
-//! - `Generated` (`Water_Generated`): the Water-generated tile tree
-//!   (`Configuration/Generated/Water/`), declared over the generated files.
+//! - `Generated` (`Surface_Generated`): the Water-generated tile tree
+//!   (`Configuration/Generated/Surface/`), declared over the generated files.
 //! - `Generated_Transport`: generated transport manifest rows over
 //!   `Configuration/Generated/Transport/Manifest.rs`.
 //! - `Generated_Fact_Keys`: key tables derived from parsed VS Code facts over
@@ -32,11 +32,12 @@
 //!   default tree from these tables instead of re-walking extension manifests.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
-//! - `Override` (`Water_Override`): the authored override tree over
-//!   `Configuration/Override/Water/`.
+//! - `Override` (`Surface_Override`): the authored override tree over
+//!   `Configuration/Override/Surface/`.
 //! - `VSCodeAPI` and `ExtHostRPC` are derived at compile time by
-//!   `Grammar::ModuleTree!` from their Source files, checked against the Water
-//!   `Surfaces.rs`/`RPC.rs` surface rows; no hand-authored module list.
+//!   `Grammar::ModuleTree!` from their Source files, checked against the
+//!   Maintain-generated `Surfaces.rs`/`RPC.rs` surface rows; no hand-authored
+//!   module list.
 //! - `main()`: calls `Binary::Main::Entry::Boot::Fn` and starts the
 //!   application.
 //! - `MUST` keep the crate-wide `allow` list so PascalCase and `match` control
@@ -131,8 +132,8 @@ pub mod Transport;
 
 /// Mountain-local `$executeCommand` wiring graph declaration: tile, RPC
 /// family/dispatch, generated RPC tables, generated `Surface` contract and the
-/// `Water_Generated` feature gate (gated behind `Water_Generated`).
-#[cfg(feature = "Water_Generated")]
+/// `Surface_Generated` feature gate (gated behind `Surface_Generated`).
+#[cfg(feature = "Surface_Generated")]
 pub mod Wiring;
 
 /// Atlas manifest for the Mountain wiring graph.
@@ -188,7 +189,7 @@ pub mod Path;
 pub mod ResourcePath;
 
 /// The manual tile registry: dispatches a surface to its manual tile before
-/// Override and Generated (`Water_Generated`).
+/// Override and Generated (`Surface_Generated`).
 pub mod Tile;
 
 /// The Water surface layers as generic row sets: `TileSet` and its `Manual`,
@@ -201,11 +202,11 @@ pub mod TileSet;
 pub mod Route;
 
 /// The product-plane boundary gate: no research keys, driver crates or local
-/// classification ledgers in the product build (`Water_Generated`).
+/// classification ledgers in the product build (`Surface_Generated`).
 pub mod Boundary;
 
 /// The generic `Passthrough` relay tile: forwards any generated `Passthrough`
-/// row to Cocoon over Vine (`Water_Generated`).
+/// row to Cocoon over Vine (`Surface_Generated`).
 pub mod Relay;
 
 /// Manual VS Code module/symbol surfaces: one file per surface under
@@ -225,7 +226,7 @@ Grammar::ModuleTree! {
 
 	Family: "VSCodeAPI",
 
-	Surfaces: "Configuration/Generated/Water/Surfaces.rs",
+	Surfaces: "Configuration/Generated/Surface/Surfaces.rs",
 }
 
 // Manual `ExtHostRPC` tiles: one file per shape/method surface under
@@ -240,7 +241,7 @@ Grammar::ModuleTree! {
 
 	Family: "ExtHostRPC",
 
-	Surfaces: "Configuration/Generated/Water/Surfaces.rs",
+	Surfaces: "Configuration/Generated/Surface/Surfaces.rs",
 }
 
 /// Rest-fact tables compiled into the binary (each one `include!`d from
@@ -252,13 +253,12 @@ Grammar::ModuleTree! {
 #[path = "Library/Tables.rs"]
 pub mod Tables;
 
-/// Water-generated tile tree (`Configuration/Generated/Water/`, written by
-/// `Water Emit --Mountain <MountainRoot> --WaterDir <water-dir>`): one module
-/// per mapped surface with `TILE`/`SURFACE`/`MATCH` consts, plus `Matrix::TILE`
-/// (the active `(tile, candidate, match)` table). Gated behind
-/// `Water_Generated`: Water owns the tree, and the default build compiles
-/// without it.
-#[cfg(feature = "Water_Generated")]
+/// Maintain-generated surface tree (`Configuration/Generated/Surface/`, written by
+/// `Maintain Codegen Surface` and `Maintain Codegen Protocol`): the `Contract`
+/// trait and `Registry`, the `Surfaces::SURFACES`/`NATIVE` tables, the `RPC`
+/// tables and the `ILanguageFeaturesService` map. Gated behind `Surface_Generated`:
+/// Maintain owns the tree, and the default build compiles without it.
+#[cfg(feature = "Surface_Generated")]
 #[path = "Library/Generated.rs"]
 pub mod Generated;
 
@@ -365,15 +365,13 @@ pub mod Generated_CommandWire;
 #[path = "Library/Generated_DTO.rs"]
 pub mod Generated_DTO;
 
-/// Authored override tree (`Configuration/Override/Water/`): each
-/// `<Surface>.rs` replaces the Water-generated file for that surface without
-/// touching `Configuration/Generated/Water/` or `Configuration/Source/`.
-/// `Module.rs` is the generated-style module index and `Matrix.rs` the
-/// override tile table `(tile, candidate, match)`. Gated behind
-/// `Water_Override` (which implies `Water_Generated`); with the feature off the
-/// tree is not compiled and lookup falls from manual Source straight to
-/// Generated.
-#[cfg(feature = "Water_Override")]
+/// Authored override surface table (`Configuration/Override/Surface/
+/// Surfaces.rs`, emitted by `Maintain Codegen Surface` from the typed surface
+/// policy): one `Row` per override surface, winning over the generated row at
+/// runtime. Gated behind `Surface_Override` (which implies `Surface_Generated`);
+/// with the feature off the tree is not compiled and lookup falls from manual
+/// Source straight to Generated.
+#[cfg(feature = "Surface_Override")]
 #[path = "Library/Override.rs"]
 pub mod Override;
 

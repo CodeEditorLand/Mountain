@@ -1,7 +1,7 @@
 //! # LibraryMountain::Tile::Evidence::Check_Rows: evidence row validation
 
 /// Checks one evidence row set; appends one message per unresolvable row.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub(super) fn Fn(
 	Label:&str,
 

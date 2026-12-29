@@ -8,7 +8,7 @@
 //!   `ExtHostRPC/MainThreadCommandsShape/$executeCommand`.
 //! - `Contract::EVIDENCE::Const`: the borrowed Mountain source rows (file,
 //!   symbol, line).
-//! - `Resolve::Fn(Args) -> Result<String, String>` (under `Water_Generated`):
+//! - `Resolve::Fn(Args) -> Result<String, String>` (under `Surface_Generated`):
 //!   validates `Args` as JSON and delegates to
 //!   `RPC::Family::Resolve::Fn("MainThreadCommandsShape", "$executeCommand")`,
 //!   which classifies the surface through `RPC::Dispatch::Resolve_Method` and
@@ -17,22 +17,22 @@
 //!   `tile`/`provider`/`state`/`dispatch`, or `Gap`/`Discard` with their
 //!   reason).
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Water_Generated`: `Handle(Args)` delegates to `Resolve::Fn`; `Args`
+//!   under `Surface_Generated`: `Handle(Args)` delegates to `Resolve::Fn`; `Args`
 //!   is not read because the decision comes from the generated tables.
 //!
 //! ## Limits
 //!
 //! - Pure classification only: it executes no handler and builds no payload.
-//! - `Resolve` and `Struct` exist only with `Water_Generated` (the generated
+//! - `Resolve` and `Struct` exist only with `Surface_Generated` (the generated
 //!   dispatch tables and `RPC::Dispatch` are gated by the same feature).
 //!
 //! Because: borrowed from `Configuration/Source/RPC/Dispatch.rs:75`
 //! (`Resolve_Method`) and the generated dispatch row
-//! `Configuration/Generated/Water/RPC.rs:4965`
+//! `Configuration/Generated/Surface/RPC.rs:4965`
 //! (`ExtHostRPC/MainThreadCommandsShape/$executeCommand`).
 
 /// Tile implementation of the generated `Surface` contract.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 
 #[path = "$executeCommand/Contract.rs"]

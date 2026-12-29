@@ -80,7 +80,7 @@ fn Fn() {
 			Label
 		);
 
-		#[cfg(all(feature = "Water_Generated", feature = "ReactorCommands"))]
+		#[cfg(all(feature = "Surface_Generated", feature = "ReactorCommands"))]
 		assert!(Expected > 0, "source {} contributed no surfaces", Label);
 	}
 
@@ -115,7 +115,7 @@ fn Fn() {
 		Summary.count(Source::EffectClaim) <= crate::EffectClaims::Rows.len()
 	);
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		use crate::Generated::RPC;
 

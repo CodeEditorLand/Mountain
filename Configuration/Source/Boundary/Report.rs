@@ -5,9 +5,9 @@
 /// # Errors
 ///
 /// Returns an error when `Cargo.toml` or
-/// `Configuration/Generated/Water/Surfaces.rs` is unreadable, or when the Water
+/// `Configuration/Generated/Surface/Surfaces.rs` is unreadable, or when the Water
 /// route partition or a source file is unreadable.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	let Configuration = MountainRoot.join("Configuration");
 
@@ -102,7 +102,7 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	}
 
 	let Surfaces = M!((std::fs::read_to_string(
-		Configuration.join("Generated").join("Water").join("Surfaces.rs"),
+		Configuration.join("Generated").join("Surface").join("Surfaces.rs"),
 	)) |> Context("boundary: Surfaces.rs"))?;
 
 	Summary.Generated_Rows = Surfaces.matches("Provider: \"").count();
@@ -237,10 +237,10 @@ pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	Ok(Summary)
 }
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 use std::path::{Path, PathBuf};
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 use bbtree::unsync::BBTreeSet;
 
 use crate::Boundary::Summary::Struct;

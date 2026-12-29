@@ -116,7 +116,7 @@ pub fn Earlier_Than_RPC() -> BTreeSet<String> {
 }
 
 /// Every `Surface` of the generated Water RPC tables.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn RPC_Surfaces() -> BTreeSet<String> {
 	use crate::Generated::RPC;
 
@@ -171,7 +171,7 @@ pub fn Domain_Wires() -> BTreeSet<String> {
 pub fn Earlier_Than_Descriptors() -> BTreeSet<String> {
 	let mut IDs = Earlier_Than_RPC();
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	IDs.extend(RPC_Surfaces());
 
 	IDs
@@ -236,7 +236,7 @@ pub fn Earlier_Than_Reverse() -> BTreeSet<String> {
 pub fn Expected_Total() -> usize {
 	let mut IDs = Earlier_Than_RPC();
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	IDs.extend(RPC_Surfaces());
 
 	#[cfg(feature = "ReactorCommands")]

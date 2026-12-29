@@ -21,7 +21,7 @@ fn Fn() {
 	assert_eq!(
 		Roots[0],
 		&Wiring::Node::Gate::Fn(),
-		"the Water_Generated guard is the only root"
+		"the Surface_Generated guard is the only root"
 	);
 
 	let Leaves = Graph.Leaves();

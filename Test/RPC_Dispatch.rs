@@ -25,10 +25,10 @@
 //!
 //! - Classifies table rows only; it does not execute handlers or replay RPC
 //!   frames.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 //! - Reads the checked-in generated `RPC.rs`; does not regenerate it.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

@@ -11,7 +11,7 @@
 //!   claims (`EffectClaim`), Water RPC methods, dispatch rows, handler rows and
 //!   gap rows (`RPCMethod`, `RPCDispatch`, `RPCHandler`, `RPCGap`), and
 //!   `ReactorCommands` descriptors (`Descriptor`, gated behind
-//!   `ReactorCommands`). RPC facts are compiled only with `Water_Generated`.
+//!   `ReactorCommands`). RPC facts are compiled only with `Surface_Generated`.
 //! - `Catalog::Current()` builds the catalog once per process behind
 //!   `OnceLock`; `Catalog::available()` reports the capability set the
 //!   descriptors declare available.

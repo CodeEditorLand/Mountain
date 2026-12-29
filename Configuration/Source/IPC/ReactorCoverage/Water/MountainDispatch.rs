@@ -7,7 +7,7 @@
 //!   or directly to a generated `Dispatch` row when no method row exists.
 //! - An `ExtHost` method row MUST NOT be reported as a Mountain dispatch even
 //!   if a dispatch surface spelling collides.
-//! - Returns `false` when the `Water_Generated` feature is off.
+//! - Returns `false` when the `Surface_Generated` feature is off.
 //!
 //! ## Limits
 //!
@@ -15,7 +15,7 @@
 
 /// Whether `command` resolves to a generated MainThread dispatch row.
 pub fn Fn(command:&str) -> bool {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		match super::Match::Method(command) {
 			Some(row) => {
@@ -30,7 +30,7 @@ pub fn Fn(command:&str) -> bool {
 		}
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = command;
 

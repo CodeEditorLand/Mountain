@@ -43,7 +43,7 @@ pub fn Entries() -> Vec<Entry> {
 		);
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	Collect_RPC(&mut Entries);
 
 	#[cfg(feature = "ReactorCommands")]
@@ -51,7 +51,7 @@ pub fn Entries() -> Vec<Entry> {
 
 	// An explicit generated gap row always wins over candidates merged
 	// from handler, method or dispatch rows for the same surface.
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	for Gap in crate::Generated::RPC::GAPS {
 		if let Some(Entry) = Entries.get_mut(Gap.Surface) {
 			Entry.candidates.clear();
@@ -62,7 +62,7 @@ pub fn Entries() -> Vec<Entry> {
 }
 
 /// Merge every `Generated::RPC` table into `Entries`.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 fn Collect_RPC(Entries:&mut BTreeMap<&'static str, Entry>) {
 	use crate::Generated::RPC;
 

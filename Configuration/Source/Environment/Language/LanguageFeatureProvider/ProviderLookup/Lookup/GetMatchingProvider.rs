@@ -77,7 +77,7 @@ pub(crate) async fn Fn(
 		}
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	if let Some(Resolution) = ResolveFeature(feature_type) {
 		if Resolution.Provider == "Discard" {
 			return Ok(None);

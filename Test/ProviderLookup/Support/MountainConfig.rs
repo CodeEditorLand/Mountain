@@ -19,7 +19,6 @@ use LibraryMountain::{
 };
 
 use crate::{
-	OverrideMatrix,
 	OverrideSurfaces,
 	Support::{
 		Digest::Fn as Digest,

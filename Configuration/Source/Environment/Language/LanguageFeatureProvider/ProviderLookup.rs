@@ -27,12 +27,12 @@
 //!   leave stale lifecycle state. `GetMatchingProvider` also calls
 //!   `Lifecycle::Registry::Lifecycle::EnsureProvider::Fn` for the matched
 //!   handle so such a registration gets a lifecycle entry on first use.
-//! - Under `Water_Generated`, `ResolveFeature` maps a `ProviderType` to its
+//! - Under `Surface_Generated`, `ResolveFeature` maps a `ProviderType` to its
 //!   generated VS Code surface via `Generated::ILanguageFeaturesService` and
 //!   resolves the row through
 //!   `TileSet::Query::Find::Fn::<TileSet::Generated::Struct>` (or
 //!   `TileSet::Query::Find::Fn::<TileSet::Override::Struct>` first under
-//!   `Water_Override`). `Native` dispatches through
+//!   `Surface_Override`). `Native` dispatches through
 //!   `Generated::Index::Contract::Registry::Native`; `Handle` composes
 //!   `Tile::Layer::Handle::Fn` with `TileSet::First::Fn` (Override before
 //!   Generated), then `Generated::Index::Contract::Registry::Handle` and the
@@ -45,7 +45,7 @@
 //!   completion items use `FeatureMethods::Resolve::CompletionItemsRaw` instead
 //!   so the reply's `x` cache id is recorded and `_providerHandle` is annotated
 //!   for `$resolveCompletionItem`/`$releaseCompletionItems`.
-//! - Under `Water_Override`, a row whose `Provider` is `"Relay"` dispatches
+//! - Under `Surface_Override`, a row whose `Provider` is `"Relay"` dispatches
 //!   through `crate::Relay::Handle::Fn(Surface, Args)` and falls back to
 //!   `Err("Relay:<Surface>")` when no relay route handles the surface.
 //!

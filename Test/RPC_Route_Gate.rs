@@ -15,7 +15,7 @@
 //! - `Route_Gate_Fails_On_Silent_Null`: proves `Silent != 0` fails.
 //! - `Route_Gate_Passes_When_All_Passthrough_Rows_Are_Classified`: proves the
 //!   production gate passes over the real generated tables when a temporary
-//!   Water route partition classifies all 374 `Passthrough` rows.
+//!   Water route partition classifies all 375 `Passthrough` rows.
 //! - `Current_Generated_Artifacts_Track_The_Route_Partition`: proves the
 //!   checked-in artifacts report 565/565 dispatch rows resolved, 3/3 explicit
 //!   gap shapes and `Silent == 0`, and that the gate's unclassified
@@ -28,11 +28,11 @@
 //! ## Limits
 //!
 //! - Fixture tests use synthetic rows; the production tests read the compiled
-//!   `Configuration/Generated/Water/RPC.rs` and `Surfaces.rs` tables and copy
+//!   `Configuration/Generated/Surface/RPC.rs` and `Surfaces.rs` tables and copy
 //!   `DispatchMatch.rs` only into a temporary classification directory.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

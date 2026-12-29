@@ -280,7 +280,7 @@ mod Active {
 							assert_eq!(Normalized.evidence, "effect-claims");
 						}
 
-						#[cfg(feature = "Water_Generated")]
+						#[cfg(feature = "Surface_Generated")]
 						{
 							use crate::Generated::RPC;
 
@@ -982,7 +982,7 @@ mod Active {
 						assert!(!Notification::IsStateChanging(""));
 
 						// A generated gap notification acknowledges as Gap.
-						#[cfg(feature = "Water_Generated")]
+						#[cfg(feature = "Surface_Generated")]
 						{
 							let Gap_Row = crate::Generated::RPC::GAPS
 								.first()

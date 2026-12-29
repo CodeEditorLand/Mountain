@@ -336,8 +336,8 @@ Configuration/Source/
   `Get`, `State`, `Fn`, `Struct`)
 - Secondary items live as nameless leaves under the same-named directory as the
   primary item
-- Generated trees follow their own owners: `Configuration/Generated/Water/` is
-  emitted by [`Water`][Water] 💧, `Configuration/Override/Water/` is authored by
+- Generated trees follow their own owners: `Configuration/Generated/Surface/` is
+  emitted by [`Water`][Water] 💧, `Configuration/Override/Surface/` is authored by
   [Mountain][Mountain] ⛰️ and wins over the generated tree, and
   `Configuration/Generated/Rest/` holds build-derived tables walked by
   `Configuration/Source/Surface.rs`

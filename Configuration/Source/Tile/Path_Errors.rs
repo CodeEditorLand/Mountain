@@ -1,7 +1,7 @@
 //! # LibraryMountain::Tile::Path_Errors: manual tile path check
 
 /// Checks every manual tile's surface id against the `Path` scheme.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(MountainRoot:&std::path::Path) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 

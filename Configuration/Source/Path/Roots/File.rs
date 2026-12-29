@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GeneratedModuleFile`, `GeneratedMatrixFile`,
-//!   `GeneratedFeatureSurfaceFile`, `OverrideModuleFile`, `OverrideMatrixFile`:
-//!   the generated and override table file paths.
+//! - `GeneratedModuleFile`, `GeneratedFeatureSurfaceFile`: the generated
+//!   module index and feature-surface map file paths.
 //! - `MUST` keep one spelling of the index file names.
 //!
 //! ## Limits
@@ -13,10 +12,4 @@
 
 pub mod GeneratedFeatureSurfaceFile;
 
-pub mod GeneratedMatrixFile;
-
 pub mod GeneratedModuleFile;
-
-pub mod OverrideMatrixFile;
-
-pub mod OverrideModuleFile;

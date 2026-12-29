@@ -101,7 +101,7 @@ fn Fn() {
 	);
 
 	// Dictionary and map carry the same 403 surfaces;
-	// the generated product table holds the 402 ProductTile subset.
+	// the generated table holds every declared surface.
 	let DictionarySurfaces:BBTreeSet<String> = Dictionary
 		.get("surfaces")
 		.and_then(Value::as_array)
@@ -173,7 +173,7 @@ fn Fn() {
 
 	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
 
-	assert_eq!(GeneratedRows.len(), 402, "generated row count");
+	assert_eq!(GeneratedRows.len(), 403, "generated row count");
 
 	let mut GeneratedSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
@@ -245,9 +245,9 @@ fn Fn() {
 			Row.Surface
 		);
 
-		// Under Water_Override the authored row wins for override surfaces;
+		// Under Surface_Override the authored row wins for override surfaces;
 		// otherwise every row is the generated row.
-		#[cfg(feature = "Water_Override")]
+		#[cfg(feature = "Surface_Override")]
 		let ExpectedState = if OverrideSurfaces::SURFACES
 			.iter()
 			.any(|Override| Override.Surface == Row.Surface)
@@ -257,7 +257,7 @@ fn Fn() {
 			"ProductTile"
 		};
 
-		#[cfg(not(feature = "Water_Override"))]
+		#[cfg(not(feature = "Surface_Override"))]
 		let ExpectedState = "ProductTile";
 
 		assert_eq!(
@@ -290,7 +290,7 @@ fn Fn() {
 			.iter()
 			.filter(|Row| Row.Provider == "Passthrough")
 			.count(),
-		374,
+		375,
 		"Passthrough row count"
 	);
 
@@ -605,7 +605,7 @@ fn Fn() {
 	}
 
 	// Authored overrides reuse the generated identity and win under
-	// Water_Override; Matrix rows are a subset of the override rows.
+	// Surface_Override.
 	let OverrideRows = OverrideSurfaces::SURFACES;
 
 	assert_eq!(OverrideRows.len(), 195, "override row count");
@@ -689,14 +689,14 @@ fn Fn() {
 
 		assert_eq!(Resolution.Provider, Override.Provider);
 
-		#[cfg(feature = "Water_Override")]
+		#[cfg(feature = "Surface_Override")]
 		assert_eq!(
 			Resolution.State, "Override",
 			"override wins for {}",
 			Override.Surface
 		);
 
-		#[cfg(not(feature = "Water_Override"))]
+		#[cfg(not(feature = "Surface_Override"))]
 		assert_eq!(
 			Resolution.State, "ProductTile",
 			"generated row without override for {}",
@@ -704,27 +704,7 @@ fn Fn() {
 		);
 	}
 
-	assert!(!OverrideMatrix::TILE.is_empty(), "override matrix rows");
-
-	for (Tile, Surface, Match) in OverrideMatrix::TILE {
-		let Override = OverrideRows
-			.iter()
-			.find(|Override| Override.Surface == *Surface)
-			.unwrap_or_else(|| {
-				panic!(
-					"override matrix surface missing from override rows: {Surface}"
-				)
-			});
-
-		assert_eq!(Override.Tile, *Tile, "override matrix tile for {Surface}");
-
-		assert_eq!(
-			Override.Match, *Match,
-			"override matrix match for {Surface}"
-		);
-	}
-
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	for Variant in [ProviderType::Enum::Definition, ProviderType::Enum::Hover] {
 		let Resolution =
 			ProviderLookup::Resolution::ResolveFeature::Fn(Variant)
@@ -773,7 +753,6 @@ use LibraryMountain::{
 };
 
 use crate::{
-	OverrideMatrix,
 	OverrideSurfaces,
 	Support::{
 		Digest::Fn as Digest,

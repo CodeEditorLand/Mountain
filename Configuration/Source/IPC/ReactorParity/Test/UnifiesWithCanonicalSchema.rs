@@ -143,7 +143,7 @@ fn Fn() {
 		Fact_Rows.insert((Method, Source::EffectClaim));
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		use crate::Generated::RPC;
 

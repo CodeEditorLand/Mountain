@@ -8,7 +8,7 @@
 //!   `RPC::Dispatch::Resolve_Method` (`Operation`), the generated
 //!   `Generated::RPC` tables `GAPS`/`HANDLERS`/`METHODS`/`DISPATCH`
 //!   (`Binding`), the generated `Generated::Index::Contract::Surface`
-//!   (`Capability`) and the `Water_Generated` feature gate (`Guard`).
+//!   (`Capability`) and the `Surface_Generated` feature gate (`Guard`).
 //! - `Topology::Nodes::Fn()` and `Topology::Connections::Fn()` return the
 //!   declared rows; `Topology::Graph::Fn()` folds them through
 //!   `Connective::Fold` (dedup, sorted, acyclic, digest) and validates every
@@ -19,7 +19,7 @@
 //!   depend on the destination, and an absent node has no impact.
 //! - Edge kinds: the tile `Uses` the family, the family `Uses` dispatch,
 //!   dispatch `Requires` every generated table, the tile `Binds` the generated
-//!   `Surface` contract, and the `Water_Generated` guard `Guards` the tile,
+//!   `Surface` contract, and the `Surface_Generated` guard `Guards` the tile,
 //!   both operations, every table and the contract.
 //! - `MUST` stay a declaration over existing `Compositional::Graph` types; it
 //!   changes no runtime dispatch behavior.
@@ -29,7 +29,7 @@
 //! - Prototype only: the graph is a checked-in declaration, not an interpreter,
 //!   and no runtime code reads it.
 //! - Node names use `.` separators because `Node::Check` refuses `:` and `|`.
-//! - Compiled only with `Water_Generated`, the gate of the chain it declares.
+//! - Compiled only with `Surface_Generated`, the gate of the chain it declares.
 //!
 //! ## Hierarchy
 //!

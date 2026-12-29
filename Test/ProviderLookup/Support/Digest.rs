@@ -20,7 +20,6 @@ use LibraryMountain::{
 };
 
 use crate::{
-	OverrideMatrix,
 	OverrideSurfaces,
 	Support::{
 		Expected_Provider::Fn as Expected_Provider,

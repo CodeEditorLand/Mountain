@@ -11,8 +11,8 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Wind/Source/IPC/Channel.ts"),
-		"Wind Channel.ts",
+		&Read("../Wind/Source/IPC/Channel.Table.ts"),
+		"Wind Channel.Table.ts",
 		&["model:revert", "model:setEncoding", "model:setReadonly"],
 	);
 

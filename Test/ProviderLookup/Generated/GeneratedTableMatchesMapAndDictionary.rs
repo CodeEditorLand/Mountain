@@ -12,7 +12,7 @@ use LibraryMountain::{
 	Environment::Language::LanguageFeatureProvider::ProviderLookup,
 	Generated,
 };
-use crate::{OverrideMatrix, OverrideSurfaces};
+use crate::OverrideSurfaces;
 use crate::Support::Digest::Fn as Digest;
 use crate::Support::Expected_Provider::Fn as Expected_Provider;
 use crate::Support::JSON::Fn as JSON;
@@ -61,12 +61,12 @@ fn Fn() {
 
 	let GeneratedRows = Generated::Index::Surfaces::SURFACES;
 
-	assert_eq!(GeneratedRows.len(), 402, "generated row count");
+	assert_eq!(GeneratedRows.len(), 403, "generated row count");
 
 	let GeneratedSurfaces:BBTreeSet<&str> =
 		GeneratedRows.iter().map(|Row| Row.Surface).collect();
 
-	assert_eq!(GeneratedSurfaces.len(), 402, "generated unique count");
+	assert_eq!(GeneratedSurfaces.len(), 403, "generated unique count");
 	assert!(
 		GeneratedSurfaces.iter().all(|Surface| MapSurfaces.contains(*Surface)),
 		"generated product rows are a subset of the augmented map candidates"
@@ -98,15 +98,6 @@ fn Fn() {
 		);
 	}
 
-	assert_eq!(Generated::Matrix::TILE.len(), 402, "matrix row count");
-
-	for (Tile, Surface, Match) in Generated::Matrix::TILE.iter() {
-		let Row = Generated::Index::Contract::Registry::Find(Surface)
-			.unwrap_or_else(|| panic!("matrix surface missing: {Surface}"));
-
-		assert_eq!(Row.Tile, *Tile, "matrix tile for {Surface}");
-		assert_eq!(Row.Match, *Match, "matrix match for {Surface}");
-	}
 
 	assert_eq!(
 		GeneratedRows.iter().filter(|Row| Row.Provider == "Native").count(),
@@ -118,7 +109,7 @@ fn Fn() {
 			.iter()
 			.filter(|Row| Row.Provider == "Passthrough")
 			.count(),
-		374,
+		375,
 		"Passthrough row count"
 	);
 	assert_eq!(

@@ -2,40 +2,33 @@
 //!
 //! ## Contract
 //!
-//! - `Index`: the generated module index (`Configuration/Generated/Water/
+//! - `Index`: the generated module index (`Configuration/Generated/Surface/
 //!   Module.rs`).
 //! - The generated `ProviderType` -> VS Code surface map
-//!   (`Configuration/Generated/Water/ILanguageFeaturesService.rs`).
-//! - `Matrix`: the active tile table emitted by Water
-//!   (`Configuration/Generated/Water/Matrix.rs`).
+//!   (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`).
 //! - `RPC`: the generated RPC handler, method, dispatch and gap rows
-//!   (`Configuration/Generated/Water/RPC.rs`).
-//! - `MUST NOT` edit the generated files by hand: Water owns the tree, and the
-//!   default build compiles without it.
+//!   (`Configuration/Generated/Surface/RPC.rs`).
+//! - `MUST NOT` edit the generated files by hand: Maintain Codegen Surface and
+//!   Maintain Codegen Protocol own the tree, and the default build compiles
+//!   without it.
 //!
 //! ## Limits
 //!
-//! - Only compiled with `Water_Generated`.
+//! - Only compiled with `Surface_Generated`.
 
 // Included as a module file because Water emits inner doc comments at its
 // top; `include!` rejects those after the module opening brace.
-#[path = "../../Generated/Water/Module.rs"]
+#[path = "../../Generated/Surface/Module.rs"]
 pub mod Index;
 
 // Generated `ProviderType` -> VS Code surface map
-// (`Configuration/Generated/Water/ILanguageFeaturesService.rs`).
-include!("../../Generated/Water/ILanguageFeaturesService.rs");
-
-/// Active tile table emitted by Water
-/// (`Configuration/Generated/Water/Matrix.rs`).
-pub mod Matrix {
-	include!("../../Generated/Water/Matrix.rs");
-}
+// (`Configuration/Generated/Surface/ILanguageFeaturesService.rs`).
+include!("../../Generated/Surface/ILanguageFeaturesService.rs");
 
 /// Generated RPC handler, method, dispatch and gap rows
-/// (`Configuration/Generated/Water/RPC.rs`). Declared directly so dispatch
+/// (`Configuration/Generated/Surface/RPC.rs`). Declared directly so dispatch
 /// consumers reach `Generated::RPC` without a `pub use` re-export.
-#[path = "../../Generated/Water/RPC.rs"]
+#[path = "../../Generated/Surface/RPC.rs"]
 pub mod RPC;
 
 use Common::LanguageFeature::DTO::ProviderType;

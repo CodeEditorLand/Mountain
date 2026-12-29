@@ -16,12 +16,12 @@
 //!
 //! ## Limits
 //!
-//! - Only compiled with `Water_Generated`.
+//! - Only compiled with `Surface_Generated`.
 //! - The struct file holds the declaration only; the methods live in the child
 //!   files.
 
 /// Product-plane boundary report.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 #[derive(Clone, Debug, Default)]
 pub struct Struct {
 	/// Product source files scanned.
@@ -42,7 +42,7 @@ pub struct Struct {
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
 	pub Facades:Vec<String>,
 
-	/// Generated surface rows in `Configuration/Generated/Water/Surfaces.rs`.
+	/// Generated surface rows in `Configuration/Generated/Surface/Surfaces.rs`.
 	pub Generated_Rows:usize,
 
 	/// Generated rows whose `State` is `Generated` (legacy candidate-derived;
@@ -77,10 +77,10 @@ pub struct Struct {
 	pub Silent:usize,
 }
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub mod Detail;
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub mod Passed;
 
 use std::path::PathBuf;

@@ -11,7 +11,7 @@
 //!   classifies as `Handler` with `effect-claims` evidence.
 //! - `UnknownMethodClassifiesAsUnknown` proves an unmatched method is
 //!   `Unknown`.
-//! - `GeneratedWaterRowsClassify` (`Water_Generated`) proves dispatch, method,
+//! - `GeneratedWaterRowsClassify` (`Surface_Generated`) proves dispatch, method,
 //!   handler and gap rows classify as `Handler`, `Known`, `Known` and `Gap`.
 //! - `CanonicalSchemaClassifiesAsKnown` (`ReactorSchema`) proves a descriptor
 //!   not claimed by higher-precedence facts classifies as `Known` with
@@ -140,7 +140,7 @@ fn UnknownMethodClassifiesAsUnknown() {
 	assert!(classification.is_unknown());
 }
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 #[test]
 fn GeneratedWaterRowsClassify() {
 	use crate::Generated::RPC;
@@ -479,7 +479,7 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 	));
 }
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 #[test]
 fn GeneratedGapNotificationIsAcknowledgedAsGap() {
 	let gap = crate::Generated::RPC::GAPS.first().expect("generated gap rows");

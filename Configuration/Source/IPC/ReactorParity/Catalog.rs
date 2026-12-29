@@ -49,7 +49,7 @@
 //!
 //! ## Limits
 //!
-//! - RPC facts are compiled into the schema only with `Water_Generated`;
+//! - RPC facts are compiled into the schema only with `Surface_Generated`;
 //!   descriptors only with `ReactorCommands`. Without them the catalog still
 //!   builds from the remaining schema descriptors and the affected source
 //!   counts are zero.
@@ -333,13 +333,13 @@ fn Candidates_Of(
 }
 
 /// Whether a generated dispatch row names `Surface`.
-#[cfg(all(feature = "ReactorSchema", feature = "Water_Generated"))]
+#[cfg(all(feature = "ReactorSchema", feature = "Surface_Generated"))]
 fn Has_Dispatch(Surface:&str) -> bool {
 	crate::Generated::RPC::Find_Dispatch(Surface).is_some()
 }
 
 /// Without compiled RPC tables no dispatch row can exist.
-#[cfg(all(feature = "ReactorSchema", not(feature = "Water_Generated")))]
+#[cfg(all(feature = "ReactorSchema", not(feature = "Surface_Generated")))]
 fn Has_Dispatch(_Surface:&str) -> bool { false }
 
 /// Conservative contract for generated surfaces whose shape is unclassified.
@@ -374,7 +374,7 @@ fn Descriptor_Contract(Wire:&str) -> Contract {
 }
 
 /// Side-derived default candidate for generated RPC method and handler rows.
-#[cfg(any(feature = "ReactorSchema", feature = "Water_Generated"))]
+#[cfg(any(feature = "ReactorSchema", feature = "Surface_Generated"))]
 fn Side_Candidate(Side:&str) -> Candidate {
 	match Side {
 		"ExtHost" => {

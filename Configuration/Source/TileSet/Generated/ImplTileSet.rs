@@ -1,6 +1,6 @@
 //! # LibraryMountain::TileSet::Generated::ImplTileSet: Generated layer implementation
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 impl crate::TileSet::Trait::Trait for super::Struct {
 	type Row = crate::Generated::Index::Surfaces::Row;
 

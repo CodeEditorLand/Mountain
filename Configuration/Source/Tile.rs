@@ -23,12 +23,12 @@
 //!   `RPC::Family` layer through `TileSet::First`: returns `Some(tile
 //!   decision)` when `Surface` is in the manual layer,
 //!   `Some(RPC::Family::Handle(Surface, Args))` for any `ExtHostRPC/...`
-//!   surface under `Water_Generated`, and `None` otherwise, so dispatch
+//!   surface under `Surface_Generated`, and `None` otherwise, so dispatch
 //!   precedence is manual -> RPC family -> Override -> Generated -> Relay
 //!   (Passthrough fallback, applied by `ProviderLookup::Native::Handle::Fn`).
 //! - `Layer::Dispatch::Fn(Surface, Args) -> Result<String, String>`: the
 //!   runtime call boundary used by the IPC/RPC handlers. Under
-//!   `Water_Generated` it is `ProviderLookup::Native::Handle::Fn(Surface,
+//!   `Surface_Generated` it is `ProviderLookup::Native::Handle::Fn(Surface,
 //!   Args)` (full registry precedence); without the generated tree it falls
 //!   back to `Layer::Handle::Fn` (manual tiles) and `Relay::Relay::Fn`.
 //! - `MUST` compare against each tile's `SURFACE` const, never a duplicated
@@ -38,9 +38,9 @@
 //! ## Limits
 //!
 //! - `Tiles`, `Known`, `Evidence_Of`, `Family_Evidence`, `Evidence_Errors`,
-//!   `Path_Errors` and the `RPC::Family` branch require `Water_Generated` (the
+//!   `Path_Errors` and the `RPC::Family` branch require `Surface_Generated` (the
 //!   generated tree); `Handle` and `Dispatch` compile in both feature sets
-//!   (`Handle` composes through `TileSet::First` under `Water_Generated` and
+//!   (`Handle` composes through `TileSet::First` under `Surface_Generated` and
 //!   calls the manual layer directly without it).
 //! - The `VSCodeAPI` tile modules are declared in `Library.rs` under
 //!   `VSCodeAPI` with files under `Configuration/Source/VSCodeAPI/`, so their

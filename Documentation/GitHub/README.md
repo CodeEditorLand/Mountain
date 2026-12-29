@@ -50,8 +50,8 @@ The crate root lives at `Configuration/Source/Library.rs` and the binary target
 at `Configuration/Source/Main.rs`. The source tree lives under
 `Configuration/Source/`; build-derived tables live under
 `Configuration/Generated/`, the [`Water`][Water] 💧 tile tree under
-`Configuration/Generated/Water/`, and the authored overlay under
-`Configuration/Override/Water/`.
+`Configuration/Generated/Surface/`, and the authored overlay under
+`Configuration/Override/Surface/`.
 
 ---
 
@@ -117,12 +117,12 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   `Configuration/Build.rs` is the thin Tauri hook into
   `Maintain::Build::Transaction::Mountain`, which emits the derived tables and
   hands the configuration to `tauri_build::build()`. [`Water`][Water] 💧 emits
-  `Configuration/Generated/Water/`; [Mountain][Mountain] ⛰️ keeps its shell
+  `Configuration/Generated/Surface/`; [Mountain][Mountain] ⛰️ keeps its shell
   helper `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` where
   needed.
 - **Surfaces.** Manual tiles live under `Configuration/Source/`; authored
-  overrides live under `Configuration/Override/Water/`; generated rows live
-  under `Configuration/Generated/Water/`. Lookup order is manual ->
+  overrides live under `Configuration/Override/Surface/`; generated rows live
+  under `Configuration/Generated/Surface/`. Lookup order is manual ->
   `RPC::Family` -> override -> generated -> `Relay` Passthrough fallback.
 - **Product-plane gate.** `Boundary` scans the product source, override and
   generated trees for forbidden research artifacts, driver crates,
@@ -172,10 +172,10 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/Assembly.rs`              | Element assembly wiring                                                                                                                                                                               |
 | `Configuration/Source/LandFixTier.rs`           | Tier boot banner                                                                                                                                                                                      |
 | `Configuration/Source/CLI.rs`                   | CLI query surface                                                                                                                                                                                     |
-| `Configuration/Generated/Water`                 | Water-emitted tile tree; never edited by hand                                                                                                                                                         |
+| `Configuration/Generated/Surface`                 | Water-emitted tile tree; never edited by hand                                                                                                                                                         |
 | `Configuration/Generated/Rest`                  | Build-derived tables                                                                                                                                                                                  |
 | `Configuration/Generated/Transport`             | Generated transport manifest rows                                                                                                                                                                     |
-| `Configuration/Override/Water`                  | Authored overlay that wins over generated rows                                                                                                                                                        |
+| `Configuration/Override/Surface`                  | Authored overlay that wins over generated rows                                                                                                                                                        |
 | `Configuration/Build.rs`                        | Thin Tauri build hook into `Maintain::Build::Transaction::Mountain`                                                                                                                                   |
 | `Proto/Vine.proto`                              | `MountainService`, `CocoonService` and `RendererService` contract                                                                                                                                     |
 | `Test`                                          | Assembly, boundary, provider, route, surface, tile and wiring tests                                                                                                                                   |
@@ -204,8 +204,8 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   binds the [Mountain][Mountain] ⛰️ port, [`Cocoon`][Cocoon] 🦋 binds its own
   port, and [`Air`][Air] 🪁 binds its own address; each side connects to the
   other as a client.
-- **Generated trees.** `Configuration/Generated/Water/` is owned by
-  [`Water`][Water] 💧; `Configuration/Override/Water/` is owned by
+- **Generated trees.** `Configuration/Generated/Surface/` is owned by
+  [`Water`][Water] 💧; `Configuration/Override/Surface/` is owned by
   [Mountain][Mountain] ⛰️; manual surfaces are owned by `Configuration/Source/`.
   No hand edit belongs in a generated tree.
 - **Telemetry.** OTLP-only and dev-opt-in; release builds compile telemetry out.

@@ -7,9 +7,9 @@
 /// `Tile::Registry::Tiles::Const` layer first, then the `ExtHostRPC/` RPC
 /// family (rows in `Generated::RPC` plus the prefix rule). Compiles in both
 /// feature sets: the manual tiles' pure decision functions are unconditional;
-/// the RPC family branch exists under `Water_Generated`.
+/// the RPC family branch exists under `Surface_Generated`.
 pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	match crate::TileSet::First::Fn(Surface) {
 		Some(crate::TileSet::Layer::Enum::Manual) => {
 			return super::Manual_Handle::Fn(Surface, Args);
@@ -24,7 +24,7 @@ pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
 		_ => {},
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	if let Some(Result) = super::Manual_Handle::Fn(Surface, Args) {
 		return Some(Result);
 	}

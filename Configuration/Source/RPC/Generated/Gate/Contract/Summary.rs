@@ -32,7 +32,7 @@ pub struct Struct {
 	pub Gap_Missing:Vec<String>,
 
 	/// Number of `Provider: "Passthrough"` rows in
-	/// `Generated/Water/Surfaces.rs`.
+	/// `Generated/Surface/Surfaces.rs`.
 	pub Passthrough_Total:usize,
 
 	/// Number of `Passthrough` rows classified in the ledger.

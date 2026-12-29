@@ -83,7 +83,7 @@ fn Fn() {
 
 	let water_short = Classify("ExtHostLanguageFeaturesShape.$provideHover");
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		assert_eq!(water.decision(), Decision::Delegate);
 
@@ -92,7 +92,7 @@ fn Fn() {
 		assert_eq!(water_short.decision(), Decision::Delegate);
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		assert_eq!(water.decision(), Decision::Unavailable);
 
@@ -179,10 +179,10 @@ fn Fn() {
 
 	assert_eq!(gap.decision(), Decision::Unavailable);
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	assert_eq!(gap.reason(), "Water RPC: gap shape has no dispatch rows");
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	assert_eq!(gap.reason(), "no coverage rule matched");
 
 	// Water MainThread dispatch row: Native when the generated table is
@@ -190,7 +190,7 @@ fn Fn() {
 	let dispatch =
 		Classify("ExtHostRPC/MainThreadCommandsShape/$executeCommand");
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		assert_eq!(dispatch.decision(), Decision::Native);
 
@@ -199,7 +199,7 @@ fn Fn() {
 		assert!(!dispatch.fell_back());
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = dispatch;
 	}

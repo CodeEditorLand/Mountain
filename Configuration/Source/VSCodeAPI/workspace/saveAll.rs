@@ -12,7 +12,7 @@
 //!   `{"event":"sky://editor/saveAll","payload":{"includeUntitled":bool}}`; a
 //!   missing or non-boolean flag becomes `false`.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Water_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
+//!   under `Surface_Generated`: `Handle(Args)` delegates to `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -20,7 +20,7 @@
 //! - Pure decision only: it does not emit the Tauri event; the caller owns the
 //!   `AppHandle` and performs the emit.
 //! - Does not wait for documents to be written; delivery only.
-//! - `Handle` and `Struct` exist only with `Water_Generated`.
+//! - `Handle` and `Struct` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/RPC/CocoonService/Workspace/SaveAll.rs:28`
@@ -31,7 +31,7 @@
 //! CreateEffect.rs: 532` (`saveAll` routes through `sky://workspace/saveAll`).
 
 /// `Struct` implementation of the generated `Surface` contract.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 
 #[path = "saveAll/Contract.rs"]

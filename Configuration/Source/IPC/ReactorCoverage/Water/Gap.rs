@@ -4,7 +4,7 @@
 //!
 //! - `Fn(command)` MUST return `Some((Shape, Reason))` when `command` resolves
 //!   to a generated Water `Gap` row, and `None` otherwise.
-//! - Returns `None` when the `Water_Generated` feature is off.
+//! - Returns `None` when the `Surface_Generated` feature is off.
 //!
 //! ## Limits
 //!
@@ -13,12 +13,12 @@
 
 /// The `(Shape, Reason)` of the generated gap row for `command`, if any.
 pub fn Fn(command:&str) -> Option<(&'static str, &'static str)> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		super::Match::GapRow(command).map(|gap| (gap.Shape, gap.Reason))
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = command;
 

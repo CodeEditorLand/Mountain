@@ -23,22 +23,22 @@ fn Fn() {
 		"Mountain/VSCodeAPI/languages/registerDefinitionProvider"
 	);
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		Resolution.Provider, "Discard",
 		"registration override classifies the surface as Discard"
 	);
 
-	#[cfg(not(feature = "Water_Override"))]
+	#[cfg(not(feature = "Surface_Override"))]
 	assert_eq!(Resolution.Provider, "Passthrough");
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		Resolution.State, "Override",
-		"override wins under Water_Override"
+		"override wins under Surface_Override"
 	);
 
-	#[cfg(not(feature = "Water_Override"))]
+	#[cfg(not(feature = "Surface_Override"))]
 	assert_eq!(
 		Resolution.State, "ProductTile",
 		"generated row without override"
@@ -51,7 +51,7 @@ fn Fn() {
 		None
 	);
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		ProviderLookup::Native::Handle::Fn(Surface, "[]")
 			.expect("discard override"),
@@ -124,7 +124,6 @@ use LibraryMountain::{
 };
 
 use crate::{
-	OverrideMatrix,
 	OverrideSurfaces,
 	Support::{
 		Digest::Fn as Digest,

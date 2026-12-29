@@ -32,7 +32,7 @@
 //! - Watches the Source module-tree directories and Water tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
-//!   `Configuration/Generated/Water/Surfaces.rs`), because a proc macro's
+//!   `Configuration/Generated/Surface/Surfaces.rs`), because a proc macro's
 //!   directory reads are invisible to Cargo.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
 //!   composition live in `Maintain::Build::Transaction::Mountain` (mechanism:
@@ -205,7 +205,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		"Configuration/Source/VSCodeAPI",
 		"Configuration/Source/ExtHostRPC",
 		"Configuration/Source/VSCode",
-		"Configuration/Generated/Water/Surfaces.rs",
+		"Configuration/Generated/Surface/Surfaces.rs",
 	] {
 		println!("cargo:rerun-if-changed={}", Root.join(Each).display());
 	}

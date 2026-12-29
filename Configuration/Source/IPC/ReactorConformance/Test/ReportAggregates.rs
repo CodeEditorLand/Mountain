@@ -594,7 +594,7 @@ fn Fn() {
 			"catalog has no non-behavioural surfaces to check"
 		);
 
-		#[cfg(feature = "Water_Generated")]
+		#[cfg(feature = "Surface_Generated")]
 		{
 			let mut RPC_Checked = 0usize;
 

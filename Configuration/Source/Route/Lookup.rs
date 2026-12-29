@@ -6,10 +6,8 @@
 //! - `Profile_Route::Fn(Profile)` and `Overlay_Route::Fn(Overlay)`: map every
 //!   existing build profile and `.env.Land.*` overlay onto a preset (tier-only
 //!   overlays return `None`); no configuration is discarded.
-//! - Source Of Truth: the profile and overlay lookups derive their rows from
-//!   the Water-generated `Generated::Index::Route::ROUTES` table when
-//!   `Water_Generated` is on; the literal `Profiles` and `Overlays` tables
-//!   remain the `--no-default-features` fallback.
+//! - Source Of Truth: the profile and overlay lookups read the authored
+//!   `Common::Domain::Route::{Profiles, Overlays}` tables directly.
 //!
 //! ## Limits
 //!

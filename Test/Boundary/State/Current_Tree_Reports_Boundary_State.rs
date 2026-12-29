@@ -47,7 +47,7 @@ fn Fn() {
 
 	assert_eq!(Summary.Silent, 0, "silent nulls");
 
-	assert_eq!(Summary.Generated_Rows, 402, "generated rows");
+	assert_eq!(Summary.Generated_Rows, 403, "generated rows");
 
 	assert_eq!(Summary.Generated_Candidate_Rows, 0, "candidate rows");
 

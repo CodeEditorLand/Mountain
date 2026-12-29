@@ -19,8 +19,8 @@
 //!   lines found in product source (borrowed from `Maintain::Boundary`); a
 //!   facade crossing a plane is refused.
 //! - `Report::Fn(MountainRoot, WaterDir) -> Result<Summary::Struct, String>`:
-//!   scans `Configuration/Source`, `Configuration/Override/Water`,
-//!   `Configuration/Generated/Water`, `Configuration/Generated/Rest` and
+//!   scans `Configuration/Source`, `Configuration/Override/Surface`,
+//!   `Configuration/Generated/Surface`, `Configuration/Generated/Rest` and
 //!   `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
 //!   files, forbidden dependencies, local classification ledgers
 //!   (`Configuration/Classification.json`, `Configuration/RouteState.json`),
@@ -38,14 +38,14 @@
 //! ## Limits
 //!
 //! - `Generated_Candidate_Rows` counts every `State: "Generated"` row in
-//!   `Configuration/Generated/Water/Surfaces.rs`; after product-only `Emit`
+//!   `Configuration/Generated/Surface/Surfaces.rs`; after product-only `Emit`
 //!   every row is `State: "ProductTile"`, so the count is 0.
 //!   `Unpromoted_Generated_Rows` counts every generated surface row whose
 //!   surface is not in `states.ProductTile` of `RouteState.json` (missing
 //!   ledger = zero product tiles). Both refuse until `Emit` emits only
 //!   `ProductTile` rows.
 //! - Scans text, not a Rust AST; only `//` comments are stripped.
-//! - Only compiled with `Water_Generated` (generated row table and route gate).
+//! - Only compiled with `Surface_Generated` (generated row table and route gate).
 //!
 //! ## Hierarchy
 //!

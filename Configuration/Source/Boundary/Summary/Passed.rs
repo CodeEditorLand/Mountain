@@ -1,6 +1,6 @@
 //! # LibraryMountain::Boundary::Summary::Passed: boundary pass predicate
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 impl super::Struct {
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {

@@ -10,7 +10,7 @@
 pub(crate) fn Fn(
 	ProviderKind:ProviderType::Enum,
 ) -> Result<String, Error_Common::Enum> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	if let Some(Method) = crate::Generated::Provide_Method(ProviderKind) {
 		return Ok(Method.to_string());
 	}

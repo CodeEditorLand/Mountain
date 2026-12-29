@@ -1,10 +1,10 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveRow: leaf
 
 /// Resolves a surface row, preferring the authored `Override` table when
-/// `Water_Override` is enabled and falling back to the generated table.
-#[cfg(feature = "Water_Generated")]
+/// `Surface_Override` is enabled and falling back to the generated table.
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(Surface:&str) -> Option<Resolution> {
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	if let Some(Row) = crate::TileSet::Query::Find::Fn::<
 		crate::TileSet::Override::Struct,
 	>(Surface)

@@ -2,7 +2,7 @@
 
 /// Resolves a `ProviderType` and replays its `Native` handler when the
 /// resolved row is `Native`.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(
 	feature_type:ProviderType::Enum,
 

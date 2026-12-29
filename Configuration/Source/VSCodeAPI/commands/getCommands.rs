@@ -11,7 +11,7 @@
 //!   `{"provider":"Command:GetCommands"}`; argument payloads are ignored
 //!   because `getCommands` takes no parameters.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
@@ -19,7 +19,7 @@
 //!
 //! - Pure decision only: it does not call `Executor::GetAllCommands`; the
 //!   caller owns `RunTime.Environment` and performs the read.
-//! - `Handle` and `Struct` exist only with `Water_Generated`.
+//! - `Handle` and `Struct` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/
@@ -31,7 +31,7 @@
 //! `Environment.GetAllCommands()`).
 
 /// `Struct` implementation of the generated `Surface` contract.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 
 #[path = "getCommands/Contract.rs"]

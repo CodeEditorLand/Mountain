@@ -1,6 +1,6 @@
 //! # LibraryMountain::TileSet::RPC::ImplTileSet: RPC layer implementation
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 impl crate::TileSet::Trait::Trait for super::Struct {
 	type Row = crate::Generated::RPC::Handler;
 

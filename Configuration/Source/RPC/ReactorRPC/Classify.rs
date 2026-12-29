@@ -30,7 +30,7 @@
 //!
 //! - Classification is by method name only; arguments and payload shape are
 //!   never inspected.
-//! - Water facts are absent without `Water_Generated`; canonical schema lookups
+//! - Water facts are absent without `Surface_Generated`; canonical schema lookups
 //!   are absent without `ReactorSchema`. `EffectClaims` is always compiled.
 //! - Gate claims (`Kind == "Gate"`) are not returned by `EffectClaims::Domain`
 //!   and therefore never classify a method as `Handler`.
@@ -115,7 +115,7 @@ pub fn Notification(method:&str, handled:bool) -> Classification {
 
 /// Classify a method from compiled facts alone.
 pub fn Fact(method:&str) -> Classification {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	if let Some(classification) = Water(method) {
 		return classification;
 	}
@@ -179,7 +179,7 @@ fn Schema(method:&str) -> bool {
 }
 
 /// Classify a method against the generated Water RPC tables.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 fn Water(method:&str) -> Option<Classification> {
 	use crate::Generated::RPC;
 
@@ -248,7 +248,7 @@ fn Water(method:&str) -> Option<Classification> {
 }
 
 /// Classify a resolved generated Water method row.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 fn MethodRow(row:&'static crate::Generated::RPC::Method) -> Classification {
 	if row.Side == "MainThread"
 		&& crate::Generated::RPC::Dispatch_Method(row.Shape, row.Method)
@@ -261,7 +261,7 @@ fn MethodRow(row:&'static crate::Generated::RPC::Method) -> Classification {
 }
 
 /// Resolve the generated gap row for an exact or shape-qualified spelling.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 fn GapRow(command:&str) -> Option<&'static crate::Generated::RPC::Gap> {
 	use crate::Generated::RPC;
 
@@ -299,7 +299,7 @@ fn GapRow(command:&str) -> Option<&'static crate::Generated::RPC::Gap> {
 
 /// Candidate `ExtHostRPC/<Shape>/...` surfaces for a `<Shape>.<method>` or
 /// `<Shape>:<method>` spelling.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 fn Candidates(command:&str) -> Vec<String> {
 	let mut candidates = Vec::new();
 
@@ -334,7 +334,7 @@ fn Candidates(command:&str) -> Vec<String> {
 }
 
 /// Whether a command is a bare method spelling with no separators.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 fn IsBare(command:&str) -> bool {
 	!command.contains(':') && !command.contains('.') && !command.contains('/')
 }

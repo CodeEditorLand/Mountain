@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Native: leaf
 
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
 	crate::Generated::Index::Contract::Registry::Native(Surface, Args)
 }

@@ -4,7 +4,7 @@
 //!
 //! - `Build()` MUST register every source in the root precedence order
 //!   (`VSCodeAPI`, `VSCodeDts`, `EffectClaim`, then `RPC` under
-//!   `Water_Generated`, `Descriptors` under `ReactorCommands`,
+//!   `Surface_Generated`, `Descriptors` under `ReactorCommands`,
 //!   `DomainDescriptors` under `ReactorDomainCommands` and `Reverse` last) into
 //!   one id-keyed map and return `Schema::new` over its values, which sorts by
 //!   id and keeps one descriptor per id.
@@ -59,7 +59,7 @@ impl Canonical {
 
 		super::EffectClaim::Collect(&mut Entries, &mut Provenance);
 
-		#[cfg(feature = "Water_Generated")]
+		#[cfg(feature = "Surface_Generated")]
 		super::RPC::Collect(&mut Entries, &mut Provenance);
 
 		#[cfg(feature = "ReactorCommands")]

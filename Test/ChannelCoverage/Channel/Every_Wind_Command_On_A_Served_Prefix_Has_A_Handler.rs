@@ -7,9 +7,9 @@ fn Fn() {
 	let Land = Root.join("../..");
 
 	let Wind = std::fs::read_to_string(
-		Land.join("Element/Wind/Source/IPC/Channel.ts"),
+		Land.join("Element/Wind/Source/IPC/Channel.Table.ts"),
 	)
-	.expect("Wind Channel.ts");
+	.expect("Wind Channel.Table.ts");
 
 	let Dispatch =
 		std::fs::read_to_string(Root.join(

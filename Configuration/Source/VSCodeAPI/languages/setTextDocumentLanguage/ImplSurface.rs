@@ -1,6 +1,6 @@
 //! # VSCodeAPI::languages::setTextDocumentLanguage::ImplSurface: `Surface` implementation for `Struct`
 
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 impl crate::Generated::Index::Contract::Surface for super::Struct {
 	const TILE:&'static str = super::Contract::TILE::Const;
 

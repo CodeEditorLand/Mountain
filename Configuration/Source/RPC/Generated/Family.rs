@@ -25,7 +25,7 @@
 //! ## Limits
 //!
 //! - Pure classification only: executes no handler and builds no payload.
-//! - Only compiled with `Water_Generated` (generated tables and
+//! - Only compiled with `Surface_Generated` (generated tables and
 //!   `RPC::Dispatch`).
 
 /// Surface family prefix.

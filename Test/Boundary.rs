@@ -9,19 +9,19 @@
 //!   product crates.
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Mountain tree has
 //!   no forbidden references, research files, forbidden dependencies or local
-//!   classification ledgers, `Silent == 0`, 402 generated rows (0 candidate
+//!   classification ledgers, `Silent == 0`, 403 generated rows (0 candidate
 //!   rows today; all rows `ProductTile`), the unclassified set equals the
 //!   passthrough rows the Water route partition does not classify, and
 //!   `Passed()` is true iff no candidate row and no unclassified row remain.
 //!
 //! ## Limits
 //!
-//! - The live test asserts the documented current state (402 generated rows, 0
+//! - The live test asserts the documented current state (403 generated rows, 0
 //!   candidate rows) and keeps `Passed()` tied to the route partition and
 //!   `RouteState.json` corroboration evidence.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

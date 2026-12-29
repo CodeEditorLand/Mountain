@@ -56,7 +56,7 @@ fn Fn() {
 	// Table lengths agree with the generated constants and the case stream.
 	let mut Row_Count = crate::EffectClaims::Rows.len();
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		use crate::Generated::RPC;
 
@@ -170,7 +170,7 @@ fn Fn() {
 		);
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		use crate::Generated::RPC;
 

@@ -1,7 +1,7 @@
 //! # LibraryMountain::Tile::Evidence::Evidence_Errors: evidence tree check
 
 /// Checks every manual tile and family `EVIDENCE` row against the source tree.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(MountainRoot:&std::path::Path) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 

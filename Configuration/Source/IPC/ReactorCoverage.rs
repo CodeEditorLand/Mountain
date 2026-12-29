@@ -10,7 +10,7 @@
 //!   `Common::IPC::Channel::Enum` (known wire + `Priority`),
 //!   `Common::IPC::Channel::Route::{Alias, Predicate, Tier, Swallow}`,
 //!   `crate::EffectClaims` (method -> domain claims), `crate::Generated::RPC`
-//!   (Water method/dispatch/gap rows, behind `Water_Generated`) and
+//!   (Water method/dispatch/gap rows, behind `Surface_Generated`) and
 //!   `crate::IPC::ReactorCommands::Descriptor` (behind `ReactorCommands`). The
 //!   only explicit tables are the documented semantics in
 //!   `Shape::IsNotification`, `Shape::Claim::EXT_HOST_DOMAINS`,

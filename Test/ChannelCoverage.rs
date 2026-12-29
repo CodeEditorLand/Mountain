@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Every_Wind_Command_On_A_Served_Prefix_Has_A_Handler`: every
-//!   `"prefix:method"` string literal in `Element/Wind/Source/IPC/Channel.ts`
+//!   `"prefix:method"` string literal in `Element/Wind/Source/IPC/Channel.Table.ts`
 //!   whose prefix is a registered `Registry::Channels::Const` prefix is handled
 //!   method-exactly by Mountain's handler sources (`DispatchMatch.rs` plus
 //!   every `.rs` under `IPC/WindServiceHandlers/`): the exact `"prefix:method"`
@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - Text scan of `Channel.ts`, `DispatchMatch.rs`, handler modules and
+//! - Text scan of `Channel.Table.ts`, `DispatchMatch.rs`, handler modules and
 //!   `Vocabulary.rs`; comments count as references.
 //! - Only commands whose prefix is registered in `Registry::Channels::Const`
 //!   are checked; unserved-prefix commands are ignored here (the

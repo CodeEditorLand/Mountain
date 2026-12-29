@@ -5,7 +5,7 @@
 //! - `Build()` reads the Track registration table, the generated Rest ownership
 //!   rows (`MainThreadOwnership::Rows` for the camelCase
 //!   `MainThreadLanguageFeaturesShape` wires), the generated Water provider
-//!   tables (under `Water_Generated`), the generated transport manifest and the
+//!   tables (under `Surface_Generated`), the generated transport manifest and the
 //!   embedded Rest registration facts (under `ReactorSchema`) and returns one
 //!   sorted descriptor per provider kind, one descriptor per derived
 //!   non-`ProviderType` ExtHost protocol and one descriptor per
@@ -64,11 +64,11 @@
 //! ## Limits
 //!
 //! - API rows need `ReactorSchema`; invocation/feature surfaces need
-//!   `Water_Generated`. Missing features contribute zero rows.
+//!   `Surface_Generated`. Missing features contribute zero rows.
 //! - Kind enumeration comes from the Track registration table plus the
 //!   manifest-validated `Relay_Providers` entries; generated tables alone
 //!   cannot enumerate `ProviderType` variants.
-//! - Without `Water_Generated` the relay invocation is still admitted from the
+//! - Without `Surface_Generated` the relay invocation is still admitted from the
 //!   manifest, but the relay kind has no derived feature surface or Water
 //!   method surface.
 
@@ -101,7 +101,7 @@ use super::{
 /// declared once by the provider handlers themselves. An entry is retained
 /// only when the generated transport manifest declares the invocation as a
 /// reverse request and Water's RPC table does not list it; under
-/// `Water_Generated` the registration wire must also be listed by a generated
+/// `Surface_Generated` the registration wire must also be listed by a generated
 /// `VSCodeAPI` surface.
 const Relay_Providers:&[(&str, &str)] = &[(
 	crate::Environment::Language::LanguageFeatureProvider::FeatureMethods::Provide::Code::ProvideFileDecoration::INVOCATION_METHOD,
@@ -386,7 +386,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 
 	let mut invocation_methods:Vec<&'static str> = Vec::new();
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		if let Some(method) = crate::Generated::Provide_Method(kind) {
 			invocation_methods.push(method);
@@ -852,7 +852,7 @@ fn Record_Best(
 }
 
 /// Normalized tokens that identify one provider kind: its label, its legacy
-/// registration wire token, and under `Water_Generated` its generated
+/// registration wire token, and under `Surface_Generated` its generated
 /// `Provide_Method` and feature-surface member.
 fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
 	let mut tokens:Vec<String> = Vec::new();
@@ -863,7 +863,7 @@ fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
 		tokens.push(Wire_Token(wire));
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		if let Some(method) = crate::Generated::Provide_Method(kind) {
 			let method = method.trim_start_matches('$');
@@ -1055,7 +1055,7 @@ fn Relay_Kinds() -> Vec<(ProviderType::Enum, &'static str)> {
 }
 
 /// Whether the generated transport manifest declares `wire` as a reverse
-/// request handler and, under `Water_Generated`, no Water RPC method row lists
+/// request handler and, under `Surface_Generated`, no Water RPC method row lists
 /// it (so the wire is a relay-level invocation rather than a Water
 /// `ExtHostLanguageFeaturesShape` method).
 fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
@@ -1068,12 +1068,12 @@ fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 		return false;
 	}
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		!crate::Generated::RPC::METHODS.iter().any(|row| row.Method == wire)
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		true
 	}
@@ -1082,7 +1082,7 @@ fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 /// Whether a generated `VSCodeAPI/<namespace>/<registration_wire>` surface
 /// lists the relay kind's camelCase registration wire.
 fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		crate::Generated::Index::Surfaces::SURFACES.iter().any(|row| {
 			row.Surface
@@ -1092,7 +1092,7 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 		})
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = wire;
 
@@ -1106,7 +1106,7 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 /// kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
 /// FileDecoration).
 fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		if let Some(surface) = crate::Generated::ILanguageFeaturesService(kind)
 		{
@@ -1136,7 +1136,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 		None
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = kind;
 
@@ -1147,7 +1147,7 @@ fn Feature_Surface(kind:ProviderType::Enum) -> Option<&'static str> {
 /// Exact Water `VSCodeAPI/<namespace>/<member>` surface row for one API,
 /// when the generated `Surfaces` table lists it.
 fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		let surface = format!("VSCodeAPI/{namespace}/{name}");
 
@@ -1157,7 +1157,7 @@ fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 			.map(|row| row.Surface)
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = (namespace, name);
 
@@ -1170,7 +1170,7 @@ fn Water_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 /// the generated transport manifest instead (see
 /// `Relay_Invocation_Is_Declared`).
 fn Water_Invocation_Surface(method:&str) -> Option<String> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		let surface =
 			format!("ExtHostRPC/ExtHostLanguageFeaturesShape/{method}");
@@ -1178,7 +1178,7 @@ fn Water_Invocation_Surface(method:&str) -> Option<String> {
 		crate::Generated::RPC::Method_Known(&surface).then_some(surface)
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = method;
 
@@ -1188,7 +1188,7 @@ fn Water_Invocation_Surface(method:&str) -> Option<String> {
 
 /// Exact Water method surface for a camelCase registration wire, when listed.
 fn Water_Registration_Surface(wire:&str) -> Option<String> {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		let surface =
 			format!("ExtHostRPC/MainThreadLanguageFeaturesShape/${wire}");
@@ -1196,7 +1196,7 @@ fn Water_Registration_Surface(wire:&str) -> Option<String> {
 		crate::Generated::RPC::Method_Known(&surface).then_some(surface)
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		let _ = wire;
 
@@ -1207,7 +1207,7 @@ fn Water_Registration_Surface(wire:&str) -> Option<String> {
 /// Water invocation and registration method counts from the generated RPC
 /// method table.
 fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	{
 		let mut invocations = Vec::new();
 
@@ -1239,7 +1239,7 @@ fn Water_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 		(invocations, registrations)
 	}
 
-	#[cfg(not(feature = "Water_Generated"))]
+	#[cfg(not(feature = "Surface_Generated"))]
 	{
 		(Vec::new(), Vec::new())
 	}

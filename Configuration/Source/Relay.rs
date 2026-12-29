@@ -21,7 +21,7 @@
 //!
 //! - Pure instruction only: it does not send the Vine notification; the caller
 //!   owns the runtime and the IPC transport.
-//! - `Handle::Fn` is compiled only with `Water_Generated` (generated surface
+//! - `Handle::Fn` is compiled only with `Surface_Generated` (generated surface
 //!   table); `Target::Const`, `Evidence::Const` and `Relay::Fn` are
 //!   unconditional.
 //!

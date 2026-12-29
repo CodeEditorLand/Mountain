@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Only compiled with `Water_Generated`; the module is absent otherwise.
+//! - Only compiled with `Surface_Generated`; the module is absent otherwise.
 
 use std::path::Path;
 

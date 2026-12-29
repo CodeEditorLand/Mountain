@@ -9,7 +9,7 @@
 //!   and `RPC` layers mirror `Generated::Index::Surfaces::SURFACES` and
 //!   `Generated::RPC::HANDLERS`, and `Query::Find::Fn` returns the matching
 //!   row.
-//! - `Override_Layer_Mirrors_Its_Table` (`Water_Override`): asserts the
+//! - `Override_Layer_Mirrors_Its_Table` (`Surface_Override`): asserts the
 //!   `Override` layer mirrors `Override::Surfaces::SURFACES`.
 //! - `First_Reports_Layer_Precedence`: asserts `TileSet::First::Fn` reports
 //!   manual -> RPC family -> Override -> Generated for a representative surface
@@ -18,9 +18,9 @@
 //! ## Limits
 //!
 //! - Static/type-level only: no dispatch, no runtime environment.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

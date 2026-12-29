@@ -21,7 +21,7 @@
 //!
 //! - Counts syntactic forms only; `Discard::Ack::Fn` reason text is not proven
 //!   semantically true.
-//! - Does not scan `Configuration/Generated/Water` (Water-owned),
+//! - Does not scan `Configuration/Generated/Surface` (Water-owned),
 //!   `Configuration/Build.rs` or `Test/`.
 //!
 //! Because: the Mountain conversion mission requires

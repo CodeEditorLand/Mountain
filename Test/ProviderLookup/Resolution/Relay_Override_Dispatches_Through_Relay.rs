@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::ProviderLookup::Resolution::Relay_Override_Dispatches_Through_Relay: Relay_Override_Dispatches_Through_Relay
 
 /// Asserts a `Relay` override dispatches through the generic Cocoon relay.
-#[cfg(feature = "Water_Override")]
+#[cfg(feature = "Surface_Override")]
 #[test]
 fn Fn() {
 	let Surface = "VSCodeAPI/chat/createChatParticipant";
@@ -42,7 +42,6 @@ use LibraryMountain::{
 };
 
 use crate::{
-	OverrideMatrix,
 	OverrideSurfaces,
 	Support::{
 		Digest::Fn as Digest,

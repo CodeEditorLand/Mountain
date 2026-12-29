@@ -42,7 +42,7 @@
 //! ## Limits
 //!
 //! - Registration API rows require the `ReactorSchema` feature (embedded Rest
-//!   facts); invocation and feature surfaces require `Water_Generated`. Missing
+//!   facts); invocation and feature surfaces require `Surface_Generated`. Missing
 //!   features contribute zero rows rather than panicking.
 //! - Kinds are enumerated from the Track registration table plus the
 //!   hand-declared `Relay_Providers` wires that the generated transport

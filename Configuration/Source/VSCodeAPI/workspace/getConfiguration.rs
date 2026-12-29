@@ -14,7 +14,7 @@
 //!   (`"key":null`), matching the recorded observation `[] -> {}` for
 //!   `workspace.getConfiguration()` with no section.
 //! - `Struct` (`ImplSurface`) implements `Generated::Index::Contract::Surface`
-//!   under `Water_Generated`: `Handle(Args)` delegates to
+//!   under `Surface_Generated`: `Handle(Args)` delegates to
 //!   `Effect::Resolve::Fn`.
 //! - Refuses a non-string key with `Configuration key must be a string` and
 //!   non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
@@ -23,7 +23,7 @@
 //!
 //! - Pure decision only: it does not call the configuration provider; the
 //!   caller owns `RunTime.Environment` and performs the read.
-//! - `Handle` and `Struct` exist only with `Water_Generated`.
+//! - `Handle` and `Struct` exist only with `Surface_Generated`.
 //!
 //! Because: borrowed from
 //! `Configuration/Source/IPC/WindServiceHandlers/Configuration/Get.rs:39-68`
@@ -33,7 +33,7 @@
 //! plus `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs:3425`.
 
 /// `Struct` implementation of the generated `Surface` contract.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub struct Struct;
 
 #[path = "getConfiguration/Contract.rs"]

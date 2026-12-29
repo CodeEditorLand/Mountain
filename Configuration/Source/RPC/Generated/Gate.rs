@@ -42,8 +42,8 @@
 //! - Classification is per surface name and reads the Water route partition;
 //!   Mountain keeps no local classification ledger.
 //! - `Silent` covers `Configuration/Source` only, not
-//!   `Configuration/Generated/Water` (Water-owned) or `Configuration/Build.rs`.
-//! - Only compiled with `Water_Generated`; the module is absent otherwise.
+//!   `Configuration/Generated/Surface` (Water-owned) or `Configuration/Build.rs`.
+//! - Only compiled with `Surface_Generated`; the module is absent otherwise.
 
 pub mod Contract;
 

@@ -6,7 +6,7 @@
 //!   without bouncing a method back to the extension host that sent it.
 //! - `Classify::Request` / `Classify::Notification` classify a method as
 //!   `Dispatched`, `Handler`, `Known`, `Gap` or `Unknown` from the explicit
-//!   dispatcher outcome plus compiled Water RPC tables (`Water_Generated`),
+//!   dispatcher outcome plus compiled Water RPC tables (`Surface_Generated`),
 //!   generated `EffectClaims` and the canonical schema (`ReactorSchema`).
 //! - `Observe::Shared` owns bounded request and notification
 //!   `Reactor::Routing::Ledger`s and one bounded `Reactor::Coverage::GapRing`;
@@ -29,7 +29,7 @@
 //! - Opt-in behind `ReactorRPC`; existing default dispatchers remain unchanged.
 //! - Classification is by method name and dispatcher outcome only; it does not
 //!   inspect arguments or execute handlers.
-//! - Water RPC facts are compiled only with `Water_Generated`, canonical schema
+//! - Water RPC facts are compiled only with `Surface_Generated`, canonical schema
 //!   lookups only with `ReactorSchema`.
 //! - The ledgers and gap ring are in-process, non-durable and bounded; evicted
 //!   surfaces lose per-method counts while cumulative counters remain.

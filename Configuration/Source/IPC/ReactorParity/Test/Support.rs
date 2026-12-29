@@ -25,7 +25,7 @@ use super::super::Catalog::Catalog;
 pub fn Expected_Gaps(Catalog:&Catalog) -> Vec<&'static str> {
 	let mut Gaps:BTreeSet<&'static str> = BTreeSet::new();
 
-	#[cfg(feature = "Water_Generated")]
+	#[cfg(feature = "Surface_Generated")]
 	for Gap in crate::Generated::RPC::GAPS {
 		Gaps.insert(Gap.Surface);
 	}

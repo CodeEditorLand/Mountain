@@ -413,7 +413,7 @@ fn Fn() {
 
 	// When committed, the stored rows match the current report in the full
 	// backend configuration used to refresh them.
-	#[cfg(all(feature = "ReactorBackend", feature = "Water_Generated"))]
+	#[cfg(all(feature = "ReactorBackend", feature = "Surface_Generated"))]
 	{
 		let Store_Path =
 			crate::IPC::ReactorConformance::Report::Export::Store_Path();

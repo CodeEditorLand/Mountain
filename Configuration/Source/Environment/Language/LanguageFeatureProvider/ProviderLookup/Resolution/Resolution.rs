@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::Resolution: leaf
 
 /// A resolved generated (or authored override) surface row.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
 	/// Matched VS Code surface.

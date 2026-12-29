@@ -14,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - Without `Water_Generated` only manifest reverse methods are available;
+//! - Without `Surface_Generated` only manifest reverse methods are available;
 //!   shapes known only to Water have an empty method list.
 //! - A protocol method is declared wire metadata, not behavioural proof.
 

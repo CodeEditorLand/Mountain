@@ -39,7 +39,7 @@
 //!   behavioural proof.
 //! - Word matching is a declared heuristic over generated names; tests pin
 //!   every registration API mapping so drift is visible.
-//! - Without `Water_Generated` only manifest reverse methods are available.
+//! - Without `Surface_Generated` only manifest reverse methods are available.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
@@ -281,7 +281,7 @@ pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 		let mut methods:BBTreeMap<String, ProtocolMethod> =
 			manifest_methods.get(&target).cloned().unwrap_or_default();
 
-		#[cfg(feature = "Water_Generated")]
+		#[cfg(feature = "Surface_Generated")]
 		{
 			for row in crate::Generated::RPC::METHODS {
 				if row.Shape != shape.as_str() {

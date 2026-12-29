@@ -112,7 +112,7 @@ fn Fn() {
 		0
 	);
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"VSCodeAPI/languages/registerHoverProvider",
@@ -126,7 +126,7 @@ fn Fn() {
 		"Discard override must acknowledge without relaying"
 	);
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	assert!(
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			"VSCodeAPI/workspace/applyEdit",

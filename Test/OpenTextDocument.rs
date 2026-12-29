@@ -17,9 +17,9 @@
 //!
 //! - Pure decision tests: no Tauri `AppHandle` is constructed and no event is
 //!   emitted.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

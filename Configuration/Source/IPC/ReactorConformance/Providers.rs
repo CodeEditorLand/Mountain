@@ -8,7 +8,7 @@
 //!   fact-derived counts (38 provider kinds, 73 registration wires, 36
 //!   non-`ProviderType` protocols, 49 registration APIs with 49 mapped and 0
 //!   unmapped, 7 structural gaps), the kind/protocol API mappings and the
-//!   routing plan coverage when `Water_Generated` and `ReactorSchema` are
+//!   routing plan coverage when `Surface_Generated` and `ReactorSchema` are
 //!   compiled; without them only the base kind and wire counts are asserted.
 //! - `Providers::KindProactor` and `Providers::ProtocolProactor` exercise a
 //!   fresh `Proactor::Runtime::Runtime` with fake invokers on the shared
@@ -29,7 +29,7 @@
 //! - The shared process-wide runtime is exercised with monotonic counter bounds
 //!   because other suites may run concurrently in the same process.
 //! - Catalog count checks for protocol, API and gap coverage require both
-//!   `Water_Generated` and `ReactorSchema`; the base kind/wire counts hold
+//!   `Surface_Generated` and `ReactorSchema`; the base kind/wire counts hold
 //!   without them.
 
 use Reactor::Conformance::Suite;
@@ -240,7 +240,7 @@ mod Active {
 					// Full fact-derived coverage requires both generated
 					// Water tables and the embedded Rest schema facts.
 					#[cfg(all(
-						feature = "Water_Generated",
+						feature = "Surface_Generated",
 						feature = "ReactorSchema"
 					))]
 					{
@@ -294,7 +294,7 @@ mod Active {
 						);
 
 						#[cfg(all(
-							feature = "Water_Generated",
+							feature = "Surface_Generated",
 							feature = "ReactorSchema"
 						))]
 						{
@@ -501,7 +501,7 @@ mod Active {
 						}
 
 						#[cfg(all(
-							feature = "Water_Generated",
+							feature = "Surface_Generated",
 							feature = "ReactorSchema"
 						))]
 						{
@@ -894,7 +894,7 @@ mod Active {
 						assert_eq!(Catalog.descriptors().len(), 38);
 
 						#[cfg(all(
-							feature = "Water_Generated",
+							feature = "Surface_Generated",
 							feature = "ReactorSchema"
 						))]
 						{
@@ -1106,7 +1106,7 @@ mod Active {
 						}
 
 						#[cfg(all(
-							feature = "Water_Generated",
+							feature = "Surface_Generated",
 							feature = "ReactorSchema"
 						))]
 						{

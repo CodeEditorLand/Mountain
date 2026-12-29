@@ -4,12 +4,12 @@ impl crate::TileSet::Trait::Trait for super::Struct {
 	type Row = &'static str;
 
 	fn rows() -> &'static [Self::Row] {
-		#[cfg(feature = "Water_Generated")]
+		#[cfg(feature = "Surface_Generated")]
 		{
 			&crate::Tile::Registry::Tiles::Const
 		}
 
-		#[cfg(not(feature = "Water_Generated"))]
+		#[cfg(not(feature = "Surface_Generated"))]
 		{
 			&[]
 		}

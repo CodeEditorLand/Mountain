@@ -42,9 +42,9 @@
 //!
 //! - Pure decision tests: no runtime, provider, Tauri handle or Vine client is
 //!   constructed.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -64,5 +64,5 @@ pub mod Tiles;
 #[path = "TileCohort/Support.rs"]
 mod Support;
 
-#[path = "../Configuration/Override/Water/Surfaces.rs"]
+#[path = "../Configuration/Override/Surface/Surfaces.rs"]
 mod OverrideSurfaces;

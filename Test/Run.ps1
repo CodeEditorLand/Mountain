@@ -14,7 +14,7 @@
 	`-Lib`). With no target it only prints the available targets.
 
 	Feature-gated targets keep their Cargo gates:
-	  * `RPC_Dispatch` / `OpenTextDocument` require `--features Water_Generated`.
+	  * `RPC_Dispatch` / `OpenTextDocument` require `--features Surface_Generated`.
 	  * Reactor slices require `-Features ReactorBackend` (or a focused
 	    `Reactor*` feature); Substrate reactor rounds live in `cargo test -p
 	    Reactor`, not here.
@@ -35,7 +35,7 @@
 
 .PARAMETER Features
 	Optional Cargo features passed to `cargo test` (`--features ...`), e.g.
-	`ReactorBackend` or `Water_Generated`. Omitted by default (Cargo default
+	`ReactorBackend` or `Surface_Generated`. Omitted by default (Cargo default
 	features only).
 
 .PARAMETER ReplPort

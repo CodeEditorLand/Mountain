@@ -12,8 +12,8 @@ backend for the [`Land`][Land] 🏞️ code editor. [`Mountain`][Mountain] �
 The crate root lives at `Configuration/Source/Library.rs` and the binary target
 at `Configuration/Source/Main.rs`. Build-derived tables live under
 `Configuration/Generated/`, the [`Water`][Water] 💧 tile tree under
-`Configuration/Generated/Water/`, and the authored overlay under
-`Configuration/Override/Water/`.
+`Configuration/Generated/Surface/`, and the authored overlay under
+`Configuration/Override/Surface/`.
 
 ---
 
@@ -231,7 +231,7 @@ Configuration/Source/
 
 The manual-to-generated lookup order is manual `Configuration/Source/` tile,
 then the `RPC::Family` layer for `ExtHostRPC/...` surfaces, then
-`Configuration/Override/Water/`, then `Configuration/Generated/Water/`, then the
+`Configuration/Override/Surface/`, then `Configuration/Generated/Surface/`, then the
 `Relay` Passthrough fallback.
 
 ---

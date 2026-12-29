@@ -14,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - Only compiled with `Water_Generated`; scans the generated tables without
+//! - Only compiled with `Surface_Generated`; scans the generated tables without
 //!   caching.
 
 use crate::Generated::RPC::{DISPATCH, Dispatch, Gap, METHODS, Method};

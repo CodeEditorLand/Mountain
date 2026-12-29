@@ -24,7 +24,7 @@
 //! - Classification only: it executes no handler and builds no payload.
 //! - Gap rows win over handler rows for their shape, so the explicit gap shapes
 //!   never resolve as `Handler`.
-//! - Only compiled with `Water_Generated`; the module is absent otherwise.
+//! - Only compiled with `Surface_Generated`; the module is absent otherwise.
 
 /// Result of classifying one RPC surface against the generated tables.
 pub mod Outcome;

@@ -3,22 +3,22 @@
 //! ## Contract
 //!
 //! - `GeneratedTableMatchesMapAndDictionary`: asserts the emitted
-//!   `Generated::Index::Surfaces::SURFACES`, `Generated::Matrix::TILE` and
+//!   `Generated::Index::Surfaces::SURFACES` and
 //!   `Generated::Index::Surfaces::NATIVE` match
 //!   `../Water/Target/Map/Mountain.json` and the unique surface set of
-//!   `../Water/Target/Dictionary.json` (402 generated product rows: 28 Native /
-//!   374 Passthrough; map and dictionary carry 403 rows).
+//!   `../Water/Target/Dictionary.json` (403 declared rows: 28 Native /
+//!   375 Passthrough; map and dictionary carry 403 rows).
 //! - `ParityReceiptCounts`: asserts `../Water/Target/Parity.json` and
 //!   `../Water/Target/receipts/Parity.json` report declared 404, observed +
 //!   unexercised == declared, and mismatch 0.
 //! - `OverrideAndNativeResolution`: asserts `ProviderLookup::ResolveFeature`
 //!   maps a `ProviderType` through the generated feature map, prefers the
-//!   authored `Override::Surfaces` row under `Water_Override` (the registration
+//!   authored `Override::Surfaces` row under `Surface_Override` (the registration
 //!   row is `Discard`, so it acknowledges without relaying), and that
 //!   `Generated::Index::Contract::Registry::Native`/`Handle` replay a Native
 //!   row.
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
-//!   schema language-feature symbol, the 402 generated rows, the 403
+//!   schema language-feature symbol, the 403 generated rows, the 403
 //!   map/dictionary rows, the 32 `ProviderType` mappings, the 28 Native
 //!   handlers and the 195 authored overrides (108 `Discard` for pure
 //!   notification/registration surfaces, 46 `Native` for manual-tile
@@ -35,12 +35,12 @@
 //! - Reads the committed Water `Target/` receipts; does not regenerate them.
 //! - Writes only `../Water/Target/receipts/Mountain.json`; all other inputs are
 //!   read-only.
-//! - Requires `Water_Generated`; compiled out of the default feature set.
+//! - Requires `Surface_Generated`; compiled out of the default feature set.
 //! - Override rows are read from the checked-in override tree directly so the
-//!   table is verified under `Water_Generated`; override precedence itself is
-//!   asserted only under `Water_Override`.
+//!   table is verified under `Surface_Generated`; override precedence itself is
+//!   asserted only under `Surface_Override`.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -63,8 +63,5 @@ pub mod Resolution;
 #[path = "ProviderLookup/Support.rs"]
 mod Support;
 
-#[path = "../Configuration/Override/Water/Surfaces.rs"]
+#[path = "../Configuration/Override/Surface/Surfaces.rs"]
 mod OverrideSurfaces;
-
-#[path = "../Configuration/Override/Water/Matrix.rs"]
-mod OverrideMatrix;

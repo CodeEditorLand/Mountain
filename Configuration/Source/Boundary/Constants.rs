@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - Requires `Water_Generated` (generated row table and route gate).
+//! - Requires `Surface_Generated` (generated row table and route gate).
 //! - Nothing at this level: declaration file; the children own each constant.
 
 pub mod Forbidden_Deps;

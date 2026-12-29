@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - Scans text, not a Rust AST; only `//` comments are stripped.
-//! - Requires `Water_Generated` (generated row table and route gate).
+//! - Requires `Surface_Generated` (generated row table and route gate).
 //! - Nothing at this level: declaration file; the children own each scan.
 
 pub mod Deps_Of;

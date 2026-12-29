@@ -4,11 +4,11 @@
 //!
 //! - `Graph_Folds_And_Is_Acyclic`: asserts `Wiring::Topology::Graph::Fn` folds,
 //!   validates, carries a matching digest, declares the 9 expected nodes and 15
-//!   expected edges, has the `Water_Generated` guard as its only root and the
+//!   expected edges, has the `Surface_Generated` guard as its only root and the
 //!   four generated tables plus the contract as its leaves.
 //! - `Graph_Declares_Expected_Nodes_And_Edges`: asserts the tile, RPC
 //!   family/dispatch, generated RPC table, generated surface contract and
-//!   `Water_Generated` nodes and the `Uses`/`Requires`/`Binds`/`Guards` edges
+//!   `Surface_Generated` nodes and the `Uses`/`Requires`/`Binds`/`Guards` edges
 //!   between them.
 //! - `Graph_Is_Deterministic`: asserts two folds have the same nodes, edges and
 //!   digest, that folding reversed inputs gives the same digest, and that
@@ -27,9 +27,9 @@
 //! ## Limits
 //!
 //! - Checks the declaration only; it does not execute the RPC chain.
-//! - Requires `Water_Generated`, the gate of the chain it declares.
+//! - Requires `Surface_Generated`, the gate of the chain it declares.
 
-#![cfg(feature = "Water_Generated")]
+#![cfg(feature = "Surface_Generated")]
 #![allow(
 	non_snake_case,
 	non_camel_case_types,

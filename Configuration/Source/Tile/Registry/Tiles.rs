@@ -1,7 +1,7 @@
 //! # LibraryMountain::Tile::Registry::Tiles: manual tile surface ids
 
 /// Every manual tile surface id, sorted.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub const Const:[&str; 51] = [
 	crate::ExtHostRPC::MainThreadCommandsShape::executeCommand::Contract::SURFACE::Const,
 

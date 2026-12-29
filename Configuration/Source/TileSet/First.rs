@@ -2,7 +2,7 @@
 
 /// Returns the first layer that serves `Surface`, in precedence order
 /// manual -> RPC family -> Override -> Generated, or `None`.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Surface_Generated")]
 pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
 	if Contains::Fn::<crate::TileSet::Manual::Struct>(Surface) {
 		return Some(Layer::Manual);
@@ -14,7 +14,7 @@ pub fn Fn(Surface:&str) -> Option<crate::TileSet::Layer::Enum> {
 		return Some(Layer::RPC);
 	}
 
-	#[cfg(feature = "Water_Override")]
+	#[cfg(feature = "Surface_Override")]
 	if Contains::Fn::<crate::TileSet::Override::Struct>(Surface) {
 		return Some(Layer::Override);
 	}
