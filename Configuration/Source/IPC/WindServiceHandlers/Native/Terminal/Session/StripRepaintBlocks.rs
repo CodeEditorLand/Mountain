@@ -76,7 +76,7 @@ mod Tests {
 		let mut Block = String::from("\x1b[?25l\x1b[H");
 
 		for Sequence in Range {
-			Block.push_str(&format!("PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n"));
+			let _ = write!(Block, "PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n");
 		}
 
 		Block.push_str("\x1b[K\x1b[32;1H\x1b[?25h");
@@ -140,3 +140,5 @@ mod Tests {
 		assert_eq!(StripRepaintBlocks(Input), Input.to_vec());
 	}
 }
+
+use std::fmt::Write as _;

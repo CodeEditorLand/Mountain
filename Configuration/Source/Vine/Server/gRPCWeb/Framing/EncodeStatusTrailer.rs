@@ -15,7 +15,7 @@ pub(crate) fn Fn(Status:u16, Message:&str) -> Bytes {
 	let mut Body = format!("grpc-status: {Status}\r\n");
 
 	if !Message.is_empty() {
-		Body.push_str(&format!("grpc-message: {Message}\r\n"));
+		let _ = write!(Body, "grpc-message: {Message}\r\n");
 	}
 
 	let Body = Body.as_bytes();
@@ -30,6 +30,8 @@ pub(crate) fn Fn(Status:u16, Message:&str) -> Bytes {
 
 	Bytes::from(Out)
 }
+
+use std::fmt::Write as _;
 
 use bytes::Bytes;
 

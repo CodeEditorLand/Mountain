@@ -196,7 +196,7 @@ fn ReplayEventStripsCapturedConPTYRepaintBeforeRestoring() {
 	let mut Repaint = String::from("\x1b[?25l\x1b[H");
 
 	for Sequence in 69..=99 {
-		Repaint.push_str(&format!("PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n"));
+		let _ = write!(Repaint, "PTY_REPLAY_SEQ:{Sequence}\x1b[K\r\n");
 	}
 
 	Repaint.push_str("\x1b[K\x1b[32;1H\x1b[?25h");
@@ -209,3 +209,5 @@ fn ReplayEventStripsCapturedConPTYRepaintBeforeRestoring() {
 
 	assert_eq!(ReplaySequences(Data), (0..=99).collect::<Vec<u32>>());
 }
+
+use std::fmt::Write as _;

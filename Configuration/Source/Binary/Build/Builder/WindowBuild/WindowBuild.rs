@@ -335,10 +335,11 @@ pub fn Fn(
 		// loopback port, letting an external client inspect the real embedded
 		// app without `tauri dev` or the live dev server.
 		if let Some(Port) = super::CdpPort::Fn() {
-			Args.push_str(&format!(
+			let _ = write!(
+				Args,
 				" --remote-debugging-port={} --remote-allow-origins=*",
 				Port
-			));
+			);
 
 			HasExtra = true;
 		}
@@ -500,6 +501,8 @@ pub fn Fn(
 
 	Ok(Window)
 }
+
+use std::fmt::Write as _;
 
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 

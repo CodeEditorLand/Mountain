@@ -9,7 +9,7 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// The domains in dispatch order: the first whose predicate accepts a\n/// method wins.\npub fn Order() -> &'static [&'static str] {\n    &[\n");
 
 	for Each in &Model.Domain {
-		Out.push_str(&format!("        {:?},\n", Each.Name));
+		let _ = write!(Out, "        {:?},\n", Each.Name);
 	}
 
 	Out.push_str("    ]\n}\n\n");
@@ -17,10 +17,11 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// Whether one domain may decline a method it claimed.\npub fn Declining(Name:&str) -> Option<bool> {\n    match Name {\n");
 
 	for Each in &Model.Domain {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"        {:?} => Some({}),\n",
 			Each.Name, Each.Declining
-		));
+		);
 	}
 
 	Out.push_str("        _ => None,\n    }\n}\n\n");
@@ -28,11 +29,12 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// The predicate one domain's `Matches` states.\npub fn Predicate(Name:&str) -> Option<crate::Track::Predicate::Enum> {\n    match Name {\n");
 
 	for Each in &Model.Domain {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"        {:?} => Some({}),\n",
 			Each.Name,
 			Form(&Each.Predicate)
-		));
+		);
 	}
 
 	Out.push_str("        _ => None,\n    }\n}\n\n");
@@ -40,10 +42,11 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// The provider kind one wire name registers.\npub fn Provider(MethodName:&str) -> Option<ProviderType::Enum> {\n    match MethodName {\n");
 
 	for Each in &Model.Provider {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"        {:?} => Some(ProviderType::Enum::{}),\n",
 			Each.Wire, Each.Provider
-		));
+		);
 	}
 
 	Out.push_str("        _ => None,\n    }\n}\n\n");
@@ -93,14 +96,14 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// Finding subjects in derivation order.\nconst FINDING_SUBJECTS: &[&str] = &[\n");
 
 	for Each in &Model.Finding {
-		Out.push_str(&format!("    {:?},\n", Each.Subject));
+		let _ = write!(Out, "    {:?},\n", Each.Subject);
 	}
 
 	Out.push_str("];\n\n");
 
 	let Finding_Count = Model.Finding.len();
 
-	Out.push_str(&format!("const fn Build_Finding() -> [(&'static str, &'static str, &'static str); {Finding_Count}] {{\n    let mut Out:[(&'static str, &'static str, &'static str); {Finding_Count}] = [(\"\", \"\", \"\"); {Finding_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Finding_Count} {{\n        Out[Index] = (FINDING_KINDS[FINDING_KIND[Index] as usize], FINDING_DOMAINS[FINDING_DOMAIN[Index] as usize], FINDING_SUBJECTS[Index]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+	let _ = write!(Out, "const fn Build_Finding() -> [(&'static str, &'static str, &'static str); {Finding_Count}] {{\n    let mut Out:[(&'static str, &'static str, &'static str); {Finding_Count}] = [(\"\", \"\", \"\"); {Finding_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Finding_Count} {{\n        Out[Index] = (FINDING_KINDS[FINDING_KIND[Index] as usize], FINDING_DOMAINS[FINDING_DOMAIN[Index] as usize], FINDING_SUBJECTS[Index]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
 
 	Out.push_str("/// Every finding row as `(kind, domain, subject)`.\nconst FINDING_ROWS: &[(&'static str, &'static str, &'static str)] = &Build_Finding();\n\n");
 
@@ -109,10 +112,11 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// The realisations of `FileSystem.Stat`, as\n/// `(name, link policy, authority, representation)`.\npub fn Realization() -> &'static [(&'static str, &'static str, &'static str, &'static str)] {\n    &[\n");
 
 	for Each in &Model.Realization {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"        ({:?}, {:?}, {:?}, {:?}),\n",
 			Each.Name, Each.Link, Each.Authority, Each.Representation
-		));
+		);
 	}
 
 	Out.push_str("    ]\n}\n\n");
@@ -120,10 +124,11 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 	Out.push_str("/// The delegation surface of the Cocoon service, as\n/// `(name, request, response, shape, call)`.\npub fn Delegate() -> &'static [(&'static str, &'static str, &'static str, &'static str, &'static str)] {\n    &[\n");
 
 	for Each in &Model.Delegate {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"        ({:?}, {:?}, {:?}, {:?}, {:?}),\n",
 			Each.Name, Each.Request, Each.Response, Each.Kind, Each.Call
-		));
+		);
 	}
 
 	Out.push_str("    ]\n}\n\n");
@@ -137,21 +142,23 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
 	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
 
-	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", "));
 }
 
 /// Append one `&[u8]` column declaration, sixteen values per line.
 fn Push_Column_U8(Out:&mut String, Doc:&str, Name:&str, Values:&[u8]) {
-	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[u8] = &[\n"));
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[u8] = &[\n");
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
 
-		Out.push_str(&format!("    {},\n", Line.join(", ")));
+		let _ = write!(Out, "    {},\n", Line.join(", "));
 	}
 
 	Out.push_str("];\n\n");
 }
+
+use std::fmt::Write as _;
 
 use super::Form::Fn as Form;
 use crate::Track::Model::Record;

@@ -75,7 +75,7 @@ fn Bounded(Items:&[String]) -> String {
 		Items.iter().take(LIMIT).cloned().collect::<Vec<_>>().join(", ");
 
 	if Items.len() > LIMIT {
-		Text.push_str(&format!(" (+{} more)", Items.len() - LIMIT));
+		let _ = write!(Text, " (+{} more)", Items.len() - LIMIT);
 	}
 
 	Text
@@ -149,3 +149,5 @@ pub fn Csp(Generated:&[(&str, &str)], Live:&[(String, String)]) -> Vec<String> {
 
 	Mismatches
 }
+
+use std::fmt::Write as _;

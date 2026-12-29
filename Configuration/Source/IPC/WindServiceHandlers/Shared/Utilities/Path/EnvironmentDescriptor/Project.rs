@@ -40,10 +40,11 @@ pub fn Fn() -> String {
 
 	Out.push_str("/** Schema identifier carried by every `LandEnvironmentDescriptor` payload. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const EnvironmentDescriptorSchema: string = \"{}\";\n\n",
 		super::Schema::Const
-	));
+	);
 
 	Out.push_str("/** Typed host environment descriptor owned by Mountain (`GetEnvironmentPaths`). */\n");
 
@@ -56,7 +57,7 @@ pub fn Fn() -> String {
 			_ => "string",
 		};
 
-		Out.push_str(&format!("\treadonly {Name}: {Type};\n"));
+		let _ = write!(Out, "\treadonly {Name}: {Type};\n");
 	}
 
 	Out.push_str("}\n\n");
@@ -66,7 +67,7 @@ pub fn Fn() -> String {
 	Out.push_str("export const EnvironmentDescriptorKeys = [\n");
 
 	for (Name, _) in super::Schema::Fields {
-		Out.push_str(&format!("\t\"{Name}\",\n"));
+		let _ = write!(Out, "\t\"{Name}\",\n");
 	}
 
 	Out.push_str("] as const;\n\n");
@@ -89,17 +90,19 @@ pub fn Fn() -> String {
 		let Local = LocalField(Name);
 
 		if *Kind == "nullable-string" {
-			Out.push_str(&format!("\tconst {Local} = Raw[\"{Name}\"];\n"));
+			let _ = write!(Out, "\tconst {Local} = Raw[\"{Name}\"];\n");
 
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"\tif (typeof {Local} === \"string\" || {Local} === null) Projected.{Name} = {Local};\n"
-			));
+			);
 		} else {
-			Out.push_str(&format!("\tconst {Local} = Raw[\"{Name}\"];\n"));
+			let _ = write!(Out, "\tconst {Local} = Raw[\"{Name}\"];\n");
 
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"\tif (typeof {Local} === \"string\") Projected.{Name} = {Local};\n"
-			));
+			);
 		}
 	}
 
@@ -129,34 +132,38 @@ pub fn Fn() -> String {
 
 	Out.push_str("/** Default profile identity, projected from `Common::Profile::Layout::Storage`. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const DefaultProfileID: string = \"{}\";\n\n",
 		Storage::DefaultProfileID::Const
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const DefaultProfileName: string = \"{}\";\n\n",
 		Storage::DefaultProfileName::Const
-	));
+	);
 
 	Out.push_str("/** App-data-relative default-profile directories, projected from `Common::Profile::Layout::Storage`. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const UserDirectory: string = \"{}\";\n\n",
 		Storage::UserDir::Const
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const ProfilesDirectory: string = \"{}\";\n\n",
 		Storage::ProfilesDir::Const
-	));
+	);
 
 	Out.push_str("/** App-data-relative default-profile resources, projected from `Common::Profile::Layout::Table::Resources`. */\n");
 
 	Out.push_str("export const DefaultProfileResources = {\n");
 
 	for (Key, Path) in Table::Resources::Const {
-		Out.push_str(&format!("\t{Key}: \"{Path}\",\n"));
+		let _ = write!(Out, "\t{Key}: \"{Path}\",\n");
 	}
 
 	Out.push_str("} as const;\n\n");
@@ -303,5 +310,7 @@ fn LocalField(Name:&str) -> String {
 
 	format!("Field{First}{}", Chars.as_str())
 }
+
+use std::fmt::Write as _;
 
 use Common::Profile::Layout::{Storage, Table};
