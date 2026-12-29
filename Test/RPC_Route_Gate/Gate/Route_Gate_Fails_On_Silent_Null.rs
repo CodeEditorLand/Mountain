@@ -13,8 +13,6 @@ fn Fn() {
 
 	let Surfaces = [Surface_Fn("VSCodeAPI/alpha", "Native")];
 
-	let Classified = BBTreeSet::new();
-
 	let Input = Input {
 		Dispatch:&Dispatch,
 
@@ -23,8 +21,6 @@ fn Fn() {
 		Gaps:&Gaps,
 
 		Surfaces:&Surfaces,
-
-		Classified:&Classified,
 
 		Silent:1,
 	};
@@ -72,6 +68,4 @@ use crate::Support::{
 	FixtureLookup::Struct::Struct as Fixture_Lookup,
 	Gap_Fn::Fn as Gap_Fn,
 	Surface_Fn::Fn as Surface_Fn,
-	Temp_Root::Fn as Temp_Root,
-	Write_Route::Fn as Write_Route,
 };

@@ -59,7 +59,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -94,7 +94,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -159,7 +159,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -244,7 +244,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -367,7 +367,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -391,7 +391,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -442,7 +442,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -502,7 +502,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -1017,7 +1017,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -1076,7 +1076,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -1108,7 +1108,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -1201,7 +1201,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 
@@ -1245,7 +1245,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadEditors"))
 			})
 		},
 

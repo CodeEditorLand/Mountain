@@ -239,7 +239,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -273,7 +273,7 @@ pub fn Fn<R:Runtime>(
 					Error
 				)));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -404,7 +404,7 @@ pub fn Fn<R:Runtime>(
 					Error
 				)));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -422,7 +422,7 @@ pub fn Fn<R:Runtime>(
 					Insert("enabled".to_string(), json!(true))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -440,7 +440,7 @@ pub fn Fn<R:Runtime>(
 					Insert("source".to_string(), ValueAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -471,7 +471,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -489,7 +489,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -537,7 +537,7 @@ pub fn Fn<R:Runtime>(
 					Insert("candidates".to_string(), Filtered)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -680,7 +680,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -765,7 +765,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -789,7 +789,7 @@ pub fn Fn<R:Runtime>(
 					)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -819,7 +819,7 @@ pub fn Fn<R:Runtime>(
 					)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -874,7 +874,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -903,7 +903,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -925,7 +925,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -980,7 +980,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1013,7 +1013,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1054,7 +1054,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1083,7 +1083,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1111,7 +1111,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1130,7 +1130,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.TimelineEvents, Remove(&ID));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1152,7 +1152,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.TimelineEvents, Remove(&ID));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1180,7 +1180,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1205,7 +1205,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1217,7 +1217,7 @@ pub fn Fn<R:Runtime>(
 				let Language = KeyAt(&Parameters, 1);
 
 				if ExtensionID.is_empty() || Language.is_empty() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 				}
 
 				let Provider:Arc<dyn ExtensionManagement::Trait> =
@@ -1226,7 +1226,7 @@ pub fn Fn<R:Runtime>(
 				let Extension = match Provider.GetExtension(ExtensionID).await {
 					Ok(Some(Extension)) => Extension,
 
-					_ => return Ok(Value::Null),
+					_ => return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices")),
 				};
 
 				let Location = Extension
@@ -1236,7 +1236,7 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or("");
 
 				if Location.is_empty() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 				}
 
 				let LocationPath =
@@ -1258,7 +1258,7 @@ pub fn Fn<R:Runtime>(
 						)
 					))
 				} else {
-					Ok(Value::Null)
+					Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 				}
 			})
 		},
@@ -1319,7 +1319,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1348,7 +1348,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1367,7 +1367,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.LogEntries, Remove(&Resource));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1411,7 +1411,7 @@ pub fn Fn<R:Runtime>(
 					dev_log!("ipc", "[Logger {}] {:?}", File, Messages);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1436,7 +1436,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1473,7 +1473,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1502,7 +1502,7 @@ pub fn Fn<R:Runtime>(
 					Message
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1556,7 +1556,7 @@ pub fn Fn<R:Runtime>(
 					Data
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1585,7 +1585,7 @@ pub fn Fn<R:Runtime>(
 					Error
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1611,7 +1611,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1629,7 +1629,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1670,7 +1670,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1714,7 +1714,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1767,7 +1767,7 @@ pub fn Fn<R:Runtime>(
 					None,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1851,7 +1851,7 @@ pub fn Fn<R:Runtime>(
 						.Get(&format!("{}:{}", ControllerHandle, ThreadHandle)),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -1971,7 +1971,7 @@ pub fn Fn<R:Runtime>(
 					State.CommentThreads.Get(&Key),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2021,7 +2021,7 @@ pub fn Fn<R:Runtime>(
 					None,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2096,7 +2096,7 @@ pub fn Fn<R:Runtime>(
 					State.CommentThreads.Get(&Key),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2129,7 +2129,7 @@ pub fn Fn<R:Runtime>(
 					None,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2173,7 +2173,7 @@ pub fn Fn<R:Runtime>(
 					EmittedHints,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2209,7 +2209,7 @@ pub fn Fn<R:Runtime>(
 					None,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2235,7 +2235,7 @@ pub fn Fn<R:Runtime>(
 					None,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2274,7 +2274,7 @@ pub fn Fn<R:Runtime>(
 					None,
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2305,7 +2305,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2366,7 +2366,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2507,7 +2507,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2540,7 +2540,7 @@ pub fn Fn<R:Runtime>(
 						)));
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2586,7 +2586,7 @@ pub fn Fn<R:Runtime>(
 						)));
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2618,7 +2618,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2640,7 +2640,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.ProfileContent, Remove(&ID));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2669,7 +2669,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2687,7 +2687,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2719,7 +2719,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2737,7 +2737,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2791,7 +2791,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2815,7 +2815,7 @@ pub fn Fn<R:Runtime>(
 					.RemoveExternalURIOpenersByOpenerID(&ID)
 					.await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2844,7 +2844,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2862,7 +2862,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2891,7 +2891,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2915,7 +2915,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -2933,7 +2933,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3032,7 +3032,7 @@ pub fn Fn<R:Runtime>(
 					Error
 				)));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3062,7 +3062,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3094,7 +3094,7 @@ pub fn Fn<R:Runtime>(
 					Error
 				)));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3124,7 +3124,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3173,7 +3173,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3203,7 +3203,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3265,7 +3265,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3283,7 +3283,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3339,7 +3339,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3390,7 +3390,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3454,7 +3454,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3507,7 +3507,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3550,7 +3550,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3568,7 +3568,7 @@ pub fn Fn<R:Runtime>(
 					Insert("marks".to_string(), ValueAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3778,7 +3778,7 @@ pub fn Fn<R:Runtime>(
 					_ => {},
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -3840,7 +3840,7 @@ pub fn Fn<R:Runtime>(
 							 received no string content; ignoring"
 						);
 
-						return Ok(json!(null));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 					},
 				};
 
@@ -3857,7 +3857,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						return Ok(json!(null));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 					},
 				};
 
@@ -3932,7 +3932,7 @@ pub fn Fn<R:Runtime>(
 							URI
 						);
 
-						return Ok(json!(null));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 					},
 
 					Some(Err(Error)) => {
@@ -3944,7 +3944,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						return Ok(json!(null));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 					},
 
 					None => {
@@ -3955,7 +3955,7 @@ pub fn Fn<R:Runtime>(
 							URI
 						);
 
-						return Ok(json!(null));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 					},
 				}
 
@@ -4043,7 +4043,7 @@ pub fn Fn<R:Runtime>(
 					Ok(_) => {},
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -4072,7 +4072,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -4102,7 +4102,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -4127,7 +4127,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -4195,7 +4195,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -4280,7 +4280,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"))
 			})
 		},
 
@@ -4290,7 +4290,7 @@ pub fn Fn<R:Runtime>(
 				let ID = KeyAt(&Parameters, 0);
 
 				if ID.is_empty() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 				}
 
 				let Provider:Arc<dyn ExtensionManagement::Trait> =
@@ -4299,7 +4299,7 @@ pub fn Fn<R:Runtime>(
 				let Extension = match Provider.GetExtension(ID).await {
 					Ok(Some(Extension)) => Extension,
 
-					_ => return Ok(Value::Null),
+					_ => return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices")),
 				};
 
 				let Name = Extension
@@ -4459,11 +4459,11 @@ pub fn Fn<R:Runtime>(
 					&run_time.Environment.ApplicationState.Feature.Documents;
 
 				let Some(Original) = Documents.Get(&OriginalURI) else {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 				};
 
 				let Some(Modified) = Documents.Get(&ModifiedURI) else {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadServices"));
 				};
 
 				let Normalize = |Line:&String| -> String {

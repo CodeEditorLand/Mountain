@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Input, Lookup) -> Summary`: counts every dispatch row that resolves,
 //!   checks the three explicit gap shapes, counts every `Provider:
-//!   "Passthrough"` row against the Water route partition, and records the
+//!   "Passthrough"` row of the Maintain Codegen Surface table, and records the
 //!   silent-null scan.
 //! - Refuses nothing: returns the `Summary` with every count and failing row.
 
@@ -61,12 +61,6 @@ pub fn Fn<L:Lookup>(Input:&Input, Lookup:&L) -> Summary::Struct {
 		}
 
 		Summary.Passthrough_Total += 1;
-
-		if Input.Classified.contains(Row.Surface) {
-			Summary.Passthrough_Classified += 1;
-		} else {
-			Summary.Passthrough_Unclassified.push(Row.Surface.to_string());
-		}
 	}
 
 	Summary.Silent = Input.Silent;

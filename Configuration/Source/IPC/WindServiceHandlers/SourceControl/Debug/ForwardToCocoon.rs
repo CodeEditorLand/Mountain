@@ -33,7 +33,11 @@ pub(super) async fn Fn(
 		.await
 		.unwrap_or(Value::Null))
 	} else {
-		Ok(Value::Null)
+		Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"SourceControl:Debug:ForwardToCocoon:Disconnected",
+			),
+		)
 	}
 }
 

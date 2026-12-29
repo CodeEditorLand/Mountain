@@ -293,7 +293,7 @@ pub fn Fn<R:Runtime>(
 					Registered
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileSystem"))
 			})
 		},
 
@@ -330,7 +330,7 @@ pub fn Fn<R:Runtime>(
 					json!({ "changes": Changes, "handle": Handle }),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileSystem"))
 			})
 		},
 
@@ -358,7 +358,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileSystem"))
 			})
 		},
 

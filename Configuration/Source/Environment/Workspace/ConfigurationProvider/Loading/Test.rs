@@ -378,7 +378,7 @@ fn Apply_Settings_Write_Base_And_Language_Round_Trip() {
 }
 
 #[test]
-fn Generated_Model_Projects_Css_Lint_And_Language_Defaults() {
+fn Generated_Model_Projects_CSS_Lint_And_Language_Defaults() {
 	let Defaults = CollectDefaultConfigurations().expect("generated defaults");
 
 	let Lookup = |Path:&str| -> Option<Value> {

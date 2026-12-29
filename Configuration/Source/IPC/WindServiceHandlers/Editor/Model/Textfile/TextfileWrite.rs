@@ -77,7 +77,9 @@ pub async fn Fn(
 		}
 	});
 
-	Ok(Value::Null)
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New("IPC:TextfileWrite"),
+	)
 }
 
 use std::sync::Arc;

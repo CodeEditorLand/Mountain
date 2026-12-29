@@ -14,9 +14,3 @@ pub mod Gap_Fn;
 
 #[path = "Support/Surface_Fn.rs"]
 pub mod Surface_Fn;
-
-#[path = "Support/Temp_Root.rs"]
-pub mod Temp_Root;
-
-#[path = "Support/Write_Route.rs"]
-pub mod Write_Route;

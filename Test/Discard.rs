@@ -8,13 +8,17 @@
 //!   each file; fails naming the files and counts when any raw
 //!   `Ok(Value::Null)` / `Ok(json!(null))` remains.
 //! - `Typed_Acks_Are_Present`: asserts the tree carries at least one
-//!   `Discard::Ack::Fn` call (`Typed > 0`), so the gate cannot pass by deletion
-//!   alone.
+//!   `Discard::Ack::Fn` / `Discard::Ack_With::Fn` call (`Typed > 0`), so the
+//!   gate cannot pass by deletion alone.
 //!
 //! ## Limits
 //!
-//! - Counts syntactic forms only; `Discard::Ack::Fn` reason text is not proven
-//!   semantically true.
+//! - Counts AST-visible syntactic forms only; `Discard::Ack::Fn` /
+//!   `Ack_With::Fn` reason text is not proven semantically true.
+//! - Expression-macro bodies (`effect!`, `Compositional::Trigger!`,
+//!   `assert_eq!`) are not descended into by `syn`; intentional nulls inside
+//!   them are migrated to `Discard::Ack` by convention and test expectations
+//!   inside assertions plus match patterns are not returns.
 //! - Does not scan `Configuration/Generated/Surface` (Maintain-owned),
 //!   `Configuration/Build.rs` or `Test/`.
 //!

@@ -35,12 +35,6 @@ pub struct Struct {
 	/// `Generated/Surface/Surfaces.rs`.
 	pub Passthrough_Total:usize,
 
-	/// Number of `Passthrough` rows classified in the ledger.
-	pub Passthrough_Classified:usize,
-
-	/// `Passthrough` rows missing a ledger classification.
-	pub Passthrough_Unclassified:Vec<String>,
-
 	/// Raw `Ok(Value::Null)` / `Ok(json!(null))` count in `DispatchMatch.rs`.
 	pub Silent:usize,
 }

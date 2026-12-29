@@ -235,7 +235,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						)));
 
-						Ok(json!(null))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 					},
 
 					Err(Error) => {
@@ -338,7 +338,7 @@ pub fn Fn<R:Runtime>(
 				let session_id = StringAt(&Parameters, 0);
 
 				if session_id.is_empty() {
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"));
 				}
 
 				M!(provider
@@ -378,7 +378,7 @@ pub fn Fn<R:Runtime>(
 				let BreakpointID = StringAt(&Parameters, 1);
 
 				if BreakpointID.is_empty() {
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"));
 				}
 
 				#[cfg(not(feature = "ReactorDebug"))]
@@ -450,7 +450,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -493,7 +493,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -703,7 +703,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -869,7 +869,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -929,7 +929,7 @@ pub fn Fn<R:Runtime>(
 					Message
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1013,7 +1013,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1096,7 +1096,7 @@ pub fn Fn<R:Runtime>(
 					)));
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1126,7 +1126,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1148,7 +1148,7 @@ pub fn Fn<R:Runtime>(
 					Insert("types".to_string(), Types)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1181,7 +1181,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1203,7 +1203,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&format!("{}/{}", ExtensionID, ID))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1237,7 +1237,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1255,7 +1255,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&StringAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1287,7 +1287,7 @@ pub fn Fn<R:Runtime>(
 					.UnregisterDebugAdapterDescriptorFactoryByHandle(Handle)
 					.await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 
@@ -1316,7 +1316,7 @@ pub fn Fn<R:Runtime>(
 					.UnregisterDebugConfigurationProviderByHandle(Handle)
 					.await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Debug"))
 			})
 		},
 

@@ -3402,7 +3402,7 @@ pub async fn Fn(
 						)));
 				}
 
-				Ok(json!(null))
+				Discard::Ack::Fn(Reason::New("Sky:NotebookClosed"))
 			},
 
 			// `sky:notebook:provideKernelSourceActions` - Sky asks Mountain to
@@ -3518,7 +3518,9 @@ pub async fn Fn(
 				let Message = ArgVal(&Arguments, 2);
 
 				if EditorID.is_empty() && RendererID.is_empty() {
-					Ok(json!(null))
+					Discard::Ack::Fn(Reason::New(
+						"Sky:NotebookPostRendererMessage",
+					))
 				} else {
 					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::PostRendererMessage::Fn(
 						&RunTime,

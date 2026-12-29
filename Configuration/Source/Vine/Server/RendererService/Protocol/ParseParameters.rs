@@ -16,7 +16,11 @@
 /// object, everything else is JSON.
 pub(in super::super) fn Fn(Parameter:&[u8]) -> Result<Value, String> {
 	match Parameter {
-		b"" | b"null" => Ok(Value::Null),
+		b"" | b"null" => Store::Foundation::Discard::Ack::Fn(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Vine:ParseParameters:Empty",
+			),
+		),
 
 		b"{}" => Ok(Value::Object(serde_json::Map::new())),
 

@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(MountainRoot, WaterDir) -> Result<String, String>`: returns the exact
-//!   counts when green, refuses with `mountain_route refused: <detail>`
-//!   otherwise.
+//! - `Fn(MountainRoot) -> Result<String, String>`: returns the exact counts
+//!   when green, refuses with `mountain_route refused: <detail>` otherwise.
 //!
 //! ## Limits
 //!
@@ -17,8 +16,8 @@ use std::path::Path;
 /// # Errors
 ///
 /// Returns the `Report` error or the refusal detail with every count.
-pub fn Fn(MountainRoot:&Path, WaterDir:&Path) -> Result<String, String> {
-	let Summary = super::Report::Fn(MountainRoot, WaterDir)?;
+pub fn Fn(MountainRoot:&Path) -> Result<String, String> {
+	let Summary = super::Report::Fn(MountainRoot)?;
 
 	if Summary.Passed() {
 		Ok(Summary.Detail())

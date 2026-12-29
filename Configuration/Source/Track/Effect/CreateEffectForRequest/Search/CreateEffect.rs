@@ -169,7 +169,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Search"))
 			})
 		},
 
@@ -185,7 +185,7 @@ pub fn Fn<R:Runtime>(
 					Parameters.get(0).and_then(Value::as_str).unwrap_or("")
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Search"))
 			})
 		},
 
@@ -237,7 +237,7 @@ pub fn Fn<R:Runtime>(
 					},
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Search"))
 			})
 		},
 

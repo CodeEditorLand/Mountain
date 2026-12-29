@@ -36,6 +36,4 @@ use crate::Support::{
 	Fixture_Input::Fn as Fixture_Input,
 	FixtureLookup::Struct::Struct as Fixture_Lookup,
 	Surface_Fn::Fn as Surface_Fn,
-	Temp_Root::Fn as Temp_Root,
-	Write_Route::Fn as Write_Route,
 };

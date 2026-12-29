@@ -255,7 +255,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Languages"))
 			})
 		},
 
@@ -283,7 +283,7 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				let Some(URI) = super::Mapping::URLOf::Fn(&RawResource) else {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Languages"));
 				};
 
 				run_time
@@ -319,7 +319,7 @@ pub fn Fn<R:Runtime>(
 				};
 
 				if !Status.is_object() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Languages"));
 				}
 
 				let Item = super::Mapping::LanguageStatusItemOf::Fn(&Status);
@@ -330,7 +330,7 @@ pub fn Fn<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Languages"))
 			})
 		},
 
@@ -344,7 +344,7 @@ pub fn Fn<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Languages"))
 			})
 		},
 

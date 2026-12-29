@@ -7,17 +7,14 @@ impl Struct {
 	pub fn Detail(&self) -> String {
 		format!(
 			"dispatch {}/{} resolved (unresolved {}); gaps {}/{} explicit \
-			 (missing {}); passthrough {}/{} classified (unclassified {}); \
-			 silent {}",
+			 (missing {}); passthrough {}; silent {}",
 			self.Dispatch_Resolved,
 			self.Dispatch_Total,
 			self.Dispatch_Unresolved.len(),
 			self.Gap_Total,
 			self.Gap_Expected,
 			self.Gap_Missing.len(),
-			self.Passthrough_Classified,
 			self.Passthrough_Total,
-			self.Passthrough_Unclassified.len(),
 			self.Silent,
 		)
 	}

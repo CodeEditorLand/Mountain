@@ -238,7 +238,7 @@ pub fn Fn<R:Runtime>(
 					Parameters.clone(),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -269,7 +269,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						Ok(json!(null))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 					},
 				}
 			})
@@ -554,7 +554,7 @@ pub fn Fn<R:Runtime>(
 						match Handle {
 							Some(Handle) => Ok(json!(Handle)),
 
-							None => Ok(json!(null)),
+							None => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI")),
 						}
 					},
 
@@ -811,7 +811,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -855,7 +855,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -885,7 +885,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -922,7 +922,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -950,7 +950,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -966,7 +966,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI"))
 			})
 		},
 
@@ -1016,7 +1016,7 @@ pub fn Fn<R:Runtime>(
 						) {
 							Some(Index) => Ok(json!(Index)),
 
-							None => Ok(json!(null)),
+							None => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI")),
 						}
 					},
 
@@ -1036,7 +1036,7 @@ pub fn Fn<R:Runtime>(
 
 					Value::Number(Number) => Ok(json!(Number)),
 
-					_ => Ok(json!(null)),
+					_ => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:WindowUI")),
 				}
 			})
 		},

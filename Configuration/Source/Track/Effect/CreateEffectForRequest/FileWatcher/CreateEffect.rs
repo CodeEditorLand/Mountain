@@ -231,7 +231,7 @@ pub fn Fn<R:Runtime>(
 								)
 							);
 
-								return Ok(json!(null));
+								return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileWatcher"));
 							},
 						};
 
@@ -295,7 +295,7 @@ pub fn Fn<R:Runtime>(
 						);
 					}
 
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileWatcher"));
 				}
 
 				// `WatchResourceURI` already accepts bare strings and
@@ -374,7 +374,7 @@ pub fn Fn<R:Runtime>(
 							.await) |> Context("unwatch"))?;
 						}
 
-						return Ok(json!(null));
+						return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:FileWatcher"));
 					}
 				}
 

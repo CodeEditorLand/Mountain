@@ -2,7 +2,13 @@
 
 /// One synthetic surface row.
 pub fn Fn(Surface:&'static str, Provider:&'static str) -> Surface_Row {
-	Surface_Row { Surface, Tile:"", Match:"exact", Provider, State:"Generated" }
+	Surface_Row {
+		Surface,
+		Tile:"Mountain/Test",
+		Match:"exact",
+		Provider,
+		State:"ProductTile",
+	}
 }
 
 use std::path::{Path, PathBuf};
@@ -31,6 +37,4 @@ use crate::Support::{
 	Fixture_Input::Fn as Fixture_Input,
 	FixtureLookup::Struct::Struct as Fixture_Lookup,
 	Gap_Fn::Fn as Gap_Fn,
-	Temp_Root::Fn as Temp_Root,
-	Write_Route::Fn as Write_Route,
 };

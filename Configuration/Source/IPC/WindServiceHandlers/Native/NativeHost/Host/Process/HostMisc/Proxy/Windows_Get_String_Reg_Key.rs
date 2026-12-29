@@ -84,7 +84,11 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		if !Output.Success {
 			// `reg query` exits non-zero when the key or value does not exist;
 			// the workbench treats that as an absent value.
-			return Ok(Value::Null);
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"NativeHost:WindowsGetStringRegKey:Absent",
+				),
+			);
 		}
 
 		let Text = Output.Stdout.Text();

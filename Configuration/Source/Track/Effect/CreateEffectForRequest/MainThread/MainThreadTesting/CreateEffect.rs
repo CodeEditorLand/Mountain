@@ -139,7 +139,7 @@ pub fn Fn<R:Runtime>(
 				let ControllerID = KeyAt(&Parameters, 0);
 
 				if ControllerID.is_empty() {
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"));
 				}
 
 				let Label = KeyAt(&Parameters, 1);
@@ -232,7 +232,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -248,7 +248,7 @@ pub fn Fn<R:Runtime>(
 				let ControllerID = KeyAt(&Parameters, 0);
 
 				if ControllerID.is_empty() {
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"));
 				}
 
 				crate::MainThreadWrite!(
@@ -391,7 +391,7 @@ pub fn Fn<R:Runtime>(
 
 				run_time.Environment.PublishDefaultRunProfiles().await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -409,7 +409,7 @@ pub fn Fn<R:Runtime>(
 				let Update = ValueAt(&Parameters, 1);
 
 				if ControllerID.is_empty() {
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"));
 				}
 
 				if !State.Controllers.Contains(&ControllerID) {
@@ -427,7 +427,7 @@ pub fn Fn<R:Runtime>(
 					Merge(ControllerID, Update)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -499,7 +499,7 @@ pub fn Fn<R:Runtime>(
 					run_time.Environment.PublishDefaultRunProfiles().await;
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -539,7 +539,7 @@ pub fn Fn<R:Runtime>(
 					run_time.Environment.PublishDefaultRunProfiles().await;
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -597,7 +597,7 @@ pub fn Fn<R:Runtime>(
 					run_time.Environment.PublishDefaultRunProfiles().await;
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1013,7 +1013,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1029,7 +1029,7 @@ pub fn Fn<R:Runtime>(
 				let RunID = KeyAt(&Parameters, 0);
 
 				let Some(Run) = State.Runs.Get(&RunID) else {
-					return Ok(json!(null));
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"));
 				};
 
 				let ControllerID = Run
@@ -1076,7 +1076,7 @@ pub fn Fn<R:Runtime>(
 
 				run_time.Environment.RetainFinishedRunsAndDispose().await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1130,7 +1130,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1172,7 +1172,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1394,7 +1394,7 @@ pub fn Fn<R:Runtime>(
 					}),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1448,7 +1448,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1497,7 +1497,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1548,7 +1548,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1638,7 +1638,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1726,7 +1726,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1758,7 +1758,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1805,7 +1805,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1908,7 +1908,7 @@ pub fn Fn<R:Runtime>(
 					.SendTestingNotification("acceptDiff", json!([Diff]))
 					.await;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 
@@ -1926,7 +1926,7 @@ pub fn Fn<R:Runtime>(
 					Insert("active".to_string(), json!(false))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadTesting"))
 			})
 		},
 

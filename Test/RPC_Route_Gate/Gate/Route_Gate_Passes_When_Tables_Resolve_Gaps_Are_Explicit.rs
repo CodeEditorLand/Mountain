@@ -1,26 +1,30 @@
-//! # LibraryMountain::Test::RPC_Route_Gate::Gate::Route_Gate_Fails_On_Unclassified_Passthrough: Route_Gate_Fails_On_Unclassified_Passthrough
+//! # LibraryMountain::Test::RPC_Route_Gate::Gate::Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit: Route_Gate_Passes_When_Tables_Resolve_Gaps_Are_Explicit
 
-/// Proves unclassified `Passthrough` rows fail with the exact count.
+/// Proves the gate passes when every dispatch row resolves, all expected gap
+/// shapes are explicit and `Silent == 0`.
 #[test]
 fn Fn() {
-	let Dispatch = [Dispatch_Fn(
-		"ExtHostRPC/MainThreadAlphaShape/$a",
-		"MainThreadAlphaShape",
-		"$a",
-	)];
+	let Dispatch = [
+		Dispatch_Fn(
+			"ExtHostRPC/MainThreadAlphaShape/$a",
+			"MainThreadAlphaShape",
+			"$a",
+		),
+		Dispatch_Fn(
+			"ExtHostRPC/MainThreadBetaShape/$b",
+			"MainThreadBetaShape",
+			"$b",
+		),
+	];
 
 	let Gaps = Gap_Fn();
 
 	let Surfaces = [
-		Surface_Fn("VSCodeAPI/alpha", "Passthrough"),
+		Surface_Fn("VSCodeAPI/alpha", "Native"),
 		Surface_Fn("VSCodeAPI/beta", "Passthrough"),
 	];
 
-	let mut Classified = BBTreeSet::new();
-
-	Classified.insert("VSCodeAPI/alpha".to_string());
-
-	let Input = Fixture_Input(&Dispatch, &Gaps, &Surfaces, &Classified);
+	let Input = Fixture_Input(&Dispatch, &Gaps, &Surfaces);
 
 	let Summary = Evaluate(
 		&Input,
@@ -31,19 +35,19 @@ fn Fn() {
 		},
 	);
 
-	assert!(!Summary.Passed());
+	assert!(Summary.Passed(), "{}", Summary.Detail());
 
-	assert_eq!(Summary.Passthrough_Total, 2);
+	assert_eq!(Summary.Dispatch_Total, 2);
 
-	assert_eq!(Summary.Passthrough_Classified, 1);
+	assert_eq!(Summary.Dispatch_Resolved, 2);
 
-	assert_eq!(Summary.Passthrough_Unclassified, vec!["VSCodeAPI/beta"]);
+	assert_eq!(Summary.Gap_Total, 3);
 
-	assert!(
-		Summary.Detail().contains("unclassified 1"),
-		"{}",
-		Summary.Detail()
-	);
+	assert_eq!(Summary.Gap_Expected, 3);
+
+	assert_eq!(Summary.Passthrough_Total, 1);
+
+	assert_eq!(Summary.Silent, 0);
 }
 
 use std::path::{Path, PathBuf};
@@ -73,6 +77,4 @@ use crate::Support::{
 	FixtureLookup::Struct::Struct as Fixture_Lookup,
 	Gap_Fn::Fn as Gap_Fn,
 	Surface_Fn::Fn as Surface_Fn,
-	Temp_Root::Fn as Temp_Root,
-	Write_Route::Fn as Write_Route,
 };

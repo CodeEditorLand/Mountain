@@ -7,8 +7,6 @@ pub fn Fn<'a>(
 	Gaps:&'a [Gap],
 
 	Surfaces:&'a [Surface_Row],
-
-	Classified:&'a BBTreeSet<String>,
 ) -> Input<'a> {
 	Input {
 		Dispatch,
@@ -18,8 +16,6 @@ pub fn Fn<'a>(
 		Gaps,
 
 		Surfaces,
-
-		Classified,
 
 		Silent:0,
 	}
@@ -51,6 +47,4 @@ use crate::Support::{
 	FixtureLookup::Struct::Struct as Fixture_Lookup,
 	Gap_Fn::Fn as Gap_Fn,
 	Surface_Fn::Fn as Surface_Fn,
-	Temp_Root::Fn as Temp_Root,
-	Write_Route::Fn as Write_Route,
 };

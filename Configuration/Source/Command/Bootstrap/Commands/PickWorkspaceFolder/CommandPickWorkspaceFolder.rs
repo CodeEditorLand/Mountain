@@ -44,7 +44,11 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.GetWorkSpaceFolders();
 
 		if Folders.is_empty() {
-			return Ok(Value::Null);
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Command:PickWorkspaceFolder:NoFolders",
+				),
+			);
 		}
 
 		let Items:Vec<Value> = Folders
@@ -128,12 +132,20 @@ pub(in crate::Command::Bootstrap) fn Fn(
 					Error
 				);
 
-				return Ok(Value::Null);
+				return Store::Foundation::Discard::Ack::Fn(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Command:PickWorkspaceFolder:PickerFailed",
+					),
+				);
 			},
 		};
 
 		if Response.is_null() {
-			return Ok(Value::Null);
+			return Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Command:PickWorkspaceFolder:Cancelled",
+				),
+			);
 		}
 
 		let SelectedLabel = match &Response {
@@ -175,7 +187,11 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				}))
 			},
 
-			None => Ok(Value::Null),
+			None => Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Command:PickWorkspaceFolder:SelectionMissing",
+				),
+			),
 		}
 	})
 }

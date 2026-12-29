@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(MountainRoot, WaterDir) -> Result<Summary, String>`: builds the input
-//!   from the compiled `Generated::RPC` and `Generated::Index::Surfaces`
-//!   tables, reads the Water route partition, scans every `*.rs` under
-//!   `Configuration/Source`, and evaluates the gate.
+//! - `Fn(MountainRoot) -> Result<Summary, String>`: builds the input from the
+//!   compiled `Generated::RPC` and `Generated::Index::Surfaces` tables, scans
+//!   every `*.rs` under `Configuration/Source`, and evaluates the gate.
 //!
 //! ## Limits
 //!
@@ -20,7 +19,7 @@ use crate::Generated::{
 
 use super::super::{
 	Contract::{ExpectedDispatch, ExpectedGaps, Input, Summary},
-	Scanning::{Route_Classified, Scan_Tree},
+	Scanning::Scan_Tree,
 	Verification::{Evaluate, Generated_Lookup},
 };
 
@@ -28,13 +27,9 @@ use super::super::{
 ///
 /// # Errors
 ///
-/// Returns an error when the Water route partition is missing or malformed, a
-/// source file under `Configuration/Source` is unreadable, or
-/// `Store::Foundation::Discard::Scan_Source::Fn` refuses it.
-pub fn Fn(
-	MountainRoot:&Path,
-	WaterDir:&Path,
-) -> Result<Summary::Struct, String> {
+/// Returns an error when a source file under `Configuration/Source` is
+/// unreadable or `Store::Foundation::Discard::Scan_Source::Fn` refuses it.
+pub fn Fn(MountainRoot:&Path) -> Result<Summary::Struct, String> {
 	let Configuration = MountainRoot.join("Configuration");
 
 	if DISPATCH_COUNT != DISPATCH.len() {
@@ -53,8 +48,6 @@ pub fn Fn(
 		));
 	}
 
-	let Classified = Route_Classified::Fn(WaterDir)?;
-
 	let Scan = Scan_Tree::Fn(&Configuration.join("Source"))?;
 
 	let Input = Input::Struct {
@@ -65,8 +58,6 @@ pub fn Fn(
 		Gaps:GAPS,
 
 		Surfaces:SURFACES,
-
-		Classified:&Classified,
 
 		Silent:Scan.Silent,
 	};

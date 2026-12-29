@@ -319,7 +319,7 @@ pub fn Fn<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -335,7 +335,7 @@ pub fn Fn<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -365,7 +365,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -387,7 +387,7 @@ pub fn Fn<R:Runtime>(
 					.await
 					.map_err(|Error| Error.to_string())?;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -399,7 +399,7 @@ pub fn Fn<R:Runtime>(
 					super::Parameters::DynamicProviderArgs::Fn(&Parameters);
 
 				if ProviderID.is_empty() || ClientID.is_empty() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"));
 				}
 
 				let Key = super::Secrets::DynamicSessionsKey::Fn(
@@ -425,12 +425,12 @@ pub fn Fn<R:Runtime>(
 									Key
 								);
 
-								Ok(Value::Null)
+								Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 							},
 						}
 					},
 
-					None => Ok(Value::Null),
+					None => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication")),
 				}
 			})
 		},
@@ -470,7 +470,7 @@ pub fn Fn<R:Runtime>(
 				.map_err(|Error| Error.to_string())?;
 
 				if Consent.is_null() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"));
 				}
 
 				let ClientIDReply = crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
@@ -497,7 +497,7 @@ pub fn Fn<R:Runtime>(
 					.to_string();
 
 				if ClientID.is_empty() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"));
 				}
 
 				let ClientSecretReply = crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
@@ -561,7 +561,7 @@ pub fn Fn<R:Runtime>(
 					.unwrap_or_else(|| StringAt(&Parameters, 1));
 
 				if ResourceClientID.is_empty() || Resource.is_empty() {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"));
 				}
 
 				let Reply = crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
@@ -586,7 +586,7 @@ pub fn Fn<R:Runtime>(
 				.map_err(|Error| Error.to_string())?;
 
 				let Some(Text) = Reply.as_str() else {
-					return Ok(Value::Null);
+					return Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"));
 				};
 
 				let Secret = Text.trim().to_string();
@@ -725,7 +725,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await?;
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -860,7 +860,7 @@ pub fn Fn<R:Runtime>(
 					},)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -927,7 +927,7 @@ pub fn Fn<R:Runtime>(
 					Error
 				)));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 
@@ -1018,7 +1018,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await
 				{
-					Ok(()) => Ok(json!(null)),
+					Ok(()) => Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication")),
 
 					Err(error) => {
 						dev_log!(
@@ -1028,7 +1028,7 @@ pub fn Fn<R:Runtime>(
 							error
 						);
 
-						Ok(json!(null))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 					},
 				}
 			})
@@ -1185,7 +1185,7 @@ pub fn Fn<R:Runtime>(
 					 URI-callback dispatch channel; returning null"
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:Authentication"))
 			})
 		},
 

@@ -48,7 +48,7 @@
 //!
 //! - `Constants`: the forbidden token/dependency tables.
 //! - `Summary`: the report struct and its `Passed`/`Detail` methods.
-//! - `Scan`: `Scan_Text`, `Deps_Of`, `Facades_Of`, `Named_Files`, `Rust_Files`.
+//! - `Scan`: `Scan_Text`, `Deps_Of`, `Facades_Of`, `Rust_Files`.
 //! - `Report`: the tree scan.
 //! - `Check`: the hard gate.
 

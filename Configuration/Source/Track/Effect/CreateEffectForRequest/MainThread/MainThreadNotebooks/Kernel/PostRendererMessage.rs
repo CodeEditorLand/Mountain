@@ -46,7 +46,11 @@ pub async fn Fn(
 		}
 	}
 
-	Ok(json!(null))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Effect:MainThreadNotebooks:PostRendererMessage",
+		),
+	)
 }
 
 use std::sync::Arc;

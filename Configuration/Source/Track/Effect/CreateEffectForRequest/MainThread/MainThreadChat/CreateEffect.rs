@@ -61,7 +61,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -114,7 +114,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -145,7 +145,7 @@ pub fn Fn<R:Runtime>(
 					json!({ "handle": ValueAt(&Parameters, 0) }),
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -174,7 +174,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -192,7 +192,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -214,7 +214,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -232,7 +232,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -262,7 +262,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -284,7 +284,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.Customizations, Remove(&Handle));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -306,7 +306,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -347,7 +347,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -400,7 +400,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&format!("{}:resources", Handle))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -445,7 +445,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -487,7 +487,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -509,7 +509,7 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(State.ContextItems, Remove(&Handle));
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -537,7 +537,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -562,7 +562,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -590,7 +590,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -608,7 +608,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -675,7 +675,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -702,7 +702,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -734,7 +734,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -771,7 +771,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -824,7 +824,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -851,7 +851,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -888,7 +888,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -918,7 +918,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -947,7 +947,7 @@ pub fn Fn<R:Runtime>(
 					},)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -972,7 +972,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1003,7 +1003,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1035,7 +1035,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1053,7 +1053,7 @@ pub fn Fn<R:Runtime>(
 					Insert("active".to_string(), json!(true))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1071,7 +1071,7 @@ pub fn Fn<R:Runtime>(
 					Insert("active".to_string(), json!(false))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1100,7 +1100,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1118,7 +1118,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1143,7 +1143,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1161,7 +1161,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1190,7 +1190,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1218,7 +1218,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1236,7 +1236,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1281,7 +1281,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1321,7 +1321,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1359,7 +1359,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 
@@ -1383,7 +1383,7 @@ pub fn Fn<R:Runtime>(
 					)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadChat"))
 			})
 		},
 

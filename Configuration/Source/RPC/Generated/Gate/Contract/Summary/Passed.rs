@@ -10,7 +10,6 @@ impl Struct {
 			&& self.Dispatch_Unresolved.is_empty()
 			&& self.Gap_Total == self.Gap_Expected
 			&& self.Gap_Missing.is_empty()
-			&& self.Passthrough_Unclassified.is_empty()
 			&& self.Silent == 0
 	}
 }

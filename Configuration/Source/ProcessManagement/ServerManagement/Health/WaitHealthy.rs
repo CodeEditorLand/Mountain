@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(URL, Timeout) -> Result<(), String>`: polls `URL` through the shared
-//!   `Hosted::Platform::Process::Supervisor::Probe_Http` exchange (one HTTP GET
+//!   `Hosted::Platform::Process::Supervisor::Probe_HTTP` exchange (one HTTP GET
 //!   bounded by a 1 s request timeout) every
 //!   `HealthIntervalMilliseconds::Const` until a 2xx/3xx response or the
 //!   timeout.
-//! - The supervisor's declarative `Readiness_Probe::Http` uses the same
-//!   `Probe_Http` exchange for the launched vanilla server; this helper stays
+//! - The supervisor's declarative `Readiness_Probe::HTTP` uses the same
+//!   `Probe_HTTP` exchange for the launched vanilla server; this helper stays
 //!   the public polling API for callers that own a server URL (smoke tests).
 //!
 //! ## Limits
@@ -30,7 +30,7 @@ pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
 	let mut LastError = String::from("no response");
 
 	while Clock.Uptime() < Deadline {
-		match Hosted::Platform::Process::Supervisor::Probe_Http(
+		match Hosted::Platform::Process::Supervisor::Probe_HTTP(
 			URL,
 			Duration::from_millis(1000),
 		)

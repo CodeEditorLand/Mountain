@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Struct`: input tables for `Evaluate` (`Dispatch`, `Dispatch_Expected`,
-//!   `Gaps`, `Surfaces`, `Classified`, `Silent`).
+//!   `Gaps`, `Surfaces`, `Silent`).
 //!
 //! ## Limits
 //!
 //! - Borrows the generated tables; holds no owned rows.
 
-use bbtree::unsync::BBTreeSet;
 use crate::Generated::{
 	Index::Surfaces::Row as Surface_Row,
 	RPC::{Dispatch as Dispatch_Row, Gap},
@@ -28,9 +27,6 @@ pub struct Struct<'a> {
 
 	/// Generated surface rows.
 	pub Surfaces:&'a [Surface_Row],
-
-	/// Explicitly classified surface names.
-	pub Classified:&'a BBTreeSet<String>,
 
 	/// Silent-null scan count.
 	pub Silent:usize,

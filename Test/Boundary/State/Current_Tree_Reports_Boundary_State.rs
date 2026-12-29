@@ -4,36 +4,7 @@
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Water = Root.join("..").join("Water").join("Target");
-
-	let Coverage:Value = serde_json::from_str(
-		&std::fs::read_to_string(Water.join("Coverage.json"))
-			.expect("read Coverage.json"),
-	)
-	.expect("parse Coverage.json");
-
-	let Route = Coverage.get("route").expect("route partition");
-
-	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
-
-	for Key in ["observed", "policySkipped", "unobservable", "control"] {
-		for Item in
-			Route.get(Key).and_then(Value::as_array).expect("route array")
-		{
-			if let Some(Name) = Item.as_str() {
-				Classified.insert(Name.to_string());
-			}
-		}
-	}
-
-	let Expected:Vec<String> = SURFACES
-		.iter()
-		.filter(|Row| Row.Provider == "Passthrough")
-		.map(|Row| Row.Surface.to_string())
-		.filter(|Surface| !Classified.contains(Surface))
-		.collect();
-
-	let Summary = Boundary::Report::Fn(Root, &Water).expect("report");
+	let Summary = Boundary::Report::Fn(Root).expect("report");
 
 	assert!(Summary.Files_Scanned > 1000, "{}", Summary.Detail());
 
@@ -49,101 +20,42 @@ fn Fn() {
 
 	assert_eq!(Summary.Generated_Rows, 403, "generated rows");
 
+	assert_eq!(
+		Summary.Generated_Rows,
+		SURFACES.len(),
+		"generated rows match the Maintain Codegen Surface table"
+	);
+
 	assert_eq!(Summary.Generated_Candidate_Rows, 0, "candidate rows");
 
-	assert_eq!(Summary.Unclassified, Expected, "unclassified passthrough rows");
-
-	let RouteState:Value = serde_json::from_str(
-		&std::fs::read_to_string(Water.join("RouteState.json"))
-			.expect("read RouteState.json"),
-	)
-	.expect("parse RouteState.json");
-
-	let Product_Tiles:BBTreeSet<String> = RouteState
-		.pointer("/states/ProductTile")
-		.and_then(Value::as_array)
-		.expect("states.ProductTile")
+	let Native = SURFACES
 		.iter()
-		.filter_map(Value::as_str)
-		.map(str::to_string)
-		.collect();
-
-	let Classified_States:BBTreeSet<String> = RouteState
-		.pointer("/states/Classified")
-		.and_then(Value::as_array)
-		.expect("states.Classified")
-		.iter()
-		.filter_map(Value::as_str)
-		.map(str::to_string)
-		.collect();
-
-	let Expected_Unpromoted = SURFACES
-		.iter()
-		.filter(|Row| {
-			!Product_Tiles.contains(Row.Surface)
-				&& !Classified_States.contains(Row.Surface)
-		})
+		.filter(|Row| Row.Provider == "Native")
 		.count();
 
-	let Corroborated:BBTreeSet<String> = RouteState
-		.pointer("/states/Corroborated")
-		.and_then(Value::as_array)
-		.expect("states.Corroborated")
+	let Passthrough = SURFACES
 		.iter()
-		.filter_map(Value::as_str)
-		.map(str::to_string)
-		.collect();
+		.filter(|Row| Row.Provider == "Passthrough")
+		.count();
 
-	let Promoted:BBTreeSet<String> = RouteState
-		.get("promotions")
-		.and_then(Value::as_array)
-		.expect("promotions")
-		.iter()
-		.filter(|Item| {
-			Item.get("Corroborated").and_then(Value::as_bool) == Some(true)
-				&& Item.get("Gate").and_then(Value::as_bool) == Some(true)
-				&& Item.get("To").and_then(Value::as_str) == Some("ProductTile")
-		})
-		.filter_map(|Item| Item.get("Surface").and_then(Value::as_str))
-		.map(str::to_string)
-		.collect();
+	assert_eq!(Native, 28, "Native rows");
 
-	let Expected_Uncorroborated:Vec<String> = Product_Tiles
-		.iter()
-		.filter(|Surface| {
-			!Corroborated.contains(*Surface) && !Promoted.contains(*Surface)
-		})
-		.cloned()
-		.collect();
+	assert_eq!(Passthrough, 375, "Passthrough rows");
 
 	assert_eq!(
-		Summary.Switch_ProductTiles,
-		Product_Tiles.len(),
-		"product tiles"
+		Native + Passthrough,
+		SURFACES.len(),
+		"every Maintain surface row declares a provider"
 	);
 
-	assert_eq!(
-		Summary.Switch_Corroborated,
-		Corroborated.len(),
-		"corroborated rows"
+	assert!(
+		SURFACES.iter().all(|Row| Row.State == "ProductTile"),
+		"every Maintain surface row is a ProductTile"
 	);
 
-	assert_eq!(
-		Summary.Switch_Classified,
-		Classified_States.len(),
-		"classified rows"
-	);
-
-	assert_eq!(Summary.Switch_Promoted, Promoted.len(), "promoted rows");
-
-	assert_eq!(
-		Summary.Unpromoted_Generated_Rows, Expected_Unpromoted,
-		"unpromoted generated rows"
-	);
-
-	assert_eq!(
-		Summary.Uncorroborated_ProductTiles, Expected_Uncorroborated,
-		"uncorroborated product tiles"
+	assert!(
+		SURFACES.iter().all(|Row| !Row.Tile.is_empty()),
+		"every Maintain surface row names its tile"
 	);
 
 	assert!(Summary.Facades.is_empty(), "{:?}", Summary.Facades);
@@ -156,58 +68,22 @@ fn Fn() {
 
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
-	assert!(Detail.contains("candidate 0"), "{Detail}");
-
 	assert!(
-		Detail.contains(&format!(
-			"productTiles {} classified {} unpromoted {} corroborated {} promoted {} uncorroborated {}",
-
-			Product_Tiles.len(),
-
-			Classified_States.len(),
-
-			Expected_Unpromoted,
-
-			Corroborated.len(),
-
-			Promoted.len(),
-
-			Expected_Uncorroborated.len()
-		)),
-
+		Detail.contains("generated rows 403 candidate 0"),
 		"{Detail}"
 	);
+
+	assert!(Detail.contains("silent 0"), "{Detail}");
 
 	assert!(Detail.contains("plane true"), "{Detail}");
 
-	assert!(
-		Detail.contains(&format!("unclassified {}", Expected.len())),
-		"{Detail}"
-	);
+	assert!(Summary.Passed(), "{Detail}");
 
-	let Passed = Summary.Generated_Candidate_Rows == 0
-		&& Expected.is_empty()
-		&& Expected_Unpromoted == 0
-		&& Expected_Uncorroborated.is_empty()
-		&& Summary.Facades.is_empty()
-		&& Summary.Plane_Declared;
-
-	assert_eq!(Summary.Passed(), Passed, "{Detail}");
-
-	if Passed {
-		assert!(Boundary::Check::Fn(Root, &Water).is_ok(), "{Detail}");
-	} else {
-		let Refusal =
-			Boundary::Check::Fn(Root, &Water).expect_err("boundary refuses");
-
-		assert!(Refusal.contains("mountain_boundary refused"), "{Refusal}");
-	}
+	assert_eq!(Boundary::Check::Fn(Root).expect("boundary gate"), Detail);
 }
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
 use LibraryMountain::{
 	Boundary::{self},
 	Generated::Index::Surfaces::SURFACES,

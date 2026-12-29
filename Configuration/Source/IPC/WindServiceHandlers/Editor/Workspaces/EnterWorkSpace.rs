@@ -151,7 +151,11 @@ pub async fn Fn(
 										Error
 									);
 
-									return Ok(Value::Null);
+									return Store::Foundation::Discard::Ack::Fn(
+										Store::Foundation::Discard::Reason::Struct::New(
+											"Workspace:Enter:LifecycleBeginRefused",
+										),
+									);
 								},
 							};
 
@@ -211,7 +215,11 @@ pub async fn Fn(
 									Error
 								);
 
-								return Ok(Value::Null);
+								return Store::Foundation::Discard::Ack::Fn(
+									Store::Foundation::Discard::Reason::Struct::New(
+										"Workspace:Enter:LifecycleStartRefused",
+									),
+								);
 							}
 
 							// Publish this workspace's memento file and hydrate

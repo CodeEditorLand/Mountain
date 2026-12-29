@@ -65,7 +65,13 @@ pub(crate) async fn Fn(
 
 		"getAssetUri" => Some(super::super::Asset::Asset_URI::Fn(Arguments)),
 
-		"reportStatistic" | "reportStatistics" => Some(Ok(Value::Null)),
+		"reportStatistic" | "reportStatistics" => Some(
+			Store::Foundation::Discard::Ack::Fn(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"Gallery:ReportStatistic",
+				),
+			),
+		),
 
 		"getStatistics" => {
 			Some(Err(String::from(

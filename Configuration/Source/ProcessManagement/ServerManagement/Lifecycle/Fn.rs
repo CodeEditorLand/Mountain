@@ -10,7 +10,7 @@
 //!   timeout, `Restart_Policy::Never`, correlated `[Server stdout]` / `[Server
 //!   stderr]` log sink) and returns its URL once healthy.
 //! - The readiness probe is the supervisor's declarative HTTP probe
-//!   (`Readiness_Probe::Http`, one GET per interval bounded by a 1 s request
+//!   (`Readiness_Probe::HTTP`, one GET per interval bounded by a 1 s request
 //!   timeout, accepting 2xx/3xx). A probe timeout stops the child through the
 //!   supervisor and refuses with `IPCError` naming the timeout, URL and last
 //!   probe error.
@@ -80,7 +80,7 @@ pub(crate) async fn Fn(
 		.With_Shutdown_Order(30)
 		.With_Lease_Grace(Duration::from_millis(500))
 		.With_Readiness(
-			Hosted::Platform::Process::Supervisor::Readiness_Probe::Http {
+			Hosted::Platform::Process::Supervisor::Readiness_Probe::HTTP {
 				URL:ServerURL.clone(),
 
 				Interval:Duration::from_millis(

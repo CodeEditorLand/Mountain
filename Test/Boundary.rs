@@ -10,15 +10,16 @@
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Mountain tree has
 //!   no forbidden references, research files, forbidden dependencies or local
 //!   classification ledgers, `Silent == 0`, 403 generated rows (0 candidate
-//!   rows today; all rows `ProductTile`), the unclassified set equals the
-//!   passthrough rows the Water route partition does not classify, and
-//!   `Passed()` is true iff no candidate row and no unclassified row remain.
+//!   rows; every Maintain Codegen Surface row is a `ProductTile` with a
+//!   declared provider and tile: 28 `Native` and 375 `Passthrough`),
+//!   `Passed()` is true and `Check()` returns the exact detail.
 //!
 //! ## Limits
 //!
 //! - The live test asserts the documented current state (403 generated rows, 0
-//!   candidate rows) and keeps `Passed()` tied to the route partition and
-//!   `RouteState.json` corroboration evidence.
+//!   candidate rows, 28 Native / 375 Passthrough) against the compiled
+//!   Maintain Codegen Surface table; no Water route partition or switch ledger
+//!   is read.
 //! - Requires `Surface_Generated`; compiled out of the default feature set.
 
 #![cfg(feature = "Surface_Generated")]

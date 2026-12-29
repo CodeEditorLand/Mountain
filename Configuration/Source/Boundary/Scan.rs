@@ -7,10 +7,11 @@
 //! - `Deps_Of::Fn(Manifest) -> Vec<String>`: forbidden dependency names
 //!   declared under `[dependencies]`, `[build-dependencies]` or
 //!   `[dev-dependencies]`.
-//! - `Facades_Of::Fn(Text) -> Vec<(usize, String)>`: `pub use` facade lines
-//!   found in product source (borrowed from `Maintain::Boundary`); a facade
-//!   crossing a plane is refused.
-//! - `Named_Files::Fn` / `Rust_Files::Fn`: tree file collection helpers.
+//! - `Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub use`
+//!   facade lines found in product source, delegated to
+//!   `Common::Boundary::Scan::Facades_Of::Fn`; a cross-plane facade is refused,
+//!   local barrel re-exports are allowed.
+//! - `Rust_Files::Fn`: tree file collection helper.
 //! - `MUST` borrow the rules from `Common::Boundary`; no local copy.
 //!
 //! ## Limits
@@ -22,8 +23,6 @@
 pub mod Deps_Of;
 
 pub mod Facades_Of;
-
-pub mod Named_Files;
 
 pub mod Rust_Files;
 

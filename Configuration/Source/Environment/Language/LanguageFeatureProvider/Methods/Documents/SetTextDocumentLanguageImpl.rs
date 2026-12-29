@@ -56,7 +56,13 @@ impl MountainEnvironment {
 		match Documents.Get(&Key) {
 			Some(Document) => Document.ToDTO(),
 
-			None => Ok(Value::Null),
+			None => Store::Foundation::Discard::Ack_With::Fn::<
+				Error_Common::Enum,
+			>(
+				Store::Foundation::Discard::Reason::Struct::New(
+					"LanguageFeatures:SetTextDocumentLanguage:MissingDocument",
+				),
+			),
 		}
 	}
 }

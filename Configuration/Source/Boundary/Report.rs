@@ -15,8 +15,8 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 
 	let mut Files:Vec<PathBuf> = Vec::new();
 
-	for Dir in ["Source", "Override", "Generated"] {
-		super::Scan::Rust_Files::Fn(&Configuration.join(Dir), &mut Files);
+	for Directory in ["Source", "Override", "Generated"] {
+		super::Scan::Rust_Files::Fn(&Configuration.join(Directory), &mut Files);
 	}
 
 	let Build = Configuration.join("Build.rs");
@@ -27,7 +27,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 
 	Files.sort();
 
-	let Own_Dir =
+	let Own_Directory =
 		std::fs::canonicalize(Configuration.join("Source").join("Boundary"))
 			.ok();
 
@@ -38,7 +38,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
-				|| Own_Dir.as_ref().is_some_and(|Dir| Item.starts_with(Dir))
+				|| Own_Directory.as_ref().is_some_and(|Directory| Item.starts_with(Directory))
 		}) {
 			continue;
 		}
@@ -75,6 +75,16 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 			.is_some_and(|Rest| Rest.starts_with("Source"))
 		{
 			for (Line, Text) in super::Scan::Facades_Of::Fn(&Text) {
+				if let Some(Root) =
+					Common::Boundary::Rule::FacadeRoot::Fn(&Text)
+				{
+					if Common::Boundary::Rule::FacadeAllowed::Fn(
+						&Relative, &Root,
+					) {
+						continue;
+					}
+				}
+
 				Summary
 					.Facades
 					.push(format!("{}:{}: {}", Relative, Line, Text));
@@ -84,13 +94,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<Struct, String> {
 
 	let mut Research:Vec<String> = Vec::new();
 
-	for Dir in [Configuration.clone(), MountainRoot.join("Source")] {
-		super::Scan::Named_Files::Fn(
-			&Dir,
-			&["Keys.json", "Keys.rs"],
-			&mut Research,
-		);
-	}
+	Common::Boundary::Files::Research_Files::Fn(MountainRoot, &mut Research);
 
 	Research.sort();
 

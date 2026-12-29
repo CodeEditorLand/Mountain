@@ -20,8 +20,8 @@ invokes them, and they never build, launch, stop or reload the app themselves.
   the explicit feature list (for example
   `Maintain Build --Profile debug-bundled -- --features DebugREPL,RouteWindow,RouteIPC,RouteCocoon,DevLog --no-bundle`).
 - **CDP** requires the WebView2 remote-debugging endpoint (`CdpPort`, default
-  9229). The functional smoke talks to an app that is already running; it does
-  not launch one.
+  9222 — the `WebView2CDP` row of `Common::Endpoint::Table`). The functional
+  smoke talks to an app that is already running; it does not launch one.
 - The functional smoke does not launch the app. The in-repo packaged lifecycle
   is `Adapter::Packaged::Launch` through `Maintain Test --Scenario` (for example
   `conformance-terminal`), which leases the CDP and DebugREPL ports, spawns
@@ -40,20 +40,23 @@ invokes them, and they never build, launch, stop or reload the app themselves.
 #    example:
 #    Maintain Test --Scenario conformance-terminal --Scenario-Argument package_directory=<package>
 #    To attach to an app you launched yourself, enable DebugREPL=1 and
-#    DebugREPLPort=5052 plus CdpPort=9229 without focusing the window, and close
-#    only the process you launched.
+#    DebugREPLPort=5052 plus CdpPort=9222 (or another port with a matching
+#    --cdp-port) without focusing the window, and close only the process you
+#    launched.
 
 # 2. Probe the DebugREPL.
 node Element/Mountain/Test/App/ReplClient.mjs --port 5052 ping state
 
 # 3. Functional smoke (quick subset or full battery; --JSON for a report).
-node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --quick
-node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9229 --JSON
+node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9222 --quick
+node Element/Mountain/Test/App/FunctionalSmoke.mjs --port 5052 --cdp-port 9222 --JSON
 ```
 
-`FunctionalSmoke.mjs` resolves its scratch workspace from `--scratch <path>`,
-the live REPL workspace folder, or `LAND_SMOKE_SCRATCH`, falling back to
-`<os.tmpdir()>/land-functional-smoke-scratch`.
+`FunctionalSmoke.mjs` resolves its CDP port from `--cdp-port`, else the
+`CdpPort` override (same on/off spellings Mountain accepts), else the
+`WebView2CDP` default 9222. It resolves its scratch workspace from
+`--scratch <path>`, the live REPL workspace folder, or `LAND_SMOKE_SCRATCH`,
+falling back to `<os.tmpdir()>/land-functional-smoke-scratch`.
 
 Outcome-hardening options:
 
@@ -88,7 +91,7 @@ count and fresh prompt), `output.view`/`problems.view` (real text/rows),
 one fresh task terminal and strict pass text), extension/search row uniqueness,
 and `package.binding`.
 
-Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9229 --quick`
+Root aliases: `pnpm Test:Mountain:App -- --port 5052 --cdp-port 9222 --quick`
 runs the functional smoke. The native Rust test programs (including `ReplSmoke`,
 `FeatureGates`, `RouteSmoke`, `FirstLaunch`) are driven by
 `Element/Mountain/Test/Run.ps1` (`pnpm Test:Mountain -- -List`). The Tauri IPC

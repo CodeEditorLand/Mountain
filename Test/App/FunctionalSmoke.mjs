@@ -8,7 +8,8 @@
 //
 // It NEVER launches, stops, reloads or rebuilds the app. It talks to:
 //   * the in-process Rust DebugREPL over loopback TCP (default 127.0.0.1:5052)
-//   * the WebView2 CDP endpoint (default 127.0.0.1:9229) for DOM/keyboard assertions
+//   * the WebView2 CDP endpoint (default 127.0.0.1:9222, `CdpPort` override; the
+//     Common::Endpoint::Table WebView2CDP row) for DOM/keyboard assertions
 //
 // Safety:
 //   * only scratch temp files named .land-smoke-<pid>-<stamp>.* are written and
@@ -25,7 +26,7 @@
 //
 // Options:
 //   --port <n>         Rust REPL port (default: LAND_REPL_PORT or 5052)
-//   --cdp-port <n>     CDP port (default: LAND_CDP_PORT or 9229; 0 disables CDP)
+//   --cdp-port <n>     WebView2 CDP port (default: CdpPort or 9222; 0 disables CDP)
 //   --timeout <ms>     per-REPL-request timeout (default 15000)
 //   --quick            fast read-only subset (snapshots, catalogs, icons, theme,
 //                      keybinding labels, menu ticks, console errors); no typing,
@@ -76,10 +77,27 @@ function usage() {
 			.join("\n") + "\n",
 	);
 }
+// WebView2 CDP endpoint (Common::Endpoint::Table `WebView2CDP` row, generated
+// `Common::Generated::Endpoint::WebView2CDP_DefaultPort`): default 9222,
+// overridden by `CdpPort` with the same spellings Mountain accepts
+// (0/off/false/disabled/no disable; 1/on/true/yes select the default; a
+// positive integer selects that port). `--cdp-port` overrides this.
+function cdpPortFromEnvironment() {
+	const fallback = 9222;
+	const raw = (process.env.CdpPort ?? "").trim();
+	if (raw === "") return fallback;
+	const lower = raw.toLowerCase();
+	if (["0", "off", "false", "disabled", "no"].includes(lower)) return 0;
+	if (["1", "on", "true", "yes"].includes(lower)) return fallback;
+	const parsed = Number(raw);
+	return Number.isInteger(parsed) && parsed > 0 && parsed <= 65535
+		? parsed
+		: 0;
+}
 const opts = ((argv) => {
 	const o = {
 		JSON: false,
-		cdpPort: Number.parseInt(process.env.LAND_CDP_PORT ?? "", 10) || 9229,
+		cdpPort: cdpPortFromEnvironment(),
 		conformance: false,
 		expectPackageSHA256: null,
 		expectProcessID: null,
@@ -1408,7 +1426,7 @@ function pfInstallDuplicateIDObserver() {
 	);
 	return { initialRecords: records.length, installed: true };
 }
-function pfScmServiceState() {
+function pfSCMServiceState() {
 	const services = globalThis.__CEL_SERVICES__ || {};
 	const scm = services.SCM || services.SCMService || null;
 	const contextKeys = services.ContextKey || null;
@@ -1439,7 +1457,7 @@ function pfScmServiceState() {
 	const providerIDs = repositories.map(
 		(r) => r?.provider?.id ?? r?.id ?? null,
 	);
-	const rootUris = repositories.map((r) =>
+	const rootURIs = repositories.map((r) =>
 		String(r?.provider?.rootUri ?? r?.rootUri ?? ""),
 	);
 	const handles = repositories.map(
@@ -1483,12 +1501,12 @@ function pfScmServiceState() {
 		providerIDs,
 		repositoryCount: repositories.length,
 		repositoryReadError,
-		rootUris,
+		rootUris: rootURIs,
 		servicePresent: !!scm,
 		viewServicePresent: !!(services.SCMView || services.SCMViewService),
 	};
 }
-function pfScmTreeState() {
+function pfSCMTreeState() {
 	const view = document.querySelector(".scm-view");
 	const rows = [
 		...document.querySelectorAll(".scm-view .monaco-list-row"),
@@ -5672,7 +5690,7 @@ defineCheck(
 		const first =
 			(
 				await poll(
-					async () => repl.evalFn(pfScmServiceState),
+					async () => repl.evalFn(pfSCMServiceState),
 					(s) =>
 						s.servicePresent &&
 						s.repositoryCount > 0 &&
@@ -5681,7 +5699,7 @@ defineCheck(
 					15000,
 					500,
 				)
-			).value || (await repl.evalFn(pfScmServiceState));
+			).value || (await repl.evalFn(pfSCMServiceState));
 		const distinct = (arr) => [
 			...new Set(
 				(arr || []).filter(
@@ -5712,16 +5730,16 @@ defineCheck(
 			);
 		if (!(roots.length === 1))
 			problems.push(
-				`distinctRootUris=${roots.length}(${roots.join(",")})`,
+				`distinctRootURIs=${roots.length}(${roots.join(",")})`,
 			);
 		if (!(first.providerIDs || []).every((id) => id !== null))
 			problems.push("providerIDMissing");
 		if (!(first.rootUris || []).every((u) => u))
-			problems.push("providerRootUriMissing");
+			problems.push("providerRootURIMissing");
 		if (new Set(handleKeys).size !== handleKeys.length)
-			problems.push(`duplicateScmHandleKeys=${handleKeys.join(",")}`);
+			problems.push(`duplicateSCMHandleKeys=${handleKeys.join(",")}`);
 		if (handleKeys.some((k) => !/^scm\d+$/i.test(k)))
-			problems.push(`invalidScmHandleKey=${handleKeys.join(",")}`);
+			problems.push(`invalidSCMHandleKey=${handleKeys.join(",")}`);
 		const identity = (s) =>
 			JSON.stringify({
 				contextProviderCount: s.contextProviderCount,
@@ -5733,7 +5751,7 @@ defineCheck(
 				rootUris: s.rootUris,
 			});
 		await sleep(1500);
-		const second = await repl.evalFn(pfScmServiceState);
+		const second = await repl.evalFn(pfSCMServiceState);
 		if (identity(second) !== identity(first))
 			problems.push("providerStateChangedAcrossSettle");
 		const replay = await (async () => {
@@ -5770,10 +5788,10 @@ defineCheck(
 			);
 		else if (replay.scmProviders !== 0)
 			problems.push(
-				`replayScmProviders=${replay.scmProviders}(expected 0; stock MainThreadSCM owns providers)`,
+				`replaySCMProviders=${replay.scmProviders}(expected 0; stock MainThreadSCM owns providers)`,
 			);
 		await sleep(1500);
-		const third = await repl.evalFn(pfScmServiceState);
+		const third = await repl.evalFn(pfSCMServiceState);
 		if (identity(third) !== identity(first))
 			problems.push("providerStateChangedAcrossReplay");
 		// DOM provider rows and registered handle ids must agree with the service.
@@ -5792,9 +5810,9 @@ defineCheck(
 			(id) => !handleKeys.includes(id),
 		);
 		if (orphanDomHandles.length)
-			problems.push(`orphanDomScmHandles=${orphanDomHandles.join(",")}`);
+			problems.push(`orphanDomSCMHandles=${orphanDomHandles.join(",")}`);
 		if (new Set(domHandles.ids).size !== domHandles.ids.length)
-			problems.push(`duplicateDomScmHandles=${domHandles.ids.join(",")}`);
+			problems.push(`duplicateDomSCMHandles=${domHandles.ids.join(",")}`);
 		if (domHandles.providerRows !== ids.length)
 			problems.push(
 				`scmProviderRows=${domHandles.providerRows}(expected ${ids.length})`,
@@ -5915,7 +5933,7 @@ defineCheck(
 			let tree =
 				(
 					await poll(
-						async () => cdp.evalFn(pfScmTreeState),
+						async () => cdp.evalFn(pfSCMTreeState),
 						(t) =>
 							t.viewPresent &&
 							t.viewVisible &&
@@ -5925,9 +5943,9 @@ defineCheck(
 						20000,
 						600,
 					)
-				).value || (await cdp.evalFn(pfScmTreeState));
+				).value || (await cdp.evalFn(pfSCMTreeState));
 			await sleep(1200);
-			tree = await cdp.evalFn(pfScmTreeState);
+			tree = await cdp.evalFn(pfSCMTreeState);
 			const problems = [];
 			if (!tree.viewPresent) problems.push("scmViewMissing");
 			if (!tree.viewVisible) problems.push("scmViewNotVisible");
@@ -6097,7 +6115,7 @@ defineCheck(
 								"--cached",
 								"--name-only",
 							]);
-							const dom = await cdp.evalFn(pfScmTreeState);
+							const dom = await cdp.evalFn(pfSCMTreeState);
 							return {
 								cached: cached.stdout
 									.split(/\r?\n/)
@@ -6124,7 +6142,7 @@ defineCheck(
 					if (!stageMoved)
 						problems.push("stageActionDidNotMoveRowOrIndex");
 					tree =
-						staged.value?.dom || (await cdp.evalFn(pfScmTreeState));
+						staged.value?.dom || (await cdp.evalFn(pfSCMTreeState));
 				}
 			}
 			let unstageMoved = null;
@@ -6144,7 +6162,7 @@ defineCheck(
 									"--cached",
 									"--name-only",
 								]);
-								const dom = await cdp.evalFn(pfScmTreeState);
+								const dom = await cdp.evalFn(pfSCMTreeState);
 								return {
 									cached: cached.stdout
 										.split(/\r?\n/)
@@ -7732,7 +7750,7 @@ async function main() {
 			cdp = null;
 			S.cdpError = String(e.message || e);
 		}
-	} else S.cdpError = "CDP disabled by --cdp-port 0";
+	} else S.cdpError = "CDP disabled (--cdp-port 0 or CdpPort off/invalid)";
 	if (cdp) {
 		try {
 			await cdp.evalFn(pfInstallDuplicateIDObserver);

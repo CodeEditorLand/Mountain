@@ -131,7 +131,11 @@ pub async fn Fn(
 		);
 	}
 
-	Ok(json!(null))
+	Store::Foundation::Discard::Ack::Fn(
+		Store::Foundation::Discard::Reason::Struct::New(
+			"Effect:MainThreadNotebooks:CloseNotebook",
+		),
+	)
 }
 
 use std::sync::Arc;

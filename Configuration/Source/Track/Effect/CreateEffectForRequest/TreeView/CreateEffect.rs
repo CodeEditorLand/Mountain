@@ -347,7 +347,7 @@ pub fn Fn<R:Runtime>(
 							Error
 						);
 
-						Ok(json!(null))
+						Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:TreeView"))
 					},
 				}
 			})
@@ -357,7 +357,7 @@ pub fn Fn<R:Runtime>(
 		"$tree:logResolveTreeNodeFailure"
 		| "tree.logResolveTreeNodeFailure"
 		| "logResolveTreeNodeFailure" => {
-			effect!(_run_time, { Ok(json!(null)) })
+			effect!(_run_time, { Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:TreeView")) })
 		},
 
 		_ => None,

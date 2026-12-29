@@ -451,7 +451,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -501,7 +501,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -597,7 +597,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -624,7 +624,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -644,7 +644,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&Handle)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -685,7 +685,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -727,7 +727,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&format!("events:{}", ProviderHandle))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -784,7 +784,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -844,7 +844,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -913,7 +913,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1134,7 +1134,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1236,7 +1236,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1270,7 +1270,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1297,7 +1297,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1325,7 +1325,7 @@ pub fn Fn<R:Runtime>(
 					})
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1349,7 +1349,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1410,7 +1410,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1439,7 +1439,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1494,7 +1494,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1527,7 +1527,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1545,7 +1545,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&KeyAt(&Parameters, 0))
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1578,7 +1578,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1610,7 +1610,7 @@ pub fn Fn<R:Runtime>(
 					Remove(&EventHandle)
 				);
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
@@ -1632,7 +1632,7 @@ pub fn Fn<R:Runtime>(
 					);
 				}
 
-				Ok(json!(null))
+				Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::Struct::New("Effect:MainThreadNotebooks"))
 			})
 		},
 
