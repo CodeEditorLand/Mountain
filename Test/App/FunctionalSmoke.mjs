@@ -1356,7 +1356,7 @@ function pfStatusbarContract() {
 		visibleItemCount: items.filter((i) => i.visible).length,
 	};
 }
-function pfInstallDuplicateIdObserver() {
+function pfInstallDuplicateIDObserver() {
 	if (globalThis.__landSmokeIDObserverInstalled)
 		return { already: true, installed: true };
 	const records = [];
@@ -5708,7 +5708,7 @@ defineCheck(
 			);
 		if (!(ids.length === 1))
 			problems.push(
-				`distinctProviderIds=${ids.length}(${ids.join(",")})`,
+				`distinctProviderIDs=${ids.length}(${ids.join(",")})`,
 			);
 		if (!(roots.length === 1))
 			problems.push(
@@ -5804,7 +5804,7 @@ defineCheck(
 				"SCM service registration (stock MainThreadSCM + git extension provider); Mountain keeps zero SCM replay providers",
 			],
 			evidence: {
-				distinctProviderIds: ids,
+				distinctProviderIDs: ids,
 				distinctRootUris: roots,
 				domHandles,
 				first,
@@ -6959,35 +6959,35 @@ defineCheck(
 			);
 		for (const d of s.duplicateIDs || [])
 			problems.push(`duplicateStatusbarId:${d.id}=${d.count}`);
-		const byId = {};
+		const byID = {};
 		for (const it of s.items || [])
-			if (it.id && !byId[it.id]) byId[it.id] = it;
+			if (it.id && !byID[it.id]) byID[it.id] = it;
 		for (const id of CORE_STATUS_IDS) {
 			const n = s.idCounts[id] || 0;
 			if (n !== 1)
 				problems.push(`coreStatusIdCount:${id}=${n}(expected 1)`);
-			const it = byId[id];
+			const it = byID[id];
 			if (!it) continue;
 			if (!it.visible) problems.push(`coreStatusItemNotVisible:${id}`);
 			if (!(it.ariaLabel || it.title || it.text || it.codicon))
 				problems.push(`coreStatusItemEmpty:${id}`);
 		}
 		const sem = {
-			encoding: byId["status.editor.encoding"]?.text || "",
-			eol: byId["status.editor.eol"]?.text || "",
-			indentation: byId["status.editor.indentation"]?.text || "",
-			language: byId["status.editor.mode"]?.text || "",
-			problems: byId["status.problems"]?.text || "",
+			encoding: byID["status.editor.encoding"]?.text || "",
+			eol: byID["status.editor.eol"]?.text || "",
+			indentation: byID["status.editor.indentation"]?.text || "",
+			language: byID["status.editor.mode"]?.text || "",
+			problems: byID["status.problems"]?.text || "",
 			scm0: {
-				aria: byId["status.scm.0"]?.ariaLabel || "",
-				text: byId["status.scm.0"]?.text || "",
+				aria: byID["status.scm.0"]?.ariaLabel || "",
+				text: byID["status.scm.0"]?.text || "",
 			},
 			scm1: {
-				aria: byId["status.scm.1"]?.ariaLabel || "",
-				codicon: !!byId["status.scm.1"]?.codicon,
-				text: byId["status.scm.1"]?.text || "",
+				aria: byID["status.scm.1"]?.ariaLabel || "",
+				codicon: !!byID["status.scm.1"]?.codicon,
+				text: byID["status.scm.1"]?.text || "",
 			},
-			selection: byId["status.editor.selection"]?.text || "",
+			selection: byID["status.editor.selection"]?.text || "",
 		};
 		if (!/UTF-8/i.test(sem.encoding))
 			problems.push(`encodingText=${JSON.stringify(sem.encoding)}`);
@@ -7051,7 +7051,7 @@ defineCheck(
 	"Every DOM id under .monaco-workbench is unique (including ids observed during the suite) and workbench parts appear once",
 	async () => {
 		try {
-			await cdp.evalFn(pfInstallDuplicateIdObserver);
+			await cdp.evalFn(pfInstallDuplicateIDObserver);
 		} catch {
 			/* reported below */
 		}
@@ -7082,13 +7082,13 @@ defineCheck(
 					els: els.slice(0, 4),
 					id,
 				}));
-			const partIds = [
+			const partIDs = [
 				...document.querySelectorAll(".monaco-workbench .part"),
 			]
 				.map((e) => e.id)
 				.filter(Boolean);
 			const partCounts = {};
-			for (const id of partIds)
+			for (const id of partIDs)
 				partCounts[id] = (partCounts[id] || 0) + 1;
 			const observerRecords = Array.isArray(
 				globalThis.__landSmokeDuplicateIDRecords,
@@ -7096,9 +7096,9 @@ defineCheck(
 				? [...globalThis.__landSmokeDuplicateIDRecords]
 				: [];
 			return {
-				distinctIds: map.size,
+				distinctIDs: map.size,
 				duplicateCount: duplicates.length,
-				duplicatePartIds: Object.entries(partCounts)
+				duplicatePartIDs: Object.entries(partCounts)
 					.filter(([, c]) => c > 1)
 					.map(([id]) => id),
 				duplicates: duplicates.slice(0, 20),
@@ -7107,7 +7107,7 @@ defineCheck(
 				observerRecords: observerRecords.slice(0, 20),
 				partCounts,
 				rootFound: !!root,
-				totalIdNodes: nodes.length,
+				totalIDNodes: nodes.length,
 			};
 		});
 		const problems = [];
@@ -7116,7 +7116,7 @@ defineCheck(
 			problems.push("duplicateIDObserverNotInstalled");
 		for (const d of snap.duplicates || [])
 			problems.push(`duplicateDomId:${d.id}=${d.count}`);
-		for (const id of snap.duplicatePartIds || [])
+		for (const id of snap.duplicatePartIDs || [])
 			problems.push(`duplicateWorkbenchPartId:${id}`);
 		for (const r of snap.observerRecords || [])
 			problems.push(
@@ -7142,7 +7142,7 @@ defineCheck(
 				"DOM id uniqueness across workbench, status bar, SCM and extension views",
 			],
 			evidence: {
-				distinctIds: snap.distinctIds,
+				distinctIDs: snap.distinctIDs,
 				duplicateCount: snap.duplicateCount,
 				duplicates: snap.duplicates,
 				observerInstalled: snap.observerInstalled,
@@ -7150,7 +7150,7 @@ defineCheck(
 				observerRecords: snap.observerRecords,
 				partCounts: snap.partCounts,
 				problems,
-				totalIdNodes: snap.totalIdNodes,
+				totalIDNodes: snap.totalIDNodes,
 			},
 			owner: "workbench DOM / status bar / SCM / extension view contributions",
 			pass: problems.length === 0,
@@ -7735,7 +7735,7 @@ async function main() {
 	} else S.cdpError = "CDP disabled by --cdp-port 0";
 	if (cdp) {
 		try {
-			await cdp.evalFn(pfInstallDuplicateIdObserver);
+			await cdp.evalFn(pfInstallDuplicateIDObserver);
 		} catch {
 			/* dom.unique-ids reports observer installation state */
 		}
