@@ -20,7 +20,7 @@ pub struct Descriptor {
 	pub registration_wires:Vec<RegistrationWire>,
 
 	/// ExtHost invocation methods derived from `Provide_Method` (or, for
-	/// hierarchy kinds with no single method, from Water's
+	/// hierarchy kinds with no single method, from the generated RPC
 	/// `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` rows; relay-only
 	/// kinds such as `FileDecoration` use the manifest-declared
 	/// `Reverse/<method>/Request` wire).
@@ -32,7 +32,7 @@ pub struct Descriptor {
 
 	/// Exact generated method surfaces for `invocation_methods` that the
 	/// generated `RPC::METHODS` table lists.
-	pub water_invocations:Vec<String>,
+	pub generated_invocations:Vec<String>,
 
 	/// Generated `ILanguageFeaturesService` tile surface, for example
 	/// `VSCodeAPI/languages/registerHoverProvider`, or a generated

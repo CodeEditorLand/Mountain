@@ -17,5 +17,5 @@ pub struct RegistrationWire {
 	/// Exact generated method surface
 	/// (`ExtHostRPC/MainThreadLanguageFeaturesShape/ $register...`) when the
 	/// generated RPC method table lists it.
-	pub water_surface:Option<String>,
+	pub generated_surface:Option<String>,
 }

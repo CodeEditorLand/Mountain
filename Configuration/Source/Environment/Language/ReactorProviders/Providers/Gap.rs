@@ -37,7 +37,7 @@ pub enum Gap {
 
 	/// A derived invocation method is not listed by the generated RPC table's
 	/// `ExtHostLanguageFeaturesShape` method table.
-	InvocationNotListedInWater {
+	InvocationNotListedInRPC {
 		/// Provider kind label.
 		kind:String,
 
@@ -47,7 +47,7 @@ pub enum Gap {
 
 	/// A camelCase registration wire is not listed by the generated RPC table's
 	/// `MainThreadLanguageFeaturesShape` method table.
-	RegistrationWireNotListedInWater {
+	RegistrationWireNotListedInRPC {
 		/// Provider kind label.
 		kind:String,
 
@@ -88,7 +88,7 @@ impl fmt::Display for Gap {
 				)
 			},
 
-			Self::InvocationNotListedInWater { kind, method } => {
+			Self::InvocationNotListedInRPC { kind, method } => {
 				write!(
 					formatter,
 					"provider kind '{kind}' invocation '{method}' is not listed \
@@ -96,7 +96,7 @@ impl fmt::Display for Gap {
 				)
 			},
 
-			Self::RegistrationWireNotListedInWater { kind, wire } => {
+			Self::RegistrationWireNotListedInRPC { kind, wire } => {
 				write!(
 					formatter,
 					"provider kind '{kind}' registration wire '{wire}' is not \

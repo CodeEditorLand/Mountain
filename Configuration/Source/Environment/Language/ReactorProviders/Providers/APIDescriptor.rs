@@ -35,9 +35,9 @@ pub struct APIDescriptor {
 	/// Primary invocation method inherited from the matched kind descriptor.
 	pub invocation_method:Option<&'static str>,
 
-	/// Exact Water `VSCodeAPI/<namespace>/<member>` surface row for this API,
+	/// Exact generated `VSCodeAPI/<namespace>/<member>` surface row for this API,
 	/// when the generated `Surfaces` table lists one.
-	pub water_surface:Option<&'static str>,
+	pub generated_surface:Option<&'static str>,
 
 	/// Whether the canonical schema plane holds a descriptor for `key`.
 	pub schema_present:bool,

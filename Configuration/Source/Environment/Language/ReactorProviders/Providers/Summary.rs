@@ -5,7 +5,7 @@
 //! - `Build(Catalog)` counts the catalog's provider kinds, registration wires,
 //!   derived non-`ProviderType` protocols, registration APIs (kind-mapped,
 //!   protocol-mapped and unmapped), kinds with an invocation surface, kinds
-//!   with a feature surface, kinds with a canonical schema descriptor, Water
+//!   with a feature surface, kinds with a canonical schema descriptor, generated
 //!   invocation/registration methods and every structural gap.
 //! - `apis_mapped` is the sum of `apis_kind_mapped` and `apis_protocol_mapped`;
 //!   `apis_unmapped` counts rows matched by neither.
@@ -60,7 +60,7 @@ pub struct Summary {
 	pub apis_unmapped:usize,
 
 	/// API rows with an exact generated `VSCodeAPI` surface row.
-	pub apis_with_water_surface:usize,
+	pub apis_with_generated_surface:usize,
 
 	/// Provider kinds with at least one derived invocation method.
 	pub kinds_with_invocation:usize,
@@ -72,10 +72,10 @@ pub struct Summary {
 	pub kinds_in_schema:usize,
 
 	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
-	pub water_invocations:usize,
+	pub generated_invocations:usize,
 
 	/// generated `MainThreadLanguageFeaturesShape` `$register*` methods.
-	pub water_registrations:usize,
+	pub generated_registrations:usize,
 
 	/// Sorted structural gaps from all descriptors.
 	pub gaps:Vec<Gap>,
@@ -158,9 +158,9 @@ impl Summary {
 				})
 				.count(),
 
-			apis_with_water_surface:apis
+			apis_with_generated_surface:apis
 				.iter()
-				.filter(|api| api.water_surface.is_some())
+				.filter(|api| api.generated_surface.is_some())
 				.count(),
 
 			kinds_with_invocation:descriptors
@@ -178,9 +178,9 @@ impl Summary {
 				.filter(|descriptor| descriptor.schema_present)
 				.count(),
 
-			water_invocations:catalog.water_invocations().len(),
+			generated_invocations:catalog.generated_invocations().len(),
 
-			water_registrations:catalog.water_registrations().len(),
+			generated_registrations:catalog.generated_registrations().len(),
 
 			gaps,
 

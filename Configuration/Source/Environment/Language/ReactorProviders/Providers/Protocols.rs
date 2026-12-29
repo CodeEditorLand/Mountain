@@ -5,7 +5,7 @@
 //! - `Build()` derives one `ProtocolDescriptor` per `ExtHost*` reverse proxy
 //!   from three fact tables: the generated Rest `Proxies` table (proxy target
 //!   to protocol shape), the generated transport manifest `Reverse/*` entries
-//!   (actual reverse wires, request/notification kind) and the Water
+//!   (actual reverse wires, request/notification kind) and the generated
 //!   `RPC::METHODS` rows for the protocol shape.
 //! - When several proxy targets share one protocol shape the manifest target is
 //!   chosen (it owns the actual reverse routes); otherwise the first sorted
