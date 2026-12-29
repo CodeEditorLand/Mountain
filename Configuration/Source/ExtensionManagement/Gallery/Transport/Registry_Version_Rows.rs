@@ -81,14 +81,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			}
 
 			for Row in &Rows {
-				let Row_Platform = Row
-					.get("targetPlatform")
-					.and_then(Value::as_str)
-					.unwrap_or("universal");
 
 				// Only the exact platform this page asked for: mixing
 				// platforms here would install another OS's native build.
-				if Row_Platform != Platform {
+				if Row
+					.get("targetPlatform")
+					.and_then(Value::as_str)
+					.unwrap_or("universal") != Platform {
 					continue;
 				}
 

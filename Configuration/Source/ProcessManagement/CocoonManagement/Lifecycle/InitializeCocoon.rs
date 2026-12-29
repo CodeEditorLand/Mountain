@@ -36,7 +36,10 @@ pub async fn Fn(
 	// Skipping spawn (`Spawn=false` profiles) leaves extension-related IPC
 	// returning the empty-state envelope; the workbench loads with no
 	// extension activation.
-	if matches!(std::env::var("Spawn").as_deref(), Ok("0") | Ok("false")) {
+	if matches!(
+		Hosted::Environment::Read::String("Spawn").as_deref(),
+		Some("0") | Some("false")
+	) {
 		dev_log!("cocoon", "[CocoonManagement] Skipping spawn (Spawn=false)");
 
 		return Ok(());

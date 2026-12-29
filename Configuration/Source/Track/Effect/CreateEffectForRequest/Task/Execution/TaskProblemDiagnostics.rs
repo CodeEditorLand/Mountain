@@ -332,15 +332,14 @@ mod Test {
 		// `absolute` keeps an absolute path verbatim.
 		let Workspace = std::env::temp_dir().join("land-task-workspace");
 
-		let Relative = URIOf(
+
+		assert!(
+			URIOf(
 			Some(&Workspace),
 			"src/main.rs",
 			super::super::super::ProblemMatchers::FileLocation::Enum::Relative,
 		)
-		.expect("relative path resolves");
-
-		assert!(
-			Relative
+		.expect("relative path resolves")
 				.to_ascii_lowercase()
 				.contains("/land-task-workspace/src/main.rs")
 		);
@@ -348,15 +347,14 @@ mod Test {
 		let Other =
 			std::env::temp_dir().join("land-task-other").join("main.rs");
 
-		let Absolute = URIOf(
+
+		assert!(
+			URIOf(
 			Some(&Workspace),
 			&Other.to_string_lossy(),
 			super::super::super::ProblemMatchers::FileLocation::Enum::Absolute,
 		)
-		.expect("absolute path resolves");
-
-		assert!(
-			Absolute.to_ascii_lowercase().contains("/land-task-other/main.rs")
+		.expect("absolute path resolves").to_ascii_lowercase().contains("/land-task-other/main.rs")
 		);
 
 		// A removal payload clears every removed marker URI and honours scope.

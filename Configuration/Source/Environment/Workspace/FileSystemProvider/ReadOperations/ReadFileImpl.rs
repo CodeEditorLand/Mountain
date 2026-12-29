@@ -15,14 +15,13 @@ pub(crate) async fn Fn(
 
 	let Port = Async::Adapter::New(Local::Struct::New());
 
-	let Metadata = Port
-		.Stat(path)
-		.await
-		.map_err(|Error| Error_Common::Enum::from(Error))?;
 
 	// Validate that the path exists and is a file, not a directory
 
-	if Metadata.Is_Directory() {
+	if Port
+		.Stat(path)
+		.await
+		.map_err(|Error| Error_Common::Enum::from(Error))?.Is_Directory() {
 		return Err(Error_Common::Enum::InvalidArgument {
 			ArgumentName:"Path".to_string(),
 			Reason:format!("Cannot read directory as file: {}", path.display()),

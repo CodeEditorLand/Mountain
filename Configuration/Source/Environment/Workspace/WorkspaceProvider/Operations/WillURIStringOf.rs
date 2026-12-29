@@ -21,7 +21,6 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 				}
 			}
 
-			let Scheme = Object.get("scheme").and_then(Value::as_str)?;
 
 			let Authority =
 				Object.get("authority").and_then(Value::as_str).unwrap_or("");
@@ -35,7 +34,7 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
 			Some(Hosted::URL::Build_Reference::Fn(
-				Scheme, Authority, Path, Query, Fragment,
+				Object.get("scheme").and_then(Value::as_str)?, Authority, Path, Query, Fragment,
 			))
 		},
 

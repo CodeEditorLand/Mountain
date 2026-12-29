@@ -360,19 +360,16 @@ fn Fn() {
 
 	let Target = Dir.join("nested").join("Knowledge.redb");
 
-	let Written =
-		crate::IPC::ReactorConformance::Report::Export::Write(&Target)
-			.expect("publish rows to temp store");
 
-	assert_eq!(Written, Rows.len());
+	assert_eq!(crate::IPC::ReactorConformance::Report::Export::Write(&Target)
+			.expect("publish rows to temp store"), Rows.len());
 
-	let Stored = Store::Derived::Read::Fn(
+
+	assert_eq!(Store::Derived::Read::Fn(
 		&Target,
 		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 	)
-	.expect("read published rows");
-
-	assert_eq!(Stored, Rows);
+	.expect("read published rows"), Rows);
 
 	// The env-gated helper publishes only when LAND_CONFORMANCE_WRITE=1.
 	match std::env::var(
@@ -391,13 +388,12 @@ fn Fn() {
 				crate::IPC::ReactorConformance::Report::Export::Store_Path()
 			);
 
-			let Stored = Store::Derived::Read::Fn(
+
+			assert_eq!(Store::Derived::Read::Fn(
 				&Requested,
 				Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 			)
-			.expect("read refreshed rows");
-
-			assert_eq!(Stored, Rows);
+			.expect("read refreshed rows"), Rows);
 		},
 
 		_ => {
@@ -416,7 +412,9 @@ fn Fn() {
 		let Store_Path =
 			crate::IPC::ReactorConformance::Report::Export::Store_Path();
 
-		let Stored = Store::Derived::Read::Fn(
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
 			&Store_Path,
 			Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 		)
@@ -426,10 +424,7 @@ fn Fn() {
 				 {Error}; run the conformance tests with LAND_CONFORMANCE_WRITE=1",
 				Store_Path.display()
 			)
-		});
-
-		assert_eq!(
-			Stored, Rows,
+		}), Rows,
 			"stored conformance rows are stale; refresh them with \
 			 LAND_CONFORMANCE_WRITE=1"
 		);

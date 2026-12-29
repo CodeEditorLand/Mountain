@@ -36,7 +36,8 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 
 		match Kind {
 			"SWALLOW" => {
-				let Target = if Row.Method == "output:" {
+
+				return (SwallowAction::Enum::Swallow, if Row.Method == "output:" {
 					RedirectTarget::Enum::Output
 				} else {
 					match Owner {
@@ -50,9 +51,7 @@ pub fn Fn(method:&str) -> (SwallowAction::Enum, RedirectTarget::Enum) {
 
 						_ => RedirectTarget::Enum::None,
 					}
-				};
-
-				return (SwallowAction::Enum::Swallow, Target);
+				});
 			},
 
 			"DISCARD" => {

@@ -17,7 +17,7 @@
  * Run: `node --test Element/Mountain/Test/App/CompletionRelay.test.mjs`.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -177,33 +177,15 @@ test("Sky inflates the upstream compressed suggest result DTO", () => {
 	);
 });
 
-test("extended language-features probe reads compressed completion results", () => {
-	const Probe = join(
-		RepoRoot,
-		"..",
-		".notes",
-		"build-matrix",
-		"runtime-probes",
-		"probe-language-features.mjs",
-	);
-
-	if (!existsSync(Probe)) return;
-
-	const Source = readFileSync(Probe, "utf8");
-
-	const Start = Source.indexOf("const summarizeCompletions = (");
-
-	assert.ok(Start >= 0, "summarizeCompletions exists");
-
-	const End = Source.indexOf("const summarizeDefinition = (", Start);
-
-	const Block = Source.slice(Start, End);
-
-	assert.match(Block, /raw\?\.b/);
-
-	assert.match(Block, /raw\?\.c/);
-
-	assert.match(Block, /item\?\.a/);
-
-	assert.match(Block, /rawKeys/);
-});
+// The extended runtime probe that used to live outside the repository is
+// retired. Compressed completion results are covered by the in-repo Sky owner
+// test `Element/Sky/Test/LanguageFeatures.test.ts` ("inflates the real upstream
+// compressed suggest result DTO"). Keep an explicit, reasoned skip so the
+// retired probe dependency is never silently treated as passing.
+test(
+	"extended language-features probe reads compressed completion results",
+	{
+		skip: "retired external probe; compressed completion result coverage lives in Element/Sky/Test/LanguageFeatures.test.ts",
+	},
+	() => {},
+);

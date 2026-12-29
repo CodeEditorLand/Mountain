@@ -963,11 +963,10 @@ impl Reactor for GitProcessActor {
 					},
 
 					Some(EntryState::Cancelling) => {
-						let PID = self.Entries.get(&Token).and_then(|E| E.PID);
 
 						let _ =
 							Reply.send(CancelTokenOutcome::AlreadyCancelling {
-								PID,
+								PID: self.Entries.get(&Token).and_then(|E| E.PID),
 							});
 					},
 				}

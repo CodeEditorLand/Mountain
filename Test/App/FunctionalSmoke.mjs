@@ -179,7 +179,7 @@ const isWin = process.platform === "win32";
 // The real extension root contains versioned directories such as
 // `esbenp.prettier-vscode-12.4.0`; an unversioned path check misses them and
 // turns the expectation into a vacuous "expect 0". Resolve through the installed
-// manifest instead. Mirrors .notes/build-matrix/runtime-probes/probe-outcome-logic.cjs.
+// manifest instead.
 const PRETTIER_EXTENSION_DIRECTORY_PATTERN =
 	/^esbenp\.prettier-vscode(?:-(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?))?$/i;
 const PRETTIER_STATUS_BAR_DOM_IDS = [

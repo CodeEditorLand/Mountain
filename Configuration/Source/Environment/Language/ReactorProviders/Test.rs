@@ -558,10 +558,9 @@ fn catalog_derives_all_main_thread_registration_wires() {
 		),
 		(ProviderType::Enum::WorkspaceSymbol, "registerNavigateTypeSupport"),
 	] {
-		let descriptor = catalog.descriptor(kind).expect("provider descriptor");
 
 		assert!(
-			descriptor.registration_wires.iter().any(|entry| {
+			catalog.descriptor(kind).expect("provider descriptor").registration_wires.iter().any(|entry| {
 				entry.wire == wire
 					&& entry.table == "MainThreadLanguageFeaturesShape"
 			}),

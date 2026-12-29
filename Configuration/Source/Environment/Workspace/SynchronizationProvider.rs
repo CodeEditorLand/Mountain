@@ -83,10 +83,8 @@ impl Synchronization::Trait for MountainEnvironment {
 
 		Entries.insert("updatedAt".to_string(), json!(UpdatedAt));
 
-		let Domain =
-			Hosted::Persistence::Schema_Registry::Resolve(SnapshotPath::Schema);
 
-		let Body = Hosted::Persistence::Codec::Encode(Domain, &Entries)
+		let Body = Hosted::Persistence::Codec::Encode(Hosted::Persistence::Schema_Registry::Resolve(SnapshotPath::Schema), &Entries)
 			.map_err(|Error| {
 				Error_Common::Enum::IPCError {
 					Description:format!(

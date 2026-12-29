@@ -1136,9 +1136,8 @@ pub async fn Fn(
 		},
 
 		Command::Enum::SCMSetActiveProvider { handle } => {
-			let Handle = handle as u32;
 
-			crate::dev_log!("scm", "scm:setActiveProvider handle={}", Handle);
+			crate::dev_log!("scm", "scm:setActiveProvider handle={}", (handle as u32));
 
 			Ack("SCM:ActiveProviderSet")
 		},

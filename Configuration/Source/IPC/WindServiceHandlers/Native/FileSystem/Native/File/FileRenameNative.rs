@@ -49,9 +49,8 @@ pub async fn Fn(
 		)
 		.await;
 
-	let Port = Async::Adapter::New(Local::Struct::New());
 
-	Port.Rename(
+	Async::Adapter::New(Local::Struct::New()).Rename(
 		std::path::Path::new(&Source),
 		std::path::Path::new(&Target),
 		true,

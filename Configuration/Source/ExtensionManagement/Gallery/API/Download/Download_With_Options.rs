@@ -277,11 +277,10 @@ pub async fn Fn(
 		));
 	}
 
-	let Looks_Like_Zip = Bytes.starts_with(b"PK\x03\x04")
-		|| Bytes.starts_with(b"PK\x05\x06")
-		|| Bytes.starts_with(b"PK\x07\x08");
 
-	if !Looks_Like_Zip {
+	if !(Bytes.starts_with(b"PK\x03\x04")
+		|| Bytes.starts_with(b"PK\x05\x06")
+		|| Bytes.starts_with(b"PK\x07\x08")) {
 		let Body = String::from_utf8_lossy(&Bytes[..Bytes.len().min(512)]);
 
 		return Err(format!(

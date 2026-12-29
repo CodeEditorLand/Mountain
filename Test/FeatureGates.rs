@@ -29,7 +29,8 @@
 //!   non-loopback `https://` endpoint without `CaPath`.
 //! - `Generated_Transport_Manifest_Is_Wired`: `Library.rs` declares
 //!   `Generated_Transport` over `Generated/Transport/Manifest.rs` and its
-//!   `Entries`/`Channels`/`CLASSIFIED` lengths equal the generated counts.
+//!   `RAW_ENTRIES`/`Entries`/`RAW_CHANNELS`/`Channels`/`CLASSIFIED` lengths
+//!   equal the generated counts.
 //!
 //! ## Limits
 //!

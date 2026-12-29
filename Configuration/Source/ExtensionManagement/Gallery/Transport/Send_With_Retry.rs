@@ -19,10 +19,9 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			Ok(Response) => {
 				let Status = Response.status();
 
-				let Retryable = matches!(Status.as_u16(), 408 | 425 | 429)
-					|| Status.is_server_error();
 
-				if !Retryable || Attempt + 1 >= Attempts {
+				if !(matches!(Status.as_u16(), 408 | 425 | 429)
+					|| Status.is_server_error()) || Attempt + 1 >= Attempts {
 					return Ok(Response);
 				}
 

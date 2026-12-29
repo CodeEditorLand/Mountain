@@ -37,24 +37,22 @@ pub async fn Fn(
 
 	Environment:&MountainEnvironment,
 ) -> Response<GenericResponse> {
-	let Payload = PayloadOf::Fn(&Params);
 
 	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 		Environment,
 
 		"sky://workspace/applyEdit",
 
-		Payload,
+		PayloadOf::Fn(&Params),
 	)
 	.await
 	{
 		Ok(Reply) => {
-			let Applied = Reply.as_bool().unwrap_or(false);
 
 			super::super::super::FileSystem::Ok::Fn(
 				RequestID,
 
-				&json!({ "success": Applied }),
+				&json!({ "success": Reply.as_bool().unwrap_or(false) }),
 			)
 		},
 

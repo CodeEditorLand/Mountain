@@ -399,18 +399,16 @@ pub(crate) async fn Fn(
 						},
 
 						Restart_Refusal::Exhausted => {
-							let Count =
-								Hosted::Platform::Process::Supervisor::Snapshot(
-									"cocoon",
-								)
-								.map(|Snapshot| Snapshot.Restart_Attempts)
-								.unwrap_or(0);
 
 							dev_log!(
 								"cocoon",
 								"error: [CocoonHealth] Max restarts ({}) \
 								 reached; not restarting",
-								Count
+								Hosted::Platform::Process::Supervisor::Snapshot(
+									"cocoon",
+								)
+								.map(|Snapshot| Snapshot.Restart_Attempts)
+								.unwrap_or(0)
 							);
 						},
 

@@ -246,12 +246,8 @@ pub(crate) fn Fn(
 	}
 
 	for Key in ["PATH", "HOME"] {
-		match std::env::var(Key) {
-			Ok(V) => {
-				Environment.insert(Key.into(), V);
-			},
-
-			Err(_) => {},
+		if let Some(V) = Hosted::Environment::Read::String(Key) {
+			Environment.insert(Key.into(), V);
 		}
 	}
 
@@ -279,7 +275,7 @@ pub(crate) fn Fn(
 		"HOMEDRIVE",
 		"HOMEPATH",
 	] {
-		if let Ok(Value) = std::env::var(Key) {
+		if let Some(Value) = Hosted::Environment::Read::String(Key) {
 			Environment.entry(Key.to_string()).or_insert(Value);
 		}
 	}
@@ -289,12 +285,12 @@ pub(crate) fn Fn(
 	// that reads `HOME` resolves the same directory as Mountain.
 	#[cfg(windows)]
 	if !Environment.contains_key("HOME") {
-		if let Ok(Profile) = std::env::var("USERPROFILE") {
+		if let Some(Profile) = Hosted::Environment::Read::String("USERPROFILE") {
 			Environment.insert("HOME".into(), Profile);
 		}
 	}
 
-	for (Key, Value) in std::env::vars() {
+	for (Key, Value) in Hosted::Environment::Read::Vars() {
 		if Key.starts_with("Product")
 			|| Key.starts_with("Tier")
 			|| Key.starts_with("Network")
@@ -305,12 +301,8 @@ pub(crate) fn Fn(
 	}
 
 	for Key in ["NODE_ENV", "TAURI_ENV_DEBUG"] {
-		match std::env::var(Key) {
-			Ok(V) => {
-				Environment.insert(Key.into(), V);
-			},
-
-			Err(_) => {},
+		if let Some(V) = Hosted::Environment::Read::String(Key) {
+			Environment.insert(Key.into(), V);
 		}
 	}
 
@@ -325,8 +317,8 @@ pub(crate) fn Fn(
 	// `LAND_COCOON_COMPILE_CACHE=0|false`) and is inherited by any Node child
 	// the extension host spawns.
 	let CompileCacheDisabled = matches!(
-		std::env::var("LAND_COCOON_COMPILE_CACHE").as_deref(),
-		Ok("0") | Ok("false")
+		Hosted::Environment::Read::String("LAND_COCOON_COMPILE_CACHE").as_deref(),
+		Some("0") | Some("false")
 	);
 
 	if !CompileCacheDisabled {
@@ -352,7 +344,7 @@ use std::collections::HashMap;
 fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
-	if let Ok(Explicit) = std::env::var("LAND_VSCODE_OUT") {
+	if let Some(Explicit) = Hosted::Environment::Read::String("LAND_VSCODE_OUT") {
 		if !Explicit.is_empty() {
 			Candidates.push(PathBuf::from(Explicit));
 		}
@@ -428,7 +420,7 @@ fn ResolveRestOut(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
 /// beside the other per-user Tauri caches (`app_cache_dir`, falling back to
 /// `app_data_dir`) so clearing the app cache clears it too.
 fn CompileCacheDirectory(ApplicationHandle:&AppHandle) -> Option<PathBuf> {
-	if let Ok(Explicit) = std::env::var("COCOON_COMPILE_CACHE") {
+	if let Some(Explicit) = Hosted::Environment::Read::String("COCOON_COMPILE_CACHE") {
 		if !Explicit.is_empty() {
 			return Some(PathBuf::from(Explicit));
 		}

@@ -1039,7 +1039,8 @@ fn ParsesFileLocationAndApplyTo() {
 /// `HasErrors`.
 #[test]
 fn WatchingTransitionsCaptureFilesAndClearProblems() {
-	let Matchers = ResolveAll(
+
+	let mut Engine = Engine::New(ResolveAll(
 		&[json!({
 			"background": {
 				"activeOnStart": false,
@@ -1057,9 +1058,7 @@ fn WatchingTransitionsCaptureFilesAndClearProblems() {
 			}
 		})],
 		"workspace",
-	);
-
-	let mut Engine = Engine::New(Matchers);
+	));
 
 	Engine.PushLine("BEGIN src/a.ts");
 
@@ -1116,9 +1115,8 @@ fn WatchingTransitionsCaptureFilesAndClearProblems() {
 
 	assert_eq!(Begins[0].File, None);
 
-	let Removed = Engine.ClearProblems("watch-clean", None);
 
-	assert_eq!(Removed.len(), 1);
+	assert_eq!(Engine.ClearProblems("watch-clean", None).len(), 1);
 
 	assert!(Engine.Problems().is_empty());
 

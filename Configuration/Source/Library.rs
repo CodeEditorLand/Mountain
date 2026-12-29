@@ -280,9 +280,11 @@ pub mod Generated_Transport_DispatchGraph;
 
 /// Generated unified feature-core manifest
 /// (`Configuration/Generated/FeatureCore/Manifest.rs`, written by
-/// `Maintain FeatureCore`): the canonical per-profile `FeatureSnapshot` rows
-/// (`PROFILES`), the feature and capability registries (`FEATURES`,
-/// `CAPABILITIES`) and the generated `Compiled` Cargo-gate map. Wired at the
+/// `Maintain FeatureCore`): the compact per-profile `ProfileSnapshot` rows
+/// (`PROFILES`, feature indices resolved through the generated
+/// `Features(Profile)` resolver), the feature and capability registries
+/// (`FEATURES`, `CAPABILITIES`) and the generated `Compiled` Cargo-gate map.
+/// Wired at the
 /// crate root so the runtime availability consumer reads
 /// `LibraryMountain::Generated_FeatureCore::*`; no second capability table
 /// exists in Mountain.

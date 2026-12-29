@@ -26,12 +26,11 @@ mod Test {
 	fn Root_Reflects_The_Constructor() {
 		assert!(super::super::Struct::new().root().is_none());
 
-		let Rooted = super::super::Struct::with_root(std::path::PathBuf::from(
-			"/tmp/land-workspace",
-		));
 
 		assert_eq!(
-			Rooted.root(),
+			super::super::Struct::with_root(std::path::PathBuf::from(
+			"/tmp/land-workspace",
+		)).root(),
 			Some(std::path::Path::new("/tmp/land-workspace"))
 		);
 	}

@@ -326,8 +326,12 @@ pub async fn Fn(
 		.await
 		.ok()
 		.flatten()
-		.or_else(|| env::var("SHELL").ok().filter(|Text| !Text.is_empty()))
-		.or_else(|| env::var("COMSPEC").ok().filter(|Text| !Text.is_empty()))
+		.or_else(|| {
+			Hosted::Environment::Read::String("SHELL").filter(|Text| !Text.is_empty())
+		})
+		.or_else(|| {
+			Hosted::Environment::Read::String("COMSPEC").filter(|Text| !Text.is_empty())
+		})
 		.unwrap_or_default();
 
 	let IsNewAppInstall =
@@ -467,7 +471,7 @@ fn ExtHostLogLevel() -> i32 {
 	}
 }
 
-use std::{env, sync::Arc};
+use std::sync::Arc;
 
 use Common::{
 	Environment::{Requires::Trait as _, Values::Trait as _},

@@ -10,13 +10,12 @@ pub(crate) fn Fn(
 
 	Map:Arc<BBTreeMap<String, Value>>,
 ) {
-	let PathOption = if IsGlobalScope {
+
+	if let Some(StoragePath) = if IsGlobalScope {
 		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
 	} else {
 		env.ApplicationState.WorkSpaceMementoPath.lock().clone()
-	};
-
-	if let Some(StoragePath) = PathOption {
+	} {
 		MementoStore::Queue(&StoragePath, Map);
 	}
 }

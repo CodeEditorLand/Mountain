@@ -98,13 +98,12 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	)
 	.await?;
 
-	let VSIXPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&VSIX)
-		.map_err(|Error| {
-			format!("extensionGallery:getManifest: VSIX path: {Error}")
-		})?;
 
 	crate::ExtensionManagement::VSIXInstaller::Archive::Read::ReadFullManifest::Fn(
-		std::path::Path::new(&VSIXPath),
+		std::path::Path::new(&crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(&VSIX)
+		.map_err(|Error| {
+			format!("extensionGallery:getManifest: VSIX path: {Error}")
+		})?),
 	)
 	.map_err(|Error| format!("extensionGallery:getManifest: {Error}"))
 }

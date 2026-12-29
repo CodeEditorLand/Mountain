@@ -17,14 +17,8 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 
 			let Path = Object.get("path").and_then(Value::as_str).unwrap_or("");
 
-			let Scheme =
-				Object.get("scheme").and_then(Value::as_str).unwrap_or("file");
 
-			let Query =
-				Object.get("query").and_then(Value::as_str).unwrap_or("");
 
-			let Fragment =
-				Object.get("fragment").and_then(Value::as_str).unwrap_or("");
 
 			let Joined = if !Path.starts_with('/') && !Path.is_empty() {
 				format!("/{Path}")
@@ -33,7 +27,7 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 			};
 
 			let Text = Hosted::URL::Build::Fn(
-				Scheme, Authority, &Joined, Query, Fragment,
+				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"), Authority, &Joined, Object.get("query").and_then(Value::as_str).unwrap_or(""), Object.get("fragment").and_then(Value::as_str).unwrap_or(""),
 			);
 
 			Url::parse(&Text).ok()

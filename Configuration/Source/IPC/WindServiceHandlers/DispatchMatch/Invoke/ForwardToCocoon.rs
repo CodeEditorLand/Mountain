@@ -631,7 +631,9 @@ pub mod Forward {
 					&Submitted,
 					"notification not accepted by proactor",
 				) {
-				let ReasonCode = match Submitted.kind() {
+
+				Failure::NotificationDegraded(
+					Domain, Command, match Submitted.kind() {
 					::Hosted::Execution::BestEffort::OutcomeKind::Degraded => {
 						"CocoonNotificationDegraded"
 					},
@@ -645,10 +647,7 @@ pub mod Forward {
 					},
 
 					_ => "CocoonNotificationFailed",
-				};
-
-				Failure::NotificationDegraded(
-					Domain, Command, ReasonCode, &Detail,
+				}, &Detail,
 				)
 			} else {
 				crate::dev_log!(

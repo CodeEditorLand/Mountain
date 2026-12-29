@@ -49,13 +49,12 @@ fn FlattenInto(Value_:&Value, Prefix:&str, Out:&mut BTreeMap<String, String>) {
 			}
 
 			for (Key, Each) in Map {
-				let Next = if Prefix.is_empty() {
+
+				FlattenInto(Each, &(if Prefix.is_empty() {
 					Key.clone()
 				} else {
 					format!("{}.{}", Prefix, Key)
-				};
-
-				FlattenInto(Each, &Next, Out);
+				}), Out);
 			}
 		},
 

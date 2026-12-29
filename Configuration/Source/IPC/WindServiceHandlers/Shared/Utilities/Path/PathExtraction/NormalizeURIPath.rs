@@ -11,9 +11,8 @@ pub(super) fn Fn(Path:&str) -> String {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Trimmed = Hosted::Path::Strip_Drive_Root::Fn(&Resolved);
 
-		Hosted::Path::Native::Fn(Trimmed).into_owned()
+		Hosted::Path::Native::Fn(Hosted::Path::Strip_Drive_Root::Fn(&Resolved)).into_owned()
 	}
 
 	#[cfg(not(target_os = "windows"))]

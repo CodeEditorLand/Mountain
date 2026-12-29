@@ -426,16 +426,15 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 
 		assert_eq!(snapshot.queued[0].stage, Stage::Queued);
 
-		let refused = match runtime.Submit(work_c) {
+
+		assert_eq!(
+			(match runtime.Submit(work_c) {
 			Ok(_) => {
 				panic!("third flight must be refused while the queue is full")
 			},
 
 			Err(outcome) => outcome,
-		};
-
-		assert_eq!(
-			refused,
+		}),
 			Outcome::Gap(InstallGap::Overloaded {
 				max_in_flight:1,
 
@@ -465,9 +464,8 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 			Outcome::Delivered(json!("file:///a.vsix"))
 		);
 
-		let first = completions.recv().await.expect("a settled");
 
-		assert_eq!(first.flight, Some(key_a.clone()));
+		assert_eq!(completions.recv().await.expect("a settled").flight, Some(key_a.clone()));
 
 		started_b.recv().await.expect("b admitted after a released its permit");
 
@@ -486,9 +484,8 @@ fn bounded_queue_admits_fifo_and_refuses_when_full() {
 			Outcome::Delivered(json!("file:///b.vsix"))
 		);
 
-		let second = completions.recv().await.expect("b settled");
 
-		assert_eq!(second.flight, Some(key_b.clone()));
+		assert_eq!(completions.recv().await.expect("b settled").flight, Some(key_b.clone()));
 
 		let metrics = runtime.Metrics();
 
@@ -600,13 +597,12 @@ fn cancel_during_prepare_never_commits() {
 
 		let (commit_gate, mut commit_started) = Gate::New();
 
-		let work = Work::Install(
+
+		let ticket = runtime.Submit(Work::Install(
 			key.clone(),
 			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
 			commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
-		);
-
-		let ticket = runtime.Submit(work).expect("admitted");
+		)).expect("admitted");
 
 		prepare_started.recv().await.expect("prepare started");
 
@@ -748,13 +744,12 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 
 		let envelope = json!({ "identifier": { "id": "publisher.ext" } });
 
-		let work = Work::Install(
+
+		let ticket = runtime.Submit(Work::Install(
 			key.clone(),
 			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
 			commit_gate.Commit(Ok(Reply::Value(envelope.clone()))),
-		);
-
-		let ticket = runtime.Submit(work).expect("admitted");
+		)).expect("admitted");
 
 		prepare_started.recv().await.expect("prepare started");
 
@@ -767,10 +762,9 @@ fn running_commit_is_not_cancellable_and_settles_its_waiters() {
 			CancelOutcome::Commit_In_Progress
 		);
 
-		let report = runtime.Cancel_All().await;
 
 		assert_eq!(
-			report,
+			runtime.Cancel_All().await,
 			CancelReport { queued:0, preparing:0, commits_left_running:1 }
 		);
 
@@ -819,15 +813,13 @@ fn prepare_timeout_settles_timed_out_without_commit() {
 
 		let (commit_gate, mut commit_started) = Gate::New();
 
-		let work = Work::Install(
+
+
+		assert_eq!(runtime.Submit(Work::Install(
 			key.clone(),
 			prepare_gate.Prepare(Ok(Reply::Prepared(Plan()))),
 			commit_gate.Commit(Ok(Reply::Value(json!({ "ok": true })))),
-		);
-
-		let ticket = runtime.Submit(work).expect("admitted");
-
-		assert_eq!(ticket.Wait().await, Outcome::TimedOut);
+		)).expect("admitted").Wait().await, Outcome::TimedOut);
 
 		let event = completions.recv().await.expect("timeout event");
 
@@ -979,17 +971,16 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 
 		assert!(second.Coalesced());
 
-		let refused = match runtime.Submit(Work::Download(
+
+		assert_eq!(
+			(match runtime.Submit(Work::Download(
 			key.clone(),
 			gate.Prepare(Ok(Reply::Value(json!("file:///unused.vsix")))),
 		)) {
 			Ok(_) => panic!("third waiter must be refused"),
 
 			Err(outcome) => outcome,
-		};
-
-		assert_eq!(
-			refused,
+		}),
 			Outcome::Gap(InstallGap::WaiterLimit { max_waiters:2 })
 		);
 
@@ -1004,9 +995,8 @@ fn waiter_bound_is_enforced_and_dropping_one_ticket_keeps_the_shared_flight() {
 			Outcome::Delivered(json!("file:///shared.vsix"))
 		);
 
-		let event = completions.recv().await.expect("settled");
 
-		assert_eq!(event.waiters, 2);
+		assert_eq!(completions.recv().await.expect("settled").waiters, 2);
 
 		let metrics = runtime.Metrics();
 
@@ -1052,10 +1042,9 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 			))
 			.expect("b queued");
 
-		let report = runtime.Shutdown().await;
 
 		assert_eq!(
-			report,
+			runtime.Shutdown().await,
 			CancelReport { queued:1, preparing:1, commits_left_running:0 }
 		);
 
@@ -1065,16 +1054,15 @@ fn shutdown_cancels_queued_and_preparing_and_refuses_new_work() {
 
 		assert_eq!(ticket_a.Wait().await, Outcome::Cancelled);
 
-		let refused = match runtime.Submit(Work::Download(
+
+		assert_eq!((match runtime.Submit(Work::Download(
 			key_a.clone(),
 			gate_a.Prepare(Ok(Reply::Value(json!("file:///a.vsix")))),
 		)) {
 			Ok(_) => panic!("a closed runtime must refuse new work"),
 
 			Err(outcome) => outcome,
-		};
-
-		assert_eq!(refused, Outcome::Gap(InstallGap::Closed));
+		}), Outcome::Gap(InstallGap::Closed));
 
 		assert_eq!(runtime.Metrics().rejected_closed, 1);
 
@@ -1106,14 +1094,16 @@ fn outer_retry_is_opt_in_and_bounded() {
 
 		let attempts_for_handler = attempts.clone();
 
-		let prepare:Prepare_Handler = Arc::new(
+
+
+		assert_eq!(
+			runtime.Submit(Work::Download(key, { let Eliminated: Prepare_Handler = Arc::new(
 			move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
 				let attempts = attempts_for_handler.clone();
 
 				Box::pin(async move {
-					let count = attempts.fetch_add(1, Ordering::SeqCst) + 1;
 
-					if count == 1 {
+					if (attempts.fetch_add(1, Ordering::SeqCst) + 1) == 1 {
 						Err(Failure {
 							stage:Stage::Preparing,
 
@@ -1124,13 +1114,7 @@ fn outer_retry_is_opt_in_and_bounded() {
 					}
 				})
 			},
-		);
-
-		let ticket =
-			runtime.Submit(Work::Download(key, prepare)).expect("admitted");
-
-		assert_eq!(
-			ticket.Wait().await,
+		); Eliminated })).expect("admitted").Wait().await,
 			Outcome::Delivered(json!("file:///retried.vsix"))
 		);
 

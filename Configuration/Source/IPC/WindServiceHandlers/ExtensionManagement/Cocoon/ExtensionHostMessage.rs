@@ -41,12 +41,11 @@ pub async fn Fn(
 		|> Default)
 	);
 
-	let Payload = M!(Arguments |> Key(0) |> Clone |> Null);
 
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"extensionHostMessage".to_string(),
-		Payload,
+		M!(Arguments |> Key(0) |> Clone |> Null),
 	)
 	.await
 	{

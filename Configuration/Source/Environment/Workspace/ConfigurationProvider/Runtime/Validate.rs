@@ -103,13 +103,12 @@ pub(crate) fn Value(Key:&str, Value_:&Value) -> Result<(), Issue> {
 	}
 
 	if !Property.Enum.is_empty() {
-		let Matches = Property.Enum.iter().any(|Entry| {
+
+		if !Property.Enum.iter().any(|Entry| {
 			serde_json::from_str::<Value>(Entry)
 				.map(|Allowed| Allowed == *Value_)
 				.unwrap_or(false)
-		});
-
-		if !Matches {
+		}) {
 			return Err(Issue::Enum {
 				Key:Key.to_string(),
 

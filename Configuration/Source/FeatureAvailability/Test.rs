@@ -159,11 +159,11 @@ static PROFILE:ProfileSnapshot = ProfileSnapshot {
 
 	CargoProfile:"debug",
 
-	Features:FEATURES,
+	Enabled:&[],
+
+	Inactive:&[],
 
 	Capabilities:CAPABILITIES,
-
-	Defines:&[],
 
 	CargoFeatures:&["RouteWindow", "ReactorIPC"],
 };
@@ -172,8 +172,14 @@ fn Compiled(Name:&str) -> bool { matches!(Name, "ReactorIPC" | "RouteWindow") }
 
 #[test]
 fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
-	let Report =
-		Report::Build_With(&PROFILE, "compiled-features", false, &Compiled);
+	let Report = Report::Build_With(
+		&PROFILE,
+		FEATURES,
+		CAPABILITIES,
+		"compiled-features",
+		false,
+		&Compiled,
+	);
 
 	let Find = |ID:&str| {
 		Report
@@ -212,9 +218,8 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 	assert!(Degraded.NonReactorCompiled);
 
-	let MissingGate = Find("Test.Feature.MissingGate");
 
-	assert_eq!(MissingGate.State, Availability::Unavailable);
+	assert_eq!(Find("Test.Feature.MissingGate").State, Availability::Unavailable);
 
 	let Disabled = Find("Test.Feature.Disabled");
 
@@ -280,16 +285,21 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 #[test]
 fn runtime_report_carries_capability_values_and_defaults() {
-	let Report =
-		Report::Build_With(&PROFILE, "compiled-features", false, &Compiled);
+	let Report = Report::Build_With(
+		&PROFILE,
+		FEATURES,
+		CAPABILITIES,
+		"compiled-features",
+		false,
+		&Compiled,
+	);
 
-	let Transport = Report
+
+	assert_eq!(Report
 		.Capabilities
 		.iter()
 		.find(|Each| Each.Name == "Transport")
-		.expect("transport capability");
-
-	assert_eq!(Transport.Value, "IPC");
+		.expect("transport capability").Value, "IPC");
 
 	let SnapshotOnly = Report
 		.Capabilities
@@ -306,8 +316,14 @@ fn runtime_report_carries_capability_values_and_defaults() {
 
 #[test]
 fn ambiguous_selection_adds_a_warning() {
-	let Report =
-		Report::Build_With(&PROFILE, "compiled-features", true, &Compiled);
+	let Report = Report::Build_With(
+		&PROFILE,
+		FEATURES,
+		CAPABILITIES,
+		"compiled-features",
+		true,
+		&Compiled,
+	);
 
 	assert!(
 		Report.Warnings.iter().any(|Each| Each.contains("more than one")),
@@ -416,4 +432,58 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 	assert!(Runtime::Kind::Known_Shell("Tauri"));
 
 	assert!(Runtime::Flavor::Known("IWTNMMMMMM"));
+}
+
+#[test]
+fn generated_compact_profiles_resolve_to_their_enabled_rows() {
+	use crate::Generated_FeatureCore::{Defines, Features, FEATURES as Registry};
+
+	for Profile in crate::Generated_FeatureCore::PROFILES {
+		let Resolved = Features(Profile);
+
+		assert_eq!(Resolved.len(), Profile.Enabled.len());
+
+		for (Position, &Index) in Profile.Enabled.iter().enumerate() {
+			let Row = &Resolved[Position];
+
+			let Def = &Registry[Index as usize];
+
+			assert_eq!(Row.ID, Def.ID);
+
+			assert_eq!(Row.Owner, Def.Owner);
+
+			assert_eq!(Row.Strategy, Def.Strategy);
+
+			assert_eq!(Row.Implementation, Def.Implementation);
+
+			assert_eq!(Row.ReactorFeature, Def.ReactorFeature);
+
+			assert_eq!(Row.NonReactorFeature, Def.NonReactorFeature);
+
+			assert!(Row.Enabled && Row.Reachable);
+
+			if Profile.Inactive.contains(&Index) {
+				assert_eq!(Row.Availability, "Unavailable");
+
+				assert_eq!(
+					Row.Reason,
+					"enabled under FeatureCore; route branch inactive for this profile flavor"
+				);
+			} else {
+				assert_eq!(Row.Availability, Def.Availability);
+
+				assert_eq!(Row.Reason, "enabled");
+			}
+		}
+
+		let Build_Defines = Defines(Profile);
+
+		assert_eq!(Build_Defines.len(), Profile.Capabilities.len() + 1);
+
+		let Reactor_Define = if Profile.Reactor { "true" } else { "false" };
+
+		assert!(Build_Defines.iter().any(|(Key, Value)| {
+			Key.as_str() == "__LandReactorBackend__" && *Value == Reactor_Define
+		}));
+	}
 }

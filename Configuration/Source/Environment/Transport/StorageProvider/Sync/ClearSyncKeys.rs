@@ -30,7 +30,6 @@ mod Test {
 
 		let GlobalExtension = "test-clear-sync-keys.global";
 
-		let WorkSpaceExtension = "test-clear-sync-keys.workspace";
 
 		SyncKeys().Insert(
 			RegistryKey(true, GlobalExtension),
@@ -38,7 +37,7 @@ mod Test {
 		);
 
 		SyncKeys().Insert(
-			RegistryKey(false, WorkSpaceExtension),
+			RegistryKey(false, "test-clear-sync-keys.workspace"),
 			vec!["test-clear-sync-keys:two".to_string()],
 		);
 

@@ -43,8 +43,9 @@ pub async fn Fn(
 			},
 		};
 
-	let Position =
-		match super::super::Parameters::Field::At::Fn(&Params, "position", 1) {
+
+	let Payload = json!({
+		"position": (match super::super::Parameters::Field::At::Fn(&Params, "position", 1) {
 			Some(Position) if !Position.is_null() => (*Position).clone(),
 
 			_ => {
@@ -54,10 +55,7 @@ pub async fn Fn(
 					"language.tokensAtPosition: missing position".to_string(),
 				);
 			},
-		};
-
-	let Payload = json!({
-		"position": Position,
+		}),
 		"resource": Resource,
 	});
 

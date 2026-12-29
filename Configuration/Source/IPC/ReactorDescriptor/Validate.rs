@@ -82,13 +82,12 @@ pub const fn Dotted_Wire_Equals(Wire:&str, Capability:&str) -> bool {
 	let mut Index = 0;
 
 	while Index < Wire.len() {
-		let Expected = match Wire[Index] {
+
+		if (match Wire[Index] {
 			b':' => b'.',
 
 			Other => Other,
-		};
-
-		if Expected != Capability[Index] {
+		}) != Capability[Index] {
 			return false;
 		}
 

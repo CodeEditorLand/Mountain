@@ -34,9 +34,11 @@ pub mod Table_Lookup;
 pub mod Table_Module;
 
 // Only `Freezes` is compiled through this macro (read by `InitializationData`);
-// the other ledger tables (`Consumers`, `Schemas`, `Events`, `Mined`, ...) are
-// generated into `Generated/Rest/` for the store and the gates and are not
-// compiled here. Other `Generated/Rest/` tables that ARE compiled are included
+// the other ledger tables (`Consumers`, `Schemas`, `Mined`, ...) are generated
+// into `Generated/Rest/` for the store and the gates and are not compiled here.
+// `Events` rows stay canonical in `Target/Knowledge.redb` and have no
+// `Generated/Rest/Events.rs` mirror. Other `Generated/Rest/` tables that ARE
+// compiled are included
 // directly by their owners: `AgentDirectories`, `Constants`, `TauriConfig`,
 // `Lifecycle`, `EffectClaims` in `Tables`; `Commands`/`Routes` in
 // `Command/Registry.rs`; `EditorModel` in `Editor.rs`; `TrackModel` in

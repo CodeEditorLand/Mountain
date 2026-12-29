@@ -20,14 +20,13 @@ impl Struct {
 
 		#[cfg(feature = "Telemetry")]
 		{
-			let Serialized = Properties.to_string();
 
 			crate::Diagnostics::Emit::EmitEvent::Fn(
 				Name,
 				&[
 					("telemetry.kind", "event"),
 					("telemetry.name", Name),
-					("telemetry.properties", Serialized.as_str()),
+					("telemetry.properties", Properties.to_string().as_str()),
 				],
 			);
 		}

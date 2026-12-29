@@ -254,7 +254,9 @@ pub async fn Fn(
 		"version": Product("version", "ProductVersion"),
 	});
 
-	let mut UserEnvironment = env::vars().collect::<HashMap<_, _>>();
+	let mut UserEnvironment = Hosted::Environment::Read::Vars()
+		.into_iter()
+		.collect::<HashMap<_, _>>();
 
 	if crate::CLI::LaunchOverrides::Get().DisableExtensions {
 		UserEnvironment

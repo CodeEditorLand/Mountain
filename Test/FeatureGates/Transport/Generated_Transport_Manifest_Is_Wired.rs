@@ -15,9 +15,21 @@ fn Fn() {
 	);
 
 	assert_eq!(
+		Generated_Transport::RAW_ENTRIES.len(),
+		Generated_Transport::ENTRY_COUNT,
+		"compact manifest entries count"
+	);
+
+	assert_eq!(
 		Generated_Transport::Entries().len(),
 		Generated_Transport::ENTRY_COUNT,
 		"manifest entries count"
+	);
+
+	assert_eq!(
+		Generated_Transport::RAW_CHANNELS.len(),
+		Generated_Transport::CHANNEL_COUNT,
+		"compact manifest channels count"
 	);
 
 	assert_eq!(

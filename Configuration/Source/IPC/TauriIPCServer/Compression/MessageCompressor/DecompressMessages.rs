@@ -28,17 +28,14 @@ impl Struct {
 
 		let Limit = Hosted::Boundary::Limit::Default::Fn();
 
-		let Value =
-			Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(|Error| {
-				format!("Failed to deserialize messages: {Error}")
-			})?;
 
-		let Messages:Vec<TauriIPCMessage> = Deserialize::deserialize(Value)
+
+		Ok({ let Eliminated: Vec<TauriIPCMessage> = Deserialize::deserialize(Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(|Error| {
+				format!("Failed to deserialize messages: {Error}")
+			})?)
 			.map_err(|Error| {
 				format!("Failed to deserialize messages: {Error}")
-			})?;
-
-		Ok(Messages)
+			})?; Eliminated })
 	}
 }
 

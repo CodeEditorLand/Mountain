@@ -22,7 +22,7 @@
 
 /// Whether the sandbox payload advertises screen-reader accessibility support.
 pub fn Fn() -> bool {
-	if let Ok(Value) = std::env::var("LAND_ACCESSIBILITY_SUPPORT") {
+	if let Some(Value) = Hosted::Environment::Read::String("LAND_ACCESSIBILITY_SUPPORT") {
 		if let Some(Enabled) = Override(&Value) {
 			return Enabled;
 		}

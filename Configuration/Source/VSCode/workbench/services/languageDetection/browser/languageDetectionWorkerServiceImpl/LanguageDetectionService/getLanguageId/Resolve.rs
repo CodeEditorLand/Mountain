@@ -178,9 +178,8 @@ fn Match_Class(Class:&[u8], Byte:u8) -> bool {
 		let Start = Body[Index];
 
 		if Index + 2 < Body.len() && Body[Index + 1] == b'-' {
-			let End = Body[Index + 2];
 
-			if Start <= Byte && Byte <= End {
+			if Start <= Byte && Byte <= Body[Index + 2] {
 				Matched = true;
 			}
 

@@ -72,13 +72,12 @@ async fn Wait_For(
 ) {
 	tokio::time::timeout(Duration::from_secs(2), async {
 		loop {
-			let Ready = {
+
+			if {
 				let Events = Collected.lock().expect("emitter lock");
 
 				Predicate(&Events)
-			};
-
-			if Ready {
+			} {
 				break;
 			}
 
@@ -435,9 +434,8 @@ async fn UnknownIDsReturnPassthroughWithoutEvents() {
 
 #[tokio::test]
 async fn ExpiredItemsFlushPendingAndEmitEnd() {
-	let Config = Config { TtlMs:1000, ..Small_Config() };
 
-	let (mut Actor, LatestStatus) = New_Actor(Config);
+	let (mut Actor, LatestStatus) = New_Actor(Config { TtlMs:1000, ..Small_Config() });
 
 	Begin(&mut Actor, "progress-4", "Indexing", false, 0).await;
 
@@ -496,9 +494,8 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 
 #[tokio::test]
 async fn MaxActiveEvictsOldestWithEndEvent() {
-	let Config = Config { MaxActive:2, ..Small_Config() };
 
-	let (mut Actor, LatestStatus) = New_Actor(Config);
+	let (mut Actor, LatestStatus) = New_Actor(Config { MaxActive:2, ..Small_Config() });
 
 	Begin(&mut Actor, "a", "A", false, 1).await;
 
@@ -619,9 +616,8 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 
 	assert!(Events.is_empty());
 
-	let Events = Flush_Due(&mut Actor, "progress-7", 1, 1006);
 
-	assert!(Events.is_empty());
+	assert!(Flush_Due(&mut Actor, "progress-7", 1, 1006).is_empty());
 
 	let Status = LatestStatus.borrow().clone();
 
@@ -638,9 +634,8 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 
 #[tokio::test]
 async fn HistoryIsBounded() {
-	let Config = Config { MaxHistory:2, ..Small_Config() };
 
-	let (mut Actor, LatestStatus) = New_Actor(Config);
+	let (mut Actor, LatestStatus) = New_Actor(Config { MaxHistory:2, ..Small_Config() });
 
 	for (Index, ID) in ["h1", "h2", "h3"].into_iter().enumerate() {
 		let Now = 1000 + Index as u64;
@@ -724,7 +719,8 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		Sink.lock().expect("emitter lock").push((Channel.to_string(), Payload));
 	});
 
-	let Config = Config {
+
+	let State = Handle::With_Emitter(Config {
 		Window:Duration::from_millis(10),
 
 		TtlMs:60_000,
@@ -734,9 +730,7 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		MaxHistory:8,
 
 		CommandCapacity:16,
-	};
-
-	let State = Handle::With_Emitter(Config, Emitter);
+	}, Emitter);
 
 	assert!(matches!(
 		State

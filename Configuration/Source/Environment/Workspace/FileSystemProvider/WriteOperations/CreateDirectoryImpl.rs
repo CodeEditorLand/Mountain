@@ -22,12 +22,11 @@ pub(crate) async fn Fn(
 	match path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
 		Some(parent_path) => {
 			if Port.Exists(parent_path).await.unwrap_or(false) {
-				let Parent = Port
+
+				if Port
 					.Stat(parent_path)
 					.await
-					.map_err(|Error| Error_Common::Enum::from(Error))?;
-
-				if Parent.Is_File() {
+					.map_err(|Error| Error_Common::Enum::from(Error))?.Is_File() {
 					return Err(Error_Common::Enum::InvalidArgument {
 						ArgumentName:"Path".to_string(),
 						Reason:format!(

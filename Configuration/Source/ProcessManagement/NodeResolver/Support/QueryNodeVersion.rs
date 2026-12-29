@@ -46,7 +46,8 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 
 	let Key = NodePath.to_path_buf();
 
-	let Cell = match Versions.get_or_init(|| Mutex::new(HashMap::new())).lock()
+
+	(match Versions.get_or_init(|| Mutex::new(HashMap::new())).lock()
 	{
 		Ok(mut Guard) => {
 			Arc::clone(
@@ -55,9 +56,7 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 		},
 
 		Err(_) => return Query(),
-	};
-
-	Cell.get_or_init(Query).clone()
+	}).get_or_init(Query).clone()
 }
 
 use std::{

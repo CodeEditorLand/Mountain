@@ -27,14 +27,13 @@ pub(crate) async fn Fn() {
 
 			match Snapshot.Phase {
 				Phase::Starting | Phase::Ready | Phase::Stopping => {
-					let PID = Snapshot.PID.unwrap_or(0);
 
 					if Snapshot.Phase != Phase::Stopping {
 						dev_log!(
 							"cocoon",
 							"[CocoonShutdown] Child PID {} still alive after \
 							 $shutdown; sending SIGKILL.",
-							PID
+							Snapshot.PID.unwrap_or(0)
 						);
 					}
 
@@ -51,17 +50,16 @@ pub(crate) async fn Fn() {
 				},
 
 				Phase::Stopped | Phase::Failed => {
-					let PID = Snapshot
-						.Last_Exit
-						.as_ref()
-						.map(|Facts| Facts.PID)
-						.unwrap_or(0);
 
 					dev_log!(
 						"cocoon",
 						"[CocoonShutdown] Child PID {} already exited; \
 						 clearing handle.",
-						PID
+						Snapshot
+						.Last_Exit
+						.as_ref()
+						.map(|Facts| Facts.PID)
+						.unwrap_or(0)
 					);
 				},
 

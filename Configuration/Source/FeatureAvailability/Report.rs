@@ -2,10 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Build(Profile, SelectedBy, Ambiguous)` resolves one generated
-//!   `ProfileSnapshot` against the generated typed runtime API
+//! - `Build(Profile, SelectedBy, Ambiguous)` expands the generated compact
+//!   `ProfileSnapshot` through `Generated_FeatureCore::Features(Profile)` and
+//!   resolves every enabled row against the generated typed runtime API
 //!   (`Generated_FeatureCore::Runtime::Feature::Compiled`) through
 //!   `Common::Domain::FeatureAvailability::Resolve::Fn`:
+//! - `Build_With(Profile, Features, Capabilities, SelectedBy, Ambiguous,
+//!   Compiled)` takes the resolved feature rows and capability pairs as
+//!   slices (production passes `Features(Profile)` and `Profile.Capabilities`;
+//!   tests pass synthetic rows) and owns every decision below:
 //!   - every enabled snapshot feature becomes a `Status` with its declared and
 //!     runtime availability, strategy, implementation, reason, compiled
 //!     reactor/non-reactor gate flags and `Degraded` flag;
@@ -19,7 +24,7 @@
 //!   - an ambiguous compiled-features selection produces a warning.
 //! - `Capabilities` carries each generated `CAPABILITIES` row with the
 //!   profile's resolved value (defaulting to the row default) and appends any
-//!   snapshot capability pair with no registry row.
+//!   passed capability pair with no registry row.
 //! - `Missing()` is the honest report when no generated profile matches: the
 //!   schema, `Profile:"unknown"` and a warning naming `Maintain FeatureCore`.
 //! - `Counts` summarizes features, enabled, reactor, degraded, unavailable,
@@ -38,7 +43,7 @@ use Common::Domain::FeatureAvailability::{
 };
 
 use super::Fallback;
-use crate::Generated_FeatureCore::ProfileSnapshot;
+use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
 
 /// Schema tag of the rendered availability report.
 pub const Schema:&str = "land.feature-availability/1";
@@ -229,14 +234,33 @@ pub fn Build(
 		crate::Generated_FeatureCore::Runtime::Feature::Compiled(Name)
 	};
 
-	Build_With(Profile, SelectedBy, Ambiguous, &Compiled)
+	let Features = crate::Generated_FeatureCore::Features(Profile);
+
+	Build_With(
+		Profile,
+
+		&Features,
+
+		Profile.Capabilities,
+
+		SelectedBy,
+
+		Ambiguous,
+
+		&Compiled,
+	)
 }
 
-/// Builds the runtime availability report for one profile snapshot against an
-/// injected compiled-gate function (the generated `Compiled` map in
-/// production; synthetic gates in tests).
+/// Builds the runtime availability report for one profile snapshot, its
+/// resolved feature rows and capability pairs against an injected
+/// compiled-gate function (the generated `Compiled` map in production;
+/// synthetic gates in tests).
 pub fn Build_With(
 	Profile:&ProfileSnapshot,
+
+	Resolved:&[SnapshotFeature],
+
+	Snapshot_Capabilities:&[(&'static str, &'static str)],
 
 	SelectedBy:&'static str,
 
@@ -260,7 +284,7 @@ pub fn Build_With(
 		));
 	}
 
-	for Feature in Profile.Features {
+	for Feature in Resolved {
 		Seen.insert(Feature.ID);
 
 		let Declared = match Availability::Parse(Feature.Availability) {
@@ -385,7 +409,7 @@ pub fn Build_With(
 		});
 	}
 
-	for (Key, Value) in Profile.Capabilities {
+	for (Key, Value) in Snapshot_Capabilities {
 		if Capabilities.iter().any(|Each| Each.Name == *Key || Each.ID == *Key)
 		{
 			continue;

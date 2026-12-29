@@ -245,7 +245,8 @@ impl Coordinator {
 	pub(crate) fn Publish(&mut self, latest:&Latest<Arc<Snapshot>>) {
 		self.sequence = self.sequence.wrapping_add(1);
 
-		let snapshot = Snapshot {
+
+		latest.publish(Arc::new(Snapshot {
 			sequence:self.sequence,
 
 			active:self.active.values().map(Flight::View).collect(),
@@ -259,9 +260,7 @@ impl Coordinator {
 			closed:self.closed,
 
 			last:self.last.clone(),
-		};
-
-		latest.publish(Arc::new(snapshot));
+		}));
 	}
 
 	/// Push one bounded ledger entry and count an eviction.

@@ -17,11 +17,10 @@ pub(super) fn Fn(Pattern:&str, Flags:&str) -> Option<regex::Regex> {
 		}
 	}
 
-	let Source = if Active.is_empty() {
+
+	Hosted::Regex::Cache::Fn(&(if Active.is_empty() {
 		Pattern.to_string()
 	} else {
 		format!("(?{}){}", Active, Pattern)
-	};
-
-	Hosted::Regex::Cache::Fn(&Source).ok().map(|Compiled| (*Compiled).clone())
+	})).ok().map(|Compiled| (*Compiled).clone())
 }

@@ -87,8 +87,8 @@ pub fn Download_Work(
 
 	let options = options.clone();
 
-	let prepare:Prepare_Handler =
-		Arc::new(move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
+
+	Work::Download(key, { let Eliminated: Prepare_Handler = Arc::new(move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
 			let identifier = identifier.clone();
 
 			let version = version.clone();
@@ -113,9 +113,7 @@ pub fn Download_Work(
 					},
 				}
 			})
-		});
-
-	Work::Download(key, prepare)
+		}); Eliminated })
 }
 
 /// Run one gallery download through the proactor with the legacy

@@ -77,13 +77,11 @@ pub(crate) fn Fn(
 
 	let Limit = Hosted::Boundary::Limit::Default::Fn();
 
-	let Value = Hosted::Boundary::Decode::Fn(Text, &Limit)
-		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?;
 
-	let Message:TauriIPCMessage = Deserialize::deserialize(Value)
-		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?;
 
-	Ok(Message)
+	Ok({ let Eliminated: TauriIPCMessage = Deserialize::deserialize(Hosted::Boundary::Decode::Fn(Text, &Limit)
+		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?)
+		.map_err(|Error| format!("Failed to deserialize Message: {Error}"))?; Eliminated })
 }
 
 use ring::{

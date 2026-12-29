@@ -94,7 +94,8 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 		.ok()
 		.map(|Index| Aliases[Index].Language)?;
 
-	const Targets:[(&str, Language); 25] = [
+
+	{ let Eliminated: [(&str, Language); 25] = [
 		(LanguageID::Rust.As_Str(), Language::Rust),
 		(LanguageID::Javascript.As_Str(), Language::JavaScript),
 		(LanguageID::Javascriptreact.As_Str(), Language::JavaScript),
@@ -120,9 +121,7 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 		(LanguageID::Xsl.As_Str(), Language::XML),
 		(LanguageID::Markdown.As_Str(), Language::Markdown),
 		(LanguageID::Sql.As_Str(), Language::SQL),
-	];
-
-	Targets
+	]; Eliminated }
 		.iter()
 		.find(|(ID, _)| *ID == Canonical)
 		.map(|(_, Language)| *Language)

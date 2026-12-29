@@ -347,9 +347,8 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 
 		let MergedEnvironment = Merged.Environment;
 
-		let Removed = Merged.Removed;
 
-		for Key in &Removed {
+		for Key in &Merged.Removed {
 			Command.env_remove(Key.as_str());
 		}
 

@@ -21,9 +21,8 @@
 pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 	let CommandID = M!(Params |> Key("commandID") |> Texted |> Or("") |> Genic);
 
-	let SideCar = super::SideCarOf::Fn(&Params);
 
-	match Environment.RegisterCommand(SideCar, CommandID.clone()).await {
+	match Environment.RegisterCommand(super::SideCarOf::Fn(&Params), CommandID.clone()).await {
 		Ok(()) => {
 			crate::Track::Effect::CreateEffectForRequest::Commands::Registration::EmitRegisteredCommand::Fn(
 				&Environment.ApplicationHandle,

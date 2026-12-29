@@ -91,16 +91,15 @@ pub fn Finish(
 		);
 	}
 
-	let Is_Null = std::str::from_utf8(&inner.result)
+
+	if std::str::from_utf8(&inner.result)
 		.ok()
 		.and_then(|Text| {
 			let Limit = Hosted::Boundary::Limit::Default::Fn();
 
 			Hosted::Boundary::Decode::Fn(Text, &Limit).ok()
 		})
-		.is_some_and(|value| value.is_null());
-
-	if Is_Null && matches!(classification.kind, Kind::Unknown | Kind::Gap) {
+		.is_some_and(|value| value.is_null()) && matches!(classification.kind, Kind::Unknown | Kind::Gap) {
 		let outcome = if classification.kind == Kind::Gap {
 			Outcome::Gap
 		} else {

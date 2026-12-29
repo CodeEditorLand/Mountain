@@ -868,11 +868,10 @@ fn Kind_Tokens(kind:ProviderType::Enum) -> Vec<String> {
 		if let Some(method) = crate::Generated::Provide_Method(kind) {
 			let method = method.trim_start_matches('$');
 
-			let stripped = method
-				.strip_prefix("provide")
-				.or_else(|| method.strip_prefix("prepare"));
 
-			if let Some(rest) = stripped {
+			if let Some(rest) = method
+				.strip_prefix("provide")
+				.or_else(|| method.strip_prefix("prepare")) {
 				tokens.push(Normalize(rest));
 			}
 		}
@@ -952,9 +951,8 @@ fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
 
 	let kind_subset = kind_words.iter().all(|word| wire_words.contains(word));
 
-	let wire_subset = wire_words.iter().all(|word| kind_words.contains(word));
 
-	if !kind_subset && !wire_subset {
+	if !kind_subset && !wire_words.iter().all(|word| kind_words.contains(word)) {
 		return None;
 	}
 

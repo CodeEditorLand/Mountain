@@ -164,7 +164,9 @@ impl NotificationProgressActor {
 
 		Items.sort_by_key(|(_, Item)| Item.StartedSeq);
 
-		let Active:VecDeque<ActiveSummary> = Items
+
+		self.Status.publish(Arc::new(Status {
+			Active: { let Eliminated: VecDeque<ActiveSummary> = Items
 			.into_iter()
 			.map(|(ID, Item)| {
 				ActiveSummary {
@@ -179,10 +181,7 @@ impl NotificationProgressActor {
 					TotalIncrement:Item.TotalIncrement,
 				}
 			})
-			.collect();
-
-		self.Status.publish(Arc::new(Status {
-			Active,
+			.collect(); Eliminated },
 
 			History:self.History.clone(),
 
@@ -407,13 +406,12 @@ impl Reactor for NotificationProgressActor {
 
 				self.Publish();
 
-				let Outcome = if Restarted {
+
+				let _ = Reply.send(if Restarted {
 					BeginOutcome::Restarted { Generation }
 				} else {
 					BeginOutcome::Started { Generation, Evicted }
-				};
-
-				let _ = Reply.send(Outcome);
+				});
 			},
 
 			Command::Update { ID, Message, Increment, Now, Reply } => {

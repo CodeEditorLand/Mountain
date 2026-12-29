@@ -178,7 +178,8 @@ pub(crate) fn Proactor_Work(
 
 	let Commit_Args = Args;
 
-	let Commit:Commit_Handler = Arc::new(
+
+	Some(Work::Install(Key, Prepare, { let Eliminated: Commit_Handler = Arc::new(
 		move |Plan:InstallPlan| -> Box_Future<Result<Reply, Failure>> {
 			let ApplicationHandle = Commit_Handle.clone();
 
@@ -187,14 +188,13 @@ pub(crate) fn Proactor_Work(
 			let Args = Commit_Args.clone();
 
 			Box::pin(async move {
-				let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 				match Commit_Install(
 					ApplicationHandle,
 					Runtime,
 					Args,
 					Plan,
-					OTelStart,
+					crate::IPC::DevLog::NowNano::Fn(),
 				)
 				.await
 				{
@@ -209,9 +209,7 @@ pub(crate) fn Proactor_Work(
 				}
 			})
 		},
-	);
-
-	Some(Work::Install(Key, Prepare, Commit))
+	); Eliminated }))
 }
 
 /// Installs a local VSIX or a gallery identifier's VSIX; `Fn` logs every
@@ -460,7 +458,6 @@ pub(crate) async fn Commit_Install(
 	// `InstallExtensionInProfileTask` persists.
 	let Options = Args.get(1).filter(|Each| Each.is_object());
 
-	let Gallery = Args.first();
 
 	let IsGallery = Gallery_Target(&Args).is_some();
 
@@ -501,19 +498,17 @@ pub(crate) async fn Commit_Install(
 		Previous.as_ref().map(|(_, Description)| Description.clone());
 
 	if let Some(Description) = Existing.as_mut() {
-		let Persisted =
-			crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
 
 		crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With::Fn(
 			Description,
 
-			&Persisted,
+			&crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn(),
 		);
 	}
 
 	let Fields = Install_Options::Metadata(
 		Options,
-		Gallery,
+		Args.first(),
 		Existing.as_ref(),
 		IsGallery,
 	);

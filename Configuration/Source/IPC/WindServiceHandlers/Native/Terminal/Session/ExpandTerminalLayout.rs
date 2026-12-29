@@ -33,7 +33,8 @@ pub(crate) fn Fn(
 	}
 
 	let Resolve = |Entry:&Value| -> Option<Value> {
-		let ID = match Entry {
+
+		ByLayoutID.get(&match Entry {
 			Value::Number(Number) => Number.as_u64(),
 
 			Value::Object(Object) => {
@@ -50,9 +51,7 @@ pub(crate) fn Fn(
 			},
 
 			_ => None,
-		}?;
-
-		ByLayoutID.get(&ID).map(|Terminal| {
+		}?).map(|Terminal| {
 			TerminalProcessDetails(Terminal, true, WorkspaceID, WorkspaceName)
 		})
 	};
@@ -85,15 +84,14 @@ pub(crate) fn Fn(
 				continue;
 			}
 
-			let ActivePersistentProcessID = Tab
+
+			ExpandedTabs.push(json!({
+				"activePersistentProcessId": Tab
 				.get("activePersistentProcessId")
 				.and_then(Value::as_u64)
 				.and_then(|OldID| {
 					ByLayoutID.get(&OldID).map(|Terminal| Terminal.Identifier)
-				});
-
-			ExpandedTabs.push(json!({
-				"activePersistentProcessId": ActivePersistentProcessID,
+				}),
 				"isActive": Tab.get("isActive").and_then(Value::as_bool).unwrap_or(false),
 				"terminals": ExpandedTerminals,
 			}));

@@ -32,9 +32,8 @@ pub(crate) async fn Fn(
 	)
 	.ok()?;
 
-	let SettingsPath = SettingsPathOf(Environment)?;
 
-	if !SamePath(&TargetPath, &SettingsPath) {
+	if !SamePath(&TargetPath, &SettingsPathOf(Environment)?) {
 		return None;
 	}
 
@@ -49,16 +48,15 @@ pub(crate) fn WireAffectsSavedConfiguration(
 
 	Arguments:&[Value],
 ) -> bool {
-	let TargetIndex = match Wire {
+
+	Arguments
+		.get(match Wire {
 		"file:write" | "file:writeFile" => 0usize,
 
 		"file:move" | "file:rename" | "file:renameFileAtomic" => 1usize,
 
 		_ => return false,
-	};
-
-	Arguments
-		.get(TargetIndex)
+	})
 		.is_some_and(|Target| MatchesSettingsTarget(Environment, Target))
 }
 

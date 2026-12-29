@@ -92,9 +92,8 @@ impl Pattern {
 	) -> Option<String> {
 		let Group = self.File?;
 
-		let Captures = self.Regexp.captures(Line)?;
 
-		Captures
+		self.Regexp.captures(Line)?
 			.get(Group)
 			.map(|Matched| Matched.as_str().trim().to_string())
 			.filter(|Text| !Text.is_empty())

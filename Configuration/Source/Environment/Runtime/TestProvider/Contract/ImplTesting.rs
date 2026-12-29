@@ -65,10 +65,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			let Handle =
-				self.ApplicationState.TestProviderState.read().Handle.clone();
 
-			Handle
+			self.ApplicationState.TestProviderState.read().Handle.clone()
 				.InsertController(ControllerID.clone(), ControllerState)
 				.await;
 		};
@@ -273,10 +271,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			let Handle =
-				self.ApplicationState.TestProviderState.read().Handle.clone();
 
-			Handle.InsertRun(RunIdentifier.clone(), TestRunRecord).await;
+			self.ApplicationState.TestProviderState.read().Handle.clone().InsertRun(RunIdentifier.clone(), TestRunRecord).await;
 		};
 
 		// Mirror the run in the shared MainThread testing registry so the
@@ -329,14 +325,13 @@ impl Testing::Trait for MountainEnvironment {
 
 			#[cfg(feature = "ReactorTestProvider")]
 			let _ = {
-				let Handle = self
+
+				self
 					.ApplicationState
 					.TestProviderState
 					.read()
 					.Handle
-					.clone();
-
-				Handle.RemoveRun(&RunIdentifier).await;
+					.clone().RemoveRun(&RunIdentifier).await;
 			};
 
 			crate::MainThreadWrite!(
@@ -368,14 +363,13 @@ impl Testing::Trait for MountainEnvironment {
 
 			#[cfg(feature = "ReactorTestProvider")]
 			let _ = {
-				let Handle = self
+
+				self
 					.ApplicationState
 					.TestProviderState
 					.read()
 					.Handle
-					.clone();
-
-				Handle.RemoveRun(&RunIdentifier).await;
+					.clone().RemoveRun(&RunIdentifier).await;
 			};
 
 			crate::MainThreadWrite!(
@@ -469,14 +463,13 @@ impl Testing::Trait for MountainEnvironment {
 
 				#[cfg(feature = "ReactorTestProvider")]
 				let _ = {
-					let Handle = self
+
+					self
 						.ApplicationState
 						.TestProviderState
 						.read()
 						.Handle
-						.clone();
-
-					Handle.RemoveRun(&RunIdentifier).await;
+						.clone().RemoveRun(&RunIdentifier).await;
 				};
 
 				let _ = self.PublishTestRunResults(&RunIdentifier).await;
@@ -688,10 +681,8 @@ impl Testing::Trait for MountainEnvironment {
 
 		#[cfg(feature = "ReactorTestProvider")]
 		let _ = {
-			let Handle =
-				self.ApplicationState.TestProviderState.read().Handle.clone();
 
-			Handle.RemoveRun(&RunKey).await;
+			self.ApplicationState.TestProviderState.read().Handle.clone().RemoveRun(&RunKey).await;
 		};
 
 		let _ = self.PublishTestRunResults(&RunKey).await;

@@ -139,24 +139,22 @@ pub(super) fn Metadata(
 
 	Fields.insert("installedTimestamp".to_string(), json!(NowMilliseconds));
 
-	let GalleryUUID = Gallery
+
+	if let Some(UUID) = Gallery
 		.and_then(|Each| Each.get("identifier"))
 		.and_then(|Identifier| Identifier.get("uuid"))
 		.and_then(Value::as_str)
 		.map(str::to_string)
-		.or_else(|| Existing.and_then(|Each| Each.UUID.clone()));
-
-	if let Some(UUID) = GalleryUUID {
+		.or_else(|| Existing.and_then(|Each| Each.UUID.clone())) {
 		Fields.insert("uuid".to_string(), Value::String(UUID));
 	}
 
-	let GalleryPublisherID = Gallery
+
+	if let Some(PublisherID) = Gallery
 		.and_then(|Each| Each.get("publisherId"))
 		.and_then(Value::as_str)
 		.map(str::to_string)
-		.or_else(|| Existing.and_then(|Each| Each.PublisherID.clone()));
-
-	if let Some(PublisherID) = GalleryPublisherID {
+		.or_else(|| Existing.and_then(|Each| Each.PublisherID.clone())) {
 		Fields.insert("publisherId".to_string(), Value::String(PublisherID));
 	}
 

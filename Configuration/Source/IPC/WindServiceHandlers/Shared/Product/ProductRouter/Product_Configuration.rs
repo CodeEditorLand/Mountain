@@ -4,16 +4,15 @@
 pub(super) fn Fn() -> Value {
 	let Overlay = super::Identity_Overlay::Fn();
 
-	let Product = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
+
+	super::Product_Configuration::Resolve::Resolve(crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()
 		.and_then(|Root| {
 			std::fs::read_to_string(
 				std::path::Path::new(&Root).join("product.json"),
 			)
 			.ok()
 		})
-		.and_then(|Text| serde_json::from_str::<Value>(&Text).ok());
-
-	super::Product_Configuration::Resolve::Resolve(Product, Overlay)
+		.and_then(|Text| serde_json::from_str::<Value>(&Text).ok()), Overlay)
 }
 
 pub mod Resolve;
