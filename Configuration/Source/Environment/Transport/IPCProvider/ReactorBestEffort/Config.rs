@@ -4,8 +4,8 @@
 //!
 //! - `per_sidecar_capacity` MUST be clamped to `1..=4096`; `gap_capacity` MUST
 //!   be clamped to `1..=1024`; `policy` MUST be a bounded `RetryPolicy`.
-//! - `Default` MUST be 256 jobs per sidecar, 64 gap entries, and a policy
-//!   whose attempt ceiling is the `Hosted::Backoff::Policy::Policy::Resolve`
+//! - `Default` MUST be 256 jobs per sidecar, 64 gap entries, and a policy whose
+//!   attempt ceiling is the `Hosted::Backoff::Policy::Policy::Resolve`
 //!   `Interactive` class ceiling with the authored
 //!   `Rpc.ReactorBestEffort.Backoff` fixed backoff.
 //! - `from_env` MUST read `LAND_REACTOR_NOTIFY_CAPACITY` as an optional

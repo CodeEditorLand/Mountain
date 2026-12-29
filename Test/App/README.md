@@ -27,8 +27,8 @@ invokes them, and they never build, launch, stop or reload the app themselves.
   `conformance-terminal`), which leases the CDP and DebugREPL ports, spawns
   `<package>/app/Mountain.exe` on the scenario workspace, and stops only the
   process it launched. A host-local no-focus/second-monitor launcher may still
-  start an app hidden for manual attachment without taking desktop focus;
-  close only the process you launched.
+  start an app hidden for manual attachment without taking desktop focus; close
+  only the process you launched.
 
 ## Running after a package exists
 
@@ -109,9 +109,9 @@ duplicated lane logic here.
 The no-focus/second-monitor launch helpers were briefly folded in the same way,
 but they encode one Windows desktop's monitor layout and personal focus policy.
 They are not part of Land and live with the host-local tooling; the in-repo
-packaged lifecycle is `Adapter::Packaged::Launch` in Maintain's scenario
-runner, which uses the shared `Hosted::Platform::Process` ownership and port
-lease owners.
+packaged lifecycle is `Adapter::Packaged::Launch` in Maintain's scenario runner,
+which uses the shared `Hosted::Platform::Process` ownership and port lease
+owners.
 
 The legacy REPL-driven upstream test runner (`run-upstream-tests.mjs` in the
 skill) is superseded by the Rest-owned `Element/Rest/Test/Upstream/Run.mjs`

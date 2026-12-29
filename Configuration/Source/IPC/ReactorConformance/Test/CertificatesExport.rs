@@ -1,12 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::CertificatesExport: deterministic certificate row export
 
-use std::collections::BTreeSet;
-
-use Reactor::{
-	Conformance::{Certificate, OracleKind, Report},
-	Routing::Fidelity,
-};
-
 #[test]
 fn Fn() {
 	let Current_Report = crate::IPC::ReactorConformance::Report::Current();
@@ -16,9 +9,8 @@ fn Fn() {
 	let Expected_Exact:Vec<String> =
 		crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
 
-	let Rows = crate::IPC::ReactorConformance::Report::Export::Rows(
-		Current_Report,
-	);
+	let Rows =
+		crate::IPC::ReactorConformance::Report::Export::Rows(Current_Report);
 
 	// Deterministic: repeated calls and fresh reports build identical rows.
 	assert_eq!(
@@ -96,10 +88,7 @@ fn Fn() {
 		Current_Report.fidelity().as_str()
 	);
 
-	assert_eq!(
-		Unsigned_Column(Summary, "Gaps"),
-		Current_Report.gaps() as u64
-	);
+	assert_eq!(Unsigned_Column(Summary, "Gaps"), Current_Report.gaps() as u64);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "Passed"),
@@ -128,7 +117,8 @@ fn Fn() {
 
 	let mut Exact_Certificates = 0usize;
 
-	for (Row, Certificate) in Certificate_Rows.iter().zip(Sorted_Certificates.iter())
+	for (Row, Certificate) in
+		Certificate_Rows.iter().zip(Sorted_Certificates.iter())
 	{
 		assert_eq!(Text_Column(Row, "Surface"), Certificate.surface);
 
@@ -206,10 +196,7 @@ fn Fn() {
 
 	Sorted_Surfaces.sort();
 
-	assert_eq!(
-		Exact_Surfaces, Sorted_Surfaces,
-		"exactSurfaces must be sorted"
-	);
+	assert_eq!(Exact_Surfaces, Sorted_Surfaces, "exactSurfaces must be sorted");
 
 	// Families are the sorted unique families of the actual certificates.
 	let Families:Vec<String> = List_Column(Summary, "Families");
@@ -373,10 +360,9 @@ fn Fn() {
 
 	let Target = Dir.join("nested").join("Knowledge.redb");
 
-	let Written = crate::IPC::ReactorConformance::Report::Export::Write(
-		&Target,
-	)
-	.expect("publish rows to temp store");
+	let Written =
+		crate::IPC::ReactorConformance::Report::Export::Write(&Target)
+			.expect("publish rows to temp store");
 
 	assert_eq!(Written, Rows.len());
 
@@ -455,8 +441,7 @@ fn Column<'a>(
 
 	Name:&str,
 ) -> &'a Store::Derived::Value::Enum {
-	&Row
-		.Values
+	&Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.unwrap_or_else(|| panic!("row {} has no column {Name}", Row.Key))
@@ -502,3 +487,10 @@ fn List_Column(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
 		},
 	}
 }
+
+use std::collections::BTreeSet;
+
+use Reactor::{
+	Conformance::{Certificate, OracleKind, Report},
+	Routing::Fidelity,
+};

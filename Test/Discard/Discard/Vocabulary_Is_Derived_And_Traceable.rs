@@ -13,15 +13,10 @@ fn Fn() {
 
 	assert!(!REASONS.is_empty(), "vocabulary must not be empty");
 
-	assert_eq!(
-		COUNT,
-		REASONS.len(),
-		"COUNT must equal the row count"
-	);
+	assert_eq!(COUNT, REASONS.len(), "COUNT must equal the row count");
 
 	assert_eq!(
-		SOURCE,
-		"Element/Maintain/Configuration/Source/Codegen/Sync.rs",
+		SOURCE, "Element/Maintain/Configuration/Source/Codegen/Sync.rs",
 		"producer stamp"
 	);
 

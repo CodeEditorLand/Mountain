@@ -377,10 +377,10 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
 
     `Water_Generated` compiles the tile tree [**Water**][Water] 💧 emits
     (`Configuration/Generated/Water/`: `Contract.rs`,
-    `ILanguageFeaturesService.rs`, `Matrix.rs`,
-    `Module.rs`, `RPC.rs`, `Route.rs`, `Surfaces.rs`, `ExtHostRPC/`, `Node/`,
-    `VSCodeAPI/`). `ProviderLookup` resolves a `ProviderType` through the
-    generated `ILanguageFeaturesService` map and `TileSet` precedence
+    `ILanguageFeaturesService.rs`, `Matrix.rs`, `Module.rs`, `RPC.rs`,
+    `Route.rs`, `Surfaces.rs`, `ExtHostRPC/`, `Node/`, `VSCodeAPI/`).
+    `ProviderLookup` resolves a `ProviderType` through the generated
+    `ILanguageFeaturesService` map and `TileSet` precedence
     (`TileSet::Query::Find`), then dispatches through `Tile::Layer::Handle` →
     `Generated::Index::Contract::Registry` → `Relay::Handle`. `Water_Override`
     adds the authored overlay (`Configuration/Override/Water/`, indexed by its

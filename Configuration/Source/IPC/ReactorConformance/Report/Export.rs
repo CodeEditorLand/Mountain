@@ -17,8 +17,8 @@
 //!   `FamilyCount`), the sorted unique `ExactSurfaces` and `Families` lists,
 //!   and one row per canonical `(surface, family)` certificate keyed
 //!   `Certificate/<Surface>\u{1f}<Family>` with `Surface`, `Family`, `Suite`,
-//!   `Oracle`, `Fidelity`, `Exact`, `Checks`, `Passed`, `Failed`,
-//!   `Unsupported` and `Gaps`.
+//!   `Oracle`, `Fidelity`, `Exact`, `Checks`, `Passed`, `Failed`, `Unsupported`
+//!   and `Gaps`.
 //! - `Exact_Surfaces(Report)` returns the sorted unique surfaces whose fidelity
 //!   in `Report` is `Exact`.
 //! - `Write(Target)` publishes `Rows(Report::Current())` into the redb store at
@@ -80,20 +80,20 @@
 //!   example `ReactorBackend` with default features) do not match a report
 //!   compiled with different features; the export test only enforces equality
 //!   in the full backend configuration.
-//! - The rows live in build-local `Target/Knowledge.redb`; a fresh checkout
-//!   has no rows until the gated export test runs.
+//! - The rows live in build-local `Target/Knowledge.redb`; a fresh checkout has
+//!   no rows until the gated export test runs.
 
-/// Environment variable that enables publishing the committed rows.
+/// Environment variable that enables publishing the build-local rows.
 pub const Write_Environment:&str = "LAND_CONFORMANCE_WRITE";
 
 /// Manifest schema version recorded in the summary row.
 pub const Schema_Version:u32 = 1;
 
 /// Stable producer name recorded in the summary row and row provenance.
-pub const Generator:&str =
-	"Mountain::IPC::ReactorConformance::Report::Export";
+pub const Generator:&str = "Mountain::IPC::ReactorConformance::Report::Export";
 
-/// Key of the report-level summary row.
+/// Key of the report-level summary row; must match
+/// `Maintain::Derivation::Conformance::Summary_Key`.
 pub const Summary_Key:&str = "Report";
 
 /// Key prefix of one certificate row.
@@ -137,8 +137,7 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 		.filter(|Certificate| Certificate.is_exact())
 		.count();
 
-	let Row = |Key:String,
-	           Values:Vec<Store::Derived::Column::Type>| {
+	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
 		Store::Derived::Row::Type {
 			Kind:Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
@@ -163,25 +162,15 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 			),
 			vec![
 				Text("Family", &Certificate.family),
-
 				Text("Fidelity", Certificate.fidelity().as_str()),
-
 				Text("Oracle", Certificate.oracle.as_str()),
-
 				Text("Suite", &Certificate.suite),
-
 				Text("Surface", &Certificate.surface),
-
 				Flag("Exact", Certificate.is_exact()),
-
 				Unsigned("Checks", Certificate.checks),
-
 				Unsigned("Passed", Certificate.passed),
-
 				Unsigned("Failed", Certificate.failed),
-
 				Unsigned("Unsupported", Certificate.unsupported),
-
 				Unsigned("Gaps", Certificate.gaps),
 			],
 		));
@@ -191,35 +180,20 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::Type> {
 		String::from(Summary_Key),
 		vec![
 			Unsigned("CertificateCount", Certificates.len()),
-
 			Unsigned("Checks", Report.total_checks()),
-
 			Flag("Exact", Report.is_exact()),
-
 			Unsigned("ExactCertificateCount", Exact_Certificates),
-
 			Unsigned("ExactSurfaceCount", Exact.len()),
-
 			List("ExactSurfaces", Exact),
-
 			Unsigned("Failed", Report.failed()),
-
 			List("Families", Families.clone()),
-
 			Unsigned("FamilyCount", Families.len()),
-
 			Text("Fidelity", Report.fidelity().as_str()),
-
 			Unsigned("Gaps", Report.gaps()),
-
 			Text("Generator", Generator),
-
 			Unsigned("Passed", Report.passed()),
-
 			Unsigned("SchemaVersion", Schema_Version as usize),
-
 			Unsigned("Suites", Report.suites().len()),
-
 			Unsigned("Unsupported", Report.unsupported()),
 		],
 	));
@@ -268,11 +242,7 @@ fn Column(
 
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
-		Name:Name.to_string(),
-
-		Value,
-	}
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
 
 fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
