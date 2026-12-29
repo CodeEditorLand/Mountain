@@ -12,116 +12,99 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"vs/code/electron-utility/sharedProcess/sharedProcessMain.ts",
+	"vs/code/electron-main/app.ts",
+	"vs/server/node/serverServices.ts",
+	"vs/platform/agentHost/node/agentHostMain.ts",
+	"vs/platform/agentHost/electron-browser/localAgentHostService.ts",
+	"vs/workbench/contrib/remote/common/remote.contribution.ts",
+	"vs/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.ts",
+	"vs/workbench/contrib/extensions/electron-browser/extensions.contribution.ts",
+	"vs/platform/github/common/remote/ipcServer.ts",
+	"vs/platform/github/electron-browser/githubService.ts",
+	"vs/platform/terminal/node/ptyHostMain.ts",
+	"vs/platform/localTranscription/node/localTranscriptionMain.ts",
+	"vs/platform/mcp/common/mcpGalleryManifestServiceIpc.ts",
+	"vs/platform/remote/electron-browser/electronRemoteResourceLoader.ts",
+	"vs/workbench/contrib/debug/node/telemetryApp.ts",
+	"vs/workbench/electron-browser/window.ts",
+	"vs/workbench/services/url/electron-browser/urlService.ts",
+	"vs/workbench/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.ts",
+	"vs/platform/files/node/watcher/watcherMain.ts",
+	"unknown",
+	"node",
+	"both",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"IUserDataSyncResourceProviderService", "NativeMcpDiscoveryHelper", "NativeMcpDiscoveryHelper", "agentHost", "agentHostClientByokLm", "agentHostClientCommands", "agentHostClientForwarding", "agentHostClientProxy", "agentHostConnectionTracker", "agentHostLogger", "agentHostManagement", "agentHostMcpOAuthMetadata", "agentHostProtocol", "agentHostProxy", "appleContainerInstaller", "browserView",
+	"browserViewGroup", "checksum", "cloudSandboxPortRelay", "customEndpointTelemetry", "devContainerAgentHost", "diagnostics", "diagnostics", "download", "encryption", "extensionGalleryManifest", "extensionHostStarter", "extensionLock", "extensionRecommendationNotification", "extensionTipsService", "extensionhostdebugservice", "extensions",
+	"extensions", "externalTerminal", "fileManagedSettings", "github", "githubCredentials", "heartbeat", "keyboardLayout", "languagePacks", "launch", "localFilesystem", "localGit", "localPty", "localTranscription", "logger", "logger", "logger",
+	"mcpGalleryManifest", "mcpManagement", "mcpManagement", "menubar", "meteredConnection", "nativeHost", "nativeManagedSettings", "onboardingTryout", "playwright", "policy", "process", "profileStorageListener", "ptyHost", "ptyHostWindow", "remoteExtensionsScanner", "remoteFilesystem",
+	"remoteResourceHandler", "remoteTunnel", "remoteextensionsenvironment", "remoteterminal", "request", "sandboxHelper", "sandboxHelper", "sharedProcessTunnel", "sharedWebContentExtractor", "sign", "sshRemoteAgentHost", "storage", "telemetry", "telemetryAppender", "telemetryAppender", "tunnelAgentHost",
+	"unattendedRestart", "update", "url", "urlHandler", "userDataAutoSync", "userDataProfiles", "userDataProfiles", "userDataSync", "userDataSyncAccount", "userDataSyncMachines", "userDataSyncStoreManagement", "userDataSyncUtil", "utilityProcessWorker", "v8InspectProfiling", "watcher", "webContentExtractor",
+	"webview", "workspaces", "wslRemoteAgentHost",
+];
+
+const COLUMN_1:&[&'static str] = &[
+	"IUserDataSyncResourceProviderService", "INativeMcpDiscoveryHelperService", "", "", "", "", "IAgentHostClientForwardingMainService", "", "", "", "", "", "", "", "IAppleContainerInstallerService", "IBrowserViewMainService",
+	"IBrowserViewGroupMainService", "IChecksumService", "ICloudSandboxPortRelayService", "ICustomEndpointTelemetryService", "IDevContainerAgentHostMainService", "IDiagnosticsMainService", "IDiagnosticsService", "", "IEncryptionMainService", "", "IExtensionHostStarter", "IExtensionLockMainService", "", "IExtensionTipsService", "IWindowsMainService", "IExtensionManagementService",
+	"", "IExternalTerminalMainService", "IFileManagedSettingsService", "", "", "", "IKeyboardLayoutMainService", "ILanguagePackService", "ILaunchMainService", "", "ILocalGitService", "ILocalPtyService", "", "ILoggerMainService", "", "",
+	"", "IMcpManagementService", "", "IMenubarMainService", "IMeteredConnectionService", "IPC", "INativeManagedSettingsService", "", "IMainProcessService", "IPolicyService", "IDiagnosticsService", "IStorageMainService", "", "", "", "",
+	"", "IRemoteTunnelService", "", "", "IRequestService", "ISandboxHelperMainService", "", "ISharedProcessTunnelService", "ISharedWebContentExtractorService", "ISignService", "ISSHRemoteAgentHostMainService", "IStorageMainService", "IServerTelemetryService", "", "", "ITunnelAgentHostMainService",
+	"", "", "IURLService", "", "", "IUserDataProfilesMainService", "", "IUserDataSyncService", "IUserDataSyncAccountService", "IUserDataSyncMachinesService", "IUserDataSyncStoreManagementService", "", "IUtilityProcessWorkerMainService", "IV8InspectProfilingService", "", "IWebContentExtractorService",
+	"IWebviewManagerService", "IWorkspacesService", "IWSLRemoteAgentHostMainService",
+];
+
+const COLUMN_2:&[u16] = &[
+	0, 1, 2, 3, 4, 4, 0, 4, 3, 3, 3, 0, 3, 2, 0, 1,
+	1, 0, 0, 0, 0, 1, 0, 5, 1, 6, 1, 1, 7, 0, 1, 0,
+	2, 1, 1, 8, 9, 10, 1, 0, 1, 1, 0, 1, 11, 1, 10, 2,
+	12, 0, 2, 1, 1, 1, 1, 1, 0, 1, 1, 1, 10, 10, 2, 2,
+	13, 0, 2, 2, 2, 1, 2, 0, 0, 1, 0, 1, 2, 0, 14, 0,
+	15, 1, 1, 16, 0, 1, 2, 0, 0, 0, 0, 17, 1, 0, 18, 1,
+	1, 1, 0,
+];
+
+const COLUMN_3:&[u16] = &[
+	19, 19, 20, 20, 19, 19, 19, 19, 20, 20, 20, 19, 20, 20, 19, 19,
+	19, 19, 19, 19, 19, 19, 19, 21, 19, 21, 19, 19, 19, 19, 19, 19,
+	20, 19, 19, 21, 19, 20, 19, 19, 19, 19, 19, 19, 20, 19, 20, 20,
+	21, 19, 20, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20,
+	19, 19, 20, 20, 20, 19, 20, 19, 19, 19, 19, 19, 20, 19, 20, 19,
+	19, 19, 19, 19, 19, 19, 20, 19, 19, 19, 19, 19, 19, 19, 20, 19,
+	19, 19, 19,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 99] {
+	let mut Out:[(&str, &str, &str, &str); 99] = [("", "", "", ""); 99];
+
+	let mut Index = 0usize;
+
+	while Index < 99 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Channels,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "c35060885c86d09e7e9a2f542b52d40a773bd6e1bb324f8cee7449f9f01f39b3",
 	Lookup = Known,
-	Rows = [
-		("IUserDataSyncResourceProviderService", "IUserDataSyncResourceProviderService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("NativeMcpDiscoveryHelper", "INativeMcpDiscoveryHelperService", "vs/code/electron-main/app.ts", "unknown"),
-		("NativeMcpDiscoveryHelper", "", "vs/server/node/serverServices.ts", "node"),
-		("agentHost", "", "vs/platform/agentHost/node/agentHostMain.ts", "node"),
-		("agentHostClientByokLm", "", "vs/platform/agentHost/electron-browser/localAgentHostService.ts", "unknown"),
-		("agentHostClientCommands", "", "vs/platform/agentHost/electron-browser/localAgentHostService.ts", "unknown"),
-		("agentHostClientForwarding", "IAgentHostClientForwardingMainService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("agentHostClientProxy", "", "vs/platform/agentHost/electron-browser/localAgentHostService.ts", "unknown"),
-		("agentHostConnectionTracker", "", "vs/platform/agentHost/node/agentHostMain.ts", "node"),
-		("agentHostLogger", "", "vs/platform/agentHost/node/agentHostMain.ts", "node"),
-		("agentHostManagement", "", "vs/platform/agentHost/node/agentHostMain.ts", "node"),
-		("agentHostMcpOAuthMetadata", "", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("agentHostProtocol", "", "vs/platform/agentHost/node/agentHostMain.ts", "node"),
-		("agentHostProxy", "", "vs/server/node/serverServices.ts", "node"),
-		("appleContainerInstaller", "IAppleContainerInstallerService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("browserView", "IBrowserViewMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("browserViewGroup", "IBrowserViewGroupMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("checksum", "IChecksumService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("cloudSandboxPortRelay", "ICloudSandboxPortRelayService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("customEndpointTelemetry", "ICustomEndpointTelemetryService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("devContainerAgentHost", "IDevContainerAgentHostMainService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("diagnostics", "IDiagnosticsMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("diagnostics", "IDiagnosticsService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("download", "", "vs/workbench/contrib/remote/common/remote.contribution.ts", "both"),
-		("encryption", "IEncryptionMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("extensionGalleryManifest", "", "vs/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.ts", "both"),
-		("extensionHostStarter", "IExtensionHostStarter", "vs/code/electron-main/app.ts", "unknown"),
-		("extensionLock", "IExtensionLockMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("extensionRecommendationNotification", "", "vs/workbench/contrib/extensions/electron-browser/extensions.contribution.ts", "unknown"),
-		("extensionTipsService", "IExtensionTipsService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("extensionhostdebugservice", "IWindowsMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("extensions", "IExtensionManagementService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("extensions", "", "vs/server/node/serverServices.ts", "node"),
-		("externalTerminal", "IExternalTerminalMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("fileManagedSettings", "IFileManagedSettingsService", "vs/code/electron-main/app.ts", "unknown"),
-		("github", "", "vs/platform/github/common/remote/ipcServer.ts", "both"),
-		("githubCredentials", "", "vs/platform/github/electron-browser/githubService.ts", "unknown"),
-		("heartbeat", "", "vs/platform/terminal/node/ptyHostMain.ts", "node"),
-		("keyboardLayout", "IKeyboardLayoutMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("languagePacks", "ILanguagePackService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("launch", "ILaunchMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("localFilesystem", "", "vs/code/electron-main/app.ts", "unknown"),
-		("localGit", "ILocalGitService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("localPty", "ILocalPtyService", "vs/code/electron-main/app.ts", "unknown"),
-		("localTranscription", "", "vs/platform/localTranscription/node/localTranscriptionMain.ts", "node"),
-		("logger", "ILoggerMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("logger", "", "vs/platform/terminal/node/ptyHostMain.ts", "node"),
-		("logger", "", "vs/server/node/serverServices.ts", "node"),
-		("mcpGalleryManifest", "", "vs/platform/mcp/common/mcpGalleryManifestServiceIpc.ts", "both"),
-		("mcpManagement", "IMcpManagementService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("mcpManagement", "", "vs/server/node/serverServices.ts", "node"),
-		("menubar", "IMenubarMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("meteredConnection", "IMeteredConnectionService", "vs/code/electron-main/app.ts", "unknown"),
-		("nativeHost", "IPC", "vs/code/electron-main/app.ts", "unknown"),
-		("nativeManagedSettings", "INativeManagedSettingsService", "vs/code/electron-main/app.ts", "unknown"),
-		("onboardingTryout", "", "vs/code/electron-main/app.ts", "unknown"),
-		("playwright", "IMainProcessService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("policy", "IPolicyService", "vs/code/electron-main/app.ts", "unknown"),
-		("process", "IDiagnosticsService", "vs/code/electron-main/app.ts", "unknown"),
-		("profileStorageListener", "IStorageMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("ptyHost", "", "vs/platform/terminal/node/ptyHostMain.ts", "node"),
-		("ptyHostWindow", "", "vs/platform/terminal/node/ptyHostMain.ts", "node"),
-		("remoteExtensionsScanner", "", "vs/server/node/serverServices.ts", "node"),
-		("remoteFilesystem", "", "vs/server/node/serverServices.ts", "node"),
-		("remoteResourceHandler", "", "vs/platform/remote/electron-browser/electronRemoteResourceLoader.ts", "unknown"),
-		("remoteTunnel", "IRemoteTunnelService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("remoteextensionsenvironment", "", "vs/server/node/serverServices.ts", "node"),
-		("remoteterminal", "", "vs/server/node/serverServices.ts", "node"),
-		("request", "IRequestService", "vs/server/node/serverServices.ts", "node"),
-		("sandboxHelper", "ISandboxHelperMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("sandboxHelper", "", "vs/server/node/serverServices.ts", "node"),
-		("sharedProcessTunnel", "ISharedProcessTunnelService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("sharedWebContentExtractor", "ISharedWebContentExtractorService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("sign", "ISignService", "vs/code/electron-main/app.ts", "unknown"),
-		("sshRemoteAgentHost", "ISSHRemoteAgentHostMainService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("storage", "IStorageMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("telemetry", "IServerTelemetryService", "vs/server/node/serverServices.ts", "node"),
-		("telemetryAppender", "", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("telemetryAppender", "", "vs/workbench/contrib/debug/node/telemetryApp.ts", "node"),
-		("tunnelAgentHost", "ITunnelAgentHostMainService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("unattendedRestart", "", "vs/workbench/electron-browser/window.ts", "unknown"),
-		("update", "", "vs/code/electron-main/app.ts", "unknown"),
-		("url", "IURLService", "vs/code/electron-main/app.ts", "unknown"),
-		("urlHandler", "", "vs/workbench/services/url/electron-browser/urlService.ts", "unknown"),
-		("userDataAutoSync", "", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("userDataProfiles", "IUserDataProfilesMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("userDataProfiles", "", "vs/server/node/serverServices.ts", "node"),
-		("userDataSync", "IUserDataSyncService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("userDataSyncAccount", "IUserDataSyncAccountService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("userDataSyncMachines", "IUserDataSyncMachinesService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("userDataSyncStoreManagement", "IUserDataSyncStoreManagementService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("userDataSyncUtil", "", "vs/workbench/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.ts", "unknown"),
-		("utilityProcessWorker", "IUtilityProcessWorkerMainService", "vs/code/electron-main/app.ts", "unknown"),
-		("v8InspectProfiling", "IV8InspectProfilingService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-		("watcher", "", "vs/platform/files/node/watcher/watcherMain.ts", "node"),
-		("webContentExtractor", "IWebContentExtractorService", "vs/code/electron-main/app.ts", "unknown"),
-		("webview", "IWebviewManagerService", "vs/code/electron-main/app.ts", "unknown"),
-		("workspaces", "IWorkspacesService", "vs/code/electron-main/app.ts", "unknown"),
-		("wslRemoteAgentHost", "IWSLRemoteAgentHostMainService", "vs/code/electron-utility/sharedProcess/sharedProcessMain.ts", "unknown"),
-	],
+	Rows = Build_All(),
 }

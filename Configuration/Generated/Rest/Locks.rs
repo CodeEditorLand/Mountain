@@ -12,18 +12,54 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const COLUMN_0:&[&'static str] = &[
+	"IWTNMMMMMM/Current",
+];
+
+const COLUMN_1:&[&'static str] = &[
+	"IWTNMMMMMM",
+];
+
+const COLUMN_2:&[u32] = &[
+	22,
+];
+
+const COLUMN_3:&[&'static str] = &[
+	"8c689b7a81afbfc35e7b30137970c48f0ac6295118bacc023f5a314f64478148",
+];
+
+const COLUMN_4:&[&'static str] = &[
+	"Lock::Seal",
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, u32, &str, &str); 1] {
+	let mut Out:[(&str, &str, u32, &str, &str); 1] = [("", "", 0, "", ""); 1];
+
+	let mut Index = 0usize;
+
+	while Index < 1 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index], COLUMN_4[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Locks,
 	Tuple = (&str, &str, u32, &str, &str),
 	Digest = "d6d1c7aa864ed9098a87ceb140a06b834e6f3466cecd471931fdf97076361be2",
 	Lookup = Known,
-	Rows = [
-		("IWTNMMMMMM/Current", "IWTNMMMMMM", 22, "8c689b7a81afbfc35e7b30137970c48f0ac6295118bacc023f5a314f64478148", "Lock::Seal"),
-	],
+	Rows = Build_All(),
 }

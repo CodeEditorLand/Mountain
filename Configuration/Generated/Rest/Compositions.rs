@@ -12,19 +12,46 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const COLUMN_0:&[&'static str] = &[
+	"Desktop+Sky", "Headless",
+];
+
+const COLUMN_1:&[usize] = &[
+	3, 0,
+];
+
+const COLUMN_2:&[usize] = &[
+	0, 1,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, usize, usize); 2] {
+	let mut Out:[(&str, usize, usize); 2] = [("", 0, 0); 2];
+
+	let mut Index = 0usize;
+
+	while Index < 2 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Compositions,
 	Tuple = (&str, usize, usize),
 	Digest = "9c406742f9d2c293dd2070971dba69daf3ba5409728ee818918d76a37d85a6b4",
 	Lookup = Known,
-	Rows = [
-		("Desktop+Sky", 3, 0),
-		("Headless", 0, 1),
-	],
+	Rows = Build_All(),
 }

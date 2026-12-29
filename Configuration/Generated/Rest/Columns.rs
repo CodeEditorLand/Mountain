@@ -12,73 +12,150 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"Boundary",
+	"Command",
+	"Connection",
+	"Error",
+	"Event",
+	"Extension",
+	"ExtensionPoint",
+	"Keybinding",
+	"Lock",
+	"Menu",
+	"Position",
+	"Reduction",
+	"Rule",
+	"Selection",
+	"Session",
+	"State",
+	"Terminal",
+	"Tool",
+	"Turn",
+	"View",
+	"readonly",
+	"arguments",
+	"command",
+	"id",
+	"private",
+	"public",
+	"title",
+	"tooltip",
+	"code",
+	"data",
+	"message",
+	"name",
+	"stack",
+	"body",
+	"event",
+	"extensionKind",
+	"protected",
+	"static",
+	"_meta",
+	"annotations",
+	"description",
+	"execution",
+	"inputSchema",
+	"outputSchema",
+	"duration",
+	"responseParts",
+	"startedAt",
+	"state",
+	"usage",
+	"number",
+	"unknown[]",
+	"string",
+	"ICommandKeybindingsOptions | ICommandKeybindingsOptions[] | undefined",
+	"ChannelServer<TContext>",
+	"unknown",
+	"Kind.Error",
+	"any",
+	"ExtensionKind",
+	"boolean | undefined",
+	"EnablementState",
+	"IExtensionPointHandler<T> | null",
+	"Chord[]",
+	"IntervalTimer",
+	"Map<string, Array<BaseMenuActionViewItem>>",
+	"HTMLStyleElement | undefined",
+	"HTMLStyleElement",
+	"RegExp | DynamicRegExp",
+	"monarchCommon.FuzzyAction",
+	"string | undefined",
+	"MetaObject",
+	"ToolAnnotations",
+	"ToolExecution",
+	"{ $schema?: string; type: \"object\"; properties?: { [key: string]: object }; required?: string[]; }",
+	"IToolDataDto",
+	"Message",
+	"ResponsePart[]",
+	"TurnState",
+	"UsageInfo | undefined",
+	"CodeEditorWidgetFocusTracker",
+	"Event<IClipboardCopyEvent>",
+	"",
+	"EnablementState.EnabledGlobally",
+	"new RegExp('')",
+	"{ token: '' }",
+	"this._onWillCopy.event",
+];
+
+const COLUMN_0:&[u16] = &[
+	0, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 3, 3, 3, 3, 4,
+	4, 5, 5, 5, 5, 6, 6, 7, 8, 9, 9, 9, 10, 10, 10, 11,
+	12, 12, 13, 13, 13, 14, 15, 16, 17, 17, 17, 17, 17, 17, 17, 18,
+	18, 18, 18, 18, 18, 18, 19, 19,
+];
+
+const COLUMN_1:&[u16] = &[
+	20, 21, 22, 23, 24, 25, 26, 27, 20, 28, 29, 30, 31, 20, 32, 33,
+	34, 35, 24, 25, 20, 24, 25, 25, 24, 24, 36, 37, 24, 25, 20, 20,
+	24, 25, 24, 25, 20, 20, 24, 20, 38, 39, 40, 41, 42, 43, 24, 44,
+	23, 30, 45, 46, 47, 48, 24, 25,
+];
+
+const COLUMN_2:&[u16] = &[
+	49, 50, 51, 51, 52, 51, 51, 51, 53, 49, 54, 51, 51, 55, 51, 56,
+	51, 57, 58, 59, 51, 60, 51, 61, 62, 63, 64, 65, 49, 49, 49, 49,
+	66, 67, 10, 49, 49, 51, 68, 51, 69, 70, 51, 71, 72, 72, 73, 49,
+	51, 74, 75, 51, 76, 77, 78, 79,
+];
+
+const COLUMN_3:&[u16] = &[
+	80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
+	80, 80, 80, 81, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
+	82, 83, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
+	80, 80, 80, 80, 80, 80, 80, 84,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 56] {
+	let mut Out:[(&str, &str, &str, &str); 56] = [("", "", "", ""); 56];
+
+	let mut Index = 0usize;
+
+	while Index < 56 {
+		Out[Index] = (Text(STRINGS, COLUMN_0, Index), Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Columns,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "8a64f008dc2a84538a4ee566d5fec5d7dbd066fa3b1b14ee8227a6da1bd940eb",
 	Lookup = Known,
-	Rows = [
-		("Boundary", "readonly", "number", ""),
-		("Command", "arguments", "unknown[]", ""),
-		("Command", "command", "string", ""),
-		("Command", "id", "string", ""),
-		("Command", "private", "ICommandKeybindingsOptions | ICommandKeybindingsOptions[] | undefined", ""),
-		("Command", "public", "string", ""),
-		("Command", "title", "string", ""),
-		("Command", "tooltip", "string", ""),
-		("Connection", "readonly", "ChannelServer<TContext>", ""),
-		("Error", "code", "number", ""),
-		("Error", "data", "unknown", ""),
-		("Error", "message", "string", ""),
-		("Error", "name", "string", ""),
-		("Error", "readonly", "Kind.Error", ""),
-		("Error", "stack", "string", ""),
-		("Event", "body", "any", ""),
-		("Event", "event", "string", ""),
-		("Extension", "extensionKind", "ExtensionKind", ""),
-		("Extension", "private", "boolean | undefined", ""),
-		("Extension", "public", "EnablementState", "EnablementState.EnabledGlobally"),
-		("Extension", "readonly", "string", ""),
-		("ExtensionPoint", "private", "IExtensionPointHandler<T> | null", ""),
-		("ExtensionPoint", "public", "string", ""),
-		("Keybinding", "public", "Chord[]", ""),
-		("Lock", "private", "IntervalTimer", ""),
-		("Menu", "private", "Map<string, Array<BaseMenuActionViewItem>>", ""),
-		("Menu", "protected", "HTMLStyleElement | undefined", ""),
-		("Menu", "static", "HTMLStyleElement", ""),
-		("Position", "private", "number", ""),
-		("Position", "public", "number", ""),
-		("Position", "readonly", "number", ""),
-		("Reduction", "readonly", "number", ""),
-		("Rule", "private", "RegExp | DynamicRegExp", "new RegExp('')"),
-		("Rule", "public", "monarchCommon.FuzzyAction", "{ token: '' }"),
-		("Selection", "private", "Position", ""),
-		("Selection", "public", "number", ""),
-		("Selection", "readonly", "number", ""),
-		("Session", "readonly", "string", ""),
-		("State", "private", "string | undefined", ""),
-		("Terminal", "readonly", "string", ""),
-		("Tool", "_meta", "MetaObject", ""),
-		("Tool", "annotations", "ToolAnnotations", ""),
-		("Tool", "description", "string", ""),
-		("Tool", "execution", "ToolExecution", ""),
-		("Tool", "inputSchema", "{ $schema?: string; type: \"object\"; properties?: { [key: string]: object }; required?: string[]; }", ""),
-		("Tool", "outputSchema", "{ $schema?: string; type: \"object\"; properties?: { [key: string]: object }; required?: string[]; }", ""),
-		("Tool", "private", "IToolDataDto", ""),
-		("Turn", "duration", "number", ""),
-		("Turn", "id", "string", ""),
-		("Turn", "message", "Message", ""),
-		("Turn", "responseParts", "ResponsePart[]", ""),
-		("Turn", "startedAt", "string", ""),
-		("Turn", "state", "TurnState", ""),
-		("Turn", "usage", "UsageInfo | undefined", ""),
-		("View", "private", "CodeEditorWidgetFocusTracker", ""),
-		("View", "public", "Event<IClipboardCopyEvent>", "this._onWillCopy.event"),
-	],
+	Rows = Build_All(),
 }

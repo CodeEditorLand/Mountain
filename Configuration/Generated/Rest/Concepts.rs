@@ -12,113 +12,79 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const COLUMN_0:&[&'static str] = &[
+	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Commitlog", "Composition", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
+	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "Extension", "ExtensionPoint", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host",
+	"HostTemplate", "Host_Contract", "Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution", "Index", "Key", "Keybinding", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined",
+	"Need", "Obligation", "Placement", "Plan", "Policy", "Port", "Position", "Probe", "Produced_By", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Receipt", "Reducer",
+	"Reduction", "Reference", "Require", "Requirement", "Round", "Route", "Rule", "S2Cell", "S2Flow", "S2Invocation", "S2Link", "S2Policy", "S2Sequence", "S2Shape", "Schedule", "Schema",
+	"Selection", "Service", "Session", "State", "StateFamily", "Step", "Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
+];
+
+const COLUMN_1:&[&'static str] = &[
+	"Adapters", "Boundaries", "Candidates", "Capabilities", "Changes", "Channels", "Checks", "Columns", "Commands", "Commitlog", "Compositions", "Conditions", "Connections", "Constraint", "Consumers", "ControlFlows",
+	"Decisions", "Deltas", "Dialects", "Env", "Errors", "Events", "Exports", "Extensions", "ExtensionPoints", "FactKinds", "Features", "Filters", "FlowProjections", "Freezes", "Hooks", "Hosts",
+	"HostTemplates", "HostContracts", "HostEntries", "HostOverrides", "HostProviders", "HostSubstitutions", "Indexes", "Key", "Keybindings", "Listeners", "Locks", "Machines", "Manifests", "Mechanisms", "Menus", "Mined",
+	"Needs", "Obligations", "Placements", "Plans", "Policy", "Ports", "Position", "Probes", "ProducedBy", "Proposals", "Providers", "Proxies", "Rails", "Readings", "Receipts", "Reducers",
+	"Reductions", "References", "Require", "Requirement", "Rounds", "Routes", "Rules", "S2Cells", "S2Flows", "S2Invocations", "S2Links", "S2Policies", "S2Sequences", "S2Shapes", "Schedules", "Schemas",
+	"Selections", "Services", "Sessions", "States", "StateFamilies", "Steps", "Subscriptions", "Substitutions", "Surfaces", "Terminals", "Tools", "Transition", "Trees", "Turns", "Views", "Workarounds",
+];
+
+const COLUMN_2:&[&'static str] = &[
+	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Commitlog", "Composition", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
+	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "Extension", "ExtensionPoint", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host",
+	"HostTemplate", "Host_Contract", "Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution", "Index", "Key", "Keybinding", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined",
+	"Need", "Obligation", "Placement", "Plan", "Policy", "Port", "Position", "Probe", "Produced_By", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Receipt", "Reducer",
+	"Reduction", "Reference", "Require", "Requirement", "Round", "Route", "Rule", "S2Cell", "S2Flow", "S2Invocation", "S2Link", "S2Policy", "S2Sequence", "S2Shape", "Schedule", "Schema",
+	"Selection", "Service", "Session", "State", "StateFamily", "Step", "Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
+];
+
+const COLUMN_3:&[&'static str] = &[
+	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
+	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
+	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
+	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
+	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
+	"land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land", "land",
+];
+
+const COLUMN_4:&[&'static str] = &[
+	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
+	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
+	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
+	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
+	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
+	"Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted", "Adopted",
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str, &str); 96] {
+	let mut Out:[(&str, &str, &str, &str, &str); 96] = [("", "", "", "", ""); 96];
+
+	let mut Index = 0usize;
+
+	while Index < 96 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index], COLUMN_4[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Concepts,
 	Tuple = (&str, &str, &str, &str, &str),
 	Digest = "e77b8b2353d510afddff0be34b3eb9f18e01c8fb4e39bdd1ea7fe653cbef9045",
 	Lookup = Known,
-	Rows = [
-		("Adapter", "Adapters", "Adapter", "land", "Adopted"),
-		("Boundary", "Boundaries", "Boundary", "land", "Adopted"),
-		("Candidate", "Candidates", "Candidate", "land", "Adopted"),
-		("Capability", "Capabilities", "Capability", "land", "Adopted"),
-		("Change", "Changes", "Change", "land", "Adopted"),
-		("Channel", "Channels", "Channel", "land", "Adopted"),
-		("Check", "Checks", "Check", "land", "Adopted"),
-		("Column", "Columns", "Column", "land", "Adopted"),
-		("Command", "Commands", "Command", "land", "Adopted"),
-		("Commitlog", "Commitlog", "Commitlog", "land", "Adopted"),
-		("Composition", "Compositions", "Composition", "land", "Adopted"),
-		("Condition", "Conditions", "Condition", "land", "Adopted"),
-		("Connection", "Connections", "Connection", "land", "Adopted"),
-		("Constraint", "Constraint", "Constraint", "land", "Adopted"),
-		("Consumer", "Consumers", "Consumer", "land", "Adopted"),
-		("ControlFlow", "ControlFlows", "ControlFlow", "land", "Adopted"),
-		("Decision", "Decisions", "Decision", "land", "Adopted"),
-		("Delta", "Deltas", "Delta", "land", "Adopted"),
-		("Dialect", "Dialects", "Dialect", "land", "Adopted"),
-		("Env", "Env", "Env", "land", "Adopted"),
-		("Error", "Errors", "Error", "land", "Adopted"),
-		("Event", "Events", "Event", "land", "Adopted"),
-		("Export", "Exports", "Export", "land", "Adopted"),
-		("Extension", "Extensions", "Extension", "land", "Adopted"),
-		("ExtensionPoint", "ExtensionPoints", "ExtensionPoint", "land", "Adopted"),
-		("FactKind", "FactKinds", "FactKind", "land", "Adopted"),
-		("Feature", "Features", "Feature", "land", "Adopted"),
-		("Filter", "Filters", "Filter", "land", "Adopted"),
-		("FlowProjection", "FlowProjections", "FlowProjection", "land", "Adopted"),
-		("Freeze", "Freezes", "Freeze", "land", "Adopted"),
-		("Hook", "Hooks", "Hook", "land", "Adopted"),
-		("Host", "Hosts", "Host", "land", "Adopted"),
-		("HostTemplate", "HostTemplates", "HostTemplate", "land", "Adopted"),
-		("Host_Contract", "HostContracts", "Host_Contract", "land", "Adopted"),
-		("Host_Entry", "HostEntries", "Host_Entry", "land", "Adopted"),
-		("Host_Override", "HostOverrides", "Host_Override", "land", "Adopted"),
-		("Host_Provider", "HostProviders", "Host_Provider", "land", "Adopted"),
-		("Host_Substitution", "HostSubstitutions", "Host_Substitution", "land", "Adopted"),
-		("Index", "Indexes", "Index", "land", "Adopted"),
-		("Key", "Key", "Key", "land", "Adopted"),
-		("Keybinding", "Keybindings", "Keybinding", "land", "Adopted"),
-		("Listener", "Listeners", "Listener", "land", "Adopted"),
-		("Lock", "Locks", "Lock", "land", "Adopted"),
-		("Machine", "Machines", "Machine", "land", "Adopted"),
-		("Manifest", "Manifests", "Manifest", "land", "Adopted"),
-		("Mechanism", "Mechanisms", "Mechanism", "land", "Adopted"),
-		("Menu", "Menus", "Menu", "land", "Adopted"),
-		("Mined", "Mined", "Mined", "land", "Adopted"),
-		("Need", "Needs", "Need", "land", "Adopted"),
-		("Obligation", "Obligations", "Obligation", "land", "Adopted"),
-		("Placement", "Placements", "Placement", "land", "Adopted"),
-		("Plan", "Plans", "Plan", "land", "Adopted"),
-		("Policy", "Policy", "Policy", "land", "Adopted"),
-		("Port", "Ports", "Port", "land", "Adopted"),
-		("Position", "Position", "Position", "land", "Adopted"),
-		("Probe", "Probes", "Probe", "land", "Adopted"),
-		("Produced_By", "ProducedBy", "Produced_By", "land", "Adopted"),
-		("Proposal", "Proposals", "Proposal", "land", "Adopted"),
-		("Provider", "Providers", "Provider", "land", "Adopted"),
-		("Proxy", "Proxies", "Proxy", "land", "Adopted"),
-		("Rail", "Rails", "Rail", "land", "Adopted"),
-		("Reading", "Readings", "Reading", "land", "Adopted"),
-		("Receipt", "Receipts", "Receipt", "land", "Adopted"),
-		("Reducer", "Reducers", "Reducer", "land", "Adopted"),
-		("Reduction", "Reductions", "Reduction", "land", "Adopted"),
-		("Reference", "References", "Reference", "land", "Adopted"),
-		("Require", "Require", "Require", "land", "Adopted"),
-		("Requirement", "Requirement", "Requirement", "land", "Adopted"),
-		("Round", "Rounds", "Round", "land", "Adopted"),
-		("Route", "Routes", "Route", "land", "Adopted"),
-		("Rule", "Rules", "Rule", "land", "Adopted"),
-		("S2Cell", "S2Cells", "S2Cell", "land", "Adopted"),
-		("S2Flow", "S2Flows", "S2Flow", "land", "Adopted"),
-		("S2Invocation", "S2Invocations", "S2Invocation", "land", "Adopted"),
-		("S2Link", "S2Links", "S2Link", "land", "Adopted"),
-		("S2Policy", "S2Policies", "S2Policy", "land", "Adopted"),
-		("S2Sequence", "S2Sequences", "S2Sequence", "land", "Adopted"),
-		("S2Shape", "S2Shapes", "S2Shape", "land", "Adopted"),
-		("Schedule", "Schedules", "Schedule", "land", "Adopted"),
-		("Schema", "Schemas", "Schema", "land", "Adopted"),
-		("Selection", "Selections", "Selection", "land", "Adopted"),
-		("Service", "Services", "Service", "land", "Adopted"),
-		("Session", "Sessions", "Session", "land", "Adopted"),
-		("State", "States", "State", "land", "Adopted"),
-		("StateFamily", "StateFamilies", "StateFamily", "land", "Adopted"),
-		("Step", "Steps", "Step", "land", "Adopted"),
-		("Subscription", "Subscriptions", "Subscription", "land", "Adopted"),
-		("Substitution", "Substitutions", "Substitution", "land", "Adopted"),
-		("Surface", "Surfaces", "Surface", "land", "Adopted"),
-		("Terminal", "Terminals", "Terminal", "land", "Adopted"),
-		("Tool", "Tools", "Tool", "land", "Adopted"),
-		("Transition", "Transition", "Transition", "land", "Adopted"),
-		("Tree", "Trees", "Tree", "land", "Adopted"),
-		("Turn", "Turns", "Turn", "land", "Adopted"),
-		("View", "Views", "View", "land", "Adopted"),
-		("Workaround", "Workarounds", "Workaround", "land", "Adopted"),
-	],
+	Rows = Build_All(),
 }

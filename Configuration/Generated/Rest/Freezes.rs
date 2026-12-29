@@ -12,40 +12,109 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"Build",
+	"IWTNMMMMMM",
+	"Concept",
+	"Platform",
+	"Product",
+	"concepts",
+	"vs/base/common/platform",
+	"product",
+	"\"dd3a9a5499b47002ad543f6543c9b5d2402fe578df2be7111ffbe7724e7d1410\"",
+	"false",
+	"true",
+	"\"fiddee\"",
+	"\"dev\"",
+	"\".fiddee\"",
+	"\"fiddee-desktop\"",
+	"\"FIDDEE\"",
+	"\"development\"",
+	"\"fiddee-server\"",
+	"\"1.118.0\"",
+	"Concept::Seal",
+	"platform.ts/host/windows",
+	"Env/ProductApplicationName",
+	"Env/ProductCommit",
+	"Env/ProductDataFolderName",
+	"Env/ProductEmbedderIdentifier",
+	"Env/ProductNameLong",
+	"Env/ProductNameShort",
+	"Env/ProductQuality",
+	"Env/ProductServerApplicationName",
+	"Element/Sky/Public/product.json",
+	"Env/ProductURLProtocol",
+	"Env/ProductVersion",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"Build/Concept/concepts/Set", "IWTNMMMMMM/Platform/vs/base/common/platform/isCI", "IWTNMMMMMM/Platform/vs/base/common/platform/isChromeOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isElectron", "IWTNMMMMMM/Platform/vs/base/common/platform/isIOS", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinux", "IWTNMMMMMM/Platform/vs/base/common/platform/isLinuxSnap", "IWTNMMMMMM/Platform/vs/base/common/platform/isMacintosh", "IWTNMMMMMM/Platform/vs/base/common/platform/isMobile", "IWTNMMMMMM/Platform/vs/base/common/platform/isNative", "IWTNMMMMMM/Platform/vs/base/common/platform/isWeb", "IWTNMMMMMM/Platform/vs/base/common/platform/isWindows", "IWTNMMMMMM/Product/product/applicationName", "IWTNMMMMMM/Product/product/commit", "IWTNMMMMMM/Product/product/dataFolderName", "IWTNMMMMMM/Product/product/embedderIdentifier",
+	"IWTNMMMMMM/Product/product/nameLong", "IWTNMMMMMM/Product/product/nameShort", "IWTNMMMMMM/Product/product/quality", "IWTNMMMMMM/Product/product/serverApplicationName", "IWTNMMMMMM/Product/product/sharedDataFolderName", "IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM/Product/product/version",
+];
+
+const COLUMN_1:&[u16] = &[
+	0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1,
+];
+
+const COLUMN_2:&[u16] = &[
+	2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
+	4, 4, 4, 4, 4, 4, 4,
+];
+
+const COLUMN_3:&[u16] = &[
+	5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7,
+	7, 7, 7, 7, 7, 7, 7,
+];
+
+const COLUMN_4:&[&'static str] = &[
+	"Set", "isCI", "isChromeOS", "isElectron", "isIOS", "isLinux", "isLinuxSnap", "isMacintosh", "isMobile", "isNative", "isWeb", "isWindows", "applicationName", "commit", "dataFolderName", "embedderIdentifier",
+	"nameLong", "nameShort", "quality", "serverApplicationName", "sharedDataFolderName", "urlProtocol", "version",
+];
+
+const COLUMN_5:&[u16] = &[
+	8, 9, 9, 9, 9, 9, 9, 9, 9, 10, 9, 10, 11, 12, 13, 14,
+	15, 15, 16, 17, 13, 11, 18,
+];
+
+const COLUMN_6:&[&'static str] = &[
+	"cfc06fab7b280e27aadcdd7ee52485eff4572e260c66b15320f2eaf841f11094", "80bc89ac76c4f71dc556dad20550a3ad9d6359f862c9a6d99cc66d7d754716c2", "848f4a49cd14e7876446cc1ce26ace5ee1b7e22afb47dccfcb68374ca86cc847", "52814299c40cccfb948ed6aec0b7c8e8a4b30db329aadd4185ed8ed5728a58a1", "a8e01711c4686c734183ec0c6f4ff054bd30ade14ac95eb97b36bf36a20d9b52", "a9194d21dc68df24abc1a2e8a5c79ef7819827bf86b84386938542c61588050c", "4d883785918b53a884e36b959075b281f02cd678157e9c119e9e6ec20c73183f", "16300beda8ca0354695cb904be756f162de3de2bab34d55855f059ebfca04d27", "111f9e93c88dd2e6365c5e72710d476597a92bafc12564af04799669e4871f93", "fb5b31b9c997bfcabb0bbee482aa9aef866354ef71383617dfd2c58e31a39ed4", "b6c656be79dfb68827527c190e687e8f8ee48189a6985697a242a5700470b7a2", "6d732e17469ffe45eee953e5bf32cd09513804922ba89d7cdd38a5e1eaa43dce", "6b40d1377e11b59638070328324e09573558485218e3c5a95fb8080ca5faf357", "ca634f60e4f1422bb2f7d730e3d032805a187872e468c35d6b83d80cdfcf9663", "56c6cdaf3d5025a241ea0647a37d1d332116b59aa9da0e075a80ae4251bf6f14", "74c5c0c9b2b9a31341ee33fecd8a6a13c9c26bcab4410a09e76200883829ef60",
+	"d8dcd9b5d3da2e73543c4978a9d95b503c9637f7c4fc498f455b6b511d8d33af", "78ccc7221f56a967d9c063e783fdfd9f321b0f310c9d23123e9791010c0f9e14", "0ec01756815a3ebe47e7ea2b5f028b703f5a459a568e3ab8ce76255b85ab87b6", "779daf1c78668509ad0911718ea327c93b88b393a9fc8379a53c00b67cd37815", "5763c978748d832d002fc0aec81e0eb232a19b28e6d65557434e099193f78201", "519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "2dfd56c55924e1a6d37b3c0e55ff3b4109d6dcdf24c614188a6ecc25286db83a",
+];
+
+const COLUMN_7:&[u16] = &[
+	19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 22, 23, 24,
+	25, 26, 27, 28, 29, 30, 31,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str, &str, &str, &str, &str); 23] {
+	let mut Out:[(&str, &str, &str, &str, &str, &str, &str, &str); 23] = [("", "", "", "", "", "", "", ""); 23];
+
+	let mut Index = 0usize;
+
+	while Index < 23 {
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index), COLUMN_4[Index], Text(STRINGS, COLUMN_5, Index), COLUMN_6[Index], Text(STRINGS, COLUMN_7, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Freezes,
 	Tuple = (&str, &str, &str, &str, &str, &str, &str, &str),
 	Digest = "bc36ec6230e8e00dbf4c50df637e964e8b6ca8b0bbbeb5e7b6fa4232ba9d4384",
 	Lookup = Known,
-	Rows = [
-		("Build/Concept/concepts/Set", "Build", "Concept", "concepts", "Set", "\"dd3a9a5499b47002ad543f6543c9b5d2402fe578df2be7111ffbe7724e7d1410\"", "cfc06fab7b280e27aadcdd7ee52485eff4572e260c66b15320f2eaf841f11094", "Concept::Seal"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isCI", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isCI", "false", "80bc89ac76c4f71dc556dad20550a3ad9d6359f862c9a6d99cc66d7d754716c2", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isChromeOS", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isChromeOS", "false", "848f4a49cd14e7876446cc1ce26ace5ee1b7e22afb47dccfcb68374ca86cc847", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isElectron", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isElectron", "false", "52814299c40cccfb948ed6aec0b7c8e8a4b30db329aadd4185ed8ed5728a58a1", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isIOS", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isIOS", "false", "a8e01711c4686c734183ec0c6f4ff054bd30ade14ac95eb97b36bf36a20d9b52", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isLinux", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isLinux", "false", "a9194d21dc68df24abc1a2e8a5c79ef7819827bf86b84386938542c61588050c", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isLinuxSnap", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isLinuxSnap", "false", "4d883785918b53a884e36b959075b281f02cd678157e9c119e9e6ec20c73183f", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isMacintosh", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isMacintosh", "false", "16300beda8ca0354695cb904be756f162de3de2bab34d55855f059ebfca04d27", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isMobile", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isMobile", "false", "111f9e93c88dd2e6365c5e72710d476597a92bafc12564af04799669e4871f93", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isNative", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isNative", "true", "fb5b31b9c997bfcabb0bbee482aa9aef866354ef71383617dfd2c58e31a39ed4", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isWeb", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isWeb", "false", "b6c656be79dfb68827527c190e687e8f8ee48189a6985697a242a5700470b7a2", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Platform/vs/base/common/platform/isWindows", "IWTNMMMMMM", "Platform", "vs/base/common/platform", "isWindows", "true", "6d732e17469ffe45eee953e5bf32cd09513804922ba89d7cdd38a5e1eaa43dce", "platform.ts/host/windows"),
-		("IWTNMMMMMM/Product/product/applicationName", "IWTNMMMMMM", "Product", "product", "applicationName", "\"fiddee\"", "6b40d1377e11b59638070328324e09573558485218e3c5a95fb8080ca5faf357", "Env/ProductApplicationName"),
-		("IWTNMMMMMM/Product/product/commit", "IWTNMMMMMM", "Product", "product", "commit", "\"dev\"", "ca634f60e4f1422bb2f7d730e3d032805a187872e468c35d6b83d80cdfcf9663", "Env/ProductCommit"),
-		("IWTNMMMMMM/Product/product/dataFolderName", "IWTNMMMMMM", "Product", "product", "dataFolderName", "\".fiddee\"", "56c6cdaf3d5025a241ea0647a37d1d332116b59aa9da0e075a80ae4251bf6f14", "Env/ProductDataFolderName"),
-		("IWTNMMMMMM/Product/product/embedderIdentifier", "IWTNMMMMMM", "Product", "product", "embedderIdentifier", "\"fiddee-desktop\"", "74c5c0c9b2b9a31341ee33fecd8a6a13c9c26bcab4410a09e76200883829ef60", "Env/ProductEmbedderIdentifier"),
-		("IWTNMMMMMM/Product/product/nameLong", "IWTNMMMMMM", "Product", "product", "nameLong", "\"FIDDEE\"", "d8dcd9b5d3da2e73543c4978a9d95b503c9637f7c4fc498f455b6b511d8d33af", "Env/ProductNameLong"),
-		("IWTNMMMMMM/Product/product/nameShort", "IWTNMMMMMM", "Product", "product", "nameShort", "\"FIDDEE\"", "78ccc7221f56a967d9c063e783fdfd9f321b0f310c9d23123e9791010c0f9e14", "Env/ProductNameShort"),
-		("IWTNMMMMMM/Product/product/quality", "IWTNMMMMMM", "Product", "product", "quality", "\"development\"", "0ec01756815a3ebe47e7ea2b5f028b703f5a459a568e3ab8ce76255b85ab87b6", "Env/ProductQuality"),
-		("IWTNMMMMMM/Product/product/serverApplicationName", "IWTNMMMMMM", "Product", "product", "serverApplicationName", "\"fiddee-server\"", "779daf1c78668509ad0911718ea327c93b88b393a9fc8379a53c00b67cd37815", "Env/ProductServerApplicationName"),
-		("IWTNMMMMMM/Product/product/sharedDataFolderName", "IWTNMMMMMM", "Product", "product", "sharedDataFolderName", "\".fiddee\"", "5763c978748d832d002fc0aec81e0eb232a19b28e6d65557434e099193f78201", "Element/Sky/Public/product.json"),
-		("IWTNMMMMMM/Product/product/urlProtocol", "IWTNMMMMMM", "Product", "product", "urlProtocol", "\"fiddee\"", "519a9f273d0875e28a2bb05a521e9ca028667ac9278906cab6b67dd5544f136b", "Env/ProductURLProtocol"),
-		("IWTNMMMMMM/Product/product/version", "IWTNMMMMMM", "Product", "product", "version", "\"1.118.0\"", "2dfd56c55924e1a6d37b3c0e55ff3b4109d6dcdf24c614188a6ecc25286db83a", "Env/ProductVersion"),
-	],
+	Rows = Build_All(),
 }

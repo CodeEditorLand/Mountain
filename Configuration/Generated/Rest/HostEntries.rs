@@ -12,71 +12,124 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `For` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"Node",
+	"Sky",
+	"Tauri",
+	"Tauri-Embed",
+	"Tauri-Server",
+	"Element/Rest/Target/Microsoft/VSCode/extensions",
+	"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
+	"Element/Rest/Target/Microsoft/VSCode/out",
+	"Element/Rest/Target/Microsoft/VSCode/package.json",
+	"Element/Rest/Target/Microsoft/VSCode/product.json",
+	"Element/Rest/Target/Microsoft/VSCode/resources/server",
+	"Element/Rest/Target/Microsoft/VSCode/serve.js",
+	"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon",
+	"Element/Mountain/Proto/Vine.proto",
+	"Element/Rest/Target/Microsoft/VSCode/out/vs",
+	"Element/Worker/Target/Telemetry",
+	"Element/Worker/Target/Worker.js",
+	"Element/Worker/Target/Worker",
+	"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json",
+	"Element/Rest/Target/Microsoft/VSCode/node_modules",
+	"Element/Sky/Target/Favicon",
+	"Element/Sky/Target/Isolation",
+	"Element/Sky/Target/Manifest.json",
+	"Element/Sky/Target/_astro",
+	"Element/Sky/Target/index.html",
+	"Element/Sky/Target/product.json",
+	"extensions",
+	"node_modules.asar",
+	"out",
+	"package.json",
+	"product.json",
+	"resources/server",
+	"serve.js",
+	"Cocoon/Target/Bootstrap/Implementation/Cocoon",
+	"MountainRoute/Proto/Vine.proto",
+	"Static/Application/extensions",
+	"Static/Application/node_modules.asar",
+	"Static/Application/vs",
+	"Telemetry",
+	"Worker.js",
+	"Worker",
+	"extensions.manifest.json",
+	"Static/extensions",
+	"Static/Application/node_modules",
+	"Favicon",
+	"Isolation",
+	"Manifest.json",
+	"_astro",
+	"index.html",
+	"Server/Target/Microsoft/VSCode/extensions.manifest.json",
+	"Server/Target/Microsoft/VSCode/extensions",
+	"Server/Target/Microsoft/VSCode/node_modules",
+	"Server/Target/Microsoft/VSCode/out",
+	"Server/Target/Microsoft/VSCode/package.json",
+	"Server/Target/Microsoft/VSCode/product.json",
+	"Server/Target/Microsoft/VSCode/resources/server",
+	"Server/Target/Microsoft/VSCode/serve.js",
+	"Disk",
+	"Embed",
+];
+
+const COLUMN_0:&[u16] = &[
+	0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2,
+	2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3,
+	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4,
+	4, 4, 4, 4, 4, 4,
+];
+
+const COLUMN_1:&[u16] = &[
+	5, 6, 7, 8, 9, 10, 11, 12, 13, 5, 6, 14, 15, 16, 17, 12,
+	13, 18, 5, 6, 19, 14, 20, 21, 22, 23, 24, 25, 15, 16, 17, 12,
+	13, 18, 5, 6, 14, 20, 21, 22, 23, 24, 25, 15, 16, 17, 18, 5,
+	19, 7, 8, 9, 10, 11,
+];
+
+const COLUMN_2:&[u16] = &[
+	26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 33,
+	34, 41, 42, 36, 43, 37, 44, 45, 46, 47, 48, 30, 38, 39, 40, 33,
+	34, 41, 42, 36, 37, 44, 45, 46, 47, 48, 30, 38, 39, 40, 49, 50,
+	51, 52, 53, 54, 55, 56,
+];
+
+const COLUMN_3:&[u16] = &[
+	57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57,
+	57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57,
+	57, 57, 57, 58, 58, 57, 57, 57, 58, 58, 57, 58, 58, 58, 57, 57,
+	57, 57, 57, 57, 57, 57,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 54] {
+	let mut Out:[(&str, &str, &str, &str); 54] = [("", "", "", ""); 54];
+
+	let mut Index = 0usize;
+
+	while Index < 54 {
+		Out[Index] = (Text(STRINGS, COLUMN_0, Index), Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = HostEntries,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "b29ba1f3e93c021585652abdadd26b167290be1bd22bfc4251cee40870d9865b",
 	Lookup = For,
-	Rows = [
-		("Node", "Element/Rest/Target/Microsoft/VSCode/extensions", "extensions", "Disk"),
-		("Node", "Element/Rest/Target/Microsoft/VSCode/node_modules.asar", "node_modules.asar", "Disk"),
-		("Node", "Element/Rest/Target/Microsoft/VSCode/out", "out", "Disk"),
-		("Node", "Element/Rest/Target/Microsoft/VSCode/package.json", "package.json", "Disk"),
-		("Node", "Element/Rest/Target/Microsoft/VSCode/product.json", "product.json", "Disk"),
-		("Node", "Element/Rest/Target/Microsoft/VSCode/resources/server", "resources/server", "Disk"),
-		("Node", "Element/Rest/Target/Microsoft/VSCode/serve.js", "serve.js", "Disk"),
-		("Sky", "Element/Cocoon/Target/Bootstrap/Implementation/Cocoon", "Cocoon/Target/Bootstrap/Implementation/Cocoon", "Disk"),
-		("Sky", "Element/Mountain/Proto/Vine.proto", "MountainRoute/Proto/Vine.proto", "Disk"),
-		("Sky", "Element/Rest/Target/Microsoft/VSCode/extensions", "Static/Application/extensions", "Disk"),
-		("Sky", "Element/Rest/Target/Microsoft/VSCode/node_modules.asar", "Static/Application/node_modules.asar", "Disk"),
-		("Sky", "Element/Rest/Target/Microsoft/VSCode/out/vs", "Static/Application/vs", "Disk"),
-		("Sky", "Element/Worker/Target/Telemetry", "Telemetry", "Disk"),
-		("Sky", "Element/Worker/Target/Worker.js", "Worker.js", "Disk"),
-		("Sky", "Element/Worker/Target/Worker", "Worker", "Disk"),
-		("Tauri", "Element/Cocoon/Target/Bootstrap/Implementation/Cocoon", "Cocoon/Target/Bootstrap/Implementation/Cocoon", "Disk"),
-		("Tauri", "Element/Mountain/Proto/Vine.proto", "MountainRoute/Proto/Vine.proto", "Disk"),
-		("Tauri", "Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json", "extensions.manifest.json", "Disk"),
-		("Tauri", "Element/Rest/Target/Microsoft/VSCode/extensions", "Static/extensions", "Disk"),
-		("Tauri", "Element/Rest/Target/Microsoft/VSCode/node_modules.asar", "Static/Application/node_modules.asar", "Disk"),
-		("Tauri", "Element/Rest/Target/Microsoft/VSCode/node_modules", "Static/Application/node_modules", "Disk"),
-		("Tauri", "Element/Rest/Target/Microsoft/VSCode/out/vs", "Static/Application/vs", "Disk"),
-		("Tauri", "Element/Sky/Target/Favicon", "Favicon", "Disk"),
-		("Tauri", "Element/Sky/Target/Isolation", "Isolation", "Disk"),
-		("Tauri", "Element/Sky/Target/Manifest.json", "Manifest.json", "Disk"),
-		("Tauri", "Element/Sky/Target/_astro", "_astro", "Disk"),
-		("Tauri", "Element/Sky/Target/index.html", "index.html", "Disk"),
-		("Tauri", "Element/Sky/Target/product.json", "product.json", "Disk"),
-		("Tauri", "Element/Worker/Target/Telemetry", "Telemetry", "Disk"),
-		("Tauri", "Element/Worker/Target/Worker.js", "Worker.js", "Disk"),
-		("Tauri", "Element/Worker/Target/Worker", "Worker", "Disk"),
-		("Tauri-Embed", "Element/Cocoon/Target/Bootstrap/Implementation/Cocoon", "Cocoon/Target/Bootstrap/Implementation/Cocoon", "Disk"),
-		("Tauri-Embed", "Element/Mountain/Proto/Vine.proto", "MountainRoute/Proto/Vine.proto", "Disk"),
-		("Tauri-Embed", "Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json", "extensions.manifest.json", "Disk"),
-		("Tauri-Embed", "Element/Rest/Target/Microsoft/VSCode/extensions", "Static/extensions", "Disk"),
-		("Tauri-Embed", "Element/Rest/Target/Microsoft/VSCode/node_modules.asar", "Static/Application/node_modules.asar", "Embed"),
-		("Tauri-Embed", "Element/Rest/Target/Microsoft/VSCode/out/vs", "Static/Application/vs", "Embed"),
-		("Tauri-Embed", "Element/Sky/Target/Favicon", "Favicon", "Disk"),
-		("Tauri-Embed", "Element/Sky/Target/Isolation", "Isolation", "Disk"),
-		("Tauri-Embed", "Element/Sky/Target/Manifest.json", "Manifest.json", "Disk"),
-		("Tauri-Embed", "Element/Sky/Target/_astro", "_astro", "Embed"),
-		("Tauri-Embed", "Element/Sky/Target/index.html", "index.html", "Embed"),
-		("Tauri-Embed", "Element/Sky/Target/product.json", "product.json", "Disk"),
-		("Tauri-Embed", "Element/Worker/Target/Telemetry", "Telemetry", "Embed"),
-		("Tauri-Embed", "Element/Worker/Target/Worker.js", "Worker.js", "Embed"),
-		("Tauri-Embed", "Element/Worker/Target/Worker", "Worker", "Embed"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json", "Server/Target/Microsoft/VSCode/extensions.manifest.json", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/extensions", "Server/Target/Microsoft/VSCode/extensions", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/node_modules", "Server/Target/Microsoft/VSCode/node_modules", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/out", "Server/Target/Microsoft/VSCode/out", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/package.json", "Server/Target/Microsoft/VSCode/package.json", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/product.json", "Server/Target/Microsoft/VSCode/product.json", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/resources/server", "Server/Target/Microsoft/VSCode/resources/server", "Disk"),
-		("Tauri-Server", "Element/Rest/Target/Microsoft/VSCode/serve.js", "Server/Target/Microsoft/VSCode/serve.js", "Disk"),
-	],
+	Rows = Build_All(),
 }

@@ -12,55 +12,92 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"Capability::Derive",
+	"Column::Derive",
+	"Concept::Fold",
+	"Concept::Seal",
+	"Feature::Derive",
+	"Freeze::Derive",
+	"Freeze::Run",
+	"Lock::Verify",
+	"Manifest::Derive_From_Rails",
+	"Position::Derive",
+	"Rail::Reduce",
+	"Rest/Scan",
+	"Selection::Derive",
+	"Subscription::Derive",
+	"Tree::Derive",
+	"View::Derive",
+	"Cascade::Run",
+	"Check::Run",
+	"Key::Collect",
+	"Index::Derive",
+	"Lock::Write",
+	"Rest/Model",
+	"Listener::Derive",
+	"Order",
+	"Compose",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"Capability::Derive->Cascade::Run", "Capability::Derive->Check::Run", "Capability::Derive->Feature::Derive", "Capability::Derive->Key::Collect", "Capability::Derive->Manifest::Derive_From_Rails", "Capability::Derive->Position::Derive", "Capability::Derive->Rail::Reduce", "Capability::Derive->Selection::Derive", "Capability::Derive->Subscription::Derive", "Column::Derive->Index::Derive", "Concept::Fold->Concept::Seal", "Concept::Seal->Lock::Write", "Feature::Derive->Check::Run", "Feature::Derive->Key::Collect", "Freeze::Derive->Concept::Seal", "Freeze::Derive->Lock::Write",
+	"Freeze::Run->Concept::Seal", "Freeze::Run/Freeze::Derive", "Freeze::Run/Lock::Verify", "Freeze::Run/Lock::Write", "Lock::Verify->Lock::Write", "Manifest::Derive_From_Rails->Cascade::Run", "Manifest::Derive_From_Rails->Check::Run", "Position::Derive->Check::Run", "Rail::Reduce->Cascade::Run", "Rail::Reduce->Check::Run", "Rail::Reduce->Manifest::Derive_From_Rails", "Rest/Scan->Column::Derive", "Rest/Scan->Rest/Model", "Selection::Derive->Cascade::Run", "Selection::Derive->Check::Run", "Selection::Derive->Rail::Reduce",
+	"Subscription::Derive->Cascade::Run", "Subscription::Derive->Check::Run", "Subscription::Derive->Key::Collect", "Tree::Derive->Capability::Derive", "Tree::Derive->Check::Run", "View::Derive->Listener::Derive",
+];
+
+const COLUMN_1:&[u16] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 4, 5, 5,
+	6, 6, 6, 6, 7, 8, 8, 9, 10, 10, 10, 11, 11, 12, 12, 12,
+	13, 13, 13, 14, 14, 15,
+];
+
+const COLUMN_2:&[u16] = &[
+	16, 17, 4, 18, 8, 9, 10, 12, 13, 19, 3, 20, 17, 18, 3, 20,
+	3, 5, 7, 20, 20, 16, 17, 17, 16, 17, 8, 1, 21, 16, 17, 10,
+	16, 17, 18, 0, 17, 22,
+];
+
+const COLUMN_3:&[u16] = &[
+	23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+	23, 24, 24, 24, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23,
+	23, 23, 23, 23, 23, 23,
+];
+
+const COLUMN_4:&[u32] = &[
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 1, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str, u32); 38] {
+	let mut Out:[(&str, &str, &str, &str, u32); 38] = [("", "", "", "", 0); 38];
+
+	let mut Index = 0usize;
+
+	while Index < 38 {
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index), COLUMN_4[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Connections,
 	Tuple = (&str, &str, &str, &str, u32),
 	Digest = "4be7d312701c0373cb9302e157a2a33ab2c6d6701d7cfb7ab6552ad635944324",
 	Lookup = Known,
-	Rows = [
-		("Capability::Derive->Cascade::Run", "Capability::Derive", "Cascade::Run", "Order", 0),
-		("Capability::Derive->Check::Run", "Capability::Derive", "Check::Run", "Order", 0),
-		("Capability::Derive->Feature::Derive", "Capability::Derive", "Feature::Derive", "Order", 0),
-		("Capability::Derive->Key::Collect", "Capability::Derive", "Key::Collect", "Order", 0),
-		("Capability::Derive->Manifest::Derive_From_Rails", "Capability::Derive", "Manifest::Derive_From_Rails", "Order", 0),
-		("Capability::Derive->Position::Derive", "Capability::Derive", "Position::Derive", "Order", 0),
-		("Capability::Derive->Rail::Reduce", "Capability::Derive", "Rail::Reduce", "Order", 0),
-		("Capability::Derive->Selection::Derive", "Capability::Derive", "Selection::Derive", "Order", 0),
-		("Capability::Derive->Subscription::Derive", "Capability::Derive", "Subscription::Derive", "Order", 0),
-		("Column::Derive->Index::Derive", "Column::Derive", "Index::Derive", "Order", 0),
-		("Concept::Fold->Concept::Seal", "Concept::Fold", "Concept::Seal", "Order", 0),
-		("Concept::Seal->Lock::Write", "Concept::Seal", "Lock::Write", "Order", 0),
-		("Feature::Derive->Check::Run", "Feature::Derive", "Check::Run", "Order", 0),
-		("Feature::Derive->Key::Collect", "Feature::Derive", "Key::Collect", "Order", 0),
-		("Freeze::Derive->Concept::Seal", "Freeze::Derive", "Concept::Seal", "Order", 0),
-		("Freeze::Derive->Lock::Write", "Freeze::Derive", "Lock::Write", "Order", 0),
-		("Freeze::Run->Concept::Seal", "Freeze::Run", "Concept::Seal", "Order", 0),
-		("Freeze::Run/Freeze::Derive", "Freeze::Run", "Freeze::Derive", "Compose", 1),
-		("Freeze::Run/Lock::Verify", "Freeze::Run", "Lock::Verify", "Compose", 3),
-		("Freeze::Run/Lock::Write", "Freeze::Run", "Lock::Write", "Compose", 2),
-		("Lock::Verify->Lock::Write", "Lock::Verify", "Lock::Write", "Order", 0),
-		("Manifest::Derive_From_Rails->Cascade::Run", "Manifest::Derive_From_Rails", "Cascade::Run", "Order", 0),
-		("Manifest::Derive_From_Rails->Check::Run", "Manifest::Derive_From_Rails", "Check::Run", "Order", 0),
-		("Position::Derive->Check::Run", "Position::Derive", "Check::Run", "Order", 0),
-		("Rail::Reduce->Cascade::Run", "Rail::Reduce", "Cascade::Run", "Order", 0),
-		("Rail::Reduce->Check::Run", "Rail::Reduce", "Check::Run", "Order", 0),
-		("Rail::Reduce->Manifest::Derive_From_Rails", "Rail::Reduce", "Manifest::Derive_From_Rails", "Order", 0),
-		("Rest/Scan->Column::Derive", "Rest/Scan", "Column::Derive", "Order", 0),
-		("Rest/Scan->Rest/Model", "Rest/Scan", "Rest/Model", "Order", 0),
-		("Selection::Derive->Cascade::Run", "Selection::Derive", "Cascade::Run", "Order", 0),
-		("Selection::Derive->Check::Run", "Selection::Derive", "Check::Run", "Order", 0),
-		("Selection::Derive->Rail::Reduce", "Selection::Derive", "Rail::Reduce", "Order", 0),
-		("Subscription::Derive->Cascade::Run", "Subscription::Derive", "Cascade::Run", "Order", 0),
-		("Subscription::Derive->Check::Run", "Subscription::Derive", "Check::Run", "Order", 0),
-		("Subscription::Derive->Key::Collect", "Subscription::Derive", "Key::Collect", "Order", 0),
-		("Tree::Derive->Capability::Derive", "Tree::Derive", "Capability::Derive", "Order", 0),
-		("Tree::Derive->Check::Run", "Tree::Derive", "Check::Run", "Order", 0),
-		("View::Derive->Listener::Derive", "View::Derive", "Listener::Derive", "Order", 0),
-	],
+	Rows = Build_All(),
 }

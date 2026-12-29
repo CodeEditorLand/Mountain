@@ -12,74 +12,98 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"vs/workbench/services/authentication/browser/authenticationService.ts",
+	"vs/workbench/contrib/debug/common/debugSchemas.ts",
+	"vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts",
+	"vs/workbench/contrib/chat/browser/contextContrib/chatContext.contribution.ts",
+	"vs/workbench/contrib/chat/browser/chatOutputItemRenderer.ts",
+	"vs/workbench/contrib/chat/browser/chatParticipant.contribution.ts",
+	"vs/workbench/contrib/chat/common/plugins/agentPluginServiceImpl.ts",
+	"vs/workbench/contrib/chat/browser/chatResources/chatResourceContributions.ts",
+	"vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts",
+	"vs/workbench/contrib/chat/browser/viewsWelcome/chatViewsWelcomeHandler.ts",
+	"vs/workbench/services/themes/common/colorExtensionPoint.ts",
+	"vs/workbench/services/actions/common/menusExtensionPoint.ts",
+	"vs/workbench/api/common/configurationExtensionPoint.ts",
+	"vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts",
+	"vs/workbench/services/themes/browser/cssExtensionPoint.ts",
+	"vs/workbench/contrib/customEditor/common/extensionPoint.ts",
+	"vs/workbench/contrib/debug/common/debugVisualizers.ts",
+	"vs/workbench/services/textMate/common/TMGrammars.ts",
+	"vs/workbench/services/themes/common/themeExtensionPoints.ts",
+	"vs/workbench/services/themes/common/iconExtensionPoint.ts",
+	"vs/workbench/api/common/jsonValidationExtensionPoint.ts",
+	"vs/workbench/services/keybinding/browser/keybindingService.ts",
+	"vs/workbench/contrib/chat/common/languageModels.ts",
+	"vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts",
+	"vs/workbench/services/language/common/languageService.ts",
+	"vs/workbench/services/dataChannel/browser/dataChannelService.ts",
+	"vs/workbench/contrib/localization/common/localization.contribution.ts",
+	"vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts",
+	"vs/workbench/contrib/tasks/common/problemMatcher.ts",
+	"vs/workbench/contrib/remoteCodingAgents/browser/remoteCodingAgents.contribution.ts",
+	"vs/workbench/services/remote/common/remoteExplorerService.ts",
+	"vs/workbench/services/label/common/labelService.ts",
+	"vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts",
+	"vs/workbench/contrib/snippets/browser/snippetsService.ts",
+	"vs/workbench/contrib/speech/browser/speechService.ts",
+	"vs/workbench/api/browser/statusBarExtensionPoint.ts",
+	"vs/workbench/contrib/tasks/common/taskDefinitionRegistry.ts",
+	"vs/workbench/contrib/terminalContrib/quickFix/browser/terminalQuickFixService.ts",
+	"vs/workbench/api/browser/viewsExtensionPoint.ts",
+	"vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedExtensionPoint.ts",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"authentication", "breakpoints", "chatAgents", "chatContext", "chatInstructions", "chatOutputRenderers", "chatParticipants", "chatPlugins", "chatPromptFiles", "chatResources", "chatSessions", "chatSkills", "chatViewsWelcome", "colors", "commands", "configuration",
+	"configurationDefaults", "continueEditSession", "css", "customEditors", "debugVisualizers", "debuggers", "grammars", "iconThemes", "icons", "jsonValidation", "jsonValidationRegistry", "keybindings", "languageModelChatProviders", "languageModelToolSets", "languageModelTools", "languages",
+	"linkPresentationProviders", "localizations", "menus", "notebookPreload", "notebookRenderer", "notebooks", "problemMatchers", "problemPatterns", "productIconThemes", "remoteCodingAgents", "remoteHelp", "resourceLabelFormatters", "semanticTokenModifiers", "semanticTokenScopes", "semanticTokenTypes", "snippets",
+	"speechProviders", "statusBarItems", "submenus", "taskDefinitions", "terminalQuickFixes", "themes", "views", "viewsContainers", "walkthroughs",
+];
+
+const COLUMN_1:&[u16] = &[
+	0, 1, 2, 3, 2, 4, 5, 6, 2, 7, 8, 2, 9, 10, 11, 12,
+	12, 13, 14, 15, 16, 1, 17, 18, 19, 20, 20, 21, 22, 23, 23, 24,
+	25, 26, 11, 27, 27, 27, 28, 28, 18, 29, 30, 31, 32, 32, 32, 33,
+	34, 35, 11, 36, 37, 18, 38, 38, 39,
+];
+
+const COLUMN_2:&[u16] = &[
+	0, 1, 2, 3, 2, 4, 5, 6, 2, 7, 8, 2, 9, 10, 11, 12,
+	12, 13, 14, 15, 16, 1, 17, 18, 19, 20, 20, 21, 22, 23, 23, 24,
+	25, 26, 11, 27, 27, 27, 28, 28, 18, 29, 30, 31, 32, 32, 32, 33,
+	34, 35, 11, 36, 37, 18, 38, 38, 39,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str); 57] {
+	let mut Out:[(&str, &str, &str); 57] = [("", "", ""); 57];
+
+	let mut Index = 0usize;
+
+	while Index < 57 {
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = ExtensionPoints,
 	Tuple = (&str, &str, &str),
 	Digest = "c1b18cb10a948a995bbaf409e9f1334b41af5ba73cb5acadfd553dc212d16628",
 	Lookup = Known,
-	Rows = [
-		("authentication", "vs/workbench/services/authentication/browser/authenticationService.ts", "vs/workbench/services/authentication/browser/authenticationService.ts"),
-		("breakpoints", "vs/workbench/contrib/debug/common/debugSchemas.ts", "vs/workbench/contrib/debug/common/debugSchemas.ts"),
-		("chatAgents", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts"),
-		("chatContext", "vs/workbench/contrib/chat/browser/contextContrib/chatContext.contribution.ts", "vs/workbench/contrib/chat/browser/contextContrib/chatContext.contribution.ts"),
-		("chatInstructions", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts"),
-		("chatOutputRenderers", "vs/workbench/contrib/chat/browser/chatOutputItemRenderer.ts", "vs/workbench/contrib/chat/browser/chatOutputItemRenderer.ts"),
-		("chatParticipants", "vs/workbench/contrib/chat/browser/chatParticipant.contribution.ts", "vs/workbench/contrib/chat/browser/chatParticipant.contribution.ts"),
-		("chatPlugins", "vs/workbench/contrib/chat/common/plugins/agentPluginServiceImpl.ts", "vs/workbench/contrib/chat/common/plugins/agentPluginServiceImpl.ts"),
-		("chatPromptFiles", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts"),
-		("chatResources", "vs/workbench/contrib/chat/browser/chatResources/chatResourceContributions.ts", "vs/workbench/contrib/chat/browser/chatResources/chatResourceContributions.ts"),
-		("chatSessions", "vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts", "vs/workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.ts"),
-		("chatSkills", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts", "vs/workbench/contrib/chat/common/promptSyntax/chatPromptFilesContribution.ts"),
-		("chatViewsWelcome", "vs/workbench/contrib/chat/browser/viewsWelcome/chatViewsWelcomeHandler.ts", "vs/workbench/contrib/chat/browser/viewsWelcome/chatViewsWelcomeHandler.ts"),
-		("colors", "vs/workbench/services/themes/common/colorExtensionPoint.ts", "vs/workbench/services/themes/common/colorExtensionPoint.ts"),
-		("commands", "vs/workbench/services/actions/common/menusExtensionPoint.ts", "vs/workbench/services/actions/common/menusExtensionPoint.ts"),
-		("configuration", "vs/workbench/api/common/configurationExtensionPoint.ts", "vs/workbench/api/common/configurationExtensionPoint.ts"),
-		("configurationDefaults", "vs/workbench/api/common/configurationExtensionPoint.ts", "vs/workbench/api/common/configurationExtensionPoint.ts"),
-		("continueEditSession", "vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts", "vs/workbench/contrib/editSessions/browser/editSessions.contribution.ts"),
-		("css", "vs/workbench/services/themes/browser/cssExtensionPoint.ts", "vs/workbench/services/themes/browser/cssExtensionPoint.ts"),
-		("customEditors", "vs/workbench/contrib/customEditor/common/extensionPoint.ts", "vs/workbench/contrib/customEditor/common/extensionPoint.ts"),
-		("debugVisualizers", "vs/workbench/contrib/debug/common/debugVisualizers.ts", "vs/workbench/contrib/debug/common/debugVisualizers.ts"),
-		("debuggers", "vs/workbench/contrib/debug/common/debugSchemas.ts", "vs/workbench/contrib/debug/common/debugSchemas.ts"),
-		("grammars", "vs/workbench/services/textMate/common/TMGrammars.ts", "vs/workbench/services/textMate/common/TMGrammars.ts"),
-		("iconThemes", "vs/workbench/services/themes/common/themeExtensionPoints.ts", "vs/workbench/services/themes/common/themeExtensionPoints.ts"),
-		("icons", "vs/workbench/services/themes/common/iconExtensionPoint.ts", "vs/workbench/services/themes/common/iconExtensionPoint.ts"),
-		("jsonValidation", "vs/workbench/api/common/jsonValidationExtensionPoint.ts", "vs/workbench/api/common/jsonValidationExtensionPoint.ts"),
-		("jsonValidationRegistry", "vs/workbench/api/common/jsonValidationExtensionPoint.ts", "vs/workbench/api/common/jsonValidationExtensionPoint.ts"),
-		("keybindings", "vs/workbench/services/keybinding/browser/keybindingService.ts", "vs/workbench/services/keybinding/browser/keybindingService.ts"),
-		("languageModelChatProviders", "vs/workbench/contrib/chat/common/languageModels.ts", "vs/workbench/contrib/chat/common/languageModels.ts"),
-		("languageModelToolSets", "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts", "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts"),
-		("languageModelTools", "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts", "vs/workbench/contrib/chat/common/tools/languageModelToolsContribution.ts"),
-		("languages", "vs/workbench/services/language/common/languageService.ts", "vs/workbench/services/language/common/languageService.ts"),
-		("linkPresentationProviders", "vs/workbench/services/dataChannel/browser/dataChannelService.ts", "vs/workbench/services/dataChannel/browser/dataChannelService.ts"),
-		("localizations", "vs/workbench/contrib/localization/common/localization.contribution.ts", "vs/workbench/contrib/localization/common/localization.contribution.ts"),
-		("menus", "vs/workbench/services/actions/common/menusExtensionPoint.ts", "vs/workbench/services/actions/common/menusExtensionPoint.ts"),
-		("notebookPreload", "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts", "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts"),
-		("notebookRenderer", "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts", "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts"),
-		("notebooks", "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts", "vs/workbench/contrib/notebook/browser/notebookExtensionPoint.ts"),
-		("problemMatchers", "vs/workbench/contrib/tasks/common/problemMatcher.ts", "vs/workbench/contrib/tasks/common/problemMatcher.ts"),
-		("problemPatterns", "vs/workbench/contrib/tasks/common/problemMatcher.ts", "vs/workbench/contrib/tasks/common/problemMatcher.ts"),
-		("productIconThemes", "vs/workbench/services/themes/common/themeExtensionPoints.ts", "vs/workbench/services/themes/common/themeExtensionPoints.ts"),
-		("remoteCodingAgents", "vs/workbench/contrib/remoteCodingAgents/browser/remoteCodingAgents.contribution.ts", "vs/workbench/contrib/remoteCodingAgents/browser/remoteCodingAgents.contribution.ts"),
-		("remoteHelp", "vs/workbench/services/remote/common/remoteExplorerService.ts", "vs/workbench/services/remote/common/remoteExplorerService.ts"),
-		("resourceLabelFormatters", "vs/workbench/services/label/common/labelService.ts", "vs/workbench/services/label/common/labelService.ts"),
-		("semanticTokenModifiers", "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts", "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts"),
-		("semanticTokenScopes", "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts", "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts"),
-		("semanticTokenTypes", "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts", "vs/workbench/services/themes/common/tokenClassificationExtensionPoint.ts"),
-		("snippets", "vs/workbench/contrib/snippets/browser/snippetsService.ts", "vs/workbench/contrib/snippets/browser/snippetsService.ts"),
-		("speechProviders", "vs/workbench/contrib/speech/browser/speechService.ts", "vs/workbench/contrib/speech/browser/speechService.ts"),
-		("statusBarItems", "vs/workbench/api/browser/statusBarExtensionPoint.ts", "vs/workbench/api/browser/statusBarExtensionPoint.ts"),
-		("submenus", "vs/workbench/services/actions/common/menusExtensionPoint.ts", "vs/workbench/services/actions/common/menusExtensionPoint.ts"),
-		("taskDefinitions", "vs/workbench/contrib/tasks/common/taskDefinitionRegistry.ts", "vs/workbench/contrib/tasks/common/taskDefinitionRegistry.ts"),
-		("terminalQuickFixes", "vs/workbench/contrib/terminalContrib/quickFix/browser/terminalQuickFixService.ts", "vs/workbench/contrib/terminalContrib/quickFix/browser/terminalQuickFixService.ts"),
-		("themes", "vs/workbench/services/themes/common/themeExtensionPoints.ts", "vs/workbench/services/themes/common/themeExtensionPoints.ts"),
-		("views", "vs/workbench/api/browser/viewsExtensionPoint.ts", "vs/workbench/api/browser/viewsExtensionPoint.ts"),
-		("viewsContainers", "vs/workbench/api/browser/viewsExtensionPoint.ts", "vs/workbench/api/browser/viewsExtensionPoint.ts"),
-		("walkthroughs", "vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedExtensionPoint.ts", "vs/workbench/contrib/welcomeGettingStarted/browser/gettingStartedExtensionPoint.ts"),
-	],
+	Rows = Build_All(),
 }

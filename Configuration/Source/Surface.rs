@@ -4,8 +4,9 @@
 //!
 //! - `Table_Module` (`Table_Module!(<Name>)`): declares `pub mod <Name>` and
 //!   includes `Generated/Rest/<Name>.rs` with `non_upper_case_globals` allowed.
-//! - `Table` (`Table!`): expands a table's rows into `TABLE`, `DIGEST`,
-//!   `COUNT`, `ALL`, `Walk` and the lookup selected by `Lookup`.
+//! - `Table` (`Table!`): expands a table's `Rows` (literal or `Build_All()`
+//!   over the packed pool and columns) into `TABLE`, `DIGEST`, `COUNT`, `ALL`,
+//!   `Walk` and the lookup selected by `Lookup`.
 //! - `Table_Lookup` (`Table_Lookup!`): emits `Known`, `Find`, `For` or nothing
 //!   for `None`.
 //! - `MUST` take every table row from the generated store, never a handwritten

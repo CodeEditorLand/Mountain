@@ -12,113 +12,82 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"0.80.0",
+	"10.0.0",
+	"0.0.1",
+	"0.0.2",
+	"30.0.0",
+	"1.0.1",
+	"1.0.0",
+	"GitHub",
+	"vscode",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"GitHub.copilot-chat", "vscode.bat", "vscode.builtin-notebook-renderers", "vscode.clojure", "vscode.coffeescript", "vscode.configuration-editing", "vscode.cpp", "vscode.csharp", "vscode.css", "vscode.css-language-features", "vscode.dart", "vscode.debug-auto-launch", "vscode.debug-server-ready", "vscode.diff", "vscode.docker", "vscode.dotenv",
+	"vscode.emmet", "vscode.extension-editing", "vscode.fsharp", "vscode.git", "vscode.git-base", "vscode.github", "vscode.github-authentication", "vscode.go", "vscode.groovy", "vscode.grunt", "vscode.gulp", "vscode.handlebars", "vscode.hlsl", "vscode.html", "vscode.html-language-features", "vscode.ini",
+	"vscode.ipynb", "vscode.jake", "vscode.java", "vscode.javascript", "vscode.json", "vscode.json-language-features", "vscode.julia", "vscode.latex", "vscode.less", "vscode.log", "vscode.lua", "vscode.make", "vscode.markdown", "vscode.markdown-language-features", "vscode.markdown-math", "vscode.merge-conflict",
+	"vscode.mermaid-markdown-features", "vscode.microsoft-authentication", "vscode.npm", "vscode.objective-c", "vscode.pdf-preview", "vscode.perl", "vscode.php", "vscode.php-language-features", "vscode.powershell", "vscode.prompt", "vscode.pug", "vscode.python", "vscode.r", "vscode.razor", "vscode.references-view", "vscode.restructuredtext",
+	"vscode.ruby", "vscode.rust", "vscode.scss", "vscode.search-result", "vscode.shaderlab", "vscode.shellscript", "vscode.simple-browser", "vscode.sql", "vscode.swift", "vscode.terminal-suggest", "vscode.theme-abyss", "vscode.theme-defaults", "vscode.theme-kimbie-dark", "vscode.theme-monokai", "vscode.theme-monokai-dimmed", "vscode.theme-quietlight",
+	"vscode.theme-red", "vscode.theme-solarized-dark", "vscode.theme-solarized-light", "vscode.theme-tomorrow-night-blue", "vscode.tunnel-forwarding", "vscode.typescript", "vscode.typescript-language-features", "vscode.vb", "vscode.vscode-api-tests", "vscode.vscode-colorize-perf-tests", "vscode.vscode-colorize-tests", "vscode.vscode-modern-icons", "vscode.vscode-test-resolver", "vscode.vscode-theme-seti", "vscode.xml", "vscode.yaml",
+];
+
+const COLUMN_1:&[&'static str] = &[
+	"copilot", "bat", "notebook-renderers", "clojure", "coffeescript", "configuration-editing", "cpp", "csharp", "css", "css-language-features", "dart", "debug-auto-launch", "debug-server-ready", "diff", "docker", "dotenv",
+	"emmet", "extension-editing", "fsharp", "git", "git-base", "github", "github-authentication", "go", "groovy", "grunt", "gulp", "handlebars", "hlsl", "html", "html-language-features", "ini",
+	"ipynb", "jake", "java", "javascript", "json", "json-language-features", "julia", "latex", "less", "log", "lua", "make", "markdown-basics", "markdown-language-features", "markdown-math", "merge-conflict",
+	"mermaid-markdown-features", "microsoft-authentication", "npm", "objective-c", "pdf-preview", "perl", "php", "php-language-features", "powershell", "prompt-basics", "pug", "python", "r", "razor", "references-view", "restructuredtext",
+	"ruby", "rust", "scss", "search-result", "shaderlab", "shellscript", "simple-browser", "sql", "swift", "terminal-suggest", "theme-abyss", "theme-defaults", "theme-kimbie-dark", "theme-monokai", "theme-monokai-dimmed", "theme-quietlight",
+	"theme-red", "theme-solarized-dark", "theme-solarized-light", "theme-tomorrow-night-blue", "tunnel-forwarding", "typescript-basics", "typescript-language-features", "vb", "vscode-api-tests", "vscode-colorize-perf-tests", "vscode-colorize-tests", "theme-modern-icons", "vscode-test-resolver", "theme-seti", "xml", "yaml",
+];
+
+const COLUMN_2:&[u16] = &[
+	0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1,
+	1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 1, 1, 1, 1, 1, 1,
+	1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 6, 2, 1, 1, 1,
+];
+
+const COLUMN_3:&[u16] = &[
+	7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 96] {
+	let mut Out:[(&str, &str, &str, &str); 96] = [("", "", "", ""); 96];
+
+	let mut Index = 0usize;
+
+	while Index < 96 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], Text(STRINGS, COLUMN_2, Index), Text(STRINGS, COLUMN_3, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Extensions,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "24dc1327f6a647c32d9d6380950f5d1de544c0e2114ae02d7470a3330033b9a3",
 	Lookup = Known,
-	Rows = [
-		("GitHub.copilot-chat", "copilot", "0.80.0", "GitHub"),
-		("vscode.bat", "bat", "10.0.0", "vscode"),
-		("vscode.builtin-notebook-renderers", "notebook-renderers", "10.0.0", "vscode"),
-		("vscode.clojure", "clojure", "10.0.0", "vscode"),
-		("vscode.coffeescript", "coffeescript", "10.0.0", "vscode"),
-		("vscode.configuration-editing", "configuration-editing", "10.0.0", "vscode"),
-		("vscode.cpp", "cpp", "10.0.0", "vscode"),
-		("vscode.csharp", "csharp", "10.0.0", "vscode"),
-		("vscode.css", "css", "10.0.0", "vscode"),
-		("vscode.css-language-features", "css-language-features", "10.0.0", "vscode"),
-		("vscode.dart", "dart", "10.0.0", "vscode"),
-		("vscode.debug-auto-launch", "debug-auto-launch", "10.0.0", "vscode"),
-		("vscode.debug-server-ready", "debug-server-ready", "10.0.0", "vscode"),
-		("vscode.diff", "diff", "10.0.0", "vscode"),
-		("vscode.docker", "docker", "10.0.0", "vscode"),
-		("vscode.dotenv", "dotenv", "10.0.0", "vscode"),
-		("vscode.emmet", "emmet", "10.0.0", "vscode"),
-		("vscode.extension-editing", "extension-editing", "10.0.0", "vscode"),
-		("vscode.fsharp", "fsharp", "10.0.0", "vscode"),
-		("vscode.git", "git", "10.0.0", "vscode"),
-		("vscode.git-base", "git-base", "10.0.0", "vscode"),
-		("vscode.github", "github", "0.0.1", "vscode"),
-		("vscode.github-authentication", "github-authentication", "0.0.2", "vscode"),
-		("vscode.go", "go", "10.0.0", "vscode"),
-		("vscode.groovy", "groovy", "10.0.0", "vscode"),
-		("vscode.grunt", "grunt", "10.0.0", "vscode"),
-		("vscode.gulp", "gulp", "10.0.0", "vscode"),
-		("vscode.handlebars", "handlebars", "10.0.0", "vscode"),
-		("vscode.hlsl", "hlsl", "10.0.0", "vscode"),
-		("vscode.html", "html", "10.0.0", "vscode"),
-		("vscode.html-language-features", "html-language-features", "10.0.0", "vscode"),
-		("vscode.ini", "ini", "10.0.0", "vscode"),
-		("vscode.ipynb", "ipynb", "10.0.0", "vscode"),
-		("vscode.jake", "jake", "10.0.0", "vscode"),
-		("vscode.java", "java", "10.0.0", "vscode"),
-		("vscode.javascript", "javascript", "10.0.0", "vscode"),
-		("vscode.json", "json", "10.0.0", "vscode"),
-		("vscode.json-language-features", "json-language-features", "10.0.0", "vscode"),
-		("vscode.julia", "julia", "10.0.0", "vscode"),
-		("vscode.latex", "latex", "10.0.0", "vscode"),
-		("vscode.less", "less", "10.0.0", "vscode"),
-		("vscode.log", "log", "10.0.0", "vscode"),
-		("vscode.lua", "lua", "10.0.0", "vscode"),
-		("vscode.make", "make", "10.0.0", "vscode"),
-		("vscode.markdown", "markdown-basics", "30.0.0", "vscode"),
-		("vscode.markdown-language-features", "markdown-language-features", "10.0.0", "vscode"),
-		("vscode.markdown-math", "markdown-math", "10.0.0", "vscode"),
-		("vscode.merge-conflict", "merge-conflict", "10.0.0", "vscode"),
-		("vscode.mermaid-markdown-features", "mermaid-markdown-features", "10.0.0", "vscode"),
-		("vscode.microsoft-authentication", "microsoft-authentication", "0.0.1", "vscode"),
-		("vscode.npm", "npm", "10.0.0", "vscode"),
-		("vscode.objective-c", "objective-c", "10.0.0", "vscode"),
-		("vscode.pdf-preview", "pdf-preview", "10.0.0", "vscode"),
-		("vscode.perl", "perl", "10.0.0", "vscode"),
-		("vscode.php", "php", "10.0.0", "vscode"),
-		("vscode.php-language-features", "php-language-features", "10.0.0", "vscode"),
-		("vscode.powershell", "powershell", "10.0.0", "vscode"),
-		("vscode.prompt", "prompt-basics", "10.0.0", "vscode"),
-		("vscode.pug", "pug", "10.0.0", "vscode"),
-		("vscode.python", "python", "10.0.0", "vscode"),
-		("vscode.r", "r", "10.0.0", "vscode"),
-		("vscode.razor", "razor", "10.0.0", "vscode"),
-		("vscode.references-view", "references-view", "10.0.0", "vscode"),
-		("vscode.restructuredtext", "restructuredtext", "10.0.0", "vscode"),
-		("vscode.ruby", "ruby", "10.0.0", "vscode"),
-		("vscode.rust", "rust", "10.0.0", "vscode"),
-		("vscode.scss", "scss", "10.0.0", "vscode"),
-		("vscode.search-result", "search-result", "10.0.0", "vscode"),
-		("vscode.shaderlab", "shaderlab", "10.0.0", "vscode"),
-		("vscode.shellscript", "shellscript", "10.0.0", "vscode"),
-		("vscode.simple-browser", "simple-browser", "10.0.0", "vscode"),
-		("vscode.sql", "sql", "10.0.0", "vscode"),
-		("vscode.swift", "swift", "10.0.0", "vscode"),
-		("vscode.terminal-suggest", "terminal-suggest", "1.0.1", "vscode"),
-		("vscode.theme-abyss", "theme-abyss", "10.0.0", "vscode"),
-		("vscode.theme-defaults", "theme-defaults", "10.0.0", "vscode"),
-		("vscode.theme-kimbie-dark", "theme-kimbie-dark", "10.0.0", "vscode"),
-		("vscode.theme-monokai", "theme-monokai", "10.0.0", "vscode"),
-		("vscode.theme-monokai-dimmed", "theme-monokai-dimmed", "10.0.0", "vscode"),
-		("vscode.theme-quietlight", "theme-quietlight", "10.0.0", "vscode"),
-		("vscode.theme-red", "theme-red", "10.0.0", "vscode"),
-		("vscode.theme-solarized-dark", "theme-solarized-dark", "10.0.0", "vscode"),
-		("vscode.theme-solarized-light", "theme-solarized-light", "10.0.0", "vscode"),
-		("vscode.theme-tomorrow-night-blue", "theme-tomorrow-night-blue", "10.0.0", "vscode"),
-		("vscode.tunnel-forwarding", "tunnel-forwarding", "10.0.0", "vscode"),
-		("vscode.typescript", "typescript-basics", "10.0.0", "vscode"),
-		("vscode.typescript-language-features", "typescript-language-features", "10.0.0", "vscode"),
-		("vscode.vb", "vb", "10.0.0", "vscode"),
-		("vscode.vscode-api-tests", "vscode-api-tests", "0.0.1", "vscode"),
-		("vscode.vscode-colorize-perf-tests", "vscode-colorize-perf-tests", "0.0.1", "vscode"),
-		("vscode.vscode-colorize-tests", "vscode-colorize-tests", "0.0.1", "vscode"),
-		("vscode.vscode-modern-icons", "theme-modern-icons", "1.0.0", "vscode"),
-		("vscode.vscode-test-resolver", "vscode-test-resolver", "0.0.1", "vscode"),
-		("vscode.vscode-theme-seti", "theme-seti", "10.0.0", "vscode"),
-		("vscode.xml", "xml", "10.0.0", "vscode"),
-		("vscode.yaml", "yaml", "10.0.0", "vscode"),
-	],
+	Rows = Build_All(),
 }

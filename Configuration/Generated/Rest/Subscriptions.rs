@@ -12,21 +12,58 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"Capability/CommandRelay",
+	"Capability/DocumentService",
+	"Capability/Window",
+	"Cfg",
+	"Projection",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"cfg:CommandRelay", "cfg:DocumentService", "cfg:Window", "projection:Rails",
+];
+
+const COLUMN_1:&[u16] = &[
+	0, 1, 2, 0,
+];
+
+const COLUMN_2:&[u16] = &[
+	3, 3, 3, 4,
+];
+
+const COLUMN_3:&[&'static str] = &[
+	"land_cap_command_relay", "land_cap_document_service", "land_cap_window", "Rails.md",
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 4] {
+	let mut Out:[(&str, &str, &str, &str); 4] = [("", "", "", ""); 4];
+
+	let mut Index = 0usize;
+
+	while Index < 4 {
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index), COLUMN_3[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Subscriptions,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "0177cdbf2306440066eed0e8861e1377afa5709c5d601dd55520c7e31ea61fe4",
 	Lookup = Known,
-	Rows = [
-		("cfg:CommandRelay", "Capability/CommandRelay", "Cfg", "land_cap_command_relay"),
-		("cfg:DocumentService", "Capability/DocumentService", "Cfg", "land_cap_document_service"),
-		("cfg:Window", "Capability/Window", "Cfg", "land_cap_window"),
-		("projection:Rails", "Capability/CommandRelay", "Projection", "Rails.md"),
-	],
+	Rows = Build_All(),
 }

@@ -12,22 +12,55 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const STRINGS:&[&'static str] = &[
+	"Element/Rest/Target/Microsoft/VSCode",
+	"/Static/Application",
+	"Contents/Resources",
+	"",
+	"Target/frontend",
+	"http://127.0.0.1:8129/",
+];
+
+const COLUMN_0:&[&'static str] = &[
+	"Node", "Sky", "Tauri", "Tauri-Embed", "Tauri-Server",
+];
+
+const COLUMN_1:&[u16] = &[
+	0, 1, 2, 2, 2,
+];
+
+const COLUMN_2:&[u16] = &[
+	3, 3, 4, 4, 5,
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str); 5] {
+	let mut Out:[(&str, &str, &str); 5] = [("", "", ""); 5];
+
+	let mut Index = 0usize;
+
+	while Index < 5 {
+		Out[Index] = (COLUMN_0[Index], Text(STRINGS, COLUMN_1, Index), Text(STRINGS, COLUMN_2, Index));
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Hosts,
 	Tuple = (&str, &str, &str),
 	Digest = "66ba7e0e561d9c22d348bc2a272d9337d69c70ba645d1e72a6e7691775940635",
 	Lookup = Known,
-	Rows = [
-		("Node", "Element/Rest/Target/Microsoft/VSCode", ""),
-		("Sky", "/Static/Application", ""),
-		("Tauri", "Contents/Resources", "Target/frontend"),
-		("Tauri-Embed", "Contents/Resources", "Target/frontend"),
-		("Tauri-Server", "Contents/Resources", "http://127.0.0.1:8129/"),
-	],
+	Rows = Build_All(),
 }

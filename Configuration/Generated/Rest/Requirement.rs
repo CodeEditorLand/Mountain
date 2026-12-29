@@ -12,25 +12,50 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const COLUMN_0:&[&'static str] = &[
+	"Channels.Projection_Current", "Commands.Projection_Current", "Conditions.Projection_Current", "Extensions.Projection_Current", "Proxies.Projection_Current", "Schemas.Projection_Current", "Services.Projection_Current", "Workarounds.Projection_Current",
+];
+
+const COLUMN_1:&[&'static str] = &[
+	"Rest", "Rest", "Rest", "Rest", "Rest", "Rest", "Rest", "Rest",
+];
+
+const COLUMN_2:&[&'static str] = &[
+	"Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate", "Model::Gate",
+];
+
+const COLUMN_3:&[&'static str] = &[
+	"Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied", "Satisfied",
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 8] {
+	let mut Out:[(&str, &str, &str, &str); 8] = [("", "", "", ""); 8];
+
+	let mut Index = 0usize;
+
+	while Index < 8 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Requirement,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "95af6dfa0dd444a06099e1788cfce53144e3535ff1f66b5ecf6971702103c31c",
 	Lookup = Known,
-	Rows = [
-		("Channels.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Commands.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Conditions.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Extensions.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Proxies.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Schemas.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Services.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-		("Workarounds.Projection_Current", "Rest", "Model::Gate", "Satisfied"),
-	],
+	Rows = Build_All(),
 }

@@ -12,107 +12,70 @@
 // ## Limits
 //
 // - Only as current as the last `Build/Surface` run; an absent store emits
-//   an empty `Rows` list.
+//   an empty `ALL` list.
 // - `Known` is a linear scan over `ALL` and ignores every field after the first; no ordering is guaranteed.
 //
 // Cohesive mechanism: the table constants and lookup are one generated
 // store and walker; splitting would break the `Table!` expansion.
-// Store: the rows below. Walker: Table! expands them into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+// Store: the packed columns and `Build_All` below. Walker: Table! expands `Rows` into TABLE, DIGEST, COUNT, ALL, Walk and the lookup.
+const COLUMN_0:&[&'static str] = &[
+	"View/Store/Adapters", "View/Store/Boundaries", "View/Store/Candidates", "View/Store/Capabilities", "View/Store/Changes", "View/Store/Channels", "View/Store/Checks", "View/Store/Columns", "View/Store/Commands", "View/Store/Compositions", "View/Store/Concepts", "View/Store/Conditions", "View/Store/Connections", "View/Store/Constraint", "View/Store/Consumers", "View/Store/ControlFlows",
+	"View/Store/Decisions", "View/Store/Deltas", "View/Store/Dialects", "View/Store/Env", "View/Store/Errors", "View/Store/Events", "View/Store/Exports", "View/Store/ExtensionPoints", "View/Store/Extensions", "View/Store/FactKinds", "View/Store/Features", "View/Store/Filters", "View/Store/FlowProjections", "View/Store/Freezes", "View/Store/Hooks", "View/Store/HostContracts",
+	"View/Store/HostEntries", "View/Store/HostOverrides", "View/Store/HostProviders", "View/Store/HostSubstitutions", "View/Store/HostTemplates", "View/Store/Hosts", "View/Store/Indexes", "View/Store/Keybindings", "View/Store/Listeners", "View/Store/Locks", "View/Store/Machines", "View/Store/Manifests", "View/Store/Mechanisms", "View/Store/Menus", "View/Store/Mined", "View/Store/Needs",
+	"View/Store/Obligations", "View/Store/Placements", "View/Store/Policy", "View/Store/Ports", "View/Store/Position", "View/Store/Probes", "View/Store/Proposals", "View/Store/Providers", "View/Store/Proxies", "View/Store/Rails", "View/Store/Readings", "View/Store/Reducers", "View/Store/References", "View/Store/Require", "View/Store/Requirement", "View/Store/Rounds",
+	"View/Store/Routes", "View/Store/Rules", "View/Store/S2Cells", "View/Store/S2Flows", "View/Store/S2Invocations", "View/Store/S2Links", "View/Store/S2Policies", "View/Store/S2Sequences", "View/Store/S2Shapes", "View/Store/Schedules", "View/Store/Schemas", "View/Store/Selections", "View/Store/Services", "View/Store/Sessions", "View/Store/StateFamilies", "View/Store/States",
+	"View/Store/Subscriptions", "View/Store/Substitutions", "View/Store/Surfaces", "View/Store/Terminals", "View/Store/Tools", "View/Store/Transition", "View/Store/Trees", "View/Store/Turns", "View/Store/Views", "View/Store/Workarounds",
+];
+
+const COLUMN_1:&[&'static str] = &[
+	"Adapter", "Boundary", "Candidate", "Capability", "Change", "Channel", "Check", "Column", "Command", "Composition", "Concept", "Condition", "Connection", "Constraint", "Consumer", "ControlFlow",
+	"Decision", "Delta", "Dialect", "Env", "Error", "Event", "Export", "ExtensionPoint", "Extension", "FactKind", "Feature", "Filter", "FlowProjection", "Freeze", "Hook", "Host_Contract",
+	"Host_Entry", "Host_Override", "Host_Provider", "Host_Substitution", "HostTemplate", "Host", "Index", "Keybinding", "Listener", "Lock", "Machine", "Manifest", "Mechanism", "Menu", "Mined", "Need",
+	"Obligation", "Placement", "Policy", "Port", "Position", "Probe", "Proposal", "Provider", "Proxy", "Rail", "Reading", "Reducer", "Reference", "Require", "Requirement", "Round",
+	"Route", "Rule", "S2Cell", "S2Flow", "S2Invocation", "S2Link", "S2Policy", "S2Sequence", "S2Shape", "Schedule", "Schema", "Selection", "Service", "Session", "StateFamily", "State",
+	"Subscription", "Substitution", "Surface", "Terminal", "Tool", "Transition", "Tree", "Turn", "View", "Workaround",
+];
+
+const COLUMN_2:&[&'static str] = &[
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+	"", "", "", "", "", "", "", "", "", "",
+];
+
+const COLUMN_3:&[&'static str] = &[
+	"Adapters.md", "Boundaries.md", "Candidates.md", "Capabilities.md", "Changes.md", "Channels.md", "Checks.md", "Columns.md", "Commands.md", "Compositions.md", "Concepts.md", "Conditions.md", "Connections.md", "Constraint.md", "Consumers.md", "ControlFlows.md",
+	"Decisions.md", "Deltas.md", "Dialects.md", "Env.md", "Errors.md", "Events.md", "Exports.md", "ExtensionPoints.md", "Extensions.md", "FactKinds.md", "Features.md", "Filters.md", "FlowProjections.md", "Freezes.md", "Hooks.md", "HostContracts.md",
+	"HostEntries.md", "HostOverrides.md", "HostProviders.md", "HostSubstitutions.md", "HostTemplates.md", "Hosts.md", "Indexes.md", "Keybindings.md", "Listeners.md", "Locks.md", "Machines.md", "Manifests.md", "Mechanisms.md", "Menus.md", "Mined.md", "Needs.md",
+	"Obligations.md", "Placements.md", "Policy.md", "Ports.md", "Position.md", "Probes.md", "Proposals.md", "Providers.md", "Proxies.md", "Rails.md", "Readings.md", "Reducers.md", "References.md", "Require.md", "Requirement.md", "Rounds.md",
+	"Routes.md", "Rules.md", "S2Cells.md", "S2Flows.md", "S2Invocations.md", "S2Links.md", "S2Policies.md", "S2Sequences.md", "S2Shapes.md", "Schedules.md", "Schemas.md", "Selections.md", "Services.md", "Sessions.md", "StateFamilies.md", "States.md",
+	"Subscriptions.md", "Substitutions.md", "Surfaces.md", "Terminals.md", "Tools.md", "Transition.md", "Trees.md", "Turns.md", "Views.md", "Workarounds.md",
+];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const fn Build_All() -> [(&str, &str, &str, &str); 90] {
+	let mut Out:[(&str, &str, &str, &str); 90] = [("", "", "", ""); 90];
+
+	let mut Index = 0usize;
+
+	while Index < 90 {
+		Out[Index] = (COLUMN_0[Index], COLUMN_1[Index], COLUMN_2[Index], COLUMN_3[Index]);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 Table! {
 	Table = Listeners,
 	Tuple = (&str, &str, &str, &str),
 	Digest = "0c65f7817041b3a808328042e3c5d6e155b571d68b4c00790099aeb52ccdbe48",
 	Lookup = Known,
-	Rows = [
-		("View/Store/Adapters", "Adapter", "", "Adapters.md"),
-		("View/Store/Boundaries", "Boundary", "", "Boundaries.md"),
-		("View/Store/Candidates", "Candidate", "", "Candidates.md"),
-		("View/Store/Capabilities", "Capability", "", "Capabilities.md"),
-		("View/Store/Changes", "Change", "", "Changes.md"),
-		("View/Store/Channels", "Channel", "", "Channels.md"),
-		("View/Store/Checks", "Check", "", "Checks.md"),
-		("View/Store/Columns", "Column", "", "Columns.md"),
-		("View/Store/Commands", "Command", "", "Commands.md"),
-		("View/Store/Compositions", "Composition", "", "Compositions.md"),
-		("View/Store/Concepts", "Concept", "", "Concepts.md"),
-		("View/Store/Conditions", "Condition", "", "Conditions.md"),
-		("View/Store/Connections", "Connection", "", "Connections.md"),
-		("View/Store/Constraint", "Constraint", "", "Constraint.md"),
-		("View/Store/Consumers", "Consumer", "", "Consumers.md"),
-		("View/Store/ControlFlows", "ControlFlow", "", "ControlFlows.md"),
-		("View/Store/Decisions", "Decision", "", "Decisions.md"),
-		("View/Store/Deltas", "Delta", "", "Deltas.md"),
-		("View/Store/Dialects", "Dialect", "", "Dialects.md"),
-		("View/Store/Env", "Env", "", "Env.md"),
-		("View/Store/Errors", "Error", "", "Errors.md"),
-		("View/Store/Events", "Event", "", "Events.md"),
-		("View/Store/Exports", "Export", "", "Exports.md"),
-		("View/Store/ExtensionPoints", "ExtensionPoint", "", "ExtensionPoints.md"),
-		("View/Store/Extensions", "Extension", "", "Extensions.md"),
-		("View/Store/FactKinds", "FactKind", "", "FactKinds.md"),
-		("View/Store/Features", "Feature", "", "Features.md"),
-		("View/Store/Filters", "Filter", "", "Filters.md"),
-		("View/Store/FlowProjections", "FlowProjection", "", "FlowProjections.md"),
-		("View/Store/Freezes", "Freeze", "", "Freezes.md"),
-		("View/Store/Hooks", "Hook", "", "Hooks.md"),
-		("View/Store/HostContracts", "Host_Contract", "", "HostContracts.md"),
-		("View/Store/HostEntries", "Host_Entry", "", "HostEntries.md"),
-		("View/Store/HostOverrides", "Host_Override", "", "HostOverrides.md"),
-		("View/Store/HostProviders", "Host_Provider", "", "HostProviders.md"),
-		("View/Store/HostSubstitutions", "Host_Substitution", "", "HostSubstitutions.md"),
-		("View/Store/HostTemplates", "HostTemplate", "", "HostTemplates.md"),
-		("View/Store/Hosts", "Host", "", "Hosts.md"),
-		("View/Store/Indexes", "Index", "", "Indexes.md"),
-		("View/Store/Keybindings", "Keybinding", "", "Keybindings.md"),
-		("View/Store/Listeners", "Listener", "", "Listeners.md"),
-		("View/Store/Locks", "Lock", "", "Locks.md"),
-		("View/Store/Machines", "Machine", "", "Machines.md"),
-		("View/Store/Manifests", "Manifest", "", "Manifests.md"),
-		("View/Store/Mechanisms", "Mechanism", "", "Mechanisms.md"),
-		("View/Store/Menus", "Menu", "", "Menus.md"),
-		("View/Store/Mined", "Mined", "", "Mined.md"),
-		("View/Store/Needs", "Need", "", "Needs.md"),
-		("View/Store/Obligations", "Obligation", "", "Obligations.md"),
-		("View/Store/Placements", "Placement", "", "Placements.md"),
-		("View/Store/Policy", "Policy", "", "Policy.md"),
-		("View/Store/Ports", "Port", "", "Ports.md"),
-		("View/Store/Position", "Position", "", "Position.md"),
-		("View/Store/Probes", "Probe", "", "Probes.md"),
-		("View/Store/Proposals", "Proposal", "", "Proposals.md"),
-		("View/Store/Providers", "Provider", "", "Providers.md"),
-		("View/Store/Proxies", "Proxy", "", "Proxies.md"),
-		("View/Store/Rails", "Rail", "", "Rails.md"),
-		("View/Store/Readings", "Reading", "", "Readings.md"),
-		("View/Store/Reducers", "Reducer", "", "Reducers.md"),
-		("View/Store/References", "Reference", "", "References.md"),
-		("View/Store/Require", "Require", "", "Require.md"),
-		("View/Store/Requirement", "Requirement", "", "Requirement.md"),
-		("View/Store/Rounds", "Round", "", "Rounds.md"),
-		("View/Store/Routes", "Route", "", "Routes.md"),
-		("View/Store/Rules", "Rule", "", "Rules.md"),
-		("View/Store/S2Cells", "S2Cell", "", "S2Cells.md"),
-		("View/Store/S2Flows", "S2Flow", "", "S2Flows.md"),
-		("View/Store/S2Invocations", "S2Invocation", "", "S2Invocations.md"),
-		("View/Store/S2Links", "S2Link", "", "S2Links.md"),
-		("View/Store/S2Policies", "S2Policy", "", "S2Policies.md"),
-		("View/Store/S2Sequences", "S2Sequence", "", "S2Sequences.md"),
-		("View/Store/S2Shapes", "S2Shape", "", "S2Shapes.md"),
-		("View/Store/Schedules", "Schedule", "", "Schedules.md"),
-		("View/Store/Schemas", "Schema", "", "Schemas.md"),
-		("View/Store/Selections", "Selection", "", "Selections.md"),
-		("View/Store/Services", "Service", "", "Services.md"),
-		("View/Store/Sessions", "Session", "", "Sessions.md"),
-		("View/Store/StateFamilies", "StateFamily", "", "StateFamilies.md"),
-		("View/Store/States", "State", "", "States.md"),
-		("View/Store/Subscriptions", "Subscription", "", "Subscriptions.md"),
-		("View/Store/Substitutions", "Substitution", "", "Substitutions.md"),
-		("View/Store/Surfaces", "Surface", "", "Surfaces.md"),
-		("View/Store/Terminals", "Terminal", "", "Terminals.md"),
-		("View/Store/Tools", "Tool", "", "Tools.md"),
-		("View/Store/Transition", "Transition", "", "Transition.md"),
-		("View/Store/Trees", "Tree", "", "Trees.md"),
-		("View/Store/Turns", "Turn", "", "Turns.md"),
-		("View/Store/Views", "View", "", "Views.md"),
-		("View/Store/Workarounds", "Workaround", "", "Workarounds.md"),
-	],
+	Rows = Build_All(),
 }
