@@ -45,7 +45,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Arguments.get(1).ok_or("Missing file content")?,
 	)?;
 
-	let Start = std::time::Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Start = Clock.Uptime();
 
 	Async::Adapter::New(Local::Struct::New())
 		.Write(std::path::Path::new(&Path), &Bytes)
@@ -57,7 +59,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		"file:write ok path={} bytes={} ms={}",
 		Path,
 		Bytes.len(),
-		Start.elapsed().as_millis()
+		Clock.Uptime().saturating_sub(Start).as_millis()
 	);
 
 	// Notify Cocoon that the model on disk now matches the editor buffer so

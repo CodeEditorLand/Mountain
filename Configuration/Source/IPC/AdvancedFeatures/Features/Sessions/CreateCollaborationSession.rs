@@ -11,7 +11,7 @@ impl Struct {
 		let session = CollaborationSession {
 			active_documents:Vec::new(),
 
-			last_activity:M!(Since(SystemTime::now())),
+			last_activity:Hosted::Time::Now_Seconds::Fn(),
 
 			participants:Vec::new(),
 

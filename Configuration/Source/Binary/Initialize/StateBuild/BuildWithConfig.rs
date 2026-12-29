@@ -55,7 +55,7 @@ pub fn Fn(
 				);
 
 				crate::otel_event!(
-					Common::Generated::TelemetrySchema::Event::LifecycleStateBuildError.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleStateBuildError.ID(),
 
 					&[
 						(
@@ -89,7 +89,7 @@ pub fn Fn(
 
 	crate::otel_event!(
 		Common::Generated::TelemetrySchema::Event::LifecycleStateInitialized
-			.Id(),
+			.ID(),
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
 			"state_build"
@@ -97,7 +97,7 @@ pub fn Fn(
 	);
 
 	crate::otel_span!(
-		Common::Generated::TelemetrySchema::Event::LifecycleStateBuild.Id(),
+		Common::Generated::TelemetrySchema::Event::LifecycleStateBuild.ID(),
 
 		BuildStart,
 

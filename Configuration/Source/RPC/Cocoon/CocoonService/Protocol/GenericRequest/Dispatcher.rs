@@ -195,7 +195,7 @@ pub async fn Fn(
 			Service.UnregisterOperation(RequestID).await;
 
 			crate::otel_span!(
-				Common::Generated::TelemetrySchema::Event::MountainExtHostRequest.Id(),
+				Common::Generated::TelemetrySchema::Event::MountainExtensionHostRequest.ID(),
 
 				RequestStart,
 
@@ -768,7 +768,7 @@ pub async fn Fn(
 	});
 
 	crate::otel_span!(
-		Common::Generated::TelemetrySchema::Event::MountainExtHostRequest.Id(),
+		Common::Generated::TelemetrySchema::Event::MountainExtensionHostRequest.ID(),
 
 		RequestStart,
 

@@ -19,7 +19,7 @@ impl Struct {
 				if !session.participants.contains(&participant) {
 					session.participants.push(participant);
 
-					session.last_activity = M!(Since(SystemTime::now()));
+					session.last_activity = Hosted::Time::Now_Seconds::Fn();
 
 					dev_log!(
 						"lifecycle",

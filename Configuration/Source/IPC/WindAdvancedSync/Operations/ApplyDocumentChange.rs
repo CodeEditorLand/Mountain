@@ -49,7 +49,9 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
-	let change_start = std::time::Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let change_start = Clock.Uptime();
 
 	// Check for conflicts before applying changes
 	match Sync.CheckForConflicts(&change).await {
@@ -177,7 +179,7 @@ pub(crate) async fn Fn(
 
 				Entry.version = Entry.version.saturating_add(1);
 
-				Entry.last_modified = M!(Since(SystemTime::now()));
+				Entry.last_modified = Hosted::Time::Now_Seconds::Fn();
 
 				Entry.sync_state = SyncState::Synced;
 			}
@@ -206,7 +208,7 @@ pub(crate) async fn Fn(
 	dev_log!(
 		"ipc",
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
-		change_start.elapsed().as_millis(),
+		Clock.Uptime().saturating_sub(change_start).as_millis(),
 		change.change_id
 	);
 
@@ -229,7 +231,9 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
-	let change_start = std::time::Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let change_start = Clock.Uptime();
 
 	// Check for conflicts before applying changes
 	match Sync.CheckForConflicts(&change).await {
@@ -367,7 +371,7 @@ pub(crate) async fn Fn(
 	dev_log!(
 		"ipc",
 		"[WindAdvancedSync] Change applied successfully in {:.2}ms: {}",
-		change_start.elapsed().as_millis(),
+		Clock.Uptime().saturating_sub(change_start).as_millis(),
 		change.change_id
 	);
 

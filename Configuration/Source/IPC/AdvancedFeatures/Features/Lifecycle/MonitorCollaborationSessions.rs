@@ -5,17 +5,18 @@ impl Struct {
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorCollaborationSessions(
 		&self,
 	) {
-		let mut interval = tokio::time::interval_at(
-			tokio::time::Instant::now() + Duration::from_secs(30),
-			Duration::from_secs(30),
-		);
+		let mut interval = tokio::time::interval(Duration::from_secs(30));
+
+		// Consume the immediate first tick so the first pass runs after one
+		// full interval.
+		interval.tick().await;
 
 		loop {
 			interval.tick().await;
 
 			match PublishActiveSessions::Fn(
 				&self.collaboration_sessions,
-				M!(Since(SystemTime::now())),
+				Hosted::Time::Now_Seconds::Fn(),
 				|Event, Sessions| {
 					M!(self.runtime
 						.Environment

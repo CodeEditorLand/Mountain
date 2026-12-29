@@ -23,7 +23,7 @@ pub(super) fn Fn(
 	let _ = (MethodName, Start);
 
 	crate::otel_span!(
-		Common::Generated::TelemetrySchema::Event::MountainTrackEffect.Id(),
+		Common::Generated::TelemetrySchema::Event::MountainTrackEffect.ID(),
 
 		Start,
 

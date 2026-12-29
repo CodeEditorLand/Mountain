@@ -38,7 +38,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				};
 
 			crate::otel_span!(
-				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.Id(),
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.ID(),
 
 				Start,
 
@@ -115,7 +115,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 				};
 
 			crate::otel_span!(
-				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.Id(),
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotify.ID(),
 
 				Start,
 
@@ -183,7 +183,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 			}
 
 			crate::otel_span!(
-				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.Id(),
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.ID(),
 
 				Start,
 
@@ -264,7 +264,7 @@ impl IPC::Provider::Trait for MountainEnvironment {
 			};
 
 			crate::otel_span!(
-				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.Id(),
+				Common::Generated::TelemetrySchema::Event::IPCSideCarNotifyBatch.ID(),
 
 				Start,
 

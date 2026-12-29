@@ -13,7 +13,9 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 
 	const MaximumWait:Duration = Duration::from_millis(500);
 
-	let Started = Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Started = Clock.Uptime();
 
 	loop {
 		if ({
@@ -27,7 +29,7 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 				None => QuietPeriod,
 			}
 		}) >= QuietPeriod
-			|| Started.elapsed() >= MaximumWait
+			|| Clock.Uptime().saturating_sub(Started) >= MaximumWait
 		{
 			break;
 		}

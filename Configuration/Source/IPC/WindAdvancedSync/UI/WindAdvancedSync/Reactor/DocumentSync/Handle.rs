@@ -3,7 +3,6 @@
 use std::{
 	collections::HashMap,
 	sync::Arc,
-	time::{SystemTime, UNIX_EPOCH},
 };
 
 use ::Reactor::{
@@ -134,10 +133,7 @@ impl Handle {
 		self.Read(|State| {
 			match State.synchronized_documents.get(&change.document_id) {
 				Some(document) => {
-					let current_time = SystemTime::now()
-						.duration_since(UNIX_EPOCH)
-						.map(|Duration| Duration.as_secs())
-						.unwrap_or(0);
+					let current_time = Hosted::Time::Now_Seconds::Fn();
 
 					// If document was modified recently (within last 10
 					// seconds), potential conflict.

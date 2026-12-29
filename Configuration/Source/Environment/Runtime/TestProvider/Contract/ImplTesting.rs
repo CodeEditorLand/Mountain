@@ -592,10 +592,7 @@ impl Testing::Trait for MountainEnvironment {
 					"profileId": ProfileID,
 					"results": {},
 					"runId": RunKey,
-					"startedAt": std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				.map(|Duration| Duration.as_millis() as u64)
-				.unwrap_or(0),
+					"startedAt": Hosted::Time::Now_Millis::Fn(),
 					"status": "queued",
 					"tasks": {},
 				}),
@@ -658,10 +655,7 @@ impl Testing::Trait for MountainEnvironment {
 					Object.insert(
 						"finishedAt".to_string(),
 						json!(
-							std::time::SystemTime::now()
-								.duration_since(std::time::UNIX_EPOCH)
-								.map(|Duration| Duration.as_millis() as u64)
-								.unwrap_or(0)
+							Hosted::Time::Now_Millis::Fn()
 						),
 					);
 				}

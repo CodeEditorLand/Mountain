@@ -3000,10 +3000,7 @@ pub async fn Fn(
 							.map(|Number| Number as i64)
 					});
 
-				let RegisteredAt = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|Duration| Duration.as_millis() as u64)
-					.unwrap_or(0);
+				let RegisteredAt = Hosted::Time::Now_Millis::Fn();
 
 				dev_log!(
 					"url",

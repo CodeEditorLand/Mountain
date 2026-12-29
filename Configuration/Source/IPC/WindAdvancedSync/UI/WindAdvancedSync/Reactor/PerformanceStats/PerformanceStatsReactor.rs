@@ -2,7 +2,6 @@
 
 use std::{
 	sync::Arc,
-	time::{SystemTime, UNIX_EPOCH},
 };
 
 use ::Reactor::{
@@ -59,10 +58,7 @@ impl Reactor for PerformanceStatsReactor {
 			Command::Tick { reply } => {
 				let mut Next = (*self.State).clone();
 
-				Next.last_update = SystemTime::now()
-					.duration_since(UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_millis() as u64;
+				Next.last_update = Hosted::Time::Now_Millis::Fn();
 
 				Next.connection_uptime += 10;
 

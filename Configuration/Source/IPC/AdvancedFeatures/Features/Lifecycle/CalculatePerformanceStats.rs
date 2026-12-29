@@ -7,9 +7,9 @@ impl Struct {
 		let mut stats = M!(Locked(self.performance_stats));
 
 		stats.connection_uptime =
-			M!(Since(SystemTime::now())) - stats.last_update;
+			Hosted::Time::Now_Seconds::Fn() - stats.last_update;
 
-		stats.last_update = M!(Since(SystemTime::now()));
+		stats.last_update = Hosted::Time::Now_Seconds::Fn();
 
 		stats.clone()
 	}

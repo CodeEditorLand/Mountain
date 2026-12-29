@@ -13,8 +13,11 @@
 /// ## Limits
 ///
 /// - Emits whose `.is_ok()` result increments a returned replay count stay
-///   direct Tauri emits so the counts reflect accepted deliveries. The
-///   non-counting buffered `sky://terminal/data`, `sky://output/replace` and
+///   direct Tauri emits so the counts reflect accepted deliveries, except the
+///   status-bar entry replay which goes through `IPC::SkyEmit::LogSkyEmit` so
+///   it targets `main` and shares the status-bar coalescer/accounting; its
+///   count reflects accepted delivery into that entry. The non-counting
+///   buffered `sky://terminal/data`, `sky://output/replace` and
 ///   `sky://output/show` emits go through `IPC::SkyEmit::LogSkyEmit`, which
 ///   logs the outcome and counts a failed emit as a bounded gap under
 ///   `ReactorBestEffort`.
@@ -350,24 +353,24 @@ pub async fn Fn(
 		.GetStatusBarItems();
 
 	for (EntryID, Entry) in StatusBarItems.iter() {
-		if ApplicationHandle
-			.emit(
-				"sky://statusbar/set-entry",
-				serde_json::json!({
-					"accessibilityInformation": Entry.AccessibilityInformation,
-					"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
-					"backgroundColor": Entry.BackgroundColor,
-					"color": Entry.Color,
-					"command": Entry.Command,
-					"extensionId": Entry.ExtensionIdentifier,
-					"id": EntryID,
-					"itemId": Entry.ItemIdentifier,
-					"name": Entry.Name,
-					"priority": Entry.Priority,
-					"text": Entry.Text,
-					"tooltip": Entry.Tooltip,
-				}),
-			)
+		if crate::IPC::SkyEmit::LogSkyEmit(
+			&ApplicationHandle,
+			"sky://statusbar/set-entry",
+			serde_json::json!({
+				"accessibilityInformation": Entry.AccessibilityInformation,
+				"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
+				"backgroundColor": Entry.BackgroundColor,
+				"color": Entry.Color,
+				"command": Entry.Command,
+				"extensionId": Entry.ExtensionIdentifier,
+				"id": EntryID,
+				"itemId": Entry.ItemIdentifier,
+				"name": Entry.Name,
+				"priority": Entry.Priority,
+				"text": Entry.Text,
+				"tooltip": Entry.Tooltip,
+			}),
+		)
 			.is_ok()
 		{
 			StatusBarCount += 1;

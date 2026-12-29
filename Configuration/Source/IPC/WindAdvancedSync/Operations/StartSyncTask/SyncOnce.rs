@@ -43,10 +43,7 @@ where
 				);
 
 				// Simulate synchronization process
-				Sync.last_sync_time = M!(SystemTime::now()
-				.duration_since(SystemTime::UNIX_EPOCH)
-				|> Default)
-				.as_millis() as u64;
+				Sync.last_sync_time = Hosted::Time::Now_Millis::Fn()
 
 				// Update sync status
 				Sync.sync_status = WindAdvancedSync::CalculateSyncStatus(
@@ -97,7 +94,6 @@ use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::H
 
 use std::{
 	sync::{Arc, Mutex},
-	time::SystemTime,
 };
 
 use serde_json::Value;

@@ -2,7 +2,6 @@
 
 use std::{
 	sync::Arc,
-	time::{SystemTime, UNIX_EPOCH},
 };
 
 use ::Reactor::{
@@ -75,10 +74,7 @@ impl Reactor for RealtimeUpdatesReactor {
 
 				Next.UpdateQueue.push(update);
 
-				Next.LastBroadcast = SystemTime::now()
-					.duration_since(UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_secs();
+				Next.LastBroadcast = Hosted::Time::Now_Seconds::Fn();
 
 				self.Publish(Next);
 

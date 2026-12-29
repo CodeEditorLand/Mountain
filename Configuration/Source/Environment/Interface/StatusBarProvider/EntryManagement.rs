@@ -17,8 +17,9 @@
 //!   idempotent because the ext-host map is keyed by `entryID`).
 //! - `DisposeStatusBarEntryImpl(<Env>, <EntryID>) -> Result<(),
 //!   Error_Common::Enum>`: removes the entry and emits `StatusBarDisposeEntry`.
-//! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
-//!   (mechanism: `Result`).
+//! - Emits route through `IPC::SkyEmit::LogSkyEmit` (main-targeted
+//!   status-bar channel, logged and accounted); emit failures are refused with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `Result`).
 //!
 //! ## Limits
 //!

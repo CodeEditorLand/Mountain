@@ -19,7 +19,7 @@ pub(crate) async fn Fn(
 	};
 
 	crate::otel_span!(
-		Common::Generated::TelemetrySchema::Event::WebviewSetHTML.Id(),
+		Common::Generated::TelemetrySchema::Event::WebviewSetHTML.ID(),
 		Start,
 		&[
 			(

@@ -46,10 +46,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 			performance_metrics:PerformanceMetrics.clone(),
 
-			timestamp:M!(SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis() as u64)
-			|> Default),
+			timestamp:Hosted::Time::Now_Millis::Fn(),
 		},
 	) {
 		Ok(()) => {},
@@ -105,8 +102,6 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
-
-use std::time::SystemTime;
 
 use tauri::Emitter;
 

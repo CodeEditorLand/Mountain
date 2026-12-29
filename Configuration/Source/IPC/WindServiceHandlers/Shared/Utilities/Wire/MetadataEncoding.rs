@@ -31,16 +31,14 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 	let Mtime = Metadata
 		.modified()
 		.ok()
-		.and_then(|T| T.duration_since(std::time::UNIX_EPOCH).ok())
-		.map(|D| D.as_millis() as u64)
+		.map(Hosted::Time::Unix_Millis::Fn)
 		.unwrap_or(0);
 
 	json!({
 		"ctime": Metadata
 		.created()
 		.ok()
-		.and_then(|T| T.duration_since(std::time::UNIX_EPOCH).ok())
-		.map(|D| D.as_millis() as u64)
+		.and_then(Hosted::Time::Unix_Millis::Checked)
 		.unwrap_or(Mtime),
 		"mtime": Mtime,
 		"size": Size,

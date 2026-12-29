@@ -10,9 +10,11 @@ pub(crate) async fn Fn(
 ) {
 	Register();
 
-	let mut LastWall = std::time::SystemTime::now();
+	let Clock = Hosted::Time::System_Clock::New();
 
-	let mut LastMono = std::time::Instant::now();
+	let mut LastWall = Clock.Wall_Millis();
+
+	let mut LastMono = Clock.Uptime();
 
 	let mut Interval = tokio::time::interval(std::time::Duration::from_secs(5));
 
@@ -23,13 +25,14 @@ pub(crate) async fn Fn(
 	loop {
 		Interval.tick().await;
 
-		let Now = std::time::SystemTime::now();
+		let Now = Clock.Wall_Millis();
 
-		let MonoNow = std::time::Instant::now();
+		let MonoNow = Clock.Uptime();
 
-		let WallGap = Now.duration_since(LastWall).unwrap_or_default();
+		let WallGap =
+			std::time::Duration::from_millis(Now.saturating_sub(LastWall));
 
-		let MonoGap = MonoNow.duration_since(LastMono);
+		let MonoGap = MonoNow.saturating_sub(LastMono);
 
 		LastWall = Now;
 

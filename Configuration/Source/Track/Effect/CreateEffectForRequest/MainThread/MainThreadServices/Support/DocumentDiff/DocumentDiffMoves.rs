@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[String], &[String], &[(usize, usize)], usize, Option<Instant>) ->
+//! - `Fn(&[String], &[String], &[(usize, usize)], usize, Option<Duration>,
+//!   &dyn Clock) ->
 //!   (Vec<Value>, bool)`: finds exact contiguous line blocks that were deleted
 //!   from one hunk and inserted into a different hunk of the matched line diff
 //!   and returns `IDocumentDiffMoveDTO`-shaped rows `{ originalRange,
@@ -35,7 +36,9 @@ pub(crate) fn Fn(
 
 	MaxCells:usize,
 
-	Deadline:Option<std::time::Instant>,
+	Deadline:Option<std::time::Duration>,
+
+	Clock:&dyn Hosted::Time::Clock,
 ) -> (Vec<Value>, bool) {
 	let Regions = Hunks::Fn(Pairs, Original.len(), Modified.len());
 
@@ -70,7 +73,7 @@ pub(crate) fn Fn(
 			for Row in 0..Rows {
 				if Row % 64 == 0
 					&& Deadline.is_some_and(|Deadline| {
-						std::time::Instant::now() >= Deadline
+						Clock.Uptime() >= Deadline
 					}) {
 					return (Build::Fn(Candidates), true);
 				}
@@ -294,12 +297,23 @@ mod Test {
 				.collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
-			&Original, &Modified, 4_000_000, None,
+			&Original,
+			&Modified,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) =
-			super::Fn(&Original, &Modified, &Pairs, 4_000_000, None);
+			super::Fn(
+				&Original,
+				&Modified,
+				&Pairs,
+				4_000_000,
+				None,
+				&Hosted::Time::System_Clock::New(),
+			);
 
 		assert!(!Exhausted);
 
@@ -326,12 +340,23 @@ mod Test {
 			["a", "y", "b"].iter().map(|Line| Line.to_string()).collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
-			&Original, &Modified, 4_000_000, None,
+			&Original,
+			&Modified,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) =
-			super::Fn(&Original, &Modified, &Pairs, 4_000_000, None);
+			super::Fn(
+				&Original,
+				&Modified,
+				&Pairs,
+				4_000_000,
+				None,
+				&Hosted::Time::System_Clock::New(),
+			);
 
 		assert!(!Exhausted);
 
@@ -348,12 +373,23 @@ mod Test {
 			["a", "b", "c", ""].iter().map(|Line| Line.to_string()).collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
-			&Original, &Modified, 4_000_000, None,
+			&Original,
+			&Modified,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) =
-			super::Fn(&Original, &Modified, &Pairs, 4_000_000, None);
+			super::Fn(
+				&Original,
+				&Modified,
+				&Pairs,
+				4_000_000,
+				None,
+				&Hosted::Time::System_Clock::New(),
+			);
 
 		assert!(!Exhausted);
 
@@ -370,12 +406,23 @@ mod Test {
 			["a", "b", "moved"].iter().map(|Line| Line.to_string()).collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
-			&Original, &Modified, 4_000_000, None,
+			&Original,
+			&Modified,
+			4_000_000,
+			None,
+			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) =
-			super::Fn(&Original, &Modified, &Pairs, 0, None);
+			super::Fn(
+				&Original,
+				&Modified,
+				&Pairs,
+				0,
+				None,
+				&Hosted::Time::System_Clock::New(),
+			);
 
 		assert!(Exhausted);
 

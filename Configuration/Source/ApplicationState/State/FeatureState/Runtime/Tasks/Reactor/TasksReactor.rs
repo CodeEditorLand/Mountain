@@ -211,10 +211,7 @@ impl Reactor for TasksReactor {
 			},
 
 			Command::Finish { id, exit_code, reply } => {
-				let EndedAt = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|Duration| Duration.as_millis() as u64)
-					.unwrap_or(0);
+				let EndedAt = Hosted::Time::Now_Millis::Fn();
 
 				let mut NextActive =
 					Self::CopyActiveExecutions(&self.ActiveExecutions);

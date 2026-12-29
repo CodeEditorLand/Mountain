@@ -5,10 +5,11 @@ impl Struct {
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn MonitorPerformance(
 		&self,
 	) {
-		let mut interval = tokio::time::interval_at(
-			tokio::time::Instant::now() + Duration::from_secs(10),
-			Duration::from_secs(10),
-		);
+		let mut interval = tokio::time::interval(Duration::from_secs(10));
+
+		// Consume the immediate first tick so the first pass runs after one
+		// full interval.
+		interval.tick().await;
 
 		loop {
 			interval.tick().await;

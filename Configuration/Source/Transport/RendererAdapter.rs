@@ -25,11 +25,13 @@
 //! - `Operations::EmitOn::Fn(Handle, Channel, Payload)`: the single emit entry
 //!   every Mountain emitter site calls. It routes through the installed
 //!   transport when one is present (gRPC while a renderer stream is attached)
-//!   and otherwise emits through `Handle` exactly as before (Tauri behavior).
-//!   `Payload` is generic over `Serialize`: the Tauri path serialises it
-//!   directly without an intermediate `Value` tree, and a `Value` payload is
-//!   forwarded without a deep clone (`IntoPayload` specializes at compile
-//!   time).
+//!   and otherwise offers coalescable renderer channels to
+//!   `IPC::SkyEmit::Coalesce` and emits the rest through `Handle` (Tauri
+//!   behavior). `sky://statusbar/*` channels target the `main` window on
+//!   both the buffered flush and the inline fallback. `Payload` is generic
+//!   over `Serialize`: the Tauri path serialises it directly without an
+//!   intermediate `Value` tree, and a `Value` payload is forwarded without a
+//!   deep clone (`IntoPayload` specializes at compile time).
 //! - `Operations::Bind::Fn(Handle)`: lazily installs a
 //!   `Transport::TauriRendererTransport::Struct` from a Wry `AppHandle` when
 //!   the port is unset; an explicit `Operations::Install::Fn` is never

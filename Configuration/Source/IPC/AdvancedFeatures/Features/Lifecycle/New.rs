@@ -18,7 +18,7 @@ impl Struct {
 				average_processing_time_ms:0.0,
 				connection_uptime:0,
 				error_count:0,
-				last_update:M!(Since(SystemTime::now())),
+				last_update:Hosted::Time::Now_Seconds::Fn(),
 				peak_message_rate:0,
 				total_messages_received:0,
 				total_messages_sent:0,

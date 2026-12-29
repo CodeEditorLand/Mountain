@@ -33,7 +33,7 @@ pub fn Fn() {
 
 		// Already-set values win; this hydration is a fallback for the
 		// "user runs bare binary" path.
-		if Hosted::Environment::Read::Os(Key).is_some() {
+		if Hosted::Environment::Read::OS(Key).is_some() {
 			continue;
 		}
 

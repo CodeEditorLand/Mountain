@@ -24,7 +24,7 @@ pub fn Fn(localhost_url:&str, Route:&crate::Route::Record::Struct) {
 	);
 
 	crate::otel_event!(
-		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 		&[
 			(

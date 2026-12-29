@@ -53,7 +53,7 @@ pub async fn Fn(
 			);
 
 			otel_span!(
-				Common::Generated::TelemetrySchema::Event::ExtensionsUninstallNoopMissingID.Id(),
+				Common::Generated::TelemetrySchema::Event::ExtensionsUninstallNoopMissingID.ID(),
 
 				OTelStart
 			);
@@ -209,7 +209,7 @@ pub async fn Fn(
 	dev_log!("extensions", "extensions:uninstall succeeded: {}", Identifier);
 
 	otel_span!(
-		Common::Generated::TelemetrySchema::Event::ExtensionsUninstallOK.Id(),
+		Common::Generated::TelemetrySchema::Event::ExtensionsUninstallOK.ID(),
 
 		OTelStart,
 

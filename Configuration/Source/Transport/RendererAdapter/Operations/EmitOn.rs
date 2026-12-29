@@ -3,13 +3,16 @@
 //! ## Contract
 //!
 //! - `Fn(Handle, Channel, Payload) -> Result<(), String>`: routes through the
-//!   installed transport when one is present; otherwise, for the high-volume
-//!   renderer channels (`sky://decorations/changed`,
-//!   `sky://diagnostics/changed`) converts the payload once and offers it to
-//!   `IPC::SkyEmit::Coalesce::Submit` (bounded window coalescer, direct emit
-//!   when the coalescer declines or its queue is full), and emits through
-//!   `Handle` directly for every other channel exactly as the pre-seam Tauri
-//!   path did.
+//!   installed transport when one is present; otherwise, for the coalescable
+//!   renderer channels (decorations, diagnostics, configuration changes and
+//!   every `sky://statusbar/*` mutation) converts the payload once and offers
+//!   it to `IPC::SkyEmit::Coalesce::Submit` (bounded window coalescer, inline
+//!   emit through `Coalesce::EmitInline` when the coalescer declines or its
+//!   queue is full), and emits through `Handle` directly for every other
+//!   channel exactly as the pre-seam Tauri path did.
+//! - Status-bar channels target the `main` window through
+//!   `Coalesce::EmitInline` on both the coalescer flush and the inline
+//!   fallback; every other channel keeps the app-wide `emit` broadcast.
 //! - `Payload` is generic over `Serialize`. With no installed transport the
 //!   payload is serialized straight to the Tauri wire in one pass, without
 //!   building an intermediate `serde_json::Value`; a payload that already is a
@@ -47,8 +50,9 @@ impl<T:Serialize> IntoPayload for &T {
 }
 
 /// Single emit entry for every Mountain emitter site: routes through the
-/// installed transport when one is present, otherwise emits through `Handle`
-/// exactly as the pre-seam Tauri path did.
+/// installed transport when one is present, otherwise coalesces the coalescable
+/// renderer channels (targeting `main` for status-bar mutations) and emits
+/// every other channel through `Handle` exactly as the pre-seam Tauri path did.
 ///
 /// # Errors
 ///
@@ -64,12 +68,12 @@ pub fn Fn<R:tauri::Runtime, P:Serialize>(
 		Some(Transport) => Transport.Emit(Channel, Payload.IntoPayload()?),
 
 		None => {
-			// High-volume renderer notifications (decoration changes, SCM
-			// commands, diagnostics changes) are coalesced over a short
-			// bounded window so a git refresh becomes a handful of Tauri
-			// emits instead of thousands of webview script evals. Every other
-			// channel keeps the direct one-pass emit below with no added
-			// latency and no intermediate `Value`.
+			// High-volume renderer notifications (decoration changes,
+			// diagnostics changes, configuration changes and status-bar
+			// mutations) are coalesced over a short bounded window so a burst
+			// becomes a handful of Tauri emits instead of thousands of webview
+			// script evals. Every other channel keeps the direct one-pass emit
+			// below with no added latency and no intermediate `Value`.
 			if crate::IPC::SkyEmit::Coalesce::Coalescable(Channel) {
 				match crate::IPC::SkyEmit::Coalesce::Submit(
 					Handle,
@@ -79,11 +83,19 @@ pub fn Fn<R:tauri::Runtime, P:Serialize>(
 					Ok(()) => Ok(()),
 
 					Err((Channel, Payload)) => {
-						Handle
-							.emit(Channel.as_str(), Payload)
-							.map_err(|Error| Error.to_string())
+						crate::IPC::SkyEmit::Coalesce::EmitInline(
+							Handle,
+							&Channel,
+							Payload,
+						)
 					},
 				}
+			} else if let Some(Target) =
+				crate::IPC::SkyEmit::Coalesce::TargetOf(Channel)
+			{
+				Handle
+					.emit_to(Target, Channel, &Payload)
+					.map_err(|Error| Error.to_string())
 			} else {
 				Handle
 					.emit(Channel, &Payload)

@@ -1532,7 +1532,7 @@ pub fn Fn<R:Runtime>(
 				);
 
 				crate::otel_event!(
-					Common::Generated::TelemetrySchema::Event::TelemetryPublicLog.Id(),
+					Common::Generated::TelemetrySchema::Event::TelemetryPublicLog.ID(),
 
 					&[
 						(
@@ -4480,14 +4480,17 @@ pub fn Fn<R:Runtime>(
 				let ModifiedLines:Vec<String> =
 					Modified.Lines.iter().map(|Line| Normalize(Line)).collect();
 
+				let Clock = Hosted::Time::System_Clock::New();
+
 				let Deadline = match MaxComputationTimeMs {
 					// Upstream treats 0 as an unbounded computation time.
 					0 => None,
 
 					Ms => {
 						Some(
-							std::time::Instant::now()
-								+ std::time::Duration::from_millis(Ms),
+							Clock.Uptime().saturating_add(
+								std::time::Duration::from_millis(Ms),
+							),
 						)
 					},
 				};
@@ -4497,6 +4500,7 @@ pub fn Fn<R:Runtime>(
 					&ModifiedLines,
 					4_000_000,
 					Deadline,
+					&Clock,
 				) {
 					Some(Pairs) => {
 						let Changes = DocumentDiffChanges(
@@ -4512,6 +4516,7 @@ pub fn Fn<R:Runtime>(
 								&Pairs,
 								4_000_000,
 								Deadline,
+								&Clock,
 							)
 						} else {
 							(Vec::new(), false)

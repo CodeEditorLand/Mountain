@@ -20,7 +20,7 @@ impl Struct {
 
 		cache.cached_messages.insert(
 			message_id.clone(),
-			CachedMessage { data, timestamp:M!(Since(SystemTime::now())), ttl },
+			CachedMessage { data, timestamp:Hosted::Time::Now_Seconds::Fn(), ttl },
 		);
 
 		cache.cache_size = cache.cached_messages.len();

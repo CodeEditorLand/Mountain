@@ -113,8 +113,10 @@ impl Search::Trait for MountainEnvironment {
 
 		let Offset = Options.offset.unwrap_or(0);
 
+		let Clock = Hosted::Time::System_Clock::New();
+
 		#[cfg(feature = "ReactorBestEffort")]
-		let SearchStarted = Instant::now();
+		let SearchStarted = Clock.Uptime();
 
 		// Bounded top-K: retain only the files that can land on the
 		// requested page after the ascending `resource` sort.
@@ -314,7 +316,8 @@ impl Search::Trait for MountainEnvironment {
 							let PatternForCallback = PatternForThread.clone();
 
 							let Deadline = TimeoutMs.map(|Ms| {
-								Instant::now() + Duration::from_millis(Ms)
+								Clock.Uptime()
+									.saturating_add(Duration::from_millis(Ms))
 							});
 
 							Box::new(move |EntryResult| {
@@ -331,7 +334,7 @@ impl Search::Trait for MountainEnvironment {
 								#[cfg(feature = "ReactorBestEffort")]
 								if Degradation::NoteDeadline(
 									Deadline,
-									Instant::now(),
+									Clock.Uptime(),
 									&TimedOut,
 								) {
 									return ignore::WalkState::Quit;
@@ -339,7 +342,7 @@ impl Search::Trait for MountainEnvironment {
 
 								#[cfg(not(feature = "ReactorBestEffort"))]
 								if Deadline.is_some_and(|Limit| {
-									Instant::now() >= Limit
+									Clock.Uptime() >= Limit
 								}) {
 									return ignore::WalkState::Quit;
 								}
@@ -491,7 +494,12 @@ impl Search::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
 			let ElapsedMillis =
-				u64::try_from(SearchStarted.elapsed().as_millis())
+				u64::try_from(
+					Clock
+						.Uptime()
+						.saturating_sub(SearchStarted)
+						.as_millis(),
+				)
 					.unwrap_or(u64::MAX);
 
 			if TimedOut.load(Ordering::Relaxed) {
@@ -1068,9 +1076,9 @@ pub mod Degradation {
 	/// Check the walker's deadline and mark the search timed out when it has
 	/// passed. Returns whether the walk must quit.
 	pub(super) fn NoteDeadline(
-		Deadline:Option<Instant>,
+		Deadline:Option<Duration>,
 
-		Now:Instant,
+		Now:Duration,
 
 		TimedOut:&AtomicBool,
 	) -> bool {
@@ -1109,7 +1117,7 @@ pub mod Degradation {
 mod Test {
 	use std::{
 		sync::atomic::{AtomicBool, Ordering},
-		time::{Duration, Instant},
+		time::Duration,
 	};
 
 	use super::Degradation;
@@ -1118,7 +1126,7 @@ mod Test {
 	/// has actually passed; the recorded timeout is an explicit partial gap.
 	#[test]
 	fn deadline_marks_timeout_and_timeout_is_recorded_as_partial() {
-		let Now = Instant::now();
+		let Now = Duration::ZERO;
 
 		let Flag = AtomicBool::new(false);
 

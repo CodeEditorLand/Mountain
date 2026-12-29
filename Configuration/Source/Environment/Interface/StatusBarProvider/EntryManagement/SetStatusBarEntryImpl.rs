@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::SetStatusBarEntryImpl: fn
 
-/// Inserts or updates a status bar entry and emits `StatusBarSetEntry`.
+/// Inserts or updates a status bar entry and emits `StatusBarSetEntry`
+/// through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted).
 ///
 /// # Errors
 ///
@@ -58,13 +59,14 @@ pub(crate) async fn Fn(
 		"tooltip": entry.Tooltip,
 	});
 
-	env.ApplicationHandle
-		.emit(SkyEvent::Enum::StatusBarSetEntry.AsStr(), payload)
-		.map_err(|error| {
-			Error_Common::Enum::UserInterfaceInteraction {
-				Reason:error.to_string(),
-			}
-		})?;
+	LogSkyEmit(
+		&env.ApplicationHandle,
+		SkyEvent::Enum::StatusBarSetEntry.AsStr(),
+		payload,
+	)
+	.map_err(|error| Error_Common::Enum::UserInterfaceInteraction {
+		Reason:error,
+	})?;
 
 	SendStaticEntries::Fn(env, vec![StatusBarItem]).await;
 
@@ -81,11 +83,10 @@ use Common::{
 	StatusBar::DTO::Struct,
 };
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	SendStaticEntries,
 	StaticEntryDTOOf,
 };
-use crate::dev_log;
+use crate::{IPC::SkyEmit::LogSkyEmit, dev_log};

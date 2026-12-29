@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: captures `SystemTime::now` since `UNIX_EPOCH`, formats the UTC
+//! - `Fn()`: captures `Hosted::Time` wall-clock milliseconds, formats the UTC
 //!   time as `T{HH}:{MM}:{SS}Z` and stores it in `Const`; a clock before the
 //!   epoch stores `"unknown"`.
 //! - `MUST NOT` overwrite an existing value: the `OnceCell::set` result is
@@ -16,22 +16,21 @@
 /// Records the current UTC wall clock as the DNS bind instant once.
 pub fn Fn() {
 	let _ = Const.set(
-		SystemTime::now()
-			.duration_since(UNIX_EPOCH)
-			.map(|d| {
-				let secs = d.as_secs();
+		Hosted::Time::Unix_Millis::Checked(
+			Hosted::Time::System_Clock::System_Time_Now(),
+		)
+		.map(|Millis| {
+			let secs = Millis / 1000;
 
-				format!(
-					"T{:02}:{:02}:{:02}Z",
-					((secs % 86400) / 3600),
-					((secs % 3600) / 60),
-					(secs % 60)
-				)
-			})
-			.unwrap_or_else(|_| "unknown".to_string()),
+			format!(
+				"T{:02}:{:02}:{:02}Z",
+				((secs % 86400) / 3600),
+				((secs % 3600) / 60),
+				(secs % 60)
+			)
+		})
+		.unwrap_or_else(|| "unknown".to_string()),
 	);
 }
-
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::Const::Const;

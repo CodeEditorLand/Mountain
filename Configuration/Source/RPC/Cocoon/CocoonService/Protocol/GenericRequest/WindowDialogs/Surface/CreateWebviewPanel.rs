@@ -68,13 +68,7 @@ pub fn Fn(
 			Some(Value::Number(Number)) => Value::Number(Number.clone()),
 
 			_ => {
-				let Minted = M!(
-					std::time::SystemTime::now()
-						|> Since(std::time::UNIX_EPOCH)
-						|> Ok
-						|> Map(|D| D.as_millis() as u64)
-						|> Default
-				);
+				let Minted = Hosted::Time::Now_Millis::Fn();
 
 				Value::Number(Minted.into())
 			},

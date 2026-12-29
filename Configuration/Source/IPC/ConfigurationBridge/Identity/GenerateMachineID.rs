@@ -98,10 +98,7 @@ impl Struct {
 			"fallback-{}-{}",
 			M!(M!(hostname::get() |> Context("Failed to get hostname"))?
 				|> Lossy),
-			M!(std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis())
-			|> Default)
+			Hosted::Time::Now_Millis::Fn()
 		))
 	}
 }

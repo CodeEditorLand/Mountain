@@ -129,10 +129,7 @@ pub fn Fn<R:Runtime>(
 					.and_then(Value::as_str)
 					.map(str::to_string);
 
-				let Stamp = std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|D| D.as_nanos())
-					.unwrap_or(0);
+				let Stamp = Hosted::Time::Now_Nanos::Fn();
 
 				let URIValue = json!({
 					"path": format!("/Untitled-{}", Stamp),

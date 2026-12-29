@@ -280,7 +280,7 @@ pub(crate) async fn Prepare_Install(
 								);
 
 								otel_span!(
-										Common::Generated::TelemetrySchema::Event::ExtensionsInstallNoopMissingArgument.Id(),
+										Common::Generated::TelemetrySchema::Event::ExtensionsInstallNoopMissingArgument.ID(),
 
 										OTelStart
 									);
@@ -294,7 +294,7 @@ pub(crate) async fn Prepare_Install(
 								);
 
 								otel_span!(
-										Common::Generated::TelemetrySchema::Event::ExtensionsInstallNoopNotVSIX.Id(),
+										Common::Generated::TelemetrySchema::Event::ExtensionsInstallNoopNotVSIX.ID(),
 
 										OTelStart
 									);
@@ -643,7 +643,7 @@ pub(crate) async fn Commit_Install(
 	);
 
 	otel_span!(
-		Common::Generated::TelemetrySchema::Event::ExtensionsInstallOK.Id(),
+		Common::Generated::TelemetrySchema::Event::ExtensionsInstallOK.ID(),
 
 		OTelStart,
 

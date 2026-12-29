@@ -4,10 +4,11 @@
 //!
 //! - `Submit(Handle, Channel, Payload) -> Result<(), (String, Value)>`: when
 //!   `Channel`/`Payload` is a coalescable renderer notification (decoration
-//!   changes, diagnostics changes, configuration changes) the event is queued
-//!   on a bounded worker and `Ok(())` means it will be emitted within `Window`;
-//!   any other channel or payload shape returns the event unchanged as `Err` so
-//!   the caller emits it inline with no added latency.
+//!   changes, diagnostics changes, configuration changes and the seven
+//!   `sky://statusbar/*` mutations) the event is queued on a bounded worker
+//!   and `Ok(())` means it will be emitted within `Window`; any other channel
+//!   returns the event unchanged as `Err` so the caller emits it inline with
+//!   no added latency.
 //! - `MUST` preserve emission order: a flush emits buffered entries in arrival
 //!   order, and two events merge only when the second arrives with the same
 //!   merge key as the immediately preceding buffered entry.
@@ -15,6 +16,15 @@
 //!   resource lists concatenate and a `null` list supersedes them all, and
 //!   diagnostics merge per-URI marker snapshots with the later snapshot
 //!   winning; configuration changes union their `keys` in first-seen order.
+//! - Status-bar mutations merge per item id: entry and message payloads merge
+//!   field by field with the later payload winning each field it carries, a
+//!   dispose payload collapses to the later payload, and the transient message
+//!   channels key by message id with Sky's default `status.extensionMessage`
+//!   when the payload names none. Status-bar events never merge across
+//!   channels, so one id's update/dispose sequence keeps its arrival order.
+//! - Every status-bar mutation targets the `main` window through
+//!   `EmitInline` on both the buffered flush and the inline fallback; every
+//!   other channel keeps the app-wide broadcast.
 //! - `MUST` bound memory and latency: at most `Capacity` pending envelopes (a
 //!   full queue returns `Err` and the caller emits inline), at most `MaxItems`
 //!   envelopes and `MaxBytes` estimated payload bytes per flush pass, and a
@@ -81,6 +91,46 @@ pub const DiagnosticsChannel:&str = SkyEvent::Wire::DiagnosticsChanged;
 /// Renderer channel for configuration changes.
 pub const ConfigurationChannel:&str = SkyEvent::Wire::ConfigurationChanged;
 
+/// Window that receives every status-bar mutation.
+pub const MainWindow:&str = "main";
+
+/// Renderer channel for status-bar item creation.
+pub const StatusBarCreateChannel:&str = SkyEvent::Wire::StatusBarCreate;
+
+/// Renderer channel for a full status-bar entry upsert.
+pub const StatusBarSetEntryChannel:&str = SkyEvent::Wire::StatusBarSetEntry;
+
+/// Renderer channel for a status-bar text update.
+pub const StatusBarUpdateChannel:&str = SkyEvent::Wire::StatusBarUpdate;
+
+/// Renderer channel for retiring a status-bar item.
+pub const StatusBarDisposeChannel:&str = SkyEvent::Wire::StatusBarDispose;
+
+/// Renderer channel for retiring a status-bar entry.
+pub const StatusBarDisposeEntryChannel:&str = SkyEvent::Wire::StatusBarDisposeEntry;
+
+/// Renderer channel for a transient status-bar message.
+pub const StatusBarSetMessageChannel:&str = SkyEvent::Wire::StatusBarSetMessage;
+
+/// Renderer channel for retiring a transient status-bar message.
+pub const StatusBarDisposeMessageChannel:&str =
+	SkyEvent::Wire::StatusBarDisposeMessage;
+
+/// Every status-bar mutation channel in `SkyEvent` order.
+pub const StatusBarChannels:&[&str] = &[
+	StatusBarCreateChannel,
+	StatusBarDisposeChannel,
+	StatusBarDisposeEntryChannel,
+	StatusBarDisposeMessageChannel,
+	StatusBarSetEntryChannel,
+	StatusBarSetMessageChannel,
+	StatusBarUpdateChannel,
+];
+
+/// Sky's default transient-message id, used when a message payload carries no
+/// id (matches `InstallStatusbar.ts` `MessageID`).
+pub const DefaultMessageID:&str = "status.extensionMessage";
+
 type Emit = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 struct Envelope {
@@ -112,6 +162,42 @@ pub fn Coalescable(Channel:&str) -> bool {
 	Common::Generated::TransportPolicy::ResolveCoalescing(Channel).is_some()
 }
 
+/// Window a channel is delivered to, or `None` for the app-wide broadcast.
+pub fn TargetOf(Channel:&str) -> Option<&'static str> {
+	if StatusBarChannels.contains(&Channel) {
+		Some(MainWindow)
+	} else {
+		None
+	}
+}
+
+/// Emit one event immediately, targeting the channel's window when it has one.
+///
+/// The coalescer flush and the inline fallback both use this entry, so a
+/// status-bar mutation targets `main` whether it was buffered or emitted
+/// inline; every other channel keeps the app-wide broadcast.
+///
+/// # Errors
+///
+/// Returns the Tauri emit error text.
+pub fn EmitInline<R:Runtime>(
+	Handle:&AppHandle<R>,
+
+	Channel:&str,
+
+	Payload:Value,
+) -> Result<(), String> {
+	match TargetOf(Channel) {
+		Some(Target) => Handle
+			.emit_to(Target, Channel, Payload)
+			.map_err(|Error| Error.to_string()),
+
+		None => {
+			Handle.emit(Channel, Payload).map_err(|Error| Error.to_string())
+		},
+	}
+}
+
 /// Queue one coalescable renderer event. `Err((Channel, Payload))` means the
 /// caller must emit the event inline (channel not coalescable, payload shape
 /// not understood, or the bounded queue is full/closed).
@@ -131,7 +217,7 @@ pub fn Submit<R:Runtime>(
 	let Handle_ = Handle.clone();
 
 	let Emit:Emit = Arc::new(move |Channel:&str, Payload:Value| {
-		let _ = Handle_.emit(Channel, Payload);
+		let _ = EmitInline(&Handle_, Channel, Payload);
 	});
 
 	let Envelope =
@@ -269,6 +355,18 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 
 		ConfigurationChannel => Some(String::from("configuration")),
 
+		StatusBarCreateChannel
+		| StatusBarSetEntryChannel
+		| StatusBarUpdateChannel
+		| StatusBarDisposeChannel
+		| StatusBarDisposeEntryChannel => {
+			Some(format!("statusbar:{}", StatusBarID(Payload)))
+		},
+
+		StatusBarSetMessageChannel | StatusBarDisposeMessageChannel => {
+			Some(format!("statusbar:message:{}", MessageID(Payload)))
+		},
+
 		_ => None,
 	}
 }
@@ -284,6 +382,39 @@ fn FieldKey(Value:Option<&Value>) -> String {
 	}
 }
 
+/// Status-bar item identity: `id` then `itemId`.
+fn StatusBarID(Payload:&Value) -> String {
+	FieldKey(
+		Payload
+			.get("id")
+			.filter(|Each| !Each.is_null())
+			.or_else(|| {
+				Payload.get("itemId").filter(|Each| !Each.is_null())
+			}),
+	)
+}
+
+/// Transient-message identity: `id`, `itemId`, `messageID`, then Sky's default.
+fn MessageID(Payload:&Value) -> String {
+	let ID = Payload
+		.get("id")
+		.filter(|Each| !Each.is_null())
+		.or_else(|| {
+			Payload.get("itemId").filter(|Each| !Each.is_null())
+		})
+		.or_else(|| {
+			Payload.get("messageID").filter(|Each| !Each.is_null())
+		});
+
+	match ID {
+		Some(Value::String(Text)) => Text.clone(),
+
+		Some(Other) => Other.to_string(),
+
+		None => String::from(DefaultMessageID),
+	}
+}
+
 /// Merge `Next` into `Previous` for one channel; `None` keeps both separate.
 fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 	match Channel {
@@ -292,6 +423,17 @@ fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 		DiagnosticsChannel => MergeDiagnostics(Previous, Next),
 
 		ConfigurationChannel => MergeConfiguration(Previous, Next),
+
+		StatusBarCreateChannel
+		| StatusBarSetEntryChannel
+		| StatusBarUpdateChannel
+		| StatusBarSetMessageChannel => MergeStatusBarFields(Previous, Next),
+
+		StatusBarDisposeChannel
+		| StatusBarDisposeEntryChannel
+		| StatusBarDisposeMessageChannel => {
+			MergeStatusBarDispose(Previous, Next)
+		},
 
 		_ => None,
 	}
@@ -363,6 +505,32 @@ fn MergeConfiguration(Previous:&Value, Next:&Value) -> Option<Value> {
 	Merged.insert(String::from("keys"), Keys);
 
 	Some(Value::Object(Merged))
+}
+
+/// Status-bar entry and message payloads merge field by field: the later
+/// payload wins every field it carries and earlier fields it omits stay.
+fn MergeStatusBarFields(Previous:&Value, Next:&Value) -> Option<Value> {
+	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
+		return None;
+	};
+
+	let mut Merged = First.clone();
+
+	for (Key, Value) in Second {
+		Merged.insert(Key.clone(), Value.clone());
+	}
+
+	Some(Value::Object(Merged))
+}
+
+/// Dispose payloads collapse to the later payload: a dispose carries no
+/// incremental state to preserve.
+fn MergeStatusBarDispose(Previous:&Value, Next:&Value) -> Option<Value> {
+	let (Value::Object(_), Value::Object(_)) = (Previous, Next) else {
+		return None;
+	};
+
+	Some(Next.clone())
 }
 
 /// Union two arrays of scalars/URIs, preserving first-seen order.
@@ -559,5 +727,202 @@ mod Tests {
 		);
 
 		assert!(MergeConfiguration(&First, &json!({ "value": 1 })).is_none());
+	}
+
+	/// Build a pending envelope for the fold tests.
+	fn EnvelopeOf(Channel:&str, Payload:Value) -> Envelope {
+		let Bytes = Estimate(&Payload);
+
+		let Emit:Emit = Arc::new(|_: &str, _: Value| {});
+
+		Envelope {
+			Emit,
+
+			Channel:Channel.to_string(),
+
+			Payload,
+
+			Bytes,
+		}
+	}
+
+	#[test]
+	fn StatusBarMergeKeyReadsIDOrItemID() {
+		let ByID = json!({ "id": "ext.status", "text": "one" });
+
+		let ByItemID = json!({ "itemId": "ext.status", "text": "one" });
+
+		assert_eq!(
+			MergeKey(StatusBarUpdateChannel, &ByID).as_deref(),
+			Some("statusbar:ext.status")
+		);
+
+		assert_eq!(
+			MergeKey(StatusBarUpdateChannel, &ByItemID).as_deref(),
+			Some("statusbar:ext.status")
+		);
+
+		assert_eq!(
+			MergeKey(StatusBarDisposeChannel, &json!({ "id": "ext.status" }))
+				.as_deref(),
+			Some("statusbar:ext.status")
+		);
+	}
+
+	#[test]
+	fn SetMessageKeysByDefaultIDWhenAbsent() {
+		assert_eq!(
+			MergeKey(StatusBarSetMessageChannel, &json!({ "text": "Saved" }))
+				.as_deref(),
+			Some("statusbar:message:status.extensionMessage")
+		);
+
+		assert_eq!(
+			MergeKey(
+				StatusBarSetMessageChannel,
+				&json!({ "id": "ext.status", "text": "Saved" })
+			)
+			.as_deref(),
+			Some("statusbar:message:ext.status")
+		);
+
+		assert_eq!(
+			MergeKey(StatusBarDisposeMessageChannel, &json!({})).as_deref(),
+			Some("statusbar:message:status.extensionMessage")
+		);
+	}
+
+	#[test]
+	fn StatusBarEntryFieldsMergeLaterWins() {
+		let First = json!({
+			"id": "ext.status",
+			"priority": 1,
+			"text": "one",
+			"tooltip": "tip",
+		});
+
+		let Second = json!({
+			"id": "ext.status",
+			"priority": 2,
+			"text": "two",
+		});
+
+		assert_eq!(
+			Merge(StatusBarUpdateChannel, &First, &Second),
+			Some(json!({
+				"id": "ext.status",
+				"priority": 2,
+				"text": "two",
+				"tooltip": "tip",
+			}))
+		);
+	}
+
+	#[test]
+	fn StatusBarDisposePayloadsCollapseToLater() {
+		let First = json!({ "extra": 1, "id": "ext.status" });
+
+		let Second = json!({ "id": "ext.status" });
+
+		assert_eq!(
+			Merge(StatusBarDisposeChannel, &First, &Second),
+			Some(json!({ "id": "ext.status" }))
+		);
+	}
+
+	#[test]
+	fn StatusBarMessageMergesFieldByField() {
+		let First = json!({ "text": "Saved" });
+
+		let Second = json!({ "hideAfter": 100, "text": "Saved again" });
+
+		assert_eq!(
+			MergeKey(StatusBarSetMessageChannel, &First),
+			MergeKey(StatusBarSetMessageChannel, &Second)
+		);
+
+		assert_eq!(
+			Merge(StatusBarSetMessageChannel, &First, &Second),
+			Some(json!({ "hideAfter": 100, "text": "Saved again" }))
+		);
+	}
+
+	#[test]
+	fn StatusBarChannelsCoalesceAndTargetMain() {
+		for &Channel in StatusBarChannels {
+			assert_eq!(TargetOf(Channel), Some(MainWindow));
+
+			assert!(Coalescable(Channel));
+		}
+
+		assert_eq!(TargetOf("sky://terminal/data"), None);
+
+		assert!(!Coalescable("sky://terminal/data"));
+	}
+
+	#[test]
+	fn StatusBarChannelsNeverDeclineByShape() {
+		for &Channel in StatusBarChannels {
+			for Payload in [
+				json!({}),
+				json!({ "id": "ext.status" }),
+				json!({ "text": "Saved" }),
+				Value::Null,
+			] {
+				assert!(MergeKey(Channel, &Payload).is_some());
+			}
+		}
+	}
+
+	#[test]
+	fn FoldPreservesOrderForOneIDAcrossChannels() {
+		let mut Buffer:Vec<Pending> = Vec::new();
+
+		Fold(
+			&mut Buffer,
+			EnvelopeOf(
+				StatusBarUpdateChannel,
+				json!({ "id": "ext.status", "text": "one" }),
+			),
+		);
+
+		Fold(
+			&mut Buffer,
+			EnvelopeOf(
+				StatusBarUpdateChannel,
+				json!({ "id": "ext.status", "text": "two" }),
+			),
+		);
+
+		Fold(
+			&mut Buffer,
+			EnvelopeOf(
+				StatusBarUpdateChannel,
+				json!({ "id": "ext.other", "text": "x" }),
+			),
+		);
+
+		Fold(
+			&mut Buffer,
+			EnvelopeOf(
+				StatusBarDisposeChannel,
+				json!({ "id": "ext.status" }),
+			),
+		);
+
+		assert_eq!(Buffer.len(), 3);
+
+		assert_eq!(Buffer[0].Channel, StatusBarUpdateChannel);
+
+		assert_eq!(
+			Buffer[0].Payload,
+			json!({ "id": "ext.status", "text": "two" })
+		);
+
+		assert_eq!(Buffer[1].Payload["id"], json!("ext.other"));
+
+		assert_eq!(Buffer[2].Channel, StatusBarDisposeChannel);
+
+		assert_eq!(Buffer[2].Payload, json!({ "id": "ext.status" }));
 	}
 }

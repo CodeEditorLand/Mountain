@@ -7,7 +7,7 @@
 //!   lowercased, matching VS Code's `uriToFsPath` (`uri.ts:649-667`); otherwise
 //!   `None`.
 //! - Delegates the drive lowercasing and `/` -> `\` separator conversion to
-//!   `Hosted::URL::Fs_Path::Fn("file", "", Text)` so one owner implements the
+//!   `Hosted::URL::FS_Path::Fn("file", "", Text)` so one owner implements the
 //!   VS Code drive/case/separator rules.
 
 /// Converts a Windows URI drive-form path to its native spelling.
@@ -15,7 +15,7 @@ pub(crate) fn Fn(Text:&str) -> Option<String> {
 	#[cfg(windows)]
 	{
 		if Hosted::Path::Drive_End::Fn(Text).is_some() {
-			return Some(Hosted::URL::Fs_Path::Fn("file", "", Text));
+			return Some(Hosted::URL::FS_Path::Fn("file", "", Text));
 		}
 	}
 

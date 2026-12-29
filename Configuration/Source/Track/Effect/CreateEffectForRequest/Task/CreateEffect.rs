@@ -159,10 +159,7 @@ pub fn Fn<R:Runtime>(
 						Insert(
 							ID.clone(),
 							json!({
-								"completedAt": std::time::SystemTime::now()
-									.duration_since(std::time::UNIX_EPOCH)
-									.map(|Duration| Duration.as_millis() as u64)
-									.unwrap_or(0),
+								"completedAt": Hosted::Time::Now_Millis::Fn(),
 								"id": ID,
 								"result": Result,
 							}),

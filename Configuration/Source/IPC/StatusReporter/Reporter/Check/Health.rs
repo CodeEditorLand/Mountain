@@ -38,13 +38,9 @@ pub mod Now {
 	/// Returns Unix time in milliseconds, or `0` when the clock is before the
 	/// Unix epoch.
 	pub(crate) fn Fn() -> u64 {
-		M!(SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis() as u64)
-			|> Default)
+		Hosted::Time::Now_Millis::Fn()
 	}
 
-	use std::time::SystemTime;
 }
 
 /// Recomputes the health snapshot and emits an alert below the threshold.

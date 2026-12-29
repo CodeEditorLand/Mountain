@@ -1,6 +1,7 @@
 //! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::DisposeStatusBarEntryImpl: fn
 
-/// Removes a status bar entry and emits `StatusBarDisposeEntry`.
+/// Removes a status bar entry and emits `StatusBarDisposeEntry` through
+/// `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted).
 ///
 /// # Errors
 ///
@@ -47,16 +48,14 @@ pub(crate) async fn Fn(
 		ExistingOwner.as_deref(),
 	);
 
-	env.ApplicationHandle
-		.emit(
-			SkyEvent::Enum::StatusBarDisposeEntry.AsStr(),
-			json!({ "id": entry_identifier }),
-		)
-		.map_err(|error| {
-			Error_Common::Enum::UserInterfaceInteraction {
-				Reason:error.to_string(),
-			}
-		})
+	LogSkyEmit(
+		&env.ApplicationHandle,
+		SkyEvent::Enum::StatusBarDisposeEntry.AsStr(),
+		json!({ "id": entry_identifier }),
+	)
+	.map_err(|error| Error_Common::Enum::UserInterfaceInteraction {
+		Reason:error,
+	})
 }
 
 use std::sync::Arc;
@@ -69,10 +68,9 @@ use Common::{
 	StatusBar::DTO::Struct,
 };
 use serde_json::{Value, json};
-use tauri::Emitter;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-use crate::dev_log;
+use crate::{IPC::SkyEmit::LogSkyEmit, dev_log};

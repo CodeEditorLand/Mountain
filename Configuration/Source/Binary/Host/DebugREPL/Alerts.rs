@@ -130,8 +130,10 @@ pub fn Finish(ID:u64, Outcome:Result<Value, String>) {
 pub fn Wait(ID:u64, Millis:u64) -> Option<Record> {
 	let (Lock, Signal) = Store();
 
+	let Clock = Hosted::Time::System_Clock::New();
+
 	let Deadline =
-		std::time::Instant::now() + std::time::Duration::from_millis(Millis);
+		Clock.Uptime().saturating_add(std::time::Duration::from_millis(Millis));
 
 	let mut Guard = M!(Locked(Lock));
 
@@ -146,14 +148,14 @@ pub fn Wait(ID:u64, Millis:u64) -> Option<Record> {
 			_ => {},
 		}
 
-		let Now = std::time::Instant::now();
+		let Now = Clock.Uptime();
 
 		if Now >= Deadline {
 			return Current;
 		}
 
 		let (Next, _) = Signal
-			.wait_timeout(Guard, Deadline - Now)
+			.wait_timeout(Guard, Deadline.saturating_sub(Now))
 			.unwrap_or_else(|Each| Each.into_inner());
 
 		Guard = Next;

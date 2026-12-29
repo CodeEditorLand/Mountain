@@ -41,7 +41,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		.filter(|doc| matches!(doc.sync_state, SyncState::Offline))
 		.count() as u32;
 
-	sync.last_sync_time = M!(Since(SystemTime::now()));
+	sync.last_sync_time = Hosted::Time::Now_Seconds::Fn();
 }
 
 /// Reactor mode: sends the typed `UpdateSyncStatus` command to the

@@ -11,10 +11,11 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		},
 	};
 
-	let Deadline =
-		tokio::time::Instant::now() + Duration::from_secs(Cap_Seconds);
+	let Clock = Hosted::Time::System_Clock::New();
 
-	while tokio::time::Instant::now() < Deadline {
+	let Deadline = Clock.Uptime().saturating_add(Duration::from_secs(Cap_Seconds));
+
+	while Clock.Uptime() < Deadline {
 		match GetCocoonPID() {
 			Some(PID) if PID == Started => {
 				tokio::time::sleep(Duration::from_millis(Poll_Millis)).await;

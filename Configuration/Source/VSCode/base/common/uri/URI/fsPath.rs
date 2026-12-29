@@ -15,7 +15,7 @@
 //!   letter case when `KeepDriveLetterCasing` is true (`uriToFsPath(uri,
 //!   true)`, used by `URI.joinPath`), otherwise matches `Fn`.
 //! - Delegates the single Windows drive/case/separator implementation to
-//!   `Hosted::URL::Fs_Path::{Fn, Fn_With}`.
+//!   `Hosted::URL::FS_Path::{Fn, Fn_With}`.
 //! - `Surface::Const`: `VSCode/base/common/uri/URI/fsPath` (upstream
 //!   counterpart: `vs/base/common/uri.ts` `URI#fsPath`, `uriToFsPath`).
 //!
@@ -35,7 +35,7 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 
 	let Path = M!(Texted(Components, "path", ""));
 
-	Hosted::URL::Fs_Path::Fn_With(
+	Hosted::URL::FS_Path::Fn_With(
 		&Scheme,
 		&Authority,
 		&Path,

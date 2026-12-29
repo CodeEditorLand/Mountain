@@ -68,10 +68,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!("cocoon", "warn: [CocoonService] create_webview_panel trait failed: {}", Error);
 
-			let Fallback = SystemTime::now()
-				.duration_since(UNIX_EPOCH)
-				.map(|D| D.as_millis() as u32)
-				.unwrap_or(0);
+			let Fallback = Hosted::Time::Now_Millis::Fn() as u32;
 
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&Service.Environment.ApplicationHandle,
@@ -101,8 +98,6 @@ pub async fn Fn(
 		}),
 	}))
 }
-
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 use tonic::{Response, Status};

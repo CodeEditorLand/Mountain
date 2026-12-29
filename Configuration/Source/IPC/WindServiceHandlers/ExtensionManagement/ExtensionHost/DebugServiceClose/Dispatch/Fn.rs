@@ -95,14 +95,15 @@ pub async fn Fn(
 
 	let InitialExit = Last_Exit();
 
-	let Deadline = tokio::time::Instant::now()
-		+ Duration::from_millis(
-			super::super::Contract::ExitBudgetMilliseconds::Const,
-		);
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Deadline = Clock.Uptime().saturating_add(Duration::from_millis(
+		super::super::Contract::ExitBudgetMilliseconds::Const,
+	));
 
 	let mut ExitObserved = false;
 
-	while tokio::time::Instant::now() < Deadline {
+	while Clock.Uptime() < Deadline {
 		// swallow-policy: justified: PollCocoonExit updates the exit state; the PID/exit probes below are authoritative
 		let _ = PollCocoonExit().await;
 

@@ -34,14 +34,14 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Connection = ConnectionStatus {
-		connection_duration:M!(SystemTime::now()
-			.duration_since(Reporter.start_time)
-			|> Map(|Each| Each.as_secs())
+		connection_duration:M!(Hosted::Time::Now_Millis::Fn()
+			.checked_sub(Reporter.start_time)
+			|> Map(|Each| Each / 1000)
 			|> Default),
 
 		is_connected:Server.GetConnectionStatus()?,
 
-		last_heartbeat:M!(Since(SystemTime::now())),
+		last_heartbeat:Hosted::Time::Now_Seconds::Fn(),
 	};
 
 	let Queue = Server.GetQueueSize()?;
@@ -58,7 +58,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			message_count:10,
 
-			last_message_time:M!(Since(SystemTime::now())),
+			last_message_time:Hosted::Time::Now_Seconds::Fn(),
 
 			average_processing_time_ms:5.0,
 		},
@@ -67,7 +67,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 			message_count:5,
 
-			last_message_time:M!(Since(SystemTime::now())) - 10,
+			last_message_time:Hosted::Time::Now_Seconds::Fn() - 10,
 
 			average_processing_time_ms:15.0,
 		},
@@ -75,9 +75,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 	let Errors = Reporter.error_count.load(Ordering::Acquire);
 
-	let Uptime = M!(SystemTime::now()
-		.duration_since(Reporter.start_time)
-		|> Map(|Each| Each.as_secs())
+	let Uptime = M!(Hosted::Time::Now_Millis::Fn()
+		.checked_sub(Reporter.start_time)
+		|> Map(|Each| Each / 1000)
 		|> Default);
 
 	let Report = IPCStatusReport {
@@ -91,10 +91,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 		recent_messages:Messages,
 
-		timestamp:M!(SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis() as u64)
-			|> Default),
+		timestamp:Hosted::Time::Now_Millis::Fn(),
 
 		uptime_seconds:Uptime,
 	};

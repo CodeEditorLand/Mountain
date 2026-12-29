@@ -17,7 +17,7 @@ impl Struct {
 
 			file_path,
 
-			last_modified:M!(Since(SystemTime::now())),
+			last_modified:Hosted::Time::Now_Seconds::Fn(),
 
 			sync_state:SyncState::Synced,
 

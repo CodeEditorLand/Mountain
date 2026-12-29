@@ -6,6 +6,11 @@
 //!   `Payload` on `Channel` through the renderer transport port
 //!   (`Transport::RendererAdapter::Operations::EmitOn::Fn`) and logs an ok/fail
 //!   line under the `sky-emit` tag.
+//! - Every `sky://statusbar/*` mutation (`create`, `set-entry`, `update`,
+//!   `dispose`, `dispose-entry`, `set-message`, `dispose-message`) `MUST`
+//!   route through `LogSkyEmit`: `EmitOn` and `Coalesce` own the main-window
+//!   targeting for those channels and this wrapper owns their delivered/failed
+//!   accounting, so no status-bar site emits directly through the Tauri handle.
 //! - `MUST` return the transport error text unchanged.
 //! - `Payload` is any `Serialize` value. The port emits it directly through the
 //!   Tauri handle when no transport is installed (one serialization pass, no
@@ -24,6 +29,9 @@
 //! - With an installed renderer transport (`EmitOn` routes to it) the payload
 //!   is converted to a JSON `Value` once for the transport port; without one
 //!   the payload is serialised directly to the Tauri wire.
+//! - A coalescable status-bar emit returns `Ok` once the bounded coalescer
+//!   accepts it; delivery happens within the coalescer window and its result is
+//!   ignored there, so only a refused inline emit reports an error here.
 //! - `bytes=0` means "not measured" or a failed/empty measurement; the value
 //!   cannot distinguish them.
 //! - The measurement is a second serialisation of the payload when compiled and

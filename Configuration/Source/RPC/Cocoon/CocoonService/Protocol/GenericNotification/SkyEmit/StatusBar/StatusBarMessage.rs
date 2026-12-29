@@ -11,8 +11,9 @@
 //! ## Limits
 //!
 //! - Does not validate the text or the hide delay.
-//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
-//!   and is not reported to the caller.
+//! - Routes through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and
+//!   accounted); a failed emit is logged under `sky-emit` and is not reported
+//!   to the caller.
 
 /// Show a transient status-bar message through `sky://statusbar/set-message`.
 pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
@@ -24,26 +25,18 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		false => Text,
 	};
 
-	if let Err(Error) = Environment.ApplicationHandle.emit_to(
-		"main",
+	let _ = LogSkyEmit(
+		&Environment.ApplicationHandle,
 
 		"sky://statusbar/set-message",
 
 		json!({ "hideAfter": M!(Params |> Key("hideAfter") |> Numbered), "text": Text }),
-	) {
-		crate::dev_log!(
-			"sky-emit",
-
-			"[SkyEmit] fail target=main channel={} error={}",
-
-			"sky://statusbar/set-message",
-
-			Error
-		);
-	}
+	);
 }
 
 use serde_json::{Value, json};
-use tauri::Emitter;
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	IPC::SkyEmit::LogSkyEmit,
+};

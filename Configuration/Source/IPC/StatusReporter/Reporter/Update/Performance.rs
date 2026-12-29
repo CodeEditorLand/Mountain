@@ -51,10 +51,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<(), String> {
 
 	let Processor = Processor::Fn();
 
-	let Updated = M!(SystemTime::now()
-		.duration_since(SystemTime::UNIX_EPOCH)
-		|> Map(|Each| Each.as_millis() as u64)
-		|> Default);
+	let Updated = Hosted::Time::Now_Millis::Fn();
 
 	let mut Metrics =
 		M!(Take_Ok(Reporter.performance_metrics.lock(), Guard, Error, {
@@ -104,8 +101,6 @@ pub mod Utilization;
 pub mod Memory;
 
 pub mod Processor;
-
-use std::time::SystemTime;
 
 use crate::{
 	IPC::{

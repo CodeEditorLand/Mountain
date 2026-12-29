@@ -13,10 +13,7 @@ impl Struct {
 			health_monitor:Arc::new(Mutex::new(HealthMonitor {
 				health_score:100.0,
 				issues_detected:Vec::new(),
-				last_health_check:M!(SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					|> Map(|Each| Each.as_millis() as u64)
-					|> Default),
+				last_health_check:Hosted::Time::Now_Millis::Fn(),
 				recovery_attempts:0,
 			})),
 
@@ -27,10 +24,7 @@ impl Struct {
 				compression_ratio:1.0,
 				connection_pool_utilization:0.0,
 				cpu_usage_percent:0.0,
-				last_update:M!(SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					|> Map(|Each| Each.as_millis() as u64)
-					|> Default),
+				last_update:Hosted::Time::Now_Millis::Fn(),
 				memory_usage_mb:0.0,
 				messages_per_second:0.0,
 				peak_latency_ms:0.0,
@@ -40,14 +34,11 @@ impl Struct {
 
 			service_registry:Arc::new(RwLock::new(ServiceRegistry {
 				discovery_interval:30000,
-				last_discovery:M!(SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					|> Map(|Each| Each.as_millis() as u64)
-					|> Default),
+				last_discovery:Hosted::Time::Now_Millis::Fn(),
 				services:HashMap::new(),
 			})),
 
-			start_time:SystemTime::now(),
+			start_time:Hosted::Time::Now_Millis::Fn(),
 
 			status_history:Arc::new(Mutex::new(Vec::new())),
 		}

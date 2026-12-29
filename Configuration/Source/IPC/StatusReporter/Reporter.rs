@@ -57,8 +57,9 @@ pub struct Struct {
 	/// `Reporter::Generate::Report`.
 	pub(super) status_history:Arc<Mutex<Vec<IPCStatusReport>>>,
 
-	/// Process-relative instant every uptime is measured from.
-	pub(super) start_time:SystemTime,
+	/// Wall-clock milliseconds since the Unix epoch when the reporter started;
+	/// every uptime is measured from this `Hosted::Time` reading.
+	pub(super) start_time:u64,
 
 	/// Cumulative failed-operation counter. Atomic: every failure only
 	/// increments it, so a lock would serialise unrelated error paths.
@@ -80,7 +81,6 @@ pub struct Struct {
 use std::{
 	collections::{HashMap, HashSet},
 	sync::{Arc, Mutex, atomic::AtomicU32},
-	time::SystemTime,
 };
 
 use tokio::sync::RwLock;

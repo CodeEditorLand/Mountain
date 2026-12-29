@@ -105,10 +105,7 @@ pub(super) fn Metadata(
 	let IsMachineScoped = OptionFlag("isMachineScoped").unwrap_or(false)
 		|| Existing.map(|Each| Each.IsMachineScoped).unwrap_or(false);
 
-	let NowMilliseconds = std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Each| Each.as_millis() as u64)
-		.unwrap_or(0);
+	let NowMilliseconds = Hosted::Time::Now_Millis::Fn();
 
 	let mut Fields = Map::new();
 

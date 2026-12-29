@@ -12,10 +12,7 @@ impl Struct {
 		// Create a hash-based session ID
 		let session_data = format!(
 			"{}:{}:{}",
-			M!(SystemTime::now()
-			.duration_since(UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis())
-			|> Default),
+			Hosted::Time::Now_Millis::Fn(),
 			random_part,
 			std::process::id()
 		);
@@ -31,8 +28,6 @@ impl Struct {
 			"[ConfigurationBridge] Generated session ID: {}",
 			session_id
 		);
-
-		use std::time::{SystemTime, UNIX_EPOCH};
 
 		Ok(format!("session-{}", session_id))
 	}

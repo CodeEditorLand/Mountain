@@ -13,14 +13,14 @@ pub(crate) fn Fn() -> Option<String> {
 	let mut Candidates:Vec<PathBuf> = Vec::new();
 
 	for Variable in ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"] {
-		if let Some(Base) = Hosted::Environment::Read::Os(Variable) {
+		if let Some(Base) = Hosted::Environment::Read::OS(Variable) {
 			Candidates.push(PathBuf::from(&Base).join("Git/bin/bash.exe"));
 
 			Candidates.push(PathBuf::from(&Base).join("Git/usr/bin/bash.exe"));
 		}
 	}
 
-	if let Some(Base) = Hosted::Environment::Read::Os("LOCALAPPDATA") {
+	if let Some(Base) = Hosted::Environment::Read::OS("LOCALAPPDATA") {
 		let Base = PathBuf::from(Base);
 
 		Candidates.push(Base.join("Programs/Git/bin/bash.exe"));

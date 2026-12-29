@@ -25,10 +25,7 @@ pub async fn Fn(
 
 	Arguments:Vec<Value>,
 ) -> Result<Value, String> {
-	let NowMs = std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|D| D.as_millis() as u64)
-		.unwrap_or(0);
+	let NowMs = Hosted::Time::Now_Millis::Fn();
 
 	let RequestedIDs:Option<Vec<u64>> = match Arguments.first() {
 		Some(Value::Array(Items)) => {

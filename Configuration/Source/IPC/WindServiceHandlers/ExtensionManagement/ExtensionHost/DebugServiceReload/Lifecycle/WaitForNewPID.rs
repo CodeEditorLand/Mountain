@@ -6,8 +6,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 
 	BudgetMilliseconds:u64,
 ) -> Option<u32> {
+	let Clock = Hosted::Time::System_Clock::New();
+
 	let Deadline =
-		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
+		Clock.Uptime().saturating_add(Duration::from_millis(BudgetMilliseconds));
 
 	loop {
 		let _ = PollCocoonExit().await;
@@ -18,7 +20,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::Debu
 			}
 		}
 
-		if tokio::time::Instant::now() >= Deadline {
+		if Clock.Uptime() >= Deadline {
 			return None;
 		}
 

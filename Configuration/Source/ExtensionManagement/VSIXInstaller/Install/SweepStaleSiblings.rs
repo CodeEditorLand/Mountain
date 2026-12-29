@@ -52,7 +52,9 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 			continue;
 		};
 
-		let Ok(Age) = SystemTime::now().duration_since(Modified) else {
+		let Ok(Age) =
+			Hosted::Time::System_Clock::System_Time_Now().duration_since(Modified)
+		else {
 			continue;
 		};
 

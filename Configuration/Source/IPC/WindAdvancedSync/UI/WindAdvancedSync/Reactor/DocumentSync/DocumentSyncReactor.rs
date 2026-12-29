@@ -2,7 +2,6 @@
 
 use std::{
 	sync::Arc,
-	time::{SystemTime, UNIX_EPOCH},
 };
 
 use ::Reactor::{
@@ -78,10 +77,7 @@ impl Reactor for DocumentSyncReactor {
 
 					file_path,
 
-					last_modified:SystemTime::now()
-						.duration_since(UNIX_EPOCH)
-						.unwrap_or_default()
-						.as_secs(),
+					last_modified:Hosted::Time::Now_Seconds::Fn(),
 
 					sync_state:SyncState::Synced,
 
@@ -116,10 +112,7 @@ impl Reactor for DocumentSyncReactor {
 
 						Entry.version = Entry.version.saturating_add(1);
 
-						Entry.last_modified = SystemTime::now()
-							.duration_since(UNIX_EPOCH)
-							.unwrap_or_default()
-							.as_secs();
+						Entry.last_modified = Hosted::Time::Now_Seconds::Fn();
 
 						Entry.sync_state = SyncState::Synced;
 
@@ -177,10 +170,7 @@ impl Reactor for DocumentSyncReactor {
 						})
 						.count() as u32;
 
-				Next.last_sync_time = SystemTime::now()
-					.duration_since(UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_secs();
+				Next.last_sync_time = Hosted::Time::Now_Seconds::Fn();
 
 				self.Publish(Next);
 
@@ -212,11 +202,7 @@ impl Reactor for DocumentSyncReactor {
 					// The tick stamps milliseconds (unlike the seconds
 					// `UpdateSyncStatus` writes) and recomputes the whole
 					// status through `CalculateSyncStatus`.
-					Next.last_sync_time = SystemTime::now()
-						.duration_since(UNIX_EPOCH)
-						.unwrap_or_default()
-						.as_millis()
-						as u64;
+					Next.last_sync_time = Hosted::Time::Now_Millis::Fn();
 
 					Next.sync_status =
 						CalculateSyncStatus::Fn(&Next.synchronized_documents);

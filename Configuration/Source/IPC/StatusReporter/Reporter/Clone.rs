@@ -5,7 +5,7 @@
 //! - `Fn(&Struct) -> Struct`: returns a second handle whose `Arc`-backed fields
 //!   point at the same shared state and whose `start_time` is copied.
 //! - `MUST` preserve shared-state identity across the clone (mechanism:
-//!   `Arc::clone` for every shared field and a copy of `SystemTime`).
+//!   `Arc::clone` for every shared field and a copy of the start millis).
 //!
 //! ## Limits
 //!

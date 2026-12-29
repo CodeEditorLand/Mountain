@@ -14,8 +14,9 @@
 //!
 //! - Logs and ignores an unknown suffix instead of emitting a channel Sky has
 //!   no listener for (mechanism: `match` arm `Other`).
-//! - Ignores the result of `emit_to`; a failed emit is logged under `sky-emit`
-//!   and is not reported to the caller.
+//! - Routes through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and
+//!   accounted); a failed emit is logged under `sky-emit` and is not reported
+//!   to the caller.
 
 /// Emit `sky://statusbar/<suffix>` for `statusBar.update`/`statusBar.dispose`.
 pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
@@ -67,24 +68,12 @@ pub fn Fn(Method:&str, mut Params:Value, Environment:&MountainEnvironment) {
 
 	let EventName = format!("sky://statusbar/{}", ChannelSuffix);
 
-	M!(Environment.ApplicationHandle.emit_to("main", &EventName, &Params) |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
-		Hosted::Diagnostic::Code::MountainSkyEmitDeliveryFailed,
-
-		"[SkyEmit] fail target=main channel={} error={}",
-
-		&EventName,
-
-		Error;
-
-		"channel" => &EventName,
-
-		"error" => Error,
-
-		"target" => "main"
-	)));
+	let _ = LogSkyEmit(&Environment.ApplicationHandle, &EventName, Params);
 }
 
 use serde_json::Value;
-use tauri::Emitter;
 
-use crate::Environment::MountainEnvironment::MountainEnvironment;
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	IPC::SkyEmit::LogSkyEmit,
+};

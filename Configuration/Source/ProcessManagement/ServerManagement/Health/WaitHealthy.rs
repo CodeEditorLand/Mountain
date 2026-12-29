@@ -23,11 +23,13 @@
 /// Returns the last probe error or `health timeout after <n>s` when the server
 /// never answers.
 pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
-	let Deadline = Instant::now() + Timeout;
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Deadline = Clock.Uptime().saturating_add(Timeout);
 
 	let mut LastError = String::from("no response");
 
-	while Instant::now() < Deadline {
+	while Clock.Uptime() < Deadline {
 		match Hosted::Platform::Process::Supervisor::Probe_Http(
 			URL,
 			Duration::from_millis(1000),
@@ -55,6 +57,6 @@ pub async fn Fn(URL:&str, Timeout:Duration) -> Result<(), String> {
 	))
 }
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::HealthIntervalMilliseconds;

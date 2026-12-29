@@ -95,7 +95,9 @@ impl MountainService for Struct {
 
 		let RequestIdentifier = RequestData.request_identifier;
 
-		let ReceiveInstant = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+
+		let ReceiveInstant = Clock.Uptime();
 
 		dev_log!(
 			"grpc-verbose",
@@ -120,10 +122,7 @@ impl MountainService for Struct {
 				MethodName,
 				RequestIdentifier,
 				RequestData.parameter.len(),
-				std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|D| D.as_nanos())
-					.unwrap_or(0)
+				Hosted::Time::Now_Nanos::Fn()
 			);
 		}
 
@@ -253,7 +252,7 @@ impl MountainService for Struct {
 						"[LandFix:RPC] dispatched method={} id={} elapsed={}ms",
 						MethodName,
 						RequestIdentifier,
-						ReceiveInstant.elapsed().as_millis()
+						Clock.Uptime().saturating_sub(ReceiveInstant).as_millis()
 					);
 				}
 

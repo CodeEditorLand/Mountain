@@ -38,10 +38,7 @@ pub async fn mountain_get_comprehensive_status(
 				basic_status:BasicStatus,
 				health_status:Read::Health::Fn(&StatusReporter)?,
 				performance_metrics:PerformanceMetrics,
-				timestamp:M!(SystemTime::now()
-					.duration_since(SystemTime::UNIX_EPOCH)
-					|> Map(|Each| Each.as_millis() as u64)
-					|> Default),
+				timestamp:Hosted::Time::Now_Millis::Fn(),
 			})
 		},
 
@@ -50,8 +47,6 @@ pub async fn mountain_get_comprehensive_status(
 		},
 	}
 }
-
-use std::time::SystemTime;
 
 use tauri::Manager;
 

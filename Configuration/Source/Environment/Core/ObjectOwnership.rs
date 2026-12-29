@@ -48,8 +48,8 @@ pub static Objects:Registry = Registry::New();
 ///
 /// Returns the typed `Hosted::Object::Rejection::Rejection` (duplicate,
 /// invalid key or invalid owner) without mutating the family's payload map.
-pub fn Register(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
-	Objects.Register(Family, Id, Owner::New(Owner), ()).map(|_| ())
+pub fn Register(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
+	Objects.Register(Family, ID, Owner::New(Owner), ()).map(|_| ())
 }
 
 /// Registers or replaces an object of the same owner.
@@ -58,8 +58,8 @@ pub fn Register(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
 ///
 /// Returns `Rejection::Duplicate` when another owner owns the key and
 /// `Rejection::Invalid_Key`/`Rejection::Invalid_Owner` for malformed input.
-pub fn Upsert(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
-	Objects.Upsert(Family, Id, Owner::New(Owner), ()).map(|_| ())
+pub fn Upsert(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
+	Objects.Upsert(Family, ID, Owner::New(Owner), ()).map(|_| ())
 }
 
 /// Disposes a registered object when `Owner` is its owner.
@@ -68,8 +68,8 @@ pub fn Upsert(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
 ///
 /// Returns `Rejection::Unknown` for an unregistered key and
 /// `Rejection::Not_Owner` for another owner.
-pub fn Dispose(Family:&str, Id:&str, Owner:&str) -> Result<(), Rejection> {
-	Objects.Dispose(Family, Id, &Owner::New(Owner)).map(|_| ())
+pub fn Dispose(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
+	Objects.Dispose(Family, ID, &Owner::New(Owner)).map(|_| ())
 }
 
 /// Disposes every object owned by `Owner`; returns how many were removed.
@@ -86,13 +86,13 @@ pub fn Dispose_Owner(Owner:&str) -> usize {
 pub fn Attach_Dom(
 	Family:&str,
 
-	Id:&str,
+	ID:&str,
 
 	Owner:&str,
 
 	Handle:&str,
 ) -> Result<(), Rejection> {
-	Objects.Attach_Dom(Family, Id, &Owner::New(Owner), Handle)
+	Objects.Attach_Dom(Family, ID, &Owner::New(Owner), Handle)
 }
 
 /// Removes the DOM handle associated with a registered object.
@@ -103,16 +103,16 @@ pub fn Attach_Dom(
 pub fn Detach_Dom(
 	Family:&str,
 
-	Id:&str,
+	ID:&str,
 
 	Owner:&str,
 ) -> Result<Option<String>, Rejection> {
-	Objects.Detach_Dom(Family, Id, &Owner::New(Owner))
+	Objects.Detach_Dom(Family, ID, &Owner::New(Owner))
 }
 
 /// Returns the owner text of a registered object, if any.
-pub fn Owner_Of(Family:&str, Id:&str) -> Option<String> {
-	Objects.Owner_Of(Family, Id).map(|Owner| Owner.As_Str().to_string())
+pub fn Owner_Of(Family:&str, ID:&str) -> Option<String> {
+	Objects.Owner_Of(Family, ID).map(|Owner| Owner.As_Str().to_string())
 }
 
 /// Compares observed DOM handles with the registered associations.

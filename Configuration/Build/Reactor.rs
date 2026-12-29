@@ -33,7 +33,9 @@ pub(super) fn Fn(
 
 	Target:&Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Started = std::time::Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Started = Clock.Uptime();
 
 	let Manifest_Root = Manifest::Root(Target);
 
@@ -67,13 +69,13 @@ pub(super) fn Fn(
 		.clamp(1, 16)
 		.min(Stale.len().max(1));
 
-	let Transpile_Started = std::time::Instant::now();
+	let Transpile_Started = Clock.Uptime();
 
 	let Outputs = Lane::Fn(&Units, &Stale, Workers)?;
 
-	let Transpile_Elapsed = Transpile_Started.elapsed();
+	let Transpile_Elapsed = Clock.Uptime().saturating_sub(Transpile_Started);
 
-	let Write_Started = std::time::Instant::now();
+	let Write_Started = Clock.Uptime();
 
 	let mut Next:BTreeMap<String, Manifest::Entry> = BTreeMap::new();
 
@@ -139,7 +141,7 @@ pub(super) fn Fn(
 
 	Manifest::Write(&Manifest_Root, &Next)?;
 
-	let Write_Elapsed = Write_Started.elapsed();
+	let Write_Elapsed = Clock.Uptime().saturating_sub(Write_Started);
 
 	if Hosted::Environment::Read::String("LAND_BUILD_TRACE").as_deref()
 		== Some("1")
@@ -154,7 +156,7 @@ pub(super) fn Fn(
 			Workers,
 			Transpile_Elapsed.as_millis(),
 			Write_Elapsed.as_millis(),
-			Started.elapsed().as_millis(),
+			Clock.Uptime().saturating_sub(Started).as_millis(),
 		);
 	}
 

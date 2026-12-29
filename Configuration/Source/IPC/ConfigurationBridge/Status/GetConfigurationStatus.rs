@@ -24,10 +24,7 @@ impl Struct {
 
 			is_valid,
 
-			last_sync:M!(std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				|> Map(|Each| Each.as_millis() as u64)
-				|> Default),
+			last_sync:Hosted::Time::Now_Millis::Fn(),
 		})
 	}
 }

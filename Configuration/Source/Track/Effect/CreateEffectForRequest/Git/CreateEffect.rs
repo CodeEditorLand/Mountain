@@ -100,7 +100,9 @@ pub fn Fn<R:Runtime>(
 					CWD.display()
 				);
 
-				let StartAt = std::time::Instant::now();
+				let Clock = Hosted::Time::System_Clock::New();
+
+				let StartAt = Clock.Uptime();
 
 				#[cfg(not(feature = "ReactorGitProcess"))]
 				let (ExitCode, Stdout, Stderr) = {
@@ -163,7 +165,7 @@ pub fn Fn<R:Runtime>(
 					"grpc",
 					"[$gitExec] exit={} elapsed={}ms stdout={}B stderr={}B",
 					ExitCode,
-					StartAt.elapsed().as_millis(),
+					Clock.Uptime().saturating_sub(StartAt).as_millis(),
 					Stdout.len(),
 					Stderr.len()
 				);

@@ -114,10 +114,7 @@ pub async fn Fn(
 				"id": TaskID,
 				"name": TaskName,
 				"source": TaskSource,
-				"startedAt": std::time::SystemTime::now()
-					.duration_since(std::time::UNIX_EPOCH)
-					.map(|Duration| Duration.as_millis() as u64)
-					.unwrap_or(0),
+				"startedAt": Hosted::Time::Now_Millis::Fn(),
 				"state": "running",
 				"taskId": super::super::Commands::TaskEventID::Fn(TaskID),
 			});

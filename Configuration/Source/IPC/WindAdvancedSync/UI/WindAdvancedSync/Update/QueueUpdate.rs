@@ -11,7 +11,7 @@ impl Struct {
 
 			updates.UpdateQueue.push(update);
 
-			updates.LastBroadcast = M!(Since(SystemTime::now()));
+			updates.LastBroadcast = Hosted::Time::Now_Seconds::Fn();
 		}
 
 		#[cfg(feature = "ReactorWindSync")]

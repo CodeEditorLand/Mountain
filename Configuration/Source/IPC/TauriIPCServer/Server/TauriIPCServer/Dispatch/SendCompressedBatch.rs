@@ -29,10 +29,7 @@ impl Struct {
 
 			sender:Some("mountain".to_string()),
 
-			timestamp:M!(std::time::SystemTime::now()
-				.duration_since(std::time::UNIX_EPOCH)
-				|> Map(|Each| Each.as_millis() as u64)
-				|> Default),
+			timestamp:Hosted::Time::Now_Millis::Fn(),
 		};
 
 		self.send(

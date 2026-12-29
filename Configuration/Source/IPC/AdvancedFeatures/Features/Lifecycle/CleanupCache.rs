@@ -4,15 +4,16 @@ impl Struct {
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn CleanupCache(
 		&self,
 	) {
-		let mut interval = tokio::time::interval_at(
-			tokio::time::Instant::now() + Duration::from_secs(60),
-			Duration::from_secs(60),
-		);
+		let mut interval = tokio::time::interval(Duration::from_secs(60));
+
+		// Consume the immediate first tick so the first pass runs after one
+		// full interval.
+		interval.tick().await;
 
 		loop {
 			interval.tick().await;
 
-			let current_time = M!(Since(SystemTime::now()));
+			let current_time = Hosted::Time::Now_Seconds::Fn();
 
 			let mut cache = M!(Locked(self.message_cache));
 

@@ -39,7 +39,7 @@ pub(crate) async fn Fn(
 		.get(&change.document_id)
 	{
 		Some(document) => {
-			let current_time = M!(Since(SystemTime::now()));
+			let current_time = Hosted::Time::Now_Seconds::Fn();
 
 			// If document was modified recently (within last 10 seconds),
 			// potential conflict

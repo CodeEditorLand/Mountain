@@ -298,7 +298,9 @@ impl Handle {
 
 		let Token = self.NextToken.fetch_add(1, Ordering::Relaxed);
 
-		let Deadline = tokio::time::Instant::now() + self.Limits.ExecTimeout;
+		let Clock = Hosted::Time::System_Clock::New();
+
+		let Deadline = Clock.Uptime().saturating_add(self.Limits.ExecTimeout);
 
 		let Actor = self.Actor().await.clone();
 
@@ -324,7 +326,11 @@ impl Handle {
 			);
 		}
 
-		let Admission = match tokio::time::timeout_at(Deadline, Admission).await
+		let Admission = match tokio::time::timeout(
+			Deadline.saturating_sub(Clock.Uptime()),
+			Admission,
+		)
+		.await
 		{
 			Ok(Ok(Outcome)) => Outcome,
 
@@ -420,6 +426,8 @@ impl Handle {
 
 				Deadline,
 
+				Clock,
+
 				Timeout:self.Limits.ExecTimeout,
 
 				CancelRx,
@@ -482,8 +490,11 @@ struct Worker {
 	/// Working directory text, resolved inside the worker.
 	CWD:Option<String>,
 
-	/// Absolute deadline shared with admission.
-	Deadline:tokio::time::Instant,
+	/// Absolute monotonic deadline shared with admission.
+	Deadline:Duration,
+
+	/// Clock the deadline is read on.
+	Clock:Hosted::Time::System_Clock,
 
 	/// Original total timeout used in timeout messages.
 	Timeout:Duration,
@@ -513,6 +524,8 @@ impl Worker {
 			CWD,
 
 			Deadline,
+
+			Clock,
 
 			Timeout,
 
@@ -628,7 +641,10 @@ impl Worker {
 
 					_ = &mut CancelRx => None,
 
-					Settled = tokio::time::timeout_at(Deadline, &mut Wait) => {
+					Settled = tokio::time::timeout(
+						Deadline.saturating_sub(Clock.Uptime()),
+						&mut Wait,
+					) => {
 						Some(Settled)
 					},
 				}

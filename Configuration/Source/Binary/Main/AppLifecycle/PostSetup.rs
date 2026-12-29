@@ -103,7 +103,7 @@ pub fn Fn(
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
 				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.ID(),
 
 					ConfigStart
 				);
@@ -127,7 +127,7 @@ pub fn Fn(
 				.await;
 
 				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.ID(),
 
 					ExtScanStart
 				);
@@ -161,7 +161,7 @@ pub fn Fn(
 				.await;
 
 				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleVineStart.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleVineStart.ID(),
 
 					VineStart
 				);
@@ -211,7 +211,7 @@ pub fn Fn(
 				let _ = AirStartFn(&AirAppHandle, &AirEnvironment).await;
 
 				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleAirStart.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleAirStart.ID(),
 
 					AirStartT0
 				);
@@ -270,7 +270,7 @@ pub fn Fn(
 
 			otel_span!(
 				Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart
-					.Id(),
+					.ID(),
 				CocoonStart
 			);
 		}
@@ -293,7 +293,7 @@ pub fn Fn(
 			.await;
 
 		crate::otel_event!(
-			Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+			Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 			&[
 				(
@@ -352,7 +352,7 @@ pub fn Fn(
 					.await;
 
 				crate::otel_event!(
-					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 					&[
 						(
@@ -391,7 +391,7 @@ pub fn Fn(
 					.await;
 
 				crate::otel_event!(
-					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.Id(),
+					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 					&[
 						(
@@ -414,7 +414,7 @@ pub fn Fn(
 		// `WindowBuild` (scheduled before post-setup), so a slow
 		// post-setup never delays or loses it.
 		otel_span!(
-			Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete.Id(),
+			Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete.ID(),
 
 			PostSetupStart
 		);

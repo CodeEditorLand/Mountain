@@ -43,10 +43,7 @@ pub async fn Fn(
 		Request.title
 	);
 
-	let Handle = SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|D| D.as_millis() as u32)
-		.unwrap_or(0);
+	let Handle = Hosted::Time::Now_Millis::Fn() as u32;
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
@@ -61,8 +58,6 @@ pub async fn Fn(
 
 	Ok(Response::new(ShowProgressResponse { handle:Handle }))
 }
-
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 use tonic::{Response, Status};

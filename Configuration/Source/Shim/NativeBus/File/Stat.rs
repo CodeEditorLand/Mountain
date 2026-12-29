@@ -42,20 +42,14 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 
 	let modified = metadata
 		.modified()
-		.map(|t| {
-			t.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_millis() as u64)
-				.unwrap_or(0)
-		})
+		.ok()
+		.map(Hosted::Time::Unix_Millis::Fn)
 		.unwrap_or(0);
 
 	let created = metadata
 		.created()
-		.map(|t| {
-			t.duration_since(std::time::UNIX_EPOCH)
-				.map(|d| d.as_millis() as u64)
-				.unwrap_or(0)
-		})
+		.ok()
+		.map(Hosted::Time::Unix_Millis::Fn)
 		.unwrap_or(0);
 
 	#[cfg(unix)]

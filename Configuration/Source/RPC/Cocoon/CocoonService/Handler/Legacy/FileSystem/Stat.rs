@@ -96,8 +96,7 @@ pub async fn Fn(
 	let MTime = Metadata
 		.modified()
 		.ok()
-		.and_then(|T| T.duration_since(UNIX_EPOCH).ok())
-		.map(|D| D.as_millis() as u64)
+		.map(Hosted::Time::Unix_Millis::Fn)
 		.unwrap_or(0);
 
 	Ok(Response::new(StatResponse {
@@ -107,8 +106,6 @@ pub async fn Fn(
 		size:Metadata.len(),
 	}))
 }
-
-use std::time::UNIX_EPOCH;
 
 use Common::FileSystem::DTO::Type;
 use tonic::{Response, Status};

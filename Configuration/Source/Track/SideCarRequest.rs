@@ -68,7 +68,7 @@ pub async fn Fn<R:Runtime>(
 	};
 
 	crate::otel_span!(
-		Common::Generated::TelemetrySchema::Event::MountainRPCHandler.Id(),
+		Common::Generated::TelemetrySchema::Event::MountainRPCHandler.ID(),
 		RPCStart,
 		&[
 			(

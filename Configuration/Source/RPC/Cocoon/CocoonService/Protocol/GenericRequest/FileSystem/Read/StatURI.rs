@@ -69,10 +69,8 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	match tokio::fs::metadata(&URI).await {
 		Ok(Meta) => {
-			let Mtime = M!(Meta.modified().ok()
-				.and_then(|T| T.duration_since(UNIX_EPOCH).ok())
-				.map(|D| D.as_millis() as u64)
-				|> Default);
+			let Mtime =
+				M!(Meta.modified().ok().map(Hosted::Time::Unix_Millis::Fn) |> Default);
 
 			super::super::Ok::Fn(
 				RequestID,
@@ -91,8 +89,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		},
 	}
 }
-
-use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
 use tonic::Response;

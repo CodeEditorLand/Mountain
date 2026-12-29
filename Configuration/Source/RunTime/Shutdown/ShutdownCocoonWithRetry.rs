@@ -150,8 +150,11 @@ impl ApplicationRunTime {
 			GracefulOk && RunningBeforeSend && InitialPID.is_none();
 
 		if GracefulOk && InitialPID.is_some() {
-			let Deadline = tokio::time::Instant::now()
-				+ Duration::from_millis(GracefulExitBudgetMilliseconds::Const);
+			let Clock = Hosted::Time::System_Clock::New();
+
+			let Deadline = Clock.Uptime().saturating_add(
+				Duration::from_millis(GracefulExitBudgetMilliseconds::Const),
+			);
 
 			loop {
 				// Check the stored child directly so an exit is observed on
@@ -167,7 +170,7 @@ impl ApplicationRunTime {
 					break;
 				}
 
-				if tokio::time::Instant::now() >= Deadline {
+				if Clock.Uptime() >= Deadline {
 					break;
 				}
 

@@ -204,19 +204,13 @@ pub(crate) async fn Fn(
 							"CorrelationID": ID,
 							"Error": "cancelled",
 							"Success": false,
-							"Timestamp": M!(std::time::SystemTime::now()
-								.duration_since(std::time::UNIX_EPOCH)
-								|> Map(|Each| Each.as_millis() as u64)
-								|> Default),
+							"Timestamp": Hosted::Time::Now_Millis::Fn(),
 							"Type": "response",
 						}),
 
 						sender:Some("mountain".to_string()),
 
-						timestamp:M!(std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						|> Map(|Each| Each.as_millis() as u64)
-						|> Default),
+						timestamp:Hosted::Time::Now_Millis::Fn(),
 					})
 					.await
 				{
@@ -252,7 +246,7 @@ pub(crate) async fn Fn(
 							details:Some(format!("Permission denied: {}", e)),
 							event_type:SecurityEventType::PermissionDenied,
 							operation:Message.channel.clone(),
-							timestamp:std::time::SystemTime::now(),
+							timestamp:Hosted::Time::System_Clock::System_Time_Now(),
 							user_id:Message
 								.sender
 								.clone()
@@ -267,7 +261,9 @@ pub(crate) async fn Fn(
 			}
 
 			// Time the dispatch for RecordPerformanceMetrics.
-			let start_time = std::time::Instant::now();
+			let Clock = Hosted::Time::System_Clock::New();
+
+			let start_time = Clock.Uptime();
 
 			// Read the correlation id and channel before the message moves
 			// into the listeners: cloning the whole envelope cloned its
@@ -338,7 +334,7 @@ pub(crate) async fn Fn(
 			ipc_server
 				.RecordPerformanceMetrics(
 					Channel,
-					start_time.elapsed(),
+					Clock.Uptime().saturating_sub(start_time),
 					result.is_ok(),
 				)
 				.await;

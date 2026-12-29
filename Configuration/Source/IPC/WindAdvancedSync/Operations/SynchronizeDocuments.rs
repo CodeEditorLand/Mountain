@@ -34,7 +34,9 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 		dev_log!("ipc-verbose", "Synchronizing documents");
 
 		// Circuit breaker: slow the interval after repeated apply failures.
-		let sync_start = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+
+		let sync_start = Clock.Uptime();
 
 		let mut success_count = 0;
 
@@ -100,7 +102,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 			 errors, {:.2}ms",
 			success_count,
 			error_count,
-			sync_start.elapsed().as_millis()
+			Clock.Uptime().saturating_sub(sync_start).as_millis()
 		);
 	}
 }

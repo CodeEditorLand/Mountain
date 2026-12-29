@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Env>, <MessageID>, <Text>) -> Result<(), Error_Common::Enum>`: logs
-//!   and emits `StatusBarSetMessage` with `{ id, text }`.
+//!   and emits `StatusBarSetMessage` with `{ id, text }` through
+//!   `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted).
 //! - Refuses emit failures with `Error_Common::Enum::UserInterfaceInteraction`
 //!   (mechanism: `Result`).
 //!
@@ -31,20 +32,21 @@ pub(crate) async fn Fn(
 		text
 	);
 
-	env.ApplicationHandle
-		.emit::<Value>(
-			SkyEvent::Enum::StatusBarSetMessage.AsStr(),
-			json!({ "id": message_identifier, "text": text }),
-		)
-		.map_err(|error| {
-			Error_Common::Enum::UserInterfaceInteraction {
-				Reason:error.to_string(),
-			}
-		})
+	LogSkyEmit(
+		&env.ApplicationHandle,
+		SkyEvent::Enum::StatusBarSetMessage.AsStr(),
+		json!({ "id": message_identifier, "text": text }),
+	)
+	.map_err(|error| Error_Common::Enum::UserInterfaceInteraction {
+		Reason:error,
+	})
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-use serde_json::{Value, json};
-use tauri::Emitter;
+use serde_json::json;
 
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
+use crate::{
+	Environment::MountainEnvironment::MountainEnvironment,
+	IPC::SkyEmit::LogSkyEmit,
+	dev_log,
+};

@@ -75,6 +75,8 @@ impl Search::Trait for MountainEnvironment {
 
 		let Offset = Options.offset.unwrap_or(0);
 
+		let Clock = Hosted::Time::System_Clock::New();
+
 		// Pagination is applied after the deterministic resource sort below.
 		// Do not cap the walk at `max_results + offset` in completion order:
 		// the parallel walk appends files in completion order, so an early
@@ -271,8 +273,9 @@ impl Search::Trait for MountainEnvironment {
 							let CancelFlag = CancelFlag.clone();
 
 							let Deadline = TimeoutMs.map(|Ms| {
-								std::time::Instant::now()
-									+ std::time::Duration::from_millis(Ms)
+								Clock.Uptime().saturating_add(
+									std::time::Duration::from_millis(Ms),
+								)
 							});
 
 							Box::new(move |EntryResult| {
@@ -287,7 +290,7 @@ impl Search::Trait for MountainEnvironment {
 
 								// Timed out - stop the walk the same way.
 								if Deadline.is_some_and(|Limit| {
-									std::time::Instant::now() >= Limit
+									Clock.Uptime() >= Limit
 								}) {
 									return ignore::WalkState::Quit;
 								}

@@ -73,9 +73,9 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 			status:Status.clone(),
 
-			uptime:M!(SystemTime::now()
-				.duration_since(Reporter.start_time)
-				|> Map(|Each| Each.as_secs())
+			uptime:M!(Hosted::Time::Now_Millis::Fn()
+				.checked_sub(Reporter.start_time)
+				|> Map(|Each| Each / 1000)
 				|> Default),
 
 			version:Version.to_string(),
@@ -136,8 +136,6 @@ pub mod Throughput;
 pub mod Memory;
 
 pub mod Processor;
-
-use std::time::SystemTime;
 
 use tauri::Emitter;
 

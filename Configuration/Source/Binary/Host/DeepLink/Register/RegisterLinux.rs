@@ -52,11 +52,11 @@ pub(super) fn Desktop_Entry(Exe:&Path, Schemes:&[String]) -> String {
 pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 	const File_Name:&str = "land-url-handler.desktop";
 
-	let Data_Dir = Hosted::Environment::Read::Os("XDG_DATA_HOME")
+	let Data_Dir = Hosted::Environment::Read::OS("XDG_DATA_HOME")
 		.map(PathBuf::from)
 		.filter(|Path| !Path.as_os_str().is_empty())
 		.or_else(|| {
-			Hosted::Environment::Read::Os("HOME")
+			Hosted::Environment::Read::OS("HOME")
 				.map(|Home| PathBuf::from(Home).join(".local").join("share"))
 		})
 		.ok_or_else(|| {
