@@ -39,7 +39,7 @@ pub async fn Fn(
 		Environment,
 		&format!(
 			"{}{}",
-			Common::Generated::TerminalRegistry::Setting_ShellArgs,
+			Common::Generated::TerminalRegistry::Setting_ShellArguments,
 			Suffix
 		),
 	)
@@ -50,7 +50,7 @@ pub async fn Fn(
 		None => {
 			ConfigurationTextArray::Fn(
 				Environment,
-				Common::Generated::TerminalRegistry::Setting_ShellArgs,
+				Common::Generated::TerminalRegistry::Setting_ShellArguments,
 			)
 			.await
 		},

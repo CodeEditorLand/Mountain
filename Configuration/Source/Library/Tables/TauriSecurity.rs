@@ -21,7 +21,8 @@
 //!   evaluator owns the allow/deny rule and the audit reason.
 //! - `Verify::Commands` / `Verify::Csp` compare the generated table with the
 //!   ACL/CSP Tauri actually embedded for the active feature/profile build;
-//!   `Binary/Main/Entry/TauriSecurity::Fn` runs that comparison at startup.
+//!   `Binary/Main/Entry/TauriSecurity::Fn` runs that comparison once on
+//!   `RunEvent::Ready`.
 //! - `Binary::Initialize::StateBuild::ValidateCapabilities` additionally checks
 //!   the ordering/shape invariants at runtime.
 //! - `MUST NOT` edit the included file by hand: `cargo run -q -p Maintain --

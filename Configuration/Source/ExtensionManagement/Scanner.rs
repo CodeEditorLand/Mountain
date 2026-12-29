@@ -3,17 +3,20 @@
 //! ## Contract
 //!
 //! - `Scan::Directory::ScanDirectoryForExtensions::Fn(<ApplicationHandle>,
-//!   <DirectoryPath>) -> Result<Vec<ExtensionDescriptionStateDTO>,
+//!   <DirectoryPath>, <Persisted>) -> Result<Vec<ExtensionDescriptionStateDTO>,
 //!   Error_Common::Enum>`: scans subdirectories for `package.json`, resolves
 //!   NLS placeholders through `Common::Localization::Resolver` (generated
 //!   bundles for covered built-ins, installed `package.nls.json` overlaid with
 //!   `package.nls.<locale>.json` for the current display locale(s) otherwise),
-//!   stamps `ExtensionLocation` and `Identifier`, sets `IsBuiltin =
-//!   !Scan::Directory::IsUserExtensionScanPath::Fn`, persists `TargetPlatform`
-//!   from the manifest's `__metadata.targetPlatform` or the
+//!   projects every manifest-derived DTO field from one
+//!   `Hosted::ExtensionManifest::Parse` snapshot (never deserialising the raw
+//!   manifest into the DTO again), stamps `ExtensionLocation` and `Identifier`,
+//!   sets `IsBuiltin = !Scan::Directory::IsUserExtensionScanPath::Fn`, persists
+//!   `TargetPlatform` from the manifest's `__metadata.targetPlatform` or the
 //!   `<id>-<version>-<platform>` folder suffix, overlays persisted extension
-//!   metadata (`pinned`, `preRelease`, ...), heals user-path executable bits on
-//!   Unix, and skips denied/test-only directories.
+//!   metadata from the caller's one per-pass snapshot (`pinned`, `preRelease`,
+//!   ...), heals user-path executable bits on Unix, and skips denied/test-only
+//!   directories.
 //! - `Scan::Directory::IsUserExtensionScanPath::Fn(<DirectoryPath>) -> bool`:
 //!   true only for a `Lodge` override, `<FiddeeRoot>/extensions` or legacy
 //!   `~/.land/extensions`.
@@ -21,10 +24,12 @@
 //!   highest version when a directory holds two versions of one extension, and
 //!   sort the result by identifier (mechanism: `BTreeMap` +
 //!   `Hosted::ExtensionCompatibility::Compare_Version`).
-//! - Refuses a missing directory, stat/read failure or invalid manifest by
-//!   skipping with a warning (mechanism: `Result`/`match`). Configuration
-//!   defaults are not collected here: the single generated
-//!   `Land.ConfigurationModel/1` model owns them.
+//! - Refuses a missing directory, stat/read failure or unparseable manifest
+//!   JSON by skipping with a warning (mechanism: `Result`/`match`); a parsed
+//!   manifest is normalised through `Hosted::ExtensionManifest::Parse`, whose
+//!   lenient fallbacks own field-shape tolerance. Configuration defaults are
+//!   not collected here: the single generated `Land.ConfigurationModel/1`
+//!   model owns them.
 //!
 //! ## Limits
 //!
@@ -50,3 +55,6 @@ pub mod Scan;
 
 /// Runtime NLS resolution through `Common::Localization::Resolver`.
 pub mod NLS;
+
+#[cfg(test)]
+mod Test;

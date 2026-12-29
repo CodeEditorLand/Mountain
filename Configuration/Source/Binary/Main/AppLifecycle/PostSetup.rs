@@ -4,23 +4,28 @@
 //!
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
 //!   post-setup sequence: awaits `DirsReady`, trusts the local workspace, runs
-//!   configuration pass 1 in parallel with extension scan, then configuration
-//!   re-merge in parallel with Vine gRPC start, which hands off the Air sidecar
-//!   as a detached task, then the Cocoon sidecar (skipped when
+//!   the single configuration merge in parallel with extension scan, then
+//!   starts the Vine gRPC server, which hands off the Air sidecar as a
+//!   detached task, then starts the Cocoon sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
 //!   lifecycle phase to Ready and schedules the 8 s / 15 s Restored/Eventually
 //!   fallbacks. A route whose extension host is unavailable
 //!   (`Extension_Host_Available::Fn` is false, currently `GroveWASM`) logs an
 //!   explicit experimental/unavailable warning and records a `grove` fallback
 //!   notice instead of implying an extension host was started.
+//! - `MUST` initialize the configuration once: `Loading::Load::Fn` builds its
+//!   default layer from the generated `Land.ConfigurationModel/1` rows and
+//!   never reads `ScannedExtensions`, so the extension scan cannot change the
+//!   merged tree and a post-scan re-merge would only recompute the same
+//!   layers. Settings writes re-merge through their own update paths.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //!
 //! ## Limits
 //!
 //! - Runs in a detached task; `Setup::Fn` returns before it finishes.
 //!
-//! Because: configuration, extension scan and sidecar startup are long-running
-//! and must not block the Tauri setup hook.
+//! Because: configuration merge, extension scan and sidecar startup are
+//! long-running and must not block the Tauri setup hook.
 
 /// Spawns the async post-setup sequence and lifecycle phase fallbacks.
 pub fn Fn(
@@ -81,31 +86,24 @@ pub fn Fn(
 		#[cfg(feature = "ReactorWorkspaceState")]
 		AppStateForSetup.Workspace.SetTrustStatus(true).await;
 
-		// Stage 1: configuration pass 1 ∥ extension scan. Independent -
-		// the merge reads settings.json files while the scan walks
-		// extension directories into `ScannedExtensions`.
+		// Stage 1: the single configuration merge ∥ extension scan.
+		// Independent - the merge reads settings.json files while the scan
+		// walks extension directories into `ScannedExtensions`.
 		tokio::join!(
 			async {
-				// [Config]
-				// First-pass merge runs against the (still-populating)
-				// `ScannedExtensions` map. User / workspace
-				// `settings.json` overrides land here, but extension
-				// `contributes.configuration.properties[*].default` keys
-				// cannot be relied on yet. Without a second pass after
-				// the scan, `getConfiguration('git').get('enabled')`
-				// returns undefined, vscode.git's `_activate` takes the
-				// `if (!enabled) return;` short-circuit, and the SCM
-				// viewlet stays empty even though Cocoon successfully
-				// activated the extension. The second pass below repairs
-				// this without disturbing the existing initial merge
-				// that the rest of bootstrap depends on.
+				// [Config] - the single startup merge. Defaults come from
+				// the generated `Land.ConfigurationModel/1` tables
+				// (`Runtime::Defaults`), never from `ScannedExtensions`, so
+				// the concurrent extension scan cannot change the merged
+				// tree. User / workspace / folder `settings.json` overrides
+				// and the memory layer land here in scope precedence order.
 				#[cfg(feature = "Telemetry")]
 				let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
 
 				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
 				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleConfigInitialize.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.Id(),
 
 					ConfigStart
 				);
@@ -136,123 +134,94 @@ pub fn Fn(
 			}
 		);
 
-		// Stage 2: configuration re-merge ∥ Vine gRPC server start. The
-		// re-merge reads defaults from the generated typed configuration model
-		// (`Generated_ConfigurationModel`, compiled into the binary) rather
-		// than walking scanned extension manifests; Vine only binds its
-		// listeners and needs neither configuration nor scan. As soon as Vine
-		// is listening, the Air sidecar is handed off as a detached task: Air
-		// needs only Vine, so it starts while the re-merge tail and Cocoon run,
-		// and it is never a barrier that delays Cocoon.
-		tokio::join!(
-			async {
-				// [Config] [Re-merge] - run the merge a second time after the
-				// extension scan. `CollectDefaultConfigurations` seeds the
-				// default layer from the generated `Land.ConfigurationModel/1`
-				// tables (`git.enabled = true`, `git.path = null`,
-				// `git.autoRepositoryDetection = true`, plus every other
-				// generated manifest default and language-scoped
-				// `configurationDefaults` row); it never walks extension
-				// manifests at runtime. User / workspace overrides applied
-				// during the first pass are preserved because the merge order
-				// is Default → User → Workspace and the cached User/Workspace
-				// JSON files are re-read each call.
+		// Stage 2: Vine gRPC server start. The configuration merge completed
+		// in stage 1 and the extension scan does not feed it (defaults come
+		// from the generated typed configuration model, not
+		// `ScannedExtensions`), so there is no post-scan configuration
+		// re-merge. Vine only binds its listeners and needs neither
+		// configuration nor scan. As soon as Vine is listening, the Air
+		// sidecar is handed off as a detached task: Air needs only Vine, so it
+		// starts while Cocoon runs and is never a barrier that delays Cocoon.
+		// [Vine] [gRPC]
+		#[cfg(feature = "RouteCocoon")]
+		{
+			if Uses_Vine_Server {
 				#[cfg(feature = "Telemetry")]
-				let ConfigRemergeStart = crate::IPC::DevLog::NowNano::Fn();
+				let VineStart = crate::IPC::DevLog::NowNano::Fn();
 
-				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
+				let _ = VineStartFn(
+					PostSetupAppHandle.clone(),
+
+					Common::Generated::Endpoint::MountaingRPC_DefaultAddress
+						.to_string(),
+
+					Common::Generated::Endpoint::CocoongRPC_DefaultAddress
+						.to_string(),
+				)
+				.await;
 
 				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleConfigRemergeAfterExtensionScan.Id(),
+					Common::Generated::TelemetrySchema::Event::LifecycleVineStart.Id(),
 
-					ConfigRemergeStart
+					VineStart
 				);
-			},
-			async {
-				// [Vine] [gRPC]
-				#[cfg(feature = "RouteCocoon")]
-				{
-					if Uses_Vine_Server {
-						#[cfg(feature = "Telemetry")]
-						let VineStart = crate::IPC::DevLog::NowNano::Fn();
-
-						let _ = VineStartFn(
-							PostSetupAppHandle.clone(),
-
-							Common::Generated::Endpoint::MountainGRPC_DefaultAddress
-								.to_string(),
-
-							Common::Generated::Endpoint::CocoonGRPC_DefaultAddress
-								.to_string(),
-						)
-						.await;
-
-						otel_span!(
-							Common::Generated::TelemetrySchema::Event::LifecycleVineStart.Id(),
-
-							VineStart
-						);
-					} else {
-						dev_log!(
-							"lifecycle",
-							"[Vine] [gRPC] skipped (route does not use the Vine server)"
-						);
-					}
-				}
-
-				#[cfg(not(feature = "RouteCocoon"))]
-				{
-					let _ = &PostSetupAppHandle;
-
-					let _ = Uses_Vine_Server;
-
-					dev_log!(
-						"lifecycle",
-						"[Vine] [gRPC] skipped (RouteCocoon feature off)"
-					);
-				}
-
-				// [Air] [Sidecar] - daemon for updates / downloads / signing /
-				// indexing / system monitoring. Air connects through the Vine
-				// pool just started above and has no dependency on the
-				// configuration re-merge or the extension scan. Spawn it as a
-				// detached task so it starts before the re-merge tail finishes
-				// without joining the Cocoon start barrier. AirStart returns
-				// Ok(()) even on spawn failure (graceful degradation - the
-				// workbench works without Air, just without those background
-				// capabilities). Skipped under `Disable=true` for parity with
-				// Cocoon.
-				if Gate::IsLandDisabled() {
-					dev_log!(
-						"grpc",
-						"[Air] [Start] Disable=true: Air spawn SKIPPED"
-					);
-				} else {
-					let AirAppHandle = PostSetupAppHandle.clone();
-
-					let AirEnvironment = PostSetupEnvironment.clone();
-
-					tauri::async_runtime::spawn(async move {
-						#[cfg(feature = "Telemetry")]
-						let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
-
-						let _ =
-							AirStartFn(&AirAppHandle, &AirEnvironment).await;
-
-						otel_span!(
-							Common::Generated::TelemetrySchema::Event::LifecycleAirStart.Id(),
-
-							AirStartT0
-						);
-					});
-				}
+			} else {
+				dev_log!(
+					"lifecycle",
+					"[Vine] [gRPC] skipped (route does not use the Vine server)"
+				);
 			}
-		);
+		}
+
+		#[cfg(not(feature = "RouteCocoon"))]
+		{
+			let _ = &PostSetupAppHandle;
+
+			let _ = Uses_Vine_Server;
+
+			dev_log!(
+				"lifecycle",
+				"[Vine] [gRPC] skipped (RouteCocoon feature off)"
+			);
+		}
+
+		// [Air] [Sidecar] - daemon for updates / downloads / signing /
+		// indexing / system monitoring. Air connects through the Vine
+		// pool just started above and has no dependency on the
+		// configuration merge or the extension scan. Spawn it as a
+		// detached task so it starts without joining the Cocoon start
+		// barrier. AirStart returns Ok(()) even on spawn failure (graceful
+		// degradation - the workbench works without Air, just without those
+		// background capabilities). Skipped under `Disable=true` for parity
+		// with Cocoon.
+		if Gate::IsLandDisabled() {
+			dev_log!(
+				"grpc",
+				"[Air] [Start] Disable=true: Air spawn SKIPPED"
+			);
+		} else {
+			let AirAppHandle = PostSetupAppHandle.clone();
+
+			let AirEnvironment = PostSetupEnvironment.clone();
+
+			tauri::async_runtime::spawn(async move {
+				#[cfg(feature = "Telemetry")]
+				let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
+
+				let _ = AirStartFn(&AirAppHandle, &AirEnvironment).await;
+
+				otel_span!(
+					Common::Generated::TelemetrySchema::Event::LifecycleAirStart.Id(),
+
+					AirStartT0
+				);
+			});
+		}
 
 		// Stage 3: Cocoon. It connects to the Vine pool started in stage 2 and
-		// consumes the finished extension scan (stage 1) plus the re-merged
-		// configuration (stage 2) for its init payload, so it starts only
-		// after both stages have completed.
+		// consumes the finished extension scan plus the merged configuration
+		// from stage 1 for its init payload, so it starts only after both
+		// stages have completed.
 		//
 		// [Cocoon] [Sidecar] - skipped when Disable=true so the
 		// workbench loads without an extension host. Useful for
@@ -456,6 +425,10 @@ pub fn Fn(
 		);
 	});
 }
+
+#[cfg(test)]
+#[path = "PostSetup/Test.rs"]
+mod Test;
 
 use std::sync::Arc;
 

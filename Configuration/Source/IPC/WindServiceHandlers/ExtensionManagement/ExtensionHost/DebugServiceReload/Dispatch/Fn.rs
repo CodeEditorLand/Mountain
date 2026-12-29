@@ -95,6 +95,7 @@ pub async fn Fn(
 	)
 	.await
 	{
+		// swallow-policy: justified: Lifecycle.Fail refusal only means the phase was not current; the error is reported by the caller
 		let _ = Lifecycle.Fail(
 			crate::RunTime::Lifecycle::Phase::Stop_Process_Supervisor,
 			Error.to_string(),
@@ -212,6 +213,7 @@ pub async fn Fn(
 		},
 
 		None => {
+			// swallow-policy: justified: Lifecycle.Fail refusal only means the phase was not current; the error is reported by the caller
 			let _ = Lifecycle.Fail(
 				crate::RunTime::Lifecycle::Phase::Readiness,
 				String::from(

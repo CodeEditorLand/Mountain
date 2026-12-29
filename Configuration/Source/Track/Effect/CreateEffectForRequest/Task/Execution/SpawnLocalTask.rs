@@ -307,6 +307,7 @@ pub(super) async fn Fn(
 		.await;
 
 	if let Ok(mut Map) = super::RunningTaskMap::Fn().lock() {
+		// swallow-policy: justified: task pid map insert returns the replaced pid; not a failure
 		let _ = Map.insert(TaskID, PID);
 	}
 
@@ -435,6 +436,7 @@ pub(super) async fn Fn(
 			let mut Lines = BufReader::new(Stdout).lines();
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
+				// swallow-policy: justified: task output append failure is non-fatal; diagnostics still flow to the matcher
 				let _ = StdoutOutput
 					.Append(StdoutChannel.clone(), format!("{}\n", Line))
 					.await;
@@ -470,6 +472,7 @@ pub(super) async fn Fn(
 			let mut Lines = BufReader::new(Stderr).lines();
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
+				// swallow-policy: justified: task output append failure is non-fatal; diagnostics still flow to the matcher
 				let _ = StderrOutput
 					.Append(StderrChannel.clone(), format!("{}\n", Line))
 					.await;
@@ -500,6 +503,7 @@ pub(super) async fn Fn(
 			);
 
 		if let Ok(mut Results) = super::TaskProblemResults::Fn().lock() {
+			// swallow-policy: justified: results map insert returns the replaced report; not a failure
 			let _ = Results.insert(
 				TaskID,
 				json!({
@@ -665,6 +669,7 @@ pub(super) async fn Fn(
 			}
 
 			if let Some(Reader) = StderrReader {
+				// swallow-policy: justified: bounded reader drain elapsed; the reader is dropped and the report proceeds
 				let _ = tokio::time::timeout(
 					std::time::Duration::from_millis(500),
 					Reader,
@@ -686,6 +691,7 @@ pub(super) async fn Fn(
 		let Matchers = Report["matchers"].clone();
 
 		if let Ok(mut Results) = super::TaskProblemResults::Fn().lock() {
+			// swallow-policy: justified: results map insert returns the replaced report; not a failure
 			let _ = Results.insert(
 				TaskID,
 				json!({
@@ -777,6 +783,7 @@ pub(super) async fn Fn(
 			}
 		}
 
+		// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&MonitorHandle,
 			"sky://task/completed",

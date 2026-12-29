@@ -735,11 +735,14 @@ pub(crate) async fn Fn(
 						.unwrap_or(Key);
 
 					#[cfg(not(feature = "ReactorExtensionMetadata"))]
+					// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 					let _ = ExtensionMetadata::Merge::Fn(&ID.to_lowercase(), &Fields);
 
 					#[cfg(feature = "ReactorExtensionMetadata")]
+					// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 					let _ = ExtensionMetadata::Merge::Fn(&ID.to_lowercase(), &Fields).await;
 
+					// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 					let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge::Fn(
 						&ID.to_lowercase(),
 
@@ -971,6 +974,7 @@ pub(crate) async fn Fn(
 						Other => Other.to_string(),
 					});
 
+				// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 				let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge_Profile::Fn(
 					&LocalID.to_lowercase(),
 
@@ -1215,6 +1219,7 @@ pub(crate) async fn Fn(
 							);
 
 							#[cfg(not(feature = "ReactorExtensionMetadata"))]
+							// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 							let _ = ExtensionMetadata::Merge::Fn(
 								&ID.to_lowercase(),
 
@@ -1222,6 +1227,7 @@ pub(crate) async fn Fn(
 							);
 
 							#[cfg(feature = "ReactorExtensionMetadata")]
+							// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 							let _ = ExtensionMetadata::Merge::Fn(
 								&ID.to_lowercase(),
 
@@ -1229,6 +1235,7 @@ pub(crate) async fn Fn(
 							)
 							.await;
 
+							// swallow-policy: justified: metadata merge returns the merged object; not a failure (errors are logged by the owner)
 							let _ = crate::ExtensionManagement::Enablement::Metadata::Record::Merge::Fn(
 								&ID.to_lowercase(),
 

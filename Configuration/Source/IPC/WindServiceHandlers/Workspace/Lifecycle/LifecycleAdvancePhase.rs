@@ -84,6 +84,7 @@ pub async fn Fn(
 									NewPhase
 								);
 
+								// swallow-policy: justified: main window may already be closing when focus is requested; expected failure
 								let _ = MainWindow.set_focus();
 							},
 						}

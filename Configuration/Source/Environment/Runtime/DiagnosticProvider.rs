@@ -45,7 +45,7 @@
 //! - Query modes: a filter with `export` (`true`/`json`/`summary`/`sarif`)
 //!   returns an `Export::Fn` envelope instead of the pair array; a filter with
 //!   `history` (`true` or `{ limit?, sinceSequence? }`) returns `{ count,
-//!   history: [Entry...] }` from the bounded in-memory history
+//!   history: [Entry::Struct...] }` from the bounded in-memory history
 //!   (`History::StoreQuery`). Plain queries are cached by `Cache::KeyOf`
 //!   (content fingerprint of the state snapshot + canonical filter +
 //!   suppression registry revision + generation); every mutating provider

@@ -157,6 +157,7 @@ pub fn Fn(
 
 			let mut Keys:Vec<String> = Vec::new();
 
+			// swallow-policy: justified: in-memory map scan cannot fail; the scan result is informational
 			let _ = Registry.scan::<String, ()>(.., |Key, _| {
 				Keys.push(Key.clone());
 
@@ -231,6 +232,7 @@ pub fn Fn(
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	let Registered = {
+		// swallow-policy: justified: in-flight registry insert returns the replaced entry; not a failure
 		let _ = Registry.insert(ID.to_string(), Entry);
 
 		Server.inflight_count.fetch_add(1, Ordering::AcqRel);

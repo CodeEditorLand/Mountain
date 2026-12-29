@@ -417,9 +417,13 @@ To avoid hitting `json!` macro recursion limits, the sub-objects
 `userLocal`, `userRemote`, `workspace`, `folders`, `configurationScopes`) from
 [Mountain][Mountain] ⛰️'s merged configuration plus the user, workspace and
 per-folder `settings.json` files, normalizing dotted keys into the nested tree
-`ConfigurationModel` expects. `SendCocoonConfigurationChanged` sends the full
-configuration plus the vanilla `IConfigurationChange` to `cocoon-main` as
-`configuration.changed`.
+`ConfigurationModel` expects. Its user, workspace and per-folder layers are
+read through the shared
+`ConfigurationProvider::Loading::ReadAndParseConfigurationFile` owner, so they
+reuse the `SettingsFileCache` parse cache and its write-invalidated 250 ms TTL
+instead of parsing settings files again.
+`SendCocoonConfigurationChanged` sends the full configuration plus the vanilla
+`IConfigurationChange` to `cocoon-main` as `configuration.changed`.
 
 ---
 

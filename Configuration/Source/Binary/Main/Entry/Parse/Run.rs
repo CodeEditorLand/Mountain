@@ -16,7 +16,12 @@
 //!
 //! ## Limits
 //!
-//! - Does not build state, the Tauri app or the event loop.
+//! - Does not build state, the Tauri app or the event loop. It does not select
+//!   the keyring default store (first secret use owns that through
+//!   `Environment::Language::SecretProvider::EnsureKeyringStore::Fn`) and does
+//!   not run the feature availability summary or the Tauri security drift
+//!   check (both are deferred to `RunEvent::Ready` in
+//!   `Binary::Main::Entry::Run::Fn`).
 
 /// Resolves and applies the tuned Tokio runtime settings for `ReactorRuntime`.
 #[cfg(feature = "ReactorRuntime")]
@@ -26,10 +31,10 @@ mod RuntimeConfig;
 pub fn Fn() -> Option<super::Outcome::Struct> {
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so
-	// the `$SHELL -ilc env` child runs concurrently with keyring init and the
-	// dev-log sink open below. The merge (`Probe::Finish`) happens further
-	// down, still on the single-threaded pre-Tokio boot path where
-	// `set_var` is sound and before any Mountain child process spawns.
+	// the `$SHELL -ilc env` child runs concurrently with the dev-log sink open
+	// below. The merge (`Probe::Finish`) happens further down, still on the
+	// single-threaded pre-Tokio boot path where `set_var` is sound and before
+	// any Mountain child process spawns.
 	// Skip entirely when launched from a TTY (terminal already has the
 	// right env). On macOS, `std::io::stdin().is_terminal()` is the
 	// canonical check - waits for is-terminal 0.5; in the interim,
@@ -47,35 +52,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 		crate::Environment::Utility::EnhanceShellEnvironment::Launch::Begin::Fn(
 		)
 	};
-
-	// Initialize the native keyring store (Keychain on macOS) before any
-	// code path that calls `Secret::Provider::Trait`. keyring-core 1.0 requires
-	// a default store before `Entry::new()` can create or look up credentials.
-	// Omitting this causes "No default store has been set, so cannot search or
-	// create entries" on every secrets.get call, which in turn prevents
-	// extensions (e.g. Roo Code) from completing their webview initialisation.
-	//
-	// `Entry::store_status()` performs the one-time platform store selection
-	// (`apple-native-keyring-store` on macOS) and reports its result, so this
-	// is the supported way to force it at boot.
-	match keyring::Entry::store_status() {
-		Ok(()) => {
-			dev_log!(
-				"lifecycle",
-				"[Boot] [Keyring] Native store initialized for secret \
-				 management"
-			)
-		},
-
-		Err(E) => {
-			dev_log!(
-				"lifecycle",
-				"warn: [Boot] [Keyring] Failed to initialize native store \
-				 ({}); secret operations will fall back to no-op",
-				E
-			)
-		},
-	}
 
 	// Open `Mountain.dev.log` up front. Forces `InitFileSink` to create
 	// the session log header on disk before any other code can panic, so
@@ -97,8 +73,7 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	// PATH; without this step the Cocoon node binary, language servers,
 	// and `git` calls from extensions all fall back to system defaults
 	// (or fail). The wait is bounded by the deadline set at spawn time,
-	// so the keyring/log-init work above already consumed part of the
-	// shell's budget.
+	// so the log-init work above already consumed part of the shell's budget.
 	// -------------------------------------------------------------------------
 	match PendingShellEnvironment {
 		Some(Pending) => {
@@ -249,16 +224,6 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	crate::LandFixTier::LogResolvedTiers();
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Feature] Runtime feature availability summary and warnings
-	//
-	// Reads the generated FeatureCore manifest and compiled gates: logs one
-	// summary line plus one warning per degraded/unavailable feature, and
-	// emits the `mountain:feature:availability` OTel event (Telemetry builds).
-	// Observation only: never changes feature selection or dispatch.
-	// -------------------------------------------------------------------------
-	crate::FeatureAvailability::Summary::Fn();
-
-	// -------------------------------------------------------------------------
 	// [Boot] [Profile] Self-report
 	//
 	// Diagnostic only: `Profile`, `Pack`, `Bundle` and `Compiler` are NOT baked
@@ -364,11 +329,15 @@ pub fn Fn() -> Option<super::Outcome::Struct> {
 	//
 	// Verified order on the current boot path:
 	//   Boot::Fn -> SingleInstance::Startup::Claim::Fn (std sockets/threads
-	//   only) -> Parse::Run::Fn prelude (shell env probe, keyring, dev-log
-	//   sink, tier banner, panic hook - none use tauri::async_runtime) ->
-	//   runtime build -> `set` here -> block_on (argv split, deep-link queue,
-	//   clap parse, CLI dispatch, route resolution) -> Boot::Fn block_on
-	//   (State::Prepare) -> Window::Build::Fn (first Tauri builder/plugin).
+	//   only) -> Parse::Run::Fn prelude (shell env probe, dev-log sink, tier
+	//   banner, panic hook - none use tauri::async_runtime) -> runtime build ->
+	//   `set` here -> block_on (argv split, deep-link queue, clap parse, CLI
+	//   dispatch, route resolution) -> Boot::Fn block_on (State::Prepare) ->
+	//   Window::Build::Fn (first Tauri builder/plugin). The keyring default
+	//   store is selected on first secret use
+	//   (`SecretProvider::EnsureKeyringStore::Fn`) and the feature availability
+	//   summary plus Tauri security drift check run once on `RunEvent::Ready`
+	//   (`Entry::Run::Fn`), so none of them is part of this prelude.
 	//
 	// `set` only stores a handle clone; it spawns no task and creates no
 	// runtime, so CLI-only exits that never reach Window::Build (`--help`,

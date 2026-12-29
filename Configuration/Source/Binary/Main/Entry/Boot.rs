@@ -2,10 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: boot sequence: single-instance claim/forward, env/keyring/dev-log
-//!   setup, panic hook, Tokio runtime, CLI query/parse, state and workspace
-//!   seeding, Echo scheduler, port/log level, Tauri builder, Setup::Fn, then
-//!   the event loop.
+//! - `Fn()`: boot sequence: single-instance claim/forward, env/dev-log setup,
+//!   panic hook, Tokio runtime, CLI query/parse, state and workspace seeding,
+//!   Echo scheduler, port/log level, Tauri builder, Setup::Fn, then the event
+//!   loop. The keyring default store is selected on first secret use, not at
+//!   boot; the feature availability summary and Tauri security drift check
+//!   run once on `RunEvent::Ready` (`Entry::Run::Fn`).
 //! - MUST install the panic hook before building the Tokio runtime.
 //! - MUST run Host::SingleInstance::Startup::Claim::Fn before Parse::Run::Fn.
 //! - Under `ReactorRuntime`, `Parse::Run::Fn` registers Mountain's Tokio handle
@@ -25,16 +27,17 @@
 
 /// The main function that orchestrates the application lifecycle.
 ///
-/// Boot sequence: single-instance claim/forward, shell env probe, keyring
-/// init, dev-log sink, `.env.Land` load, tier/profile log, panic hook, Tokio
-/// runtime, CLI query/parse (with file/URI deep-link targets split out), state
-/// and workspace seeding, Echo scheduler, port and log-level selection, Tauri
+/// Boot sequence: single-instance claim/forward, shell env probe, dev-log
+/// sink, `.env.Land` load, tier/profile log, panic hook, Tokio runtime, CLI
+/// query/parse (with file/URI deep-link targets split out), state and
+/// workspace seeding, Echo scheduler, port and log-level selection, Tauri
 /// builder with plugins/URI schemes/invoke handler, `AppLifecycleSetup`, and
-/// the event loop with startup timing and graceful shutdown.
+/// the event loop with startup timing, deferred diagnostics and graceful
+/// shutdown.
 pub fn Fn() {
 	// Record the wall-clock start time (ms since UNIX epoch) for boot
 	// duration tracking. Stored before any other work so the measurement
-	// covers the full startup path including keyring init and env loading.
+	// covers the full startup path including env loading.
 	{
 		super::StartupTime::Const
 			.store(Hosted::Time::Now_Millis::Fn(), Ordering::Relaxed);
@@ -42,7 +45,7 @@ pub fn Fn() {
 
 	// Single-instance gate: claim the per-user lockfile as primary, or hand
 	// the raw argv to the running primary and exit cleanly before any runtime,
-	// keyring or logging setup. `Bypass` (CLI query flags, explicit opt-out or
+	// logging or keyring setup. `Bypass` (CLI query flags, explicit opt-out or
 	// an unavailable lockfile) continues normal boot.
 	let _InstanceGuard = match crate::Binary::Host::SingleInstance::Startup::Claim::Fn() {
 		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::Enum::Primary(

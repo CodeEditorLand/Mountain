@@ -231,6 +231,7 @@ pub fn Fn<R:Runtime>(
 		// Canonical Window spelling for the editor reveal request.
 		"Window.RevealRange" => {
 			effect!(run_time, {
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://editor/revealRange",
@@ -440,6 +441,7 @@ pub fn Fn<R:Runtime>(
 
 				if Items.is_empty() {
 					// Fire-and-forget: no action buttons needed.
+					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&AppHandle,
 						"sky://notification/show",

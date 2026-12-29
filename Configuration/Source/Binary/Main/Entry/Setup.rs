@@ -15,6 +15,9 @@
 //! ## Limits
 //!
 //! - Does not build the Tauri app (`Window`) or run the event loop (`Run`).
+//! - Does not run the Tauri security drift check: `RunEvent::Ready` in
+//!   `Binary::Main::Entry::Run::Fn` runs it once through the deferred
+//!   diagnostics so it never delays window setup.
 //!
 //! Because: the setup hook must register services and start background
 //! transports before the first window navigation.
@@ -36,15 +39,6 @@ pub fn Fn(
 	dev_log!("lifecycle", "[Lifecycle] [Setup] Setup hook started.");
 
 	dev_log!("lifecycle", "[Lifecycle] [Setup] LocalhostURL={}", LocalhostURL);
-
-	// Compare the compiled Tauri security table with the ACL/CSP embedded in
-	// this build (active feature/profile). Drift is reported as a warning;
-	// Tauri's ACL remains the enforcement layer.
-	if let Err(Cause) =
-		crate::Binary::Main::Entry::TauriSecurity::Fn(app.handle())
-	{
-		dev_log!("lifecycle", "warn: [TauriSecurity] {}", Cause);
-	}
 
 	// ---------------------------------------------------------
 	// [Service Registry] Initialize service registry for

@@ -323,6 +323,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 				}
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://vfs/fileChange",
@@ -346,6 +347,7 @@ pub fn Fn<R:Runtime>(
 					_ => Parameters.get(0).cloned().unwrap_or(Value::Null),
 				};
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://editor/openDocument",

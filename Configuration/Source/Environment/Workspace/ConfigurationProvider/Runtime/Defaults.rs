@@ -1,5 +1,24 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Runtime::Defaults: generated default resolution
 
+/// Resolves the generated default configuration tree, building it once per
+/// process and cloning it for each caller.
+///
+/// The tree is a pure function of the compile-time generated
+/// `Land.ConfigurationModel/1` rows, so the startup configuration passes
+/// (first merge and post-scan re-merge) and every `inspect` read share one
+/// decoded tree instead of re-decoding all 1,179 property defaults and 34
+/// `configurationDefaults` rows each time.
+///
+/// # Errors
+///
+/// Returns `Error_Common::Enum::Unknown` when a generated default value is not
+/// valid JSON (the generated artifact should never contain one).
+pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
+	static Tree:OnceLock<Result<Value, Error_Common::Enum>> = OnceLock::new();
+
+	Tree.get_or_init(Build).clone()
+}
+
 /// Builds the default configuration tree from the generated
 /// `Land.ConfigurationModel/1` model (`crate::Generated_ConfigurationModel`).
 ///
@@ -7,12 +26,7 @@
 /// inserted at its dotted key as nested objects, then every `DEFAULTS` row is
 /// applied: a `[<language>]` row seeds its language block, while any other
 /// key seeds that setting's default value.
-///
-/// # Errors
-///
-/// Returns `Error_Common::Enum::Unknown` when a generated default value is not
-/// valid JSON (the generated artifact should never contain one).
-pub(crate) fn Fn() -> Result<Value, Error_Common::Enum> {
+fn Build() -> Result<Value, Error_Common::Enum> {
 	let mut Default_Configuration = Map::new();
 
 	for Property in crate::Generated_ConfigurationModel::PROPERTIES {
@@ -103,3 +117,4 @@ pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::Enum> {
 
 use Common::Error::Common as Error_Common;
 use serde_json::{Map, Value};
+use std::sync::OnceLock;

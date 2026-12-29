@@ -82,6 +82,60 @@ fn Normalize_Splits_Dotted_Keys_Into_Nested_Tree() {
 }
 
 #[test]
+fn Normalize_Settings_Tree_Is_Idempotent() {
+	let Raw = serde_json::json!({
+		"[rust]": {
+			"editor.fontSize": 16,
+			"files.exclude": { "**/*.js": true },
+		},
+		"editor": { "fontSize": 14 },
+		"editor.tabSize": 4,
+		"files.exclude": { "**/*.rs": false },
+		"workbench.colorTheme": "Dark",
+	});
+
+	let Once = NormalizeSettingsTree(Raw.as_object().expect("object"));
+
+	let Twice = NormalizeSettingsTree(&Once);
+
+	assert_eq!(
+		Once, Twice,
+		"cached normalized layers must survive ModelOf normalization unchanged"
+	);
+
+	assert_eq!(
+		Once.get("editor").and_then(|Entry| Entry.get("fontSize")),
+		Some(&Value::from(14))
+	);
+
+	assert_eq!(
+		Once.get("editor").and_then(|Entry| Entry.get("tabSize")),
+		Some(&Value::from(4))
+	);
+
+	assert!(
+		Once.get("editor.fontSize").is_none(),
+		"dotted top-level key must not survive normalization"
+	);
+
+	assert_eq!(
+		Once.get("files")
+			.and_then(|Entry| Entry.get("exclude"))
+			.and_then(|Entry| Entry.get("**/*.rs")),
+		Some(&Value::from(false)),
+		"map-valued settings stay literal"
+	);
+
+	assert_eq!(
+		Once.get("[rust]")
+			.and_then(|Entry| Entry.get("editor"))
+			.and_then(|Entry| Entry.get("fontSize")),
+		Some(&Value::from(16)),
+		"dotted keys inside [<language>] blocks normalize once"
+	);
+}
+
+#[test]
 fn Merge_Merges_Nested_Objects_And_Overrides_Scalars() {
 	let mut Base = NormalizeSettingsTree(
 		serde_json::json!({
@@ -492,6 +546,17 @@ fn Default_Collection_Reads_Generated_Model_Not_Extension_Manifests() {
 	assert!(!Walker.contains("ScannedExtensions"));
 
 	assert!(!Walker.contains("contributes"));
+
+	let Merge = include_str!("Load/Fn.rs");
+
+	assert!(Merge.contains("Runtime::Defaults::Fn"));
+
+	assert!(
+		!Merge.contains("ScannedExtensions"),
+		"the startup configuration merge must not read scanned extensions"
+	);
+
+	assert!(!Merge.contains("contributes"));
 
 	assert!(
 		!include_str!("../../../../ExtensionManagement/Scanner.rs")

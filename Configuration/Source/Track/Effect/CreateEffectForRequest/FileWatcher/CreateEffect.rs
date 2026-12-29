@@ -258,6 +258,7 @@ pub fn Fn<R:Runtime>(
 						if let Some(OldRegistration) =
 							Registry::Lookup::Lookup::Fn(&Previous.Scheme)
 						{
+							// swallow-policy: justified: unwatch of an already removed registration is an expected failure
 							let _ = Bridge::Watch::Unwatch::Fn(
 								&OldRegistration,
 								Previous.NumericSession,

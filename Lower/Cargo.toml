@@ -34,9 +34,9 @@ clap = { workspace = true }
 prettyplease = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
+serde = { workspace = true }
 serde_json = { workspace = true }
-syn = { workspace = true, features = ["full", "visit"] }
+syn = { workspace = true }
 
 [build-dependencies]
 Identity = { workspace = true }

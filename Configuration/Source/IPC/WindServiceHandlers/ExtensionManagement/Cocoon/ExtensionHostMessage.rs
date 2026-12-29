@@ -41,10 +41,14 @@ pub async fn Fn(
 		|> Default)
 	);
 
+	// The renderer raw relay owns `Arguments`; move the payload into the
+	// notification instead of cloning the whole byte array for every frame.
+	let Payload = Arguments.into_iter().next().unwrap_or(Value::Null);
+
 	match crate::Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 		"extensionHostMessage".to_string(),
-		M!(Arguments |> Key(0) |> Clone |> Null),
+		Payload,
 	)
 	.await
 	{

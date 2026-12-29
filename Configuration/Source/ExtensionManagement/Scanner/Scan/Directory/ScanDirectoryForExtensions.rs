@@ -3,18 +3,22 @@
 /// Scans a single directory for valid extensions.
 /// Iterates through the directory looking for subdirectories that contain a
 /// `package.json`, resolves NLS placeholders when a bundle exists, classifies
-/// the extension as built-in or user-scope, and parses it into an
-/// `ExtensionDescriptionStateDTO`.
+/// the extension as built-in or user-scope, projects it into an
+/// `ExtensionDescriptionStateDTO` from one `Hosted::ExtensionManifest`
+/// snapshot and overlays the caller's persisted enablement metadata snapshot.
 ///
 /// # Errors
 ///
-/// Currently always returns `Ok`; unreadable directories and invalid manifests
-/// are skipped with a warning. `ReadDirectory` failures are swallowed into an
-/// empty result.
+/// Currently always returns `Ok`; unreadable directories and manifests whose
+/// JSON cannot be parsed are skipped with a warning, while a parsed manifest
+/// is normalised through `Hosted::ExtensionManifest::Parse`. `ReadDirectory`
+/// failures are swallowed into an empty result.
 pub async fn Fn(
 	ApplicationHandle:tauri::AppHandle,
 
 	DirectoryPath:PathBuf,
+
+	Persisted:&Map<String, Value>,
 ) -> Result<Vec<ExtensionDescriptionStateDTO>, Error_Common::Enum> {
 	// Decide up-front whether this scan path contributes built-ins or user
 	// extensions. Built-ins are ones shipped inside the Mountain/Sky/VS Code
@@ -233,135 +237,65 @@ pub async fn Fn(
 				)
 				.await;
 
-				// VS Code stamps installation metadata into package.json
-				// under `__metadata` (`targetPlatform`,
-				// `installedTimestamp`, `size`). Capture the platform
-				// before serde consumes the manifest value.
-				let Embedded_Platform =
-					Platform_From_Manifest::Fn(&ManifestValue);
-
 				// One shared parser/normalizer owns identity, entries, declared
 				// and implicit activation events and the typed contribution
-				// rows; the DTO only adds location, builtin classification and
-				// install metadata.
-				let Parsed = Hosted::ExtensionManifest::Parse(
+				// rows; the DTO is projected from that single snapshot instead
+				// of deserialising the raw manifest a second time. The
+				// scanner only adds location, built-in classification and
+				// target platform.
+				let Description = Describe(
 					&EntryName,
+					&PotentialExtensionPath,
 					&ManifestValue,
+					IsUserPath,
 				);
 
-				match serde_json::from_value::<ExtensionDescriptionStateDTO>(
-					ManifestValue,
-				) {
-					Ok(mut Description) => {
-						Description.ApplyManifest(&Parsed);
-
-						// Augment the description with its location on
-						// disk: the canonical DTO form is a `file://` URL
-						// string without a trailing slash, matching
-						// `LoadFromCache` and `VSIXInstaller`.
-						Description.ExtensionLocation = Value::String(
-								crate::VSCode::base::common::uri::URI::file::URL::Fn(
-									&PotentialExtensionPath,
-								),
-							);
-
-						// Classify the extension by the scan path it came
-						// from.
-						// Built-in extensions ship in the Mountain/Sky/VS
-						// Code bundle; user
-						// extensions live under
-						// `~/.fiddee/extensions` (written by
-						// `VSIXInstaller::InstallVSIX`). Hardcoding `true`
-						// here (the previous behaviour) made every VSIX
-						// install appear under **Built-in** in the
-						// Extensions sidebar and left `@installed` empty
-						// because the default query filters for User-scope
-						// extensions only.
-						Description.IsBuiltin = !IsUserPath;
-
-						// A platform-specific install uses VS Code's
-						// `<publisher>.<name>-<version>-<targetPlatform>`
-						// folder name (e.g. `foo.bar-1.2.3-win32-x64`). The
-						// manifest `__metadata` wins when present; the
-						// folder suffix is the fallback for VSIX payloads
-						// that do not carry the stamped metadata.
-						let Folder_Platform =
-							Platform_From_Folder::Fn(&EntryName, &Description);
-
-						Description.TargetPlatform =
-							Embedded_Platform.or(Folder_Platform);
-
-						// Boot-time exec-bit heal for user-scope
-						// extensions. Runs only
-						// against `~/.fiddee/extensions/<id>/` (built-in
-						// trees ship with correct modes from the bundle).
-						// Walks
-						// `bin/`, `server/`, `tools/`, etc., promotes 0o644
-						// → 0o755 on files
-						// matching ELF / Mach-O / shebang magic.
-						// One-shot per boot - cheap (a couple stat +
-						// read(4) calls
-						// per file in those directories), and recovers
-						// extensions
-						// installed before the in-extractor exec-bit fix
-						// landed
-						// without forcing the user to reinstall.
-						#[cfg(unix)]
-						if IsUserPath {
-							crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits::Fn(&PotentialExtensionPath);
-						}
-
-						dev_log!(
-							"ext-scan",
-							"[ExtScan] accept path={} is_user={} \
-								 is_builtin={} id={}",
-							PotentialExtensionPath.display(),
-							IsUserPath,
-							Description.IsBuiltin,
-							M!(Description.Identifier
-									|> Key("value")
-									|> Texted
-									|> Or("<unknown>"))
-						);
-
-						FoundExtensions.push(Description);
-					},
-
-					Err(error) => {
-						parse_failures += 1;
-
-						dev_log!(
-							"extensions",
-							"warn: [ExtensionScanner] Failed to parse \
-								 package.json for extension at '{}': {}",
-							PotentialExtensionPath.display(),
-							error
-						);
-
-						dev_log!(
-							"ext-scan",
-							"[ExtScan] skip path={} reason=parse-failure \
-								 err={}",
-							PotentialExtensionPath.display(),
-							error
-						);
-					},
+				// Boot-time exec-bit heal for user-scope
+				// extensions. Runs only
+				// against `~/.fiddee/extensions/<id>/` (built-in
+				// trees ship with correct modes from the bundle).
+				// Walks
+				// `bin/`, `server/`, `tools/`, etc., promotes 0o644
+				// → 0o755 on files
+				// matching ELF / Mach-O / shebang magic.
+				// One-shot per boot - cheap (a couple stat +
+				// read(4) calls
+				// per file in those directories), and recovers
+				// extensions
+				// installed before the in-extractor exec-bit fix
+				// landed
+				// without forcing the user to reinstall.
+				#[cfg(unix)]
+				if IsUserPath {
+					crate::ExtensionManagement::VSIXInstaller::Install::HealExecutableBits::Fn(&PotentialExtensionPath);
 				}
+
+				dev_log!(
+					"ext-scan",
+					"[ExtScan] accept path={} is_user={} \
+						 is_builtin={} id={}",
+					PotentialExtensionPath.display(),
+					IsUserPath,
+					Description.IsBuiltin,
+					M!(Description.Identifier
+							|> Key("value")
+							|> Texted
+							|> Or("<unknown>"))
+				);
+
+				FoundExtensions.push(Description);
 			}
 		}
 	}
 
-	// Overlay persisted metadata (`pinned`, `preRelease`, scopes,
-	// `installedTimestamp`, ...) once from one metadata-file read so a rescan
-	// does not lose the user's extension metadata.
-	let Persisted =
-		crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
-
+	// Overlay the caller's persisted metadata snapshot (`pinned`, `preRelease`,
+	// scopes, `installedTimestamp`, ...): the scan pass reads the store once
+	// for every root instead of re-opening and re-parsing it per directory.
 	for Description in &mut FoundExtensions {
 		crate::ExtensionManagement::Enablement::Metadata::Overlay::Apply_With::Fn(
 			Description,
 
-			&Persisted,
+			Persisted,
 		);
 	}
 
@@ -416,6 +350,61 @@ pub async fn Fn(
 	);
 
 	Ok(FoundExtensions)
+}
+
+/// Projects one NLS-resolved manifest value into a scanned description.
+///
+/// The shared `Hosted::ExtensionManifest::Parse` snapshot owns every
+/// manifest-derived field (identity, entries, engines, enabled API proposals,
+/// normalized activation events, raw and normalized contribution rows, and
+/// passthrough metadata); the scanner only adds the location on disk, the
+/// built-in classification and the target platform from `__metadata` or the
+/// folder suffix. The raw manifest value is never deserialised straight into
+/// the DTO a second time.
+pub(in crate::ExtensionManagement::Scanner) fn Describe(
+	EntryName:&str,
+
+	ExtensionPath:&std::path::Path,
+
+	ManifestValue:&Value,
+
+	IsUserPath:bool,
+) -> ExtensionDescriptionStateDTO {
+	// VS Code stamps installation metadata into package.json under
+	// `__metadata` (`targetPlatform`, `installedTimestamp`, `size`). Capture
+	// the platform before the manifest is projected.
+	let Embedded_Platform = Platform_From_Manifest::Fn(ManifestValue);
+
+	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, ManifestValue);
+
+	let mut Description = ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
+
+	// Augment the description with its location on disk: the canonical DTO
+	// form is a `file://` URL string without a trailing slash, matching
+	// `LoadFromCache` and `VSIXInstaller`.
+	Description.ExtensionLocation = Value::String(
+		crate::VSCode::base::common::uri::URI::file::URL::Fn(ExtensionPath),
+	);
+
+	// Classify the extension by the scan path it came from.
+	// Built-in extensions ship in the Mountain/Sky/VS Code bundle; user
+	// extensions live under `~/.fiddee/extensions` (written by
+	// `VSIXInstaller::InstallVSIX`). Hardcoding `true` here (the previous
+	// behaviour) made every VSIX install appear under **Built-in** in the
+	// Extensions sidebar and left `@installed` empty because the default
+	// query filters for User-scope extensions only.
+	Description.IsBuiltin = !IsUserPath;
+
+	// A platform-specific install uses VS Code's
+	// `<publisher>.<name>-<version>-<targetPlatform>` folder name (e.g.
+	// `foo.bar-1.2.3-win32-x64`). The manifest `__metadata` wins when
+	// present; the folder suffix is the fallback for VSIX payloads that do
+	// not carry the stamped metadata.
+	let Folder_Platform = Platform_From_Folder::Fn(EntryName, &Description);
+
+	Description.TargetPlatform = Embedded_Platform.or(Folder_Platform);
+
+	Description
 }
 
 /// Reads a configured extension root directly from disk. Used only as a

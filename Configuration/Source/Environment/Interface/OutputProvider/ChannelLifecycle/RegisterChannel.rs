@@ -50,6 +50,7 @@ pub(crate) async fn Fn(
 			&env.ApplicationState.Feature.OutputChannels.OutputChannels;
 
 		if !Channels.contains_key(&channel_identifier) {
+			// swallow-policy: justified: map insert returns the replaced channel entry; not a failure
 			let _ = Channels.insert(
 				channel_identifier.clone(),
 				OutputChannelStateDTO::Create(
@@ -85,6 +86,7 @@ pub(crate) async fn Fn(
 					OutputChannelStateDTO::default()
 				});
 
+		// swallow-policy: justified: AddIfAbsent answers whether the channel already existed; not a failure
 		let _ = env
 			.ApplicationState
 			.Feature

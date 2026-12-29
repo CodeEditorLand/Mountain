@@ -10,6 +10,12 @@
 //!   value is cached, so every reader sees the nested tree. Missing or
 //!   unreadable files cache an empty object for the same 250 ms window so a
 //!   per-read folder overlay does not probe disk on every configuration read.
+//! - The Cocoon configuration init payload
+//!   (`ProcessManagement::InitializationData::Configuration::
+//!   ConstructConfigurationInitializationData`) reads its user, workspace and
+//!   per-folder layers through `ReadAndParseConfigurationFile`, so it shares
+//!   this one parse cache and its 250 ms TTL / `ClearSettingsFileCache`
+//!   invalidation instead of parsing settings files again.
 //! - `Fn(<Environment>) -> Result<(), Error_Common::Enum>`: re-reads Default ->
 //!   User -> Workspace and, in a single-folder workspace, that folder's
 //!   `.vscode/settings.json` (the vanilla workspace settings file), merges the

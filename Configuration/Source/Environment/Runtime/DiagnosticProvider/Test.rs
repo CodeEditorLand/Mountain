@@ -49,7 +49,7 @@ fn suppression_rules_match_configured_fields() {
 		Some(vec![2]),
 	);
 
-	let BySource = Suppression::Rule {
+	let BySource = Suppression::Rule::Struct {
 		Source:Some("eslint".to_string()),
 
 		..Default::default()
@@ -59,7 +59,7 @@ fn suppression_rules_match_configured_fields() {
 
 	assert!(!BySource.Matches("owner-a", "file:///a.ts", &Rustc));
 
-	let ByCode = Suppression::Rule {
+	let ByCode = Suppression::Rule::Struct {
 		Code:Some(json!("no-unused-vars")),
 
 		..Default::default()
@@ -70,24 +70,24 @@ fn suppression_rules_match_configured_fields() {
 	assert!(!ByCode.Matches("owner-a", "file:///a.ts", &Rustc));
 
 	assert!(
-		Suppression::Rule { Code:Some(json!("E0308")), ..Default::default() }
+		Suppression::Rule::Struct { Code:Some(json!("E0308")), ..Default::default() }
 			.Matches("owner-a", "file:///a.rs", &Rustc)
 	);
 
 	let BySeverity =
-		Suppression::Rule { Severity:Some(4), ..Default::default() };
+		Suppression::Rule::Struct { Severity:Some(4), ..Default::default() };
 
 	assert!(BySeverity.Matches("owner-a", "file:///a.ts", &Eslint));
 
 	assert!(!BySeverity.Matches("owner-a", "file:///a.rs", &Rustc));
 
-	let ByTag = Suppression::Rule { Tag:Some(2), ..Default::default() };
+	let ByTag = Suppression::Rule::Struct { Tag:Some(2), ..Default::default() };
 
 	assert!(ByTag.Matches("owner-a", "file:///a.rs", &Rustc));
 
 	assert!(!ByTag.Matches("owner-a", "file:///a.ts", &Eslint));
 
-	let ByResource = Suppression::Rule {
+	let ByResource = Suppression::Rule::Struct {
 		Resource:Some("file:///gen/*".to_string()),
 
 		..Default::default()
@@ -97,7 +97,7 @@ fn suppression_rules_match_configured_fields() {
 
 	assert!(!ByResource.Matches("owner-a", "file:///src/a.ts", &Eslint));
 
-	let ByOwner = Suppression::Rule {
+	let ByOwner = Suppression::Rule::Struct {
 		Owner:Some("owner-b".to_string()),
 
 		..Default::default()
@@ -108,7 +108,7 @@ fn suppression_rules_match_configured_fields() {
 	assert!(!ByOwner.Matches("owner-a", "file:///a.ts", &Eslint));
 
 	// Every configured field must match (AND).
-	let Combined = Suppression::Rule {
+	let Combined = Suppression::Rule::Struct {
 		Source:Some("eslint".to_string()),
 
 		Tag:Some(2),
@@ -119,7 +119,7 @@ fn suppression_rules_match_configured_fields() {
 	assert!(!Combined.Matches("owner-a", "file:///a.ts", &Eslint));
 
 	// An empty rule never suppresses.
-	assert!(!Suppression::Rule::default().Matches(
+	assert!(!Suppression::Rule::Struct::default().Matches(
 		"owner-a",
 		"file:///a.ts",
 		&Eslint
@@ -170,7 +170,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 	let Before = Suppression::Revision();
 
 	assert_eq!(
-		Suppression::Replace(vec![Suppression::Rule {
+		Suppression::Replace(vec![Suppression::Rule::Struct {
 			Source:Some("rustc".to_string()),
 
 			..Default::default()
@@ -183,7 +183,7 @@ fn suppression_rules_resolve_inline_and_registered() {
 	assert!(AfterReplace > Before);
 
 	assert_eq!(
-		Suppression::Add(Suppression::Rule {
+		Suppression::Add(Suppression::Rule::Struct {
 			Tag:Some(1),
 
 			..Default::default()
@@ -547,7 +547,7 @@ fn history_is_bounded_and_queries_newest_first() {
 
 #[test]
 fn history_entry_serializes_camel_case() {
-	let Entry = History::Entry {
+	let Entry = History::Entry::Struct {
 		Sequence:7,
 
 		TimestampMillis:1234,

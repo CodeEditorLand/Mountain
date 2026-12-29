@@ -24,6 +24,9 @@ mod BuildConfigurationInitDataEmitsVanillaScopesAndFolders;
 mod BuildConfigurationInitDataEmptySettingsYieldEmptyModels;
 
 #[cfg(test)]
+mod SettingsCacheLayersMatchRawConfigurationInitData;
+
+#[cfg(test)]
 mod NewInstallMarkerJoinsGlobalStorageStorageJSON;
 
 #[cfg(test)]

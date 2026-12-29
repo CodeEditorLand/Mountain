@@ -20,7 +20,8 @@
 //!
 //! - Additive defence in depth, not a replacement for the ACL: a stale
 //!   generated table can only make the gate stricter than the embedded ACL.
-//!   `Binary/Main/Entry/TauriSecurity::Fn` reports that drift at startup.
+//!   `Binary/Main/Entry/TauriSecurity::Fn` reports that drift once the event
+//!   loop is ready (`RunEvent::Ready`).
 //! - With Tauri's `dynamic-acl` feature enabled, capabilities added at runtime
 //!   would not be in the static table; Land keeps `dynamic-acl` off
 //!   (`Element/Mountain/Cargo.toml`).

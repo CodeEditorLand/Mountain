@@ -11,6 +11,8 @@ impl Struct {
 	/// capabilities, dependencies, pack, preview, API, development flag).
 	/// Live scanning and cache hydration both call this one mapper, so a
 	/// cached normalized row produces the same DTO as a fresh disk scan.
+	/// `ProjectManifest` is the constructor that pairs it with neutral
+	/// discovery defaults.
 	pub fn ApplyManifest(
 		&mut self,
 

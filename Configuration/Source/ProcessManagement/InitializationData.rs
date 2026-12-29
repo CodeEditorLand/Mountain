@@ -29,11 +29,15 @@
 //!   `FirstSessionDate` seed), so the `VSCodeAPI/env/isNewAppInstall` tile is
 //!   `false`.
 //! - `Configuration::ConstructConfigurationInitializationData::Fn(<Environment>)
-//!   -> Value`: builds the vanilla `IConfigurationInitData` shape (`defaults`,
-//!   `policy`, `application`, `userLocal`, `userRemote`, `workspace`, `folders`,
-//!   `configurationScopes`) from Mountain's merged configuration plus the user,
-//!   workspace and per-folder `settings.json` files, normalizing dotted keys
-//!   into the nested tree `ConfigurationModel` expects.
+//!   -> Value` (async): builds the vanilla `IConfigurationInitData` shape
+//!   (`defaults`, `policy`, `application`, `userLocal`, `userRemote`,
+//!   `workspace`, `folders`, `configurationScopes`) from Mountain's merged
+//!   configuration plus the user, workspace and per-folder `settings.json`
+//!   files, normalizing dotted keys into the nested tree `ConfigurationModel`
+//!   expects. The user, workspace and folder layers are read through the
+//!   shared `ConfigurationProvider::Loading::ReadAndParseConfigurationFile`
+//!   owner, so init data reuses the `SettingsFileCache` parse cache instead of
+//!   reading settings files again.
 //! - `Configuration::SendCocoonConfigurationChanged::Fn(<Environment>,
 //!   <Change>)`: sends the full configuration plus the typed vanilla
 //!   `IConfigurationChange` (`Runtime::Change`) to `cocoon-main` as

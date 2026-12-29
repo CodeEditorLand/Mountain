@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Rule`: one suppression rule matched against `(owner, resource URI,
-//!   marker)`. Every configured field must match (logical AND): `owner` (exact
-//!   owner string), `source` (exact `marker.source`), `code` (normalized
-//!   diagnostic code, see `CodeOf`), `severity` (exact numeric marker severity:
-//!   8 Error, 4 Warning, 2 Information, 1 Hint), `resource` (exact URI, or a
-//!   prefix match when the pattern ends with `*`) and `tag` (the marker carries
-//!   the tag). An empty rule matches nothing, so a blank rule can never
-//!   suppress every diagnostic.
-//! - `RulesOf(&Value) -> Result<Vec<Rule>, Error_Common::Enum>`: resolves the
-//!   `suppress` / `applySuppression` filter value: `true` uses the registered
-//!   rules, `false`/`null` yields none, an object is one inline rule and an
-//!   array is inline rules. Any other JSON shape is refused with
+//! - `Rule::Struct`: one suppression rule matched against `(owner, resource
+//!   URI, marker)`. Every configured field must match (logical AND): `owner`
+//!   (exact owner string), `source` (exact `marker.source`), `code`
+//!   (normalized diagnostic code, see `CodeOf`), `severity` (exact numeric
+//!   marker severity: 8 Error, 4 Warning, 2 Information, 1 Hint), `resource`
+//!   (exact URI, or a prefix match when the pattern ends with `*`) and `tag`
+//!   (the marker carries the tag). An empty rule matches nothing, so a blank
+//!   rule can never suppress every diagnostic.
+//! - `RulesOf(&Value) -> Result<Vec<Rule::Struct>, Error_Common::Enum>`:
+//!   resolves the `suppress` / `applySuppression` filter value: `true` uses the
+//!   registered rules, `false`/`null` yields none, an object is one inline rule
+//!   and an array is inline rules. Any other JSON shape is refused with
 //!   `InvalidArgument`.
 //! - `All` / `Replace` / `Add` / `Clear` / `Revision`: process-wide rule
 //!   registry. `Revision` increments on every change so query caches keyed on
@@ -31,36 +31,7 @@
 //! - Rules match exact strings only (no regular expressions or globs beyond a
 //!   trailing `*` on `resource`).
 
-/// One suppression rule. Every configured field must match.
-#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Rule {
-	/// Exact owner string to suppress (e.g. `"eslint"`).
-	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Owner:Option<String>,
-
-	/// Exact `marker.source` to suppress (e.g. `"rustc"`).
-	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Source:Option<String>,
-
-	/// Diagnostic code (string, number or `{ value }` object) to suppress.
-	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Code:Option<Value>,
-
-	/// Exact numeric marker severity to suppress (8/4/2/1).
-	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Severity:Option<u32>,
-
-	/// Exact resource URI, or a prefix when it ends with `*`.
-	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Resource:Option<String>,
-
-	/// Marker tag that must be present.
-	#[serde(default, skip_serializing_if = "Option::is_none")]
-	pub Tag:Option<u32>,
-}
-
-impl Rule {
+impl Rule::Struct {
 	/// True when no field is configured; such a rule never suppresses.
 	pub(crate) fn IsEmpty(&self) -> bool {
 		self.Owner.is_none()
@@ -164,7 +135,9 @@ pub(crate) fn ResourceMatches(Pattern:&str, Resource:&str) -> bool {
 }
 
 /// Resolves the `suppress` filter value into the rules to apply.
-pub(crate) fn RulesOf(Raw:&Value) -> Result<Vec<Rule>, Error_Common::Enum> {
+pub(crate) fn RulesOf(
+	Raw:&Value,
+) -> Result<Vec<Rule::Struct>, Error_Common::Enum> {
 	match Raw {
 		Value::Null => Ok(Vec::new()),
 
@@ -198,8 +171,8 @@ pub(crate) fn RulesOf(Raw:&Value) -> Result<Vec<Rule>, Error_Common::Enum> {
 	}
 }
 
-fn ParseRule(Raw:&Value) -> Result<Rule, Error_Common::Enum> {
-	serde_json::from_value::<Rule>(Raw.clone()).map_err(|Error| {
+fn ParseRule(Raw:&Value) -> Result<Rule::Struct, Error_Common::Enum> {
+	serde_json::from_value::<Rule::Struct>(Raw.clone()).map_err(|Error| {
 		Error_Common::Enum::InvalidArgument {
 			ArgumentName:"suppress".to_string(),
 
@@ -209,7 +182,7 @@ fn ParseRule(Raw:&Value) -> Result<Rule, Error_Common::Enum> {
 }
 
 struct RegistryState {
-	Rules:Vec<Rule>,
+	Rules:Vec<Rule::Struct>,
 
 	Revision:u64,
 }
@@ -223,14 +196,16 @@ fn Shared() -> &'static Mutex<RegistryState> {
 }
 
 /// Returns a clone of every registered suppression rule.
-pub(crate) fn All() -> Vec<Rule> { M!(Locked(Shared())).Rules.clone() }
+pub(crate) fn All() -> Vec<Rule::Struct> {
+	M!(Locked(Shared())).Rules.clone()
+}
 
 /// Monotonic revision of the registered rules; bumps on every change.
 pub(crate) fn Revision() -> u64 { M!(Locked(Shared())).Revision }
 
 /// Replaces the registered rules with `Rules` and returns the new count.
 #[allow(dead_code)]
-pub(crate) fn Replace(Rules:Vec<Rule>) -> usize {
+pub(crate) fn Replace(Rules:Vec<Rule::Struct>) -> usize {
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules = Rules;
@@ -242,7 +217,7 @@ pub(crate) fn Replace(Rules:Vec<Rule>) -> usize {
 
 /// Appends one registered rule and returns the new count.
 #[allow(dead_code)]
-pub(crate) fn Add(Rule:Rule) -> usize {
+pub(crate) fn Add(Rule:Rule::Struct) -> usize {
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Rules.push(Rule);
@@ -262,9 +237,11 @@ pub(crate) fn Clear() {
 	Guard.Revision = Guard.Revision.wrapping_add(1);
 }
 
+/// Rule: one diagnostic suppression rule.
+pub mod Rule;
+
 use std::sync::{Mutex, OnceLock};
 
-use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use Common::{
 	Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO,

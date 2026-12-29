@@ -264,8 +264,9 @@ pub mod Generated;
 
 /// Generated transport manifest rows
 /// (`Configuration/Generated/Transport/Manifest.rs`): `Entries()`,
-/// `Channels()`, `CLASSIFIED` and `Catalog()`. Wired at the crate root so the
-/// generated tables are compiled and reachable as
+/// `Channels()`, the packed `ENTRY_COLUMNS`/`CHANNEL_COLUMNS` tables and
+/// `Catalog()`. Wired at the crate root so the generated tables are compiled
+/// and reachable as
 /// `LibraryMountain::Generated_Transport::*`.
 #[path = "../Generated/Transport/Manifest.rs"]
 pub mod Generated_Transport;

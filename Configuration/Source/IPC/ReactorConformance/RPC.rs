@@ -854,6 +854,7 @@ mod Active {
 						let Response = Notification::Unknown(&Unknown_Method)
 							.expect("acknowledged");
 
+						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let Snapshot = Snapshot::Fn();
@@ -936,6 +937,7 @@ mod Active {
 						)
 						.expect("success acknowledged");
 
+						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let Snapshot = Snapshot::Fn();
@@ -997,6 +999,7 @@ mod Active {
 								Notification::Unknown(Gap_Row.Surface)
 									.expect("gap acknowledged");
 
+							// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
 							let _:Empty = Response.into_inner();
 
 							let After_Snapshot = Snapshot::Fn();
@@ -1649,6 +1652,7 @@ mod Active {
 						let Response = Notification::Unknown(&Shared_Method)
 							.expect("acknowledged");
 
+						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let After = Snapshot::Fn();
@@ -1742,6 +1746,7 @@ mod Active {
 							Notification::Unknown(&Notification_Method)
 								.expect("acknowledged");
 
+						// swallow-policy: justified: into_inner returns the empty acknowledgement payload; not a failure
 						let _:Empty = Response.into_inner();
 
 						let After_Notification = Snapshot::Fn();

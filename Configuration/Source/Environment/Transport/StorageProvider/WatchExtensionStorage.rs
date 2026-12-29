@@ -39,6 +39,7 @@ pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
 		return;
 	}
 
+	// swallow-policy: justified: WatchedExtensions.Add answers whether the extension was added; not a failure
 	let _ =
 		WatchedExtensions.Add(ComposeWatchKey(SideCarIdentifier, ExtensionID));
 }

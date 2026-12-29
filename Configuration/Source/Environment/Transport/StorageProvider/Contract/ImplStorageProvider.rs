@@ -204,6 +204,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		// inside it.
 		let mut Entries:Vec<(String, Value)> = Vec::new();
 
+		// swallow-policy: justified: in-memory map scan cannot fail; the scan result is informational
 		let _ = StorageMap.scan::<String, ()>(.., |Key, Value| {
 			if !IsReservedKey(Key) {
 				Entries.push((Key.clone(), Value.clone()));
@@ -473,6 +474,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorMementos")]
 		StorageHandle.SetValue(Key.clone(), NewStored.clone()).await;
 
+		// swallow-policy: justified: map insert returns the replaced storage entry; not a failure
 		let _ = StorageMap.insert(Key.clone(), NewStored);
 
 		#[cfg(not(feature = "ReactorMementos"))]
@@ -627,6 +629,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 		#[cfg(feature = "ReactorMementos")]
 		StorageHandle.SetValue(Key.clone(), Stored.clone()).await;
 
+		// swallow-policy: justified: map insert returns the replaced storage entry; not a failure
 		let _ = StorageMap.insert(Key.clone(), Stored);
 
 		#[cfg(not(feature = "ReactorMementos"))]
@@ -863,6 +866,7 @@ impl Storage::Provider::Trait for MountainEnvironment {
 
 		let RegistryKey = SyncRegistryKey(IsGlobalScope, &ExtensionID);
 
+		// swallow-policy: justified: sync-key map insert returns the replaced key list; not a failure
 		let _ = SyncKeys().Insert(RegistryKey, Validated);
 
 		Ok(())

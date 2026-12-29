@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Entry`: one recorded post-update snapshot for an owner/resource pair:
-//!   `sequence` (monotonic, starts at 1), `timestampMillis`, `owner`, `uri`,
-//!   `markers` (the full marker DTOs after the update, empty for a clear),
-//!   `truncated` and `kind` (`"set"` or `"clear"`). Serialized camelCase.
+//! - `Entry::Struct`: one recorded post-update snapshot for an owner/resource
+//!   pair: `sequence` (monotonic, starts at 1), `timestampMillis`, `owner`,
+//!   `uri`, `markers` (the full marker DTOs after the update, empty for a
+//!   clear), `truncated` and `kind` (`"set"` or `"clear"`). Serialized
+//!   camelCase.
 //! - `State`: bounded FIFO history: `Capacity` entries in total (default 256)
 //!   and `PerOwnerCapacity` entries per owner (default 64; `0` disables the
 //!   per-owner bound). Recording past either bound evicts the oldest entries
@@ -13,15 +14,16 @@
 //! - `Record(&mut State, Owner, URI, Markers, Truncated, Kind, TimestampMillis)
 //!   -> u64`: appends one entry, enforces both bounds and returns the assigned
 //!   sequence.
-//! - `Query(&State, Owners, URI, SinceSequence, Limit) -> Vec<Entry>`: returns
-//!   matching entries newest-first, at most `Limit` (`0` yields none).
+//! - `Query(&State, Owners, URI, SinceSequence, Limit) -> Vec<Entry::Struct>`:
+//!   returns matching entries newest-first, at most `Limit` (`0` yields none).
 //! - `StoreRecord` / `StoreQuery` / `StoreClear`: process-wide history used by
 //!   the provider. `SetDiagnostics` records every changed URI,
 //!   `ClearDiagnostics` records every cleared URI with its prior markers and
 //!   `DisposeDiagnosticCollection` records the disposed owner's prior URIs.
 //! - History is read back through the `GetAllDiagnostics` filter key `history`
 //!   (`true` or `{ limit?, sinceSequence? }`), scoped by the same `owner` and
-//!   `uri` filter keys; the response is `{ count, history: [Entry...] }`.
+//!   `uri` filter keys; the response is `{ count, history: [Entry::Struct...]
+//!   }`.
 //!
 //! ## Limits
 //!
@@ -33,37 +35,11 @@
 //! - Every `SetDiagnostics` entry is recorded, including clears of URIs that
 //!   held no markers; the bounds above cap the noise.
 
-/// One recorded diagnostic snapshot for an owner/resource pair.
-#[derive(Serialize, Deserialize, Debug, Clone)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Entry {
-	/// Monotonic sequence number assigned when the snapshot was recorded.
-	pub Sequence:u64,
-
-	/// Wall-clock time of the record in milliseconds since the Unix epoch.
-	pub TimestampMillis:u64,
-
-	/// Owner that reported the update.
-	pub Owner:String,
-
-	/// Resource URI whose markers changed.
-	pub URI:String,
-
-	/// Post-update markers for the resource (empty for a clear).
-	pub Markers:Vec<MarkerDataDTO>,
-
-	/// Whether the reporting batch marked the resource as truncated.
-	pub Truncated:bool,
-
-	/// `"set"` for a non-empty snapshot, `"clear"` for an empty one.
-	pub Kind:String,
-}
-
 /// Bounded in-memory history state.
 #[derive(Debug, Clone)]
 pub(crate) struct State {
 	/// Recorded entries ordered oldest-first.
-	pub(crate) Entries:Vec<Entry>,
+	pub(crate) Entries:Vec<Entry::Struct>,
 
 	/// Maximum number of entries kept in total.
 	pub(crate) Capacity:usize,
@@ -110,7 +86,7 @@ pub(crate) fn Record(
 
 	History.NextSequence = History.NextSequence.wrapping_add(1);
 
-	History.Entries.push(Entry {
+	History.Entries.push(Entry::Struct {
 		Sequence,
 
 		TimestampMillis,
@@ -165,7 +141,7 @@ pub(crate) fn Query(
 	SinceSequence:Option<u64>,
 
 	Limit:usize,
-) -> Vec<Entry> {
+) -> Vec<Entry::Struct> {
 	if Limit == 0 {
 		return Vec::new();
 	}
@@ -236,7 +212,7 @@ pub(crate) fn StoreQuery(
 	SinceSequence:Option<u64>,
 
 	Limit:usize,
-) -> Vec<Entry> {
+) -> Vec<Entry::Struct> {
 	let Guard = M!(Locked(Shared()));
 
 	Query(&Guard, Owners, URI, SinceSequence, Limit)
@@ -252,7 +228,9 @@ pub(crate) fn StoreClear() {
 	Guard.NextSequence = 1;
 }
 
+/// Entry: one recorded diagnostic history entry.
+pub mod Entry;
+
 use std::sync::{Mutex, OnceLock};
 
-use serde::{Deserialize, Serialize};
 use Common::Contract::Diagnostic::DTO::MarkerData::Struct as MarkerDataDTO;

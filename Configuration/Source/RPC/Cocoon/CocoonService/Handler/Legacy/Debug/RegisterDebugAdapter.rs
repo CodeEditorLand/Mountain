@@ -113,6 +113,7 @@ pub async fn Fn(
 		Ok(_) => {},
 	}
 
+	// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Service.Environment.ApplicationHandle,
 		"sky://debug/register",

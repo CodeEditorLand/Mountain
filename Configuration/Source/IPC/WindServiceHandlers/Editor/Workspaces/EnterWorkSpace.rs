@@ -242,6 +242,7 @@ pub async fn Fn(
 												"NO_WORKSPACE".to_string()
 											});
 
+									// swallow-policy: justified: workspace memento save returns the snapshot path; not a failure
 									let _ = crate::Binary::Main::AppLifecycle::MementoWorkSpace::Fn(
 										&RunTime.Environment.ApplicationState,
 

@@ -242,6 +242,7 @@ impl Handle {
 										tokio::time::sleep(After).await;
 
 										if let Some(Actor) = ActorRef.get() {
+											// swallow-policy: justified: actor command send after shutdown is an expected failure
 											let _ = Actor
 												.send(Command::FlushDue {
 													ID,

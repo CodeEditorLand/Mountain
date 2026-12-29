@@ -312,7 +312,8 @@ pub async fn Fn(
 	// and `Protocol/Drive.ts` initializes the ext-host configuration provider
 	// with real contents instead of empty scopes.
 	let LandConfiguration =
-		super::super::Configuration::ConstructConfigurationInitializationData::Fn(Environment);
+		super::super::Configuration::ConstructConfigurationInitializationData::Fn(Environment)
+			.await;
 
 	// Ext-host `IEnvironment` shell and new-install flags. The shell comes from
 	// the same terminal-profile resolution as `env.shell`; an unresolved shell

@@ -67,6 +67,7 @@ pub(crate) async fn Fn(Server:&TauriIPCServer) {
 				// Put the Message back in the queue
 				if let Ok(mut queue) = Server.message_queue.lock() {
 					#[cfg(feature = "ReactorIPC")]
+					// swallow-policy: justified: VecDeque::push_front returns unit; not a failure
 					let _ = queue.push_front(Message);
 
 					#[cfg(not(feature = "ReactorIPC"))]

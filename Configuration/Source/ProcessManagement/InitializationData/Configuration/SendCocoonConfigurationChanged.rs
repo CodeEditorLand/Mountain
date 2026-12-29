@@ -21,9 +21,12 @@
 /// `IConfigurationChange` to Cocoon as the `configuration.changed` Vine
 /// notification.
 pub(crate) async fn Fn(Environment:&MountainEnvironment, Change:Change) {
+	let Configuration =
+		super::ConstructConfigurationInitializationData::Fn(Environment).await;
+
 	let Parameters = json!({
 		"change": Change.Payload(),
-		"configuration": super::ConstructConfigurationInitializationData::Fn(Environment),
+		"configuration": Configuration,
 	});
 
 	#[cfg(feature = "ReactorBestEffort")]

@@ -123,6 +123,7 @@ pub async fn Fn(
 	let CancellationFlag = Hosted::Time::Cancellation::New();
 
 	#[cfg(not(feature = "ReactorSearch"))]
+	// swallow-policy: justified: search-flag map insert returns the replaced entry; not a failure
 	let _ = RunTime
 		.Environment
 		.ApplicationState
@@ -188,6 +189,7 @@ pub async fn Fn(
 	});
 
 	#[cfg(not(feature = "ReactorSearch"))]
+	// swallow-policy: justified: active-search map insert returns the replaced handle; not a failure
 	let _ = RunTime
 		.Environment
 		.ApplicationState

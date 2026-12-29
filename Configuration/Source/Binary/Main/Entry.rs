@@ -3,18 +3,21 @@
 //! ## Contract
 //!
 //! - `Boot::Fn()`: boot sequence: single-instance claim/forward (before any
-//!   environment, keyring, logging or runtime setup), env/keyring/dev-log
-//!   setup, panic hook, Tokio runtime, CLI query/parse, state and workspace
-//!   seeding, Echo scheduler, port/log level, Tauri builder with plugins/URI
-//!   schemes/invoke handler, `Setup::Fn`, then the event loop with startup
-//!   timing and graceful shutdown.
+//!   environment, logging or runtime setup), env/dev-log setup, panic hook,
+//!   Tokio runtime, CLI query/parse, state and workspace seeding, Echo
+//!   scheduler, port/log level, Tauri builder with plugins/URI schemes/invoke
+//!   handler, `Setup::Fn`, then the event loop with startup timing, deferred
+//!   diagnostics and graceful shutdown. The keyring default store is selected
+//!   on first secret use through
+//!   `Environment::Language::SecretProvider::EnsureKeyringStore::Fn`, never in
+//!   the boot prelude.
 //! - `MUST` install the panic hook before building the Tokio runtime.
 //! - `MUST` run `Host::SingleInstance::Startup::Claim::Fn` before
 //!   `Parse::Run::Fn`.
 //! - Schema index: declares the boot step leaves `Parse`, `Run`, `Setup`,
 //!   `State` and `Window`, plus the `TauriInvokeGate` static allowlist wrapper
-//!   and the `TauriSecurity` startup drift check; `Boot::Fn` delegates to the
-//!   boot steps in order.
+//!   and the `TauriSecurity` post-ready drift check; `Boot::Fn` delegates to
+//!   the boot steps in order.
 //!
 //! ## Limits
 //!
@@ -46,7 +49,7 @@ pub mod Setup;
 /// Static allowlist gate wrapping Tauri's generated invoke handler.
 pub mod TauriInvokeGate;
 
-/// Startup drift check of the compiled Tauri security table against the
+/// Post-ready drift check of the compiled Tauri security table against the
 /// embedded ACL/CSP.
 pub mod TauriSecurity;
 
@@ -55,3 +58,7 @@ pub mod State;
 
 /// Tauri builder, URI scheme protocols, plugins and invoke handler.
 pub mod Window;
+
+/// Static boot-order contract tests.
+#[cfg(test)]
+mod Test;

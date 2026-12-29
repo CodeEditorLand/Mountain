@@ -138,10 +138,12 @@ pub async fn Fn(
 													)
 													.await;
 
+													// swallow-policy: justified: Sender.send failure means the dialog future already returned; expected failure
 													let _ = Sender.send(());
 												},
 											);
 
+											// swallow-policy: justified: Receiver.recv failure means the sender was dropped; expected failure
 											let _ = Receiver.recv();
 										}
 									},
@@ -204,6 +206,7 @@ pub async fn Fn(
 
 								dev_log!("folder", "navigating: {}", NewURL);
 
+								// swallow-policy: justified: navigation is best-effort after the URL was parsed and logged
 								let _ = Window.navigate(M!(Take_Ok(
 									NewURL.parse(),
 									TargetURL,

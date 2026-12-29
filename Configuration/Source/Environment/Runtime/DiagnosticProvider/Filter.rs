@@ -73,7 +73,7 @@ pub(crate) struct Spec {
 	pub WorkspaceFolders:Option<Vec<String>>,
 
 	/// Resolved suppression rules.
-	pub Suppression:Vec<super::Suppression::Rule>,
+	pub Suppression:Vec<super::Suppression::Rule::Struct>,
 
 	/// True when the filter asked for suppression (`suppress: false` is still
 	/// active, with zero rules).

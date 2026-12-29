@@ -19,6 +19,12 @@
 //!   skipped at runtime.
 //! - `MUST` bump the getInstalled cache generation after the background
 //!   supplement or live scan updates the extension map.
+//! - `MUST` not re-merge configuration after the user-extension supplement:
+//!   `ConfigurationProvider::Loading::Load::Fn` builds defaults from the
+//!   generated model and never reads `ScannedExtensions`.
+//! - `MUST` read the persisted enablement metadata once per scan pass and pass
+//!   that snapshot to every directory scan (mechanism: one `Record::All` per
+//!   background supplement or live scan, forwarded as `Persisted`).
 //! - Refuses a cache as truth: a miss or unreadable manifest falls through to
 //!   the live scan (mechanism: `match`).
 //!
@@ -186,16 +192,26 @@ pub async fn Fn(
 										_State.ScannedExtensions.clone();
 
 									tauri::async_runtime::spawn(async move {
+										// One metadata snapshot for every
+										// user-writable root scanned in this
+										// pass; each directory scan overlays
+										// the same persisted entries instead
+										// of re-opening the store.
+										let Persisted =
+											crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
+
 										let UserResults =
 									futures::future::join_all({ let Eliminated: Vec<_> = UserScanPaths
 									.into_iter()
 									.map(|Path| {
 										let Handle = BackgroundHandle.clone();
 
+										let Persisted = &Persisted;
+
 										async move {
 											let Display = Path.display().to_string();
 
-											match ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions::Fn(Handle, Path)
+											match ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions::Fn(Handle, Path, Persisted)
 												.await
 											{
 												Ok(Found) => {
@@ -372,36 +388,11 @@ pub async fn Fn(
 									}
 										}
 
-										// The stage-2 configuration re-merge
-										// ran without these
-										// extensions' contributes.configuration
-										// defaults; merge once more now that
-										// they are in the map.
-										match BackgroundHandle
-											.try_state::<Arc<ApplicationRunTime>>(
-											) {
-											Some(RunTime) => {
-												let Environment = RunTime
-													.inner()
-													.Environment
-													.clone();
-
-												match crate::Environment::ConfigurationProvider::Loading::Load::Fn::Fn(&Environment).await
-										{
-											Ok(()) => {},
-											Err(Error) => {
-												dev_log!(
-													"extensions",
-
-													"warn: [ExtensionScanner] post-merge configuration re-merge \
-													 failed: {}",
-													Error
-												)
-											},
-										}
-											},
-											None => {},
-										}
+										// Configuration defaults come from the
+										// generated model, not
+										// `ScannedExtensions`, so the late
+										// user-extension supplement needs no
+										// configuration re-merge.
 									});
 
 									return Ok(());
@@ -449,17 +440,25 @@ pub async fn Fn(
 	// directories (e.g. a network-mounted extensions folder) don't stall the
 	// others.
 
+	// One persisted-metadata snapshot for the whole live scan pass: every
+	// directory scan overlays the same entries instead of re-opening and
+	// re-parsing the store once per root.
+	let Persisted =
+		crate::ExtensionManagement::Enablement::Metadata::Record::All::Fn();
+
 	let Results = futures::future::join_all({
 		let Eliminated:Vec<_> = ScanPaths
 			.into_iter()
 			.map(|Path| {
 				let Handle = ApplicationHandle.clone();
 
+				let Persisted = &Persisted;
+
 				async move {
 					let Display = Path.display().to_string();
 
 					match ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions::Fn(
-					Handle, Path,
+					Handle, Path, Persisted,
 				)
 				.await
 				{
@@ -591,11 +590,11 @@ mod Test;
 
 pub(crate) mod ScanExtensionsWithRecovery;
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{collections::HashMap, path::PathBuf};
 
 use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
@@ -604,6 +603,5 @@ use crate::{
 		Extension::NotifyCocoonDeltaExtensions::Fn::Fn as NotifyCocoonDeltaExtensions,
 		Extensions::ExtensionsGetInstalled::Generation::BumpScanGeneration::Fn as BumpScanGeneration,
 	},
-	RunTime::ApplicationRunTime::Struct as ApplicationRunTime,
 	dev_log,
 };

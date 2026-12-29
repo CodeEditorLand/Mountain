@@ -43,7 +43,7 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 	];
 
 	for (Name, Version, Status) in Core {
-		let Port = Common::Generated::Endpoint::GroveGRPC_DefaultPort
+		let Port = Common::Generated::Endpoint::GrovegRPC_DefaultPort
 			+ Services.len() as u16;
 
 		Services.push(ServiceInfo {

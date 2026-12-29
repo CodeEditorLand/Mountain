@@ -704,7 +704,7 @@ impl Terminal::Provider::Trait for MountainEnvironment {
 							if ShouldEmit {
 								match AppHandleForOutput.emit(
 									SkyEvent::Enum::TerminalData.AsStr(),
-									TerminalDataEvent {
+									TerminalDataEvent::Struct {
 										data:DataString.as_ref(),
 										id:TermIDForOutput,
 									},
@@ -1709,17 +1709,10 @@ fn SplitShellCommandLine(Text:&str) -> Vec<String> {
 	Args
 }
 
-/// Borrowed `sky://terminal/data` payload for the Reactor fan-out path.
-///
-/// Serializes to the exact `{ "data": <string>, "id": <u64> }` object shape
-/// the UI xterm renderer already consumes, without allocating a
-/// `serde_json::Value` or copying the chunk.
+/// TerminalDataEvent: borrowed `sky://terminal/data` payload for the Reactor
+/// fan-out path.
 #[cfg(feature = "ReactorTerminalFanout")]
-#[derive(Clone, serde::Serialize)]
-struct TerminalDataEvent<'a> {
-	data:&'a str,
-	id:u64,
-}
+mod TerminalDataEvent;
 
 /// Builds Cocoon's `$acceptTerminalProcessData` parameters (`[id, data]`).
 ///
@@ -1816,7 +1809,7 @@ mod TerminalFanoutPayloadTests {
 		assert_eq!(DataString, "a\u{fffd}b");
 
 		assert_eq!(
-			serde_json::to_value(TerminalDataEvent {
+			serde_json::to_value(TerminalDataEvent::Struct {
 				data:DataString.as_ref(),
 				id:7
 			})
@@ -1837,7 +1830,7 @@ mod TerminalFanoutPayloadTests {
 		assert!(matches!(DataString, std::borrow::Cow::Borrowed(_)));
 
 		assert_eq!(
-			serde_json::to_value(TerminalDataEvent {
+			serde_json::to_value(TerminalDataEvent::Struct {
 				data:DataString.as_ref(),
 				id:42
 			})

@@ -31,9 +31,21 @@ pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 					IsEnabled::Fn("ipc"),
 				);
 
-				let _ = Writer.write_all(Header.as_bytes());
+				if let Err(Error) = Writer.write_all(Header.as_bytes()) {
+					Hosted::BestEffort_Stderr!(
+						"[DEV:LOG] Failed to write the log header to {}: {}\n",
+						Path.display(),
+						Error
+					);
+				}
 
-				let _ = Writer.flush();
+				if let Err(Error) = Writer.flush() {
+					Hosted::BestEffort_Stderr!(
+						"[DEV:LOG] Failed to flush the log header to {}: {}\n",
+						Path.display(),
+						Error
+					);
+				}
 
 				Hosted::BestEffort_Stderr!(
 					"[DEV:LOG] File sink → {}\n",

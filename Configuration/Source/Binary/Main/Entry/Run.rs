@@ -19,8 +19,13 @@
 //!   panic unwinds or aborts. Logs the final exit line when the loop returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
 //!   swap).
-//! - `MUST` emit the startup timing at most once (mechanism: `StartupLogged`
-//!   `AtomicBool` swap).
+//! - `MUST` emit the startup timing and run the deferred startup diagnostics
+//!   (the feature availability summary/warnings and OTel event through
+//!   `FeatureAvailability::Summary::Fn`, then the Tauri security drift check
+//!   through `Binary::Main::Entry::TauriSecurity::Fn` with its drift warning)
+//!   at most once (mechanism: `StartupLogged` `AtomicBool` swap). Both run
+//!   after the event loop reports `RunEvent::Ready`, so they never delay the
+//!   window build, the boot prelude or the setup hook.
 //!
 //! ## Limits
 //!
@@ -66,6 +71,26 @@ pub fn Fn(App:tauri::App, Scheduler:Arc<Scheduler>) {
 							ElapsedMs,
 
 							ElapsedMs / 1000
+						);
+					}
+
+					// Deferred startup diagnostics: observation-only work that
+					// used to run in the boot prelude / setup hook. The event
+					// loop is ready and telemetry is initialized here, so the
+					// feature summary (and its OTel event) and the Tauri
+					// security drift warning keep their diagnostics without
+					// delaying startup.
+					crate::FeatureAvailability::Summary::Fn();
+
+					if let Err(Cause) =
+						crate::Binary::Main::Entry::TauriSecurity::Fn(
+							app_handle,
+						)
+					{
+						dev_log!(
+							"lifecycle",
+							"warn: [TauriSecurity] {}",
+							Cause
 						);
 					}
 				}

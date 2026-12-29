@@ -15,9 +15,21 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Generated_Transport::RAW_ENTRIES.len(),
+		Generated_Transport::ENTRY_COLUMNS.ID.len(),
 		Generated_Transport::ENTRY_COUNT,
-		"compact manifest entries count"
+		"packed manifest entry column count"
+	);
+
+	assert_eq!(
+		Generated_Transport::ENTRY_COLUMNS.Kind.len(),
+		Generated_Transport::ENTRY_COUNT,
+		"packed manifest entry kind column count"
+	);
+
+	assert_eq!(
+		Generated_Transport::ENTRY_COLUMNS.Strings[0],
+		"",
+		"absent-value string pool slot"
 	);
 
 	assert_eq!(
@@ -27,9 +39,15 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Generated_Transport::RAW_CHANNELS.len(),
+		Generated_Transport::CHANNEL_COLUMNS.ID.len(),
 		Generated_Transport::CHANNEL_COUNT,
-		"compact manifest channels count"
+		"packed manifest channel column count"
+	);
+
+	assert_eq!(
+		Generated_Transport::CHANNEL_COLUMNS.Kind.len(),
+		Generated_Transport::CHANNEL_COUNT,
+		"packed manifest channel kind column count"
 	);
 
 	assert_eq!(
@@ -38,11 +56,6 @@ fn Fn() {
 		"manifest channels count"
 	);
 
-	assert_eq!(
-		Generated_Transport::CLASSIFIED.len(),
-		Generated_Transport::CLASSIFIED_COUNT,
-		"manifest classified count"
-	);
 }
 
 use std::{

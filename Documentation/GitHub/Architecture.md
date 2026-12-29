@@ -55,8 +55,8 @@ sequenceDiagram
 
     Note over BK: Post-setup sequence
     BK->>BK: Await user data directories
-    BK->>BK: Configuration pass 1 ∥ extension scan
-    BK->>BK: Configuration re-merge ∥ start Vine gRPC on 127.0.0.1:50051
+    BK->>BK: Configuration merge ∥ extension scan
+    BK->>BK: Start Vine gRPC on 127.0.0.1:50051
     BK->>COCOON: Resolve entry, write CocoonInitData.json, spawn Node
     COCOON-->>COCOON: Self-handshake over RPCProtocol
     BK->>COCOON: Connect Vine client as cocoon-main on 127.0.0.1:50052
@@ -100,7 +100,7 @@ fn main()
 1. Binary::Main::Entry::Boot::Fn()
     |
     +---> Single-instance claim or forward
-    +---> Environment, keyring, dev-log and panic-hook setup
+    +---> Environment, dev-log and panic-hook setup
     +---> Tokio runtime and CLI query/parse
     +---> ApplicationState and workspace seeding
     +---> Echo scheduler and localhost port selection
@@ -124,11 +124,10 @@ fn main()
     +---> Trust the local workspace
     |
     +---> Stage 1 (parallel):
-    |       - Configuration pass 1 (ConfigurationInitialize)
+    |       - Configuration merge (ConfigurationInitialize)
     |       - Extension scan (ScanPathConfigure + ExtensionPopulate)
     |
-    +---> Stage 2 (parallel):
-    |       - Configuration re-merge after extension scan
+    +---> Stage 2:
     |       - Vine::Server::Initialize on 127.0.0.1:50051
     |
     +---> Stage 3 (parallel):
@@ -140,7 +139,14 @@ fn main()
     |
     v
 4. System ready for user interaction
+    |
+    +---> RunEvent::Ready: startup timing, power monitor, then the deferred
+          diagnostics (feature availability summary and Tauri security drift)
 ```
+
+The keyring default store is selected on first secret use
+(`Environment::Language::SecretProvider::EnsureKeyringStore::Fn`), not in the
+boot prelude.
 
 ### Shutdown Sequence 🛑
 

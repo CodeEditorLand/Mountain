@@ -47,6 +47,7 @@ pub fn Fn<R:Runtime>(
 
 				let message = M!(Parameters |> Key("message") |> Clone |> Null);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/dap-message",
@@ -72,6 +73,7 @@ pub fn Fn<R:Runtime>(
 						.and_then(Value::as_str)
 						.unwrap_or("");
 
+					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://debug/consoleAppend",
@@ -437,6 +439,7 @@ pub fn Fn<R:Runtime>(
 					.AppendDebugConsole(&SessionID, "console", &value)
 					.await;
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
@@ -479,6 +482,7 @@ pub fn Fn<R:Runtime>(
 				)
 				.await;
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/dap-message",
@@ -691,6 +695,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				if !SkyBreakpoints.is_empty() {
+					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://debug/addBreakpoints",
@@ -856,6 +861,7 @@ pub fn Fn<R:Runtime>(
 					.await;
 
 				if !Removed.is_empty() {
+					// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&run_time.Environment.ApplicationHandle,
 						"sky://debug/removeBreakpoints",
@@ -904,6 +910,7 @@ pub fn Fn<R:Runtime>(
 					.AppendDebugConsole(&SessionID, "stderr", &Output)
 					.await;
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",
@@ -979,6 +986,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
 					"sky://debug/consoleAppend",

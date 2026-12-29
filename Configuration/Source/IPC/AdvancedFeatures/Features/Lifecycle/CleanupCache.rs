@@ -1,10 +1,13 @@
 impl Struct {
-	/// Every 60 seconds, drop entries whose `timestamp + ttl` has passed and
-	/// refresh `cache_size`.
+	/// Every 60 seconds, starting after the first interval, drop entries whose
+	/// `timestamp + ttl` has passed and refresh `cache_size`.
 	pub(in crate::IPC::AdvancedFeatures::Model::Features) async fn CleanupCache(
 		&self,
 	) {
-		let mut interval = interval(Duration::from_secs(60));
+		let mut interval = tokio::time::interval_at(
+			tokio::time::Instant::now() + Duration::from_secs(60),
+			Duration::from_secs(60),
+		);
 
 		loop {
 			interval.tick().await;

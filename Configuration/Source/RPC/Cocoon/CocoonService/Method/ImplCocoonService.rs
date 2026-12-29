@@ -63,6 +63,7 @@ impl CocoonService for Struct {
 
 		// Register the outbound sender so other subsystems can push frames
 		// to this stream using the channel_id.
+		// swallow-policy: justified: channel registry insert returns the replaced sender; not a failure
 		let _ = CHANNEL_REGISTRY::Const.insert(ChannelID, OutTx.clone());
 
 		dev_log!(

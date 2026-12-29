@@ -33,6 +33,10 @@
 //!   (`TargetPlatform`, `PreRelease`, `Pinned`, the scope flags,
 //!   `HasPreReleaseVersion`, `InstalledTimestamp`, `Source`, `PublisherID`,
 //!   `UUID`, `Validations`) with neutral defaults (`None` / `false`).
+//! - `MUST` project every manifest-derived field through
+//!   `ExtensionDescriptionStateDTO::ProjectManifest` from the one shared
+//!   `Hosted::ExtensionManifest` snapshot, never by deserialising a raw
+//!   manifest value straight into the DTO.
 //! - Refuses a missing, stale, unreadable, unparseable, wrong-version or empty
 //!   cache as `Ok(None)` so the caller falls back to the live scan (mechanism:
 //!   `Result` / `match`).
@@ -312,15 +316,11 @@ pub async fn Fn(
 					.map(|N| N == "extensions")
 					.unwrap_or(false));
 
+		// Identity, entries, normalized activation events, contribution rows
+		// and every manifest metadata field come from the one shared
+		// parser/normalizer; discovery metadata stays at its neutral default.
 		let mut DTO:ExtensionDescriptionStateDTO =
-			serde_json::from_value::<ExtensionDescriptionStateDTO>(
-				serde_json::json!({}),
-			)
-			.expect("empty extension description defaults");
-
-		// Identity, entries, normalized activation events and contribution rows
-		// all come from the one shared parser/normalizer.
-		DTO.ApplyManifest(&Parsed);
+			ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
 
 		DTO.Identifier = serde_json::json!({ "value": ExtID });
 

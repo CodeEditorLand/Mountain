@@ -9,7 +9,7 @@
 //!   directive/value pairs with the CSP Tauri embedded from `tauri.conf.json`
 //!   (including any build-time `--config` override).
 //! - `Drift::{Is_Clean, Summary}`: bounded, human-readable report used by
-//!   `Binary/Main/Entry/TauriSecurity::Fn`.
+//!   `Binary/Main/Entry/TauriSecurity::Fn` on `RunEvent::Ready`.
 //!
 //! ## Limits
 //!

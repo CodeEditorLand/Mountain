@@ -371,30 +371,19 @@ impl MountainService for Struct {
 
 				Rows: {
 					"extensionHostMessage" => {
-						::Vine::Server::Notification::Support::RelayToSky::Fn(
-							self,
-
+						// The stock renderer raw relay is the hottest renderer
+						// path: move the decoded payload into the emit instead
+						// of cloning it through the generic RelayToSky helper.
+						self.EmitToRenderer(
 							Common::IPC::Channel::Wire::CocoonExtensionHostReply,
-
-							&Parameter,
-
-							"",
-
-							"",
+							Parameter,
 						);
 					},
 
 					"ExtensionActivated" => {
-						::Vine::Server::Notification::Support::RelayToSky::Fn(
-							self,
-
+						self.EmitToRenderer(
 							Common::IPC::Channel::Wire::CocoonExtensionActivated,
-
-							&Parameter,
-
-							"",
-
-							"",
+							Parameter,
 						);
 					},
 
@@ -1111,14 +1100,14 @@ impl MountainService for Struct {
 					"outputChannel.hide" => {
 						#[cfg(not(feature = "ReactorOutput"))]
 						crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputHide::Fn(
-							Parameter.clone(),
+							Parameter,
 
 							self.RunTime.Environment.as_ref(),
 						);
 
 						#[cfg(feature = "ReactorOutput")]
 						crate::RPC::CocoonService::Protocol::GenericNotification::SkyEmit::Output::OutputHide::Fn(
-							Parameter.clone(),
+							Parameter,
 
 							self.RunTime.Environment.as_ref(),
 						)
@@ -1374,7 +1363,7 @@ impl MountainService for Struct {
 
 							"sky://language/server-status",
 
-							Parameter.clone(),
+							Parameter,
 						);
 					},
 
@@ -1417,7 +1406,7 @@ impl MountainService for Struct {
 
 							"sky://task/completed",
 
-							Parameter.clone(),
+							Parameter,
 						);
 					},
 
@@ -1448,7 +1437,7 @@ impl MountainService for Struct {
 
 							"sky://debug/stopped",
 
-							Parameter.clone(),
+							Parameter,
 						);
 					},
 				},
@@ -1663,3 +1652,4 @@ use Vine::Generated::{
 
 use super::super::{super::SpawnCocoonChannelReadPump, Struct};
 use crate::{Track, dev_log};
+use Vine::Host::VineHost::Trait as VineHost;

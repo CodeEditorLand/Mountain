@@ -78,7 +78,6 @@ use std::{
 
 use bbtree::BBTreeMap;
 use tauri::Emitter;
-use tokio::time::interval;
 
 use crate::{
 	IPC::AdvancedFeatures::{

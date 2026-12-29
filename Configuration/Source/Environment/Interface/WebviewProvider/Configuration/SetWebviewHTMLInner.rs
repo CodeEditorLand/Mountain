@@ -72,6 +72,7 @@ pub(crate) async fn Fn(
 	);
 
 	if !Outcome.Decision.Is_Allowed() {
+		// swallow-policy: justified: Audit.Record returns the diagnostic record; not a failure
 		let _ = Outcome.Audit.Record();
 
 		if let Some(Webview) =

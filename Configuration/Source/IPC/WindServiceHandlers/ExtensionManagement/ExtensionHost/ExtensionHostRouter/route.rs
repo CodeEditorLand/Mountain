@@ -164,6 +164,7 @@ pub(crate) async fn Fn(
 					});
 
 					#[cfg(not(feature = "ReactorDebug"))]
+					// swallow-policy: justified: RegisterDebugSession returns Ok(()) in both state modes; no failure path
 					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
 						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
 							SessionID:SessionID.clone(),
@@ -175,6 +176,7 @@ pub(crate) async fn Fn(
 					);
 
 					#[cfg(feature = "ReactorDebug")]
+					// swallow-policy: justified: RegisterDebugSession returns Ok(()) in both state modes; no failure path
 					let _ = RunTime.Environment.ApplicationState.Feature.Debug.RegisterDebugSession(
 						crate::ApplicationState::State::FeatureState::Runtime::Debug::DebugSessionEntry::Struct {
 							SessionID:SessionID.clone(),

@@ -2475,6 +2475,7 @@ pub fn Fn<R:Runtime>(
 								"ariaLabel": "Link presentation is not available",
 							});
 
+							// swallow-policy: justified: ext-host link-presentation notification is fire-and-forget; transport failure is an expected failure
 							let _ = SendLinkPresentationAccept(
 								&run_time.Environment,
 								Handle,
@@ -2497,6 +2498,7 @@ pub fn Fn<R:Runtime>(
 						"ariaLabel": "Link presentation is not available",
 					});
 
+					// swallow-policy: justified: ext-host link-presentation notification is fire-and-forget; transport failure is an expected failure
 					let _ = SendLinkPresentationAccept(
 						&run_time.Environment,
 						Handle,

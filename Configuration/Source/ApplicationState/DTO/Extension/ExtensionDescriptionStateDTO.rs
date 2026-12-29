@@ -7,6 +7,10 @@
 //! - `CreateMinimal(<Identifier>, <Name>, <Version>, <Publisher>) ->
 //!   Result<ExtensionDescriptionStateDTO, String>`: builds a placeholder with
 //!   `Engines` `{ "vscode": "*" }` and validates it.
+//! - `ProjectManifest(<Hosted::ExtensionManifest::Manifest>) -> Self`: builds a
+//!   description from the one shared manifest snapshot on neutral discovery
+//!   defaults; live scanning and cache hydration both project through it
+//!   instead of deserialising a raw `package.json` value.
 //! - `MUST` deserialise camelCase package.json fields into PascalCase Rust
 //!   fields, defaulting missing `Identifier`, `ExtensionLocation` and
 //!   `IsBuiltin` to zero values.
@@ -49,7 +53,7 @@
 /// camelCase in package.json; serde renames from PascalCase Rust fields to
 /// camelCase JSON automatically. Fields absent from package.json (`Identifier`,
 /// `ExtensionLocation`, `IsBuiltin`) default to their zero values.
-#[derive(Serialize, Deserialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Struct {
 	// --- Core Metadata ---
@@ -319,6 +323,7 @@ pub struct Struct {
 
 mod Support;
 pub mod ApplyManifest;
+pub mod ProjectManifest;
 pub mod LocationOf;
 pub mod LocationPath;
 pub mod LocationURI;

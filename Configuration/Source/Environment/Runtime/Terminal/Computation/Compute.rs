@@ -53,7 +53,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 	};
 
 	match Integration.Kind {
-		Common::Terminal::Shell::InjectionKind::ArgsAfter => {
+		Common::Terminal::Shell::InjectionKind::ArgumentsAfter => {
 			let Script = ScriptPath(AppHandle, Integration.Script)?;
 
 			dev_log!(
@@ -96,7 +96,7 @@ pub fn Fn(AppHandle:&AppHandle, ShellPath:&str) -> Option<Injection> {
 			})
 		},
 
-		Common::Terminal::Shell::InjectionKind::ZdotDir => {
+		Common::Terminal::Shell::InjectionKind::ZdotDirectory => {
 			let Script = ScriptPath(AppHandle, Integration.Script)?;
 
 			dev_log!(

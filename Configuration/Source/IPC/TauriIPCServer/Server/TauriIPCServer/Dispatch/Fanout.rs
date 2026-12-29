@@ -272,6 +272,7 @@ pub mod Diagnostics {
 
 			let Sequence = State.gap_sequence;
 
+			// swallow-policy: justified: Vec::push returns unit; not a failure
 			let _ = State.gaps.push(Gap {
 				kind:GapKind::NoListeners,
 
@@ -300,6 +301,7 @@ pub mod Diagnostics {
 
 			let Sequence = State.gap_sequence;
 
+			// swallow-policy: justified: Vec::push returns unit; not a failure
 			let _ = State.gaps.push(Gap {
 				kind:GapKind::ListenerFailed,
 

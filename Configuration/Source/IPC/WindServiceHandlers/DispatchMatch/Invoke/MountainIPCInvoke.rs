@@ -1343,6 +1343,7 @@ pub async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage => {
 				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
 				Discard::Ack::Fn(Reason::New("Storage:EventAck"))
@@ -1536,6 +1537,7 @@ pub async fn Fn(
 								.map(str::to_string),
 						};
 
+						// swallow-policy: justified: Diagnostic Log Event_With_Correlation returns the record; not a failure
 						let _ = Hosted::Diagnostic::Log::Event_With_Correlation(
 							Correlation,
 
@@ -2723,6 +2725,7 @@ pub async fn Fn(
 					false => {
 						match ApplicationHandle.get_webview_window("main") {
 							Some(Win) => {
+								// swallow-policy: justified: window may already be closed; title update failure is an expected failure
 								let _ = Win.set_title(&Title);
 							},
 
@@ -2782,6 +2785,7 @@ pub async fn Fn(
 
 				let Payload = ArgVal(&Arguments, 0);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle
 					.emit("sky://webview/keybindings-update", &Payload);
 
@@ -2793,6 +2797,7 @@ pub async fn Fn(
 
 				let Payload = ArgVal(&Arguments, 0);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle
 					.emit("sky://webview/theme-update", &Payload);
 
@@ -2804,6 +2809,7 @@ pub async fn Fn(
 
 				let Payload = ArgVal(&Arguments, 0);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle
 					.emit("sky://webview/configuration-update", &Payload);
 
@@ -3220,6 +3226,7 @@ pub async fn Fn(
 					Handle
 				);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle.emit(
 					"sky://tree-view/reveal",
 
@@ -3578,6 +3585,7 @@ pub async fn Fn(
 
 				let Payload = ArgVal(&Arguments, 0);
 
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle
 					.emit("sky://editor/revealRange", &Payload);
 
@@ -3934,6 +3942,7 @@ pub async fn Fn(
 				// Canonical renderer event (SkyEvent.EditorActiveChanged)
 				// so Wind's Editor layer tracks the
 				// active editor.
+				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
 				let _ = ApplicationHandle
 					.emit("sky://editor/active-changed", Payload.clone());
 
@@ -4475,6 +4484,7 @@ pub async fn Fn(
 
 						match Cancelled {
 							Some(Sender) => {
+								// swallow-policy: justified: request waiter receiver already dropped is an expected failure
 								let _ = Sender.send(true);
 
 								dev_log!(
@@ -4851,6 +4861,7 @@ pub async fn Fn(
 
 					dev_log!("ipc", "deferred → Cocoon: {}", command);
 
+					// swallow-policy: justified: WaitForClientConnection answers whether the client connected; not a failure
 					let _ = crate::Vine::Client::Connection::WaitForClientConnection::Fn(
 						"cocoon-main",
 
@@ -4992,7 +5003,7 @@ pub async fn Fn(
 	// Skip for high-frequency silenced calls to avoid thousands of spans
 	// per session (logger, file I/O, storage polling).
 	if !IsHighFrequencyCommand {
-		let SpanName = Common::Generated::TelemetrySchema::IpcSpanName(
+		let SpanName = Common::Generated::TelemetrySchema::IPCSpanName(
 			command,
 			Result.is_err(),
 		);
@@ -5409,7 +5420,7 @@ fn BestEffortNotifyDetail(Submitted:&Outcome<()>) -> Option<String> {
 /// enters the name - arguments and error text never do.
 #[cfg(any(feature = "Telemetry", test))]
 fn IPCSpanName(command:&str, OutcomeOk:bool) -> String {
-	Common::Generated::TelemetrySchema::IpcSpanName(command, !OutcomeOk)
+	Common::Generated::TelemetrySchema::IPCSpanName(command, !OutcomeOk)
 }
 
 /// Emit the one OTLP span for an outcome returned by a Reactor fast path

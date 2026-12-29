@@ -1,4 +1,4 @@
-//! # LibraryMountain::FeatureAvailability::Summary: startup summary and warnings
+//! # LibraryMountain::FeatureAvailability::Summary: post-ready summary and warnings
 //!
 //! ## Contract
 //!
@@ -13,12 +13,13 @@
 //! ## Limits
 //!
 //! - Logging and telemetry only: never fails boot and never changes feature
-//!   selection. Called once from `Binary::Main::Entry::Parse::Run::Fn` right
-//!   after `LandFixTier::LogResolvedTiers()`.
+//!   selection. Called once from `Binary::Main::Entry::Run::Fn` on the first
+//!   `RunEvent::Ready`, after startup timing is logged and telemetry is
+//!   initialized, so the report no longer runs in the boot prelude.
 
 use super::Current;
 
-/// Logs the startup feature availability summary and warnings.
+/// Logs the feature availability summary and warnings once the app is ready.
 pub fn Fn() {
 	let Report = Current::Fn();
 

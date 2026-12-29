@@ -4,17 +4,17 @@
 //!
 //! - `Submit(Handle, Channel, Payload) -> Result<(), (String, Value)>`: when
 //!   `Channel`/`Payload` is a coalescable renderer notification (decoration
-//!   changes, diagnostics changes) the event is queued on a bounded worker and
-//!   `Ok(())` means it will be emitted within `Window`; any other channel or
-//!   payload shape returns the event unchanged as `Err` so the caller emits it
-//!   inline with no added latency.
+//!   changes, diagnostics changes, configuration changes) the event is queued
+//!   on a bounded worker and `Ok(())` means it will be emitted within `Window`;
+//!   any other channel or payload shape returns the event unchanged as `Err` so
+//!   the caller emits it inline with no added latency.
 //! - `MUST` preserve emission order: a flush emits buffered entries in arrival
 //!   order, and two events merge only when the second arrives with the same
 //!   merge key as the immediately preceding buffered entry.
 //! - `MUST` keep the merged state equivalent to the live sequence: decoration
 //!   resource lists concatenate and a `null` list supersedes them all, and
 //!   diagnostics merge per-URI marker snapshots with the later snapshot
-//!   winning.
+//!   winning; configuration changes union their `keys` in first-seen order.
 //! - `MUST` bound memory and latency: at most `Capacity` pending envelopes (a
 //!   full queue returns `Err` and the caller emits inline), at most `MaxItems`
 //!   envelopes and `MaxBytes` estimated payload bytes per flush pass, and a
@@ -35,9 +35,9 @@
 //! - The first event of a burst is delayed by at most `Window` (8 ms); an event
 //!   already accepted by the queue is not cancelled when the webview closes
 //!   (the emit result is ignored, as before).
-//! - `MaxBytes` counts each envelope's estimated payload size (measured by a
-//!   zero-allocation counting writer, not by buffering the serialised bytes),
-//!   not the merged payload; merging only shrinks or preserves it.
+//! - `MaxBytes` counts each envelope's estimated payload size (a structural
+//!   walk of the JSON value, not a second serialisation of the payload), not
+//!   the merged payload; merging only shrinks or preserves it.
 //!
 //! Because: every `AppHandle::emit` serialises the payload and evals a script
 //! in the webview on the main thread; a git refresh emitting thousands of
@@ -77,6 +77,9 @@ pub const DecorationsChannel:&str = SkyEvent::Wire::DecorationsChanged;
 
 /// Renderer channel for diagnostics/marker changes.
 pub const DiagnosticsChannel:&str = SkyEvent::Wire::DiagnosticsChanged;
+
+/// Renderer channel for configuration changes.
+pub const ConfigurationChannel:&str = SkyEvent::Wire::ConfigurationChanged;
 
 type Emit = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
@@ -264,6 +267,8 @@ fn MergeKey(Channel:&str, Payload:&Value) -> Option<String> {
 			))
 		},
 
+		ConfigurationChannel => Some(String::from("configuration")),
+
 		_ => None,
 	}
 }
@@ -285,6 +290,8 @@ fn Merge(Channel:&str, Previous:&Value, Next:&Value) -> Option<Value> {
 		DecorationsChannel => MergeDecorations(Previous, Next),
 
 		DiagnosticsChannel => MergeDiagnostics(Previous, Next),
+
+		ConfigurationChannel => MergeConfiguration(Previous, Next),
 
 		_ => None,
 	}
@@ -332,6 +339,28 @@ fn MergeDiagnostics(Previous:&Value, Next:&Value) -> Option<Value> {
 		"changedURIs".to_string(),
 		MergeChangedURIs(First.get("changedURIs"), Second.get("changedURIs"))?,
 	);
+
+	Some(Value::Object(Merged))
+}
+
+/// Configuration changes: union the changed key lists in first-seen order so
+/// one workbench reload covers the whole burst.
+fn MergeConfiguration(Previous:&Value, Next:&Value) -> Option<Value> {
+	let (Value::Object(First), Value::Object(Second)) = (Previous, Next) else {
+		return None;
+	};
+
+	let Keys = match (First.get("keys"), Second.get("keys")) {
+		(Some(Value::Array(_)), _) | (_, Some(Value::Array(_))) => {
+			UnionArrays(First.get("keys"), Second.get("keys"))?
+		},
+
+		_ => return None,
+	};
+
+	let mut Merged = Second.clone();
+
+	Merged.insert(String::from("keys"), Keys);
 
 	Some(Value::Object(Merged))
 }
@@ -401,31 +430,45 @@ fn MergeChangedURIs(
 	))
 }
 
-/// Zero-allocation `std::io::Write` sink that only counts serialised bytes.
-struct CountingSink(usize);
-
-impl std::io::Write for CountingSink {
-	fn write(&mut self, Buffer:&[u8]) -> std::io::Result<usize> {
-		self.0 = self.0.saturating_add(Buffer.len());
-
-		Ok(Buffer.len())
-	}
-
-	fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
-}
-
 /// Estimated serialised payload size used for the per-flush byte budget.
 ///
-/// Streams the payload into a counting sink instead of allocating a `Vec<u8>`
-/// per coalescable event; the payload itself is serialised again only when
-/// Tauri emits the merged result.
+/// Walks the JSON value structure without serialising it, so the per-event
+/// budget check never pays a second serialisation before Tauri serialises the
+/// merged result: strings count their UTF-8 bytes plus quotes, containers add
+/// their delimiters and separators, and scalars use a fixed estimate.
 fn Estimate(Payload:&Value) -> usize {
-	let mut Sink = CountingSink(0);
+	match Payload {
+		Value::Null => 4,
 
-	match serde_json::to_writer(&mut Sink, Payload) {
-		Ok(()) => Sink.0,
+		Value::Bool(Value) => {
+			if *Value {
+				4
+			} else {
+				5
+			}
+		},
 
-		Err(_) => 0,
+		Value::Number(_) => 8,
+
+		Value::String(Text) => Text.len().saturating_add(2),
+
+		Value::Array(Items) => {
+			let Sum:usize =
+				Items.iter().map(Estimate).fold(2, |Total, Each| Total.saturating_add(Each));
+
+			Sum.saturating_add(Items.len().saturating_sub(1))
+		},
+
+		Value::Object(Entries) => {
+			let Sum:usize = Entries
+				.iter()
+				.map(|(Key, Value)| {
+					Key.len().saturating_add(3).saturating_add(Estimate(Value))
+				})
+				.fold(2, |Total, Each| Total.saturating_add(Each));
+
+			Sum.saturating_add(Entries.len().saturating_sub(1))
+		},
 	}
 }
 
@@ -488,5 +531,33 @@ mod Tests {
 		assert!(
 			MergeKey("sky://terminal/data", &json!({ "data": "x" })).is_none()
 		);
+	}
+
+	#[test]
+	fn ConfigurationKeysUnionInFirstSeenOrder() {
+		let First =
+			json!({ "keys": ["editor.fontSize", "workbench.colorTheme"] });
+
+		let Second =
+			json!({ "keys": ["workbench.colorTheme", "files.autoSave"] });
+
+		assert_eq!(
+			MergeKey(ConfigurationChannel, &First).as_deref(),
+			Some("configuration")
+		);
+
+		let Merged =
+			MergeConfiguration(&First, &Second).expect("keys merge");
+
+		assert_eq!(
+			Merged["keys"],
+			json!([
+				"editor.fontSize",
+				"workbench.colorTheme",
+				"files.autoSave"
+			])
+		);
+
+		assert!(MergeConfiguration(&First, &json!({ "value": 1 })).is_none());
 	}
 }

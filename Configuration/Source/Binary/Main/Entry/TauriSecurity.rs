@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Main::Entry::TauriSecurity: startup drift check for the compiled Tauri security table
+//! # LibraryMountain::Binary::Main::Entry::TauriSecurity: post-ready drift check for the compiled Tauri security table
 //!
 //! ## Contract
 //!
@@ -13,13 +13,17 @@
 //!   - the feature-gated handlers this binary compiled in (`DebugREPL`,
 //!     `MistDNS`) must appear in the generated static allowlist.
 //!   Returns `Err(summary)` on drift and `Ok(())` when clean. Never panics and
-//!   never blocks startup: `Setup::Fn` logs the error as a warning.
+//!   never blocks startup: `Binary::Main::Entry::Run::Fn` runs it once on
+//!   `RunEvent::Ready` and logs the error as a warning, and
+//!   `Binary::Initialize::StateBuild::ValidateCapabilities::Fn` also calls it
+//!   for its state-build probe.
 //!
 //! ## Limits
 //!
 //! - Verification only: Tauri's ACL remains the enforcement layer and the
 //!   Mountain invoke gate (`Binary/Main/Entry/TauriInvokeGate::Fn`) is the
-//!   additive static check.
+//!   additive static check. Deferred until `RunEvent::Ready`, so CLI-only
+//!   exits that never reach the event loop skip it.
 //! - The feature-gated wire list below mirrors the `#[cfg(feature = ...)]`
 //!   attributes in `Window/Build.rs`; extend it when a new gated handler is
 //!   registered.

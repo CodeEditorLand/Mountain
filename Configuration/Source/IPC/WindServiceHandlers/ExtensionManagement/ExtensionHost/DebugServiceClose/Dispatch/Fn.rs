@@ -103,6 +103,7 @@ pub async fn Fn(
 	let mut ExitObserved = false;
 
 	while tokio::time::Instant::now() < Deadline {
+		// swallow-policy: justified: PollCocoonExit updates the exit state; the PID/exit probes below are authoritative
 		let _ = PollCocoonExit().await;
 
 		if GetCocoonPID() != Some(InitialPID) || Last_Exit() != InitialExit {

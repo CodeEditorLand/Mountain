@@ -572,6 +572,7 @@ pub(crate) async fn Commit_Install(
 			if !Same && Inside {
 				let Previous_Path_For_Blocking = Previous_Path.clone();
 
+				// swallow-policy: justified: cleanup of the replaced extension path is best-effort; join result is informational
 				let _ = tokio::task::spawn_blocking(move || {
 					VSIXInstaller::Install::UninstallExtension::Fn(
 						&Previous_Path_For_Blocking,
