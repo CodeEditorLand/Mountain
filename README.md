@@ -126,13 +126,14 @@ The whole crate lives under `Configuration/`: `Configuration/Source/` is the
 crate root, `Maintain::Build::Transaction::Mountain`
 (`Element/Maintain/Configuration/Source/Build/Transaction/Mountain.rs`) is the
 ordered build pipeline, `Configuration/Build.rs` is the thin Tauri hook,
-`Configuration/Generated/Surface/` is the surface tree [Maintain][Maintain] 💪🏻's
+`Configuration/Generated/Surface/` holds the surface tables [Maintain][Maintain] 💪🏻's
 `Maintain Codegen Surface`/`Protocol`/`LanguageFeatureSurface` generators emit,
 and `Configuration/Override/Surface/` is the authored override table that wins
-over it. `Configuration/Source/Path.rs` delegates that
-three-tree mapping to `Common::Surface::Path` (keeping [Mountain][Mountain] ⛰️'s
-public constants and extractors), and `Configuration/Source/Surface.rs` walks
-the derived tables the build script writes into `Configuration/Generated/Rest/`.
+over them. `Configuration/Source/Path.rs` delegates the surface path roots and
+manual source/tile-id mapping to `Common::Surface::Path` (keeping
+[Mountain][Mountain] ⛰️'s public constants and extractors), and
+`Configuration/Source/Surface.rs` walks the derived tables the build script
+writes into `Configuration/Generated/Rest/`.
 
 **[Mountain][Mountain] ⛰️ is engineered to:**
 
@@ -421,25 +422,29 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
 
 - **Parity Gates.**
 
-    The `ProviderLookup` suite verifies the generated table against the map and
-    dictionary, including native handlers and overrides, and writes
-    `Element/Water/Target/receipts/Mountain.json` when run (receipt readers are tracked for removal by task-216/task-224). The generated
+    The `ProviderLookup` suite verifies ProviderLookup resolution against the
+    committed generated and override surface tables and the generated feature
+    map, including native handlers and overrides. The generated
     `Surfaces.rs` has 403 rows (28 `Native` / 375 `Passthrough`, all
     `State: ProductTile`, 0 candidate rows); the authored override table has 195
     rows (108 `Discard` / 46 `Native` / 41 `Relay`) and wins over the generated
-    rows. All 195 generated `VSCodeAPI` `Passthrough` rows are covered by the
-    override table (108 `Discard` / 46 `Native` / 41 `Relay`). Generated
+    rows. 195 of the 196 generated `VSCodeAPI` `Passthrough` rows are covered by
+    the override table (108 `Discard` / 46 `Native` / 41 `Relay`), leaving
+    `VSCodeAPI/env/openExternal` as generated `Passthrough`. Generated
     `RPC.rs` matches [`Vine`][Vine] 🌿's generated `RPC.rs`.
     [Mountain][Mountain] ⛰️ gates cover `RPC_Route_Gate`, `RPC_Dispatch`,
     `ProviderLookup` and `Boundary`.
 
 - **Path Scheme and Surface Walker.**
 
-    `Common::Surface::Path` is the single owner of the mapping between a surface
-    id and the three files that can carry it (`Configuration/Source/` manual,
-    `Configuration/Override/Surface/` authored, `Configuration/Generated/Surface/`
-    Maintain Codegen Surface); [Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs`
-    delegates to it while keeping its public constants and extractors.
+    `Common::Surface::Path` owns the surface path roots and the manual
+    `Configuration/Source/` and `Configuration/Generated/Rest/` table paths;
+    `Common::Surface::Identity` owns the surface id grammar. Surface rows
+    resolve from the manual tiles and the generated and override row tables
+    (`Configuration/Generated/Surface/Surfaces.rs`,
+    `Configuration/Override/Surface/Surfaces.rs`), not per-surface generated or
+    override files. [Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs`
+    delegates to both while keeping its public constants and extractors.
     `Configuration/Source/Surface.rs` is the forward pass over
     `Configuration/Generated/Rest/<Name>.rs`. Each file is a store (an
     unexpanded `Table!` invocation holding the rows) plus the walker that
@@ -507,7 +512,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
 | **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.                                                                                    | `Configuration/Source/ApplicationState/*`                                                                                              |
 | **Secure & Performant IPC**     | Use `gRPC` for all communication with the [`Cocoon`][Cocoon] 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                                                                                | `Configuration/Source/Vine/*`, `Configuration/Source/RPC/*`, `Configuration/Source/Transport/*`                                        |
 | **UI-Backend Decoupling**       | Interact with [`Wind`][Wind] 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                                                                                     | `Configuration/Source/Binary/*`, `Configuration/Source/IPC/*`                                                                          |
-| **Source Over Generated**       | A surface resolves manual → override → generated: `Configuration/Source/<Surface>.rs` wins over `Configuration/Override/Surface/<Surface>.rs`, which wins over Maintain Codegen Surface's `Configuration/Generated/Surface/`. | `Configuration/Source/Path.rs`, `Configuration/Source/Surface.rs`, `Configuration/Generated/Surface/*`, `Configuration/Override/Surface/*` |
+| **Source Over Generated**       | A surface resolves manual tile → `RPC::Family` → override row → generated row → `Relay` Passthrough fallback: manual tiles under `Configuration/Source/` win over the override rows in `Configuration/Override/Surface/Surfaces.rs`, which win over the generated rows in Maintain Codegen Surface's `Configuration/Generated/Surface/Surfaces.rs`. | `Configuration/Source/Path.rs`, `Configuration/Source/Surface.rs`, `Configuration/Generated/Surface/*`, `Configuration/Override/Surface/*` |
 | **Product-Plane Boundary**      | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                                                                           | `Configuration/Source/Boundary/*`                                                                                                      |
 | **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in `Configuration/Generated/Rest/` beside the code that walks it, and every input is declared with `rerun-if-changed`.                     | `Configuration/Build.rs`, `Element/Maintain/Configuration/Source/Build/Transaction/Mountain/*`                                         |
 
@@ -523,7 +528,7 @@ graph LR
     classDef common   fill:#d4f5d4,stroke:#27ae60,stroke-width:1px,stroke-dasharray:5 5,color:#0a3a0a;
     classDef ipc      fill:#fff3c0,stroke:#f39c12,stroke-width:1px,stroke-dasharray:5 5,color:#5a3e00;
     classDef air      fill:#e0f4ff,stroke:#2471a3,stroke-width:1px,stroke-dasharray:5 5,color:#001a30;
-    classDef water    fill:#e8f8ff,stroke:#1f9ed1,stroke-width:1px,stroke-dasharray:5 5,color:#003544;
+    classDef generated fill:#e8f8ff,stroke:#1f9ed1,stroke-width:1px,stroke-dasharray:5 5,color:#003544;
 
     subgraph MOUNTAIN["Mountain ⛰️ - Native Rust/Tauri Backend"]
         direction TB
@@ -550,7 +555,7 @@ graph LR
             CocoonRPC["CocoonService generic RPCs"]:::mountain
         end
         subgraph BUILD["Maintain::Build::Transaction::Mountain - Build Pipeline"]
-            Emitters["Element/Maintain/.../Transaction/Mountain/ - Config \ Fact \ Model \ Registry \ Tauri \ Pipeline"]:::water
+            Emitters["Element/Maintain/.../Transaction/Mountain/ - Config \ Fact \ Model \ Registry \ Tauri \ Pipeline"]:::generated
         end
         CommonCrate["Common 🧑🏻‍🏭 - Traits & DTOs 📐"]:::common
 
@@ -571,7 +576,7 @@ graph LR
     end
 
     subgraph EXTERNAL["External"]
-        Water["Water 💧 - Generated/Surface + Override/Surface tree"]:::water
+        MaintainTables["Maintain 💪🏻 - Generated/Surface + Override/Surface tables"]:::generated
         Air["Air 🪁 - AirIntegration"]:::air
         Mist["Mist 🌫️ - private DNS + WebSocket"]:::air
     end
@@ -581,7 +586,7 @@ graph LR
     SkyEmit -- sky:// events --> SkyWind
     CocoonHost -- gRPC 127.0.0.1:50051 --> VineServer
     VineServer -- gRPC 127.0.0.1:50052 --> CocoonHost
-    Water -- Configuration/Generated/Surface + Override/Surface --> MOUNTAIN
+    MaintainTables -- Configuration/Generated/Surface + Override/Surface --> MOUNTAIN
     MOUNTAIN -- AirClient gRPC --> Air
     MOUNTAIN -- private DNS + WebSocket --> Mist
 ```
@@ -596,7 +601,7 @@ graph LR
 | [`Mountain`][Mountain] ⛰️ → [`Wind`][Wind] 🍃                 | `sky://` Tauri events (`Configuration/Source/IPC/SkyEmit.rs`)   | Real-time UI state synchronization                                                    |
 | [`Mountain`][Mountain] ⛰️ → [`Air`][Air] 🪁                   | `AirClient` gRPC (`AirIntegration`), `[::1]:50053`              | OTA update checks and file downloads                                                  |
 | [`Mountain`][Mountain] ⛰️ → [`Mist`][Mist] 🌫️                 | Private DNS + WebSocket transport                               | `*.editor.land` resolution and optional [`Sky`][Sky] 🌌↔extension-host IPC            |
-| [`Water`][Water] 💧 → [`Mountain`][Mountain] ⛰️               | Generated tree (checked in)                                     | `Configuration/Generated/Surface/` rows and the `Configuration/Override/Surface/` overlay |
+| [`Maintain`][Maintain] 💪🏻 → [`Mountain`][Mountain] ⛰️       | Generated tables (checked in)                                   | `Configuration/Generated/Surface/` rows and the `Configuration/Override/Surface/` overlay |
 | Environment providers → [`Common`][Common] 🧑🏻‍🏭                 | `trait` implementation                                          | Abstract service contracts fulfilled natively                                         |
 
 ---
@@ -609,7 +614,7 @@ graph LR
 | Binary Root                   | `Configuration/Source/Main.rs`                                     | The `[[bin]]` target's own root: one call into the library, so the two targets never share a file.                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Assembly                      | `Configuration/Source/Assembly.rs`                                 | Element assembly wiring.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Template                      | `Configuration/Source/Template.rs`                                 | [Mountain][Mountain] ⛰️'s local `M!` lexeme shapes (numeric and float parameter extraction).                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Path                          | `Configuration/Source/Path.rs`                                     | Delegates the surface id → `Source` / `Override` / `Generated` mapping to `Common::Surface::Path`, keeping [Mountain][Mountain] ⛰️'s public API.                                                                                                                                                                                                                                                                                                                                                      |
+| Path                          | `Configuration/Source/Path.rs`                                     | Delegates the surface path roots and manual source/tile-id mapping to `Common::Surface::Path`, keeping [Mountain][Mountain] ⛰️'s public API.                                                                                                                                                                                                                                                                                                                                                      |
 | Surface                       | `Configuration/Source/Surface.rs`                                  | Derived-table store and walker over `Configuration/Generated/Rest/<Name>.rs`.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Tile                          | `Configuration/Source/Tile.rs`                                     | Manual tile registry (`Registry::Tiles::Const`, `Registry::Known::Fn`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`) over the manual tiles in `VSCodeAPI/` and `ExtHostRPC/`; `RPC::Family` serves every `ExtHostRPC/...` surface.                                                                                                                                                                                                                                                       |
 | TileSet                       | `Configuration/Source/TileSet.rs`                                  | Generic surface layer rows (`TileSet`, `Manual`, `RPC`, `Override`, `Generated`, `Contains`, `Find`, `Each`, `Layer`, `First`); preserves manual → RPC family → Override → Generated precedence.                                                                                                                                                                                                                                                                                            |
@@ -656,9 +661,9 @@ Element/Mountain/
 │   │   ├── Main.rs                 # Binary target root: one call into Library
 │   │   ├── Assembly.rs             # Element assembly wiring
 │   │   ├── Template.rs             # Mountain's local M! lexeme shapes
-│   │   ├── Path.rs                 # Surface -> Source/Override/Generated mapping
+│   │   ├── Path.rs                 # Surface source path + tile id mapping
 │   │   ├── Surface.rs              # Derived-table walker over Generated/Rest/<Name>.rs
-│   │   ├── TileSet.rs              # Generic Water layer rows + precedence lookup
+│   │   ├── TileSet.rs              # Generic surface layer rows + precedence lookup
 │   │   ├── FactTable.rs            # Generic Rest-fact row sets
 │   │   ├── Relay.rs                # Generic Passthrough relay tile
 │   │   ├── Boundary.rs             # Product-plane boundary gate
@@ -693,11 +698,11 @@ Element/Mountain/
 │   ├── Generated/
 │   │   ├── DTO/                    # Generated DTO aliases
 │   │   ├── Rest/                   # Build-derived tables (Boundaries ... Views, Environment, EditorModel, ...)
-│   │   ├── Transport/              # Generated transport manifest rows
-│   │   └── Water/                  # Water emit: Contract, ILanguageFeaturesService, Matrix,
-│   │                               #   Module, Route, RPC, Surfaces, ExtHostRPC/, Node/, VSCodeAPI/
+│   │   ├── Surface/                # Maintain Codegen Surface/Protocol/LanguageFeatureSurface tables:
+│   │   │                           #   Contract.rs, ILanguageFeaturesService.rs, Module.rs, RPC.rs, Surfaces.rs
+│   │   └── Transport/              # Generated transport manifest rows
 │   └── Override/
-│       └── Water/                  # Authored overlay: Matrix, Module, Surfaces, VSCodeAPI/languages/
+│       └── Surface/                # Authored override table Surfaces.rs emitted from the typed Maintain policy
 ├── Lower/                          # Standalone workspace crate (Element/Mountain/Lower)
 ├── Model/                          # Capabilities, Changes, Commands, Manifest, Rails
 ├── Proto/
@@ -794,8 +799,9 @@ crate and a key component in the [`Land`][Land] 🏞️ monorepo. It depends o
 
 ### Naming Authority 🧭
 
-`Common::Surface::Path` is the single owner of the surface id scheme;
-[Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs` delegates to it while
+`Common::Surface::Identity` is the single owner of the surface id scheme;
+`Common::Surface::Path` owns the tree roots, manual source path and tile id, and
+[Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs` delegates to both while
 keeping its public constants and extractors. A surface id is the slash-separated
 relative path of a hand-authored file under `Configuration/Source/`, without the
 `.rs` suffix, e.g. `VSCodeAPI/languages/setLanguageConfiguration`.
