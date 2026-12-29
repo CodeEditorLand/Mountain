@@ -251,7 +251,8 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			.and_then(Value::as_bool)
 			.unwrap_or(false);
 
-		let Target = match AllowTunneling {
+
+		open::that((match AllowTunneling {
 			true => {
 				match Common::Environment::Values::Trait::AsExternalURI(
 					self,
@@ -276,9 +277,7 @@ impl Common::Environment::Values::Trait for MountainEnvironment {
 			},
 
 			false => URI,
-		};
-
-		open::that(Target.as_str()).map_err(|Error| {
+		}).as_str()).map_err(|Error| {
 			Error_Common::Enum::ExternalServiceError {
 				ServiceName:"open".to_string(),
 				Description:Error.to_string(),

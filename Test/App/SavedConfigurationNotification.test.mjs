@@ -32,19 +32,11 @@ const Read = (Relative) => readFileSync(join(RepoRoot, Relative), "utf8");
 const UpdateValue =
 	"Element/Mountain/Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue";
 
-const Router =
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
-
-const SkyLanguageFeatures =
-	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts";
-
 /** Mirror of ConfigurationProvider::Runtime::ChangedKeys: JSONC text -> dotted leaf values. */
 const KeysOf = (Text) => {
-	const Clean = Text.replace(/\/\*[\s\S]*?\*\//g, "")
+	const Parsed = JSON.parse(Text.replace(/\/\*[\s\S]*?\*\//g, "")
 		.replace(/(^|[^:])\/\/.*$/gm, "$1")
-		.replace(/,\s*([}\]])/g, "$1");
-
-	const Parsed = JSON.parse(Clean);
+		.replace(/,\s*([}\]])/g, "$1"));
 	const Out = new Map();
 
 	const Flatten = (Value, Prefix) => {
@@ -131,7 +123,7 @@ test("saved settings derive changed keys from JSONC before and after text", () =
 });
 
 test("Mountain captures and reloads saved user settings", () => {
-	const RouterSource = Read(Router);
+	const RouterSource = Read("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs");
 
 	assert.match(
 		RouterSource,
@@ -234,7 +226,7 @@ test("Mountain captures and reloads saved user settings", () => {
 });
 
 test("Sky document symbol provider retries transient empty replies on a bounded backoff", () => {
-	const Source = Read(SkyLanguageFeatures);
+	const Source = Read("Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts");
 
 	const Start = Source.indexOf('"documentSymbolProvider"');
 
@@ -276,10 +268,8 @@ test("user settings resolution targets the User profile directory", () => {
 	assert.match(Resolve, /Value\.trim\(\)\.is_empty\(\)/);
 	assert.match(Resolve, /app_config_dir\(\)/);
 
-	const Capture = Read(`${UpdateValue}/CaptureSavedConfiguration.rs`);
-
 	assert.match(
-		Capture,
+		Read(`${UpdateValue}/CaptureSavedConfiguration.rs`),
 		/ResolveConfiguration::Fn\([\s\S]*?\.join\("settings\.json"\)/,
 	);
 });

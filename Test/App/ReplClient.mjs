@@ -48,14 +48,6 @@ const opts = {
 };
 const commands = [];
 
-function usage() {
-	const text = fs.readFileSync(new URL(import.meta.url), "utf8");
-	const lines = text.split("\n").filter((line) => line.startsWith("//"));
-	process.stdout.write(
-		lines.map((line) => line.replace(/^\/\/ ?/, "")).join("\n") + "\n",
-	);
-}
-
 for (let i = 0; i < argv.length; i++) {
 	const arg = argv[i];
 	const next = () => {
@@ -66,7 +58,11 @@ for (let i = 0; i < argv.length; i++) {
 		return argv[++i];
 	};
 	if (arg === "--help" || arg === "-h") {
-		usage();
+		(() => {
+	process.stdout.write(
+		fs.readFileSync(new URL(import.meta.url), "utf8").split("\n").filter((line) => line.startsWith("//")).map((line) => line.replace(/^\/\/ ?/, "")).join("\n") + "\n",
+	);
+})();
 		process.exit(0);
 	} else if (arg === "--port" || arg === "-Port" || arg === "-p")
 		opts.port = Number(next());

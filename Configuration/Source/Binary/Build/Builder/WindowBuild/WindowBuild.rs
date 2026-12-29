@@ -453,7 +453,8 @@ pub fn Fn(
 
 		let gRPCToken = Vine::Security::Token::SessionToken::Fn();
 
-		let gRPCConfig = Script!("Binary/Build/Builder/WindowBuild/gRPCConfig")
+
+		WindowBuilder = WindowBuilder.initialization_script(Script!("Binary/Build/Builder/WindowBuild/gRPCConfig")
 			.replace(
 				"__LAND_GRPC_ENDPOINT_VALUE__",
 				&serde_json::to_string(&gRPCEndpoint)
@@ -468,9 +469,7 @@ pub fn Fn(
 				"__LAND_GRPC_TOKEN_VALUE__",
 				&serde_json::to_string(&gRPCToken)
 					.unwrap_or_else(|_| String::from("null")),
-			);
-
-		WindowBuilder = WindowBuilder.initialization_script(gRPCConfig);
+			));
 	}
 
 	let Window = WindowBuilder.build()?;

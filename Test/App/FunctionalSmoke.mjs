@@ -68,16 +68,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // CLI
 // ---------------------------------------------------------------------------
 function usage() {
-	const text = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 	process.stdout.write(
-		text
+		fs.readFileSync(fileURLToPath(import.meta.url), "utf8")
 			.split("\n")
 			.filter((l) => l.startsWith("//"))
 			.map((l) => l.replace(/^\/\/ ?/, ""))
 			.join("\n") + "\n",
 	);
 }
-function parseArgs(argv) {
+const opts = ((argv) => {
 	const o = {
 		JSON: false,
 		cdpPort: Number.parseInt(process.env.LAND_CDP_PORT ?? "", 10) || 9229,
@@ -164,8 +163,7 @@ function parseArgs(argv) {
 		process.exit(3);
 	}
 	return o;
-}
-const opts = parseArgs(process.argv.slice(2));
+})(process.argv.slice(2));
 const log = (...a) => {
 	if (!opts.JSON) console.log(...a);
 };
@@ -186,8 +184,6 @@ const PRETTIER_STATUS_BAR_DOM_IDS = [
 	"prettier.status",
 	"esbenp.prettier-vscode.prettier.status",
 ];
-const PRETTIER_STATUS_BAR_TEXT = "Prettier";
-const PRETTIER_STATUS_BAR_ARIA = "check Prettier";
 const PRETTIER_STATUS_BAR_CODICONS = ["codicon-check", "codicon-check-all"];
 function countTextOccurrences(text, needle) {
 	const haystack = String(text ?? "");
@@ -201,7 +197,14 @@ function countTextOccurrences(text, needle) {
 	}
 	return count;
 }
-function resolvePrettierExtension(extensionsDirectory) {
+function effectivePrettierMode() {
+	if (opts.prettierMode) return opts.prettierMode;
+	if (opts.profile === "isolated") return "absent";
+	return "required";
+}
+function evaluatePrettierExpectation() {
+	const mode = effectivePrettierMode();
+	const evidence = ((extensionsDirectory) => {
 	const result = {
 		candidates: [],
 		directory: extensionsDirectory ?? null,
@@ -272,20 +275,11 @@ function resolvePrettierExtension(extensionsDirectory) {
 		result.present = true;
 	}
 	return result;
-}
-function effectivePrettierMode() {
-	if (opts.prettierMode) return opts.prettierMode;
-	if (opts.profile === "isolated") return "absent";
-	return "required";
-}
-function prettierExtensionDirectory() {
+})((() => {
 	return (
 		opts.extensionRoot || path.join(os.homedir(), ".fiddee", "extensions")
 	);
-}
-function evaluatePrettierExpectation() {
-	const mode = effectivePrettierMode();
-	const evidence = resolvePrettierExtension(prettierExtensionDirectory());
+})());
 	const present = evidence.present === true;
 	if (mode === "required") {
 		return {
@@ -345,10 +339,9 @@ function evaluatePrettierStatusGate(summary, expectPrettier) {
 		const aria = String(first.ariaLabel ?? "")
 			.replace(/\s+/g, " ")
 			.trim();
-		const codiconClasses = Array.isArray(first.codiconClasses)
+		const hasCheckCodicon = (Array.isArray(first.codiconClasses)
 			? first.codiconClasses.map(String)
-			: [];
-		const hasCheckCodicon = codiconClasses.some((entry) =>
+			: []).some((entry) =>
 			PRETTIER_STATUS_BAR_CODICONS.some((codicon) =>
 				entry.split(/\s+/).includes(codicon),
 			),
@@ -359,7 +352,7 @@ function evaluatePrettierStatusGate(summary, expectPrettier) {
 			);
 		}
 		if (first.visible !== true) problems.push("prettierItemNotVisible");
-		if (text !== PRETTIER_STATUS_BAR_TEXT) {
+		if (text !== "Prettier") {
 			problems.push(
 				`prettierStatusItemText=${JSON.stringify(text)}(expected "Prettier")`,
 			);
@@ -367,7 +360,7 @@ function evaluatePrettierStatusGate(summary, expectPrettier) {
 		if (!hasCheckCodicon && first.codicon !== true) {
 			problems.push("prettierStatusItemCodiconMissing(codicon-check)");
 		}
-		if (aria !== PRETTIER_STATUS_BAR_ARIA) {
+		if (aria !== "check Prettier") {
 			problems.push(
 				`prettierStatusItemAria=${JSON.stringify(aria)}(expected "check Prettier")`,
 			);
@@ -486,10 +479,9 @@ class Repl {
 			if (!this.sock) await this.connect(Math.min(timeoutMs, 6000));
 			return await new Promise((resolve, reject) => {
 				const timer = setTimeout(() => {
-					const err = new Error(
+					this._drop(new Error(
 						`REPL reply timeout after ${timeoutMs}ms for ${line.slice(0, 90)}${line.length > 90 ? "..." : ""}`,
-					);
-					this._drop(err);
+					));
 				}, timeoutMs);
 				this.pending = { reject, resolve, timer };
 				try {
@@ -531,8 +523,7 @@ class Repl {
 		};
 	}
 	async evalFn(fn, ...args) {
-		const js = `return await (${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")});`;
-		const r = await this.evalJs(js);
+		const r = await this.evalJs(`return await (${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")});`);
 		if (!r.ok)
 			throw new Error(
 				`eval failed (${r.kind || "error"}): ${String(r.error).split("\n")[0]}`,
@@ -637,11 +628,9 @@ class Cdp {
 		this.target = null;
 	}
 	async connect() {
-		const res = await fetch(`http://127.0.0.1:${this.port}/json/list`, {
+		const page = (await (await fetch(`http://127.0.0.1:${this.port}/json/list`, {
 			signal: AbortSignal.timeout(4000),
-		});
-		const targets = await res.json();
-		const page = targets.find(
+		})).json()).find(
 			(t) => t.type === "page" && /^https?:/.test(t.url),
 		);
 		if (!page)
@@ -910,61 +899,6 @@ function pfEditorInputInfo() {
 		visibility: document.visibilityState,
 	};
 }
-function pfInstallInputListeners() {
-	window.__landSmokeInputEvents = [];
-	const rec = (type) => (e) => {
-		if (window.__landSmokeInputEvents.length < 80)
-			window.__landSmokeInputEvents.push({
-				data: e.data || null,
-				defaultPrevented: !!e.defaultPrevented,
-				inputType: e.inputType || null,
-				key: e.key || null,
-				target: String(
-					e.target && (e.target.className || e.target.tagName),
-				),
-				type,
-			});
-	};
-	for (const t of [
-		"keydown",
-		"keypress",
-		"beforeinput",
-		"input",
-		"textInput",
-		"keyup",
-	])
-		window.addEventListener(t, rec(t), true);
-	const el = document.activeElement;
-	if (el && el.editContext) {
-		for (const t of [
-			"textupdate",
-			"textformatupdate",
-			"compositionstart",
-			"compositionend",
-		]) {
-			try {
-				el.editContext.addEventListener(t, (e) => {
-					if (window.__landSmokeInputEvents.length < 80)
-						window.__landSmokeInputEvents.push({
-							selectionEnd: e.selectionEnd,
-							selectionStart: e.selectionStart,
-							text: e.text || null,
-							type: "editcontext:" + t,
-						});
-				});
-			} catch (err) {
-				/* ignore */
-			}
-		}
-	}
-	return {
-		activeClass: el ? String(el.className || "") : null,
-		editContext: !!(el && el.editContext),
-	};
-}
-function pfReadInputEvents() {
-	return (window.__landSmokeInputEvents || []).slice(-30);
-}
 function pfUndoToBaseline(baseline) {
 	const es =
 		globalThis.__CEL_SERVICES__ &&
@@ -1027,278 +961,6 @@ function pfUndoToBaseline(baseline) {
 		version: m.getVersionId(),
 	};
 }
-async function pfCodiconProbe() {
-	const out = {
-		check: document.fonts.check("16px codicon"),
-		codicons: document.querySelectorAll(".codicon").length,
-		cssFetch: null,
-		cssURL: null,
-		faceRules: [],
-		glyph: null,
-		links: [...document.querySelectorAll('link[rel="stylesheet"]')]
-			.map((l) => l.href)
-			.filter((h) => /codicon/i.test(h)),
-		loaded: [...document.fonts]
-			.filter((f) => /codicon/i.test(f.family))
-			.map((f) => ({ family: f.family, status: f.status })),
-		origin: location.origin,
-		perf: performance
-			.getEntriesByType("resource")
-			.map((e) => ({
-				decodedBodySize: e.decodedBodySize || 0,
-				initiatorType: e.initiatorType,
-				name: e.name,
-				responseStatus: e.responseStatus || 0,
-				transferSize: e.transferSize || 0,
-			}))
-			.filter((e) => /codicon/i.test(e.name)),
-		ttfFetch: null,
-		ttfURL: null,
-	};
-	for (const s of [...document.styleSheets]) {
-		try {
-			for (const rule of [...s.cssRules]) {
-				if (
-					rule.constructor &&
-					rule.constructor.name === "CSSFontFaceRule" &&
-					/codicon/i.test(rule.cssText || "")
-				) {
-					out.faceRules.push({
-						cssText: String(rule.cssText).slice(0, 300),
-						href: s.href || null,
-					});
-					const m =
-						/url\(\s*["']?([^"')]+codicon\.ttf[^"')]*)["']?\s*\)/i.exec(
-							rule.cssText || "",
-						);
-					if (m && !out.faceTTFURL) {
-						try {
-							out.faceTTFURL = new URL(m[1], location.href).href;
-						} catch (e) {
-							/* ignore */
-						}
-					}
-				}
-			}
-		} catch (e) {
-			/* cross-origin stylesheet */
-		}
-	}
-	for (const el of [...document.querySelectorAll(".codicon")].slice(0, 80)) {
-		const b = getComputedStyle(el, "::before");
-		if (
-			b &&
-			b.content &&
-			b.content !== "none" &&
-			b.content !== "normal" &&
-			b.content !== '""' &&
-			b.content !== "''"
-		) {
-			out.glyph = {
-				cls: String(el.className).slice(0, 120),
-				content: b.content,
-				fontFamily: b.fontFamily,
-				fontSize: b.fontSize,
-				fontWeight: b.fontWeight,
-			};
-			break;
-		}
-	}
-	const perfTtf = out.perf.find((e) => /codicon\.ttf(\?|$)/i.test(e.name));
-	const linkCSS = out.links.find((h) => /codicon\.css(\?|$)/i.test(h));
-	out.ttfURL =
-		(perfTtf && perfTtf.name) ||
-		out.faceTTFURL ||
-		(linkCSS
-			? linkCSS.replace(/codicon\.css(\?.*)?$/i, "codicon.ttf")
-			: null) ||
-		new URL(
-			"/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf",
-			location.href,
-		).href;
-	out.cssURL =
-		linkCSS || out.ttfURL.replace(/codicon\.ttf(\?.*)?$/i, "codicon.css");
-	async function probe(url) {
-		try {
-			const res = await Promise.race([
-				fetch(url, { cache: "no-store" }),
-				new Promise((_, rej) =>
-					setTimeout(() => rej(new Error("fetch timeout")), 4000),
-				),
-			]);
-			const buf = await res.arrayBuffer();
-			return {
-				bytes: buf.byteLength,
-				contentType: res.headers.get("content-type"),
-				ok: res.ok,
-				status: res.status,
-				url,
-			};
-		} catch (e) {
-			return { error: String(e.message || e), url };
-		}
-	}
-	out.ttfFetch = await probe(out.ttfURL);
-	out.cssFetch = await probe(out.cssURL);
-	return out;
-}
-function pfQuickState() {
-	const w = document.querySelector(".quick-input-widget");
-	const input = document.querySelector(".quick-input-box input");
-	const rows = [
-		...document.querySelectorAll(".quick-input-list .monaco-list-row"),
-	].filter((e) => e.offsetParent !== null);
-	return {
-		count: rows.length,
-		display: w ? getComputedStyle(w).display : null,
-		input: input ? input.value : null,
-		placeholder: input ? input.getAttribute("placeholder") : null,
-		rows: rows.slice(0, 15).map((e) => ({
-			keys: [...e.querySelectorAll(".monaco-keybinding")].map((k) =>
-				k.textContent.trim(),
-			),
-			label:
-				e.getAttribute("aria-label") ||
-				e.textContent.replace(/\s+/g, " ").trim().slice(0, 120),
-		})),
-		visible:
-			!!w &&
-			getComputedStyle(w).display !== "none" &&
-			w.getBoundingClientRect().height > 0,
-	};
-}
-function pfFindState() {
-	// Only the editor's own find widget counts. `.simple-find-part` belongs to Chat's find widget and is
-	// always present in the DOM (hidden) even when no editor is open. Editor Find lives at
-	// `.editor-group-container .monaco-editor .editor-widget.find-widget` (class list includes `find-widget`
-	// and `visible` only while Find is open).
-	const roots = [
-		...document.querySelectorAll(
-			".editor-group-container .monaco-editor .find-widget",
-		),
-	];
-	const candidates = roots.map((e) => {
-		const b = e.getBoundingClientRect();
-		const cs = getComputedStyle(e);
-		return {
-			cls: String(e.className),
-			display: cs.display,
-			h: Math.round(b.height),
-			hasVisibleClass: e.classList.contains("visible"),
-			visibility: cs.visibility,
-			visible:
-				e.classList.contains("visible") &&
-				cs.display !== "none" &&
-				cs.visibility !== "hidden" &&
-				b.width > 0 &&
-				b.height > 0,
-			w: Math.round(b.width),
-		};
-	});
-	const chatSimple = [...document.querySelectorAll(".simple-find-part")].map(
-		(e) => {
-			const b = e.getBoundingClientRect();
-			return {
-				cls: String(e.className),
-				display: getComputedStyle(e).display,
-				h: Math.round(b.height),
-				hasVisibleClass: e.classList.contains("visible"),
-				w: Math.round(b.width),
-			};
-		},
-	);
-	const activeEditor = !!document.querySelector(
-		".editor-group-container .monaco-editor .view-lines",
-	);
-	return {
-		activeEditor,
-		activeElement: document.activeElement
-			? String(
-					document.activeElement.className ||
-						document.activeElement.tagName,
-				)
-			: null,
-		candidates,
-		chatSimpleFindWidgets: chatSimple,
-		rootSelector: ".editor-group-container .monaco-editor .find-widget",
-		visible: candidates.some((c) => c.visible),
-	};
-}
-function pfKeybindingLabels(ids) {
-	const kb =
-		globalThis.__CEL_SERVICES__ && globalThis.__CEL_SERVICES__.Keybinding;
-	const labels = {};
-	const missing = [];
-	for (const id of ids) {
-		let v = null;
-		try {
-			v = kb && kb.lookupKeybinding ? kb.lookupKeybinding(id) : null;
-		} catch (e) {
-			labels[id] = "ERR:" + e.message;
-			continue;
-		}
-		if (!v) {
-			labels[id] = null;
-			missing.push(id);
-			continue;
-		}
-		let label = null;
-		try {
-			label = typeof v.getLabel === "function" ? v.getLabel() : String(v);
-		} catch (e) {
-			label = "ERR:" + e.message;
-		}
-		labels[id] = label;
-	}
-	let content = "";
-	try {
-		content = kb.getDefaultKeybindingsContent
-			? kb.getDefaultKeybindingsContent()
-			: "";
-	} catch (e) {
-		content = "";
-	}
-	const mentions = {};
-	for (const id of [
-		"workbench.action.showCommands",
-		"workbench.action.quickOpen",
-		"actions.find",
-		"workbench.action.files.save",
-		"workbench.action.openSettings",
-		"undo",
-	])
-		mentions[id] = content.includes('"' + id + '"');
-	return { defaultContentLength: content.length, labels, mentions, missing };
-}
-function pfCommandsCatalog(expected) {
-	const reg =
-		globalThis.__CEL_SERVICES__ &&
-		globalThis.__CEL_SERVICES__.CommandRegistry;
-	if (!reg || typeof reg.getCommands !== "function")
-		return { count: 0, isMap: false, missing: expected, present: {} };
-	const cmds = reg.getCommands();
-	const ids =
-		cmds instanceof Map
-			? [...cmds.keys()]
-			: Array.isArray(cmds)
-				? cmds.map((c) => c.id)
-				: [];
-	const set = new Set(ids);
-	const present = {};
-	const missing = [];
-	for (const id of expected) {
-		present[id] = set.has(id);
-		if (!set.has(id)) missing.push(id);
-	}
-	return {
-		count: ids.length,
-		duplicateIds: ids.length - set.size,
-		isMap: cmds instanceof Map,
-		missing,
-		present,
-		sample: ids.slice(0, 5),
-	};
-}
 function pfThemeState() {
 	const wb = document.querySelector(".monaco-workbench");
 	const cls = wb ? String(wb.className).split(/\s+/) : [];
@@ -1333,11 +995,6 @@ function pfThemeState() {
 		id,
 		themeClass,
 	};
-}
-function pfThemesCount() {
-	return globalThis.__CEL_SERVICES__.Theme.getColorThemes().then((list) => ({
-		count: Array.isArray(list) ? list.length : (list && list.length) || 0,
-	}));
 }
 function pfMenuDump() {
 	// Pick the largest VISIBLE menu. offsetParent is unreliable for fixed-position/animating menus and
@@ -1404,69 +1061,10 @@ function pfMenuDump() {
 		})
 		.filter(Boolean);
 }
-function pfMenuItemCenter(label) {
-	const isVisible = (m) => {
-		const b = m.getBoundingClientRect();
-		const cs = getComputedStyle(m);
-		return (
-			b.width > 0 &&
-			b.height > 0 &&
-			cs.display !== "none" &&
-			cs.visibility !== "hidden" &&
-			Number(cs.opacity) !== 0
-		);
-	};
-	const menu = [...document.querySelectorAll(".monaco-menu")]
-		.filter(isVisible)
-		.sort(
-			(a, b) =>
-				b.querySelectorAll(".action-item").length -
-				a.querySelectorAll(".action-item").length,
-		)[0];
-	if (!menu) return null;
-	const it = [...menu.querySelectorAll(".action-item")].find(
-		(x) =>
-			(x.querySelector(".action-label")?.textContent || "").trim() ===
-			label,
-	);
-	if (!it) return null;
-	const el = it.querySelector("a.action-menu-item") || it;
-	const b = el.getBoundingClientRect();
-	if (b.width < 2 || b.height < 2) return null;
-	return {
-		label,
-		x: Math.round(b.left + b.width / 2),
-		y: Math.round(b.top + b.height / 2),
-	};
-}
-function pfVisibleMenuState() {
-	const menus = [...document.querySelectorAll(".monaco-menu")].map((m) => {
-		const b = m.getBoundingClientRect();
-		const cs = getComputedStyle(m);
-		const visible =
-			b.width > 0 &&
-			b.height > 0 &&
-			cs.display !== "none" &&
-			cs.visibility !== "hidden" &&
-			Number(cs.opacity) !== 0;
-		return {
-			cls: String(m.className),
-			display: cs.display,
-			items: m.querySelectorAll(".action-item").length,
-			offsetParent: !!m.offsetParent,
-			opacity: cs.opacity,
-			rect: [b.left, b.top, b.width, b.height].map(Math.round),
-			visibility: cs.visibility,
-			visible,
-		};
-	});
-	return { menus, visibleCount: menus.filter((m) => m.visible).length };
-}
 function pfToastState(marker) {
-	const toasts = [...document.querySelectorAll(".notification-toast")].filter(
+	return [...document.querySelectorAll(".notification-toast")].filter(
 		(t) => !marker || t.textContent.includes(marker),
-	);
-	return toasts.map((t) => {
+	).map((t) => {
 		const b = t.getBoundingClientRect();
 		const btn = t.querySelector(".codicon-notifications-clear");
 		const bb = btn ? btn.getBoundingClientRect() : null;
@@ -1647,19 +1245,6 @@ function pfFileIconThemeState() {
 		theme,
 	};
 }
-function pfStatusbar() {
-	const bar = document.querySelector(".statusbar");
-	const b = bar ? bar.getBoundingClientRect() : null;
-	return {
-		count: document.querySelectorAll(".statusbar-item").length,
-		exists: !!bar,
-		items: [...document.querySelectorAll(".statusbar-item")]
-			.map((e) => e.textContent.trim())
-			.filter(Boolean)
-			.slice(0, 25),
-		rect: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null,
-	};
-}
 function pfStatusbarContract() {
 	const bar = document.querySelector(
 		".monaco-workbench .part.statusbar, .statusbar",
@@ -1807,53 +1392,6 @@ function pfInstallDuplicateIdObserver() {
 		"initial",
 	);
 	return { initialRecords: records.length, installed: true };
-}
-function pfDomIdSnapshot() {
-	const root = document.querySelector(".monaco-workbench");
-	const nodes = root ? [...root.querySelectorAll("[id]")] : [];
-	if (root && root.id) nodes.push(root);
-	const map = new Map();
-	for (const el of nodes) {
-		if (!el.id) continue;
-		if (!map.has(el.id)) map.set(el.id, []);
-		const r = el.getBoundingClientRect();
-		map.get(el.id).push({
-			cls: String(el.className || "").slice(0, 120),
-			rect: [r.x, r.y, r.width, r.height].map(Math.round),
-			tag: el.tagName,
-			text: (el.textContent || "")
-				.replace(/\s+/g, " ")
-				.trim()
-				.slice(0, 100),
-		});
-	}
-	const duplicates = [...map.entries()]
-		.filter(([, els]) => els.length > 1)
-		.map(([id, els]) => ({ count: els.length, els: els.slice(0, 4), id }));
-	const partIds = [...document.querySelectorAll(".monaco-workbench .part")]
-		.map((e) => e.id)
-		.filter(Boolean);
-	const partCounts = {};
-	for (const id of partIds) partCounts[id] = (partCounts[id] || 0) + 1;
-	const observerRecords = Array.isArray(
-		globalThis.__landSmokeDuplicateIdRecords,
-	)
-		? [...globalThis.__landSmokeDuplicateIdRecords]
-		: [];
-	return {
-		distinctIds: map.size,
-		duplicateCount: duplicates.length,
-		duplicatePartIds: Object.entries(partCounts)
-			.filter(([, c]) => c > 1)
-			.map(([id]) => id),
-		duplicates: duplicates.slice(0, 20),
-		observerInstalled: !!globalThis.__landSmokeIdObserverInstalled,
-		observerRecordCount: observerRecords.length,
-		observerRecords: observerRecords.slice(0, 20),
-		partCounts,
-		rootFound: !!root,
-		totalIdNodes: nodes.length,
-	};
 }
 function pfScmServiceState() {
 	const services = globalThis.__CEL_SERVICES__ || {};
@@ -2182,41 +1720,6 @@ function pfLSPState() {
 		suggests: suggests.filter((s) => s.visible).slice(0, 2),
 	};
 }
-function pfMarkersState() {
-	const s = globalThis.__CEL_SERVICES__;
-	const m = s.EditorService.activeTextEditorControl?.getModel();
-	if (!m) return { noModel: true };
-	let markers = [],
-		readErr = null;
-	try {
-		markers = s.Markers.read({ resource: m.uri }).map((x) => ({
-			line: x.startLineNumber,
-			message: String(x.message || "")
-				.replace(/\s+/g, " ")
-				.slice(0, 120),
-			severity: x.severity,
-			source: x.source || null,
-		}));
-	} catch (e) {
-		readErr = String(e.message || e);
-	}
-	const markerKeys = markers.map(
-		(x) => `${x.line}|${x.message}|${x.severity}|${x.source}`,
-	);
-	return {
-		duplicateMarkerCount: markerKeys.length - new Set(markerKeys).size,
-		lang: m.getLanguageId(),
-		lines: m.getLineCount(),
-		markers: markers.length,
-		readErr,
-		sample: markers.slice(0, 6),
-		squiggles: document.querySelectorAll(
-			".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning, .monaco-editor .squiggly-info",
-		).length,
-		uniqueMarkerCount: new Set(markerKeys).size,
-		uri: String(m.uri),
-	};
-}
 function pfSetCursor(lineNumber, column) {
 	const c = globalThis.__CEL_SERVICES__.EditorService.activeTextEditorControl;
 	if (!c) return { ok: false, reason: "no active text editor control" };
@@ -2343,57 +1846,6 @@ const results = [];
 function defineCheck(id, area, title, fn, meta = {}) {
 	checks.push({ area, fn, id, meta, quick: !!meta.quick, title });
 }
-async function check(id, area, title, fn, meta = {}) {
-	const started = Date.now();
-	let status = "PASS",
-		evidence = null,
-		note = null,
-		error = null,
-		skipped = false;
-	try {
-		const out = await fn();
-		if (
-			out &&
-			typeof out === "object" &&
-			("pass" in out || "skip" in out || "warn" in out)
-		) {
-			evidence = out.evidence ?? null;
-			note = out.note ?? null;
-			if (out.skip) {
-				status = "SKIP";
-				skipped = true;
-			} else if (!out.pass) status = "FAIL";
-			else status = out.warn ? "WARN" : "PASS";
-		} else evidence = out ?? null;
-	} catch (e) {
-		status = "FAIL";
-		error =
-			e && e.stack
-				? e.stack.split("\n").slice(0, 5).join("\n")
-				: String(e);
-	}
-	const r = { area, durationMs: Date.now() - started, id, status, title };
-	if (meta.dependsOn) r.dependsOn = meta.dependsOn;
-	if (meta.owner) r.owner = meta.owner;
-	if (note) r.note = note;
-	if (error) r.error = error;
-	r.evidence = evidence;
-	results.push(r);
-	if (!opts.JSON) {
-		log(`${status.padEnd(4)} ${id} — ${title} (${r.durationMs}ms)`);
-		if (status === "FAIL")
-			log(
-				"     " +
-					JSON.stringify({ error: r.error, evidence, note }).slice(
-						0,
-						1800,
-					),
-			);
-		else if (status === "WARN" || status === "SKIP")
-			log("     " + (note || ""));
-	}
-	return r;
-}
 async function poll(fn, ok, timeoutMs = 5000, intervalMs = 200) {
 	const start = Date.now();
 	let last, err;
@@ -2440,9 +1892,6 @@ function uriPath(uri) {
 		return "";
 	}
 }
-function samePath(a, b) {
-	return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
-}
 function isPIDAlive(pid) {
 	if (!pid) return false;
 	try {
@@ -2478,9 +1927,6 @@ async function pressEscape() {
 		/* ignore */
 	}
 }
-async function pressEnter() {
-	await keyChord("Enter", "Enter", 13, 0);
-}
 async function clickAt(x, y) {
 	await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
 	await cdp.send("Input.dispatchMouseEvent", {
@@ -2499,26 +1945,70 @@ async function clickAt(x, y) {
 	});
 }
 async function quickState() {
-	return cdp.evalFn(pfQuickState);
+	return cdp.evalFn((() => {
+	const w = document.querySelector(".quick-input-widget");
+	const input = document.querySelector(".quick-input-box input");
+	const rows = [
+		...document.querySelectorAll(".quick-input-list .monaco-list-row"),
+	].filter((e) => e.offsetParent !== null);
+	return {
+		count: rows.length,
+		display: w ? getComputedStyle(w).display : null,
+		input: input ? input.value : null,
+		placeholder: input ? input.getAttribute("placeholder") : null,
+		rows: rows.slice(0, 15).map((e) => ({
+			keys: [...e.querySelectorAll(".monaco-keybinding")].map((k) =>
+				k.textContent.trim(),
+			),
+			label:
+				e.getAttribute("aria-label") ||
+				e.textContent.replace(/\s+/g, " ").trim().slice(0, 120),
+		})),
+		visible:
+			!!w &&
+			getComputedStyle(w).display !== "none" &&
+			w.getBoundingClientRect().height > 0,
+	};
+}));
 }
 async function ensureQuickClosed() {
 	if (!cdp) return;
 	for (let i = 0; i < 3; i++) {
-		const q = await quickState();
-		if (!q.visible) break;
+		if (!(await quickState()).visible) break;
 		await pressEscape();
 		await sleep(250);
 	}
 }
 async function visibleMenuState() {
-	return cdp.evalFn(pfVisibleMenuState);
+	return cdp.evalFn((() => {
+	const menus = [...document.querySelectorAll(".monaco-menu")].map((m) => {
+		const b = m.getBoundingClientRect();
+		const cs = getComputedStyle(m);
+		const visible =
+			b.width > 0 &&
+			b.height > 0 &&
+			cs.display !== "none" &&
+			cs.visibility !== "hidden" &&
+			Number(cs.opacity) !== 0;
+		return {
+			cls: String(m.className),
+			display: cs.display,
+			items: m.querySelectorAll(".action-item").length,
+			offsetParent: !!m.offsetParent,
+			opacity: cs.opacity,
+			rect: [b.left, b.top, b.width, b.height].map(Math.round),
+			visibility: cs.visibility,
+			visible,
+		};
+	});
+	return { menus, visibleCount: menus.filter((m) => m.visible).length };
+}));
 }
 async function ensureMenusClosed() {
 	if (!cdp) return { closed: true, visibleCount: 0 };
 	let attempts = 0;
 	for (; attempts < 4; attempts++) {
-		const st = await visibleMenuState();
-		if (st.visibleCount === 0)
+		if ((await visibleMenuState()).visibleCount === 0)
 			return { attempts, closed: true, visibleCount: 0 };
 		await pressEscape();
 		await sleep(220);
@@ -2554,57 +2044,6 @@ function runGit(args) {
 		stderr: String(r.stderr || "").trim(),
 		stdout: String(r.stdout || "").trim(),
 	};
-}
-function gitStatusEntries() {
-	const r = runGit([
-		"status",
-		"--porcelain=v1",
-		"-z",
-		"--untracked-files=all",
-	]);
-	if (r.status !== 0)
-		return {
-			entries: [],
-			error: r.stderr || `git status exit ${r.status}`,
-			ok: false,
-		};
-	const parts = r.stdout.split("\0").filter((p) => p.length > 0);
-	const entries = [];
-	for (let i = 0; i < parts.length; i++) {
-		const p = parts[i];
-		if (p.length < 4) continue;
-		const xy = p.slice(0, 2);
-		const rel = p.slice(3);
-		if (xy[0] === "R" || xy[0] === "C") i++;
-		entries.push({ basename: path.basename(rel), rel, xy });
-	}
-	return { entries, ok: true };
-}
-async function replayScmSummary() {
-	try {
-		const r = await repl.call("sky:replay-events", [], 20000);
-		if (!r.ok) return { error: r.error, ok: false };
-		let v = r.value;
-		if (typeof v === "string") {
-			try {
-				v = JSON.parse(v);
-			} catch {
-				/* keep string */
-			}
-		}
-		const pick = (key) =>
-			v?.[key] ?? v?.summary?.[key] ?? v?.result?.[key] ?? NaN;
-		const scmProviders = Number(pick("scmProviders"));
-		const scmGroups = Number(pick("scmGroups"));
-		return {
-			ok: true,
-			raw: v,
-			scmGroups: Number.isFinite(scmGroups) ? scmGroups : null,
-			scmProviders: Number.isFinite(scmProviders) ? scmProviders : null,
-		};
-	} catch (e) {
-		return { error: String(e?.message || e), ok: false };
-	}
 }
 async function editorState() {
 	return cdp.evalFn(pfEditorState);
@@ -2647,8 +2086,7 @@ async function closeEditorFile(filePath) {
 	const base = path.basename(filePath).toLowerCase();
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const st = await editorState();
-		const cur = st.uri ? basenameOfURI(st.uri).toLowerCase() : "";
-		if (cur === base) {
+		if ((st.uri ? basenameOfURI(st.uri).toLowerCase() : "") === base) {
 			if (st.dirty === true) {
 				try {
 					await repl.ui(
@@ -2661,9 +2099,8 @@ async function closeEditorFile(filePath) {
 			}
 			await closeActiveViaCommand();
 		} else {
-			const uri = pathToFileURL(filePath).href;
 			try {
-				await repl.ui("vscode.open", [uri], 10000);
+				await repl.ui("vscode.open", [pathToFileURL(filePath).href], 10000);
 				await sleep(300);
 			} catch {}
 			const st2 = await editorState();
@@ -2681,18 +2118,16 @@ async function closeEditorFile(filePath) {
 				await closeActiveViaCommand();
 			}
 		}
-		const tabs = await cdp.evalFn(pfEditorTabs);
-		if (!tabs.some((t) => String(t.label || "").toLowerCase() === base))
+		if (!(await cdp.evalFn(pfEditorTabs)).some((t) => String(t.label || "").toLowerCase() === base))
 			return true;
 	}
 	return false;
 }
 async function closeSettingsEditor() {
 	if (!cdp) return;
-	const present = await cdp.evalFn(
+	if (await cdp.evalFn(
 		() => !!document.querySelector(".settings-editor"),
-	);
-	if (present) {
+	)) {
 		await closeActiveViaCommand();
 	}
 }
@@ -2755,13 +2190,12 @@ async function openPalette(query) {
 	await ensureMenusClosed();
 	await keyChord("F1", "F1", 112, 0);
 	await sleep(700);
-	const vis = await poll(
+	if (!(await poll(
 		() => quickState(),
 		(q) => q.visible,
 		2500,
 		150,
-	);
-	if (!vis.ok) return { opened: false, state: await quickState() };
+	)).ok) return { opened: false, state: await quickState() };
 	if (query) {
 		await cdp.send("Input.insertText", { text: query });
 		await sleep(900);
@@ -2770,10 +2204,9 @@ async function openPalette(query) {
 }
 async function clickQuickRow(match) {
 	const info = await cdp.evalFn((m) => {
-		const rows = [
+		const r = [
 			...document.querySelectorAll(".quick-input-list .monaco-list-row"),
-		].filter((e) => e.offsetParent !== null);
-		const r = rows.find((e) =>
+		].filter((e) => e.offsetParent !== null).find((e) =>
 			(e.getAttribute("aria-label") || e.textContent || "")
 				.trim()
 				.includes(m),
@@ -2793,8 +2226,7 @@ async function clickQuickRow(match) {
 }
 function terminalInstances() {
 	return repl.evalFn(() => {
-		const t = globalThis.__CEL_SERVICES__.Terminal;
-		return (t.instances || []).map((i) => ({
+		return (globalThis.__CEL_SERVICES__.Terminal.instances || []).map((i) => ({
 			exitCode: i.exitCode ?? null,
 			id: i.instanceId,
 			pid: i.processId ?? null,
@@ -2865,20 +2297,17 @@ function terminalMarkerEvidence(lines, marker) {
 	const typedEcho = `echo ${marker}`;
 	const typedEchoIndex = joined.indexOf(typedEcho);
 	const typedEchoSeen = typedEchoIndex >= 0;
-	const outputIndex = typedEchoSeen
+	const outputAfterTypedEcho = (typedEchoSeen
 		? joined.indexOf(marker, typedEchoIndex + typedEcho.length)
-		: -1;
-	const outputAfterTypedEcho = outputIndex >= 0;
+		: -1) >= 0;
 	const markerOccurrences = countOccurrences(joined, marker);
 	const unwrappedOutputLine = bufferLines.some(
 		(line) => line.trim() === marker,
 	);
 	const lastMarkerIndex = joined.lastIndexOf(marker);
-	const tailAfterOutput =
-		lastMarkerIndex >= 0
+	const freshPromptAfterOutput = /PS\s+[^>]*>\s*$/.test(lastMarkerIndex >= 0
 			? joined.slice(lastMarkerIndex + marker.length)
-			: "";
-	const freshPromptAfterOutput = /PS\s+[^>]*>\s*$/.test(tailAfterOutput);
+			: "");
 	const executedOutputSeen =
 		outputAfterTypedEcho ||
 		(typedEchoSeen && markerOccurrences >= 2) ||
@@ -3090,9 +2519,8 @@ defineCheck(
 				repl.snap(f, 12000),
 			),
 		);
-		const okAll = app.ok && workspace.ok && dto.ok && win.ok && gates.ok;
 		const pass =
-			okAll &&
+			(app.ok && workspace.ok && dto.ok && win.ok && gates.ok) &&
 			app.json.pid === S.replPID &&
 			app.json.ready.handle === true &&
 			app.json.ready.runtime === true &&
@@ -3251,7 +2679,35 @@ defineCheck(
 	"commands",
 	"Workbench command registry exposes the expected command ids",
 	async () => {
-		const expected = [
+		const r = await cdp.evalFn(((expected) => {
+	const reg =
+		globalThis.__CEL_SERVICES__ &&
+		globalThis.__CEL_SERVICES__.CommandRegistry;
+	if (!reg || typeof reg.getCommands !== "function")
+		return { count: 0, isMap: false, missing: expected, present: {} };
+	const cmds = reg.getCommands();
+	const ids =
+		cmds instanceof Map
+			? [...cmds.keys()]
+			: Array.isArray(cmds)
+				? cmds.map((c) => c.id)
+				: [];
+	const set = new Set(ids);
+	const present = {};
+	const missing = [];
+	for (const id of expected) {
+		present[id] = set.has(id);
+		if (!set.has(id)) missing.push(id);
+	}
+	return {
+		count: ids.length,
+		duplicateIds: ids.length - set.size,
+		isMap: cmds instanceof Map,
+		missing,
+		present,
+		sample: ids.slice(0, 5),
+	};
+}), [
 			"workbench.action.showCommands",
 			"workbench.action.quickOpen",
 			"actions.find",
@@ -3265,8 +2721,7 @@ defineCheck(
 			"workbench.view.extensions",
 			"undo",
 			"redo",
-		];
-		const r = await cdp.evalFn(pfCommandsCatalog, expected);
+		]);
 		return {
 			evidence: r,
 			pass:
@@ -3405,7 +2860,9 @@ defineCheck(
 			);
 		const userDir = path.join(os.homedir(), ".fiddee", "extensions");
 		const listed = (ex.json.scan_paths || []).some((p) =>
-			samePath(p, userDir),
+			((a, b) => {
+	return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+})(p, userDir),
 		);
 		const exists = fs.existsSync(userDir);
 		const entries = exists
@@ -3414,8 +2871,7 @@ defineCheck(
 					.filter((e) => e.isDirectory())
 					.map((e) => e.name)
 			: [];
-		const scanned = Object.values(ex.json.scanned || {});
-		const userScanned = scanned.filter((x) => !x.isBuiltin);
+		const userScanned = Object.values(ex.json.scanned || {}).filter((x) => !x.isBuiltin);
 		const prettierExpectation = evaluatePrettierExpectation();
 		const prettierMode = prettierExpectation.mode;
 		const scannedPrettier = userScanned.some((x) =>
@@ -3608,46 +3064,151 @@ defineCheck(
 		// @font-face rule inline (no <link href> for codicon.css) can have an empty assets list even though the
 		// font is loaded and rendered. Probe the live page instead: stylesheet links, performance entries,
 		// CSSFontFaceRule src, computed ::before glyph, and a direct same-origin fetch of codicon.ttf.
-		const page = cdp ? await cdp.evalFn(pfCodiconProbe) : null;
+		const page = cdp ? await cdp.evalFn((async () => {
+	const out = {
+		check: document.fonts.check("16px codicon"),
+		codicons: document.querySelectorAll(".codicon").length,
+		cssFetch: null,
+		cssURL: null,
+		faceRules: [],
+		glyph: null,
+		links: [...document.querySelectorAll('link[rel="stylesheet"]')]
+			.map((l) => l.href)
+			.filter((h) => /codicon/i.test(h)),
+		loaded: [...document.fonts]
+			.filter((f) => /codicon/i.test(f.family))
+			.map((f) => ({ family: f.family, status: f.status })),
+		origin: location.origin,
+		perf: performance
+			.getEntriesByType("resource")
+			.map((e) => ({
+				decodedBodySize: e.decodedBodySize || 0,
+				initiatorType: e.initiatorType,
+				name: e.name,
+				responseStatus: e.responseStatus || 0,
+				transferSize: e.transferSize || 0,
+			}))
+			.filter((e) => /codicon/i.test(e.name)),
+		ttfFetch: null,
+		ttfURL: null,
+	};
+	for (const s of [...document.styleSheets]) {
+		try {
+			for (const rule of [...s.cssRules]) {
+				if (
+					rule.constructor &&
+					rule.constructor.name === "CSSFontFaceRule" &&
+					/codicon/i.test(rule.cssText || "")
+				) {
+					out.faceRules.push({
+						cssText: String(rule.cssText).slice(0, 300),
+						href: s.href || null,
+					});
+					const m =
+						/url\(\s*["']?([^"')]+codicon\.ttf[^"')]*)["']?\s*\)/i.exec(
+							rule.cssText || "",
+						);
+					if (m && !out.faceTTFURL) {
+						try {
+							out.faceTTFURL = new URL(m[1], location.href).href;
+						} catch (e) {
+							/* ignore */
+						}
+					}
+				}
+			}
+		} catch (e) {
+			/* cross-origin stylesheet */
+		}
+	}
+	for (const el of [...document.querySelectorAll(".codicon")].slice(0, 80)) {
+		const b = getComputedStyle(el, "::before");
+		if (
+			b &&
+			b.content &&
+			b.content !== "none" &&
+			b.content !== "normal" &&
+			b.content !== '""' &&
+			b.content !== "''"
+		) {
+			out.glyph = {
+				cls: String(el.className).slice(0, 120),
+				content: b.content,
+				fontFamily: b.fontFamily,
+				fontSize: b.fontSize,
+				fontWeight: b.fontWeight,
+			};
+			break;
+		}
+	}
+	const perfTtf = out.perf.find((e) => /codicon\.ttf(\?|$)/i.test(e.name));
+	const linkCSS = out.links.find((h) => /codicon\.css(\?|$)/i.test(h));
+	out.ttfURL =
+		(perfTtf && perfTtf.name) ||
+		out.faceTTFURL ||
+		(linkCSS
+			? linkCSS.replace(/codicon\.css(\?.*)?$/i, "codicon.ttf")
+			: null) ||
+		new URL(
+			"/Static/Application/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+			location.href,
+		).href;
+	out.cssURL =
+		linkCSS || out.ttfURL.replace(/codicon\.ttf(\?.*)?$/i, "codicon.css");
+	async function probe(url) {
+		try {
+			const res = await Promise.race([
+				fetch(url, { cache: "no-store" }),
+				new Promise((_, rej) =>
+					setTimeout(() => rej(new Error("fetch timeout")), 4000),
+				),
+			]);
+			return {
+				bytes: (await res.arrayBuffer()).byteLength,
+				contentType: res.headers.get("content-type"),
+				ok: res.ok,
+				status: res.status,
+				url,
+			};
+		} catch (e) {
+			return { error: String(e.message || e), url };
+		}
+	}
+	out.ttfFetch = await probe(out.ttfURL);
+	out.cssFetch = await probe(out.cssURL);
+	return out;
+})) : null;
 		const perfTtf = page
 			? (page.perf || []).find((e) => /codicon\.ttf/i.test(e.name))
 			: null;
-		const snapTtfOk =
-			!!snapTtf &&
+		const ttfVerifiedBy = [
+			(!!snapTtf &&
 			((snapTtf.decoded_bytes || snapTtf.decodedBodySize || 0) > 0 ||
 				(snapTtf.transfer_size || snapTtf.transferSize || 0) > 0 ||
 				snapTtf.status === 200 ||
-				snapTtf.ok === true);
-		const perfTtfOk =
-			!!perfTtf &&
+				snapTtf.ok === true)) ? "snapshot-assets" : null,
+			(!!perfTtf &&
 			(perfTtf.responseStatus === 200 ||
 				perfTtf.decodedBodySize > 0 ||
-				perfTtf.transferSize > 0);
-		const fetchTtfOk =
-			!!page?.ttfFetch &&
+				perfTtf.transferSize > 0)) ? "performance-entry" : null,
+			(!!page?.ttfFetch &&
 			page.ttfFetch.ok === true &&
 			page.ttfFetch.status === 200 &&
-			page.ttfFetch.bytes > 0;
-		const ttfVerifiedBy = [
-			snapTtfOk ? "snapshot-assets" : null,
-			perfTtfOk ? "performance-entry" : null,
-			fetchTtfOk ? "direct-fetch" : null,
+			page.ttfFetch.bytes > 0) ? "direct-fetch" : null,
 		].filter(Boolean);
 		const glyphOk =
 			!!page?.glyph &&
 			/codicon/i.test(page.glyph.fontFamily || "") &&
 			!!page.glyph.content &&
 			page.glyph.content !== "none";
-		const baseOk =
-			i.source === "webview" &&
+		const pass = (i.source === "webview" &&
 			i.font?.check === true &&
 			faces.some((f) => f.status === "loaded") &&
 			(i.dom?.codicon_elements || 0) > 0 &&
 			(i.dom?.samples || []).some((s) =>
 				/codicon/i.test(s.font_family || ""),
 			) &&
-			(!page || page.check === true);
-		const pass = baseOk && ttfVerifiedBy.length > 0 && (!page || glyphOk);
+			(!page || page.check === true)) && ttfVerifiedBy.length > 0 && (!page || glyphOk);
 		const cssOk =
 			snapCSS.length > 0 ||
 			(page &&
@@ -3879,7 +3440,11 @@ defineCheck(
 	"Color theme can be switched (toggle light/dark) and restored",
 	async () => {
 		const before = await cdp.evalFn(pfThemeState);
-		const themes = await repl.evalFn(pfThemesCount);
+		const themes = await repl.evalFn((() => {
+	return globalThis.__CEL_SERVICES__.Theme.getColorThemes().then((list) => ({
+		count: Array.isArray(list) ? list.length : (list && list.length) || 0,
+	}));
+}));
 		const toggle = await repl.ui(
 			"workbench.action.toggleLightDarkThemes",
 			undefined,
@@ -3897,12 +3462,10 @@ defineCheck(
 			await sleep(1500);
 			restored = await cdp.evalFn(pfThemeState);
 		}
-		const changed =
-			after.id !== before.id && after.themeClass !== before.themeClass;
 		const pass =
 			toggle.ok &&
 			themes.count > 0 &&
-			changed &&
+			(after.id !== before.id && after.themeClass !== before.themeClass) &&
 			(!restored ||
 				(restored.id === before.id &&
 					restored.themeClass === before.themeClass));
@@ -3929,7 +3492,52 @@ defineCheck(
 	"keybindings",
 	"Windows keybinding labels resolve for core commands (Ctrl+P/F/S/Z etc.)",
 	async () => {
-		const ids = [
+		const r = await cdp.evalFn(((ids) => {
+	const kb =
+		globalThis.__CEL_SERVICES__ && globalThis.__CEL_SERVICES__.Keybinding;
+	const labels = {};
+	const missing = [];
+	for (const id of ids) {
+		let v = null;
+		try {
+			v = kb && kb.lookupKeybinding ? kb.lookupKeybinding(id) : null;
+		} catch (e) {
+			labels[id] = "ERR:" + e.message;
+			continue;
+		}
+		if (!v) {
+			labels[id] = null;
+			missing.push(id);
+			continue;
+		}
+		let label = null;
+		try {
+			label = typeof v.getLabel === "function" ? v.getLabel() : String(v);
+		} catch (e) {
+			label = "ERR:" + e.message;
+		}
+		labels[id] = label;
+	}
+	let content = "";
+	try {
+		content = kb.getDefaultKeybindingsContent
+			? kb.getDefaultKeybindingsContent()
+			: "";
+	} catch (e) {
+		content = "";
+	}
+	const mentions = {};
+	for (const id of [
+		"workbench.action.showCommands",
+		"workbench.action.quickOpen",
+		"actions.find",
+		"workbench.action.files.save",
+		"workbench.action.openSettings",
+		"undo",
+	])
+		mentions[id] = content.includes('"' + id + '"');
+	return { defaultContentLength: content.length, labels, mentions, missing };
+}), [
 			"workbench.action.showCommands",
 			"workbench.action.quickOpen",
 			"actions.find",
@@ -3941,8 +3549,7 @@ defineCheck(
 			"workbench.action.files.newUntitledFile",
 			"workbench.action.terminal.toggleTerminal",
 			"workbench.action.findInFiles",
-		];
-		const r = await cdp.evalFn(pfKeybindingLabels, ids);
+		]);
 		const expected = {
 			"actions.find": /^Ctrl\+F$/,
 			"redo": /^(Ctrl\+Y|Ctrl\+Shift\+Z)$/,
@@ -3991,8 +3598,7 @@ defineCheck(
 async function ensureTextEditorFocused() {
 	const st = await editorState();
 	if (!st.uri || /^untitled:/i.test(st.uri)) {
-		const readme = path.join(S.scratchDir, "README.md");
-		await openFileViaCommand(readme, true);
+		await openFileViaCommand(path.join(S.scratchDir, "README.md"), true);
 	}
 	const f = await cdp.evalFn(pfFocusEditor);
 	await sleep(200);
@@ -4114,7 +3720,63 @@ defineCheck(
 		await recordKeydown();
 		await keyChord("f", "KeyF", 70, 2);
 		await sleep(1200);
-		const find = await cdp.evalFn(pfFindState);
+		const find = await cdp.evalFn((() => {
+	// Only the editor's own find widget counts. `.simple-find-part` belongs to Chat's find widget and is
+	// always present in the DOM (hidden) even when no editor is open. Editor Find lives at
+	// `.editor-group-container .monaco-editor .editor-widget.find-widget` (class list includes `find-widget`
+	// and `visible` only while Find is open).
+	const roots = [
+		...document.querySelectorAll(
+			".editor-group-container .monaco-editor .find-widget",
+		),
+	];
+	const candidates = roots.map((e) => {
+		const b = e.getBoundingClientRect();
+		const cs = getComputedStyle(e);
+		return {
+			cls: String(e.className),
+			display: cs.display,
+			h: Math.round(b.height),
+			hasVisibleClass: e.classList.contains("visible"),
+			visibility: cs.visibility,
+			visible:
+				e.classList.contains("visible") &&
+				cs.display !== "none" &&
+				cs.visibility !== "hidden" &&
+				b.width > 0 &&
+				b.height > 0,
+			w: Math.round(b.width),
+		};
+	});
+	const chatSimple = [...document.querySelectorAll(".simple-find-part")].map(
+		(e) => {
+			const b = e.getBoundingClientRect();
+			return {
+				cls: String(e.className),
+				display: getComputedStyle(e).display,
+				h: Math.round(b.height),
+				hasVisibleClass: e.classList.contains("visible"),
+				w: Math.round(b.width),
+			};
+		},
+	);
+	const activeEditor = !!document.querySelector(
+		".editor-group-container .monaco-editor .view-lines",
+	);
+	return {
+		activeEditor,
+		activeElement: document.activeElement
+			? String(
+					document.activeElement.className ||
+						document.activeElement.tagName,
+				)
+			: null,
+		candidates,
+		chatSimpleFindWidgets: chatSimple,
+		rootSelector: ".editor-group-container .monaco-editor .find-widget",
+		visible: candidates.some((c) => c.visible),
+	};
+}));
 		const keys = await readKeydown();
 		const pass =
 			opened.waited.ok &&
@@ -4198,15 +3860,13 @@ defineCheck(
 			return { checkboxes, menu: menuName, offenders, plain };
 		};
 		const readView = async () => {
-			const opened = await openMenu("View", [
+			if (!(await openMenu("View", [
 				"Word Wrap",
 				"Command Palette...",
 				"Explorer",
-			]);
-			if (!opened) {
-				const closed = await ensureMenusClosed();
+			]))) {
 				return {
-					closed: closed.closed === true,
+					closed: (await ensureMenusClosed()).closed === true,
 					items: [],
 					itemsPollOk: false,
 					opened: false,
@@ -4230,16 +3890,15 @@ defineCheck(
 				) || null;
 			const beforeClose = await visibleMenuState();
 			const closed = await ensureMenusClosed();
-			const closedWait = await poll(
+			return {
+				beforeClose,
+				closeDetail: closed,
+				closed: closed.closed === true && (await poll(
 				async () => visibleMenuState(),
 				(st) => st.visibleCount === 0,
 				2000,
 				150,
-			);
-			return {
-				beforeClose,
-				closeDetail: closed,
-				closed: closed.closed === true && closedWait.ok,
+			)).ok,
 				items,
 				itemsPollOk: itemsPoll.ok,
 				opened: true,
@@ -4247,12 +3906,11 @@ defineCheck(
 			};
 		};
 		const toggleWordWrap = async () => {
-			const opened = await openMenu("View", [
+			if (!(await openMenu("View", [
 				"Word Wrap",
 				"Command Palette...",
 				"Explorer",
-			]);
-			if (!opened) {
+			]))) {
 				await ensureMenusClosed();
 				return {
 					ok: false,
@@ -4261,7 +3919,40 @@ defineCheck(
 			}
 			// Let the opened menu finish layout before measuring the item center.
 			await sleep(450);
-			const rect = await cdp.evalFn(pfMenuItemCenter, "Word Wrap");
+			const rect = await cdp.evalFn(((label) => {
+	const isVisible = (m) => {
+		const b = m.getBoundingClientRect();
+		const cs = getComputedStyle(m);
+		return (
+			b.width > 0 &&
+			b.height > 0 &&
+			cs.display !== "none" &&
+			cs.visibility !== "hidden" &&
+			Number(cs.opacity) !== 0
+		);
+	};
+	const menu = [...document.querySelectorAll(".monaco-menu")]
+		.filter(isVisible)
+		.sort(
+			(a, b) =>
+				b.querySelectorAll(".action-item").length -
+				a.querySelectorAll(".action-item").length,
+		)[0];
+	if (!menu) return null;
+	const it = [...menu.querySelectorAll(".action-item")].find(
+		(x) =>
+			(x.querySelector(".action-label")?.textContent || "").trim() ===
+			label,
+	);
+	if (!it) return null;
+	const b = (it.querySelector("a.action-menu-item") || it).getBoundingClientRect();
+	if (b.width < 2 || b.height < 2) return null;
+	return {
+		label,
+		x: Math.round(b.left + b.width / 2),
+		y: Math.round(b.top + b.height / 2),
+	};
+}), "Word Wrap");
 			if (!rect) {
 				await ensureMenusClosed();
 				return { ok: false, reason: "Word Wrap item rect not found" };
@@ -4369,8 +4060,7 @@ defineCheck(
 						ok: true,
 					};
 			}
-			const last = await readView();
-			return { attempts, final: last.wordWrap, ok: false };
+			return { attempts, final: (await readView()).wordWrap, ok: false };
 		};
 		// Baseline follows the ACTIVE editor's effective wrapping, not only the global default:
 		// language-specific configurationDefaults (e.g. [markdown] editor.wordWrap = "on") make the
@@ -4676,13 +4366,12 @@ defineCheck(
 		await ensureMenusClosed();
 		const readme = path.join(S.scratchDir, "README.md");
 		await repl.ui("workbench.view.explorer", undefined, 10000);
-		const r = await poll(
+		const rows = (await poll(
 			async () => cdp.evalFn(pfExplorerRows),
 			(rows) => rows.length >= 5,
 			6000,
 			300,
-		);
-		const rows = r.value || [];
+		)).value || [];
 		// The scratch folder has several README.md files (root, benchmarks/, tests/, land/). Pick the root-level one:
 		// its label carries the workspace-folder scope class `scratch-name-dir-icon` (and aria-level=1).
 		const row =
@@ -4754,8 +4443,7 @@ defineCheck(
 		await ensureQuickClosed();
 		await ensureMenusClosed();
 		const readme = path.join(S.scratchDir, "README.md");
-		const readmeURI = pathToFileURL(readme).href;
-		S.trackedURIs.set(readmeURI, "README.md");
+		S.trackedURIs.set(pathToFileURL(readme).href, "README.md");
 		const open = await repl.ui(
 			"workbench.action.quickOpen",
 			undefined,
@@ -4789,8 +4477,7 @@ defineCheck(
 			!!st.uri &&
 			basenameOfURI(st.uri).toLowerCase() === "readme.md" &&
 			(st.lines || 0) > 5;
-		const q = await quickState();
-		if (q.visible) {
+		if ((await quickState()).visible) {
 			await pressEscape();
 			await sleep(250);
 		}
@@ -4894,7 +4581,58 @@ async function focusEditorForTyping() {
 	};
 }
 async function attemptCdpText(marker) {
-	await cdp.evalFn(pfInstallInputListeners);
+	await cdp.evalFn((() => {
+	window.__landSmokeInputEvents = [];
+	const rec = (type) => (e) => {
+		if (window.__landSmokeInputEvents.length < 80)
+			window.__landSmokeInputEvents.push({
+				data: e.data || null,
+				defaultPrevented: !!e.defaultPrevented,
+				inputType: e.inputType || null,
+				key: e.key || null,
+				target: String(
+					e.target && (e.target.className || e.target.tagName),
+				),
+				type,
+			});
+	};
+	for (const t of [
+		"keydown",
+		"keypress",
+		"beforeinput",
+		"input",
+		"textInput",
+		"keyup",
+	])
+		window.addEventListener(t, rec(t), true);
+	const el = document.activeElement;
+	if (el && el.editContext) {
+		for (const t of [
+			"textupdate",
+			"textformatupdate",
+			"compositionstart",
+			"compositionend",
+		]) {
+			try {
+				el.editContext.addEventListener(t, (e) => {
+					if (window.__landSmokeInputEvents.length < 80)
+						window.__landSmokeInputEvents.push({
+							selectionEnd: e.selectionEnd,
+							selectionStart: e.selectionStart,
+							text: e.text || null,
+							type: "editcontext:" + t,
+						});
+				});
+			} catch (err) {
+				/* ignore */
+			}
+		}
+	}
+	return {
+		activeClass: el ? String(el.className || "") : null,
+		editContext: !!(el && el.editContext),
+	};
+}));
 	const before = await cdp.evalFn(pfEditorInputInfo);
 	let sendErr = null;
 	try {
@@ -4905,7 +4643,9 @@ async function attemptCdpText(marker) {
 	const polled = await poll(
 		async () => {
 			const st = await editorState();
-			const events = await cdp.evalFn(pfReadInputEvents);
+			const events = await cdp.evalFn((() => {
+	return (window.__landSmokeInputEvents || []).slice(-30);
+}));
 			const info = await cdp.evalFn(pfEditorInputInfo);
 			return {
 				dirty: info.dirty,
@@ -5032,8 +4772,7 @@ defineCheck(
 		const focus = await focusEditorForTyping();
 		const marker = `LAND_SMOKE_KBD_${Date.now().toString(36)}`;
 		const attempt = await attemptCdpText(marker);
-		const afterState = await editorState();
-		const afterText = normText(afterState.text);
+		const afterText = normText((await editorState()).text);
 		const baselineText = normText(baseline);
 		const markerOccurrences = countTextOccurrences(afterText, marker);
 		const exactText =
@@ -5043,11 +4782,10 @@ defineCheck(
 			attempt.after && attempt.before
 				? Number(attempt.after.version) - Number(attempt.before.version)
 				: null;
-		const versionDeltaKnown = Number.isFinite(versionDelta);
 		const editOnceOk =
 			markerOccurrences === 1 &&
 			exactText &&
-			(!versionDeltaKnown || versionDelta === 1);
+			(!Number.isFinite(versionDelta) || versionDelta === 1);
 		const pass = focus.focused && attempt.ok && editOnceOk;
 		let cleaned = false;
 		try {
@@ -5055,8 +4793,7 @@ defineCheck(
 			await sleep(300);
 			await closeActiveViaCommand();
 			await sleep(200);
-			const tabs = await cdp.evalFn(pfEditorTabs);
-			cleaned = !tabs.some(
+			cleaned = !(await cdp.evalFn(pfEditorTabs)).some(
 				(t) => String(t.label || "") === path.basename(file),
 			);
 		} catch {
@@ -5128,8 +4865,7 @@ defineCheck(
 		const marker1 = `LAND_SMOKE_TYPED_${Date.now().toString(36)}`;
 		const marker2 = `LAND_SMOKE_SAVED_${Date.now().toString(36)}`;
 		const typed = await typeMarkerRobust(marker1);
-		const typed1State = await editorState();
-		const typed1Text = normText(typed1State.text);
+		const typed1Text = normText((await editorState()).text);
 		const typed1Occurrences = countTextOccurrences(typed1Text, marker1);
 		const typed1Exact =
 			typed1Text === normText(baseline) + marker1 ||
@@ -5179,8 +4915,7 @@ defineCheck(
 		}
 		const undoOk = undone.ok;
 		const typed2 = await typeMarkerRobust(marker2);
-		const typed2State = await editorState();
-		const typed2Text = normText(typed2State.text);
+		const typed2Text = normText((await editorState()).text);
 		const typed2Occurrences = countTextOccurrences(typed2Text, marker2);
 		const typed2Exact =
 			typed2Text === normText(baseline) + marker2 ||
@@ -5439,9 +5174,8 @@ defineCheck(
 		const models = [];
 		let allOk = true;
 		for (const [rel, expected] of targets) {
-			const file = path.join(S.scratchDir, ...rel.split("/"));
-			const r = await openFileViaCommand(file, true);
-			const langPoll = await poll(
+			const r = await openFileViaCommand(path.join(S.scratchDir, ...rel.split("/")), true);
+			const lang = (await poll(
 				async () => {
 					const st = await editorState();
 					return { lang: st.lang, lines: st.lines, uri: st.uri };
@@ -5449,8 +5183,7 @@ defineCheck(
 				(v) => v.lang === expected,
 				3500,
 				300,
-			);
-			const lang = langPoll.value?.lang ?? r.state.lang;
+			)).value?.lang ?? r.state.lang;
 			models.push({
 				actual: lang,
 				expected,
@@ -5480,8 +5213,7 @@ defineCheck(
 	"lsp",
 	"Hover on src/index.ts shows TypeScript type information",
 	async () => {
-		const ts = path.join(S.scratchDir, "src", "index.ts");
-		await openFileViaCommand(ts, true);
+		await openFileViaCommand(path.join(S.scratchDir, "src", "index.ts"), true);
 		// Line 11 is `\tfor (let i = 0; i < n; i++) {`; column 11 is the loop variable `i` (column 10 was whitespace).
 		const setup = await cdp.evalFn(pfSetCursor, 11, 11);
 		await sleep(300);
@@ -5523,8 +5255,7 @@ defineCheck(
 	"lsp",
 	"Trigger Suggest on src/index.ts offers completions",
 	async () => {
-		const ts = path.join(S.scratchDir, "src", "index.ts");
-		await openFileViaCommand(ts, true);
+		await openFileViaCommand(path.join(S.scratchDir, "src", "index.ts"), true);
 		const setup = await cdp.evalFn(pfSetCursor, 11, 10);
 		await sleep(300);
 		const reply = await repl.ui(
@@ -5598,7 +5329,41 @@ defineCheck(
 		]) {
 			await openFileViaCommand(file, true);
 			const r = await poll(
-				async () => cdp.evalFn(pfMarkersState),
+				async () => cdp.evalFn((() => {
+	const s = globalThis.__CEL_SERVICES__;
+	const m = s.EditorService.activeTextEditorControl?.getModel();
+	if (!m) return { noModel: true };
+	let markers = [],
+		readErr = null;
+	try {
+		markers = s.Markers.read({ resource: m.uri }).map((x) => ({
+			line: x.startLineNumber,
+			message: String(x.message || "")
+				.replace(/\s+/g, " ")
+				.slice(0, 120),
+			severity: x.severity,
+			source: x.source || null,
+		}));
+	} catch (e) {
+		readErr = String(e.message || e);
+	}
+	const markerKeys = markers.map(
+		(x) => `${x.line}|${x.message}|${x.severity}|${x.source}`,
+	);
+	return {
+		duplicateMarkerCount: markerKeys.length - new Set(markerKeys).size,
+		lang: m.getLanguageId(),
+		lines: m.getLineCount(),
+		markers: markers.length,
+		readErr,
+		sample: markers.slice(0, 6),
+		squiggles: document.querySelectorAll(
+			".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning, .monaco-editor .squiggly-info",
+		).length,
+		uniqueMarkerCount: new Set(markerKeys).size,
+		uri: String(m.uri),
+	};
+})),
 				(v) => (v.markers || 0) > 0 || (v.squiggles || 0) > 0,
 				8000,
 				400,
@@ -5663,7 +5428,9 @@ defineCheck(
 			4000,
 			250,
 		);
-		await pressEnter();
+		await (async () => {
+	await keyChord("Enter", "Enter", 13, 0);
+})();
 		const results = await poll(
 			async () => cdp.evalFn(pfSearchState),
 			(s) => s.rows > 0 && /results? in \d+ files?/i.test(s.viewText),
@@ -5752,7 +5519,7 @@ defineCheck(
 						skip: true,
 					};
 		await repl.ui("workbench.view.scm", undefined, 12000);
-		const waited = await poll(
+		const first = (await poll(
 			async () => repl.evalFn(pfScmServiceState),
 			(s) =>
 				s.servicePresent &&
@@ -5761,8 +5528,7 @@ defineCheck(
 				s.providerCount > 0,
 			15000,
 			500,
-		);
-		const first = waited.value || (await repl.evalFn(pfScmServiceState));
+		)).value || (await repl.evalFn(pfScmServiceState));
 		const distinct = (arr) => [
 			...new Set(
 				(arr || []).filter(
@@ -5817,7 +5583,32 @@ defineCheck(
 		const second = await repl.evalFn(pfScmServiceState);
 		if (identity(second) !== identity(first))
 			problems.push("providerStateChangedAcrossSettle");
-		const replay = await replayScmSummary();
+		const replay = await (async () => {
+	try {
+		const r = await repl.call("sky:replay-events", [], 20000);
+		if (!r.ok) return { error: r.error, ok: false };
+		let v = r.value;
+		if (typeof v === "string") {
+			try {
+				v = JSON.parse(v);
+			} catch {
+				/* keep string */
+			}
+		}
+		const pick = (key) =>
+			v?.[key] ?? v?.summary?.[key] ?? v?.result?.[key] ?? NaN;
+		const scmProviders = Number(pick("scmProviders"));
+		const scmGroups = Number(pick("scmGroups"));
+		return {
+			ok: true,
+			raw: v,
+			scmGroups: Number.isFinite(scmGroups) ? scmGroups : null,
+			scmProviders: Number.isFinite(scmProviders) ? scmProviders : null,
+		};
+	} catch (e) {
+		return { error: String(e?.message || e), ok: false };
+	}
+})();
 		if (!replay.ok)
 			problems.push(
 				`replayEventsFailed:${String(replay.error).slice(0, 120)}`,
@@ -5931,7 +5722,31 @@ defineCheck(
 			const add = runGit(["add", "--", stagedName]);
 			if (add.status !== 0)
 				throw new Error("git add failed: " + add.stderr);
-			const gt0 = gitStatusEntries();
+			const gt0 = (() => {
+	const r = runGit([
+		"status",
+		"--porcelain=v1",
+		"-z",
+		"--untracked-files=all",
+	]);
+	if (r.status !== 0)
+		return {
+			entries: [],
+			error: r.stderr || `git status exit ${r.status}`,
+			ok: false,
+		};
+	const parts = r.stdout.split("\0").filter((p) => p.length > 0);
+	const entries = [];
+	for (let i = 0; i < parts.length; i++) {
+		const p = parts[i];
+		if (p.length < 4) continue;
+		const xy = p.slice(0, 2);
+		const rel = p.slice(3);
+		if (xy[0] === "R" || xy[0] === "C") i++;
+		entries.push({ basename: path.basename(rel), rel, xy });
+	}
+	return { entries, ok: true };
+})();
 			if (!gt0.ok) throw new Error("git status failed: " + gt0.error);
 			await repl.ui("workbench.view.scm", undefined, 12000);
 			const rowFor = (dom, name) =>
@@ -5942,7 +5757,7 @@ defineCheck(
 							r.aria.includes(name) ||
 							r.text.includes(name)),
 				);
-			const settle = await poll(
+			let tree = (await poll(
 				async () => cdp.evalFn(pfScmTreeState),
 				(t) =>
 					t.viewPresent &&
@@ -5952,8 +5767,7 @@ defineCheck(
 					!!rowFor(t, stagedName),
 				20000,
 				600,
-			);
-			let tree = settle.value || (await cdp.evalFn(pfScmTreeState));
+			)).value || (await cdp.evalFn(pfScmTreeState));
 			await sleep(1200);
 			tree = await cdp.evalFn(pfScmTreeState);
 			const problems = [];
@@ -6157,15 +5971,14 @@ defineCheck(
 			}
 			let unstageMoved = null;
 			if (stageMoved) {
-				const stagedRow = rowFor(tree, untrackedName);
-				const unstageBtn = (stagedRow?.actions || []).find(
+				const unstageBtn = (rowFor(tree, untrackedName)?.actions || []).find(
 					(a) => a.visible && /^Unstage Changes$/i.test(a.label),
 				);
 				if (!unstageBtn)
 					problems.push("unstageActionMissingOnStagedRow");
 				else {
 					await clickAt(unstageBtn.x, unstageBtn.y);
-					const unstaged = await poll(
+					unstageMoved = (await poll(
 						async () => {
 							const cached = runGit([
 								"diff",
@@ -6191,8 +6004,7 @@ defineCheck(
 							),
 						12000,
 						400,
-					);
-					unstageMoved = unstaged.ok;
+					)).ok;
 					if (!unstageMoved)
 						problems.push("unstageActionDidNotRestoreRowOrIndex");
 				}
@@ -6278,8 +6090,7 @@ defineCheck(
 			15000,
 			350,
 		);
-		const list = inst.value || [];
-		const ours = list.find((i) => !beforeIDs.has(i.id)) || null;
+		const ours = (inst.value || []).find((i) => !beforeIDs.has(i.id)) || null;
 		if (ours) {
 			S.createdTerminalIDs.add(ours.id);
 			if (ours.pid) S.createdTerminalPIDs.add(ours.pid);
@@ -6390,8 +6201,7 @@ defineCheck(
 				note: "no terminal was created by the previous check",
 				skip: true,
 			};
-		const before = await terminalInstances();
-		const ours = before.find((i) => ids.includes(i.id)) || null;
+		const ours = (await terminalInstances()).find((i) => ids.includes(i.id)) || null;
 		const killReply = await repl.ui(
 			"workbench.action.terminal.kill",
 			undefined,
@@ -6556,14 +6366,13 @@ defineCheck(
 			? r.apiTasks.map((t) => t.label).filter(Boolean)
 			: [];
 		const mapLabels = (r.tasks || []).map((t) => t.label).filter(Boolean);
-		const duplicateLabelsOf = (values) => [
+		const apiDuplicates = ((values) => [
 			...new Set(
 				values.filter(
 					(value, index) => values.indexOf(value) !== index,
 				),
 			),
-		];
-		const apiDuplicates = duplicateLabelsOf(apiLabels);
+		])(apiLabels);
 		const labels = [...new Set([...apiLabels, ...mapLabels])];
 		const missingDiskLabels = disk.filter(
 			(label) => !labels.includes(label),
@@ -6627,8 +6436,7 @@ defineCheck(
 			4500,
 			350,
 		);
-		const q = await quickState();
-		if (q.visible) {
+		if ((await quickState()).visible) {
 			await pressEscape();
 			await sleep(250);
 		}
@@ -6754,8 +6562,7 @@ defineCheck(
 				y: toast.rect.y,
 			});
 			await sleep(500);
-			const hovered = await cdp.evalFn(pfToastState, marker);
-			const t2 = hovered[0];
+			const t2 = (await cdp.evalFn(pfToastState, marker))[0];
 			buttonInfo = t2 && t2.close;
 			clickInfo = t2 && t2.close && t2.close.w > 0;
 			if (clickInfo) {
@@ -6767,13 +6574,12 @@ defineCheck(
 				await sleep(150);
 				await clickAt(t2.close.x, t2.close.y);
 			}
-			const gone = await poll(
+			dismissed = (await poll(
 				async () => cdp.evalFn(pfToastState, marker),
 				(t) => t.length === 0,
 				4000,
 				200,
-			);
-			dismissed = gone.ok;
+			)).ok;
 		}
 		await cdp.evalFn(pfNotificationCleanup);
 		return {
@@ -6915,10 +6721,21 @@ defineCheck(
 	"views",
 	"Status bar renders with editor cursor/language/indent items",
 	async () => {
-		const readme = path.join(S.scratchDir, "README.md");
-		await openFileViaCommand(readme, true);
+		await openFileViaCommand(path.join(S.scratchDir, "README.md"), true);
 		await sleep(700);
-		const s = await cdp.evalFn(pfStatusbar);
+		const s = await cdp.evalFn((() => {
+	const bar = document.querySelector(".statusbar");
+	const b = bar ? bar.getBoundingClientRect() : null;
+	return {
+		count: document.querySelectorAll(".statusbar-item").length,
+		exists: !!bar,
+		items: [...document.querySelectorAll(".statusbar-item")]
+			.map((e) => e.textContent.trim())
+			.filter(Boolean)
+			.slice(0, 25),
+		rect: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null,
+	};
+}));
 		const hasCursor = s.items.some((t) => /^Ln \d+, Col \d+/.test(t));
 		const hasLang = s.items.some((t) => /Markdown|Plain Text/i.test(t));
 		return {
@@ -6944,15 +6761,14 @@ defineCheck(
 			"status.editor.eol",
 			"status.editor.mode",
 		];
-		const readme = path.join(S.scratchDir, "README.md");
-		await openFileViaCommand(readme, true);
+		await openFileViaCommand(path.join(S.scratchDir, "README.md"), true);
 		await sleep(700);
 		// Resolve the versioned real extension by installed manifest; the old
 		// unversioned path check silently expected 0 Prettier items on this host.
 		const prettierExpectation = evaluatePrettierExpectation();
 		const expectPrettier = prettierExpectation.expectPrettier;
 		const prettierExtDir = prettierExpectation.evidence.directory;
-		const waited = await poll(
+		const s = (await poll(
 			async () => cdp.evalFn(pfStatusbarContract),
 			(s) =>
 				s.exists &&
@@ -6960,8 +6776,7 @@ defineCheck(
 				(!expectPrettier || s.prettierItems.length >= 1),
 			14000,
 			400,
-		);
-		const s = waited.value || (await cdp.evalFn(pfStatusbarContract));
+		)).value || (await cdp.evalFn(pfStatusbarContract));
 		const problems = [];
 		if (!s.exists) problems.push("statusbarMissing");
 		if (s.barCount !== 1) problems.push(`statusbarBarCount=${s.barCount}`);
@@ -7070,7 +6885,53 @@ defineCheck(
 			/* reported below */
 		}
 		await sleep(800);
-		const snap = await cdp.evalFn(pfDomIdSnapshot);
+		const snap = await cdp.evalFn((() => {
+	const root = document.querySelector(".monaco-workbench");
+	const nodes = root ? [...root.querySelectorAll("[id]")] : [];
+	if (root && root.id) nodes.push(root);
+	const map = new Map();
+	for (const el of nodes) {
+		if (!el.id) continue;
+		if (!map.has(el.id)) map.set(el.id, []);
+		const r = el.getBoundingClientRect();
+		map.get(el.id).push({
+			cls: String(el.className || "").slice(0, 120),
+			rect: [r.x, r.y, r.width, r.height].map(Math.round),
+			tag: el.tagName,
+			text: (el.textContent || "")
+				.replace(/\s+/g, " ")
+				.trim()
+				.slice(0, 100),
+		});
+	}
+	const duplicates = [...map.entries()]
+		.filter(([, els]) => els.length > 1)
+		.map(([id, els]) => ({ count: els.length, els: els.slice(0, 4), id }));
+	const partIds = [...document.querySelectorAll(".monaco-workbench .part")]
+		.map((e) => e.id)
+		.filter(Boolean);
+	const partCounts = {};
+	for (const id of partIds) partCounts[id] = (partCounts[id] || 0) + 1;
+	const observerRecords = Array.isArray(
+		globalThis.__landSmokeDuplicateIdRecords,
+	)
+		? [...globalThis.__landSmokeDuplicateIdRecords]
+		: [];
+	return {
+		distinctIds: map.size,
+		duplicateCount: duplicates.length,
+		duplicatePartIds: Object.entries(partCounts)
+			.filter(([, c]) => c > 1)
+			.map(([id]) => id),
+		duplicates: duplicates.slice(0, 20),
+		observerInstalled: !!globalThis.__landSmokeIdObserverInstalled,
+		observerRecordCount: observerRecords.length,
+		observerRecords: observerRecords.slice(0, 20),
+		partCounts,
+		rootFound: !!root,
+		totalIdNodes: nodes.length,
+	};
+}));
 		const problems = [];
 		if (!snap.rootFound) problems.push("workbenchRootMissing");
 		if (!snap.observerInstalled)
@@ -7169,8 +7030,7 @@ defineCheck(
 			5000,
 			300,
 		);
-		const allAlerts = ledger.ok ? ledger.value.json.alerts || [] : [];
-		const matchingAlerts = allAlerts.filter(
+		const matchingAlerts = (ledger.ok ? ledger.value.json.alerts || [] : []).filter(
 			(a) => a.id === rec.id || a.title === title,
 		);
 		const finalRec = matchingAlerts.find((a) => a.id === rec.id) ?? null;
@@ -7417,8 +7277,7 @@ async function cleanup() {
 		};
 		if (created.length > 0) {
 			try {
-				const list = await terminalInstances();
-				if (list.some((i) => created.includes(i.id))) {
+				if ((await terminalInstances()).some((i) => created.includes(i.id))) {
 					try {
 						await repl.ui(
 							"workbench.action.terminal.kill",
@@ -7436,8 +7295,7 @@ async function cleanup() {
 				)) {
 					try {
 						await repl.evalFn((id) => {
-							const t = globalThis.__CEL_SERVICES__.Terminal;
-							const i = (t.instances || []).find(
+							const i = (globalThis.__CEL_SERVICES__.Terminal.instances || []).find(
 								(x) => x.instanceId === id,
 							);
 							if (i && typeof i.dispose === "function")
@@ -7474,8 +7332,7 @@ async function cleanup() {
 		// Close the panel only if it was hidden before this run and no terminal instances remain.
 		if (S.panelVisibleBefore === false) {
 			try {
-				const list3 = await terminalInstances();
-				if (list3.length === 0 && cdp && cdp.attached) {
+				if ((await terminalInstances()).length === 0 && cdp && cdp.attached) {
 					const p = await cdp.evalFn(pfPanelState);
 					if (
 						p.panelRect &&
@@ -7627,8 +7484,7 @@ async function cleanup() {
 			}
 		}
 		try {
-			const list = await terminalInstances();
-			residual.ourTerminalsRemaining = list
+			residual.ourTerminalsRemaining = (await terminalInstances())
 				.filter((i) => S.createdTerminalIDs.has(i.id))
 				.map((i) => i.id);
 		} catch {
@@ -7651,8 +7507,7 @@ async function main() {
 		ready = false;
 	while (Date.now() < readyDeadline) {
 		try {
-			const raw = await repl.send("state", 4000);
-			const st = parseState(raw);
+			const st = parseState(await repl.send("state", 4000));
 			lastState = st;
 			lastErr = null;
 			if (st.ready === true) {
@@ -7751,7 +7606,57 @@ async function main() {
 	let residualResult = null;
 	try {
 		for (const c of selected)
-			await check(c.id, c.area, c.title, c.fn, c.meta);
+			await (async (id, area, title, fn, meta = {}) => {
+	const started = Date.now();
+	let status = "PASS",
+		evidence = null,
+		note = null,
+		error = null,
+		skipped = false;
+	try {
+		const out = await fn();
+		if (
+			out &&
+			typeof out === "object" &&
+			("pass" in out || "skip" in out || "warn" in out)
+		) {
+			evidence = out.evidence ?? null;
+			note = out.note ?? null;
+			if (out.skip) {
+				status = "SKIP";
+				skipped = true;
+			} else if (!out.pass) status = "FAIL";
+			else status = out.warn ? "WARN" : "PASS";
+		} else evidence = out ?? null;
+	} catch (e) {
+		status = "FAIL";
+		error =
+			e && e.stack
+				? e.stack.split("\n").slice(0, 5).join("\n")
+				: String(e);
+	}
+	const r = { area, durationMs: Date.now() - started, id, status, title };
+	if (meta.dependsOn) r.dependsOn = meta.dependsOn;
+	if (meta.owner) r.owner = meta.owner;
+	if (note) r.note = note;
+	if (error) r.error = error;
+	r.evidence = evidence;
+	results.push(r);
+	if (!opts.JSON) {
+		log(`${status.padEnd(4)} ${id} — ${title} (${r.durationMs}ms)`);
+		if (status === "FAIL")
+			log(
+				"     " +
+					JSON.stringify({ error: r.error, evidence, note }).slice(
+						0,
+						1800,
+					),
+			);
+		else if (status === "WARN" || status === "SKIP")
+			log("     " + (note || ""));
+	}
+	return r;
+})(c.id, c.area, c.title, c.fn, c.meta);
 	} finally {
 		cleanupInfo = await cleanup();
 		const res = cleanupInfo.steps.find((s) => s.step === "residual") || {};

@@ -114,11 +114,9 @@ fn FeatureCore_Is_Default_And_Implies_Route_Capabilities() {
 		})
 		.expect("Mountain [features] table");
 
-	let Default =
-		Feature_List(Features_Block, "default").expect("Mountain default list");
 
 	assert!(
-		Default.iter().any(|Each| Each == "FeatureCore"),
+		Feature_List(Features_Block, "default").expect("Mountain default list").iter().any(|Each| Each == "FeatureCore"),
 		"default features must include the unified FeatureCore"
 	);
 
@@ -193,7 +191,8 @@ fn Feature_List(Block:&str, Name:&str) -> Option<Vec<String>> {
 			}
 		}
 
-		let Items:Vec<String> = Body
+
+		return Some({ let Eliminated: Vec<String> = Body
 			.split(',')
 			.filter_map(|Each| {
 				let Trimmed = Each.trim().trim_start_matches('[').trim();
@@ -202,9 +201,7 @@ fn Feature_List(Block:&str, Name:&str) -> Option<Vec<String>> {
 
 				Some(Quoted.to_string())
 			})
-			.collect();
-
-		return Some(Items);
+			.collect(); Eliminated });
 	}
 
 	None

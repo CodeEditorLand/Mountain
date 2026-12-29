@@ -250,14 +250,13 @@ pub(super) fn Fn(
 				io::Error::new(io::ErrorKind::InvalidInput, "missing id")
 			})?;
 
-			let Args = match parsed_body.get("args") {
+
+			let Payload = json!({
+				"__LAND_COMMAND_ARGS__": (match parsed_body.get("args") {
 				Some(Value::Null) | None => json!([]),
 
 				Some(Value) => Value.clone(),
-			};
-
-			let Payload = json!({
-				"__LAND_COMMAND_ARGS__": Args,
+			}),
 				"__LAND_COMMAND_ID__": id,
 			});
 

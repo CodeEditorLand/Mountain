@@ -72,13 +72,12 @@ fn NormalizeNativePath(NativePath:&Path) -> PathBuf {
 
 	let Trimmed = NativeText.trim_end_matches(|C:char| C == '/' || C == '\\');
 
-	let Normalised = if Trimmed.is_empty() || NativePath.parent().is_none() {
+
+	PathBuf::from(if Trimmed.is_empty() || NativePath.parent().is_none() {
 		NativeText
 	} else {
 		Trimmed.to_string()
-	};
-
-	PathBuf::from(Normalised)
+	})
 }
 
 /// Builds `workspace=<encoded file: URI>` for a `.code-workspace` file, or

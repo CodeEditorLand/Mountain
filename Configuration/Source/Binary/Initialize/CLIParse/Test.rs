@@ -42,7 +42,10 @@ fn WriteWorkspace(Root:&std::path::Path) -> PathBuf {
 
 	let ConfigurationPath = Root.join("smoketest.code-workspace");
 
-	let Document = serde_json::json!({
+
+	std::fs::write(
+		&ConfigurationPath,
+		serde_json::to_string(&serde_json::json!({
 		"folders": [
 			{ "path": "public" },
 			{ "path": Root.join("routes").to_string_lossy() },
@@ -56,11 +59,7 @@ fn WriteWorkspace(Root:&std::path::Path) -> PathBuf {
 		"settings": {
 			"workbench.startupEditor": "none"
 		}
-	});
-
-	std::fs::write(
-		&ConfigurationPath,
-		serde_json::to_string(&Document).expect("serialize workspace"),
+	})).expect("serialize workspace"),
 	)
 	.expect("write workspace");
 
@@ -131,9 +130,8 @@ fn Keeps_Single_Folder_Mode_For_Explicit_Directory() {
 fn Promotes_Workspace_File_Passed_As_Folder() {
 	let Root = UniqueRoot("promote");
 
-	let ConfigurationPath = WriteWorkspace(&Root);
 
-	let Outcome = Fn(vec![ConfigurationPath], None);
+	let Outcome = Fn(vec![WriteWorkspace(&Root)], None);
 
 	assert!(Outcome.Folders.is_empty());
 

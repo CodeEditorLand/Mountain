@@ -99,10 +99,8 @@ pub fn Save(
 ) -> Result<(), Error_Common::Enum> {
 	let Store = Store_Of(StorageFilePath)?;
 
-	let Entries:BTreeMap<String, Value> =
-		Data.iter().map(|(Key, Value)| (Key.clone(), Value.clone())).collect();
 
-	Store.Save(&Entries).map(|_| ()).map_err(|Cause| {
+	Store.Save(&{ let Eliminated: BTreeMap<String, Value> = Data.iter().map(|(Key, Value)| (Key.clone(), Value.clone())).collect(); Eliminated }).map(|_| ()).map_err(|Cause| {
 		dev_log!(
 			"storage",
 			"error: [MementoStore] Failed to save memento to '{}': {}",

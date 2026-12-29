@@ -44118,8 +44118,7 @@ pub mod Runtime {
 		/// Resolved capability value for the running build: the runtime `Tier<Name>` environment override first, then the selected profile snapshot, then the registry default. Unknown capability names return `None`.
 		pub fn Resolve(Name:&str) -> Option<String> {
 			let Row = Find(Name)?;
-			let Key = format!("Tier{}", Row.Name);
-			if let Ok(Value) = std::env::var(&Key) {
+			if let Ok(Value) = std::env::var(&format!("Tier{}", Row.Name)) {
 				if !Value.is_empty() {
 					return Some(Value);
 				}

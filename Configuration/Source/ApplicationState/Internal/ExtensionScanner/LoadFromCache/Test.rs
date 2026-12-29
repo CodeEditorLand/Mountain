@@ -34,7 +34,10 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 
 	std::fs::create_dir_all(&Directory).expect("create temp directory");
 
-	let Cache = serde_json::json!({
+
+	std::fs::write(
+		Directory.join("extensions.manifest.json"),
+		serde_json::to_string(&serde_json::json!({
 		"count": 3,
 		"extensions": [
 			{
@@ -79,11 +82,7 @@ fn hydrates_enabled_api_proposals_from_cached_manifest() {
 			}
 		],
 		"version": 1
-	});
-
-	std::fs::write(
-		Directory.join("extensions.manifest.json"),
-		serde_json::to_string(&Cache).expect("serialise cache"),
+	})).expect("serialise cache"),
 	)
 	.expect("write cache");
 
@@ -208,7 +207,10 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 	let SlashNormalise =
 		|Path:&std::path::Path| Path.to_string_lossy().replace('\\', "/");
 
-	let Cache = serde_json::json!({
+
+	std::fs::write(
+		Base.join("extensions.manifest.json"),
+		serde_json::to_string(&serde_json::json!({
 		"count": 3,
 		"extensions": [
 			{
@@ -243,11 +245,7 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 			}
 		],
 		"version": 1
-	});
-
-	std::fs::write(
-		Base.join("extensions.manifest.json"),
-		serde_json::to_string(&Cache).expect("serialise cache"),
+	})).expect("serialise cache"),
 	)
 	.expect("write cache");
 
@@ -261,17 +259,15 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 		.expect("cache load succeeds")
 		.expect("cache hit");
 
-	let Git = Loaded.get("vscode.git").expect("builtin git hydrated");
 
-	assert!(Git.IsBuiltin);
+	assert!(Loaded.get("vscode.git").expect("builtin git hydrated").IsBuiltin);
 
-	let Configured = Loaded
-		.get("acme.configured")
-		.expect("configured user extension hydrated");
 
 	// Absolute user-root paths sit under a directory named `extensions` too;
 	// the legacy parent-name heuristic must not tag them as built-in.
-	assert!(!Configured.IsBuiltin);
+	assert!(!Loaded
+		.get("acme.configured")
+		.expect("configured user extension hydrated").IsBuiltin);
 
 	assert!(!Loaded.contains_key("acme.other"));
 
@@ -286,10 +282,8 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 
 	assert!(LoadedOther.contains_key("vscode.git"));
 
-	let Other =
-		LoadedOther.get("acme.other").expect("other user extension hydrated");
 
-	assert!(!Other.IsBuiltin);
+	assert!(!LoadedOther.get("acme.other").expect("other user extension hydrated").IsBuiltin);
 
 	assert!(!LoadedOther.contains_key("acme.configured"));
 
@@ -354,7 +348,10 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 		"the normalized boundary never carries the raw manifest"
 	);
 
-	let Cache = serde_json::json!({
+
+	std::fs::write(
+		Directory.join("extensions.manifest.json"),
+		serde_json::to_string(&serde_json::json!({
 		"count": 1,
 		"extensions": [
 			{
@@ -365,11 +362,7 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 			}
 		],
 		"version": 1
-	});
-
-	std::fs::write(
-		Directory.join("extensions.manifest.json"),
-		serde_json::to_string(&Cache).expect("serialise cache"),
+	})).expect("serialise cache"),
 	)
 	.expect("write cache");
 
@@ -455,9 +448,8 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	assert!(DTO.Contributes.is_some());
 
-	let Rows = DTO.ContributionRows.as_ref().expect("normalized rows");
 
-	assert_eq!(Rows["commands"], serde_json::json!(["acme.run"]));
+	assert_eq!(DTO.ContributionRows.as_ref().expect("normalized rows")["commands"], serde_json::json!(["acme.run"]));
 
 	assert!(DTO.IsBuiltin);
 
@@ -492,7 +484,10 @@ fn skips_rows_without_valid_normalized_boundary() {
 
 	let Valid = Hosted::ExtensionManifest::Normalized(&Valid);
 
-	let Cache = serde_json::json!({
+
+	std::fs::write(
+		Directory.join("extensions.manifest.json"),
+		serde_json::to_string(&serde_json::json!({
 		"count": 4,
 		"extensions": [
 			{
@@ -529,11 +524,7 @@ fn skips_rows_without_valid_normalized_boundary() {
 			}
 		],
 		"version": 1
-	});
-
-	std::fs::write(
-		Directory.join("extensions.manifest.json"),
-		serde_json::to_string(&Cache).expect("serialise cache"),
+	})).expect("serialise cache"),
 	)
 	.expect("write cache");
 

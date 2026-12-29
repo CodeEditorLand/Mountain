@@ -483,9 +483,8 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 		ExtensionScan::Environment::ExtendEnvKey::Const,
 	) {
 		Some(Extras) => {
-			let Separator = Hosted::Platform::Path_List_Separator::Const;
 
-			for Candidate in Extras.split(Separator) {
+			for Candidate in Extras.split(Hosted::Platform::Path_List_Separator::Const) {
 				let Trimmed = Candidate.trim();
 
 				if Trimmed.is_empty() {

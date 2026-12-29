@@ -82,9 +82,7 @@
 
 	if (Reg && typeof Reg.getCommands === "function") {
 		try {
-			var list = await Reg.getCommands();
-
-			var a = idsFrom(list);
+			var a = idsFrom(await Reg.getCommands());
 
 			if (a.length) {
 				return {
@@ -114,9 +112,7 @@
 
 	if (W && W.commands && typeof W.commands.getCommands === "function") {
 		try {
-			var list2 = await W.commands.getCommands(false);
-
-			var c = idsFrom(list2);
+			var c = idsFrom(await W.commands.getCommands(false));
 
 			if (c.length) {
 				return {
@@ -131,9 +127,7 @@
 
 	if (S && S.Commands && typeof S.Commands.getCommands === "function") {
 		try {
-			var list3 = await S.Commands.getCommands(false);
-
-			var d = idsFrom(list3);
+			var d = idsFrom(await S.Commands.getCommands(false));
 
 			if (d.length) {
 				return {

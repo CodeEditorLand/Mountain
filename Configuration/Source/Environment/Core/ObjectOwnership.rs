@@ -139,12 +139,11 @@ pub fn Status_Owner(ExtensionIdentifier:&str) -> String {
 
 /// Upserts the ownership record of a status bar entry.
 pub fn Upsert_Status_Item(EntryIdentifier:&str, ExtensionIdentifier:&str) {
-	let Owner = Status_Owner(ExtensionIdentifier);
 
 	if let Err(Cause) = Upsert(
 		Common::Generated::ObjectOwnership::StatusItem,
 		EntryIdentifier,
-		&Owner,
+		&Status_Owner(ExtensionIdentifier),
 	) {
 		crate::dev_log!(
 			"object-ownership",
@@ -169,15 +168,13 @@ pub fn Dispose_Status_Item(
 ) {
 	let Family = Common::Generated::ObjectOwnership::StatusItem;
 
-	let Recorded = Objects.Owner_Of(Family, EntryIdentifier);
 
-	let Some(Recorded) = Recorded else {
+	let Some(Recorded) = Objects.Owner_Of(Family, EntryIdentifier) else {
 		return;
 	};
 
-	let Expected = ExtensionIdentifier.map(Status_Owner);
 
-	let Owner = match Expected {
+	let Owner = match ExtensionIdentifier.map(Status_Owner) {
 		Some(Expected) if Expected == Recorded.As_Str() => Recorded,
 
 		Some(Expected) => {

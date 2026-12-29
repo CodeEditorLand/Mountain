@@ -55,15 +55,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 /// Build the `sky://command/execute` payload for the workbench `_setContext`
 /// command, preserving both positional and single-value argument shapes.
 fn Relay_Payload(Argument:&Value) -> Value {
-	let Args = match Argument {
+
+	json!({ "args": (match Argument {
 		Value::Null => json!([]),
 
 		Value::Array(_) => Argument.clone(),
 
 		_ => json!([Argument.clone()]),
-	};
-
-	json!({ "args": Args, "id": "_setContext" })
+	}), "id": "_setContext" })
 }
 
 use std::{future::Future, pin::Pin, sync::Arc};

@@ -40,28 +40,6 @@
 		} catch (e) {}
 	}
 
-	function relay() {
-		try {
-			var T = globalThis.__TAURI_INTERNALS__;
-
-			if (T && typeof T.invoke === "function") {
-				return function (c, a) {
-					return T.invoke(c, a);
-				};
-			}
-
-			var H = globalThis.__LAND_HOST__;
-
-			if (H && typeof H.Invoke === "function") {
-				return function (c, a) {
-					return H.Invoke(c, a);
-				};
-			}
-		} catch (e) {}
-
-		return null;
-	}
-
 	function send(o) {
 		var b;
 
@@ -88,7 +66,27 @@
 			b = JSON.stringify(p);
 		}
 
-		var inv = relay();
+		var inv = (() => {
+		try {
+			var T = globalThis.__TAURI_INTERNALS__;
+
+			if (T && typeof T.invoke === "function") {
+				return function (c, a) {
+					return T.invoke(c, a);
+				};
+			}
+
+			var H = globalThis.__LAND_HOST__;
+
+			if (H && typeof H.Invoke === "function") {
+				return function (c, a) {
+					return H.Invoke(c, a);
+				};
+			}
+		} catch (e) {}
+
+		return null;
+	})();
 
 		if (inv) {
 			try {
@@ -109,14 +107,14 @@
 		fetchSend(b);
 	}
 
-	function done(v) {
+	(async function () {
+		try {
+			((v) => {
 		var u =
 			v === undefined || typeof v === "function" || typeof v === "symbol";
 
 		send({ ok: true, undefined: u, value: u ? null : v });
-	}
-
-	function compile(src) {
+	})(await ((src) => {
 		var AF = async function () {}.constructor;
 
 		try {
@@ -133,13 +131,7 @@
 				throw e2;
 			}
 		}
-	}
-
-	(async function () {
-		try {
-			var v = await compile(__LAND_BIND__.__LAND_JS__)();
-
-			done(v);
+	})(__LAND_BIND__.__LAND_JS__)());
 		} catch (e) {
 			var m;
 

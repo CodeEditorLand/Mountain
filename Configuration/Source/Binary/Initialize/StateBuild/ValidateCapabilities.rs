@@ -33,16 +33,14 @@ pub(super) fn Fn(Environment:&MountainEnvironment) -> Result<(), String> {
 
 	let Active_Csp = crate::Tables::TauriSecurity::Active_Csp();
 
-	let Tauri_Security_Valid =
-		!crate::Tables::TauriSecurity::Active_Capability_Identifier()
+
+	if !(!crate::Tables::TauriSecurity::Active_Capability_Identifier()
 			.is_empty()
 			&& !crate::Tables::TauriSecurity::Active_Permissions().is_empty()
 			&& !Active_Commands.is_empty()
 			&& !Active_Csp.is_empty()
 			&& Active_Commands.windows(2).all(|Pair| Pair[0] < Pair[1])
-			&& Active_Csp.iter().all(|(Name, _)| !Name.is_empty());
-
-	if !Tauri_Security_Valid {
+			&& Active_Csp.iter().all(|(Name, _)| !Name.is_empty())) {
 		dev_log!(
 			"lifecycle",
 			"warn: [StateBuild] Generated Tauri security table failed validation"

@@ -135,10 +135,8 @@
 							method: "GET",
 						});
 
-						var text = r.ok ? await r.text() : "";
-
 						out.assets.push({
-							bytes: text.length,
+							bytes: (r.ok ? await r.text() : "").length,
 							kind: "asset",
 							name: name,
 							ok: r.ok,

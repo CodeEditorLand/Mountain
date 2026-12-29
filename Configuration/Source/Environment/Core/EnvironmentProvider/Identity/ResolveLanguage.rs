@@ -9,10 +9,6 @@
 pub fn Fn(Configured:Option<&str>) -> String {
 	let Cli = crate::CLI::LaunchOverrides::Get().Locale.clone();
 
-	let Chosen = Cli
-		.as_deref()
-		.filter(|Locale| !Locale.trim().is_empty())
-		.or(Configured);
 
 	let Environment = Common::Localization::Language_Environment {
 		VSCODE_NLS_CONFIG:Hosted::Environment::Read::String(
@@ -28,7 +24,10 @@ pub fn Fn(Configured:Option<&str>) -> String {
 		LANG:Hosted::Environment::Read::String("LANG"),
 	};
 
-	Common::Localization::ResolveLanguage(Chosen, &Environment, None)
+	Common::Localization::ResolveLanguage(Cli
+		.as_deref()
+		.filter(|Locale| !Locale.trim().is_empty())
+		.or(Configured), &Environment, None)
 }
 
 use std::{
