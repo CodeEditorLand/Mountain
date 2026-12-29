@@ -71,8 +71,15 @@ fn Bounded(Items:&[String]) -> String {
 		return String::from("(none)");
 	}
 
-	let mut Text =
-		Items.iter().take(LIMIT).cloned().collect::<Vec<_>>().join(", ");
+	let mut Text = String::new();
+
+	for (Index, Each) in Items.iter().take(LIMIT).enumerate() {
+		if Index > 0 {
+			let _ = write!(Text, ", ");
+		}
+
+		let _ = write!(Text, "{Each}");
+	}
 
 	if Items.len() > LIMIT {
 		let _ = write!(Text, " (+{} more)", Items.len() - LIMIT);

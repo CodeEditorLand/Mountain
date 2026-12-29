@@ -140,9 +140,17 @@ pub fn Fn(Model:&Record::Struct) -> Result<String, String> {
 
 /// Append one `&[&str]` declaration on one line.
 fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
-	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[&str] = &[");
 
-	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", "));
+	for (Index, Each) in Values.iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Out, ", ");
+		}
+
+		let _ = write!(Out, "{Each:?}");
+	}
+
+	let _ = write!(Out, "];\n\n");
 }
 
 /// Append one `&[u8]` column declaration, sixteen values per line.
@@ -150,9 +158,17 @@ fn Push_Column_U8(Out:&mut String, Doc:&str, Name:&str, Values:&[u8]) {
 	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[u8] = &[\n");
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let _ = write!(Out, "    ");
 
-		let _ = write!(Out, "    {},\n", Line.join(", "));
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{}", Each);
+		}
+
+		let _ = write!(Out, ",\n");
 	}
 
 	Out.push_str("];\n\n");
