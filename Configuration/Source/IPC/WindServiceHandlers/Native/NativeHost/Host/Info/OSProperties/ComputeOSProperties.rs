@@ -16,22 +16,26 @@ pub(super) fn Fn() -> Value {
 	let Release = {
 		#[cfg(target_os = "macos")]
 		{
-			crate::ProcessManagement::HiddenCommand::Std("sw_vers")
-				.arg("-productVersion")
-				.output()
+			Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("sw_vers")
+					.With_Arguments(["-productVersion"]),
+				&Hosted::Process::Cancellation::New(),
+			)
 				.ok()
-				.map(|O| String::from_utf8_lossy(&O.stdout).trim().to_string())
+				.map(|O| O.Stdout.Text().trim().to_string())
 				.unwrap_or_else(|| "14.0".to_string())
 		}
 
 		#[cfg(target_os = "windows")]
 		{
-			crate::ProcessManagement::HiddenCommand::Std("cmd")
-				.args(["/c", "ver"])
-				.output()
+			Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("cmd")
+					.With_Arguments(["/c", "ver"]),
+				&Hosted::Process::Cancellation::New(),
+			)
 				.ok()
 				.map(|O| {
-					String::from_utf8_lossy(&O.stdout)
+					O.Stdout.Text()
 						.split('[')
 						.nth(1)
 						.and_then(|S| S.split(']').next())
@@ -44,11 +48,13 @@ pub(super) fn Fn() -> Value {
 
 		#[cfg(target_os = "linux")]
 		{
-			crate::ProcessManagement::HiddenCommand::Std("uname")
-				.arg("-r")
-				.output()
+			Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("uname")
+					.With_Arguments(["-r"]),
+				&Hosted::Process::Cancellation::New(),
+			)
 				.ok()
-				.map(|O| String::from_utf8_lossy(&O.stdout).trim().to_string())
+				.map(|O| O.Stdout.Text().trim().to_string())
 				.unwrap_or_else(|| "6.1.0".to_string())
 		}
 

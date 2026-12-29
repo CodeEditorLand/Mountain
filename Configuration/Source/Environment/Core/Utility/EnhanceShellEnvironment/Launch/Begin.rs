@@ -24,13 +24,15 @@ pub fn Fn() -> Option<Probe> {
 	// `~/.bash_profile` where Homebrew, NVM, and similar set their
 	// roots. `-c env` prints every var the shell knows.
 
-	match crate::ProcessManagement::HiddenCommand::Std(&Shell)
-		.args(["-ilc", "env"])
-		.stdin(std::process::Stdio::null())
-		.stdout(std::process::Stdio::piped())
-		.stderr(std::process::Stdio::null())
-		.spawn()
-	{
+	match Hosted::Process::Spawn::Live(
+		&Hosted::Process::Specification::New(Shell.as_str())
+			.With_Arguments(["-ilc", "env"])
+			.With_Stdin(Hosted::Process::Stdin::Null)
+			.With_Stdout(Hosted::Process::Output::Capture)
+			.With_Stderr(Hosted::Process::Output::Null),
+		Hosted::Platform::Process::Policy::Owned,
+		None,
+	) {
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,
 		// blocking `read`) doesn't stall boot. 800 ms from spawn keeps
 		// the worst-case main-thread stall under one frame of perceived

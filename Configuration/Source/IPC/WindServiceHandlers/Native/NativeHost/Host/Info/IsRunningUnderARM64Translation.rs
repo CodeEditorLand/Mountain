@@ -31,11 +31,13 @@ pub async fn Fn() -> Result<Value, String> {
 
 		Ok(json!(
 			(*Rosetta.get_or_init(|| {
-				crate::ProcessManagement::HiddenCommand::Std("sysctl")
-					.args(["-n", "sysctl.proc_translated"])
-					.output()
+				Hosted::Process::Run::Block(
+					&Hosted::Process::Specification::New("sysctl")
+						.With_Arguments(["-n", "sysctl.proc_translated"]),
+					&Hosted::Process::Cancellation::New(),
+				)
 					.ok()
-					.map(|O| String::from_utf8_lossy(&O.stdout).trim() == "1")
+					.map(|O| O.Stdout.Text().trim() == "1")
 					.unwrap_or(false)
 			}))
 		))

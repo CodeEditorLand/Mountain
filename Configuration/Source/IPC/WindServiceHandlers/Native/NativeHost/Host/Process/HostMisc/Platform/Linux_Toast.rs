@@ -8,16 +8,23 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	Body:&str,
 ) -> bool {
-	let mut Command =
-		crate::ProcessManagement::HiddenCommand::Std("notify-send");
-
-	Command.args(["--app-name", "Land", "--", Title]);
+	let mut Arguments:Vec<String> = vec![
+		String::from("--app-name"),
+		String::from("Land"),
+		String::from("--"),
+		Title.to_string(),
+	];
 
 	if !Body.is_empty() {
-		Command.arg(Body);
+		Arguments.push(Body.to_string());
 	}
 
-	Command.output().is_ok_and(|Output| Output.status.success())
+	Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("notify-send")
+			.With_Arguments(Arguments),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.is_ok_and(|Output| Output.Success)
 }
 
 use std::{

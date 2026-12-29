@@ -4,34 +4,38 @@
 pub fn Fn(URI:&str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
-		let result = crate::ProcessManagement::HiddenCommand::Std("open")
-			.arg(URI)
-			.output()
-			.map_err(|Error| {
-				format!("Failed to execute open command: {}", Error)
-			})?;
+		let result = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("open")
+				.With_Arguments([URI]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.map_err(|Error| {
+			format!("Failed to execute open command: {}", Error)
+		})?;
 
-		if !result.status.success() {
+		if !result.Success {
 			return Err(format!(
 				"Failed to open URL: {}",
-				String::from_utf8_lossy(&result.stderr)
+				result.Stderr.Text()
 			));
 		}
 	}
 
 	#[cfg(target_os = "windows")]
 	{
-		let result = crate::ProcessManagement::HiddenCommand::Std("cmd")
-			.args(["/c", "start", URI])
-			.output()
-			.map_err(|Error| {
-				format!("Failed to execute start command: {}", Error)
-			})?;
+		let result = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("cmd")
+				.With_Arguments(["/c", "start", URI]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.map_err(|Error| {
+			format!("Failed to execute start command: {}", Error)
+		})?;
 
-		if !result.status.success() {
+		if !result.Success {
 			return Err(format!(
 				"Failed to open URL: {}",
-				String::from_utf8_lossy(&result.stderr)
+				result.Stderr.Text()
 			));
 		}
 	}
@@ -45,11 +49,12 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		let mut opened = false;
 
 		for handler in handlers.iter() {
-			match crate::ProcessManagement::HiddenCommand::Std(handler)
-				.arg(URI)
-				.output()
-			{
-				Ok(output) if output.status.success() => {
+			match Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New(*handler)
+					.With_Arguments([URI]),
+				&Hosted::Process::Cancellation::New(),
+			) {
+				Ok(output) if output.Success => {
 					dev_log!("lifecycle", "opened with {}", handler);
 
 					opened = true;

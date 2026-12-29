@@ -23,7 +23,7 @@ pub fn Fn(
 	let Facts = ReadManifestFacts::Fn(VSIXPath)?;
 
 	let Platform = TargetPlatform
-		.and_then(Normalise_Platform::Fn)
+		.and_then(Hosted::ExtensionCompatibility::Normalize_Target_Platform)
 		.or_else(|| Platform_From_VSIX_Name::Fn(VSIXPath));
 
 	let Base = match &Platform {
@@ -232,7 +232,6 @@ use crate::{
 		Archive::{
 			Extract::{
 				ExtractPayload,
-				Normalise_Platform,
 				Platform_From_VSIX_Name,
 				Sibling_Name,
 			},

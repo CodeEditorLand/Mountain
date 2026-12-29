@@ -104,32 +104,34 @@ pub fn Fn<R:Runtime>(
 
 				#[cfg(not(feature = "ReactorGitProcess"))]
 				let (ExitCode, Stdout, Stderr) = {
-					let OutputResult = tokio::time::timeout(
-						Duration::from_secs(30),
-						crate::ProcessManagement::HiddenCommand::Tokio("git")
-							.args(&Args)
-							.current_dir(&CWD)
-							.output(),
+					let OutputResult = Hosted::Process::Run::Await(
+						&Hosted::Process::Specification::New("git")
+							.With_Arguments(Args.clone())
+							.With_WorkingDirectory(CWD.clone())
+							.With_Timeout(Duration::from_secs(30))
+							.With_OutputLimit(usize::MAX),
+						&Hosted::Process::Cancellation::New(),
 					)
 					.await
-					.map_err(|_| {
-						format!(
-							"$gitExec timed out after 30s: args={:?} cwd={}",
-							Args,
-							CWD.display()
-						)
-					})?
 					.map_err(|Error| {
 						format!("$gitExec failed to spawn git: {}", Error)
 					})?;
 
-					let ExitCode = OutputResult.status.code().unwrap_or(-1);
+					if OutputResult.Status
+						== Hosted::Process::Status::TimedOut
+					{
+						return Err(format!(
+							"$gitExec timed out after 30s: args={:?} cwd={}",
+							Args,
+							CWD.display()
+						));
+					}
 
-					let Stdout = String::from_utf8_lossy(&OutputResult.stdout)
-						.to_string();
+					let ExitCode = OutputResult.ExitCode.unwrap_or(-1);
 
-					let Stderr = String::from_utf8_lossy(&OutputResult.stderr)
-						.to_string();
+					let Stdout = OutputResult.Stdout.Text();
+
+					let Stderr = OutputResult.Stderr.Text();
 
 					(ExitCode, Stdout, Stderr)
 				};

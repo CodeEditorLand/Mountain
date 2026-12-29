@@ -999,8 +999,11 @@ Route branches in the boot path:
   the main window (`Route::Branch::Predicate::Opens_Window::Fn`).
 - `Transport=TauriChannel`/`TauriIPC` (non-[`Sky`][Sky] 🌌 workbench, R5):
   [Mountain][Mountain] ⛰️ manages `IPC::ChannelServer` state and registers the
-  `MountainChannelFrame` Tauri command/event (`{ frame: number[] }`
-  request/reply, server-pushed frames on the `MountainChannelFrame` event). The
+  `MountainChannelFrame` Tauri command/event (`{ frame: number[] }` legacy
+  single-frame request/reply or `{ batch: string }` compact base64
+  length-prefixed batch request/reply with every produced reply frame in
+  request order, server-pushed frames on the `MountainChannelFrame` event in
+  arrival order). The
   server decodes vanilla `ChannelClient`/`ChannelServer` VQL frames (`VQL`,
   `Protocol`, `Server`), routes channels through `Registry` (`localFilesystem` →
   `file`, `diagnostics` → `diagnostic`, storage via `StorageChannel` with

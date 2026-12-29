@@ -6,12 +6,13 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(unix)]
 	{
-		match crate::ProcessManagement::HiddenCommand::Std("id")
-			.arg("-u")
-			.output()
-		{
+		match Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("id")
+				.With_Arguments(["-u"]),
+			&Hosted::Process::Cancellation::New(),
+		) {
 			Ok(Output) => {
-				Ok(json!(String::from_utf8_lossy(&Output.stdout).trim() == "0"))
+				Ok(json!(Output.Stdout.Text().trim() == "0"))
 			},
 
 			Err(_) => Ok(json!(false)),

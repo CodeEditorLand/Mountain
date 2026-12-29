@@ -12,15 +12,21 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		let Child = crate::ProcessManagement::HiddenCommand::Std("caffeinate")
-			.args(["-dimsu"])
-			.spawn()
-			.map_err(|Error| {
-				format!(
-					"startPowerSaveBlocker: caffeinate failed to start: \
-					 {Error}"
-				)
-			})?;
+		let Child = Hosted::Process::Spawn::Live(
+			&Hosted::Process::Specification::New("caffeinate")
+				.With_Arguments(["-dimsu"])
+				.With_Stdin(Hosted::Process::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Inherit),
+			Hosted::Platform::Process::Policy::Owned,
+			None,
+		)
+		.map_err(|Error| {
+			format!(
+				"startPowerSaveBlocker: caffeinate failed to start: \
+				 {Error}"
+			)
+		})?;
 
 		let ID = super::NextBlocker::Const
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -40,9 +46,9 @@ pub fn Fn() -> Result<Value, String> {
 
 	#[cfg(target_os = "linux")]
 	{
-		let Child =
-			crate::ProcessManagement::HiddenCommand::Std("systemd-inhibit")
-				.args([
+		let Child = Hosted::Process::Spawn::Live(
+			&Hosted::Process::Specification::New("systemd-inhibit")
+				.With_Arguments([
 					"--what=idle:sleep",
 					"--who=Land",
 					"--why=PowerSaveBlocker",
@@ -50,13 +56,18 @@ pub fn Fn() -> Result<Value, String> {
 					"sleep",
 					"infinity",
 				])
-				.spawn()
-				.map_err(|Error| {
-					format!(
-						"startPowerSaveBlocker: systemd-inhibit failed to start: \
-					 {Error}"
-					)
-				})?;
+				.With_Stdin(Hosted::Process::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Inherit),
+			Hosted::Platform::Process::Policy::Owned,
+			None,
+		)
+		.map_err(|Error| {
+			format!(
+				"startPowerSaveBlocker: systemd-inhibit failed to start: \
+				 {Error}"
+			)
+		})?;
 
 		let ID = super::NextBlocker::Const
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);

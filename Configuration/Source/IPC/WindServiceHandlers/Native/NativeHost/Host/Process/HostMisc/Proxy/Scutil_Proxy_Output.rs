@@ -4,21 +4,23 @@
 #[cfg(target_os = "macos")]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
 -> Result<String, String> {
-	let Output = crate::ProcessManagement::HiddenCommand::Std("scutil")
-		.arg("--proxy")
-		.output()
-		.map_err(|Error| {
-			format!("nativeHost: running scutil --proxy failed: {Error}")
-		})?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("scutil")
+			.With_Arguments(["--proxy"]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|Error| {
+		format!("nativeHost: running scutil --proxy failed: {Error}")
+	})?;
 
-	if !Output.status.success() {
+	if !Output.Success {
 		return Err(format!(
-			"nativeHost: scutil --proxy exited with {}",
-			Output.status
+			"nativeHost: scutil --proxy exited with {:?}",
+			Output.ExitCode
 		));
 	}
 
-	Ok(String::from_utf8_lossy(&Output.stdout).into_owned())
+	Ok(Output.Stdout.Text())
 }
 
 use std::{

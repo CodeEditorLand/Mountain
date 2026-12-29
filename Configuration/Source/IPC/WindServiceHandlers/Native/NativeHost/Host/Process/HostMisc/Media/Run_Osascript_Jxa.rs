@@ -6,16 +6,18 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
 	Script:&str,
 ) -> Option<String> {
-	let Output = crate::ProcessManagement::HiddenCommand::Std("osascript")
-		.args(["-l", "JavaScript", "-e", Script])
-		.output()
-		.ok()?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("osascript")
+			.With_Arguments(["-l", "JavaScript", "-e", Script]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.ok()?;
 
-	if !Output.status.success() {
+	if !Output.Success {
 		return None;
 	}
 
-	Some(String::from_utf8_lossy(&Output.stdout).trim().to_string())
+	Some(Output.Stdout.Text().trim().to_string())
 }
 
 use std::{

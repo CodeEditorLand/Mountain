@@ -112,16 +112,26 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 fn KillPID(PID:u32) {
 	#[cfg(unix)]
 	{
-		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
-			.args(["-TERM", &PID.to_string()])
-			.output();
+		let _ = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("kill").With_Arguments([
+				String::from("-TERM"),
+				PID.to_string(),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		);
 	}
 
 	#[cfg(windows)]
 	{
-		let _ = crate::ProcessManagement::HiddenCommand::Std("taskkill")
-			.args(["/PID", &PID.to_string(), "/T", "/F"])
-			.output();
+		let _ = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("taskkill").With_Arguments([
+				String::from("/PID"),
+				PID.to_string(),
+				String::from("/T"),
+				String::from("/F"),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		);
 	}
 
 	#[cfg(not(any(unix, windows)))]

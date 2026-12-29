@@ -12,13 +12,14 @@
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		match crate::ProcessManagement::HiddenCommand::Std("pmset")
-			.args(["-g", "batt"])
-			.output()
-		{
+		match Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("pmset")
+				.With_Arguments(["-g", "batt"]),
+			&Hosted::Process::Cancellation::New(),
+		) {
 			Ok(Output) => {
 				Ok(json!(
-					String::from_utf8_lossy(&Output.stdout)
+					Output.Stdout.Text()
 						.contains("Battery Power")
 				))
 			},

@@ -25,19 +25,29 @@ pub(super) async fn Fn(PID:u32) -> Result<(), String> {
 	let PIDText = PID.to_string();
 
 	#[cfg(windows)]
-	let Status = crate::ProcessManagement::HiddenCommand::Tokio("taskkill")
-		.args(["/PID", PIDText.as_str(), "/T", "/F"])
-		.status()
-		.await;
+	let Status = Hosted::Process::Run::Await(
+		&Hosted::Process::Specification::New("taskkill").With_Arguments([
+			String::from("/PID"),
+			PIDText,
+			String::from("/T"),
+			String::from("/F"),
+		]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.await;
 
 	#[cfg(not(windows))]
-	let Status = crate::ProcessManagement::HiddenCommand::Tokio("kill")
-		.args(["-TERM", PIDText.as_str()])
-		.status()
-		.await;
+	let Status = Hosted::Process::Run::Await(
+		&Hosted::Process::Specification::New("kill").With_Arguments([
+			String::from("-TERM"),
+			PIDText,
+		]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.await;
 
 	match Status {
-		Ok(Status) => Classify(PID, Status.success(), Status.code()),
+		Ok(Status) => Classify(PID, Status.Success, Status.ExitCode),
 
 		Err(Error) => {
 			Err(format!(

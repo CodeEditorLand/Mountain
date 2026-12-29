@@ -35,9 +35,14 @@ pub fn Fn(
 	{
 		#[cfg(unix)]
 		{
-			let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
-				.args(["-s", &Signal, &PID.to_string()])
-				.status();
+			let _ = Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("kill").With_Arguments([
+					String::from("-s"),
+					Signal.clone(),
+					PID.to_string(),
+				]),
+				&Hosted::Process::Cancellation::New(),
+			);
 		}
 
 		let _ = PID;

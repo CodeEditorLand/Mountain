@@ -6,8 +6,8 @@ pub async fn Fn() -> Result<Value, String> {
 		json!({ "dark": (*DarkModeCache.get_or_init(DetectDarkMode)), "highContrast": ({
 		#[cfg(target_os = "windows")]
 		{
-			crate::ProcessManagement::HiddenCommand::Std("reg")
-				.args([
+			Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("reg").With_Arguments([
 					"query",
 
 					"HKCU\\Control Panel\\Accessibility\\HighContrast",
@@ -15,11 +15,12 @@ pub async fn Fn() -> Result<Value, String> {
 					"/v",
 
 					"Flags",
-				])
-				.output()
+				]),
+				&Hosted::Process::Cancellation::New(),
+			)
 				.ok()
 				.map(|O| {
-					let Output = String::from_utf8_lossy(&O.stdout);
+					let Output = O.Stdout.Text();
 
 					Output.contains("0x1") || Output.contains("REG_DWORD    1")
 				})
@@ -30,18 +31,20 @@ pub async fn Fn() -> Result<Value, String> {
 		{
 			#[cfg(target_os = "linux")]
 			{
-				crate::ProcessManagement::HiddenCommand::Std("gsettings")
-					.args([
+				Hosted::Process::Run::Block(
+					&Hosted::Process::Specification::New("gsettings")
+						.With_Arguments([
 						"get",
 
 						"org.gnome.desktop.a11y.interface",
 
 						"high-contrast",
-					])
-					.output()
+					]),
+					&Hosted::Process::Cancellation::New(),
+				)
 					.ok()
 					.map(|O| {
-						String::from_utf8_lossy(&O.stdout).trim() == "true"
+						O.Stdout.Text().trim() == "true"
 					})
 					.unwrap_or(false)
 			}

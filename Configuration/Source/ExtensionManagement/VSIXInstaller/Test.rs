@@ -31,3 +31,6 @@ mod VerifiesSignedArchiveFixture;
 
 #[cfg(test)]
 mod RemovesBackupPaths;
+
+#[cfg(test)]
+mod BuildDescriptionProjectsManifest;

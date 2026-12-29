@@ -31,12 +31,14 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 		return Ok(json!(true));
 	}
 
-	let Available = crate::ProcessManagement::HiddenCommand::Tokio("git")
-		.arg("--version")
-		.output()
-		.await
-		.map(|O| O.status.success())
-		.unwrap_or(false);
+	let Available = Hosted::Process::Run::Await(
+		&Hosted::Process::Specification::New("git")
+			.With_Arguments(["--version"]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.await
+	.map(|O| O.Success)
+	.unwrap_or(false);
 
 	if Available {
 		let _ = Cache.set(true);
@@ -50,6 +52,5 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
-use tokio::process::Command;
 
 use crate::dev_log;

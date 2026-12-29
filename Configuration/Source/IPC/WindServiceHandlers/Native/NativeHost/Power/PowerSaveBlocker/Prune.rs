@@ -5,7 +5,7 @@ pub(super) fn Fn(Guard:&mut Vec<(u64, super::Blocker)>) {
 	Guard.retain_mut(|(_, Each)| {
 		match Each {
 			#[cfg(any(target_os = "macos", target_os = "linux"))]
-			super::Blocker::Child(Child) => !matches!(Child.try_wait(), Ok(Some(_))),
+			super::Blocker::Child(Child) => !matches!(Child.Try_Wait(), Ok(Some(_))),
 
 			#[cfg(target_os = "windows")]
 			super::Blocker::Thread { Thread, .. } => !Thread.is_finished(),

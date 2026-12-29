@@ -17,3 +17,6 @@ pub mod Server_Promise_Error_Names_Unknown_Channel;
 
 #[path = "Server/Server_Promise_Round_Trip.rs"]
 pub mod Server_Promise_Round_Trip;
+
+#[path = "Server/Server_Batch_Order_And_Replies.rs"]
+pub mod Server_Batch_Order_And_Replies;

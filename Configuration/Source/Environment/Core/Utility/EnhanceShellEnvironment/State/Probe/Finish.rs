@@ -7,14 +7,14 @@ impl Probe {
 	/// `set_var` races `getenv` from any other live thread.
 	pub fn Finish(mut self) {
 		loop {
-			match self.Child.try_wait() {
+			match self.Child.Try_Wait() {
 				Ok(Some(_)) => break,
 
 				Ok(None) => {
 					if std::time::Instant::now() >= self.Deadline {
-						let _ = self.Child.kill();
+						self.Child.Terminate();
 
-						let _ = self.Child.wait();
+						let _ = self.Child.Wait_Blocking();
 
 						return;
 					}
@@ -26,11 +26,15 @@ impl Probe {
 			}
 		}
 
-		let StdoutBytes = match self.Child.wait_with_output() {
-			Ok(O) => O.stdout,
-
-			Err(_) => return,
+		let Some(mut Pipe) = self.Child.Take_Stdout() else {
+			return;
 		};
+
+		let mut StdoutBytes = Vec::new();
+
+		if std::io::Read::read_to_end(&mut Pipe, &mut StdoutBytes).is_err() {
+			return;
+		}
 
 		let Text = M!(Take_Ok_Or(String::from_utf8(StdoutBytes), S, _, return));
 

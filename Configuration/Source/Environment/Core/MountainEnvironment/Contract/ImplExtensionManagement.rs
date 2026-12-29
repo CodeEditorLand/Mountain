@@ -3,90 +3,6 @@
 /// Extension discovery implementation.
 #[async_trait]
 impl ExtensionManagement::Trait for MountainEnvironment {
-	/// Scans registered extension directories, parses package.json files,
-	/// and populates `ApplicationState.Extension.ScannedExtensions`.
-	/// Errors during individual extension parsing are logged but do not
-	/// abort the scan.
-	async fn ScanForExtensions(&self) -> Result<(), Error_Common::Enum> {
-		dev_log!(
-			"lifecycle",
-			"[ExtensionManagementService] Scanning for extensions..."
-		);
-
-		// Read the scan paths through the registry's one getter so both
-		// storage modes resolve the same authority (`ReactorRegistry`'s latest
-		// snapshot or the default registry vector) without locking a field.
-		let ScanPaths:Vec<std::path::PathBuf> =
-			self.ApplicationState.Extension.Registry.GetExtensionScanPaths();
-
-		let mut extensions = Vec::new();
-
-		// Scan each extension directory
-		for path in ScanPaths {
-			match self.ScanExtensionDirectory(&path).await {
-				Ok(mut scan_result) => {
-					extensions.append(&mut scan_result);
-				},
-
-				Err(_) => {},
-			}
-		}
-
-		// Update ApplicationState with scanned extensions. Build the complete
-		// replacement map first, then install it in one `SetAll` swap (reactor
-		// mode publishes one immutable snapshot).
-		let mut Scanned:HashMap<String, ExtensionDescriptionStateDTO> =
-			HashMap::new();
-
-		for Extension in extensions {
-			// The scanner returns camelCase JSON (serde rename_all =
-			// "camelCase"). Deserialize directly into
-			// ExtensionDescriptionStateDTO.
-			match serde_json::from_value::<ExtensionDescriptionStateDTO>(
-				Extension.clone(),
-			) {
-				Ok(DTO) => {
-					// Use identifier.value or fall back to name
-					let Key = M!(DTO.Identifier
-						|> Key("value")
-						|> Texted
-						|> Or(DTO.Name.as_str()))
-					.to_string();
-
-					if !Key.is_empty() {
-						let _ = Scanned.insert(Key, DTO);
-					}
-				},
-
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-						"warn: [ExtensionManagementService] Failed to parse \
-						 extension '{}': {}",
-						M!(Extension |> Key("name") |> Texted |> Or("?")),
-						Error
-					);
-				},
-			}
-		}
-
-		let ExtensionCount = Scanned.len();
-
-		#[cfg(not(feature = "ReactorExtensionState"))]
-		self.ApplicationState.Extension.ScannedExtensions.SetAll(Scanned);
-
-		#[cfg(feature = "ReactorExtensionState")]
-		self.ApplicationState.Extension.ScannedExtensions.SetAll(Scanned).await;
-
-		dev_log!(
-			"lifecycle",
-			"[ExtensionManagementService] Found {} extensions",
-			ExtensionCount
-		);
-
-		Ok(())
-	}
-
 	/// Returns all scanned extensions as a JSON array.
 	///
 	/// Null values in the result indicate extensions that failed to
@@ -915,7 +831,7 @@ fn ResolveScannedExtension(
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 // Import Air service client when Air integration is enabled
 #[cfg(feature = "AirIntegration")]

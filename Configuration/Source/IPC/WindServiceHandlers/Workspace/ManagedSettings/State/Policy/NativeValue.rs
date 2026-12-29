@@ -19,20 +19,21 @@
 #[cfg(target_os = "macos")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
-		let Ok(Output) =
-			crate::ProcessManagement::HiddenCommand::Std("defaults")
-				.args(["read", Domain, Key])
-				.output()
+		let Ok(Output) = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("defaults")
+				.With_Arguments(["read", Domain, Key]),
+			&Hosted::Process::Cancellation::New(),
+		)
 		else {
 			continue;
 		};
 
-		if !Output.status.success() {
+		if !Output.Success {
 			continue;
 		}
 
 		if let Some(Parsed) =
-			ParseDefaults::Fn(&String::from_utf8_lossy(&Output.stdout), Kind)
+			ParseDefaults::Fn(&Output.Stdout.Text(), Kind)
 		{
 			return Some(Parsed);
 		}
@@ -44,16 +45,22 @@ pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
 /// Read one watched definition from the Windows policy registry.
 #[cfg(target_os = "windows")]
 pub fn Fn(Key:&str, Kind:Kind::Enum) -> Option<Value> {
-	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
-		.args(["query", WindowsRegistry::Const, "/v", Key])
-		.output()
-		.ok()?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("reg").With_Arguments([
+			"query",
+			WindowsRegistry::Const,
+			"/v",
+			Key,
+		]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.ok()?;
 
-	if !Output.status.success() {
+	if !Output.Success {
 		return None;
 	}
 
-	let Text = String::from_utf8_lossy(&Output.stdout);
+	let Text = Output.Stdout.Text();
 
 	for Line in Text.lines() {
 		let Line = Line.trim();

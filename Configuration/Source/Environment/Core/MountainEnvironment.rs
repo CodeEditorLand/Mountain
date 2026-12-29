@@ -20,10 +20,6 @@
 //! - `IsAirAvailable() -> bool`: runs the Air `HealthCheck` RPC on a cloned
 //!   client with a 2 s timeout; `false` when no client is attached, the RPC
 //!   fails, or it times out; always `false` without `AirIntegration`.
-//! - `ScanForExtensions() -> Result<(), Error_Common::Enum>`: scans every
-//!   `ExtensionScanPaths` entry for direct child `<dir>/package.json` files,
-//!   replaces `ScannedExtensions` with the parsed DTOs keyed by
-//!   `Identifier.value` (falling back to `Name`), and skips empty keys.
 //! - `GetExtensions() -> Result<Vec<Value>, Error_Common::Enum>` /
 //!   `GetExtension(<ID>) -> Result<Option<Value>, Error_Common::Enum>`: read
 //!   the scanned map; `GetExtension` rebuilds the JSON object field by field.
@@ -58,22 +54,17 @@
 //!   to the shared `extensions:install` / `extensions:uninstall` handlers and
 //!   surface their failures as `ExternalServiceError`; an empty identifier or a
 //!   handler no-op (`null`) is refused with `InvalidArgument`.
-//! - `MUST` treat unreadable or unparseable `package.json` files as skips: they
-//!   are logged and do not abort the scan (mechanism: `match` arms).
-//! - Refuses a missing scan directory by returning an empty list; a directory
-//!   read failure returns `Error_Common::Enum::FileSystemIO` (mechanism:
-//!   `Result`).
+//! - Extension discovery is owned by the shared scanner
+//!   (`ExtensionManagement::Scanner::Scan::Directory::ScanDirectoryForExtensions::Fn`
+//!   and `ApplicationState::Internal::ExtensionScanner::ScanAndPopulateExtensions::Fn`);
+//!   `MountainEnvironment` exposes no scan entry point.
 //!
 //! ## Limits
 //!
-//! - Only direct subdirectories of each scan path are inspected for
-//!   `package.json`.
 //! - `GetExtensions` substitutes `Value::Null` for a DTO that fails to
 //!   serialise.
 //! - `GetExtension` omits optional fields (`Main`, `Browser`, `ModuleType`,
 //!   `ActivationEvents`, `Contributes`) when they are `None`.
-//! - Per-path scan errors in `ScanForExtensions` are swallowed; no error is
-//!   returned when a path fails.
 //! - `GetExtensionManifest` falls back to the serialized scanned DTO when the
 //!   installed `package.json` is missing, unreadable or not valid JSON; it does
 //!   not validate manifest contents.

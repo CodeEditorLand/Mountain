@@ -14,19 +14,21 @@
 pub(crate) fn Fn(
 	Key:&str,
 ) -> Result<std::collections::BTreeMap<String, (String, String)>, String> {
-	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
-		.args(["query", Key])
-		.output()
-		.map_err(|Error| {
-			format!("nativeHost: reg query '{Key}' failed: {Error}")
-		})?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("reg")
+			.With_Arguments(["query", Key]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|Error| {
+		format!("nativeHost: reg query '{Key}' failed: {Error}")
+	})?;
 
-	if !Output.status.success() {
+	if !Output.Success {
 		return Err(format!(
-			"nativeHost: reg query '{Key}' exited with {}",
-			Output.status
+			"nativeHost: reg query '{Key}' exited with {:?}",
+			Output.ExitCode
 		));
 	}
 
-	Ok(super::Reg_Query_Rows::Fn(&String::from_utf8_lossy(&Output.stdout)))
+	Ok(super::Reg_Query_Rows::Fn(&Output.Stdout.Text()))
 }

@@ -168,59 +168,61 @@ DevLog = []
 trace = []
 
 # Opt-in reactor migration gates. The existing implementations remain the
-# default; each gate selects one independently testable slice.
-ReactorIPC = ["dep:Reactor"]
-ReactorTerminal = ["dep:Reactor"]
-ReactorConfiguration = ["dep:Reactor"]
-ReactorCommands = ["dep:Reactor", "ReactorCapabilities"]
-ReactorRegistry = ["dep:Reactor"]
-ReactorWorkspaceState = ["dep:Reactor"]
-ReactorOutput = ["dep:Reactor"]
-ReactorExtensionLock = ["dep:Reactor"]
-ReactorDocuments = ["dep:Reactor"]
-ReactorUIState = ["dep:Reactor"]
-ReactorDiagnostics = ["dep:Reactor"]
-ReactorKeybindings = ["dep:Reactor"]
-ReactorDecorations = ["dep:Reactor"]
+# default; each gate selects one independently testable slice. The `Reactor`
+# crate is unconditional so its shared bounded owners (for example the
+# `Reactor::Ring` outbound IPC queue) are available in default builds too.
+ReactorIPC = []
+ReactorTerminal = []
+ReactorConfiguration = []
+ReactorCommands = ["ReactorCapabilities"]
+ReactorRegistry = []
+ReactorWorkspaceState = []
+ReactorOutput = []
+ReactorExtensionLock = []
+ReactorDocuments = []
+ReactorUIState = []
+ReactorDiagnostics = []
+ReactorKeybindings = []
+ReactorDecorations = []
 ReactorRuntime = []
-ReactorSessions = ["dep:Reactor"]
-ReactorLanes = ["dep:Reactor"]
-ReactorSearch = ["dep:Reactor"]
-ReactorTerminalFanout = ["dep:Reactor"]
-ReactorTauriFanout = ["dep:Reactor"]
-ReactorTasks = ["dep:Reactor"]
-ReactorNavigation = ["dep:Reactor"]
-ReactorDebug = ["dep:Reactor"]
-ReactorTerminalState = ["dep:Reactor"]
-ReactorWindSync = ["dep:Reactor"]
-ReactorCapabilities = ["dep:Reactor"]
-ReactorCoverage = ["dep:Reactor"]
-ReactorBestEffort = ["dep:Reactor"]
+ReactorSessions = []
+ReactorLanes = []
+ReactorSearch = []
+ReactorTerminalFanout = []
+ReactorTauriFanout = []
+ReactorTasks = []
+ReactorNavigation = []
+ReactorDebug = []
+ReactorTerminalState = []
+ReactorWindSync = []
+ReactorCapabilities = []
+ReactorCoverage = []
+ReactorBestEffort = []
 # Build-script migration gate: no runtime dependency; the build script checks
 # CARGO_FEATURE_REACTOR_BUILD for its typed incremental execution lane.
-ReactorParity = ["dep:Reactor"]
-ReactorSchema = ["dep:Reactor"]
-ReactorConformance = ["dep:Reactor"]
-ReactorRPC = ["dep:Reactor"]
-ReactorProviders = ["dep:Reactor"]
-ReactorLifecycle = ["dep:Reactor"]
-ReactorTestProvider = ["dep:Reactor"]
-ReactorSurfaceState = ["dep:Reactor"]
-ReactorCodecs = ["dep:Reactor"]
-ReactorObservation = ["dep:Reactor"]
-ReactorExtensionState = ["dep:Reactor"]
-ReactorMainThread = ["dep:Reactor"]
-ReactorExtensionMetadata = ["dep:Reactor"]
-ReactorMementos = ["dep:Reactor"]
-ReactorDomainCommands = ["dep:Reactor"]
+ReactorParity = []
+ReactorSchema = []
+ReactorConformance = []
+ReactorRPC = []
+ReactorProviders = []
+ReactorLifecycle = []
+ReactorTestProvider = []
+ReactorSurfaceState = []
+ReactorCodecs = []
+ReactorObservation = []
+ReactorExtensionState = []
+ReactorMainThread = []
+ReactorExtensionMetadata = []
+ReactorMementos = []
+ReactorDomainCommands = []
 # Single-owner notification/progress state actor with coalescing, dedup, lazy
 # expiry, cancellation and bounded history. Promoted into `ReactorBackend`.
-ReactorNotificationProgress = ["dep:Reactor"]
+ReactorNotificationProgress = []
 # Single-owner git subprocess lifecycle actor (`GitProcessActor`): tracked
 # invocations/PIDs, per-invocation generations with stale completion rejection,
 # bounded concurrency + FIFO queue, cancellation/kill hand-off and one total
 # deadline. Promoted into `ReactorBackend`.
-ReactorGitProcess = ["dep:Reactor"]
+ReactorGitProcess = []
 ReactorBuild = []
 ReactorBackend = [
 	"ReactorIPC",
@@ -306,7 +308,7 @@ Store = { workspace = true }
 Air = { workspace = true, optional = true }
 Echo = { workspace = true }
 Mist = { workspace = true, optional = true }
-Reactor = { workspace = true, optional = true }
+Reactor = { workspace = true }
 Vine = { workspace = true, features = ["multiplexer"] }
 
 # --- External crates ---
@@ -321,8 +323,8 @@ clap = { workspace = true }
 crc32fast = { workspace = true }
 dirs = { workspace = true }
 flate2 = { workspace = true }
-futures = { workspace = true }
-futures-util = { workspace = true, features = ["sink", "std"] }
+futures = { workspace = true, features = ["executor"] }
+futures-util = { workspace = true }
 globset = { workspace = true }
 grep-matcher = { workspace = true }
 grep-regex = { workspace = true }
@@ -397,12 +399,12 @@ tauri-plugin-fs = { workspace = true }
 tauri-plugin-localhost = { workspace = true }
 tauri-plugin-log = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "sync", "time"] }
 tokio-stream = { workspace = true }
 # Only `sync::CancellationToken` is used; tokio-util gates `sync` behind `rt`,
 # so the workspace entry enables `rt` alone and keeps codec/io/net/time/join-map out.
 tokio-util = { workspace = true }
-tonic = { workspace = true }
+tonic = { workspace = true, features = ["_tls-any"] }
 tower = { version = "0.5.3" }
 url = { workspace = true, features = ["serde"] }
 uuid = { workspace = true, features = ["v4", "serde"] }

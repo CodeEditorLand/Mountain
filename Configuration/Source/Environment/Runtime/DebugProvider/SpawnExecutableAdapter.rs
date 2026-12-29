@@ -75,27 +75,28 @@ pub(crate) async fn Fn(
 		})
 		|> Default);
 
-	let mut Builder = crate::ProcessManagement::HiddenCommand::Tokio(&Command);
+	let mut Specification = Hosted::Process::Specification::New(Command.as_str())
+		.With_Arguments(Args)
+		.With_Stdin(Hosted::Process::Stdin::Piped)
+		.With_Stdout(Hosted::Process::Output::Capture)
+		.With_Stderr(Hosted::Process::Output::Capture);
 
-	Builder
-		.args(&Args)
-		.stdin(std::process::Stdio::piped())
-		.stdout(std::process::Stdio::piped())
-		.stderr(std::process::Stdio::piped());
-
-	match &CWD {
-		Some(CWDPath) => {
-			Builder.current_dir(CWDPath);
-		},
-
-		None => {},
+	if let Some(CWDPath) = &CWD {
+		Specification = Specification.With_WorkingDirectory(CWDPath.as_str());
 	}
 
-	for (Key, Value) in &EnvironmentOverrides {
-		Builder.env(Key, Value);
+	if !EnvironmentOverrides.is_empty() {
+		Specification = Specification.With_Environment(EnvironmentOverrides);
 	}
 
-	let mut Child = Builder.spawn().map_err(|Error| {
+	// The adapter outlives this function: a detached child is never signalled
+	// by the owner and is reaped in the background when its handle is dropped.
+	let mut Adapter = Hosted::Process::Spawn::Live(
+		&Specification,
+		Hosted::Platform::Process::Policy::Detached,
+		None,
+	)
+	.map_err(|Error| {
 		Error_Common::Enum::IPCError {
 			Description:format!(
 				"Failed to spawn debug adapter '{}' for session {}: {}",
@@ -104,34 +105,64 @@ pub(crate) async fn Fn(
 		}
 	})?;
 
-	let PID = Child.id();
+	let PID = Some(Adapter.PID());
 
-	let Stdin = Child.stdin.take().ok_or_else(|| {
-		Error_Common::Enum::IPCError {
-			Description:format!(
-				"Adapter for session {} had no stdin pipe",
-				SessionID
-			),
-		}
-	})?;
+	let Stdin = Adapter
+		.Take_Stdin_Async()
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Adapter for session {} stdin pipe failed: {}",
+					SessionID, Error
+				),
+			}
+		})?
+		.ok_or_else(|| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Adapter for session {} had no stdin pipe",
+					SessionID
+				),
+			}
+		})?;
 
-	let Stdout = Child.stdout.take().ok_or_else(|| {
-		Error_Common::Enum::IPCError {
-			Description:format!(
-				"Adapter for session {} had no stdout pipe",
-				SessionID
-			),
-		}
-	})?;
+	let Stdout = Adapter
+		.Take_Stdout_Async()
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Adapter for session {} stdout pipe failed: {}",
+					SessionID, Error
+				),
+			}
+		})?
+		.ok_or_else(|| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Adapter for session {} had no stdout pipe",
+					SessionID
+				),
+			}
+		})?;
 
-	let Stderr = Child.stderr.take().ok_or_else(|| {
-		Error_Common::Enum::IPCError {
-			Description:format!(
-				"Adapter for session {} had no stderr pipe",
-				SessionID
-			),
-		}
-	})?;
+	let Stderr = Adapter
+		.Take_Stderr_Async()
+		.map_err(|Error| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Adapter for session {} stderr pipe failed: {}",
+					SessionID, Error
+				),
+			}
+		})?
+		.ok_or_else(|| {
+			Error_Common::Enum::IPCError {
+				Description:format!(
+					"Adapter for session {} had no stderr pipe",
+					SessionID
+				),
+			}
+		})?;
 
 	let (Sender, mut Receiver) =
 		tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
@@ -142,7 +173,7 @@ pub(crate) async fn Fn(
 	// to the adapter and triggers its shutdown.
 	let StdinSessionID = SessionID.to_string();
 
-	tokio::spawn(async move {
+	let StdinWriter = async move {
 		let mut Pipe = Stdin;
 
 		while let Some(Frame) = Receiver.recv().await {
@@ -182,7 +213,20 @@ pub(crate) async fn Fn(
 		let _ = Pipe.shutdown().await;
 
 		use tokio::io::AsyncWriteExt;
-	});
+	};
+
+	if Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		StdinWriter,
+	)
+	.is_err()
+	{
+		dev_log!(
+			"exthost",
+			"warn: [DebugAdapter] stdin writer unavailable for session {}",
+			SessionID
+		);
+	}
 
 	// Stdout reader task: parses DAP frames
 	// (`Content-Length: <n>\r\n\r\n<json>`) and re-emits each
@@ -201,7 +245,7 @@ pub(crate) async fn Fn(
 
 	let StdoutIPC:Arc<dyn Common::IPC::Provider::Trait> = Environment.Require();
 
-	tokio::spawn(async move {
+	let StdoutReader = async move {
 		let mut Reader = BufReader::new(Stdout);
 
 		let mut Header = String::new();
@@ -337,13 +381,26 @@ pub(crate) async fn Fn(
 		.await;
 
 		use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-	});
+	};
+
+	if Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		StdoutReader,
+	)
+	.is_err()
+	{
+		dev_log!(
+			"exthost",
+			"warn: [DebugAdapter] stdout reader unavailable for session {}",
+			SessionID
+		);
+	}
 
 	// Stderr drain: emit each line as a dev_log line so adapter
 	// crash reasons surface alongside other Mountain logs.
 	let StderrSessionID = SessionID.to_string();
 
-	tokio::spawn(async move {
+	let StderrDrain = async move {
 		let mut Lines = BufReader::new(Stderr).lines();
 
 		use tokio::io::{AsyncBufReadExt, BufReader};
@@ -356,7 +413,20 @@ pub(crate) async fn Fn(
 				Line
 			);
 		}
-	});
+	};
+
+	if Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		StderrDrain,
+	)
+	.is_err()
+	{
+		dev_log!(
+			"exthost",
+			"warn: [DebugAdapter] stderr drain unavailable for session {}",
+			SessionID
+		);
+	}
 
 	dev_log!(
 		"exthost",

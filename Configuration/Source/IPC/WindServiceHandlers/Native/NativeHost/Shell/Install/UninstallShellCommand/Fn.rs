@@ -96,22 +96,25 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					// for safe shell quoting - no interpolation into script
 					// source.
 
-					if crate::ProcessManagement::HiddenCommand::Tokio(
-						"osascript",
+					if Hosted::Process::Run::Await(
+						&Hosted::Process::Specification::New("osascript")
+							.With_Environment([(
+								"SH_TARGET",
+								Target.to_string_lossy().to_string(),
+							)])
+							.With_Arguments([
+								"-e",
+								"do shell script (\"rm -f \" & quoted form of \
+								 (system attribute \"SH_TARGET\")) with \
+								 administrator privileges",
+							]),
+						&Hosted::Process::Cancellation::New(),
 					)
-					.env("SH_TARGET", Target.as_os_str())
-					.args([
-						"-e",
-						"do shell script (\"rm -f \" & quoted form of \
-							 (system attribute \"SH_TARGET\")) with \
-							 administrator privileges",
-					])
-					.status()
 					.await
 					.map_err(|E| {
 						format!("uninstallShellCommand: osascript failed: {E}")
 					})?
-					.success()
+					.Success
 					{
 						return Ok(Value::Bool(true));
 					}

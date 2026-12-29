@@ -10,6 +10,16 @@
 //!   is the vanilla `Initialize` frame.
 //! - `Server_Promise_Round_Trip`: a `Promise` request yields a `Call` and
 //!   `Finish_Promise` encodes `PromiseSuccess` / `PromiseError` frames.
+//! - `FrameBatch_Round_Trip_And_Rejects_Malformed`: the compact batch codec
+//!   round-trips ordered frames byte-for-byte (pinned base64), omits
+//!   `frame`/`batch` from `ChannelReply` when absent, and rejects invalid
+//!   base64, truncated headers, lengths past the buffer, empty frames,
+//!   trailing bytes, too many frames and too many bytes.
+//! - `Server_Batch_Order_And_Replies`: one compact batch containing context,
+//!   Promise, EventListen, unknown-channel Promise and EventDispose frames
+//!   processes in arrival order and returns `Initialize`, `PromiseSuccess`
+//!   (id 1) and `PromiseError` (id 3) in order, omitting the no-reply
+//!   EventListen/EventDispose frames and leaving no listener or active promise.
 //! - `Server_Promise_Error_Names_Unknown_Channel`: an `Unknown channel:` error
 //!   encodes the vanilla `Unknown channel` error name.
 //! - `Server_EventListen_And_Publish`: `EventListen` registers a listener,

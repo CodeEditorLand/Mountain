@@ -80,26 +80,28 @@ pub(super) fn Fn(Schemes:&[String], Exe:&Path) -> Result<(), String> {
 		format!("registerProtocol: cannot write {}: {Error}", File.display())
 	})?;
 
-	let _ =
-		crate::ProcessManagement::HiddenCommand::Std("update-desktop-database")
-			.arg(&Applications)
-			.output();
+	let _ = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("update-desktop-database")
+			.With_Arguments([Applications.to_string_lossy().to_string()]),
+		&Hosted::Process::Cancellation::New(),
+	);
 
 	let mut Failures:Vec<String> = Vec::new();
 
 	for Scheme in Schemes {
 		let MIME = format!("x-scheme-handler/{Scheme}");
 
-		match crate::ProcessManagement::HiddenCommand::Std("xdg-mime")
-			.args(["default", File_Name, MIME.as_str()])
-			.output()
-		{
-			Ok(Output) if Output.status.success() => {},
+		match Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("xdg-mime")
+				.With_Arguments(["default", File_Name, MIME.as_str()]),
+			&Hosted::Process::Cancellation::New(),
+		) {
+			Ok(Output) if Output.Success => {},
 
 			Ok(Output) => {
 				Failures.push(format!(
-					"{Scheme}: xdg-mime exited {}",
-					Output.status
+					"{Scheme}: xdg-mime exited {:?}",
+					Output.ExitCode
 				));
 			},
 

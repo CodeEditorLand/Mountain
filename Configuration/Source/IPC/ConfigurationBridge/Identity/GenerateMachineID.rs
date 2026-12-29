@@ -8,17 +8,16 @@ impl Struct {
 		#[cfg(target_os = "macos")]
 		{
 			// Get macOS serial number using system_profiler
-			let result = M!(crate::ProcessManagement::HiddenCommand::Std("system_profiler")
-				.arg("SPHardwareDataType")
-				.arg("-json")
-				.output()
+			let result = M!(Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("system_profiler")
+					.With_Arguments(["SPHardwareDataType", "-json"]),
+				&Hosted::Process::Cancellation::New(),
+			)
 				|> Context("Failed to execute system_profiler"))?;
 
-			use std::process::Command;
-
-			if result.status.success() {
+			if result.Success {
 				match serde_json::from_str::<serde_json::Value>(
-					&String::from_utf8_lossy(&result.stdout),
+					&result.Stdout.Text(),
 				) {
 					Ok(json) => {
 						match json["SPHardwareDataType"][0]["serial_number"]
@@ -40,17 +39,15 @@ impl Struct {
 		#[cfg(target_os = "windows")]
 		{
 			// Get Windows machine ID using wmic
-			let result = M!(crate::ProcessManagement::HiddenCommand::Std("wmic")
-				.arg("csproduct")
-				.arg("get")
-				.arg("UUID")
-				.output()
+			let result = M!(Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New("wmic")
+					.With_Arguments(["csproduct", "get", "UUID"]),
+				&Hosted::Process::Cancellation::New(),
+			)
 				|> Context("Failed to execute wmic"))?;
 
-			use std::process::Command;
-
-			if result.status.success() {
-				let output_str = String::from_utf8_lossy(&result.stdout);
+			if result.Success {
+				let output_str = result.Stdout.Text();
 
 				let lines:Vec<&str> = output_str.lines().collect();
 

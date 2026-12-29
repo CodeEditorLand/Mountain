@@ -25,9 +25,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 			match Each {
 				#[cfg(any(target_os = "macos", target_os = "linux"))]
 				super::Blocker::Child(mut Child) => {
-					let _ = Child.kill();
+					Child.Terminate();
 
-					let _ = Child.wait();
+					let _ = Child.Wait_Blocking();
 				},
 
 				#[cfg(target_os = "windows")]

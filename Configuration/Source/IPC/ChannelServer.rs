@@ -3,15 +3,24 @@
 //! ## Contract
 //!
 //! - Wire contract (Wind `Source/Service/TauriChannelClient.ts`): the renderer
-//!   invokes `MountainChannelFrame` with `{ frame: number[] }`; Mountain
-//!   replies with `{ frame?: number[] }` and pushes server-initiated frames
-//!   through the `MountainChannelFrame` Tauri event `{ frame: number[] }`.
-//! - `Dispatch::Command::MountainChannelFrame(App, Frame: Vec<u8>) ->
-//!   Result<Contract::ChannelReply::Struct, String>`: feeds one raw frame into
-//!   the managed `Server` state machine (`Server/Server.rs`), executes the
-//!   matching handler (`Registry/Call.rs` / `StorageChannel/Call.rs`) through a
-//!   `TauriRendererTransport` and returns the reply frame (`Initialize`,
-//!   `PromiseSuccess`, `PromiseError`) when the frame produces one.
+//!   invokes `MountainChannelFrame` with either the legacy single-frame
+//!   `{ frame: number[] }` or the compact batch `{ batch: string }` (base64 of
+//!   big-endian length-prefixed concatenated frames, `Contract::FrameBatch`);
+//!   Mountain replies with `{ frame?: number[] }` for a single frame or
+//!   `{ batch?: string }` for a batch (every produced reply frame in
+//!   request-frame arrival order, frames without a reply absent), and pushes
+//!   server-initiated frames through the `MountainChannelFrame` Tauri event
+//!   `{ frame: number[] }` in arrival order.
+//! - `Dispatch::Command::MountainChannelFrame(App, frame: Option<Vec<u8>>,
+//!   batch: Option<String>) -> Result<Contract::ChannelReply::Struct, String>`:
+//!   requires exactly one of `frame` and `batch`; the single-frame path feeds
+//!   one raw frame into the managed `Server` state machine
+//!   (`Server/Server.rs`), executes the matching handler (`Registry/Call.rs` /
+//!   `StorageChannel/Call.rs`) through a `TauriRendererTransport` and returns
+//!   the reply frame (`Initialize`, `PromiseSuccess`, `PromiseError`) when the
+//!   frame produces one. The batch path decodes frames and runs each through
+//!   `Dispatch::ProcessFrame::Fn` in arrival order, awaiting each handler
+//!   before the next frame, then encodes every reply frame in order.
 //! - `Dispatch::Publish::Fn(Transport, Channel, Event, Data)`: emits one
 //!   `MountainChannelFrame` event frame per subscribed listener through the
 //!   transport's `Emit` sink.
@@ -30,8 +39,14 @@
 //!
 //! ## Limits
 //!
-//! - Executes handlers sequentially per frame; concurrent frames from the same
-//!   renderer share one mutex-guarded state.
+//! - Executes handlers sequentially per frame; concurrent invokes from the
+//!   same renderer share one mutex-guarded state. Frames within one batch are
+//!   sequential, so a long handler delays later frames in that batch; a later
+//!   invoke can still cancel/respond concurrently because the mutex is released
+//!   while a handler awaits.
+//! - Batch item/byte bounds are the Common Transport Policy limits
+//!   (`TAURI_COALESCE_MAX_ITEMS`, `TAURI_COALESCE_MAX_BYTES`); a malformed or
+//!   oversized batch fails the invoke with an explicit string error.
 //! - Server-initiated `EventListen` on renderer channels is not exposed yet
 //!   (`Request_Client` covers Promise calls).
 //! - `Publish` fans out to every listener of `(Channel, Event)`; the storage

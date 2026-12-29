@@ -24,21 +24,31 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if Port > 0 {
 		#[cfg(unix)]
 		{
-			match crate::ProcessManagement::HiddenCommand::Tokio("lsof")
-				.args(["-t", "-i", &format!(":{}", Port)])
-				.output()
-				.await
+			match Hosted::Process::Run::Await(
+				&Hosted::Process::Specification::New("lsof").With_Arguments([
+					String::from("-t"),
+					String::from("-i"),
+					format!(":{}", Port),
+				]),
+				&Hosted::Process::Cancellation::New(),
+			)
+			.await
 			{
 				Ok(O) => {
-					let PIDs = String::from_utf8_lossy(&O.stdout);
+					let PIDs = O.Stdout.Text();
 
 					for PID in PIDs.split_whitespace() {
 						match PID.parse::<u32>() {
 							Ok(P) => {
-								let _ = crate::ProcessManagement::HiddenCommand::Tokio("kill")
-									.args(["-9", &P.to_string()])
-									.status()
-									.await;
+								let _ = Hosted::Process::Run::Await(
+									&Hosted::Process::Specification::New("kill")
+										.With_Arguments([
+											String::from("-9"),
+											P.to_string(),
+										]),
+									&Hosted::Process::Cancellation::New(),
+								)
+								.await;
 							},
 
 							Err(_) => {},

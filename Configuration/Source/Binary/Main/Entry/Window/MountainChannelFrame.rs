@@ -4,7 +4,10 @@
 //!
 //! - MountainChannelFrame: Tauri command delegating to
 //!   IPC::ChannelServer::Dispatch::Command::MountainChannelFrame when RouteIPC
-//!   is compiled, or returning an explicit error when it is off.
+//!   is compiled, or returning an explicit error when it is off. It accepts
+//!   either the single-frame `frame: number[]` argument or the compact
+//!   `batch: string` argument (base64 of length-prefixed concatenated frames)
+//!   and returns the matching `frame` or `batch` reply.
 //!
 //! ## Limits
 //!
@@ -24,10 +27,12 @@
 pub(super) async fn MountainChannelFrameCommand(
 	App:tauri::AppHandle,
 
-	frame:Vec<u8>,
+	frame:Option<Vec<u8>>,
+
+	batch:Option<String>,
 ) -> Result<crate::IPC::ChannelServer::Contract::ChannelReply::Struct, String> {
 	crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame(
-		App, frame,
+		App, frame, batch,
 	)
 	.await
 }
@@ -39,9 +44,11 @@ pub(super) async fn MountainChannelFrameCommand(
 pub(super) async fn MountainChannelFrameCommand(
 	_App:tauri::AppHandle,
 
-	frame:Vec<u8>,
+	frame:Option<Vec<u8>>,
+
+	batch:Option<String>,
 ) -> Result<serde_json::Value, String> {
-	let _ = frame;
+	let _ = (frame, batch);
 
 	Err("ChannelServer is not compiled in this build (RouteIPC feature off)"
 		.to_string())

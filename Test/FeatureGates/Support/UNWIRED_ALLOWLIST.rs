@@ -10,11 +10,15 @@
 /// - `ReactorBuild`: build-script-only gate; referenced by
 ///   `Configuration/Build.rs`, `Configuration/Build/Scripts.rs` and
 ///   `Configuration/Build/Transpile.rs`, which the Source scan does not read.
+/// - `ReactorIPC`: its outbound queue owner (`Reactor::Ring`) was promoted to
+///   unconditional compilation, so the feature name stays for profile and
+///   umbrella compatibility but gates no code. It must not be removed from
+///   `ReactorBackend` while the generated profile data names it.
 ///
 /// `ReactorCapabilities` is intentionally absent: it must be genuinely wired
 /// (it is gated in `IPC/ReactorCommands/mod.rs` behind `ReactorCommands`) and
 /// must never be allowlisted to hide an unwired feature.
-pub const Const:&[&str] = &["ReactorBackend", "ReactorBuild"];
+pub const Const:&[&str] = &["ReactorBackend", "ReactorBuild", "ReactorIPC"];
 
 /// Allowlisted features that may legitimately appear in `cfg(feature = ...)`
 /// sites (for example umbrella-wide test assertions) without being removed

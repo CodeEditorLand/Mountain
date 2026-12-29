@@ -5,12 +5,13 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 -> Option<String> {
 	#[cfg(target_os = "macos")]
 	{
-		match crate::ProcessManagement::HiddenCommand::Std("ioreg")
-			.args(["-rd1", "-c", "IOPlatformExpertDevice"])
-			.output()
-		{
+		match Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("ioreg")
+				.With_Arguments(["-rd1", "-c", "IOPlatformExpertDevice"]),
+			&Hosted::Process::Cancellation::New(),
+		) {
 			Ok(Out) => {
-				let S = String::from_utf8_lossy(&Out.stdout);
+				let S = Out.Stdout.Text();
 
 				for Line in S.lines() {
 					if Line.contains("IOPlatformUUID") {
@@ -68,19 +69,18 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 
 	#[cfg(target_os = "windows")]
 	{
-		use std::process::Command;
-
-		match crate::ProcessManagement::HiddenCommand::Std("reg")
-			.args([
-				"query",
-				"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
-				"/v",
-				"MachineGuid",
-			])
-			.output()
-		{
+		match Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("reg")
+				.With_Arguments([
+					"query",
+					"HKLM\\SOFTWARE\\Microsoft\\Cryptography",
+					"/v",
+					"MachineGuid",
+				]),
+			&Hosted::Process::Cancellation::New(),
+		) {
 			Ok(Out) => {
-				match String::from_utf8_lossy(&Out.stdout)
+				match Out.Stdout.Text()
 					.lines()
 					.find(|L| L.contains("MachineGuid"))
 				{

@@ -151,16 +151,18 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 /// or value is absent, `Err(())` when `reg.exe` cannot be spawned.
 #[cfg(target_os = "windows")]
 fn Query_Consent_Value(Key:&str) -> Result<Option<String>, ()> {
-	let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
-		.args(["query", Key, "/v", "Value"])
-		.output()
-		.map_err(|_| ())?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("reg")
+			.With_Arguments(["query", Key, "/v", "Value"]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|_| ())?;
 
-	if !Output.status.success() {
+	if !Output.Success {
 		return Ok(None);
 	}
 
-	let Text = String::from_utf8_lossy(&Output.stdout);
+	let Text = Output.Stdout.Text();
 
 	Ok(Consent_Value(&Text))
 }

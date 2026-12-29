@@ -47,6 +47,15 @@
 //! - `HealExecutableBits::Fn(<InstalledAt>)` (Unix): promotes executable bits
 //!   on files matching the bin-segment or executable-magic heuristic, skipping
 //!   `node_modules`; errors are swallowed.
+//! - `BuildDescription::Fn(<InstalledAt>) ->
+//!   Result<ExtensionDescriptionStateDTO, InstallError::Enum>`: reads the
+//!   installed `package.json`, projects it through the shared
+//!   `Hosted::ExtensionManifest::Parse` snapshot and
+//!   `ExtensionDescriptionStateDTO::ProjectManifest`, stamps the canonical
+//!   `file://` `ExtensionLocation`, `IsBuiltin = false`, and the
+//!   `TargetPlatform`/`InstalledTimestamp` install metadata from `__metadata`,
+//!   and maps an unreadable or unparseable `package.json` to
+//!   `ManifestMissing`.
 //! - Refuses a missing source with `InstallError::Enum::SourceMissing`,
 //!   archive, manifest or field failures with `ArchiveRead`/`ManifestMissing`/
 //!   `ManifestFieldMissing`, an unsafe publisher/name/version field with
@@ -55,10 +64,11 @@
 //!
 //! ## Limits
 //!
-//! - `InstallVSIX::Fn` itself does not verify a signature or checksum, and does
-//!   not resolve NLS placeholders in the manifest. `Verify_SHA256::Fn` is a
-//!   hook the install callers run when gallery metadata or an install request
-//!   carries a digest; `InstallVSIX::Fn` does not know the expected digest.
+//! - `InstallVSIX::Fn` itself does not verify a signature or checksum, and
+//!   installation (`BuildDescription::Fn` included) does not resolve NLS
+//!   placeholders in the manifest. `Verify_SHA256::Fn` is a hook the install
+//!   callers run when gallery metadata or an install request carries a digest;
+//!   `InstallVSIX::Fn` does not know the expected digest.
 //! - Signature verification is integrity-only and caller-supplied: the detached
 //!   `.signature.zip` archive is not fetched from the gallery and not matched
 //!   to a registry-published digest. The CMS signature and manifest digests are

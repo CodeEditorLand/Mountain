@@ -54,13 +54,14 @@ pub(super) fn From_Temperature_Millidegrees(Temperature:i64) -> &'static str {
 pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		match crate::ProcessManagement::HiddenCommand::Std("pmset")
-			.args(["-g", "therm"])
-			.output()
-		{
+		match Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("pmset")
+				.With_Arguments(["-g", "therm"]),
+			&Hosted::Process::Cancellation::New(),
+		) {
 			Ok(Output) => {
 				Ok(json!(From_CPU_Speed_Limit(
-					String::from_utf8_lossy(&Output.stdout)
+					Output.Stdout.Text()
 						.lines()
 						.find_map(|Line| {
 							Line.trim()

@@ -26,16 +26,17 @@
 pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
-		match crate::ProcessManagement::HiddenCommand::Tokio("osascript")
-			.args([
+		match Hosted::Process::Run::Await(
+			&Hosted::Process::Specification::New("osascript").With_Arguments([
 				"-e",
 				"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
-			])
-			.output()
-			.await
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await
 		{
-			Ok(Output) => Ok(json!(Output.status.success())),
+			Ok(Output) => Ok(json!(Output.Success)),
 
 			Err(_) => Ok(json!(false)),
 		}

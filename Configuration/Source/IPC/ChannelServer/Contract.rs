@@ -6,6 +6,8 @@ pub mod ChannelFrame;
 
 pub mod ChannelReply;
 
+pub mod FrameBatch;
+
 pub mod Shared;
 
 pub mod NewState;

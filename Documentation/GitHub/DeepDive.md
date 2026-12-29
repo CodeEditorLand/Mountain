@@ -471,7 +471,9 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 - `Configuration/Source/IPC/TauriIPCServer` exposes `mountain_ipc_invoke`,
   `mountain_ipc_receive_message` and the status and performance commands
 - `Configuration/Source/IPC/ChannelServer` serves the `MountainChannelFrame`
-  channel protocol when `RouteIPC` is compiled in
+  channel protocol when `RouteIPC` is compiled in (legacy `{ frame: number[] }`
+  and compact batch `{ batch: string }` invokes; batch frames run in arrival
+  order with every produced reply frame returned in order)
 - `Configuration/Source/IPC/AdvancedFeatures` tracks collaboration sessions,
   message cache, performance metrics and lifecycle monitoring
 - `Configuration/Source/IPC/Cancellation` provides correlation-id cooperative

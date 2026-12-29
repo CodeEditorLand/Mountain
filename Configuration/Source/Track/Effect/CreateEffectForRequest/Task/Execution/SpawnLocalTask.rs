@@ -197,60 +197,72 @@ pub(super) async fn Fn(
 ) -> Result<Value, String> {
 	let TaskID = Spec.RunID;
 
-	let mut Builder = if Spec.Shell {
+	let (Program, Arguments) = if Spec.Shell {
 		let Line = super::super::Definition::ShellLine::Fn(&Spec);
 
 		#[cfg(windows)]
-		let mut Command = {
-			let mut Command =
-				crate::ProcessManagement::HiddenCommand::Tokio("cmd.exe");
-
-			Command.args(["/D", "/S", "/C", Line.as_str()]);
-
-			Command
-		};
+		{
+			(
+				String::from("cmd.exe"),
+				vec![
+					String::from("/D"),
+					String::from("/S"),
+					String::from("/C"),
+					Line,
+				],
+			)
+		}
 
 		#[cfg(not(windows))]
-		let mut Command = {
-			let mut Command = crate::ProcessManagement::HiddenCommand::Tokio(
+		{
+			(
 				std::env::var("SHELL")
 					.unwrap_or_else(|_| "/bin/sh".to_string()),
-			);
-
-			Command.args(["-c", Line.as_str()]);
-
-			Command
-		};
-
-		Command
+				vec![String::from("-c"), Line],
+			)
+		}
 	} else {
-		let mut Command =
-			crate::ProcessManagement::HiddenCommand::Tokio(&Spec.Command);
-
-		Command.args(&Spec.Args);
-
-		Command
+		(Spec.Command.clone(), Spec.Args.clone())
 	};
 
-	Builder.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+	let mut Specification = Hosted::Process::Specification::New(Program)
+		.With_Arguments(Arguments)
+		.With_Stdin(Hosted::Process::Stdin::Null)
+		.With_Stdout(Hosted::Process::Output::Capture)
+		.With_Stderr(Hosted::Process::Output::Capture);
 
 	if let Some(CWD) = &Spec.CWD {
-		Builder.current_dir(CWD);
+		Specification = Specification.With_WorkingDirectory(CWD.as_str());
 	}
 
-	for (Key, Value) in &Spec.Env {
-		Builder.env(Key, Value);
+	if !Spec.Env.is_empty() {
+		Specification = Specification.With_Environment(Spec.Env.clone());
 	}
 
-	let mut Child = Builder.spawn().map_err(|Error| {
+	let mut Child = Hosted::Process::Spawn::Live(
+		&Specification,
+		Hosted::Platform::Process::Policy::Owned,
+		None,
+	)
+	.map_err(|Error| {
 		format!("Task.Execute: failed to spawn '{}': {}", Spec.Command, Error)
 	})?;
 
-	let PID = Child.id().unwrap_or(0);
+	let PID = Child.PID();
 
-	let Stdout = Child.stdout.take();
+	let Stdout = Child.Take_Stdout_Async().map_err(|Error| {
+		format!(
+			"Task.Execute: failed to take stdout for '{}': {}",
+			Spec.Command, Error
+		)
+	})?;
 
-	let Stderr = Child.stderr.take();
+	let Stderr = Child.Take_Stderr_Async().map_err(|Error| {
+		format!(
+			"Task.Execute: failed to take stderr for '{}': {}",
+			Spec.Command, Error
+		)
+	})?;
 
 	// One output channel per task run so the workbench output panel shows the
 	// stream without mixing concurrent tasks. A failed registration still
@@ -432,7 +444,7 @@ pub(super) async fn Fn(
 
 		let StdoutBaseDir = BaseDir.clone();
 
-		Some(tokio::spawn(async move {
+		let Reader = async move {
 			let mut Lines = BufReader::new(Stdout).lines();
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
@@ -450,7 +462,13 @@ pub(super) async fn Fn(
 				)
 				.await;
 			}
-		}))
+		};
+
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			Reader,
+		)
+		.ok()
 	} else {
 		None
 	};
@@ -468,7 +486,7 @@ pub(super) async fn Fn(
 
 		let StderrBaseDir = BaseDir.clone();
 
-		Some(tokio::spawn(async move {
+		let Reader = async move {
 			let mut Lines = BufReader::new(Stderr).lines();
 
 			while let Ok(Some(Line)) = Lines.next_line().await {
@@ -486,7 +504,13 @@ pub(super) async fn Fn(
 				)
 				.await;
 			}
-		}))
+		};
+
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			Reader,
+		)
+		.ok()
 	} else {
 		None
 	};
@@ -639,9 +663,9 @@ pub(super) async fn Fn(
 
 	let MonitorEngine = Arc::clone(&Engine);
 
-	tokio::spawn(async move {
-		let ExitCode = match Child.wait().await {
-			Ok(Status) => Status.code().unwrap_or(-1),
+	let Monitor = async move {
+		let ExitCode = match Child.Wait().await {
+			Ok(Settled) => Settled.ExitCode.unwrap_or(-1),
 
 			Err(Error) => {
 				dev_log!(
@@ -847,7 +871,20 @@ pub(super) async fn Fn(
 				Error
 			)));
 		}
-	});
+	};
+
+	if Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		Monitor,
+	)
+	.is_err()
+	{
+		dev_log!(
+			"task",
+			"warn: [Task.Execute] monitor task unavailable for id={}",
+			TaskID
+		);
+	}
 
 	dev_log!(
 		"task",
@@ -867,11 +904,7 @@ pub(super) async fn Fn(
 	}))
 }
 
-use std::{
-	path::PathBuf,
-	process::Stdio,
-	sync::{Arc, Mutex},
-};
+use std::{path::PathBuf, sync::{Arc, Mutex}};
 
 use Common::{
 	Diagnostic,

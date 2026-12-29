@@ -38,36 +38,42 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			{
 				// Pass path via env var so it is never interpolated into
 				// AppleScript source.
-				crate::ProcessManagement::HiddenCommand::Tokio("osascript")
-					.env("MOVE_TARGET", &Path)
-					.args([
+				Hosted::Process::Run::Await(
+					&Hosted::Process::Specification::New("osascript")
+						.With_Environment([("MOVE_TARGET", Path.as_str())])
+						.With_Arguments([
 						"-e",
 						"tell application \"Finder\" to delete POSIX file \
 						 (system attribute \"MOVE_TARGET\")",
-					])
-					.status()
+					]),
+					&Hosted::Process::Cancellation::New(),
+				)
 					.await
-					.map(|S| S.success())
+					.map(|S| S.Success)
 					.unwrap_or(false)
 			}
 
 			#[cfg(target_os = "linux")]
 			{
-				let Gio = crate::ProcessManagement::HiddenCommand::Tokio("gio")
-					.args(["trash", &Path])
-					.status()
+				let Gio = Hosted::Process::Run::Await(
+					&Hosted::Process::Specification::New("gio")
+						.With_Arguments(["trash", Path.as_str()]),
+					&Hosted::Process::Cancellation::New(),
+				)
 					.await
-					.map(|S| S.success())
+					.map(|S| S.Success)
 					.unwrap_or(false);
 
 				if Gio {
 					true
 				} else {
-					crate::ProcessManagement::HiddenCommand::Tokio("trash")
-						.arg(&Path)
-						.status()
+					Hosted::Process::Run::Await(
+						&Hosted::Process::Specification::New("trash")
+							.With_Arguments([Path.as_str()]),
+						&Hosted::Process::Cancellation::New(),
+					)
 						.await
-						.map(|S| S.success())
+						.map(|S| S.Success)
 						.unwrap_or(false)
 				}
 			}
@@ -76,16 +82,18 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			{
 				// Pass path via env var so it is never interpolated into
 				// PowerShell source.
-				crate::ProcessManagement::HiddenCommand::Tokio("powershell.exe")
-					.env("MOVE_TARGET", &Path)
-					.args([
+				Hosted::Process::Run::Await(
+					&Hosted::Process::Specification::New("powershell.exe")
+						.With_Environment([("MOVE_TARGET", Path.as_str())])
+						.With_Arguments([
 						"-NoProfile",
 						"-Command",
 						include_str!("TrashItem.ps1").trim(),
-					])
-					.status()
+					]),
+					&Hosted::Process::Cancellation::New(),
+				)
 					.await
-					.map(|S| S.success())
+					.map(|S| S.Success)
 					.unwrap_or(false)
 			}
 

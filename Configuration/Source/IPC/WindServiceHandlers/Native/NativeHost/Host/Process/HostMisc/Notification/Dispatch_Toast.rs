@@ -26,10 +26,12 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			},
 		};
 
-		crate::ProcessManagement::HiddenCommand::Std("osascript")
-			.args(["-e", &Script])
-			.output()
-			.is_ok()
+		Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("osascript")
+				.With_Arguments(["-e", Script.as_str()]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.is_ok()
 	}
 
 	#[cfg(windows)]

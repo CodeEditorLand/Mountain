@@ -5,11 +5,19 @@
 pub(super) fn Fn(PID:u32, Fallback:&str) -> String {
 	#[cfg(unix)]
 	{
-		if let Ok(Output) = crate::ProcessManagement::HiddenCommand::Std("lsof")
-			.args(["-a", "-p", &PID.to_string(), "-d", "cwd", "-Fn"])
-			.output()
+		if let Ok(Output) = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("lsof").With_Arguments([
+				String::from("-a"),
+				String::from("-p"),
+				PID.to_string(),
+				String::from("-d"),
+				String::from("cwd"),
+				String::from("-Fn"),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
 		{
-			let Text = String::from_utf8_lossy(&Output.stdout);
+			let Text = Output.Stdout.Text();
 
 			for Line in Text.lines() {
 				if let Some(Path) = Line.strip_prefix('n') {

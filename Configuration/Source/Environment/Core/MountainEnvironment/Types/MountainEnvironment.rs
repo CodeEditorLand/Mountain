@@ -32,8 +32,6 @@ pub mod IsAirAvailable;
 
 pub mod IsAirAvailableWithoutAir;
 
-pub mod ScanExtensionDirectory;
-
 use std::sync::Arc;
 
 // Import Air service client when Air integration is enabled

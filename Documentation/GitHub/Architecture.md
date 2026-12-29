@@ -341,7 +341,10 @@ queries) call their module or provider directly.
 correlated-invoke commands (`mountain_ipc_invoke`,
 `mountain_ipc_receive_message`, status and performance), while
 `Configuration/Source/IPC/ChannelServer` serves the `MountainChannelFrame`
-channel protocol when `RouteIPC` is compiled in.
+channel protocol when `RouteIPC` is compiled in: single-frame `{ frame }` and
+compact batch `{ batch: string }` invokes (base64 of big-endian length-prefixed
+concatenated frames), with batch frames processed in arrival order and every
+produced reply frame returned in order.
 
 ---
 

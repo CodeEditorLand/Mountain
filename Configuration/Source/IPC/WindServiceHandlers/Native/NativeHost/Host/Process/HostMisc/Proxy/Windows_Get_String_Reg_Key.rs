@@ -70,22 +70,24 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 		let Target = format!("{Root}\\{Path}");
 
-		let Output = crate::ProcessManagement::HiddenCommand::Std("reg")
-			.args(["query", &Target, "/v", Name])
-			.output()
-			.map_err(|Error| {
-				format!(
-					"nativeHost:windowsGetStringRegKey: running reg query failed: {Error}"
-				)
-			})?;
+		let Output = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("reg")
+				.With_Arguments(["query", Target.as_str(), "/v", Name]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.map_err(|Error| {
+			format!(
+				"nativeHost:windowsGetStringRegKey: running reg query failed: {Error}"
+			)
+		})?;
 
-		if !Output.status.success() {
+		if !Output.Success {
 			// `reg query` exits non-zero when the key or value does not exist;
 			// the workbench treats that as an absent value.
 			return Ok(Value::Null);
 		}
 
-		let Text = String::from_utf8_lossy(&Output.stdout);
+		let Text = Output.Stdout.Text();
 
 		Ok(match super::Reg_Query_Value::Fn(&Text, Name) {
 			Some(Value_) => Value::String(Value_),

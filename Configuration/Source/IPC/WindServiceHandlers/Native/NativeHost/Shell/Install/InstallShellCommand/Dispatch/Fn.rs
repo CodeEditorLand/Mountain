@@ -78,20 +78,30 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 					.join(format!("land-wrapper-{}.sh", std::process::id()));
 
 				if super::super::Write::Write::Fn(&Stage, &Wrapper).is_ok() {
-					let Installed = crate::ProcessManagement::HiddenCommand::Tokio("osascript")
-						.env("SH_SRC", Stage.as_os_str())
-						.env("SH_DST", Target.as_os_str())
-						.args([
+					let Installed = Hosted::Process::Run::Await(
+						&Hosted::Process::Specification::New("osascript")
+							.With_Environment([
+								(
+									"SH_SRC",
+									Stage.to_string_lossy().to_string(),
+								),
+								(
+									"SH_DST",
+									Target.to_string_lossy().to_string(),
+								),
+							])
+							.With_Arguments([
 							"-e",
 
 							"do shell script (\"install -m 755 \" & quoted form of (system attribute \"SH_SRC\") & \" \" & quoted form of (system attribute \"SH_DST\")) with administrator privileges",
-						])
-						.status()
+						]),
+						&Hosted::Process::Cancellation::New(),
+					)
 						.await
 						.map_err(|E| {
 							format!("installShellCommand: osascript failed: {E}")
 						})?
-						.success();
+						.Success;
 
 					let _ = std::fs::remove_file(&Stage);
 

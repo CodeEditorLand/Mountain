@@ -7,23 +7,25 @@
 pub fn Fn() -> f64 {
 	#[cfg(target_os = "macos")]
 	{
-		return String::from_utf8_lossy(
-			&(match crate::ProcessManagement::HiddenCommand::Std("ps")
-				.args(["-o", "%cpu=", "-p", &std::process::id().to_string()])
-				.output()
-			{
-				Ok(Output) => Output,
+		let Ok(Output) = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("ps").With_Arguments([
+				String::from("-o"),
+				String::from("%cpu="),
+				String::from("-p"),
+				std::process::id().to_string(),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		) else {
+			return 0.0;
+		};
 
-				Err(_) => {
-					return 0.0;
-				},
-			})
-			.stdout,
-		)
-		.split_whitespace()
-		.next()
-		.and_then(|Value| Value.parse::<f64>().ok())
-		.unwrap_or(0.0);
+		return Output
+			.Stdout
+			.Text()
+			.split_whitespace()
+			.next()
+			.and_then(|Value| Value.parse::<f64>().ok())
+			.unwrap_or(0.0);
 	}
 
 	#[cfg(target_os = "linux")]
@@ -180,6 +182,3 @@ mod Tests {
 		assert!(Value >= 0.0, "{Value}");
 	}
 }
-
-#[cfg(target_os = "macos")]
-use std::process::Command;

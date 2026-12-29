@@ -37,8 +37,9 @@
 //!
 //! - Entries are bounded by `MaxInFlight + MaxQueue`; the ledger by
 //!   `MaxLedger`; the mailbox by `CommandCapacity`.
-//! - The actor does not terminate processes itself: the worker that owns the
-//!   child kills it on drop (`kill_on_drop(true)`), and `Cancel` returns PIDs
+//! - The actor does not terminate processes itself: the worker owns an
+//!   `Hosted::Process::Child`, terminates its tree on cancel/deadline, and
+//!   kills and reaps it when the worker is dropped; `Cancel` also returns PIDs
 //!   so the wire `git:cancel` handler can terminate them with the platform
 //!   command it already used.
 //! - Tokens are supplied by the handle's monotonic counter and never reused;

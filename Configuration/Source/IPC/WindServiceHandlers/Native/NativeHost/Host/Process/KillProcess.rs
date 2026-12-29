@@ -35,20 +35,25 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	#[cfg(unix)]
 	{
-		let _ = crate::ProcessManagement::HiddenCommand::Std("kill")
-			.args(["-9", &PID.to_string()])
-			.status();
-
-		use std::process::Command;
+		let _ = Hosted::Process::Run::Await(
+			&Hosted::Process::Specification::New("kill")
+				.With_Arguments([String::from("-9"), PID.to_string()]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 	}
 
 	#[cfg(windows)]
 	{
-		let _ = crate::ProcessManagement::HiddenCommand::Std("taskkill")
-			.args(["/F", "/PID", &PID.to_string()])
-			.status();
-
-		use std::process::Command;
+		let _ = Hosted::Process::Run::Await(
+			&Hosted::Process::Specification::New("taskkill").With_Arguments([
+				String::from("/F"),
+				String::from("/PID"),
+				PID.to_string(),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 	}
 
 	Store::Foundation::Discard::Ack::Fn(

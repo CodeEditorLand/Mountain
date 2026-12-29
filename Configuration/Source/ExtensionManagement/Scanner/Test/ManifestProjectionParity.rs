@@ -157,6 +157,83 @@ fn manifest_projection_matches_raw_deserialization() {
 	}
 }
 
+/// Negative control for the removed raw `package.json` -> DTO bypass: a
+/// manifest whose field shapes the raw `serde_json::from_value` rejects is
+/// still accepted by the shared scanner projection through
+/// `Hosted::ExtensionManifest::Parse`, which falls back to directory identity
+/// and neutral defaults instead of dropping the extension.
+#[test]
+fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
+	let EntryName = "acme.widget";
+
+	let ExtensionPath = std::env::temp_dir()
+		.join("land-scan-fixtures")
+		.join(EntryName);
+
+	let Malformed = json!({
+		"activationEvents": "onStartupFinished",
+		"browser": 7,
+		"categories": "not-an-array",
+		"displayName": 3,
+		"enabledApiProposals": 12,
+		"isUnderDevelopment": "yes",
+		"main": 7,
+		"name": 42,
+		"publisher": ["acme"],
+		"type": 5,
+		"version": true,
+	});
+
+	// The removed bypass deserialised the raw value straight into the DTO and
+	// dropped the extension on a type mismatch.
+	assert!(
+		serde_json::from_value::<ExtensionDescriptionStateDTO>(
+			Malformed.clone()
+		)
+		.is_err(),
+		"fixture must be rejected by the raw DTO deserialisation"
+	);
+
+	let Projected =
+		Describe(EntryName, ExtensionPath.as_path(), &Malformed, true);
+
+	assert_eq!(
+		Projected.Identifier,
+		json!({ "value": "acme.widget" }),
+		"directory identity fallback"
+	);
+
+	assert_eq!(Projected.Name, "widget");
+
+	assert_eq!(Projected.Publisher, "acme");
+
+	assert_eq!(Projected.Version, "0.0.0");
+
+	assert_eq!(
+		Projected.ExtensionLocation,
+		json!(crate::VSCode::base::common::uri::URI::file::URL::Fn(
+			ExtensionPath.as_path()
+		))
+	);
+
+	assert_eq!(Projected.Engines, json!({ "vscode": "*" }));
+
+	assert_eq!(Projected.Contributes, Some(json!({})));
+
+	assert!(
+		Projected
+			.ActivationEvents
+			.as_ref()
+			.map(Vec::is_empty)
+			.unwrap_or(false),
+		"declared events with a non-array shape normalize to an empty list"
+	);
+
+	assert_eq!(Projected.TargetPlatform, None);
+
+	assert!(!Projected.IsBuiltin, "user-scope path");
+}
+
 struct Case {
 	Label:&'static str,
 	EntryName:String,

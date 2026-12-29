@@ -16,16 +16,23 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		.trim_end()
 		.replace("__OWN__", &OwnPID.to_string());
 
-	let Output = crate::ProcessManagement::HiddenCommand::Std("powershell")
-		.args(["-NoProfile", "-NonInteractive", "-Command", &Script])
-		.output()
-		.ok()?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("powershell")
+			.With_Arguments([
+				"-NoProfile",
+				"-NonInteractive",
+				"-Command",
+				Script.as_str(),
+			]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.ok()?;
 
-	if !Output.status.success() {
+	if !Output.Success {
 		return None;
 	}
 
-	let Text = String::from_utf8_lossy(&Output.stdout).trim().to_string();
+	let Text = Output.Stdout.Text().trim().to_string();
 
 	if Text.is_empty() {
 		return Some(Vec::new());

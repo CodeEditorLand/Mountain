@@ -7,7 +7,8 @@
 //! - `UninstallExtension::Fn`: removes an install directory.
 //! - `HealExecutableBits::Fn` (Unix): promotes executable bits on an existing
 //!   install.
-//! - `BuildDescription::Fn`: parses an installed manifest into a description.
+//! - `BuildDescription::Fn`: projects an installed manifest into a description
+//!   through the shared `Hosted::ExtensionManifest` owner.
 //! - `CreateParent::Fn`: creates the install path's parent directory.
 //! - `SweepStaleSiblings::Fn`: removes stale hidden staging/backup leftovers
 //!   for one installed base name.
@@ -30,7 +31,8 @@ pub mod UninstallExtension;
 /// Heals executable bits on an existing install (Unix).
 pub mod HealExecutableBits;
 
-/// Builds a description from an installed manifest.
+/// Builds a description from an installed manifest through the shared
+/// `Hosted::ExtensionManifest` projection.
 pub mod BuildDescription;
 
 /// Creates the parent directory of the install path.

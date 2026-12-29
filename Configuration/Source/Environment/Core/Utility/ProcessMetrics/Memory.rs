@@ -5,12 +5,18 @@
 pub fn Fn() -> Option<(u64, u64, u64)> {
 	#[cfg(target_os = "macos")]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Std("ps")
-			.args(["-o", "rss=", "-p", &std::process::id().to_string()])
-			.output()
-			.ok()?;
+		let Output = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("ps").With_Arguments([
+				String::from("-o"),
+				String::from("rss="),
+				String::from("-p"),
+				std::process::id().to_string(),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.ok()?;
 
-		let Text = String::from_utf8_lossy(&Output.stdout);
+		let Text = Output.Stdout.Text();
 
 		let Resident = Text
 			.split_whitespace()
@@ -23,18 +29,19 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 
 	#[cfg(target_os = "windows")]
 	{
-		let Output = crate::ProcessManagement::HiddenCommand::Std("tasklist")
-			.args([
-				"/FI",
-				&format!("PID eq {}", std::process::id()),
-				"/FO",
-				"CSV",
-				"/NH",
-			])
-			.output()
-			.ok()?;
+		let Output = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("tasklist").With_Arguments([
+				String::from("/FI"),
+				format!("PID eq {}", std::process::id()),
+				String::from("/FO"),
+				String::from("CSV"),
+				String::from("/NH"),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.ok()?;
 
-		let Text = String::from_utf8_lossy(&Output.stdout);
+		let Text = Output.Stdout.Text();
 
 		let MemoryField = Text.split(',').nth(4)?;
 
@@ -74,6 +81,3 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 	#[allow(unreachable_code)]
 	None
 }
-
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-use std::process::Command;

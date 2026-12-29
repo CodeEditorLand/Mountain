@@ -1,7 +1,10 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::BuildDescription: BuildDescription
 
-/// Parses the installed `package.json` into a description DTO, stamping
-/// `ExtensionLocation`, `Identifier` and `IsBuiltin = false`.
+/// Parses the installed `package.json` into a description DTO through the
+/// shared `Hosted::ExtensionManifest::Parse` snapshot and
+/// `ExtensionDescriptionStateDTO::ProjectManifest`, stamping
+/// `ExtensionLocation`, `IsBuiltin = false`, and the install metadata from
+/// `__metadata` (`targetPlatform`, `installedTimestamp`).
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	InstalledAt:&Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError::Enum> {
@@ -15,10 +18,14 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		InstallError::Enum::ManifestMissing(Error.to_string())
 	})?;
 
-	let mut Description:ExtensionDescriptionStateDTO =
-		serde_json::from_value(ManifestValue.clone()).map_err(|Error| {
-			InstallError::Enum::ManifestMissing(Error.to_string())
-		})?;
+	let EntryName = InstalledAt
+		.file_name()
+		.and_then(|Name| Name.to_str())
+		.unwrap_or("unknown");
+
+	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, &ManifestValue);
+
+	let mut Description = ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
 
 	// Canonical DTO value: a `file://` URL string without a trailing slash
 	// (never null), matching `Scanner` and `LoadFromCache`.
@@ -26,34 +33,16 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		crate::VSCode::base::common::uri::URI::file::URL::Fn(InstalledAt),
 	);
 
-	if Description.Identifier == Value::Null
-		|| Description.Identifier == Value::Object(Default::default())
-	{
-		let Identifier = if Description.Publisher.is_empty() {
-			Description.Name.clone()
-		} else {
-			format!("{}.{}", Description.Publisher, Description.Name)
-		};
-
-		Description.Identifier = serde_json::json!({ "value": Identifier });
-	}
-
 	Description.IsBuiltin = false;
 
-	if Description.TargetPlatform.is_none() {
-		Description.TargetPlatform = ManifestValue
-			.get("__metadata")
-			.and_then(|Metadata| Metadata.get("targetPlatform"))
-			.and_then(Value::as_str)
-			.and_then(Normalise_Platform::Fn);
-	}
+	Description.TargetPlatform =
+		Hosted::ExtensionCompatibility::Target_Platform_From_Manifest(
+			&ManifestValue,
+		);
 
-	if Description.InstalledTimestamp.is_none() {
-		Description.InstalledTimestamp = ManifestValue
-			.get("__metadata")
-			.and_then(|Metadata| Metadata.get("installedTimestamp"))
-			.and_then(Value::as_u64);
-	}
+	Description.InstalledTimestamp = ManifestValue
+		.pointer("/__metadata/installedTimestamp")
+		.and_then(Value::as_u64);
 
 	Ok(Description)
 }
@@ -72,9 +61,6 @@ use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::Struct as ExtensionDescriptionStateDTO,
-	ExtensionManagement::VSIXInstaller::{
-		Archive::Extract::Normalise_Platform,
-		Contract::InstallError,
-	},
+	ExtensionManagement::VSIXInstaller::Contract::InstallError,
 	dev_log,
 };

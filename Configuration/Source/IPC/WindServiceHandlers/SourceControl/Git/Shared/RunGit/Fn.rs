@@ -9,9 +9,10 @@
 //!   admitted, bounded, tracked and cancelled by `Git::Process::Execute`
 //!   (`GitProcessActor`); the return shape and error strings are unchanged.
 //! - Without the feature (the default) this is the legacy direct-spawn path:
-//!   spawn `git` with `kill_on_drop(true)`, register the PID in the process
-//!   global registry, bind the cancellation target to `Git(OperationID)`, await
-//!   output under `GitExecTimeout`, clear the PID, and return the output.
+//!   run `git` through `Hosted::Process::Run::Await_Observed` with a total
+//!   `GitExecTimeout` and unbounded capture, register the PID in the process
+//!   global registry, bind the cancellation target to `Git(OperationID)`, clear
+//!   the PID, and return the output.
 //!
 //! ## Limits
 //!
@@ -70,24 +71,16 @@ async fn Run_Legacy(
 		.map(ResolveCWD)
 		|> Or(M!(std::env::current_dir() |> Default)));
 
-	let mut Spawn = crate::ProcessManagement::HiddenCommand::Tokio("git");
+	let Specification = Hosted::Process::Specification::New("git")
+		.With_Arguments(Args.to_vec())
+		.With_WorkingDirectory(WorkingDir)
+		.With_Timeout(GitExecTimeout)
+		.With_OutputLimit(usize::MAX);
 
-	Spawn.args(Args).current_dir(&WorkingDir).kill_on_drop(true);
-
-	let Child = Spawn.spawn().map_err(|Error| {
-		dev_log!(
-			"git",
-			"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
-			OperationID,
-			Args.join(" "),
-			Error
-		);
-
-		format!("git spawn failed: {}", Error)
-	})?;
-
-	match Child.id() {
-		Some(PID) => {
+	let Output = Hosted::Process::Run::Await_Observed(
+		&Specification,
+		&Hosted::Process::Cancellation::New(),
+		&|PID:u32| {
 			RegisterPID(OperationID, PID);
 
 			// Publish the operation id so a `Cancel` envelope naming this
@@ -101,54 +94,47 @@ async fn Run_Legacy(
 				),
 			);
 		},
+	)
+	.await
+	.map_err(|Error| {
+		if matches!(&Error, Hosted::Process::Error::Spawn { .. }) {
+			dev_log!(
+				"git",
+				"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
+				OperationID,
+				Args.join(" "),
+				Error
+			);
 
-		None => {},
-	}
-
-	let Output =
-		match tokio::time::timeout(GitExecTimeout, Child.wait_with_output())
-			.await
-		{
-			Ok(WaitResult) => {
-				WaitResult.map_err(|Error| {
-					ClearPID(OperationID);
-
-					format!("git wait failed: {}", Error)
-				})?
-			},
-
-			Err(_) => {
-				// Timeout expired. Remove the PID from the registry so the
-				// running-process accounting stays consistent; dropping the
-				// wait future drops the child, whose `kill_on_drop(true)` kills
-				// the subprocess and also covers the race where the subprocess
-				// has not been observed yet.
-				let _ = TakePID(OperationID);
-
-				dev_log!(
-					"git",
-					"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s \
-					 - subprocess killed",
-					OperationID,
-					Args.join(" "),
-					GitExecTimeout.as_secs()
-				);
-
-				return Err(format!(
-					"git exec timed out after {}s: git {}",
-					GitExecTimeout.as_secs(),
-					Args.join(" ")
-				));
-			},
-		};
+			format!("git spawn failed: {}", Error)
+		} else {
+			format!("git wait failed: {}", Error)
+		}
+	})?;
 
 	ClearPID(OperationID);
 
-	let ExitCode = Output.status.code().unwrap_or(-1);
+	if Output.Status == Hosted::Process::Status::TimedOut {
+		dev_log!(
+			"git",
+			"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
+			OperationID,
+			Args.join(" "),
+			GitExecTimeout.as_secs()
+		);
 
-	let Stdout = String::from_utf8_lossy(&Output.stdout).into_owned();
+		return Err(format!(
+			"git exec timed out after {}s: git {}",
+			GitExecTimeout.as_secs(),
+			Args.join(" ")
+		));
+	}
 
-	let Stderr = String::from_utf8_lossy(&Output.stderr).into_owned();
+	let ExitCode = Output.ExitCode.unwrap_or(-1);
+
+	let Stdout = Output.Stdout.Text();
+
+	let Stderr = Output.Stderr.Text();
 
 	dev_log!(
 		"git",
@@ -164,15 +150,11 @@ async fn Run_Legacy(
 }
 
 #[cfg(not(feature = "ReactorGitProcess"))]
-use tokio::process::Command;
-
-#[cfg(not(feature = "ReactorGitProcess"))]
 use super::{
 	super::{
 		ClearPID::Fn as ClearPID,
 		RegisterPID::Fn as RegisterPID,
 		ResolveCWD::Fn as ResolveCWD,
-		TakePID::Fn as TakePID,
 	},
 	GitExecTimeout::Const as GitExecTimeout,
 };

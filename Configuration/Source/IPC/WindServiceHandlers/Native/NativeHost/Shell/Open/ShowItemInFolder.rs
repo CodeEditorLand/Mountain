@@ -44,44 +44,46 @@ pub async fn Fn(
 
 	#[cfg(target_os = "macos")]
 	{
-		let result = crate::ProcessManagement::HiddenCommand::Std("open")
-			.arg("-R")
-			.arg(&path)
-			.output()
-			.map_err(|Error| {
-				format!("Failed to execute open command: {}", Error)
-			})?;
+		let result = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("open").With_Arguments([
+				String::from("-R"),
+				path.to_string_lossy().to_string(),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.map_err(|Error| {
+			format!("Failed to execute open command: {}", Error)
+		})?;
 
 		M!(Guard(
-			result.status.success(),
+			result.Success,
 			format!(
 				"Failed to show item in folder: {}",
-				String::from_utf8_lossy(&result.stderr)
+				result.Stderr.Text()
 			)
 		));
-
-		use std::process::Command;
 	}
 
 	#[cfg(target_os = "windows")]
 	{
-		let result = crate::ProcessManagement::HiddenCommand::Std("explorer")
-			.arg("/select,")
-			.arg(&path)
-			.output()
-			.map_err(|Error| {
-				format!("Failed to execute explorer command: {}", Error)
-			})?;
+		let result = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("explorer").With_Arguments([
+				String::from("/select,"),
+				path.to_string_lossy().to_string(),
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.map_err(|Error| {
+			format!("Failed to execute explorer command: {}", Error)
+		})?;
 
 		M!(Guard(
-			result.status.success(),
+			result.Success,
 			format!(
 				"Failed to show item in folder: {}",
-				String::from_utf8_lossy(&result.stderr)
+				result.Stderr.Text()
 			)
 		));
-
-		use std::process::Command;
 	}
 
 	#[cfg(target_os = "linux")]
@@ -92,11 +94,13 @@ pub async fn Fn(
 		let mut last_error = String::new();
 
 		for manager in file_managers.iter() {
-			match crate::ProcessManagement::HiddenCommand::Std(manager)
-				.arg(&path)
-				.output()
-			{
-				Ok(output) if output.status.success() => {
+			match Hosted::Process::Run::Block(
+				&Hosted::Process::Specification::New(*manager).With_Arguments([
+					path.to_string_lossy().to_string(),
+				]),
+				&Hosted::Process::Cancellation::New(),
+			) {
+				Ok(output) if output.Success => {
 					dev_log!("lifecycle", "opened with {}", manager);
 
 					break;
@@ -120,7 +124,6 @@ pub async fn Fn(
 			)
 		));
 
-		use std::process::Command;
 	}
 
 	dev_log!("vfs", "showed in folder: {}", path_str);

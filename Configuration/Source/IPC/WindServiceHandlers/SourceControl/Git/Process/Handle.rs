@@ -16,9 +16,10 @@
 //!   wait and execution), binds the cancellation target in the caller's task
 //!   context, spawns one worker that owns the child process and awaits its
 //!   result. The worker reports `Started`/`Complete` back through the actor.
-//! - A worker selects on the cancellation receiver, its deadline and the
-//!   child's output; dropping the wait future drops the child, which was
-//!   spawned with `kill_on_drop(true)`. Cancellation and timeout therefore kill
+//! - A worker selects on the cancellation receiver, its deadline and the owned
+//!   `Hosted::Process::Child`; cancellation or the deadline terminates the
+//!   child's whole tree, and dropping the worker future drops the owned child,
+//!   which kills and reaps its tree. Cancellation and timeout therefore kill
 //!   the subprocess without the actor performing I/O in `handle`.
 //!
 //! ## Limits
@@ -402,7 +403,8 @@ impl Handle {
 
 		let (DoneTx, DoneRx) = oneshot::channel();
 
-		tokio::spawn(
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
 			Worker {
 				Actor,
 
@@ -524,11 +526,16 @@ impl Worker {
 			.map(ResolveCWD)
 			.unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
 
-		let mut Spawn = crate::ProcessManagement::HiddenCommand::Tokio("git");
-
-		Spawn.args(&Args).current_dir(&WorkingDir).kill_on_drop(true);
-
-		let Child = match Spawn.spawn() {
+		let mut Child = match Hosted::Process::Spawn::Live(
+			&Hosted::Process::Specification::New("git")
+				.With_Arguments(Args.clone())
+				.With_WorkingDirectory(WorkingDir.as_path())
+				.With_Stdout(Hosted::Process::Output::Capture)
+				.With_Stderr(Hosted::Process::Output::Capture)
+				.With_OutputLimit(usize::MAX),
+			Hosted::Platform::Process::Policy::Owned,
+			None,
+		) {
 			Ok(Child) => Child,
 
 			Err(Error) => {
@@ -560,131 +567,142 @@ impl Worker {
 			},
 		};
 
-		if let Some(PID) = Child.id() {
-			let (Reply, Started) = oneshot::channel();
+		let PID = Child.PID();
 
-			if Actor
-				.send(Command::Started { Token, Generation, PID, Reply })
-				.await
-				.is_err()
-			{
+		let (Reply, Started) = oneshot::channel();
+
+		if Actor
+			.send(Command::Started { Token, Generation, PID, Reply })
+			.await
+			.is_err()
+		{
+			drop(Child);
+
+			let _ = Done.send(Ok((-1, String::new(), String::new())));
+
+			return;
+		}
+
+		match Started.await {
+			Ok(StartedOutcome::Recorded) => {},
+
+			Ok(StartedOutcome::CancelNow)
+			| Ok(StartedOutcome::Stale)
+			| Err(_) => {
+				// Cancellation was requested before the PID arrived, or the
+				// actor no longer tracks this token: dropping the owned child
+				// kills its tree and reaps it, then report cancellation once.
 				drop(Child);
+
+				let (Reply, _Ignored) = oneshot::channel();
+
+				let _ = Actor
+					.send(Command::Complete {
+						Token,
+
+						Generation,
+
+						Outcome:WorkerOutcome::Cancelled,
+
+						Reply,
+					})
+					.await;
 
 				let _ = Done.send(Ok((-1, String::new(), String::new())));
 
 				return;
-			}
-
-			match Started.await {
-				Ok(StartedOutcome::Recorded) => {},
-
-				Ok(StartedOutcome::CancelNow)
-				| Ok(StartedOutcome::Stale)
-				| Err(_) => {
-					// Cancellation was requested before the PID arrived, or
-					// the actor no longer tracks this token: kill the child by
-					// dropping it and report cancellation once.
-					drop(Child);
-
-					let (Reply, _Ignored) = oneshot::channel();
-
-					let _ = Actor
-						.send(Command::Complete {
-							Token,
-
-							Generation,
-
-							Outcome:WorkerOutcome::Cancelled,
-
-							Reply,
-						})
-						.await;
-
-					let _ = Done.send(Ok((-1, String::new(), String::new())));
-
-					return;
-				},
-			}
+			},
 		}
 
-		// The wait future owns the child; dropping it (on cancel, timeout or
-		// task abort) drops the child and `kill_on_drop(true)` terminates it.
+		// The wait future borrows the owned child; cancellation or the deadline
+		// terminates its tree explicitly, and dropping the worker future drops
+		// the child, which kills and reaps the owned tree.
 		let Outcome = {
-			let Wait = Child.wait_with_output();
+			let Finished = {
+				let Wait = Child.Wait();
 
-			tokio::pin!(Wait);
+				tokio::pin!(Wait);
 
-			tokio::select! {
-				biased;
+				tokio::select! {
+					biased;
 
-				_ = &mut CancelRx => {
+					_ = &mut CancelRx => None,
+
+					Settled = tokio::time::timeout_at(Deadline, &mut Wait) => {
+						Some(Settled)
+					},
+				}
+			};
+
+			match Finished {
+				None => {
+					Child.Terminate();
+
 					let _ = Done.send(Ok((-1, String::new(), String::new())));
 
 					WorkerOutcome::Cancelled
 				},
 
-				Finished = tokio::time::timeout_at(Deadline, &mut Wait) => {
-					match Finished {
-						Ok(Ok(Output)) => {
-							let ExitCode = Output.status.code().unwrap_or(-1);
+				Some(Ok(Ok(Settled))) => {
+					let ExitCode = Settled.ExitCode.unwrap_or(-1);
 
-							let Stdout =
-								String::from_utf8_lossy(&Output.stdout).into_owned();
+					let Stdout = Settled.Stdout.Text();
 
-							let Stderr =
-								String::from_utf8_lossy(&Output.stderr).into_owned();
+					let Stderr = Settled.Stderr.Text();
 
-							dev_log!(
-								"git",
+					dev_log!(
+						"git",
 
-								"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
+						"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
 
-								OperationID,
+						OperationID,
 
-								Args.join(" "),
+						Args.join(" "),
 
-								ExitCode,
+						ExitCode,
 
-								Stdout.len(),
+						Stdout.len(),
 
-								Stderr.len()
-							);
+						Stderr.len()
+					);
 
-							let _ = Done.send(Ok((ExitCode, Stdout, Stderr)));
+					let _ = Done.send(Ok((ExitCode, Stdout, Stderr)));
 
-							WorkerOutcome::Exited { ExitCode }
-						},
+					WorkerOutcome::Exited { ExitCode }
+				},
 
-						Ok(Err(Error)) => {
-							let _ = Done.send(Err(format!("git wait failed: {}", Error)));
+				Some(Ok(Err(Error))) => {
+					Child.Terminate();
 
-							WorkerOutcome::WaitFailed
-						},
+					let _ = Done.send(Err(format!("git wait failed: {}", Error)));
 
-						Err(_) => {
-							dev_log!(
-								"git",
+					WorkerOutcome::WaitFailed
+				},
 
-								"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
+				Some(Err(_)) => {
+					Child.Terminate();
 
-								OperationID,
+					dev_log!(
+						"git",
 
-								Args.join(" "),
+						"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
 
-								Timeout.as_secs()
-							);
+						OperationID,
 
-							let _ = Done.send(Err(format!(
-								"git exec timed out after {}s: git {}",
+						Args.join(" "),
 
-								Timeout.as_secs(),
+						Timeout.as_secs()
+					);
 
-								Args.join(" ")
-							)));
+					let _ = Done.send(Err(format!(
+						"git exec timed out after {}s: git {}",
 
-							WorkerOutcome::TimedOut
-						},
-					}
+						Timeout.as_secs(),
+
+						Args.join(" ")
+					)));
+
+					WorkerOutcome::TimedOut
 				},
 			}
 		};

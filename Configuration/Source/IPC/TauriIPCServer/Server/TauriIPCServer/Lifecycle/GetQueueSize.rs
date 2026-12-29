@@ -1,8 +1,7 @@
 impl Struct {
-	/// Returns the number of queued messages: the unbounded `Vec` length by
-	/// default, or at most `MaxQueuedMessages::Const` (1024) under
-	/// `ReactorIPC`, where the bounded `Reactor::Ring` drops the oldest message
-	/// on overflow. Both queues expose `len()`.
+	/// Returns the number of queued messages: at most
+	/// `MaxQueuedMessages::Const` (1024), because the bounded `Reactor::Ring`
+	/// drops the oldest message on overflow.
 	///
 	/// # Errors
 	/// Returns a string error when the message-queue lock is poisoned.

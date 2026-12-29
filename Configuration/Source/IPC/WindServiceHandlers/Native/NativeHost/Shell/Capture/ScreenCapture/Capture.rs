@@ -9,14 +9,15 @@ pub(super) async fn Fn(mut Args:Vec<String>) -> Result<Value, String> {
 
 		Args.push(Target.to_string_lossy().to_string());
 
-		let Status =
-			crate::ProcessManagement::HiddenCommand::Tokio("screencapture")
-				.args(&Args)
-				.status()
-				.await;
+		let Status = Hosted::Process::Run::Await(
+			&Hosted::Process::Specification::New("screencapture")
+				.With_Arguments(Args),
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 
 		match Status {
-			Ok(Status) if Status.success() => {
+			Ok(Status) if Status.Success => {
 				match tokio::fs::read(&Target).await {
 					Ok(Bytes) => {
 						let _ = tokio::fs::remove_file(&Target).await;

@@ -125,11 +125,13 @@ pub fn Fn() -> Result<Value, String> {
 pub(super) fn Linux_Idle_Ms() -> Option<u64> {
 	#[cfg(target_os = "linux")]
 	{
-		if let Ok(Output) =
-			crate::ProcessManagement::HiddenCommand::Std("xprintidle").output()
+		if let Ok(Output) = Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("xprintidle"),
+			&Hosted::Process::Cancellation::New(),
+		)
 		{
-			if Output.status.success() {
-				if let Ok(Idle) = String::from_utf8_lossy(&Output.stdout)
+			if Output.Success {
+				if let Ok(Idle) = Output.Stdout.Text()
 					.trim()
 					.parse::<u64>()
 				{

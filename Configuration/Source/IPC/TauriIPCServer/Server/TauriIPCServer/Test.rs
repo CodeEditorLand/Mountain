@@ -3,10 +3,10 @@
 //!
 //! ## Contract
 //!
-//! - Proves the default `MessageQueue` keeps the original `Vec` stack policy
-//!   (append, pop newest, `insert(0, ..)`, `clear`) and the `ReactorIPC`
-//!   `Reactor::Ring` policy (bounded capacity, drop-oldest on overflow, FIFO
-//!   `pop_front`, `push_front` restore, `clear`).
+//! - Proves the single `MessageQueue` owner used in every build is the
+//!   bounded `Reactor::Ring` policy: capacity `MaxQueuedMessages::Const`
+//!   (1024), drop-oldest on overflow with a counted eviction, FIFO
+//!   `pop_front`, `push_front` restore of a failed message, and `clear`.
 //!
 //! ## Limits
 //!
@@ -14,71 +14,8 @@
 //!   events, so the async `SendMessage`/`ProcessMessageQueue` wrappers are
 //!   exercised only through the queue operations they call.
 
-#[cfg(not(feature = "ReactorIPC"))]
-mod default_queue {
-	use super::super::MessageQueue;
-	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage;
-
-	fn message(channel:&str) -> TauriIPCMessage {
-		TauriIPCMessage {
-			channel:channel.to_string(),
-
-			data:serde_json::Value::Null,
-
-			sender:Some("mountain".to_string()),
-
-			timestamp:0,
-		}
-	}
-
-	/// Feature-off queue keeps the original `Vec` behavior exactly: `push`
-	/// appends, `pop` returns the newest message, `insert(0, ..)` restores it,
-	/// `len` counts and `clear` empties.
-	#[test]
-	fn default_queue_preserves_vec_stack_policy() {
-		let mut queue:MessageQueue = Vec::new();
-
-		assert!(queue.is_empty());
-
-		assert_eq!(queue.len(), 0);
-
-		queue.push(message("first"));
-
-		queue.push(message("second"));
-
-		queue.push(message("third"));
-
-		assert_eq!(queue.len(), 3);
-
-		let popped = queue.pop().expect("newest message");
-
-		assert_eq!(popped.channel, "third");
-
-		queue.insert(0, popped);
-
-		assert_eq!(queue.len(), 3);
-
-		assert_eq!(queue.pop().expect("restored newest").channel, "third");
-
-		assert_eq!(queue.pop().expect("second").channel, "second");
-
-		assert_eq!(queue.pop().expect("first").channel, "first");
-
-		assert!(queue.pop().is_none());
-
-		queue.push(message("cleared"));
-
-		queue.clear();
-
-		assert!(queue.is_empty());
-
-		assert_eq!(queue.len(), 0);
-	}
-}
-
-#[cfg(feature = "ReactorIPC")]
-mod reactor_queue {
-	use super::super::{MaxQueuedMessages, MessageQueue};
+mod queue {
+	use super::{MaxQueuedMessages, MessageQueue};
 	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::Struct as TauriIPCMessage;
 
 	fn message(index:usize) -> TauriIPCMessage {
@@ -93,14 +30,19 @@ mod reactor_queue {
 		}
 	}
 
-	/// Feature-on queue is a bounded FIFO ring of `MaxQueuedMessages::Const`
-	/// slots: pushing beyond capacity evicts the oldest message, and draining
-	/// with `pop_front` yields the survivors oldest-first.
+	/// The queue is a bounded FIFO ring of `MaxQueuedMessages::Const` slots:
+	/// pushing beyond capacity evicts the oldest message and counts it, and
+	/// draining with `pop_front` yields the survivors oldest-first.
 	#[test]
-	fn reactor_queue_is_bounded_fifo_and_drops_oldest() {
+	fn outbound_queue_is_bounded_fifo_and_drops_oldest() {
 		let capacity = MaxQueuedMessages::Const;
 
 		assert_eq!(capacity, 1024);
+
+		assert_eq!(
+			capacity,
+			Common::Generated::TransportPolicy::TAURI_OUTBOUND_QUEUE_CAPACITY
+		);
 
 		let mut queue:MessageQueue = MessageQueue::new(capacity);
 
@@ -140,11 +82,51 @@ mod reactor_queue {
 		assert!(queue.pop_front().is_none());
 	}
 
+	/// Negative control: the queue never grows past its policy capacity.
+	/// Repeated overflow keeps `len == capacity`, counts every eviction, and
+	/// retains exactly the newest messages in FIFO order.
+	#[test]
+	fn outbound_queue_never_grows_past_capacity_and_counts_every_eviction() {
+		let capacity = MaxQueuedMessages::Const;
+
+		let mut queue:MessageQueue = MessageQueue::new(capacity);
+
+		let overflow = 3;
+
+		for index in 0..capacity + overflow {
+			let evicted = queue.push(message(index));
+
+			if index < capacity {
+				assert!(evicted.is_none());
+			} else {
+				assert_eq!(
+					evicted.expect("oldest evicted").channel,
+					format!("channel-{}", index - capacity)
+				);
+			}
+
+			assert!(queue.len() <= capacity);
+		}
+
+		assert_eq!(queue.len(), capacity);
+
+		assert_eq!(queue.dropped(), overflow as u64);
+
+		for index in overflow..capacity + overflow {
+			assert_eq!(
+				queue.pop_front().expect("retained message").channel,
+				format!("channel-{index}")
+			);
+		}
+
+		assert!(queue.is_empty());
+	}
+
 	/// A failed emit restores the just-popped message at the front with
 	/// `push_front`; the pop freed a slot, so nothing is evicted and the next
 	/// drain retries that message first.
 	#[test]
-	fn reactor_queue_push_front_restores_failed_message_without_eviction() {
+	fn outbound_queue_push_front_restores_failed_message_without_eviction() {
 		let capacity = MaxQueuedMessages::Const;
 
 		let mut queue:MessageQueue = MessageQueue::new(capacity);
@@ -176,15 +158,19 @@ mod reactor_queue {
 		);
 	}
 
-	/// `clear` empties the ring for disposal and leaves it reusable.
+	/// `clear` empties the ring for disposal and leaves it reusable; the
+	/// cumulative dropped count is not reset by `clear`.
 	#[test]
-	fn reactor_queue_clear_empties_the_ring() {
-		let mut queue:MessageQueue =
-			MessageQueue::new(MaxQueuedMessages::Const);
+	fn outbound_queue_clear_empties_ring_and_keeps_dropped_count() {
+		let capacity = MaxQueuedMessages::Const;
 
-		queue.push(message(0));
+		let mut queue:MessageQueue = MessageQueue::new(capacity);
 
-		queue.push(message(1));
+		for index in 0..capacity + 1 {
+			queue.push(message(index));
+		}
+
+		assert_eq!(queue.dropped(), 1);
 
 		queue.clear();
 
@@ -192,11 +178,33 @@ mod reactor_queue {
 
 		assert_eq!(queue.len(), 0);
 
+		assert_eq!(queue.dropped(), 1);
+
 		queue.push(message(2));
 
 		assert_eq!(
 			queue.pop_front().expect("queued after clear").channel,
 			"channel-2"
 		);
+	}
+
+	/// Negative control: a zero-capacity ring retains nothing and counts each
+	/// refused value, proving eviction accounting is owned by `Reactor::Ring`
+	/// rather than a silent discard path.
+	#[test]
+	fn outbound_queue_zero_capacity_retains_nothing_and_counts_refusal() {
+		let mut queue:MessageQueue = MessageQueue::new(0);
+
+		let refused = queue.push(message(0)).expect("refused when capacity is zero");
+
+		assert_eq!(refused.channel, "channel-0");
+
+		assert!(queue.is_empty());
+
+		assert_eq!(queue.len(), 0);
+
+		assert_eq!(queue.dropped(), 1);
+
+		assert!(queue.pop_front().is_none());
 	}
 }

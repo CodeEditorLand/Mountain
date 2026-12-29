@@ -33,6 +33,11 @@ const ADDITIVE_ONLY:&[&str] =
 /// Reactor features that gate no runtime path of their own.
 const EXEMPT:&[&str] = &["ReactorBackend", "ReactorBuild"];
 
+/// Reactor features whose runtime owner is unconditional in every build, so
+/// they have no negative fallback gate: `ReactorIPC` now compiles the shared
+/// bounded `Reactor::Ring` outbound queue in default builds too.
+const PROMOTED_UNCONDITIONAL:&[&str] = &["ReactorIPC"];
+
 #[test]
 fn Fn() {
 	let (Declared, _) = Features();
@@ -51,12 +56,24 @@ fn Fn() {
 
 	let mut Additive_Undeclared:Vec<String> = Vec::new();
 
+	let mut Promoted_With_Fallback:Vec<String> = Vec::new();
+
+	let mut Promoted_Undeclared:Vec<String> = Vec::new();
+
 	for Feature in &Reactor {
 		if EXEMPT.contains(&Feature.as_str()) {
 			continue;
 		}
 
 		let Neg = Negative.get(Feature).copied().unwrap_or(0);
+
+		if PROMOTED_UNCONDITIONAL.contains(&Feature.as_str()) {
+			if Neg > 0 {
+				Promoted_With_Fallback.push(Feature.clone());
+			}
+
+			continue;
+		}
 
 		if ADDITIVE_ONLY.contains(&Feature.as_str()) {
 			if Neg > 0 {
@@ -70,6 +87,12 @@ fn Fn() {
 	for Name in ADDITIVE_ONLY {
 		if !Reactor.contains(*Name) {
 			Additive_Undeclared.push((*Name).to_string());
+		}
+	}
+
+	for Name in PROMOTED_UNCONDITIONAL {
+		if !Reactor.contains(*Name) {
+			Promoted_Undeclared.push((*Name).to_string());
 		}
 	}
 
@@ -94,6 +117,20 @@ fn Fn() {
 		"ADDITIVE_ONLY entries that are no longer declared Reactor* features \
 		 (remove them from ADDITIVE_ONLY): {:?}",
 		Additive_Undeclared
+	);
+
+	assert!(
+		Promoted_With_Fallback.is_empty(),
+		"PROMOTED_UNCONDITIONAL entries that still compile a non-Reactor \
+		 fallback (remove them from PROMOTED_UNCONDITIONAL): {:?}",
+		Promoted_With_Fallback
+	);
+
+	assert!(
+		Promoted_Undeclared.is_empty(),
+		"PROMOTED_UNCONDITIONAL entries that are no longer declared Reactor* \
+		 features: {:?}",
+		Promoted_Undeclared
 	);
 }
 

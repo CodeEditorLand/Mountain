@@ -5,12 +5,15 @@ pub(super) fn Fn() -> bool {
 	// runs once then cached via OnceLock
 	#[cfg(target_os = "macos")]
 	{
-		crate::ProcessManagement::HiddenCommand::Std("defaults")
-			.args(["read", "-g", "AppleInterfaceStyle"])
-			.output()
+		Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("defaults")
+				.With_Arguments(["read", "-g", "AppleInterfaceStyle"]),
+			&Hosted::Process::Cancellation::New(),
+		)
 			.ok()
 			.map(|O| {
-				String::from_utf8_lossy(&O.stdout)
+				O.Stdout
+					.Text()
 					.trim()
 					.to_lowercase()
 					.contains("dark")
@@ -20,18 +23,19 @@ pub(super) fn Fn() -> bool {
 
 	#[cfg(target_os = "windows")]
 	{
-		crate::ProcessManagement::HiddenCommand::Std("reg")
-			.args([
+		Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("reg").With_Arguments([
 				"query",
 				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
 				 Personalize",
 				"/v",
 				"AppsUseLightTheme",
-			])
-			.output()
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
 			.ok()
 			.map(|O| {
-				let Output = String::from_utf8_lossy(&O.stdout);
+				let Output = O.Stdout.Text();
 
 				Output.contains("0x0") || Output.contains("REG_DWORD    0")
 			})
@@ -40,22 +44,33 @@ pub(super) fn Fn() -> bool {
 
 	#[cfg(target_os = "linux")]
 	{
-		if crate::ProcessManagement::HiddenCommand::Std("gsettings")
-			.args(["get", "org.gnome.desktop.interface", "color-scheme"])
-			.output()
+		if Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("gsettings").With_Arguments([
+				"get",
+				"org.gnome.desktop.interface",
+				"color-scheme",
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
 			.ok()
-			.map(|O| String::from_utf8_lossy(&O.stdout).contains("dark"))
+			.map(|O| O.Stdout.Text().contains("dark"))
 			.unwrap_or(false)
 		{
 			return true;
 		}
 
-		if crate::ProcessManagement::HiddenCommand::Std("gsettings")
-			.args(["get", "org.gnome.desktop.interface", "gtk-theme"])
-			.output()
+		if Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("gsettings").With_Arguments([
+				"get",
+				"org.gnome.desktop.interface",
+				"gtk-theme",
+			]),
+			&Hosted::Process::Cancellation::New(),
+		)
 			.ok()
 			.map(|O| {
-				String::from_utf8_lossy(&O.stdout)
+				O.Stdout
+					.Text()
 					.to_lowercase()
 					.contains("dark")
 			})
@@ -72,12 +87,15 @@ pub(super) fn Fn() -> bool {
 			return true;
 		}
 
-		crate::ProcessManagement::HiddenCommand::Std("xfconf-query")
-			.args(["-c", "xsettings", "-p", "/Net/ThemeName"])
-			.output()
+		Hosted::Process::Run::Block(
+			&Hosted::Process::Specification::New("xfconf-query")
+				.With_Arguments(["-c", "xsettings", "-p", "/Net/ThemeName"]),
+			&Hosted::Process::Cancellation::New(),
+		)
 			.ok()
 			.map(|O| {
-				String::from_utf8_lossy(&O.stdout)
+				O.Stdout
+					.Text()
 					.to_lowercase()
 					.contains("dark")
 			})

@@ -55,21 +55,26 @@ pub(super) fn Remove_From_User_Path(Directory:&Path) -> Result<(), String> {
 }
 
 fn Run_PowerShell(Script:&str, Directory:&Path) -> Result<(), String> {
-	let Output = crate::ProcessManagement::HiddenCommand::Std("powershell")
-		.args(["-NoProfile", "-NonInteractive", "-Command", Script])
-		.env("LAND_BIN", Directory.as_os_str())
-		.output()
-		.map_err(|Error| {
-			format!("installShellCommand: powershell failed: {Error}")
-		})?;
+	let Output = Hosted::Process::Run::Block(
+		&Hosted::Process::Specification::New("powershell")
+			.With_Arguments(["-NoProfile", "-NonInteractive", "-Command", Script])
+			.With_Environment([(
+				"LAND_BIN",
+				Directory.to_string_lossy().to_string(),
+			)]),
+		&Hosted::Process::Cancellation::New(),
+	)
+	.map_err(|Error| {
+		format!("installShellCommand: powershell failed: {Error}")
+	})?;
 
-	if Output.status.success() {
+	if Output.Success {
 		Ok(())
 	} else {
 		Err(format!(
-			"installShellCommand: powershell exited {}: {}",
-			Output.status,
-			String::from_utf8_lossy(&Output.stderr).trim()
+			"installShellCommand: powershell exited {:?}: {}",
+			Output.ExitCode,
+			Output.Stderr.Text().trim()
 		))
 	}
 }
