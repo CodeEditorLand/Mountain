@@ -4,10 +4,10 @@
 //!
 //! - `Build()` derives one `ProtocolDescriptor` per `ExtHost*` reverse proxy
 //!   from three fact tables: the generated Rest `Proxies` table (proxy target
-//!   to Water shape), the generated transport manifest `Reverse/*` entries
+//!   to protocol shape), the generated transport manifest `Reverse/*` entries
 //!   (actual reverse wires, request/notification kind) and the Water
 //!   `RPC::METHODS` rows for the protocol shape.
-//! - When several proxy targets share one Water shape the manifest target is
+//! - When several proxy targets share one protocol shape the manifest target is
 //!   chosen (it owns the actual reverse routes); otherwise the first sorted
 //!   `Proxies` target is chosen.
 //! - `Match_Protocol(name, protocols)` maps a `register*Provider` API member to
@@ -48,7 +48,7 @@ use super::{
 	ProtocolDescriptor::{ProtocolDescriptor, ProtocolMethod},
 };
 
-/// Generated Rest `Proxies` table rows: `(proxy target, Water shape, source,
+/// Generated Rest `Proxies` table rows: `(proxy target, protocol shape, source,
 /// side)`.
 mod Proxies {
 	/// Minimal local expansion of the generated table's `Table!` invocation:
@@ -126,7 +126,7 @@ pub(crate) fn Serves_Provider_Request(protocol:&ProtocolDescriptor) -> bool {
 	})
 }
 
-/// Normalize a Water shape interface name: keep it when it already ends with
+/// Normalize a protocol shape interface name: keep it when it already ends with
 /// `Shape`, otherwise append `Shape` (manifest interfaces sometimes omit it).
 fn Shape_Name(target:&str, interface:&str) -> String {
 	let base = if interface.is_empty() { target } else { interface };
@@ -188,7 +188,7 @@ fn Word_Matches(left:&str, right:&str) -> bool {
 }
 
 /// Build every `ExtHost*` protocol descriptor from the Rest `Proxies` table,
-/// the transport manifest reverse routes and the Water RPC method table.
+/// the transport manifest reverse routes and the Generated RPC method table.
 pub(crate) fn Build() -> Vec<ProtocolDescriptor> {
 	let mut manifest_targets_by_shape:BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();

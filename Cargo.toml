@@ -75,7 +75,7 @@ default = [
 	"ExtensionHostCocoon",
 	"AirIntegration",
 	"terminals",
-	# Product build compiles the Water ProductTile generated tree and the
+	# Product build compiles the surface ProductTile generated tree and the
 	# authored Override overlay: the generated `Contract`/`Surfaces`/`RPC`
 	# tables are the product contract (`Tile::Dispatch` -> `ProviderLookup::
 	# Handle`). `--no-default-features` builds omit them and fall back to the
@@ -299,7 +299,7 @@ Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true }
 # Mountain's derived module trees (`Grammar::ModuleTree!`) expand at compile
-# time from the Source files and the Water surface table.
+# time from the Source files and the surface table.
 Grammar = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }

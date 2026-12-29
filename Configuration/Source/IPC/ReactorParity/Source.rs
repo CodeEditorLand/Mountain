@@ -4,7 +4,7 @@
 //!
 //! - Each flag names one compiled fact table that contributed a surface to the
 //!   parity catalog: `EffectClaim` (Rest effect claims), `RPCMethod`,
-//!   `RPCDispatch`, `RPCHandler`, `RPCGap` (Water `Generated::RPC`) and
+//!   `RPCDispatch`, `RPCHandler`, `RPCGap` (generated `Generated::RPC`) and
 //!   `Descriptor` (`ReactorCommands` command descriptors).
 //! - `union` combines provenance when several tables name the same surface;
 //!   `contains` tests whether one table contributed.
@@ -27,16 +27,16 @@ impl Source {
 	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
 	pub const EffectClaim:Self = Self(1 << 0);
 
-	/// Water generated RPC method row (`Generated::RPC::METHODS`).
+	/// Maintain-generated RPC method row (`Generated::RPC::METHODS`).
 	pub const RPCMethod:Self = Self(1 << 1);
 
-	/// Water generated dispatch row (`Generated::RPC::DISPATCH`).
+	/// Maintain-generated dispatch row (`Generated::RPC::DISPATCH`).
 	pub const RPCDispatch:Self = Self(1 << 2);
 
-	/// Water generated handler row (`Generated::RPC::HANDLERS`).
+	/// Maintain-generated handler row (`Generated::RPC::HANDLERS`).
 	pub const RPCHandler:Self = Self(1 << 3);
 
-	/// Water generated gap row (`Generated::RPC::GAPS`).
+	/// Maintain-generated gap row (`Generated::RPC::GAPS`).
 	pub const RPCGap:Self = Self(1 << 4);
 
 	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).

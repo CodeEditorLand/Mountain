@@ -238,7 +238,7 @@ mod Active {
 					);
 
 					// Full fact-derived coverage requires both generated
-					// Water tables and the embedded Rest schema facts.
+					// surface tables and the embedded Rest schema facts.
 					#[cfg(all(
 						feature = "Surface_Generated",
 						feature = "ReactorSchema"
@@ -812,7 +812,7 @@ mod Active {
 
 								assert!(
 									API.water_surface.is_some(),
-									"{} must have a Water surface",
+									"{} must have a surface",
 									API.key
 								);
 

@@ -64,7 +64,7 @@
 //!   GlobPattern wire extraction, the language-id extension map, the contextkey
 //!   when-clause and the text position-offset helpers are declared here; other
 //!   VS Code module/symbol surfaces are not re-homed yet.
-//! - No Water table carries `VSCode/*` rows, so the Source file set is the
+//! - No surface table carries `VSCode/*` rows, so the Source file set is the
 //!   data: a surface with no file is not declared, and `Missing` is empty.
 
 // The VS Code module/symbol module tree, derived at compile time from the

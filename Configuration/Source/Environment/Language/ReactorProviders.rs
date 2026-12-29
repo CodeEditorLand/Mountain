@@ -5,14 +5,14 @@
 //! - `Providers::Catalog` derives one `Descriptor` per provider kind from the
 //!   Track registration table (`Registration::Const`), the generated Rest
 //!   ownership rows (`MainThreadOwnership::Rows` for the camelCase `$register*`
-//!   wires), the generated Water provider maps (`ILanguageFeaturesService`,
+//!   wires), the generated generated provider maps (`ILanguageFeaturesService`,
 //!   `Provide_Method`, `RPC::METHODS`), the manifest-declared relay-only
 //!   invocations (`Relay_Providers`, for example `FileDecoration`'s
 //!   `$provideFileDecoration` on `ExtHostDecorations`) and the Rest
 //!   registration facts (`vscode-api.json` / `vscode-dts.json` rows whose
 //!   member is `register*Provider`). It also derives non-`ProviderType`
 //!   protocol descriptors from the generated Rest `Proxies` table, the
-//!   transport manifest reverse routes and Water `RPC::METHODS`.
+//!   transport manifest reverse routes and generated `RPC::METHODS`.
 //!   `Providers::Summary` reports the counts and every derivable structural
 //!   gap; no provider list is hand-maintained.
 //! - `Proactor::Runtime` runs provider invocations through
@@ -69,7 +69,7 @@
 //!   future, which triggers the existing `CancelOnDrop` forward cancellation; a
 //!   future that never yields cannot be preempted.
 
-/// Provider descriptor catalog derived from Rest/Water facts and existing
+/// Provider descriptor catalog derived from Rest/generated facts and existing
 /// provider registration tables.
 pub mod Providers;
 

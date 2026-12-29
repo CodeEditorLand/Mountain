@@ -27,7 +27,7 @@
 //! - `FromFile` tries Source, then Generated, then Override; callers needing
 //!   Override-first lookup precedence must not rely on it.
 //!
-//! Because: Water, the build script and ProviderLookup must spell the same
+//! Because: the build script and ProviderLookup must spell the same
 //! paths and tile id; Mountain delegates to the single Common owner and keeps
 //! these aliases for its existing callers.
 //!

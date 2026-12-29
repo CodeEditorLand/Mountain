@@ -21,7 +21,7 @@
 //! - Source Of Truth: `Common::Domain::Route::{Presets, Profiles,
 //!   Overlays}::Const` are the one authored tables; Mountain keeps no parallel
 //!   literal copy. The profile and overlay lookups read those Common tables
-//!   directly; the Water-generated `Route.rs` mirror is retired.
+//!   directly; the Maintain-generated `Route.rs` mirror is retired.
 //! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::Struct, String>` /
 //!   `Resolution::From_Env::Fn()`: start from `LandRoute` (preset) or
 //!   `LandProfile` (profile mapping), default `Sidecar`, then apply

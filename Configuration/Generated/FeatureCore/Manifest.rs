@@ -209,7 +209,7 @@ pub const FEATURES:&[FeatureDef] = &[
 		Availability:"UpstreamShim",
 		Profiles:&[],
 		Flavors:&[],
-		Summary:"Water ProductTile generated tree (default member)",
+		Summary:"Surface generated tree (default member)",
 	},
 	FeatureDef {
 		ID:"Surface_Override",
@@ -222,7 +222,7 @@ pub const FEATURES:&[FeatureDef] = &[
 		Availability:"UpstreamShim",
 		Profiles:&[],
 		Flavors:&[],
-		Summary:"Water authored override tree (default member)",
+		Summary:"Surface authored override tree (default member)",
 	},
 	FeatureDef {
 		ID:"Debug",
@@ -3493,4 +3493,3 @@ pub mod Runtime {
 		pub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool { super::Profile::Has_Feature(Profile, ID) }
 	}
 }
-

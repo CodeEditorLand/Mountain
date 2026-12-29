@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `ProtocolDescriptor` describes one `ExtHost*` reverse protocol whose proxy
-//!   target and Water shape come from the generated Rest `Proxies` table and
+//!   target and protocol shape come from the generated Rest `Proxies` table and
 //!   the generated transport manifest reverse routes.
 //! - `methods` is the sorted union of the manifest reverse methods for the
-//!   chosen proxy target and the Water `RPC::METHODS` rows for its shape.
+//!   chosen proxy target and the generated `RPC::METHODS` rows for its shape.
 //! - `provider_callbacks` lists the methods that are provider-style callbacks:
 //!   `$provide*`, `$invoke*`, `$compute*`, `$register*` or `$resolve*`.
 //! - Protocol descriptors are NOT `ProviderType::Enum` kinds; they never enter
@@ -15,7 +15,7 @@
 //! ## Limits
 //!
 //! - Without `Surface_Generated` only manifest reverse methods are available;
-//!   shapes known only to Water have an empty method list.
+//!   shapes known only to the generated tables have an empty method list.
 //! - A protocol method is declared wire metadata, not behavioural proof.
 
 /// One reverse-RPC method of a non-`ProviderType` ExtHost protocol.
@@ -40,7 +40,7 @@ pub struct ProtocolDescriptor {
 	/// Proxy target key, for example `ExtHostAuthentication`.
 	pub key:String,
 
-	/// Water shape interface, for example `ExtHostAuthenticationShape`.
+	/// protocol shape interface, for example `ExtHostAuthenticationShape`.
 	pub shape:String,
 
 	/// Reverse methods sorted by `name`.

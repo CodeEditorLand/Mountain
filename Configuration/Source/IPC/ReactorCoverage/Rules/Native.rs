@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorCoverage::Rules::Native: native, known-wire and Water gap rules
+//! # LibraryMountain::IPC::ReactorCoverage::Rules::Native: native, known-wire and protocol gap rules
 //!
 //! ## Contract
 //!
@@ -6,12 +6,12 @@
 //!   `ReactorCommands::Descriptor::All::Fn()` descriptor wire, requiring
 //!   `"native:reactor-commands"` and declaring the chain `Delegate` ->
 //!   `Unavailable` for a missing native implementation.
-//! - `Fn()` MUST add predicate rules derived from Water:
-//!   - `Water::MountainDispatch::Fn` -> `Native` requiring `"native:water-rpc"`
+//! - `Fn()` MUST add predicate rules derived from the generated RPC tables:
+//!   - `Protocol::MountainDispatch::Fn` -> `Native` requiring `"native:generated-rpc"`
 //!     with the chain `Unavailable`;
-//!   - `Water::MountainMethod::Fn` and not dispatch -> `Unavailable` with the
-//!     reason `"Water RPC: MainThread method row has no dispatch row"`;
-//!   - `Water::Gap::Fn` -> `Unavailable` with the reason `"Water RPC: gap shape
+//!   - `Protocol::MountainMethod::Fn` and not dispatch -> `Unavailable` with the
+//!     reason `"Generated RPC: MainThread method row has no dispatch row"`;
+//!   - `Protocol::Gap::Fn` -> `Unavailable` with the reason `"Generated RPC: gap shape
 //!     has no dispatch rows"`.
 //! - `Fn()` MUST add a predicate rule from
 //!   `Common::IPC::Channel::Route::Predicate`: a method starting with
@@ -27,16 +27,16 @@
 //!
 //! - `"native:dispatch"` and `"native:predicate"` are intentionally absent from
 //!   `Plan::Available::Fn()`: an unmatched wire cannot claim a native arm that
-//!   already ran. `"native:reactor-commands"` and `"native:water-rpc"` are
+//!   already ran. `"native:reactor-commands"` and `"native:generated-rpc"` are
 //!   listed only when their generated tables are compiled.
 //! - These rules only classify; `Dispatch::Fallback` returns `None` for
 //!   `Native` so the existing dispatcher logic continues.
 
 use Reactor::Coverage::{Decision, Flags, Rule};
 
-use crate::IPC::ReactorCoverage::Water;
+use crate::IPC::ReactorCoverage::Protocol;
 
-/// Build the native, known-wire and Water gap rules.
+/// Build the native, known-wire and protocol gap rules.
 pub fn Fn() -> Vec<Rule> {
 	let mut rules = Vec::new();
 
@@ -58,27 +58,27 @@ pub fn Fn() -> Vec<Rule> {
 
 	rules.push(
 		Rule::predicate(
-			|method, _flags| Water::MountainDispatch::Fn(method),
+			|method, _flags| Protocol::MountainDispatch::Fn(method),
 			Decision::Native,
-			"Water RPC: MainThread dispatch row",
+			"Generated RPC: MainThread dispatch row",
 		)
-		.requires("native:water-rpc")
+		.requires("native:generated-rpc")
 		.or(Decision::Unavailable),
 	);
 
 	rules.push(Rule::predicate(
 		|method, _flags| {
-			Water::MountainMethod::Fn(method)
-				&& !Water::MountainDispatch::Fn(method)
+			Protocol::MountainMethod::Fn(method)
+				&& !Protocol::MountainDispatch::Fn(method)
 		},
 		Decision::Unavailable,
-		"Water RPC: MainThread method row has no dispatch row",
+		"Generated RPC: MainThread method row has no dispatch row",
 	));
 
 	rules.push(Rule::predicate(
-		|method, _flags| Water::Gap::Fn(method).is_some(),
+		|method, _flags| Protocol::Gap::Fn(method).is_some(),
 		Decision::Unavailable,
-		"Water RPC: gap shape has no dispatch rows",
+		"Generated RPC: gap shape has no dispatch rows",
 	));
 
 	rules.push(

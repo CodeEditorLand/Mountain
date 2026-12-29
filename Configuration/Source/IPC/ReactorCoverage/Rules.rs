@@ -14,9 +14,9 @@
 //! - `Delegate::Fn()` MUST derive ext-host namespace rules from `Swallow` rows
 //!   owned by `Cocoon` and from `Tier` rows whose capability is in
 //!   `Shape::ExtHost::TIER_CAPABILITIES`, then predicate rules for
-//!   ext-host-owned EffectClaims domains and Water `ExtHost` method rows.
+//!   ext-host-owned EffectClaims domains and generated RPC `ExtHost` method rows.
 //! - `Native::Fn()` MUST derive exact native rules from compiled
-//!   `ReactorCommands` descriptors, predicate rules from Water dispatch/gap
+//!   `ReactorCommands` descriptors, predicate rules from generated RPC dispatch/gap
 //!   rows and the Common `Predicate` table, and a known-wire rule from the
 //!   Common channel registry; a missing native implementation falls through the
 //!   declared chain and finally to `Unavailable`.

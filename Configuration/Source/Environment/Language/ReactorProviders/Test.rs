@@ -440,7 +440,7 @@ fn catalog_derives_file_decoration_relay_kind() {
 
 /// A registration API whose snake-case wire ends in lowercase `_provider`
 /// maps to its kind after case-insensitive suffix normalization, and kinds
-/// omitted by `ILanguageFeaturesService` fall back to exact Water surface
+/// omitted by `ILanguageFeaturesService` fall back to exact surface
 /// rows.
 #[test]
 fn catalog_maps_range_formatting_and_water_feature_fallback() {
@@ -634,7 +634,7 @@ fn catalog_maps_non_provider_apis_to_protocols() {
 	assert_eq!(catalog.protocols().len(), catalog.summary().protocols);
 }
 
-/// Protocol descriptors carry the exact manifest/Water methods the hooks
+/// Protocol descriptors carry the exact manifest/generated methods the hooks
 /// validate against.
 #[test]
 fn catalog_derives_protocol_methods_from_manifest_and_water() {

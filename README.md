@@ -423,8 +423,8 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
 
     The `ProviderLookup` suite verifies the generated table against the map and
     dictionary, including native handlers and overrides, and writes
-    `Element/Water/Target/receipts/Mountain.json` when run. The generated
-    `Surfaces.rs` has 402 rows (28 `Native` / 374 `Passthrough`, all
+    `Element/Water/Target/receipts/Mountain.json` when run (receipt readers are tracked for removal by task-216/task-224). The generated
+    `Surfaces.rs` has 403 rows (28 `Native` / 375 `Passthrough`, all
     `State: ProductTile`, 0 candidate rows); the authored override table has 195
     rows (108 `Discard` / 46 `Native` / 41 `Relay`) and wins over the generated
     rows. All 195 generated `VSCodeAPI` `Passthrough` rows are covered by the
@@ -438,7 +438,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
     `Common::Surface::Path` is the single owner of the mapping between a surface
     id and the three files that can carry it (`Configuration/Source/` manual,
     `Configuration/Override/Surface/` authored, `Configuration/Generated/Surface/`
-    [Water][Water] 💧); [Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs`
+    Maintain Codegen Surface); [Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs`
     delegates to it while keeping its public constants and extractors.
     `Configuration/Source/Surface.rs` is the forward pass over
     `Configuration/Generated/Rest/<Name>.rs`. Each file is a store (an
@@ -507,7 +507,7 @@ the derived tables the build script writes into `Configuration/Generated/Rest/`.
 | **Centralized State**           | Maintain a single, thread-safe `ApplicationState` struct managed by `Tauri` for data consistency across the entire application.                                                                                    | `Configuration/Source/ApplicationState/*`                                                                                              |
 | **Secure & Performant IPC**     | Use `gRPC` for all communication with the [`Cocoon`][Cocoon] 🦋 sidecar, ensuring a well-defined and high-performance API boundary.                                                                                | `Configuration/Source/Vine/*`, `Configuration/Source/RPC/*`, `Configuration/Source/Transport/*`                                        |
 | **UI-Backend Decoupling**       | Interact with [`Wind`][Wind] 🍃 exclusively through asynchronous `Tauri` commands and events, keeping the backend UI-agnostic.                                                                                     | `Configuration/Source/Binary/*`, `Configuration/Source/IPC/*`                                                                          |
-| **Source Over Generated**       | A surface resolves manual → override → generated: `Configuration/Source/<Surface>.rs` wins over `Configuration/Override/Surface/<Surface>.rs`, which wins over [Water][Water] 💧's `Configuration/Generated/Surface/`. | `Configuration/Source/Path.rs`, `Configuration/Source/Surface.rs`, `Configuration/Generated/Surface/*`, `Configuration/Override/Surface/*` |
+| **Source Over Generated**       | A surface resolves manual → override → generated: `Configuration/Source/<Surface>.rs` wins over `Configuration/Override/Surface/<Surface>.rs`, which wins over Maintain Codegen Surface's `Configuration/Generated/Surface/`. | `Configuration/Source/Path.rs`, `Configuration/Source/Surface.rs`, `Configuration/Generated/Surface/*`, `Configuration/Override/Surface/*` |
 | **Product-Plane Boundary**      | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                                                                           | `Configuration/Source/Boundary/*`                                                                                                      |
 | **Build Is the Authority**      | One build script runs one ordered pipeline; every generated table lands in `Configuration/Generated/Rest/` beside the code that walks it, and every input is declared with `rerun-if-changed`.                     | `Configuration/Build.rs`, `Element/Maintain/Configuration/Source/Build/Transaction/Mountain/*`                                         |
 
@@ -612,7 +612,7 @@ graph LR
 | Path                          | `Configuration/Source/Path.rs`                                     | Delegates the surface id → `Source` / `Override` / `Generated` mapping to `Common::Surface::Path`, keeping [Mountain][Mountain] ⛰️'s public API.                                                                                                                                                                                                                                                                                                                                                      |
 | Surface                       | `Configuration/Source/Surface.rs`                                  | Derived-table store and walker over `Configuration/Generated/Rest/<Name>.rs`.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Tile                          | `Configuration/Source/Tile.rs`                                     | Manual tile registry (`Registry::Tiles::Const`, `Registry::Known::Fn`, `Handle`, `Evidence_Of`, `Evidence_Errors`, `Path_Errors`) over the manual tiles in `VSCodeAPI/` and `ExtHostRPC/`; `RPC::Family` serves every `ExtHostRPC/...` surface.                                                                                                                                                                                                                                                       |
-| TileSet                       | `Configuration/Source/TileSet.rs`                                  | Generic [Water][Water] 💧 layer rows (`TileSet`, `Manual`, `RPC`, `Override`, `Generated`, `Contains`, `Find`, `Each`, `Layer`, `First`); preserves manual → RPC family → Override → Generated precedence.                                                                                                                                                                                                                                                                                            |
+| TileSet                       | `Configuration/Source/TileSet.rs`                                  | Generic surface layer rows (`TileSet`, `Manual`, `RPC`, `Override`, `Generated`, `Contains`, `Find`, `Each`, `Layer`, `First`); preserves manual → RPC family → Override → Generated precedence.                                                                                                                                                                                                                                                                                            |
 | FactTable                     | `Configuration/Source/FactTable.rs`                                | Generic Rest-fact row sets (`FactTable` markers for `AgentDirectories`, `Constants`, `TauriConfig`, `Lifecycle`, `EffectClaims`, `Freezes`, `Commands`, `Environment`, `Terminals`; `Rows`, `Walk`, `Find`, `Contains`, `Count`).                                                                                                                                                                                                                                                                     |
 | Relay                         | `Configuration/Source/Relay.rs`                                    | Generic `Passthrough` relay tile: forwards a generated `Passthrough` row to [Cocoon][Cocoon] 🦋 over [Vine][Vine] 🌿, applied after Override and Generated `Native` replay.                                                                                                                                                                                                                                                                                                                           |
 | Boundary                      | `Configuration/Source/Boundary.rs`                                 | Product-plane boundary gate: forbidden research keys/deps/files/ledgers, silent nulls, candidate rows and unpromoted generated rows (`RouteState.json` `ProductTile`).                                                                                                                                                                                                                                                                                                                                |
@@ -776,7 +776,7 @@ crate and a key component in the [`Land`][Land] 🏞️ monorepo. It depends o
 | [**Cocoon**][Cocoon] 🦋                 | `gRPC` via [`Vine`][Vine] 🌿 on loopback (`127.0.0.1:50051` / `127.0.0.1:50052`) | Node.js sidecar hosting the vanilla VS Code extension host                                                         |
 | [**Air**][Air] 🪁                       | `AirClient` gRPC (`AirIntegration`), `[::1]:50053`                               | Background daemon for file indexing, search, updates                                                               |
 | [**Grove**][Grove] 🌳                   | `grove:*` IPC commands                                                           | Rust/WASM extension host selected by `ExtensionHost=GroveWASM`; service registry under `ExtensionManagement/Grove` |
-| [**Water**][Water] 💧                   | Generated tree + authored overlay                                                | `Configuration/Generated/Surface/` tile tree and `Configuration/Override/Surface/` overlay                             |
+| [**Maintain**][Maintain] 💪🏻              | Generated tree + authored overlay                                                | `Configuration/Generated/Surface/` tile tree and `Configuration/Override/Surface/` overlay                             |
 | [**Mist**][Mist] 🌫️                     | Private `*.editor.land` DNS + WebSocket transport                                | Private DNS and optional [`Sky`][Sky] 🌌↔extension-host WebSocket (`TierWebSocket=Mist`, default `Disabled`)       |
 
 ### Integration 🔗
@@ -942,7 +942,7 @@ Dimensions: `Shell` (`Tauri`, `Browser`, `Node`, `Electron`), `Workbench`
 
 `Profile_Route` and `Overlay_Route` read the authored Common
 `Domain::Route::Profiles` and `Domain::Route::Overlays` tables directly; the
-Water-generated `Route.rs` mirror is retired. `Presets` (23) is the authored
+Maintain-generated `Route.rs` mirror is retired. `Presets` (23) is the authored
 Common table too.
 
 | Env key                                                                           | Meaning                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -1071,7 +1071,7 @@ Route branches in the boot path:
 | [**Echo**][Echo] 📣     | Integrates with the work-stealing scheduler for task execution                                                                                     |
 | [**Vine**][Vine] 🌿     | Uses the `Vine.proto` gRPC protocol for IPC                                                                                                        |
 | [**Mist**][Mist] 🌫️     | Connects to the private `*.editor.land` DNS and WebSocket transport                                                                                |
-| [**Water**][Water] 💧   | Feature gate names (`Surface_Generated` / `Surface_Override`) for the Maintain-generated surface tree and override table                                 |
+| [**Maintain**][Maintain] 💪🏻   | Feature gate names (`Surface_Generated` / `Surface_Override`) for the Maintain-generated surface tree and override table                                 |
 | [**Grove**][Grove] 🌳   | Rust/WASM extension host selected by `ExtensionHost=GroveWASM`; `grove:*` service registry commands                                                |
 | **Tauri v2**            | Built against `Tauri` v2 (`tauri.conf.json`, `capabilities/`, `permissions/default.toml`)                                                          |
 
@@ -1097,7 +1097,7 @@ Route branches in the boot path:
   Complete documentation index
 - [Why `Rust`](https://Editor.Land/Doc/why-rust)
 - [Why `Tauri`](https://Editor.Land/Doc/why-tauri)
-- [`Water`][Water] 💧 - generated tree and FeatureSurface
+- [`Maintain`][Maintain] 💪🏻 - Maintain Codegen Protocol/Surface/LanguageFeatureSurface generated trees
 - [`Cocoon`][Cocoon] 🦋 - Extension host sidecar
 - [`Grove`][Grove] 🌳 - Rust/WASM extension host for native extensions
 - [`Vine`][Vine] 🌿 - gRPC protocol

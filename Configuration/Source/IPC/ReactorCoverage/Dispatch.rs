@@ -23,7 +23,7 @@
 //!   normalized wire and alias target.
 //! - `Unavailable::Fn` MUST record the method in `Gap::Ring::Fn()` with the
 //!   classification's final route and reason, and return an error naming the
-//!   method, route, requested route, reason, confidence, channel, claim, Water
+//!   method, route, requested route, reason, confidence, channel, claim, protocol
 //!   gap, priority lane and cumulative gap total.
 //!
 //! ## Limits

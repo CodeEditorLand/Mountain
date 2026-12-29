@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorCoverage::Water::Match: resolve Water RPC rows
+//! # LibraryMountain::IPC::ReactorCoverage::Protocol::Match: resolve Generated RPC rows
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorSchema::RPC: descriptors from Water RPC tables
+//! # LibraryMountain::IPC::ReactorSchema::RPC: descriptors from Generated RPC tables
 //!
 //! ## Contract
 //!
@@ -8,13 +8,13 @@
 //!   otherwise `Unknown`), namespace = `Shape`, no signature and the
 //!   conservative unknown contract.
 //! - `METHODS` rows carry name = `Method`, provider = row `Side`, source
-//!   `Water::RPC::METHODS`.
+//!   `Generated::RPC::METHODS`.
 //! - `DISPATCH` rows carry name = `Method`, provider `MainThread`, source
-//!   `Water::RPC::DISPATCH`; their plane comes from the `MainThread*` shape.
+//!   `Generated::RPC::DISPATCH`; their plane comes from the `MainThread*` shape.
 //! - `HANDLERS` rows carry name = `Shape`, provider = row `Provider`, source
-//!   `Water::RPC::HANDLERS`.
+//!   `Generated::RPC::HANDLERS`.
 //! - `GAPS` rows carry name = `Shape`, empty provider, source
-//!   `Water::RPC::GAPS`; their plane comes from the shape prefix.
+//!   `Generated::RPC::GAPS`; their plane comes from the shape prefix.
 //! - IDs already registered by an earlier table or source keep that descriptor
 //!   unchanged.
 //! - Every row records its table provenance (`Sources::RPCMethod`,
@@ -70,7 +70,7 @@ pub fn Collect(
 				capability:None,
 				fallback:None,
 				provider:Method.Side.to_string(),
-				source:"Water::RPC::METHODS".to_string(),
+				source:"Generated::RPC::METHODS".to_string(),
 			},
 		);
 	}
@@ -98,7 +98,7 @@ pub fn Collect(
 				capability:None,
 				fallback:None,
 				provider:"MainThread".to_string(),
-				source:"Water::RPC::DISPATCH".to_string(),
+				source:"Generated::RPC::DISPATCH".to_string(),
 			},
 		);
 	}
@@ -126,7 +126,7 @@ pub fn Collect(
 				capability:None,
 				fallback:None,
 				provider:Handler.Provider.to_string(),
-				source:"Water::RPC::HANDLERS".to_string(),
+				source:"Generated::RPC::HANDLERS".to_string(),
 			},
 		);
 	}
@@ -154,7 +154,7 @@ pub fn Collect(
 				capability:None,
 				fallback:None,
 				provider:String::new(),
-				source:"Water::RPC::GAPS".to_string(),
+				source:"Generated::RPC::GAPS".to_string(),
 			},
 		);
 	}

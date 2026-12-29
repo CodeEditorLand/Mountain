@@ -4,7 +4,7 @@
 //!
 //! - `Available::Fn()` MUST list the implementation ids available at compile
 //!   time: `"alias"` and `"delegate"` always; `"native:reactor-commands"` only
-//!   with `ReactorCommands`; `"native:water-rpc"` only with `Surface_Generated`.
+//!   with `ReactorCommands`; `"native:generated-rpc"` only with `Surface_Generated`.
 //!   `"native"`, `"generic"`, `"native:dispatch"` and `"native:predicate"` are
 //!   intentionally absent.
 //! - `Build::Fn()` MUST build a `Reactor::Coverage::CoveragePlan` from

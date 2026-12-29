@@ -49,10 +49,10 @@ fn Fn() {
 	assert!(!available.contains(&"native:reactor-commands"));
 
 	#[cfg(feature = "Surface_Generated")]
-	assert!(available.contains(&"native:water-rpc"));
+	assert!(available.contains(&"native:generated-rpc"));
 
 	#[cfg(not(feature = "Surface_Generated"))]
-	assert!(!available.contains(&"native:water-rpc"));
+	assert!(!available.contains(&"native:generated-rpc"));
 
 	let full = Plan::Build::Fn();
 

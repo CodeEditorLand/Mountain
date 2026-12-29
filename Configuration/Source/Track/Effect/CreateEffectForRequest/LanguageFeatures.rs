@@ -27,7 +27,7 @@
 //!   StockRenderer-owned generated facts (`MainThreadOwnership::Rows`); the
 //!   language reactor provider catalog derives them and their provider kinds
 //!   from those generated rows plus `Registration::Const` and the generated
-//!   Water facts, so no parallel hand camelCase wire table exists here.
+//!   generated facts, so no parallel hand camelCase wire table exists here.
 //! - Registration MUST store the provider under the extension-host handle
 //!   (`ApplicationState.Extension.ProviderRegistration`) with sidecar
 //!   `"cocoon-main"`, so the reverse `$provide*` call carries the handle Cocoon

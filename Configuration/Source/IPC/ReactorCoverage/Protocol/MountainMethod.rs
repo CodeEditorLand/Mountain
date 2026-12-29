@@ -1,8 +1,8 @@
-//! # LibraryMountain::IPC::ReactorCoverage::Water::MountainMethod: MainThread-side method row
+//! # LibraryMountain::IPC::ReactorCoverage::Protocol::MountainMethod: MainThread-side method row
 //!
 //! ## Contract
 //!
-//! - `Fn(command)` MUST be true when `command` resolves to a generated Water
+//! - `Fn(command)` MUST be true when `command` resolves to a generated
 //!   `Method` row whose `Side` is `MainThread`.
 //! - Returns `false` when the `Surface_Generated` feature is off.
 //!
@@ -11,7 +11,7 @@
 //! - Read-only query; a `MainThread` row without a dispatch row is reported as
 //!   a gap by the rule table rather than executed.
 
-/// Whether `command` resolves to a MainThread-side Water method row.
+/// Whether `command` resolves to a MainThread-side generated RPC method row.
 pub fn Fn(command:&str) -> bool {
 	#[cfg(feature = "Surface_Generated")]
 	{

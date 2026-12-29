@@ -106,7 +106,7 @@ pub fn Earlier_Than_Effect() -> BTreeSet<String> {
 	IDs
 }
 
-/// IDs registered before the Water RPC source.
+/// IDs registered before the Generated RPC source.
 pub fn Earlier_Than_RPC() -> BTreeSet<String> {
 	let mut IDs = Earlier_Than_Effect();
 
@@ -115,7 +115,7 @@ pub fn Earlier_Than_RPC() -> BTreeSet<String> {
 	IDs
 }
 
-/// Every `Surface` of the generated Water RPC tables.
+/// Every `Surface` of the generated RPC tables.
 #[cfg(feature = "Surface_Generated")]
 pub fn RPC_Surfaces() -> BTreeSet<String> {
 	use crate::Generated::RPC;

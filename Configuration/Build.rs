@@ -29,7 +29,7 @@
 //!   transpile, atomic write-if-changed, and removal of outputs whose source is
 //!   gone. `LAND_BUILD_TRACE=1` prints one timing line to stderr. The default
 //!   feature-off path is still `Walk::Fn`.
-//! - Watches the Source module-tree directories and Water tables read by
+//! - Watches the Source module-tree directories and surface tables read by
 //!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
 //!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
 //!   `Configuration/Generated/Surface/Surfaces.rs`), because a proc macro's

@@ -12,7 +12,7 @@
 //! - Duplicate namespaces MUST appear once, in first-seen order.
 //! - `Fn()` MUST then add a predicate rule for `Shape::Claim::IsExtHostOwned`
 //!   (EffectClaims domains in `Shape::Claim::EXT_HOST_DOMAINS`) and a predicate
-//!   rule for `Water::ExtHostMethod::Fn` (Water ExtHost-side method rows).
+//!   rule for `Protocol::ExtHostMethod::Fn` (generated RPC ExtHost-side method rows).
 //! - Namespace and claim rules MUST use `Confidence::Probable` because they are
 //!   derived ownership evidence rather than per-method dispatch arms.
 //!
@@ -26,7 +26,7 @@
 
 use Reactor::Coverage::{Confidence, Decision, Rule};
 
-use crate::IPC::ReactorCoverage::{Shape, Water};
+use crate::IPC::ReactorCoverage::{Protocol, Shape};
 
 /// Build the ext-host delegation rules.
 pub fn Fn() -> Vec<Rule> {
@@ -91,9 +91,9 @@ pub fn Fn() -> Vec<Rule> {
 
 	rules.push(
 		Rule::predicate(
-			|method, _flags| Water::ExtHostMethod::Fn(method),
+			|method, _flags| Protocol::ExtHostMethod::Fn(method),
 			Decision::Delegate,
-			"Water RPC: ExtHost-side method row",
+			"Generated RPC: ExtHost-side method row",
 		)
 		.with_confidence(Confidence::Probable),
 	);

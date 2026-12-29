@@ -30,7 +30,7 @@
 //!
 //! - Classification is by method name only; arguments and payload shape are
 //!   never inspected.
-//! - Water facts are absent without `Surface_Generated`; canonical schema lookups
+//! - generated facts are absent without `Surface_Generated`; canonical schema lookups
 //!   are absent without `ReactorSchema`. `EffectClaims` is always compiled.
 //! - Gate claims (`Kind == "Gate"`) are not returned by `EffectClaims::Domain`
 //!   and therefore never classify a method as `Handler`.
@@ -178,7 +178,7 @@ fn Schema(method:&str) -> bool {
 	false
 }
 
-/// Classify a method against the generated Water RPC tables.
+/// Classify a method against the generated RPC tables.
 #[cfg(feature = "Surface_Generated")]
 fn Water(method:&str) -> Option<Classification> {
 	use crate::Generated::RPC;

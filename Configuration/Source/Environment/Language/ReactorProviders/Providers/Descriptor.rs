@@ -30,7 +30,7 @@ pub struct Descriptor {
 	/// `$prepare*`), when one was derived.
 	pub primary_invocation:Option<&'static str>,
 
-	/// Exact Water method surfaces for `invocation_methods` that the
+	/// Exact generated method surfaces for `invocation_methods` that the
 	/// generated `RPC::METHODS` table lists.
 	pub water_invocations:Vec<String>,
 

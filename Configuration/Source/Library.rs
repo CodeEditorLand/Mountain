@@ -17,7 +17,7 @@
 //!   `Tables::TauriConfig`, `Tables::Lifecycle`, `Tables::EffectClaims`,
 //!   `Tables::Walk`, `Tables::Find`): Rest-fact tables compiled into the binary
 //!   from `Configuration/Generated/Rest/`.
-//! - `Generated` (`Surface_Generated`): the Water-generated tile tree
+//! - `Generated` (`Surface_Generated`): the Maintain-generated tile tree
 //!   (`Configuration/Generated/Surface/`), declared over the generated files.
 //! - `Generated_Transport`: generated transport manifest rows over
 //!   `Configuration/Generated/Transport/Manifest.rs`.
@@ -192,7 +192,7 @@ pub mod ResourcePath;
 /// Override and Generated (`Surface_Generated`).
 pub mod Tile;
 
-/// The Water surface layers as generic row sets: `TileSet` and its `Manual`,
+/// The surface layers as generic row sets: `TileSet` and its `Manual`,
 /// `RPC`, `Override` and `Generated` implementations plus the `First`
 /// precedence lookup.
 pub mod TileSet;
@@ -217,7 +217,7 @@ pub mod VSCode;
 // `Configuration/Source/VSCodeAPI/<namespace>/<member>.rs`, implementing the
 // generated `Surface` contract by borrowing the existing Mountain handler.
 // The module tree is derived at compile time by `Grammar::ModuleTree!` from
-// the Source files and the Water `Surfaces.rs` table, so adding a tile needs
+// the Source files and the surface `Surfaces.rs` table, so adding a tile needs
 // no edit here.
 Grammar::ModuleTree! {
 	Module: VSCodeAPI,
@@ -232,7 +232,7 @@ Grammar::ModuleTree! {
 // Manual `ExtHostRPC` tiles: one file per shape/method surface under
 // `Configuration/Source/ExtHostRPC/<Shape>/<method>.rs`. The module tree is
 // derived at compile time by `Grammar::ModuleTree!` from the Source files and
-// the Water `Surfaces.rs` table; a `<Shape>/$<method>` tile is covered by its
+// the surface `Surfaces.rs` table; a `<Shape>/$<method>` tile is covered by its
 // `<Shape>` shape row.
 Grammar::ModuleTree! {
 	Module: ExtHostRPC,

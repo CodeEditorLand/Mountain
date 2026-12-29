@@ -5,7 +5,7 @@ impl MountainEnvironment {
 	///
 	/// Refuses with `NotImplemented`: no Cocoon reverse route exists for
 	/// `$provideInlineEdits`, so there is no backend this provider-kind path
-	/// can safely forward to. The compiled Rest/Water facts list no
+	/// can safely forward to. The compiled Rest/generated facts list no
 	/// `ExtHostLanguageFeaturesShape.$provideInlineEdits` method, the
 	/// generated transport manifest has no
 	/// `Reverse/$provideInlineEdits/Request` entry, and Cocoon's reverse table

@@ -1,9 +1,9 @@
-//! # LibraryMountain::IPC::ReactorCoverage::Water::Gap: generated gap shape lookup
+//! # LibraryMountain::IPC::ReactorCoverage::Protocol::Gap: generated gap shape lookup
 //!
 //! ## Contract
 //!
 //! - `Fn(command)` MUST return `Some((Shape, Reason))` when `command` resolves
-//!   to a generated Water `Gap` row, and `None` otherwise.
+//!   to a generated `Gap` row, and `None` otherwise.
 //! - Returns `None` when the `Surface_Generated` feature is off.
 //!
 //! ## Limits

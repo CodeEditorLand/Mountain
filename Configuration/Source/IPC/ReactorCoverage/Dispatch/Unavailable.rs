@@ -7,7 +7,7 @@
 //!   and return `Err(String)`.
 //! - The error text MUST name the method, final route, requested route,
 //!   `fell_back` flag, reason, confidence, known/unknown channel, EffectClaims
-//!   domain or `unclaimed`, Water gap shape/reason or `none`, priority lane or
+//!   domain or `unclaimed`, protocol gap shape/reason or `none`, priority lane or
 //!   `none`, flag bits and cumulative gap total.
 //! - It MUST NOT panic and MUST NOT return `Ok`.
 //!
@@ -21,7 +21,7 @@
 use Reactor::Coverage::{Classification, Flags};
 use serde_json::Value;
 
-use crate::IPC::ReactorCoverage::{Gap, Shape, Water};
+use crate::IPC::ReactorCoverage::{Gap, Protocol, Shape};
 
 /// Record one unavailable classification and build its structured error.
 pub fn Fn(
@@ -45,7 +45,7 @@ pub fn Fn(
 
 	let claim = Shape::Claim::Domain(command).unwrap_or("unclaimed");
 
-	let water_gap = match Water::Gap::Fn(command) {
+	let water_gap = match Protocol::Gap::Fn(command) {
 		Some((shape, reason)) => format!("{}:{}", shape, reason),
 
 		None => "none".to_string(),

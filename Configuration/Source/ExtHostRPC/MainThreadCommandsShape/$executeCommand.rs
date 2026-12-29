@@ -26,9 +26,10 @@
 //! - `Resolve` and `Struct` exist only with `Surface_Generated` (the generated
 //!   dispatch tables and `RPC::Dispatch` are gated by the same feature).
 //!
-//! Because: borrowed from `Configuration/Source/RPC/Dispatch.rs:75`
+//! Because: borrowed from
+//! `Configuration/Source/RPC/Generated/Dispatch/Resolve_Method.rs:8`
 //! (`Resolve_Method`) and the generated dispatch row
-//! `Configuration/Generated/Surface/RPC.rs:4965`
+//! `Configuration/Generated/Surface/RPC.rs:8408`
 //! (`ExtHostRPC/MainThreadCommandsShape/$executeCommand`).
 
 /// Tile implementation of the generated `Surface` contract.

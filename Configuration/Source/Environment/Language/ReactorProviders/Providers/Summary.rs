@@ -59,7 +59,7 @@ pub struct Summary {
 	/// API rows with no derivable provider kind or protocol.
 	pub apis_unmapped:usize,
 
-	/// API rows with an exact Water `VSCodeAPI` surface row.
+	/// API rows with an exact generated `VSCodeAPI` surface row.
 	pub apis_with_water_surface:usize,
 
 	/// Provider kinds with at least one derived invocation method.
@@ -71,10 +71,10 @@ pub struct Summary {
 	/// Provider kinds whose feature surface resolves in the canonical schema.
 	pub kinds_in_schema:usize,
 
-	/// Water `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
+	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*` methods.
 	pub water_invocations:usize,
 
-	/// Water `MainThreadLanguageFeaturesShape` `$register*` methods.
+	/// generated `MainThreadLanguageFeaturesShape` `$register*` methods.
 	pub water_registrations:usize,
 
 	/// Sorted structural gaps from all descriptors.

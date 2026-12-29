@@ -5,7 +5,7 @@
 //! - `Fn()` MUST return `"alias"` and `"delegate"` always.
 //! - `Fn()` MUST include `"native:reactor-commands"` only when the
 //!   `ReactorCommands` feature is compiled.
-//! - `Fn()` MUST include `"native:water-rpc"` only when the `Surface_Generated`
+//! - `Fn()` MUST include `"native:generated-rpc"` only when the `Surface_Generated`
 //!   feature is compiled.
 //! - `Fn()` MUST NOT include `"native"`, `"generic"`, `"native:dispatch"` or
 //!   `"native:predicate"`.
@@ -26,7 +26,7 @@ pub fn Fn() -> Vec<&'static str> {
 
 	#[cfg(feature = "Surface_Generated")]
 	{
-		available.push("native:water-rpc");
+		available.push("native:generated-rpc");
 	}
 
 	available

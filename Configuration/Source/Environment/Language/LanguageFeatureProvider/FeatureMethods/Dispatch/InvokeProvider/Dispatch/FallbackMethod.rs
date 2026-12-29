@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::FallbackMethod: leaf
 
 /// Exact `ExtHostLanguageFeaturesShape` method for each single-method provider
-/// kind, mirroring Water's generated `Provide_Methods` table so the fallback
+/// kind, mirroring the generated generated `Provide_Methods` table so the fallback
 /// stays vanilla even when the generated table is not compiled in.
 pub(crate) fn Fn(ProviderKind:ProviderType::Enum) -> Option<&'static str> {
 	Some(match ProviderKind {

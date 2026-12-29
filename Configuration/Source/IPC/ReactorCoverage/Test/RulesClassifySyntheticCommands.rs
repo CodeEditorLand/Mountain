@@ -7,12 +7,12 @@
 //! - Ext-host namespaces derived from Swallow/Tier MUST classify `language:*`,
 //!   `languages:*`, `scm:*`, `debug:*`, `tasks:*`, `auth:*`, `git:*` and
 //!   `extensionHostStarter:*` as `Delegate`.
-//! - EffectClaims and Water predicate rules MUST classify a bare claimed method
-//!   (`startDebugging`) and a Water ExtHost surface as `Delegate`.
+//! - EffectClaims and generated RPC predicate rules MUST classify a bare claimed
+//!   method (`startDebugging`) and a generated RPC ExtHost surface as `Delegate`.
 //! - Explicit telemetry/logger event rows MUST classify as `DiscardAck`; a
 //!   logger request and an unknown logger method MUST NOT be discarded.
 //! - Unknown methods MUST classify as `Unavailable` with the fallback reason.
-//! - Water gap shapes MUST classify as `Unavailable` with the gap reason.
+//! - Generated RPC gap shapes MUST classify as `Unavailable` with the gap reason.
 //!
 //! ## Limits
 //!
@@ -77,26 +77,26 @@ fn Fn() {
 
 	assert!(claimed.reason().contains("EffectClaims"));
 
-	// Water predicate: ExtHost-side method surface.
-	let water =
+	// Generated RPC predicate: ExtHost-side method surface.
+	let surface =
 		Classify("ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover");
 
-	let water_short = Classify("ExtHostLanguageFeaturesShape.$provideHover");
+	let surface_short = Classify("ExtHostLanguageFeaturesShape.$provideHover");
 
 	#[cfg(feature = "Surface_Generated")]
 	{
-		assert_eq!(water.decision(), Decision::Delegate);
+		assert_eq!(surface.decision(), Decision::Delegate);
 
-		assert!(water.reason().contains("Water RPC"));
+		assert!(surface.reason().contains("Generated RPC"));
 
-		assert_eq!(water_short.decision(), Decision::Delegate);
+		assert_eq!(surface_short.decision(), Decision::Delegate);
 	}
 
 	#[cfg(not(feature = "Surface_Generated"))]
 	{
-		assert_eq!(water.decision(), Decision::Unavailable);
+		assert_eq!(surface.decision(), Decision::Unavailable);
 
-		assert_eq!(water_short.decision(), Decision::Unavailable);
+		assert_eq!(surface_short.decision(), Decision::Unavailable);
 	}
 
 	// Common Route::Swallow Discard row: telemetry:*.
@@ -174,18 +174,18 @@ fn Fn() {
 
 	assert!(known.fell_back());
 
-	// Water gap shape: structured Unavailable with the gap reason.
+	// Generated RPC gap shape: structured Unavailable with the gap reason.
 	let gap = Classify("ExtHostRPC/MainThreadInteractiveShape");
 
 	assert_eq!(gap.decision(), Decision::Unavailable);
 
 	#[cfg(feature = "Surface_Generated")]
-	assert_eq!(gap.reason(), "Water RPC: gap shape has no dispatch rows");
+	assert_eq!(gap.reason(), "Generated RPC: gap shape has no dispatch rows");
 
 	#[cfg(not(feature = "Surface_Generated"))]
 	assert_eq!(gap.reason(), "no coverage rule matched");
 
-	// Water MainThread dispatch row: Native when the generated table is
+	// Generated RPC MainThread dispatch row: Native when the generated table is
 	// compiled, otherwise the rule is inert.
 	let dispatch =
 		Classify("ExtHostRPC/MainThreadCommandsShape/$executeCommand");

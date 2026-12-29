@@ -32,7 +32,7 @@ fn Fn() {
 
 	assert!(
 		LibraryMountain::VSCode::Missing.is_empty(),
-		"VSCode has no Water table; its Missing list must be empty"
+		"VSCode has no surface table; its Missing list must be empty"
 	);
 }
 

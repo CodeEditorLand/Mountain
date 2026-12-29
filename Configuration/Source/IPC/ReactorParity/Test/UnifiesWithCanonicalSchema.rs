@@ -6,7 +6,7 @@
 //!   provenance record; `sources` equals the independently mapped provenance
 //!   flags and `owner` equals the record owner.
 //! - The catalog surface set equals the provenance id set equals the set of
-//!   surfaces named by the live fact tables (Rest effect claims, Water RPC
+//!   surfaces named by the live fact tables (Rest effect claims, Generated RPC
 //!   methods, dispatch, handlers and gaps, and compiled command descriptors).
 //! - No fact table contributes a surface missing from the canonical schema, and
 //!   no provenance record names an id missing from the schema or catalog.

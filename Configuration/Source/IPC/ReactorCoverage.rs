@@ -10,7 +10,7 @@
 //!   `Common::IPC::Channel::Enum` (known wire + `Priority`),
 //!   `Common::IPC::Channel::Route::{Alias, Predicate, Tier, Swallow}`,
 //!   `crate::EffectClaims` (method -> domain claims), `crate::Generated::RPC`
-//!   (Water method/dispatch/gap rows, behind `Surface_Generated`) and
+//!   (generated RPC method/dispatch/gap rows, behind `Surface_Generated`) and
 //!   `crate::IPC::ReactorCommands::Descriptor` (behind `ReactorCommands`). The
 //!   only explicit tables are the documented semantics in
 //!   `Shape::IsNotification`, `Shape::Claim::EXT_HOST_DOMAINS`,
@@ -33,7 +33,7 @@
 //!     explicit discard rows only;
 //!   - handle `Unavailable` (and any uncovered `Generic`) by recording the
 //!     method in the bounded `Gap::Ring` and returning a structured error
-//!     naming method, route, reason, channel, claim, Water gap and priority.
+//!     naming method, route, reason, channel, claim, protocol gap and priority.
 //! - `Gap::Ring::Fn()` MUST be a process-wide bounded gap registry
 //!   (`Gap::Capacity::Const`, 128 distinct methods).
 //!
@@ -50,7 +50,7 @@
 //!   directly; no unbounded task is spawned per event.
 //! - A delegate failure returns a structured error and is recorded as a gap; it
 //!   is never silently answered with `null` for a request.
-//! - Water rows are matched only for Water-shaped command spellings
+//! - surface rows are matched only for generated RPC command spellings
 //!   (`ExtHostRPC/...`, `<Shape>.$method`, `$method`, or a bare method name) so
 //!   ordinary Wind wires are not misclassified by bare method names.
 //!
@@ -63,11 +63,11 @@ pub mod Gap;
 
 pub mod Plan;
 
+pub mod Protocol;
+
 pub mod Rules;
 
 pub mod Shape;
-
-pub mod Water;
 
 #[cfg(test)]
 mod Test;

@@ -1,11 +1,11 @@
-//! # LibraryMountain::IPC::ReactorCoverage::Water: read-only Water RPC table queries
+//! # LibraryMountain::IPC::ReactorCoverage::Protocol: read-only Generated RPC table queries
 //!
 //! ## Contract
 //!
 //! - `ExtHostMethod::Fn(command)` MUST be true when `command` resolves to a
-//!   generated Water `Method` row whose `Side` is `ExtHost`.
+//!   generated `Method` row whose `Side` is `ExtHost`.
 //! - `MountainMethod::Fn(command)` MUST be true when `command` resolves to a
-//!   generated Water `Method` row whose `Side` is `MainThread`.
+//!   generated `Method` row whose `Side` is `MainThread`.
 //! - `MountainDispatch::Fn(command)` MUST be true when `command` resolves to a
 //!   `MainThread` method row that also has a generated `Dispatch_Method` row
 //!   (or directly to a generated `Dispatch` row when no method row exists).
@@ -18,7 +18,7 @@
 //!
 //! - Queries are linear scans over the generated tables on the fallback path
 //!   only; nothing is cached or mutated.
-//! - Matching accepts Water-shaped spellings only: the exact
+//! - Matching accepts generated RPC spellings only: the exact
 //!   `ExtHostRPC/<Shape>/$<method>` surface, `<Shape>.$<method>`,
 //!   `<Shape>:<method>`, a `$<method>` spelling, or a bare method name with no
 //!   separator. Ordinary Wind `namespace:method` wires never match by bare

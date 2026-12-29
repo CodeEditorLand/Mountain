@@ -10,12 +10,6 @@
 //! - `Typed_Acks_Are_Present`: asserts the tree carries at least one
 //!   `Discard::Ack::Fn` call (`Typed > 0`), so the gate cannot pass by deletion
 //!   alone.
-//! - `Vocabulary_Is_Derived_And_Traceable`: asserts the build-emitted
-//!   `Configuration/Source/IPC/Generated/DiscardVocabulary.rs` typed table
-//!   (`Codegen::Sync::Vocabulary::Discard` <- `Derive::Discard::Extract`) is
-//!   non-empty, has `COUNT` equal to its row count, carries the producer stamp,
-//!   and every row names an existing handler file with a non-empty reason in
-//!   `(Reason, File)` order.
 //!
 //! ## Limits
 //!

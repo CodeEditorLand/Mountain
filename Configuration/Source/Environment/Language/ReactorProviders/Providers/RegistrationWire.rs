@@ -14,7 +14,7 @@ pub struct RegistrationWire {
 	/// retained from a generated `VSCodeAPI` surface.
 	pub table:&'static str,
 
-	/// Exact Water method surface
+	/// Exact generated method surface
 	/// (`ExtHostRPC/MainThreadLanguageFeaturesShape/ $register...`) when the
 	/// generated RPC method table lists it.
 	pub water_surface:Option<String>,

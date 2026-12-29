@@ -1,4 +1,4 @@
-//! # LibraryMountain::TileSet: the Water surface layers as generic row sets
+//! # LibraryMountain::TileSet: the surface layers as generic row sets
 //!
 //! ## Contract
 //!

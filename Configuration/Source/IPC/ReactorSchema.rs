@@ -26,7 +26,7 @@
 //!      `MainThread*`/`ExtHost*` shape prefix), mechanism `ExtHostRPC`,
 //!      namespace = `Shape`, name = `Method` for method/dispatch rows and
 //!      `Shape` for handler/gap rows, conservative unknown contract, source
-//!      `Water::RPC::<TABLE>`. Provider is the row side for `METHODS`, the
+//!      `Generated::RPC::<TABLE>`. Provider is the row side for `METHODS`, the
 //!      handler `Provider` for `HANDLERS`, `MainThread` for `DISPATCH` and
 //!      empty for `GAPS`.
 //!   5. `ReactorCommands::Descriptor::All::Fn()` (`ReactorCommands`): id =
@@ -56,7 +56,7 @@
 //! - `Canonical::Current()` builds once per process behind `OnceLock`;
 //!   `Canonical::summary()` and `Canonical::find(id)` delegate to it.
 //! - `Canonical::Provenance()` returns the routing fact provenance compiled in
-//!   the same pass: every `EffectClaim`, Water `RPC` and `Descriptors` row
+//!   the same pass: every `EffectClaim`, generated `RPC` and `Descriptors` row
 //!   records its table flag, first owner, RPC side and descriptor
 //!   capability/contract under its id, even when an earlier source owns the
 //!   descriptor. `ReactorParity::Catalog` projects its entries from `Current()`

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Every row registered by a routing fact source (`EffectClaim`, Water `RPC`
+//! - Every row registered by a routing fact source (`EffectClaim`, generated `RPC`
 //!   tables and `ReactorCommands` descriptors) records one `Sources` flag for
 //!   its id, even when an earlier schema source already owns the canonical
 //!   descriptor for that id.
@@ -43,16 +43,16 @@ impl Sources {
 	/// Rest `effectClaims` row (`crate::EffectClaims::Rows`).
 	pub const EffectClaim:Self = Self(1 << 0);
 
-	/// Water generated RPC method row (`Generated::RPC::METHODS`).
+	/// Maintain-generated RPC method row (`Generated::RPC::METHODS`).
 	pub const RPCMethod:Self = Self(1 << 1);
 
-	/// Water generated dispatch row (`Generated::RPC::DISPATCH`).
+	/// Maintain-generated dispatch row (`Generated::RPC::DISPATCH`).
 	pub const RPCDispatch:Self = Self(1 << 2);
 
-	/// Water generated handler row (`Generated::RPC::HANDLERS`).
+	/// Maintain-generated handler row (`Generated::RPC::HANDLERS`).
 	pub const RPCHandler:Self = Self(1 << 3);
 
-	/// Water generated gap row (`Generated::RPC::GAPS`).
+	/// Maintain-generated gap row (`Generated::RPC::GAPS`).
 	pub const RPCGap:Self = Self(1 << 4);
 
 	/// `ReactorCommands` command descriptor (`Descriptor::All::Fn()`).

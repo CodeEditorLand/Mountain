@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorSchema::Test::RPCCoverage: every Water RPC surface is covered
+//! # LibraryMountain::IPC::ReactorSchema::Test::RPCCoverage: every Generated RPC surface is covered
 //!
 //! ## Contract
 //!
@@ -106,7 +106,7 @@ fn Fn() {
 
 				assert_eq!(Descriptor.provider, Row.Side);
 
-				assert_eq!(Descriptor.source, "Water::RPC::METHODS");
+				assert_eq!(Descriptor.source, "Generated::RPC::METHODS");
 			},
 
 			"DISPATCH" => {
@@ -123,7 +123,7 @@ fn Fn() {
 
 				assert_eq!(Descriptor.provider, "MainThread");
 
-				assert_eq!(Descriptor.source, "Water::RPC::DISPATCH");
+				assert_eq!(Descriptor.source, "Generated::RPC::DISPATCH");
 			},
 
 			"HANDLERS" => {
@@ -138,7 +138,7 @@ fn Fn() {
 
 				assert_eq!(Descriptor.provider, Row.Provider);
 
-				assert_eq!(Descriptor.source, "Water::RPC::HANDLERS");
+				assert_eq!(Descriptor.source, "Generated::RPC::HANDLERS");
 			},
 
 			"GAPS" => {
@@ -155,7 +155,7 @@ fn Fn() {
 
 				assert_eq!(Descriptor.provider, "");
 
-				assert_eq!(Descriptor.source, "Water::RPC::GAPS");
+				assert_eq!(Descriptor.source, "Generated::RPC::GAPS");
 			},
 
 			Other => panic!("unexpected RPC table {Other}"),
