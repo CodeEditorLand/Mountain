@@ -122,6 +122,7 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 			(LanguageID::Markdown.As_Str(), Language::Markdown),
 			(LanguageID::Sql.As_Str(), Language::SQL),
 		];
+
 		Eliminated
 	}
 	.iter()

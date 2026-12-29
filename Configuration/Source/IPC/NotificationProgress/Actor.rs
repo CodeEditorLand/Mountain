@@ -182,6 +182,7 @@ impl NotificationProgressActor {
 						}
 					})
 					.collect();
+
 				Eliminated
 			},
 
