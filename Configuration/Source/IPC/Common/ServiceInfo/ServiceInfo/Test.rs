@@ -5,7 +5,7 @@
 fn heartbeat_and_uptime_follow_the_injected_clock() {
 	let Clock = Arc::new(Manual_Clock::New(0));
 
-	let mut Service = super::Struct::With_Clock("svc", "1.0", Clock.clone());
+	let mut Service = Struct::With_Clock("svc", "1.0", Clock.clone());
 
 	Service.UpdateState(ServiceState::Enum::Running);
 
@@ -33,4 +33,6 @@ use std::time::Duration;
 
 use Hosted::Time::Manual_Clock;
 
-use super::*;
+use super::Struct;
+
+use crate::IPC::Common::ServiceInfo::ServiceState;

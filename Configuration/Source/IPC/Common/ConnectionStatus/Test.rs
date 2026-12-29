@@ -7,7 +7,7 @@
 fn connection_durations_follow_the_injected_clock() {
 	let Clock = Arc::new(Manual_Clock::New(0));
 
-	let mut Status = super::Struct::With_Clock(Clock.clone());
+	let mut Status = Struct::With_Clock(Clock.clone());
 
 	Status.UpdateState(ConnectionState::Enum::Connected, None);
 
@@ -39,6 +39,10 @@ fn connection_durations_follow_the_injected_clock() {
 	);
 }
 
-use super::*;
+use std::sync::Arc;
+
+use std::time::Duration;
 
 use Hosted::Time::Manual_Clock;
+
+use super::{ConnectionState, Struct};
