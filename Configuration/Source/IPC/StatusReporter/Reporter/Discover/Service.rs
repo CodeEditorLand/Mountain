@@ -73,10 +73,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<Vec<ServiceInfo>, String> {
 
 			status:Status.clone(),
 
-			uptime:M!(Hosted::Time::Now_Millis::Fn()
+			uptime:Hosted::Time::Now_Millis::Fn()
 				.checked_sub(Reporter.start_time)
-				|> Map(|Each| Each / 1000)
-				|> Default),
+				.map(|Each| Each / 1000)
+				.unwrap_or(0),
 
 			version:Version.to_string(),
 		});

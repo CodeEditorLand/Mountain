@@ -34,10 +34,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Connection = ConnectionStatus {
-		connection_duration:M!(Hosted::Time::Now_Millis::Fn()
+		connection_duration:Hosted::Time::Now_Millis::Fn()
 			.checked_sub(Reporter.start_time)
-			|> Map(|Each| Each / 1000)
-			|> Default),
+			.map(|Each| Each / 1000)
+			.unwrap_or(0),
 
 		is_connected:Server.GetConnectionStatus()?,
 
@@ -75,10 +75,10 @@ pub(crate) async fn Fn(Reporter:&Struct) -> Result<IPCStatusReport, String> {
 
 	let Errors = Reporter.error_count.load(Ordering::Acquire);
 
-	let Uptime = M!(Hosted::Time::Now_Millis::Fn()
+	let Uptime = Hosted::Time::Now_Millis::Fn()
 		.checked_sub(Reporter.start_time)
-		|> Map(|Each| Each / 1000)
-		|> Default);
+		.map(|Each| Each / 1000)
+		.unwrap_or(0);
 
 	let Report = IPCStatusReport {
 		active_listeners:Listeners,

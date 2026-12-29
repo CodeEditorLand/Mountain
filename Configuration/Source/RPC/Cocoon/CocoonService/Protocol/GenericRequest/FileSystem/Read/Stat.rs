@@ -67,8 +67,11 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	match tokio::fs::metadata(&Path).await {
 		Ok(Meta) => {
-			let Mtime =
-				M!(Meta.modified().ok().map(Hosted::Time::Unix_Millis::Fn) |> Default);
+			let Mtime = Meta
+				.modified()
+				.ok()
+				.map(Hosted::Time::Unix_Millis::Fn)
+				.unwrap_or(0);
 
 			super::super::Ok::Fn(
 				RequestID,
