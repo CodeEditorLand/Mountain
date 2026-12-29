@@ -337,13 +337,14 @@ Configuration/Source/
 - Secondary items live as nameless leaves under the same-named directory as the
   primary item
 - Generated trees follow their own owners: `Configuration/Generated/Surface/` is
-  emitted by [`Water`][Water] 💧, `Configuration/Override/Surface/` is authored by
-  [Mountain][Mountain] ⛰️ and wins over the generated tree, and
-  `Configuration/Generated/Rest/` holds build-derived tables walked by
-  `Configuration/Source/Surface.rs`
+  emitted by [`Maintain`][Maintain] 💪🏻's `Codegen Surface`/`Protocol`/
+  `LanguageFeatureSurface` generators, `Configuration/Override/Surface/` is
+  emitted by `Maintain Codegen Surface` from its typed policy and wins over the
+  generated tables, and `Configuration/Generated/Rest/` holds build-derived
+  tables walked by `Configuration/Source/Surface.rs`
 - `Configuration/Source/VSCode/`, `Configuration/Source/VSCodeAPI/` and
   `Configuration/Source/ExtHostRPC/` are derived at compile time by
-  `Grammar::ModuleTree!` from their files and the [Water][Water] 💧 surface
+  `Grammar::ModuleTree!` from their files and the Maintain-generated surface
   tables
 
 ---
@@ -449,8 +450,8 @@ identifiers stay PascalCase. Protocol Buffer fields keep PascalCase to match the
   generated terminal table
 - **Module tree checks**: `Grammar::ModuleTree!` derives the `VSCodeAPI`,
   `ExtHostRPC` and `VSCode` module trees from their files and the
-  [Water][Water] 💧 surface table, so a file that does not follow the layout is
-  rejected at compile time
+  Maintain-generated surface tables, so a file that does not follow the layout
+  is rejected at compile time
 - **Path checks**: `Configuration/Source/Tile.rs` validates that every manual
   tile's source file exists and that the surface id round-trips through the path
   scheme

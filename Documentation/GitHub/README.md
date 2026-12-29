@@ -49,8 +49,8 @@ host and background daemon:
 The crate root lives at `Configuration/Source/Library.rs` and the binary target
 at `Configuration/Source/Main.rs`. The source tree lives under
 `Configuration/Source/`; build-derived tables live under
-`Configuration/Generated/`, the [`Water`][Water] 💧 tile tree under
-`Configuration/Generated/Surface/`, and the authored overlay under
+`Configuration/Generated/`, the Maintain-generated surface tables under
+`Configuration/Generated/Surface/`, and the authored override table under
 `Configuration/Override/Surface/`.
 
 ---
@@ -116,8 +116,10 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   with `Maintain Build --Profile <name>` and `Maintain Build --Variant <name>`.
   `Configuration/Build.rs` is the thin Tauri hook into
   `Maintain::Build::Transaction::Mountain`, which emits the derived tables and
-  hands the configuration to `tauri_build::build()`. [`Water`][Water] 💧 emits
-  `Configuration/Generated/Surface/`; [Mountain][Mountain] ⛰️ keeps its shell
+  hands the configuration to `tauri_build::build()`.
+  [`Maintain`][Maintain] 💪🏻's `Codegen Surface`/`Protocol`/
+  `LanguageFeatureSurface` generators emit `Configuration/Generated/Surface/`
+  and `Configuration/Override/Surface/`; [Mountain][Mountain] ⛰️ keeps its shell
   helper `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh` where
   needed.
 - **Surfaces.** Manual tiles live under `Configuration/Source/`; authored
@@ -162,9 +164,9 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/Route`                    | Route dimensions, presets, resolution and branches                                                                                                                                                    |
 | `Configuration/Source/Surface.rs`               | Derived-table store and walker over `Configuration/Generated/Rest/`                                                                                                                                   |
 | `Configuration/Source/Tile.rs`                  | Manual tile registry and evidence checks                                                                                                                                                              |
-| `Configuration/Source/TileSet.rs`               | [Water][Water] 💧 layer rows and precedence lookup                                                                                                                                                    |
+| `Configuration/Source/TileSet.rs`               | Surface layer rows and precedence lookup                                                                                                                                                    |
 | `Configuration/Source/FactTable.rs`             | Generic row sets over generated [Rest][Rest] ⛱️ tables                                                                                                                                                |
-| `Configuration/Source/Path.rs`                  | Surface id to manual, override and generated path mapping                                                                                                                                             |
+| `Configuration/Source/Path.rs`                  | Surface path roots and manual source/tile-id mapping                                                                                                                                             |
 | `Configuration/Source/Relay.rs`                 | Generic `Passthrough` relay tile                                                                                                                                                                      |
 | `Configuration/Source/Wiring.rs`                | Mountain-local `$executeCommand` wiring graph declaration                                                                                                                                             |
 | `Configuration/Source/AtlasNodes.rs`            | Atlas manifest for the wiring graph                                                                                                                                                                   |
@@ -172,7 +174,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/Assembly.rs`              | Element assembly wiring                                                                                                                                                                               |
 | `Configuration/Source/LandFixTier.rs`           | Tier boot banner                                                                                                                                                                                      |
 | `Configuration/Source/CLI.rs`                   | CLI query surface                                                                                                                                                                                     |
-| `Configuration/Generated/Surface`                 | Water-emitted tile tree; never edited by hand                                                                                                                                                         |
+| `Configuration/Generated/Surface`                 | Maintain-generated surface tables; never edited by hand                                                                                                                                                         |
 | `Configuration/Generated/Rest`                  | Build-derived tables                                                                                                                                                                                  |
 | `Configuration/Generated/Transport`             | Generated transport manifest rows                                                                                                                                                                     |
 | `Configuration/Override/Surface`                  | Authored overlay that wins over generated rows                                                                                                                                                        |
@@ -204,10 +206,12 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   binds the [Mountain][Mountain] ⛰️ port, [`Cocoon`][Cocoon] 🦋 binds its own
   port, and [`Air`][Air] 🪁 binds its own address; each side connects to the
   other as a client.
-- **Generated trees.** `Configuration/Generated/Surface/` is owned by
-  [`Water`][Water] 💧; `Configuration/Override/Surface/` is owned by
-  [Mountain][Mountain] ⛰️; manual surfaces are owned by `Configuration/Source/`.
-  No hand edit belongs in a generated tree.
+- **Generated trees.** `Configuration/Generated/Surface/` and
+  `Configuration/Override/Surface/` are emitted by
+  [`Maintain`][Maintain] 💪🏻's `Codegen Surface`/`Protocol`/
+  `LanguageFeatureSurface` generators (the override table from the typed surface
+  policy); manual surfaces are owned by `Configuration/Source/`. No hand edit
+  belongs in a generated tree.
 - **Telemetry.** OTLP-only and dev-opt-in; release builds compile telemetry out.
 - **Documentation.** This directory documents the [Mountain][Mountain] ⛰️
   implementation. `Documentation/Rust` is generated API output and is not edited

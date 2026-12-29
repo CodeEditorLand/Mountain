@@ -37,7 +37,7 @@ sidecars. This document details the concrete modules behind the
 | **gRPC-Powered IPC**              | Use `tonic`-based gRPC for communication with the [`Cocoon`][Cocoon] 🦋 sidecar and the renderer, with a shared loopback, token-authenticated router.             | `Vine/*`, `RPC/*`, `Transport/*`                                                                                                   |
 | **Tauri Integration**             | Use `Tauri` for windowing, system integration, menus, tray, deep links and secure renderer communication.                                                         | `Binary/*`, Tauri plugins                                                                                                          |
 | **Sidecar Orchestration**         | Launch, manage, monitor and connect the [`Cocoon`][Cocoon] 🦋 Node.js extension host and the optional [`Air`][Air] 🪁 daemon.                                     | `ProcessManagement/*`, `Binary/Service/*`                                                                                          |
-| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override tree and the Maintain-generated tree, with a Passthrough relay fallback.                | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
+| **Derived Surface Layering**      | Resolve surfaces through manual tiles, the RPC family, the authored override table and the Maintain-generated surface table, with a Passthrough relay fallback.      | `Configuration/Source/Path.rs`, `Configuration/Source/Tile.rs`, `Configuration/Source/TileSet.rs`, `Configuration/Source/Relay.rs` |
 | **Product-Plane Boundary**        | Keep research keys, driver crates and local classification ledgers out of the product build; scan generated row counts and silent nulls.                          | `Boundary/*`                                                                                                                       |
 
 ---
@@ -709,10 +709,12 @@ Rust handlers for redirected methods.
 
 1. Add the hand-authored file under `Configuration/Source/<Surface>.rs` or
    `Configuration/Source/<Surface>/...` for a manual tile
-2. Or add the authored override under
-   `Configuration/Override/Surface/<Surface>.rs`
-3. Let `Maintain Codegen Surface` emit the generated row under
-   `Configuration/Generated/Surface/`; never edit generated files by hand
+2. Or add the authored override row to the typed policy
+   `Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs`; `Maintain
+   Codegen Surface` emits it into `Configuration/Override/Surface/Surfaces.rs`
+3. Let `Maintain Codegen Surface` emit the generated row into the fixed
+   `Configuration/Generated/Surface/Surfaces.rs` table; never edit generated
+   files by hand
 4. Register the surface in the manual tile registry when it is a manual tile
 5. Verify the lookup order: manual -> `RPC::Family` -> override -> generated ->
    `Relay` Passthrough fallback

@@ -11,8 +11,8 @@ backend for the [`Land`][Land] 🏞️ code editor. [`Mountain`][Mountain] �
 
 The crate root lives at `Configuration/Source/Library.rs` and the binary target
 at `Configuration/Source/Main.rs`. Build-derived tables live under
-`Configuration/Generated/`, the [`Water`][Water] 💧 tile tree under
-`Configuration/Generated/Surface/`, and the authored overlay under
+`Configuration/Generated/`, the Maintain-generated surface tables under
+`Configuration/Generated/Surface/`, and the authored override table under
 `Configuration/Override/Surface/`.
 
 ---
@@ -220,7 +220,7 @@ Configuration/Source/
 +-- Boundary/                  - Product-plane boundary gate
 +-- Route/                     - Route dimensions, presets, resolution and branches
 +-- Surface.rs                 - Derived-table store and walker over Generated/Rest
-+-- Tile.rs / TileSet.rs       - Manual tile registry and Water layer lookup
++-- Tile.rs / TileSet.rs       - Manual tile registry and surface layer lookup
 +-- FactTable.rs               - Generic row sets over generated Rest tables
 +-- Path.rs / Relay.rs         - Surface path mapping and Passthrough relay
 +-- Wiring.rs / AtlasNodes.rs  - Mountain-local wiring graph declaration
