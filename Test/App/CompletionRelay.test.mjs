@@ -40,9 +40,7 @@ const Lookup = `${MountainProvider}/ProviderLookup/Lookup`;
 const CompletionRaw = `${MountainProvider}/FeatureMethods/Dispatch/Resolve/CompletionItemsRaw.rs`;
 
 test("Mountain exposes an all-matching provider lookup for completion", () => {
-	const LookupRouter = Read(`${Lookup}.rs`);
-
-	assert.match(LookupRouter, /pub mod GetMatchingProviders;/);
+	assert.match(Read(`${Lookup}.rs`), /pub mod GetMatchingProviders;/);
 
 	const Matcher = Read(`${Lookup}/GetMatchingProviders.rs`);
 
